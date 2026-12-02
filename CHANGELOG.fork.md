@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F84 — 2026-12-03
+
+**Haus-Assistent** · _House assistant_
+
+### Neu / Added
+
+- Neue Seite „Assistent“: Fragen zum Haus stellen, die Antwort kommt live aus Home Assistant (Werte, Verläufe, Logbücher, Automationen). Der Assistent liest nur und schaltet nichts  
+  _New page “Assistant”: ask questions about the house, answered live from Home Assistant (values, history, logbooks, automations). The assistant only reads and never switches anything_
+
 ## F83 — 2026-11-28
 
 **Ereignisse starten am Anfang** · _Events start at the beginning_

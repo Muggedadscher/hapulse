@@ -13,6 +13,7 @@ const GROUP_OF: Readonly<Record<string, NavGroupId>> = {
   rooms: 'home',
   scenes: 'home',
   automations: 'home',
+  assistant: 'home',
   nvr: 'areas',
   pool: 'areas',
   security: 'areas',
