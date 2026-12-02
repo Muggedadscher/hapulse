@@ -28,7 +28,10 @@ Regeln:
 export async function loadNotes(dir: string, maxChars = NOTES_MAX_CHARS): Promise<{ text: string; files: string[]; truncated: boolean }> {
   let names: string[];
   try {
-    names = (await readdir(dir)).filter((n) => n.endsWith('.md')).sort();
+    names = (await readdir(dir, { withFileTypes: true }))
+      .filter((d) => d.isFile() && d.name.endsWith('.md'))
+      .map((d) => d.name)
+      .sort();
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { text: '', files: [], truncated: false };
     throw e;

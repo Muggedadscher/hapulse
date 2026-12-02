@@ -27,6 +27,7 @@ const init = (over: Record<string, unknown> = {}) => ({
   subtype: 'init',
   session_id: 'sess-1',
   apiKeySource: 'ANTHROPIC_API_KEY',
+  permissionMode: 'dontAsk',
   tools: READ_TOOLS.map(mcpName),
   mcp_servers: [{ name: 'ha', status: 'connected' }],
   ...over,
@@ -84,6 +85,8 @@ describe('buildOptions', () => {
     expect(o.strictMcpConfig).toBe(true);
     expect(o.settingSources).toEqual([]);
     expect(o.permissionMode).toBe('dontAsk');
+    // family text must not expand `@/etc/...` file mentions or run slash commands
+    expect(o.verbatimPrompts).toBe(true);
     expect(Object.keys(o.mcpServers ?? {})).toEqual(['ha']);
     expect(o.mcpServers?.ha).toMatchObject({ type: 'http', url: c.haMcpUrl, headers: { Authorization: 'Bearer ha-token' } });
     expect(o.maxBudgetUsd).toBe(2);
@@ -104,6 +107,8 @@ describe('checkInit', () => {
 
   it('refuses a subscription login, a missing HA server and foreign tools', () => {
     expect(checkInit(init({ apiKeySource: 'none' }) as never).error).toMatch(/Schlüsselquelle/);
+    expect(checkInit(init({ permissionMode: 'default' }) as never).error).toMatch(/Rechte-Modus/);
+    expect(checkInit(init({ mcp_servers: [{ name: 'ha', status: 'pending' }] }) as never).error).toMatch(/verbindet noch/);
     expect(checkInit(init({ mcp_servers: [{ name: 'ha', status: 'failed' }] }) as never).error).toMatch(/nicht verbunden/);
     expect(checkInit(init({ tools: ['Bash', ...READ_TOOLS.map(mcpName)] }) as never).error).toMatch(/Bash/);
     expect(checkInit(init({ tools: ['mcp__ha__ha_call_service'] }) as never).error).toMatch(/Gesperrte/);
@@ -127,16 +132,18 @@ describe('Assistant.ask', () => {
         message: { content: [{ type: 'tool_use', id: 't1', name: 'mcp__ha__ha_get_state', input: {} }] },
       },
       { type: 'system', subtype: 'permission_denied', tool_name: 'mcp__ha__ha_call_service', tool_use_id: 't2', session_id: 'sess-1' },
-      result(),
+      { type: 'system', subtype: 'permission_denied', tool_name: 'mcp__ha__ha_call_service', tool_use_id: 't3', session_id: 'sess-1' },
+      result({ permission_denials: [{ tool_name: 'mcp__ha__ha_call_service', tool_use_id: 't2', tool_input: {} }] }),
     ]);
     const a = new Assistant(c, q.fn, () => new Date('2026-12-02T12:00:00Z'));
     const ev = await collect(a.ask({ question: 'Akku?', user: 'Georg' }));
     expect(ev.map((e) => e.type)).toEqual(['text', 'tool', 'denied', 'done']);
-    expect(ev.at(-1)).toMatchObject({ ok: true, answer: 'Der Akku ist zu 80 % voll.', costUsd: 0.12, turns: 3, sessionId: 'sess-1' });
+    // the streamed text wins over the result text (which holds only the last block)
+    expect(ev.at(-1)).toMatchObject({ ok: true, answer: 'Ich schaue nach.', costUsd: 0.12, turns: 3, sessionId: 'sess-1' });
     expect(q.closed()).toBe(true);
     expect(String(q.calls[0].prompt)).toContain('Es fragt: Georg.');
     const line = JSON.parse((await readFile(join(c.dataDir, 'log', '2026-12-02.jsonl'), 'utf8')).trim());
-    expect(line).toMatchObject({ user: 'Georg', question: 'Akku?', costUsd: 0.12, tools: ['ha_get_state'], denied: ['ha_call_service'] });
+    expect(line).toMatchObject({ user: 'Georg', question: 'Akku?', costUsd: 0.12, sessionTotalUsd: 0.12, tools: ['ha_get_state'], denied: ['ha_call_service'] });
   });
 
   it('stops when the setup check fails', async () => {
@@ -172,5 +179,54 @@ describe('Assistant.ask', () => {
     const ev = await collect(new Assistant(c, q3.fn, now).ask({ question: 'c', user: 'T' }));
     expect(q3.calls).toHaveLength(0);
     expect(ev.at(-1)).toMatchObject({ ok: false, subtype: 'daily_budget' });
+  });
+
+  it('uses the result text when nothing was streamed', async () => {
+    const q = fakeQuery([init(), result()]);
+    const ev = await collect(new Assistant(await cfg(), q.fn).ask({ question: 'x', user: 'T' }));
+    expect(ev.at(-1)).toMatchObject({ ok: true, answer: 'Der Akku ist zu 80 % voll.' });
+  });
+
+  it('logs only the share of a follow-up question', async () => {
+    const c = await cfg();
+    const now = () => new Date('2026-12-02T12:00:00Z');
+    await collect(new Assistant(c, fakeQuery([init(), result({ total_cost_usd: 0.3 })]).fn, now).ask({ question: 'a', user: 'T' }));
+    // the resumed session reports the running total 0.3 + 0.2
+    const ev = await collect(
+      new Assistant(c, fakeQuery([init(), result({ total_cost_usd: 0.5 })]).fn, now).ask({ question: 'b', user: 'T', resume: 'sess-1' }),
+    );
+    expect((ev.at(-1) as { costUsd: number }).costUsd).toBeCloseTo(0.2);
+    expect(await new (await import('../src/log.js')).ConversationLog(c.dataDir, c.timeZone).spentToday(now())).toBeCloseTo(0.5);
+  });
+
+  it('counts the reserved budget when a question ends without a result', async () => {
+    const c = await cfg({ maxBudgetUsd: 2 });
+    const q = fakeQuery([init(), delta('halb')], new Error('Claude Code process aborted by user'));
+    const ev = await collect(new Assistant(c, q.fn).ask({ question: 'x', user: 'T' }));
+    expect(ev.at(-1)).toMatchObject({ ok: false, costUsd: 2, answer: 'halb' });
+    const line = JSON.parse((await readFile(join(c.dataDir, 'log', (await import('../src/log.js')).dayKey(new Date(), c.timeZone) + '.jsonl'), 'utf8')).trim());
+    expect(line.costEstimated).toBe(true);
+  });
+
+  it('releases the reservation also when setup fails before the query', async () => {
+    const c = await cfg({ dailyBudgetUsd: 3, maxBudgetUsd: 3 });
+    const a = new Assistant(c, (() => {
+      throw new Error('kaputt');
+    }) as unknown as QueryFn);
+    const ev = await collect(a.ask({ question: 'x', user: 'T' }));
+    expect(ev.at(-1)).toMatchObject({ ok: false, subtype: 'exception', costUsd: 0 });
+    // the full daily budget is still available for the next question
+    const q = fakeQuery([init(), result()]);
+    await collect(new Assistant(c, q.fn).ask({ question: 'y', user: 'T' }));
+    expect(q.calls[0].options?.maxBudgetUsd).toBe(3);
+  });
+
+  it('lets parallel questions share the daily budget', async () => {
+    const c = await cfg({ dailyBudgetUsd: 4, maxBudgetUsd: 3 });
+    const q = fakeQuery([init(), result({ total_cost_usd: 0.1 })]);
+    const a = new Assistant(c, q.fn);
+    await Promise.all([collect(a.ask({ question: 'a', user: 'T' })), collect(a.ask({ question: 'b', user: 'T' }))]);
+    const caps = q.calls.map((x) => x.options?.maxBudgetUsd).sort();
+    expect(caps).toEqual([1, 3]);
   });
 });

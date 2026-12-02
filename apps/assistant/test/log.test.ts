@@ -11,6 +11,7 @@ const entry = (costUsd: number): LogEntry => ({
   answer: 'a',
   subtype: 'success',
   costUsd,
+  sessionTotalUsd: costUsd,
   turns: 1,
   sessionId: 's',
   tools: [],
@@ -36,5 +37,19 @@ describe('ConversationLog', () => {
     await log.append(entry(9), new Date('2026-12-01T12:00:00Z'));
     await appendFile(join(dir, 'log', '2026-12-02.jsonl'), '{kaputt\n');
     expect(await log.spentToday(today)).toBeCloseTo(0.75);
+  });
+});
+
+describe('lastSessionTotal', () => {
+  it('finds the last cumulative cost of a conversation, today or yesterday', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'log-'));
+    const log = new ConversationLog(dir, 'Europe/Berlin');
+    const today = new Date('2026-12-02T12:00:00Z');
+    await log.append({ ...entry(0.2), sessionId: 'a', sessionTotalUsd: 0.2 }, new Date('2026-12-01T20:00:00Z'));
+    expect(await log.lastSessionTotal('a', today)).toBeCloseTo(0.2);
+    await log.append({ ...entry(0.3), sessionId: 'a', sessionTotalUsd: 0.5 }, today);
+    await log.append({ ...entry(1), sessionId: 'b', sessionTotalUsd: 1 }, today);
+    expect(await log.lastSessionTotal('a', today)).toBeCloseTo(0.5);
+    expect(await log.lastSessionTotal('x', today)).toBe(0);
   });
 });

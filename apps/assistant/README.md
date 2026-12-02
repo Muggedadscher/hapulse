@@ -16,10 +16,11 @@ Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA b
 | Eingebaute Werkzeuge (Shell, Dateien, Web, Subagenten) | keine: `tools: []` |
 | MCP-Server | nur `ha` (ha-mcp), `strictMcpConfig`, keine Einstellungsdateien (`settingSources: []`) |
 | Lesende HA-Werkzeuge | `READ_TOOLS` in `src/tools.ts`, ohne Rückfrage erlaubt |
-| Schreibende und heikle HA-Werkzeuge | `BLOCKED_TOOLS`: aus dem Kontext entfernt (`disallowedTools`) und am Server `always_deny` |
-| Alles andere (z. B. ein neues ha-mcp-Werkzeug) | `permissionMode: 'dontAsk'` lehnt ab, `canUseTool` (`decide`) zusätzlich |
-| Startprüfung (`checkInit`) | Schlüssel muss aus `ANTHROPIC_API_KEY` kommen (nie ein Abo-Login), `ha` verbunden, kein fremdes Werkzeug geladen, sonst Abbruch vor der ersten Antwort |
-| Kosten | je Frage `ASSISTANT_MAX_BUDGET_USD`, je Tag `ASSISTANT_DAILY_BUDGET_USD` (Summe aus dem Protokoll plus laufende Fragen) |
+| Schreibende und heikle HA-Werkzeuge | `BLOCKED_TOOLS`: aus dem Kontext entfernt (`disallowedTools`) |
+| Alles andere (z. B. ein neues ha-mcp-Werkzeug) | `permissionMode: 'dontAsk'` lehnt ab (`canUseTool`/`decide` nur als Rückfall, falls der Modus je geändert wird) |
+| Text der Frage | `verbatimPrompts`: kein `@pfad` (sonst hängt das SDK Dateiinhalte an die Frage, z. B. die env-Datei), keine Slash-Befehle |
+| Startprüfung (`checkInit`) | Schlüssel muss aus `ANTHROPIC_API_KEY` kommen (nie ein Abo-Login), Modus `dontAsk`, `ha` verbunden, kein fremdes Werkzeug geladen, sonst Abbruch vor der ersten Antwort |
+| Kosten | je Frage `ASSISTANT_MAX_BUDGET_USD`, je Tag `ASSISTANT_DAILY_BUDGET_USD` (Summe aus dem Protokoll plus laufende Fragen). Das SDK stoppt erst, wenn die Grenze überschritten ist: eine Frage kann um einen Schritt darüber gehen. Folgefragen zählen nur ihren Anteil; eine Frage ohne Ergebnis (Abbruch, Fehler) zählt mit ihrem ganzen Budget. |
 
 Das Home-Assistant-Token steht nur im Kopf der MCP-Verbindung; aus der Umgebung des Claude-Prozesses wird es entfernt
 (`agentEnv`). Hausnotizen und Inhalte aus Home Assistant gelten im Prompt als Daten, nicht als Anweisungen.
@@ -51,13 +52,15 @@ Die CI (`.github/workflows/ci.yml`, Job `assistant`) macht dasselbe, Tests in Eu
 
 1. Eigener Container (Debian, Node ≥ 22), Benutzer `assistant` ohne Login. Netz: nur die Anthropic-API und Home Assistant.
 2. In Home Assistant einen eigenen Benutzer „Assistent“ anlegen und für ihn ein langlebiges Token erzeugen.
-3. `/etc/hapulse-assistant/env` nach `env.example` anlegen (Rechte 640, `root:assistant`). Den API-Schlüssel nie in
-   einen Chat oder ins Repo kopieren.
+3. `/etc/hapulse-assistant/env` nach `env.example` anlegen, Rechte 600, `root:root`: der Benutzer `assistant` liest
+   sie nicht selbst, systemd reicht die Werte als Umgebung durch. Den API-Schlüssel nie in einen Chat oder ins Repo
+   kopieren.
 4. Hausnotizen als `*.md` nach `/etc/hapulse-assistant/notes/`.
 5. Code nach `/opt/hapulse-assistant`, dort `npm ci && npm run build`.
 6. Probe:
    ```bash
-   sudo -u assistant bash -c 'set -a; . /etc/hapulse-assistant/env; set +a; cd /opt/hapulse-assistant && node dist/cli.js --user Jannick "Wie voll ist der Akku?"'
+   systemd-run --quiet --pty --wait --uid=assistant --gid=assistant -p EnvironmentFile=/etc/hapulse-assistant/env \
+     --working-directory=/opt/hapulse-assistant /usr/bin/node dist/cli.js --user Jannick "Wie voll ist der Akku?"
    ```
    Folgefrage im selben Gespräch: `--resume <Sitzung>` aus der letzten Zeile.
 

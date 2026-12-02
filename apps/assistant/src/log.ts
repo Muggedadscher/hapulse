@@ -10,7 +10,12 @@ export interface LogEntry {
   question: string;
   answer: string;
   subtype: string;
+  /** Cost of this question alone (for a follow-up without the earlier turns). */
   costUsd: number;
+  /** Cumulative cost of the whole conversation as the SDK reports it. */
+  sessionTotalUsd: number;
+  /** True when no result came and `costUsd` is the reserved budget instead of a measured value. */
+  costEstimated?: boolean;
   turns: number;
   sessionId: string;
   tools: string[];
@@ -39,23 +44,47 @@ export class ConversationLog {
     await appendFile(this.file(now), JSON.stringify(entry) + '\n', { mode: 0o600 });
   }
 
-  /** Sum of `costUsd` of today's entries. Unreadable lines count as 0, a missing file as nothing spent. */
-  async spentToday(now = new Date()): Promise<number> {
+  private async read(file: string): Promise<Partial<LogEntry>[]> {
     let raw: string;
     try {
-      raw = await readFile(this.file(now), 'utf8');
+      raw = await readFile(file, 'utf8');
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return 0;
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return [];
       throw e;
     }
-    let sum = 0;
+    const out: Partial<LogEntry>[] = [];
     for (const line of raw.split('\n')) {
       if (!line) continue;
       try {
-        const c = Number((JSON.parse(line) as Partial<LogEntry>).costUsd);
-        if (Number.isFinite(c) && c > 0) sum += c;
+        out.push(JSON.parse(line) as Partial<LogEntry>);
       } catch {}
     }
+    return out;
+  }
+
+  /** Sum of `costUsd` of today's entries. Unreadable lines count as 0, a missing file as nothing spent. */
+  async spentToday(now = new Date()): Promise<number> {
+    let sum = 0;
+    for (const e of await this.read(this.file(now))) {
+      const c = Number(e.costUsd);
+      if (Number.isFinite(c) && c > 0) sum += c;
+    }
     return sum;
+  }
+
+  /**
+   * Last cumulative cost of a conversation, looked up today and yesterday (a conversation older than that counts in
+   * full again, which only overstates the spend). 0 if not found.
+   */
+  async lastSessionTotal(sessionId: string, now = new Date()): Promise<number> {
+    const yesterday = new Date(now.getTime() - 24 * 3600 * 1000);
+    for (const day of [now, yesterday]) {
+      const hits = (await this.read(this.file(day))).filter((e) => e.sessionId === sessionId);
+      for (let i = hits.length - 1; i >= 0; i--) {
+        const t = Number(hits[i].sessionTotalUsd);
+        if (Number.isFinite(t) && t > 0) return t;
+      }
+    }
+    return 0;
   }
 }
