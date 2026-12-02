@@ -1,0 +1,36 @@
+# /etc/systemd/system/hapulse-assistant.service im Container des Assistenten (siehe apps/assistant/README.md)
+[Unit]
+Description=HAPulse Haus-Assistent (Chat)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=assistant
+Group=assistant
+EnvironmentFile=/etc/hapulse-assistant/env
+Environment=HOME=/var/lib/hapulse-assistant
+Environment=NODE_ENV=production
+WorkingDirectory=/opt/hapulse-assistant
+ExecStart=/usr/bin/node dist/serve.js
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+# Härtung: nur das Datenverzeichnis ist beschreibbar
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/hapulse-assistant
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+UMask=0077
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

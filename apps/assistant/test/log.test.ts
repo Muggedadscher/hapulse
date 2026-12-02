@@ -53,3 +53,29 @@ describe('lastSessionTotal', () => {
     expect(await log.lastSessionTotal('x', today)).toBe(0);
   });
 });
+
+describe('ConversationLog.sessionOwner', () => {
+  it('finds the owner today and yesterday, also across the 25-hour day', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'assistant-log-'));
+    const log = new ConversationLog(dir, 'Europe/Berlin');
+    // 24 Oct 2026, 10:00 local (CEST); 25 Oct has 25 hours
+    await log.append({ ...entry(0.1), sessionId: 'a', userId: 'u1' }, new Date('2026-10-24T08:00:00Z'));
+    await log.append({ ...entry(0.1), sessionId: 'b' }, new Date('2026-10-24T08:00:00Z'));
+    // 25 Oct, 23:30 local (CET) = 22:30 UTC: now − 24 h is still 25 Oct
+    const late = new Date('2026-10-25T22:30:00Z');
+    expect(await log.sessionOwner('a', late)).toBe('u1');
+    expect(await log.sessionOwner('b', late)).toBeNull();
+    expect(await log.sessionOwner('x', late)).toBeNull();
+    // the day after tomorrow it is gone
+    expect(await log.sessionOwner('a', new Date('2026-10-26T12:00:00Z'))).toBeNull();
+  });
+
+  it('reaches yesterday right after midnight of a 23-hour day', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'assistant-log-'));
+    const log = new ConversationLog(dir, 'Europe/Berlin');
+    // 29 Mar 2026 has 23 hours; 22:00 local CEST = 20:00 UTC
+    await log.append({ ...entry(0.1), sessionId: 'a', userId: 'u1' }, new Date('2026-03-29T20:00:00Z'));
+    // 30 Mar 00:30 CEST = 29 Mar 22:30 UTC; now − 24 h would be 28 Mar
+    expect(await log.sessionOwner('a', new Date('2026-03-29T22:30:00Z'))).toBe('u1');
+  });
+});

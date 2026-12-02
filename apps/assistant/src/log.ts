@@ -7,6 +7,8 @@ import { join } from 'node:path';
 export interface LogEntry {
   ts: string;
   user: string;
+  /** Home Assistant user id of the person who asked (owner of the conversation). */
+  userId?: string;
   question: string;
   answer: string;
   subtype: string;
@@ -37,6 +39,15 @@ export class ConversationLog {
 
   private file(now: Date): string {
     return join(this.dataDir, 'log', `${dayKey(now, this.timeZone)}.jsonl`);
+  }
+
+  /**
+   * Files of today and yesterday, newest first. Going back in steps of 12 h, the first step out of today lands in
+   * yesterday, also on days with 23 or 25 hours (a plain `now − 24 h` misses yesterday there).
+   */
+  private recentFiles(now: Date): string[] {
+    const files = [0, 12, 24, 36].map((h) => this.file(new Date(now.getTime() - h * 3600 * 1000)));
+    return [...new Set(files)].slice(0, 2);
   }
 
   async append(entry: LogEntry, now = new Date()): Promise<void> {
@@ -77,14 +88,22 @@ export class ConversationLog {
    * full again, which only overstates the spend). 0 if not found.
    */
   async lastSessionTotal(sessionId: string, now = new Date()): Promise<number> {
-    const yesterday = new Date(now.getTime() - 24 * 3600 * 1000);
-    for (const day of [now, yesterday]) {
-      const hits = (await this.read(this.file(day))).filter((e) => e.sessionId === sessionId);
+    for (const file of this.recentFiles(now)) {
+      const hits = (await this.read(file)).filter((e) => e.sessionId === sessionId);
       for (let i = hits.length - 1; i >= 0; i--) {
         const t = Number(hits[i].sessionTotalUsd);
         if (Number.isFinite(t) && t > 0) return t;
       }
     }
     return 0;
+  }
+
+  /** Home Assistant user id that started or continued a conversation, looked up today and yesterday. */
+  async sessionOwner(sessionId: string, now = new Date()): Promise<string | null> {
+    for (const file of this.recentFiles(now)) {
+      const hits = (await this.read(file)).filter((e) => e.sessionId === sessionId && e.userId);
+      if (hits.length) return hits[hits.length - 1].userId!;
+    }
+    return null;
   }
 }

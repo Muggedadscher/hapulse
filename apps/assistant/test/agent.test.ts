@@ -18,6 +18,11 @@ async function cfg(over: Partial<Config> = {}): Promise<Config> {
     dailyBudgetUsd: 10,
     maxTurns: 40,
     timeZone: 'Europe/Berlin',
+    haUrl: 'http://192.0.2.10:8123',
+    listenHost: '127.0.0.1',
+    port: 8787,
+    allowedPeers: ['127.0.0.1'],
+    maxQuestionChars: 4000,
     ...over,
   };
 }
