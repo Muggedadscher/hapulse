@@ -17,7 +17,7 @@ Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA b
 | MCP-Server | nur `ha` (ha-mcp), `strictMcpConfig`, keine Einstellungsdateien (`settingSources: []`). Adresse mit der Endung `/readonly`: ha-mcp bietet dort selbst nur lesende Werkzeuge an |
 | Lesende HA-Werkzeuge | `READ_TOOLS` in `src/tools.ts`, ohne Rückfrage erlaubt |
 | Schreibende und heikle HA-Werkzeuge | `BLOCKED_TOOLS`: aus dem Kontext entfernt (`disallowedTools`) |
-| Alles andere (z. B. ein neues ha-mcp-Werkzeug) | `permissionMode: 'dontAsk'` lehnt ab (`canUseTool`/`decide` nur als Rückfall, falls der Modus je geändert wird) |
+| Alles andere (z. B. ein neues ha-mcp-Werkzeug) | `permissionMode: 'dontAsk'` lehnt ab. `decide()` in `tools.ts` ist für Etappe 3 (Freigabe-Knopf) vorbereitet |
 | Text der Frage | `verbatimPrompts`: kein `@pfad` (sonst hängt das SDK Dateiinhalte an die Frage, z. B. die env-Datei), keine Slash-Befehle |
 | Startprüfung (`checkInit`) | Schlüssel muss aus `ANTHROPIC_API_KEY` kommen (nie ein Abo-Login), Modus `dontAsk`, `ha` verbunden, kein fremdes Werkzeug geladen, sonst Abbruch vor der ersten Antwort |
 | Kosten | je Frage `ASSISTANT_MAX_BUDGET_USD`, je Tag `ASSISTANT_DAILY_BUDGET_USD` (Summe aus dem Protokoll plus laufende Fragen). Das SDK stoppt erst, wenn die Grenze überschritten ist: eine Frage kann um einen Schritt darüber gehen. Folgefragen zählen nur ihren Anteil; eine Frage ohne Ergebnis (Abbruch, Fehler) zählt mit ihrem ganzen Budget. |
