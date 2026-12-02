@@ -57,6 +57,9 @@ App-Build und UI-Tests auf iPhone 17 Pro und iPad Pro 13" (iOS 26.5). Die Bildsc
   nachgezogen oder mit seiner Etappe als offen eingetragen. Abweichungen nur, wenn die App es besser macht, und im PR genannt.
 - Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.
   Ein Sheet trägt `hpFeedback()` selbst, weil es sein Fenster verdeckt.
+- Favoriten, Sprache und (ohne globale Verwaltung) Akzent speichert `HomeSession.updateUser` dort, wo das Web sie hält:
+  mit Verwaltung in `hapulse:user-settings`, sonst im Snapshot `hapulse:settings`. Unbekannte Felder bleiben erhalten;
+  geschrieben wird erst, wenn alle drei Dokumente gelesen sind. `hapulse:global` liest die App nur.
 - Seiten, ihre Reihenfolge und „Mehr“ kommen aus `Navigation.layout` (Einstellungen `navOrder`, `hiddenNav`).
 - Gebaut und getestet wird mit dem neuesten Xcode und iOS (27); die App läuft ab iOS 26.
 - Keine Zugangsdaten im Repo (Tokens landen später im Schlüsselbund).

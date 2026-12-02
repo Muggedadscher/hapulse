@@ -100,10 +100,14 @@ final class AppModel {
     var accentHue: Double? {
         didSet { UserDefaults.standard.set(accentHue, forKey: "hp.accentHue") }
     }
-    /// Favourites of this run (stand-in; the web keeps them in the user settings, they follow with the overview).
-    var favorites: Set<String> = []
+    /// Start options that fix language or accent (screenshots, tests): the settings from Home Assistant do not
+    /// replace them.
+    private let fixedLanguage: Bool
+    private let fixedAccent: Bool
 
     init(options: LaunchOptions) {
+        fixedLanguage = options.localeGiven
+        fixedAccent = options.accentHue != nil
         let storedAppearance = UserDefaults.standard.string(forKey: "hp.appearance").flatMap(AppearanceMode.init(rawValue:)) ?? .auto
         appearance = options.scheme.map { $0 == .dark ? .dark : .light } ?? storedAppearance
         // screenshot scenes (-hp-scene) use only the start options, so stored settings never change the pictures
@@ -123,7 +127,10 @@ final class AppModel {
         I18n.resolveLanguage(pref: pref, haLanguage: nil, deviceLanguages: Locale.preferredLanguages)
     }
 
-    func toggleFavorite(_ id: String) {
-        if favorites.contains(id) { favorites.remove(id) } else { favorites.insert(id) }
+    /// Takes language and accent from the settings Home Assistant holds (the user's own language, the accent of
+    /// the admin or of the user's snapshot). What is stored on the device is only the start value until then.
+    func adopt(_ settings: SettingsState) {
+        if !fixedLanguage, languagePref != settings.language { languagePref = settings.language }
+        if !fixedAccent, accentHue != settings.accentHue { accentHue = settings.accentHue }
     }
 }

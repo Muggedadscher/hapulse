@@ -228,11 +228,94 @@ public final class HomeSession {
     private func receive(_ item: Incoming) {
         switch item {
         case .entities(let ev): applyEntities(ev)
-        case .global(let v): applyGlobal(v)
-        case .user(let v): applyUser(v)
-        case .snapshot(let v): applySnapshot(v)
+        case .global(let v):
+            known.insert(Self.globalKey)
+            applyGlobal(v)
+        case .user(let v):
+            known.insert(Self.userKey)
+            applyUser(v)
+        case .snapshot(let v):
+            known.insert(Self.snapshotKey)
+            applySnapshot(v)
         }
     }
+
+    // MARK: writing the user's own settings
+
+    /// The documents Home Assistant has answered for (a value or "nothing stored"). Nothing is written before all
+    /// three are known: a write on top of an unread document would replace it with defaults.
+    private var known: Set<String> = []
+    private var writeChain: Task<Void, Never>?
+
+    /// true once favourites, language and accent can be saved.
+    public var canSaveSettings: Bool { known.count == 3 }
+
+    /// Whether the accent may be changed here: not while an admin manages the settings (the app reads
+    /// `hapulse:global` only, writing it follows with the edit stage).
+    public var canChangeAccent: Bool { canSaveSettings && !managed }
+
+    /// What the user changes in the app. A field left nil stays as it is.
+    public struct UserChange: Sendable {
+        public var language: String?
+        public var favorites: [String]?
+        /// Only without global management; `.some(nil)` = back to the default accent.
+        public var accentHue: Double??
+
+        public init(language: String? = nil, favorites: [String]? = nil, accentHue: Double?? = nil) {
+            self.language = language
+            self.favorites = favorites
+            self.accentHue = accentHue
+        }
+    }
+
+    /// Saves a change of the user's own settings where the web keeps them: with global management in
+    /// `hapulse:user-settings` (fields the app does not know stay), otherwise in the full snapshot
+    /// `hapulse:settings`. The change shows at once; false = not saved (documents not read yet).
+    @discardableResult
+    public func updateUser(_ change: UserChange) -> Bool {
+        guard canSaveSettings else {
+            log.error("settings not saved: Home Assistant's documents are not read yet")
+            return false
+        }
+        let key: String
+        let doc: JSONObject
+        if let globalDoc {
+            var d = userDoc ?? SettingsWrite.seedUser(defaults: globalDoc["userDefaults"]?.object, legacy: snapshot,
+                                                      own: SettingsRules.extractUser(settings.raw))
+            SettingsWrite.apply(change, toUser: &d)
+            userDoc = d
+            (key, doc) = (Self.userKey, d)
+        } else {
+            var d = snapshot ?? SettingsWrite.exportable(settings.raw)
+            SettingsWrite.apply(change, toSnapshot: &d)
+            snapshot = d
+            (key, doc) = (Self.snapshotKey, d)
+        }
+        recompute()
+        // one after the other, so a later change is never overtaken by an earlier one
+        let previous = writeChain
+        let client = self.client
+        writeChain = Task { [weak self] in
+            await previous?.value
+            do {
+                _ = try await client.command(["type": "frontend/set_user_data", "key": .string(key), "value": .object(doc)])
+            } catch {
+                self?.log.error("saving \(key) failed: \(error)")
+                self?.notify("toast.notConnected")
+            }
+        }
+        return true
+    }
+
+    /// Adds or removes a favourite.
+    public func toggleFavorite(_ id: String) {
+        var f = settings.favorites
+        if let i = f.firstIndex(of: id) { f.remove(at: i) } else { f.append(id) }
+        updateUser(UserChange(favorites: f))
+    }
+
+    /// Waits until every pending settings write has reached Home Assistant (tests).
+    public func flushSettings() async { await writeChain?.value }
 
     /// `auth/current_user` after every connect, retried while connected: without it an admin would lose the tokens
     /// that only admins keep. Runs on its own so the status reader is never blocked.

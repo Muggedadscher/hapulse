@@ -30,7 +30,7 @@ struct SettingsPage: View {
                     Text(l.t("settings.appearance.accent.label")).hpText(.body).foregroundStyle(.glas(.label))
                     Circle().fill(.accentPart(.accent)).frame(width: 12, height: 12).accessibilityHidden(true)
                     Spacer()
-                    if model.accentHue != nil {
+                    if model.accentHue != nil, session.canChangeAccent {
                         Button(l.t("settings.appearance.accent.reset")) { model.accentHue = nil }
                             .hpText(.subhead)
                             .foregroundStyle(.accentPart(.accentInk))
@@ -39,10 +39,23 @@ struct SettingsPage: View {
                 }
                 HPHueSlider(hue: Binding(get: { model.accentHue ?? 35 }, set: { model.accentHue = $0 }),
                             label: l.t("settings.appearance.accent.hueAria"))
+                    .disabled(!session.canChangeAccent)
+                    .opacity(session.canChangeAccent ? 1 : 0.5)
+                if session.managed {
+                    // the accent is the admin's while the settings are managed for everybody
+                    Text(l.t("globalSettings.managedHint")).hpText(.footnote).foregroundStyle(.glas(.label2))
+                        .padding(.bottom, 4)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            // the slider moves freely; the accent is saved once it rests (the web waits 750 ms too)
+            .task(id: model.accentHue) {
+                guard session.canChangeAccent, model.accentHue != session.settings.accentHue else { return }
+                try? await Task.sleep(for: .milliseconds(750))
+                if !Task.isCancelled { session.updateUser(.init(accentHue: .some(model.accentHue))) }
+            }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(l.t("settings.language.label")).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
@@ -94,6 +107,7 @@ struct SettingsPage: View {
         let chosen = model.languagePref == value
         return Button {
             model.languagePref = value
+            session.updateUser(.init(language: value))
         } label: {
             HPListRow(title) {
                 if chosen {
