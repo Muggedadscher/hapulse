@@ -2,13 +2,13 @@
 // its address may connect. Every request carries the Home Assistant access token of the person who is signed in to
 // HAPulse (`Authorization: Bearer …`); Home Assistant itself says who that is.
 //
-//   GET  /assistant/api/status  → { user, model, budget }
+//   GET  /assistant/api/status  → { user, model, budget, busy, last? }
 //   POST /assistant/api/ask     { question, sessionId? } → text/event-stream with the events of `AgentEvent`
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AgentEvent, AskInput } from './agent.js';
 import type { Config } from './config.js';
-import type { HaUser, ValidateToken } from './haAuth.js';
+import { LoginRateLimited, type HaUser, type ValidateToken } from './haAuth.js';
 
 export interface AssistantLike {
   ask(input: AskInput): AsyncGenerator<AgentEvent>;
@@ -24,6 +24,7 @@ export interface ServerDeps {
   log?: (line: string) => void;
   /** Interval of the SSE heartbeat in ms (tests make it short). */
   heartbeatMs?: number;
+  now?: () => number;
 }
 
 export const API_PREFIX = '/assistant/api/';
@@ -75,8 +76,10 @@ function readBody(req: IncomingMessage, max: number): Promise<string> {
     req.on('data', (c: Buffer) => {
       size += c.length;
       if (size > max) {
+        // answer 413 and close the connection after it (Connection: close); the rest of the body is not read
+        req.removeAllListeners('data');
+        req.pause();
         reject(new HttpError(413, 'Die Anfrage ist zu groß.'));
-        req.destroy();
         return;
       }
       chunks.push(c);
@@ -104,17 +107,29 @@ function publicEvent(ev: AgentEvent): Record<string, unknown> | null {
     case 'warning':
       return null;
     case 'done':
-      return {
-        ok: ev.ok,
-        subtype: ev.subtype,
-        answer: ev.answer,
-        costUsd: ev.costUsd,
-        turns: ev.turns,
-        sessionId: ev.sessionId,
-        ...(ev.error ? { error: ev.error } : {}),
-      };
+      return doneView(ev);
   }
 }
+
+type Done = Extract<AgentEvent, { type: 'done' }>;
+
+/** Subtypes whose error text is our own and fit for the browser; anything else (exception text) stays internal. */
+const OWN_ERRORS = new Set(['daily_budget', 'error_max_budget_usd', 'error_max_turns', 'setup_check', 'aborted']);
+
+function doneView(ev: Done): Record<string, unknown> {
+  return {
+    ok: ev.ok,
+    subtype: ev.subtype,
+    answer: ev.answer,
+    costUsd: ev.costUsd,
+    turns: ev.turns,
+    sessionId: ev.sessionId,
+    ...(ev.error ? { error: OWN_ERRORS.has(ev.subtype) ? ev.error : 'Interner Fehler.' } : {}),
+  };
+}
+
+/** How long the last answer of a person is kept for a browser that lost the stream (reload, phone in the background). */
+export const LAST_TTL_MS = 30 * 60_000;
 
 export interface ChatServer {
   handle(req: IncomingMessage, res: ServerResponse): void;
@@ -127,8 +142,11 @@ export function createChatServer(deps: ServerDeps): ChatServer {
   const log = deps.log ?? (() => {});
   const heartbeatMs = deps.heartbeatMs ?? 15_000;
   const peers = new Set(deps.cfg.allowedPeers);
-  /** User ids with a running question, and their abort handles. */
+  /** User ids with a running question, and their abort handles (used only on shutdown). */
   const busy = new Map<string, AbortController>();
+  /** Last finished question per user, for a browser that lost the stream. */
+  const last = new Map<string, { question: string; at: number; done: Done }>();
+  const now = deps.now ?? Date.now;
 
   async function authenticate(req: IncomingMessage): Promise<HaUser> {
     const token = bearer(req);
@@ -137,6 +155,10 @@ export function createChatServer(deps: ServerDeps): ChatServer {
     try {
       user = await deps.validate(token);
     } catch (e) {
+      if (e instanceof LoginRateLimited) {
+        log('login checks paused: too many rejected tokens');
+        throw new HttpError(429, 'Zu viele fehlgeschlagene Anmeldungen. Bitte in einer Minute nochmal.');
+      }
       log(`login check failed: ${(e as Error)?.message ?? e}`);
       throw new HttpError(503, 'Home Assistant ist gerade nicht erreichbar.');
     }
@@ -147,11 +169,15 @@ export function createChatServer(deps: ServerDeps): ChatServer {
   async function status(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const user = await authenticate(req);
     const budget = await deps.assistant.budget();
+    const l = last.get(user.id);
+    const recent = l && l.at > now() - LAST_TTL_MS ? l : null;
+    if (l && !recent) last.delete(user.id);
     sendJson(res, 200, {
       user: { name: user.name, isAdmin: user.isAdmin },
       model: deps.cfg.model,
       budget: { spentUsd: round(budget.spentUsd), dailyUsd: budget.dailyUsd },
       busy: busy.has(user.id),
+      ...(recent ? { last: { question: recent.question, at: new Date(recent.at).toISOString(), ...doneView(recent.done) } } : {}),
     });
   }
 
@@ -183,12 +209,11 @@ export function createChatServer(deps: ServerDeps): ChatServer {
     if (busy.has(user.id)) throw new HttpError(429, 'Es läuft schon eine Frage. Bitte warten, bis sie beantwortet ist.');
     if (busy.size >= MAX_RUNNING) throw new HttpError(429, 'Gerade fragen zu viele gleichzeitig. Bitte gleich nochmal.');
 
+    // A browser that goes away does NOT stop the question: an aborted question has no measured cost and counts with
+    // its whole budget, so closing streams on purpose could use up the day. It runs on (one per person), and the
+    // answer waits in `status.last`.
     const abort = new AbortController();
     busy.set(user.id, abort);
-    const onClose = () => {
-      if (!res.writableEnded) abort.abort();
-    };
-    res.on('close', onClose);
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-store',
@@ -208,6 +233,7 @@ export function createChatServer(deps: ServerDeps): ChatServer {
       for await (const ev of deps.assistant.ask({ question, user: user.name, userId: user.id, resume, signal: abort.signal })) {
         if (ev.type === 'warning') log(`warning: ${ev.message}`);
         if (ev.type === 'done') {
+          last.set(user.id, { question, at: now(), done: ev });
           log(
             `done user=${user.id} ok=${ev.ok} subtype=${ev.subtype} turns=${ev.turns} cost=${ev.costUsd.toFixed(4)} ms=${Date.now() - t0}`,
           );
@@ -221,7 +247,6 @@ export function createChatServer(deps: ServerDeps): ChatServer {
     } finally {
       clearInterval(heartbeat);
       busy.delete(user.id);
-      res.off('close', onClose);
       if (!res.writableEnded) res.end();
     }
   }

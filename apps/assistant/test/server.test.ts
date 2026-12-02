@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AgentEvent, AskInput } from '../src/agent.js';
-import type { HaUser } from '../src/haAuth.js';
+import { LoginRateLimited, type HaUser } from '../src/haAuth.js';
 import { MAX_BODY, createChatServer, peerAddress, type AssistantLike, type ServerDeps } from '../src/server.js';
 
 const PAPA: HaUser = { id: 'u-papa', name: 'Papa', isAdmin: false };
@@ -170,6 +170,26 @@ describe('chat server', () => {
     expect(assistant.asked).toHaveLength(0);
   });
 
+  it('answers 413 also for a chunked body without a length', async () => {
+    const { base, assistant } = await start();
+    const chunk = new TextEncoder().encode('x'.repeat(4096));
+    let n = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        if (n++ < 8) c.enqueue(chunk);
+        else c.close();
+      },
+    });
+    const r = await fetch(`${base}/assistant/api/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok-papa' },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+    expect(r.status).toBe(413);
+    expect(assistant.asked).toHaveLength(0);
+  });
+
   it('continues only the asker’s own conversation', async () => {
     const assistant = fakeAssistant();
     assistant.owners.set(SID, 'u-jannick');
@@ -221,23 +241,86 @@ describe('chat server', () => {
     expect(chat.running()).toBe(0);
   });
 
-  it('aborts the question when the browser goes away', async () => {
+  it('keeps answering when the browser goes away, and hands the answer over in status', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
     let signal: AbortSignal | undefined;
     const assistant = fakeAssistant(async function* (input) {
       signal = input.signal;
       yield { type: 'text', text: 'start' };
-      await new Promise<void>((r) => input.signal!.addEventListener('abort', () => r(), { once: true }));
-      yield { type: 'done', ok: false, subtype: 'aborted', answer: '', costUsd: 0.2, turns: 0, sessionId: SID, error: 'Abgebrochen.' };
+      await gate;
+      yield { type: 'done', ok: true, subtype: 'success', answer: 'Der Akku ist voll.', costUsd: 0.04, turns: 2, sessionId: SID };
     });
-    const { base, chat } = await start({}, assistant);
-    const r = await ask(base, { question: 'lang' }, 'tok-papa', {});
+    let t = 1_000_000;
+    const { base, chat } = await start({ now: () => t }, assistant);
+    const r = await ask(base, { question: 'Akku?' });
     const reader = r.body!.getReader();
     await reader.read();
     await reader.cancel();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(signal?.aborted).toBe(false);
+    expect(chat.running()).toBe(1);
+    const busy = await (await fetch(`${base}/assistant/api/status`, { headers: { Authorization: 'Bearer tok-papa' } })).json();
+    expect(busy.busy).toBe(true);
+    expect(busy.last).toBeUndefined();
+    release();
     for (let i = 0; i < 50 && chat.running() > 0; i++) await new Promise((r) => setTimeout(r, 10));
-    expect(signal?.aborted).toBe(true);
-    expect(chat.running()).toBe(0);
-    expect(lines.some((l) => l.includes('subtype=aborted'))).toBe(true);
+    const status = async (token: string) =>
+      (await fetch(`${base}/assistant/api/status`, { headers: { Authorization: `Bearer ${token}` } })).json();
+    const after = await status('tok-papa');
+    expect(after.busy).toBe(false);
+    expect(after.last).toMatchObject({ question: 'Akku?', ok: true, answer: 'Der Akku ist voll.', sessionId: SID });
+    // only for the person who asked, and only for 30 minutes
+    expect((await status('tok-jannick')).last).toBeUndefined();
+    t += 31 * 60_000;
+    expect((await status('tok-papa')).last).toBeUndefined();
+  });
+
+  it('limits questions over all people', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const assistant = fakeAssistant(async function* () {
+      yield { type: 'text', text: '…' };
+      await gate;
+      yield { type: 'done', ok: true, subtype: 'success', answer: 'ok', costUsd: 0, turns: 1, sessionId: SID };
+    });
+    const many: Record<string, HaUser> = {};
+    for (let i = 0; i < 6; i++) many[`tok-${i}`] = { id: `u${i}`, name: `P${i}`, isAdmin: false };
+    const { base } = await start({ validate: async (t) => many[t] ?? null }, assistant);
+    const res = [];
+    for (let i = 0; i < 4; i++) res.push(await ask(base, { question: 'x' }, `tok-${i}`));
+    expect(res.map((r) => r.status)).toEqual([200, 200, 200, 200]);
+    expect((await ask(base, { question: 'x' }, 'tok-4')).status).toBe(429);
+    release();
+    await Promise.all(res.map((r) => r.text()));
+    expect((await ask(base, { question: 'x' }, 'tok-5')).status).toBe(200);
+  });
+
+  it('answers 429 while login checks are paused', async () => {
+    const { base } = await start({
+      validate: async () => {
+        throw new LoginRateLimited();
+      },
+    });
+    const r = await fetch(`${base}/assistant/api/status`, { headers: { Authorization: 'Bearer x' } });
+    expect(r.status).toBe(429);
+  });
+
+  it('keeps internal error texts out of the browser', async () => {
+    const assistant = fakeAssistant(async function* () {
+      yield { type: 'done', ok: false, subtype: 'exception', answer: '', costUsd: 3, turns: 0, sessionId: SID, error: 'spawn /opt/x ENOENT' };
+    });
+    const { base } = await start({}, assistant);
+    const events = parseSse(await (await ask(base, { question: 'x' })).text());
+    expect(events.at(-1)?.data).toMatchObject({ subtype: 'exception', error: 'Interner Fehler.' });
+    const budget = fakeAssistant(async function* () {
+      yield { type: 'done', ok: false, subtype: 'daily_budget', answer: '', costUsd: 0, turns: 0, sessionId: '', error: 'Das Tagesbudget ist aufgebraucht.' };
+    });
+    await new Promise((r) => server!.close(r));
+    server = null;
+    const s2 = await start({}, budget);
+    const e2 = parseSse(await (await ask(s2.base, { question: 'x' })).text());
+    expect(e2.at(-1)?.data).toMatchObject({ error: 'Das Tagesbudget ist aufgebraucht.' });
   });
 
   it('abortAll stops running questions', async () => {

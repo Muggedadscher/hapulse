@@ -52,23 +52,58 @@ export function fetchCurrentUser(haUrl: string, token: string, timeoutMs = 5000)
   });
 }
 
+/** Too many rejected tokens in a short time: the check is not even tried. */
+export class LoginRateLimited extends Error {
+  constructor() {
+    super('too many rejected logins');
+  }
+}
+
+/** Home Assistant access tokens (also long-lived ones) are JWTs. Anything else is refused without asking HA. */
+const JWT_RE = /^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$/;
+
+export interface ValidatorOptions {
+  /** How long an accepted token is believed without asking HA again. */
+  ttlMs?: number;
+  /** How long a rejected token is refused without asking HA again. */
+  rejectTtlMs?: number;
+  /** Rejections by HA per minute before all checks pause until the minute is over. */
+  maxRejectsPerMinute?: number;
+  now?: () => number;
+}
+
 /**
- * Wraps a check with a short cache keyed by a hash of the token (the token itself is never kept), so a conversation
- * does not open a WebSocket to HA for every question. Only accepted tokens are cached.
+ * Wraps a check with a cache keyed by a hash of the token (the token itself is never kept), so a conversation does
+ * not open a WebSocket to HA for every question.
+ *
+ * Every token HA rejects counts there as a failed login (log, notification, and with `ip_ban_enabled` a ban of the
+ * assistant's address, which would lock out the whole family). So rejected tokens are remembered too, malformed ones
+ * never reach HA, and after `maxRejectsPerMinute` rejections no new token is checked until the minute is over.
  */
-export function cachedValidator(check: ValidateToken, ttlMs = 60_000, now: () => number = Date.now): ValidateToken {
-  const cache = new Map<string, { user: HaUser; until: number }>();
+export function cachedValidator(check: ValidateToken, opts: ValidatorOptions = {}): ValidateToken {
+  const ttlMs = opts.ttlMs ?? 60_000;
+  const rejectTtlMs = opts.rejectTtlMs ?? 10 * 60_000;
+  const maxRejects = opts.maxRejectsPerMinute ?? 5;
+  const now = opts.now ?? Date.now;
+  const cache = new Map<string, { user: HaUser | null; until: number }>();
+  let rejects: number[] = [];
   return async (token) => {
+    if (!JWT_RE.test(token)) return null;
     const key = createHash('sha256').update(token).digest('hex');
-    const hit = cache.get(key);
     const t = now();
+    const hit = cache.get(key);
     if (hit && hit.until > t) return hit.user;
-    if (cache.size > 500) {
+    if (cache.size > 1000) {
       for (const [k, v] of cache) if (v.until <= t) cache.delete(k);
     }
+    rejects = rejects.filter((r) => r > t - 60_000);
+    if (rejects.length >= maxRejects) throw new LoginRateLimited();
     const user = await check(token);
     if (user) cache.set(key, { user, until: t + ttlMs });
-    else cache.delete(key);
+    else {
+      rejects.push(t);
+      cache.set(key, { user: null, until: t + rejectTtlMs });
+    }
     return user;
   };
 }

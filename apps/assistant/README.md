@@ -27,19 +27,25 @@ Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA b
 Jede Person, die in HAPulse bei Home Assistant angemeldet ist. HAPulse schickt mit jeder Anfrage das Zugriffstoken
 dieser Anmeldung (`Authorization: Bearer …`); der Dienst fragt Home Assistant über dessen WebSocket
 (`auth`, `auth/current_user`), wer das ist (`src/haAuth.ts`). Angenommene Tokens merkt er sich 60 s, nur als
-SHA-256-Wert. Ein Gespräch fortsetzen darf nur, wer es begonnen hat (Benutzer-ID im Protokoll). Je Person läuft eine
-Frage zur Zeit, insgesamt höchstens vier.
+SHA-256-Wert. Jedes abgelehnte Token zählt in Home Assistant als fehlgeschlagene Anmeldung (mit `ip_ban_enabled`
+würde die Adresse des Assistenten gesperrt und damit die ganze Familie): Tokens, die keine JWT sind, gehen gar nicht
+erst an HA, abgelehnte merkt sich der Dienst 10 min, und nach 5 Ablehnungen in einer Minute prüft er bis zum Ende der
+Minute keine neuen (429). Ein Gespräch fortsetzen darf nur, wer es begonnen hat (Benutzer-ID im Protokoll). Je Person
+läuft eine Frage zur Zeit, insgesamt höchstens vier.
 
 Zusätzlich nimmt der Dienst nur Verbindungen von den Adressen in `ASSISTANT_ALLOWED_PEERS` an (das nginx von HAPulse).
 Das Token geht nie in den Claude-Prozess, ins Protokoll oder ins Journal.
 
 | Anfrage | Antwort |
 |---|---|
-| `GET /assistant/api/status` | `{ user: {name, isAdmin}, model, budget: {spentUsd, dailyUsd}, busy }` |
+| `GET /assistant/api/status` | `{ user: {name, isAdmin}, model, budget: {spentUsd, dailyUsd}, busy, last? }`; `last` = letzte fertige Frage der Person mit `question`, `at` und den Feldern von `done` |
 | `POST /assistant/api/ask` mit JSON `{ question, sessionId? }` | `text/event-stream`: `event: tool` `{name}`, `text` `{text}`, `denied` `{name}`, zuletzt `done` `{ok, subtype, answer, costUsd, turns, sessionId, error?}`; alle 15 s ein Kommentar `: ping` |
-| Fehler | JSON `{ error }` mit 400 (Frage fehlt/zu lang), 401 (nicht angemeldet), 403 (fremdes Gespräch, fremde Adresse), 404 (Gespräch älter als gestern), 413, 415, 429 (läuft schon), 503 (Home Assistant nicht erreichbar) |
+| Fehler | JSON `{ error }` mit 400 (Frage fehlt/zu lang), 401 (nicht angemeldet), 403 (fremdes Gespräch, fremde Adresse), 404 (Gespräch älter als gestern), 413, 415, 429 (läuft schon, zu viele Fragen, Anmeldeprüfung pausiert), 503 (Home Assistant nicht erreichbar) |
 
-Bricht der Browser die Verbindung ab, bricht auch die Frage ab (sie zählt dann mit ihrem ganzen Budget).
+Bricht der Browser die Verbindung ab (neu laden, Handy im Hintergrund), läuft die Frage weiter: eine abgebrochene
+Frage hat keine gemessenen Kosten und zählt mit ihrem ganzen Budget, so ließe sich der Tag mit absichtlich
+abgebrochenen Fragen aufbrauchen. Die Antwort steht danach 30 min lang in `status.last` (nur für die fragende Person).
+Fehlertexte aus Ausnahmen gehen nicht an den Browser („Interner Fehler.“), nur ins Protokoll.
 
 ## Was der Dienst schützt
 
