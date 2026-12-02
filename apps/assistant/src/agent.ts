@@ -1,0 +1,320 @@
+// One question to Claude, answered with the read-only Home Assistant tools. Wraps the Agent SDK's `query()` and turns
+// its messages into a small event stream for the CLI (stage 1) and the chat window (stage 2).
+
+import type { Options, query as sdkQuery, SDKMessage } from '@anthropic-ai/claude-agent-sdk';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { agentEnv, type Config } from './config.js';
+import { ConversationLog } from './log.js';
+import { buildSystemPrompt, loadNotes, questionWithTime } from './prompt.js';
+import { BLOCKED_TOOLS, HA_SERVER, READ_TOOLS, allowedTools, disallowedTools, mcpName } from './tools.js';
+
+export type QueryFn = typeof sdkQuery;
+
+export type AgentEvent =
+  /** A piece of text, in order. Text before a tool call is a work note; the UI may drop it when `tool` follows. */
+  | { type: 'text'; text: string }
+  /** The model calls a Home Assistant tool (name without the `mcp__ha__` prefix). */
+  | { type: 'tool'; name: string }
+  /** A tool call was refused. */
+  | { type: 'denied'; name: string }
+  /** Something the operator should know, the question still runs. */
+  | { type: 'warning'; message: string }
+  /** Last event. `ok` false: `error` says why (budget, turns, setup check, exception). */
+  | {
+      type: 'done';
+      ok: boolean;
+      subtype: string;
+      answer: string;
+      costUsd: number;
+      turns: number;
+      sessionId: string;
+      error?: string;
+    };
+
+export interface AskInput {
+  question: string;
+  /** Display name of the Home Assistant user who asks (goes into the prompt and the log). */
+  user: string;
+  /** Session id of an earlier answer, to continue that conversation. */
+  resume?: string;
+  signal?: AbortSignal;
+}
+
+const HA_PREFIX = `mcp__${HA_SERVER}__`;
+const READ_SET = new Set<string>(READ_TOOLS.map(mcpName));
+const BLOCKED_SET = new Set<string>(BLOCKED_TOOLS.map(mcpName));
+
+/**
+ * Checks the `init` message: the key must come from ANTHROPIC_API_KEY (never a subscription login), the Home Assistant
+ * server must be connected, and no tool outside the Home Assistant server may be loaded. Returns an error text or null,
+ * plus warnings for Home Assistant tools that are on neither list (a newer ha-mcp).
+ */
+export function checkInit(msg: {
+  apiKeySource?: string;
+  permissionMode?: string;
+  tools?: string[];
+  mcp_servers?: { name: string; status: string }[];
+}): {
+  error: string | null;
+  warnings: string[];
+} {
+  if (msg.apiKeySource !== 'ANTHROPIC_API_KEY') {
+    return { error: `Schlüsselquelle ist "${msg.apiKeySource ?? 'unbekannt'}", erwartet ANTHROPIC_API_KEY`, warnings: [] };
+  }
+  if (msg.permissionMode !== 'dontAsk') {
+    return { error: `Rechte-Modus ist "${msg.permissionMode ?? 'unbekannt'}", erwartet dontAsk`, warnings: [] };
+  }
+  const ha = msg.mcp_servers?.find((s) => s.name === HA_SERVER);
+  if (!ha || ha.status !== 'connected') {
+    const why = ha?.status === 'pending' ? 'verbindet noch, bitte gleich nochmal fragen' : `Status ${ha?.status ?? 'fehlt'}`;
+    return { error: `Home Assistant nicht verbunden (${why})`, warnings: [] };
+  }
+  const tools = msg.tools ?? [];
+  const foreign = tools.filter((t) => !t.startsWith(HA_PREFIX));
+  if (foreign.length) return { error: `Unerwartete Werkzeuge geladen: ${foreign.join(', ')}`, warnings: [] };
+  const exposedBlocked = tools.filter((t) => BLOCKED_SET.has(t));
+  if (exposedBlocked.length) return { error: `Gesperrte Werkzeuge im Kontext: ${exposedBlocked.join(', ')}`, warnings: [] };
+  const unknown = tools.filter((t) => !READ_SET.has(t));
+  return { error: null, warnings: unknown.length ? [`Unbekannte Home-Assistant-Werkzeuge (werden abgelehnt): ${unknown.join(', ')}`] : [] };
+}
+
+/** SDK options of one question. Separate so the test can check the security-relevant parts. */
+export function buildOptions(cfg: Config, systemPrompt: string, budgetUsd: number, resume: string | undefined, abortController: AbortController): Options {
+  return {
+    model: cfg.model,
+    effort: cfg.effort,
+    systemPrompt,
+    // no built-in tools at all (no shell, files, web, subagents)
+    tools: [],
+    mcpServers: {
+      [HA_SERVER]: {
+        type: 'http',
+        url: cfg.haMcpUrl,
+        headers: { Authorization: `Bearer ${cfg.haMcpToken}` },
+        // all allowed tools in the prompt, nothing deferred behind a tool search we do not offer
+        alwaysLoad: true,
+      },
+    },
+    strictMcpConfig: true,
+    settingSources: [],
+    allowedTools: allowedTools(),
+    disallowedTools: disallowedTools(),
+    // anything not on the allow-list is refused without asking (checkInit insists on this mode). No canUseTool in
+    // stage 1: under dontAsk the SDK never calls it and warns on every run; stage 3 wires `decide()` for approvals.
+    permissionMode: 'dontAsk',
+    // the question is family text: no `@path` file mentions, no slash commands
+    verbatimPrompts: true,
+    includePartialMessages: true,
+    maxBudgetUsd: budgetUsd,
+    maxTurns: cfg.maxTurns,
+    resume,
+    persistSession: true,
+    cwd: join(cfg.dataDir, 'work'),
+    env: agentEnv(cfg),
+    abortController,
+  };
+}
+
+export class Assistant {
+  private readonly log: ConversationLog;
+  /** Budget of questions that are running right now, so parallel questions cannot overshoot the daily cap. */
+  private reserved = 0;
+  private systemPrompt: string | null = null;
+
+  constructor(
+    private readonly cfg: Config,
+    private readonly queryFn: QueryFn,
+    private readonly now: () => Date = () => new Date(),
+  ) {
+    this.log = new ConversationLog(cfg.dataDir, cfg.timeZone);
+  }
+
+  /** Reads the house notes once; call `reloadNotes()` after changing them. */
+  private async prompt(): Promise<string> {
+    if (this.systemPrompt === null) {
+      const notes = await loadNotes(this.cfg.notesDir);
+      this.systemPrompt = buildSystemPrompt(notes.text);
+    }
+    return this.systemPrompt;
+  }
+
+  reloadNotes(): void {
+    this.systemPrompt = null;
+  }
+
+  async *ask(input: AskInput): AsyncGenerator<AgentEvent> {
+    const started = this.now();
+    const spent = await this.log.spentToday(started);
+    // compute and reserve in one synchronous step, so parallel questions see each other's reservation
+    const left = this.cfg.dailyBudgetUsd - spent - this.reserved;
+    const budget = Math.min(this.cfg.maxBudgetUsd, left);
+    const tools: string[] = [];
+    const denied: string[] = [];
+    const deny = (name: string) => {
+      if (!denied.includes(name)) denied.push(name);
+    };
+    let answer = '';
+    /** Text since the last tool call: the actual answer, without the model's work notes in between. */
+    let finalText = '';
+
+    const finish = async (ev: Done, sessionTotalUsd: number, costEstimated = false): Promise<Done> => {
+      await this.log.append(
+        {
+          ts: started.toISOString(),
+          user: input.user,
+          question: input.question,
+          answer: ev.answer,
+          subtype: ev.subtype,
+          costUsd: ev.costUsd,
+          sessionTotalUsd,
+          ...(costEstimated ? { costEstimated } : {}),
+          turns: ev.turns,
+          sessionId: ev.sessionId,
+          tools,
+          denied,
+          ...(ev.error ? { error: ev.error } : {}),
+        },
+        started,
+      );
+      return ev;
+    };
+
+    if (budget < 0.01) {
+      yield await finish(
+        {
+          type: 'done',
+          ok: false,
+          subtype: 'daily_budget',
+          answer: '',
+          costUsd: 0,
+          turns: 0,
+          sessionId: input.resume ?? '',
+          error: 'Das Tagesbudget ist aufgebraucht. Morgen geht es wieder.',
+        },
+        0,
+      );
+      return;
+    }
+
+    this.reserved += budget;
+    const abort = new AbortController();
+    const onAbort = () => abort.abort();
+    input.signal?.addEventListener('abort', onAbort, { once: true });
+    let result: Done | null = null;
+    let sessionTotal = 0;
+    let costEstimated = false;
+    let sessionId = input.resume ?? '';
+    let q: ReturnType<QueryFn> | null = null;
+    try {
+      // what this conversation had cost before, so a follow-up logs only its own share
+      const before = input.resume ? await this.log.lastSessionTotal(input.resume, started) : 0;
+      await mkdir(join(this.cfg.dataDir, 'work'), { recursive: true, mode: 0o700 });
+      q = this.queryFn({
+        prompt: questionWithTime(input.question, input.user, started, this.cfg.timeZone),
+        options: buildOptions(this.cfg, await this.prompt(), budget, input.resume, abort),
+      });
+      for await (const msg of q as AsyncIterable<SDKMessage>) {
+        if ('session_id' in msg && typeof msg.session_id === 'string' && msg.session_id) sessionId = msg.session_id;
+        if (msg.type === 'system' && msg.subtype === 'init') {
+          const check = checkInit(msg);
+          for (const w of check.warnings) yield { type: 'warning', message: w };
+          if (check.error) {
+            abort.abort();
+            result = { type: 'done', ok: false, subtype: 'setup_check', answer: '', costUsd: 0, turns: 0, sessionId, error: check.error };
+            break;
+          }
+        } else if (msg.type === 'system' && msg.subtype === 'permission_denied') {
+          const name = msg.tool_name.replace(HA_PREFIX, '');
+          if (!denied.includes(name)) yield { type: 'denied', name };
+          deny(name);
+        } else if (msg.type === 'stream_event' && msg.parent_tool_use_id === null) {
+          const ev = msg.event;
+          if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
+            answer += ev.delta.text;
+            finalText += ev.delta.text;
+            yield { type: 'text', text: ev.delta.text };
+          } else if (ev.type === 'content_block_start' && ev.content_block.type === 'tool_use') {
+            finalText = '';
+          } else if (ev.type === 'content_block_start' && ev.content_block.type === 'text' && answer && !answer.endsWith('\n')) {
+            // a new text block: keep the parts apart
+            answer += '\n\n';
+            if (finalText) finalText += '\n\n';
+            yield { type: 'text', text: '\n\n' };
+          }
+        } else if (msg.type === 'assistant') {
+          for (const block of msg.message.content) {
+            if (block.type === 'tool_use') {
+              const name = block.name.replace(HA_PREFIX, '');
+              tools.push(name);
+              yield { type: 'tool', name };
+            }
+          }
+        } else if (msg.type === 'result') {
+          for (const d of msg.permission_denials ?? []) deny(d.tool_name.replace(HA_PREFIX, ''));
+          const ok = msg.subtype === 'success' && !msg.is_error;
+          const resultText = msg.subtype === 'success' ? msg.result : '';
+          // total_cost_usd of a resumed session includes the earlier turns
+          sessionTotal = msg.total_cost_usd;
+          result = {
+            type: 'done',
+            ok,
+            subtype: msg.subtype,
+            // the text after the last tool call; the result text as fallback (it holds only the last block)
+            answer: finalText.trim() || (ok ? resultText : ''),
+            costUsd: Math.max(0, msg.total_cost_usd - before),
+            turns: msg.num_turns,
+            sessionId: msg.session_id || sessionId,
+            ...(ok ? {} : { error: resultError(msg.subtype, 'errors' in msg ? msg.errors : resultText ? [resultText] : []) }),
+          };
+          break;
+        }
+      }
+    } catch (e) {
+      // after a cap the SDK may throw once more; the result we already have counts
+      if (!result) {
+        const aborted = abort.signal.aborted;
+        // tokens may have been spent without a result: count the whole reservation, never 0
+        costEstimated = q !== null;
+        result = {
+          type: 'done',
+          ok: false,
+          subtype: aborted ? 'aborted' : 'exception',
+          answer: answer.trim(),
+          costUsd: q !== null ? budget : 0,
+          turns: 0,
+          sessionId,
+          error: aborted ? 'Abgebrochen.' : String((e as Error)?.message ?? e),
+        };
+      }
+    } finally {
+      input.signal?.removeEventListener('abort', onAbort);
+      try {
+        q?.close();
+      } catch {}
+    }
+    try {
+      yield await finish(
+        result ?? { type: 'done', ok: false, subtype: 'no_result', answer, costUsd: 0, turns: 0, sessionId, error: 'Keine Antwort erhalten.' },
+        sessionTotal,
+        costEstimated,
+      );
+    } finally {
+      // released only after the cost is in the log, so no question in between sees neither
+      this.reserved -= budget;
+    }
+  }
+}
+
+type Done = Extract<AgentEvent, { type: 'done' }>;
+
+function resultError(subtype: string, errors: string[]): string {
+  switch (subtype) {
+    case 'error_max_budget_usd':
+      return 'Die Kostengrenze für diese Frage ist erreicht. Bitte die Frage enger stellen.';
+    case 'error_max_turns':
+      return 'Zu viele Schritte für eine Frage. Bitte die Frage enger stellen.';
+    default:
+      return errors.join('; ') || `Fehler (${subtype}).`;
+  }
+}

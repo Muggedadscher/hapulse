@@ -267,6 +267,13 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   die die App nachbaut (Zahlen, Texte, `glasTokens.ts`, …), lässt den Generator laufen. CI `.github/workflows/ios.yml`
   (Linux + macOS, Bildschirmfotos als Artefakt). Details `apps/ios/README.md`.
 
+- **Haus-Assistent** (`apps/assistant`, seit 02.12.2026, Etappe 1 von 4: nur lesen, nur Kommandozeile): Dienst mit dem
+  Claude Agent SDK (API-Schlüssel, nie ein Abo-Login), Home Assistant nur über ha-mcp mit einem eigenen HA-Benutzer.
+  Eigenes npm-Paket außerhalb der Workspaces, eigener CI-Job `assistant`. Keine eingebauten Werkzeuge; welche
+  HA-Werkzeuge erlaubt oder gesperrt sind, steht allein in `apps/assistant/src/tools.ts` (neue ha-mcp-Werkzeuge
+  werden abgelehnt, bis sie dort eingeordnet sind). Kosten je Frage und je Tag begrenzt. Sicherheitsmodell, Aufbau und
+  Einrichtung: `apps/assistant/README.md`.
+
 ## Optionales Folge-Feature — HA-Kameras live
 
 `docs/NVR-NATIVE-PLAN.md` beschreibt einen **anderen**, noch nicht gebauten
