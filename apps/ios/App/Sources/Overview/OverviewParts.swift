@@ -211,10 +211,10 @@ struct HintsCard: View {
     private func act(_ h: Hints.Hint) {
         switch h.kind {
         case .cameraNotRecording:
-            nav.open(.nvr, compact: sizeClass == .compact)
+            nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
         case .heatingMissing:
             guard let room = h.room else { return }
-            nav.open(.rooms, compact: sizeClass == .compact)
+            nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
             nav.roomsPath = [room.areaId]
         default:
             if let id = h.entityIds.first { nav.detailID = id }
@@ -241,7 +241,7 @@ struct ScenesCard: View {
             let active = ActiveScenes.ids(scenes, states: { all[$0] }, now: max(context.date, Date.now))
             VStack(alignment: .leading, spacing: 6) {
                 HPCardHead(l.t("home.scenes.title"), icon: "lucide.sparkles", link: l.t("home.scenes.allScenes")) {
-                    nav.open(.scenes, compact: sizeClass == .compact)
+                    nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
                 }
                 if scenes.isEmpty {
                     HPCard {
@@ -353,7 +353,7 @@ struct RoomsQuickAccess: View {
                                line2IsStatus: lines.isStatus, tone: look.tone.map(Self.cardTone),
                                label: lines.accessibilityLabel) {
                         // with tabs, back from the room leads to the rooms list (the web goes back to the overview)
-                        nav.open(.rooms, compact: sizeClass == .compact)
+                        nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
                         nav.roomsPath = [room.id]
                     }
                 }

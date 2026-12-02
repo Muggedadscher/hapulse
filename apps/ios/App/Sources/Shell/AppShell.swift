@@ -7,10 +7,11 @@ import HAPulseUI
 /// phone). The system draws the Liquid Glass of tab bar and sidebar; the tab bar shrinks while scrolling down.
 struct AppShell: View {
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    /// Compact (phone, narrow iPad window): the first four pages and "More", like the web. Regular: all pages in the
+    /// Compact (phone, narrow iPad window): the tab bar pages and, with more than five pages, "More", like the web. Regular: all pages in the
     /// sidebar. (Hiding tabs with `defaultVisibility` does not hold in compact width: the system then builds its own
     /// English "More" list.)
     private var compact: Bool { sizeClass == .compact }
@@ -18,7 +19,8 @@ struct AppShell: View {
     var body: some View {
         @Bindable var nav = nav
         let l = model.localizer
-        let pages = compact ? Array(NavPage.allCases.prefix(NavPage.tabBarCount)) : NavPage.allCases
+        let layout = session.nav
+        let pages = compact ? layout.tabs : layout.visible
         TabView(selection: $nav.selection) {
             ForEach(pages) { page in
                 Tab(value: page.rawValue) {
@@ -28,7 +30,7 @@ struct AppShell: View {
                 }
                 .accessibilityIdentifier("hp.tab.\(page.rawValue)")
             }
-            if compact {
+            if compact, !layout.more.isEmpty {
                 Tab(value: moreTabID) {
                     MoreStack()
                 } label: {
@@ -42,10 +44,20 @@ struct AppShell: View {
         .onChange(of: compact) { _, isCompact in
             // keep the page when the width class changes (iPad split view, rotation)
             if isCompact, let page = NavPage(rawValue: nav.selection) {
-                nav.open(page, compact: true)
+                nav.open(page, compact: true, more: layout.more)
             } else if !isCompact, nav.selection == moreTabID {
                 nav.selection = (nav.morePath.last ?? .overview).rawValue
                 nav.morePath = []
+            }
+        }
+        // the page was hidden or moved (settings changed elsewhere): stay on something that exists
+        .onChange(of: layout.visible) { _, visible in
+            if let page = NavPage(rawValue: nav.selection) {
+                if !visible.contains(page) { nav.selection = (visible.first ?? .overview).rawValue }
+                else if compact { nav.open(page, compact: true, more: layout.more) }
+            } else if nav.selection == moreTabID {
+                nav.morePath.removeAll { !layout.more.contains($0) }
+                if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
         .tabViewStyle(.sidebarAdaptable)
@@ -141,12 +153,13 @@ struct MoreStack: View {
 /// The phone's "More" page: the pages that do not fit the tab bar, as an inset grouped list (web: more sheet).
 struct MorePage: View {
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
 
     var body: some View {
         let l = model.localizer
         ScrollView {
             HPListGroup(separatorInset: 60) {
-                ForEach(NavPage.allCases.dropFirst(NavPage.tabBarCount)) { page in
+                ForEach(session.nav.more) { page in
                     NavigationLink(value: page) {
                         HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52) {
                             HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))

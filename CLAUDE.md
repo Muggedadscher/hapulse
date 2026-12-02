@@ -265,7 +265,8 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   Die Web-Logik ist die Quelle: der Generator `npx vitest run --config apps/ios/tools/export/vitest.config.mts` kopiert
   Texte, Demo-Haus, Glas-Farben und Symbole und schreibt Prüffälle, gegen die `swift test` prüft. Wer Core-Logik ändert,
   die die App nachbaut (Zahlen, Texte, `glasTokens.ts`, …), lässt den Generator laufen. CI `.github/workflows/ios.yml`
-  (Linux + macOS, Bildschirmfotos als Artefakt). Details `apps/ios/README.md`.
+  (Linux + macOS, Bildschirmfotos als Artefakt). Details `apps/ios/README.md`. Feste Regel: alles aus HAPulse-Web (Glas) übernehmen
+  oder besser machen, nichts weglassen; jeder PR endet mit einem Abgleich gegen das Web.
 
 ## Optionales Folge-Feature — HA-Kameras live
 

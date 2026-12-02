@@ -90,11 +90,11 @@ struct ShellRoot: View {
     /// Puts the frame on the page a screenshot scene asks for.
     private func applyScene() {
         switch scene {
-        case "rooms": nav.open(.rooms, compact: sizeClass == .compact)
+        case "rooms": nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
         case "room":
-            nav.open(.rooms, compact: sizeClass == .compact)
+            nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
             pushSceneRoom()
-        case "settings": nav.open(.settings, compact: sizeClass == .compact)
+        case "settings": nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)
         case "sheet": nav.detailID = ShellDevice.list(session).first { $0.isOn }?.id
         case "chip": nav.chipWindow = .lights
         default: break

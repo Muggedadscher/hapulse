@@ -52,6 +52,13 @@ App-Build und UI-Tests auf iPhone 17 Pro und iPad Pro 13" (iOS 26.5). Die Bildsc
 
 ## Regeln
 
+- **Alles aus HAPulse übernehmen oder besser machen, nichts weglassen** (Jannick, 20.11.2026). Jeder PR endet mit einem
+  Abgleich der portierten Teile gegen HAPulse-Web im Stil Glas (Karten, Fenster, Texte, Gesten, Zustände). Was fehlt, wird
+  nachgezogen oder mit seiner Etappe als offen eingetragen. Abweichungen nur, wenn die App es besser macht, und im PR genannt.
+- Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.
+  Ein Sheet trägt `hpFeedback()` selbst, weil es sein Fenster verdeckt.
+- Seiten, ihre Reihenfolge und „Mehr“ kommen aus `Navigation.layout` (Einstellungen `navOrder`, `hiddenNav`).
+- Gebaut und getestet wird mit dem neuesten Xcode und iOS (27); die App läuft ab iOS 26.
 - Keine Zugangsdaten im Repo (Tokens landen später im Schlüsselbund).
 - Neue Logik zuerst im Web/Core prüfbar machen, dann in Swift mit Prüffällen nachbauen.
 - Nur Glas; Werte aus den Glas-Tokens, keine Farbwerte in Views.
