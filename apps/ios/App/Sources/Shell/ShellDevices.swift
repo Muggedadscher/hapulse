@@ -96,42 +96,23 @@ extension HomeSession {
         return ShellDevice.make(e, room: rooms.first { $0.domains[e.domain]?.contains(id) == true })
     }
 
-    /// Runs a service on one entity (a scene, a button); the result arrives with the entity subscription.
+    /// Runs a service on one entity (a scene, a button); the result arrives with the entity subscription, a failure
+    /// shows its notice.
     func run(_ id: String, _ domain: String, _ service: String) {
-        let client = self.client
-        Task {
-            do { _ = try await client.callService(domain, service, target: ["entity_id": .string(id)]) } catch {
-                Log("shell").error("\(domain).\(service) \(id) failed: \(error)")
-            }
-        }
+        send(domain, service, target: ["entity_id": .string(id)])
     }
 
     /// Switches a device on or off (`<domain>.toggle`); the new state arrives with the entity subscription.
     func toggle(_ id: String) {
-        let domain = Rooms.domainOf(id)
-        let client = self.client
-        Task {
-            do { _ = try await client.callService(domain, "toggle", target: ["entity_id": .string(id)]) } catch {
-                Log("shell").error("toggle \(id) failed: \(error)")
-            }
-        }
+        send(Rooms.domainOf(id), "toggle", target: ["entity_id": .string(id)])
     }
 
     /// Sets a light's brightness (0…100); below 3 turns it off, like the web.
     func setLevel(_ id: String, _ level: Double) {
-        let client = self.client
-        let on = level >= 3
-        Task {
-            do {
-                if on {
-                    _ = try await client.callService("light", "turn_on", data: ["brightness": .number((level / 100 * 255).rounded())],
-                                                     target: ["entity_id": .string(id)])
-                } else {
-                    _ = try await client.callService("light", "turn_off", target: ["entity_id": .string(id)])
-                }
-            } catch {
-                Log("shell").error("brightness \(id) failed: \(error)")
-            }
+        if level >= 3 {
+            send("light", "turn_on", data: ["brightness": .number((level / 100 * 255).rounded())], target: ["entity_id": .string(id)])
+        } else {
+            send("light", "turn_off", target: ["entity_id": .string(id)])
         }
     }
 }

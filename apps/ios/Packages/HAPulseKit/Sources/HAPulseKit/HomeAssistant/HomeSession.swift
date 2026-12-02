@@ -59,6 +59,51 @@ public final class HomeSession {
         rooms = registries.map { Rooms.build($0, entities: entities) } ?? []
     }
 
+    // MARK: notices and service calls
+
+    /// The notices to show (failed service calls), oldest first.
+    public private(set) var notices: [Notice] = []
+    private var noticeSeq = 0
+    /// true while a lost connection is being restored (the banner "Verbindung wird wiederhergestellt").
+    public private(set) var reconnecting = false
+
+    /// Shows a notice for six seconds, unless the same one is already visible.
+    public func notify(_ key: String, _ vars: [String: String] = [:]) {
+        noticeSeq += 1
+        let notice = Notice(id: noticeSeq, key: key, vars: vars)
+        guard let next = Notices.push(notices, notice) else { return }
+        notices = next
+        Task { [weak self] in
+            try? await Task.sleep(for: Notices.visible)
+            self?.dismissNotice(notice.id)
+        }
+    }
+
+    public func dismissNotice(_ id: Int) {
+        notices.removeAll { $0.id == id }
+    }
+
+    /// Calls a service. A failure is shown as a notice and thrown, so a caller that waits for the result (lock code,
+    /// garage question) can keep its UI open (`callService` of the web's ha/service.ts).
+    @discardableResult
+    public func call(_ domain: String, _ service: String, data: [String: JSONValue]? = nil,
+                     target: [String: JSONValue]? = nil) async throws -> JSONValue {
+        do {
+            return try await client.callService(domain, service, data: data, target: target)
+        } catch {
+            log.error("\(domain).\(service) failed: \(error)")
+            let n = Notices.failure(domain, service, error)
+            notify(n.key, n.vars)
+            throw error
+        }
+    }
+
+    /// Calls a service without waiting; a failure only shows its notice.
+    public func send(_ domain: String, _ service: String, data: [String: JSONValue]? = nil,
+                     target: [String: JSONValue]? = nil) {
+        Task { _ = try? await call(domain, service, data: data, target: target) }
+    }
+
     public let client: HAClient
     private let log = Log("session")
     private var tasks: [Task<Void, Never>] = []
@@ -128,6 +173,7 @@ public final class HomeSession {
                 for await s in stream {
                     guard let self else { return }
                     self.status = s
+                    self.reconnecting = ConnectionBanner.next(lost: self.reconnecting, s)
                     if case .connected = s, !self.closed {
                         self.loadUser()
                         self.loadRegistries()
@@ -156,6 +202,7 @@ public final class HomeSession {
         await stop()
         for t in tasks { t.cancel() }
         tasks = []
+        reconnecting = false
         status = .idle // the status reader is gone before it could see the end of the connection
         inboxIn.finish()
     }

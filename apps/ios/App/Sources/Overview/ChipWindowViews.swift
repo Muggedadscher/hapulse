@@ -6,12 +6,7 @@ extension HomeSession {
     /// Calls a service on several entities at once (one call, like the web's `entity_id: [...]`).
     func run(_ ids: [String], _ domain: String, _ service: String) {
         guard !ids.isEmpty else { return }
-        let client = self.client
-        Task {
-            do { _ = try await client.callService(domain, service, target: ["entity_id": .array(ids.map { .string($0) })]) } catch {
-                Log("shell").error("\(domain).\(service) \(ids.count) entities failed: \(error)")
-            }
-        }
+        send(domain, service, target: ["entity_id": .array(ids.map { .string($0) })])
     }
 }
 
@@ -356,12 +351,12 @@ private struct LocksWindowBody: View {
 
     /// Sends the call; refused (wrong code, Home Assistant error) → the question again with an empty field.
     private func run(_ service: Locks.Service, _ e: HAEntity, code: String) {
-        let client = session.client
+        let session = session
         let data: [String: JSONValue]? = Locks.needsCode(e) ? ["code": .string(code)] : nil
         let again = Locks.needsDialog(service, [e]) ? LockRequest(service: service, entity: e) : nil
         Task { @MainActor in
-            do { _ = try await client.callService("lock", service.rawValue, data: data, target: ["entity_id": .string(e.entityId)]) } catch {
-                Log("shell").error("lock.\(service.rawValue) \(e.entityId) failed: \(error)")
+            // a refusal shows its notice (`HomeSession.call`)
+            do { try await session.call("lock", service.rawValue, data: data, target: ["entity_id": .string(e.entityId)]) } catch {
                 // a quick refusal can land while the alert still closes; wait for that first
                 if let again {
                     try? await Task.sleep(for: .milliseconds(400))
@@ -477,10 +472,9 @@ private struct GarageWindowBody: View {
 
     /// Sends a cover service to one door; a refused opening asks again once the alert has closed.
     private func send(_ e: HAEntity, _ service: String, askAgain: Bool = false) {
-        let client = session.client
+        let session = session
         Task { @MainActor in
-            do { _ = try await client.callService("cover", service, target: ["entity_id": .string(e.entityId)]) } catch {
-                Log("shell").error("cover.\(service) \(e.entityId) failed: \(error)")
+            do { try await session.call("cover", service, target: ["entity_id": .string(e.entityId)]) } catch {
                 if askAgain {
                     try? await Task.sleep(for: .milliseconds(400))
                     pending = e

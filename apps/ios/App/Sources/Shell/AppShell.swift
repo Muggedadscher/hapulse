@@ -85,13 +85,16 @@ struct DetailInspector: ViewModifier {
     let active: Bool
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     func body(content: Content) -> some View {
         // only the visible tab looks the device up; an id without a device (entity gone) presents nothing
         let device = active ? session.device(nav.detailID) : nil
         content.inspector(isPresented: Binding(get: { device != nil }, set: { if !$0 { nav.detailID = nil } })) {
             if let device {
+                // on the phone the detail is a sheet over the window: it shows the notices itself
                 DeviceDetail(device: device)
+                    .modifier(SheetFeedback(on: sizeClass == .compact))
                     .presentationDetents([.medium, .large])
                     .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
             }
@@ -160,5 +163,14 @@ struct MorePage: View {
         .navigationDestination(for: NavPage.self) { page in
             PageContent(page: page)
         }
+    }
+}
+
+/// The feedback layer for content that is a sheet only in compact width (the inspector).
+struct SheetFeedback: ViewModifier {
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        if on { content.hpFeedback() } else { content }
     }
 }

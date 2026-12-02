@@ -36,7 +36,7 @@ struct SummaryChipsRow: View {
         }
         .scrollClipDisabled()
         .sheet(item: $nav.chipWindow) { chip in
-            ChipWindowSheet(chip: chip) { nav.chipWindow = nil }
+            ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
         }
     }
 

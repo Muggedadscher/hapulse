@@ -57,6 +57,7 @@ struct ShellRoot: View {
 
     var body: some View {
         AppShell()
+            .hpFeedback()
             .environment(nav)
             .onChange(of: session.loaded, initial: true) { _, loaded in
                 guard loaded, !sceneApplied else { return }
