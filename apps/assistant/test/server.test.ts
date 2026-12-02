@@ -1,0 +1,263 @@
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { AgentEvent, AskInput } from '../src/agent.js';
+import type { HaUser } from '../src/haAuth.js';
+import { MAX_BODY, createChatServer, peerAddress, type AssistantLike, type ServerDeps } from '../src/server.js';
+
+const PAPA: HaUser = { id: 'u-papa', name: 'Papa', isAdmin: false };
+const JANNICK: HaUser = { id: 'u-jannick', name: 'Jannick', isAdmin: true };
+const SID = '0b7c6c1e-1111-4222-8333-944455556666';
+
+interface Fake extends AssistantLike {
+  asked: AskInput[];
+  owners: Map<string, string>;
+}
+
+function fakeAssistant(script: (input: AskInput) => AsyncGenerator<AgentEvent> = defaultScript): Fake {
+  const asked: AskInput[] = [];
+  const owners = new Map<string, string>();
+  return {
+    asked,
+    owners,
+    ask(input) {
+      asked.push(input);
+      return script(input);
+    },
+    async sessionOwner(id) {
+      return owners.get(id) ?? null;
+    },
+    async budget() {
+      return { spentUsd: 1.23456, dailyUsd: 10 };
+    },
+  };
+}
+
+async function* defaultScript(input: AskInput): AsyncGenerator<AgentEvent> {
+  yield { type: 'warning', message: 'unknown tool x' };
+  yield { type: 'tool', name: 'ha_get_state' };
+  yield { type: 'text', text: 'Es sind ' };
+  yield { type: 'text', text: '21,5 °C.' };
+  yield { type: 'done', ok: true, subtype: 'success', answer: 'Es sind 21,5 °C.', costUsd: 0.05, turns: 2, sessionId: input.resume ?? SID };
+}
+
+const tokens: Record<string, HaUser> = { 'tok-papa': PAPA, 'tok-jannick': JANNICK };
+
+let server: Server | null = null;
+const lines: string[] = [];
+
+async function start(over: Partial<ServerDeps> = {}, assistant: Fake = fakeAssistant()) {
+  lines.length = 0;
+  const chat = createChatServer({
+    cfg: { model: 'claude-opus-5-5', allowedPeers: ['127.0.0.1'], maxQuestionChars: 50 },
+    assistant,
+    validate: async (t) => tokens[t] ?? null,
+    log: (l) => lines.push(l),
+    heartbeatMs: 20,
+    ...over,
+  });
+  server = createServer((req, res) => chat.handle(req, res));
+  await new Promise<void>((r) => server!.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return { base, chat, assistant };
+}
+
+afterEach(async () => {
+  if (server) {
+    server.closeAllConnections();
+    await new Promise((r) => server!.close(r));
+    server = null;
+  }
+});
+
+const ask = (base: string, body: unknown, token = 'tok-papa', headers: Record<string, string> = {}) =>
+  fetch(`${base}/assistant/api/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...headers },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+
+function parseSse(text: string): { event: string; data: Record<string, unknown> }[] {
+  return text
+    .split('\n\n')
+    .filter((b) => b.startsWith('event:'))
+    .map((b) => {
+      const [ev, data] = b.split('\n');
+      return { event: ev.slice(7), data: JSON.parse(data.slice(6)) };
+    });
+}
+
+describe('peerAddress', () => {
+  it('strips the IPv4-mapped prefix', () => {
+    expect(peerAddress('::ffff:192.0.2.5')).toBe('192.0.2.5');
+    expect(peerAddress('192.0.2.5')).toBe('192.0.2.5');
+    expect(peerAddress('::1')).toBe('::1');
+    expect(peerAddress(undefined)).toBe('');
+  });
+});
+
+describe('chat server', () => {
+  it('refuses peers that are not allowed', async () => {
+    const { base } = await start({ cfg: { model: 'm', allowedPeers: ['192.0.2.1'], maxQuestionChars: 50 } });
+    const r = await fetch(`${base}/assistant/api/status`, { headers: { Authorization: 'Bearer tok-papa' } });
+    expect(r.status).toBe(403);
+    expect(lines.some((l) => l.startsWith('refused peer 127.0.0.1'))).toBe(true);
+  });
+
+  it('needs a valid Home Assistant token', async () => {
+    const { base } = await start();
+    expect((await fetch(`${base}/assistant/api/status`)).status).toBe(401);
+    expect((await fetch(`${base}/assistant/api/status`, { headers: { Authorization: 'Bearer nope' } })).status).toBe(401);
+    expect((await fetch(`${base}/assistant/api/status`, { headers: { Authorization: 'Basic tok-papa' } })).status).toBe(401);
+  });
+
+  it('answers 503 when Home Assistant cannot check the login', async () => {
+    const { base } = await start({
+      validate: async () => {
+        throw new Error('down');
+      },
+    });
+    const r = await fetch(`${base}/assistant/api/status`, { headers: { Authorization: 'Bearer tok-papa' } });
+    expect(r.status).toBe(503);
+  });
+
+  it('reports user, model and budget', async () => {
+    const { base } = await start();
+    const r = await fetch(`${base}/assistant/api/status`, { headers: { Authorization: 'Bearer tok-papa' } });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    expect(await r.json()).toEqual({
+      user: { name: 'Papa', isAdmin: false },
+      model: 'claude-opus-5-5',
+      budget: { spentUsd: 1.2346, dailyUsd: 10 },
+      busy: false,
+    });
+  });
+
+  it('knows only its routes and methods', async () => {
+    const { base } = await start();
+    expect((await fetch(`${base}/assistant/api/other`, { headers: { Authorization: 'Bearer tok-papa' } })).status).toBe(404);
+    expect((await fetch(`${base}/`)).status).toBe(404);
+    expect((await fetch(`${base}/assistant/api/ask`, { headers: { Authorization: 'Bearer tok-papa' } })).status).toBe(405);
+    expect((await fetch(`${base}/assistant/api/status`, { method: 'POST', headers: { Authorization: 'Bearer tok-papa' } })).status).toBe(405);
+  });
+
+  it('streams the answer as server-sent events, without operator warnings', async () => {
+    const { base, assistant } = await start();
+    const r = await ask(base, { question: '  Wie warm ist es?  ' });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toMatch(/^text\/event-stream/);
+    expect(r.headers.get('x-accel-buffering')).toBe('no');
+    const events = parseSse(await r.text());
+    expect(events.map((e) => e.event)).toEqual(['tool', 'text', 'text', 'done']);
+    expect(events[0].data).toEqual({ name: 'ha_get_state' });
+    expect(events[3].data).toMatchObject({ ok: true, answer: 'Es sind 21,5 °C.', sessionId: SID });
+    expect(assistant.asked[0]).toMatchObject({ question: 'Wie warm ist es?', user: 'Papa', userId: 'u-papa', resume: undefined });
+    expect(lines).toContain('warning: unknown tool x');
+    // the journal gets neither the question nor a token
+    expect(lines.join('\n')).not.toMatch(/warm|tok-/);
+  });
+
+  it('checks the question', async () => {
+    const { base, assistant } = await start();
+    expect((await ask(base, { question: '   ' })).status).toBe(400);
+    expect((await ask(base, { question: 'x'.repeat(51) })).status).toBe(400);
+    expect((await ask(base, '{kaputt')).status).toBe(400);
+    expect((await ask(base, 'null')).status).toBe(400);
+    expect((await ask(base, { question: 'hi' }, 'tok-papa', { 'Content-Type': 'text/plain' })).status).toBe(415);
+    const big = await ask(base, { question: 'x'.repeat(MAX_BODY) });
+    expect(big.status).toBe(413);
+    expect(assistant.asked).toHaveLength(0);
+  });
+
+  it('continues only the asker’s own conversation', async () => {
+    const assistant = fakeAssistant();
+    assistant.owners.set(SID, 'u-jannick');
+    const { base } = await start({}, assistant);
+    expect((await ask(base, { question: 'weiter', sessionId: 'not-a-uuid' })).status).toBe(400);
+    expect((await ask(base, { question: 'weiter', sessionId: SID })).status).toBe(403);
+    const unknown = '0b7c6c1e-1111-4222-8333-000000000000';
+    expect((await ask(base, { question: 'weiter', sessionId: unknown })).status).toBe(404);
+    const ok = await ask(base, { question: 'weiter', sessionId: SID }, 'tok-jannick');
+    expect(ok.status).toBe(200);
+    await ok.text();
+    expect(assistant.asked).toHaveLength(1);
+    expect(assistant.asked[0].resume).toBe(SID);
+  });
+
+  it('runs one question per person at a time and sends heartbeats', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const assistant = fakeAssistant(async function* (input) {
+      yield { type: 'text', text: 'denke' };
+      await gate;
+      yield { type: 'done', ok: true, subtype: 'success', answer: 'fertig', costUsd: 0, turns: 1, sessionId: SID };
+    });
+    const { base, chat } = await start({}, assistant);
+    const first = await ask(base, { question: 'eins' });
+    expect(first.status).toBe(200);
+    const reader = first.body!.getReader();
+    await reader.read();
+    expect(chat.running()).toBe(1);
+    const second = await ask(base, { question: 'zwei' });
+    expect(second.status).toBe(429);
+    const status = await fetch(`${base}/assistant/api/status`, { headers: { Authorization: 'Bearer tok-papa' } });
+    expect((await status.json()).busy).toBe(true);
+    // someone else may ask meanwhile
+    const other = await ask(base, { question: 'drei' }, 'tok-jannick');
+    expect(other.status).toBe(200);
+    await new Promise((r) => setTimeout(r, 60));
+    release();
+    let rest = '';
+    const dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      rest += dec.decode(value);
+    }
+    expect(rest).toContain(': ping');
+    expect(rest).toContain('event: done');
+    await other.text();
+    expect(chat.running()).toBe(0);
+  });
+
+  it('aborts the question when the browser goes away', async () => {
+    let signal: AbortSignal | undefined;
+    const assistant = fakeAssistant(async function* (input) {
+      signal = input.signal;
+      yield { type: 'text', text: 'start' };
+      await new Promise<void>((r) => input.signal!.addEventListener('abort', () => r(), { once: true }));
+      yield { type: 'done', ok: false, subtype: 'aborted', answer: '', costUsd: 0.2, turns: 0, sessionId: SID, error: 'Abgebrochen.' };
+    });
+    const { base, chat } = await start({}, assistant);
+    const r = await ask(base, { question: 'lang' }, 'tok-papa', {});
+    const reader = r.body!.getReader();
+    await reader.read();
+    await reader.cancel();
+    for (let i = 0; i < 50 && chat.running() > 0; i++) await new Promise((r) => setTimeout(r, 10));
+    expect(signal?.aborted).toBe(true);
+    expect(chat.running()).toBe(0);
+    expect(lines.some((l) => l.includes('subtype=aborted'))).toBe(true);
+  });
+
+  it('abortAll stops running questions', async () => {
+    const assistant = fakeAssistant(async function* (input) {
+      yield { type: 'text', text: 'start' };
+      await new Promise<void>((r) => input.signal!.addEventListener('abort', () => r(), { once: true }));
+      yield { type: 'done', ok: false, subtype: 'aborted', answer: '', costUsd: 0, turns: 0, sessionId: SID, error: 'Abgebrochen.' };
+    });
+    const { base, chat } = await start({}, assistant);
+    const r = await ask(base, { question: 'lang' });
+    const reader = r.body!.getReader();
+    await reader.read();
+    chat.abortAll();
+    let text = '';
+    const dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      text += dec.decode(value);
+    }
+    expect(parseSse(text).at(-1)?.data).toMatchObject({ subtype: 'aborted' });
+  });
+});

@@ -20,6 +20,15 @@ export interface Config {
   /** Maximum number of model turns per question. */
   maxTurns: number;
   timeZone: string;
+  /** Home Assistant base URL for the login check (default: origin of HA_MCP_URL). */
+  haUrl: string;
+  /** Address and port of the HTTP service. */
+  listenHost: string;
+  port: number;
+  /** Only these peers may connect (the nginx of HAPulse); compared with the socket address. */
+  allowedPeers: string[];
+  /** Longest question in characters. */
+  maxQuestionChars: number;
 }
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
@@ -42,10 +51,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const effort = (env.ASSISTANT_EFFORT || 'medium') as Config['effort'];
   if (!EFFORTS.includes(effort)) throw new Error(`ASSISTANT_EFFORT must be one of ${EFFORTS.join(', ')}`);
   required(env, 'ANTHROPIC_API_KEY');
+  const haMcpUrl = required(env, 'HA_MCP_URL');
+  let haUrl = env.HA_URL;
+  if (!haUrl) {
+    try {
+      haUrl = new URL(haMcpUrl).origin;
+    } catch {
+      throw new Error('HA_MCP_URL is not a URL');
+    }
+  }
   return {
     model: env.ASSISTANT_MODEL || 'claude-opus-5-5',
     effort,
-    haMcpUrl: required(env, 'HA_MCP_URL'),
+    haMcpUrl,
     haMcpToken: required(env, 'HA_MCP_TOKEN'),
     notesDir: env.ASSISTANT_NOTES_DIR || '/etc/hapulse-assistant/notes',
     dataDir: env.ASSISTANT_DATA_DIR || '/var/lib/hapulse-assistant',
@@ -53,6 +71,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dailyBudgetUsd: num(env, 'ASSISTANT_DAILY_BUDGET_USD', 10, 0.01, 500),
     maxTurns: num(env, 'ASSISTANT_MAX_TURNS', 40, 1, 200),
     timeZone: env.ASSISTANT_TIME_ZONE || 'Europe/Berlin',
+    haUrl: haUrl.replace(/\/+$/, ''),
+    listenHost: env.ASSISTANT_LISTEN || '127.0.0.1',
+    port: num(env, 'ASSISTANT_PORT', 8787, 1, 65535),
+    allowedPeers: (env.ASSISTANT_ALLOWED_PEERS || '127.0.0.1')
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean),
+    maxQuestionChars: num(env, 'ASSISTANT_MAX_QUESTION_CHARS', 4000, 100, 20000),
   };
 }
 

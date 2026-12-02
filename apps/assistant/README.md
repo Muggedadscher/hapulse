@@ -4,8 +4,8 @@ Ein Dienst, über den die Familie in HAPulse Fragen zum Haus an Claude stellen k
 Home Assistant (Werte, Verläufe, Logbücher, Automationen). Plan und Entscheidungen: Claude-Doc „Claude-Chat für Papa in
 HAPulse“ (im Projekt verlinkt).
 
-**Stand: Etappe 1 von 4.** Nur lesen, nur über die Kommandozeile. Chat-Fenster in HAPulse (Etappe 2) und Änderungen mit
-Freigabe-Knopf (Etappe 3) folgen.
+**Stand: Etappe 2 von 4.** Nur lesen. Der Dienst hat eine HTTP-Schnittstelle für das Chat-Fenster in HAPulse
+(Antwort als Strom); die Seite in HAPulse folgt. Änderungen mit Freigabe-Knopf (Etappe 3) folgen danach.
 
 Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA bleibt ohne Backend-Abhängigkeiten).
 
@@ -22,6 +22,27 @@ Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA b
 | Startprüfung (`checkInit`) | Schlüssel muss aus `ANTHROPIC_API_KEY` kommen (nie ein Abo-Login), Modus `dontAsk`, `ha` verbunden, kein fremdes Werkzeug geladen, sonst Abbruch vor der ersten Antwort |
 | Kosten | je Frage `ASSISTANT_MAX_BUDGET_USD`, je Tag `ASSISTANT_DAILY_BUDGET_USD` (Summe aus dem Protokoll plus laufende Fragen). Das SDK stoppt erst, wenn die Grenze überschritten ist: eine Frage kann um einen Schritt darüber gehen. Folgefragen zählen nur ihren Anteil; eine Frage ohne Ergebnis (Abbruch, Fehler) zählt mit ihrem ganzen Budget. |
 
+## Wer fragen darf
+
+Jede Person, die in HAPulse bei Home Assistant angemeldet ist. HAPulse schickt mit jeder Anfrage das Zugriffstoken
+dieser Anmeldung (`Authorization: Bearer …`); der Dienst fragt Home Assistant über dessen WebSocket
+(`auth`, `auth/current_user`), wer das ist (`src/haAuth.ts`). Angenommene Tokens merkt er sich 60 s, nur als
+SHA-256-Wert. Ein Gespräch fortsetzen darf nur, wer es begonnen hat (Benutzer-ID im Protokoll). Je Person läuft eine
+Frage zur Zeit, insgesamt höchstens vier.
+
+Zusätzlich nimmt der Dienst nur Verbindungen von den Adressen in `ASSISTANT_ALLOWED_PEERS` an (das nginx von HAPulse).
+Das Token geht nie in den Claude-Prozess, ins Protokoll oder ins Journal.
+
+| Anfrage | Antwort |
+|---|---|
+| `GET /assistant/api/status` | `{ user: {name, isAdmin}, model, budget: {spentUsd, dailyUsd}, busy }` |
+| `POST /assistant/api/ask` mit JSON `{ question, sessionId? }` | `text/event-stream`: `event: tool` `{name}`, `text` `{text}`, `denied` `{name}`, zuletzt `done` `{ok, subtype, answer, costUsd, turns, sessionId, error?}`; alle 15 s ein Kommentar `: ping` |
+| Fehler | JSON `{ error }` mit 400 (Frage fehlt/zu lang), 401 (nicht angemeldet), 403 (fremdes Gespräch, fremde Adresse), 404 (Gespräch älter als gestern), 413, 415, 429 (läuft schon), 503 (Home Assistant nicht erreichbar) |
+
+Bricht der Browser die Verbindung ab, bricht auch die Frage ab (sie zählt dann mit ihrem ganzen Budget).
+
+## Was der Dienst schützt
+
 Das Home-Assistant-Token steht nur im Kopf der MCP-Verbindung; aus der Umgebung des Claude-Prozesses wird es entfernt
 (`agentEnv`). Hausnotizen und Inhalte aus Home Assistant gelten im Prompt als Daten, nicht als Anweisungen.
 
@@ -34,7 +55,11 @@ Das Home-Assistant-Token steht nur im Kopf der MCP-Verbindung; aus der Umgebung 
 | `src/prompt.ts` | Systemprompt + Hausnotizen (`*.md`, max. 60 000 Zeichen), Uhrzeit und Fragender je Frage (Systemprompt bleibt cachebar) |
 | `src/agent.ts` | `Assistant.ask()`: eine Frage, Ereignisse `text`/`tool`/`denied`/`warning`/`done` |
 | `src/log.ts` | Protokoll `<dataDir>/log/<Tag>.jsonl` (Tag in Europe/Berlin), Tagesausgaben |
+| `src/haAuth.ts` | Wer fragt: Token gegen Home Assistant prüfen, kurzer Cache |
+| `src/server.ts` | HTTP-Schnittstelle (`/assistant/api/status`, `/assistant/api/ask` als Server-Sent Events) |
+| `src/serve.ts` | Dienst (systemd): `SIGTERM` beendet sauber, `SIGHUP` liest die Hausnotizen neu |
 | `src/cli.ts` | Test über die Kommandozeile |
+| `deploy/hapulse-assistant.service` | systemd-Unit |
 
 ## Bauen und testen
 
@@ -65,9 +90,17 @@ Die CI (`.github/workflows/ci.yml`, Job `assistant`) macht dasselbe, Tests in Eu
      --working-directory=/opt/hapulse-assistant /usr/bin/node dist/cli.js --user Jannick "Wie voll ist der Akku?"
    ```
    Folgefrage im selben Gespräch: `--resume <Sitzung>` aus der letzten Zeile.
-
-Ungeprüft bis zur ersten Probe: ob die Werkzeugnamen hinter `/readonly` zu `READ_TOOLS` passen, die echten Kosten je
-Frage.
+7. Dienst: in der env-Datei `ASSISTANT_LISTEN=0.0.0.0` und `ASSISTANT_ALLOWED_PEERS=<Adresse des HAPulse-Containers>`
+   setzen, dann
+   ```bash
+   install -m 644 deploy/hapulse-assistant.service /etc/systemd/system/
+   systemctl daemon-reload && systemctl enable --now hapulse-assistant
+   journalctl -u hapulse-assistant -f
+   ```
+   Nach geänderten Hausnotizen: `systemctl reload hapulse-assistant`.
+8. Im HAPulse-Container `deploy/proxmox-lxc/hapulse-assistant.conf.example` mit der echten Adresse nach
+   `/etc/nginx/snippets/hapulse-assistant.conf`, `nginx -t && systemctl reload nginx`. Probe von dort:
+   `curl -s http://127.0.0.1/assistant/api/status` muss 401 liefern.
 
 ## Bekannt
 

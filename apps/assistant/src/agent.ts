@@ -36,6 +36,8 @@ export interface AskInput {
   question: string;
   /** Display name of the Home Assistant user who asks (goes into the prompt and the log). */
   user: string;
+  /** Home Assistant user id (log; owner of the conversation). */
+  userId?: string;
   /** Session id of an earlier answer, to continue that conversation. */
   resume?: string;
   signal?: AbortSignal;
@@ -143,6 +145,16 @@ export class Assistant {
     this.systemPrompt = null;
   }
 
+  /** Owner of a conversation, null if unknown (older than yesterday or never logged). */
+  sessionOwner(sessionId: string): Promise<string | null> {
+    return this.log.sessionOwner(sessionId, this.now());
+  }
+
+  /** Spent today and the daily cap, for the status line of the chat. */
+  async budget(): Promise<{ spentUsd: number; dailyUsd: number }> {
+    return { spentUsd: await this.log.spentToday(this.now()), dailyUsd: this.cfg.dailyBudgetUsd };
+  }
+
   async *ask(input: AskInput): AsyncGenerator<AgentEvent> {
     const started = this.now();
     const spent = await this.log.spentToday(started);
@@ -163,6 +175,7 @@ export class Assistant {
         {
           ts: started.toISOString(),
           user: input.user,
+          ...(input.userId ? { userId: input.userId } : {}),
           question: input.question,
           answer: ev.answer,
           subtype: ev.subtype,

@@ -7,6 +7,8 @@ import { join } from 'node:path';
 export interface LogEntry {
   ts: string;
   user: string;
+  /** Home Assistant user id of the person who asked (owner of the conversation). */
+  userId?: string;
   question: string;
   answer: string;
   subtype: string;
@@ -86,5 +88,15 @@ export class ConversationLog {
       }
     }
     return 0;
+  }
+
+  /** Home Assistant user id that started or continued a conversation, looked up today and yesterday. */
+  async sessionOwner(sessionId: string, now = new Date()): Promise<string | null> {
+    const yesterday = new Date(now.getTime() - 24 * 3600 * 1000);
+    for (const day of [now, yesterday]) {
+      const hits = (await this.read(this.file(day))).filter((e) => e.sessionId === sessionId && e.userId);
+      if (hits.length) return hits[hits.length - 1].userId!;
+    }
+    return null;
   }
 }
