@@ -153,3 +153,51 @@ struct SettingsWriteTests {
         await s.stop()
     }
 }
+
+@Suite struct GlassAndAvatarTests {
+    @Test func strengthInEffect() {
+        #expect(GlasStrength.effective(.tinted, reduceTransparency: false, systemReduce: false, contrastMore: false) == .tinted)
+        #expect(GlasStrength.effective(.clear, reduceTransparency: true, systemReduce: false, contrastMore: false) == .opaque)
+        #expect(GlasStrength.effective(.clear, reduceTransparency: false, systemReduce: true, contrastMore: false) == .opaque)
+        #expect(GlasStrength.effective(.tinted, reduceTransparency: false, systemReduce: false, contrastMore: true) == .opaque)
+        // an unknown stored value counts as clear
+        var s = SettingsState()
+        var c = s.customization
+        c["glassStrength"] = "frosted"
+        s.raw["customization"] = .object(c)
+        #expect(s.glassStrength == .clear)
+    }
+
+    @Test func glassGoesIntoTheSnapshotOnly() {
+        var snap: JSONObject = ["language": "de", "customization": ["favorites": ["light.a"], "glassStrength": "clear"]]
+        SettingsWrite.apply(.init(glassStrength: .tinted, reduceTransparency: true), toSnapshot: &snap)
+        #expect(snap["customization"]?.object?["glassStrength"] == "tinted")
+        #expect(snap["customization"]?.object?["reduceTransparency"] == true)
+        #expect(snap["customization"]?.object?["favorites"] == ["light.a"])
+        var user: JSONObject = ["v": 1, "language": "de"]
+        SettingsWrite.apply(.init(glassStrength: .tinted), toUser: &user)
+        #expect(user == ["v": 1, "language": "de"])
+    }
+
+    @Test func avatarOfTheUser() {
+        func person(_ id: String, _ attrs: [String: JSONValue]) -> HAEntity {
+            HAEntity(entityId: id, state: "home", attributes: attrs, context: [:], lastChangedMs: 0, lastUpdatedMs: 0)
+        }
+        let user = HAUser(id: "u1", name: "Jannick", isAdmin: true, isOwner: true)
+        let base = URL(string: "https://ha.example:8123/")
+        let entities = [
+            "person.other": person("person.other", ["user_id": "u2", "entity_picture": "/api/image/serve/x/512x512"]),
+            "person.jannick": person("person.jannick", ["user_id": "u1", "friendly_name": "J", "entity_picture": "/api/image/serve/abc/512x512?token=t"]),
+        ]
+        let a = UserAvatar.make(user: user, entities: entities, base: base)
+        #expect(a.name == "Jannick" && a.initial == "J")
+        #expect(a.picture?.absoluteString == "https://ha.example:8123/api/image/serve/abc/512x512?token=t")
+        // absolute pictures pass through; no address (demo) = no relative picture
+        #expect(UserAvatar.pictureURL("https://cdn.example/p.png", base: nil)?.absoluteString == "https://cdn.example/p.png")
+        #expect(UserAvatar.make(user: user, entities: entities, base: nil).picture == nil)
+        // a user without a name takes the person's
+        let nameless = UserAvatar.make(user: HAUser(id: "u1", name: "", isAdmin: false, isOwner: false), entities: entities, base: base)
+        #expect(nameless.name == "J")
+        #expect(UserAvatar.make(user: HAUser(id: "u9", name: "", isAdmin: false, isOwner: false), entities: [:], base: base).initial == "?")
+    }
+}

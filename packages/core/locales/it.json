@@ -95,6 +95,7 @@
   "onboarding.tokenSubmitLoading": "connessione…",
   "onboarding.tokenSubmit": "Connetti con token di accesso",
   "onboarding.tokenHint": "il tuo token è salvato solo in questo browser",
+  "onboarding.tokenHintApp": "Il tuo token resta su questo dispositivo, nel portachiavi.",
   "onboarding.divider": "oppure",
   "onboarding.demoButton": "Esplora la casa dimostrativa",
   "home.section.hide.scenes": "nascondi Scene",

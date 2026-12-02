@@ -42,6 +42,12 @@ public enum SettingsWrite {
         if let hue = change.accentHue {
             if let hue { doc["accentHue"] = .number(hue) } else { doc["accentHue"] = nil }
         }
+        if change.glassStrength != nil || change.reduceTransparency != nil {
+            var c = doc["customization"]?.object ?? [:]
+            if let strength = change.glassStrength { c["glassStrength"] = .string(strength.rawValue) }
+            if let reduce = change.reduceTransparency { c["reduceTransparency"] = .bool(reduce) }
+            doc["customization"] = .object(c)
+        }
     }
 
     /// A snapshot from the app's own state for a user who has none yet: what the web's `exportSettings` writes,

@@ -95,6 +95,7 @@
   "onboarding.tokenSubmitLoading": "a ligar…",
   "onboarding.tokenSubmit": "Ligar com token de acesso",
   "onboarding.tokenHint": "o teu token é guardado apenas neste navegador",
+  "onboarding.tokenHintApp": "O teu token fica neste dispositivo, no porta-chaves.",
   "onboarding.divider": "ou",
   "onboarding.demoButton": "Explorar a casa de demonstração",
   "home.section.hide.scenes": "ocultar Cenas",

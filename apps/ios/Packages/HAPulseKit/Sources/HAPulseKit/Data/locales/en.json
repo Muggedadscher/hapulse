@@ -1351,6 +1351,7 @@
   "onboarding.tagline": "your home assistant, beautifully simplified",
   "onboarding.tokenGenericError": "Something went wrong. Check the URL and token and try again.",
   "onboarding.tokenHint": "your token is stored only in this browser",
+  "onboarding.tokenHintApp": "Your token stays on this device, in the keychain.",
   "onboarding.tokenLabel": "Long-lived access token",
   "onboarding.tokenMixedContent": "Mixed content blocked: this page is served over HTTPS but your HA URL uses HTTP. Use your Nabu Casa URL or set up a reverse proxy with HTTPS.",
   "onboarding.tokenPlaceholder": "••••••••••••••••",

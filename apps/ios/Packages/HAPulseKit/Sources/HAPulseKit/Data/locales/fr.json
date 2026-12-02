@@ -1351,6 +1351,7 @@
   "onboarding.tagline": "votre home assistant, enfin simple et élégant",
   "onboarding.tokenGenericError": "Une erreur est survenue. Vérifiez l’adresse et le jeton, puis réessayez.",
   "onboarding.tokenHint": "votre jeton est stocké uniquement dans ce navigateur",
+  "onboarding.tokenHintApp": "Votre jeton reste sur cet appareil, dans le trousseau.",
   "onboarding.tokenLabel": "Jeton d’accès longue durée",
   "onboarding.tokenMixedContent": "Contenu mixte bloqué : cette page est servie en HTTPS alors que votre adresse HA utilise HTTP. Utilisez votre adresse Nabu Casa ou mettez en place un proxy inverse en HTTPS.",
   "onboarding.tokenPlaceholder": "••••••••••••••••",

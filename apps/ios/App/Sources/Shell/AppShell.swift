@@ -108,6 +108,7 @@ struct DetailInspector: ViewModifier {
                 DeviceDetail(device: device)
                     .modifier(SheetFeedback(on: sizeClass == .compact))
                     .presentationDetents([.medium, .large])
+                    .hpSheetSurface()
                     .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
             }
         }

@@ -263,17 +263,27 @@ public final class HomeSession {
     /// `hapulse:global` only, writing it follows with the edit stage).
     public var canChangeAccent: Bool { canSaveSettings && !managed }
 
+    /// Whether the glass (strength, "reduce transparency") may be changed here: only an admin, and not while the
+    /// settings are managed for everybody (then they are in `hapulse:global`, which the app only reads so far).
+    public var canChangeGlass: Bool { canSaveSettings && !managed && isAdmin }
+
     /// What the user changes in the app. A field left nil stays as it is.
     public struct UserChange: Sendable {
         public var language: String?
         public var favorites: [String]?
         /// Only without global management; `.some(nil)` = back to the default accent.
         public var accentHue: Double??
+        /// Only an admin without global management (`canChangeGlass`).
+        public var glassStrength: GlasStrength?
+        public var reduceTransparency: Bool?
 
-        public init(language: String? = nil, favorites: [String]? = nil, accentHue: Double?? = nil) {
+        public init(language: String? = nil, favorites: [String]? = nil, accentHue: Double?? = nil,
+                    glassStrength: GlasStrength? = nil, reduceTransparency: Bool? = nil) {
             self.language = language
             self.favorites = favorites
             self.accentHue = accentHue
+            self.glassStrength = glassStrength
+            self.reduceTransparency = reduceTransparency
         }
     }
 
@@ -284,6 +294,10 @@ public final class HomeSession {
     public func updateUser(_ change: UserChange) -> Bool {
         guard canSaveSettings else {
             log.error("settings not saved: Home Assistant's documents are not read yet")
+            return false
+        }
+        if change.glassStrength != nil || change.reduceTransparency != nil, !canChangeGlass {
+            log.error("glass not saved: only an admin without global management changes it here")
             return false
         }
         let key: String

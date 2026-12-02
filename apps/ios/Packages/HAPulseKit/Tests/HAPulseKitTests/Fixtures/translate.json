@@ -61,18 +61,18 @@
   },
   {
     "locale": "en",
-    "key": "pool.times.clear",
-    "out": "Delete all run times"
+    "key": "pool.times.caption",
+    "out": "Run time"
   },
   {
     "locale": "en",
-    "key": "security.hero.garageClosed",
-    "out": "Garage closed"
+    "key": "security.hero.doorsClosed",
+    "out": "Doors closed"
   },
   {
     "locale": "en",
-    "key": "settings.backup.exportBtn",
-    "out": "Export settings"
+    "key": "settings.backup.error.readFail",
+    "out": "Could not read file."
   },
   {
     "locale": "en",
@@ -1350,18 +1350,18 @@
   },
   {
     "locale": "de",
-    "key": "pool.times.clear",
-    "out": "Alle Laufzeiten löschen"
+    "key": "pool.times.caption",
+    "out": "Laufzeit"
   },
   {
     "locale": "de",
-    "key": "security.hero.garageClosed",
-    "out": "Tore geschlossen"
+    "key": "security.hero.doorsClosed",
+    "out": "Türen geschlossen"
   },
   {
     "locale": "de",
-    "key": "settings.backup.exportBtn",
-    "out": "Einstellungen exportieren"
+    "key": "settings.backup.error.readFail",
+    "out": "Datei konnte nicht gelesen werden."
   },
   {
     "locale": "de",
@@ -2639,18 +2639,18 @@
   },
   {
     "locale": "es",
-    "key": "pool.times.clear",
-    "out": "Borrar todas las marchas"
+    "key": "pool.times.caption",
+    "out": "Marcha"
   },
   {
     "locale": "es",
-    "key": "security.hero.garageClosed",
-    "out": "Garaje cerrado"
+    "key": "security.hero.doorsClosed",
+    "out": "Puertas cerradas"
   },
   {
     "locale": "es",
-    "key": "settings.backup.exportBtn",
-    "out": "Exportar ajustes"
+    "key": "settings.backup.error.readFail",
+    "out": "No se pudo leer el archivo."
   },
   {
     "locale": "es",
@@ -3928,18 +3928,18 @@
   },
   {
     "locale": "fr",
-    "key": "pool.times.clear",
-    "out": "Supprimer toutes les plages"
+    "key": "pool.times.caption",
+    "out": "Fonctionnement"
   },
   {
     "locale": "fr",
-    "key": "security.hero.garageClosed",
-    "out": "Garage fermé"
+    "key": "security.hero.doorsClosed",
+    "out": "Portes fermées"
   },
   {
     "locale": "fr",
-    "key": "settings.backup.exportBtn",
-    "out": "Exporter les réglages"
+    "key": "settings.backup.error.readFail",
+    "out": "Impossible de lire le fichier."
   },
   {
     "locale": "fr",
@@ -5217,18 +5217,18 @@
   },
   {
     "locale": "it",
-    "key": "pool.times.clear",
-    "out": "Elimina tutte le fasce"
+    "key": "pool.times.caption",
+    "out": "Funzionamento"
   },
   {
     "locale": "it",
-    "key": "security.hero.garageClosed",
-    "out": "Garage chiuso"
+    "key": "security.hero.doorsClosed",
+    "out": "Porte chiuse"
   },
   {
     "locale": "it",
-    "key": "settings.backup.exportBtn",
-    "out": "Esporta impostazioni"
+    "key": "settings.backup.error.readFail",
+    "out": "Impossibile leggere il file."
   },
   {
     "locale": "it",
@@ -6506,18 +6506,18 @@
   },
   {
     "locale": "pt",
-    "key": "pool.times.clear",
-    "out": "Apagar todos os períodos"
+    "key": "pool.times.caption",
+    "out": "Funcionamento"
   },
   {
     "locale": "pt",
-    "key": "security.hero.garageClosed",
-    "out": "Garagem fechada"
+    "key": "security.hero.doorsClosed",
+    "out": "Portas fechadas"
   },
   {
     "locale": "pt",
-    "key": "settings.backup.exportBtn",
-    "out": "Exportar definições"
+    "key": "settings.backup.error.readFail",
+    "out": "Não foi possível ler o ficheiro."
   },
   {
     "locale": "pt",
@@ -7795,18 +7795,18 @@
   },
   {
     "locale": "sv",
-    "key": "pool.times.clear",
-    "out": "Ta bort alla körtider"
+    "key": "pool.times.caption",
+    "out": "Körtid"
   },
   {
     "locale": "sv",
-    "key": "security.hero.garageClosed",
-    "out": "Garage stängt"
+    "key": "security.hero.doorsClosed",
+    "out": "Dörrar stängda"
   },
   {
     "locale": "sv",
-    "key": "settings.backup.exportBtn",
-    "out": "Exportera inställningar"
+    "key": "settings.backup.error.readFail",
+    "out": "Kunde inte läsa filen."
   },
   {
     "locale": "sv",

@@ -23,7 +23,7 @@ struct HomeSessionTests {
         #expect(s.entities["alarm_control_panel.home"]?.json == home.entities["alarm_control_panel.home"])
         #expect(s.isAdmin)
         #expect(!s.managed)
-        #expect(s.settings.glassStrength == "clear")
+        #expect(s.settings.glassStrength == .clear)
         await s.stop()
     }
 
@@ -121,7 +121,7 @@ struct HomeSessionTests {
         try await eventuallyMain("managed") { s.managed }
         #expect(s.settings.mode == "dark")
         #expect(s.settings.accentHue == 210)
-        #expect(s.settings.glassStrength == "tinted")
+        #expect(s.settings.glassStrength == .tinted)
         #expect(s.settings.favorites == ["light.default"]) // admin's favorites are USER scope: defaults apply
         #expect(s.settings.language == "de")
         #expect(s.settings.sentinelToken == "own") // admin keeps the own token when nothing is shared

@@ -39,9 +39,7 @@ struct AppRoot: View {
     }
 
     private var waiting: some View {
-        ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.glas(.bg))
+        BootLoading(label: localizer.t("onboarding.connecting"))
     }
 }
 
@@ -52,6 +50,8 @@ struct ShellRoot: View {
     @Environment(HomeSession.self) private var session
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.accessibilityReduceTransparency) private var systemReduce
+    @Environment(\.colorSchemeContrast) private var contrast
     @State private var nav = WindowNav()
     @State private var sceneApplied = false
 
@@ -60,6 +60,10 @@ struct ShellRoot: View {
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
+            // the admin's glass strength, or solid surfaces when the admin or this device asks for them
+            .environment(\.glasStrength, GlasStrength.effective(session.settings.glassStrength,
+                                                                reduceTransparency: session.settings.reduceTransparency,
+                                                                systemReduce: systemReduce, contrastMore: contrast == .increased))
             .onChange(of: session.loaded, initial: true) { _, loaded in
                 guard loaded, !sceneApplied else { return }
                 sceneApplied = true

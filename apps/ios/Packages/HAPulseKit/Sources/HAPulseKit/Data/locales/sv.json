@@ -1351,6 +1351,7 @@
   "onboarding.tagline": "din home assistant, vackert förenklad",
   "onboarding.tokenGenericError": "Något gick fel. Kontrollera URL och token och försök igen.",
   "onboarding.tokenHint": "din token sparas bara i den här webbläsaren",
+  "onboarding.tokenHintApp": "Din token stannar på den här enheten, i nyckelringen.",
   "onboarding.tokenLabel": "Långlivad åtkomsttoken",
   "onboarding.tokenMixedContent": "Blandat innehåll blockerat: denna sida levereras via HTTPS men din HA-URL använder HTTP. Använd din Nabu Casa-URL eller sätt upp en reverse proxy med HTTPS.",
   "onboarding.tokenPlaceholder": "••••••••••••••••",

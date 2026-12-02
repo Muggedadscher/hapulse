@@ -61,6 +61,12 @@ App-Build und UI-Tests auf iPhone 17 Pro und iPad Pro 13" (iOS 26.5). Die Bildsc
   mit Verwaltung in `hapulse:user-settings`, sonst im Snapshot `hapulse:settings`. Unbekannte Felder bleiben erhalten;
   geschrieben wird erst, wenn alle drei Dokumente gelesen sind. `hapulse:global` liest die App nur.
 - Seiten, ihre Reihenfolge und „Mehr“ kommen aus `Navigation.layout` (Einstellungen `navOrder`, `hiddenNav`).
+- Glas-Stärke und „Transparenz reduzieren“ (Einstellungen des Admins) stehen als `glasStrength` in der Umgebung
+  (`GlasStrength.effective`, gesetzt in `ShellRoot`). Eigene Glasflächen gehen über `hpGlass`, Fenster über
+  `hpSheetSurface()`; beide folgen der Stärke. Tab-Leiste, Seitenleiste und System-Knöpfe zeichnet iOS selbst: sie folgen
+  nur der iOS-Einstellung „Transparenz reduzieren“, eine Tönung dafür gibt es in iOS nicht. Ändern kann die Stärke hier
+  ein Admin ohne globale Verwaltung; mit globaler Verwaltung schreibt bisher nur das Web (`hapulse:global`).
+- Texte, die es nur in der App gibt, stehen trotzdem in `packages/core/locales` (Beispiel `onboarding.tokenHintApp`).
 - Gebaut und getestet wird mit dem neuesten Xcode und iOS (27); die App läuft ab iOS 26.
 - Keine Zugangsdaten im Repo (Tokens landen später im Schlüsselbund).
 - Neue Logik zuerst im Web/Core prüfbar machen, dann in Swift mit Prüffällen nachbauen.

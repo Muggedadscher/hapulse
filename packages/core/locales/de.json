@@ -95,6 +95,7 @@
   "onboarding.tokenSubmitLoading": "verbindung wird hergestellt…",
   "onboarding.tokenSubmit": "Mit Zugriffstoken verbinden",
   "onboarding.tokenHint": "dein token wird nur in diesem browser gespeichert",
+  "onboarding.tokenHintApp": "Dein Token bleibt auf diesem Gerät, im Schlüsselbund.",
   "onboarding.divider": "oder",
   "onboarding.demoButton": "Das Demo-Zuhause erkunden",
   "home.section.hide.scenes": "Szenen ausblenden",

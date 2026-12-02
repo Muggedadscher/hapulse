@@ -1351,6 +1351,7 @@
   "onboarding.tagline": "tu home assistant, bellamente simplificado",
   "onboarding.tokenGenericError": "Algo salió mal. Comprueba la URL y el token e inténtalo de nuevo.",
   "onboarding.tokenHint": "tu token se guarda solo en este navegador",
+  "onboarding.tokenHintApp": "Tu token se queda en este dispositivo, en el llavero.",
   "onboarding.tokenLabel": "Token de acceso de larga duración",
   "onboarding.tokenMixedContent": "Contenido mixto bloqueado: esta página se sirve por HTTPS pero tu URL de HA usa HTTP. Usa tu URL de Nabu Casa o configura un proxy inverso con HTTPS.",
   "onboarding.tokenPlaceholder": "••••••••••••••••",
