@@ -1,0 +1,25 @@
+{
+  "name": "@hapulse/assistant",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Haus-Assistent für den Familien-Chat in HAPulse (Claude Agent SDK, Home Assistant über ha-mcp, Stufe 1: nur lesen).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "ask": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.334"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.0"
+  }
+}

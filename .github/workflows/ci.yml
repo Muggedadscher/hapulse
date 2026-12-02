@@ -48,6 +48,36 @@ jobs:
       - name: Test @hapulse/dashboard
         run: npm test -w @hapulse/dashboard
 
+  # [fork] Haus-Assistent (apps/assistant): eigenes npm-Paket, nicht Teil der Workspaces
+  assistant:
+    name: Assistant (typecheck, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/assistant
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: apps/assistant/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test (Europe/Berlin and UTC)
+        run: TZ=Europe/Berlin npm test && TZ=UTC npm test
+
+      - name: Build
+        run: npm run build
+
   docker:
     name: Build and publish Docker image
     runs-on: ubuntu-latest

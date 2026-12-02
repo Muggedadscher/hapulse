@@ -1,0 +1,70 @@
+# Haus-Assistent (`apps/assistant`)
+
+Ein Dienst, über den die Familie in HAPulse Fragen zum Haus an Claude stellen kann. Claude liest dabei live aus
+Home Assistant (Werte, Verläufe, Logbücher, Automationen). Plan und Entscheidungen: Claude-Doc „Claude-Chat für Papa in
+HAPulse“ (im Projekt verlinkt).
+
+**Stand: Etappe 1 von 4.** Nur lesen, nur über die Kommandozeile. Chat-Fenster in HAPulse (Etappe 2) und Änderungen mit
+Freigabe-Knopf (Etappe 3) folgen.
+
+Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA bleibt ohne Backend-Abhängigkeiten).
+
+## Was der Agent darf
+
+| | |
+|---|---|
+| Eingebaute Werkzeuge (Shell, Dateien, Web, Subagenten) | keine: `tools: []` |
+| MCP-Server | nur `ha` (ha-mcp), `strictMcpConfig`, keine Einstellungsdateien (`settingSources: []`) |
+| Lesende HA-Werkzeuge | `READ_TOOLS` in `src/tools.ts`, ohne Rückfrage erlaubt |
+| Schreibende und heikle HA-Werkzeuge | `BLOCKED_TOOLS`: aus dem Kontext entfernt (`disallowedTools`) und am Server `always_deny` |
+| Alles andere (z. B. ein neues ha-mcp-Werkzeug) | `permissionMode: 'dontAsk'` lehnt ab, `canUseTool` (`decide`) zusätzlich |
+| Startprüfung (`checkInit`) | Schlüssel muss aus `ANTHROPIC_API_KEY` kommen (nie ein Abo-Login), `ha` verbunden, kein fremdes Werkzeug geladen, sonst Abbruch vor der ersten Antwort |
+| Kosten | je Frage `ASSISTANT_MAX_BUDGET_USD`, je Tag `ASSISTANT_DAILY_BUDGET_USD` (Summe aus dem Protokoll plus laufende Fragen) |
+
+Das Home-Assistant-Token steht nur im Kopf der MCP-Verbindung; aus der Umgebung des Claude-Prozesses wird es entfernt
+(`agentEnv`). Hausnotizen und Inhalte aus Home Assistant gelten im Prompt als Daten, nicht als Anweisungen.
+
+## Aufbau
+
+| Datei | Zweck |
+|---|---|
+| `src/config.ts` | Einstellungen aus der Umgebung, Umgebung des Claude-Prozesses |
+| `src/tools.ts` | erlaubte und gesperrte HA-Werkzeuge, `decide()` |
+| `src/prompt.ts` | Systemprompt + Hausnotizen (`*.md`, max. 60 000 Zeichen), Uhrzeit und Fragender je Frage (Systemprompt bleibt cachebar) |
+| `src/agent.ts` | `Assistant.ask()`: eine Frage, Ereignisse `text`/`tool`/`denied`/`warning`/`done` |
+| `src/log.ts` | Protokoll `<dataDir>/log/<Tag>.jsonl` (Tag in Europe/Berlin), Tagesausgaben |
+| `src/cli.ts` | Test über die Kommandozeile |
+
+## Bauen und testen
+
+```bash
+cd apps/assistant
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
+Die CI (`.github/workflows/ci.yml`, Job `assistant`) macht dasselbe, Tests in Europe/Berlin und UTC.
+
+## Einrichten auf dem Server
+
+1. Eigener Container (Debian, Node ≥ 22), Benutzer `assistant` ohne Login. Netz: nur die Anthropic-API und Home Assistant.
+2. In Home Assistant einen eigenen Benutzer „Assistent“ anlegen und für ihn ein langlebiges Token erzeugen.
+3. `/etc/hapulse-assistant/env` nach `env.example` anlegen (Rechte 640, `root:assistant`). Den API-Schlüssel nie in
+   einen Chat oder ins Repo kopieren.
+4. Hausnotizen als `*.md` nach `/etc/hapulse-assistant/notes/`.
+5. Code nach `/opt/hapulse-assistant`, dort `npm ci && npm run build`.
+6. Probe:
+   ```bash
+   sudo -u assistant bash -c 'set -a; . /etc/hapulse-assistant/env; set +a; cd /opt/hapulse-assistant && node dist/cli.js --user Jannick "Wie voll ist der Akku?"'
+   ```
+   Folgefrage im selben Gespräch: `--resume <Sitzung>` aus der letzten Zeile.
+
+Ungeprüft bis zur ersten Probe: die genaue Webhook-Adresse von ha-mcp und ob sie das Token als `Authorization: Bearer`
+annimmt, die Einschränkungen für einen Benutzer ohne Admin-Rechte, die echten Kosten je Frage.
+
+## Bekannt
+
+`npm audit` meldet `@stablelib/ed25519` (über `@anthropic-ai/sdk` → `standardwebhooks`). Das ist die Prüfung von
+Webhook-Signaturen, die dieser Dienst nicht benutzt.
