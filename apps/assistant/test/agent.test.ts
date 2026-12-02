@@ -229,4 +229,16 @@ describe('Assistant.ask', () => {
     const caps = q.calls.map((x) => x.options?.maxBudgetUsd).sort();
     expect(caps).toEqual([1, 3]);
   });
+
+  it('answers with the text after the last tool call, without work notes', async () => {
+    const start = (type: string) => ({
+      type: 'stream_event',
+      parent_tool_use_id: null,
+      session_id: 'sess-1',
+      event: { type: 'content_block_start', index: 0, content_block: { type } },
+    });
+    const q = fakeQuery([init(), start('text'), delta('Now the thermostat.'), start('tool_use'), start('text'), delta('Im Wohnzimmer sind es 21 °C.'), result()]);
+    const ev = await collect(new Assistant(await cfg(), q.fn).ask({ question: 'x', user: 'T' }));
+    expect(ev.at(-1)).toMatchObject({ ok: true, answer: 'Im Wohnzimmer sind es 21 °C.' });
+  });
 });

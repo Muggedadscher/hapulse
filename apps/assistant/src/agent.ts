@@ -7,12 +7,12 @@ import { join } from 'node:path';
 import { agentEnv, type Config } from './config.js';
 import { ConversationLog } from './log.js';
 import { buildSystemPrompt, loadNotes, questionWithTime } from './prompt.js';
-import { BLOCKED_TOOLS, HA_SERVER, READ_TOOLS, allowedTools, decide, disallowedTools, mcpName } from './tools.js';
+import { BLOCKED_TOOLS, HA_SERVER, READ_TOOLS, allowedTools, disallowedTools, mcpName } from './tools.js';
 
 export type QueryFn = typeof sdkQuery;
 
 export type AgentEvent =
-  /** A piece of the answer text, in order. */
+  /** A piece of text, in order. Text before a tool call is a work note; the UI may drop it when `tool` follows. */
   | { type: 'text'; text: string }
   /** The model calls a Home Assistant tool (name without the `mcp__ha__` prefix). */
   | { type: 'tool'; name: string }
@@ -100,10 +100,9 @@ export function buildOptions(cfg: Config, systemPrompt: string, budgetUsd: numbe
     settingSources: [],
     allowedTools: allowedTools(),
     disallowedTools: disallowedTools(),
-    // anything not on the allow-list is refused without asking. canUseTool is a fallback in case the mode is ever
-    // changed (stage 3 asks there); under dontAsk the SDK does not call it.
+    // anything not on the allow-list is refused without asking (checkInit insists on this mode). No canUseTool in
+    // stage 1: under dontAsk the SDK never calls it and warns on every run; stage 3 wires `decide()` for approvals.
     permissionMode: 'dontAsk',
-    canUseTool: async (toolName, input) => decide(toolName, input),
     // the question is family text: no `@path` file mentions, no slash commands
     verbatimPrompts: true,
     includePartialMessages: true,
@@ -156,6 +155,8 @@ export class Assistant {
       if (!denied.includes(name)) denied.push(name);
     };
     let answer = '';
+    /** Text since the last tool call: the actual answer, without the model's work notes in between. */
+    let finalText = '';
 
     const finish = async (ev: Done, sessionTotalUsd: number, costEstimated = false): Promise<Done> => {
       await this.log.append(
@@ -231,10 +232,14 @@ export class Assistant {
           const ev = msg.event;
           if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
             answer += ev.delta.text;
+            finalText += ev.delta.text;
             yield { type: 'text', text: ev.delta.text };
+          } else if (ev.type === 'content_block_start' && ev.content_block.type === 'tool_use') {
+            finalText = '';
           } else if (ev.type === 'content_block_start' && ev.content_block.type === 'text' && answer && !answer.endsWith('\n')) {
-            // a new text block after tool calls: keep the parts apart
+            // a new text block: keep the parts apart
             answer += '\n\n';
+            if (finalText) finalText += '\n\n';
             yield { type: 'text', text: '\n\n' };
           }
         } else if (msg.type === 'assistant') {
@@ -255,8 +260,8 @@ export class Assistant {
             type: 'done',
             ok,
             subtype: msg.subtype,
-            // the streamed text holds every text block; the result only the last one
-            answer: answer.trim() || (ok ? resultText : ''),
+            // the text after the last tool call; the result text as fallback (it holds only the last block)
+            answer: finalText.trim() || (ok ? resultText : ''),
             costUsd: Math.max(0, msg.total_cost_usd - before),
             turns: msg.num_turns,
             sessionId: msg.session_id || sessionId,
@@ -275,7 +280,7 @@ export class Assistant {
           type: 'done',
           ok: false,
           subtype: aborted ? 'aborted' : 'exception',
-          answer,
+          answer: answer.trim(),
           costUsd: q !== null ? budget : 0,
           turns: 0,
           sessionId,

@@ -21,8 +21,8 @@ Regeln:
   Wenn jemand eine Änderung möchte, beschreibe genau, was man ändern müsste und warum, und sage, dass Jannick sie
   übernimmt.
 - Du hast keinen Zugriff auf Dateien, Kameras, Dashboards, Add-ons oder das Internet. Sage das, wenn danach gefragt wird.
-- Wenn eine Analyse viele Schritte braucht, sage am Anfang in einem Satz, was du prüfst, und fasse am Ende das Ergebnis
-  zuerst zusammen.`;
+- Schreibe zwischen den Werkzeugaufrufen keinen Text. Die Antwort kommt erst am Ende, ganz auf Deutsch, das Ergebnis
+  zuerst.`;
 
 /** Reads `*.md` from the notes folder in name order. A missing folder means no notes. */
 export async function loadNotes(dir: string, maxChars = NOTES_MAX_CHARS): Promise<{ text: string; files: string[]; truncated: boolean }> {
