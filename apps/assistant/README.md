@@ -14,7 +14,7 @@ Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA b
 | | |
 |---|---|
 | Eingebaute Werkzeuge (Shell, Dateien, Web, Subagenten) | keine: `tools: []` |
-| MCP-Server | nur `ha` (ha-mcp), `strictMcpConfig`, keine Einstellungsdateien (`settingSources: []`) |
+| MCP-Server | nur `ha` (ha-mcp), `strictMcpConfig`, keine Einstellungsdateien (`settingSources: []`). Adresse mit der Endung `/readonly`: ha-mcp bietet dort selbst nur lesende Werkzeuge an |
 | Lesende HA-Werkzeuge | `READ_TOOLS` in `src/tools.ts`, ohne Rückfrage erlaubt |
 | Schreibende und heikle HA-Werkzeuge | `BLOCKED_TOOLS`: aus dem Kontext entfernt (`disallowedTools`) |
 | Alles andere (z. B. ein neues ha-mcp-Werkzeug) | `permissionMode: 'dontAsk'` lehnt ab (`canUseTool`/`decide` nur als Rückfall, falls der Modus je geändert wird) |
@@ -51,7 +51,9 @@ Die CI (`.github/workflows/ci.yml`, Job `assistant`) macht dasselbe, Tests in Eu
 ## Einrichten auf dem Server
 
 1. Eigener Container (Debian, Node ≥ 22), Benutzer `assistant` ohne Login. Netz: nur die Anthropic-API und Home Assistant.
-2. In Home Assistant einen eigenen Benutzer „Assistent“ anlegen und für ihn ein langlebiges Token erzeugen.
+2. In Home Assistant einen eigenen Benutzer „Assistent“ anlegen (Administrator, nur lokal) und für ihn ein langlebiges
+   Token erzeugen. ha-mcp nimmt im Webhook-Modus „ha_auth“ nur Tokens aktiver Admins an; was der Agent darf, regeln die
+   Endung `/readonly` und `src/tools.ts`, nicht die Rechte des Benutzers.
 3. `/etc/hapulse-assistant/env` nach `env.example` anlegen, Rechte 600, `root:root`: der Benutzer `assistant` liest
    sie nicht selbst, systemd reicht die Werte als Umgebung durch. Den API-Schlüssel nie in einen Chat oder ins Repo
    kopieren.
@@ -64,8 +66,8 @@ Die CI (`.github/workflows/ci.yml`, Job `assistant`) macht dasselbe, Tests in Eu
    ```
    Folgefrage im selben Gespräch: `--resume <Sitzung>` aus der letzten Zeile.
 
-Ungeprüft bis zur ersten Probe: die genaue Webhook-Adresse von ha-mcp und ob sie das Token als `Authorization: Bearer`
-annimmt, die Einschränkungen für einen Benutzer ohne Admin-Rechte, die echten Kosten je Frage.
+Ungeprüft bis zur ersten Probe: ob die Werkzeugnamen hinter `/readonly` zu `READ_TOOLS` passen, die echten Kosten je
+Frage.
 
 ## Bekannt
 
