@@ -52,7 +52,8 @@ struct SettingsPage: View {
             .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             // the slider moves freely; the accent is saved once it rests (the web waits 750 ms too)
             .task(id: model.accentHue) {
-                guard session.canChangeAccent, model.accentHue != session.settings.accentHue else { return }
+                // an accent from a start option (tests) is never saved
+                guard session.canChangeAccent, !model.fixedAccent, model.accentHue != session.settings.accentHue else { return }
                 try? await Task.sleep(for: .milliseconds(750))
                 if !Task.isCancelled { session.updateUser(.init(accentHue: .some(model.accentHue))) }
             }
@@ -117,6 +118,9 @@ struct SettingsPage: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // the language is the user's setting in Home Assistant: no change before its documents are read
+        .disabled(!session.canSaveSettings)
+        .opacity(session.canSaveSettings ? 1 : 0.5)
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

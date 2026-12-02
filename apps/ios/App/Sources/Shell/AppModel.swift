@@ -103,7 +103,7 @@ final class AppModel {
     /// Start options that fix language or accent (screenshots, tests): the settings from Home Assistant do not
     /// replace them.
     private let fixedLanguage: Bool
-    private let fixedAccent: Bool
+    let fixedAccent: Bool
 
     init(options: LaunchOptions) {
         fixedLanguage = options.localeGiven

@@ -451,7 +451,7 @@
   "entityState.open": "Aperto",
   "entityState.opening": "In apertura",
   "entityState.pending": "In attesa",
-  "entityState.triggered": "Attivato",
+  "entityState.triggered": "Scattato",
   "entityState.unavailable": "Non disponibile",
   "entityState.unknown": "Sconosciuto",
   "entityState.unlocked": "Sbloccato",

@@ -116,6 +116,29 @@ struct SettingsWriteTests {
         await s.stop()
     }
 
+    /// The echo of an earlier write must not bring back the older list while later writes are on their way.
+    @Test func quickChangesAreAllKept() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        let s = try session(ha)
+        await s.start()
+        try await eventuallyMain("ready") { s.canSaveSettings }
+        #expect(!s.hasStoredSettings)
+        for id in ["light.x", "light.y"] { s.toggleFavorite(id) }
+        for _ in 0..<20 { // let echoes of the first writes come in between
+            await Task.yield()
+            #expect(s.settings.favorites.starts(with: ["light.x", "light.y"]))
+        }
+        s.toggleFavorite("light.z")
+        await s.flushSettings()
+        #expect(await ha.userValue(HomeSession.snapshotKey)?["customization"]?["favorites"] == ["light.x", "light.y", "light.z"])
+        try await eventuallyMain("settled") { s.settings.favorites == ["light.x", "light.y", "light.z"] && s.hasStoredSettings }
+        // a change from elsewhere (the web) arrives once the own writes are through
+        await ha.setUserData(HomeSession.snapshotKey, .object(["theme": "ocean", "mode": "dark", "language": "en",
+                                                              "customization": .object(["favorites": ["light.web"]])]))
+        try await eventuallyMain("remote") { s.settings.favorites == ["light.web"] }
+        await s.stop()
+    }
+
     @Test func nothingIsWrittenBeforeTheDocumentsAreRead() async throws {
         let ha = FakeHA() // refuses the settings subscriptions
         var o = HAClient.Options()

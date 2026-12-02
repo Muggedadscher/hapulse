@@ -6,6 +6,8 @@ import HAPulseUI
 /// (`.app-banner`, `Toaster`; look: styles/glas/feedback.css). A sheet covers its window, so sheets carry the layer
 /// too (`hpFeedback()` on their content).
 struct FeedbackLayer: ViewModifier {
+    /// Space under the notices: over a window with a tab bar they sit above it (the web keeps 96 px there).
+    var bottomInset: CGFloat = 12
     @Environment(HomeSession.self) private var session
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -16,7 +18,7 @@ struct FeedbackLayer: ViewModifier {
             .overlay(alignment: .top) {
                 if session.reconnecting {
                     HStack(spacing: 8) {
-                        ProgressView().controlSize(.small).tint(.glas(.warnInk))
+                        ProgressView().controlSize(.small).tint(GlasStyle(.warnInk))
                         Text(l.t("banner.reconnecting")).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label))
                     }
                     .padding(.horizontal, 14)
@@ -40,7 +42,7 @@ struct FeedbackLayer: ViewModifier {
                 }
                 .frame(maxWidth: 560)
                 .padding(.horizontal, 16)
-                .padding(.bottom, 12)
+                .padding(.bottom, bottomInset)
             }
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : HPMotion.snappy, value: session.notices)
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : HPMotion.snappy, value: session.reconnecting)
@@ -90,5 +92,5 @@ private struct NoticeRow: View {
 
 extension View {
     /// Shows the connection banner and the notices over this view.
-    func hpFeedback() -> some View { modifier(FeedbackLayer()) }
+    func hpFeedback(bottomInset: CGFloat = 12) -> some View { modifier(FeedbackLayer(bottomInset: bottomInset)) }
 }

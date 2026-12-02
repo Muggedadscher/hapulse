@@ -57,7 +57,8 @@ struct ShellRoot: View {
 
     var body: some View {
         AppShell()
-            .hpFeedback()
+            // on the phone above the tab bar
+            .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
             .onChange(of: session.loaded, initial: true) { _, loaded in
                 guard loaded, !sceneApplied else { return }
@@ -67,8 +68,8 @@ struct ShellRoot: View {
             .onChange(of: session.rooms.isEmpty) { _, empty in
                 if !empty, sceneApplied { pushSceneRoom() }
             }
-            // language and accent as Home Assistant holds them, once its documents are read
-            .onChange(of: session.canSaveSettings ? session.settings : nil, initial: true) { _, settings in
+            // language and accent as Home Assistant holds them; a user with nothing stored there keeps the device's
+            .onChange(of: session.hasStoredSettings ? session.settings : nil, initial: true) { _, settings in
                 if let settings { model.adopt(settings) }
             }
             // Home Assistant's words for states in the UI language, once connected (none in the demo: the app's own

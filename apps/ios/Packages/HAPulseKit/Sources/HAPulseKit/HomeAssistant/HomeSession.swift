@@ -229,14 +229,17 @@ public final class HomeSession {
         switch item {
         case .entities(let ev): applyEntities(ev)
         case .global(let v):
-            known.insert(Self.globalKey)
+            // an unreadable document (a newer format) is not "no management": nothing is written then
+            if v == nil || v == .null || SettingsRules.isValidGlobalDoc(v) { known.insert(Self.globalKey) } else { known.remove(Self.globalKey) }
             applyGlobal(v)
         case .user(let v):
             known.insert(Self.userKey)
-            applyUser(v)
+            // while own writes are on their way their echoes arrive one by one; an older one must not replace the
+            // newer document the app already shows (the web compares with its last written JSON)
+            if pending[Self.userKey, default: 0] == 0 { applyUser(v) }
         case .snapshot(let v):
             known.insert(Self.snapshotKey)
-            applySnapshot(v)
+            if pending[Self.snapshotKey, default: 0] == 0 { applySnapshot(v) }
         }
     }
 
@@ -246,6 +249,12 @@ public final class HomeSession {
     /// three are known: a write on top of an unread document would replace it with defaults.
     private var known: Set<String> = []
     private var writeChain: Task<Void, Never>?
+    /// Own writes per document that Home Assistant has not answered yet.
+    private var pending: [String: Int] = [:]
+
+    /// true when Home Assistant holds settings for this user (an own document, a snapshot or the admin's document).
+    /// Without any, the device's own language and accent stay.
+    public var hasStoredSettings: Bool { globalDoc != nil || userDoc != nil || snapshot != nil }
 
     /// true once favourites, language and accent can be saved.
     public var canSaveSettings: Bool { known.count == 3 }
@@ -295,6 +304,7 @@ public final class HomeSession {
         // one after the other, so a later change is never overtaken by an earlier one
         let previous = writeChain
         let client = self.client
+        pending[key, default: 0] += 1
         writeChain = Task { [weak self] in
             await previous?.value
             do {
@@ -303,6 +313,7 @@ public final class HomeSession {
                 self?.log.error("saving \(key) failed: \(error)")
                 self?.notify("toast.notConnected")
             }
+            self?.pending[key, default: 1] -= 1
         }
         return true
     }

@@ -933,7 +933,7 @@
   "entityState.arming": "Inserimento",
   "entityState.disarming": "Disinserimento",
   "entityState.pending": "In attesa",
-  "entityState.triggered": "Attivato",
+  "entityState.triggered": "Scattato",
   "entityState.locked": "Bloccato",
   "entityState.unlocked": "Sbloccato",
   "entityState.locking": "Blocco in corso",
