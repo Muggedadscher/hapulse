@@ -136,7 +136,8 @@ export function Assistant() {
   /** The server still writes the answer whose stream broke off. */
   const [stillWriting, setStillWriting] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
 
   // who is asking and whether the service is there; again after a reconnect
   useEffect(() => {
@@ -187,11 +188,21 @@ export function Assistant() {
     };
   }, [lost, recover]);
 
-  // keep the newest text in view while it streams
+  // keep the newest text in view while it streams (the page scrolls on the window)
   const last = messages[messages.length - 1];
   useLayoutEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
+    if (messages.length > 0) window.scrollTo({ top: document.documentElement.scrollHeight });
   }, [messages.length, last?.text, last?.lookups, last?.status]);
+
+  // on phones the input is fixed above the tab bar: the page keeps its height free below the last message
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    const pageEl = pageRef.current;
+    if (!dock || !pageEl || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => pageEl.style.setProperty('--assistant-dock-h', `${dock.offsetHeight + 16}px`));
+    ro.observe(dock);
+    return () => ro.disconnect();
+  }, [page.kind]);
 
   // the textarea grows with its text up to a limit
   useLayoutEffect(() => {
@@ -241,7 +252,7 @@ export function Assistant() {
   }
 
   return (
-    <div className="page assistant-page">
+    <div className="page assistant-page" ref={pageRef}>
       {header}
 
       <div className="assistant-thread" aria-live="polite">
@@ -267,10 +278,9 @@ export function Assistant() {
         {messages.map((m, i) => (
           <Message key={m.id} msg={m} waiting={lost && stillWriting && i === messages.length - 1} />
         ))}
-        <div ref={endRef} />
       </div>
 
-      <div className="assistant-dock">
+      <div className="assistant-dock" ref={dockRef}>
         {page.kind === 'loading' && <p className="assistant-dock__info">{t('assistant.loading')}</p>}
         {page.kind === 'problem' && (
           <p className="assistant-dock__info assistant-problem" role="status">

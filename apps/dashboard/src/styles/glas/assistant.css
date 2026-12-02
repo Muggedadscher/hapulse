@@ -101,8 +101,10 @@
 }
 
 @media (max-width: 899px) {
-  /* above the floating tab bar (its top is 84 above the bottom inset) */
+  /* above the floating tab bar (its top is 84 above the bottom inset), as wide as the bar */
   :root[data-style='glas'] .assistant-dock {
+    left: 16px;
+    right: 16px;
     bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }
