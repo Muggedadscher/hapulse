@@ -174,7 +174,7 @@ private struct LightRow: View {
         let isOn = entity.state == "on"
         let name = ChipWindows.name(entity)
         let state: String? = isOn
-            ? ChipWindows.brightnessPercent(entity).map { "\($0)%" } // the web writes the bare number
+            ? ChipWindows.brightnessPercent(entity).map { "\($0) %" } // like the tiles
             : l.t("home.chipmodals.lights.offState")
         HPListRow(name, subtitle: state, icon: "lucide.lightbulb", tone: isOn ? .yellow : nil, minHeight: 56) {
             Toggle(l.t("home.chipmodals.lights.toggleAria", ["name": .text(name)]),

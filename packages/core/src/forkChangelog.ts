@@ -38,6 +38,26 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 84,
+    date: '2026-12-03',
+    title: { de: 'Zustände ohne englische Wörter', en: 'States without English words' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Alarm, Schlösser und Rollläden zeigen ihren Zustand in deiner Sprache, auch solange die Wörter von Home Assistant noch laden',
+            en: 'Alarm, locks and covers show their state in your language, also while the words from Home Assistant are still loading',
+          },
+          {
+            de: 'Lichtfenster: Helligkeit als „16 %“ wie auf den Kacheln',
+            en: 'Lights window: brightness as “16 %” like on the tiles',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 83,
     date: '2026-11-28',
     title: { de: 'Ereignisse starten am Anfang', en: 'Events start at the beginning' },

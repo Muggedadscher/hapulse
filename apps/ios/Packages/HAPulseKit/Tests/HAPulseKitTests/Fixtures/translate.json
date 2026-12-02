@@ -21,58 +21,58 @@
   },
   {
     "locale": "en",
-    "key": "glas.edit.card.blinds",
-    "out": "Blinds"
+    "key": "glas.avatar.editDone",
+    "out": "Stop editing"
   },
   {
     "locale": "en",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "For all users and devices"
+    "key": "globalSettings.admin.failed",
+    "out": "That did not work — Home Assistant could not be reached."
   },
   {
     "locale": "en",
-    "key": "home.activity.locked",
-    "out": "Locked"
+    "key": "hints.leak",
+    "out": "Water detected"
   },
   {
     "locale": "en",
-    "key": "home.energy.titleToday",
-    "out": "Energy Today"
+    "key": "home.climate.raiseAria",
+    "out": "Raise setpoint"
   },
   {
     "locale": "en",
-    "key": "home.security.windowsLabel",
-    "out": "Windows"
+    "key": "home.section.showMobile.nvr",
+    "out": "Show Sentinel NVR on mobile"
   },
   {
     "locale": "en",
-    "key": "nav.pool",
-    "out": "Pool"
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Show Players on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.player.pause",
-    "out": "Pause"
+    "key": "nvr.histogram.sub",
+    "out": "Today, all cameras"
   },
   {
     "locale": "en",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Connecting…"
+    "key": "onboarding.divider",
+    "out": "Or"
   },
   {
     "locale": "en",
-    "key": "room.notFound.title",
-    "out": "Room not found"
+    "key": "pool.times.clear",
+    "out": "Delete all run times"
   },
   {
     "locale": "en",
-    "key": "security.section.hide.locks",
-    "out": "Hide Locks"
+    "key": "security.hero.garageClosed",
+    "out": "Garage closed"
   },
   {
     "locale": "en",
-    "key": "settings.connection.row.data",
-    "out": "Data"
+    "key": "settings.backup.exportBtn",
+    "out": "Export settings"
   },
   {
     "locale": "en",
@@ -1310,58 +1310,58 @@
   },
   {
     "locale": "de",
-    "key": "glas.edit.card.blinds",
-    "out": "Rollläden"
+    "key": "glas.avatar.editDone",
+    "out": "Bearbeiten beenden"
   },
   {
     "locale": "de",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Für alle Nutzer und Geräte"
+    "key": "globalSettings.admin.failed",
+    "out": "Das hat nicht geklappt – Home Assistant war nicht erreichbar."
   },
   {
     "locale": "de",
-    "key": "home.activity.locked",
-    "out": "Verriegelt"
+    "key": "hints.leak",
+    "out": "Wasser erkannt"
   },
   {
     "locale": "de",
-    "key": "home.energy.titleToday",
-    "out": "Energie heute"
+    "key": "home.climate.raiseAria",
+    "out": "Sollwert erhöhen"
   },
   {
     "locale": "de",
-    "key": "home.security.windowsLabel",
-    "out": "Fenster"
+    "key": "home.section.showMobile.nvr",
+    "out": "Sentinel NVR auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "nav.pool",
-    "out": "Pool"
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Player auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.player.pause",
-    "out": "Pause"
+    "key": "nvr.histogram.sub",
+    "out": "Heute, alle Kameras"
   },
   {
     "locale": "de",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Verbindung wird hergestellt…"
+    "key": "onboarding.divider",
+    "out": "Oder"
   },
   {
     "locale": "de",
-    "key": "room.notFound.title",
-    "out": "Raum nicht gefunden"
+    "key": "pool.times.clear",
+    "out": "Alle Laufzeiten löschen"
   },
   {
     "locale": "de",
-    "key": "security.section.hide.locks",
-    "out": "Schlösser ausblenden"
+    "key": "security.hero.garageClosed",
+    "out": "Tore geschlossen"
   },
   {
     "locale": "de",
-    "key": "settings.connection.row.data",
-    "out": "Daten"
+    "key": "settings.backup.exportBtn",
+    "out": "Einstellungen exportieren"
   },
   {
     "locale": "de",
@@ -2599,58 +2599,58 @@
   },
   {
     "locale": "es",
-    "key": "glas.edit.card.blinds",
-    "out": "Persianas"
+    "key": "glas.avatar.editDone",
+    "out": "Terminar edición"
   },
   {
     "locale": "es",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Para todos los usuarios y dispositivos"
+    "key": "globalSettings.admin.failed",
+    "out": "No ha funcionado: no se pudo contactar con Home Assistant."
   },
   {
     "locale": "es",
-    "key": "home.activity.locked",
-    "out": "Bloqueada"
+    "key": "hints.leak",
+    "out": "Agua detectada"
   },
   {
     "locale": "es",
-    "key": "home.energy.titleToday",
-    "out": "Energía de hoy"
+    "key": "home.climate.raiseAria",
+    "out": "Subir consigna"
   },
   {
     "locale": "es",
-    "key": "home.security.windowsLabel",
-    "out": "Ventanas"
+    "key": "home.section.showMobile.nvr",
+    "out": "Mostrar Sentinel NVR en el móvil"
   },
   {
     "locale": "es",
-    "key": "nav.pool",
-    "out": "Piscina"
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Mostrar Reproductores en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.player.pause",
-    "out": "Pausa"
+    "key": "nvr.histogram.sub",
+    "out": "Hoy, todas las cámaras"
   },
   {
     "locale": "es",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Conectando…"
+    "key": "onboarding.divider",
+    "out": "O"
   },
   {
     "locale": "es",
-    "key": "room.notFound.title",
-    "out": "Estancia no encontrada"
+    "key": "pool.times.clear",
+    "out": "Borrar todas las marchas"
   },
   {
     "locale": "es",
-    "key": "security.section.hide.locks",
-    "out": "Ocultar Cerraduras"
+    "key": "security.hero.garageClosed",
+    "out": "Garaje cerrado"
   },
   {
     "locale": "es",
-    "key": "settings.connection.row.data",
-    "out": "Datos"
+    "key": "settings.backup.exportBtn",
+    "out": "Exportar ajustes"
   },
   {
     "locale": "es",
@@ -3888,58 +3888,58 @@
   },
   {
     "locale": "fr",
-    "key": "glas.edit.card.blinds",
-    "out": "Volets"
+    "key": "glas.avatar.editDone",
+    "out": "Terminer l’édition"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Pour tous les utilisateurs et appareils"
+    "key": "globalSettings.admin.failed",
+    "out": "Échec — Home Assistant est injoignable."
   },
   {
     "locale": "fr",
-    "key": "home.activity.locked",
-    "out": "Verrouillé"
+    "key": "hints.leak",
+    "out": "Fuite d’eau détectée"
   },
   {
     "locale": "fr",
-    "key": "home.energy.titleToday",
-    "out": "Énergie du jour"
+    "key": "home.climate.raiseAria",
+    "out": "Augmenter la consigne"
   },
   {
     "locale": "fr",
-    "key": "home.security.windowsLabel",
-    "out": "Fenêtres"
+    "key": "home.section.showMobile.nvr",
+    "out": "Afficher Sentinel NVR sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nav.pool",
-    "out": "Piscine"
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Afficher Lecteurs sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.pause",
-    "out": "Pause"
+    "key": "nvr.histogram.sub",
+    "out": "Aujourd’hui, toutes les caméras"
   },
   {
     "locale": "fr",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Connexion…"
+    "key": "onboarding.divider",
+    "out": "Ou"
   },
   {
     "locale": "fr",
-    "key": "room.notFound.title",
-    "out": "Pièce introuvable"
+    "key": "pool.times.clear",
+    "out": "Supprimer toutes les plages"
   },
   {
     "locale": "fr",
-    "key": "security.section.hide.locks",
-    "out": "Masquer Serrures"
+    "key": "security.hero.garageClosed",
+    "out": "Garage fermé"
   },
   {
     "locale": "fr",
-    "key": "settings.connection.row.data",
-    "out": "Données"
+    "key": "settings.backup.exportBtn",
+    "out": "Exporter les réglages"
   },
   {
     "locale": "fr",
@@ -5177,58 +5177,58 @@
   },
   {
     "locale": "it",
-    "key": "glas.edit.card.blinds",
-    "out": "Tapparelle"
+    "key": "glas.avatar.editDone",
+    "out": "Termina modifica"
   },
   {
     "locale": "it",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Per tutti gli utenti e i dispositivi"
+    "key": "globalSettings.admin.failed",
+    "out": "Non è riuscito: Home Assistant non è raggiungibile."
   },
   {
     "locale": "it",
-    "key": "home.activity.locked",
-    "out": "Bloccata"
+    "key": "hints.leak",
+    "out": "Acqua rilevata"
   },
   {
     "locale": "it",
-    "key": "home.energy.titleToday",
-    "out": "Energia di oggi"
+    "key": "home.climate.raiseAria",
+    "out": "Alza il setpoint"
   },
   {
     "locale": "it",
-    "key": "home.security.windowsLabel",
-    "out": "Finestre"
+    "key": "home.section.showMobile.nvr",
+    "out": "Mostra Sentinel NVR su mobile"
   },
   {
     "locale": "it",
-    "key": "nav.pool",
-    "out": "Piscina"
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Mostra Lettori su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.player.pause",
-    "out": "Pausa"
+    "key": "nvr.histogram.sub",
+    "out": "Oggi, tutte le telecamere"
   },
   {
     "locale": "it",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Connessione…"
+    "key": "onboarding.divider",
+    "out": "Oppure"
   },
   {
     "locale": "it",
-    "key": "room.notFound.title",
-    "out": "Stanza non trovata"
+    "key": "pool.times.clear",
+    "out": "Elimina tutte le fasce"
   },
   {
     "locale": "it",
-    "key": "security.section.hide.locks",
-    "out": "Nascondi Serrature"
+    "key": "security.hero.garageClosed",
+    "out": "Garage chiuso"
   },
   {
     "locale": "it",
-    "key": "settings.connection.row.data",
-    "out": "Dati"
+    "key": "settings.backup.exportBtn",
+    "out": "Esporta impostazioni"
   },
   {
     "locale": "it",
@@ -6466,58 +6466,58 @@
   },
   {
     "locale": "pt",
-    "key": "glas.edit.card.blinds",
-    "out": "Estores"
+    "key": "glas.avatar.editDone",
+    "out": "Terminar edição"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Para todos os utilizadores e dispositivos"
+    "key": "globalSettings.admin.failed",
+    "out": "Não funcionou — o Home Assistant não está acessível."
   },
   {
     "locale": "pt",
-    "key": "home.activity.locked",
-    "out": "Trancada"
+    "key": "hints.leak",
+    "out": "Água detetada"
   },
   {
     "locale": "pt",
-    "key": "home.energy.titleToday",
-    "out": "Energia de hoje"
+    "key": "home.climate.raiseAria",
+    "out": "Subir o valor definido"
   },
   {
     "locale": "pt",
-    "key": "home.security.windowsLabel",
-    "out": "Janelas"
+    "key": "home.section.showMobile.nvr",
+    "out": "Mostrar Sentinel NVR no telemóvel"
   },
   {
     "locale": "pt",
-    "key": "nav.pool",
-    "out": "Piscina"
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Mostrar Leitores em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.pause",
-    "out": "Pausa"
+    "key": "nvr.histogram.sub",
+    "out": "Hoje, todas as câmaras"
   },
   {
     "locale": "pt",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "A ligar…"
+    "key": "onboarding.divider",
+    "out": "Ou"
   },
   {
     "locale": "pt",
-    "key": "room.notFound.title",
-    "out": "Divisão não encontrada"
+    "key": "pool.times.clear",
+    "out": "Apagar todos os períodos"
   },
   {
     "locale": "pt",
-    "key": "security.section.hide.locks",
-    "out": "Ocultar Fechaduras"
+    "key": "security.hero.garageClosed",
+    "out": "Garagem fechada"
   },
   {
     "locale": "pt",
-    "key": "settings.connection.row.data",
-    "out": "Dados"
+    "key": "settings.backup.exportBtn",
+    "out": "Exportar definições"
   },
   {
     "locale": "pt",
@@ -7755,58 +7755,58 @@
   },
   {
     "locale": "sv",
-    "key": "glas.edit.card.blinds",
-    "out": "Persienner"
+    "key": "glas.avatar.editDone",
+    "out": "Avsluta redigering"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "För alla användare och enheter"
+    "key": "globalSettings.admin.failed",
+    "out": "Det gick inte – Home Assistant gick inte att nå."
   },
   {
     "locale": "sv",
-    "key": "home.activity.locked",
-    "out": "Låst"
+    "key": "hints.leak",
+    "out": "Vatten upptäckt"
   },
   {
     "locale": "sv",
-    "key": "home.energy.titleToday",
-    "out": "Energi idag"
+    "key": "home.climate.raiseAria",
+    "out": "Höj börvärde"
   },
   {
     "locale": "sv",
-    "key": "home.security.windowsLabel",
-    "out": "Fönster"
+    "key": "home.section.showMobile.nvr",
+    "out": "Visa Sentinel NVR på mobil"
   },
   {
     "locale": "sv",
-    "key": "nav.pool",
-    "out": "Pool"
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Visa Spelare på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.pause",
-    "out": "Paus"
+    "key": "nvr.histogram.sub",
+    "out": "Idag, alla kameror"
   },
   {
     "locale": "sv",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Ansluter…"
+    "key": "onboarding.divider",
+    "out": "Eller"
   },
   {
     "locale": "sv",
-    "key": "room.notFound.title",
-    "out": "Rummet hittades inte"
+    "key": "pool.times.clear",
+    "out": "Ta bort alla körtider"
   },
   {
     "locale": "sv",
-    "key": "security.section.hide.locks",
-    "out": "Dölj Lås"
+    "key": "security.hero.garageClosed",
+    "out": "Garage stängt"
   },
   {
     "locale": "sv",
-    "key": "settings.connection.row.data",
-    "out": "Data"
+    "key": "settings.backup.exportBtn",
+    "out": "Exportera inställningar"
   },
   {
     "locale": "sv",
