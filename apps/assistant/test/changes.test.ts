@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkChange, describeChange, entityIdsIn, MAX_TARGETS, scanConfig } from '../src/changes.js';
+import { checkChange, describeChange, entityIdsIn, MAX_TARGETS, scanConfig, withoutDefaults } from '../src/changes.js';
 
 const svc = (over: Record<string, unknown> = {}) => ({ domain: 'light', service: 'turn_on', entity_id: 'light.kueche', ...over });
 
@@ -127,6 +127,13 @@ describe('scanConfig: strict (configs the model writes)', () => {
     expect(problems(acts({ action: 'light.turn_on' }))).toEqual(['light.turn_on ohne entity_id']);
   });
 
+  it('refuses targets hidden in data_template or a data template, and device actions with trigger keys', () => {
+    expect(problems(acts({ action: 'cover.open_cover', entity_id: 'cover.a', data_template: { area_id: 'garage' } }))).toHaveLength(1);
+    expect(problems(acts({ action: 'cover.open_cover', entity_id: 'cover.a', data: "{{ {'area_id': 'garage'} }}" }))).toHaveLength(1);
+    expect(problems(acts({ platform: 'device', device_id: 'abc', domain: 'lock', entity_id: 'lock.front', type: 'unlock' }))).toHaveLength(1);
+    expect(problems(acts({ trigger: 'device', device_id: 'abc', domain: 'lock', entity_id: 'lock.front', type: 'unlock' }))).toHaveLength(1);
+  });
+
   it('lists scripts, scenes and automations it runs', () => {
     const cfg = acts(
       { action: 'script.unlock_front_door' },
@@ -157,12 +164,44 @@ describe('scanConfig: reach (stored configs that would run)', () => {
     expect(reach({ action: 'cover.open_cover', target: { entity_id: 'cover.g' } })).toMatchObject({ problems: [], covers: ['cover.g'] });
   });
 
+  it('closes the gaps of the second review: data_template, trigger domains, actions behind trigger keys', () => {
+    expect(reach({ action: 'cover.open_cover', entity_id: 'cover.a', data_template: { area_id: 'garage' } }).problems).toHaveLength(1);
+    expect(reach({ action: 'homeassistant.turn_on', data: "{{ {'area_id': 'garage'} }}" }).problems).toHaveLength(1);
+    expect(reach({ action: 'switch.turn_on', target: { area_id: 'keller' } }).problems).toHaveLength(1);
+    expect(reach({ action: 'input_boolean.turn_on', target: { label_id: 'x' } }).problems).toHaveLength(1);
+    expect(reach({ platform: 'device', device_id: 'abc', domain: 'lock', type: 'unlock', entity_id: 'x' }).problems).toHaveLength(1);
+    // device triggers and conditions on a lock are fine: they only read it
+    const auto = {
+      triggers: [{ trigger: 'device', device_id: 'abc', domain: 'lock', type: 'unlocked', entity_id: 'x' }],
+      conditions: [{ condition: 'device', device_id: 'abc', domain: 'lock', type: 'is_locked', entity_id: 'x' }],
+      actions: [
+        { if: [{ condition: 'device', device_id: 'abc', domain: 'lock', type: 'is_unlocked', entity_id: 'x' }], then: [{ action: 'light.turn_on', target: { entity_id: 'light.flur' } }] },
+        { wait_for_trigger: [{ platform: 'device', device_id: 'abc', domain: 'lock', type: 'locked', entity_id: 'x' }] },
+      ],
+    };
+    expect(scanConfig(auto, 'reach').problems).toEqual([]);
+  });
+
   it('finds entity ids in blueprint inputs', () => {
     expect(entityIdsIn({ a: ['climate.x'], b: { c: 'lock.y, cover.z' }, d: 21 }).sort()).toEqual(['climate.x', 'cover.z', 'lock.y']);
   });
 });
 
+describe('withoutDefaults', () => {
+  it('drops other arguments that only hold an empty default, and keeps the rest', () => {
+    const input = { entity_id: 'automation.a', enabled: false, take_control_of_blueprint: false, python_transform: '', abort: null, wait: true };
+    expect(withoutDefaults('ha_config_set_automation', input)).toEqual({ entity_id: 'automation.a', enabled: false, wait: true });
+    expect(withoutDefaults('ha_config_set_automation', { ...input, take_control_of_blueprint: true })).toMatchObject({ take_control_of_blueprint: true });
+  });
+});
+
 describe('describeChange', () => {
+  it('names switching an automation on together with its new config', () => {
+    const input = { entity_id: 'automation.a', config: { alias: 'Flur', triggers: [], actions: [] }, enabled: true };
+    const r = checkChange('ha_config_set_automation', input);
+    expect(r.ok && describeChange(r.spec, input)).toBe('Automation „Flur“ ändern (eingeschaltet)');
+  });
+
   it('writes a German title', () => {
     const input = { entity_id: 'automation.a', enabled: true, run_actions: true };
     const r = checkChange('ha_config_set_automation', input);

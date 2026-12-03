@@ -219,6 +219,27 @@ describe('ChangeDesk', () => {
     expect(await d.propose(fresh)).toMatchObject({ ok: false, reason: expect.stringMatching(/lock.unlock/) });
   });
 
+  it('refuses when the search answers with records it cannot read, and survives cover groups in a circle', async () => {
+    const ha = fakeHa({
+      'switch.pumpe': { state: 'off' },
+      'cover.a': { state: 'open', attributes: { entity_id: ['cover.b'] } },
+      'cover.b': { state: 'open', attributes: { entity_id: ['cover.a'] } },
+    });
+    const inner = ha.tools.call;
+    ha.tools.call = async (tool, args) =>
+      tool === 'ha_search' ? { ok: true, data: { success: true, automations: [{ id: '123' }], partial: false, config_has_more: false } } : inner(tool, args);
+    const { d } = await desk(ha);
+    expect(await d.propose({ ...lightOn, input: { domain: 'switch', service: 'turn_on', entity_id: 'switch.pumpe' } })).toMatchObject({ ok: false, reason: expect.stringMatching(/nicht sicher/) });
+    expect(await d.propose({ ...lightOn, input: { domain: 'cover', service: 'close_cover', entity_id: 'cover.a' } })).toMatchObject({ ok: true });
+  });
+
+  it('stores the call without empty defaults', async () => {
+    const ha = fakeHa({ 'light.kueche': { state: 'off' } });
+    const { d } = await desk(ha);
+    const r = await d.propose({ ...lightOn, input: { ...lightOn.input, ws_command: '', verbose: false } });
+    expect(r.ok && r.proposal.input).toEqual({ domain: 'light', service: 'turn_on', entity_id: 'light.kueche', verbose: false });
+  });
+
   it('refuses to treat a failed read as a new automation, and an automation that appeared meanwhile', async () => {
     const configs: Record<string, { config: unknown; config_hash?: string }> = {};
     const ha = fakeHa({}, configs);

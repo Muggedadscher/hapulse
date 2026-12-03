@@ -94,8 +94,32 @@ const HARMLESS = ['wait', 'BestPracticeKey', 'MandatoryBPS', 'category'];
 const set = (v: unknown): boolean => v !== undefined && v !== null && v !== false && v !== '';
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** Arguments each write tool may carry; anything else is refused unless it holds an empty default. */
+const ALLOWED: Record<string, string[]> = {
+  ha_call_service: ['domain', 'service', 'entity_id', 'data', 'return_response', 'result_fields', 'result_attribute_keys', 'verbose'],
+  ha_config_set_automation: ['entity_id', 'config', 'config_hash', 'enabled', 'run_actions'],
+  ha_config_set_script: ['script_id', 'config', 'config_hash', 'run', 'variables'],
+  ha_config_set_helper: ['helper_type', 'helper_id', 'action', 'name', 'config', 'icon', 'area_id', 'labels'],
+};
+
+/**
+ * The call without other arguments that only hold an empty default (`false`, `''`, `null`, such as
+ * `take_control_of_blueprint: false`). They do nothing, so they are dropped instead of refused, and the approved call
+ * carries only what was checked.
+ */
+export function withoutDefaults(tool: string, input: Record<string, unknown>): Record<string, unknown> {
+  const allowed = ALLOWED[tool] ?? [];
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(input)) {
+    if (!allowed.includes(k) && !HARMLESS.includes(k) && !set(v)) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
 /** Unknown arguments with any value but null (a `false` would still go to ha-mcp with the approved call). */
-function unknownKeys(input: Record<string, unknown>, allowed: string[]): string[] {
+function unknownKeys(input: Record<string, unknown>, tool: string): string[] {
+  const allowed = ALLOWED[tool] ?? [];
   return Object.keys(input).filter((k) => !allowed.includes(k) && !HARMLESS.includes(k) && input[k] !== null && input[k] !== undefined);
 }
 
@@ -118,7 +142,7 @@ export function checkChange(tool: string, input: Record<string, unknown>): Check
 }
 
 function checkService(input: Record<string, unknown>): CheckResult {
-  const extra = unknownKeys(input, ['domain', 'service', 'entity_id', 'data', 'return_response', 'result_fields', 'result_attribute_keys', 'verbose']);
+  const extra = unknownKeys(input, 'ha_call_service');
   if (set(input.ws_command)) return no('WebSocket-Befehle sind im Familien-Chat gesperrt.');
   if (extra.length) return no(`Nicht erlaubte Angaben: ${extra.join(', ')}.`);
   const domain = typeof input.domain === 'string' ? input.domain : '';
@@ -148,7 +172,7 @@ function checkService(input: Record<string, unknown>): CheckResult {
 function checkAutomation(input: Record<string, unknown>): CheckResult {
   if (set(input.python_transform)) return no('Python-Umformungen sind gesperrt: bitte die ganze Konfiguration (config) schicken.');
   if (set(input.take_control_of_blueprint)) return no('Eine Automation vom Blueprint zu lösen ist im Familien-Chat gesperrt.');
-  const extra = unknownKeys(input, ['entity_id', 'config', 'config_hash', 'enabled', 'run_actions']);
+  const extra = unknownKeys(input, 'ha_config_set_automation');
   if (extra.length) return no(`Nicht erlaubte Angaben: ${extra.join(', ')}.`);
   const target = typeof input.entity_id === 'string' && input.entity_id ? input.entity_id : null;
   if (input.config !== undefined && input.config !== null) {
@@ -164,7 +188,7 @@ function checkAutomation(input: Record<string, unknown>): CheckResult {
 function checkScript(input: Record<string, unknown>): CheckResult {
   if (set(input.python_transform)) return no('Python-Umformungen sind gesperrt: bitte die ganze Konfiguration (config) schicken.');
   if (set(input.take_control_of_blueprint)) return no('Ein Skript vom Blueprint zu lösen ist im Familien-Chat gesperrt.');
-  const extra = unknownKeys(input, ['script_id', 'config', 'config_hash', 'run', 'variables']);
+  const extra = unknownKeys(input, 'ha_config_set_script');
   if (extra.length) return no(`Nicht erlaubte Angaben: ${extra.join(', ')}.`);
   const target = typeof input.script_id === 'string' ? input.script_id : '';
   if (!target) return no('Es fehlt die script_id.');
@@ -188,7 +212,7 @@ function checkHelper(input: Record<string, unknown>): CheckResult {
   for (const k of ['flow_id', 'menu_choice', 'abort', 'entry_id', 'subentry_id', 'subentry_type']) {
     if (set(input[k])) return no('Mehrstufige Helfer-Einrichtungen sind im Familien-Chat gesperrt.');
   }
-  const extra = unknownKeys(input, ['helper_type', 'helper_id', 'action', 'name', 'config', 'icon', 'area_id', 'labels']);
+  const extra = unknownKeys(input, 'ha_config_set_helper');
   if (extra.length) return no(`Nicht erlaubte Angaben: ${extra.join(', ')}.`);
   if (input.config !== undefined && input.config !== null) {
     if (!isObject(input.config)) return no('„config“ muss ein Objekt sein.');
@@ -227,27 +251,33 @@ export interface ConfigScan {
 export type ScanMode = 'strict' | 'reach';
 
 const TARGET_KEYS = ['device_id', 'area_id', 'floor_id', 'label_id'];
-const NOT_ACTION = ['trigger', 'platform', 'condition'];
+/** Keys whose values are triggers or conditions, never actions (wherever they sit). */
+const NOT_ACTIONS = ['trigger', 'triggers', 'condition', 'conditions', 'if', 'while', 'until', 'wait_for_trigger'];
 /** reach: actions that could do anything, or ask something else to (Assist), are refused outright. */
 const REACH_BLOCKED = ['hassio', 'backup', 'update', 'shell_command', 'rest_command', 'python_script', 'pyscript', 'conversation', 'recorder', 'mqtt', 'zha', 'zwave_js'];
 /** reach: domains whose actions need literal targets, so the service can see which entities they touch. */
-const REACH_TARGETED = ['cover', 'homeassistant', 'scene', 'script', 'automation'];
+const REACH_TARGETED = ['cover', 'homeassistant', 'scene', 'script', 'automation', ...TRIGGER_DOMAINS];
 
 /** Reads an automation or script config. Templates in data values and conditions stay allowed in both modes. */
 export function scanConfig(config: unknown, mode: ScanMode = 'strict'): ConfigScan {
   const scan: ConfigScan = { problems: [], covers: [], refs: [], targets: [] };
-  walk(config, scan, mode);
+  walk(config, scan, mode, true);
   const uniq = (a: string[]) => [...new Set(a)];
   return { problems: uniq(scan.problems), covers: uniq(scan.covers), refs: uniq(scan.refs), targets: uniq(scan.targets) };
 }
 
-function walk(node: unknown, scan: ConfigScan, mode: ScanMode): void {
+/**
+ * `inActions`: the node sits where Home Assistant reads actions. Like Home Assistant, the place decides, not keys such
+ * as `platform`: a device action with an extra `platform` key is still a device action. A `condition` step is a
+ * condition.
+ */
+function walk(node: unknown, scan: ConfigScan, mode: ScanMode, inActions: boolean): void {
   if (Array.isArray(node)) {
-    for (const v of node) walk(v, scan, mode);
+    for (const v of node) walk(v, scan, mode, inActions);
     return;
   }
   if (!isObject(node)) return;
-  const isAction = !NOT_ACTION.some((k) => k in node);
+  const isAction = inActions && !('condition' in node);
   if ('use_blueprint' in node) scan.problems.push('Blueprint');
   for (const k of Object.keys(node)) if (/^(service|action|script|scene)_template$/.test(k)) scan.problems.push(k);
   if (isAction && typeof node.device_id === 'string' && typeof node.domain === 'string' && 'type' in node) {
@@ -260,11 +290,14 @@ function walk(node: unknown, scan: ConfigScan, mode: ScanMode): void {
   if (isAction && raw !== null) checkAction(node, raw, scan, mode);
   // the old top-level `action: [...]` of an automation is a list of actions, walked below
   else if (isAction && [node.action, node.service].some((v) => v !== undefined && !Array.isArray(v))) scan.problems.push('Aktion ohne festen Namen');
-  for (const v of Object.values(node)) walk(v, scan, mode);
+  for (const [k, v] of Object.entries(node)) walk(v, scan, mode, inActions && !NOT_ACTIONS.includes(k));
 }
 
 /** Literal entity ids of an action, or null when a target is not literal (device, area, template, `all`, …). */
 function actionEntities(node: Record<string, unknown>): string[] | null {
+  // `data_template` and a `data` written as one template can carry any target, Home Assistant merges them in
+  if (node.data_template !== undefined && node.data_template !== null) return null;
+  if (node.data !== undefined && node.data !== null && !isObject(node.data)) return null;
   const data = isObject(node.data) ? node.data : {};
   const target = isObject(node.target) ? node.target : {};
   if ('target' in node && !isObject(node.target)) return null;
@@ -371,7 +404,10 @@ export function describeChange(spec: ChangeSpec, input: Record<string, unknown>)
       const name = isObject(input.config) && typeof input.config.alias === 'string' ? input.config.alias : spec.target;
       if (spec.mode === 'config') {
         const base = spec.target ? `Automation „${name}“ ändern` : `Automation „${name ?? 'neu'}“ anlegen`;
-        const extra = [input.enabled === false ? 'ausgeschaltet' : '', input.run_actions === true ? 'und sofort ausführen' : ''].filter(Boolean);
+        const extra = [
+          input.enabled === false ? 'ausgeschaltet' : input.enabled === true ? 'eingeschaltet' : '',
+          input.run_actions === true ? 'und sofort ausführen' : '',
+        ].filter(Boolean);
         return extra.length ? `${base} (${extra.join(', ')})` : base;
       }
       const parts: string[] = [];

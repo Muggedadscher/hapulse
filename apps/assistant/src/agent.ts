@@ -301,7 +301,13 @@ export class Assistant {
             return refuse(`Höchstens ${MAX_PROPOSALS_PER_QUESTION} Vorschläge je Frage. Warte auf die Freigabe.`);
           }
           proposalSlots++;
-          const r = await desk.propose({ tool: name, input: toolInput, userId: input.userId, user: input.user, sessionId });
+          let r: Awaited<ReturnType<ChangeDesk['propose']>>;
+          try {
+            r = await desk.propose({ tool: name, input: toolInput, userId: input.userId, user: input.user, sessionId });
+          } catch (e) {
+            proposalSlots--;
+            throw e;
+          }
           if (!r.ok) proposalSlots--;
           if (!r.ok) return refuse(`Vorschlag abgelehnt: ${r.reason}`);
           const view = viewOf(r.proposal);

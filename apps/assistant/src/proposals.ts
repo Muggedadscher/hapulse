@@ -13,6 +13,7 @@ import {
   NEVER_DOMAINS,
   TRIGGER_DOMAINS,
   checkChange,
+  withoutDefaults,
   describeChange,
   entityIdsIn,
   scanConfig,
@@ -131,7 +132,8 @@ export class ChangeDesk {
    */
   async propose(args: { tool: string; input: Record<string, unknown>; userId: string; user: string; sessionId: string }): Promise<ProposeResult> {
     this.sweep();
-    const check = checkChange(args.tool, args.input);
+    const input = withoutDefaults(args.tool, args.input);
+    const check = checkChange(args.tool, input);
     if (!check.ok) return check;
     const open = [...this.proposals.values()].filter((p) => p.userId === args.userId && p.status === 'pending');
     // proposals still being checked count too: parallel tool calls of one answer must not pass the limit together
@@ -140,7 +142,7 @@ export class ChangeDesk {
     this.checking.set(args.userId, checking + 1);
     let snap: Snapshot;
     try {
-      snap = await this.snapshot(check.spec, args.input);
+      snap = await this.snapshot(check.spec, input);
     } finally {
       const n = (this.checking.get(args.userId) ?? 1) - 1;
       if (n > 0) this.checking.set(args.userId, n);
@@ -154,9 +156,9 @@ export class ChangeDesk {
       user: args.user,
       sessionId: args.sessionId,
       tool: args.tool as WriteTool,
-      input: structuredClone(args.input),
+      input: structuredClone(input),
       spec: check.spec,
-      title: describeChange(check.spec, args.input),
+      title: describeChange(check.spec, input),
       before: snap.before,
       beforeHash: snap.hash,
       createdAt: t,
@@ -348,7 +350,10 @@ export class ChangeDesk {
     if (!out.ok || !d || !Array.isArray(d.automations) || d.partial === true || d.config_has_more === true) {
       return `Welche Automationen auf „${entity}“ reagieren, ließ sich nicht vollständig prüfen. Das geht nur direkt in Home Assistant.`;
     }
-    return d.automations.filter(isObject).map((a) => a.entity_id).filter((x): x is string => typeof x === 'string');
+    const ids = d.automations.map((a) => (isObject(a) && typeof a.entity_id === 'string' ? a.entity_id : null));
+    // a record without entity_id would drop out silently and the check would pass
+    if (ids.some((x) => x === null)) return `Welche Automationen auf „${entity}“ reagieren, ließ sich nicht sicher lesen.`;
+    return ids as string[];
   }
 
   /** What a stored script, automation or scene does, read through ha-mcp; a reason when it cannot be read. */
@@ -388,7 +393,8 @@ export class ChangeDesk {
     return scanConfig(config, 'reach');
   }
 
-  private async states(entities: string[], coverCheck: boolean): Promise<Snapshot> {
+  private async states(entities: string[], coverCheck: boolean, seen = new Set<string>()): Promise<Snapshot> {
+    for (const e of entities) seen.add(e);
     const out = await this.tools.call('ha_get_state', { entity_id: entities, fields: ['state', 'attributes'] });
     const states = isObject(out.data) && isObject(out.data.data) && isObject(out.data.data.states) ? out.data.data.states : null;
     if (!states) return { before: null, hash: null, refuse: `Der jetzige Zustand ließ sich nicht lesen${out.error ? `: ${out.error}` : '.'}` };
@@ -403,12 +409,12 @@ export class ChangeDesk {
       }
       // a cover group: its members count
       if (coverCheck && Array.isArray(attrs.entity_id)) {
-        for (const m of attrs.entity_id) if (typeof m === 'string' && m.startsWith('cover.') && !entities.includes(m)) members.push(m);
+        for (const m of attrs.entity_id) if (typeof m === 'string' && m.startsWith('cover.') && !seen.has(m)) members.push(m);
       }
       before[e] = { state: s.state, attributes: attrs };
     }
     if (members.length) {
-      const inner = await this.states([...new Set(members)], true);
+      const inner = await this.states([...new Set(members)], true, seen);
       if (inner.refuse) return { before: null, hash: null, refuse: inner.refuse };
     }
     return { before, hash: null };
