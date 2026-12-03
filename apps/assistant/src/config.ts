@@ -5,8 +5,13 @@ export interface Config {
   /** Claude model, e.g. `claude-opus-5-5`. */
   model: string;
   effort: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
-  /** URL of the ha-mcp HTTP endpoint the agent reads Home Assistant through. */
+  /** URL of the ha-mcp HTTP endpoint the agent reads Home Assistant through (ends in `/readonly`). */
   haMcpUrl: string;
+  /**
+   * URL of the full ha-mcp endpoint (stage 3). Set: the model may propose changes and the service runs approved ones
+   * through it. Unset: read only, as in stage 2.
+   */
+  haMcpWriteUrl: string | null;
   /** Long-lived access token of the assistant's own Home Assistant user. */
   haMcpToken: string;
   /** Folder with house notes (`*.md`) that go into the system prompt. */
@@ -47,6 +52,19 @@ function required(env: NodeJS.ProcessEnv, key: string): string {
   return v;
 }
 
+function writeUrl(raw: string | undefined, readUrl: string): string | null {
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error('HA_MCP_WRITE_URL is not a URL');
+  }
+  if (url.pathname.replace(/\/+$/, '').endsWith('/readonly')) throw new Error('HA_MCP_WRITE_URL must be the full endpoint, not /readonly');
+  if (raw === readUrl) throw new Error('HA_MCP_WRITE_URL must differ from HA_MCP_URL');
+  return raw;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const effort = (env.ASSISTANT_EFFORT || 'medium') as Config['effort'];
   if (!EFFORTS.includes(effort)) throw new Error(`ASSISTANT_EFFORT must be one of ${EFFORTS.join(', ')}`);
@@ -64,6 +82,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     model: env.ASSISTANT_MODEL || 'claude-opus-5-5',
     effort,
     haMcpUrl,
+    haMcpWriteUrl: writeUrl(env.HA_MCP_WRITE_URL, haMcpUrl),
     haMcpToken: required(env, 'HA_MCP_TOKEN'),
     notesDir: env.ASSISTANT_NOTES_DIR || '/etc/hapulse-assistant/notes',
     dataDir: env.ASSISTANT_DATA_DIR || '/var/lib/hapulse-assistant',
@@ -84,11 +103,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
 /**
  * Environment for the Claude Code process the SDK starts. The SDK replaces the environment entirely, so we pass
- * what it needs and drop the Home Assistant token: only the MCP connection (headers) carries it.
+ * what it needs and drop the Home Assistant token and the write address: only the MCP connections carry them.
  */
 export function agentEnv(cfg: Config, env: NodeJS.ProcessEnv = process.env): Record<string, string | undefined> {
   const out: Record<string, string | undefined> = { ...env };
   delete out.HA_MCP_TOKEN;
+  delete out.HA_MCP_WRITE_URL;
   out.CLAUDE_CONFIG_DIR = `${cfg.dataDir}/claude`;
   out.CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1';
   return out;

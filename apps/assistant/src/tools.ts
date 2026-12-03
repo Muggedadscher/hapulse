@@ -1,14 +1,20 @@
 // Which Home Assistant tools the assistant may use.
 //
-// The tools come from ha-mcp (the "HA-MCP Server" integration in Home Assistant). Stage 1 is read-only:
-// READ_TOOLS are approved without asking, WRITE_TOOLS are removed from the model's context entirely, and any
-// other tool (a new ha-mcp version may add some) is refused by `decide()`. Stage 3 moves selected write tools
-// behind an approval button; deleting stays forbidden.
+// The tools come from ha-mcp (the "HA-MCP Server" integration in Home Assistant). On the read server (`ha`, the
+// `/readonly` endpoint) READ_TOOLS are approved without asking and BLOCKED_TOOLS are removed from the model's context.
+// Stage 3 adds the write server (`haw`, the full endpoint): of it, only the four changing tools of `changes.ts` stay in
+// the context, and every call to them becomes a proposal behind an approval button (agent.ts, proposals.ts). Any other
+// tool (a new ha-mcp version may add some) is refused. Deleting stays forbidden.
+
+import { WRITE_TOOLS } from './changes.js';
 
 /** Name of the MCP server in the agent configuration; tools appear as `mcp__ha__<tool>`. */
 export const HA_SERVER = 'ha';
 
 export const mcpName = (tool: string): string => `mcp__${HA_SERVER}__${tool}`;
+
+/** Name of the write server (stage 3, full ha-mcp endpoint); its tools appear as `mcp__haw__<tool>`. */
+export const WRITE_SERVER = 'haw';
 
 /** Tools that only read. Approved automatically. */
 export const READ_TOOLS = [
@@ -111,6 +117,15 @@ export const allowedTools = (): string[] => READ_TOOLS.map(mcpName);
 
 /** Deny-list for the SDK: bare names remove the tools from the model's context. */
 export const disallowedTools = (): string[] => BLOCKED_TOOLS.map(mcpName);
+
+/**
+ * Deny-list for the write server: every tool we know except the four changing ones. Reads go through the read server,
+ * so the model has one way to read and one way to propose.
+ */
+export const writeServerDisallowed = (): string[] =>
+  [...READ_TOOLS, ...BLOCKED_TOOLS]
+    .filter((t) => !(WRITE_TOOLS as readonly string[]).includes(t))
+    .map((t) => `mcp__${WRITE_SERVER}__${t}`);
 
 const READ_SET = new Set<string>(allowedTools());
 

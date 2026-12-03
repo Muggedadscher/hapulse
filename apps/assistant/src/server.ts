@@ -2,13 +2,15 @@
 // its address may connect. Every request carries the Home Assistant access token of the person who is signed in to
 // HAPulse (`Authorization: Bearer …`); Home Assistant itself says who that is.
 //
-//   GET  /assistant/api/status  → { user, model, budget, busy, last? }
+//   GET  /assistant/api/status  → { user, model, budget, busy, writes, proposals, last? }
 //   POST /assistant/api/ask     { question, sessionId? } → text/event-stream with the events of `AgentEvent`
+//   POST /assistant/api/change  { id, decision: 'approve' | 'reject' } → { proposal } (stage 3; only the person who asked)
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AgentEvent, AskInput } from './agent.js';
 import type { Config } from './config.js';
 import { LoginRateLimited, type HaUser, type ValidateToken } from './haAuth.js';
+import { DecisionError, type ProposalView } from './proposals.js';
 
 export interface AssistantLike {
   ask(input: AskInput): AsyncGenerator<AgentEvent>;
@@ -16,10 +18,19 @@ export interface AssistantLike {
   budget(): Promise<{ spentUsd: number; dailyUsd: number }>;
 }
 
+/** Stage 3: the proposals of the assistant (proposals.ts `ChangeDesk`). */
+export interface DeskLike {
+  forUser(userId: string): ProposalView[];
+  approve(id: string, userId: string): Promise<ProposalView>;
+  reject(id: string, userId: string): Promise<ProposalView>;
+}
+
 export interface ServerDeps {
   cfg: Pick<Config, 'model' | 'allowedPeers' | 'maxQuestionChars'>;
   assistant: AssistantLike;
   validate: ValidateToken;
+  /** Stage 3; without it the chat only reads and `change` answers 404. */
+  desk?: DeskLike | null;
   /** One line for the journal. Never gets a token or a question. */
   log?: (line: string) => void;
   /** Interval of the SSE heartbeat in ms (tests make it short). */
@@ -32,6 +43,8 @@ export const API_PREFIX = '/assistant/api/';
 export const MAX_BODY = 16 * 1024;
 /** Questions that may run at the same time, over all users. */
 export const MAX_RUNNING = 4;
+/** Proposal ids: 9 random bytes in base64url. */
+const PROPOSAL_RE = /^[A-Za-z0-9_-]{12}$/;
 /** Session ids of the SDK are UUIDs. */
 const SESSION_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -104,6 +117,8 @@ function publicEvent(ev: AgentEvent): Record<string, unknown> | null {
     case 'tool':
     case 'denied':
       return { name: ev.name };
+    case 'proposal':
+      return { proposal: ev.proposal };
     case 'warning':
       return null;
     case 'done':
@@ -125,6 +140,7 @@ function doneView(ev: Done): Record<string, unknown> {
     turns: ev.turns,
     sessionId: ev.sessionId,
     ...(ev.error ? { error: OWN_ERRORS.has(ev.subtype) ? ev.error : 'Interner Fehler.' } : {}),
+    ...(ev.proposals?.length ? { proposals: ev.proposals } : {}),
   };
 }
 
@@ -177,6 +193,8 @@ export function createChatServer(deps: ServerDeps): ChatServer {
       model: deps.cfg.model,
       budget: { spentUsd: round(budget.spentUsd), dailyUsd: budget.dailyUsd },
       busy: busy.has(user.id),
+      writes: Boolean(deps.desk),
+      proposals: deps.desk ? deps.desk.forUser(user.id) : [],
       ...(recent ? { last: { question: recent.question, at: new Date(recent.at).toISOString(), ...doneView(recent.done) } } : {}),
     });
   }
@@ -251,6 +269,31 @@ export function createChatServer(deps: ServerDeps): ChatServer {
     }
   }
 
+  async function change(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const type = String(req.headers['content-type'] ?? '');
+    if (!/^application\/json\b/i.test(type)) throw new HttpError(415, 'Erwartet wird JSON.');
+    const user = await authenticate(req);
+    if (!deps.desk) throw new HttpError(404, 'Änderungen sind nicht eingerichtet.');
+    let body: { id?: unknown; decision?: unknown };
+    try {
+      body = JSON.parse(await readBody(req, MAX_BODY));
+    } catch (e) {
+      if (e instanceof HttpError) throw e;
+      throw new HttpError(400, 'Die Anfrage ist kein gültiges JSON.');
+    }
+    if (!body || typeof body !== 'object') throw new HttpError(400, 'Die Anfrage ist kein gültiges JSON.');
+    if (typeof body.id !== 'string' || !PROPOSAL_RE.test(body.id)) throw new HttpError(400, 'Ungültiger Vorschlag.');
+    if (body.decision !== 'approve' && body.decision !== 'reject') throw new HttpError(400, 'Entscheidung fehlt.');
+    log(`change ${body.decision} user=${user.id}`);
+    try {
+      const proposal = body.decision === 'approve' ? await deps.desk.approve(body.id, user.id) : await deps.desk.reject(body.id, user.id);
+      sendJson(res, 200, { proposal });
+    } catch (e) {
+      if (e instanceof DecisionError) throw new HttpError(e.status, e.message);
+      throw e;
+    }
+  }
+
   function handle(req: IncomingMessage, res: ServerResponse): void {
     const peer = peerAddress(req.socket.remoteAddress);
     if (!peers.has(peer)) {
@@ -267,6 +310,9 @@ export function createChatServer(deps: ServerDeps): ChatServer {
     } else if (route === 'ask') {
       if (req.method !== 'POST') return fail(res, 405, 'Methode nicht erlaubt.');
       work = ask(req, res);
+    } else if (route === 'change') {
+      if (req.method !== 'POST') return fail(res, 405, 'Methode nicht erlaubt.');
+      work = change(req, res);
     } else {
       return fail(res, 404, 'Nicht gefunden.');
     }

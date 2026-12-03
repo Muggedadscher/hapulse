@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AgentEvent, AskInput } from '../src/agent.js';
 import { LoginRateLimited, type HaUser } from '../src/haAuth.js';
+import { DecisionError } from '../src/proposals.js';
 import { MAX_BODY, createChatServer, peerAddress, type AssistantLike, type ServerDeps } from '../src/server.js';
 
 const PAPA: HaUser = { id: 'u-papa', name: 'Papa', isAdmin: false };
@@ -131,6 +132,8 @@ describe('chat server', () => {
       model: 'claude-opus-5-5',
       budget: { spentUsd: 1.2346, dailyUsd: 10 },
       busy: false,
+      writes: false,
+      proposals: [],
     });
   });
 
@@ -342,5 +345,81 @@ describe('chat server', () => {
       text += dec.decode(value);
     }
     expect(parseSse(text).at(-1)?.data).toMatchObject({ subtype: 'aborted' });
+  });
+});
+
+describe('stage 3: decisions', () => {
+  const view = (status: string) => ({
+    id: 'abcdefghijkl',
+    title: 'light.turn_on: light.kueche',
+    kind: 'service' as const,
+    tool: 'ha_call_service',
+    call: { domain: 'light' },
+    before: null,
+    status: status as 'pending',
+    expiresAt: '2026-12-03T09:00:00.000Z',
+  });
+
+  function fakeDesk() {
+    const decided: string[] = [];
+    return {
+      decided,
+      forUser: (userId: string) => (userId === PAPA.id ? [view('pending')] : []),
+      async approve(id: string, userId: string) {
+        if (userId !== PAPA.id) throw new DecisionError(404, 'Diesen Vorschlag gibt es nicht (mehr).');
+        decided.push(`approve ${id}`);
+        return view('done');
+      },
+      async reject(id: string, userId: string) {
+        decided.push(`reject ${id} ${userId}`);
+        return view('rejected');
+      },
+    };
+  }
+
+  const change = (base: string, body: unknown, token = 'tok-papa') =>
+    fetch(`${base}/assistant/api/change`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+
+  it('approves and rejects for the signed-in person only', async () => {
+    const desk = fakeDesk();
+    const { base } = await start({ desk });
+    const ok = await change(base, { id: 'abcdefghijkl', decision: 'approve' });
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ proposal: view('done') });
+    expect((await change(base, { id: 'abcdefghijkl', decision: 'approve' }, 'tok-jannick')).status).toBe(404);
+    expect((await change(base, { id: 'abcdefghijkl', decision: 'reject' })).status).toBe(200);
+    expect(desk.decided).toEqual(['approve abcdefghijkl', 'reject abcdefghijkl u-papa']);
+    expect((await change(base, { id: 'abcdefghijkl', decision: 'approve' }, 'tok-nobody')).status).toBe(401);
+  });
+
+  it('checks the request', async () => {
+    const { base } = await start({ desk: fakeDesk() });
+    expect((await change(base, { id: '../x', decision: 'approve' })).status).toBe(400);
+    expect((await change(base, { id: 'abcdefghijkl', decision: 'maybe' })).status).toBe(400);
+    expect((await fetch(`${base}/assistant/api/change`, { headers: { Authorization: 'Bearer tok-papa' } })).status).toBe(405);
+  });
+
+  it('answers 404 without a desk and lists proposals in status', async () => {
+    const { base } = await start();
+    expect((await change(base, { id: 'abcdefghijkl', decision: 'approve' })).status).toBe(404);
+    const withDesk = await start({ desk: fakeDesk() });
+    const s = await (await fetch(`${withDesk.base}/assistant/api/status`, { headers: { Authorization: 'Bearer tok-papa' } })).json();
+    expect(s).toMatchObject({ writes: true, proposals: [view('pending')] });
+  });
+
+  it('streams proposals', async () => {
+    async function* script(input: AskInput): AsyncGenerator<AgentEvent> {
+      yield { type: 'proposal', proposal: view('pending') };
+      yield { type: 'done', ok: true, subtype: 'success', answer: 'Tippe auf Freigeben.', costUsd: 0.01, turns: 1, sessionId: input.resume ?? SID, proposals: [view('pending')] };
+    }
+    const { base } = await start({ desk: fakeDesk() }, fakeAssistant(script));
+    const events = parseSse(await (await ask(base, { question: 'Licht an' })).text());
+    expect(events.map((e) => e.event)).toEqual(['proposal', 'done']);
+    expect(events[0].data).toEqual({ proposal: view('pending') });
+    expect(events[1].data).toMatchObject({ proposals: [view('pending')] });
   });
 });

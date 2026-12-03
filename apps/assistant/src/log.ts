@@ -22,6 +22,8 @@ export interface LogEntry {
   sessionId: string;
   tools: string[];
   denied: string[];
+  /** Stage 3: changes the model proposed in this question (id and title; the details are in `changes/log.jsonl`). */
+  proposals?: { id: string; title: string }[];
   error?: string;
 }
 

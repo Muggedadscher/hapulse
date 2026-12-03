@@ -4,8 +4,10 @@ Ein Dienst, über den die Familie in HAPulse Fragen zum Haus an Claude stellen k
 Home Assistant (Werte, Verläufe, Logbücher, Automationen). Plan und Entscheidungen: Claude-Doc „Claude-Chat für Papa in
 HAPulse“ (im Projekt verlinkt).
 
-**Stand: Etappe 2 von 4.** Nur lesen. Der Dienst hat eine HTTP-Schnittstelle für das Chat-Fenster in HAPulse
-(Antwort als Strom); die Seite in HAPulse folgt. Änderungen mit Freigabe-Knopf (Etappe 3) folgen danach.
+**Stand: Etappe 3 von 4.** Der Dienst liest; mit `HA_MCP_WRITE_URL` darf Claude außerdem Änderungen **vorschlagen**.
+Ausgeführt wird ein Vorschlag erst, wenn die Person, die gefragt hat, ihn freigibt; dann führt der Dienst selbst (nicht
+Claude) genau den vorgeschlagenen Aufruf aus, nach einer Sicherung des jetzigen Stands. Löschen gibt es nicht. Die
+Freigabe-Karte in HAPulse folgt in einem eigenen Schritt; ohne `HA_MCP_WRITE_URL` bleibt alles wie in Etappe 2.
 
 Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA bleibt ohne Backend-Abhängigkeiten).
 
@@ -17,9 +19,10 @@ Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA b
 | MCP-Server | nur `ha` (ha-mcp), `strictMcpConfig`, keine Einstellungsdateien (`settingSources: []`). Adresse mit der Endung `/readonly`: ha-mcp bietet dort selbst nur lesende Werkzeuge an |
 | Lesende HA-Werkzeuge | `READ_TOOLS` in `src/tools.ts`, ohne Rückfrage erlaubt |
 | Schreibende und heikle HA-Werkzeuge | `BLOCKED_TOOLS`: aus dem Kontext entfernt (`disallowedTools`) |
-| Alles andere (z. B. ein neues ha-mcp-Werkzeug) | `permissionMode: 'dontAsk'` lehnt ab. `decide()` in `tools.ts` ist für Etappe 3 (Freigabe-Knopf) vorbereitet |
+| Alles andere (z. B. ein neues ha-mcp-Werkzeug) | nur lesen: `permissionMode: 'dontAsk'` lehnt ab. Mit Schreib-Adresse: `permissionMode: 'default'`, jeder Aufruf außerhalb der Erlaubt-Liste landet in `canUseTool` (`src/agent.ts`) und wird abgelehnt, außer er ist einer der vier ändernden Aufrufe unten |
+| Ändern (Etappe 3, nur mit `HA_MCP_WRITE_URL`) | zweiter MCP-Server `haw` (volle ha-mcp-Adresse), davon nur `ha_call_service`, `ha_config_set_automation`, `ha_config_set_script`, `ha_config_set_helper` im Kontext, nie auf der Erlaubt-Liste. Jeder Aufruf wird in `canUseTool` zum Vorschlag und dort **abgelehnt**: Claude führt nie selbst etwas aus. Siehe „Änderungen“ |
 | Text der Frage | `verbatimPrompts`: kein `@pfad` (sonst hängt das SDK Dateiinhalte an die Frage, z. B. die env-Datei), keine Slash-Befehle |
-| Startprüfung (`checkInit`) | Schlüssel muss aus `ANTHROPIC_API_KEY` kommen (nie ein Abo-Login), Modus `dontAsk`, `ha` verbunden, kein fremdes Werkzeug geladen, sonst Abbruch vor der ersten Antwort |
+| Startprüfung (`checkInit`) | Schlüssel muss aus `ANTHROPIC_API_KEY` kommen (nie ein Abo-Login), Modus `dontAsk` (mit Schreib-Adresse `default`), `ha` verbunden, kein fremdes und kein gesperrtes Werkzeug geladen (auch keins von `haw` außer den vieren), sonst Abbruch vor der ersten Antwort |
 | Kosten | je Frage `ASSISTANT_MAX_BUDGET_USD`, je Tag `ASSISTANT_DAILY_BUDGET_USD` (Summe aus dem Protokoll plus laufende Fragen). Das SDK stoppt erst, wenn die Grenze überschritten ist: eine Frage kann um einen Schritt darüber gehen. Folgefragen zählen nur ihren Anteil; eine Frage ohne Ergebnis (Abbruch, Fehler) zählt mit ihrem ganzen Budget. |
 
 ## Wer fragen darf
@@ -40,31 +43,56 @@ Das Token geht nie in den Claude-Prozess, ins Protokoll oder ins Journal.
 
 | Anfrage | Antwort |
 |---|---|
-| `GET /assistant/api/status` | `{ user: {name, isAdmin}, model, budget: {spentUsd, dailyUsd}, busy, last? }`; `last` = letzte fertige Frage der Person mit `question`, `at` und den Feldern von `done` |
-| `POST /assistant/api/ask` mit JSON `{ question, sessionId? }` | `text/event-stream`: `event: tool` `{name}`, `text` `{text}`, `denied` `{name}`, zuletzt `done` `{ok, subtype, answer, costUsd, turns, sessionId, error?}`; alle 15 s ein Kommentar `: ping` |
-| Fehler | JSON `{ error }` mit 400 (Frage fehlt/zu lang), 401 (nicht angemeldet), 403 (fremdes Gespräch, fremde Adresse), 404 (Gespräch älter als gestern), 413, 415, 429 (läuft schon, zu viele Fragen, Anmeldeprüfung pausiert), 503 (Home Assistant nicht erreichbar) |
+| `GET /assistant/api/status` | `{ user: {name, isAdmin}, model, budget: {spentUsd, dailyUsd}, busy, writes, proposals, last? }`; `last` = letzte fertige Frage der Person mit `question`, `at` und den Feldern von `done`; `writes` = Vorschläge eingeschaltet; `proposals` = offene und in den letzten 30 min entschiedene Vorschläge der Person |
+| `POST /assistant/api/ask` mit JSON `{ question, sessionId? }` | `text/event-stream`: `event: tool` `{name}`, `text` `{text}`, `denied` `{name}`, `proposal` `{proposal}`, zuletzt `done` `{ok, subtype, answer, costUsd, turns, sessionId, error?, proposals?}`; alle 15 s ein Kommentar `: ping` |
+| `POST /assistant/api/change` mit JSON `{ id, decision: "approve" \| "reject" }` | `{ proposal }` mit dem neuen `status` (`done`, `failed` mit `error`, `rejected`). Freigeben wartet, bis Home Assistant geantwortet hat (sonst unter einer Sekunde; Zeitgrenze 15 s Verbindung plus 60 s je Aufruf). Reißt die Verbindung vorher ab, läuft die Ausführung weiter, das Ergebnis steht danach in `status.proposals` |
+| Vorschlag (`proposal`) | `{ id, title, kind, tool, call, before, status, expiresAt, error? }`: `call` = der Aufruf, wie er laufen würde (ohne Steuer-Angaben von ha-mcp), `before` = Stand beim Vorschlag; `status` `pending`, `running`, `done`, `failed`, `rejected`, `expired` |
+| Fehler | JSON `{ error }` mit 400 (Frage fehlt/zu lang, ungültiger Vorschlag), 401 (nicht angemeldet), 403 (fremdes Gespräch, fremde Adresse), 404 (Gespräch älter als gestern; Vorschlag fehlt oder gehört jemand anderem; Änderungen nicht eingerichtet), 409 (schon entschieden), 410 (Vorschlag abgelaufen), 413, 415, 429 (läuft schon, zu viele Fragen, Anmeldeprüfung pausiert), 503 (Home Assistant nicht erreichbar) |
 
 Bricht der Browser die Verbindung ab (neu laden, Handy im Hintergrund), läuft die Frage weiter: eine abgebrochene
 Frage hat keine gemessenen Kosten und zählt mit ihrem ganzen Budget, so ließe sich der Tag mit absichtlich
 abgebrochenen Fragen aufbrauchen. Die Antwort steht danach 30 min lang in `status.last` (nur für die fragende Person).
 Fehlertexte aus Ausnahmen gehen nicht an den Browser („Interner Fehler.“), nur ins Protokoll.
 
+## Änderungen (Etappe 3)
+
+Ablauf: Claude ruft eines der vier ändernden Werkzeuge auf → `canUseTool` prüft den Aufruf (`src/changes.ts`), liest
+den jetzigen Stand (`src/proposals.ts`) und legt ihn als Vorschlag ab → Claude bekommt „nicht ausgeführt, liegt zur
+Freigabe vor“ und erklärt ihn → die Person tippt „Freigeben“ oder „Verwerfen“ → beim Freigeben liest der Dienst den
+Stand erneut, schreibt die Sicherung und führt genau den gespeicherten Aufruf über seine eigene ha-mcp-Verbindung aus
+(`src/haTools.ts`) → das Ergebnis erfährt Claude zu Beginn der nächsten Frage im selben Gespräch.
+
+| Regel | |
+|---|---|
+| Wer freigibt | nur die Person, die gefragt hat (Home-Assistant-Benutzer-ID); jeder Vorschlag einmal |
+| Gültig | 30 min; höchstens 3 Vorschläge je Frage, 5 offene je Person; Vorschläge leben im Speicher des Dienstes (ein Neustart verwirft offene) |
+| Schalten (`ha_call_service`) | nur die Dienste in `SERVICES` (Licht, Schalter, Lüfter, Klima, Rollläden, Luftbefeuchter, Warmwasser, Medien, Helfer, Zähler, Timer, Szene an, Skript an/aus, Automation an/aus/auslösen); jedes Ziel als `entity_id` derselben Domäne, keine Ziele in `data`, keine Vorlagen, höchstens 20 Ziele |
+| Gesperrt | Schlösser, Alarmanlage, Tasten (`button`), Garagentore und Tore (`cover` mit `device_class` `garage`/`gate`, am Live-Zustand geprüft), System (`homeassistant`, `hassio`, Updates, Backups, Recorder, Logger), `shell_command`/`rest_command`/`python_script`/`pyscript`, MQTT, ZHA, Z-Wave, Löschen jeder Art, WebSocket-Befehle, `python_transform`, Blueprint lösen, mehrstufige Helfer-Einrichtungen |
+| Auf Umwegen | Automationen und Skripte, die Claude schreibt, dürfen keine gesperrte Aktion und kein Garagentor bewegen. Ein Skript starten, eine Automation einschalten oder auslösen und eine Szene aktivieren geht nur, wenn deren gespeicherte Konfiguration das auch nicht tut; lässt sie sich nicht lesen, wird abgelehnt. Nicht geprüft: was ein so gestartetes Skript seinerseits aufruft (ein weiteres Skript) und was eine eingeschaltete Automation über andere Helfer auslöst (z. B. ein Schalter, an dem eine Garagen-Automation hängt). Dafür steht der Aufruf auf der Karte |
+| Automation/Skript ändern | nur mit ganzer Konfiguration; hat sie sich seit dem Vorschlag geändert (`config_hash`), wird nicht ausgeführt |
+| Sicherung | vor jeder Ausführung `<dataDir>/changes/<Tag>/<id>.json` (Aufruf + Stand davor, Rechte 600); scheitert sie, wird nichts ausgeführt. Zurück geht es von Hand oder per neuer Frage mit dem Inhalt der Sicherung |
+| Protokoll | `<dataDir>/changes/log.jsonl`: Vorschlag (mit Aufruf), Freigabe, Ergebnis, Verwerfen, Ablauf; im Frage-Protokoll `proposals` mit `id` und Titel |
+
 ## Was der Dienst schützt
 
-Das Home-Assistant-Token steht nur im Kopf der MCP-Verbindung; aus der Umgebung des Claude-Prozesses wird es entfernt
-(`agentEnv`). Hausnotizen und Inhalte aus Home Assistant gelten im Prompt als Daten, nicht als Anweisungen.
+Das Home-Assistant-Token steht nur im Kopf der MCP-Verbindungen; aus der Umgebung des Claude-Prozesses werden es und
+die Schreib-Adresse entfernt (`agentEnv`). Die Schreib-Adresse enthält die Webhook-ID von ha-mcp: Fehlertexte der
+eigenen Verbindung ersetzen sie und das Token, bevor sie irgendwohin gehen. Hausnotizen und Inhalte aus Home Assistant gelten im Prompt als Daten, nicht als Anweisungen.
 
 ## Aufbau
 
 | Datei | Zweck |
 |---|---|
 | `src/config.ts` | Einstellungen aus der Umgebung, Umgebung des Claude-Prozesses |
-| `src/tools.ts` | erlaubte und gesperrte HA-Werkzeuge, `decide()` |
+| `src/tools.ts` | erlaubte und gesperrte HA-Werkzeuge, `decide()`, Sperrliste des Schreib-Servers |
+| `src/changes.ts` | Etappe 3: welche Änderungen ein Vorschlag sein darf (`checkChange`), Titel der Karte |
+| `src/proposals.ts` | Etappe 3: `ChangeDesk` = Vorschläge, Freigabe, Sicherung, Protokoll, Meldungen an das Gespräch |
+| `src/haTools.ts` | Etappe 3: eigene ha-mcp-Verbindung des Dienstes (nur zum Ausführen freigegebener Änderungen und zum Lesen davor) |
 | `src/prompt.ts` | Systemprompt + Hausnotizen (`*.md`, max. 60 000 Zeichen), Uhrzeit und Fragender je Frage (Systemprompt bleibt cachebar) |
-| `src/agent.ts` | `Assistant.ask()`: eine Frage, Ereignisse `text`/`tool`/`denied`/`warning`/`done` |
+| `src/agent.ts` | `Assistant.ask()`: eine Frage, Ereignisse `text`/`tool`/`denied`/`proposal`/`warning`/`done`; `canUseTool` macht Vorschläge |
 | `src/log.ts` | Protokoll `<dataDir>/log/<Tag>.jsonl` (Tag in Europe/Berlin), Tagesausgaben |
 | `src/haAuth.ts` | Wer fragt: Token gegen Home Assistant prüfen, kurzer Cache |
-| `src/server.ts` | HTTP-Schnittstelle (`/assistant/api/status`, `/assistant/api/ask` als Server-Sent Events) |
+| `src/server.ts` | HTTP-Schnittstelle (`/assistant/api/status`, `/assistant/api/ask` als Server-Sent Events, `/assistant/api/change`) |
 | `src/serve.ts` | Dienst (systemd): `SIGTERM` beendet sauber, `SIGHUP` liest die Hausnotizen neu |
 | `src/cli.ts` | Test über die Kommandozeile |
 | `deploy/hapulse-assistant.service` | systemd-Unit |
@@ -106,6 +134,8 @@ Die CI (`.github/workflows/ci.yml`, Job `assistant`) macht dasselbe, Tests in Eu
    journalctl -u hapulse-assistant -f
    ```
    Nach geänderten Hausnotizen: `systemctl reload hapulse-assistant`.
+   Änderungen mit Freigabe einschalten: `HA_MCP_WRITE_URL` = dieselbe ha-mcp-Adresse ohne `/readonly` in die env-Datei,
+   `systemctl restart hapulse-assistant`; im Journal steht dann `changes with approval`.
 8. Im HAPulse-Container `deploy/proxmox-lxc/hapulse-assistant.conf.example` mit der echten Adresse nach
    `/etc/nginx/snippets/hapulse-assistant.conf`, `nginx -t && systemctl reload nginx`. Probe von dort:
    `curl -s http://127.0.0.1/assistant/api/status` muss 401 liefern.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BLOCKED_TOOLS, READ_TOOLS, allowedTools, decide, disallowedTools } from '../src/tools.js';
+import { WRITE_TOOLS } from '../src/changes.js';
+import { BLOCKED_TOOLS, READ_TOOLS, allowedTools, decide, disallowedTools, writeServerDisallowed } from '../src/tools.js';
 
 describe('tool lists', () => {
   it('do not overlap', () => {
@@ -30,5 +31,15 @@ describe('decide', () => {
     for (const name of ['mcp__ha__ha_call_service', 'mcp__ha__ha_new_tool', 'Bash', 'mcp__other__ha_get_state']) {
       expect(decide(name, {}).behavior).toBe('deny');
     }
+  });
+});
+
+describe('write server', () => {
+  it('keeps only the four changing tools of server "haw"', () => {
+    const off = new Set(writeServerDisallowed());
+    for (const t of WRITE_TOOLS) expect(off.has(`mcp__haw__${t}`)).toBe(false);
+    expect(off.has('mcp__haw__ha_get_state')).toBe(true);
+    expect(off.has('mcp__haw__ha_config_remove_automation')).toBe(true);
+    expect(off.size).toBe(READ_TOOLS.length + BLOCKED_TOOLS.length - WRITE_TOOLS.length);
   });
 });
