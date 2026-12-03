@@ -22,8 +22,16 @@ final class ScreenshotTests: XCTestCase {
                     app.launchArguments = ["-hp-scene", scene, "-hp-locale", locale, "-hp-scheme", scheme]
                     app.launch()
                     // every scene marks its title with `hp.scene.<name>` once it is on screen
-                    XCTAssertTrue(app.descendants(matching: .any)["hp.scene.\(scene)"].waitForExistence(timeout: 20), "scene \(scene) did not appear")
                     let name = "\(scene)-\(locale)-\(scheme)"
+                    let appeared = app.descendants(matching: .any)["hp.scene.\(scene)"].waitForExistence(timeout: 20)
+                    if !appeared, let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
+                        // what was on screen instead: the picture and the element tree go into the artefact
+                        let base = URL(fileURLWithPath: dir)
+                        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+                        try XCUIScreen.main.screenshot().pngRepresentation.write(to: base.appendingPathComponent("FAILED-\(name).png"))
+                        try "state: \(app.state.rawValue)\n\(app.debugDescription)".write(to: base.appendingPathComponent("FAILED-\(name).ax.txt"), atomically: true, encoding: .utf8)
+                    }
+                    XCTAssertTrue(appeared, "scene \(scene) did not appear")
                     let shot = XCUIScreen.main.screenshot()
                     let attachment = XCTAttachment(screenshot: shot)
                     attachment.name = name
