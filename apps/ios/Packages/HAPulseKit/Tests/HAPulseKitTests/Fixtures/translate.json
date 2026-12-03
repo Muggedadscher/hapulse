@@ -6,78 +6,78 @@
   },
   {
     "locale": "en",
-    "key": "cards.sensor.clear",
-    "out": "Clear"
+    "key": "cards.cover.close",
+    "out": "Close"
   },
   {
     "locale": "en",
-    "key": "editToggle.doneTitle",
-    "out": "Done editing"
+    "key": "devices.toolbar.gridViewAria",
+    "out": "Grid view"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.idle",
-    "out": "Hardly any power is flowing right now."
+    "key": "energy.notConfigured.title",
+    "out": "Energy isn’t set up yet"
   },
   {
     "locale": "en",
-    "key": "entityState.armed_night",
-    "out": "Armed night"
+    "key": "entityDetail.activity",
+    "out": "Activity"
   },
   {
     "locale": "en",
-    "key": "glas.reduceTransparency.hint",
-    "out": "Solid surfaces instead of glass, on every device (e.g. for older tablets)"
+    "key": "glas.hero.lightsOff",
+    "out": "Lights off"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.cardText",
-    "out": "This room has a thermostat but no heating plan yet."
+    "key": "heatingPlan.times.addFirst",
+    "out": "Add a comfort time"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Connect a media player in Home Assistant to see it here."
+    "key": "home.chipmodals.doors.closed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.activity",
-    "out": "Hide Activity on mobile"
+    "key": "home.scenes.title",
+    "out": "Scenes"
   },
   {
     "locale": "en",
-    "key": "music.players.title",
-    "out": "Players"
+    "key": "music.library.playNow",
+    "out": "Play now"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.oldServer",
-    "out": "This Sentinel server cannot create clips yet"
+    "key": "nvr.clip.cancel",
+    "out": "Cancel"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.passwordLabel",
-    "out": "Password"
+    "key": "nvr.settings.style.hint",
+    "out": "Glass only changes the look and the motion; every function stays."
   },
   {
     "locale": "en",
-    "key": "pool.pump.title",
-    "out": "Pool pump"
+    "key": "pool.manual.leftHours",
+    "out": "h left"
   },
   {
     "locale": "en",
-    "key": "scenes.section.show.activity",
-    "out": "Show Activity"
+    "key": "scenes.activity.empty",
+    "out": "No scenes have been activated yet."
   },
   {
     "locale": "en",
-    "key": "settings.about.whatsNew",
-    "out": "What's new"
+    "key": "security.section.showMobile.doors",
+    "out": "Show Doors on mobile"
   },
   {
     "locale": "en",
-    "key": "system.monitor.group.processor",
-    "out": "Processor"
+    "key": "system.batteries.listAria",
+    "out": "Battery levels"
   },
   {
     "locale": "en",
@@ -86,6 +86,22 @@
       "name": 2.5
     },
     "out": "Hello 2.5!"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.proposal.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Not done: 2.5"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.proposal.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Can be approved until 2.5"
   },
   {
     "locale": "en",
@@ -265,22 +281,6 @@
       "name": 2.5
     },
     "out": "Toggle 2.5"
-  },
-  {
-    "locale": "en",
-    "key": "devices.row.unfavoriteLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Unfavorite 2.5"
-  },
-  {
-    "locale": "en",
-    "key": "devices.row.unlockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Unlock 2.5"
   },
   {
     "locale": "en",
@@ -1300,78 +1300,78 @@
   },
   {
     "locale": "de",
-    "key": "cards.sensor.clear",
-    "out": "Frei"
+    "key": "cards.cover.close",
+    "out": "Schließen"
   },
   {
     "locale": "de",
-    "key": "editToggle.doneTitle",
-    "out": "Bearbeitung beenden"
+    "key": "devices.toolbar.gridViewAria",
+    "out": "Rasteransicht"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.idle",
-    "out": "Gerade fließt kaum Strom."
+    "key": "energy.notConfigured.title",
+    "out": "Energie ist noch nicht eingerichtet"
   },
   {
     "locale": "de",
-    "key": "entityState.armed_night",
-    "out": "Scharf (Nacht)"
+    "key": "entityDetail.activity",
+    "out": "Aktivität"
   },
   {
     "locale": "de",
-    "key": "glas.reduceTransparency.hint",
-    "out": "Deckende Flächen statt Glas, auf allen Geräten (z. B. für ältere Tablets)"
+    "key": "glas.hero.lightsOff",
+    "out": "Licht aus"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.cardText",
-    "out": "Dieser Raum hat ein Thermostat, aber noch keinen Heizplan."
+    "key": "heatingPlan.times.addFirst",
+    "out": "Komfortzeit hinzufügen"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Verbinde einen Medienplayer in Home Assistant, um ihn hier zu sehen."
+    "key": "home.chipmodals.doors.closed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.activity",
-    "out": "Aktivität auf Mobilgeräten ausblenden"
+    "key": "home.scenes.title",
+    "out": "Szenen"
   },
   {
     "locale": "de",
-    "key": "music.players.title",
-    "out": "Player"
+    "key": "music.library.playNow",
+    "out": "Jetzt abspielen"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.oldServer",
-    "out": "Dieser Sentinel-Server kann noch keine Clips erstellen"
+    "key": "nvr.clip.cancel",
+    "out": "Abbrechen"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.passwordLabel",
-    "out": "Passwort"
+    "key": "nvr.settings.style.hint",
+    "out": "Glas ändert nur Aussehen und Bewegung, alle Funktionen bleiben."
   },
   {
     "locale": "de",
-    "key": "pool.pump.title",
-    "out": "Poolpumpe"
+    "key": "pool.manual.leftHours",
+    "out": "Std. übrig"
   },
   {
     "locale": "de",
-    "key": "scenes.section.show.activity",
-    "out": "Aktivität einblenden"
+    "key": "scenes.activity.empty",
+    "out": "Es wurden noch keine Szenen aktiviert."
   },
   {
     "locale": "de",
-    "key": "settings.about.whatsNew",
-    "out": "Neuerungen"
+    "key": "security.section.showMobile.doors",
+    "out": "Türen auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "system.monitor.group.processor",
-    "out": "Prozessor"
+    "key": "system.batteries.listAria",
+    "out": "Batteriestände"
   },
   {
     "locale": "de",
@@ -1380,6 +1380,22 @@
       "name": 2.5
     },
     "out": "Hallo 2,5!"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.proposal.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Nicht ausgeführt: 2,5"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.proposal.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Freigabe bis 2,5 Uhr möglich"
   },
   {
     "locale": "de",
@@ -1559,22 +1575,6 @@
       "name": 2.5
     },
     "out": "2,5 umschalten"
-  },
-  {
-    "locale": "de",
-    "key": "devices.row.unfavoriteLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 aus Favoriten entfernen"
-  },
-  {
-    "locale": "de",
-    "key": "devices.row.unlockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 entriegeln"
   },
   {
     "locale": "de",
@@ -2594,78 +2594,78 @@
   },
   {
     "locale": "es",
-    "key": "cards.sensor.clear",
-    "out": "Despejado"
+    "key": "cards.cover.close",
+    "out": "Cerrar"
   },
   {
     "locale": "es",
-    "key": "editToggle.doneTitle",
-    "out": "Terminar edición"
+    "key": "devices.toolbar.gridViewAria",
+    "out": "Vista de cuadrícula"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.idle",
-    "out": "Ahora mismo apenas fluye energía."
+    "key": "energy.notConfigured.title",
+    "out": "Energía aún no está configurada"
   },
   {
     "locale": "es",
-    "key": "entityState.armed_night",
-    "out": "Armada noche"
+    "key": "entityDetail.activity",
+    "out": "Actividad"
   },
   {
     "locale": "es",
-    "key": "glas.reduceTransparency.hint",
-    "out": "Superficies opacas en lugar de cristal, en todos los dispositivos (p. ej. para tabletas antiguas)"
+    "key": "glas.hero.lightsOff",
+    "out": "Luces apagadas"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.cardText",
-    "out": "Esta estancia tiene un termostato, pero aún no tiene plan de calefacción."
+    "key": "heatingPlan.times.addFirst",
+    "out": "Añadir hora de confort"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Conecta un reproductor multimedia en Home Assistant para verlo aquí."
+    "key": "home.chipmodals.doors.closed",
+    "out": "Cerrada"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.activity",
-    "out": "Ocultar Actividad en móvil"
+    "key": "home.scenes.title",
+    "out": "Escenas"
   },
   {
     "locale": "es",
-    "key": "music.players.title",
-    "out": "Reproductores"
+    "key": "music.library.playNow",
+    "out": "Reproducir ahora"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.oldServer",
-    "out": "Este servidor Sentinel aún no puede crear clips"
+    "key": "nvr.clip.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.passwordLabel",
-    "out": "Contraseña"
+    "key": "nvr.settings.style.hint",
+    "out": "Cristal solo cambia el aspecto y el movimiento; todas las funciones se mantienen."
   },
   {
     "locale": "es",
-    "key": "pool.pump.title",
-    "out": "Bomba de piscina"
+    "key": "pool.manual.leftHours",
+    "out": "h restantes"
   },
   {
     "locale": "es",
-    "key": "scenes.section.show.activity",
-    "out": "Mostrar Actividad"
+    "key": "scenes.activity.empty",
+    "out": "Aún no se ha activado ninguna escena."
   },
   {
     "locale": "es",
-    "key": "settings.about.whatsNew",
-    "out": "Novedades"
+    "key": "security.section.showMobile.doors",
+    "out": "Mostrar Puertas en móvil"
   },
   {
     "locale": "es",
-    "key": "system.monitor.group.processor",
-    "out": "Procesador"
+    "key": "system.batteries.listAria",
+    "out": "Niveles de batería"
   },
   {
     "locale": "es",
@@ -2674,6 +2674,22 @@
       "name": 2.5
     },
     "out": "¡Hola, 2,5!"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.proposal.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "No se ejecutó: 2,5"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.proposal.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Se puede aprobar hasta las 2,5"
   },
   {
     "locale": "es",
@@ -2853,22 +2869,6 @@
       "name": 2.5
     },
     "out": "Alternar 2,5"
-  },
-  {
-    "locale": "es",
-    "key": "devices.row.unfavoriteLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Quitar 2,5 de favoritos"
-  },
-  {
-    "locale": "es",
-    "key": "devices.row.unlockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Desbloquear 2,5"
   },
   {
     "locale": "es",
@@ -3888,78 +3888,78 @@
   },
   {
     "locale": "fr",
-    "key": "cards.sensor.clear",
-    "out": "Normal"
+    "key": "cards.cover.close",
+    "out": "Fermer"
   },
   {
     "locale": "fr",
-    "key": "editToggle.doneTitle",
-    "out": "Terminer l’édition"
+    "key": "devices.toolbar.gridViewAria",
+    "out": "Affichage en grille"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.idle",
-    "out": "Presque aucun courant ne circule en ce moment."
+    "key": "energy.notConfigured.title",
+    "out": "L’énergie n’est pas encore configurée"
   },
   {
     "locale": "fr",
-    "key": "entityState.armed_night",
-    "out": "Activée (nuit)"
+    "key": "entityDetail.activity",
+    "out": "Activité"
   },
   {
     "locale": "fr",
-    "key": "glas.reduceTransparency.hint",
-    "out": "Surfaces opaques au lieu du verre, sur tous les appareils (p. ex. pour les tablettes anciennes)"
+    "key": "glas.hero.lightsOff",
+    "out": "Lumières éteintes"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.cardText",
-    "out": "Cette pièce a un thermostat, mais pas encore de planning de chauffage."
+    "key": "heatingPlan.times.addFirst",
+    "out": "Ajouter une heure de confort"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Connectez un lecteur multimédia dans Home Assistant pour le voir ici."
+    "key": "home.chipmodals.doors.closed",
+    "out": "Fermée"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.activity",
-    "out": "Masquer Activité sur mobile"
+    "key": "home.scenes.title",
+    "out": "Scènes"
   },
   {
     "locale": "fr",
-    "key": "music.players.title",
-    "out": "Lecteurs"
+    "key": "music.library.playNow",
+    "out": "Lire maintenant"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.oldServer",
-    "out": "Ce serveur Sentinel ne peut pas encore créer de clips"
+    "key": "nvr.clip.cancel",
+    "out": "Annuler"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.passwordLabel",
-    "out": "Mot de passe"
+    "key": "nvr.settings.style.hint",
+    "out": "Verre ne change que l’apparence et les animations ; toutes les fonctions restent."
   },
   {
     "locale": "fr",
-    "key": "pool.pump.title",
-    "out": "Pompe de piscine"
+    "key": "pool.manual.leftHours",
+    "out": "h restantes"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.show.activity",
-    "out": "Afficher Activité"
+    "key": "scenes.activity.empty",
+    "out": "Aucune scène n’a encore été activée."
   },
   {
     "locale": "fr",
-    "key": "settings.about.whatsNew",
-    "out": "Nouveautés"
+    "key": "security.section.showMobile.doors",
+    "out": "Afficher Portes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "system.monitor.group.processor",
-    "out": "Processeur"
+    "key": "system.batteries.listAria",
+    "out": "Niveaux de batterie"
   },
   {
     "locale": "fr",
@@ -3968,6 +3968,22 @@
       "name": 2.5
     },
     "out": "Bonjour 2,5 !"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.proposal.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Non effectué : 2,5"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.proposal.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Peut être approuvée jusqu’à 2,5"
   },
   {
     "locale": "fr",
@@ -4147,22 +4163,6 @@
       "name": 2.5
     },
     "out": "Basculer 2,5"
-  },
-  {
-    "locale": "fr",
-    "key": "devices.row.unfavoriteLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Retirer 2,5 des favoris"
-  },
-  {
-    "locale": "fr",
-    "key": "devices.row.unlockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Déverrouiller 2,5"
   },
   {
     "locale": "fr",
@@ -5182,78 +5182,78 @@
   },
   {
     "locale": "it",
-    "key": "cards.sensor.clear",
-    "out": "Libero"
+    "key": "cards.cover.close",
+    "out": "Chiudi"
   },
   {
     "locale": "it",
-    "key": "editToggle.doneTitle",
-    "out": "Termina modifica"
+    "key": "devices.toolbar.gridViewAria",
+    "out": "Vista griglia"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.idle",
-    "out": "In questo momento non scorre quasi corrente."
+    "key": "energy.notConfigured.title",
+    "out": "Energia non è ancora configurata"
   },
   {
     "locale": "it",
-    "key": "entityState.armed_night",
-    "out": "Inserito notte"
+    "key": "entityDetail.activity",
+    "out": "Attività"
   },
   {
     "locale": "it",
-    "key": "glas.reduceTransparency.hint",
-    "out": "Superfici opache invece del vetro, su tutti i dispositivi (ad es. per tablet meno recenti)"
+    "key": "glas.hero.lightsOff",
+    "out": "Luci spente"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.cardText",
-    "out": "Questa stanza ha un termostato, ma ancora nessun programma riscaldamento."
+    "key": "heatingPlan.times.addFirst",
+    "out": "Aggiungi un orario comfort"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Collega un lettore multimediale in Home Assistant per vederlo qui."
+    "key": "home.chipmodals.doors.closed",
+    "out": "Chiusa"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.activity",
-    "out": "Nascondi Attività su mobile"
+    "key": "home.scenes.title",
+    "out": "Scene"
   },
   {
     "locale": "it",
-    "key": "music.players.title",
-    "out": "Lettori"
+    "key": "music.library.playNow",
+    "out": "Riproduci ora"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.oldServer",
-    "out": "Questo server Sentinel non può ancora creare clip"
+    "key": "nvr.clip.cancel",
+    "out": "Annulla"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.passwordLabel",
-    "out": "Password"
+    "key": "nvr.settings.style.hint",
+    "out": "Vetro cambia solo l'aspetto e le animazioni; tutte le funzioni restano."
   },
   {
     "locale": "it",
-    "key": "pool.pump.title",
-    "out": "Pompa piscina"
+    "key": "pool.manual.leftHours",
+    "out": "h rimanenti"
   },
   {
     "locale": "it",
-    "key": "scenes.section.show.activity",
-    "out": "Mostra Attività"
+    "key": "scenes.activity.empty",
+    "out": "Nessuna scena è ancora stata attivata."
   },
   {
     "locale": "it",
-    "key": "settings.about.whatsNew",
-    "out": "Novità"
+    "key": "security.section.showMobile.doors",
+    "out": "Mostra Porte su mobile"
   },
   {
     "locale": "it",
-    "key": "system.monitor.group.processor",
-    "out": "Processore"
+    "key": "system.batteries.listAria",
+    "out": "Livelli delle batterie"
   },
   {
     "locale": "it",
@@ -5262,6 +5262,22 @@
       "name": 2.5
     },
     "out": "Ciao 2,5!"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.proposal.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Non eseguito: 2,5"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.proposal.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Approvabile fino alle 2,5"
   },
   {
     "locale": "it",
@@ -5441,22 +5457,6 @@
       "name": 2.5
     },
     "out": "Attiva/disattiva 2,5"
-  },
-  {
-    "locale": "it",
-    "key": "devices.row.unfavoriteLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Rimuovi 2,5 dai preferiti"
-  },
-  {
-    "locale": "it",
-    "key": "devices.row.unlockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Sblocca 2,5"
   },
   {
     "locale": "it",
@@ -6476,78 +6476,78 @@
   },
   {
     "locale": "pt",
-    "key": "cards.sensor.clear",
-    "out": "Livre"
+    "key": "cards.cover.close",
+    "out": "Fechar"
   },
   {
     "locale": "pt",
-    "key": "editToggle.doneTitle",
-    "out": "Terminar edição"
+    "key": "devices.toolbar.gridViewAria",
+    "out": "Vista de grelha"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.idle",
-    "out": "Neste momento quase não flui energia."
+    "key": "energy.notConfigured.title",
+    "out": "A energia ainda não está configurada"
   },
   {
     "locale": "pt",
-    "key": "entityState.armed_night",
-    "out": "Armado noite"
+    "key": "entityDetail.activity",
+    "out": "Atividade"
   },
   {
     "locale": "pt",
-    "key": "glas.reduceTransparency.hint",
-    "out": "Superfícies opacas em vez de vidro, em todos os dispositivos (p. ex. para tablets mais antigos)"
+    "key": "glas.hero.lightsOff",
+    "out": "Luzes apagadas"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.cardText",
-    "out": "Esta divisão tem um termóstato, mas ainda não tem plano de aquecimento."
+    "key": "heatingPlan.times.addFirst",
+    "out": "Adicionar hora de conforto"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Liga um leitor multimédia no Home Assistant para o veres aqui."
+    "key": "home.chipmodals.doors.closed",
+    "out": "Fechada"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.activity",
-    "out": "Ocultar Atividade em dispositivos móveis"
+    "key": "home.scenes.title",
+    "out": "Cenas"
   },
   {
     "locale": "pt",
-    "key": "music.players.title",
-    "out": "Leitores"
+    "key": "music.library.playNow",
+    "out": "Reproduzir agora"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.oldServer",
-    "out": "Este servidor Sentinel ainda não consegue criar clips"
+    "key": "nvr.clip.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.passwordLabel",
-    "out": "Palavra-passe"
+    "key": "nvr.settings.style.hint",
+    "out": "Vidro muda apenas a aparência e o movimento; todas as funções se mantêm."
   },
   {
     "locale": "pt",
-    "key": "pool.pump.title",
-    "out": "Bomba da piscina"
+    "key": "pool.manual.leftHours",
+    "out": "h restantes"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.show.activity",
-    "out": "Mostrar Atividade"
+    "key": "scenes.activity.empty",
+    "out": "Ainda não foi ativada nenhuma cena."
   },
   {
     "locale": "pt",
-    "key": "settings.about.whatsNew",
-    "out": "Novidades"
+    "key": "security.section.showMobile.doors",
+    "out": "Mostrar Portas em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "system.monitor.group.processor",
-    "out": "Processador"
+    "key": "system.batteries.listAria",
+    "out": "Níveis das baterias"
   },
   {
     "locale": "pt",
@@ -6556,6 +6556,22 @@
       "name": 2.5
     },
     "out": "Olá, 2,5!"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.proposal.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Não executado: 2,5"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.proposal.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Pode ser aprovada até às 2,5"
   },
   {
     "locale": "pt",
@@ -6735,22 +6751,6 @@
       "name": 2.5
     },
     "out": "Alternar 2,5"
-  },
-  {
-    "locale": "pt",
-    "key": "devices.row.unfavoriteLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Remover 2,5 dos favoritos"
-  },
-  {
-    "locale": "pt",
-    "key": "devices.row.unlockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Destrancar 2,5"
   },
   {
     "locale": "pt",
@@ -7770,78 +7770,78 @@
   },
   {
     "locale": "sv",
-    "key": "cards.sensor.clear",
-    "out": "Fri"
+    "key": "cards.cover.close",
+    "out": "Stäng"
   },
   {
     "locale": "sv",
-    "key": "editToggle.doneTitle",
-    "out": "Klar med redigering"
+    "key": "devices.toolbar.gridViewAria",
+    "out": "Rutnätsvy"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.idle",
-    "out": "Just nu flödar nästan ingen ström."
+    "key": "energy.notConfigured.title",
+    "out": "Energi är inte konfigurerat än"
   },
   {
     "locale": "sv",
-    "key": "entityState.armed_night",
-    "out": "Larmat natt"
+    "key": "entityDetail.activity",
+    "out": "Aktivitet"
   },
   {
     "locale": "sv",
-    "key": "glas.reduceTransparency.hint",
-    "out": "Täckande ytor i stället för glas, på alla enheter (t.ex. för äldre surfplattor)"
+    "key": "glas.hero.lightsOff",
+    "out": "Lampor släckta"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.cardText",
-    "out": "Rummet har en termostat men inget värmeschema än."
+    "key": "heatingPlan.times.addFirst",
+    "out": "Lägg till en komforttid"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Anslut en mediespelare i Home Assistant för att se den här."
+    "key": "home.chipmodals.doors.closed",
+    "out": "Stängd"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.activity",
-    "out": "Dölj Aktivitet på mobil"
+    "key": "home.scenes.title",
+    "out": "Scener"
   },
   {
     "locale": "sv",
-    "key": "music.players.title",
-    "out": "Spelare"
+    "key": "music.library.playNow",
+    "out": "Spela nu"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.oldServer",
-    "out": "Den här Sentinel-servern kan inte skapa klipp än"
+    "key": "nvr.clip.cancel",
+    "out": "Avbryt"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.passwordLabel",
-    "out": "Lösenord"
+    "key": "nvr.settings.style.hint",
+    "out": "Glas ändrar bara utseende och rörelse; alla funktioner finns kvar."
   },
   {
     "locale": "sv",
-    "key": "pool.pump.title",
-    "out": "Poolpump"
+    "key": "pool.manual.leftHours",
+    "out": "tim kvar"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.show.activity",
-    "out": "Visa Aktivitet"
+    "key": "scenes.activity.empty",
+    "out": "Inga scener har aktiverats ännu."
   },
   {
     "locale": "sv",
-    "key": "settings.about.whatsNew",
-    "out": "Nyheter"
+    "key": "security.section.showMobile.doors",
+    "out": "Visa Dörrar på mobil"
   },
   {
     "locale": "sv",
-    "key": "system.monitor.group.processor",
-    "out": "Processor"
+    "key": "system.batteries.listAria",
+    "out": "Batterinivåer"
   },
   {
     "locale": "sv",
@@ -7850,6 +7850,22 @@
       "name": 2.5
     },
     "out": "Hej 2,5!"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.proposal.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Inte utfört: 2,5"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.proposal.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Kan godkännas till 2,5"
   },
   {
     "locale": "sv",
@@ -8029,22 +8045,6 @@
       "name": 2.5
     },
     "out": "Växla 2,5"
-  },
-  {
-    "locale": "sv",
-    "key": "devices.row.unfavoriteLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Ta bort favoritmarkering för 2,5"
-  },
-  {
-    "locale": "sv",
-    "key": "devices.row.unlockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Lås upp 2,5"
   },
   {
     "locale": "sv",

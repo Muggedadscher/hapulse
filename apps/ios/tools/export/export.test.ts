@@ -874,6 +874,71 @@ describe('iOS export', () => {
       globalTop: core.GLOBAL_TOP_KEYS, userTop: core.USER_TOP_KEYS, deviceTop: core.DEVICE_TOP_KEYS,
     });
   });
+
+  it('golden: frame (nav groups, notifications, greeting)', async () => {
+    // the frame of the app: sidebar groups, the notifications sheet's order and times, the overview's greeting. Each
+    // from the web's own DOM-free module (the app symbol's id is ported by hand: appIcon.ts pulls in React).
+    const { navGroups } = await import('../../../dashboard/src/app/glas/navGroups');
+    const { createdMs, newestFirst } = await import('../../../dashboard/src/components/glas/notificationOrder');
+    const { relativeTime } = await import('../../../dashboard/src/components/security/roomUtils');
+    const greeting = await import('../../../dashboard/src/components/home/greeting');
+    let seed = 11;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const shuffle = <T,>(list: readonly T[]): T[] => {
+      const a = [...list];
+      for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j]!, a[i]!]; }
+      return a;
+    };
+
+    const ids = ['overview', 'rooms', 'nvr', 'pool', 'devices', 'automations', 'energy', 'security', 'music', 'scenes',
+      'assistant', 'system', 'settings', 'unknown-page'];
+    const groups = Array.from({ length: 60 }, () => {
+      const order = shuffle(ids).slice(0, 1 + r(ids.length));
+      const hidden = shuffle(ids).slice(0, r(6));
+      return { order, hidden, out: navGroups(order, hidden) };
+    });
+
+    const now = Date.parse(FIXED_NOW);
+    const times = [undefined, '', 'garbage', '2026-06-15T08:00:00+00:00', '2026-06-15T08:00:00.123456+00:00',
+      '2026-06-15T09:40:30.5+02:00', '2026-06-14T03:00:00Z', '2026-06-15T09:41:00.000Z', '2026-06-15T08:00:00+00:00'];
+    const order = Array.from({ length: 40 }, () => {
+      const list = Array.from({ length: r(6) }, (_, i) => {
+        const createdAt = times[r(times.length)];
+        return createdAt === undefined ? { id: `n${i}` } : { id: `n${i}`, createdAt };
+      });
+      return { list, out: newestFirst(list).map((n) => n.id) };
+    });
+    const created = times.map((t) => ({ input: t ?? null, ms: createdMs({ createdAt: t }) }));
+    // the translator hands back key and count, so the Swift side compares rules, not words
+    const tKey = ((key: string, vars?: { count?: number }) => JSON.stringify({ key, count: vars?.count ?? null })) as never;
+    const diffs = [-5, 0, 10, 29.4, 29.6, 30, 30.4, 44.5, 59.4, 59.6, 60, 61, 3599, 3600, 7200, 86399, 86400, 172800.5, 1e7];
+    const relative = diffs.map((d) => ({ seconds: d, out: JSON.parse(relativeTime(tKey, new Date(now - d * 1000).toISOString())) }));
+
+    const hours = Array.from({ length: 24 }, (_, h) => ({ hour: h, key: greeting.greetingKey(h) }));
+    const people = ['person.alice', 'person.bob', 'person.', 'light.lamp', 'person.zoe'];
+    const names = [undefined, '', 'Ali', null];
+    const users = ['u1', 'u2'];
+    const display = Array.from({ length: 60 }, () => {
+      const entities = shuffle(people).slice(0, r(people.length + 1)).map((entity_id) => {
+        const attributes: Record<string, unknown> = {};
+        const name = names[r(names.length)];
+        if (name !== undefined) attributes['friendly_name'] = name;
+        const user = r(3);
+        if (user < 2) attributes['user_id'] = users[user];
+        return { entity_id, attributes };
+      }).sort((a, b) => (a.entity_id < b.entity_id ? -1 : a.entity_id > b.entity_id ? 1 : 0)); // the app picks by id
+      const userName = [undefined, '', 'Jan'][r(3)];
+      const user = r(3) === 0 ? null : { id: users[r(2)]!, name: ['', 'Account'][r(2)]! };
+      const linked = user ? greeting.linkedPersonName(entities, user.id) : undefined;
+      const out = greeting.pickDisplayName(userName, linked, user?.name, greeting.firstPersonName(entities));
+      return { userName: userName ?? null, user, entities, out: out ?? null };
+    });
+
+    writeJson(join(FIX, 'frame.json'), { groups, order, created, relative, hours, display });
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------

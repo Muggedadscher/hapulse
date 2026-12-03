@@ -1,15 +1,25 @@
 import SwiftUI
 import HAPulseKit
 
-/// The HAPulse mark: a rounded square in the accent with the pulse line (web `PulseLogo`, default glyph).
+/// The HAPulse mark: a rounded square in the accent with the pulse line (web `PulseLogo`, default glyph) or the
+/// user's chosen symbol.
 public struct HPLogo: View {
     let size: CGFloat
-    public init(size: CGFloat = 36) { self.size = size }
+    let symbol: String?
+    /// `symbol`: a Lucide symbol in place of the pulse line (web `PulseLogo icon=…`, the user's "Symbol").
+    public init(size: CGFloat = 36, symbol: String? = nil) {
+        self.size = size
+        self.symbol = symbol
+    }
 
     public var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 0.25, style: .continuous).fill(.accentPart(.prominent))
-            PulseLine().stroke(.accentPart(.onProminent), style: StrokeStyle(lineWidth: size * 2.25 / 36, lineCap: .round, lineJoin: .round))
+            if let symbol {
+                HPIcon(symbol, size: size * 0.56, strokeWidth: 2.25).foregroundStyle(.accentPart(.onProminent))
+            } else {
+                PulseLine().stroke(.accentPart(.onProminent), style: StrokeStyle(lineWidth: size * 2.25 / 36, lineCap: .round, lineJoin: .round))
+            }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -52,7 +62,8 @@ public struct HPAvatar: View {
             if let picture {
                 AsyncImage(url: picture) { phase in
                     if let image = phase.image {
-                        image.resizable().scaledToFill()
+                        // original colours: in a toolbar an image would otherwise be drawn in the tint
+                        image.renderingMode(.original).resizable().scaledToFill()
                     }
                 }
             }

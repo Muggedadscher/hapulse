@@ -20,15 +20,18 @@ struct AppShell: View {
         @Bindable var nav = nav
         let l = model.localizer
         let layout = session.nav
-        let pages = compact ? layout.tabs : layout.visible
         TabView(selection: $nav.selection) {
-            ForEach(pages) { page in
-                Tab(value: page.rawValue) {
-                    PageStack(page: page)
-                } label: {
-                    Label { Text(l.t(page.labelKey)) } icon: { HPIconImage.image(page.icon) }
+            if compact {
+                ForEach(layout.tabs) { page in pageTab(page, l) }
+            } else {
+                // the sidebar in the web's groups "Zuhause", "Bereiche", "System" (GlasNavGroups)
+                ForEach(Navigation.groups(layout.visible.map(\.rawValue), hidden: [])) { group in
+                    TabSection(l.t(group.kind.titleKey)) {
+                        ForEach(group.ids.compactMap(NavPage.init(rawValue:))) { page in
+                            pageTab(page, l)
+                        }
+                    }
                 }
-                .accessibilityIdentifier("hp.tab.\(page.rawValue)")
             }
             if compact, !layout.more.isEmpty {
                 Tab(value: moreTabID) {
@@ -61,8 +64,23 @@ struct AppShell: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .tabViewSidebarHeader { AppMark() }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(AccentStyle(.tabInk))
+        // the chips (on every page) and the avatar menu open their windows once per window, not once per page
+        .sheet(item: $nav.chipWindow) { chip in
+            ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
+        }
+        .sheet(isPresented: $nav.notificationsOpen) { NotificationsSheet() }
+    }
+
+    private func pageTab(_ page: NavPage, _ l: Localizer) -> some TabContent<String> {
+        Tab(value: page.rawValue) {
+            PageStack(page: page)
+        } label: {
+            Label { Text(l.t(page.labelKey)) } icon: { HPIconImage.image(page.icon) }
+        }
+        .accessibilityIdentifier("hp.tab.\(page.rawValue)")
     }
 }
 
@@ -128,14 +146,14 @@ struct PageContent: View {
         let l = model.localizer
         Group {
             switch page {
+            // the overview sets its own title (the greeting)
             case .overview: OverviewPage()
-            case .rooms: RoomsPage()
-            case .settings: SettingsPage()
-            default: PlaceholderPage(page: page)
+            case .rooms: RoomsPage().pageTitle(l.t(page.labelKey))
+            case .settings: SettingsPage().pageTitle(l.t(page.labelKey))
+            default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey))
             }
         }
-        .navigationTitle(l.t(page.labelKey))
-        .navigationBarTitleDisplayMode(.large)
+        .hpPageToolbar()
     }
 }
 
@@ -159,6 +177,8 @@ struct MorePage: View {
     var body: some View {
         let l = model.localizer
         ScrollView {
+            // the chips as on every page (web: the More menu lies over a page that shows them)
+            PageChips().padding(.horizontal, 16).padding(.top, 8)
             HPListGroup(separatorInset: 60) {
                 ForEach(session.nav.more) { page in
                     NavigationLink(value: page) {
@@ -169,14 +189,24 @@ struct MorePage: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
             .accessibilityIdentifier("hp.scene.more")
+            MoreFoot().padding(.horizontal, 16).padding(.bottom, 32)
         }
         .background(.glas(.bg))
         .navigationTitle(l.t("nav.more"))
+        .hpPageToolbar()
         .navigationDestination(for: NavPage.self) { page in
             PageContent(page: page)
         }
+    }
+}
+
+extension View {
+    /// A page's large title.
+    func pageTitle(_ title: String) -> some View {
+        navigationTitle(title).navigationBarTitleDisplayMode(.large)
     }
 }
 

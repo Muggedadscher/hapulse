@@ -34,6 +34,9 @@ actor FakeHA: HATransport {
     /// Accepts the socket but never says `auth_required` (a hanging proxy).
     var silent = false
     func setSilent(_ on: Bool) { silent = on }
+    /// Refuses every service call (no rights).
+    var refuseService = false
+    func setRefuseService(_ on: Bool) { refuseService = on }
     /// Refuses to open sockets (no network, wrong address).
     var unreachable = false
     func setUnreachable(_ on: Bool) { unreachable = on }
@@ -87,13 +90,13 @@ actor FakeHA: HATransport {
         case "ping":
             if answerPings { await reply(["id": id, "type": "pong"]) }
         case "call_service":
-            if m["domain"]?.string == "nope" {
+            if m["domain"]?.string == "nope" || refuseService {
                 await reply(["id": id, "type": "result", "success": false,
                              "error": .object(["code": "service_not_found", "message": "Service nope.x not found."])])
             } else {
                 await reply(["id": id, "type": "result", "success": true, "result": .object(["context": .object(["id": "c1"])])])
             }
-        case "subscribe_entities", "subscribe_events":
+        case "subscribe_entities", "subscribe_events", "persistent_notification/subscribe":
             subscriptions[m["type"]!.string!] = Int(id.number!)
             await reply(["id": id, "type": "result", "success": true, "result": .null])
         case "unsubscribe_events":

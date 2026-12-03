@@ -11,7 +11,7 @@ Mindestversion iOS 26 (Liquid Glass, `glassEffect`). Bundle-ID `de.schleerag.hap
 |---|---|
 | `Packages/HAPulseKit` | Logik ohne UI (läuft auch unter Linux): Texte (`I18n`, Plural, Zahlenformat), Glas-Farben und Akzent (`RGBA`, `GlasAccent`), Symbole (`SVGPath`), Demo-Haus. `Sources/HAPulseKit/Data` und `Generated/` sind erzeugt. |
 | `Packages/HAPulseUI` | SwiftUI-Bausteine: Farben (`.glas(.card)`, `HPTone`), Schrift (`.hpText(.title)`), Glasflächen (`.hpGlass`), Symbole (`HPIcon`), Bewegung (`HPMotion`), Schatten (`.hpShadow`), Karte/Liste (`HPCard`, `HPSection`, `HPListGroup`), Chips (`HPStatusChip`, `HPChoicePill`, `HPStatusPill`), `HPSegment`, Schalter (`.hpSwitch()`), Regler (`HPTrackSlider`, `HPLightCapsule`), Stepper (`HPCapsuleStepper`, `HPRoundButton`), `HPSwipeRow`, Kacheln (`HPDeviceTile`, `HPRoomTile`), Detail (`HPDetailHeader`, `HPHistoryChart`, `HPOnOffBar`). Nur Darstellung, Daten kommen als einfache Werte. |
-| `App/` | App-Ziel: `HAPulseApp`, Startoptionen für Tests, Anmeldung in `Sources/SignIn` (`AppRoot` zeigt nach der Anmeldung den Rahmen auf der Sitzung von `AppController`), Rahmen in `Sources/Shell` (TabView `sidebarAdaptable`: iPhone 4 Tabs + „Mehr“ wie im Web, iPad Seitenleiste; Detail als Inspector bzw. Sheet; Einstellungen Darstellung/Akzent/Sprache; `AppModel` für alle Fenster, `WindowNav` je Fenster), Katalog-Szenen in `Sources/Catalog`. |
+| `App/` | App-Ziel: `HAPulseApp`, Startoptionen für Tests, Anmeldung in `Sources/SignIn` (`AppRoot` zeigt nach der Anmeldung den Rahmen auf der Sitzung von `AppController`), Rahmen in `Sources/Shell` (TabView `sidebarAdaptable`: iPhone 4 Tabs + „Mehr“ wie im Web, iPad Seitenleiste in den Gruppen des Webs mit App-Zeichen; Avatar-Menü, Benachrichtigungen, Begrüßung in `Frame.swift`; Detail als Inspector bzw. Sheet; Einstellungen Darstellung/Akzent/Sprache; `AppModel` für alle Fenster, `WindowNav` je Fenster), Katalog-Szenen in `Sources/Catalog`. |
 | `UITests/` | Bildschirmfotos je Szene × Sprache × Hell/Dunkel. |
 | `project.yml` | XcodeGen-Projekt; die `.xcodeproj` wird erzeugt, nie eingecheckt. |
 | `tools/export/` | Generator (vitest): kopiert Texte, Demo-Haus, Farben, Symbole aus dem Web und schreibt die Prüffälle. |
@@ -40,9 +40,9 @@ cd apps/ios && xcodegen generate
 open HAPulse.xcodeproj
 ```
 
-Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testLargeText` (größte Bedienhilfe-Schrift), `testIPadLandscape` (nur iPad).
+Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Fuß „Version … · F…“), `testIPadSidebar` und `testIPadLandscape` (nur iPad).
 
-Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tiles|detail|signin|shell|rooms|room|settings|sheet|chip`, `-hp-locale de`, `-hp-scheme dark`, `-hp-accent 210`.
+Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tiles|detail|signin|shell|rooms|room|settings|sheet|chip|notifications|more`, `-hp-locale de`, `-hp-scheme dark`, `-hp-accent 210`.
 
 ## CI
 
@@ -66,6 +66,9 @@ App-Build und UI-Tests auf iPhone 17 Pro und iPad Pro 13" (iOS 26.5). Die Bildsc
   `hpSheetSurface()`; beide folgen der Stärke. Tab-Leiste, Seitenleiste und System-Knöpfe zeichnet iOS selbst: sie folgen
   nur der iOS-Einstellung „Transparenz reduzieren“, eine Tönung dafür gibt es in iOS nicht. Ändern kann die Stärke hier
   ein Admin ohne globale Verwaltung; mit globaler Verwaltung schreibt bisher nur das Web (`hapulse:global`).
+- Der Fuß von „Mehr“ zeigt „Version <App-Version> · F<n>“: `F<n>` ist der Web-Stand (Fork-Eintrag), gegen den die App
+  zuletzt abgeglichen wurde. Er steht als `HP_WEB_FORK` in `project.yml` und wird **mit jedem Abgleich** von Hand
+  hochgesetzt (nicht erzeugt: er soll sagen, wie weit die App ist, nicht wie weit das Web ist).
 - Texte, die es nur in der App gibt, stehen trotzdem in `packages/core/locales` (Beispiel `onboarding.tokenHintApp`).
 - Gebaut und getestet wird mit dem neuesten Xcode und iOS (27); die App läuft ab iOS 26.
 - Keine Zugangsdaten im Repo (Tokens landen später im Schlüsselbund).

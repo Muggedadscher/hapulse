@@ -13,6 +13,9 @@ public actor DemoHA: HATransport {
     private var box: Mailbox?
     private var entitySubs: [Int] = []
     private var dataSubs: [(id: Int, scope: String, key: String)] = []
+    private var notificationSubs: [Int] = []
+    /// The demo's notifications by id (web `DEMO_NOTIFICATIONS`).
+    private var notifications: JSONObject = [:]
     private var systemData: [String: JSONValue] = [:]
     private var userData: [String: JSONValue] = [:]
     public private(set) var calls: [JSONValue] = []
@@ -21,6 +24,24 @@ public actor DemoHA: HATransport {
         states = home.entities
         registries = home.registries
         now = home.now
+        // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
+        // sheet instead of the months since the fixed day of the demo home
+        let shift = Date().timeIntervalSince(home.now)
+        for n in home.notifications {
+            guard var o = n.object, let id = o["notification_id"]?.string else { continue }
+            if let at = o["created_at"]?.string.flatMap(ISO8601.parse) {
+                o["created_at"] = .string(ISO8601.string(at.addingTimeInterval(shift)))
+            }
+            notifications[id] = .object(o)
+        }
+    }
+
+    /// Adds a notification (tests).
+    public func addNotification(_ id: String, _ value: JSONObject) async {
+        var o = value
+        o["notification_id"] = .string(id)
+        notifications[id] = .object(o)
+        for sub in notificationSubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["type": "added", "notifications": .object([id: .object(o)])])]) }
     }
 
     /// Settings documents, e.g. `hapulse:global` for a "managed" demo.
@@ -48,6 +69,7 @@ public actor DemoHA: HATransport {
         box = b
         entitySubs = []
         dataSubs = []
+        notificationSubs = []
         await b.put(#"{"type":"auth_required","ha_version":"2026.11.2"}"#)
         return b
     }
@@ -86,11 +108,16 @@ public actor DemoHA: HATransport {
         case "ping":
             await send(["id": id, "type": "pong"])
         case "auth/current_user":
-            await ok(.object(["id": "demo-user", "name": "Demo", "is_admin": true, "is_owner": true]))
+            // the web's demo user, linked to person.alice
+            await ok(.object(["id": "user_alice", "name": "Alice", "is_admin": true, "is_owner": true]))
         case "subscribe_entities":
             entitySubs.append(Int(id.number ?? 0))
             await ok()
             await send(["id": id, "type": "event", "event": .object(["a": .object(states.mapValues(compressed))])])
+        case "persistent_notification/subscribe":
+            notificationSubs.append(Int(id.number ?? 0))
+            await ok()
+            await send(["id": id, "type": "event", "event": .object(["type": "current", "notifications": .object(notifications)])])
         case "frontend/get_translations":
             await ok(.object(["resources": .object([:])]))
         case "config/area_registry/list":
@@ -121,6 +148,7 @@ public actor DemoHA: HATransport {
             let sub = Int(m["subscription"]?.number ?? -1)
             entitySubs.removeAll { $0 == sub }
             dataSubs.removeAll { $0.id == sub }
+            notificationSubs.removeAll { $0 == sub }
             await ok()
         case "call_service":
             calls.append(m)
@@ -144,6 +172,10 @@ public actor DemoHA: HATransport {
     /// The few reactions the demo needs to feel alive; everything else is accepted and changes nothing.
     private func serviceCall(_ m: JSONValue) async {
         let service = m["service"]?.string ?? ""
+        if m["domain"]?.string == "persistent_notification" {
+            await notificationCall(service, m["service_data"]?.object ?? [:])
+            return
+        }
         let data = m["service_data"]?.object ?? [:]
         var changes: JSONObject = [:]
         for id in targets(m) {
@@ -183,6 +215,25 @@ public actor DemoHA: HATransport {
         }
         guard !changes.isEmpty else { return }
         for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changes)])]) }
+    }
+}
+
+extension DemoHA {
+    /// `persistent_notification.dismiss` / `dismiss_all`: removed, and the subscribers told so (like Home Assistant).
+    private func notificationCall(_ service: String, _ data: JSONObject) async {
+        var gone: JSONObject = [:]
+        switch service {
+        case "dismiss":
+            guard let id = data["notification_id"]?.string, let n = notifications.removeValue(forKey: id) else { return }
+            gone[id] = n
+        case "dismiss_all":
+            gone = notifications
+            notifications = [:]
+        default:
+            return
+        }
+        guard !gone.isEmpty else { return }
+        for sub in notificationSubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["type": "removed", "notifications": .object(gone)])]) }
     }
 }
 
