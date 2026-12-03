@@ -1,11 +1,12 @@
 import XCTest
 
 /// Screenshots of every scene in light and dark (catalogue of the building blocks: overview, controls, tiles, detail;
-/// the sign-in page; the frame on the demo home: overview, rooms, a room, settings, detail sheet, the lights window of the chips). With `SCREENSHOT_DIR` set (CI:
+/// the sign-in page; the frame on the demo home: overview, rooms, a room, settings, detail sheet, the lights window of the chips,
+/// the notifications sheet). With `SCREENSHOT_DIR` set (CI:
 /// `TEST_RUNNER_SCREENSHOT_DIR`), PNGs and an accessibility dump per scene are written there; they are always attached
 /// to the test result too.
 final class ScreenshotTests: XCTestCase {
-    private let scenes = ["catalog", "controls", "tiles", "detail", "signin", "shell", "rooms", "room", "settings", "sheet", "chip"]
+    private let scenes = ["catalog", "controls", "tiles", "detail", "signin", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications"]
     private let locales = ["de", "en"]
 
     override func setUp() {
@@ -113,6 +114,71 @@ final class ScreenshotTests: XCTestCase {
                 try app.debugDescription.write(to: URL(fileURLWithPath: dir).appendingPathComponent("landscape-sheet-de-\(scheme).ax.txt"),
                                                atomically: true, encoding: .utf8)
             }
+            app.terminate()
+        }
+    }
+
+    /// The avatar menu (German, light and dark): the avatar at the top right opens "Benachrichtigungen" and
+    /// "Einstellungen"; "Benachrichtigungen" opens the sheet. On iPhone and iPad.
+    @MainActor
+    func testAvatarMenu() throws {
+        for scheme in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+            let avatar = app.buttons["hp.avatar"].firstMatch
+            XCTAssertTrue(avatar.waitForExistence(timeout: 10), "avatar missing")
+            avatar.tap()
+            let notifications = app.buttons["hp.avatar.notifications"].firstMatch
+            XCTAssertTrue(notifications.waitForExistence(timeout: 10), "menu item Benachrichtigungen missing")
+            XCTAssertTrue(app.buttons["hp.avatar.settings"].firstMatch.exists, "menu item Einstellungen missing")
+            sleep(1) // the menu settles
+            try save(app, "avatar-menu-de-\(scheme)")
+            notifications.tap()
+            XCTAssertTrue(any["hp.scene.notifications"].waitForExistence(timeout: 10), "notifications sheet did not open")
+            app.terminate()
+        }
+    }
+
+    /// The "More" page on the phone with its foot "Version … · F…" (German, light and dark). Skipped on the iPad
+    /// (all pages in the sidebar, no "More").
+    @MainActor
+    func testMorePage() throws {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { throw XCTSkip("phone only") }
+        for scheme in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", "more", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let foot = app.descendants(matching: .any)["hp.more.foot"]
+            for _ in 0..<6 where !foot.exists { app.swipeUp() }
+            XCTAssertTrue(foot.waitForExistence(timeout: 20), "foot of More missing")
+            XCTAssertTrue(foot.label.hasPrefix("Version "), "foot reads \(foot.label)")
+            try save(app, "more-de-\(scheme)")
+            app.terminate()
+        }
+    }
+
+    /// The iPad sidebar in portrait, opened from the bar (German, light and dark): app mark, the groups "Zuhause",
+    /// "Bereiche", "System" with their pages. Skipped on the phone.
+    @MainActor
+    func testIPadSidebar() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad only") }
+        for scheme in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+            let toggle = app.buttons["ToggleSideBar"].firstMatch
+            if toggle.waitForExistence(timeout: 5), !any["hp.appmark"].exists { toggle.tap() }
+            XCTAssertTrue(any["hp.appmark"].waitForExistence(timeout: 10), "app mark missing in the sidebar")
+            for group in ["Zuhause", "Bereiche", "System"] {
+                XCTAssertTrue(any.matching(NSPredicate(format: "label == %@", group)).firstMatch.exists, "group \(group) missing")
+            }
+            sleep(1)
+            try save(app, "sidebar-de-\(scheme)")
             app.terminate()
         }
     }
