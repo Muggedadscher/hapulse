@@ -27,8 +27,10 @@ Eigenes npm-Paket, **nicht** Teil der Workspaces im Wurzelverzeichnis (die SPA b
 Jede Person, die in HAPulse bei Home Assistant angemeldet ist. HAPulse schickt mit jeder Anfrage das Zugriffstoken
 dieser Anmeldung (`Authorization: Bearer …`); der Dienst fragt Home Assistant über dessen WebSocket
 (`auth`, `auth/current_user`), wer das ist (`src/haAuth.ts`). Angenommene Tokens merkt er sich 60 s, nur als
-SHA-256-Wert. Jedes abgelehnte Token zählt in Home Assistant als fehlgeschlagene Anmeldung (mit `ip_ban_enabled`
-würde die Adresse des Assistenten gesperrt und damit die ganze Familie): Tokens, die keine JWT sind, gehen gar nicht
+SHA-256-Wert. Jedes abgelehnte Token zählt in Home Assistant als fehlgeschlagene Anmeldung der Adresse des Assistenten. Sperren
+tut HA sie erst, wenn in `configuration.yaml` unter `http:` ein `login_attempts_threshold` gesetzt ist (Standard −1 =
+nie; eine erfolgreiche Anmeldung setzt den Zähler zurück). Wer die Schwelle einschaltet, sperrt bei Fehlversuchen von
+außen den Assistenten für die ganze Familie. Deshalb: Tokens, die keine JWT sind, gehen gar nicht
 erst an HA, abgelehnte merkt sich der Dienst 10 min, und nach 5 Ablehnungen in einer Minute prüft er bis zum Ende der
 Minute keine neuen (429). Ein Gespräch fortsetzen darf nur, wer es begonnen hat (Benutzer-ID im Protokoll). Je Person
 läuft eine Frage zur Zeit, insgesamt höchstens vier.

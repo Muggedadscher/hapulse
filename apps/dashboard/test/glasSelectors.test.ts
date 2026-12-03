@@ -165,7 +165,7 @@ const RUNTIME_CLASSES = new Set<string>([...FILLED_ICONS, ...MARKER_ICONS].map((
 describe('Glas stylesheets', () => {
   it('exist', () => {
     expect(glasCss.map((f) => f.name).sort()).toEqual([
-      'styles/glas/accent.css', 'styles/glas/base.css', 'styles/glas/cards.css', 'styles/glas/controls.css', 'styles/glas/detail.css',
+      'styles/glas/accent.css', 'styles/glas/assistant.css', 'styles/glas/base.css', 'styles/glas/cards.css', 'styles/glas/controls.css', 'styles/glas/detail.css',
       'styles/glas/devices.css',
       'styles/glas/edit.css', 'styles/glas/energy.css', 'styles/glas/feedback.css', 'styles/glas/gestures.css', 'styles/glas/heating.css', 'styles/glas/home-cards.css',
       'styles/glas/home-lists.css',

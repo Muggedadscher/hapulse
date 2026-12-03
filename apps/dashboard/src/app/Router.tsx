@@ -26,6 +26,7 @@ const Energy      = lazy(() => import('../pages/Energy').then((m) => ({ default:
 const Devices     = lazy(() => import('../pages/Devices').then((m) => ({ default: m.Devices })));
 const Nvr         = lazy(() => import('../pages/Nvr').then((m) => ({ default: m.Nvr }))); // [fork]
 const Pool        = lazy(() => import('../pages/Pool').then((m) => ({ default: m.Pool }))); // [fork]
+const Assistant   = lazy(() => import('../pages/Assistant').then((m) => ({ default: m.Assistant }))); // [fork]
 
 /**
  * Resets scroll to the top on every route change. The app scrolls on the
@@ -90,6 +91,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
                     <Route path="/security" element={<Security />} />
                     <Route path="/nvr/*" element={<Nvr />} /> {/* [fork] overview + /nvr/:cameraId */}
                     <Route path="/pool" element={<Pool />} /> {/* [fork] */}
+                    <Route path="/assistant" element={<Assistant />} /> {/* [fork] Haus-Assistent */}
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/devices" element={<Devices />} />
                     <Route path="/automations" element={<Automations />} />
