@@ -1,4 +1,5 @@
-// The chat service (stage 2): `node dist/serve.js`, started by systemd (deploy/hapulse-assistant.service).
+// The chat service (stages 2 and 3): `node dist/serve.js`, started by systemd (deploy/hapulse-assistant.service). With
+// HA_MCP_WRITE_URL set, the model may propose changes and the service runs approved ones (proposals.ts).
 // SIGTERM finishes cleanly (running questions are aborted and logged), SIGHUP reads the house notes again.
 
 import { query } from '@anthropic-ai/claude-agent-sdk';
@@ -6,16 +7,22 @@ import { createServer } from 'node:http';
 import { Assistant } from './agent.js';
 import { loadConfig } from './config.js';
 import { cachedValidator, fetchCurrentUser } from './haAuth.js';
+import { mcpHaTools } from './haTools.js';
+import { ChangeDesk } from './proposals.js';
 import { createChatServer } from './server.js';
 
 const log = (line: string) => process.stdout.write(`${line}\n`);
 
 function main(): void {
   const cfg = loadConfig();
-  const assistant = new Assistant(cfg, query);
+  const desk = cfg.haMcpWriteUrl
+    ? new ChangeDesk(mcpHaTools(cfg.haMcpWriteUrl, cfg.haMcpToken), cfg.dataDir, cfg.timeZone, Date.now, log)
+    : null;
+  const assistant = new Assistant(cfg, query, () => new Date(), desk);
   const chat = createChatServer({
     cfg,
     assistant,
+    desk,
     validate: cachedValidator((token) => fetchCurrentUser(cfg.haUrl, token)),
     log,
   });
@@ -24,7 +31,10 @@ function main(): void {
   server.keepAliveTimeout = 65_000;
   server.requestTimeout = 30_000;
   server.listen(cfg.port, cfg.listenHost, () => {
-    log(`listening on ${cfg.listenHost}:${cfg.port}, model ${cfg.model}, peers ${cfg.allowedPeers.join(',')}`);
+    log(
+      `listening on ${cfg.listenHost}:${cfg.port}, model ${cfg.model}, peers ${cfg.allowedPeers.join(',')}, ` +
+        `changes ${desk ? 'with approval' : 'off (read only)'}`,
+    );
   });
 
   let stopping = false;

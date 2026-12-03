@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Assistant, buildOptions, checkInit, type AgentEvent, type QueryFn } from '../src/agent.js';
 import type { Config } from '../src/config.js';
+import type { HaTools } from '../src/haTools.js';
+import { ChangeDesk } from '../src/proposals.js';
 import { READ_TOOLS, mcpName } from '../src/tools.js';
 
 async function cfg(over: Partial<Config> = {}): Promise<Config> {
@@ -11,6 +13,7 @@ async function cfg(over: Partial<Config> = {}): Promise<Config> {
     model: 'claude-opus-5-5',
     effort: 'medium',
     haMcpUrl: 'http://192.0.2.10/mcp',
+    haMcpWriteUrl: null,
     haMcpToken: 'ha-token',
     notesDir: join(tmpdir(), 'no-notes-assistant'),
     dataDir: await mkdtemp(join(tmpdir(), 'assistant-')),
@@ -245,5 +248,137 @@ describe('Assistant.ask', () => {
     const q = fakeQuery([init(), start('text'), delta('Now the thermostat.'), start('tool_use'), start('text'), delta('Im Wohnzimmer sind es 21 °C.'), result()]);
     const ev = await collect(new Assistant(await cfg(), q.fn).ask({ question: 'x', user: 'T' }));
     expect(ev.at(-1)).toMatchObject({ ok: true, answer: 'Im Wohnzimmer sind es 21 °C.' });
+  });
+});
+
+describe('stage 3: proposals', () => {
+  const WRITE_URL = 'http://192.0.2.10/mcp-full';
+  const writeInit = (over: Record<string, unknown> = {}) =>
+    init({
+      permissionMode: 'default',
+      tools: [...READ_TOOLS.map(mcpName), 'mcp__haw__ha_call_service', 'mcp__haw__ha_config_set_automation'],
+      mcp_servers: [
+        { name: 'ha', status: 'connected' },
+        { name: 'haw', status: 'connected' },
+      ],
+      ...over,
+    });
+
+  function fakeTools(): HaTools & { writes: string[] } {
+    const writes: string[] = [];
+    return {
+      writes,
+      async call(tool, args) {
+        if (tool === 'ha_get_state') {
+          const states = Object.fromEntries((args.entity_id as string[]).map((e) => [e, { state: 'off', attributes: {} }]));
+          return { ok: true, data: { data: { states } } };
+        }
+        writes.push(tool);
+        return { ok: true, data: { success: true } };
+      },
+    };
+  }
+
+  /** Fake `query()` that calls the SDK's permission callback the way the SDK does for a tool not on the allow-list. */
+  function proposingQuery(calls: { name: string; input: Record<string, unknown>; id: string }[]) {
+    const seen: { options: Parameters<QueryFn>[0]['options']; prompt: unknown; answers: unknown[] }[] = [];
+    const fn = ((params: Parameters<QueryFn>[0]) => {
+      const rec = { options: params.options, prompt: params.prompt, answers: [] as unknown[] };
+      seen.push(rec);
+      async function* gen() {
+        yield writeInit();
+        for (const c of calls) {
+          const ac = new AbortController();
+          rec.answers.push(await params.options!.canUseTool!(c.name, c.input, { signal: ac.signal, toolUseID: c.id } as never));
+          yield {
+            type: 'assistant',
+            parent_tool_use_id: null,
+            session_id: 'sess-1',
+            message: { content: [{ type: 'tool_use', id: c.id, name: c.name, input: c.input }] },
+          };
+        }
+        yield delta('Ich habe es vorgeschlagen.');
+        yield result({ permission_denials: calls.map((c) => ({ tool_name: c.name, tool_use_id: c.id, tool_input: c.input })) });
+      }
+      const g = gen() as AsyncGenerator<unknown> & { close(): void };
+      g.close = () => {};
+      return g;
+    }) as unknown as QueryFn;
+    return { fn, seen };
+  }
+
+  it('adds the write server with only the changing tools, and asks canUseTool', async () => {
+    const c = await cfg({ haMcpWriteUrl: WRITE_URL });
+    const o = buildOptions(c, 'sys', 2, undefined, new AbortController(), async () => ({ behavior: 'deny', message: 'x' }));
+    expect(Object.keys(o.mcpServers ?? {})).toEqual(['ha', 'haw']);
+    expect(o.mcpServers?.haw).toMatchObject({ type: 'http', url: WRITE_URL });
+    expect(o.permissionMode).toBe('default');
+    expect(o.canUseTool).toBeTypeOf('function');
+    expect(o.allowedTools?.some((t) => t.startsWith('mcp__haw__'))).toBe(false);
+    expect(o.disallowedTools).toContain('mcp__haw__ha_get_state');
+    expect(o.disallowedTools).not.toContain('mcp__haw__ha_call_service');
+    // without a write address nothing of it
+    const ro = buildOptions(await cfg(), 'sys', 2, undefined, new AbortController(), async () => ({ behavior: 'deny', message: 'x' }));
+    expect(Object.keys(ro.mcpServers ?? {})).toEqual(['ha']);
+    expect(ro.permissionMode).toBe('dontAsk');
+    expect(ro.canUseTool).toBeUndefined();
+  });
+
+  it('checks the write setup at init', () => {
+    expect(checkInit(writeInit() as never, true)).toEqual({ error: null, warnings: [] });
+    expect(checkInit(writeInit({ permissionMode: 'dontAsk' }) as never, true).error).toMatch(/Rechte-Modus/);
+    expect(checkInit(writeInit({ tools: ['mcp__haw__ha_config_remove_automation'] }) as never, true).error).toMatch(/Gesperrte/);
+    expect(checkInit(writeInit({ tools: ['mcp__haw__ha_get_state'] }) as never, true).error).toMatch(/Gesperrte/);
+    expect(checkInit(writeInit({ mcp_servers: [{ name: 'ha', status: 'connected' }] }) as never, true).warnings[0]).toMatch(/Schreib-Server/);
+    // read only: the write server must not be there
+    expect(checkInit(writeInit({ permissionMode: 'dontAsk' }) as never).error).toMatch(/Unerwartete/);
+  });
+
+  it('turns a changing call into a proposal and changes nothing', async () => {
+    const c = await cfg({ haMcpWriteUrl: WRITE_URL });
+    const tools = fakeTools();
+    const desk = new ChangeDesk(tools, c.dataDir, c.timeZone);
+    const q = proposingQuery([
+      { name: 'mcp__haw__ha_call_service', input: { domain: 'light', service: 'turn_on', entity_id: 'light.kueche' }, id: 't1' },
+      { name: 'mcp__haw__ha_call_service', input: { domain: 'lock', service: 'unlock', entity_id: 'lock.tuer' }, id: 't2' },
+      { name: 'mcp__ha__ha_brand_new', input: {}, id: 't3' },
+    ]);
+    const a = new Assistant(c, q.fn, () => new Date('2026-12-03T08:00:00Z'), desk);
+    const ev = await collect(a.ask({ question: 'Küchenlicht an', user: 'Papa', userId: 'u-papa' }));
+    expect(tools.writes).toEqual([]);
+    expect(q.seen[0].answers).toEqual([
+      { behavior: 'deny', message: expect.stringMatching(/Vorschlag „light.turn_on: light.kueche“/) },
+      { behavior: 'deny', message: expect.stringMatching(/Vorschlag abgelehnt/) },
+      { behavior: 'deny', message: expect.stringMatching(/nicht freigegeben/) },
+    ]);
+    const proposal = ev.find((e) => e.type === 'proposal');
+    expect(proposal).toMatchObject({ proposal: { title: 'light.turn_on: light.kueche', status: 'pending' } });
+    const done = ev.at(-1);
+    expect(done).toMatchObject({ type: 'done', ok: true, proposals: [{ title: 'light.turn_on: light.kueche' }] });
+    const line = JSON.parse((await readFile(join(c.dataDir, 'log', '2026-12-03.jsonl'), 'utf8')).trim());
+    // a proposal is no refusal; the lock and the unknown tool are
+    expect(line.denied.sort()).toEqual(['ha_brand_new', 'ha_call_service']);
+    expect(line.proposals).toEqual([{ id: expect.any(String), title: 'light.turn_on: light.kueche' }]);
+    expect(desk.forUser('u-papa')).toHaveLength(1);
+  });
+
+  it('refuses proposals without a person (CLI) and tells the next question about decisions', async () => {
+    const c = await cfg({ haMcpWriteUrl: WRITE_URL });
+    const tools = fakeTools();
+    const desk = new ChangeDesk(tools, c.dataDir, c.timeZone);
+    const call = { name: 'mcp__haw__ha_call_service', input: { domain: 'light', service: 'turn_on', entity_id: 'light.kueche' }, id: 't1' };
+    const cli = proposingQuery([call]);
+    await collect(new Assistant(c, cli.fn, () => new Date(), desk).ask({ question: 'x', user: 'cli' }));
+    expect(cli.seen[0].answers[0]).toMatchObject({ behavior: 'deny', message: expect.stringMatching(/nur im Chat/) });
+
+    const q = proposingQuery([call]);
+    const a = new Assistant(c, q.fn, () => new Date(), desk);
+    await collect(a.ask({ question: 'an', user: 'Papa', userId: 'u-papa' }));
+    const [p] = desk.forUser('u-papa');
+    await desk.approve(p.id, 'u-papa');
+    expect(tools.writes).toEqual(['ha_call_service']);
+    const next = proposingQuery([]);
+    await collect(new Assistant(c, next.fn, () => new Date(), desk).ask({ question: 'Und?', user: 'Papa', userId: 'u-papa', resume: 'sess-1' }));
+    expect(String(next.seen[0].prompt)).toMatch(/freigegeben und ausgeführt/);
   });
 });
