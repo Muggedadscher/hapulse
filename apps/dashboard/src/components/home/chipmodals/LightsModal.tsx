@@ -167,7 +167,7 @@ export function LightsModal({ open, onClose }: LightsModalProps) {
                           <span
                             className={`lights-modal__state lights-modal__state--on`}
                           >
-                            {brightnessPercent}%
+                            {brightnessPercent} %{/* [fork] wie die Kacheln */}
                           </span>
                         )}
                         {!isOn && (

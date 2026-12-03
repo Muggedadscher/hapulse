@@ -26,14 +26,32 @@ public final class AppController {
         case connection(String)
         /// something on this device failed (Keychain, demo data)
         case generic
+        /// the same on the token way (the web's text names address and token)
+        case tokenGeneric
     }
+
+    /// The two ways to sign in: Home Assistant's own page, or a long-lived access token.
+    public enum SignInWay: Equatable, Sendable { case page, token }
+
+    /// How the open session is connected (the badge of the settings' connection card and the word on its button).
+    public enum ConnectionKind: Equatable, Sendable { case demo, account, token }
 
     public private(set) var phase: Phase = .starting
     public private(set) var session: HomeSession?
     public private(set) var isDemo = false
     public private(set) var problem: Problem?
-    /// a sign-in step is running (the button shows its loading text)
-    public private(set) var busy = false
+    /// the form the problem belongs to (the web shows it inside that form)
+    public private(set) var problemWay: SignInWay = .page
+    /// the sign-in that is running (its button shows the loading text)
+    public private(set) var running: SignInWay?
+    /// a sign-in step is running
+    public var busy: Bool { running != nil }
+    /// how the open session is connected; nil without a session
+    public private(set) var connection: ConnectionKind?
+    /// the Home Assistant address of the open session (nil in the demo)
+    public private(set) var address: URL?
+    /// the last four characters of the long-lived token in use (the settings show it masked, like the web)
+    public private(set) var tokenTail: String?
 
     private let auth: HAAuth
     private let transport: any HATransport
@@ -69,6 +87,7 @@ public final class AppController {
         }
         phase = .signedOut
         problem = .signInFailed
+        problemWay = .page
     }
 
     /// Starts the app once, however many windows ask (each iPad window shows the same session): a stored sign-in or
@@ -93,13 +112,14 @@ public final class AppController {
     public func beginSignIn(address: String) async -> URL? {
         guard !busy else { return nil }
         problem = nil
+        problemWay = .page
         guard let hass = HAURL.normalize(address) else {
             problem = .missingURL
             return nil
         }
-        busy = true
+        running = .page
         guard let page = await auth.authorizeURL(hassURL: hass) else {
-            busy = false
+            running = nil
             problem = .missingURL
             return nil
         }
@@ -110,20 +130,20 @@ public final class AppController {
     /// The sign-in window was closed without a result.
     public func cancelSignIn() {
         pendingURL = nil
-        busy = false
+        running = nil
     }
 
     /// The sign-in window failed (no network, certificate, …).
     public func signInWindowFailed(_ message: String) {
         pendingURL = nil
-        busy = false
+        running = nil
         problem = .connection(message)
     }
 
     /// Second step: the callback `hapulse://auth-callback?code=…` from the sign-in window. Stays on the sign-in page
     /// until Home Assistant has accepted the connection (or says why not), like the web.
     public func finishSignIn(callback: URL) async {
-        defer { busy = false }
+        defer { running = nil }
         guard let hass = pendingURL else { return }
         pendingURL = nil
         do {
@@ -145,6 +165,7 @@ public final class AppController {
     public func signInWithToken(address: String, token: String) async {
         guard !busy else { return }
         problem = nil
+        problemWay = .token
         guard let hass = HAURL.normalize(address) else {
             problem = .missingURL
             return
@@ -154,13 +175,13 @@ public final class AppController {
             problem = .missingToken
             return
         }
-        busy = true
-        defer { busy = false }
+        running = .token
+        defer { running = nil }
         do {
             _ = try await auth.useLongLivedToken(t, hassURL: hass)
         } catch {
             log.error("storing the token failed: \(error)")
-            problem = .generic
+            problem = .tokenGeneric
             return
         }
         await open(hass, verify: true)
@@ -170,10 +191,11 @@ public final class AppController {
     public func startDemo() async {
         guard !busy else { return }
         problem = nil
+        problemWay = .page
         do {
             let s = try makeDemo()
             await closeSession()
-            install(s, demo: true)
+            install(s, demo: true, kind: .demo, address: nil)
             await s.start()
         } catch {
             log.error("demo failed to load: \(error)")
@@ -183,6 +205,7 @@ public final class AppController {
 
     public func signOut() async {
         await closeSession()
+        problemWay = .page
         if !isDemo, await !auth.signOut() { problem = .generic }
         isDemo = false
         phase = .signedOut
@@ -218,8 +241,13 @@ public final class AppController {
         }
         let s = HomeSession(client: client)
         await closeSession()
+        // a long-lived token has no refresh token
+        let stored = (try? await auth.storedTokens()) ?? nil
+        let longLivedNow = stored.map { $0.refreshToken == nil } ?? false
+        let kind: ConnectionKind = longLivedNow ? .token : .account
+        let tail = longLivedNow ? stored.map { String($0.accessToken.suffix(4)) } : nil
         guard verify else {
-            install(s, demo: false)
+            install(s, demo: false, kind: kind, address: hass, tokenTail: tail)
             await s.start()
             return
         }
@@ -227,7 +255,7 @@ public final class AppController {
         let first = await Self.firstAnswer(client, timeout: verifyTimeout)
         switch first {
         case .connected:
-            install(s, demo: false)
+            install(s, demo: false, kind: kind, address: hass, tokenTail: tail)
         case .authFailed:
             let longLived = ((try? await auth.storedTokens()) ?? nil).map { $0.refreshToken == nil } ?? false
             await s.close()
@@ -273,9 +301,12 @@ public final class AppController {
         }
     }
 
-    private func install(_ s: HomeSession, demo: Bool) {
+    private func install(_ s: HomeSession, demo: Bool, kind: ConnectionKind, address: URL?, tokenTail: String? = nil) {
         session = s
         isDemo = demo
+        connection = kind
+        self.address = address
+        self.tokenTail = tokenTail
         phase = .signedIn
         let client = s.client
         let auth = self.auth
@@ -310,12 +341,16 @@ public final class AppController {
         isDemo = false
         phase = .signedOut
         problem = longLived ? .tokenRejected : .signInFailed
+        problemWay = longLived ? .token : .page
         log.error("Home Assistant refused the sign-in")
     }
 
     private func closeSession() async {
         watcher?.cancel()
         watcher = nil
+        connection = nil
+        address = nil
+        tokenTail = nil
         if let s = session {
             session = nil
             await s.close()

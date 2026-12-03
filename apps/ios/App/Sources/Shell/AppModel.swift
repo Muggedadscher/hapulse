@@ -2,8 +2,8 @@ import SwiftUI
 import HAPulseKit
 import HAPulseUI
 
-/// A page of the main navigation, in the web's order (`NAV_CONFIG` in apps/dashboard/src/app/AppLayout.tsx). The phone
-/// tab bar shows the first four and "More", like the web; the iPad sidebar shows all.
+/// A page of the main navigation (`NAV_CONFIG` in apps/dashboard/src/app/AppLayout.tsx). Order, hidden pages and the
+/// split into tab bar and "More" are the user's (`Navigation.layout`).
 enum NavPage: String, CaseIterable, Identifiable, Hashable {
     case overview, rooms, nvr, pool, devices, automations, energy, security, music, scenes, system, settings
 
@@ -26,9 +26,15 @@ enum NavPage: String, CaseIterable, Identifiable, Hashable {
         case .settings: "lucide.settings"
         }
     }
+}
 
-    /// How many pages the phone tab bar shows before "More" (web: `allVisibleIds.slice(4)`).
-    static let tabBarCount = 4
+extension HomeSession {
+    /// The pages in the user's order, without the hidden ones (settings `navOrder`, `hiddenNav`).
+    var nav: (visible: [NavPage], tabs: [NavPage], more: [NavPage]) {
+        let n = Navigation.layout(navOrder: settings.strings("navOrder"), hiddenNav: settings.strings("hiddenNav"))
+        let pages: ([String]) -> [NavPage] = { $0.compactMap(NavPage.init(rawValue:)) }
+        return (pages(n.visible), pages(n.tabs), pages(n.more))
+    }
 }
 
 /// The tab of the phone's "More" page; it is not a page of its own in the sidebar.
@@ -62,9 +68,10 @@ final class WindowNav {
     /// The summary chip whose window is open (a sheet over the overview).
     var chipWindow: SummaryChips.Chip?
 
-    /// Opens a page: as its tab where it is one, otherwise pushed in "More" (compact width).
-    func open(_ page: NavPage, compact: Bool) {
-        if compact, NavPage.allCases.firstIndex(of: page)! >= NavPage.tabBarCount {
+    /// Opens a page: as its tab where it is one, otherwise pushed in "More" (compact width; `more` = the pages
+    /// behind "More").
+    func open(_ page: NavPage, compact: Bool, more: [NavPage]) {
+        if compact, more.contains(page) {
             selection = moreTabID
             morePath = [page]
         } else {
@@ -93,10 +100,14 @@ final class AppModel {
     var accentHue: Double? {
         didSet { UserDefaults.standard.set(accentHue, forKey: "hp.accentHue") }
     }
-    /// Favourites of this run (stand-in; the web keeps them in the user settings, they follow with the overview).
-    var favorites: Set<String> = []
+    /// Start options that fix language or accent (screenshots, tests): the settings from Home Assistant do not
+    /// replace them.
+    private let fixedLanguage: Bool
+    let fixedAccent: Bool
 
     init(options: LaunchOptions) {
+        fixedLanguage = options.localeGiven
+        fixedAccent = options.accentHue != nil
         let storedAppearance = UserDefaults.standard.string(forKey: "hp.appearance").flatMap(AppearanceMode.init(rawValue:)) ?? .auto
         appearance = options.scheme.map { $0 == .dark ? .dark : .light } ?? storedAppearance
         // screenshot scenes (-hp-scene) use only the start options, so stored settings never change the pictures
@@ -116,7 +127,10 @@ final class AppModel {
         I18n.resolveLanguage(pref: pref, haLanguage: nil, deviceLanguages: Locale.preferredLanguages)
     }
 
-    func toggleFavorite(_ id: String) {
-        if favorites.contains(id) { favorites.remove(id) } else { favorites.insert(id) }
+    /// Takes language and accent from the settings Home Assistant holds (the user's own language, the accent of
+    /// the admin or of the user's snapshot). What is stored on the device is only the start value until then.
+    func adopt(_ settings: SettingsState) {
+        if !fixedLanguage, languagePref != settings.language { languagePref = settings.language }
+        if !fixedAccent, accentHue != settings.accentHue { accentHue = settings.accentHue }
     }
 }

@@ -6,73 +6,86 @@
   },
   {
     "locale": "en",
-    "key": "common.loading",
-    "out": "Loading…"
+    "key": "cards.sensor.clear",
+    "out": "Clear"
   },
   {
     "locale": "en",
-    "key": "energy.battery.noData",
-    "out": "No charge data for today yet."
+    "key": "editToggle.doneTitle",
+    "out": "Done editing"
   },
   {
     "locale": "en",
-    "key": "energy.section.hideMobile.consumption",
-    "out": "Hide Consumption on mobile"
+    "key": "energy.now.say.idle",
+    "out": "Hardly any power is flowing right now."
   },
   {
     "locale": "en",
-    "key": "glas.edit.card.blinds",
-    "out": "Blinds"
+    "key": "entityState.armed_night",
+    "out": "Armed night"
   },
   {
     "locale": "en",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "For all users and devices"
+    "key": "glas.reduceTransparency.hint",
+    "out": "Solid surfaces instead of glass, on every device (e.g. for older tablets)"
   },
   {
     "locale": "en",
-    "key": "home.activity.locked",
-    "out": "Locked"
+    "key": "heatingSetup.cardText",
+    "out": "This room has a thermostat but no heating plan yet."
   },
   {
     "locale": "en",
-    "key": "home.energy.titleToday",
-    "out": "Energy Today"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Connect a media player in Home Assistant to see it here."
   },
   {
     "locale": "en",
-    "key": "home.security.windowsLabel",
-    "out": "Windows"
+    "key": "home.section.hideMobile.activity",
+    "out": "Hide Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "nav.pool",
-    "out": "Pool"
+    "key": "music.players.title",
+    "out": "Players"
   },
   {
     "locale": "en",
-    "key": "nvr.player.pause",
-    "out": "Pause"
+    "key": "nvr.clip.oldServer",
+    "out": "This Sentinel server cannot create clips yet"
   },
   {
     "locale": "en",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Connecting…"
+    "key": "nvr.setup.passwordLabel",
+    "out": "Password"
   },
   {
     "locale": "en",
-    "key": "room.notFound.title",
-    "out": "Room not found"
+    "key": "pool.pump.title",
+    "out": "Pool pump"
   },
   {
     "locale": "en",
-    "key": "security.section.hide.locks",
-    "out": "Hide Locks"
+    "key": "scenes.section.show.activity",
+    "out": "Show Activity"
   },
   {
     "locale": "en",
-    "key": "settings.connection.row.data",
-    "out": "Data"
+    "key": "settings.about.whatsNew",
+    "out": "What's new"
+  },
+  {
+    "locale": "en",
+    "key": "system.monitor.group.processor",
+    "out": "Processor"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.greeting",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Hello 2.5!"
   },
   {
     "locale": "en",
@@ -271,11 +284,43 @@
   },
   {
     "locale": "en",
-    "key": "editBadge.favorite",
+    "key": "assistant.lookups",
     "vars": {
-      "entity": 2.5
+      "count": 0
     },
-    "out": "Favorite 2.5"
+    "out": "0 lookups"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 lookup"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 lookups"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 lookups"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 lookups"
   },
   {
     "locale": "en",
@@ -1239,54 +1284,14 @@
   },
   {
     "locale": "en",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 cameras not recording"
-  },
-  {
-    "locale": "en",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1
-    },
-    "out": "Camera not recording"
-  },
-  {
-    "locale": "en",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 cameras not recording"
-  },
-  {
-    "locale": "en",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 cameras not recording"
-  },
-  {
-    "locale": "en",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 cameras not recording"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
   {
     "locale": "en",
-    "key": "automations.activity.ranAria",
+    "key": "assistant.greeting",
     "vars": {},
-    "out": "Ran {time}"
+    "out": "Hello {name}!"
   },
   {
     "locale": "de",
@@ -1295,73 +1300,86 @@
   },
   {
     "locale": "de",
-    "key": "common.loading",
-    "out": "Wird geladen…"
+    "key": "cards.sensor.clear",
+    "out": "Frei"
   },
   {
     "locale": "de",
-    "key": "energy.battery.noData",
-    "out": "Noch kein Ladezustand für heute."
+    "key": "editToggle.doneTitle",
+    "out": "Bearbeitung beenden"
   },
   {
     "locale": "de",
-    "key": "energy.section.hideMobile.consumption",
-    "out": "Verbrauch auf Mobilgeräten ausblenden"
+    "key": "energy.now.say.idle",
+    "out": "Gerade fließt kaum Strom."
   },
   {
     "locale": "de",
-    "key": "glas.edit.card.blinds",
-    "out": "Rollläden"
+    "key": "entityState.armed_night",
+    "out": "Scharf (Nacht)"
   },
   {
     "locale": "de",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Für alle Nutzer und Geräte"
+    "key": "glas.reduceTransparency.hint",
+    "out": "Deckende Flächen statt Glas, auf allen Geräten (z. B. für ältere Tablets)"
   },
   {
     "locale": "de",
-    "key": "home.activity.locked",
-    "out": "Verriegelt"
+    "key": "heatingSetup.cardText",
+    "out": "Dieser Raum hat ein Thermostat, aber noch keinen Heizplan."
   },
   {
     "locale": "de",
-    "key": "home.energy.titleToday",
-    "out": "Energie heute"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Verbinde einen Medienplayer in Home Assistant, um ihn hier zu sehen."
   },
   {
     "locale": "de",
-    "key": "home.security.windowsLabel",
-    "out": "Fenster"
+    "key": "home.section.hideMobile.activity",
+    "out": "Aktivität auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "nav.pool",
-    "out": "Pool"
+    "key": "music.players.title",
+    "out": "Player"
   },
   {
     "locale": "de",
-    "key": "nvr.player.pause",
-    "out": "Pause"
+    "key": "nvr.clip.oldServer",
+    "out": "Dieser Sentinel-Server kann noch keine Clips erstellen"
   },
   {
     "locale": "de",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Verbindung wird hergestellt…"
+    "key": "nvr.setup.passwordLabel",
+    "out": "Passwort"
   },
   {
     "locale": "de",
-    "key": "room.notFound.title",
-    "out": "Raum nicht gefunden"
+    "key": "pool.pump.title",
+    "out": "Poolpumpe"
   },
   {
     "locale": "de",
-    "key": "security.section.hide.locks",
-    "out": "Schlösser ausblenden"
+    "key": "scenes.section.show.activity",
+    "out": "Aktivität einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.connection.row.data",
-    "out": "Daten"
+    "key": "settings.about.whatsNew",
+    "out": "Neuerungen"
+  },
+  {
+    "locale": "de",
+    "key": "system.monitor.group.processor",
+    "out": "Prozessor"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.greeting",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Hallo 2,5!"
   },
   {
     "locale": "de",
@@ -1560,11 +1578,43 @@
   },
   {
     "locale": "de",
-    "key": "editBadge.favorite",
+    "key": "assistant.lookups",
     "vars": {
-      "entity": 2.5
+      "count": 0
     },
-    "out": "2,5 zu Favoriten hinzufügen"
+    "out": "0 Abfragen"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Abfrage"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Abfragen"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Abfragen"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Abfragen"
   },
   {
     "locale": "de",
@@ -2528,54 +2578,14 @@
   },
   {
     "locale": "de",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Kameras nehmen nicht auf"
-  },
-  {
-    "locale": "de",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1
-    },
-    "out": "Kamera nimmt nicht auf"
-  },
-  {
-    "locale": "de",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Kameras nehmen nicht auf"
-  },
-  {
-    "locale": "de",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Kameras nehmen nicht auf"
-  },
-  {
-    "locale": "de",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Kameras nehmen nicht auf"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
   {
     "locale": "de",
-    "key": "automations.activity.ranAria",
+    "key": "assistant.greeting",
     "vars": {},
-    "out": "Ausgeführt {time}"
+    "out": "Hallo {name}!"
   },
   {
     "locale": "es",
@@ -2584,73 +2594,86 @@
   },
   {
     "locale": "es",
-    "key": "common.loading",
-    "out": "Cargando…"
+    "key": "cards.sensor.clear",
+    "out": "Despejado"
   },
   {
     "locale": "es",
-    "key": "energy.battery.noData",
-    "out": "Aún no hay datos de carga de hoy."
+    "key": "editToggle.doneTitle",
+    "out": "Terminar edición"
   },
   {
     "locale": "es",
-    "key": "energy.section.hideMobile.consumption",
-    "out": "Ocultar Consumo en móvil"
+    "key": "energy.now.say.idle",
+    "out": "Ahora mismo apenas fluye energía."
   },
   {
     "locale": "es",
-    "key": "glas.edit.card.blinds",
-    "out": "Persianas"
+    "key": "entityState.armed_night",
+    "out": "Armada noche"
   },
   {
     "locale": "es",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Para todos los usuarios y dispositivos"
+    "key": "glas.reduceTransparency.hint",
+    "out": "Superficies opacas en lugar de cristal, en todos los dispositivos (p. ej. para tabletas antiguas)"
   },
   {
     "locale": "es",
-    "key": "home.activity.locked",
-    "out": "Bloqueada"
+    "key": "heatingSetup.cardText",
+    "out": "Esta estancia tiene un termostato, pero aún no tiene plan de calefacción."
   },
   {
     "locale": "es",
-    "key": "home.energy.titleToday",
-    "out": "Energía de hoy"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Conecta un reproductor multimedia en Home Assistant para verlo aquí."
   },
   {
     "locale": "es",
-    "key": "home.security.windowsLabel",
-    "out": "Ventanas"
+    "key": "home.section.hideMobile.activity",
+    "out": "Ocultar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "nav.pool",
-    "out": "Piscina"
+    "key": "music.players.title",
+    "out": "Reproductores"
   },
   {
     "locale": "es",
-    "key": "nvr.player.pause",
-    "out": "Pausa"
+    "key": "nvr.clip.oldServer",
+    "out": "Este servidor Sentinel aún no puede crear clips"
   },
   {
     "locale": "es",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Conectando…"
+    "key": "nvr.setup.passwordLabel",
+    "out": "Contraseña"
   },
   {
     "locale": "es",
-    "key": "room.notFound.title",
-    "out": "Estancia no encontrada"
+    "key": "pool.pump.title",
+    "out": "Bomba de piscina"
   },
   {
     "locale": "es",
-    "key": "security.section.hide.locks",
-    "out": "Ocultar Cerraduras"
+    "key": "scenes.section.show.activity",
+    "out": "Mostrar Actividad"
   },
   {
     "locale": "es",
-    "key": "settings.connection.row.data",
-    "out": "Datos"
+    "key": "settings.about.whatsNew",
+    "out": "Novedades"
+  },
+  {
+    "locale": "es",
+    "key": "system.monitor.group.processor",
+    "out": "Procesador"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.greeting",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "¡Hola, 2,5!"
   },
   {
     "locale": "es",
@@ -2849,11 +2872,43 @@
   },
   {
     "locale": "es",
-    "key": "editBadge.favorite",
+    "key": "assistant.lookups",
     "vars": {
-      "entity": 2.5
+      "count": 0
     },
-    "out": "Añadir 2,5 a favoritos"
+    "out": "0 consultas"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 consulta"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 consultas"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 consultas"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 consultas"
   },
   {
     "locale": "es",
@@ -3817,54 +3872,14 @@
   },
   {
     "locale": "es",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 cámaras sin grabar"
-  },
-  {
-    "locale": "es",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1
-    },
-    "out": "Cámara sin grabar"
-  },
-  {
-    "locale": "es",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 cámaras sin grabar"
-  },
-  {
-    "locale": "es",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 cámaras sin grabar"
-  },
-  {
-    "locale": "es",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 cámaras sin grabar"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
   {
     "locale": "es",
-    "key": "automations.activity.ranAria",
+    "key": "assistant.greeting",
     "vars": {},
-    "out": "Ejecutada {time}"
+    "out": "¡Hola, {name}!"
   },
   {
     "locale": "fr",
@@ -3873,73 +3888,86 @@
   },
   {
     "locale": "fr",
-    "key": "common.loading",
-    "out": "Chargement…"
+    "key": "cards.sensor.clear",
+    "out": "Normal"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.noData",
-    "out": "Pas encore de données de charge pour aujourd'hui."
+    "key": "editToggle.doneTitle",
+    "out": "Terminer l’édition"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hideMobile.consumption",
-    "out": "Masquer Consommation sur mobile"
+    "key": "energy.now.say.idle",
+    "out": "Presque aucun courant ne circule en ce moment."
   },
   {
     "locale": "fr",
-    "key": "glas.edit.card.blinds",
-    "out": "Volets"
+    "key": "entityState.armed_night",
+    "out": "Activée (nuit)"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Pour tous les utilisateurs et appareils"
+    "key": "glas.reduceTransparency.hint",
+    "out": "Surfaces opaques au lieu du verre, sur tous les appareils (p. ex. pour les tablettes anciennes)"
   },
   {
     "locale": "fr",
-    "key": "home.activity.locked",
-    "out": "Verrouillé"
+    "key": "heatingSetup.cardText",
+    "out": "Cette pièce a un thermostat, mais pas encore de planning de chauffage."
   },
   {
     "locale": "fr",
-    "key": "home.energy.titleToday",
-    "out": "Énergie du jour"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Connectez un lecteur multimédia dans Home Assistant pour le voir ici."
   },
   {
     "locale": "fr",
-    "key": "home.security.windowsLabel",
-    "out": "Fenêtres"
+    "key": "home.section.hideMobile.activity",
+    "out": "Masquer Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nav.pool",
-    "out": "Piscine"
+    "key": "music.players.title",
+    "out": "Lecteurs"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.pause",
-    "out": "Pause"
+    "key": "nvr.clip.oldServer",
+    "out": "Ce serveur Sentinel ne peut pas encore créer de clips"
   },
   {
     "locale": "fr",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Connexion…"
+    "key": "nvr.setup.passwordLabel",
+    "out": "Mot de passe"
   },
   {
     "locale": "fr",
-    "key": "room.notFound.title",
-    "out": "Pièce introuvable"
+    "key": "pool.pump.title",
+    "out": "Pompe de piscine"
   },
   {
     "locale": "fr",
-    "key": "security.section.hide.locks",
-    "out": "Masquer Serrures"
+    "key": "scenes.section.show.activity",
+    "out": "Afficher Activité"
   },
   {
     "locale": "fr",
-    "key": "settings.connection.row.data",
-    "out": "Données"
+    "key": "settings.about.whatsNew",
+    "out": "Nouveautés"
+  },
+  {
+    "locale": "fr",
+    "key": "system.monitor.group.processor",
+    "out": "Processeur"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.greeting",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Bonjour 2,5 !"
   },
   {
     "locale": "fr",
@@ -4138,11 +4166,43 @@
   },
   {
     "locale": "fr",
-    "key": "editBadge.favorite",
+    "key": "assistant.lookups",
     "vars": {
-      "entity": 2.5
+      "count": 0
     },
-    "out": "Ajouter 2,5 aux favoris"
+    "out": "0 requête"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 requête"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 requêtes"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 requêtes"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 requêtes"
   },
   {
     "locale": "fr",
@@ -5106,54 +5166,14 @@
   },
   {
     "locale": "fr",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 0
-    },
-    "out": "Caméra n'enregistre pas"
-  },
-  {
-    "locale": "fr",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1
-    },
-    "out": "Caméra n'enregistre pas"
-  },
-  {
-    "locale": "fr",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 caméras n'enregistrent pas"
-  },
-  {
-    "locale": "fr",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 caméras n'enregistrent pas"
-  },
-  {
-    "locale": "fr",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 caméras n'enregistrent pas"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
   {
     "locale": "fr",
-    "key": "automations.activity.ranAria",
+    "key": "assistant.greeting",
     "vars": {},
-    "out": "Exécutée {time}"
+    "out": "Bonjour {name} !"
   },
   {
     "locale": "it",
@@ -5162,73 +5182,86 @@
   },
   {
     "locale": "it",
-    "key": "common.loading",
-    "out": "Caricamento…"
+    "key": "cards.sensor.clear",
+    "out": "Libero"
   },
   {
     "locale": "it",
-    "key": "energy.battery.noData",
-    "out": "Ancora nessun dato di carica per oggi."
+    "key": "editToggle.doneTitle",
+    "out": "Termina modifica"
   },
   {
     "locale": "it",
-    "key": "energy.section.hideMobile.consumption",
-    "out": "Nascondi Consumo su mobile"
+    "key": "energy.now.say.idle",
+    "out": "In questo momento non scorre quasi corrente."
   },
   {
     "locale": "it",
-    "key": "glas.edit.card.blinds",
-    "out": "Tapparelle"
+    "key": "entityState.armed_night",
+    "out": "Inserito notte"
   },
   {
     "locale": "it",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Per tutti gli utenti e i dispositivi"
+    "key": "glas.reduceTransparency.hint",
+    "out": "Superfici opache invece del vetro, su tutti i dispositivi (ad es. per tablet meno recenti)"
   },
   {
     "locale": "it",
-    "key": "home.activity.locked",
-    "out": "Bloccata"
+    "key": "heatingSetup.cardText",
+    "out": "Questa stanza ha un termostato, ma ancora nessun programma riscaldamento."
   },
   {
     "locale": "it",
-    "key": "home.energy.titleToday",
-    "out": "Energia di oggi"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Collega un lettore multimediale in Home Assistant per vederlo qui."
   },
   {
     "locale": "it",
-    "key": "home.security.windowsLabel",
-    "out": "Finestre"
+    "key": "home.section.hideMobile.activity",
+    "out": "Nascondi Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "nav.pool",
-    "out": "Piscina"
+    "key": "music.players.title",
+    "out": "Lettori"
   },
   {
     "locale": "it",
-    "key": "nvr.player.pause",
-    "out": "Pausa"
+    "key": "nvr.clip.oldServer",
+    "out": "Questo server Sentinel non può ancora creare clip"
   },
   {
     "locale": "it",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Connessione…"
+    "key": "nvr.setup.passwordLabel",
+    "out": "Password"
   },
   {
     "locale": "it",
-    "key": "room.notFound.title",
-    "out": "Stanza non trovata"
+    "key": "pool.pump.title",
+    "out": "Pompa piscina"
   },
   {
     "locale": "it",
-    "key": "security.section.hide.locks",
-    "out": "Nascondi Serrature"
+    "key": "scenes.section.show.activity",
+    "out": "Mostra Attività"
   },
   {
     "locale": "it",
-    "key": "settings.connection.row.data",
-    "out": "Dati"
+    "key": "settings.about.whatsNew",
+    "out": "Novità"
+  },
+  {
+    "locale": "it",
+    "key": "system.monitor.group.processor",
+    "out": "Processore"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.greeting",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Ciao 2,5!"
   },
   {
     "locale": "it",
@@ -5427,11 +5460,43 @@
   },
   {
     "locale": "it",
-    "key": "editBadge.favorite",
+    "key": "assistant.lookups",
     "vars": {
-      "entity": 2.5
+      "count": 0
     },
-    "out": "Aggiungi 2,5 ai preferiti"
+    "out": "0 richieste"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 richiesta"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 richieste"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 richieste"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 richieste"
   },
   {
     "locale": "it",
@@ -6395,54 +6460,14 @@
   },
   {
     "locale": "it",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 telecamere non registrano"
-  },
-  {
-    "locale": "it",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1
-    },
-    "out": "Telecamera non registra"
-  },
-  {
-    "locale": "it",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 telecamere non registrano"
-  },
-  {
-    "locale": "it",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 telecamere non registrano"
-  },
-  {
-    "locale": "it",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 telecamere non registrano"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
   {
     "locale": "it",
-    "key": "automations.activity.ranAria",
+    "key": "assistant.greeting",
     "vars": {},
-    "out": "Eseguita {time}"
+    "out": "Ciao {name}!"
   },
   {
     "locale": "pt",
@@ -6451,73 +6476,86 @@
   },
   {
     "locale": "pt",
-    "key": "common.loading",
-    "out": "A carregar…"
+    "key": "cards.sensor.clear",
+    "out": "Livre"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.noData",
-    "out": "Ainda não há dados de carga de hoje."
+    "key": "editToggle.doneTitle",
+    "out": "Terminar edição"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hideMobile.consumption",
-    "out": "Ocultar Consumo em dispositivos móveis"
+    "key": "energy.now.say.idle",
+    "out": "Neste momento quase não flui energia."
   },
   {
     "locale": "pt",
-    "key": "glas.edit.card.blinds",
-    "out": "Estores"
+    "key": "entityState.armed_night",
+    "out": "Armado noite"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "Para todos os utilizadores e dispositivos"
+    "key": "glas.reduceTransparency.hint",
+    "out": "Superfícies opacas em vez de vidro, em todos os dispositivos (p. ex. para tablets mais antigos)"
   },
   {
     "locale": "pt",
-    "key": "home.activity.locked",
-    "out": "Trancada"
+    "key": "heatingSetup.cardText",
+    "out": "Esta divisão tem um termóstato, mas ainda não tem plano de aquecimento."
   },
   {
     "locale": "pt",
-    "key": "home.energy.titleToday",
-    "out": "Energia de hoje"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Liga um leitor multimédia no Home Assistant para o veres aqui."
   },
   {
     "locale": "pt",
-    "key": "home.security.windowsLabel",
-    "out": "Janelas"
+    "key": "home.section.hideMobile.activity",
+    "out": "Ocultar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nav.pool",
-    "out": "Piscina"
+    "key": "music.players.title",
+    "out": "Leitores"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.pause",
-    "out": "Pausa"
+    "key": "nvr.clip.oldServer",
+    "out": "Este servidor Sentinel ainda não consegue criar clips"
   },
   {
     "locale": "pt",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "A ligar…"
+    "key": "nvr.setup.passwordLabel",
+    "out": "Palavra-passe"
   },
   {
     "locale": "pt",
-    "key": "room.notFound.title",
-    "out": "Divisão não encontrada"
+    "key": "pool.pump.title",
+    "out": "Bomba da piscina"
   },
   {
     "locale": "pt",
-    "key": "security.section.hide.locks",
-    "out": "Ocultar Fechaduras"
+    "key": "scenes.section.show.activity",
+    "out": "Mostrar Atividade"
   },
   {
     "locale": "pt",
-    "key": "settings.connection.row.data",
-    "out": "Dados"
+    "key": "settings.about.whatsNew",
+    "out": "Novidades"
+  },
+  {
+    "locale": "pt",
+    "key": "system.monitor.group.processor",
+    "out": "Processador"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.greeting",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Olá, 2,5!"
   },
   {
     "locale": "pt",
@@ -6716,11 +6754,43 @@
   },
   {
     "locale": "pt",
-    "key": "editBadge.favorite",
+    "key": "assistant.lookups",
     "vars": {
-      "entity": 2.5
+      "count": 0
     },
-    "out": "Adicionar 2,5 aos favoritos"
+    "out": "0 consulta"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 consulta"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 consultas"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 consultas"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 consultas"
   },
   {
     "locale": "pt",
@@ -7684,54 +7754,14 @@
   },
   {
     "locale": "pt",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 0
-    },
-    "out": "Câmara não está a gravar"
-  },
-  {
-    "locale": "pt",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1
-    },
-    "out": "Câmara não está a gravar"
-  },
-  {
-    "locale": "pt",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 câmaras não estão a gravar"
-  },
-  {
-    "locale": "pt",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 câmaras não estão a gravar"
-  },
-  {
-    "locale": "pt",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 câmaras não estão a gravar"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
   {
     "locale": "pt",
-    "key": "automations.activity.ranAria",
+    "key": "assistant.greeting",
     "vars": {},
-    "out": "Executada {time}"
+    "out": "Olá, {name}!"
   },
   {
     "locale": "sv",
@@ -7740,73 +7770,86 @@
   },
   {
     "locale": "sv",
-    "key": "common.loading",
-    "out": "Laddar…"
+    "key": "cards.sensor.clear",
+    "out": "Fri"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.noData",
-    "out": "Inga laddningsdata för i dag ännu."
+    "key": "editToggle.doneTitle",
+    "out": "Klar med redigering"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hideMobile.consumption",
-    "out": "Dölj Förbrukning på mobil"
+    "key": "energy.now.say.idle",
+    "out": "Just nu flödar nästan ingen ström."
   },
   {
     "locale": "sv",
-    "key": "glas.edit.card.blinds",
-    "out": "Persienner"
+    "key": "entityState.armed_night",
+    "out": "Larmat natt"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.mode.hintGlobal",
-    "out": "För alla användare och enheter"
+    "key": "glas.reduceTransparency.hint",
+    "out": "Täckande ytor i stället för glas, på alla enheter (t.ex. för äldre surfplattor)"
   },
   {
     "locale": "sv",
-    "key": "home.activity.locked",
-    "out": "Låst"
+    "key": "heatingSetup.cardText",
+    "out": "Rummet har en termostat men inget värmeschema än."
   },
   {
     "locale": "sv",
-    "key": "home.energy.titleToday",
-    "out": "Energi idag"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Anslut en mediespelare i Home Assistant för att se den här."
   },
   {
     "locale": "sv",
-    "key": "home.security.windowsLabel",
-    "out": "Fönster"
+    "key": "home.section.hideMobile.activity",
+    "out": "Dölj Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "nav.pool",
-    "out": "Pool"
+    "key": "music.players.title",
+    "out": "Spelare"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.pause",
-    "out": "Paus"
+    "key": "nvr.clip.oldServer",
+    "out": "Den här Sentinel-servern kan inte skapa klipp än"
   },
   {
     "locale": "sv",
-    "key": "onboarding.tokenSubmitLoading",
-    "out": "Ansluter…"
+    "key": "nvr.setup.passwordLabel",
+    "out": "Lösenord"
   },
   {
     "locale": "sv",
-    "key": "room.notFound.title",
-    "out": "Rummet hittades inte"
+    "key": "pool.pump.title",
+    "out": "Poolpump"
   },
   {
     "locale": "sv",
-    "key": "security.section.hide.locks",
-    "out": "Dölj Lås"
+    "key": "scenes.section.show.activity",
+    "out": "Visa Aktivitet"
   },
   {
     "locale": "sv",
-    "key": "settings.connection.row.data",
-    "out": "Data"
+    "key": "settings.about.whatsNew",
+    "out": "Nyheter"
+  },
+  {
+    "locale": "sv",
+    "key": "system.monitor.group.processor",
+    "out": "Processor"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.greeting",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Hej 2,5!"
   },
   {
     "locale": "sv",
@@ -8005,11 +8048,43 @@
   },
   {
     "locale": "sv",
-    "key": "editBadge.favorite",
+    "key": "assistant.lookups",
     "vars": {
-      "entity": 2.5
+      "count": 0
     },
-    "out": "Favoritmarkera 2,5"
+    "out": "0 sökningar"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 sökning"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 sökningar"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 sökningar"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.lookups",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 sökningar"
   },
   {
     "locale": "sv",
@@ -8973,53 +9048,13 @@
   },
   {
     "locale": "sv",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 kameror spelar inte in"
-  },
-  {
-    "locale": "sv",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1
-    },
-    "out": "Kamera spelar inte in"
-  },
-  {
-    "locale": "sv",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 kameror spelar inte in"
-  },
-  {
-    "locale": "sv",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 kameror spelar inte in"
-  },
-  {
-    "locale": "sv",
-    "key": "hints.cameraNotRecording",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 kameror spelar inte in"
-  },
-  {
-    "locale": "sv",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
   {
     "locale": "sv",
-    "key": "automations.activity.ranAria",
+    "key": "assistant.greeting",
     "vars": {},
-    "out": "Kördes {time}"
+    "out": "Hej {name}!"
   }
 ]

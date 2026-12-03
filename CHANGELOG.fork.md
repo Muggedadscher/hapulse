@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F85 — 2026-12-03
+
+**Zustände ohne englische Wörter** · _States without English words_
+
+### Behoben / Fixed
+
+- Alarm, Schlösser und Rollläden zeigen ihren Zustand in deiner Sprache, auch solange die Wörter von Home Assistant noch laden  
+  _Alarm, locks and covers show their state in your language, also while the words from Home Assistant are still loading_
+- Lichtfenster: Helligkeit als „16 %“ wie auf den Kacheln  
+  _Lights window: brightness as “16 %” like on the tiles_
+
 ## F84 — 2026-12-03
 
 **Haus-Assistent** · _House assistant_

@@ -165,5 +165,6 @@ struct WasteBinSheet: View {
         }
         .background(.glas(.card))
         .presentationDetents([.medium, .large])
+        .hpSheetSurface()
     }
 }

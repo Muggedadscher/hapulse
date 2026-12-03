@@ -1140,11 +1140,19 @@ assertEqual(formatEntityState(UNAVAILABLE, 'fr', label), 'Unavailable',
 assertEqual(formatEntityState({ ...CLIMATE_ENTITY, state: 'unknown' }, 'fr', label), 'Unavailable',
   'unknown stays folded onto unavailable');
 
-// The HAPulse dictionary must not grow back into a state vocabulary: these two
-// pseudo-states are the only ones HA does not ship under entity_component.
+// [fork] The HAPulse dictionary names the pseudo-states HA lacks, plus a fallback for alarm, lock and cover while
+// Home Assistant's own words are missing (demo, translations still loading or failed). Nothing else: every other
+// state stays Home Assistant's vocabulary.
 const ownStateKeys = enKeys.filter((k) => k.startsWith('entityState.'));
-assertEqual(ownStateKeys.sort().join(','), 'entityState.unavailable,entityState.unknown',
-  'HAPulse names only the pseudo-states HA lacks');
+const OWN_STATES = [
+  'unavailable', 'unknown',
+  'disarmed', 'armed_home', 'armed_away', 'armed_night', 'armed_vacation', 'armed_custom_bypass', 'arming',
+  'disarming', 'pending', 'triggered',
+  'locked', 'unlocked', 'locking', 'unlocking', 'jammed',
+  'open', 'opening', 'closed', 'closing',
+];
+assertEqual(ownStateKeys.sort().join(','), OWN_STATES.map((s) => `entityState.${s}`).sort().join(','),
+  'HAPulse names only the pseudo-states and the alarm, lock and cover fallback');
 
 // ---------------------------------------------------------------------------
 // Finish (after ticker or timeout)

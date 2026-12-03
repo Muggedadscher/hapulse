@@ -59,6 +59,51 @@ public final class HomeSession {
         rooms = registries.map { Rooms.build($0, entities: entities) } ?? []
     }
 
+    // MARK: notices and service calls
+
+    /// The notices to show (failed service calls), oldest first.
+    public private(set) var notices: [Notice] = []
+    private var noticeSeq = 0
+    /// true while a lost connection is being restored (the banner "Verbindung wird wiederhergestellt").
+    public private(set) var reconnecting = false
+
+    /// Shows a notice for six seconds, unless the same one is already visible.
+    public func notify(_ key: String, _ vars: [String: String] = [:]) {
+        noticeSeq += 1
+        let notice = Notice(id: noticeSeq, key: key, vars: vars)
+        guard let next = Notices.push(notices, notice) else { return }
+        notices = next
+        Task { [weak self] in
+            try? await Task.sleep(for: Notices.visible)
+            self?.dismissNotice(notice.id)
+        }
+    }
+
+    public func dismissNotice(_ id: Int) {
+        notices.removeAll { $0.id == id }
+    }
+
+    /// Calls a service. A failure is shown as a notice and thrown, so a caller that waits for the result (lock code,
+    /// garage question) can keep its UI open (`callService` of the web's ha/service.ts).
+    @discardableResult
+    public func call(_ domain: String, _ service: String, data: [String: JSONValue]? = nil,
+                     target: [String: JSONValue]? = nil) async throws -> JSONValue {
+        do {
+            return try await client.callService(domain, service, data: data, target: target)
+        } catch {
+            log.error("\(domain).\(service) failed: \(error)")
+            let n = Notices.failure(domain, service, error)
+            notify(n.key, n.vars)
+            throw error
+        }
+    }
+
+    /// Calls a service without waiting; a failure only shows its notice.
+    public func send(_ domain: String, _ service: String, data: [String: JSONValue]? = nil,
+                     target: [String: JSONValue]? = nil) {
+        Task { _ = try? await call(domain, service, data: data, target: target) }
+    }
+
     public let client: HAClient
     private let log = Log("session")
     private var tasks: [Task<Void, Never>] = []
@@ -128,6 +173,7 @@ public final class HomeSession {
                 for await s in stream {
                     guard let self else { return }
                     self.status = s
+                    self.reconnecting = ConnectionBanner.next(lost: self.reconnecting, s)
                     if case .connected = s, !self.closed {
                         self.loadUser()
                         self.loadRegistries()
@@ -156,6 +202,7 @@ public final class HomeSession {
         await stop()
         for t in tasks { t.cancel() }
         tasks = []
+        reconnecting = false
         status = .idle // the status reader is gone before it could see the end of the connection
         inboxIn.finish()
     }
@@ -181,11 +228,119 @@ public final class HomeSession {
     private func receive(_ item: Incoming) {
         switch item {
         case .entities(let ev): applyEntities(ev)
-        case .global(let v): applyGlobal(v)
-        case .user(let v): applyUser(v)
-        case .snapshot(let v): applySnapshot(v)
+        case .global(let v):
+            // an unreadable document (a newer format) is not "no management": nothing is written then
+            if v == nil || v == .null || SettingsRules.isValidGlobalDoc(v) { known.insert(Self.globalKey) } else { known.remove(Self.globalKey) }
+            applyGlobal(v)
+        case .user(let v):
+            known.insert(Self.userKey)
+            // while own writes are on their way their echoes arrive one by one; an older one must not replace the
+            // newer document the app already shows (the web compares with its last written JSON)
+            if pending[Self.userKey, default: 0] == 0 { applyUser(v) }
+        case .snapshot(let v):
+            known.insert(Self.snapshotKey)
+            if pending[Self.snapshotKey, default: 0] == 0 { applySnapshot(v) }
         }
     }
+
+    // MARK: writing the user's own settings
+
+    /// The documents Home Assistant has answered for (a value or "nothing stored"). Nothing is written before all
+    /// three are known: a write on top of an unread document would replace it with defaults.
+    private var known: Set<String> = []
+    private var writeChain: Task<Void, Never>?
+    /// Own writes per document that Home Assistant has not answered yet.
+    private var pending: [String: Int] = [:]
+
+    /// true when Home Assistant holds settings for this user (an own document, a snapshot or the admin's document).
+    /// Without any, the device's own language and accent stay.
+    public var hasStoredSettings: Bool { globalDoc != nil || userDoc != nil || snapshot != nil }
+
+    /// true once favourites, language and accent can be saved.
+    public var canSaveSettings: Bool { known.count == 3 }
+
+    /// Whether the accent may be changed here: not while an admin manages the settings (the app reads
+    /// `hapulse:global` only, writing it follows with the edit stage).
+    public var canChangeAccent: Bool { canSaveSettings && !managed }
+
+    /// Whether the glass (strength, "reduce transparency") may be changed here: only an admin, and not while the
+    /// settings are managed for everybody (then they are in `hapulse:global`, which the app only reads so far).
+    public var canChangeGlass: Bool { canSaveSettings && !managed && isAdmin }
+
+    /// What the user changes in the app. A field left nil stays as it is.
+    public struct UserChange: Sendable {
+        public var language: String?
+        public var favorites: [String]?
+        /// Only without global management; `.some(nil)` = back to the default accent.
+        public var accentHue: Double??
+        /// Only an admin without global management (`canChangeGlass`).
+        public var glassStrength: GlasStrength?
+        public var reduceTransparency: Bool?
+
+        public init(language: String? = nil, favorites: [String]? = nil, accentHue: Double?? = nil,
+                    glassStrength: GlasStrength? = nil, reduceTransparency: Bool? = nil) {
+            self.language = language
+            self.favorites = favorites
+            self.accentHue = accentHue
+            self.glassStrength = glassStrength
+            self.reduceTransparency = reduceTransparency
+        }
+    }
+
+    /// Saves a change of the user's own settings where the web keeps them: with global management in
+    /// `hapulse:user-settings` (fields the app does not know stay), otherwise in the full snapshot
+    /// `hapulse:settings`. The change shows at once; false = not saved (documents not read yet).
+    @discardableResult
+    public func updateUser(_ change: UserChange) -> Bool {
+        guard canSaveSettings else {
+            log.error("settings not saved: Home Assistant's documents are not read yet")
+            return false
+        }
+        if change.glassStrength != nil || change.reduceTransparency != nil, !canChangeGlass {
+            log.error("glass not saved: only an admin without global management changes it here")
+            return false
+        }
+        let key: String
+        let doc: JSONObject
+        if let globalDoc {
+            var d = userDoc ?? SettingsWrite.seedUser(defaults: globalDoc["userDefaults"]?.object, legacy: snapshot,
+                                                      own: SettingsRules.extractUser(settings.raw))
+            SettingsWrite.apply(change, toUser: &d)
+            userDoc = d
+            (key, doc) = (Self.userKey, d)
+        } else {
+            var d = snapshot ?? SettingsWrite.exportable(settings.raw)
+            SettingsWrite.apply(change, toSnapshot: &d)
+            snapshot = d
+            (key, doc) = (Self.snapshotKey, d)
+        }
+        recompute()
+        // one after the other, so a later change is never overtaken by an earlier one
+        let previous = writeChain
+        let client = self.client
+        pending[key, default: 0] += 1
+        writeChain = Task { [weak self] in
+            await previous?.value
+            do {
+                _ = try await client.command(["type": "frontend/set_user_data", "key": .string(key), "value": .object(doc)])
+            } catch {
+                self?.log.error("saving \(key) failed: \(error)")
+                self?.notify("toast.notConnected")
+            }
+            self?.pending[key, default: 1] -= 1
+        }
+        return true
+    }
+
+    /// Adds or removes a favourite.
+    public func toggleFavorite(_ id: String) {
+        var f = settings.favorites
+        if let i = f.firstIndex(of: id) { f.remove(at: i) } else { f.append(id) }
+        updateUser(UserChange(favorites: f))
+    }
+
+    /// Waits until every pending settings write has reached Home Assistant (tests).
+    public func flushSettings() async { await writeChain?.value }
 
     /// `auth/current_user` after every connect, retried while connected: without it an admin would lose the tokens
     /// that only admins keep. Runs on its own so the status reader is never blocked.

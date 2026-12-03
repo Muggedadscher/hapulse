@@ -28,7 +28,8 @@ public struct SettingsState: Equatable, Sendable {
     public func strings(_ key: String) -> [String] { customization[key]?.array?.compactMap(\.string) ?? [] }
     public var favorites: [String] { strings("favorites") }
     public var hiddenEntities: [String] { strings("hiddenEntities") }
-    public var glassStrength: String { customization["glassStrength"]?.string ?? "clear" }
+    /// "clear", "tinted" or "opaque"; anything else counts as "clear" (web `normalizeGlassStrength`).
+    public var glassStrength: GlasStrength { customization["glassStrength"]?.string.flatMap(GlasStrength.init(rawValue:)) ?? .clear }
     public var reduceTransparency: Bool { customization["reduceTransparency"]?.bool ?? false }
     public var sentinelURL: String { customization["scryptedUrl"]?.string ?? "" }
     public var sentinelToken: String { customization["scryptedToken"]?.string ?? "" }
@@ -67,5 +68,16 @@ public struct SettingsState: Equatable, Sendable {
         raw["appIcon"] = data["appIcon"]
         raw["appIconHidden"] = data["appIconHidden"]?.bool.map(JSONValue.bool) ?? false
         raw["language"] = SettingsRules.parseLanguagePref(data["language"], fallback: "auto")
+    }
+}
+
+/// How strongly the glass is tinted (setting `glassStrength`, the admin's for everybody).
+public enum GlasStrength: String, CaseIterable, Sendable {
+    case clear, tinted, opaque
+
+    /// The strength in effect: "opaque" when the admin's "reduce transparency", the device's own setting or
+    /// "increase contrast" asks for it (web `effectiveStrength` in theme/glasAppearance.ts).
+    public static func effective(_ chosen: GlasStrength, reduceTransparency: Bool, systemReduce: Bool, contrastMore: Bool) -> GlasStrength {
+        reduceTransparency || systemReduce || contrastMore ? .opaque : chosen
     }
 }

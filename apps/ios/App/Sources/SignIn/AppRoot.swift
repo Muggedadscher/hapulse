@@ -39,9 +39,7 @@ struct AppRoot: View {
     }
 
     private var waiting: some View {
-        ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.glas(.bg))
+        BootLoading(label: localizer.t("onboarding.connecting"))
     }
 }
 
@@ -52,12 +50,20 @@ struct ShellRoot: View {
     @Environment(HomeSession.self) private var session
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.accessibilityReduceTransparency) private var systemReduce
+    @Environment(\.colorSchemeContrast) private var contrast
     @State private var nav = WindowNav()
     @State private var sceneApplied = false
 
     var body: some View {
         AppShell()
+            // on the phone above the tab bar
+            .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
+            // the admin's glass strength, or solid surfaces when the admin or this device asks for them
+            .environment(\.glasStrength, GlasStrength.effective(session.settings.glassStrength,
+                                                                reduceTransparency: session.settings.reduceTransparency,
+                                                                systemReduce: systemReduce, contrastMore: contrast == .increased))
             .onChange(of: session.loaded, initial: true) { _, loaded in
                 guard loaded, !sceneApplied else { return }
                 sceneApplied = true
@@ -65,6 +71,10 @@ struct ShellRoot: View {
             }
             .onChange(of: session.rooms.isEmpty) { _, empty in
                 if !empty, sceneApplied { pushSceneRoom() }
+            }
+            // language and accent as Home Assistant holds them; a user with nothing stored there keeps the device's
+            .onChange(of: session.hasStoredSettings ? session.settings : nil, initial: true) { _, settings in
+                if let settings { model.adopt(settings) }
             }
             // Home Assistant's words for states in the UI language, once connected (none in the demo: the app's own
             // words stand in)
@@ -89,11 +99,11 @@ struct ShellRoot: View {
     /// Puts the frame on the page a screenshot scene asks for.
     private func applyScene() {
         switch scene {
-        case "rooms": nav.open(.rooms, compact: sizeClass == .compact)
+        case "rooms": nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
         case "room":
-            nav.open(.rooms, compact: sizeClass == .compact)
+            nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
             pushSceneRoom()
-        case "settings": nav.open(.settings, compact: sizeClass == .compact)
+        case "settings": nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)
         case "sheet": nav.detailID = ShellDevice.list(session).first { $0.isOn }?.id
         case "chip": nav.chipWindow = .lights
         default: break

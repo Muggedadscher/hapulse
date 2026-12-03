@@ -29,6 +29,9 @@ public actor DemoHA: HATransport {
         for s in dataSubs where s.scope == "system" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
     }
 
+    /// What is stored for the user under `key` (tests).
+    public func userValue(_ key: String) -> JSONValue? { userData[key] }
+
     public func setUserData(_ key: String, _ value: JSONValue) async {
         userData[key] = value
         for s in dataSubs where s.scope == "user" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
@@ -103,6 +106,13 @@ public actor DemoHA: HATransport {
             await ok()
             let value = (scope == "system" ? systemData[key] : userData[key]) ?? .null
             await send(["id": id, "type": "event", "event": .object(["value": value])])
+        case "frontend/set_user_data":
+            let key = m["key"]?.string ?? ""
+            userData[key] = m["value"] ?? .null
+            await ok()
+            for sub in dataSubs where sub.scope == "user" && sub.key == key {
+                await send(["id": .number(Double(sub.id)), "type": "event", "event": .object(["value": userData[key] ?? .null])])
+            }
         case "frontend/get_system_data":
             await ok(.object(["value": systemData[m["key"]?.string ?? ""] ?? .null]))
         case "frontend/get_user_data":

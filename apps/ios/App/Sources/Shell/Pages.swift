@@ -100,9 +100,9 @@ struct DeviceTileCell: View {
                     Label { Text(l.t(d.isOn ? "glas.context.turnOff" : "glas.context.turnOn")) } icon: { HPIconImage.image("lucide.power") }
                 }
                 Button {
-                    model.toggleFavorite(d.id)
+                    session.toggleFavorite(d.id)
                 } label: {
-                    Label { Text(l.t(model.favorites.contains(d.id) ? "glas.context.favoriteRemove" : "glas.context.favoriteAdd")) }
+                    Label { Text(l.t(session.settings.favorites.contains(d.id) ? "glas.context.favoriteRemove" : "glas.context.favoriteAdd")) }
                         icon: { HPIconImage.image("lucide.star") }
                 }
                 Button {

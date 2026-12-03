@@ -54,6 +54,7 @@ struct AppControllerTests {
         #expect(app.phase == .signedIn)
         #expect(!app.busy)
         #expect(app.problem == nil)
+        #expect(app.connection == .account && app.address == hass)
         try await eventuallyMainAsync("connected") { await connected(app) }
         #expect(try await store.load()?.hassURL == hass)
 
@@ -61,10 +62,12 @@ struct AppControllerTests {
         let again = make(ha, store: store)
         await again.launch()
         #expect(again.phase == .signedIn)
+        #expect(again.connection == .account)
         try await eventuallyMainAsync("connected again") { await connected(again) }
 
         await app.signOut()
         #expect(app.phase == .signedOut)
+        #expect(app.connection == nil && app.address == nil)
         #expect(try await store.load() == nil)
         await again.signOut()
     }
@@ -76,15 +79,18 @@ struct AppControllerTests {
         await app.launch()
         await app.signInWithToken(address: "ha.example:8123", token: "  ")
         #expect(app.problem == .missingToken)
+        #expect(app.problemWay == .token)
         await app.signInWithToken(address: "ha.example:8123", token: "wrong")
         #expect(app.phase == .signedOut)
         #expect(app.problem == .tokenRejected)
+        #expect(app.problemWay == .token)
         #expect(app.session == nil)
         #expect(!app.busy)
         #expect(try await store.load() == nil)
         await app.signInWithToken(address: "ha.example:8123", token: "good")
         #expect(app.phase == .signedIn)
         #expect(app.problem == nil)
+        #expect(app.connection == .token && app.tokenTail == "good")
         #expect(await connected(app))
         #expect(try await store.load()?.hassURL.absoluteString == "http://ha.example:8123")
         await app.signOut()
@@ -110,7 +116,7 @@ struct AppControllerTests {
         let app = make(FakeHA())
         await app.launch()
         let first = await app.beginSignIn(address: "ha.example:8123")
-        #expect(first != nil && app.busy)
+        #expect(first != nil && app.busy && app.running == .page)
         #expect(await app.beginSignIn(address: "other.example") == nil)
         #expect(app.problem == nil)
         await app.startDemo()
@@ -141,6 +147,7 @@ struct AppControllerTests {
         await app.startDemo()
         #expect(app.isDemo)
         #expect(app.phase == .signedIn)
+        #expect(app.connection == .demo && app.address == nil)
         try await eventuallyMain("demo loaded") { app.session?.loaded == true }
         await app.signOut()
         #expect(app.phase == .signedOut)
