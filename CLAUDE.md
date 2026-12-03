@@ -268,6 +268,16 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   (Linux + macOS, Bildschirmfotos als Artefakt). Details `apps/ios/README.md`. Feste Regel: alles aus HAPulse-Web (Glas) übernehmen
   oder besser machen, nichts weglassen; jeder PR endet mit einem Abgleich gegen das Web.
 
+- **Haus-Assistent** (`apps/assistant`, seit 02.12.2026, Etappe 2 von 4: nur lesen; HTTP-Dienst mit Anmeldung über das HA-Token
+  der HAPulse-Sitzung, nginx leitet `/assistant/` weiter). Seite „Assistent“ (`/assistant`, `pages/Assistant.tsx`; Aufrufe
+  und Strom-Parser in `apps/dashboard/src/assistant/`, Gespräch in `stores/assistantStore.ts`, läuft beim Seitenwechsel
+  weiter; Glas `styles/glas/assistant.css`); ohne Dienst zeigt sie „nicht eingerichtet“: Dienst mit dem
+  Claude Agent SDK (API-Schlüssel, nie ein Abo-Login), Home Assistant nur über ha-mcp mit einem eigenen HA-Benutzer.
+  Eigenes npm-Paket außerhalb der Workspaces, eigener CI-Job `assistant`. Keine eingebauten Werkzeuge; welche
+  HA-Werkzeuge erlaubt oder gesperrt sind, steht allein in `apps/assistant/src/tools.ts` (neue ha-mcp-Werkzeuge
+  werden abgelehnt, bis sie dort eingeordnet sind). Kosten je Frage und je Tag begrenzt. Sicherheitsmodell, Aufbau und
+  Einrichtung: `apps/assistant/README.md`.
+
 ## Optionales Folge-Feature — HA-Kameras live
 
 `docs/NVR-NATIVE-PLAN.md` beschreibt einen **anderen**, noch nicht gebauten

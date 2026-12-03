@@ -35,6 +35,7 @@ import {
   ChevronRight,
   Cloud,
   MoreHorizontal,
+  Bot, // [fork] Haus-Assistent
 } from 'lucide-react';
 import { PulseLogo } from '../components/ui/PulseLogo';
 import { IconButton } from '../components/ui/IconButton';
@@ -87,6 +88,7 @@ type NavId =
   | 'pool'
   | 'music'
   | 'scenes'
+  | 'assistant' // [fork] Haus-Assistent
   | 'system'
   | 'settings';
 
@@ -118,6 +120,7 @@ const NAV_CONFIG: NavConfigItem[] = [
   { id: 'security',    icon: <ShieldCheck size={20} strokeWidth={1.75} />, labelKey: 'nav.security',   to: '/security' },
   { id: 'music',       icon: <Music      size={20} strokeWidth={1.75} />, labelKey: 'nav.music',       to: '/music' },
   { id: 'scenes',      icon: <Sparkles   size={20} strokeWidth={1.75} />, labelKey: 'nav.scenes',      to: '/scenes' },
+  { id: 'assistant',   icon: <Bot        size={20} strokeWidth={1.75} />, labelKey: 'nav.assistant',   to: '/assistant' }, // [fork] Haus-Assistent
   { id: 'system',      icon: <Monitor    size={20} strokeWidth={1.75} />, labelKey: 'nav.system',      to: '/system' },
   { id: 'settings',    icon: <Settings   size={20} strokeWidth={1.75} />, labelKey: 'nav.settings',    to: '/settings',   nonHideable: true },
 ];

@@ -38,7 +38,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 84,
+    version: 85,
     date: '2026-12-03',
     title: { de: 'Zustände ohne englische Wörter', en: 'States without English words' },
     sections: [
@@ -52,6 +52,22 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Lichtfenster: Helligkeit als „16 %“ wie auf den Kacheln',
             en: 'Lights window: brightness as “16 %” like on the tiles',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 84,
+    date: '2026-12-03',
+    title: { de: 'Haus-Assistent', en: 'House assistant' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Neue Seite „Assistent“: Fragen zum Haus stellen, die Antwort kommt live aus Home Assistant (Werte, Verläufe, Logbücher, Automationen). Der Assistent liest nur und schaltet nichts',
+            en: 'New page “Assistant”: ask questions about the house, answered live from Home Assistant (values, history, logbooks, automations). The assistant only reads and never switches anything',
           },
         ],
       },

@@ -11,6 +11,7 @@ daran ändert, zieht die Kopie hier im selben Zug nach.
 | `hapulse-build-deploy` | `/usr/local/bin/hapulse-build-deploy` (755) | CT |
 | `nginx-site.conf` | `/etc/nginx/sites-available/hapulse`, Link in `sites-enabled/` | CT |
 | `hapulse-security.conf` | `/etc/nginx/snippets/hapulse-security.conf` | CT |
+| `hapulse-assistant.conf.example` | `/etc/nginx/snippets/hapulse-assistant.conf` (optional, echte Adresse) | CT |
 | `hapulse-autoupdate` | `/usr/local/bin/hapulse-autoupdate` (755) | Proxmox-Host |
 | `hapulse-autoupdate.cron` | `/etc/cron.d/hapulse-autoupdate` | Proxmox-Host |
 | `hapulse-autoupdate.env.example` | `/etc/hapulse-autoupdate.env` (600, echte Werte) | Proxmox-Host |
