@@ -119,7 +119,8 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The avatar menu (German, light and dark): the avatar at the top right opens "Benachrichtigungen" and
-    /// "Einstellungen"; "Benachrichtigungen" opens the sheet. On iPhone and iPad.
+    /// "Einstellungen"; "Benachrichtigungen" opens the sheet, where × and "Alle verwerfen" dismiss (demo home) down
+    /// to the empty state; "Einstellungen" opens the settings. On iPhone and iPad.
     @MainActor
     func testAvatarMenu() throws {
         for scheme in ["light", "dark"] {
@@ -138,8 +139,41 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "avatar-menu-de-\(scheme)")
             notifications.tap()
             XCTAssertTrue(any["hp.scene.notifications"].waitForExistence(timeout: 10), "notifications sheet did not open")
+            // × dismisses one row, "Alle verwerfen" the rest; then the empty state, and the avatar loses its dot
+            let rows = app.buttons.matching(identifier: "hp.notification.dismiss")
+            XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "no notification rows")
+            let before = rows.count
+            XCTAssertGreaterThan(before, 1, "the demo should hold several notifications")
+            rows.firstMatch.tap()
+            XCTAssertTrue(waitFor { rows.count == before - 1 }, "× did not dismiss exactly one notification")
+            app.buttons["hp.notifications.dismissAll"].firstMatch.tap()
+            XCTAssertTrue(any["hp.notifications.empty"].waitForExistence(timeout: 10), "empty state missing after Alle verwerfen")
+            XCTAssertEqual(rows.count, 0, "rows left after Alle verwerfen")
+            sleep(1)
+            try save(app, "notifications-empty-de-\(scheme)")
+            app.buttons.matching(NSPredicate(format: "label == %@", "Schließen")).firstMatch.tap()
+            XCTAssertTrue(waitFor { !any["hp.scene.notifications"].exists }, "sheet did not close")
+            XCTAssertFalse(avatar.label.contains("Benachrichtigung"), "avatar still announces notifications: \(avatar.label)")
+            try save(app, "avatar-none-de-\(scheme)")
+            // "Einstellungen" in the menu opens the settings page
+            avatar.tap()
+            let settings = app.buttons["hp.avatar.settings"].firstMatch
+            XCTAssertTrue(settings.waitForExistence(timeout: 10), "menu item Einstellungen missing")
+            settings.tap()
+            XCTAssertTrue(any["hp.scene.settings"].waitForExistence(timeout: 10), "Einstellungen did not open the settings")
             app.terminate()
         }
+    }
+
+    /// Polls `condition` for up to `timeout` seconds.
+    @MainActor
+    private func waitFor(timeout: TimeInterval = 10, _ condition: () -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if condition() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return condition()
     }
 
     /// The "More" page on the phone with its foot "Version … · F…" (German, light and dark). Skipped on the iPad

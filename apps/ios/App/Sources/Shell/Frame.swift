@@ -95,6 +95,7 @@ struct NotificationsSheet: View {
                 Group {
                     if count == 0 {
                         ChipWindowEmpty(icon: "lucide.bell-off", title: l.t("notifications.empty"), text: l.t("glas.notifications.emptyHint"))
+                            .accessibilityIdentifier("hp.notifications.empty")
                     } else {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(spacing: 8) {
@@ -167,6 +168,7 @@ private struct NotificationRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(l.t("glas.notifications.dismissOne", ["title": .text(n.title)]))
+            .accessibilityIdentifier("hp.notification.dismiss")
         }
         .padding(.leading, 16)
         .padding(.vertical, 8)

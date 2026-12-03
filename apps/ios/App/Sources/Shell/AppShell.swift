@@ -177,6 +177,8 @@ struct MorePage: View {
     var body: some View {
         let l = model.localizer
         ScrollView {
+            // the chips as on every page (web: the More menu lies over a page that shows them)
+            PageChips().padding(.horizontal, 16).padding(.top, 8)
             HPListGroup(separatorInset: 60) {
                 ForEach(session.nav.more) { page in
                     NavigationLink(value: page) {
