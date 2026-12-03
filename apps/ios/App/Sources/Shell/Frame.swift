@@ -8,9 +8,26 @@ import HAPulseUI
 extension View {
     /// The avatar with its menu at the top right of a page (web: fixed on the phone, in the header row on the
     /// desktop; the app shows it on iPhone and iPad alike).
-    func hpPageToolbar() -> some View {
-        toolbar {
-            ToolbarItem(placement: .topBarTrailing) { AvatarMenuButton() }
+    func hpPageToolbar() -> some View { modifier(PageToolbar()) }
+}
+
+/// Hands the page's models on to the bar item by hand: under iOS 26 the bar item of a pushed page (a room) does not
+/// inherit them and the app stops with "No Observable object found" (iOS 27 passes them on).
+private struct PageToolbar: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var app
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                AvatarMenuButton()
+                    .environment(model)
+                    .environment(app)
+                    .environment(session)
+                    .environment(nav)
+            }
         }
     }
 }
