@@ -1,0 +1,4657 @@
+{
+  "created": [
+    {
+      "input": null,
+      "ms": null
+    },
+    {
+      "input": "",
+      "ms": null
+    },
+    {
+      "input": "garbage",
+      "ms": null
+    },
+    {
+      "input": "2026-06-15T08:00:00+00:00",
+      "ms": 1781510400000
+    },
+    {
+      "input": "2026-06-15T08:00:00.123456+00:00",
+      "ms": 1781510400123
+    },
+    {
+      "input": "2026-06-15T09:40:30.5+02:00",
+      "ms": 1781509230500
+    },
+    {
+      "input": "2026-06-14T03:00:00Z",
+      "ms": 1781406000000
+    },
+    {
+      "input": "2026-06-15T09:41:00.000Z",
+      "ms": 1781516460000
+    },
+    {
+      "input": "2026-06-15T08:00:00+00:00",
+      "ms": 1781510400000
+    }
+  ],
+  "display": [
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [],
+      "out": "",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": ""
+    },
+    {
+      "entities": [],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [],
+      "out": "Jan",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        }
+      ],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {},
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Ali",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": ""
+    },
+    {
+      "entities": [],
+      "out": "",
+      "user": null,
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "",
+      "user": null,
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {},
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u2",
+        "name": "Account"
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [],
+      "out": "",
+      "user": null,
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {},
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "alice",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Ali",
+      "user": null,
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "Ali",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "",
+      "user": null,
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "person."
+        }
+      ],
+      "out": "Account",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        }
+      ],
+      "out": "alice",
+      "user": null,
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u2",
+        "name": "Account"
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        }
+      ],
+      "out": "Account",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": null
+    },
+    {
+      "entities": [],
+      "out": "Jan",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.alice"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u2",
+        "name": "Account"
+      },
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "zoe",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {},
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": null,
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "bob",
+      "user": null,
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Ali",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {},
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Ali",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {},
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u1"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": "Account"
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": null,
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u2"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "user_id": "u1"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": ""
+    },
+    {
+      "entities": [],
+      "out": "Jan",
+      "user": {
+        "id": "u2",
+        "name": "Account"
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u2"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u1"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali",
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": null,
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "user_id": "u1"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {},
+          "entity_id": "person.bob"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u2",
+        "name": ""
+      },
+      "userName": ""
+    },
+    {
+      "entities": [],
+      "out": "",
+      "user": null,
+      "userName": ""
+    },
+    {
+      "entities": [],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": ""
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "user_id": "u2"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": ""
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": null
+    },
+    {
+      "entities": [
+        {
+          "attributes": {
+            "friendly_name": "Ali"
+          },
+          "entity_id": "light.lamp"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person."
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.alice"
+        },
+        {
+          "attributes": {
+            "friendly_name": "",
+            "user_id": "u2"
+          },
+          "entity_id": "person.bob"
+        },
+        {
+          "attributes": {
+            "friendly_name": null,
+            "user_id": "u2"
+          },
+          "entity_id": "person.zoe"
+        }
+      ],
+      "out": "Jan",
+      "user": {
+        "id": "u1",
+        "name": ""
+      },
+      "userName": "Jan"
+    },
+    {
+      "entities": [],
+      "out": "Jan",
+      "user": {
+        "id": "u2",
+        "name": "Account"
+      },
+      "userName": "Jan"
+    }
+  ],
+  "groups": [
+    {
+      "hidden": [
+        "settings"
+      ],
+      "order": [
+        "unknown-page",
+        "settings",
+        "music",
+        "nvr",
+        "energy",
+        "devices",
+        "security",
+        "rooms",
+        "scenes"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "unknown-page",
+            "music",
+            "nvr",
+            "energy",
+            "devices",
+            "security"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "rooms",
+        "scenes"
+      ],
+      "order": [
+        "devices",
+        "pool",
+        "overview",
+        "settings",
+        "rooms",
+        "energy",
+        "music",
+        "unknown-page",
+        "automations",
+        "scenes",
+        "system"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "overview",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "pool",
+            "energy",
+            "music",
+            "unknown-page"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "security",
+        "system",
+        "automations",
+        "rooms",
+        "music"
+      ],
+      "order": [
+        "music",
+        "unknown-page",
+        "energy",
+        "scenes",
+        "overview",
+        "nvr",
+        "system",
+        "automations",
+        "pool",
+        "assistant",
+        "security",
+        "settings",
+        "rooms"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "scenes",
+            "overview",
+            "assistant"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "unknown-page",
+            "energy",
+            "nvr",
+            "pool"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "unknown-page"
+      ],
+      "order": [
+        "nvr"
+      ],
+      "out": [
+        {
+          "id": "areas",
+          "ids": [
+            "nvr"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "overview",
+        "assistant"
+      ],
+      "order": [
+        "security",
+        "system",
+        "rooms",
+        "pool",
+        "nvr",
+        "scenes",
+        "music",
+        "devices"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "security",
+            "pool",
+            "nvr",
+            "music",
+            "devices"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "settings"
+      ],
+      "order": [
+        "music",
+        "settings",
+        "nvr",
+        "energy",
+        "rooms",
+        "devices",
+        "unknown-page",
+        "system",
+        "assistant",
+        "automations",
+        "pool",
+        "security",
+        "scenes"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "assistant",
+            "automations",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "music",
+            "nvr",
+            "energy",
+            "devices",
+            "unknown-page",
+            "pool",
+            "security"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "music",
+        "unknown-page"
+      ],
+      "order": [
+        "pool",
+        "rooms"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "pool"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "system",
+        "unknown-page",
+        "scenes"
+      ],
+      "order": [
+        "rooms",
+        "pool",
+        "assistant",
+        "system",
+        "unknown-page",
+        "energy",
+        "settings",
+        "security",
+        "scenes",
+        "automations",
+        "music"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "assistant",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "pool",
+            "energy",
+            "security",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "assistant",
+        "music",
+        "energy"
+      ],
+      "order": [
+        "unknown-page",
+        "automations",
+        "pool",
+        "nvr",
+        "assistant",
+        "settings",
+        "security",
+        "overview",
+        "system",
+        "scenes",
+        "music",
+        "energy",
+        "devices",
+        "rooms"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "overview",
+            "scenes",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "unknown-page",
+            "pool",
+            "nvr",
+            "security",
+            "devices"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "settings",
+        "assistant",
+        "system"
+      ],
+      "order": [
+        "energy",
+        "security",
+        "automations",
+        "devices",
+        "unknown-page"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "energy",
+            "security",
+            "devices",
+            "unknown-page"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "pool",
+        "energy",
+        "settings",
+        "devices",
+        "assistant"
+      ],
+      "order": [
+        "settings",
+        "rooms"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "overview",
+        "scenes",
+        "music"
+      ],
+      "order": [
+        "rooms",
+        "nvr",
+        "energy",
+        "devices",
+        "settings",
+        "overview",
+        "unknown-page",
+        "assistant",
+        "system",
+        "automations",
+        "music",
+        "scenes",
+        "security",
+        "pool"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "assistant",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "nvr",
+            "energy",
+            "devices",
+            "unknown-page",
+            "security",
+            "pool"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "unknown-page",
+        "devices"
+      ],
+      "order": [
+        "settings",
+        "security",
+        "rooms",
+        "assistant",
+        "music",
+        "unknown-page",
+        "overview",
+        "scenes"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "assistant",
+            "overview",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "security",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "system",
+        "rooms"
+      ],
+      "order": [
+        "assistant"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "music",
+        "rooms"
+      ],
+      "order": [
+        "overview",
+        "pool",
+        "assistant",
+        "security",
+        "rooms",
+        "energy",
+        "nvr",
+        "unknown-page",
+        "system",
+        "music",
+        "scenes",
+        "automations"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "overview",
+            "assistant",
+            "scenes",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "pool",
+            "security",
+            "energy",
+            "nvr",
+            "unknown-page"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "scenes",
+        "overview",
+        "settings",
+        "nvr"
+      ],
+      "order": [
+        "system",
+        "nvr",
+        "automations",
+        "settings",
+        "music",
+        "security",
+        "devices",
+        "rooms",
+        "unknown-page",
+        "pool",
+        "energy",
+        "assistant",
+        "overview"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "rooms",
+            "assistant"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "music",
+            "security",
+            "devices",
+            "unknown-page",
+            "pool",
+            "energy"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "pool",
+        "automations",
+        "rooms",
+        "assistant",
+        "overview"
+      ],
+      "order": [
+        "assistant",
+        "music",
+        "system",
+        "overview",
+        "settings",
+        "rooms",
+        "pool"
+      ],
+      "out": [
+        {
+          "id": "areas",
+          "ids": [
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system",
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "pool",
+        "energy",
+        "overview"
+      ],
+      "order": [
+        "pool",
+        "scenes",
+        "devices",
+        "automations",
+        "energy",
+        "unknown-page",
+        "assistant",
+        "security",
+        "settings",
+        "music"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "scenes",
+            "automations",
+            "assistant"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "unknown-page",
+            "security",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "assistant",
+        "security",
+        "unknown-page",
+        "energy"
+      ],
+      "order": [
+        "devices",
+        "security",
+        "settings",
+        "automations",
+        "nvr",
+        "system",
+        "energy",
+        "overview",
+        "rooms",
+        "unknown-page"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "overview",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "nvr"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [],
+      "order": [
+        "devices",
+        "pool",
+        "unknown-page",
+        "assistant",
+        "automations",
+        "overview",
+        "music",
+        "scenes",
+        "rooms"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "automations",
+            "overview",
+            "scenes",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "pool",
+            "unknown-page",
+            "music"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "assistant",
+        "scenes",
+        "unknown-page",
+        "energy",
+        "rooms"
+      ],
+      "order": [
+        "system",
+        "assistant",
+        "unknown-page",
+        "settings",
+        "scenes",
+        "rooms",
+        "music",
+        "security"
+      ],
+      "out": [
+        {
+          "id": "areas",
+          "ids": [
+            "music",
+            "security"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system",
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [],
+      "order": [
+        "system",
+        "automations",
+        "scenes",
+        "pool",
+        "music"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "pool",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "overview",
+        "pool",
+        "nvr",
+        "unknown-page",
+        "system"
+      ],
+      "order": [
+        "devices",
+        "unknown-page",
+        "pool",
+        "music",
+        "energy",
+        "overview",
+        "security",
+        "scenes",
+        "assistant",
+        "nvr",
+        "rooms",
+        "automations"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "scenes",
+            "assistant",
+            "rooms",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "music",
+            "energy",
+            "security"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "overview"
+      ],
+      "order": [
+        "nvr",
+        "system"
+      ],
+      "out": [
+        {
+          "id": "areas",
+          "ids": [
+            "nvr"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "system",
+        "overview",
+        "rooms"
+      ],
+      "order": [
+        "assistant",
+        "security",
+        "overview",
+        "settings",
+        "system",
+        "pool",
+        "energy",
+        "rooms",
+        "devices",
+        "scenes",
+        "unknown-page",
+        "music"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "security",
+            "pool",
+            "energy",
+            "devices",
+            "unknown-page",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "assistant"
+      ],
+      "order": [
+        "overview",
+        "rooms"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "overview",
+            "rooms"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "assistant",
+        "settings",
+        "automations"
+      ],
+      "order": [
+        "devices",
+        "energy",
+        "nvr",
+        "security",
+        "scenes",
+        "assistant",
+        "automations",
+        "music",
+        "overview",
+        "system",
+        "rooms",
+        "pool",
+        "unknown-page",
+        "settings"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "scenes",
+            "overview",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "energy",
+            "nvr",
+            "security",
+            "music",
+            "pool",
+            "unknown-page"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "settings",
+        "assistant",
+        "unknown-page"
+      ],
+      "order": [
+        "settings",
+        "energy",
+        "unknown-page",
+        "automations",
+        "overview"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "overview"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "energy"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "pool",
+        "music"
+      ],
+      "order": [
+        "automations",
+        "pool"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "rooms",
+        "pool",
+        "scenes",
+        "settings",
+        "nvr"
+      ],
+      "order": [
+        "settings",
+        "scenes",
+        "overview",
+        "nvr",
+        "system",
+        "energy",
+        "rooms",
+        "assistant",
+        "pool",
+        "devices",
+        "automations"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "overview",
+            "assistant",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "energy",
+            "devices"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "devices"
+      ],
+      "order": [
+        "unknown-page",
+        "settings",
+        "automations",
+        "rooms",
+        "scenes",
+        "devices",
+        "pool",
+        "security",
+        "overview"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "rooms",
+            "scenes",
+            "overview"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "unknown-page",
+            "pool",
+            "security"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "music"
+      ],
+      "order": [
+        "music",
+        "automations",
+        "unknown-page",
+        "scenes",
+        "energy",
+        "settings",
+        "pool",
+        "nvr",
+        "assistant",
+        "security",
+        "overview"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "scenes",
+            "assistant",
+            "overview"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "unknown-page",
+            "energy",
+            "pool",
+            "nvr",
+            "security"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "system",
+        "scenes",
+        "overview",
+        "devices"
+      ],
+      "order": [
+        "security",
+        "assistant",
+        "music",
+        "system",
+        "automations",
+        "settings"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "security",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "devices",
+        "overview"
+      ],
+      "order": [
+        "devices",
+        "automations",
+        "energy",
+        "system"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "energy"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "security",
+        "energy",
+        "devices",
+        "rooms"
+      ],
+      "order": [
+        "system",
+        "devices",
+        "automations"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "pool",
+        "energy"
+      ],
+      "order": [
+        "energy",
+        "assistant",
+        "devices",
+        "pool",
+        "unknown-page",
+        "scenes",
+        "settings",
+        "automations",
+        "rooms",
+        "music",
+        "nvr",
+        "security",
+        "overview",
+        "system"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "scenes",
+            "automations",
+            "rooms",
+            "overview"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "unknown-page",
+            "music",
+            "nvr",
+            "security"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "music",
+        "automations",
+        "security",
+        "scenes",
+        "assistant"
+      ],
+      "order": [
+        "energy",
+        "overview",
+        "unknown-page",
+        "settings",
+        "nvr",
+        "pool",
+        "security",
+        "scenes",
+        "automations",
+        "rooms",
+        "assistant",
+        "system"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "overview",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "energy",
+            "unknown-page",
+            "nvr",
+            "pool"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "energy",
+        "scenes",
+        "unknown-page"
+      ],
+      "order": [
+        "rooms",
+        "scenes",
+        "automations"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "automations"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "system",
+        "overview",
+        "security"
+      ],
+      "order": [
+        "music",
+        "settings",
+        "nvr"
+      ],
+      "out": [
+        {
+          "id": "areas",
+          "ids": [
+            "music",
+            "nvr"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "music",
+        "assistant",
+        "security",
+        "overview"
+      ],
+      "order": [
+        "energy",
+        "unknown-page",
+        "scenes",
+        "overview"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "energy",
+            "unknown-page"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [],
+      "order": [
+        "devices",
+        "nvr",
+        "rooms",
+        "assistant"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "assistant"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "nvr"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [],
+      "order": [
+        "security",
+        "assistant",
+        "unknown-page",
+        "scenes",
+        "settings",
+        "system",
+        "nvr",
+        "rooms",
+        "devices"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "scenes",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "security",
+            "unknown-page",
+            "nvr",
+            "devices"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "nvr",
+        "security",
+        "settings"
+      ],
+      "order": [
+        "assistant",
+        "system",
+        "rooms",
+        "security",
+        "devices",
+        "nvr",
+        "settings",
+        "unknown-page",
+        "music",
+        "pool",
+        "automations"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "rooms",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "unknown-page",
+            "music",
+            "pool"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "pool",
+        "music",
+        "system",
+        "security"
+      ],
+      "order": [
+        "devices",
+        "automations",
+        "assistant",
+        "unknown-page",
+        "scenes",
+        "security",
+        "overview",
+        "music",
+        "system",
+        "pool",
+        "rooms"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "assistant",
+            "scenes",
+            "overview",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "unknown-page"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "rooms",
+        "music",
+        "pool",
+        "security",
+        "settings"
+      ],
+      "order": [
+        "music",
+        "assistant",
+        "energy",
+        "security",
+        "settings",
+        "rooms",
+        "scenes",
+        "system"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "energy"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "automations",
+        "settings",
+        "music",
+        "energy",
+        "rooms"
+      ],
+      "order": [
+        "assistant"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "settings"
+      ],
+      "order": [
+        "settings",
+        "energy",
+        "scenes",
+        "assistant",
+        "pool",
+        "unknown-page",
+        "automations",
+        "devices",
+        "rooms",
+        "music",
+        "nvr"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "scenes",
+            "assistant",
+            "automations",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "energy",
+            "pool",
+            "unknown-page",
+            "devices",
+            "music",
+            "nvr"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "system",
+        "rooms",
+        "nvr"
+      ],
+      "order": [
+        "security",
+        "scenes"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "security"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [],
+      "order": [
+        "automations",
+        "system",
+        "nvr",
+        "unknown-page"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "nvr",
+            "unknown-page"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "overview",
+        "unknown-page",
+        "assistant",
+        "security"
+      ],
+      "order": [
+        "nvr",
+        "rooms",
+        "pool",
+        "system"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "nvr",
+            "pool"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "scenes",
+        "security"
+      ],
+      "order": [
+        "system",
+        "overview",
+        "assistant",
+        "devices",
+        "automations",
+        "settings",
+        "scenes",
+        "unknown-page",
+        "energy",
+        "music",
+        "security",
+        "rooms"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "overview",
+            "assistant",
+            "automations",
+            "rooms"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "unknown-page",
+            "energy",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system",
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [],
+      "order": [
+        "devices"
+      ],
+      "out": [
+        {
+          "id": "areas",
+          "ids": [
+            "devices"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "rooms",
+        "security",
+        "devices",
+        "scenes"
+      ],
+      "order": [
+        "automations",
+        "overview",
+        "assistant",
+        "devices",
+        "system",
+        "nvr",
+        "settings",
+        "security",
+        "rooms",
+        "scenes",
+        "pool",
+        "energy"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "automations",
+            "overview",
+            "assistant"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "nvr",
+            "pool",
+            "energy"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system",
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "system"
+      ],
+      "order": [
+        "assistant",
+        "security",
+        "energy",
+        "music",
+        "settings",
+        "devices",
+        "automations",
+        "system",
+        "unknown-page",
+        "rooms",
+        "pool",
+        "overview",
+        "nvr",
+        "scenes"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "automations",
+            "rooms",
+            "overview",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "security",
+            "energy",
+            "music",
+            "devices",
+            "unknown-page",
+            "pool",
+            "nvr"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "automations"
+      ],
+      "order": [
+        "unknown-page",
+        "security",
+        "overview",
+        "system",
+        "pool",
+        "rooms",
+        "automations",
+        "energy",
+        "assistant",
+        "music",
+        "settings"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "overview",
+            "rooms",
+            "assistant"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "unknown-page",
+            "security",
+            "pool",
+            "energy",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system",
+            "settings"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "assistant",
+        "security"
+      ],
+      "order": [
+        "nvr",
+        "pool",
+        "music",
+        "rooms",
+        "system",
+        "scenes",
+        "assistant"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "nvr",
+            "pool",
+            "music"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "assistant",
+        "unknown-page",
+        "automations"
+      ],
+      "order": [
+        "assistant",
+        "settings",
+        "security",
+        "rooms",
+        "automations",
+        "nvr",
+        "overview",
+        "music",
+        "system",
+        "pool",
+        "scenes",
+        "devices"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "rooms",
+            "overview",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "security",
+            "nvr",
+            "music",
+            "pool",
+            "devices"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [],
+      "order": [
+        "assistant",
+        "devices",
+        "music",
+        "energy",
+        "rooms",
+        "pool",
+        "automations"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "rooms",
+            "automations"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "devices",
+            "music",
+            "energy",
+            "pool"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [
+        "nvr"
+      ],
+      "order": [
+        "energy"
+      ],
+      "out": [
+        {
+          "id": "areas",
+          "ids": [
+            "energy"
+          ]
+        }
+      ]
+    },
+    {
+      "hidden": [],
+      "order": [
+        "nvr",
+        "music",
+        "assistant",
+        "unknown-page",
+        "settings",
+        "rooms",
+        "system",
+        "scenes",
+        "security",
+        "energy"
+      ],
+      "out": [
+        {
+          "id": "home",
+          "ids": [
+            "assistant",
+            "rooms",
+            "scenes"
+          ]
+        },
+        {
+          "id": "areas",
+          "ids": [
+            "nvr",
+            "music",
+            "unknown-page",
+            "security",
+            "energy"
+          ]
+        },
+        {
+          "id": "system",
+          "ids": [
+            "settings",
+            "system"
+          ]
+        }
+      ]
+    }
+  ],
+  "hours": [
+    {
+      "hour": 0,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 1,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 2,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 3,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 4,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 5,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 6,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 7,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 8,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 9,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 10,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 11,
+      "key": "home.greeting.morning"
+    },
+    {
+      "hour": 12,
+      "key": "home.greeting.afternoon"
+    },
+    {
+      "hour": 13,
+      "key": "home.greeting.afternoon"
+    },
+    {
+      "hour": 14,
+      "key": "home.greeting.afternoon"
+    },
+    {
+      "hour": 15,
+      "key": "home.greeting.afternoon"
+    },
+    {
+      "hour": 16,
+      "key": "home.greeting.afternoon"
+    },
+    {
+      "hour": 17,
+      "key": "home.greeting.evening"
+    },
+    {
+      "hour": 18,
+      "key": "home.greeting.evening"
+    },
+    {
+      "hour": 19,
+      "key": "home.greeting.evening"
+    },
+    {
+      "hour": 20,
+      "key": "home.greeting.evening"
+    },
+    {
+      "hour": 21,
+      "key": "home.greeting.evening"
+    },
+    {
+      "hour": 22,
+      "key": "home.greeting.evening"
+    },
+    {
+      "hour": 23,
+      "key": "home.greeting.evening"
+    }
+  ],
+  "order": [
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n1",
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-14T03:00:00Z",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n1",
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-14T03:00:00Z",
+          "id": "n2"
+        },
+        {
+          "id": "n3"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n4"
+        }
+      ],
+      "out": [
+        "n1",
+        "n4",
+        "n2",
+        "n0",
+        "n3"
+      ]
+    },
+    {
+      "list": [
+        {
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n1",
+        "n0"
+      ]
+    },
+    {
+      "list": [],
+      "out": []
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n0"
+        },
+        {
+          "createdAt": "",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n2"
+        }
+      ],
+      "out": [
+        "n2",
+        "n0",
+        "n1"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n2"
+        },
+        {
+          "createdAt": "2026-06-14T03:00:00Z",
+          "id": "n3"
+        }
+      ],
+      "out": [
+        "n2",
+        "n1",
+        "n3",
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n0",
+        "n1"
+      ]
+    },
+    {
+      "list": [],
+      "out": []
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-14T03:00:00Z",
+          "id": "n2"
+        },
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n3"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n4"
+        }
+      ],
+      "out": [
+        "n3",
+        "n0",
+        "n1",
+        "n4",
+        "n2"
+      ]
+    },
+    {
+      "list": [
+        {
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n1",
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n1",
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n2"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n3"
+        }
+      ],
+      "out": [
+        "n0",
+        "n1",
+        "n2",
+        "n3"
+      ]
+    },
+    {
+      "list": [],
+      "out": []
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-14T03:00:00Z",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n2"
+        }
+      ],
+      "out": [
+        "n0",
+        "n2",
+        "n1"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n1",
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n1"
+        },
+        {
+          "id": "n2"
+        },
+        {
+          "createdAt": "garbage",
+          "id": "n3"
+        },
+        {
+          "id": "n4"
+        }
+      ],
+      "out": [
+        "n1",
+        "n0",
+        "n2",
+        "n3",
+        "n4"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-14T03:00:00Z",
+          "id": "n1"
+        },
+        {
+          "id": "n2"
+        },
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n3"
+        }
+      ],
+      "out": [
+        "n0",
+        "n3",
+        "n1",
+        "n2"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "garbage",
+          "id": "n0"
+        },
+        {
+          "createdAt": "garbage",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n2"
+        }
+      ],
+      "out": [
+        "n2",
+        "n0",
+        "n1"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n2"
+        },
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n3"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n4"
+        }
+      ],
+      "out": [
+        "n3",
+        "n4",
+        "n1",
+        "n2",
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n0"
+        },
+        {
+          "createdAt": "",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n2"
+        }
+      ],
+      "out": [
+        "n0",
+        "n2",
+        "n1"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "garbage",
+          "id": "n0"
+        },
+        {
+          "createdAt": "",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n2"
+        },
+        {
+          "id": "n3"
+        }
+      ],
+      "out": [
+        "n2",
+        "n0",
+        "n1",
+        "n3"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n0"
+        },
+        {
+          "createdAt": "garbage",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-14T03:00:00Z",
+          "id": "n2"
+        },
+        {
+          "createdAt": "garbage",
+          "id": "n3"
+        },
+        {
+          "createdAt": "",
+          "id": "n4"
+        }
+      ],
+      "out": [
+        "n0",
+        "n2",
+        "n1",
+        "n3",
+        "n4"
+      ]
+    },
+    {
+      "list": [
+        {
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "garbage",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "id": "n0"
+        },
+        {
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n0",
+        "n1"
+      ]
+    },
+    {
+      "list": [],
+      "out": []
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-14T03:00:00Z",
+          "id": "n2"
+        },
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n3"
+        },
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n4"
+        }
+      ],
+      "out": [
+        "n0",
+        "n3",
+        "n1",
+        "n4",
+        "n2"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n0"
+        },
+        {
+          "createdAt": "",
+          "id": "n1"
+        },
+        {
+          "id": "n2"
+        },
+        {
+          "id": "n3"
+        }
+      ],
+      "out": [
+        "n0",
+        "n1",
+        "n2",
+        "n3"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "",
+          "id": "n0"
+        },
+        {
+          "createdAt": "",
+          "id": "n1"
+        }
+      ],
+      "out": [
+        "n0",
+        "n1"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "garbage",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "id": "n0"
+        },
+        {
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n2"
+        }
+      ],
+      "out": [
+        "n2",
+        "n0",
+        "n1"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T09:40:30.5+02:00",
+          "id": "n0"
+        }
+      ],
+      "out": [
+        "n0"
+      ]
+    },
+    {
+      "list": [
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n0"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n1"
+        },
+        {
+          "createdAt": "2026-06-15T09:41:00.000Z",
+          "id": "n2"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00+00:00",
+          "id": "n3"
+        },
+        {
+          "createdAt": "2026-06-15T08:00:00.123456+00:00",
+          "id": "n4"
+        }
+      ],
+      "out": [
+        "n2",
+        "n0",
+        "n4",
+        "n1",
+        "n3"
+      ]
+    }
+  ],
+  "relative": [
+    {
+      "out": {
+        "count": null,
+        "key": "common.time.justNow"
+      },
+      "seconds": -5
+    },
+    {
+      "out": {
+        "count": null,
+        "key": "common.time.justNow"
+      },
+      "seconds": 0
+    },
+    {
+      "out": {
+        "count": null,
+        "key": "common.time.justNow"
+      },
+      "seconds": 10
+    },
+    {
+      "out": {
+        "count": null,
+        "key": "common.time.justNow"
+      },
+      "seconds": 29.4
+    },
+    {
+      "out": {
+        "count": null,
+        "key": "common.time.justNow"
+      },
+      "seconds": 29.6
+    },
+    {
+      "out": {
+        "count": 30,
+        "key": "common.time.secondsAgo"
+      },
+      "seconds": 30
+    },
+    {
+      "out": {
+        "count": 30,
+        "key": "common.time.secondsAgo"
+      },
+      "seconds": 30.4
+    },
+    {
+      "out": {
+        "count": 45,
+        "key": "common.time.secondsAgo"
+      },
+      "seconds": 44.5
+    },
+    {
+      "out": {
+        "count": 59,
+        "key": "common.time.secondsAgo"
+      },
+      "seconds": 59.4
+    },
+    {
+      "out": {
+        "count": 60,
+        "key": "common.time.secondsAgo"
+      },
+      "seconds": 59.6
+    },
+    {
+      "out": {
+        "count": 1,
+        "key": "common.time.minutesAgo"
+      },
+      "seconds": 60
+    },
+    {
+      "out": {
+        "count": 1,
+        "key": "common.time.minutesAgo"
+      },
+      "seconds": 61
+    },
+    {
+      "out": {
+        "count": 59,
+        "key": "common.time.minutesAgo"
+      },
+      "seconds": 3599
+    },
+    {
+      "out": {
+        "count": 1,
+        "key": "common.time.hoursAgo"
+      },
+      "seconds": 3600
+    },
+    {
+      "out": {
+        "count": 2,
+        "key": "common.time.hoursAgo"
+      },
+      "seconds": 7200
+    },
+    {
+      "out": {
+        "count": 23,
+        "key": "common.time.hoursAgo"
+      },
+      "seconds": 86399
+    },
+    {
+      "out": {
+        "count": 1,
+        "key": "common.time.daysAgo"
+      },
+      "seconds": 86400
+    },
+    {
+      "out": {
+        "count": 2,
+        "key": "common.time.daysAgo"
+      },
+      "seconds": 172800.5
+    },
+    {
+      "out": {
+        "count": 115,
+        "key": "common.time.daysAgo"
+      },
+      "seconds": 10000000
+    }
+  ]
+}

@@ -37,4 +37,7 @@ public enum ISO8601 {
     public static func parse(_ s: String) -> Date? {
         withFraction.date(from: s) ?? plain.date(from: s)
     }
+
+    /// `2026-06-15T09:41:00Z` (UTC, whole seconds).
+    public static func string(_ d: Date) -> String { plain.string(from: d) }
 }

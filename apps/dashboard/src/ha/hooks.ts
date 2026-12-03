@@ -10,6 +10,7 @@ import { useConnectionStore } from '../stores/connectionStore';
 import { findMusicAssistant } from '@hapulse/core';
 import type { HassEntity, Room, MusicAssistantInfo } from '@hapulse/core';
 import type { StoreStatus } from '../stores/connectionStore';
+import { firstPersonName as firstPersonNameOf, linkedPersonName as linkedPersonNameOf, pickDisplayName } from '../components/home/greeting'; // [fork]
 
 /**
  * Get a single entity by ID.
@@ -156,30 +157,16 @@ export function useDisplayName(): string | undefined {
   const currentUser = useConnectionStore((s) => s.currentUser);
 
   // Select the linked person name and first-person name in a single entity-store pass
+  // [fork] the rules live in components/home/greeting.ts (the iOS app takes them over with golden cases)
   const linkedPersonName = useEntityStore(
-    useShallow((s) => {
-      if (!currentUser) return undefined;
-      for (const [id, entity] of Object.entries(s.entities)) {
-        if (id.startsWith('person.') && entity.attributes.user_id === currentUser.id) {
-          return (entity.attributes.friendly_name ?? id.split('.')[1]) as string;
-        }
-      }
-      return undefined;
-    })
+    useShallow((s) => (currentUser ? linkedPersonNameOf(Object.values(s.entities), currentUser.id) : undefined))
   );
 
   const firstPersonName = useEntityStore(
-    useShallow((s) => {
-      for (const [id, entity] of Object.entries(s.entities)) {
-        if (id.startsWith('person.')) {
-          return (entity.attributes.friendly_name ?? id.split('.')[1]) as string;
-        }
-      }
-      return undefined;
-    })
+    useShallow((s) => firstPersonNameOf(Object.values(s.entities)))
   );
 
-  return userName ?? linkedPersonName ?? currentUser?.name ?? firstPersonName;
+  return pickDisplayName(userName, linkedPersonName, currentUser?.name, firstPersonName);
 }
 
 // ---------------------------------------------------------------------------

@@ -59,6 +59,29 @@ public final class HomeSession {
         rooms = registries.map { Rooms.build($0, entities: entities) } ?? []
     }
 
+    // MARK: Home Assistant's notifications
+
+    /// Home Assistant's persistent notifications, newest first (`persistent_notification/subscribe`). The last list
+    /// stays while the connection is lost; the snapshot after the reconnect replaces it.
+    public private(set) var notifications: [HANotification] = []
+    private var notificationList = NotificationList()
+
+    /// Dismisses one notification. The list changes once Home Assistant reports it removed (like the web); a
+    /// failure shows its notice.
+    public func dismissNotification(_ id: String) {
+        send("persistent_notification", "dismiss", data: ["notification_id": .string(id)])
+    }
+
+    /// Dismisses all notifications (service `persistent_notification.dismiss_all`).
+    public func dismissAllNotifications() {
+        send("persistent_notification", "dismiss_all")
+    }
+
+    private func applyNotifications(_ ev: JSONValue) {
+        guard notificationList.apply(ev) else { return }
+        notifications = NotificationOrder.newestFirst(notificationList.all)
+    }
+
     // MARK: notices and service calls
 
     /// The notices to show (failed service calls), oldest first.
@@ -120,6 +143,7 @@ public final class HomeSession {
         case global(JSONValue?)
         case user(JSONValue?)
         case snapshot(JSONValue?)
+        case notifications(JSONValue)
     }
     private let inbox: AsyncStream<Incoming>
     private let inboxIn: AsyncStream<Incoming>.Continuation
@@ -216,6 +240,7 @@ public final class HomeSession {
             (["type": "frontend/subscribe_system_data", "key": .string(Self.globalKey)], { ev in inbox.yield(.global(ev["value"])) }),
             (["type": "frontend/subscribe_user_data", "key": .string(Self.userKey)], { ev in inbox.yield(.user(ev["value"])) }),
             (["type": "frontend/subscribe_user_data", "key": .string(Self.snapshotKey)], { ev in inbox.yield(.snapshot(ev["value"])) }),
+            (["type": "persistent_notification/subscribe"], { ev in inbox.yield(.notifications(ev)) }),
         ]
         // each on its own: one refused subscription must not keep the others from being registered
         for (message, handler) in subscriptions {
@@ -228,6 +253,7 @@ public final class HomeSession {
     private func receive(_ item: Incoming) {
         switch item {
         case .entities(let ev): applyEntities(ev)
+        case .notifications(let ev): applyNotifications(ev)
         case .global(let v):
             // an unreadable document (a newer format) is not "no management": nothing is written then
             if v == nil || v == .null || SettingsRules.isValidGlobalDoc(v) { known.insert(Self.globalKey) } else { known.remove(Self.globalKey) }
