@@ -1,7 +1,9 @@
 # [fork] /etc/nginx/snippets/hapulse-assistant.conf (optional): leitet den Chat des Haus-Assistenten an dessen Dienst
 # weiter (apps/assistant). Ohne diese Datei gibt es keinen Chat, die Seite läuft unverändert.
 # 192.0.2.15 = Adresse des Assistenten-Containers (Platzhalter). Der Dienst nimmt nur Anfragen von diesem Container an.
-location /assistant/ {
+# Nur /assistant/api/: die Seite /assistant gehört der SPA. Mit `location /assistant/` leitet nginx /assistant per 301 auf
+# /assistant/ um (und von dort an den Dienst, 404) — Neuladen oder Lesezeichen der Seite brächen.
+location /assistant/api/ {
     proxy_pass http://192.0.2.15:8787;
     proxy_http_version 1.1;
     proxy_set_header Connection "";

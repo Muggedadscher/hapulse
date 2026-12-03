@@ -1,4 +1,4 @@
-// HTTP interface of the chat for HAPulse (stage 2). nginx in the HAPulse container forwards `/assistant/` here; only
+// HTTP interface of the chat for HAPulse (stage 2). nginx in the HAPulse container forwards `/assistant/api/` here; only
 // its address may connect. Every request carries the Home Assistant access token of the person who is signed in to
 // HAPulse (`Authorization: Bearer …`); Home Assistant itself says who that is.
 //
