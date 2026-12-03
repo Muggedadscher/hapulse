@@ -1,0 +1,258 @@
+import SwiftUI
+import HAPulseKit
+import HAPulseUI
+
+// The parts of the frame around the pages (web Glas: components/glas/AvatarMenu.tsx, NotificationsSheet.tsx,
+// app/glas/GlasNavGroups.tsx with PulseLogo, MoreValue.tsx's foot, components/home/GreetingBlock.tsx).
+
+extension View {
+    /// The avatar with its menu at the top right of a page (web: fixed on the phone, in the header row on the
+    /// desktop; the app shows it on iPhone and iPad alike).
+    func hpPageToolbar() -> some View {
+        toolbar {
+            ToolbarItem(placement: .topBarTrailing) { AvatarMenuButton() }
+        }
+    }
+}
+
+/// The signed-in user's avatar with the menu "Benachrichtigungen", "Einstellungen" (web `AvatarMenu`); a dot while
+/// Home Assistant holds notifications. "Bearbeiten" follows with the edit stage, the host's account menu exists only
+/// in the web's SaaS build.
+struct AvatarMenuButton: View {
+    @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var app
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    var body: some View {
+        let l = model.localizer
+        let count = session.notifications.count
+        let avatar = session.user.map { UserAvatar.make(user: $0, entities: session.entities.entities, base: app.address) }
+        let account = avatar.map { l.t("glas.avatar.account", ["name": .text($0.name)]) } ?? l.t("glas.avatar.accountNoName")
+        let label = count > 0
+            ? l.t("glas.avatar.labelUnread", ["account": .text(account), "count": .number(Double(count))])
+            : l.t("glas.avatar.label", ["account": .text(account)])
+        Menu {
+            Button {
+                nav.notificationsOpen = true
+            } label: {
+                Label {
+                    Text(count > 0 ? l.t("glas.avatar.notificationsCount", ["count": .number(Double(count))]) : l.t("glas.avatar.notifications"))
+                } icon: { HPIconImage.image("lucide.bell") }
+            }
+            .accessibilityIdentifier("hp.avatar.notifications")
+            Button {
+                nav.detailID = nil
+                nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)
+            } label: {
+                Label { Text(l.t("nav.settings")) } icon: { HPIconImage.image("lucide.settings") }
+            }
+            .accessibilityIdentifier("hp.avatar.settings")
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                if let avatar {
+                    HPAvatar(initial: avatar.initial, picture: avatar.picture, size: 34)
+                } else {
+                    HPIcon("lucide.user-round", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label))
+                        .frame(width: 34, height: 34)
+                }
+                if count > 0 {
+                    // web `g-avatar__dot`: 11, badge red, a ring in the page colour
+                    Circle().fill(.glas(.badge))
+                        .frame(width: 11, height: 11)
+                        .overlay(Circle().stroke(.glas(.bg), lineWidth: 2))
+                        .offset(x: 2, y: -2)
+                }
+            }
+        }
+        .accessibilityLabel(label)
+        .accessibilityIdentifier("hp.avatar")
+    }
+}
+
+/// Home Assistant's notifications as a sheet (web `NotificationsSheet` in Glas): "N ungelesen" (Home Assistant has no
+/// read state: a notification counts until it is dismissed), "N Benachrichtigungen" with "Alle verwerfen", the rows
+/// newest first with title, text and time, × per row; a row swipes to the left to "Verwerfen". Better than the web:
+/// the text's Markdown (Home Assistant writes links and bold) is shown formatted, links to Home Assistant's own pages
+/// open there.
+struct NotificationsSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var app
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+
+    var body: some View {
+        let l = model.localizer
+        let rows = session.notifications
+        let count = rows.count
+        ScrollView {
+            VStack(spacing: 0) {
+                HPDetailHeader(icon: "lucide.bell", title: l.t("notifications.title"),
+                               subtitle: count > 0 ? l.t("glas.notifications.unread", ["count": .number(Double(count))]) : l.t("glas.notifications.none"),
+                               tone: nil, closeLabel: l.t("common.close")) { nav.notificationsOpen = false }
+                    .accessibilityIdentifier("hp.scene.notifications")
+                Group {
+                    if count == 0 {
+                        ChipWindowEmpty(icon: "lucide.bell-off", title: l.t("notifications.empty"), text: l.t("glas.notifications.emptyHint"))
+                    } else {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 8) {
+                                Text(l.t("glas.notifications.count", ["count": .number(Double(count))]))
+                                    .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
+                                Spacer(minLength: 8)
+                                Button(l.t("glas.notifications.dismissAll")) { session.dismissAllNotifications() }
+                                    .hpText(.subhead, weight: .semibold)
+                                    .foregroundStyle(.accentPart(.accentInk))
+                                    .frame(minHeight: 44)
+                                    .accessibilityIdentifier("hp.notifications.dismissAll")
+                            }
+                            .padding(.horizontal, 4)
+                            // the times move on by themselves ("vor 3min" → "vor 4min")
+                            TimelineView(.everyMinute) { context in
+                                HPListGroup {
+                                    ForEach(rows) { n in
+                                        HPSwipeRow(actionTitle: l.t("glas.swipe.dismiss"), tone: .delete, width: 104, children: .contain,
+                                                   onAction: { session.dismissNotification(n.id) }) {
+                                            NotificationRow(notification: n, base: app.isDemo ? nil : app.address, now: max(context.date, .now))
+                                        }
+                                    }
+                                }
+                            }
+                            Text(l.t("glas.swipe.hint")).hpText(.footnote).foregroundStyle(.glas(.label2))
+                                .padding(.horizontal, 4)
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+            }
+        }
+        .background(.glas(.card))
+        .presentationDetents([.medium, .large])
+        .hpSheetSurface()
+        .hpFeedback() // the sheet covers its window: a failed dismiss shows here
+    }
+}
+
+/// One notification: title, text, time, and × (the swipe's twin for keyboards and VoiceOver).
+private struct NotificationRow: View {
+    let notification: HANotification
+    let base: URL?
+    let now: Date
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        let l = model.localizer
+        let n = notification
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(n.title).hpText(.headline).foregroundStyle(.glas(.label))
+                if !n.message.isEmpty {
+                    Text(Self.markdown(n.message, base: base)).hpText(.subhead).foregroundStyle(.glas(.label2))
+                        .tint(AccentStyle(.accentInk))
+                }
+                if let time = NotificationOrder.relativeText(l, createdAt: n.createdAt, now: now) {
+                    Text(time).hpText(.footnote).foregroundStyle(.glas(.label3))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                session.dismissNotification(n.id)
+            } label: {
+                HPIcon("lucide.x", size: 16, strokeWidth: 2.5).foregroundStyle(.glas(.label2))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(l.t("glas.notifications.dismissOne", ["title": .text(n.title)]))
+        }
+        .padding(.leading, 16)
+        .padding(.vertical, 8)
+    }
+
+    /// Inline Markdown as Home Assistant writes it; a link to one of its own pages (`/config/updates`) is resolved
+    /// against its address, without one (demo) it stays plain text. Unreadable Markdown stays the raw text.
+    static func markdown(_ text: String, base: URL?) -> AttributedString {
+        guard var s = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) else {
+            return AttributedString(text)
+        }
+        for run in s.runs {
+            guard let url = run.link else { continue }
+            if url.scheme == nil {
+                s[run.range].link = base.flatMap { URL(string: url.relativeString, relativeTo: $0)?.absoluteURL }
+            } else if !["http", "https"].contains(url.scheme?.lowercased() ?? "") {
+                s[run.range].link = nil
+            }
+        }
+        return s
+    }
+}
+
+/// The overview's greeting (web `GreetingBlock`): "Guten Morgen, Alice 👋" and "Das passiert gerade in deinem
+/// Zuhause." as the page's own large title; the weather line follows with the weather stage.
+struct GreetingHeader: View {
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).hpText(.greetingPhone).foregroundStyle(.glas(.label))
+                .accessibilityAddTraits(.isHeader)
+            Text(subtitle).hpText(.subhead).foregroundStyle(.glas(.label2))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("hp.greeting")
+    }
+}
+
+/// The app's mark at the top of the iPad sidebar (web `PulseLogo` with the wordmark): the chosen symbol (unless hidden)
+/// and the app's name.
+struct AppMark: View {
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        let s = session.settings
+        HStack(spacing: 8) {
+            if !s.appIconHidden {
+                HPLogo(size: 32, symbol: AppBrand.lucide(AppBrand.iconId(s.appIcon, hidden: false)))
+            }
+            Text(AppBrand.name(s.appName))
+                .font(.system(size: 20, weight: .bold))
+                .tracking(0.2)
+                .foregroundStyle(.glas(.label))
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("hp.appmark")
+    }
+}
+
+/// Below the "More" list: "Version 0.1.0 · F85" (web `GlasMoreFoot`). The version is the app's; the fork number is
+/// the web state the app was last compared with (`HPWebFork`, set in project.yml with every comparison).
+struct MoreFoot: View {
+    @Environment(AppModel.self) private var model
+
+    static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = (info?["CFBundleShortVersionString"] as? String) ?? "–"
+        guard let fork = (info?["HPWebFork"] as? String).flatMap(Int.init) else { return version }
+        return "\(version) · F\(fork)"
+    }
+
+    var body: some View {
+        Text(model.localizer.t("settings.about.version", ["version": .text(Self.versionText)]))
+            .hpText(.footnote)
+            .foregroundStyle(.glas(.label2))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 14)
+            .accessibilityIdentifier("hp.more.foot")
+    }
+}

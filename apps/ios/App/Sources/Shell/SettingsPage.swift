@@ -13,6 +13,7 @@ struct SettingsPage: View {
         @Bindable var model = model
         let l = model.localizer
         PageScroll {
+            PageChips()
             VStack(alignment: .leading, spacing: 8) {
                 Text(l.t("settings.appearance.mode.label")).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
                     .padding(.horizontal, 16)

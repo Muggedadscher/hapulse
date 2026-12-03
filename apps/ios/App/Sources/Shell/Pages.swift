@@ -5,7 +5,15 @@ import HAPulseUI
 /// A scrolling page on `bg`, at most 720 wide (readable on the iPad), 16 inside.
 struct PageScroll<Content: View>: View {
     let content: Content
-    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    /// Told whether the page is scrolled further than `scrolledAfter` points (the overview's title).
+    let onScrolled: ((Bool) -> Void)?
+    let scrolledAfter: CGFloat
+
+    init(scrolledAfter: CGFloat = 0, onScrolled: ((Bool) -> Void)? = nil, @ViewBuilder content: () -> Content) {
+        self.content = content()
+        self.onScrolled = onScrolled
+        self.scrolledAfter = scrolledAfter
+    }
 
     var body: some View {
         ScrollView {
@@ -15,7 +23,21 @@ struct PageScroll<Content: View>: View {
                 .frame(maxWidth: 720)
                 .frame(maxWidth: .infinity)
         }
+        .onScrollGeometryChange(for: Bool.self) { g in
+            g.contentOffset.y + g.contentInsets.top > scrolledAfter
+        } action: { _, scrolled in
+            onScrolled?(scrolled)
+        }
         .background(.glas(.bg))
+    }
+}
+
+/// The summary chips at the top of a page once the entities are in (web: on every page, K27).
+struct PageChips: View {
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        if session.loaded { SummaryChipsRow() }
     }
 }
 
@@ -27,9 +49,19 @@ struct OverviewPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// The greeting has scrolled under the bar: the bar shows "Übersicht" (web: the scroll edge's small title, K21).
+    @State private var scrolled = false
 
     var body: some View {
-        PageScroll {
+        let l = model.localizer
+        PageScroll(scrolledAfter: 56, onScrolled: { scrolled = $0 }) {
+            // the greeting follows the hour
+            TimelineView(.everyMinute) { context in
+                let hour = Calendar.current.component(.hour, from: max(context.date, Date.now))
+                let name = Greeting.displayName(userName: session.settings.userName, user: session.user,
+                                                entities: session.entities.entities)
+                GreetingHeader(title: Greeting.title(l, hour: hour, name: name), subtitle: l.t("home.greeting.subtitle"))
+            }
             if session.loaded {
                 SummaryChipsRow()
                     .accessibilityIdentifier("hp.scene.shell")
@@ -66,6 +98,9 @@ struct OverviewPage: View {
                 LoadingCard()
             }
         }
+        // the page's own title is the greeting; the bar names the page once it has scrolled away
+        .navigationTitle(scrolled ? l.t("nav.overview") : "")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -120,6 +155,7 @@ struct PlaceholderPage: View {
 
     var body: some View {
         PageScroll {
+            PageChips()
             HPCard {
                 HPIcon(page.icon, size: 44, strokeWidth: 1.5)
                     .foregroundStyle(.glas(.label3))
