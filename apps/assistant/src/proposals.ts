@@ -10,12 +10,14 @@ import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   BLOCKED_COVER_CLASSES,
-  BLOCKED_SCENE_DOMAINS,
-  blockedActions,
+  NEVER_DOMAINS,
+  TRIGGER_DOMAINS,
   checkChange,
-  coverTargets,
   describeChange,
+  entityIdsIn,
+  scanConfig,
   type ChangeSpec,
+  type ConfigScan,
   type WriteTool,
 } from './changes.js';
 import type { HaTools } from './haTools.js';
@@ -66,6 +68,8 @@ export const PROPOSAL_TTL_MS = 30 * 60_000;
 export const KEEP_DECIDED_MS = 30 * 60_000;
 /** Open proposals of one person at the same time. */
 export const MAX_OPEN_PER_USER = 5;
+/** How many levels of scripts, scenes and automations the check follows. */
+export const MAX_REACH_DEPTH = 3;
 
 const HIDDEN_ARGS = new Set(['BestPracticeKey', 'MandatoryBPS', 'wait', 'verbose', 'result_fields', 'result_attribute_keys']);
 
@@ -110,6 +114,8 @@ export class ChangeDesk {
   private readonly proposals = new Map<string, Proposal>();
   /** Decisions per conversation the model has not heard of yet. */
   private readonly news = new Map<string, string[]>();
+  /** Proposals per person whose check is still running. */
+  private readonly checking = new Map<string, number>();
 
   constructor(
     private readonly tools: HaTools,
@@ -128,8 +134,18 @@ export class ChangeDesk {
     const check = checkChange(args.tool, args.input);
     if (!check.ok) return check;
     const open = [...this.proposals.values()].filter((p) => p.userId === args.userId && p.status === 'pending');
-    if (open.length >= MAX_OPEN_PER_USER) return { ok: false, reason: 'Es liegen schon zu viele offene Vorschläge vor. Erst freigeben oder verwerfen.' };
-    const snap = await this.snapshot(check.spec, args.input);
+    // proposals still being checked count too: parallel tool calls of one answer must not pass the limit together
+    const checking = this.checking.get(args.userId) ?? 0;
+    if (open.length + checking >= MAX_OPEN_PER_USER) return { ok: false, reason: 'Es liegen schon zu viele offene Vorschläge vor. Erst freigeben oder verwerfen.' };
+    this.checking.set(args.userId, checking + 1);
+    let snap: Snapshot;
+    try {
+      snap = await this.snapshot(check.spec, args.input);
+    } finally {
+      const n = (this.checking.get(args.userId) ?? 1) - 1;
+      if (n > 0) this.checking.set(args.userId, n);
+      else this.checking.delete(args.userId);
+    }
     if (snap.refuse) return { ok: false, reason: snap.refuse };
     const t = this.now();
     const proposal: Proposal = {
@@ -182,7 +198,8 @@ export class ChangeDesk {
     try {
       const snap = await this.snapshot(p.spec, p.input);
       if (snap.refuse) return await this.fail(p, snap.refuse);
-      if (p.beforeHash !== null && snap.hash !== p.beforeHash) {
+      const isConfig = (p.spec.kind === 'automation' || p.spec.kind === 'script') && p.spec.mode === 'config';
+      if ((p.beforeHash !== null && snap.hash !== p.beforeHash) || (isConfig && (p.before === null) !== (snap.before === null))) {
         return await this.fail(p, 'Das hat sich seit dem Vorschlag geändert. Bitte neu fragen, damit der Vorschlag den neuen Stand kennt.');
       }
       await this.backup(p, snap.before);
@@ -238,10 +255,12 @@ export class ChangeDesk {
   }
 
   /**
-   * Reads what the change would touch, and refuses changes that reach a lock, an alarm panel or a gate indirectly: a
-   * script, automation or scene that would run one, and a new config that moves a garage door.
+   * Reads what the change would touch, and refuses changes that reach a lock, an alarm panel, a gate or the system
+   * indirectly (`reach`): through a script, automation or scene it runs or switches on, through automations that react
+   * to a switch or helper it changes, or through a new config that does one of these.
    */
   private async snapshot(spec: ChangeSpec, input: Record<string, unknown>): Promise<Snapshot> {
+    const refuse = (why: string): Snapshot => ({ before: null, hash: null, refuse: why });
     switch (spec.kind) {
       case 'service': {
         const snap = await this.states(spec.entities, spec.domain === 'cover');
@@ -250,53 +269,123 @@ export class ChangeDesk {
           (spec.domain === 'script' && spec.service === 'turn_on') ||
           (spec.domain === 'automation' && (spec.service === 'turn_on' || spec.service === 'trigger')) ||
           spec.domain === 'scene';
-        if (runs) {
-          for (const e of spec.entities) {
-            const bad = await this.inspect(spec.domain as 'script' | 'automation' | 'scene', e);
-            if (bad) return { before: null, hash: null, refuse: bad };
-          }
-        }
-        return snap;
+        const bad = await this.reach({ problems: [], covers: [], refs: runs ? spec.entities : [], targets: spec.entities });
+        return bad ? refuse(bad) : snap;
       }
       case 'automation': {
         if (spec.mode === 'switch') {
           const snap = await this.states([spec.target!], false);
           if (snap.refuse) return snap;
-          if (input.enabled === true || input.run_actions === true) {
-            const bad = await this.inspect('automation', spec.target!);
-            if (bad) return { before: null, hash: null, refuse: bad };
-          }
-          return snap;
+          const on = input.enabled === true || input.run_actions === true;
+          const bad = on ? await this.reach({ problems: [], covers: [], refs: [spec.target!], targets: [] }) : null;
+          return bad ? refuse(bad) : snap;
         }
-        const bad = await this.coversOf(input.config);
-        if (bad) return { before: null, hash: null, refuse: bad };
+        const bad = await this.reach(scanConfig(input.config));
+        if (bad) return refuse(bad);
         // config['id'] without entity_id also addresses an existing automation
         const target = spec.target ?? (isObject(input.config) && typeof input.config.id === 'string' ? input.config.id : null);
         if (!target) return { before: null, hash: null };
         return this.config('ha_config_get_automation', { entity_id: target });
       }
-      case 'script':
+      case 'script': {
         if (spec.mode === 'run') {
           const entity = spec.target.startsWith('script.') ? spec.target : `script.${spec.target}`;
           const snap = await this.states([entity], false);
           if (snap.refuse || input.run !== 'start') return snap;
-          const bad = await this.inspect('script', entity);
-          return bad ? { before: null, hash: null, refuse: bad } : snap;
-        } else {
-          const bad = await this.coversOf(input.config);
-          if (bad) return { before: null, hash: null, refuse: bad };
+          const bad = await this.reach({ problems: [], covers: [], refs: [entity], targets: [] });
+          return bad ? refuse(bad) : snap;
         }
+        const bad = await this.reach(scanConfig(input.config));
+        if (bad) return refuse(bad);
         return this.config('ha_config_get_script', { script_id: spec.target });
+      }
       case 'helper': {
         if (!spec.target) return { before: null, hash: null };
         const out = await this.tools.call('ha_config_list_helpers', { helper_type: spec.helperType, limit: 500 });
-        if (!out.ok) return { before: null, hash: null, refuse: `Der jetzige Stand ließ sich nicht lesen: ${out.error}` };
+        if (!out.ok) return refuse(`Der jetzige Stand ließ sich nicht lesen: ${out.error}`);
         const list = findList(out.data);
         const hit = list.find((h) => h.id === spec.target || h.entity_id === spec.target);
-        if (!hit) return { before: null, hash: null, refuse: `Den Helfer „${spec.target}“ gibt es nicht.` };
+        if (!hit) return refuse(`Den Helfer „${spec.target}“ gibt es nicht.`);
         return { before: hit, hash: null };
       }
     }
+  }
+
+  /**
+   * Follows what a change sets in motion, up to `MAX_REACH_DEPTH` levels: covers (garage doors), scripts, scenes and
+   * automations it runs, and automations that mention a switch or helper it changes. Returns a reason or null.
+   */
+  private async reach(scan: ConfigScan, depth = 0, seen: Set<string> = new Set()): Promise<string | null> {
+    if (scan.problems.length) return `Nicht erlaubt: ${scan.problems.join(', ')}. Das geht nur direkt in Home Assistant.`;
+    if (scan.covers.length) {
+      const bad = (await this.states(scan.covers, true)).refuse;
+      if (bad) return bad;
+    }
+    const next = [...scan.refs];
+    for (const e of scan.targets.filter((t) => TRIGGER_DOMAINS.includes(t.split('.')[0]!))) {
+      if (seen.has(`?${e}`)) continue;
+      seen.add(`?${e}`);
+      const found = await this.automationsMentioning(e);
+      if (typeof found === 'string') return found;
+      next.push(...found);
+    }
+    for (const ref of next) {
+      if (seen.has(ref)) continue;
+      seen.add(ref);
+      if (depth >= MAX_REACH_DEPTH) return `„${ref}“ ist zu tief verschachtelt, um es zu prüfen. Das geht nur direkt in Home Assistant.`;
+      const inner = await this.stored(ref);
+      if (typeof inner === 'string') return inner;
+      const bad = await this.reach(inner, depth + 1, seen);
+      if (bad) return bad.includes(ref) ? bad : `Über „${ref}“: ${bad}`;
+    }
+    return null;
+  }
+
+  /** Automations whose config mentions an entity (ha-mcp search); a reason when the search is incomplete. */
+  private async automationsMentioning(entity: string): Promise<string[] | string> {
+    const out = await this.tools.call('ha_search', { query: entity, limit: 50, fields: ['automations', 'config_has_more', 'partial'] });
+    const d = isObject(out.data) ? out.data : null;
+    if (!out.ok || !d || !Array.isArray(d.automations) || d.partial === true || d.config_has_more === true) {
+      return `Welche Automationen auf „${entity}“ reagieren, ließ sich nicht vollständig prüfen. Das geht nur direkt in Home Assistant.`;
+    }
+    return d.automations.filter(isObject).map((a) => a.entity_id).filter((x): x is string => typeof x === 'string');
+  }
+
+  /** What a stored script, automation or scene does, read through ha-mcp; a reason when it cannot be read. */
+  private async stored(entity: string): Promise<ConfigScan | string> {
+    const kind = entity.split('.')[0];
+    const out =
+      kind === 'script'
+        ? await this.tools.call('ha_config_get_script', { script_id: entity })
+        : kind === 'automation'
+          ? await this.tools.call('ha_config_get_automation', { entity_id: entity })
+          : kind === 'scene'
+            ? await this.tools.call('ha_config_get_scene', { scene_id: entity })
+            : null;
+    const d = out?.ok && isObject(out.data) ? out.data : null;
+    const config = d && isObject(d.config) ? d.config : null;
+    if (!config) return `Was „${entity}“ tut, ließ sich nicht prüfen. Deshalb geht das nur direkt in Home Assistant.`;
+    const scan: ConfigScan = { problems: [], covers: [], refs: [], targets: [] };
+    const note = (list: string[]) => {
+      for (const e of list) {
+        const dom = e.split('.')[0]!;
+        if (NEVER_DOMAINS.includes(dom)) scan.problems.push(`${entity} schaltet ${e}`);
+        else if (dom === 'cover') scan.covers.push(e);
+        else if (['script', 'scene', 'automation'].includes(dom) && e !== entity) scan.refs.push(e);
+        scan.targets.push(e);
+      }
+    };
+    if (kind === 'scene') {
+      note(isObject(config.entities) ? Object.keys(config.entities) : []);
+      return scan;
+    }
+    if (isObject(config.use_blueprint)) {
+      // what a blueprint does is not in the config; its inputs and Home Assistant's references name what it touches
+      const refs = isObject(d!.references) && Array.isArray(d!.references.entities) ? d!.references.entities.filter((x): x is string => typeof x === 'string') : [];
+      note([...new Set([...entityIdsIn(config.use_blueprint.input), ...refs])]);
+      return scan;
+    }
+    return scanConfig(config, 'reach');
   }
 
   private async states(entities: string[], coverCheck: boolean): Promise<Snapshot> {
@@ -304,6 +393,7 @@ export class ChangeDesk {
     const states = isObject(out.data) && isObject(out.data.data) && isObject(out.data.data.states) ? out.data.data.states : null;
     if (!states) return { before: null, hash: null, refuse: `Der jetzige Zustand ließ sich nicht lesen${out.error ? `: ${out.error}` : '.'}` };
     const before: Record<string, unknown> = {};
+    const members: string[] = [];
     for (const e of entities) {
       const s = states[e];
       if (!isObject(s)) return { before: null, hash: null, refuse: `Die Entität „${e}“ gibt es nicht.` };
@@ -311,55 +401,32 @@ export class ChangeDesk {
       if (coverCheck && BLOCKED_COVER_CLASSES.includes(String(attrs.device_class))) {
         return { before: null, hash: null, refuse: `„${e}“ ist ein Garagentor oder Tor. Tore bleiben im Familien-Chat gesperrt.` };
       }
+      // a cover group: its members count
+      if (coverCheck && Array.isArray(attrs.entity_id)) {
+        for (const m of attrs.entity_id) if (typeof m === 'string' && m.startsWith('cover.') && !entities.includes(m)) members.push(m);
+      }
       before[e] = { state: s.state, attributes: attrs };
+    }
+    if (members.length) {
+      const inner = await this.states([...new Set(members)], true);
+      if (inner.refuse) return { before: null, hash: null, refuse: inner.refuse };
     }
     return { before, hash: null };
   }
 
   /**
-   * Reads the stored config of a script, automation or scene that the change would run or switch on, and returns a
-   * reason when it reaches something the chat may not touch. A config that cannot be read is refused too: the card
-   * would promise something nobody checked.
+   * Config of an automation or script. Only ha-mcp's "not found" makes it new (null); any other failure refuses,
+   * since the backup and the change check need the stored state.
    */
-  private async inspect(kind: 'script' | 'automation' | 'scene', entity: string): Promise<string | null> {
-    const call =
-      kind === 'script'
-        ? this.tools.call('ha_config_get_script', { script_id: entity })
-        : kind === 'automation'
-          ? this.tools.call('ha_config_get_automation', { entity_id: entity })
-          : this.tools.call('ha_config_get_scene', { scene_id: entity });
-    const out = await call;
-    const config = out.ok && isObject(out.data) ? out.data.config : undefined;
-    if (!isObject(config)) return `Was „${entity}“ tut, ließ sich nicht prüfen. Deshalb geht das nur direkt in Home Assistant.`;
-    if (kind === 'scene') {
-      const entities = isObject(config.entities) ? Object.keys(config.entities) : [];
-      const locked = entities.filter((e) => BLOCKED_SCENE_DOMAINS.includes(e.split('.')[0]!));
-      if (locked.length) return `„${entity}“ schaltet ${locked.join(', ')}. Das bleibt im Familien-Chat gesperrt.`;
-      const covers = entities.filter((e) => e.startsWith('cover.'));
-      return covers.length ? ((await this.states(covers, true)).refuse ?? null) : null;
-    }
-    const bad = blockedActions(config);
-    if (bad.length) return `„${entity}“ enthält gesperrte Aktionen (${bad.join(', ')}). Das geht nur direkt in Home Assistant.`;
-    return this.coversOf(config);
-  }
-
-  /** Refuses a config that would move a garage door or gate (checked against the live device class). */
-  private async coversOf(config: unknown): Promise<string | null> {
-    const covers = coverTargets(config);
-    if (!covers.length) return null;
-    return (await this.states(covers, true)).refuse ?? null;
-  }
-
-  /** Config of an automation or script; a missing one is new (null). */
   private async config(tool: string, args: Record<string, unknown>): Promise<Snapshot> {
     const out = await this.tools.call(tool, args);
     if (!out.ok) {
-      // ha-mcp answered (not found): a new one; no answer at all: refuse, the backup would be missing
-      if (out.data === null || out.data === undefined) return { before: null, hash: null, refuse: `Der jetzige Stand ließ sich nicht lesen: ${out.error}` };
-      return { before: null, hash: null };
+      if (notFound(out.data)) return { before: null, hash: null };
+      return { before: null, hash: null, refuse: `Der jetzige Stand ließ sich nicht lesen: ${out.error ?? 'keine Antwort'}` };
     }
     const d = isObject(out.data) ? out.data : {};
-    return { before: d.config ?? null, hash: typeof d.config_hash === 'string' ? d.config_hash : null };
+    if (!isObject(d.config)) return { before: null, hash: null, refuse: 'Der jetzige Stand ließ sich nicht lesen.' };
+    return { before: d.config, hash: typeof d.config_hash === 'string' ? d.config_hash : null };
   }
 
   private async backup(p: Proposal, before: unknown): Promise<void> {
@@ -401,6 +468,14 @@ export class ChangeDesk {
       this.log(`change log failed: ${(e as Error)?.message ?? e}`);
     }
   }
+}
+
+/** ha-mcp's answer for a script or automation that does not exist. */
+function notFound(data: unknown): boolean {
+  if (!isObject(data)) return false;
+  const err = data.error;
+  const code = isObject(err) ? err.code : data.error_code;
+  return code === 'RESOURCE_NOT_FOUND' || code === 'CONFIG_NOT_FOUND' || code === 'ENTITY_NOT_FOUND';
 }
 
 function findList(data: unknown): Record<string, unknown>[] {

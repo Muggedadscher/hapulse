@@ -60,29 +60,6 @@ export const SERVICES: Readonly<Record<string, readonly string[]>> = {
 /** Device classes of `cover` that stay out of the chat (like locks): checked against the live state. */
 export const BLOCKED_COVER_CLASSES = ['garage', 'gate'];
 
-/**
- * Actions an automation or script written through the chat may not contain. Locks, alarm panels and the system stay
- * with Jannick, also when they would run later from an automation.
- */
-const BLOCKED_ACTION_DOMAINS = [
-  'lock',
-  'alarm_control_panel',
-  'homeassistant',
-  'hassio',
-  'backup',
-  'update',
-  'recorder',
-  'logger',
-  'system_log',
-  'shell_command',
-  'rest_command',
-  'python_script',
-  'pyscript',
-  'mqtt',
-  'zha',
-  'zwave_js',
-];
-
 /** Simple helper types (one form, no config flow). */
 export const HELPER_TYPES = [
   'input_boolean',
@@ -117,8 +94,9 @@ const HARMLESS = ['wait', 'BestPracticeKey', 'MandatoryBPS', 'category'];
 const set = (v: unknown): boolean => v !== undefined && v !== null && v !== false && v !== '';
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** Unknown arguments with any value but null (a `false` would still go to ha-mcp with the approved call). */
 function unknownKeys(input: Record<string, unknown>, allowed: string[]): string[] {
-  return Object.keys(input).filter((k) => !allowed.includes(k) && !HARMLESS.includes(k) && set(input[k]));
+  return Object.keys(input).filter((k) => !allowed.includes(k) && !HARMLESS.includes(k) && input[k] !== null && input[k] !== undefined);
 }
 
 const no = (reason: string): CheckResult => ({ ok: false, reason });
@@ -222,69 +200,160 @@ function checkHelper(input: Record<string, unknown>): CheckResult {
   return { ok: true, spec: { kind: 'helper', helperType: type, target } };
 }
 
-/** Checks an automation or script config. Returns a reason or null. */
-export function checkConfig(config: unknown): string | null {
-  if (!isObject(config)) return '„config“ muss ein Objekt sein.';
-  if (JSON.stringify(config).length > MAX_CONFIG_CHARS) return 'Die Konfiguration ist für eine Freigabe im Chat zu groß.';
-  const bad = blockedActions(config);
-  if (bad.length) return `Gesperrte Aktionen in der Konfiguration: ${bad.join(', ')}.`;
-  return null;
+/** Domains a scene may not set, and entities a blueprint may not name: the chat cannot unlock or disarm. */
+export const NEVER_DOMAINS = ['lock', 'alarm_control_panel'];
+
+/** Domains whose entities typically trigger automations; changing them is checked against those automations. */
+export const TRIGGER_DOMAINS = ['switch', 'input_boolean', 'input_button', 'input_select', 'input_number', 'input_datetime', 'input_text', 'counter', 'timer', 'select', 'number'];
+
+/** What a config does, as far as the service can tell from its text. */
+export interface ConfigScan {
+  /** Reasons the config may not be written or run. */
+  problems: string[];
+  /** Covers its actions move (to check for garage doors against the live state). */
+  covers: string[];
+  /** Scripts, scenes and automations it runs or switches on (to check in turn). */
+  refs: string[];
+  /** All entities its actions target (literal ids). */
+  targets: string[];
 }
 
 /**
- * Actions (`action:` or the older `service:`) a config may not run: blocked domains, and action names built from a
- * template, which the card could not show.
+ * `strict`: a config the model wrote. Allow-list: every action is one of `SERVICES` with literal `entity_id` targets
+ * of its own domain. `reach`: a config that is already stored in Home Assistant and would now run (script started,
+ * automation switched on or triggered, scene). Anything may stay in it except what reaches locks, the alarm, garage
+ * doors or the system, or what the service cannot follow.
  */
-export function blockedActions(node: unknown, out: string[] = []): string[] {
-  if (Array.isArray(node)) {
-    for (const v of node) blockedActions(v, out);
-  } else if (isObject(node)) {
-    for (const [k, v] of Object.entries(node)) {
-      if ((k === 'action' || k === 'service') && typeof v === 'string') {
-        const name = v.trim();
-        if (name.includes('{{') || name.includes('{%')) out.push(`${name} (Vorlage)`);
-        else if (BLOCKED_ACTION_DOMAINS.includes(name.split('.')[0]!)) out.push(name);
-      }
-      blockedActions(v, out);
-    }
-  }
-  return [...new Set(out)];
+export type ScanMode = 'strict' | 'reach';
+
+const TARGET_KEYS = ['device_id', 'area_id', 'floor_id', 'label_id'];
+const NOT_ACTION = ['trigger', 'platform', 'condition'];
+/** reach: actions that could do anything, or ask something else to (Assist), are refused outright. */
+const REACH_BLOCKED = ['hassio', 'backup', 'update', 'shell_command', 'rest_command', 'python_script', 'pyscript', 'conversation', 'recorder', 'mqtt', 'zha', 'zwave_js'];
+/** reach: domains whose actions need literal targets, so the service can see which entities they touch. */
+const REACH_TARGETED = ['cover', 'homeassistant', 'scene', 'script', 'automation'];
+
+/** Reads an automation or script config. Templates in data values and conditions stay allowed in both modes. */
+export function scanConfig(config: unknown, mode: ScanMode = 'strict'): ConfigScan {
+  const scan: ConfigScan = { problems: [], covers: [], refs: [], targets: [] };
+  walk(config, scan, mode);
+  const uniq = (a: string[]) => [...new Set(a)];
+  return { problems: uniq(scan.problems), covers: uniq(scan.covers), refs: uniq(scan.refs), targets: uniq(scan.targets) };
 }
 
-/**
- * Cover entities a config would move (`cover.*` actions with their targets). Gates and garage doors stay blocked, and
- * whether a cover is one only its live state says, so the caller checks these. Covers in triggers or conditions are
- * not collected: reading a garage door is fine.
- */
-export function coverTargets(node: unknown, out: Set<string> = new Set()): string[] {
+function walk(node: unknown, scan: ConfigScan, mode: ScanMode): void {
   if (Array.isArray(node)) {
-    for (const v of node) coverTargets(v, out);
-  } else if (isObject(node)) {
-    const action = typeof node.action === 'string' ? node.action : typeof node.service === 'string' ? node.service : '';
-    if (action.trim().startsWith('cover.')) {
-      // the action name itself (`cover.open_cover`) is no entity
-      for (const [k, v] of Object.entries(node)) if (k !== 'action' && k !== 'service') collectEntities(v, 'cover', out);
-    }
-    for (const v of Object.values(node)) coverTargets(v, out);
+    for (const v of node) walk(v, scan, mode);
+    return;
   }
+  if (!isObject(node)) return;
+  const isAction = !NOT_ACTION.some((k) => k in node);
+  if ('use_blueprint' in node) scan.problems.push('Blueprint');
+  for (const k of Object.keys(node)) if (/^(service|action|script|scene)_template$/.test(k)) scan.problems.push(k);
+  if (isAction && typeof node.device_id === 'string' && typeof node.domain === 'string' && 'type' in node) {
+    const d = node.domain;
+    if (mode === 'strict' || NEVER_DOMAINS.includes(d) || d === 'cover') scan.problems.push(`Geräte-Aktion ${d}.${String(node.type)}`);
+  }
+  if (isAction && mode === 'strict' && typeof node.event === 'string') scan.problems.push('Ereignis senden');
+  if (isAction && typeof node.scene === 'string') addTargets(scan, 'scene', 'turn_on', [node.scene]);
+  const raw = typeof node.action === 'string' ? node.action : typeof node.service === 'string' ? node.service : null;
+  if (isAction && raw !== null) checkAction(node, raw, scan, mode);
+  // the old top-level `action: [...]` of an automation is a list of actions, walked below
+  else if (isAction && [node.action, node.service].some((v) => v !== undefined && !Array.isArray(v))) scan.problems.push('Aktion ohne festen Namen');
+  for (const v of Object.values(node)) walk(v, scan, mode);
+}
+
+/** Literal entity ids of an action, or null when a target is not literal (device, area, template, `all`, …). */
+function actionEntities(node: Record<string, unknown>): string[] | null {
+  const data = isObject(node.data) ? node.data : {};
+  const target = isObject(node.target) ? node.target : {};
+  if ('target' in node && !isObject(node.target)) return null;
+  for (const where of [node, data, target]) for (const k of TARGET_KEYS) if (k in where) return null;
+  const out: string[] = [];
+  for (const v of [node.entity_id, data.entity_id, target.entity_id]) {
+    if (v === undefined) continue;
+    const list = typeof v === 'string' ? v.split(',') : Array.isArray(v) ? v : [v];
+    for (const e of list) {
+      if (typeof e !== 'string' || !ENTITY_RE.test(e.trim())) return null;
+      out.push(e.trim());
+    }
+  }
+  return out;
+}
+
+function checkAction(node: Record<string, unknown>, raw: string, scan: ConfigScan, mode: ScanMode): void {
+  const name = raw.trim();
+  if (name !== name.toLowerCase() || /[{%]/.test(name)) return void scan.problems.push(`${name} (Schreibweise oder Vorlage)`);
+  const [domain = '', service = ''] = name.split('.');
+  // `action: script.morning` runs that script directly
+  if (domain === 'script' && !(SERVICES.script ?? []).includes(service) && service !== 'reload' && /^[a-z0-9_]+$/.test(service)) {
+    scan.refs.push(`script.${service}`);
+    return;
+  }
+  const entities = actionEntities(node);
+  if (mode === 'strict') {
+    if (!(SERVICES[domain] ?? []).includes(service)) return void scan.problems.push(name);
+    if (entities === null) return void scan.problems.push(`${name}: Ziele nur als feste entity_id`);
+    if (!entities.length) return void scan.problems.push(`${name} ohne entity_id`);
+    const foreign = entities.find((e) => e.split('.')[0] !== domain);
+    if (foreign) return void scan.problems.push(`${name} mit ${foreign}`);
+  } else {
+    if (NEVER_DOMAINS.includes(domain) || REACH_BLOCKED.includes(domain)) return void scan.problems.push(name);
+    if (domain === 'homeassistant' && !['turn_on', 'turn_off', 'toggle', 'update_entity'].includes(service)) return void scan.problems.push(name);
+    // scene.apply / scene.create set entities through data.entities
+    if (domain === 'scene' && service !== 'turn_on') {
+      const set = isObject(node.data) && isObject(node.data.entities) ? Object.keys(node.data.entities) : null;
+      if (set === null) return void scan.problems.push(name);
+      for (const e of set) noteEntity(scan, e);
+      return;
+    }
+    if (entities === null) {
+      if (REACH_TARGETED.includes(domain)) scan.problems.push(`${name}: Ziel nicht nachvollziehbar`);
+      return;
+    }
+    for (const e of entities) noteEntity(scan, e);
+  }
+  addTargets(scan, domain, service, entities ?? []);
+}
+
+/** reach: an entity an action touches, whatever the action. */
+function noteEntity(scan: ConfigScan, e: string): void {
+  const d = e.split('.')[0]!;
+  if (NEVER_DOMAINS.includes(d)) scan.problems.push(e);
+  else if (d === 'cover') scan.covers.push(e);
+}
+
+function addTargets(scan: ConfigScan, domain: string, service: string, entities: string[]): void {
+  scan.targets.push(...entities);
+  if (domain === 'cover') scan.covers.push(...entities);
+  const runs = domain === 'scene' || (domain === 'script' && service === 'turn_on') || (domain === 'automation' && (service === 'turn_on' || service === 'trigger'));
+  if (runs) {
+    for (const e of entities) {
+      if (!ENTITY_RE.test(e) || e.split('.')[0] !== domain) scan.problems.push(`${domain}: Ziel ${JSON.stringify(e)}`);
+      else scan.refs.push(e);
+    }
+  }
+  // homeassistant.turn_on and friends act on any domain
+  if (domain === 'homeassistant') for (const e of entities) if (['script', 'scene', 'automation'].includes(e.split('.')[0]!)) scan.refs.push(e);
+}
+
+/** Entity ids anywhere in a value (blueprint inputs). */
+export function entityIdsIn(v: unknown, out: Set<string> = new Set()): string[] {
+  if (typeof v === 'string') {
+    for (const part of v.split(',')) if (ENTITY_RE.test(part.trim())) out.add(part.trim());
+  } else if (Array.isArray(v)) for (const x of v) entityIdsIn(x, out);
+  else if (isObject(v)) for (const x of Object.values(v)) entityIdsIn(x, out);
   return [...out];
 }
 
-function collectEntities(node: unknown, domain: string, out: Set<string>): void {
-  if (typeof node === 'string') {
-    for (const part of node.split(',')) {
-      const e = part.trim();
-      if (e.startsWith(`${domain}.`) && ENTITY_RE.test(e)) out.add(e);
-    }
-  } else if (Array.isArray(node)) {
-    for (const v of node) collectEntities(v, domain, out);
-  } else if (isObject(node)) {
-    for (const v of Object.values(node)) collectEntities(v, domain, out);
-  }
+/** Checks an automation or script config before it is proposed. Returns a reason or null. */
+export function checkConfig(config: unknown): string | null {
+  if (!isObject(config)) return '„config“ muss ein Objekt sein.';
+  if (JSON.stringify(config).length > MAX_CONFIG_CHARS) return 'Die Konfiguration ist für eine Freigabe im Chat zu groß.';
+  const { problems } = scanConfig(config);
+  if (problems.length) return `Nicht erlaubt in der Konfiguration: ${problems.join(', ')}. Erlaubt sind nur die freigegebenen Schaltungen mit festen entity_id.`;
+  return null;
 }
-
-/** Domains a scene may not set: like locks in actions, the chat cannot unlock or disarm through a scene. */
-export const BLOCKED_SCENE_DOMAINS = ['lock', 'alarm_control_panel'];
 
 function hasTemplate(v: unknown): boolean {
   if (typeof v === 'string') return v.includes('{{') || v.includes('{%');
@@ -300,7 +369,11 @@ export function describeChange(spec: ChangeSpec, input: Record<string, unknown>)
       return `${spec.domain}.${spec.service}: ${spec.entities.join(', ')}`;
     case 'automation': {
       const name = isObject(input.config) && typeof input.config.alias === 'string' ? input.config.alias : spec.target;
-      if (spec.mode === 'config') return spec.target ? `Automation „${name}“ ändern` : `Automation „${name ?? 'neu'}“ anlegen`;
+      if (spec.mode === 'config') {
+        const base = spec.target ? `Automation „${name}“ ändern` : `Automation „${name ?? 'neu'}“ anlegen`;
+        const extra = [input.enabled === false ? 'ausgeschaltet' : '', input.run_actions === true ? 'und sofort ausführen' : ''].filter(Boolean);
+        return extra.length ? `${base} (${extra.join(', ')})` : base;
+      }
       const parts: string[] = [];
       if (input.enabled === true) parts.push('einschalten');
       if (input.enabled === false) parts.push('ausschalten');

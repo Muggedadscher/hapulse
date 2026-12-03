@@ -231,6 +231,7 @@ export class Assistant {
     const proposals: ProposalView[] = [];
     /** Tool calls that became proposals: their "denial" is not a refusal. */
     const proposalCalls = new Set<string>();
+    let proposalSlots = 0;
 
     const finish = async (ev: Done, sessionTotalUsd: number, costEstimated = false): Promise<Done> => {
       await this.log.append(
@@ -295,10 +296,13 @@ export class Assistant {
             return refuse('Dieses Werkzeug ist für den Familien-Chat nicht freigegeben.');
           }
           if (!input.userId) return refuse('Änderungen gibt es nur im Chat von HAPulse, nicht hier.');
-          if (proposals.length >= MAX_PROPOSALS_PER_QUESTION) {
+          // counted before the check, so parallel calls of one answer cannot pass the limit together
+          if (proposalSlots >= MAX_PROPOSALS_PER_QUESTION) {
             return refuse(`Höchstens ${MAX_PROPOSALS_PER_QUESTION} Vorschläge je Frage. Warte auf die Freigabe.`);
           }
+          proposalSlots++;
           const r = await desk.propose({ tool: name, input: toolInput, userId: input.userId, user: input.user, sessionId });
+          if (!r.ok) proposalSlots--;
           if (!r.ok) return refuse(`Vorschlag abgelehnt: ${r.reason}`);
           const view = viewOf(r.proposal);
           proposals.push(view);

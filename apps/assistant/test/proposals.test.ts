@@ -11,7 +11,11 @@ interface Entity {
 }
 
 /** Small Home Assistant behind the ha-mcp tool names the desk uses. */
-function fakeHa(entities: Record<string, Entity>, configs: Record<string, { config: unknown; config_hash?: string }> = {}) {
+function fakeHa(
+  entities: Record<string, Entity>,
+  configs: Record<string, { config: unknown; config_hash?: string; references?: unknown }> = {},
+  mentions: Record<string, string[]> = {},
+) {
   const calls: { tool: string; args: Record<string, unknown> }[] = [];
   let writeResult: ToolOutcome = { ok: true, data: { success: true, entity_id: 'x', extra: 'long dump' } };
   const tools: HaTools = {
@@ -25,7 +29,13 @@ function fakeHa(entities: Record<string, Entity>, configs: Record<string, { conf
       if (tool === 'ha_config_get_automation' || tool === 'ha_config_get_script' || tool === 'ha_config_get_scene') {
         const key = String(args.entity_id ?? args.script_id ?? args.scene_id);
         const c = configs[key];
-        return c ? { ok: true, data: { success: true, ...c } } : { ok: false, data: { success: false, error: 'not found' }, error: 'not found' };
+        return c
+          ? { ok: true, data: { success: true, ...c } }
+          : { ok: false, data: { success: false, error: { code: 'RESOURCE_NOT_FOUND', message: 'not found' } }, error: 'not found' };
+      }
+      if (tool === 'ha_search') {
+        const q = String(args.query);
+        return { ok: true, data: { success: true, automations: (mentions[q] ?? []).map((entity_id) => ({ entity_id })), partial: false, config_has_more: false } };
       }
       return writeResult;
     },
@@ -176,5 +186,65 @@ describe('ChangeDesk', () => {
     if (!r.ok) throw new Error(r.reason);
     expect(await d.approve(r.proposal.id, 'u-papa')).toMatchObject({ status: 'failed', error: 'Service not found' });
     expect(d.takeNews('s-1')[0]).toMatch(/nicht ausgeführt: Service not found/);
+  });
+
+  it('follows nested scripts, scenes and automations reached through switches and helpers', async () => {
+    const ha = fakeHa(
+      {
+        'script.a': { state: 'off' },
+        'input_boolean.zuhause': { state: 'off' },
+        'switch.pumpe': { state: 'off' },
+        'cover.garage': { state: 'closed', attributes: { device_class: 'garage' } },
+        'cover.alle': { state: 'open', attributes: { entity_id: ['cover.wohnzimmer', 'cover.garage'] } },
+        'cover.wohnzimmer': { state: 'open' },
+      },
+      {
+        'script.a': { config: { sequence: [{ action: 'script.b' }] } },
+        'script.b': { config: { sequence: [{ action: 'lock.unlock', target: { entity_id: 'lock.tuer' } }] } },
+        'automation.garage_auf': { config: { triggers: [], actions: [{ action: 'cover.open_cover', target: { entity_id: 'cover.garage' } }] } },
+        'automation.pool': { config: { triggers: [], actions: [{ action: 'notify.x', data: { message: 'an' } }] } },
+      },
+      { 'input_boolean.zuhause': ['automation.garage_auf'], 'switch.pumpe': ['automation.pool'] },
+    );
+    const { d } = await desk(ha);
+    const run = (domain: string, service: string, entity_id: string) => d.propose({ ...lightOn, input: { domain, service, entity_id } });
+    expect(await run('script', 'turn_on', 'script.a')).toMatchObject({ ok: false, reason: expect.stringMatching(/script.b.*lock.unlock|lock.unlock/) });
+    expect(await run('input_boolean', 'turn_on', 'input_boolean.zuhause')).toMatchObject({ ok: false, reason: expect.stringMatching(/Garagentor/) });
+    // an automation that only notifies may run
+    expect(await run('switch', 'turn_on', 'switch.pumpe')).toMatchObject({ ok: true });
+    // a cover group with a garage door in it
+    expect(await run('cover', 'close_cover', 'cover.alle')).toMatchObject({ ok: false, reason: expect.stringMatching(/cover.garage/) });
+    // a new script that calls a script that unlocks
+    const fresh = { ...lightOn, tool: 'ha_config_set_script', input: { script_id: 'neu', config: { sequence: [{ action: 'script.b' }] } } };
+    expect(await d.propose(fresh)).toMatchObject({ ok: false, reason: expect.stringMatching(/lock.unlock/) });
+  });
+
+  it('refuses to treat a failed read as a new automation, and an automation that appeared meanwhile', async () => {
+    const configs: Record<string, { config: unknown; config_hash?: string }> = {};
+    const ha = fakeHa({}, configs);
+    const { d } = await desk(ha);
+    const input = { entity_id: 'automation.neu', config: { alias: 'Neu', triggers: [], actions: [] } };
+    const r = await d.propose({ ...lightOn, tool: 'ha_config_set_automation', input });
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.proposal.before).toBeNull();
+    configs['automation.neu'] = { config: { alias: 'Schon da', triggers: [], actions: [] }, config_hash: 'h' };
+    expect(await d.approve(r.proposal.id, 'u-papa')).toMatchObject({ status: 'failed', error: expect.stringMatching(/geändert/) });
+    expect(ha.writes()).toEqual([]);
+
+    const broken: HaTools = {
+      async call(tool) {
+        if (tool === 'ha_config_get_automation') return { ok: false, data: { success: false, error: { code: 'TIMEOUT' } }, error: 'timeout' };
+        return { ok: true, data: {} };
+      },
+    };
+    const d2 = new ChangeDesk(broken, (await desk(ha)).dir, 'Europe/Berlin');
+    expect(await d2.propose({ ...lightOn, tool: 'ha_config_set_automation', input })).toMatchObject({ ok: false, reason: expect.stringMatching(/ließ sich nicht lesen/) });
+  });
+
+  it('keeps the limit of open proposals also for parallel calls', async () => {
+    const ha = fakeHa({ 'light.kueche': { state: 'off' } });
+    const { d } = await desk(ha);
+    const results = await Promise.all(Array.from({ length: MAX_OPEN_PER_USER + 3 }, () => d.propose(lightOn)));
+    expect(results.filter((r) => r.ok)).toHaveLength(MAX_OPEN_PER_USER);
   });
 });

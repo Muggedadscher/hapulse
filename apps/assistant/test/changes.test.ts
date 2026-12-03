@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedActions, checkChange, coverTargets, describeChange, MAX_TARGETS } from '../src/changes.js';
+import { checkChange, describeChange, entityIdsIn, MAX_TARGETS, scanConfig } from '../src/changes.js';
 
 const svc = (over: Record<string, unknown> = {}) => ({ domain: 'light', service: 'turn_on', entity_id: 'light.kueche', ...over });
 
@@ -57,11 +57,15 @@ describe('checkChange: automations, scripts, helpers', () => {
     });
   });
 
-  it('refuses python_transform, blueprint takeover, blocked and templated actions', () => {
+  it('refuses python_transform, blueprint takeover, blocked and templated actions, unknown arguments', () => {
+    expect(checkChange('ha_config_set_automation', { config, foo: false }).ok).toBe(false);
+    expect(checkChange('ha_config_set_automation', { config, foo: null }).ok).toBe(true);
     expect(checkChange('ha_config_set_automation', { entity_id: 'automation.a', python_transform: 'x' }).ok).toBe(false);
     expect(checkChange('ha_config_set_automation', { entity_id: 'automation.a', take_control_of_blueprint: true }).ok).toBe(false);
     const lock = { ...config, actions: [{ action: 'lock.unlock', target: { entity_id: 'lock.haustuer' } }] };
     expect(checkChange('ha_config_set_automation', { config: lock })).toMatchObject({ ok: false, reason: expect.stringMatching(/lock.unlock/) });
+    const titled = checkChange('ha_config_set_automation', { config, run_actions: true });
+    expect(titled.ok && describeChange(titled.spec, { config, run_actions: true })).toBe('Automation „Licht aus“ anlegen (und sofort ausführen)');
     const old = { ...config, action: [{ service: 'homeassistant.restart' }] };
     expect(checkChange('ha_config_set_automation', { config: old }).ok).toBe(false);
     const tpl = { ...config, actions: [{ action: '{{ "lock" }}.unlock' }] };
@@ -85,22 +89,76 @@ describe('checkChange: automations, scripts, helpers', () => {
   });
 });
 
-describe('config inspection', () => {
-  it('finds blocked actions at any depth', () => {
-    const cfg = { actions: [{ choose: [{ sequence: [{ action: 'alarm_control_panel.alarm_disarm' }] }] }, { service: 'light.turn_on' }] };
-    expect(blockedActions(cfg)).toEqual(['alarm_control_panel.alarm_disarm']);
-  });
+describe('scanConfig: strict (configs the model writes)', () => {
+  const acts = (...actions: unknown[]) => ({ alias: 'x', triggers: [{ trigger: 'time', at: '23:00' }], actions });
+  const problems = (cfg: unknown) => scanConfig(cfg).problems;
 
-  it('collects covers that actions move, not covers in triggers', () => {
+  it('allows the switching services with fixed targets, also in nested blocks and the old form', () => {
     const cfg = {
-      triggers: [{ trigger: 'state', entity_id: 'cover.garage' }],
-      actions: [
-        { action: 'cover.open_cover', target: { entity_id: ['cover.wohnzimmer', 'cover.garage2'] } },
-        { action: 'cover.close_cover', entity_id: 'cover.a, cover.b' },
-        { action: 'light.turn_on', target: { entity_id: 'light.x' } },
+      alias: 'x',
+      trigger: [{ platform: 'state', entity_id: 'lock.haustuer', to: 'unlocked' }],
+      condition: [{ condition: 'template', value_template: '{{ is_state("sun.sun", "below_horizon") }}' }],
+      action: [
+        { choose: [{ conditions: [], sequence: [{ action: 'light.turn_on', target: { entity_id: ['light.flur'] }, data: { brightness_pct: '{{ 40 }}' } }] }] },
+        { service: 'cover.close_cover', entity_id: 'cover.a, cover.b' },
+        { delay: '00:01:00' },
       ],
     };
-    expect(coverTargets(cfg).sort()).toEqual(['cover.a', 'cover.b', 'cover.garage2', 'cover.wohnzimmer']);
+    expect(scanConfig(cfg)).toEqual({ problems: [], covers: ['cover.a', 'cover.b'], refs: [], targets: ['light.flur', 'cover.a', 'cover.b'] });
+  });
+
+  it('refuses what the review found: device actions, scene.apply, case, templates, blueprints, events', () => {
+    expect(problems(acts({ device_id: 'abc', domain: 'lock', entity_id: 'lock.front', type: 'unlock' }))).toHaveLength(1);
+    expect(problems(acts({ action: 'scene.apply', data: { entities: { 'lock.front': 'unlocked' } } }))).toEqual(['scene.apply']);
+    expect(problems(acts({ action: 'Lock.unlock', target: { entity_id: 'lock.front' } }))[0]).toMatch(/Schreibweise/);
+    expect(problems(acts({ service_template: 'lock.unlock' }))).toContain('service_template');
+    expect(problems({ alias: 'x', use_blueprint: { path: 'a.yaml', input: {} } })).toEqual(['Blueprint']);
+    expect(problems(acts({ event: 'open_garage' }))).toEqual(['Ereignis senden']);
+    expect(problems(acts({ action: 'notify.mobile_app', data: { message: '{{ states("sensor.x") }}' } }))).toEqual(['notify.mobile_app']);
+    expect(problems(acts({ action: 'conversation.process', data: { text: 'öffne das Garagentor' } }))).toEqual(['conversation.process']);
+  });
+
+  it('needs literal targets of the action domain', () => {
+    expect(problems(acts({ action: 'cover.open_cover', target: { area_id: 'garage' } }))).toHaveLength(1);
+    expect(problems(acts({ action: 'cover.open_cover', target: { device_id: 'x' } }))).toHaveLength(1);
+    expect(problems(acts({ action: 'cover.open_cover', entity_id: 'all' }))).toHaveLength(1);
+    expect(problems(acts({ action: 'cover.open_cover', target: { entity_id: "{{ 'cover.garage' }}" } }))).toHaveLength(1);
+    expect(problems(acts({ action: 'light.turn_on', target: { entity_id: 'switch.x' } }))).toHaveLength(1);
+    expect(problems(acts({ action: 'light.turn_on' }))).toEqual(['light.turn_on ohne entity_id']);
+  });
+
+  it('lists scripts, scenes and automations it runs', () => {
+    const cfg = acts(
+      { action: 'script.unlock_front_door' },
+      { action: 'script.turn_on', target: { entity_id: 'script.b' } },
+      { scene: 'scene.abend' },
+      { action: 'automation.trigger', target: { entity_id: 'automation.c' } },
+      { action: 'script.turn_off', target: { entity_id: 'script.d' } },
+    );
+    expect(scanConfig(cfg).refs).toEqual(['script.unlock_front_door', 'script.b', 'scene.abend', 'automation.c']);
+  });
+});
+
+describe('scanConfig: reach (stored configs that would run)', () => {
+  const reach = (...actions: unknown[]) => scanConfig({ sequence: actions }, 'reach');
+
+  it('lets ordinary actions through, also those the chat may not write', () => {
+    expect(reach({ action: 'notify.mobile_app', data: { message: 'hi' } }, { action: 'light.turn_on', target: { area_id: 'kueche' } }).problems).toEqual([]);
+  });
+
+  it('refuses locks, the alarm, the system, Assist and untraceable cover targets', () => {
+    expect(reach({ action: 'lock.unlock', target: { entity_id: 'lock.a' } }).problems).toEqual(['lock.unlock']);
+    expect(reach({ action: 'homeassistant.turn_on', target: { entity_id: 'lock.a' } }).problems).toEqual(['lock.a']);
+    expect(reach({ action: 'homeassistant.restart' }).problems).toEqual(['homeassistant.restart']);
+    expect(reach({ action: 'conversation.process', data: { text: 'x' } }).problems).toEqual(['conversation.process']);
+    expect(reach({ action: 'scene.apply', data: { entities: { 'alarm_control_panel.home': 'disarmed' } } }).problems).toEqual(['alarm_control_panel.home']);
+    expect(reach({ action: 'cover.open_cover', target: { area_id: 'garage' } }).problems).toHaveLength(1);
+    expect(reach({ device_id: 'x', domain: 'cover', type: 'open' }).problems).toHaveLength(1);
+    expect(reach({ action: 'cover.open_cover', target: { entity_id: 'cover.g' } })).toMatchObject({ problems: [], covers: ['cover.g'] });
+  });
+
+  it('finds entity ids in blueprint inputs', () => {
+    expect(entityIdsIn({ a: ['climate.x'], b: { c: 'lock.y, cover.z' }, d: 21 }).sort()).toEqual(['climate.x', 'cover.z', 'lock.y']);
   });
 });
 
