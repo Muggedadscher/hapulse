@@ -1848,5 +1848,21 @@
   "assistant.problem.dailyBudget": "Das Tagesbudget ist aufgebraucht. Morgen geht es wieder.",
   "assistant.problem.turns": "Zu viele Schritte für eine Frage. Bitte enger fragen.",
   "assistant.problem.aborted": "Angehalten.",
-  "assistant.problem.failed": "Es kam keine Antwort. Bitte nochmal fragen."
+  "assistant.problem.failed": "Es kam keine Antwort. Bitte nochmal fragen.",
+  "assistant.noteWrites": "Der Assistent ändert nur, was du freigibst. Er kann sich irren.",
+  "assistant.problem.decided": "Über diesen Vorschlag ist schon entschieden.",
+  "assistant.problem.proposalExpired": "Der Vorschlag ist abgelaufen. Bitte neu fragen.",
+  "assistant.proposal.label": "Vorschlag",
+  "assistant.proposal.details": "Details",
+  "assistant.proposal.call": "Aufruf",
+  "assistant.proposal.before": "Stand vorher",
+  "assistant.proposal.until": "Freigabe bis {time} Uhr möglich",
+  "assistant.proposal.waiting": "Wartet auf deine Freigabe",
+  "assistant.proposal.approve": "Freigeben",
+  "assistant.proposal.reject": "Verwerfen",
+  "assistant.proposal.running": "Wird ausgeführt …",
+  "assistant.proposal.done": "Ausgeführt.",
+  "assistant.proposal.failed": "Nicht ausgeführt: {error}",
+  "assistant.proposal.rejected": "Verworfen. Nichts wurde geändert.",
+  "assistant.proposal.expired": "Abgelaufen. Nichts wurde geändert."
 }

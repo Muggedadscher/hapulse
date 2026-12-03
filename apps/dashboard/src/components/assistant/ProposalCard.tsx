@@ -1,0 +1,89 @@
+/**
+ * [fork] Haus-Assistent: card of a change the assistant proposed (stage 3). The service runs the call only after the
+ * person taps "Freigeben"; the card shows the call as it would run and the state before it.
+ */
+
+import { CircleCheck, CircleSlash, CircleX, Clock, Wrench } from 'lucide-react';
+import type { AssistantProblem, AssistantProposal } from '../../assistant/client';
+import { useLocale, useT, type TKey } from '../../i18n/useT';
+import './ProposalCard.css';
+
+const pretty = (v: unknown): string => JSON.stringify(v, null, 2);
+
+export function ProposalCard({
+  proposal,
+  problem,
+  onDecide,
+}: {
+  proposal: AssistantProposal;
+  problem?: AssistantProblem | undefined;
+  onDecide: (decision: 'approve' | 'reject') => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const { status } = proposal;
+  const until = proposal.expiresAt ? new Date(proposal.expiresAt) : null;
+  const time =
+    until && !Number.isNaN(until.getTime()) ? new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(until) : '';
+  const icon =
+    status === 'done' ? (
+      <CircleCheck size={18} strokeWidth={1.75} aria-hidden="true" />
+    ) : status === 'failed' ? (
+      <CircleX size={18} strokeWidth={1.75} aria-hidden="true" />
+    ) : status === 'rejected' || status === 'expired' ? (
+      <CircleSlash size={18} strokeWidth={1.75} aria-hidden="true" />
+    ) : (
+      <Wrench size={18} strokeWidth={1.75} aria-hidden="true" />
+    );
+  return (
+    <section className={`assistant-proposal assistant-proposal--${status}`} aria-label={t('assistant.proposal.label')}>
+      <div className="assistant-proposal__head">
+        <span className="assistant-proposal__icon">{icon}</span>
+        <div className="assistant-proposal__titles">
+          <span className="assistant-proposal__kicker">{t('assistant.proposal.label')}</span>
+          <span className="assistant-proposal__title">{proposal.title}</span>
+        </div>
+      </div>
+
+      <details className="assistant-proposal__details">
+        <summary>{t('assistant.proposal.details')}</summary>
+        <p className="assistant-proposal__sub">{t('assistant.proposal.call')}</p>
+        <pre className="assistant-proposal__code">{pretty({ tool: proposal.tool, ...proposal.call })}</pre>
+        {proposal.before !== null && proposal.before !== undefined && (
+          <>
+            <p className="assistant-proposal__sub">{t('assistant.proposal.before')}</p>
+            <pre className="assistant-proposal__code">{pretty(proposal.before)}</pre>
+          </>
+        )}
+      </details>
+
+      {status === 'pending' ? (
+        <>
+          <p className="assistant-proposal__info">
+            <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
+            {time ? t('assistant.proposal.until', { time }) : t('assistant.proposal.waiting')}
+          </p>
+          {problem && (
+            <p className="assistant-proposal__problem" role="status">
+              {t(`assistant.problem.${problem}` as TKey)}
+            </p>
+          )}
+          <div className="assistant-proposal__actions">
+            <button type="button" className="btn btn--secondary" onClick={() => onDecide('reject')}>
+              {t('assistant.proposal.reject')}
+            </button>
+            <button type="button" className="btn btn--primary" onClick={() => onDecide('approve')}>
+              {t('assistant.proposal.approve')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="assistant-proposal__state" role="status">
+          {status === 'failed'
+            ? t('assistant.proposal.failed', { error: proposal.error ?? '' })
+            : t(`assistant.proposal.${status}` as TKey)}
+        </p>
+      )}
+    </section>
+  );
+}

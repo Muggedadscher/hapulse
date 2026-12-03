@@ -1,6 +1,7 @@
 /**
  * [fork] Haus-Assistent: chat page. Anyone signed in to Home Assistant asks questions about the house; the answers
- * come from the assistant service (apps/assistant) as a stream. Read only in this stage. The conversation lives in
+ * come from the assistant service (apps/assistant) as a stream. Changes come only as proposals with a card
+ * (components/assistant/ProposalCard), which the service runs after "Freigeben". The conversation lives in
  * stores/assistantStore.ts, the calls in assistant/client.ts.
  */
 
@@ -13,6 +14,7 @@ import { useConnectionStatus } from '../ha/hooks';
 import { AssistantError, fetchAssistantStatus, type AssistantProblem, type AssistantStatus } from '../assistant/client';
 import { parseMarkdown, type Block, type Inline } from '../assistant/markdown';
 import { lostAnswer, useAssistantStore, type ChatMessage } from '../stores/assistantStore';
+import { ProposalCard } from '../components/assistant/ProposalCard';
 import './Page.css';
 import './Assistant.css';
 
@@ -80,6 +82,20 @@ function Markdown({ text }: { text: string }) {
   );
 }
 
+function Proposals({ ids }: { ids: string[] }) {
+  const proposals = useAssistantStore((s) => s.proposals);
+  const problems = useAssistantStore((s) => s.decisionProblems);
+  const decide = useAssistantStore((s) => s.decide);
+  return (
+    <>
+      {ids.map((id) => {
+        const p = proposals[id];
+        return p ? <ProposalCard key={id} proposal={p} problem={problems[id]} onDecide={(d) => void decide(id, d)} /> : null;
+      })}
+    </>
+  );
+}
+
 function Message({ msg, waiting = false }: { msg: ChatMessage; waiting?: boolean }) {
   const t = useT();
   if (msg.role === 'user') {
@@ -116,6 +132,7 @@ function Message({ msg, waiting = false }: { msg: ChatMessage; waiting?: boolean
             {t(`assistant.problem.${msg.problem}` as TKey)}
           </p>
         )}
+        {msg.proposals && msg.proposals.length > 0 && <Proposals ids={msg.proposals} />}
       </div>
     </div>
   );
@@ -130,6 +147,7 @@ export function Assistant() {
   const running = useAssistantStore((s) => s.running);
   const send = useAssistantStore((s) => s.send);
   const recover = useAssistantStore((s) => s.recover);
+  const syncProposals = useAssistantStore((s) => s.syncProposals);
   const reset = useAssistantStore((s) => s.reset);
   const [page, setPage] = useState<PageState>({ kind: 'loading' });
   const [draft, setDraft] = useState('');
@@ -151,6 +169,7 @@ export function Assistant() {
       (status) => {
         setPage({ kind: 'ready', status });
         setStillWriting(recover(status));
+        syncProposals(status);
       },
       (e: unknown) => {
         if (ac.signal.aborted) return;
@@ -158,7 +177,7 @@ export function Assistant() {
       },
     );
     return () => ac.abort();
-  }, [connStatus, demo, recover]);
+  }, [connStatus, demo, recover, syncProposals]);
 
   // An answer whose stream broke off (page reloaded, phone in the background) keeps being written on the server:
   // ask for it every few seconds while the page is visible, for at most ten minutes.
@@ -317,7 +336,9 @@ export function Assistant() {
             <ArrowUp size={18} strokeWidth={2.25} aria-hidden="true" />
           </IconButton>
         </form>
-        <p className="assistant-dock__note">{t('assistant.note')}</p>
+        <p className="assistant-dock__note">
+          {t(page.kind === 'ready' && page.status.writes ? 'assistant.noteWrites' : 'assistant.note')}
+        </p>
       </div>
     </div>
   );

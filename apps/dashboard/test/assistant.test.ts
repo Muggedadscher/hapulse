@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createSseParser, type SseEvent } from '../src/assistant/sse';
 import { parseInline, parseMarkdown } from '../src/assistant/markdown';
-import { lostAnswer, problemOfSubtype, type ChatMessage } from '../src/stores/assistantStore';
+import { readProposal, type AssistantProposal } from '../src/assistant/client';
+import { lostAnswer, mergeProposals, problemOfSubtype, type ChatMessage } from '../src/stores/assistantStore';
 
 // [fork] Haus-Assistent: the chat page's pure parts (apps/assistant/README.md for the stream).
 
@@ -92,5 +93,33 @@ describe('assistant store helpers', () => {
     expect(problemOfSubtype('error_max_turns')).toBe('turns');
     expect(problemOfSubtype('aborted')).toBe('aborted');
     expect(problemOfSubtype('exception')).toBe('failed');
+  });
+});
+
+describe('proposals', () => {
+  const p = (id: string, status: AssistantProposal['status']): AssistantProposal => ({
+    id,
+    title: `T ${id}`,
+    kind: 'service',
+    tool: 'ha_call_service',
+    call: { domain: 'light' },
+    before: null,
+    status,
+    expiresAt: '2026-12-03T09:00:00.000Z',
+  });
+
+  it('reads a proposal of the service and refuses anything else', () => {
+    expect(readProposal({ ...p('a', 'pending'), extra: 1 })).toEqual(p('a', 'pending'));
+    expect(readProposal({ id: 'a', title: 'x', status: 'unknown' })).toBeNull();
+    expect(readProposal(null)).toBeNull();
+    expect(readProposal({ id: 'a', title: 'x', status: 'done', call: [1] })).toMatchObject({ call: {}, kind: 'service' });
+  });
+
+  it('takes the service state for known proposals and expires open ones it forgot', () => {
+    const local = { a: p('a', 'pending'), b: p('b', 'pending'), c: p('c', 'done') };
+    const merged = mergeProposals(local, [p('a', 'done'), p('x', 'pending')], true);
+    expect(merged).toEqual({ a: p('a', 'done'), b: p('b', 'expired'), c: p('c', 'done') });
+    // without a complete list nothing expires
+    expect(mergeProposals(local, [], false)).toEqual(local);
   });
 });

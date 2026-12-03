@@ -1848,5 +1848,21 @@
   "assistant.problem.dailyBudget": "Le budget du jour est épuisé. Ça remarche demain.",
   "assistant.problem.turns": "Trop d’étapes pour une question. Pose une question plus précise.",
   "assistant.problem.aborted": "Arrêté.",
-  "assistant.problem.failed": "Aucune réponse n’est arrivée. Repose la question."
+  "assistant.problem.failed": "Aucune réponse n’est arrivée. Repose la question.",
+  "assistant.noteWrites": "L’assistant ne modifie que ce que tu approuves. Il peut se tromper.",
+  "assistant.problem.decided": "Cette proposition a déjà été traitée.",
+  "assistant.problem.proposalExpired": "La proposition a expiré. Repose la question.",
+  "assistant.proposal.label": "Proposition",
+  "assistant.proposal.details": "Détails",
+  "assistant.proposal.call": "Appel",
+  "assistant.proposal.before": "État avant",
+  "assistant.proposal.until": "Peut être approuvée jusqu’à {time}",
+  "assistant.proposal.waiting": "En attente de ton approbation",
+  "assistant.proposal.approve": "Approuver",
+  "assistant.proposal.reject": "Rejeter",
+  "assistant.proposal.running": "Exécution …",
+  "assistant.proposal.done": "Effectué.",
+  "assistant.proposal.failed": "Non effectué : {error}",
+  "assistant.proposal.rejected": "Rejetée. Rien n’a été modifié.",
+  "assistant.proposal.expired": "Expirée. Rien n’a été modifié."
 }

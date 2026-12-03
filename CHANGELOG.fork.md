@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F86 — 2026-12-03
+
+**Assistent schlägt Änderungen vor** · _Assistant proposes changes_
+
+### Neu / Added
+
+- Der Assistent kann Licht, Heizung, Rollläden, Helfer, Skripte und Automationen ändern, aber nur als Vorschlag: Erst wenn du auf „Freigeben“ tippst, wird er ausgeführt, vorher sichert der Dienst den jetzigen Stand  
+  _The assistant can change lights, heating, covers, helpers, scripts and automations, but only as a proposal: it runs once you tap “Approve”, after the service has saved the current state_
+- Schlösser, Alarmanlage, Garagentore und Löschen bleiben im Chat gesperrt  
+  _Locks, the alarm, garage doors and deleting stay blocked in the chat_
+
 ## F85 — 2026-12-03
 
 **Zustände ohne englische Wörter** · _States without English words_
