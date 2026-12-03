@@ -1,0 +1,123 @@
+/* [fork] Haus-Assistent: card of a proposed change (stage 3). Glas: styles/glas/assistant.css. */
+
+.assistant-proposal {
+  margin-top: 0.625rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--bg-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.assistant-proposal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+.assistant-proposal__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.assistant-proposal--done .assistant-proposal__icon {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.assistant-proposal--failed .assistant-proposal__icon {
+  background: var(--bg-card);
+  color: var(--danger);
+}
+
+.assistant-proposal--rejected .assistant-proposal__icon,
+.assistant-proposal--expired .assistant-proposal__icon {
+  background: var(--bg-card);
+  color: var(--text-faint);
+}
+
+.assistant-proposal__titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.assistant-proposal__kicker {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.assistant-proposal__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.assistant-proposal__details summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+
+.assistant-proposal__sub {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.assistant-proposal__code {
+  margin: 0;
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: var(--bg-card);
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-proposal__info {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+
+.assistant-proposal__problem {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--danger);
+}
+
+.assistant-proposal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.assistant-proposal__state {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+
+.assistant-proposal--running .assistant-proposal__state {
+  color: var(--text);
+}
+
+.assistant-proposal--failed .assistant-proposal__state {
+  color: var(--danger);
+}

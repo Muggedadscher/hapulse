@@ -95,6 +95,67 @@
   color: var(--g-label-2);
 }
 
+/* ---- Proposal card (stage 3) ---- */
+:root[data-style='glas'] .assistant-proposal {
+  border: 0;
+  border-radius: 16px;
+  background: var(--g-fill-2);
+}
+
+:root[data-style='glas'] .assistant-proposal__icon {
+  background: var(--g-accent-soft);
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .assistant-proposal--done .assistant-proposal__icon {
+  background: var(--g-green-soft);
+  color: var(--g-green-ink);
+}
+
+:root[data-style='glas'] .assistant-proposal--failed .assistant-proposal__icon {
+  background: var(--g-red-soft);
+  color: var(--g-red-ink);
+}
+
+:root[data-style='glas'] .assistant-proposal--rejected .assistant-proposal__icon,
+:root[data-style='glas'] .assistant-proposal--expired .assistant-proposal__icon {
+  background: var(--g-fill);
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] .assistant-proposal__kicker,
+:root[data-style='glas'] .assistant-proposal__sub,
+:root[data-style='glas'] .assistant-proposal__info,
+:root[data-style='glas'] .assistant-proposal__state,
+:root[data-style='glas'] .assistant-proposal__details summary {
+  color: var(--g-label-2);
+  font-family: var(--g-font);
+}
+
+:root[data-style='glas'] .assistant-proposal__title {
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .assistant-proposal__code {
+  background: var(--g-fill);
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .assistant-proposal--running .assistant-proposal__state {
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .assistant-proposal--failed .assistant-proposal__state,
+:root[data-style='glas'] .assistant-proposal__problem {
+  color: var(--g-red-ink);
+}
+
+:root[data-style='glas'] .assistant-proposal__details summary:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
 /* ---- Input: a glass capsule ---- */
 :root[data-style='glas'] .assistant-dock {
   background: none;

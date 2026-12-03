@@ -38,6 +38,26 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 86,
+    date: '2026-12-03',
+    title: { de: 'Assistent schlägt Änderungen vor', en: 'Assistant proposes changes' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Der Assistent kann Licht, Heizung, Rollläden, Helfer, Skripte und Automationen ändern, aber nur als Vorschlag: Erst wenn du auf „Freigeben“ tippst, wird er ausgeführt, vorher sichert der Dienst den jetzigen Stand',
+            en: 'The assistant can change lights, heating, covers, helpers, scripts and automations, but only as a proposal: it runs once you tap “Approve”, after the service has saved the current state',
+          },
+          {
+            de: 'Schlösser, Alarmanlage, Garagentore und Löschen bleiben im Chat gesperrt',
+            en: 'Locks, the alarm, garage doors and deleting stay blocked in the chat',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 85,
     date: '2026-12-03',
     title: { de: 'Zustände ohne englische Wörter', en: 'States without English words' },

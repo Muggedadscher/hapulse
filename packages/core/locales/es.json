@@ -1848,5 +1848,21 @@
   "assistant.problem.dailyBudget": "El presupuesto de hoy se ha agotado. Mañana vuelve a funcionar.",
   "assistant.problem.turns": "Demasiados pasos para una pregunta. Pregunta de forma más concreta.",
   "assistant.problem.aborted": "Detenido.",
-  "assistant.problem.failed": "No llegó ninguna respuesta. Vuelve a preguntar."
+  "assistant.problem.failed": "No llegó ninguna respuesta. Vuelve a preguntar.",
+  "assistant.noteWrites": "El asistente solo cambia lo que tú apruebas. Puede equivocarse.",
+  "assistant.problem.decided": "Ya se ha decidido sobre esta propuesta.",
+  "assistant.problem.proposalExpired": "La propuesta ha caducado. Vuelve a preguntar.",
+  "assistant.proposal.label": "Propuesta",
+  "assistant.proposal.details": "Detalles",
+  "assistant.proposal.call": "Llamada",
+  "assistant.proposal.before": "Estado anterior",
+  "assistant.proposal.until": "Se puede aprobar hasta las {time}",
+  "assistant.proposal.waiting": "Esperando tu aprobación",
+  "assistant.proposal.approve": "Aprobar",
+  "assistant.proposal.reject": "Descartar",
+  "assistant.proposal.running": "Ejecutando …",
+  "assistant.proposal.done": "Hecho.",
+  "assistant.proposal.failed": "No se ejecutó: {error}",
+  "assistant.proposal.rejected": "Descartada. No se cambió nada.",
+  "assistant.proposal.expired": "Caducada. No se cambió nada."
 }

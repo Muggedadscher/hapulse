@@ -1848,5 +1848,21 @@
   "assistant.problem.dailyBudget": "Today’s budget is used up. It works again tomorrow.",
   "assistant.problem.turns": "Too many steps for one question. Please ask more narrowly.",
   "assistant.problem.aborted": "Stopped.",
-  "assistant.problem.failed": "No answer came. Please ask again."
+  "assistant.problem.failed": "No answer came. Please ask again.",
+  "assistant.noteWrites": "The assistant only changes what you approve. It can be wrong.",
+  "assistant.problem.decided": "This proposal has already been decided.",
+  "assistant.problem.proposalExpired": "The proposal has expired. Please ask again.",
+  "assistant.proposal.label": "Proposal",
+  "assistant.proposal.details": "Details",
+  "assistant.proposal.call": "Call",
+  "assistant.proposal.before": "State before",
+  "assistant.proposal.until": "Can be approved until {time}",
+  "assistant.proposal.waiting": "Waiting for your approval",
+  "assistant.proposal.approve": "Approve",
+  "assistant.proposal.reject": "Discard",
+  "assistant.proposal.running": "Running …",
+  "assistant.proposal.done": "Done.",
+  "assistant.proposal.failed": "Not done: {error}",
+  "assistant.proposal.rejected": "Discarded. Nothing was changed.",
+  "assistant.proposal.expired": "Expired. Nothing was changed."
 }

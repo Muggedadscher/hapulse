@@ -1848,5 +1848,21 @@
   "assistant.problem.dailyBudget": "Il budget di oggi è esaurito. Domani funziona di nuovo.",
   "assistant.problem.turns": "Troppi passaggi per una domanda. Fai una domanda più precisa.",
   "assistant.problem.aborted": "Fermato.",
-  "assistant.problem.failed": "Non è arrivata alcuna risposta. Chiedi di nuovo."
+  "assistant.problem.failed": "Non è arrivata alcuna risposta. Chiedi di nuovo.",
+  "assistant.noteWrites": "L’assistente cambia solo ciò che approvi. Può sbagliare.",
+  "assistant.problem.decided": "Su questa proposta è già stato deciso.",
+  "assistant.problem.proposalExpired": "La proposta è scaduta. Chiedi di nuovo.",
+  "assistant.proposal.label": "Proposta",
+  "assistant.proposal.details": "Dettagli",
+  "assistant.proposal.call": "Chiamata",
+  "assistant.proposal.before": "Stato precedente",
+  "assistant.proposal.until": "Approvabile fino alle {time}",
+  "assistant.proposal.waiting": "In attesa della tua approvazione",
+  "assistant.proposal.approve": "Approva",
+  "assistant.proposal.reject": "Scarta",
+  "assistant.proposal.running": "In esecuzione …",
+  "assistant.proposal.done": "Eseguito.",
+  "assistant.proposal.failed": "Non eseguito: {error}",
+  "assistant.proposal.rejected": "Scartata. Non è stato cambiato nulla.",
+  "assistant.proposal.expired": "Scaduta. Non è stato cambiato nulla."
 }

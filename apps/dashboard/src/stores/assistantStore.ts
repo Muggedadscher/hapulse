@@ -5,7 +5,15 @@
  */
 
 import { create } from 'zustand';
-import { askAssistant, AssistantError, type AssistantProblem, type AssistantStatus } from '../assistant/client';
+import {
+  askAssistant,
+  AssistantError,
+  decideProposal,
+  fetchAssistantStatus,
+  type AssistantProblem,
+  type AssistantProposal,
+  type AssistantStatus,
+} from '../assistant/client';
 
 export interface ChatMessage {
   id: string;
@@ -17,6 +25,8 @@ export interface ChatMessage {
   status: 'running' | 'done' | 'error';
   /** Why it failed: a problem of the call or the service's result subtype. */
   problem?: ChatProblem | undefined;
+  /** Ids of the changes proposed in this answer (stage 3), in `proposals` of the store. */
+  proposals?: string[] | undefined;
 }
 
 export type ChatProblem = AssistantProblem | 'budget' | 'dailyBudget' | 'turns' | 'aborted' | 'failed';
@@ -25,7 +35,15 @@ interface AssistantState {
   messages: ChatMessage[];
   sessionId: string | null;
   running: boolean;
+  /** Proposals by id, as the service last reported them. */
+  proposals: Record<string, AssistantProposal>;
+  /** Why the last decision about a proposal failed (call problem), by id. */
+  decisionProblems: Record<string, AssistantProblem>;
   send(question: string): void;
+  /** Approves or rejects a proposal; the card shows `running` meanwhile. */
+  decide(id: string, decision: 'approve' | 'reject'): Promise<void>;
+  /** Takes the proposal states from `status` (open ones the service no longer knows count as expired). */
+  syncProposals(status: AssistantStatus): void;
   /**
    * The stream broke off (reload, phone in the background) but the service answers on: takes the answer from
    * `status.last` once it is there. True while the newest answer is still missing.
@@ -55,23 +73,56 @@ const newId = () => `${Date.now().toString(36)}-${(seq++).toString(36)}`;
 const broken = (m: ChatMessage): ChatMessage =>
   m.status === 'running' ? { ...m, status: 'error', problem: 'interrupted', text: '' } : m;
 
-function load(): Pick<AssistantState, 'messages' | 'sessionId'> {
+type Saved = Pick<AssistantState, 'messages' | 'sessionId' | 'proposals'>;
+
+function load(): Saved {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const v = JSON.parse(raw) as { messages?: ChatMessage[]; sessionId?: string | null };
+      const v = JSON.parse(raw) as { messages?: ChatMessage[]; sessionId?: string | null; proposals?: Record<string, AssistantProposal> };
       if (Array.isArray(v.messages)) {
-        return { messages: v.messages.map(broken), sessionId: v.sessionId ?? null };
+        const proposals = v.proposals && typeof v.proposals === 'object' ? v.proposals : {};
+        return { messages: v.messages.map(broken), sessionId: v.sessionId ?? null, proposals };
       }
     }
   } catch {}
-  return { messages: [], sessionId: null };
+  return { messages: [], sessionId: null, proposals: {} };
 }
 
-function save(messages: ChatMessage[], sessionId: string | null): void {
+function save({ messages, sessionId, proposals }: Saved): void {
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ messages: messages.map(broken), sessionId }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ messages: messages.map(broken), sessionId, proposals }));
   } catch {}
+}
+
+/** Adds proposal ids to a message, keeping their order and no duplicates. */
+const withIds = (m: ChatMessage, ids: string[]): ChatMessage['proposals'] => {
+  const all = [...(m.proposals ?? [])];
+  for (const id of ids) if (!all.includes(id)) all.push(id);
+  return all.length ? all : undefined;
+};
+
+/**
+ * Proposal states from the service. Known ids take the service's state; an open one the service does not list any
+ * more (service restarted, forgotten after half an hour) can no longer be approved.
+ */
+export function mergeProposals(
+  local: Record<string, AssistantProposal>,
+  fromService: AssistantProposal[],
+  complete: boolean,
+): Record<string, AssistantProposal> {
+  const next = { ...local };
+  const listed = new Set<string>();
+  for (const p of fromService) {
+    listed.add(p.id);
+    if (next[p.id]) next[p.id] = p;
+  }
+  if (complete) {
+    for (const [id, p] of Object.entries(next)) {
+      if ((p.status === 'pending' || p.status === 'running') && !listed.has(id)) next[id] = { ...p, status: 'expired' };
+    }
+  }
+  return next;
 }
 
 /** Result subtype of the service → the page's problem. */
@@ -93,11 +144,20 @@ export function problemOfSubtype(subtype: string): ChatProblem {
 export const useAssistantStore = create<AssistantState>((set, get) => {
   const patch = (id: string, change: (m: ChatMessage) => Partial<ChatMessage>) =>
     set((s) => ({ messages: s.messages.map((m) => (m.id === id ? { ...m, ...change(m) } : m)) }));
-  const persist = () => save(get().messages, get().sessionId);
+  const persist = () => save(get());
+  const addProposals = (messageId: string, list: AssistantProposal[] | undefined) => {
+    if (!list?.length) return;
+    set((s) => ({
+      proposals: { ...s.proposals, ...Object.fromEntries(list.map((p) => [p.id, p])) },
+      messages: s.messages.map((m) => (m.id === messageId ? { ...m, proposals: withIds(m, list.map((p) => p.id)) } : m)),
+    }));
+  };
+  const setProposal = (p: AssistantProposal) => set((s) => ({ proposals: { ...s.proposals, [p.id]: p } }));
 
   return {
     ...load(),
     running: false,
+    decisionProblems: {},
 
     send(question) {
       const q = question.trim();
@@ -122,10 +182,15 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
           if (ev.type === 'text') patch(answerId, (m) => ({ text: m.text + ev.text }));
           // text before a lookup is a work note, not the answer
           else if (ev.type === 'tool') patch(answerId, (m) => ({ text: '', lookups: m.lookups + 1 }));
+          else if (ev.type === 'proposal') {
+            addProposals(answerId, [ev.proposal]);
+            persist();
+          }
         },
       })
         .then((done) => {
           if (done.sessionId) set({ sessionId: done.sessionId });
+          addProposals(answerId, done.proposals);
           patch(answerId, (m) =>
             done.ok
               ? { status: 'done', text: done.answer || m.text }
@@ -152,6 +217,7 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
       const last = status.last;
       if (last && last.question === lost.question) {
         if (last.sessionId) set({ sessionId: last.sessionId });
+        addProposals(lost.answer.id, last.proposals);
         patch(lost.answer.id, () =>
           last.ok
             ? { status: 'done', text: last.answer, problem: undefined }
@@ -163,10 +229,48 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
       return status.busy;
     },
 
+    async decide(id, decision) {
+      const before = get().proposals[id];
+      if (!before || before.status !== 'pending') return;
+      set((s) => {
+        const { [id]: _gone, ...rest } = s.decisionProblems;
+        return { decisionProblems: rest };
+      });
+      setProposal({ ...before, status: 'running' });
+      try {
+        setProposal(await decideProposal(id, decision));
+      } catch (e) {
+        const problem: AssistantProblem = e instanceof AssistantError ? e.problem : 'server';
+        if (problem === 'proposalExpired') setProposal({ ...before, status: 'expired' });
+        else if (problem === 'decided' || problem === 'offline' || problem === 'interrupted') {
+          // decided elsewhere, or the answer got lost on the way: the service knows how it ended
+          setProposal(before);
+          try {
+            get().syncProposals(await fetchAssistantStatus());
+          } catch {}
+          if (get().proposals[id]?.status === 'pending' && problem !== 'decided') {
+            set((s) => ({ decisionProblems: { ...s.decisionProblems, [id]: problem } }));
+          }
+        } else {
+          setProposal(before);
+          set((s) => ({ decisionProblems: { ...s.decisionProblems, [id]: problem } }));
+        }
+      } finally {
+        persist();
+      }
+    },
+
+    syncProposals(status) {
+      // an older service without stage 3 says nothing about proposals
+      if (status.proposals === undefined || status.writes === undefined) return;
+      set((s) => ({ proposals: mergeProposals(s.proposals, status.proposals ?? [], true) }));
+      persist();
+    },
+
     reset() {
       abort?.abort();
       abort = null;
-      set({ messages: [], sessionId: null, running: false });
+      set({ messages: [], sessionId: null, running: false, proposals: {}, decisionProblems: {} });
       persist();
     },
   };

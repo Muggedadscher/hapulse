@@ -1848,5 +1848,21 @@
   "assistant.problem.dailyBudget": "Dagens budget är slut. I morgon fungerar det igen.",
   "assistant.problem.turns": "För många steg för en fråga. Fråga mer avgränsat.",
   "assistant.problem.aborted": "Stoppad.",
-  "assistant.problem.failed": "Inget svar kom. Fråga igen."
+  "assistant.problem.failed": "Inget svar kom. Fråga igen.",
+  "assistant.noteWrites": "Assistenten ändrar bara det du godkänner. Den kan ha fel.",
+  "assistant.problem.decided": "Förslaget är redan avgjort.",
+  "assistant.problem.proposalExpired": "Förslaget har gått ut. Fråga igen.",
+  "assistant.proposal.label": "Förslag",
+  "assistant.proposal.details": "Detaljer",
+  "assistant.proposal.call": "Anrop",
+  "assistant.proposal.before": "Tillstånd före",
+  "assistant.proposal.until": "Kan godkännas till {time}",
+  "assistant.proposal.waiting": "Väntar på ditt godkännande",
+  "assistant.proposal.approve": "Godkänn",
+  "assistant.proposal.reject": "Förkasta",
+  "assistant.proposal.running": "Körs …",
+  "assistant.proposal.done": "Klart.",
+  "assistant.proposal.failed": "Inte utfört: {error}",
+  "assistant.proposal.rejected": "Förkastat. Inget ändrades.",
+  "assistant.proposal.expired": "Utgånget. Inget ändrades."
 }
