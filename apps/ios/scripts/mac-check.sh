@@ -63,7 +63,9 @@ step kit swift test --package-path apps/ios/Packages/HAPulseKit
 generated() {
   TZ=UTC npx vitest run --config apps/ios/tools/export/vitest.config.mts || return 1
   local changed
-  changed=$(git status --porcelain -- apps/ios ':!apps/ios/screenshots')
+  # where the generator writes (tools/export: Data, Generated, Fixtures); other untracked folders do not count
+  changed=$(git status --porcelain -- apps/ios/Packages/HAPulseKit/Sources/HAPulseKit/Data \
+    apps/ios/Packages/HAPulseKit/Sources/HAPulseKit/Generated apps/ios/Packages/HAPulseKit/Tests/HAPulseKitTests/Fixtures)
   [ -z "$changed" ] && return 0
   print -r -- "generated files differ from the web code:"; print -r -- "$changed"; return 1
 }
