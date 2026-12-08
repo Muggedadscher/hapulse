@@ -37,21 +37,31 @@ struct DeviceDetail: View {
                         }
                     }
                     if d.dimmable {
+                        // the slider of iOS (thumb, track, VoiceOver steps) with the percent beside the title
+                        let level = dragLevel ?? d.level ?? 0
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(l.t("cards.light.brightness")).hpText(.title3).foregroundStyle(.glas(.label))
-                            HPTrackSlider(value: Binding(get: { (dragLevel ?? d.level ?? 0) / 100 }, set: { dragging = true; dragLevel = ($0 * 100).rounded() }),
-                                          height: 32, label: l.t("cards.light.brightness"),
-                                          valueText: { l.number(($0 * 100).rounded(), maxDecimals: 0) + " %" },
-                                          onCommit: { v in
-                                              // the slider keeps the new value until Home Assistant reports it
-                                              dragging = false
-                                              session.setLevel(d.id, (v * 100).rounded())
-                                              holdTask?.cancel()
-                                              holdTask = Task {
-                                                  try? await Task.sleep(for: .seconds(4))
-                                                  if !Task.isCancelled { dragLevel = nil }
-                                              }
-                                          })
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(l.t("cards.light.brightness")).hpText(.title3).foregroundStyle(.glas(.label))
+                                Spacer(minLength: 8)
+                                Text(l.number(level, maxDecimals: 0) + " %")
+                                    .hpText(.title3).monospacedDigit().foregroundStyle(.glas(.label2))
+                                    .accessibilityHidden(true)
+                            }
+                            Slider(value: Binding(get: { level }, set: { v in
+                                       dragLevel = v.rounded()
+                                       // VoiceOver's adjust moves the value without a drag: send it at once
+                                       if !dragging { commit(d.id, v) }
+                                   }),
+                                   // no `step`: with one, iOS 27 draws a tick for every percent under the track
+                                   in: 0...100) {
+                                Text(l.t("cards.light.brightness"))
+                            } onEditingChanged: { editing in
+                                dragging = editing
+                                if !editing, let dragLevel { commit(d.id, dragLevel) }
+                            }
+                            .tint(HPTone.yellow.fill)
+                            .accessibilityValue(l.number(level, maxDecimals: 0) + " %")
+                            .accessibilityIdentifier("hp.detail.brightness")
                         }
                     }
                     // the day's history needs Home Assistant's history API (detail stage); until then only the demo
@@ -70,6 +80,17 @@ struct DeviceDetail: View {
             guard !dragging else { return }
             holdTask?.cancel()
             dragLevel = nil
+        }
+    }
+
+    /// Sends the level when the finger leaves the slider; the slider keeps it until Home Assistant reports it (at
+    /// most 4 s).
+    private func commit(_ id: String, _ value: Double) {
+        session.setLevel(id, value.rounded())
+        holdTask?.cancel()
+        holdTask = Task {
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { dragLevel = nil }
         }
     }
 
