@@ -1,11 +1,11 @@
-# [fork] HAPulse iOS app. The Xcode project is generated from this file (XcodeGen, version pinned in
-# .github/workflows/ios.yml), never edited by hand and not checked in: `xcodegen generate` in apps/ios.
+# [fork] HAPulse iOS app. The Xcode project is generated from this file (XcodeGen from Homebrew on the Mac), never
+# edited by hand and not checked in: `xcodegen generate` in apps/ios. The app runs on iOS 27 only (Jannick, 03.12.2026).
 name: HAPulse
 options:
   bundleIdPrefix: de.schleerag
   deploymentTarget:
-    iOS: "26.0"
-  xcodeVersion: "26.6"
+    iOS: "27.0"
+  xcodeVersion: "27.2"
   createIntermediateGroups: true
 settings:
   base:

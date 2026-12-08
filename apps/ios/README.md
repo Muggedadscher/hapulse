@@ -3,7 +3,7 @@
 Native App für iPhone und iPad, die HAPulse im Stil **Glas** nachbaut (Klassisch wird nicht nachgebaut). Plan, Etappen und
 Entscheidungen: `/mnt/project-files/ios-app/PLAN-NATIV-2026-11-19.md` (Projektordner, nicht im Repo).
 
-Mindestversion iOS 26 (Liquid Glass, `glassEffect`). Bundle-ID `de.schleerag.hapulse`, URL-Schema `hapulse`.
+Nur iOS 27 (Mindestversion 27.0, Entscheidung Jannick 03.12.2026; Liquid Glass, `glassEffect`). Bundle-ID `de.schleerag.hapulse`, URL-Schema `hapulse`.
 
 ## Aufbau
 
@@ -46,9 +46,21 @@ Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tile
 
 ## CI
 
-`ios.yml`: Kit-Tests unter Linux (`swift:6.3.3-noble`), Generator aktuell, und auf `macos-26` (Xcode 26.6) Kit-Tests,
-App-Build und UI-Tests auf iPhone 17 Pro und iPad Pro 13" (iOS 26.5). Die Bildschirmfotos liegen als Artefakt
-`screenshots` am Lauf. Das Web-Autoupdate (CT 210) schaut nur auf `ci.yml`, die iOS-CI hält kein Web-Deploy auf.
+`ios.yml` auf GitHub: nur noch die Linux-Prüfungen, Kit-Tests (`swift:6.3.3-noble`) und „Generator aktuell“. Das
+Web-Autoupdate (CT 210) schaut nur auf `ci.yml`, die iOS-CI hält kein Web-Deploy auf.
+
+Build, UI-Tests und Bildschirmfotos laufen auf Jannicks Mac (seit 08.12.2026; der macOS-Runner von GitHub bekam vom
+19.11. bis 03.12. in 13 von 60 Läufen keinen Platz):
+
+```bash
+apps/ios/scripts/mac-check.sh          # Kit, Generator, xcodegen, UI-Tests iPhone 17 Pro und iPad Pro 13" (neuestes iOS 27)
+apps/ios/scripts/mac-check.sh --post   # dazu Commit-Status „Mac: iOS 27“ auf GitHub (sauberer Stand, Commit gepusht)
+```
+
+Ergebnis, Logs, Bildschirmfotos und Ergebnis-Bundles liegen in `apps/ios/screenshots/mac/<commit>/` (nicht im Repo),
+die Zusammenfassung in `summary.txt`. Die Simulatoren laufen nacheinander, nie zwei gleichzeitig. Ein PR, der `apps/ios`
+ändert, wird erst gemergt, wenn sein letzter Commit den grünen Status „Mac: iOS 27“ trägt. Eine Cloud-Sitzung kann
+iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
 
 ## Regeln
 
@@ -70,7 +82,7 @@ App-Build und UI-Tests auf iPhone 17 Pro und iPad Pro 13" (iOS 26.5). Die Bildsc
   zuletzt abgeglichen wurde. Er steht als `HP_WEB_FORK` in `project.yml` und wird **mit jedem Abgleich** von Hand
   hochgesetzt (nicht erzeugt: er soll sagen, wie weit die App ist, nicht wie weit das Web ist).
 - Texte, die es nur in der App gibt, stehen trotzdem in `packages/core/locales` (Beispiel `onboarding.tokenHintApp`).
-- Gebaut und getestet wird mit dem neuesten Xcode und iOS (27); die App läuft ab iOS 26.
+- Gebaut und getestet wird mit dem neuesten Xcode und iOS (27); die App läuft nur auf iOS 27.
 - Keine Zugangsdaten im Repo (Tokens landen später im Schlüsselbund).
 - Neue Logik zuerst im Web/Core prüfbar machen, dann in Swift mit Prüffällen nachbauen.
 - Nur Glas; Werte aus den Glas-Tokens, keine Farbwerte in Views.
