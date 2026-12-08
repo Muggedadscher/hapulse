@@ -1,6 +1,6 @@
 /**
  * [fork] Heating plan, editing the times (plan glas/heizung-zeitplan/PLAN.md, Etappe 2b): what the page "Werktags"
- * starts with. The ring's keys and geometry are in ../schedule/scheduleRing.ts, the rules of the periods in
+ * starts with. The ring's keys and geometry are in ../schedule/scheduleRingMath.ts, the rules of the periods in
  * @hapulse/core timePeriods.ts.
  */
 
@@ -16,7 +16,7 @@ export {
   ringPointerAngle as heatingPointerAngle,
   ringPoint as heatingRingPoint,
   ringTurn as heatingTurn,
-} from '../schedule/scheduleRing';
+} from '../schedule/scheduleRingMath';
 
 /** What the times page edits: the chosen days and the periods they get. */
 export interface HeatingTimesDraft {

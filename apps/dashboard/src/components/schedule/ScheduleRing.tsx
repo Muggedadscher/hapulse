@@ -21,7 +21,7 @@ import { movePeriodEdge, periodEdgeRange, periodMinutes, periodRingMinutes } fro
 import type { PeriodEdge, TimePeriod } from '@hapulse/core';
 import { useLocale } from '../../i18n/useT';
 import { formatPeriodTime, periodDurationParts } from './scheduleFormat';
-import { ringArcPath, ringKeyValue, ringOverlapEdge, ringPointerAngle, ringPoint, ringTurn } from './scheduleRing';
+import { ringArcPath, ringKeyValue, ringOverlapEdge, ringPointerAngle, ringPoint, ringTurn } from './scheduleRingMath';
 
 const SIZE = 310;
 const C = SIZE / 2;
