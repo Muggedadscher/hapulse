@@ -188,23 +188,20 @@ struct MorePage: View {
 
     var body: some View {
         let l = model.localizer
-        ScrollView {
-            HPListGroup(separatorInset: 60) {
+        // the list of iOS (press state, chevron), not a rebuilt one
+        PageList {
+            Section {
                 ForEach(session.nav.more) { page in
                     NavigationLink(value: page) {
-                        HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52) {
-                            HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))
-                        }
+                        HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52)
                     }
-                    .buttonStyle(.plain)
+                    .pageListRow()
                 }
+            } footer: {
+                MoreFoot()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .accessibilityIdentifier("hp.scene.more")
-            MoreFoot().padding(.horizontal, 16).padding(.bottom, 32)
         }
-        .background(.glas(.bg))
+        .accessibilityIdentifier("hp.scene.more")
         .navigationTitle(l.t("nav.more"))
         .hpPageToolbar()
         .navigationDestination(for: NavPage.self) { page in

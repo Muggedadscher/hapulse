@@ -34,6 +34,33 @@ struct PageScroll<Content: View>: View {
     }
 }
 
+/// A page that is one list (Räume, Mehr): the list of iOS, inset grouped, in the Glas colours. iOS brings the press
+/// state, the chevron of a link, the pointer effect on the iPad and the swipe actions; the page colour sits behind
+/// the navigation container as on `PageScroll`. Rows set their surface with `pageListRow()`.
+struct PageList<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        List { content }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .containerBackground(.glas(.bg), for: .navigation)
+    }
+}
+
+extension View {
+    /// A row of a `PageList`: the row's own insets, so `HPListRow` keeps its 16 inside. The surface is the system's
+    /// (light #FFFFFF like Glas `group`, dark #1C1C1E like Glas `card`): a `listRowBackground` of our own took the
+    /// press state away (iOS 27.2). Separator in the system colour, starting at the row's first text.
+    func pageListRow() -> some View {
+        listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 16))
+    }
+}
+
 /// Overview (stage 5): the summary chips, then the sections in the user's order (`HomeSections`). Ported so far:
 /// notices, scenes, rooms, waste; "devices" shows the frame's device tiles until the devices card follows; the other sections
 /// (hero, energy, climate, blinds, security, NVR, activity) come with their stages.
