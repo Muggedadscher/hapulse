@@ -161,8 +161,9 @@ struct NotificationsSheet: View {
                                 HPListGroup {
                                     ForEach(rows) { n in
                                         NotificationRow(notification: n, base: app.isDemo ? nil : app.address, now: max(context.date, .now))
-                                            // a full swipe dismisses, as in iOS (the web only on a tap on the action)
-                                            .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete, fullSwipe: true) {
+                                            // no full swipe: as in the web, pulling through never runs the action
+                                            // (dismissing cannot be undone), the action runs on a tap
+                                            .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete) {
                                                 session.dismissNotification(n.id)
                                             }
                                     }
