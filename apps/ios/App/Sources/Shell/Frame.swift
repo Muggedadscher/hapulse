@@ -136,10 +136,11 @@ struct NotificationsSheet: View {
                             TimelineView(.everyMinute) { context in
                                 HPListGroup {
                                     ForEach(rows) { n in
-                                        HPSwipeRow(actionTitle: l.t("glas.swipe.dismiss"), tone: .delete, width: 104, children: .contain,
-                                                   onAction: { session.dismissNotification(n.id) }) {
-                                            NotificationRow(notification: n, base: app.isDemo ? nil : app.address, now: max(context.date, .now))
-                                        }
+                                        NotificationRow(notification: n, base: app.isDemo ? nil : app.address, now: max(context.date, .now))
+                                            // a full swipe dismisses, as in iOS (the web only on a tap on the action)
+                                            .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete, fullSwipe: true) {
+                                                session.dismissNotification(n.id)
+                                            }
                                     }
                                 }
                             }
@@ -150,6 +151,7 @@ struct NotificationsSheet: View {
                 .padding(.bottom, 24)
             }
         }
+        .swipeActionsContainer()
         .background(.glas(.card))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()

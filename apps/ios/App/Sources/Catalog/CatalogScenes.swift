@@ -32,6 +32,7 @@ struct CatalogPage<Content: View>: View {
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
         }
+        .swipeActionsContainer()
         .background(.glas(.bg))
     }
 }
@@ -133,16 +134,13 @@ struct ControlsScene: View {
             VStack(alignment: .leading, spacing: 8) {
                 HPListGroup {
                     if !dismissed {
-                        HPSwipeRow(actionTitle: l.t("glas.swipe.dismiss"), tone: .delete, width: 104, onAction: { dismissed = true }) {
-                            HPListRow("Garage Door", subtitle: l.t("home.summaryChips.openCount", ["count": 1]),
-                                      icon: "lucide.bell", tone: .orange, minHeight: 60)
-                        }
+                        HPListRow("Garage Door", subtitle: l.t("home.summaryChips.openCount", ["count": 1]),
+                                  icon: "lucide.bell", tone: .orange, minHeight: 60)
+                            .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete, fullSwipe: true) { dismissed = true }
                     }
-                    HPSwipeRow(actionTitle: l.t("glas.swipe.off"), tone: .neutral, width: 88, onAction: {}) {
-                        HPListRow("Kitchen Ceiling", subtitle: "Kitchen", icon: "lucide.lightbulb", tone: .yellow, minHeight: 60)
-                    }
+                    HPListRow("Kitchen Ceiling", subtitle: "Kitchen", icon: "lucide.lightbulb", tone: .yellow, minHeight: 60)
+                        .hpSwipeAction(l.t("glas.swipe.off"), tone: .neutral) {}
                 }
-                Text(l.t("glas.swipe.hint")).hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.horizontal, 16)
             }
         }
     }

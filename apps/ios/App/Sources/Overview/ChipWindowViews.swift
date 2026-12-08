@@ -58,6 +58,7 @@ struct ChipWindowSheet: View {
                 .padding(.bottom, 24)
             }
         }
+        .swipeActionsContainer()
         .background(.glas(.card))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
@@ -65,14 +66,10 @@ struct ChipWindowSheet: View {
 }
 
 extension View {
-    /// A row that swipes to the left to one action (web Glas `SwipeRow`), only while the action can run; never for
-    /// opening or unlocking.
-    /// The row is always wrapped (`disabled` instead of leaving it out), so it keeps its identity when that changes.
-    func chipSwipe(_ title: String, tone: HPSwipeTone, width: CGFloat, enabled: Bool,
-                   children: AccessibilityChildBehavior = .combine, onTap: (() -> Void)? = nil,
-                   action: @escaping () -> Void) -> some View {
-        HPSwipeRow(actionTitle: title, tone: tone, width: width, disabled: !enabled, children: children, onTap: onTap,
-                   onAction: action) { self }
+    /// A row that swipes to the left to one action (web Glas `SwipeRow`, here the swipe actions of iOS), only while
+    /// the action can run; never for opening or unlocking. The action runs on a tap on it, not by pulling through.
+    func chipSwipe(_ title: String, tone: HPSwipeTone, enabled: Bool, action: @escaping () -> Void) -> some View {
+        hpSwipeAction(title, tone: tone, enabled: enabled, action: action)
     }
 }
 
@@ -182,8 +179,9 @@ private struct LightRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(l.t(isOn ? "home.chipmodals.lights.rowAriaOn" : "home.chipmodals.lights.rowAriaOff",
                                 ["name": .text(name)]))
-        // a tap on the row toggles; on an open row it only closes it (web `SwipeRow`)
-        .chipSwipe(l.t("glas.swipe.off"), tone: .neutral, width: 88, enabled: isOn, onTap: { toggle(isOn) }) {
+        // a tap on the row toggles (web `SwipeRow onTap`)
+        .onTapGesture { toggle(isOn) }
+        .chipSwipe(l.t("glas.swipe.off"), tone: .neutral, enabled: isOn) {
             session.run(entity.entityId, "light", "turn_off")
         }
     }
@@ -331,7 +329,7 @@ private struct LocksWindowBody: View {
         .padding(.vertical, 12)
         .padding(.leading, 14)
         .padding(.trailing, 12)
-        .chipSwipe(l.t("security.locks.lock"), tone: .ok, width: 112, enabled: !locked && !busy, children: .contain) {
+        .chipSwipe(l.t("security.locks.lock"), tone: .ok, enabled: !locked && !busy) {
             request(.lock, e)
         }
     }
@@ -449,7 +447,7 @@ private struct GarageWindowBody: View {
         .padding(.vertical, 12)
         .padding(.leading, 14)
         .padding(.trailing, 12)
-        .chipSwipe(l.t("garage.close"), tone: .ok, width: 104, enabled: Garage.canAct(e, .close), children: .contain) {
+        .chipSwipe(l.t("garage.close"), tone: .ok, enabled: Garage.canAct(e, .close)) {
             send(e, "close_cover")
         }
     }
