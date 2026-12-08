@@ -23,6 +23,8 @@ public struct SettingsState: Equatable, Sendable {
     public var mode: String { raw["mode"]?.string ?? "light" }
     public var accentHue: Double? { raw["accentHue"]?.number }
     public var appName: String? { raw["appName"]?.string }
+    public var appIcon: String? { raw["appIcon"]?.string }
+    public var appIconHidden: Bool { raw["appIconHidden"]?.bool ?? false }
     public var language: String { raw["language"]?.string ?? "auto" }
     public var userName: String? { raw["userName"]?.string }
     public func strings(_ key: String) -> [String] { customization[key]?.array?.compactMap(\.string) ?? [] }

@@ -260,12 +260,13 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   `--only sheetsHeatingSetup` (Demo-Schlafzimmer). Einrichtung in Home Assistant, Aufrufe und Regeln der Karte:
   **`docs/HEIZPLAN.md`**.
 
-- **Native iOS-App** (`apps/ios`, seit 19.11.2026 im Bau): SwiftUI, iOS 26, nur Stil Glas. Logik ohne UI in
+- **Native iOS-App** (`apps/ios`, seit 19.11.2026 im Bau): SwiftUI, nur iOS 27, nur Stil Glas. Logik ohne UI in
   `Packages/HAPulseKit` (läuft unter Linux), Bausteine in `Packages/HAPulseUI`, Projekt per XcodeGen (`project.yml`).
   Die Web-Logik ist die Quelle: der Generator `npx vitest run --config apps/ios/tools/export/vitest.config.mts` kopiert
   Texte, Demo-Haus, Glas-Farben und Symbole und schreibt Prüffälle, gegen die `swift test` prüft. Wer Core-Logik ändert,
   die die App nachbaut (Zahlen, Texte, `glasTokens.ts`, …), lässt den Generator laufen. CI `.github/workflows/ios.yml`
-  (Linux + macOS, Bildschirmfotos als Artefakt). Details `apps/ios/README.md`. Feste Regel: alles aus HAPulse-Web (Glas) übernehmen
+  nur Linux (Kit-Tests, Generator aktuell); Build, UI-Tests und Bildschirmfotos auf Jannicks Mac mit
+  `apps/ios/scripts/mac-check.sh --post` (Commit-Status „Mac: iOS 27“, Pflicht vor dem Merge eines PRs mit `apps/ios`). Details `apps/ios/README.md`. Feste Regel: alles aus HAPulse-Web (Glas) übernehmen
   oder besser machen, nichts weglassen; jeder PR endet mit einem Abgleich gegen das Web.
 
 - **Haus-Assistent** (`apps/assistant`, seit 02.12.2026, Etappe 3 von 4: lesen, Änderungen nur als Vorschlag mit Freigabe; HTTP-Dienst mit Anmeldung über das HA-Token

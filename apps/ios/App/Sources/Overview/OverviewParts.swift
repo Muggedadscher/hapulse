@@ -10,7 +10,7 @@ extension HomeSession {
     }
 }
 
-/// The summary chips of the overview (web `SummaryChips` in Glas): the user's chips in the user's order, each with
+/// The summary chips on every page (web `SummaryChips` in Glas; the window opens from `AppShell`): the user's chips in the user's order, each with
 /// its count and state; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
 /// or danger also the weight. The lights and doors chips open their window; the other windows (people, alarm,
 /// media, pool, garage, locks) come with a later stage, until then those chips do nothing on a tap.
@@ -35,9 +35,6 @@ struct SummaryChipsRow: View {
             }
         }
         .scrollClipDisabled()
-        .sheet(item: $nav.chipWindow) { chip in
-            ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
-        }
     }
 
     /// Icon, words (`chipLabels`) and state of one chip.

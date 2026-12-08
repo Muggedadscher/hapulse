@@ -27,3 +27,44 @@ public enum Navigation {
                          more: showMore ? Array(visible.dropFirst(4)) : [])
     }
 }
+
+/// A group of the iPad sidebar (web `navGroups` in app/glas/navGroups.ts): "Zuhause", "Bereiche", "System".
+public struct NavGroup: Equatable, Sendable, Identifiable {
+    public enum Kind: String, CaseIterable, Sendable {
+        case home, areas, system
+
+        /// The group's title key (`glas.nav.group.*`).
+        public var titleKey: String { "glas.nav.group.\(rawValue)" }
+    }
+
+    public let kind: Kind
+    public let ids: [String]
+    public var id: String { kind.rawValue }
+
+    public init(kind: Kind, ids: [String]) {
+        self.kind = kind
+        self.ids = ids
+    }
+}
+
+extension Navigation {
+    static let groupOf: [String: NavGroup.Kind] = [
+        "overview": .home, "rooms": .home, "scenes": .home, "automations": .home, "assistant": .home,
+        "nvr": .areas, "pool": .areas, "security": .areas, "energy": .areas, "music": .areas, "devices": .areas,
+        "system": .system, "settings": .system,
+    ]
+
+    /// The sidebar's groups in their fixed order; inside a group the pages keep the order given; hidden pages and
+    /// empty groups are left out; a page the table does not know goes to "Bereiche".
+    public static func groups(_ orderedIds: [String], hidden: [String]) -> [NavGroup] {
+        let hiddenSet = Set(hidden)
+        var byKind: [NavGroup.Kind: [String]] = [:]
+        for id in orderedIds where !hiddenSet.contains(id) {
+            byKind[groupOf[id] ?? .areas, default: []].append(id)
+        }
+        return NavGroup.Kind.allCases.compactMap { kind in
+            guard let ids = byKind[kind], !ids.isEmpty else { return nil }
+            return NavGroup(kind: kind, ids: ids)
+        }
+    }
+}

@@ -7,7 +7,7 @@ import PackageDescription
 let package = Package(
     name: "HAPulseKit",
     defaultLocalization: "en",
-    platforms: [.iOS(.v26), .macOS(.v26)],
+    platforms: [.iOS("27.0"), .macOS(.v26)],
     products: [
         .library(name: "HAPulseKit", targets: ["HAPulseKit"]),
         .library(name: "SentinelKit", targets: ["SentinelKit"]),

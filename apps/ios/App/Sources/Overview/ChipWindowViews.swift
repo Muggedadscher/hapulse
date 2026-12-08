@@ -77,7 +77,7 @@ extension View {
 }
 
 /// An empty window: icon, title, description (web `EmptyState`).
-private struct ChipWindowEmpty: View {
+struct ChipWindowEmpty: View {
     let icon: String
     let title: String
     let text: String
