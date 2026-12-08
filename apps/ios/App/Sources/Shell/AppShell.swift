@@ -70,7 +70,12 @@ struct AppShell: View {
                 if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
-        .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { portrait = $0 }
+        .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { isPortrait in
+            // turning the iPad builds the bar anew, with new avatars: an open notifications popover would stay at the
+            // old avatar's place (half off the screen, iOS 27.2), so it closes; a tap on the avatar opens it again
+            if isPortrait != portrait, !compact { nav.notificationsOpen = false }
+            portrait = isPortrait
+        }
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
         .tabViewSidebarHeader { AppMark().environment(session) }
