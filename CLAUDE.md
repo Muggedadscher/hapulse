@@ -267,7 +267,10 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   die die App nachbaut (Zahlen, Texte, `glasTokens.ts`, …), lässt den Generator laufen. CI `.github/workflows/ios.yml`
   nur Linux (Kit-Tests, Generator aktuell); Build, UI-Tests und Bildschirmfotos auf Jannicks Mac mit
   `apps/ios/scripts/mac-check.sh --post` (Commit-Status „Mac: iOS 27“, Pflicht vor dem Merge eines PRs mit `apps/ios`). Details `apps/ios/README.md`. Feste Regel: alles aus HAPulse-Web (Glas) übernehmen
-  oder besser machen, nichts weglassen; jeder PR endet mit einem Abgleich gegen das Web.
+  oder besser machen, nichts weglassen; jeder PR endet mit einem Abgleich gegen das Web. Zweite feste Regel (08.12.2026):
+  Funktionen vollständig wie im Web, Form nach iOS (Apples Vorgaben); was iOS selbst regelt (Hell/Dunkel, Sprache,
+  Transparenz, Kontrast), hat in der App keinen eigenen Schalter. Texte, die es nur in der App gibt, stehen trotzdem in
+  `packages/core/locales` (alle sieben Sprachen, danach den Generator laufen lassen).
 
 - **Haus-Assistent** (`apps/assistant`, seit 02.12.2026, Etappe 3 von 4: lesen, Änderungen nur als Vorschlag mit Freigabe; HTTP-Dienst mit Anmeldung über das HA-Token
   der HAPulse-Sitzung, nginx leitet `/assistant/api/` weiter). Seite „Assistent“ (`/assistant`, `pages/Assistant.tsx`; Aufrufe

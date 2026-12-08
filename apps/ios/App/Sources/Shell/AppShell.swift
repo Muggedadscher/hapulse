@@ -12,9 +12,12 @@ struct AppShell: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// Compact (phone, narrow iPad window): the tab bar pages and, with more than five pages, "More", like the web. Regular: all pages in the
-    /// sidebar. (Hiding tabs with `defaultVisibility` does not hold in compact width: the system then builds its own
+    /// sidebar, in the web's groups when the window is wider than tall, without them in portrait (the bar at the top
+    /// then shows the pages, not the groups). (Hiding tabs with `defaultVisibility` does not hold in compact width: the system then builds its own
     /// English "More" list.)
     private var compact: Bool { sizeClass == .compact }
+    /// The window is taller than wide (iPad in portrait): regular width shows the pages without groups.
+    @State private var portrait = false
 
     var body: some View {
         @Bindable var nav = nav
@@ -23,6 +26,10 @@ struct AppShell: View {
         TabView(selection: $nav.selection) {
             if compact {
                 ForEach(layout.tabs) { page in pageTab(page, l) }
+            } else if portrait {
+                // iPad in portrait: the pages themselves in the bar at the top, one tap away (Jannick 08.12.2026;
+                // with sections the bar showed only the three groups)
+                ForEach(layout.visible) { page in pageTab(page, l) }
             } else {
                 // the sidebar in the web's groups "Zuhause", "Bereiche", "System" (GlasNavGroups)
                 ForEach(Navigation.groups(layout.visible.map(\.rawValue), hidden: [])) { group in
@@ -63,11 +70,13 @@ struct AppShell: View {
                 if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
+        .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { portrait = $0 }
         .tabViewStyle(.sidebarAdaptable)
-        .tabViewSidebarHeader { AppMark() }
+        // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
+        .tabViewSidebarHeader { AppMark().environment(session) }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(AccentStyle(.tabInk))
-        // the chips (on every page) and the avatar menu open their windows once per window, not once per page
+        // the chips and hints (overview) and the avatar menu open their windows once per window, not once per page
         .sheet(item: $nav.chipWindow) { chip in
             ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
         }
@@ -99,6 +108,9 @@ struct PageStack: View {
             }
         }
         .detailInspector(active: nav.selection == page.rawValue)
+        // the page colour up to the top edge: the inspector's container starts below the iPad's bar at the top, and
+        // the tab's own background (white) showed there as a band
+        .background(.glas(.bg), ignoresSafeAreaEdges: .all)
     }
 }
 
@@ -177,8 +189,6 @@ struct MorePage: View {
     var body: some View {
         let l = model.localizer
         ScrollView {
-            // the chips as on every page (web: the More menu lies over a page that shows them)
-            PageChips().padding(.horizontal, 16).padding(.top, 8)
             HPListGroup(separatorInset: 60) {
                 ForEach(session.nav.more) { page in
                     NavigationLink(value: page) {
@@ -204,9 +214,19 @@ struct MorePage: View {
 }
 
 extension View {
-    /// A page's large title.
-    func pageTitle(_ title: String) -> some View {
-        navigationTitle(title).navigationBarTitleDisplayMode(.large)
+    /// A page's large title. On the iPad it stands in the bar's row, beside the avatar, so the avatar keeps one place
+    /// on every page (under the iPad's bar at the top a separate row only for the avatar was left before); the phone
+    /// keeps the large title under the bar.
+    func pageTitle(_ title: String) -> some View { modifier(PageTitle(title: title)) }
+}
+
+private struct PageTitle: ViewModifier {
+    let title: String
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    func body(content: Content) -> some View {
+        content.navigationTitle(title)
+            .toolbarTitleDisplayMode(sizeClass == .compact ? .large : .inlineLarge)
     }
 }
 

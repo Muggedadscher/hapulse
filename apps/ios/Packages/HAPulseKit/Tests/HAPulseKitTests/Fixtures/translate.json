@@ -46,38 +46,38 @@
   },
   {
     "locale": "en",
-    "key": "music.library.playNow",
-    "out": "Play now"
+    "key": "music.library.favoritesAria",
+    "out": "Show favorites only"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.cancel",
-    "out": "Cancel"
+    "key": "nvr.class.package",
+    "out": "Package"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.hint",
-    "out": "Glass only changes the look and the motion; every function stays."
+    "key": "nvr.settings.style.classic",
+    "out": "Classic"
   },
   {
     "locale": "en",
-    "key": "pool.manual.leftHours",
-    "out": "h left"
+    "key": "pool.details.window",
+    "out": "Filter time: details"
   },
   {
     "locale": "en",
-    "key": "scenes.activity.empty",
-    "out": "No scenes have been activated yet."
+    "key": "roomTemp.noValue",
+    "out": "No value"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.doors",
-    "out": "Show Doors on mobile"
+    "key": "security.section.show.windows",
+    "out": "Show Windows"
   },
   {
     "locale": "en",
-    "key": "system.batteries.listAria",
-    "out": "Battery levels"
+    "key": "settings.status.error",
+    "out": "Connection error"
   },
   {
     "locale": "en",
@@ -1340,38 +1340,38 @@
   },
   {
     "locale": "de",
-    "key": "music.library.playNow",
-    "out": "Jetzt abspielen"
+    "key": "music.library.favoritesAria",
+    "out": "Nur Favoriten anzeigen"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.cancel",
-    "out": "Abbrechen"
+    "key": "nvr.class.package",
+    "out": "Paket"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.hint",
-    "out": "Glas ändert nur Aussehen und Bewegung, alle Funktionen bleiben."
+    "key": "nvr.settings.style.classic",
+    "out": "Klassisch"
   },
   {
     "locale": "de",
-    "key": "pool.manual.leftHours",
-    "out": "Std. übrig"
+    "key": "pool.details.window",
+    "out": "Filterzeit: Details"
   },
   {
     "locale": "de",
-    "key": "scenes.activity.empty",
-    "out": "Es wurden noch keine Szenen aktiviert."
+    "key": "roomTemp.noValue",
+    "out": "Kein Wert"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.doors",
-    "out": "Türen auf Mobilgeräten einblenden"
+    "key": "security.section.show.windows",
+    "out": "Fenster einblenden"
   },
   {
     "locale": "de",
-    "key": "system.batteries.listAria",
-    "out": "Batteriestände"
+    "key": "settings.status.error",
+    "out": "Verbindungsfehler"
   },
   {
     "locale": "de",
@@ -2634,38 +2634,38 @@
   },
   {
     "locale": "es",
-    "key": "music.library.playNow",
-    "out": "Reproducir ahora"
+    "key": "music.library.favoritesAria",
+    "out": "Mostrar solo favoritos"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.cancel",
-    "out": "Cancelar"
+    "key": "nvr.class.package",
+    "out": "Paquete"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.hint",
-    "out": "Cristal solo cambia el aspecto y el movimiento; todas las funciones se mantienen."
+    "key": "nvr.settings.style.classic",
+    "out": "Clásico"
   },
   {
     "locale": "es",
-    "key": "pool.manual.leftHours",
-    "out": "h restantes"
+    "key": "pool.details.window",
+    "out": "Tiempo de filtrado: detalles"
   },
   {
     "locale": "es",
-    "key": "scenes.activity.empty",
-    "out": "Aún no se ha activado ninguna escena."
+    "key": "roomTemp.noValue",
+    "out": "Sin valor"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.doors",
-    "out": "Mostrar Puertas en móvil"
+    "key": "security.section.show.windows",
+    "out": "Mostrar Ventanas"
   },
   {
     "locale": "es",
-    "key": "system.batteries.listAria",
-    "out": "Niveles de batería"
+    "key": "settings.status.error",
+    "out": "Error de conexión"
   },
   {
     "locale": "es",
@@ -3928,38 +3928,38 @@
   },
   {
     "locale": "fr",
-    "key": "music.library.playNow",
-    "out": "Lire maintenant"
+    "key": "music.library.favoritesAria",
+    "out": "Afficher uniquement les favoris"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.cancel",
-    "out": "Annuler"
+    "key": "nvr.class.package",
+    "out": "Colis"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.hint",
-    "out": "Verre ne change que l’apparence et les animations ; toutes les fonctions restent."
+    "key": "nvr.settings.style.classic",
+    "out": "Classique"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.leftHours",
-    "out": "h restantes"
+    "key": "pool.details.window",
+    "out": "Durée de filtration : détails"
   },
   {
     "locale": "fr",
-    "key": "scenes.activity.empty",
-    "out": "Aucune scène n’a encore été activée."
+    "key": "roomTemp.noValue",
+    "out": "Aucune valeur"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.doors",
-    "out": "Afficher Portes sur mobile"
+    "key": "security.section.show.windows",
+    "out": "Afficher Fenêtres"
   },
   {
     "locale": "fr",
-    "key": "system.batteries.listAria",
-    "out": "Niveaux de batterie"
+    "key": "settings.status.error",
+    "out": "Erreur de connexion"
   },
   {
     "locale": "fr",
@@ -5222,38 +5222,38 @@
   },
   {
     "locale": "it",
-    "key": "music.library.playNow",
-    "out": "Riproduci ora"
+    "key": "music.library.favoritesAria",
+    "out": "Mostra solo i preferiti"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.cancel",
-    "out": "Annulla"
+    "key": "nvr.class.package",
+    "out": "Pacco"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.hint",
-    "out": "Vetro cambia solo l'aspetto e le animazioni; tutte le funzioni restano."
+    "key": "nvr.settings.style.classic",
+    "out": "Classico"
   },
   {
     "locale": "it",
-    "key": "pool.manual.leftHours",
-    "out": "h rimanenti"
+    "key": "pool.details.window",
+    "out": "Tempo di filtrazione: dettagli"
   },
   {
     "locale": "it",
-    "key": "scenes.activity.empty",
-    "out": "Nessuna scena è ancora stata attivata."
+    "key": "roomTemp.noValue",
+    "out": "Nessun valore"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.doors",
-    "out": "Mostra Porte su mobile"
+    "key": "security.section.show.windows",
+    "out": "Mostra Finestre"
   },
   {
     "locale": "it",
-    "key": "system.batteries.listAria",
-    "out": "Livelli delle batterie"
+    "key": "settings.status.error",
+    "out": "Errore di connessione"
   },
   {
     "locale": "it",
@@ -6516,38 +6516,38 @@
   },
   {
     "locale": "pt",
-    "key": "music.library.playNow",
-    "out": "Reproduzir agora"
+    "key": "music.library.favoritesAria",
+    "out": "Mostrar apenas favoritos"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.cancel",
-    "out": "Cancelar"
+    "key": "nvr.class.package",
+    "out": "Encomenda"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.hint",
-    "out": "Vidro muda apenas a aparência e o movimento; todas as funções se mantêm."
+    "key": "nvr.settings.style.classic",
+    "out": "Clássico"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.leftHours",
-    "out": "h restantes"
+    "key": "pool.details.window",
+    "out": "Tempo de filtragem: detalhes"
   },
   {
     "locale": "pt",
-    "key": "scenes.activity.empty",
-    "out": "Ainda não foi ativada nenhuma cena."
+    "key": "roomTemp.noValue",
+    "out": "Sem valor"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.doors",
-    "out": "Mostrar Portas em dispositivos móveis"
+    "key": "security.section.show.windows",
+    "out": "Mostrar Janelas"
   },
   {
     "locale": "pt",
-    "key": "system.batteries.listAria",
-    "out": "Níveis das baterias"
+    "key": "settings.status.error",
+    "out": "Erro de ligação"
   },
   {
     "locale": "pt",
@@ -7810,38 +7810,38 @@
   },
   {
     "locale": "sv",
-    "key": "music.library.playNow",
-    "out": "Spela nu"
+    "key": "music.library.favoritesAria",
+    "out": "Visa endast favoriter"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.cancel",
-    "out": "Avbryt"
+    "key": "nvr.class.package",
+    "out": "Paket"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.hint",
-    "out": "Glas ändrar bara utseende och rörelse; alla funktioner finns kvar."
+    "key": "nvr.settings.style.classic",
+    "out": "Klassisk"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.leftHours",
-    "out": "tim kvar"
+    "key": "pool.details.window",
+    "out": "Filtertid: detaljer"
   },
   {
     "locale": "sv",
-    "key": "scenes.activity.empty",
-    "out": "Inga scener har aktiverats ännu."
+    "key": "roomTemp.noValue",
+    "out": "Inget värde"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.doors",
-    "out": "Visa Dörrar på mobil"
+    "key": "security.section.show.windows",
+    "out": "Visa Fönster"
   },
   {
     "locale": "sv",
-    "key": "system.batteries.listAria",
-    "out": "Batterinivåer"
+    "key": "settings.status.error",
+    "out": "Anslutningsfel"
   },
   {
     "locale": "sv",

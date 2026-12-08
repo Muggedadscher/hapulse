@@ -1864,5 +1864,9 @@
   "assistant.proposal.done": "Klart.",
   "assistant.proposal.failed": "Inte utfört: {error}",
   "assistant.proposal.rejected": "Förkastat. Inget ändrades.",
-  "assistant.proposal.expired": "Utgånget. Inget ändrades."
+  "assistant.proposal.expired": "Utgånget. Inget ändrades.",
+  "settings.language.systemHint": "Appen följer språket på din iPhone eller iPad. Vill du välja ett annat bara för HAPulse öppnar du appens iOS-inställningar.",
+  "home.summaryChips.doorsClosed": "Dörrar & fönster stängda",
+  "home.summaryChips.garageClosed.one": "Garage stängt",
+  "home.summaryChips.garageClosed.other": "Garage stängda"
 }

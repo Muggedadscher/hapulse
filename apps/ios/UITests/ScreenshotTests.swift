@@ -202,25 +202,42 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
-    /// The iPad sidebar in portrait, opened from the bar (German, light and dark): app mark, the groups "Zuhause",
-    /// "Bereiche", "System" with their pages. Skipped on the phone.
+    /// The iPad navigation (German, light and dark). Portrait: the pages themselves in the top bar (Übersicht,
+    /// Räume, …), no groups. Landscape: the sidebar with the app mark and the groups "Zuhause", "Bereiche",
+    /// "System". Skipped on the phone.
     @MainActor
     func testIPadSidebar() throws {
         guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad only") }
+        defer { XCUIDevice.shared.orientation = .portrait }
         for scheme in ["light", "dark"] {
+            XCUIDevice.shared.orientation = .portrait
             let app = XCUIApplication()
             app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme]
             app.launch()
             let any = app.descendants(matching: .any)
+            let labelled = { (text: String) in any.matching(NSPredicate(format: "label == %@", text)).firstMatch }
             XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
-            let toggle = app.buttons["ToggleSideBar"].firstMatch
-            if toggle.waitForExistence(timeout: 5), !any["hp.appmark"].exists { toggle.tap() }
-            XCTAssertTrue(any["hp.appmark"].waitForExistence(timeout: 10), "app mark missing in the sidebar")
+            // portrait: the pages in the bar, no groups
+            for page in ["Übersicht", "Räume"] {
+                XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", page)).firstMatch.waitForExistence(timeout: 10),
+                              "page \(page) missing in the portrait bar")
+            }
             for group in ["Zuhause", "Bereiche", "System"] {
-                XCTAssertTrue(any.matching(NSPredicate(format: "label == %@", group)).firstMatch.exists, "group \(group) missing")
+                XCTAssertFalse(labelled(group).exists, "group \(group) shown in portrait")
             }
             sleep(1)
             try save(app, "sidebar-de-\(scheme)")
+            // landscape: the grouped sidebar with the app mark
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(2) // the bar turns into the sidebar
+            let toggle = app.buttons["ToggleSideBar"].firstMatch
+            if !any["hp.appmark"].waitForExistence(timeout: 5), toggle.exists { toggle.tap() }
+            XCTAssertTrue(any["hp.appmark"].waitForExistence(timeout: 10), "app mark missing in the sidebar")
+            for group in ["Zuhause", "Bereiche", "System"] {
+                XCTAssertTrue(labelled(group).waitForExistence(timeout: 5), "group \(group) missing in landscape")
+            }
+            sleep(1)
+            try save(app, "sidebar-landscape-de-\(scheme)")
             app.terminate()
         }
     }

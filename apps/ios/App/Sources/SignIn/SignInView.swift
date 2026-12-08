@@ -49,6 +49,8 @@ struct SignInView: View {
                             .padding(.vertical, 6)
                         }
                         .buttonStyle(.glassProminent)
+                        // the app's accent, not the system blue (outside the frame nothing else tints it)
+                        .tint(AccentStyle(.accent))
                         .disabled(app.busy)
                         .accessibilityIdentifier("hp.signin.submit")
                         hint(t("onboarding.oauthHint"))

@@ -60,9 +60,9 @@ struct ShellRoot: View {
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
-            // the admin's glass strength, or solid surfaces when the admin or this device asks for them
-            .environment(\.glasStrength, GlasStrength.effective(session.settings.glassStrength,
-                                                                reduceTransparency: session.settings.reduceTransparency,
+            // the glass follows iOS only (Apple-like, Jannick 08.12.2026): clear, solid when this device asks for
+            // reduced transparency or more contrast; the web's glass strength and "reduce transparency" are the web's
+            .environment(\.glasStrength, GlasStrength.effective(.clear, reduceTransparency: false,
                                                                 systemReduce: systemReduce, contrastMore: contrast == .increased))
             .onChange(of: session.loaded, initial: true) { _, loaded in
                 guard loaded, !sceneApplied else { return }
@@ -72,7 +72,7 @@ struct ShellRoot: View {
             .onChange(of: session.rooms.isEmpty) { _, empty in
                 if !empty, sceneApplied { pushSceneRoom() }
             }
-            // language and accent as Home Assistant holds them; a user with nothing stored there keeps the device's
+            // the accent as Home Assistant holds it; a user with nothing stored there keeps the device's
             .onChange(of: session.hasStoredSettings ? session.settings : nil, initial: true) { _, settings in
                 if let settings { model.adopt(settings) }
             }

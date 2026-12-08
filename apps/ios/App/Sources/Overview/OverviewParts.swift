@@ -10,8 +10,10 @@ extension HomeSession {
     }
 }
 
-/// The summary chips on every page (web `SummaryChips` in Glas; the window opens from `AppShell`): the user's chips in the user's order, each with
-/// its count and state; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
+/// The summary chips at the top of the overview (web `SummaryChips` in Glas, there on every page; the app shows them
+/// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
+/// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
+/// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
 /// or danger also the weight. The lights and doors chips open their window; the other windows (people, alarm,
 /// media, pool, garage, locks) come with a later stage, until then those chips do nothing on a tap.
 struct SummaryChipsRow: View {
@@ -50,7 +52,7 @@ struct SummaryChipsRow: View {
             return ("lucide.lightbulb", c.lightsOn > 0 ? count("home.summaryChips.lightsCount", c.lightsOn) : l.t("home.summaryChips.allOff"),
                     c.lightsOn > 0 ? .active(.yellow) : .normal)
         case .doors:
-            return ("lucide.door-open", c.openDoorWindow > 0 ? count("home.summaryChips.openCount", c.openDoorWindow) : l.t("home.summaryChips.allClosed"),
+            return ("lucide.door-open", c.openDoorWindow > 0 ? count("home.summaryChips.openCount", c.openDoorWindow) : l.t("home.summaryChips.doorsClosed"),
                     c.openDoorWindow > 0 ? .alert : .normal)
         case .alarm:
             let state = c.alarm?.state ?? ""
@@ -72,7 +74,7 @@ struct SummaryChipsRow: View {
             let g = c.garages
             if g.open > 0 { return ("mdi.mdiGarageOpen", count("garage.openCount", g.open), .danger) }
             if g.unavailable > 0 { return ("mdi.mdiGarageAlert", count("garage.unavailableCount", g.unavailable), .alert) }
-            return ("mdi.mdiGarage", l.t("home.summaryChips.allClosed"), .normal)
+            return ("mdi.mdiGarage", count("home.summaryChips.garageClosed", max(g.total, 1)), .normal)
         case .locks:
             let s = c.locks
             if s.open > 0 { return ("lucide.lock-open", count("home.security.unlockedCount", s.open), .danger) }

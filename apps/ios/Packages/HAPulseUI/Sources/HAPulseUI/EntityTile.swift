@@ -16,7 +16,6 @@ public struct HPDeviceTile: View {
     let onOpen: () -> Void
     @State private var pulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// - Parameters:
     ///   - toggleLabel: VoiceOver name of the switch circle (web `home.favorites.toggleAria`)
@@ -67,7 +66,9 @@ public struct HPDeviceTile: View {
                     Text(name)
                         .hpText(.subhead, weight: .semibold)
                         .foregroundStyle(isOn ? AnyShapeStyle(.glas(.label)) : AnyShapeStyle(.glas(.tileOffLabel)))
-                        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                        // two lines before a name is cut ("Bedroom Speaker", "Schalter überbrücken")
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
                 }
                 .padding(.leading, 6)
@@ -134,7 +135,8 @@ public struct HPRoomTile: View {
                     .frame(width: 36, height: 36)
                     .background(bg, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(name).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
+                    Text(name).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label))
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -149,18 +151,20 @@ public struct HPRoomTile: View {
     }
 }
 
-/// The grid of tiles: as many columns of at least 160 as fit (2 on the phone, more on the iPad), gap 10; with the
+/// The grid of tiles: as many columns of at least 160 (iPad 210) as fit (2 on the phone, more on the iPad), gap 10; with the
 /// accessibility text sizes one column, so names stay readable instead of being cut off.
 public struct HPTileGrid<Content: View>: View {
     let content: Content
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
     public var body: some View {
+        // on the iPad at least 210 wide: narrower, a name of one long word ("Nightstand") broke inside the word
         let columns = typeSize.isAccessibilitySize
             ? [GridItem(.flexible())]
-            : [GridItem(.adaptive(minimum: 160), spacing: 10)]
+            : [GridItem(.adaptive(minimum: sizeClass == .regular ? 210 : 160), spacing: 10)]
         LazyVGrid(columns: columns, spacing: 10) { content }
     }
 }

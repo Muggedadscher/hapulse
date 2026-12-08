@@ -2,9 +2,10 @@ import SwiftUI
 import HAPulseKit
 import HAPulseUI
 
-/// A scrolling page on `bg`, at most 720 wide (readable on the iPad), 16 inside.
+/// A scrolling page on `bg`, the full width, at the same edge as the large title (16 on the phone, 20 on the iPad).
 struct PageScroll<Content: View>: View {
     let content: Content
+    @Environment(\.horizontalSizeClass) private var sizeClass
     /// Told whether the page is scrolled further than `scrolledAfter` points (the overview's title).
     let onScrolled: ((Bool) -> Void)?
     let scrolledAfter: CGFloat
@@ -18,26 +19,18 @@ struct PageScroll<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) { content }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, sizeClass == .compact ? 16 : 20)
                 .padding(.bottom, 32)
-                .frame(maxWidth: 720)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .onScrollGeometryChange(for: Bool.self) { g in
             g.contentOffset.y + g.contentInsets.top > scrolledAfter
         } action: { _, scrolled in
             onScrolled?(scrolled)
         }
-        .background(.glas(.bg))
-    }
-}
-
-/// The summary chips at the top of a page once the entities are in (web: on every page, K27).
-struct PageChips: View {
-    @Environment(HomeSession.self) private var session
-
-    var body: some View {
-        if session.loaded { SummaryChipsRow() }
+        // the page colour as the navigation container's background, so the bars above and below lie on the same
+        // colour and iOS draws its soft scroll edge there (a background on the scroll view hid it)
+        .containerBackground(.glas(.bg), for: .navigation)
     }
 }
 
@@ -155,7 +148,6 @@ struct PlaceholderPage: View {
 
     var body: some View {
         PageScroll {
-            PageChips()
             HPCard {
                 HPIcon(page.icon, size: 44, strokeWidth: 1.5)
                     .foregroundStyle(.glas(.label3))
