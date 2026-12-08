@@ -78,7 +78,6 @@ struct RoomsPage: View {
         let rooms = Rooms.ordered(session.rooms, roomOrder: session.settings.strings("roomOrder"),
                                   hiddenRooms: session.settings.strings("hiddenRooms"), locale: Locale(identifier: l.locale.rawValue))
         PageScroll {
-            PageChips()
             if session.registries == nil {
                 LoadingCard()
             } else if rooms.isEmpty {
@@ -147,7 +146,6 @@ struct RoomPage: View {
         let l = model.localizer
         let room = session.rooms.first { $0.id == roomId }
         PageScroll {
-            PageChips()
             if let room {
                 let sections = Rooms.sections(room, entities: session.entities, settings: session.settings).sections
                 VStack(alignment: .leading, spacing: 20) {
@@ -183,7 +181,7 @@ struct RoomPage: View {
                 .accessibilityIdentifier("hp.scene.room")
             }
         }
-        .navigationTitle(room?.name ?? "")
+        .pageTitle(room?.name ?? "")
         .hpPageToolbar()
     }
 }

@@ -67,17 +67,27 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
 - **Alles aus HAPulse übernehmen oder besser machen, nichts weglassen** (Jannick, 20.11.2026). Jeder PR endet mit einem
   Abgleich der portierten Teile gegen HAPulse-Web im Stil Glas (Karten, Fenster, Texte, Gesten, Zustände). Was fehlt, wird
   nachgezogen oder mit seiner Etappe als offen eingetragen. Abweichungen nur, wenn die App es besser macht, und im PR genannt.
+- **Funktionen vollständig wie im Web, Form nach iOS** (Jannick, 08.12.2026). Was das Web kann, kann die App auch; wie es
+  aussieht und wo es steht, entscheiden Apples Vorgaben (Human Interface Guidelines, iOS-27-Bausteine). Was iOS selbst
+  regelt, regelt die App nicht doppelt: Hell/Dunkel, Sprache, „Transparenz reduzieren“ und „Kontrast erhöhen“ kommen nur
+  aus iOS, die App hat dafür keine eigenen Schalter.
+- Sprache: die App erklärt die sieben Web-Sprachen in `project.yml` (`CFBundleLocalizations`); iOS bietet dann in den
+  iOS-Einstellungen der App die Zeile „Sprache“ an, die App folgt `Locale.preferredLanguages`. Die Web-Sprache des
+  Benutzers gilt in der App nicht. Die Einstellungen der App zeigen nur die aktuelle Sprache und öffnen die iOS-Einstellungen.
+- Die Zusammenfassungs-Chips (Licht, Türen & Fenster, Garage, …) stehen nur auf der Übersicht, nicht auf anderen Seiten.
+- iPad: im Hochformat stehen die Seiten selbst in der Leiste oben (Übersicht, Räume, …), im Querformat die Seitenleiste
+  mit den Gruppen „Zuhause“, „Bereiche“, „System“ (`AppShell`, Hoch-/Querformat über `onGeometryChange`).
 - Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.
   Ein Sheet trägt `hpFeedback()` selbst, weil es sein Fenster verdeckt.
-- Favoriten, Sprache und (ohne globale Verwaltung) Akzent speichert `HomeSession.updateUser` dort, wo das Web sie hält:
+- Favoriten speichert `HomeSession.updateUser` dort, wo das Web sie hält (Sprache, Akzent und Glas kann das Kit auch
+  schreiben, die App tut es nicht mehr: Akzent nur lesen, der Regler steht nur im Web):
   mit Verwaltung in `hapulse:user-settings`, sonst im Snapshot `hapulse:settings`. Unbekannte Felder bleiben erhalten;
   geschrieben wird erst, wenn alle drei Dokumente gelesen sind. `hapulse:global` liest die App nur.
 - Seiten, ihre Reihenfolge und „Mehr“ kommen aus `Navigation.layout` (Einstellungen `navOrder`, `hiddenNav`).
-- Glas-Stärke und „Transparenz reduzieren“ (Einstellungen des Admins) stehen als `glasStrength` in der Umgebung
-  (`GlasStrength.effective`, gesetzt in `ShellRoot`). Eigene Glasflächen gehen über `hpGlass`, Fenster über
-  `hpSheetSurface()`; beide folgen der Stärke. Tab-Leiste, Seitenleiste und System-Knöpfe zeichnet iOS selbst: sie folgen
-  nur der iOS-Einstellung „Transparenz reduzieren“, eine Tönung dafür gibt es in iOS nicht. Ändern kann die Stärke hier
-  ein Admin ohne globale Verwaltung; mit globaler Verwaltung schreibt bisher nur das Web (`hapulse:global`).
+- Glas folgt nur iOS: `ShellRoot` setzt `glasStrength` aus „Transparenz reduzieren“ und „Kontrast erhöhen“ des Systems
+  (`GlasStrength.effective`); Glas-Stärke und „Transparenz“ aus der Web-Verwaltung gelten in der App nicht. Eigene
+  Glasflächen gehen über `hpGlass`, Fenster über `hpSheetSurface()`; Tab-Leiste, Seitenleiste und System-Knöpfe zeichnet
+  iOS selbst.
 - Der Fuß von „Mehr“ zeigt „Version <App-Version> · F<n>“: `F<n>` ist der Web-Stand (Fork-Eintrag), gegen den die App
   zuletzt abgeglichen wurde. Er steht als `HP_WEB_FORK` in `project.yml` und wird **mit jedem Abgleich** von Hand
   hochgesetzt (nicht erzeugt: er soll sagen, wie weit die App ist, nicht wie weit das Web ist).

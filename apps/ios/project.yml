@@ -37,6 +37,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         HPWebFork: $(HP_WEB_FORK)
+        # the app's languages (the web's 7): iOS then offers "Sprache" in the app's iOS settings, the app follows it
+        CFBundleLocalizations: [en, de, es, fr, it, pt, sv]
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true

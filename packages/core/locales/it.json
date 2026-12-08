@@ -1864,5 +1864,9 @@
   "assistant.proposal.done": "Eseguito.",
   "assistant.proposal.failed": "Non eseguito: {error}",
   "assistant.proposal.rejected": "Scartata. Non è stato cambiato nulla.",
-  "assistant.proposal.expired": "Scaduta. Non è stato cambiato nulla."
+  "assistant.proposal.expired": "Scaduta. Non è stato cambiato nulla.",
+  "settings.language.systemHint": "L'app segue la lingua del tuo iPhone o iPad. Per sceglierne un'altra solo per HAPulse, apri le impostazioni iOS dell'app.",
+  "home.summaryChips.doorsClosed": "Porte e finestre chiuse",
+  "home.summaryChips.garageClosed.one": "Garage chiuso",
+  "home.summaryChips.garageClosed.other": "Garage chiusi"
 }

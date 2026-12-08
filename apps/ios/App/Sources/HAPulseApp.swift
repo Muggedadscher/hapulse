@@ -23,7 +23,7 @@ struct HAPulseApp: App {
             RootView(options: options)
                 .environment(model)
                 .environment(app)
-                .preferredColorScheme(model.appearance.scheme)
+                .preferredColorScheme(model.scheme)
                 .environment(\.glasAccentHue, model.accentHue)
         }
         // the app's phase (all windows), not one window's: a window in the background must not cut the connection

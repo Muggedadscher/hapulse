@@ -2,118 +2,43 @@ import SwiftUI
 import HAPulseKit
 import HAPulseUI
 
-/// Settings, stage 2 part: appearance (auto/light/dark), accent, language and the connection (who is connected,
-/// sign out). Further sections follow with their stages.
+/// Settings, stage 2 part: the language (a row into the app's iOS settings) and the connection (who is connected,
+/// sign out). Light/dark, glass and transparency follow iOS, the accent is set in the web; further sections follow
+/// with their stages.
 struct SettingsPage: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
 
     var body: some View {
-        @Bindable var model = model
         let l = model.localizer
         PageScroll {
-            PageChips()
+            // Apple-like: no chips here, and what iOS already settles (light/dark, transparency, language) is not
+            // asked again. The app follows the system; the language is chosen in the iOS settings of the app.
             VStack(alignment: .leading, spacing: 8) {
-                Text(l.t("settings.appearance.mode.label")).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
-                    .padding(.horizontal, 16)
-                    .accessibilityAddTraits(.isHeader)
-                HPSegment([HPSegmentOption(AppearanceMode.auto, title: l.t("settings.appearance.mode.auto")),
-                           HPSegmentOption(AppearanceMode.light, title: l.t("settings.appearance.mode.light")),
-                           HPSegmentOption(AppearanceMode.dark, title: l.t("settings.appearance.mode.dark"))],
-                          selection: $model.appearance, size: .large)
-                    .accessibilityLabel(l.t("settings.appearance.mode.groupAria"))
+                HPListGroup {
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    } label: {
+                        HPListRow(l.t("settings.language.label"), icon: "lucide.languages", tone: .accent) {
+                            HStack(spacing: 6) {
+                                Text(l.locale.label).hpText(.subhead).foregroundStyle(.glas(.label2))
+                                HPIcon("lucide.external-link", size: 16, strokeWidth: 1.75).foregroundStyle(.glas(.label3))
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("hp.settings.language")
+                }
+                footnote(l.t("settings.language.systemHint"))
             }
             .accessibilityIdentifier("hp.scene.settings")
-
-            glassSection(l)
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(l.t("settings.appearance.accent.label")).hpText(.body).foregroundStyle(.glas(.label))
-                    Circle().fill(.accentPart(.accent)).frame(width: 12, height: 12).accessibilityHidden(true)
-                    Spacer()
-                    if model.accentHue != nil, session.canChangeAccent {
-                        Button(l.t("settings.appearance.accent.reset")) { model.accentHue = nil }
-                            .hpText(.subhead)
-                            .foregroundStyle(.accentPart(.accentInk))
-                            .frame(minHeight: 44)
-                    }
-                }
-                HPHueSlider(hue: Binding(get: { model.accentHue ?? 35 }, set: { model.accentHue = $0 }),
-                            label: l.t("settings.appearance.accent.hueAria"))
-                    .disabled(!session.canChangeAccent)
-                    .opacity(session.canChangeAccent ? 1 : 0.5)
-                if session.managed {
-                    // the accent is the admin's while the settings are managed for everybody
-                    Text(l.t("globalSettings.managedHint")).hpText(.footnote).foregroundStyle(.glas(.label2))
-                        .padding(.bottom, 4)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            // the slider moves freely; the accent is saved once it rests (the web waits 750 ms too)
-            .task(id: model.accentHue) {
-                // an accent from a start option (tests) is never saved
-                guard session.canChangeAccent, !model.fixedAccent, model.accentHue != session.settings.accentHue else { return }
-                try? await Task.sleep(for: .milliseconds(750))
-                if !Task.isCancelled { session.updateUser(.init(accentHue: .some(model.accentHue))) }
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text(l.t("settings.language.label")).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
-                    .padding(.horizontal, 16)
-                    .accessibilityAddTraits(.isHeader)
-                HPListGroup {
-                    languageRow("auto", title: l.t("settings.language.auto"))
-                    ForEach(AppLocale.allCases, id: \.self) { locale in
-                        languageRow(locale.rawValue, title: locale.label)
-                    }
-                }
-            }
 
             connectionSection(l)
 
             aboutSection(l)
         }
-    }
-
-    // MARK: glass
-
-    /// Strength of the glass and "reduce transparency": the admin's for everybody. Everybody sees them; an admin
-    /// changes them here while the settings are not managed for all (then the web does, until the app writes
-    /// `hapulse:global`).
-    @ViewBuilder
-    private func glassSection(_ l: Localizer) -> some View {
-        let can = session.canChangeGlass
-        VStack(alignment: .leading, spacing: 8) {
-            header(l.t("glas.strength.label"))
-            HPSegment(GlasStrength.allCases.map { HPSegmentOption($0, title: l.t("glas.strength.\($0.rawValue)")) },
-                      selection: Binding(get: { session.settings.glassStrength },
-                                         set: { session.updateUser(.init(glassStrength: $0)) }),
-                      size: .large)
-                .accessibilityLabel(l.t("glas.strength.groupAria"))
-                .accessibilityIdentifier("hp.settings.strength")
-            HPListGroup {
-                HPListRow(l.t("glas.reduceTransparency.label"), subtitle: l.t("glas.reduceTransparency.hint"),
-                          icon: "lucide.contrast", tone: .blue) {
-                    Toggle(l.t("glas.reduceTransparency.label"),
-                           isOn: Binding(get: { session.settings.reduceTransparency },
-                                         set: { session.updateUser(.init(reduceTransparency: $0)) }))
-                        .labelsHidden()
-                        .tint(GlasStyle(.switchOn))
-                        .accessibilityIdentifier("hp.settings.reduce")
-                }
-            }
-            if session.managed {
-                footnote(l.t("globalSettings.mode.hintGlobal"))
-            } else if !session.isAdmin {
-                footnote(l.t("glas.style.adminOnly"))
-            }
-        }
-        .disabled(!can)
-        .opacity(can ? 1 : 0.6)
     }
 
     // MARK: connection
@@ -294,25 +219,5 @@ struct SettingsPage: View {
         case .disconnected: l.t("settings.status.reconnecting")
         case .authFailed: l.t("settings.status.error")
         }
-    }
-
-    private func languageRow(_ value: String, title: String) -> some View {
-        let chosen = model.languagePref == value
-        return Button {
-            model.languagePref = value
-            session.updateUser(.init(language: value))
-        } label: {
-            HPListRow(title) {
-                if chosen {
-                    HPIcon("lucide.check", size: 18, strokeWidth: 2.25).foregroundStyle(.accentPart(.accentInk))
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        // the language is the user's setting in Home Assistant: no change before its documents are read
-        .disabled(!session.canSaveSettings)
-        .opacity(session.canSaveSettings ? 1 : 0.5)
-        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

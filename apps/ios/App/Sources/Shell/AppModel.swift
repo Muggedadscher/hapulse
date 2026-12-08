@@ -40,19 +40,6 @@ extension HomeSession {
 /// The tab of the phone's "More" page; it is not a page of its own in the sidebar.
 let moreTabID = "more"
 
-/// Light, dark or follow the system (setting `settings.appearance.mode`).
-enum AppearanceMode: String, CaseIterable, Hashable {
-    case auto, light, dark
-
-    var scheme: ColorScheme? {
-        switch self {
-        case .auto: nil
-        case .light: .light
-        case .dark: .dark
-        }
-    }
-}
-
 /// Navigation of one window: chosen tab, pages pushed in "More", the open detail. Each window (iPad: several) has its
 /// own, so choosing a tab in one does not change the other.
 @MainActor
@@ -65,7 +52,7 @@ final class WindowNav {
     var roomsPath: [String] = []
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
     var detailID: String?
-    /// The summary chip whose window is open (a sheet over the window; the chips are on every page).
+    /// The summary chip whose window is open (a sheet over the window).
     var chipWindow: SummaryChips.Chip?
     /// Home Assistant's notifications are open (a sheet over the window, from the avatar menu).
     var notificationsOpen = false
@@ -82,57 +69,41 @@ final class WindowNav {
     }
 }
 
-/// The app's shared state: appearance, language and accent, the same in every window. The home's data are the
-/// session's (`HomeSession` of `AppController`, in the environment of the frame).
+/// The app's shared state: language and accent, the same in every window. The home's data are the session's
+/// (`HomeSession` of `AppController`, in the environment of the frame). Light/dark and the language follow iOS
+/// (Apple-like, Jannick 08.12.2026): the language is chosen per app in the iOS settings, which relaunch the app; a
+/// start option (`-hp-scheme`, `-hp-locale`) fixes them for screenshots and tests.
 @MainActor
 @Observable
 final class AppModel {
-    var appearance: AppearanceMode {
-        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "hp.appearance") }
-    }
-    /// "auto" or an `AppLocale` raw value.
-    var languagePref: String {
-        didSet {
-            UserDefaults.standard.set(languagePref, forKey: "hp.language")
-            localizer = Localizer(locale: Self.resolve(languagePref))
-        }
-    }
-    private(set) var localizer: Localizer
-    /// The admin's accent hue (web setting `accentHue`); nil = the default iOS orange.
+    /// Fixed by a start option (screenshots, tests), else nil: the system's light or dark.
+    let scheme: ColorScheme?
+    let localizer: Localizer
+    /// The admin's accent hue (web setting `accentHue`, set in the web); nil = the default iOS orange.
     var accentHue: Double? {
         didSet { UserDefaults.standard.set(accentHue, forKey: "hp.accentHue") }
     }
-    /// Start options that fix language or accent (screenshots, tests): the settings from Home Assistant do not
-    /// replace them.
-    private let fixedLanguage: Bool
+    /// A start option fixes the accent (screenshots, tests): the settings from Home Assistant do not replace it.
     let fixedAccent: Bool
 
     init(options: LaunchOptions) {
-        fixedLanguage = options.localeGiven
         fixedAccent = options.accentHue != nil
-        let storedAppearance = UserDefaults.standard.string(forKey: "hp.appearance").flatMap(AppearanceMode.init(rawValue:)) ?? .auto
-        appearance = options.scheme.map { $0 == .dark ? .dark : .light } ?? storedAppearance
+        scheme = options.scheme
         // screenshot scenes (-hp-scene) use only the start options, so stored settings never change the pictures
         let stored = options.scene == nil ? UserDefaults.standard.object(forKey: "hp.accentHue") as? Double : nil
         accentHue = options.accentHue ?? stored
-        let storedLanguage = UserDefaults.standard.string(forKey: "hp.language") ?? "auto"
-        if options.localeGiven {
-            languagePref = options.locale.rawValue
-            localizer = Localizer(locale: options.locale)
-        } else {
-            languagePref = storedLanguage
-            localizer = Localizer(locale: Self.resolve(storedLanguage))
-        }
+        // the device's languages, with the app's own choice from the iOS settings first (`Locale.preferredLanguages`
+        // carries it); the language the user picked in the web is the web's
+        localizer = Localizer(locale: options.localeGiven ? options.locale : Self.resolve("auto"))
     }
 
     static func resolve(_ pref: String) -> AppLocale {
         I18n.resolveLanguage(pref: pref, haLanguage: nil, deviceLanguages: Locale.preferredLanguages)
     }
 
-    /// Takes language and accent from the settings Home Assistant holds (the user's own language, the accent of
-    /// the admin or of the user's snapshot). What is stored on the device is only the start value until then.
+    /// Takes the accent from the settings Home Assistant holds (the admin's or the user's snapshot). What is stored
+    /// on the device is only the start value until then.
     func adopt(_ settings: SettingsState) {
-        if !fixedLanguage, languagePref != settings.language { languagePref = settings.language }
         if !fixedAccent, accentHue != settings.accentHue { accentHue = settings.accentHue }
     }
 }

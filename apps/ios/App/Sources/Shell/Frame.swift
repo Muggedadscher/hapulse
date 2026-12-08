@@ -28,6 +28,9 @@ private struct PageToolbar: ViewModifier {
                     .environment(session)
                     .environment(nav)
             }
+            // Apple-like (App Store, Fitness): the avatar is the button, without the bar's glass capsule around it
+            // (with it, the tinted avatar sat as a second circle inside the glass one)
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 }
@@ -54,9 +57,11 @@ struct AvatarMenuButton: View {
             Button {
                 nav.notificationsOpen = true
             } label: {
-                Label {
-                    Text(count > 0 ? l.t("glas.avatar.notificationsCount", ["count": .number(Double(count))]) : l.t("glas.avatar.notifications"))
-                } icon: { HPIconImage.image("lucide.bell") }
+                // the count as the menu item's second line (iOS menus show no badges), not "(3)" in the title,
+                // which wrapped. Icon and Texts straight in the button label: inside a `Label` title the second Text was dropped.
+                HPIconImage.image("lucide.bell")
+                Text(l.t("glas.avatar.notifications"))
+                if count > 0 { Text(l.t("glas.notifications.unread", ["count": .number(Double(count))])) }
             }
             .accessibilityIdentifier("hp.avatar.notifications")
             Button {
@@ -69,10 +74,11 @@ struct AvatarMenuButton: View {
         } label: {
             ZStack(alignment: .topTrailing) {
                 if let avatar {
-                    HPAvatar(initial: avatar.initial, picture: avatar.picture, size: 34)
+                    HPAvatar(initial: avatar.initial, picture: avatar.picture, size: 36)
                 } else {
                     HPIcon("lucide.user-round", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label))
-                        .frame(width: 34, height: 34)
+                        .frame(width: 36, height: 36)
+                        .background(.glas(.fill), in: Circle())
                 }
                 if count > 0 {
                     // web `g-avatar__dot`: 11, badge red, a ring in the page colour
@@ -137,8 +143,6 @@ struct NotificationsSheet: View {
                                     }
                                 }
                             }
-                            Text(l.t("glas.swipe.hint")).hpText(.footnote).foregroundStyle(.glas(.label2))
-                                .padding(.horizontal, 4)
                         }
                     }
                 }
