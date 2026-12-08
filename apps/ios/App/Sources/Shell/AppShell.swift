@@ -80,7 +80,10 @@ struct AppShell: View {
         .sheet(item: $nav.chipWindow) { chip in
             ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
         }
-        .sheet(isPresented: $nav.notificationsOpen) { NotificationsSheet() }
+        // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
+        .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
+            NotificationsSheet()
+        }
     }
 
     private func pageTab(_ page: NavPage, _ l: Localizer) -> some TabContent<String> {
