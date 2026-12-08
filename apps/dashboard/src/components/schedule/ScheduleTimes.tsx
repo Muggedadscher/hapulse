@@ -6,7 +6,7 @@
  * with them, and so do the texts (`labels`, translated by the page).
  *
  * The chosen period (tinted; chosen by its fields or a tap on its arc) can be removed while there are more. A time
- * field keeps what is typed until it is left or Enter is pressed (scheduleRing.ts, @hapulse/core timePeriods.ts).
+ * field keeps what is typed until it is left or Enter is pressed (scheduleRingMath.ts, @hapulse/core timePeriods.ts).
  * `tone` picks the colour of the arcs, the chosen period and the start knob: the heating plan's warm comfort tone or
  * the pool's run tone (CSS schedule.css, styles/glas/schedule.css). The battery's plan (EnergyBatteryTimesPage) has no
  * days, keeps the chosen period itself (`selected`), colours each arc by its direction (`arcClass`) and shows the
@@ -22,7 +22,7 @@ import { useLocale } from '../../i18n/useT';
 import { ScheduleRing } from './ScheduleRing';
 import type { ScheduleRingText } from './ScheduleRing';
 import { formatPeriodRange } from './scheduleFormat';
-import { addedPeriodIndex } from './scheduleRing';
+import { addedPeriodIndex } from './scheduleRingMath';
 import './schedule.css';
 
 /** The texts of the body, translated by the page. */
