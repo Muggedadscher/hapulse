@@ -81,7 +81,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Gruppen mitten in einer Seite bleiben `HPListGroup`.
   - Wischen nur über `hpSwipeAction` (`swipeActions` von iOS); der ScrollView darum trägt `swipeActionsContainer()`.
     Ohne Aktion keinen Wisch anhängen (`enabled: false`): ein leerer ließ die Zeile verschoben stehen.
-    Wie im Web löst Durchziehen nie aus (kein `fullSwipe`), die Aktion läuft auf Tipp.
+    Wie im Web löst Durchziehen nie aus (`allowsFullSwipe: false` fest in `hpSwipeAction`), die Aktion läuft auf Tipp.
   - Werte (Helligkeit) mit dem `Slider` von iOS und der Zahl daneben, ohne `step` (iOS 27 zeichnet sonst Striche).
   - `HPSegment` ist der `Picker` von iOS im Segment-Stil; Symbole darin sind Apple-Symbole (`systemImage`).
   - Benachrichtigungen: auf dem iPhone ein Blatt, auf dem iPad ein Popover am angetippten Avatar (`notificationsAnchor`).

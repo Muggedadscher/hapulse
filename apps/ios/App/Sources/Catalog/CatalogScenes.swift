@@ -136,7 +136,7 @@ struct ControlsScene: View {
                     if !dismissed {
                         HPListRow("Garage Door", subtitle: l.t("home.summaryChips.openCount", ["count": 1]),
                                   icon: "lucide.bell", tone: .orange, minHeight: 60)
-                            .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete, fullSwipe: true) { dismissed = true }
+                            .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete) { dismissed = true }
                     }
                     HPListRow("Kitchen Ceiling", subtitle: "Kitchen", icon: "lucide.lightbulb", tone: .yellow, minHeight: 60)
                         .hpSwipeAction(l.t("glas.swipe.off"), tone: .neutral) {}

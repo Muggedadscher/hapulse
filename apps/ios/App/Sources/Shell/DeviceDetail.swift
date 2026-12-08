@@ -108,7 +108,8 @@ struct DeviceDetail: View {
         holdTask?.cancel()
         holdTask = Task {
             try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled { dragLevel = nil }
+            // no answer: the slider goes back and the same value may be sent again
+            if !Task.isCancelled { dragLevel = nil; sentLevel = nil }
         }
     }
 
