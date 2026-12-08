@@ -62,11 +62,11 @@ struct ControlsScene: View {
                 VStack(spacing: 12) {
                     HPSegment([HPSegmentOption("overview", title: l.t("nav.overview")),
                                HPSegmentOption("rooms", title: l.t("nav.rooms")),
-                               HPSegmentOption("energy", title: l.t("nav.energy"))], selection: $page)
+                               HPSegmentOption("energy", title: l.t("nav.energy"))], selection: $page, label: l.t("nav.overview"))
                     HPSegment([HPSegmentOption("auto", title: l.t("home.summaryChips.poolRunning")),
-                               HPSegmentOption("off", title: l.t("home.summaryChips.poolIdle"))], selection: $quiet, size: .quiet)
+                               HPSegmentOption("off", title: l.t("home.summaryChips.poolIdle"))], selection: $quiet, label: l.t("nav.pool"))
                     HPSegment([HPSegmentOption(24, title: "24H"), HPSegmentOption(168, title: "7D"), HPSegmentOption(720, title: "30D")],
-                              selection: $range, size: .detail)
+                              selection: $range, label: l.t("entityDetail.history"))
                         .frame(width: min(rangeWidth, 240))
                 }
             }
@@ -239,7 +239,7 @@ struct DetailScene: View {
                         Text(l.t("entityDetail.history")).hpText(.title3).foregroundStyle(.glas(.label))
                         if !stacked { Spacer() }
                         HPSegment([HPSegmentOption(24, title: "24H"), HPSegmentOption(168, title: "7D"), HPSegmentOption(720, title: "30D")],
-                                  selection: $range, size: .detail)
+                                  selection: $range, label: l.t("entityDetail.history"))
                             .frame(width: stacked ? nil : min(rangeWidth, 240))
                             .frame(maxWidth: stacked ? .infinity : nil)
                     }
