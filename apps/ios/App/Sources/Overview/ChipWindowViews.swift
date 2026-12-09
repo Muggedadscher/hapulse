@@ -161,7 +161,7 @@ private struct LightsWindowBody: View {
                         ChipWindowGroupTitle(group.room?.name ?? l.t("home.chipmodals.lights.otherLabel"))
                         HPListGroup(separatorInset: 60) {
                             ForEach(group.ids, id: \.self) { id in
-                                if let e = entities[id] { LightRow(entity: e) }
+                                if let e = entities[id] { LightRow(entity: e, room: group.room?.name) }
                             }
                         }
                     }
@@ -173,6 +173,8 @@ private struct LightsWindowBody: View {
 
 private struct LightRow: View {
     let entity: HAEntity
+    /// The group's room: its name stands above and is left out of the light's (VoiceOver still says it).
+    let room: String?
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
 
@@ -183,7 +185,8 @@ private struct LightRow: View {
         let state: String? = isOn
             ? ChipWindows.brightnessPercent(entity).map { "\($0) %" } // like the tiles
             : l.t("home.chipmodals.lights.offState")
-        HPListRow(name, subtitle: state, icon: "lucide.lightbulb", tone: isOn ? .yellow : nil, minHeight: 56) {
+        let short = room.map { RoomSections.stripRoomName(name, $0) } ?? name
+        HPListRow(short, subtitle: state, icon: "lucide.lightbulb", tone: isOn ? .yellow : nil, minHeight: 56) {
             Toggle(l.t("home.chipmodals.lights.toggleAria", ["name": .text(name)]),
                    isOn: Binding(get: { isOn }, set: { _ in toggle(isOn) }))
                 .hpSwitch(showsLabel: false)

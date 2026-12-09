@@ -223,8 +223,8 @@ struct HintsCard: View {
 
 /// The overview's favourite scenes (web `ScenesCard` in Glas): two columns of scene tiles, "Active" while the scene
 /// still holds (`ActiveScenes`), otherwise how many devices it sets; "All scenes" opens the scenes page. Without
-/// favourite scenes it is not shown, like the web in Glas; a scene is pinned in its context menu. The web keeps Home Assistant's order of the entities; the app has none
-/// and sorts by entity id.
+/// favourite scenes it is not shown, like the web in Glas; a scene is pinned in its context menu. The web keeps Home
+/// Assistant's order of the entities; the app has none and sorts by entity id.
 struct ScenesCard: View {
     let scenes: [HAEntity]
     @Environment(AppModel.self) private var model

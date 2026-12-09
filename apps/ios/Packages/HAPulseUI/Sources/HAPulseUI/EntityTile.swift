@@ -67,6 +67,7 @@ public struct HPDeviceTile: View {
                 }
                 .padding(.leading, 6)
                 .padding(.trailing, 10)
+                .padding(.vertical, 8) // larger text sizes: the tile grows instead of touching its edges
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -140,7 +141,8 @@ public struct HPRoomTile: View {
     public var body: some View {
         let (bg, fg) = chipColors
         Button(action: action) {
-            HStack(spacing: 12) {
+            // the insets of the device tile: circle 10 from the edge, text 10 beside it
+            HStack(spacing: 10) {
                 HPIcon(icon, size: 20, strokeWidth: 1.75)
                     .foregroundStyle(fg)
                     .frame(width: 36, height: 36)
@@ -150,9 +152,10 @@ public struct HPRoomTile: View {
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: tileMinHeight, alignment: .leading)
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
