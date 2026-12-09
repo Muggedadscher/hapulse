@@ -40,7 +40,7 @@ cd apps/ios && xcodegen generate
 open HAPulse.xcodeproj
 ```
 
-Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad).
+Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.).
 
 Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tiles|detail|signin|shell|rooms|room|settings|sheet|chip|notifications|more`, `-hp-locale de`, `-hp-scheme dark`, `-hp-accent 210`.
 
@@ -101,6 +101,23 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     „Alle ausschalten“) und ×. Ein Gerät nennt seinen Namen und seine Prozentzahl nur einmal.
   - Aktivität: Balken mit Uhrzeiten und die letzten Wechsel darunter (`ActivityList`); echte Verläufe folgen mit der
     Detail-Etappe, bis dahin nur im Demo-Haus.
+- Gefühl (Paket 4 des Apple-Abgleichs):
+  - Haptik an einer Stelle: `AppRoot` spielt `HomeSession.feedback` ab. Nur Handlungen des Benutzers lösen sie aus:
+    leichter Impuls beim Schalten, Erfolg nach der Antwort von Home Assistant, Warnung bei einer neuen Fehlermeldung.
+    Zustände, die von selbst kommen, bleiben still. Keine eigene `.sensoryFeedback` in Views.
+  - Zoom: die Quelle trägt `hpZoomSource`, das Ziel `hpZoomTarget` (`Shell/Zoom.swift`). Auf dem iPhone ist das Detail
+    darum ein eigenes `.sheet(item:)`; das Blatt eines `.inspector` nimmt den Zoom nicht an. Auf dem iPad bleibt es der
+    Inspector, ohne Zoom.
+  - Zahlen zählen mit `hpCounting`, Symbole blenden mit `hpSymbolFade`; beides ruht bei „Bewegung reduzieren“.
+  - Ziehen zum Aktualisieren (`hpRefreshable`) auf Übersicht und Räume. Die Raumseite hat es nicht: Ziehen nach unten
+    schließt dort die herangezoomte Seite (iOS-Geste, gewinnt gegen `.refreshable`). `hpRefreshable` steht deshalb vor
+    `roomDestination()`, sonst erbt die Raumseite es.
+  - Menü bei langem Druck nur über `entityMenu` und `roomMenu` (`Shell/EntityMenu.swift`), Einträge und Reihenfolge aus
+    `ContextAction` im Kit (Prüffälle aus dem Web). Favoriten bietet es nur an, wer sie im Web ändern darf, und nur bei
+    Geräten der Übersicht und Szenen. „Ausblenden“ aus dem Web fehlt noch.
+  - Zeiger: jede eigene Tippfläche hat `hpPointer` (bei `HPPressButtonStyle` über `pointer:`).
+  - Kürzel in `PageCommands`: ⌘1 bis ⌘9 für die sichtbaren Seiten in der Reihenfolge des Benutzers, ⌘R, ⌘,. Esc und ⌘.
+    schließen über den ×-Knopf von `HPDetailHeader`.
 - iPad: im Hochformat stehen die Seiten selbst in der Leiste oben (Übersicht, Räume, …), im Querformat die Seitenleiste
   mit den Gruppen „Zuhause“, „Bereiche“, „System“ (`AppShell`, Hoch-/Querformat über `onGeometryChange`).
 - Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.
