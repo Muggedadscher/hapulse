@@ -36,7 +36,7 @@ public enum HPSceneTone: String, Sendable, CaseIterable {
     }
 }
 
-/// A scene tile (web `.scene-tile` in Glas, overview, room and scenes page): at least 64 high, radius 22, `tileOff`;
+/// A scene tile (web `.scene-tile` in Glas, overview, room and scenes page): at least 64 high, radius 22, `card`;
 /// active on `tileOn` with the lift shadow, the circle in the tone's colour and a ring around it. Circle 36 (glyph 20),
 /// name 600 15/20 `label`, optional line 13/18 `label2` ("Active", "3 devices"). A tap runs the scene.
 public struct HPSceneTile: View {
@@ -83,7 +83,7 @@ public struct HPSceneTile: View {
             .padding(.leading, 14)
             .padding(.trailing, 10)
             .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-            .background(isActive ? AnyShapeStyle(.glas(.tileOn)) : AnyShapeStyle(.glas(.tileOff)), in: shape)
+            .background(isActive ? AnyShapeStyle(.glas(.tileOn)) : AnyShapeStyle(.glas(.card)), in: shape)
             .hpShadow(isActive ? .tileLift : nil)
             .contentShape(shape)
         }

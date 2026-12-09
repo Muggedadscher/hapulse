@@ -160,7 +160,7 @@ struct TilesScene: View {
         CatalogPage(scene: "tiles", title: l.t("nav.devices")) {
             HPTileGrid {
                 ForEach(devices.prefix(10)) { d in
-                    HPDeviceTile(icon: d.icon, room: d.room, name: d.name, state: d.stateText(l), isOn: d.isOn, tone: d.tone,
+                    HPDeviceTile(icon: d.icon, name: d.name, state: d.stateText(l), isOn: d.isOn, tone: d.tone,
                                  toggleLabel: l.t("home.favorites.toggleAria", ["name": .text(d.name)]),
                                  openLabel: l.t("glas.devices.detailAria", ["name": .text(d.name), "room": .text(d.room ?? ""),
                                                                             "state": .text(d.stateText(l))]),

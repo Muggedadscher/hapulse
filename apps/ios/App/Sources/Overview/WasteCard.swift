@@ -9,6 +9,7 @@ import HAPulseUI
 struct WasteCard: View {
     let bins: [Waste.Bin]
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var openBin: Waste.Bin?
 
     /// `detectWasteBins` over the visible entities, as the web passes the hidden list.
@@ -48,7 +49,10 @@ struct WasteCard: View {
                                 .overlay(Circle().strokeBorder(.glas(.sep), lineWidth: 0.5))
                                 .padding(.leading, 21)
                                 .padding(.trailing, 21)
+                            // with the accessibility text sizes the countdown stands under the name
+                            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
                             HStack(spacing: 8) {
+                                layout {
                                 VStack(alignment: .leading, spacing: 0) {
                                     Text(verbatim: bin.name).hpText(.body, weight: first ? .semibold : nil)
                                         .foregroundStyle(.glas(.label)).lineLimit(1)
@@ -62,6 +66,7 @@ struct WasteCard: View {
                                     Text(verbatim: countdown).hpText(.body, weight: first ? .semibold : nil)
                                         .foregroundStyle(.glas(first ? .label : .label2)).lineLimit(1)
                                         .layoutPriority(1) // web `.g-waste__when`: flex none, the name shrinks
+                                }
                                 }
                                 HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.25).foregroundStyle(.glas(.label3))
                             }

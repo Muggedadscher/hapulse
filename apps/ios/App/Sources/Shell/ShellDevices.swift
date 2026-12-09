@@ -21,6 +21,8 @@ struct ShellDevice: Identifiable, Hashable {
     let tone: HPTone
 
     static let domains: Set<String> = ["light", "switch", "fan", "media_player"]
+    /// What the overview's favourites show (web `DEVICE_DOMAINS` of the devices card).
+    static let favorable: Set<String> = domains.union(["vacuum"])
     /// What a tap runs (scene, button, script): their state is the time they last ran, not a state to show.
     static let runnable: Set<String> = ["scene", "button", "input_button", "script"]
 
@@ -37,7 +39,7 @@ struct ShellDevice: Identifiable, Hashable {
         }
         var entries: [String: EntityEntry] = [:]
         for entry in session.registries?.entities ?? [] { entries[entry.entityId] = entry }
-        let all = session.entities.entities
+        let all = session.visibleEntities
         let ids = all.keys.filter { id in
             guard domains.contains(Rooms.domainOf(id)) else { return false }
             if roomOf[id] != nil { return true }
@@ -46,6 +48,18 @@ struct ShellDevice: Identifiable, Hashable {
         }
         return ids.sorted().compactMap { id in all[id].map { make($0, room: roomOf[id]) } }
     }
+
+    /// The name under the room's heading: without the room's name ("Bedroom Ceiling" → "Ceiling").
+    var shortName: String { room.map { RoomSections.stripRoomName(name, $0) } ?? name }
+
+    /// The name where no heading names the room (favourites): with the room's name, once.
+    var fullName: String {
+        guard let room, shortName == name, name.localizedCaseInsensitiveCompare(room) != .orderedSame else { return name }
+        return "\(room) \(name)"
+    }
+
+    /// Switched by the app; not while Home Assistant does not reach the device (a tap then opens the detail).
+    var canSwitch: Bool { EntityDisplay.isToggleable(domain) && state != "unavailable" && state != "unknown" }
 
     /// One entity as a tile shows it: icon and tone by domain, whether it is on, a light's brightness.
     static func make(_ e: HAEntity, room: Room?) -> ShellDevice {
@@ -61,7 +75,9 @@ struct ShellDevice: Identifiable, Hashable {
         let (icon, tone): (String, HPTone) = switch e.domain {
         case "fan": ("lucide.fan", .teal)
         case "media_player": ("lucide.tv", .blue)
-        case "switch", "input_boolean": ("lucide.power", .yellow)
+        // yellow means light (Apple Home); the web also colours switches yellow
+        case "switch", "input_boolean": ("lucide.power", .green)
+        case "vacuum": ("lucide.\(EntityDisplay.icon(e))", .green)
         case "light": (id.contains("lamp") || id.contains("nightstand") || id.contains("desk") ? "lucide.lamp" : "lucide.lightbulb", .yellow)
         case "climate": ("lucide.\(EntityDisplay.icon(e))", .orange)
         default: ("lucide.\(EntityDisplay.icon(e))", .accent)
@@ -74,9 +90,10 @@ struct ShellDevice: Identifiable, Hashable {
 
     /// The state line of a tile: "80 %" for a dimmed light, otherwise Home Assistant's word for the state (the app's
     /// own on/off while Home Assistant's words are not loaded, the demo has none).
+    /// - Parameter withLevel: false where the brightness stands beside (the detail's slider): then "On"
     @MainActor
-    func stateText(_ l: Localizer, _ session: HomeSession) -> String {
-        if let level { return l.number(level, maxDecimals: 0) + " %" }
+    func stateText(_ l: Localizer, _ session: HomeSession, withLevel: Bool = true) -> String {
+        if withLevel, let level { return l.number(level, maxDecimals: 0) + " %" }
         let res = session.stateTranslations
         let word: EntityDisplay.Label = { domain, state, deviceClass in
             if let ha = EntityDisplay.lookup(res, domain: domain, state: state, deviceClass: deviceClass) { return ha }

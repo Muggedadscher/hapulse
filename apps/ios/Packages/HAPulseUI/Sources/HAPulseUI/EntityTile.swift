@@ -1,18 +1,22 @@
 import SwiftUI
 
-/// A device tile of the overview (web `.g-device`, phone): 76 high, radius 22; off on `tileOff` without shadow, on on
-/// `tileOn` with the lift shadow. Left the 36 circle (hit area 44) that switches; the rest opens the detail.
-/// Texts: room 12/16 `label2`, name 600 15/20 (off `tileOffLabel`), state 13/18 `label2`.
+/// The one tile height: two lines of the name and the state fit, so the rows of a grid never jump.
+let tileMinHeight: CGFloat = 76
+
+/// A device tile of the overview (web `.g-device`, phone): 76 high, radius 22, name and state, nothing else (the room
+/// is the section's heading). Off it stays a clear, tappable tile (`card`, name in `label`; the web greys both, which
+/// looked disabled), only its circle is grey; on it lies on `tileOn` with the lift shadow and a coloured circle.
+/// Left the 36 circle (hit area 44) that switches; the rest opens the detail. Without `onToggle` (a vacuum, a device
+/// Home Assistant does not reach) the whole tile opens the detail. Name 600 15/20, state 13/18 `label2`.
 public struct HPDeviceTile: View {
     let icon: String
-    let room: String?
     let name: String
     let state: String
     let isOn: Bool
     let tone: HPTone
     let toggleLabel: String
     let openLabel: String
-    let onToggle: () -> Void
+    let onToggle: (() -> Void)?
     let onOpen: () -> Void
     @State private var pulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -20,10 +24,9 @@ public struct HPDeviceTile: View {
     /// - Parameters:
     ///   - toggleLabel: VoiceOver name of the switch circle (web `home.favorites.toggleAria`)
     ///   - openLabel: VoiceOver name of the open button (web `glas.devices.detailAria`)
-    public init(icon: String, room: String? = nil, name: String, state: String, isOn: Bool, tone: HPTone = .yellow,
-                toggleLabel: String, openLabel: String, onToggle: @escaping () -> Void, onOpen: @escaping () -> Void) {
+    public init(icon: String, name: String, state: String, isOn: Bool, tone: HPTone = .yellow,
+                toggleLabel: String, openLabel: String, onToggle: (() -> Void)?, onOpen: @escaping () -> Void) {
         self.icon = icon
-        self.room = room
         self.name = name
         self.state = state
         self.isOn = isOn
@@ -37,35 +40,26 @@ public struct HPDeviceTile: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         HStack(spacing: 0) {
-            Button {
-                if !reduceMotion { pulse.toggle() }
-                onToggle()
-            } label: {
-                ZStack {
-                    Circle().fill(isOn ? tone.fill : AnyShapeStyle(.glas(.fill)))
-                    HPIcon(icon, size: 20, strokeWidth: 1.75)
-                        .foregroundStyle(isOn ? tone.glyph : AnyShapeStyle(.glas(.label2)))
+            if let onToggle {
+                Button {
+                    if !reduceMotion { pulse.toggle() }
+                    onToggle()
+                } label: {
+                    circle
                 }
-                .frame(width: 36, height: 36)
-                .phaseAnimator([1.0, 1.12, 1.0], trigger: pulse) { view, scale in
-                    view.scaleEffect(scale)
-                } animation: { _ in .timingCurve(0.3, 0, 0.2, 1, duration: 0.35) }
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
+                .buttonStyle(.plain)
+                .accessibilityLabel(toggleLabel)
+                .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
+            } else {
+                // the open button beside it says everything
+                circle.onTapGesture(perform: onOpen).accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .hpAnimation(.easeInOut(duration: 0.3), value: isOn)
-            .accessibilityLabel(toggleLabel)
-            .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
 
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 0) {
-                    if let room {
-                        Text(room).hpText(.caption1).foregroundStyle(.glas(.label2)).lineLimit(1)
-                    }
                     Text(name)
                         .hpText(.subhead, weight: .semibold)
-                        .foregroundStyle(isOn ? AnyShapeStyle(.glas(.label)) : AnyShapeStyle(.glas(.tileOffLabel)))
+                        .foregroundStyle(.glas(.label))
                         // two lines before a name is cut ("Bedroom Speaker", "Schalter überbrücken")
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -80,11 +74,28 @@ public struct HPDeviceTile: View {
             .accessibilityLabel(openLabel)
         }
         .padding(.leading, 6)
-        .frame(minHeight: 76)
-        .background(isOn ? AnyShapeStyle(.glas(.tileOn)) : AnyShapeStyle(.glas(.tileOff)), in: shape)
+        .frame(minHeight: tileMinHeight)
+        .background(isOn ? AnyShapeStyle(.glas(.tileOn)) : AnyShapeStyle(.glas(.card)), in: shape)
         .hpShadow(isOn ? .tileLift : nil)
         .hpAnimation(.easeInOut(duration: 0.35), value: isOn)
         .accessibilityElement(children: .contain)
+    }
+}
+
+extension HPDeviceTile {
+    private var circle: some View {
+        ZStack {
+            Circle().fill(isOn ? tone.fill : AnyShapeStyle(.glas(.fill)))
+            HPIcon(icon, size: 20, strokeWidth: 1.75)
+                .foregroundStyle(isOn ? tone.glyph : AnyShapeStyle(.glas(.label2)))
+        }
+        .frame(width: 36, height: 36)
+        .phaseAnimator([1.0, 1.12, 1.0], trigger: pulse) { view, scale in
+            view.scaleEffect(scale)
+        } animation: { _ in .timingCurve(0.3, 0, 0.2, 1, duration: 0.35) }
+        .frame(width: 44, height: 44)
+        .contentShape(Circle())
+        .hpAnimation(.easeInOut(duration: 0.3), value: isOn)
     }
 }
 
@@ -101,7 +112,7 @@ public enum HPChipTone: Sendable, Hashable {
 }
 
 /// A tile of the room page (web `.room-page .card`): `card`, radius 22, icon chip 36 with a 20 glyph, name 600 15/20,
-/// state 13/18 `label2`; 70 high. Tapping it runs `action` (switch or open).
+/// state 13/18 `label2`; as high as the device tile. Tapping it runs `action` (switch or open).
 public struct HPRoomTile: View {
     let icon: String
     let name: String
@@ -142,7 +153,7 @@ public struct HPRoomTile: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: tileMinHeight, alignment: .leading)
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }

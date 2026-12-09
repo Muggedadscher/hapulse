@@ -198,6 +198,7 @@
   "home.energy.solarProduced": "Production solaire",
   "home.entityDetail.attributesLabel": "attributs",
   "home.entityDetail.emptyAttrs": "aucun attribut supplémentaire",
+  "home.favorites.title": "Favoris",
   "home.favorites.listAria": "Entités favorites",
   "home.favorites.toggleAria": "basculer {name}",
   "home.favorites.detailsAria": "détails de {name}",

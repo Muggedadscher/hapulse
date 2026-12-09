@@ -926,6 +926,7 @@
   "home.entityDetail.emptyAttrs": "keine weiteren attribute",
   "home.favorites.detailsAria": "Details zu {name}",
   "home.favorites.listAria": "Lieblingsentitäten",
+  "home.favorites.title": "Favoriten",
   "home.favorites.toggleAria": "{name} umschalten",
   "home.greeting.afternoon": "Guten Tag",
   "home.greeting.evening": "Guten Abend",

@@ -41,7 +41,7 @@ struct DemoDevice: Identifiable, Hashable {
             let (icon, tone): (String, HPTone) = switch domain {
             case "fan": ("lucide.fan", .teal)
             case "media_player": ("lucide.tv", .blue)
-            case "switch": ("lucide.power", .yellow)
+            case "switch": ("lucide.power", .green)
             default: (id.contains("lamp") || id.contains("nightstand") || id.contains("desk") ? "lucide.lamp" : "lucide.lightbulb", .yellow)
             }
             return DemoDevice(id: id, name: attrs?["friendly_name"]?.string ?? id,

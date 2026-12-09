@@ -198,6 +198,7 @@
   "home.energy.solarProduced": "PV yield",
   "home.entityDetail.attributesLabel": "attributes",
   "home.entityDetail.emptyAttrs": "no additional attributes",
+  "home.favorites.title": "Favorites",
   "home.favorites.listAria": "Favorite entities",
   "home.favorites.toggleAria": "toggle {name}",
   "home.favorites.detailsAria": "{name} details",

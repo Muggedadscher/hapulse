@@ -160,6 +160,8 @@ struct DetailInspector: ViewModifier {
 /// The content of a page; pages of later stages are placeholders until then.
 struct PageContent: View {
     let page: NavPage
+    /// Opened from the "More" list, with a back button.
+    var pushed = false
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -168,9 +170,9 @@ struct PageContent: View {
             switch page {
             // the overview sets its own title (the greeting)
             case .overview: OverviewPage()
-            case .rooms: RoomsPage().pageTitle(l.t(page.labelKey))
-            case .settings: SettingsPage().pageTitle(l.t(page.labelKey))
-            default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey))
+            case .rooms: RoomsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey), pushed: pushed)
             }
         }
         .hpPageToolbar()
@@ -189,7 +191,8 @@ struct MoreStack: View {
     }
 }
 
-/// The phone's "More" page: the pages that do not fit the tab bar, as an inset grouped list (web: more sheet).
+/// The phone's "More" page: the pages that do not fit the tab bar, as an inset grouped list in the
+/// groups of the iPad sidebar (web: more sheet, one list).
 struct MorePage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -198,40 +201,45 @@ struct MorePage: View {
         let l = model.localizer
         // the list of iOS (press state, chevron), not a rebuilt one
         PageList {
-            Section {
-                ForEach(session.nav.more) { page in
-                    NavigationLink(value: page) {
-                        HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52)
+            let groups = Navigation.groups(session.nav.more.map(\.rawValue), hidden: [])
+            ForEach(groups) { group in
+                Section {
+                    ForEach(group.ids.compactMap(NavPage.init(rawValue:))) { page in
+                        NavigationLink(value: page) {
+                            HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52)
+                        }
+                        .pageListRow()
                     }
-                    .pageListRow()
+                } header: {
+                    Text(l.t(group.kind.titleKey))
+                } footer: {
+                    if group == groups.last { MoreFoot() }
                 }
-            } footer: {
-                MoreFoot()
             }
         }
         .accessibilityIdentifier("hp.scene.more")
-        .navigationTitle(l.t("nav.more"))
+        .pageTitle(l.t("nav.more"))
         .hpPageToolbar()
         .navigationDestination(for: NavPage.self) { page in
-            PageContent(page: page)
+            PageContent(page: page, pushed: true)
         }
     }
 }
 
 extension View {
-    /// A page's large title. On the iPad it stands in the bar's row, beside the avatar, so the avatar keeps one place
-    /// on every page (under the iPad's bar at the top a separate row only for the avatar was left before); the phone
-    /// keeps the large title under the bar.
-    func pageTitle(_ title: String) -> some View { modifier(PageTitle(title: title)) }
+    /// A page's large title, in the bar's row beside the avatar (App Store, Fitness), so no row is left for the avatar
+    /// alone and it keeps one place on every page. A pushed page has the back button in that row and its title
+    /// small in the middle, as the pages below a list in iOS do.
+    func pageTitle(_ title: String, pushed: Bool = false) -> some View { modifier(PageTitle(title: title, pushed: pushed)) }
 }
 
 private struct PageTitle: ViewModifier {
     let title: String
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    let pushed: Bool
 
     func body(content: Content) -> some View {
         content.navigationTitle(title)
-            .toolbarTitleDisplayMode(sizeClass == .compact ? .large : .inlineLarge)
+            .toolbarTitleDisplayMode(pushed ? .inline : .inlineLarge)
     }
 }
 

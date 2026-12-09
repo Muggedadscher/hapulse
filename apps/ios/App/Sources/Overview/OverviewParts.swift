@@ -223,37 +223,31 @@ struct HintsCard: View {
 
 /// The overview's favourite scenes (web `ScenesCard` in Glas): two columns of scene tiles, "Active" while the scene
 /// still holds (`ActiveScenes`), otherwise how many devices it sets; "All scenes" opens the scenes page. Without
-/// favourite scenes it says how to pin one. The web keeps Home Assistant's order of the entities; the app has none
+/// favourite scenes it is not shown, like the web in Glas; a scene is pinned in its context menu. The web keeps Home Assistant's order of the entities; the app has none
 /// and sorts by entity id.
 struct ScenesCard: View {
+    let scenes: [HAEntity]
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
 
+    @MainActor
+    static func scenes(_ session: HomeSession) -> [HAEntity] {
+        Set(session.settings.favorites).filter { $0.hasPrefix("scene.") }.sorted().compactMap { session.entities.entities[$0] }
+    }
+
     var body: some View {
         let l = model.localizer
-        let favorites = Set(session.settings.favorites)
         let all = session.entities.entities
-        let scenes = favorites.filter { $0.hasPrefix("scene.") }.sorted().compactMap { all[$0] }
         TimelineView(.everyMinute) { context in
             let active = ActiveScenes.ids(scenes, states: { all[$0] }, now: max(context.date, Date.now))
             VStack(alignment: .leading, spacing: 6) {
                 HPCardHead(l.t("home.scenes.title"), icon: "lucide.sparkles", link: l.t("home.scenes.allScenes")) {
                     nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
                 }
-                if scenes.isEmpty {
-                    HPCard {
-                        VStack(spacing: 6) {
-                            HPIcon("lucide.star", size: 28, strokeWidth: 1.5).foregroundStyle(.glas(.label2))
-                            Text(l.t("home.scenes.emptyTitle")).hpText(.body, weight: .semibold).foregroundStyle(.glas(.label))
-                            Text(l.t("home.scenes.emptyDescription")).hpText(.subhead).foregroundStyle(.glas(.label2))
-                        }
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, minHeight: 120)
-                    }
-                } else if scenes.count <= 4 {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                if scenes.count <= 4 {
+                    HPTileGrid {
                         ForEach(Array(scenes.enumerated()), id: \.element.entityId) { i, scene in
                             SceneTileCell(scene: scene, index: i, isActive: active.contains(scene.entityId))
                         }
@@ -314,6 +308,12 @@ struct SceneTileCell: View {
                 Label { Text(l.t("glas.context.activate")) } icon: { HPIconImage.image("lucide.play") }
             }
             Button {
+                session.toggleFavorite(scene.entityId)
+            } label: {
+                Label { Text(l.t(session.settings.favorites.contains(scene.entityId) ? "glas.context.favoriteRemove" : "glas.context.favoriteAdd")) }
+                    icon: { HPIconImage.image("lucide.star") }
+            }
+            Button {
                 nav.detailID = scene.entityId
             } label: {
                 Label { Text(l.t("glas.context.details")) } icon: { HPIconImage.image("lucide.info") }
@@ -322,9 +322,39 @@ struct SceneTileCell: View {
     }
 }
 
-/// The overview's rooms (web `RoomsQuickAccess` with `GlasRoomTile`): the rooms with devices in the user's order, two
-/// columns of tiles; a tile opens the room.
-struct RoomsQuickAccess: View {
+/// The overview's favourites (web `DevicesCard`): the starred devices, the ones that are off too, so a tap turns them on
+/// again (the web lists only what is on). Without favourites the section is not shown, like in the web.
+struct FavoritesSection: View {
+    let devices: [ShellDevice]
+    @Environment(AppModel.self) private var model
+
+    /// What the web's card takes (`DEVICE_DOMAINS`), in the order the user starred them; nothing unreachable.
+    @MainActor
+    static func devices(_ session: HomeSession) -> [ShellDevice] {
+        session.settings.favorites.compactMap { id in
+            guard ShellDevice.favorable.contains(Rooms.domainOf(id)), let d = session.device(id), d.state != "unavailable" else { return nil }
+            return d
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HPCardHead(model.localizer.t("home.favorites.title"), icon: "lucide.star")
+            HPTileGrid {
+                ForEach(devices) { DeviceTileCell(device: $0, name: $0.fullName) }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.favorites")
+    }
+}
+
+/// The overview's rooms as in Apple Home: per room a heading that opens the room (its symbol, an open window or door,
+/// the climate: what the web's `GlasRoomTile` says) and the room's switchable devices; last, without a link, the
+/// devices without a room.
+struct RoomsOverview: View {
+    let rooms: [Room]
+    let devices: [ShellDevice]
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -340,21 +370,19 @@ struct RoomsQuickAccess: View {
 
     var body: some View {
         let l = model.localizer
-        VStack(alignment: .leading, spacing: 6) {
-            HPCardHead(l.t("home.roomsQuickAccess.sectionLabel"), icon: "lucide.layout-grid")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                ForEach(Self.rooms(session)) { room in
-                    let look = RoomTileLook(room, session: session)
-                    let lines = RoomTile.lines(l, name: room.name, iconName: look.iconName, isStatus: look.isStatus,
-                                               temperature: look.temperature, humidity: look.humidity,
-                                               lights: look.lights, lightsOn: look.lightsOn, devices: look.devices)
-                    HPRoomCard(name: room.name, icon: "lucide.\(look.iconName)", line1: lines.line1, line2: lines.line2,
-                               line2IsStatus: lines.isStatus, tone: look.tone.map(Self.cardTone),
-                               label: lines.accessibilityLabel) {
-                        // with tabs, back from the room leads to the rooms list (the web goes back to the overview)
-                        nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
-                        nav.roomsPath = [room.id]
-                    }
+        let byRoom = Dictionary(grouping: devices, by: \.roomId)
+        // lazy: a house can have many rooms with many tiles
+        LazyVStack(alignment: .leading, spacing: 20) {
+            ForEach(rooms) { room in
+                VStack(alignment: .leading, spacing: 6) {
+                    head(room, l)
+                    if let list = byRoom[room.id] { grid(list) }
+                }
+            }
+            if let rest = byRoom[nil] {
+                VStack(alignment: .leading, spacing: 6) {
+                    HPCardHead(l.t("room.section.label.misc"))
+                    grid(rest)
                 }
             }
         }
@@ -362,11 +390,22 @@ struct RoomsQuickAccess: View {
         .accessibilityIdentifier("hp.rooms")
     }
 
-    static func cardTone(_ t: RoomTile.Tone) -> HPRoomCardTone {
-        switch t {
-        case .on: .on
-        case .warn: .warn
-        case .alarm: .alarm
+    private func grid(_ list: [ShellDevice]) -> some View {
+        HPTileGrid {
+            ForEach(list) { DeviceTileCell(device: $0, name: $0.shortName) }
+        }
+    }
+
+    private func head(_ room: Room, _ l: Localizer) -> some View {
+        let look = RoomTileLook(room, session: session)
+        let lines = look.lines(l, name: room.name)
+        return HPRoomHead(name: room.name, icon: "lucide.\(look.iconName)", status: lines.isStatus ? lines.line2 : nil,
+                          // without a climate line 1 counts the devices, which stand right below
+                          climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
+                          tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
+            // with tabs, back from the room leads to the rooms list (the web goes back to the overview)
+            nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
+            nav.roomsPath = [room.id]
         }
     }
 }

@@ -926,6 +926,7 @@
   "home.entityDetail.emptyAttrs": "inga ytterligare attribut",
   "home.favorites.detailsAria": "{name} detaljer",
   "home.favorites.listAria": "Favoritenheter",
+  "home.favorites.title": "Favoriter",
   "home.favorites.toggleAria": "växla {name}",
   "home.greeting.afternoon": "God eftermiddag",
   "home.greeting.evening": "God kväll",

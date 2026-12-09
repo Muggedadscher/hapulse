@@ -198,6 +198,7 @@
   "home.energy.solarProduced": "PV-Ertrag",
   "home.entityDetail.attributesLabel": "attribute",
   "home.entityDetail.emptyAttrs": "keine weiteren attribute",
+  "home.favorites.title": "Favoriten",
   "home.favorites.listAria": "Lieblingsentitäten",
   "home.favorites.toggleAria": "{name} umschalten",
   "home.favorites.detailsAria": "Details zu {name}",

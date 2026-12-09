@@ -41,43 +41,43 @@
   },
   {
     "locale": "en",
-    "key": "home.scenes.title",
-    "out": "Scenes"
+    "key": "home.scenes.emptyTitle",
+    "out": "No favorite scenes"
   },
   {
     "locale": "en",
-    "key": "music.library.favoritesAria",
-    "out": "Show favorites only"
+    "key": "music.library.error",
+    "out": "Couldn’t load your library — check the connection to Home Assistant."
   },
   {
     "locale": "en",
-    "key": "nvr.class.package",
-    "out": "Package"
+    "key": "nvr.class.motion",
+    "out": "Motion"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.classic",
-    "out": "Classic"
+    "key": "nvr.settings.style",
+    "out": "Style"
   },
   {
     "locale": "en",
-    "key": "pool.details.window",
-    "out": "Filter time: details"
+    "key": "pool.details.title",
+    "out": "Details"
   },
   {
     "locale": "en",
-    "key": "roomTemp.noValue",
-    "out": "No value"
+    "key": "roomTemp.listAria",
+    "out": "Source of the room temperature"
   },
   {
     "locale": "en",
-    "key": "security.section.show.windows",
-    "out": "Show Windows"
+    "key": "security.section.show.securityHero",
+    "out": "Show Overview"
   },
   {
     "locale": "en",
-    "key": "settings.status.error",
-    "out": "Connection error"
+    "key": "settings.status.disconnected",
+    "out": "Disconnected"
   },
   {
     "locale": "en",
@@ -1335,43 +1335,43 @@
   },
   {
     "locale": "de",
-    "key": "home.scenes.title",
-    "out": "Szenen"
+    "key": "home.scenes.emptyTitle",
+    "out": "Keine Lieblingsszenen"
   },
   {
     "locale": "de",
-    "key": "music.library.favoritesAria",
-    "out": "Nur Favoriten anzeigen"
+    "key": "music.library.error",
+    "out": "Bibliothek konnte nicht geladen werden — prüfe die Verbindung zu Home Assistant."
   },
   {
     "locale": "de",
-    "key": "nvr.class.package",
-    "out": "Paket"
+    "key": "nvr.class.motion",
+    "out": "Bewegung"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisch"
+    "key": "nvr.settings.style",
+    "out": "Stil"
   },
   {
     "locale": "de",
-    "key": "pool.details.window",
-    "out": "Filterzeit: Details"
+    "key": "pool.details.title",
+    "out": "Details"
   },
   {
     "locale": "de",
-    "key": "roomTemp.noValue",
-    "out": "Kein Wert"
+    "key": "roomTemp.listAria",
+    "out": "Quelle der Raumtemperatur"
   },
   {
     "locale": "de",
-    "key": "security.section.show.windows",
-    "out": "Fenster einblenden"
+    "key": "security.section.show.securityHero",
+    "out": "Übersicht einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.status.error",
-    "out": "Verbindungsfehler"
+    "key": "settings.status.disconnected",
+    "out": "Getrennt"
   },
   {
     "locale": "de",
@@ -2629,43 +2629,43 @@
   },
   {
     "locale": "es",
-    "key": "home.scenes.title",
-    "out": "Escenas"
+    "key": "home.scenes.emptyTitle",
+    "out": "Sin escenas favoritas"
   },
   {
     "locale": "es",
-    "key": "music.library.favoritesAria",
-    "out": "Mostrar solo favoritos"
+    "key": "music.library.error",
+    "out": "No se pudo cargar la biblioteca; comprueba la conexión con Home Assistant."
   },
   {
     "locale": "es",
-    "key": "nvr.class.package",
-    "out": "Paquete"
+    "key": "nvr.class.motion",
+    "out": "Movimiento"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.classic",
-    "out": "Clásico"
+    "key": "nvr.settings.style",
+    "out": "Estilo"
   },
   {
     "locale": "es",
-    "key": "pool.details.window",
-    "out": "Tiempo de filtrado: detalles"
+    "key": "pool.details.title",
+    "out": "Detalles"
   },
   {
     "locale": "es",
-    "key": "roomTemp.noValue",
-    "out": "Sin valor"
+    "key": "roomTemp.listAria",
+    "out": "Fuente de la temperatura de la habitación"
   },
   {
     "locale": "es",
-    "key": "security.section.show.windows",
-    "out": "Mostrar Ventanas"
+    "key": "security.section.show.securityHero",
+    "out": "Mostrar Resumen"
   },
   {
     "locale": "es",
-    "key": "settings.status.error",
-    "out": "Error de conexión"
+    "key": "settings.status.disconnected",
+    "out": "Desconectado"
   },
   {
     "locale": "es",
@@ -3923,43 +3923,43 @@
   },
   {
     "locale": "fr",
-    "key": "home.scenes.title",
-    "out": "Scènes"
+    "key": "home.scenes.emptyTitle",
+    "out": "Aucune scène favorite"
   },
   {
     "locale": "fr",
-    "key": "music.library.favoritesAria",
-    "out": "Afficher uniquement les favoris"
+    "key": "music.library.error",
+    "out": "Impossible de charger la bibliothèque — vérifiez la connexion à Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "nvr.class.package",
-    "out": "Colis"
+    "key": "nvr.class.motion",
+    "out": "Mouvement"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.classic",
-    "out": "Classique"
+    "key": "nvr.settings.style",
+    "out": "Style"
   },
   {
     "locale": "fr",
-    "key": "pool.details.window",
-    "out": "Durée de filtration : détails"
+    "key": "pool.details.title",
+    "out": "Détails"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.noValue",
-    "out": "Aucune valeur"
+    "key": "roomTemp.listAria",
+    "out": "Source de la température de la pièce"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.windows",
-    "out": "Afficher Fenêtres"
+    "key": "security.section.show.securityHero",
+    "out": "Afficher Aperçu"
   },
   {
     "locale": "fr",
-    "key": "settings.status.error",
-    "out": "Erreur de connexion"
+    "key": "settings.status.disconnected",
+    "out": "Déconnecté"
   },
   {
     "locale": "fr",
@@ -5217,43 +5217,43 @@
   },
   {
     "locale": "it",
-    "key": "home.scenes.title",
-    "out": "Scene"
+    "key": "home.scenes.emptyTitle",
+    "out": "Nessuna scena preferita"
   },
   {
     "locale": "it",
-    "key": "music.library.favoritesAria",
-    "out": "Mostra solo i preferiti"
+    "key": "music.library.error",
+    "out": "Impossibile caricare la libreria — controlla la connessione a Home Assistant."
   },
   {
     "locale": "it",
-    "key": "nvr.class.package",
-    "out": "Pacco"
+    "key": "nvr.class.motion",
+    "out": "Movimento"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.classic",
-    "out": "Classico"
+    "key": "nvr.settings.style",
+    "out": "Stile"
   },
   {
     "locale": "it",
-    "key": "pool.details.window",
-    "out": "Tempo di filtrazione: dettagli"
+    "key": "pool.details.title",
+    "out": "Dettagli"
   },
   {
     "locale": "it",
-    "key": "roomTemp.noValue",
-    "out": "Nessun valore"
+    "key": "roomTemp.listAria",
+    "out": "Fonte della temperatura della stanza"
   },
   {
     "locale": "it",
-    "key": "security.section.show.windows",
-    "out": "Mostra Finestre"
+    "key": "security.section.show.securityHero",
+    "out": "Mostra Panoramica"
   },
   {
     "locale": "it",
-    "key": "settings.status.error",
-    "out": "Errore di connessione"
+    "key": "settings.status.disconnected",
+    "out": "Disconnesso"
   },
   {
     "locale": "it",
@@ -6511,43 +6511,43 @@
   },
   {
     "locale": "pt",
-    "key": "home.scenes.title",
-    "out": "Cenas"
+    "key": "home.scenes.emptyTitle",
+    "out": "Sem cenas favoritas"
   },
   {
     "locale": "pt",
-    "key": "music.library.favoritesAria",
-    "out": "Mostrar apenas favoritos"
+    "key": "music.library.error",
+    "out": "Não foi possível carregar a biblioteca — verifica a ligação ao Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "nvr.class.package",
-    "out": "Encomenda"
+    "key": "nvr.class.motion",
+    "out": "Movimento"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.classic",
-    "out": "Clássico"
+    "key": "nvr.settings.style",
+    "out": "Estilo"
   },
   {
     "locale": "pt",
-    "key": "pool.details.window",
-    "out": "Tempo de filtragem: detalhes"
+    "key": "pool.details.title",
+    "out": "Detalhes"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.noValue",
-    "out": "Sem valor"
+    "key": "roomTemp.listAria",
+    "out": "Fonte da temperatura da divisão"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.windows",
-    "out": "Mostrar Janelas"
+    "key": "security.section.show.securityHero",
+    "out": "Mostrar Visão geral"
   },
   {
     "locale": "pt",
-    "key": "settings.status.error",
-    "out": "Erro de ligação"
+    "key": "settings.status.disconnected",
+    "out": "Desligado"
   },
   {
     "locale": "pt",
@@ -7805,43 +7805,43 @@
   },
   {
     "locale": "sv",
-    "key": "home.scenes.title",
-    "out": "Scener"
+    "key": "home.scenes.emptyTitle",
+    "out": "Inga favoritscener"
   },
   {
     "locale": "sv",
-    "key": "music.library.favoritesAria",
-    "out": "Visa endast favoriter"
+    "key": "music.library.error",
+    "out": "Kunde inte ladda biblioteket — kontrollera anslutningen till Home Assistant."
   },
   {
     "locale": "sv",
-    "key": "nvr.class.package",
-    "out": "Paket"
+    "key": "nvr.class.motion",
+    "out": "Rörelse"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisk"
+    "key": "nvr.settings.style",
+    "out": "Stil"
   },
   {
     "locale": "sv",
-    "key": "pool.details.window",
-    "out": "Filtertid: detaljer"
+    "key": "pool.details.title",
+    "out": "Detaljer"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.noValue",
-    "out": "Inget värde"
+    "key": "roomTemp.listAria",
+    "out": "Källa för rumstemperaturen"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.windows",
-    "out": "Visa Fönster"
+    "key": "security.section.show.securityHero",
+    "out": "Visa Översikt"
   },
   {
     "locale": "sv",
-    "key": "settings.status.error",
-    "out": "Anslutningsfel"
+    "key": "settings.status.disconnected",
+    "out": "Frånkopplad"
   },
   {
     "locale": "sv",

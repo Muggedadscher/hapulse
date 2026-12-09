@@ -198,9 +198,75 @@ final class ScreenshotTests: XCTestCase {
             for _ in 0..<6 where !foot.exists { app.swipeUp() }
             XCTAssertTrue(foot.waitForExistence(timeout: 20), "foot of More missing")
             XCTAssertTrue(foot.label.hasPrefix("Version "), "foot reads \(foot.label)")
+            // the pages in the groups of the iPad sidebar
+            for group in ["Zuhause", "Bereiche", "System"] {
+                XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", group)).firstMatch.exists, "group \(group) missing in More")
+            }
             try save(app, "more-de-\(scheme)")
             app.terminate()
         }
+    }
+
+    /// The overview without favourites shows no empty section; a tile's long press adds a favourite, which then stands in
+    /// "Favoriten" with its full name, and removes it again (German, light). On iPhone and iPad.
+    @MainActor
+    func testFavorites() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        XCTAssertFalse(any["hp.favorites"].exists, "an empty favourites section is shown")
+        XCTAssertFalse(any["hp.scenes"].exists, "an empty scenes section is shown")
+        // the tile under "Bathroom" says the whole name and the room to VoiceOver, its text is only "Mirror Light"
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mirror Light' AND label CONTAINS 'Bathroom'")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 10), "tile missing under its room")
+        tile.press(forDuration: 1.2)
+        let add = app.buttons["Zu Favoriten"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "context menu has no favourite action")
+        add.tap()
+        let favorites = any["hp.favorites"]
+        XCTAssertTrue(favorites.waitForExistence(timeout: 10), "favourites section did not appear")
+        XCTAssertTrue(favorites.staticTexts["Bathroom Mirror Light"].waitForExistence(timeout: 5)
+                      || favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Mirror Light'")).firstMatch.exists, "favourite tile missing")
+        sleep(1)
+        try save(app, "favorites-de-light")
+        favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Mirror Light' AND label CONTAINS 'Bathroom'")).firstMatch.press(forDuration: 1.2)
+        let remove = app.buttons["Aus Favoriten"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 10), "context menu does not offer to remove")
+        remove.tap()
+        XCTAssertTrue(waitFor { !any["hp.favorites"].exists }, "empty favourites section stayed")
+        app.terminate()
+    }
+
+    /// The detail's one head: its switch turns the light off and the head says so; the lights window's "Alle
+    /// ausschalten" in the head turns the rest off and then goes away (German, light). On iPhone and iPad.
+    @MainActor
+    func testDetailSwitchAndLightsOff() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        var any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.scene.sheet"].waitForExistence(timeout: 20), "detail did not appear")
+        let toggle = app.switches["hp.detail.switch"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "switch missing in the head")
+        XCTAssertEqual(toggle.value as? String, "1")
+        // the switch itself: its element may be wider than the control
+        let control = toggle.switches.firstMatch
+        (control.exists ? control : toggle).tap()
+        XCTAssertTrue(waitFor { toggle.value as? String == "0" }, "the switch did not turn the light off")
+        XCTAssertTrue(any.matching(NSPredicate(format: "label CONTAINS 'Aus ·'")).firstMatch.waitForExistence(timeout: 5), "the head does not say Aus")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "chip", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        any = app.descendants(matching: .any)
+        let off = app.buttons["hp.lights.allOff"].firstMatch
+        XCTAssertTrue(off.waitForExistence(timeout: 20), "Alle ausschalten missing in the head")
+        off.tap()
+        XCTAssertTrue(waitFor { !off.exists }, "Alle ausschalten stayed although no light is on")
+        try save(app, "chip-alloff-de-light")
+        app.terminate()
     }
 
     /// The iPad navigation (German, light and dark). Portrait: the pages themselves in the top bar (Übersicht,
