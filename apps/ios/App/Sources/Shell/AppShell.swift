@@ -57,7 +57,13 @@ struct AppShell: View {
             if isCompact, let page = NavPage(rawValue: nav.selection) {
                 nav.open(page, compact: true, more: layout.more)
             } else if !isCompact, nav.selection == moreTabID {
-                nav.selection = (nav.morePath.last ?? .overview).rawValue
+                // a room on top of the rooms comes along
+                if case .page(let page)? = nav.morePath.first {
+                    nav.selection = page.rawValue
+                    if page == .rooms { nav.roomsPath = Array(nav.morePath.dropFirst()) }
+                } else {
+                    nav.selection = NavPage.overview.rawValue
+                }
                 nav.morePath = []
             }
         }
@@ -67,7 +73,7 @@ struct AppShell: View {
                 if !visible.contains(page) { nav.selection = (visible.first ?? .overview).rawValue }
                 else if compact { nav.open(page, compact: true, more: layout.more) }
             } else if nav.selection == moreTabID {
-                nav.morePath.removeAll { !layout.more.contains($0) }
+                if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) { nav.morePath = [] }
                 if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
@@ -106,17 +112,19 @@ struct AppShell: View {
 struct PageStack: View {
     let page: NavPage
     @Environment(WindowNav.self) private var nav
+    @Namespace private var zoom
 
     var body: some View {
         @Bindable var nav = nav
         Group {
             switch page {
-            case .overview: NavigationStack(path: $nav.overviewPath) { PageContent(page: page) }
-            case .rooms: NavigationStack(path: $nav.roomsPath) { PageContent(page: page) }
+            case .overview: NavigationStack(path: $nav.overviewPath) { PageContent(page: page).pageSteps() }
+            case .rooms: NavigationStack(path: $nav.roomsPath) { PageContent(page: page).pageSteps() }
             default: NavigationStack { PageContent(page: page) }
             }
         }
         .detailInspector(active: nav.selection == page.rawValue)
+        .environment(\.hpZoom, zoom)
         // the page colour up to the top edge: the inspector's container starts below the iPad's bar at the top, and
         // the tab's own background (white) showed there as a band
         .background(.glas(.bg), ignoresSafeAreaEdges: .all)
@@ -196,15 +204,29 @@ struct PageContent: View {
     }
 }
 
+extension View {
+    /// What a stack pushes (`PageStep`), at its root. A room grows out of what opened it.
+    func pageSteps() -> some View {
+        navigationDestination(for: PageStep.self) { step in
+            switch step {
+            case .page(let page): PageContent(page: page, pushed: true)
+            case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
+            }
+        }
+    }
+}
+
 /// The "More" tab's stack. A page that is no tab in compact width (selected from a link or a start option) opens
 /// pushed onto it.
 struct MoreStack: View {
     @Environment(WindowNav.self) private var nav
+    @Namespace private var zoom
 
     var body: some View {
         @Bindable var nav = nav
-        NavigationStack(path: $nav.morePath) { MorePage() }
+        NavigationStack(path: $nav.morePath) { MorePage().pageSteps() }
             .detailInspector(active: nav.selection == moreTabID)
+            .environment(\.hpZoom, zoom)
     }
 }
 
@@ -222,7 +244,7 @@ struct MorePage: View {
             ForEach(groups) { group in
                 Section {
                     ForEach(group.ids.compactMap(NavPage.init(rawValue:))) { page in
-                        NavigationLink(value: page) {
+                        NavigationLink(value: PageStep.page(page)) {
                             HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52)
                         }
                         .pageListRow()
@@ -237,9 +259,6 @@ struct MorePage: View {
         .accessibilityIdentifier("hp.scene.more")
         .pageTitle(l.t("nav.more"))
         .hpPageToolbar()
-        .navigationDestination(for: NavPage.self) { page in
-            PageContent(page: page, pushed: true)
-        }
     }
 }
 

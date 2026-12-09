@@ -33,6 +33,9 @@ import Testing
 
     @Test func everyActionHasItsWordAndSymbol() throws {
         let l = Localizer(locale: .de)
-        for a in ContextAction.allCases { #expect(l.t(a.titleKey) != a.titleKey) }
+        for a in ContextAction.allCases {
+            #expect(l.t(a.titleKey) != a.titleKey, "\(a)")
+            #expect(IconLibrary.icon(a.icon) != nil, "\(a.icon) is missing in icons.json")
+        }
     }
 }

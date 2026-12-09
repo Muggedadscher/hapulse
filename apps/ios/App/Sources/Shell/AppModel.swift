@@ -40,18 +40,24 @@ extension HomeSession {
 /// The tab of the phone's "More" page; it is not a page of its own in the sidebar.
 let moreTabID = "more"
 
+/// What a page's stack can push: a page (from "More") or a room.
+enum PageStep: Hashable {
+    case page(NavPage)
+    case room(String)
+}
+
 /// Navigation of one window: chosen tab, pages pushed in "More", the open detail. Each window (iPad: several) has its
 /// own, so choosing a tab in one does not change the other.
 @MainActor
 @Observable
 final class WindowNav {
     var selection: String = NavPage.overview.rawValue
-    /// The pages pushed in the "More" tab (compact width).
-    var morePath: [NavPage] = []
-    /// The room pages pushed in the "Rooms" tab (area ids).
-    var roomsPath: [String] = []
-    /// The room pages pushed from the overview's room headings (area ids): back leads to the overview, like the web.
-    var overviewPath: [String] = []
+    /// The pages pushed in the "More" tab (compact width); rooms can be one of them, with a room on top.
+    var morePath: [PageStep] = []
+    /// The room pages pushed in the "Rooms" tab.
+    var roomsPath: [PageStep] = []
+    /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
+    var overviewPath: [PageStep] = []
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
     var detailID: String? {
         didSet { if detailID == nil { detailSource = nil } }
@@ -66,14 +72,14 @@ final class WindowNav {
         detailSource = source
     }
 
-    /// Opens a room's page: on the overview and in the rooms inside their own stack, so back leads there again; from
-    /// elsewhere in the rooms.
+    /// Opens a room's page inside the stack in front (overview, rooms, rooms behind "More"), so back leads there again.
     func openRoom(_ id: String) {
-        if selection == NavPage.overview.rawValue {
-            overviewPath = [id]
-        } else {
+        switch selection {
+        case NavPage.overview.rawValue: overviewPath = [.room(id)]
+        case moreTabID: morePath = [.page(.rooms), .room(id)]
+        default:
             selection = NavPage.rooms.rawValue
-            roomsPath = [id]
+            roomsPath = [.room(id)]
         }
     }
 
@@ -121,7 +127,7 @@ final class WindowNav {
     func open(_ page: NavPage, compact: Bool, more: [NavPage]) {
         if compact, more.contains(page) {
             selection = moreTabID
-            morePath = [page]
+            morePath = [.page(page)]
         } else {
             selection = page.rawValue
         }

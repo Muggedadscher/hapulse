@@ -107,8 +107,7 @@ struct OverviewPage: View {
             .navigationSubtitle(scrolled ? "" : l.t("home.greeting.subtitle"))
         }
         .toolbarTitleDisplayMode(.inlineLarge)
-        .hpRefreshable() // before the destination: the room pages do not get it
-        .roomDestination()
+        .hpRefreshable()
     }
 
     /// "Guten Morgen, Alice 👋" (web `GreetingBlock`); the weather line follows with the weather stage.

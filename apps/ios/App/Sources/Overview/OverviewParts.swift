@@ -248,8 +248,7 @@ struct HintsCard: View {
             nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
         case .heatingMissing:
             guard let room = h.room else { return }
-            nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
-            nav.roomsPath = [room.areaId]
+            nav.openRoom(room.areaId)
         default:
             if let id = h.entityIds.first { nav.showDetail(id, from: "hint.\(h.id)") }
         }
@@ -423,10 +422,10 @@ struct RoomsOverview: View {
                           climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
                           tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
             // back from the room leads to the overview again (like the web and Apple Home)
-            nav.overviewPath = [room.id]
+            nav.openRoom(room.id)
         }
         .hpZoomSource(zoomRoom(room.id))
-        .roomMenu(room) { nav.overviewPath = [room.id] }
+        .roomMenu(room) { nav.openRoom(room.id) }
         .accessibilityIdentifier("hp.roomhead.\(room.id)")
     }
 }

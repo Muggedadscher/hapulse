@@ -4,7 +4,8 @@ import SwiftUI
 // its tile; going back shrinks it there again. iOS replaces it by a fade with "Reduce Motion".
 
 extension EnvironmentValues {
-    /// The window's namespace for zooms (`ShellRoot`); nil outside the frame (catalogue).
+    /// The stack's namespace for zooms (`PageStack`, `MoreStack`): the same room or device can stand in two stacks.
+    /// nil outside the frame (catalogue).
     @Entry var hpZoom: Namespace.ID?
 }
 

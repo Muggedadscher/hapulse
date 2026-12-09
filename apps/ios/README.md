@@ -107,17 +107,18 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Zustände, die von selbst kommen, bleiben still. Keine eigene `.sensoryFeedback` in Views.
   - Zoom: die Quelle trägt `hpZoomSource`, das Ziel `hpZoomTarget` (`Shell/Zoom.swift`). Auf dem iPhone ist das Detail
     darum ein eigenes `.sheet(item:)`; das Blatt eines `.inspector` nimmt den Zoom nicht an. Auf dem iPad bleibt es der
-    Inspector, ohne Zoom.
+    Inspector, ohne Zoom. Der Namensraum gehört dem Stapel (`PageStack`, `MoreStack`): derselbe Raum kann in zwei
+    Stapeln offen sein. Räume öffnen nur über `WindowNav.openRoom`, dann führt Zurück dorthin, wo man war.
   - Zahlen zählen mit `hpCounting`, Symbole blenden mit `hpSymbolFade`; beides ruht bei „Bewegung reduzieren“.
   - Ziehen zum Aktualisieren (`hpRefreshable`) auf Übersicht und Räume. Die Raumseite hat es nicht: Ziehen nach unten
-    schließt dort die herangezoomte Seite (iOS-Geste, gewinnt gegen `.refreshable`). `hpRefreshable` steht deshalb vor
-    `roomDestination()`, sonst erbt die Raumseite es.
+    schließt dort die herangezoomte Seite (iOS-Geste, gewinnt gegen `.refreshable`). `hpRefreshable` steht deshalb an der
+    Seite selbst, nicht am Stapel, sonst erbt die Raumseite es.
   - Menü bei langem Druck nur über `entityMenu` und `roomMenu` (`Shell/EntityMenu.swift`), Einträge und Reihenfolge aus
     `ContextAction` im Kit (Prüffälle aus dem Web). Favoriten bietet es nur an, wer sie im Web ändern darf, und nur bei
     Geräten der Übersicht und Szenen. „Ausblenden“ aus dem Web fehlt noch.
   - Zeiger: jede eigene Tippfläche hat `hpPointer` (bei `HPPressButtonStyle` über `pointer:`).
   - Kürzel in `PageCommands`: ⌘1 bis ⌘9 für die sichtbaren Seiten in der Reihenfolge des Benutzers, ⌘R, ⌘,. Esc und ⌘.
-    schließen über den ×-Knopf von `HPDetailHeader`.
+    schließen über den ×-Knopf von `HPDetailHeader` (im Simulator kam nur ⌘. an, Esc ist ungeprüft).
 - iPad: im Hochformat stehen die Seiten selbst in der Leiste oben (Übersicht, Räume, …), im Querformat die Seitenleiste
   mit den Gruppen „Zuhause“, „Bereiche“, „System“ (`AppShell`, Hoch-/Querformat über `onGeometryChange`).
 - Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.

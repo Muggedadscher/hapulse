@@ -117,9 +117,9 @@ struct RoomsPage: View {
                             let lines = look.lines(l, name: room.name)
                             HPRoomCard(name: room.name, icon: "lucide.\(look.iconName)", line1: lines.line1, line2: lines.line2,
                                        line2IsStatus: lines.isStatus, tone: look.tone.map(\.cardTone),
-                                       label: lines.accessibilityLabel) { nav.roomsPath = [room.id] }
+                                       label: lines.accessibilityLabel) { nav.openRoom(room.id) }
                                 .hpZoomSource(zoomRoom(room.id))
-                                .roomMenu(room) { nav.roomsPath = [room.id] }
+                                .roomMenu(room) { nav.openRoom(room.id) }
                         }
                     }
                     .accessibilityElement(children: .contain)
@@ -132,7 +132,7 @@ struct RoomsPage: View {
                         let badge = RoomBadge(room, session: session, l: l)
                         let temperature = RoomClimate.temperature(room, entity: { session.entities[$0] },
                                                                   source: c["roomTemperatureSource"]?[room.id])
-                        NavigationLink(value: room.id) {
+                        NavigationLink(value: PageStep.room(room.id)) {
                             HPListRow(room.name, subtitle: badge.subtitle, icon: badge.icon, tone: badge.tone, minHeight: 60) {
                                 if let temperature {
                                     let text = l.number(temperature.value, maxDecimals: 1) + " " + (temperature.unit ?? "°C")
@@ -141,29 +141,19 @@ struct RoomsPage: View {
                             }
                             .hpZoomSource(zoomRoom(room.id))
                         }
-                        .roomMenu(room) { nav.roomsPath = [room.id] }
+                        .roomMenu(room) { nav.openRoom(room.id) }
                         .pageListRow()
                     }
                 }
                 .accessibilityIdentifier("hp.scene.rooms")
             }
         }
-        .hpRefreshable() // before the destination: the room pages do not get it
-        .roomDestination()
+        .hpRefreshable()
     }
 }
 
 /// The zoom id of a room's card, row or heading.
 func zoomRoom(_ id: String) -> String { "room-page.\(id)" }
-
-extension View {
-    /// The room pages of a stack whose path holds area ids; each grows out of what opened it.
-    func roomDestination() -> some View {
-        navigationDestination(for: String.self) { roomId in
-            RoomPage(roomId: roomId).hpZoomTarget(zoomRoom(roomId))
-        }
-    }
-}
 
 /// One room: its sections in the web's order (`roomSections`: the user's order, hidden entities left out), each a
 /// title and its tiles. A tile switches what can be switched, runs a scene or button, else opens the detail; a long
