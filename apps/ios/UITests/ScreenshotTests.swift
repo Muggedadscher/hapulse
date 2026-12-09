@@ -218,8 +218,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         XCTAssertFalse(any["hp.favorites"].exists, "an empty favourites section is shown")
         XCTAssertFalse(any["hp.scenes"].exists, "an empty scenes section is shown")
-        // the tile under "Bathroom" says the whole name and the room to VoiceOver, its text is only "Mirror Light"
-        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mirror Light' AND label CONTAINS 'Bathroom'")).firstMatch
+        // the tile under "Badezimmer" says the whole name and the room to VoiceOver, its text is only "Spiegellicht"
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 10), "tile missing under its room")
         tile.press(forDuration: 1.2)
         let add = app.buttons["Zu Favoriten"].firstMatch
@@ -227,11 +227,11 @@ final class ScreenshotTests: XCTestCase {
         add.tap()
         let favorites = any["hp.favorites"]
         XCTAssertTrue(favorites.waitForExistence(timeout: 10), "favourites section did not appear")
-        XCTAssertTrue(favorites.staticTexts["Bathroom Mirror Light"].waitForExistence(timeout: 5)
-                      || favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Mirror Light'")).firstMatch.exists, "favourite tile missing")
+        XCTAssertTrue(favorites.staticTexts["Badezimmer Spiegellicht"].waitForExistence(timeout: 5)
+                      || favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch.exists, "favourite tile missing")
         sleep(1)
         try save(app, "favorites-de-light")
-        favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Mirror Light' AND label CONTAINS 'Bathroom'")).firstMatch.press(forDuration: 1.2)
+        favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch.press(forDuration: 1.2)
         let remove = app.buttons["Aus Favoriten"].firstMatch
         XCTAssertTrue(remove.waitForExistence(timeout: 10), "context menu does not offer to remove")
         remove.tap()
@@ -280,7 +280,7 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
             let any = app.descendants(matching: .any)
             XCTAssertTrue(any["hp.scene.chip"].waitForExistence(timeout: 20), "lights window did not appear")
-            let row = any.matching(NSPredicate(format: "label CONTAINS 'Nightstand Light, an'")).firstMatch
+            let row = any.matching(NSPredicate(format: "label CONTAINS 'Nachttischlampe, an'")).firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 10), "light missing in the window")
             row.press(forDuration: 1.2)
             for title in ["Details", "Ausschalten", "Zu Favoriten", "Raum öffnen"] {

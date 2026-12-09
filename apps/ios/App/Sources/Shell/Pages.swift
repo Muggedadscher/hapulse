@@ -6,14 +6,9 @@ import HAPulseUI
 struct PageScroll<Content: View>: View {
     let content: Content
     @Environment(\.horizontalSizeClass) private var sizeClass
-    /// Told whether the page is scrolled further than `scrolledAfter` points (the overview's title).
-    let onScrolled: ((Bool) -> Void)?
-    let scrolledAfter: CGFloat
 
-    init(scrolledAfter: CGFloat = 0, onScrolled: ((Bool) -> Void)? = nil, @ViewBuilder content: () -> Content) {
+    init(@ViewBuilder content: () -> Content) {
         self.content = content()
-        self.onScrolled = onScrolled
-        self.scrolledAfter = scrolledAfter
     }
 
     var body: some View {
@@ -23,11 +18,6 @@ struct PageScroll<Content: View>: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .onScrollGeometryChange(for: Bool.self) { g in
-            g.contentOffset.y + g.contentInsets.top > scrolledAfter
-        } action: { _, scrolled in
-            onScrolled?(scrolled)
         }
         // the page colour as the navigation container's background, so the bars above and below lie on the same
         // colour and iOS draws its soft scroll edge there (a background on the scroll view hid it)
@@ -85,15 +75,13 @@ struct OverviewPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
-    /// The page is scrolled: the bar names the page instead of greeting (web: the scroll edge's small title, K21).
-    @State private var scrolled = false
 
     var body: some View {
         let l = model.localizer
-        // every minute: the greeting follows the hour, hints depend on the time (waste "today", …)
+        // every minute: hints depend on the time (waste "today", …)
         TimelineView(.everyMinute) { context in
             let now = max(context.date, Date.now)
-            PageScroll(scrolledAfter: 24, onScrolled: { scrolled = $0 }) {
+            PageScroll {
                 if session.loaded {
                     SummaryChipsRow()
                         .accessibilityIdentifier("hp.scene.shell")
@@ -102,19 +90,12 @@ struct OverviewPage: View {
                     LoadingCard()
                 }
             }
-            // the greeting is the page's title, in the bar's row beside the avatar, its line the subtitle
-            .navigationTitle(scrolled ? l.t("nav.overview") : greeting(l, now: now))
-            .navigationSubtitle(scrolled ? "" : l.t("home.greeting.subtitle"))
         }
+        // the home's name as in Apple's Home app, no greeting; nothing before the entities are in, so no other name
+        // flashes up first
+        .navigationTitle(session.loaded ? HomeName.title(entities: session.entities.entities, appName: session.settings.appName) : "")
         .toolbarTitleDisplayMode(.inlineLarge)
         .hpRefreshable()
-    }
-
-    /// "Guten Morgen, Alice 👋" (web `GreetingBlock`); the weather line follows with the weather stage.
-    private func greeting(_ l: Localizer, now: Date) -> String {
-        Greeting.title(l, hour: Calendar.current.component(.hour, from: now),
-                       name: Greeting.displayName(userName: session.settings.userName, user: session.user,
-                                                  entities: session.entities.entities))
     }
 
     private func sections(_ l: Localizer, now: Date) -> some View {

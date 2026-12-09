@@ -193,7 +193,7 @@ struct PageContent: View {
         let l = model.localizer
         Group {
             switch page {
-            // the overview sets its own title (the greeting)
+            // the overview sets its own title (the home's name)
             case .overview: OverviewPage()
             case .rooms: RoomsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)

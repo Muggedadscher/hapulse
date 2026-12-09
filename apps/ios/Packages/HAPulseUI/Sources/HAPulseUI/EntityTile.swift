@@ -58,12 +58,7 @@ public struct HPDeviceTile: View {
 
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(name)
-                        .hpText(.subhead, weight: .semibold)
-                        .foregroundStyle(.glas(.label))
-                        // two lines before a name is cut ("Bedroom Speaker", "Schalter überbrücken")
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    TileName(name)
                     Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(state)
                 }
                 .padding(.leading, 6)
@@ -152,8 +147,7 @@ public struct HPRoomTile: View {
                     .frame(width: 36, height: 36)
                     .background(bg, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(name).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label))
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    TileName(name)
                     Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(state)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

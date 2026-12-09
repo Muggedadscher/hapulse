@@ -12,10 +12,12 @@ struct HAPulseApp: App {
 
     init() {
         let options = LaunchOptions.current
-        _model = State(initialValue: AppModel(options: options))
+        let model = AppModel(options: options)
+        _model = State(initialValue: model)
         // screenshot scenes never read or write the real sign-in in the Keychain
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
-        _app = State(initialValue: AppController(auth: HAAuth(store: store), transport: URLSessionHATransport()))
+        _app = State(initialValue: AppController(auth: HAAuth(store: store), transport: URLSessionHATransport(),
+                                                  makeDemo: { try HomeSession.demo(model.localizer.locale) }))
     }
 
     var body: some Scene {
@@ -25,6 +27,7 @@ struct HAPulseApp: App {
                 .environment(app)
                 .preferredColorScheme(model.scheme)
                 .environment(\.glasAccentHue, model.accentHue)
+                .environment(\.hpLanguage, model.localizer.locale.rawValue)
         }
         .commands { PageCommands(localizer: model.localizer) }
         // the app's phase (all windows), not one window's: a window in the background must not cut the connection

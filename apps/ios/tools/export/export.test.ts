@@ -86,6 +86,10 @@ describe('iOS export', () => {
     for (const f of readdirSync(join(src, 'case')).filter((n) => n.endsWith('.json'))) {
       writeJson(join(out, 'case', f), JSON.parse(readFileSync(join(src, 'case', f), 'utf8')));
     }
+    // the names of the demo home per language (the app only; the web's demo is English)
+    for (const loc of core.LOCALES) {
+      writeJson(join(out, 'demo', `${loc}.json`), JSON.parse(readFileSync(join(src, 'demo', `${loc}.json`), 'utf8')));
+    }
     expect(readdirSync(out).length).toBeGreaterThan(core.LOCALES.length);
   });
 
@@ -875,13 +879,12 @@ describe('iOS export', () => {
     });
   });
 
-  it('golden: frame (nav groups, notifications, greeting)', async () => {
-    // the frame of the app: sidebar groups, the notifications sheet's order and times, the overview's greeting. Each
+  it('golden: frame (nav groups, notifications)', async () => {
+    // the frame of the app: sidebar groups, the notifications sheet's order and times. Each
     // from the web's own DOM-free module (the app symbol's id is ported by hand: appIcon.ts pulls in React).
     const { navGroups } = await import('../../../dashboard/src/app/glas/navGroups');
     const { createdMs, newestFirst } = await import('../../../dashboard/src/components/glas/notificationOrder');
     const { relativeTime } = await import('../../../dashboard/src/components/security/roomUtils');
-    const greeting = await import('../../../dashboard/src/components/home/greeting');
     let seed = 11;
     const r = (n: number) => {
       seed = (seed * 1103515245 + 12345) % 2147483648;
@@ -917,27 +920,7 @@ describe('iOS export', () => {
     const diffs = [-5, 0, 10, 29.4, 29.6, 30, 30.4, 44.5, 59.4, 59.6, 60, 61, 3599, 3600, 7200, 86399, 86400, 172800.5, 1e7];
     const relative = diffs.map((d) => ({ seconds: d, out: JSON.parse(relativeTime(tKey, new Date(now - d * 1000).toISOString())) }));
 
-    const hours = Array.from({ length: 24 }, (_, h) => ({ hour: h, key: greeting.greetingKey(h) }));
-    const people = ['person.alice', 'person.bob', 'person.', 'light.lamp', 'person.zoe'];
-    const names = [undefined, '', 'Ali', null];
-    const users = ['u1', 'u2'];
-    const display = Array.from({ length: 60 }, () => {
-      const entities = shuffle(people).slice(0, r(people.length + 1)).map((entity_id) => {
-        const attributes: Record<string, unknown> = {};
-        const name = names[r(names.length)];
-        if (name !== undefined) attributes['friendly_name'] = name;
-        const user = r(3);
-        if (user < 2) attributes['user_id'] = users[user];
-        return { entity_id, attributes };
-      }).sort((a, b) => (a.entity_id < b.entity_id ? -1 : a.entity_id > b.entity_id ? 1 : 0)); // the app picks by id
-      const userName = [undefined, '', 'Jan'][r(3)];
-      const user = r(3) === 0 ? null : { id: users[r(2)]!, name: ['', 'Account'][r(2)]! };
-      const linked = user ? greeting.linkedPersonName(entities, user.id) : undefined;
-      const out = greeting.pickDisplayName(userName, linked, user?.name, greeting.firstPersonName(entities));
-      return { userName: userName ?? null, user, entities, out: out ?? null };
-    });
-
-    writeJson(join(FIX, 'frame.json'), { groups, order, created, relative, hours, display });
+    writeJson(join(FIX, 'frame.json'), { groups, order, created, relative });
   });
 
   it('golden: context menu', async () => {
