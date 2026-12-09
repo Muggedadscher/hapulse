@@ -96,6 +96,7 @@ public final class HomeSession {
         let notice = Notice(id: noticeSeq, key: key, vars: vars)
         guard let next = Notices.push(notices, notice) else { return }
         notices = next
+        feel(.failure)
         Task { [weak self] in
             try? await Task.sleep(for: Notices.visible)
             self?.dismissNotice(notice.id)
@@ -104,6 +105,22 @@ public final class HomeSession {
 
     public func dismissNotice(_ id: Int) {
         notices.removeAll { $0.id == id }
+    }
+
+    /// What the hand should feel (iPhone): a light tap when the user switches something, a confirmation when Home
+    /// Assistant carried out something that shows no switch (scene, lock, garage, all lights off), a warning with
+    /// every new notice. It follows what the user does here, never an entity's state: what others or automations
+    /// switch stays silent.
+    public struct Feedback: Equatable, Sendable {
+        public enum Kind: Sendable { case tap, success, failure }
+        public let id: Int
+        public let kind: Kind
+    }
+
+    public private(set) var feedback: Feedback?
+
+    public func feel(_ kind: Feedback.Kind) {
+        feedback = Feedback(id: (feedback?.id ?? 0) + 1, kind: kind)
     }
 
     /// Calls a service. A failure is shown as a notice and thrown, so a caller that waits for the result (lock code,
@@ -122,9 +139,36 @@ public final class HomeSession {
     }
 
     /// Calls a service without waiting; a failure only shows its notice.
+    /// - Parameter feel: `.tap` at once, `.success` once Home Assistant has carried it out; nil = nothing
     public func send(_ domain: String, _ service: String, data: [String: JSONValue]? = nil,
-                     target: [String: JSONValue]? = nil) {
-        Task { _ = try? await call(domain, service, data: data, target: target) }
+                     target: [String: JSONValue]? = nil, feel kind: Feedback.Kind? = nil) {
+        if kind == .tap { feel(.tap) }
+        Task {
+            guard (try? await call(domain, service, data: data, target: target)) != nil else { return }
+            if kind == .success { feel(.success) }
+        }
+    }
+
+    // MARK: pull to refresh
+
+    /// Counts the finished registry fetches (loaded or refused), so `refresh` knows when its own is through.
+    private var registryFetches = 0
+
+    /// The user pulls a page down. Entities, settings and notifications come by subscription and are always current;
+    /// what can be stale is the connection itself and the registries (rooms, names), which are fetched only after a
+    /// connect. So: is the line alive (else connect anew at once, which renews everything), then user and registries
+    /// again. Returns when the registries are through, at the latest after `limit`; running calls are not cut off.
+    public func refresh(limit: Duration = .seconds(8)) async {
+        guard wired, !closed else { return }
+        let deadline = ContinuousClock.now + limit
+        let before = registryFetches
+        if await client.checkConnection() {
+            loadUser()
+            loadRegistries()
+        }
+        while registryFetches == before, !closed, ContinuousClock.now < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
     }
 
     public let client: HAClient
@@ -412,10 +456,12 @@ public final class HomeSession {
                         self.registries = r
                         self.rebuildRooms()
                     }
+                    self.registryFetches += 1
                     self.log.info("registries loaded: \(r.areas.count) areas, \(r.entities.count) entities")
                     return
                 } catch let e as HAError where e.code != HAError.timeout.code && e.code != HAError.notConnected.code {
                     // refused (unknown command, no rights): asking again would not help; the rooms stay as they were
+                    self?.registryFetches += 1
                     self?.log.error("registries refused: \(e)")
                     return
                 } catch {

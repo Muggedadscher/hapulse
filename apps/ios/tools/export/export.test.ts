@@ -939,6 +939,34 @@ describe('iOS export', () => {
 
     writeJson(join(FIX, 'frame.json'), { groups, order, created, relative, hours, display });
   });
+
+  it('golden: context menu', async () => {
+    const { contextActions, contextRights, contextService } = await import('../../../dashboard/src/components/glas/contextActions');
+    const domains = ['light', 'switch', 'fan', 'input_boolean', 'scene', 'script', 'button', 'input_button', 'lock', 'cover',
+      'climate', 'media_player', 'vacuum', 'sensor', 'binary_sensor', 'person'];
+    const actions = [];
+    for (const domain of domains) {
+      for (const state of ['on', 'off', 'unknown', 'unavailable']) {
+        for (const [favorite, canFavorite] of [[false, false], [false, true], [true, true]] as const) {
+          for (const [roomId, currentRoomId] of [[null, null], ['bath', null], ['bath', 'bath'], ['bath', 'kitchen']] as const) {
+            const entityId = `${domain}.x`;
+            const out = contextActions({ entityId, state, favorite, canFavorite, canHide: false, roomId, currentRoomId });
+            actions.push({ entityId, state, favorite, canFavorite, roomId, currentRoomId, out,
+              services: out.map((a) => contextService(a, entityId)?.join('.') ?? null) });
+          }
+        }
+      }
+    }
+    const rights = [];
+    for (const managed of [false, true]) {
+      for (const isAdmin of [false, true]) {
+        for (const editingEnabled of [false, true]) {
+          rights.push({ managed, isAdmin, editingEnabled, out: contextRights({ managed, isAdmin, editingEnabled }).canFavorite });
+        }
+      }
+    }
+    writeJson(join(FIX, 'context.json'), { actions, rights });
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------
