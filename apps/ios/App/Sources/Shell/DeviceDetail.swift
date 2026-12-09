@@ -31,9 +31,9 @@ struct DeviceDetail: View {
                 let switches = EntityDisplay.isToggleable(d.domain)
                 TimelineView(.everyMinute) { context in
                     let when = session.entities[d.id].map { e in
-                        // the demo home's changes lie before its own fixed clock, what the user switches is now
-                        let now = app.isDemo && e.lastChanged <= Self.demoNow ? Self.demoNow : max(context.date, Date.now)
-                        return ChipWindows.relativeTime(l, since: e.lastChanged, now: now)
+                        // the demo home: the last change of the day shown below
+                        let since = app.isDemo && switches ? demoDay.last?.start ?? e.lastChanged : e.lastChanged
+                        return ChipWindows.relativeTime(l, since: since, now: max(context.date, Date.now))
                     }
                     VStack(spacing: 0) {
                         HPDetailHeader(icon: d.icon, title: d.shortName,
@@ -138,14 +138,23 @@ struct DeviceDetail: View {
     private static let demoNow = (try? DemoHome.load().now) ?? .now
 
     private var demoDay: [HPOnOffSegment] {
-        let end = Calendar.current.dateInterval(of: .hour, for: .now)?.start ?? .now
+        let end = Date.now
         let start = end.addingTimeInterval(-24 * 3600)
         func at(_ h: Double) -> Date { start.addingTimeInterval(h * 3600) }
-        return [HPOnOffSegment(start: at(0), end: at(7), state: .off),
-                HPOnOffSegment(start: at(7), end: at(8.5), state: .on),
-                HPOnOffSegment(start: at(8.5), end: at(18), state: .off),
-                HPOnOffSegment(start: at(18), end: at(23), state: .on),
-                HPOnOffSegment(start: at(23), end: at(24), state: device.isOn ? .on : .off)]
+        // what the user switches here comes after the demo's own fixed clock: one more change at the end
+        let switched = session.entities[device.id].flatMap { $0.lastChanged > Self.demoNow ? $0.lastChanged : nil }
+        let wasOn = switched == nil ? device.isOn : !device.isOn
+        var day = [HPOnOffSegment(start: at(0), end: at(7), state: .off),
+                   HPOnOffSegment(start: at(7), end: at(8.5), state: .on),
+                   HPOnOffSegment(start: at(8.5), end: at(18), state: .off)]
+        let last = switched ?? end
+        if wasOn {
+            day.append(HPOnOffSegment(start: at(18), end: last, state: .on))
+        } else {
+            day += [HPOnOffSegment(start: at(18), end: at(23), state: .on), HPOnOffSegment(start: at(23), end: last, state: .off)]
+        }
+        if let switched { day.append(HPOnOffSegment(start: switched, end: end, state: device.isOn ? .on : .off)) }
+        return day
     }
 }
 
