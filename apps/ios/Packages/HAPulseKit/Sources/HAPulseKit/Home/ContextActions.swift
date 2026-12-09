@@ -57,8 +57,7 @@ public enum ContextAction: String, Sendable, CaseIterable {
         switch self {
         case .activate: "sparkles"
         case .details: "info.circle"
-        case .turnOn: "power"
-        case .turnOff: "poweroff"
+        case .turnOn, .turnOff: "power" // "poweroff" is a bare circle, the word beside it says which
         case .run: "play"
         case .press: "hand.tap"
         case .favoriteAdd: "star"

@@ -96,7 +96,7 @@ private struct RoomMenu: ViewModifier {
         content.contextMenu {
             MenuEntry(l.t("glas.context.room"), ContextAction.room.symbol, action: open)
             if !on.isEmpty {
-                MenuEntry(l.t("home.hero.lightsOffAria"), ContextAction.turnOff.symbol) { session.run(on, "light", "turn_off", feel: .success) }
+                MenuEntry(l.t("home.hero.lightsOffAria"), "lightbulb.slash") { session.run(on, "light", "turn_off", feel: .success) }
             }
         }
     }

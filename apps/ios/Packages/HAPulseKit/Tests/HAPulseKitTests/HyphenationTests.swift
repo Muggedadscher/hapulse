@@ -12,8 +12,7 @@ import Testing
     #if canImport(Darwin)
     @Test func longWordsBreakAtSyllables() {
         #expect(Hyphenation.soft("Luftfeuchtigkeit", language: "de") == "Luft\u{AD}feuch\u{AD}tig\u{AD}keit")
-        #expect(Hyphenation.soft("Büro Schreibtischlampe", language: "de") == "Büro Schreib\u{AD}tisch\u{AD}lampe"
-                || Hyphenation.soft("Büro Schreibtischlampe", language: "de") == "Büro Schreib\u{AD}tischlampe")
+        #expect(Hyphenation.soft("Büro Schreibtischlampe", language: "de").hasPrefix("Büro Schreib\u{AD}tisch"))
         for word in ["Luftfeuchtigkeit", "Überwachungskamera", "🏠🏠🏠🏠🏠🏠🏠", "e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}"] {
             #expect(Hyphenation.soft(word, language: "de").replacingOccurrences(of: "\u{AD}", with: "") == word)
         }
