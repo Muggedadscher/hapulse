@@ -70,7 +70,12 @@ struct AppShell: View {
                 if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
-        .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { portrait = $0 }
+        .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { isPortrait in
+            // turning the iPad builds the bar anew, with new avatars: an open notifications popover would stay at the
+            // old avatar's place (half off the screen, iOS 27.2), so it closes; a tap on the avatar opens it again
+            if isPortrait != portrait, !compact { nav.notificationsOpen = false }
+            portrait = isPortrait
+        }
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
         .tabViewSidebarHeader { AppMark().environment(session) }
@@ -80,7 +85,10 @@ struct AppShell: View {
         .sheet(item: $nav.chipWindow) { chip in
             ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
         }
-        .sheet(isPresented: $nav.notificationsOpen) { NotificationsSheet() }
+        // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
+        .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
+            NotificationsSheet()
+        }
     }
 
     private func pageTab(_ page: NavPage, _ l: Localizer) -> some TabContent<String> {
@@ -188,23 +196,20 @@ struct MorePage: View {
 
     var body: some View {
         let l = model.localizer
-        ScrollView {
-            HPListGroup(separatorInset: 60) {
+        // the list of iOS (press state, chevron), not a rebuilt one
+        PageList {
+            Section {
                 ForEach(session.nav.more) { page in
                     NavigationLink(value: page) {
-                        HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52) {
-                            HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))
-                        }
+                        HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52)
                     }
-                    .buttonStyle(.plain)
+                    .pageListRow()
                 }
+            } footer: {
+                MoreFoot()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .accessibilityIdentifier("hp.scene.more")
-            MoreFoot().padding(.horizontal, 16).padding(.bottom, 32)
         }
-        .background(.glas(.bg))
+        .accessibilityIdentifier("hp.scene.more")
         .navigationTitle(l.t("nav.more"))
         .hpPageToolbar()
         .navigationDestination(for: NavPage.self) { page in

@@ -44,6 +44,10 @@ struct AvatarMenuButton: View {
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// This avatar's mark for the notifications popover (iPad).
+    @State private var anchorID = UUID()
+
+    private var regular: Bool { sizeClass == .regular }
 
     var body: some View {
         let l = model.localizer
@@ -55,6 +59,7 @@ struct AvatarMenuButton: View {
             : l.t("glas.avatar.label", ["account": .text(account)])
         Menu {
             Button {
+                nav.notificationsAnchor = regular ? anchorID : nil
                 nav.notificationsOpen = true
             } label: {
                 // the count as the menu item's second line (iOS menus show no badges), not "(3)" in the title,
@@ -91,15 +96,34 @@ struct AvatarMenuButton: View {
         }
         .accessibilityLabel(label)
         .accessibilityIdentifier("hp.avatar")
+        // iPad: the notifications as a popover at the avatar (the iPhone's sheet is the shell's)
+        .popover(isPresented: Binding(get: { regular && nav.notificationsOpen && nav.notificationsAnchor == anchorID },
+                                      set: { if !$0 { nav.notificationsOpen = false } }),
+                 arrowEdge: .top) {
+            NotificationsSheet(popover: true)
+                .environment(model)
+                .environment(app)
+                .environment(session)
+                .environment(nav)
+        }
+        .onAppear(perform: claimPopover)
+        .onChange(of: nav.notificationsOpen) { claimPopover() }
+    }
+
+    /// Opened without a tap on an avatar (start option): the first avatar on screen presents.
+    private func claimPopover() {
+        if regular, nav.notificationsOpen, nav.notificationsAnchor == nil { nav.notificationsAnchor = anchorID }
     }
 }
 
-/// Home Assistant's notifications as a sheet (web `NotificationsSheet` in Glas): "N ungelesen" (Home Assistant has no
+/// Home Assistant's notifications as a sheet on the iPhone, a popover at the avatar on the iPad (web `NotificationsSheet` in Glas): "N ungelesen" (Home Assistant has no
 /// read state: a notification counts until it is dismissed), "N Benachrichtigungen" with "Alle verwerfen", the rows
 /// newest first with title, text and time, × per row; a row swipes to the left to "Verwerfen". Better than the web:
 /// the text's Markdown (Home Assistant writes links and bold) is shown formatted, links to Home Assistant's own pages
 /// open there.
 struct NotificationsSheet: View {
+    /// Shown as the iPad's popover at the avatar: a fixed size instead of the sheet's heights.
+    var popover = false
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
@@ -136,10 +160,12 @@ struct NotificationsSheet: View {
                             TimelineView(.everyMinute) { context in
                                 HPListGroup {
                                     ForEach(rows) { n in
-                                        HPSwipeRow(actionTitle: l.t("glas.swipe.dismiss"), tone: .delete, width: 104, children: .contain,
-                                                   onAction: { session.dismissNotification(n.id) }) {
-                                            NotificationRow(notification: n, base: app.isDemo ? nil : app.address, now: max(context.date, .now))
-                                        }
+                                        NotificationRow(notification: n, base: app.isDemo ? nil : app.address, now: max(context.date, .now))
+                                            // no full swipe: as in the web, pulling through never runs the action
+                                            // (dismissing cannot be undone), the action runs on a tap
+                                            .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete) {
+                                                session.dismissNotification(n.id)
+                                            }
                                     }
                                 }
                             }
@@ -150,7 +176,9 @@ struct NotificationsSheet: View {
                 .padding(.bottom, 24)
             }
         }
+        .swipeActionsContainer()
         .background(.glas(.card))
+        .frame(idealWidth: popover ? 420 : nil, idealHeight: popover ? 560 : nil)
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
         .hpFeedback() // the sheet covers its window: a failed dismiss shows here

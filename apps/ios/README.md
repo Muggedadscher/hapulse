@@ -10,7 +10,7 @@ Nur iOS 27 (Mindestversion 27.0, Entscheidung Jannick 03.12.2026; Liquid Glass, 
 | Ordner | Inhalt |
 |---|---|
 | `Packages/HAPulseKit` | Logik ohne UI (läuft auch unter Linux): Texte (`I18n`, Plural, Zahlenformat), Glas-Farben und Akzent (`RGBA`, `GlasAccent`), Symbole (`SVGPath`), Demo-Haus. `Sources/HAPulseKit/Data` und `Generated/` sind erzeugt. |
-| `Packages/HAPulseUI` | SwiftUI-Bausteine: Farben (`.glas(.card)`, `HPTone`), Schrift (`.hpText(.title)`), Glasflächen (`.hpGlass`), Symbole (`HPIcon`), Bewegung (`HPMotion`), Schatten (`.hpShadow`), Karte/Liste (`HPCard`, `HPSection`, `HPListGroup`), Chips (`HPStatusChip`, `HPChoicePill`, `HPStatusPill`), `HPSegment`, Schalter (`.hpSwitch()`), Regler (`HPTrackSlider`, `HPLightCapsule`), Stepper (`HPCapsuleStepper`, `HPRoundButton`), `HPSwipeRow`, Kacheln (`HPDeviceTile`, `HPRoomTile`), Detail (`HPDetailHeader`, `HPHistoryChart`, `HPOnOffBar`). Nur Darstellung, Daten kommen als einfache Werte. |
+| `Packages/HAPulseUI` | SwiftUI-Bausteine: Farben (`.glas(.card)`, `HPTone`), Schrift (`.hpText(.title)`), Glasflächen (`.hpGlass`), Symbole (`HPIcon`), Bewegung (`HPMotion`), Schatten (`.hpShadow`), Karte/Liste (`HPCard`, `HPSection`, `HPListGroup`), Chips (`HPStatusChip`, `HPChoicePill`, `HPStatusPill`), `HPSegment` (Segment von iOS), Schalter (`.hpSwitch()`), Regler (`HPTrackSlider`, `HPLightCapsule`, nur noch im Katalog), Stepper (`HPCapsuleStepper`, `HPRoundButton`), Wischaktion (`hpSwipeAction`), Kacheln (`HPDeviceTile`, `HPRoomTile`), Detail (`HPDetailHeader`, `HPHistoryChart`, `HPOnOffBar`). Nur Darstellung, Daten kommen als einfache Werte. |
 | `App/` | App-Ziel: `HAPulseApp`, Startoptionen für Tests, Anmeldung in `Sources/SignIn` (`AppRoot` zeigt nach der Anmeldung den Rahmen auf der Sitzung von `AppController`), Rahmen in `Sources/Shell` (TabView `sidebarAdaptable`: iPhone 4 Tabs + „Mehr“ wie im Web, iPad Seitenleiste in den Gruppen des Webs mit App-Zeichen; Avatar-Menü, Benachrichtigungen, Begrüßung in `Frame.swift`; Detail als Inspector bzw. Sheet; Einstellungen Darstellung/Akzent/Sprache; `AppModel` für alle Fenster, `WindowNav` je Fenster), Katalog-Szenen in `Sources/Catalog`. |
 | `UITests/` | Bildschirmfotos je Szene × Sprache × Hell/Dunkel. |
 | `project.yml` | XcodeGen-Projekt; die `.xcodeproj` wird erzeugt, nie eingecheckt. |
@@ -75,6 +75,16 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   iOS-Einstellungen der App die Zeile „Sprache“ an, die App folgt `Locale.preferredLanguages`. Die Web-Sprache des
   Benutzers gilt in der App nicht. Die Einstellungen der App zeigen nur die aktuelle Sprache und öffnen die iOS-Einstellungen.
 - Die Zusammenfassungs-Chips (Licht, Türen & Fenster, Garage, …) stehen nur auf der Übersicht, nicht auf anderen Seiten.
+- Bausteine von iOS statt Nachbau (Paket 2 des Apple-Abgleichs):
+  - Seiten, die nur eine Liste sind (Räume, Mehr), sind ein `List` von iOS (`PageList`, Zeilen mit `pageListRow()`):
+    Drück-Zustand, Pfeil und iPad-Zeiger kommen vom System. Kein eigenes `listRowBackground`, es nimmt den Drück-Zustand.
+    Gruppen mitten in einer Seite bleiben `HPListGroup`.
+  - Wischen nur über `hpSwipeAction` (`swipeActions` von iOS); der ScrollView darum trägt `swipeActionsContainer()`.
+    Ohne Aktion keinen Wisch anhängen (`enabled: false`): ein leerer ließ die Zeile verschoben stehen.
+    Wie im Web löst Durchziehen nie aus (`allowsFullSwipe: false` fest in `hpSwipeAction`), die Aktion läuft auf Tipp.
+  - Werte (Helligkeit) mit dem `Slider` von iOS und der Zahl daneben, ohne `step` (iOS 27 zeichnet sonst Striche).
+  - `HPSegment` ist der `Picker` von iOS im Segment-Stil; Symbole darin sind Apple-Symbole (`systemImage`).
+  - Benachrichtigungen: auf dem iPhone ein Blatt, auf dem iPad ein Popover am angetippten Avatar (`notificationsAnchor`).
 - iPad: im Hochformat stehen die Seiten selbst in der Leiste oben (Übersicht, Räume, …), im Querformat die Seitenleiste
   mit den Gruppen „Zuhause“, „Bereiche“, „System“ (`AppShell`, Hoch-/Querformat über `onGeometryChange`).
 - Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.

@@ -54,8 +54,14 @@ final class WindowNav {
     var detailID: String?
     /// The summary chip whose window is open (a sheet over the window).
     var chipWindow: SummaryChips.Chip?
-    /// Home Assistant's notifications are open (a sheet over the window, from the avatar menu).
-    var notificationsOpen = false
+    /// Home Assistant's notifications are open, from the avatar menu: a sheet over the window on the iPhone, a popover
+    /// at the avatar on the iPad.
+    var notificationsOpen = false {
+        didSet { if !notificationsOpen { notificationsAnchor = nil } }
+    }
+    /// The avatar the popover hangs at (iPad): every page has its own avatar, only the one tapped presents. Opened
+    /// without a tap (start option), the first avatar that shows takes it.
+    var notificationsAnchor: UUID?
 
     /// Opens a page: as its tab where it is one, otherwise pushed in "More" (compact width; `more` = the pages
     /// behind "More").

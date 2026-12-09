@@ -77,34 +77,36 @@ struct RoomsPage: View {
         let c = session.settings.customization
         let rooms = Rooms.ordered(session.rooms, roomOrder: session.settings.strings("roomOrder"),
                                   hiddenRooms: session.settings.strings("hiddenRooms"), locale: Locale(identifier: l.locale.rawValue))
-        PageScroll {
-            if session.registries == nil {
-                LoadingCard()
-            } else if rooms.isEmpty {
-                HPCard {
-                    Text(l.t("rooms.empty")).hpText(.body).foregroundStyle(.glas(.label2))
-                        .frame(maxWidth: .infinity, minHeight: 120)
-                        .multilineTextAlignment(.center)
+        Group {
+            if session.registries == nil || rooms.isEmpty {
+                PageScroll {
+                    if session.registries == nil {
+                        LoadingCard()
+                    } else {
+                        HPCard {
+                            Text(l.t("rooms.empty")).hpText(.body).foregroundStyle(.glas(.label2))
+                                .frame(maxWidth: .infinity, minHeight: 120)
+                                .multilineTextAlignment(.center)
+                        }
+                        .accessibilityIdentifier("hp.scene.rooms")
+                    }
                 }
-                .accessibilityIdentifier("hp.scene.rooms")
             } else {
-                HPListGroup(separatorInset: 60) {
+                // the list of iOS (press state, chevron, pointer effect on the iPad), not a rebuilt one
+                PageList {
                     ForEach(rooms) { room in
                         let badge = RoomBadge(room, session: session, l: l)
                         let temperature = RoomClimate.temperature(room, entity: { session.entities[$0] },
                                                                   source: c["roomTemperatureSource"]?[room.id])
                         NavigationLink(value: room.id) {
                             HPListRow(room.name, subtitle: badge.subtitle, icon: badge.icon, tone: badge.tone, minHeight: 60) {
-                                HStack(spacing: 6) {
-                                    if let temperature {
-                                        Text(l.number(temperature.value, maxDecimals: 1) + " " + (temperature.unit ?? "°C"))
-                                            .hpText(.subhead).foregroundStyle(.glas(.label2))
-                                    }
-                                    HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))
+                                if let temperature {
+                                    Text(l.number(temperature.value, maxDecimals: 1) + " " + (temperature.unit ?? "°C"))
+                                        .hpText(.subhead).foregroundStyle(.glas(.label2))
                                 }
                             }
                         }
-                        .buttonStyle(.plain)
+                        .pageListRow()
                     }
                 }
                 .accessibilityIdentifier("hp.scene.rooms")

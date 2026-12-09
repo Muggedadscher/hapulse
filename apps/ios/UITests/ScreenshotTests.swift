@@ -80,7 +80,8 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The frame and the building blocks with the largest accessibility text size (Dynamic Type), German, light:
-    /// layouts must stay usable (one tile column, segments grow, nothing cut mid-word).
+    /// layouts must stay usable (one tile column, nothing cut mid-word). The segment is the system's: its text does
+    /// not grow past the system's limit (iOS 27.2).
     @MainActor
     func testLargeText() throws {
         for scene in ["shell", "controls", "detail"] {

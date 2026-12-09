@@ -16,6 +16,10 @@ struct DeviceDetail: View {
     @State private var holdTask: Task<Void, Never>?
     /// The finger is on the slider: a report from Home Assistant does not move it then.
     @State private var dragging = false
+    /// A change without a finger (VoiceOver, the slider settling after release) is sent once it rests.
+    @State private var settleTask: Task<Void, Never>?
+    /// The level sent last: the same value is not sent twice (web: sent only when it changed).
+    @State private var sentLevel: Double?
 
     var body: some View {
         let l = model.localizer
@@ -37,21 +41,32 @@ struct DeviceDetail: View {
                         }
                     }
                     if d.dimmable {
+                        // the slider of iOS (thumb, track, VoiceOver steps) with the percent beside the title
+                        let level = dragLevel ?? d.level ?? 0
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(l.t("cards.light.brightness")).hpText(.title3).foregroundStyle(.glas(.label))
-                            HPTrackSlider(value: Binding(get: { (dragLevel ?? d.level ?? 0) / 100 }, set: { dragging = true; dragLevel = ($0 * 100).rounded() }),
-                                          height: 32, label: l.t("cards.light.brightness"),
-                                          valueText: { l.number(($0 * 100).rounded(), maxDecimals: 0) + " %" },
-                                          onCommit: { v in
-                                              // the slider keeps the new value until Home Assistant reports it
-                                              dragging = false
-                                              session.setLevel(d.id, (v * 100).rounded())
-                                              holdTask?.cancel()
-                                              holdTask = Task {
-                                                  try? await Task.sleep(for: .seconds(4))
-                                                  if !Task.isCancelled { dragLevel = nil }
-                                              }
-                                          })
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(l.t("cards.light.brightness")).hpText(.title3).foregroundStyle(.glas(.label))
+                                Spacer(minLength: 8)
+                                Text(l.number(level, maxDecimals: 0) + " %")
+                                    .hpText(.title3).monospacedDigit().foregroundStyle(.glas(.label2))
+                                    .accessibilityHidden(true)
+                            }
+                            Slider(value: Binding(get: { level }, set: { v in
+                                       dragLevel = v.rounded()
+                                       // without a finger (VoiceOver's adjust, the thumb settling after release):
+                                       // send when the value rests, not on every frame (iOS 27.2 called this ~15×)
+                                       if !dragging { settle(d.id) }
+                                   }),
+                                   // no `step`: with one, iOS 27 draws a tick for every percent under the track
+                                   in: 0...100) {
+                                Text(l.t("cards.light.brightness"))
+                            } onEditingChanged: { editing in
+                                dragging = editing
+                                if !editing { settle(d.id, after: .zero) }
+                            }
+                            .tint(HPTone.yellow.fill)
+                            .accessibilityValue(l.number(level, maxDecimals: 0) + " %")
+                            .accessibilityIdentifier("hp.detail.brightness")
                         }
                     }
                     // the day's history needs Home Assistant's history API (detail stage); until then only the demo
@@ -67,9 +82,34 @@ struct DeviceDetail: View {
         }
         .background(.glas(.card))
         .onChange(of: device.level) {
+            sentLevel = nil
             guard !dragging else { return }
             holdTask?.cancel()
             dragLevel = nil
+        }
+    }
+
+    /// Sends the level when the finger leaves the slider; the slider keeps it until Home Assistant reports it (at
+    /// most 4 s).
+    private func settle(_ id: String, after delay: Duration = .milliseconds(400)) {
+        settleTask?.cancel()
+        settleTask = Task {
+            if delay > .zero { try? await Task.sleep(for: delay) }
+            guard !Task.isCancelled, !dragging, let dragLevel else { return }
+            commit(id, dragLevel)
+        }
+    }
+
+    private func commit(_ id: String, _ value: Double) {
+        let value = value.rounded()
+        guard value != sentLevel, value != device.level?.rounded() else { return }
+        sentLevel = value
+        session.setLevel(id, value)
+        holdTask?.cancel()
+        holdTask = Task {
+            try? await Task.sleep(for: .seconds(4))
+            // no answer: the slider goes back and the same value may be sent again
+            if !Task.isCancelled { dragLevel = nil; sentLevel = nil }
         }
     }
 
