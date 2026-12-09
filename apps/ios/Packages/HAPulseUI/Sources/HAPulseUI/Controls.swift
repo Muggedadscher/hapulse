@@ -208,7 +208,7 @@ public struct HPRoundButton: View {
                 .background(.glas(.fill), in: Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(HPPressButtonStyle(scale: 0.9))
+        .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))
         .accessibilityLabel(label)
     }
 }
@@ -271,7 +271,7 @@ public struct HPCapsuleStepper: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(HPPressButtonStyle(scale: 0.9))
+        .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))
         .frame(width: 40)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)

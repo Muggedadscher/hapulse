@@ -76,6 +76,7 @@ private struct NoticeRow: View {
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
+            .hpPointer(.circle)
             .accessibilityLabel(Text(dismissLabel))
         }
         .padding(.leading, 13)

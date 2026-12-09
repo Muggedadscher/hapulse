@@ -33,6 +33,7 @@ struct SummaryChipsRow: View {
                     let look = Self.look(chip, c, l, session.stateTranslations)
                     HPStatusChip(icon: look.icon, text: look.text, state: look.state,
                                  action: chip.hasWindow ? { nav.chipWindow = chip } : nil)
+                        .modifier(LightsChipMenu(on: chip == .lights && c.lightsOn > 0))
                 }
             }
         }
@@ -99,6 +100,36 @@ enum HintsSection {
     }
 }
 
+/// The lights chip's second action: all lights off (the window's button), while one is on.
+private struct LightsChipMenu: ViewModifier {
+    let on: Bool
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+
+    func body(content: Content) -> some View {
+        if on {
+            content.contextMenu {
+                MenuEntry(model.localizer.t("home.chipmodals.lights.turnAllOff"), "lucide.power-off") { session.allLightsOff() }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// A hint about one entity has that entity's menu.
+private struct HintMenu: ViewModifier {
+    let hint: Hints.Hint
+
+    func body(content: Content) -> some View {
+        if hint.entityIds.count == 1, let id = hint.entityIds.first {
+            content.entityMenu(id, source: "hint.\(hint.id)")
+        } else {
+            content
+        }
+    }
+}
+
 struct HintsCard: View {
     let hints: [Hints.Hint]
     @Environment(AppModel.self) private var model
@@ -122,6 +153,10 @@ struct HintsCard: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .hpPointer(.row)
+                    .hpMenuRow()
+                    .hpZoomSource("hint.\(h.id)")
+                    .modifier(HintMenu(hint: h))
                     .accessibilityIdentifier("hp.hint.\(h.kind.rawValue)")
                 }
             }
@@ -213,10 +248,9 @@ struct HintsCard: View {
             nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
         case .heatingMissing:
             guard let room = h.room else { return }
-            nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
-            nav.roomsPath = [room.areaId]
+            nav.openRoom(room.areaId)
         default:
-            if let id = h.entityIds.first { nav.detailID = id }
+            if let id = h.entityIds.first { nav.showDetail(id, from: "hint.\(h.id)") }
         }
     }
 }
@@ -291,6 +325,7 @@ struct SceneTileCell: View {
     var body: some View {
         let l = model.localizer
         let shown = name ?? SceneLook.name(scene)
+        let zoomID = "scene.\(scene.entityId)"
         let members = ActiveScenes.members(scene).count
         let subtitle: String? = !showsSubtitle ? nil
             : isActive ? l.t("home.scenes.active")
@@ -299,26 +334,10 @@ struct SceneTileCell: View {
                     tone: HPSceneTone(rawValue: SceneLook.tone(shown, index: index)) ?? .yellow, isActive: isActive,
                     // the room page words it as the web's room page does
                     label: l.t(showsSubtitle ? "home.scenes.activateAria" : "room.scene.activate", ["name": .text(shown)])) {
-            session.run(scene.entityId, "scene", "turn_on")
+            session.run(scene.entityId, "scene", "turn_on", feel: .success)
         }
-        .contextMenu {
-            Button {
-                session.run(scene.entityId, "scene", "turn_on")
-            } label: {
-                Label { Text(l.t("glas.context.activate")) } icon: { HPIconImage.image("lucide.play") }
-            }
-            Button {
-                session.toggleFavorite(scene.entityId)
-            } label: {
-                Label { Text(l.t(session.settings.favorites.contains(scene.entityId) ? "glas.context.favoriteRemove" : "glas.context.favoriteAdd")) }
-                    icon: { HPIconImage.image("lucide.star") }
-            }
-            Button {
-                nav.detailID = scene.entityId
-            } label: {
-                Label { Text(l.t("glas.context.details")) } icon: { HPIconImage.image("lucide.info") }
-            }
-        }
+        .hpZoomSource(zoomID)
+        .entityMenu(scene.entityId, source: zoomID)
     }
 }
 
@@ -341,7 +360,7 @@ struct FavoritesSection: View {
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(model.localizer.t("home.favorites.title"), icon: "lucide.star")
             HPTileGrid {
-                ForEach(devices) { DeviceTileCell(device: $0, name: $0.fullName) }
+                ForEach(devices) { DeviceTileCell(device: $0, name: $0.fullName, place: "favorites") }
             }
         }
         .accessibilityElement(children: .contain)
@@ -358,7 +377,6 @@ struct RoomsOverview: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// The rooms with devices in the stored order (`roomsWithDevices`; hidden rooms stay, like the web's overview).
     @MainActor
@@ -392,7 +410,7 @@ struct RoomsOverview: View {
 
     private func grid(_ list: [ShellDevice]) -> some View {
         HPTileGrid {
-            ForEach(list) { DeviceTileCell(device: $0, name: $0.shortName) }
+            ForEach(list) { DeviceTileCell(device: $0, name: $0.shortName, place: "room") }
         }
     }
 
@@ -403,9 +421,11 @@ struct RoomsOverview: View {
                           // without a climate line 1 counts the devices, which stand right below
                           climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
                           tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
-            // with tabs, back from the room leads to the rooms list (the web goes back to the overview)
-            nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
-            nav.roomsPath = [room.id]
+            // back from the room leads to the overview again (like the web and Apple Home)
+            nav.openRoom(room.id)
         }
+        .hpZoomSource(zoomRoom(room.id))
+        .roomMenu(room) { nav.openRoom(room.id) }
+        .accessibilityIdentifier("hp.roomhead.\(room.id)")
     }
 }

@@ -80,6 +80,89 @@ struct HomeSessionTests {
         #expect(await ha.received.count == before)
     }
 
+    /// Pull to refresh on a live line: the registries are asked again, nothing reconnects.
+    @Test func refreshAsksTheRegistriesAgain() async throws {
+        let ha = FakeHA()
+        let s = try fakeSession(ha)
+        await s.start()
+        try await eventuallyMainAsync("asked") { await self.registryCalls(ha) == 1 }
+        await s.refresh()
+        #expect(await registryCalls(ha) == 2)
+        #expect(await ha.connections == 1)
+        await s.close()
+    }
+
+    /// Pull to refresh while the connection is lost: the next try comes at once, not after the pause.
+    @Test func refreshEndsThePauseBeforeTheNextTry() async throws {
+        let ha = FakeHA()
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        o.retryDelays = [.seconds(60)]
+        let client = try HAClient(baseURL: URL(string: "https://ha.example")!, transport: ha, token: { "good" }, options: o)
+        let s = HomeSession(client: client)
+        await s.start()
+        try await eventuallyMainAsync("asked") { await self.registryCalls(ha) == 1 }
+        await ha.dropCurrent()
+        try await eventuallyMain("lost") { if case .disconnected = s.status { true } else { false } }
+        await s.refresh()
+        #expect(await ha.connections == 2)
+        #expect(await registryCalls(ha) == 2)
+        if case .connected = s.status {} else { Issue.record("not connected: \(s.status)") }
+        await s.close()
+    }
+
+    /// A line without an answer is given up and opened anew.
+    @Test func checkConnectionReplacesADeadLine() async throws {
+        let ha = FakeHA()
+        let s = try fakeSession(ha)
+        await s.start()
+        try await eventuallyMainAsync("asked") { await self.registryCalls(ha) == 1 }
+        await ha.setAnswerPings(false)
+        #expect(await s.client.checkConnection(within: .milliseconds(100)) == false)
+        try await eventuallyMainAsync("connected anew") { await ha.connections == 2 }
+        await s.close()
+    }
+
+    /// Without Home Assistant the pull ends by itself; a closed session does nothing.
+    @Test func refreshGivesUp() async throws {
+        let ha = FakeHA()
+        await ha.setUnreachable(true)
+        let s = try fakeSession(ha)
+        await s.start()
+        let began = ContinuousClock.now
+        await s.refresh(limit: .milliseconds(300))
+        #expect(ContinuousClock.now - began < .seconds(3))
+        await s.close()
+        await s.refresh()
+        #expect(await ha.connections == 0)
+    }
+
+    @Test func feedbackFollowsTheUsersActions() async throws {
+        let ha = FakeHA()
+        let s = try fakeSession(ha)
+        await s.start()
+        try await eventuallyMainAsync("asked") { await self.registryCalls(ha) == 1 }
+        #expect(s.feedback == nil)
+        s.send("light", "toggle", feel: .tap)
+        #expect(s.feedback?.kind == .tap)
+        let tap = s.feedback?.id
+        s.send("scene", "turn_on", feel: .success)
+        #expect(s.feedback?.id == tap) // only once Home Assistant has answered
+        try await eventuallyMain("confirmed") { s.feedback?.kind == .success }
+        let confirmed = s.feedback?.id
+        _ = try await s.call("persistent_notification", "dismiss_all") // nothing to feel
+        #expect(s.feedback?.id == confirmed)
+        // refused: the notice warns once, not again while the same one is visible, and nothing is confirmed
+        await ha.setRefuseService(true)
+        _ = try? await s.call("lock", "unlock")
+        #expect(s.feedback?.kind == .failure)
+        #expect(s.feedback?.id == confirmed.map { $0 + 1 })
+        let warned = s.feedback
+        _ = try? await s.call("lock", "unlock")
+        #expect(s.feedback == warned)
+        await s.close()
+    }
+
     @Test func stateTranslationsLoadOncePerLanguage() async throws {
         let s = try connectedDemo(DemoHA(home: try DemoHome.load()))
         await s.start()

@@ -51,12 +51,19 @@ struct AppShell: View {
         }
         // another page closes the detail, as navigating does in the web
         .onChange(of: nav.selection) { nav.detailID = nil }
+        .onChange(of: compact, initial: true) { nav.compact = compact }
         .onChange(of: compact) { _, isCompact in
             // keep the page when the width class changes (iPad split view, rotation)
             if isCompact, let page = NavPage(rawValue: nav.selection) {
                 nav.open(page, compact: true, more: layout.more)
             } else if !isCompact, nav.selection == moreTabID {
-                nav.selection = (nav.morePath.last ?? .overview).rawValue
+                // a room on top of the rooms comes along
+                if case .page(let page)? = nav.morePath.first {
+                    nav.selection = page.rawValue
+                    if page == .rooms { nav.roomsPath = Array(nav.morePath.dropFirst()) }
+                } else {
+                    nav.selection = NavPage.overview.rawValue
+                }
                 nav.morePath = []
             }
         }
@@ -66,7 +73,7 @@ struct AppShell: View {
                 if !visible.contains(page) { nav.selection = (visible.first ?? .overview).rawValue }
                 else if compact { nav.open(page, compact: true, more: layout.more) }
             } else if nav.selection == moreTabID {
-                nav.morePath.removeAll { !layout.more.contains($0) }
+                if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) { nav.morePath = [] }
                 if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
@@ -82,7 +89,7 @@ struct AppShell: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(AccentStyle(.tabInk))
         // the chips and hints (overview) and the avatar menu open their windows once per window, not once per page
-        .sheet(item: $nav.chipWindow) { chip in
+        .sheet(item: $nav.chipWindow, onDismiss: nav.chipWindowClosed) { chip in
             ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
         }
         // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
@@ -105,17 +112,19 @@ struct AppShell: View {
 struct PageStack: View {
     let page: NavPage
     @Environment(WindowNav.self) private var nav
+    @Namespace private var zoom
 
     var body: some View {
         @Bindable var nav = nav
         Group {
-            if page == .rooms {
-                NavigationStack(path: $nav.roomsPath) { PageContent(page: page) }
-            } else {
-                NavigationStack { PageContent(page: page) }
+            switch page {
+            case .overview: NavigationStack(path: $nav.overviewPath) { PageContent(page: page).pageSteps() }
+            case .rooms: NavigationStack(path: $nav.roomsPath) { PageContent(page: page).pageSteps() }
+            default: NavigationStack { PageContent(page: page) }
             }
         }
         .detailInspector(active: nav.selection == page.rawValue)
+        .environment(\.hpZoom, zoom)
         // the page colour up to the top edge: the inspector's container starts below the iPad's bar at the top, and
         // the tab's own background (white) showed there as a band
         .background(.glas(.bg), ignoresSafeAreaEdges: .all)
@@ -140,20 +149,36 @@ struct DetailInspector: ViewModifier {
     func body(content: Content) -> some View {
         // only the visible tab looks the device up; an id without a device (entity gone) presents nothing
         let device = active ? session.device(nav.detailID) : nil
-        content.inspector(isPresented: Binding(get: { device != nil }, set: { if !$0 { nav.detailID = nil } })) {
-            if let device {
-                // on the phone the detail is a sheet over the window: it shows the notices itself
-                DeviceDetail(device: device)
-                    .modifier(SheetFeedback(on: sizeClass == .compact))
+        let compact = sizeClass == .compact
+        content
+            .inspector(isPresented: Binding(get: { device != nil && !compact }, set: { if !$0 { nav.detailID = nil } })) {
+                if let device {
+                    DeviceDetail(device: device)
+                        .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
+                }
+            }
+            // on the phone a sheet of its own, not the inspector's: only this one grows out of its tile (the
+            // inspector ignored the zoom, iOS 27.2). It lies over the window and shows the notices itself
+            // (`item`: the sheet keeps its content and its tile while it closes)
+            .sheet(item: Binding(get: { compact ? device.map { OpenDetail(device: $0, source: nav.detailSource) } : nil },
+                                 set: { if $0 == nil { nav.detailID = nil } })) { open in
+                DeviceDetail(device: open.device)
+                    .hpFeedback()
                     .presentationDetents([.medium, .large])
                     .hpSheetSurface()
-                    .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
+                    .hpZoomTarget(open.source)
             }
-        }
         // the entity went away: forget it, so it does not open again by itself when it comes back
         .onChange(of: active && nav.detailID != nil && device == nil) { _, gone in
             if gone { nav.detailID = nil }
         }
+    }
+
+    /// The device of the open sheet and the tile it grew out of.
+    private struct OpenDetail: Identifiable {
+        let device: ShellDevice
+        let source: String?
+        var id: String { device.id }
     }
 }
 
@@ -179,15 +204,29 @@ struct PageContent: View {
     }
 }
 
+extension View {
+    /// What a stack pushes (`PageStep`), at its root. A room grows out of what opened it.
+    func pageSteps() -> some View {
+        navigationDestination(for: PageStep.self) { step in
+            switch step {
+            case .page(let page): PageContent(page: page, pushed: true)
+            case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
+            }
+        }
+    }
+}
+
 /// The "More" tab's stack. A page that is no tab in compact width (selected from a link or a start option) opens
 /// pushed onto it.
 struct MoreStack: View {
     @Environment(WindowNav.self) private var nav
+    @Namespace private var zoom
 
     var body: some View {
         @Bindable var nav = nav
-        NavigationStack(path: $nav.morePath) { MorePage() }
+        NavigationStack(path: $nav.morePath) { MorePage().pageSteps() }
             .detailInspector(active: nav.selection == moreTabID)
+            .environment(\.hpZoom, zoom)
     }
 }
 
@@ -205,7 +244,7 @@ struct MorePage: View {
             ForEach(groups) { group in
                 Section {
                     ForEach(group.ids.compactMap(NavPage.init(rawValue:))) { page in
-                        NavigationLink(value: page) {
+                        NavigationLink(value: PageStep.page(page)) {
                             HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52)
                         }
                         .pageListRow()
@@ -220,9 +259,6 @@ struct MorePage: View {
         .accessibilityIdentifier("hp.scene.more")
         .pageTitle(l.t("nav.more"))
         .hpPageToolbar()
-        .navigationDestination(for: NavPage.self) { page in
-            PageContent(page: page, pushed: true)
-        }
     }
 }
 
@@ -240,14 +276,5 @@ private struct PageTitle: ViewModifier {
     func body(content: Content) -> some View {
         content.navigationTitle(title)
             .toolbarTitleDisplayMode(pushed ? .inline : .inlineLarge)
-    }
-}
-
-/// The feedback layer for content that is a sheet only in compact width (the inspector).
-struct SheetFeedback: ViewModifier {
-    let on: Bool
-
-    func body(content: Content) -> some View {
-        if on { content.hpFeedback() } else { content }
     }
 }

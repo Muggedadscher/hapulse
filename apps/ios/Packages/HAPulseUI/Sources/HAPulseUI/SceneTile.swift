@@ -75,7 +75,7 @@ public struct HPSceneTile: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
                     if let subtitle {
-                        Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+                        Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(subtitle)
                     }
                 }
                 Spacer(minLength: 0)
@@ -87,7 +87,8 @@ public struct HPSceneTile: View {
             .hpShadow(isActive ? .tileLift : nil)
             .contentShape(shape)
         }
-        .buttonStyle(HPPressButtonStyle())
+        .buttonStyle(HPPressButtonStyle(pointer: .tile))
+        .hpAnimation(.easeInOut(duration: 0.35), value: isActive)
         .accessibilityLabel(label)
         .accessibilityValue(subtitle ?? "")
     }

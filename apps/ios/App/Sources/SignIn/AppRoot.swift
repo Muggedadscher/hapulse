@@ -60,6 +60,18 @@ struct ShellRoot: View {
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
+            // for the keyboard shortcuts (`PageCommands`)
+            .focusedSceneValue(nav)
+            .focusedSceneValue(session)
+            // here and not in the feedback layer: that one sits on the window and on every sheet, it would tap twice
+            .sensoryFeedback(trigger: session.feedback) { _, new in
+                switch new?.kind {
+                case .tap: .impact(weight: .light)
+                case .success: .success
+                case .failure: .error
+                case nil: nil
+                }
+            }
             // the glass follows iOS only (Apple-like, Jannick 08.12.2026): clear, solid when this device asks for
             // reduced transparency or more contrast; the web's glass strength and "reduce transparency" are the web's
             .environment(\.glasStrength, GlasStrength.effective(.clear, reduceTransparency: false,
@@ -92,7 +104,7 @@ struct ShellRoot: View {
                                   hiddenRooms: session.settings.strings("hiddenRooms"),
                                   locale: Locale(identifier: model.localizer.locale.rawValue))
         if let room = rooms.first(where: { r in (r.domains["light"] ?? []).contains { session.entities[$0]?.state == "on" } }) ?? rooms.first {
-            nav.roomsPath = [room.id]
+            nav.openRoom(room.id)
         }
     }
 

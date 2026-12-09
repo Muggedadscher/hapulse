@@ -29,6 +29,7 @@ struct SettingsPage: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .hpPointer(.row)
                     .accessibilityIdentifier("hp.settings.language")
                 }
                 footnote(l.t("settings.language.systemHint"))
@@ -112,6 +113,7 @@ struct SettingsPage: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .hpPointer(.row)
                 .accessibilityIdentifier("hp.session.signout")
             }
         }
@@ -195,6 +197,7 @@ struct SettingsPage: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .hpPointer(.row)
                 }
             }
         }

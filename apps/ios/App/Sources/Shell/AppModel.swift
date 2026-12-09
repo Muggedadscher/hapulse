@@ -40,20 +40,69 @@ extension HomeSession {
 /// The tab of the phone's "More" page; it is not a page of its own in the sidebar.
 let moreTabID = "more"
 
+/// What a page's stack can push: a page (from "More") or a room.
+enum PageStep: Hashable {
+    case page(NavPage)
+    case room(String)
+}
+
 /// Navigation of one window: chosen tab, pages pushed in "More", the open detail. Each window (iPad: several) has its
 /// own, so choosing a tab in one does not change the other.
 @MainActor
 @Observable
 final class WindowNav {
     var selection: String = NavPage.overview.rawValue
-    /// The pages pushed in the "More" tab (compact width).
-    var morePath: [NavPage] = []
-    /// The room pages pushed in the "Rooms" tab (area ids).
-    var roomsPath: [String] = []
+    /// The pages pushed in the "More" tab (compact width); rooms can be one of them, with a room on top.
+    var morePath: [PageStep] = []
+    /// The room pages pushed in the "Rooms" tab.
+    var roomsPath: [PageStep] = []
+    /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
+    var overviewPath: [PageStep] = []
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
-    var detailID: String?
+    var detailID: String? {
+        didSet { if detailID == nil { detailSource = nil } }
+    }
+    /// The tile the detail was opened from (`zoomID`): on the phone the sheet grows out of it. An entity can stand on a
+    /// page twice (favourites and its room), so the place belongs to the id.
+    private(set) var detailSource: String?
+
+    /// Opens an entity's detail, out of the tile `source`.
+    func showDetail(_ id: String, from source: String? = nil) {
+        detailID = id
+        detailSource = source
+    }
+
+    /// Opens a room's page inside the stack in front (overview, rooms, rooms behind "More"), so back leads there again.
+    func openRoom(_ id: String) {
+        switch selection {
+        case NavPage.overview.rawValue: overviewPath = [.room(id)]
+        case moreTabID: morePath = [.page(.rooms), .room(id)]
+        default:
+            selection = NavPage.rooms.rawValue
+            roomsPath = [.room(id)]
+        }
+    }
+
     /// The summary chip whose window is open (a sheet over the window).
     var chipWindow: SummaryChips.Chip?
+    @ObservationIgnored private var afterChipWindow: (() -> Void)?
+
+    /// Runs `action` with no chip window in the way: an open one closes first (two sheets at once clash).
+    func leaveChipWindow(then action: @escaping () -> Void) {
+        if chipWindow == nil {
+            action()
+        } else {
+            afterChipWindow = action
+            chipWindow = nil
+        }
+    }
+
+    /// The chip window has closed (`onDismiss`).
+    func chipWindowClosed() {
+        let action = afterChipWindow
+        afterChipWindow = nil
+        action?()
+    }
     /// Home Assistant's notifications are open, from the avatar menu: a sheet over the window on the iPhone, a popover
     /// at the avatar on the iPad.
     var notificationsOpen = false {
@@ -63,12 +112,22 @@ final class WindowNav {
     /// without a tap (start option), the first avatar that shows takes it.
     var notificationsAnchor: UUID?
 
+    /// The window is in compact width (phone, narrow iPad window), set by `AppShell`.
+    var compact = false
+
+    /// A keyboard shortcut chose a page: what lies over the window closes, then the page opens.
+    func go(to page: NavPage, more: [NavPage]) {
+        notificationsOpen = false
+        detailID = nil
+        leaveChipWindow { self.open(page, compact: self.compact, more: more) }
+    }
+
     /// Opens a page: as its tab where it is one, otherwise pushed in "More" (compact width; `more` = the pages
     /// behind "More").
     func open(_ page: NavPage, compact: Bool, more: [NavPage]) {
         if compact, more.contains(page) {
             selection = moreTabID
-            morePath = [page]
+            morePath = [.page(page)]
         } else {
             selection = page.rawValue
         }

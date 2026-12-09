@@ -117,7 +117,9 @@ struct RoomsPage: View {
                             let lines = look.lines(l, name: room.name)
                             HPRoomCard(name: room.name, icon: "lucide.\(look.iconName)", line1: lines.line1, line2: lines.line2,
                                        line2IsStatus: lines.isStatus, tone: look.tone.map(\.cardTone),
-                                       label: lines.accessibilityLabel) { nav.roomsPath = [room.id] }
+                                       label: lines.accessibilityLabel) { nav.openRoom(room.id) }
+                                .hpZoomSource(zoomRoom(room.id))
+                                .roomMenu(room) { nav.openRoom(room.id) }
                         }
                     }
                     .accessibilityElement(children: .contain)
@@ -130,25 +132,28 @@ struct RoomsPage: View {
                         let badge = RoomBadge(room, session: session, l: l)
                         let temperature = RoomClimate.temperature(room, entity: { session.entities[$0] },
                                                                   source: c["roomTemperatureSource"]?[room.id])
-                        NavigationLink(value: room.id) {
+                        NavigationLink(value: PageStep.room(room.id)) {
                             HPListRow(room.name, subtitle: badge.subtitle, icon: badge.icon, tone: badge.tone, minHeight: 60) {
                                 if let temperature {
-                                    Text(l.number(temperature.value, maxDecimals: 1) + " " + (temperature.unit ?? "°C"))
-                                        .hpText(.subhead).foregroundStyle(.glas(.label2))
+                                    let text = l.number(temperature.value, maxDecimals: 1) + " " + (temperature.unit ?? "°C")
+                                    Text(text).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(text)
                                 }
                             }
+                            .hpZoomSource(zoomRoom(room.id))
                         }
+                        .roomMenu(room) { nav.openRoom(room.id) }
                         .pageListRow()
                     }
                 }
                 .accessibilityIdentifier("hp.scene.rooms")
             }
         }
-        .navigationDestination(for: String.self) { roomId in
-            RoomPage(roomId: roomId)
-        }
+        .hpRefreshable()
     }
 }
+
+/// The zoom id of a room's card, row or heading.
+func zoomRoom(_ id: String) -> String { "room-page.\(id)" }
 
 /// One room: its sections in the web's order (`roomSections`: the user's order, hidden entities left out), each a
 /// title and its tiles. A tile switches what can be switched, runs a scene or button, else opens the detail; a long
@@ -216,6 +221,9 @@ struct RoomPage: View {
                 .accessibilityIdentifier("hp.scene.room")
             }
         }
+        // no pull to refresh here: pulling a zoomed page down is iOS's way back, a quick pull closed the room instead
+        // of refreshing it (iOS 27.2; `interactiveDismissDisabled` does not change that)
+        .environment(\.hpRoomOnPage, roomId)
         .pageTitle(room?.name ?? "", pushed: true)
         .hpPageToolbar()
     }
@@ -237,31 +245,12 @@ struct EntityRoomTile: View {
         let runs = ShellDevice.runnable.contains(d.domain)
         let stripped = RoomSections.stripRoomName(d.name, roomName)
         let name = d.domain == "scene" ? stripped.replacingOccurrences(of: "_", with: " ") : stripped
+        let zoomID = "page.\(e.entityId)"
         HPRoomTile(icon: d.icon, name: name, state: runs ? "" : d.stateText(l, session), chip: chip(d)) {
             act(d)
         }
-        .contextMenu {
-            if d.canSwitch {
-                Button {
-                    session.toggle(e.entityId)
-                } label: {
-                    Label { Text(l.t(d.isOn ? "glas.context.turnOff" : "glas.context.turnOn")) } icon: { HPIconImage.image("lucide.power") }
-                }
-            }
-            if ShellDevice.favorable.contains(d.domain) {
-                Button {
-                    session.toggleFavorite(e.entityId)
-                } label: {
-                    Label { Text(l.t(session.settings.favorites.contains(e.entityId) ? "glas.context.favoriteRemove" : "glas.context.favoriteAdd")) }
-                        icon: { HPIconImage.image("lucide.star") }
-                }
-            }
-            Button {
-                nav.detailID = e.entityId
-            } label: {
-                Label { Text(l.t("glas.context.details")) } icon: { HPIconImage.image("lucide.info") }
-            }
-        }
+        .hpZoomSource(zoomID)
+        .entityMenu(e.entityId, source: zoomID)
     }
 
     private func chip(_ d: ShellDevice) -> HPChipTone {
@@ -273,13 +262,13 @@ struct EntityRoomTile: View {
         if d.canSwitch {
             session.toggle(d.id)
         } else if d.domain == "scene" {
-            session.run(d.id, "scene", "turn_on")
+            session.run(d.id, "scene", "turn_on", feel: .success)
         } else if d.domain == "button" || d.domain == "input_button" {
-            session.run(d.id, d.domain, "press")
+            session.run(d.id, d.domain, "press", feel: .success)
         } else if d.domain == "script" {
-            session.run(d.id, "script", "turn_on")
+            session.run(d.id, "script", "turn_on", feel: .success)
         } else {
-            nav.detailID = d.id
+            nav.showDetail(d.id, from: "page.\(d.id)")
         }
     }
 }

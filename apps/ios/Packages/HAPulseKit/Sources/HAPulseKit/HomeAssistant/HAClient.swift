@@ -66,6 +66,8 @@ public actor HAClient {
     private var subByHaId: [Int: UUID] = [:]
     private var loop: Task<Void, Never>?
     private var pinger: Task<Void, Never>?
+    /// The pause before the next try while the connection is lost (`checkConnection` ends it early).
+    private var pause: Task<Void, Never>?
     private var watchers: [UUID: AsyncStream<HAConnectionStatus>.Continuation] = [:]
     /// Bumped by `start()` and `stop()`: a connection loop of an older generation must not touch anything.
     private var generation = 0
@@ -115,6 +117,20 @@ public actor HAClient {
         loop = nil
         await dropSocket()
         if g == generation { status = .idle } // a start() during the await owns the status now
+    }
+
+    /// The user asks for fresh data: true when Home Assistant answers a ping within `limit`. Otherwise the connection
+    /// starts over at once: a line without an answer is closed (the loop opens the next one), and a running pause
+    /// before the next try ends. Stopped or refused (`authFailed`) stays as it is.
+    public func checkConnection(within limit: Duration = .seconds(5)) async -> Bool {
+        if let socket, case .connected = status {
+            let conn = connection
+            if (try? await send(["type": "ping"], on: socket, timeout: limit)) != nil { return true }
+            if connection == conn { await socket.close() }
+        } else {
+            pause?.cancel()
+        }
+        return false
     }
 
     private func isConnection(_ c: Int) -> Bool { c == connection }
@@ -230,7 +246,9 @@ public actor HAClient {
             let delays = options.retryDelays
             let delay = delays.isEmpty ? Duration.seconds(5) : delays[min(attempt, delays.count - 1)]
             attempt += 1
-            try? await Task.sleep(for: delay)
+            let wait = Task { _ = try? await Task.sleep(for: delay) }
+            pause = wait
+            await withTaskCancellationHandler { await wait.value } onCancel: { wait.cancel() }
         }
         // left because of stop() or a newer start(): a socket opened here but never adopted is closed here
         if let opened, !adopted { await opened.close() }
@@ -281,13 +299,13 @@ public actor HAClient {
         }
     }
 
-    private func send(_ message: [String: JSONValue], on s: any HASocket) async throws -> JSONValue {
+    private func send(_ message: [String: JSONValue], on s: any HASocket, timeout: Duration? = nil) async throws -> JSONValue {
         let id = nextId
         nextId += 1
         var m = message
         m["id"] = .number(Double(id))
         let text = try Self.encode(m)
-        let timeout = options.commandTimeout
+        let timeout = timeout ?? options.commandTimeout
         return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<JSONValue, Error>) in
             pending[id] = cont
             Task {
