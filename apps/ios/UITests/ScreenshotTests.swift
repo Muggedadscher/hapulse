@@ -79,12 +79,42 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The sign-in page at work, German, light: typing the address (the main button stays in reach above the
+    /// keyboard), a missing address, and the sheet of the token way with its own problem.
+    @MainActor
+    func testSignInForms() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "signin", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.scene.signin"].waitForExistence(timeout: 20), "sign-in page did not appear")
+        let submit = app.buttons["hp.signin.submit"].firstMatch
+        submit.tap()
+        XCTAssertTrue(any["hp.signin.problem"].waitForExistence(timeout: 5), "the missing address is not reported")
+        let field = app.textFields["hp.signin.url"].firstMatch
+        field.tap()
+        field.typeText("ha.local")
+        XCTAssertTrue(submit.isHittable, "the keyboard covers the main button")
+        try save(app, "signin-typing-de-light")
+
+        app.buttons["hp.signin.tokenopen"].firstMatch.tap()
+        let second = app.textFields["hp.signin.tokenurl"].firstMatch
+        XCTAssertTrue(second.waitForExistence(timeout: 5), "the token way did not open")
+        XCTAssertEqual(second.value as? String, "ha.local", "the address has to be typed twice")
+        app.buttons["hp.signin.tokensubmit"].firstMatch.tap()
+        XCTAssertTrue(any["hp.signin.problem"].waitForExistence(timeout: 5), "the missing token is not reported")
+        try save(app, "signin-token-de-light")
+        app.buttons["Schließen"].firstMatch.tap()
+        XCTAssertTrue(second.waitForNonExistence(timeout: 5), "the sheet stayed open")
+        app.terminate()
+    }
+
     /// The frame and the building blocks with the largest accessibility text size (Dynamic Type), German, light:
     /// layouts must stay usable (one tile column, nothing cut mid-word). The segment is the system's: its text does
     /// not grow past the system's limit (iOS 27.2).
     @MainActor
     func testLargeText() throws {
-        for scene in ["shell", "controls", "detail"] {
+        for scene in ["shell", "controls", "detail", "signin"] {
             let app = XCUIApplication()
             app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light",
                                    "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]

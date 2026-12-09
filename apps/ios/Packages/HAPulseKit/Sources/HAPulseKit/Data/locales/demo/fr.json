@@ -71,7 +71,7 @@
     "Wake Up": "Réveil",
     "Welcome Home": "Bienvenue à la maison",
     "Welcome to HAPulse": "Bienvenue dans HAPulse",
-    "You are exploring the demo home. Connect your own Home Assistant to control real devices.": "Tu explores la maison de démo. Connecte ton propre Home Assistant pour piloter de vrais appareils."
+    "You are exploring the demo home. Connect your own Home Assistant to control real devices.": "Vous explorez la maison de démo. Connectez votre propre Home Assistant pour piloter de vrais appareils."
   },
   "states": {
     "component.binary_sensor.entity_component.door.state.off": "Fermée",

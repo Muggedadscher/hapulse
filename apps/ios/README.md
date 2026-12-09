@@ -11,11 +11,11 @@ Nur iOS 27 (Mindestversion 27.0, Entscheidung Jannick 03.12.2026; Liquid Glass, 
 |---|---|
 | `Packages/HAPulseKit` | Logik ohne UI (läuft auch unter Linux): Texte (`I18n`, Plural, Zahlenformat), Glas-Farben und Akzent (`RGBA`, `GlasAccent`), Symbole (`SVGPath`), Demo-Haus. `Sources/HAPulseKit/Data` und `Generated/` sind erzeugt. |
 | `Packages/HAPulseUI` | SwiftUI-Bausteine: Farben (`.glas(.card)`, `HPTone`), Schrift (`.hpText(.title)`), Glasflächen (`.hpGlass`), Symbole (`HPIcon`), Bewegung (`HPMotion`), Schatten (`.hpShadow`), Karte/Liste (`HPCard`, `HPSection`, `HPListGroup`), Chips (`HPStatusChip`, `HPChoicePill`, `HPStatusPill`), `HPSegment` (Segment von iOS), Schalter (`.hpSwitch()`), Regler (`HPTrackSlider`, `HPLightCapsule`, nur noch im Katalog), Stepper (`HPCapsuleStepper`, `HPRoundButton`), Wischaktion (`hpSwipeAction`), Kacheln (`HPDeviceTile`, `HPRoomTile`, `HPRoomCard`, Raum-Überschrift `HPRoomHead`), Detail (`HPDetailHeader`, `HPHistoryChart`, `HPOnOffBar`). Nur Darstellung, Daten kommen als einfache Werte. |
-| `App/` | App-Ziel: `HAPulseApp`, Startoptionen für Tests, Anmeldung in `Sources/SignIn` (`AppRoot` zeigt nach der Anmeldung den Rahmen auf der Sitzung von `AppController`), Rahmen in `Sources/Shell` (TabView `sidebarAdaptable`: iPhone 4 Tabs + „Mehr“ wie im Web, iPad Seitenleiste in den Gruppen des Webs mit App-Zeichen; Avatar-Menü, Benachrichtigungen in `Frame.swift`, Begrüßung in `Pages.swift`; Detail als Inspector bzw. Sheet; Einstellungen Darstellung/Akzent/Sprache; `AppModel` für alle Fenster, `WindowNav` je Fenster), Katalog-Szenen in `Sources/Catalog`. |
+| `App/` | App-Ziel: `HAPulseApp`, Startoptionen für Tests, Anmeldung in `Sources/SignIn` (`AppRoot` zeigt nach der Anmeldung den Rahmen auf der Sitzung von `AppController`), Rahmen in `Sources/Shell` (TabView `sidebarAdaptable`: iPhone 4 Tabs + „Mehr“ wie im Web, iPad Seitenleiste in den Gruppen des Webs mit App-Zeichen; Avatar-Menü, Benachrichtigungen in `Frame.swift`; Detail als Inspector bzw. Sheet; Einstellungen Sprache/Verbindung/Info; `AppModel` für alle Fenster, `WindowNav` je Fenster), Katalog-Szenen in `Sources/Catalog`. |
 | `UITests/` | Bildschirmfotos je Szene × Sprache × Hell/Dunkel. |
 | `project.yml` | XcodeGen-Projekt; die `.xcodeproj` wird erzeugt, nie eingecheckt. |
 | `tools/export/` | Generator (vitest): kopiert Texte, Demo-Haus, Farben, Symbole aus dem Web und schreibt die Prüffälle. |
-| `icons.json` | Liste der Symbole, die die App braucht (Lucide = Strich, MDI = Fläche). |
+| `icons.json` | Liste der Web-Symbole, die die App braucht (Lucide = Strich, MDI = Fläche). Leisten und Menüs nehmen SF Symbols. |
 
 ## Die Web-Logik ist die Quelle
 
@@ -40,7 +40,7 @@ cd apps/ios && xcodegen generate
 open HAPulse.xcodeproj
 ```
 
-Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.).
+Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testSignInForms` (Adresse tippen, fehlende Angaben, Token-Blatt), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.).
 
 Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tiles|detail|signin|shell|rooms|room|settings|sheet|chip|notifications|more`, `-hp-locale de`, `-hp-scheme dark`, `-hp-accent 210`.
 
@@ -87,8 +87,8 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Benachrichtigungen: auf dem iPhone ein Blatt, auf dem iPad ein Popover am angetippten Avatar (`notificationsAnchor`).
 - Aufbau nach Apple (Paket 3 des Apple-Abgleichs):
   - Titel stehen in der Zeile des Avatars (`pageTitle`, `.inlineLarge`), keine Zeile nur für den Avatar. Aufgeschobene
-    Seiten (Raum, aus „Mehr“) haben dort Zurück und den kleinen Titel (`pushed: true`). Auf der Übersicht ist die
-    Begrüßung der Titel, ihr Satz der Untertitel; gescrollt steht dort „Übersicht“.
+    Seiten (Raum, aus „Mehr“) haben dort Zurück und den kleinen Titel (`pushed: true`). Auf der Übersicht ist
+    der Name des Zuhauses der Titel (siehe Geschmack).
   - Übersicht wie Apple Home: „Favoriten“ (Bereich `devices` des Webs, auch ausgeschaltete), dann je Raum ein Abschnitt
     (Bereich `rooms`) mit Überschrift, die den Raum öffnet, und seinen schaltbaren Geräten; Geräte ohne Raum zuletzt.
     Leere Bereiche erscheinen nicht. Reihenfolge und Ausblenden kommen weiter aus den Web-Einstellungen.
@@ -119,6 +119,21 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Zeiger: jede eigene Tippfläche hat `hpPointer` (bei `HPPressButtonStyle` über `pointer:`).
   - Kürzel in `PageCommands`: ⌘1 bis ⌘9 für die sichtbaren Seiten in der Reihenfolge des Benutzers, ⌘R, ⌘,. Esc und ⌘.
     schließen über den ×-Knopf von `HPDetailHeader` (im Simulator kam nur ⌘. an, Esc ist ungeprüft).
+- Geschmack (Paket 5 des Apple-Abgleichs):
+  - Tab-Leiste, Seitenleiste, „Mehr“ und alle Menüs nehmen SF Symbols (`NavPage.symbol`, `ContextAction.symbol`), in der
+    Umriss-Form: iOS füllt sie in der Tab-Leiste des iPhone selbst. Geräte, Räume, Szenen und Karten behalten die
+    Web-Symbole (`HPIcon`). Ein falscher SF-Name zeichnet nichts und meldet nichts: neue Namen am Bild prüfen.
+  - Der Titel der Übersicht ist der Name des Zuhauses aus Home Assistant (`HomeName`, Name von `zone.home`), sonst der
+    App-Name. Keine Begrüßung, kein Untertitel, gescrollt derselbe Titel.
+  - Anmeldung: Symbol, Name, Adressfeld, ein Hauptknopf; Token (eigenes Blatt) und Demo als kleine Textknöpfe. Auf dem
+    iPhone stehen die Knöpfe unten fest, auf dem iPad und bei Bedienhilfe-Schrift unter dem Feld.
+  - Das Demo-Haus spricht die Sprache der App: `DemoHome.localized` tauscht nur Namen (`packages/core/locales/demo`,
+    Schlüssel = englischer Name im Web-Demo) und gibt dem Zuhause einen Namen; Ids und Zustände bleiben, das Web-Demo und die
+    Prüffälle bleiben englisch. Zustandswörter liefert `DemoHA` wie ein echtes Home Assistant über
+    `frontend/get_translations`. Zeigt eine neue Seite weitere Namen, `shownNames` in `DemoHomeTests` erweitern, der
+    Test nennt dann die fehlenden. Ein Name mit Raumnamen beginnt mit ihm („Schlafzimmer Deckenlicht“).
+  - Lange Wörter auf Kacheln trennt `TileName` an Silben (`Hyphenation`, weiche Trennstriche aus der Silbentrennung
+    von iOS); `Text` allein bricht sie an beliebiger Stelle.
 - iPad: im Hochformat stehen die Seiten selbst in der Leiste oben (Übersicht, Räume, …), im Querformat die Seitenleiste
   mit den Gruppen „Zuhause“, „Bereiche“, „System“ (`AppShell`, Hoch-/Querformat über `onGeometryChange`).
 - Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.
