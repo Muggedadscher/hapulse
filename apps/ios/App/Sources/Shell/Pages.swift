@@ -185,7 +185,7 @@ struct PlaceholderPage: View {
     var body: some View {
         PageScroll {
             HPCard {
-                HPIcon(page.icon, size: 44, strokeWidth: 1.5)
+                Image(systemName: page.symbol).font(.system(size: 40, weight: .light))
                     .foregroundStyle(.glas(.label3))
                     .frame(maxWidth: .infinity, minHeight: 160)
             }

@@ -98,17 +98,20 @@ public struct HPListGroup<Content: View>: View {
 /// a trailing view; at least 44 high, 16 inside.
 public struct HPListRow<Trailing: View>: View {
     let icon: String?
+    /// an SF Symbol instead of `icon` (pages, as in the tab bar)
+    let symbol: String?
     let tone: HPTone?
     let title: String
     let subtitle: String?
     let minHeight: CGFloat
     let trailing: Trailing
 
-    public init(_ title: String, subtitle: String? = nil, icon: String? = nil, tone: HPTone? = nil, minHeight: CGFloat = 44,
-                @ViewBuilder trailing: () -> Trailing) {
+    public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
+                minHeight: CGFloat = 44, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
+        self.symbol = symbol
         self.tone = tone
         self.minHeight = minHeight
         self.trailing = trailing()
@@ -116,12 +119,18 @@ public struct HPListRow<Trailing: View>: View {
 
     public var body: some View {
         HStack(spacing: 12) {
-            if let icon {
+            if icon != nil || symbol != nil {
                 ZStack {
                     Circle().fill(tone?.fill ?? AnyShapeStyle(.glas(.fill)))
-                    HPIcon(icon, size: 18, strokeWidth: 2)
-                        .hpSymbolFade(icon)
-                        .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
+                    Group {
+                        if let symbol {
+                            Image(systemName: symbol).font(.system(size: 15, weight: .medium))
+                        } else if let icon {
+                            HPIcon(icon, size: 18, strokeWidth: 2)
+                                .hpSymbolFade(icon)
+                        }
+                    }
+                    .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
                 }
                 .frame(width: 32, height: 32)
                 .accessibilityHidden(true)
@@ -143,7 +152,8 @@ public struct HPListRow<Trailing: View>: View {
 }
 
 extension HPListRow where Trailing == EmptyView {
-    public init(_ title: String, subtitle: String? = nil, icon: String? = nil, tone: HPTone? = nil, minHeight: CGFloat = 44) {
-        self.init(title, subtitle: subtitle, icon: icon, tone: tone, minHeight: minHeight) { EmptyView() }
+    public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
+                minHeight: CGFloat = 44) {
+        self.init(title, subtitle: subtitle, icon: icon, symbol: symbol, tone: tone, minHeight: minHeight) { EmptyView() }
     }
 }

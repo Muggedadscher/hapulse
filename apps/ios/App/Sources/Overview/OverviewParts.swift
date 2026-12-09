@@ -109,7 +109,7 @@ private struct LightsChipMenu: ViewModifier {
     func body(content: Content) -> some View {
         if on {
             content.contextMenu {
-                MenuEntry(model.localizer.t("home.chipmodals.lights.turnAllOff"), "lucide.power-off") { session.allLightsOff() }
+                MenuEntry(model.localizer.t("home.chipmodals.lights.turnAllOff"), ContextAction.turnOff.symbol) { session.allLightsOff() }
             }
         } else {
             content

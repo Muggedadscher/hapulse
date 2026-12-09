@@ -44,7 +44,7 @@ struct AppShell: View {
                 Tab(value: moreTabID) {
                     MoreStack()
                 } label: {
-                    Label { Text(l.t("nav.more")) } icon: { HPIconImage.image("lucide.ellipsis") }
+                    Label(l.t("nav.more"), systemImage: "ellipsis")
                 }
                 .accessibilityIdentifier("hp.tab.more")
             }
@@ -102,7 +102,7 @@ struct AppShell: View {
         Tab(value: page.rawValue) {
             PageStack(page: page)
         } label: {
-            Label { Text(l.t(page.labelKey)) } icon: { HPIconImage.image(page.icon) }
+            Label(l.t(page.labelKey), systemImage: page.symbol)
         }
         .accessibilityIdentifier("hp.tab.\(page.rawValue)")
     }
@@ -245,7 +245,7 @@ struct MorePage: View {
                 Section {
                     ForEach(group.ids.compactMap(NavPage.init(rawValue:))) { page in
                         NavigationLink(value: PageStep.page(page)) {
-                            HPListRow(l.t(page.labelKey), icon: page.icon, minHeight: 52)
+                            HPListRow(l.t(page.labelKey), symbol: page.symbol, minHeight: 52)
                         }
                         .pageListRow()
                     }

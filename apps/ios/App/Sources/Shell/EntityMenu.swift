@@ -24,21 +24,21 @@ extension View {
     }
 }
 
-/// One entry of a menu.
+/// One entry of a menu, with an SF Symbol.
 struct MenuEntry: View {
     let title: String
-    let icon: String
+    let symbol: String
     let action: () -> Void
 
-    init(_ title: String, _ icon: String, action: @escaping () -> Void) {
+    init(_ title: String, _ symbol: String, action: @escaping () -> Void) {
         self.title = title
-        self.icon = icon
+        self.symbol = symbol
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            Label { Text(title) } icon: { HPIconImage.image(icon) }
+            Label(title, systemImage: symbol)
         }
     }
 }
@@ -56,7 +56,7 @@ private struct EntityMenu: ViewModifier {
             let room = session.visibleRoom(of: id)
             content.contextMenu {
                 ForEach(actions(entity, room), id: \.self) { action in
-                    MenuEntry(model.localizer.t(action.titleKey), action.icon) { run(action, room) }
+                    MenuEntry(model.localizer.t(action.titleKey), action.symbol) { run(action, room) }
                 }
             }
         } else {
@@ -94,9 +94,9 @@ private struct RoomMenu: ViewModifier {
         let hidden = Set(session.settings.hiddenEntities)
         let on = (room.domains["light"] ?? []).filter { !hidden.contains($0) && session.entities[$0]?.state == "on" }
         content.contextMenu {
-            MenuEntry(l.t("glas.context.room"), "lucide.door-open", action: open)
+            MenuEntry(l.t("glas.context.room"), ContextAction.room.symbol, action: open)
             if !on.isEmpty {
-                MenuEntry(l.t("home.hero.lightsOffAria"), "lucide.power-off") { session.run(on, "light", "turn_off", feel: .success) }
+                MenuEntry(l.t("home.hero.lightsOffAria"), ContextAction.turnOff.symbol) { session.run(on, "light", "turn_off", feel: .success) }
             }
         }
     }
