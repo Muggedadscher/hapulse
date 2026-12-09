@@ -118,6 +118,7 @@ struct RoomsPage: View {
                             HPRoomCard(name: room.name, icon: "lucide.\(look.iconName)", line1: lines.line1, line2: lines.line2,
                                        line2IsStatus: lines.isStatus, tone: look.tone.map(\.cardTone),
                                        label: lines.accessibilityLabel) { nav.roomsPath = [room.id] }
+                                .hpZoomSource(zoomRoom(room.id))
                         }
                     }
                     .accessibilityElement(children: .contain)
@@ -137,6 +138,7 @@ struct RoomsPage: View {
                                         .hpText(.subhead).foregroundStyle(.glas(.label2))
                                 }
                             }
+                            .hpZoomSource(zoomRoom(room.id))
                         }
                         .pageListRow()
                     }
@@ -144,8 +146,18 @@ struct RoomsPage: View {
                 .accessibilityIdentifier("hp.scene.rooms")
             }
         }
-        .navigationDestination(for: String.self) { roomId in
-            RoomPage(roomId: roomId)
+        .roomDestination()
+    }
+}
+
+/// The zoom id of a room's card, row or heading.
+func zoomRoom(_ id: String) -> String { "room-page.\(id)" }
+
+extension View {
+    /// The room pages of a stack whose path holds area ids; each grows out of what opened it.
+    func roomDestination() -> some View {
+        navigationDestination(for: String.self) { roomId in
+            RoomPage(roomId: roomId).hpZoomTarget(zoomRoom(roomId))
         }
     }
 }

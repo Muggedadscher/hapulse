@@ -109,10 +109,10 @@ struct PageStack: View {
     var body: some View {
         @Bindable var nav = nav
         Group {
-            if page == .rooms {
-                NavigationStack(path: $nav.roomsPath) { PageContent(page: page) }
-            } else {
-                NavigationStack { PageContent(page: page) }
+            switch page {
+            case .overview: NavigationStack(path: $nav.overviewPath) { PageContent(page: page) }
+            case .rooms: NavigationStack(path: $nav.roomsPath) { PageContent(page: page) }
+            default: NavigationStack { PageContent(page: page) }
             }
         }
         .detailInspector(active: nav.selection == page.rawValue)
@@ -140,20 +140,36 @@ struct DetailInspector: ViewModifier {
     func body(content: Content) -> some View {
         // only the visible tab looks the device up; an id without a device (entity gone) presents nothing
         let device = active ? session.device(nav.detailID) : nil
-        content.inspector(isPresented: Binding(get: { device != nil }, set: { if !$0 { nav.detailID = nil } })) {
-            if let device {
-                // on the phone the detail is a sheet over the window: it shows the notices itself
-                DeviceDetail(device: device)
-                    .modifier(SheetFeedback(on: sizeClass == .compact))
+        let compact = sizeClass == .compact
+        content
+            .inspector(isPresented: Binding(get: { device != nil && !compact }, set: { if !$0 { nav.detailID = nil } })) {
+                if let device {
+                    DeviceDetail(device: device)
+                        .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
+                }
+            }
+            // on the phone a sheet of its own, not the inspector's: only this one grows out of its tile (the
+            // inspector ignored the zoom, iOS 27.2). It lies over the window and shows the notices itself
+            // (`item`: the sheet keeps its content and its tile while it closes)
+            .sheet(item: Binding(get: { compact ? device.map { OpenDetail(device: $0, source: nav.detailSource) } : nil },
+                                 set: { if $0 == nil { nav.detailID = nil } })) { open in
+                DeviceDetail(device: open.device)
+                    .hpFeedback()
                     .presentationDetents([.medium, .large])
                     .hpSheetSurface()
-                    .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
+                    .hpZoomTarget(open.source)
             }
-        }
         // the entity went away: forget it, so it does not open again by itself when it comes back
         .onChange(of: active && nav.detailID != nil && device == nil) { _, gone in
             if gone { nav.detailID = nil }
         }
+    }
+
+    /// The device of the open sheet and the tile it grew out of.
+    private struct OpenDetail: Identifiable {
+        let device: ShellDevice
+        let source: String?
+        var id: String { device.id }
     }
 }
 
@@ -240,14 +256,5 @@ private struct PageTitle: ViewModifier {
     func body(content: Content) -> some View {
         content.navigationTitle(title)
             .toolbarTitleDisplayMode(pushed ? .inline : .inlineLarge)
-    }
-}
-
-/// The feedback layer for content that is a sheet only in compact width (the inspector).
-struct SheetFeedback: ViewModifier {
-    let on: Bool
-
-    func body(content: Content) -> some View {
-        if on { content.hpFeedback() } else { content }
     }
 }

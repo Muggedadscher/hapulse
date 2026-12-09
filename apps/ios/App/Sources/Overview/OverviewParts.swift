@@ -341,7 +341,7 @@ struct FavoritesSection: View {
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(model.localizer.t("home.favorites.title"), icon: "lucide.star")
             HPTileGrid {
-                ForEach(devices) { DeviceTileCell(device: $0, name: $0.fullName) }
+                ForEach(devices) { DeviceTileCell(device: $0, name: $0.fullName, place: "favorites") }
             }
         }
         .accessibilityElement(children: .contain)
@@ -392,7 +392,7 @@ struct RoomsOverview: View {
 
     private func grid(_ list: [ShellDevice]) -> some View {
         HPTileGrid {
-            ForEach(list) { DeviceTileCell(device: $0, name: $0.shortName) }
+            ForEach(list) { DeviceTileCell(device: $0, name: $0.shortName, place: "room") }
         }
     }
 
@@ -403,9 +403,9 @@ struct RoomsOverview: View {
                           // without a climate line 1 counts the devices, which stand right below
                           climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
                           tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
-            // with tabs, back from the room leads to the rooms list (the web goes back to the overview)
-            nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
-            nav.roomsPath = [room.id]
+            // back from the room leads to the overview again (like the web and Apple Home)
+            nav.overviewPath = [room.id]
         }
+        .hpZoomSource(zoomRoom(room.id))
     }
 }

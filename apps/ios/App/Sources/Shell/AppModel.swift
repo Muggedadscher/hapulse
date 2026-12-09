@@ -50,8 +50,21 @@ final class WindowNav {
     var morePath: [NavPage] = []
     /// The room pages pushed in the "Rooms" tab (area ids).
     var roomsPath: [String] = []
+    /// The room pages pushed from the overview's room headings (area ids): back leads to the overview, like the web.
+    var overviewPath: [String] = []
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
-    var detailID: String?
+    var detailID: String? {
+        didSet { if detailID == nil { detailSource = nil } }
+    }
+    /// The tile the detail was opened from (`zoomID`): on the phone the sheet grows out of it. An entity can stand on a
+    /// page twice (favourites and its room), so the place belongs to the id.
+    private(set) var detailSource: String?
+
+    /// Opens an entity's detail, out of the tile `source`.
+    func showDetail(_ id: String, from source: String? = nil) {
+        detailID = id
+        detailSource = source
+    }
     /// The summary chip whose window is open (a sheet over the window).
     var chipWindow: SummaryChips.Chip?
     /// Home Assistant's notifications are open, from the avatar menu: a sheet over the window on the iPhone, a popover

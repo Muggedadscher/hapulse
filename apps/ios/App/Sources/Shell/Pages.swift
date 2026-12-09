@@ -93,6 +93,7 @@ struct OverviewPage: View {
             .navigationSubtitle(scrolled ? "" : l.t("home.greeting.subtitle"))
         }
         .toolbarTitleDisplayMode(.inlineLarge)
+        .roomDestination()
     }
 
     /// "Guten Morgen, Alice 👋" (web `GreetingBlock`); the weather line follows with the weather stage.
@@ -143,6 +144,8 @@ struct DeviceTileCell: View {
     let device: ShellDevice
     /// The name as the tile's section needs it: short under the room's heading, with the room in the favourites.
     let name: String
+    /// The section, so the detail grows out of the right one of two tiles of a device.
+    let place: String
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -150,11 +153,13 @@ struct DeviceTileCell: View {
     var body: some View {
         let l = model.localizer
         let d = device
+        let zoomID = "\(place).\(d.id)"
         let state = d.stateText(l, session)
         HPDeviceTile(icon: d.icon, name: name, state: state, isOn: d.isOn, tone: d.tone,
                      toggleLabel: l.t("home.favorites.toggleAria", ["name": .text(d.name)]),
                      openLabel: l.t("glas.devices.detailAria", ["name": .text(d.name), "room": .text(d.room ?? ""), "state": .text(state)]),
-                     onToggle: d.canSwitch ? { session.toggle(d.id) } : nil, onOpen: { nav.detailID = d.id })
+                     onToggle: d.canSwitch ? { session.toggle(d.id) } : nil, onOpen: { nav.showDetail(d.id, from: zoomID) })
+            .hpZoomSource(zoomID)
             .contextMenu {
                 if d.canSwitch {
                     Button {
@@ -170,7 +175,7 @@ struct DeviceTileCell: View {
                         icon: { HPIconImage.image("lucide.star") }
                 }
                 Button {
-                    nav.detailID = d.id
+                    nav.showDetail(d.id, from: zoomID)
                 } label: {
                     Label { Text(l.t("glas.context.details")) } icon: { HPIconImage.image("lucide.info") }
                 }
