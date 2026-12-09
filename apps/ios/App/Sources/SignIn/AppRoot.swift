@@ -62,6 +62,15 @@ struct ShellRoot: View {
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
             .environment(\.hpZoom, zoom)
+            // here and not in the feedback layer: that one sits on the window and on every sheet, it would tap twice
+            .sensoryFeedback(trigger: session.feedback) { _, new in
+                switch new?.kind {
+                case .tap: .impact(weight: .light)
+                case .success: .success
+                case .failure: .error
+                case nil: nil
+                }
+            }
             // the glass follows iOS only (Apple-like, Jannick 08.12.2026): clear, solid when this device asks for
             // reduced transparency or more contrast; the web's glass strength and "reduce transparency" are the web's
             .environment(\.glasStrength, GlasStrength.effective(.clear, reduceTransparency: false,

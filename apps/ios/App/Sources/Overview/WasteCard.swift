@@ -77,6 +77,7 @@ struct WasteCard: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .hpPointer(.row)
                     .accessibilityIdentifier("hp.waste.\(bin.entityId)")
                 }
             }

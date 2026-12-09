@@ -64,8 +64,11 @@ struct DeviceDetail: View {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(l.t("cards.light.brightness")).hpText(.title3).foregroundStyle(.glas(.label))
                                 Spacer(minLength: 8)
-                                Text(l.number(level, maxDecimals: 0) + " %")
+                                let percent = l.number(level, maxDecimals: 0) + " %"
+                                Text(percent)
                                     .hpText(.title3).monospacedDigit().foregroundStyle(.glas(.label2))
+                                    // under the finger the number follows at once, else it counts
+                                    .hpCounting(percent, animates: dragLevel == nil)
                                     .accessibilityHidden(true)
                             }
                             Slider(value: Binding(get: { level }, set: { v in

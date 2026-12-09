@@ -115,13 +115,13 @@ extension HomeSession {
 
     /// Runs a service on one entity (a scene, a button); the result arrives with the entity subscription, a failure
     /// shows its notice.
-    func run(_ id: String, _ domain: String, _ service: String) {
-        send(domain, service, target: ["entity_id": .string(id)])
+    func run(_ id: String, _ domain: String, _ service: String, feel kind: Feedback.Kind? = nil) {
+        send(domain, service, target: ["entity_id": .string(id)], feel: kind)
     }
 
     /// Switches a device on or off (`<domain>.toggle`); the new state arrives with the entity subscription.
     func toggle(_ id: String) {
-        send(Rooms.domainOf(id), "toggle", target: ["entity_id": .string(id)])
+        send(Rooms.domainOf(id), "toggle", target: ["entity_id": .string(id)], feel: .tap)
     }
 
     /// Sets a light's brightness (0…100); below 3 turns it off, like the web.

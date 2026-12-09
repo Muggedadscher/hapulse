@@ -65,8 +65,38 @@ final class WindowNav {
         detailID = id
         detailSource = source
     }
+
+    /// Opens a room's page: on the overview and in the rooms inside their own stack, so back leads there again; from
+    /// elsewhere in the rooms.
+    func openRoom(_ id: String) {
+        if selection == NavPage.overview.rawValue {
+            overviewPath = [id]
+        } else {
+            selection = NavPage.rooms.rawValue
+            roomsPath = [id]
+        }
+    }
+
     /// The summary chip whose window is open (a sheet over the window).
     var chipWindow: SummaryChips.Chip?
+    @ObservationIgnored private var afterChipWindow: (() -> Void)?
+
+    /// Runs `action` with no chip window in the way: an open one closes first (two sheets at once clash).
+    func leaveChipWindow(then action: @escaping () -> Void) {
+        if chipWindow == nil {
+            action()
+        } else {
+            afterChipWindow = action
+            chipWindow = nil
+        }
+    }
+
+    /// The chip window has closed (`onDismiss`).
+    func chipWindowClosed() {
+        let action = afterChipWindow
+        afterChipWindow = nil
+        action?()
+    }
     /// Home Assistant's notifications are open, from the avatar menu: a sheet over the window on the iPhone, a popover
     /// at the avatar on the iPad.
     var notificationsOpen = false {

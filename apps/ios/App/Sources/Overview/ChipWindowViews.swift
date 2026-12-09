@@ -4,9 +4,14 @@ import HAPulseUI
 
 extension HomeSession {
     /// Calls a service on several entities at once (one call, like the web's `entity_id: [...]`).
-    func run(_ ids: [String], _ domain: String, _ service: String) {
+    func run(_ ids: [String], _ domain: String, _ service: String, feel kind: Feedback.Kind? = nil) {
         guard !ids.isEmpty else { return }
-        send(domain, service, target: ["entity_id": .array(ids.map { .string($0) })])
+        send(domain, service, target: ["entity_id": .array(ids.map { .string($0) })], feel: kind)
+    }
+
+    /// Turns off every visible light that is on (the lights window's button, the lights chip's menu).
+    func allLightsOff() {
+        run(ChipWindows.lightsOn(entities.entities, hidden: settings.hiddenEntities), "light", "turn_off", feel: .success)
     }
 }
 
@@ -125,7 +130,7 @@ private struct LightsAllOffButton: View {
         let on = ChipWindows.lightsOn(session.entities.entities, hidden: session.settings.hiddenEntities)
         if !on.isEmpty {
             Button {
-                session.run(on, "light", "turn_off")
+                session.allLightsOff()
             } label: {
                 Text(model.localizer.t("home.chipmodals.lights.turnAllOff")).hpText(.subhead, weight: .semibold)
                     .foregroundStyle(.accentPart(.accentInk))
@@ -133,7 +138,7 @@ private struct LightsAllOffButton: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(HPPressButtonStyle())
+            .buttonStyle(HPPressButtonStyle(pointer: .text))
             .accessibilityIdentifier("hp.lights.allOff")
         }
     }
@@ -199,12 +204,14 @@ private struct LightRow: View {
         // a tap on the row toggles (web `SwipeRow onTap`)
         .onTapGesture { toggle(isOn) }
         .chipSwipe(l.t("glas.swipe.off"), tone: .neutral, enabled: isOn) {
-            session.run(entity.entityId, "light", "turn_off")
+            session.run(entity.entityId, "light", "turn_off", feel: .tap)
         }
+        .hpMenuRow()
+        .entityMenu(entity.entityId)
     }
 
     private func toggle(_ isOn: Bool) {
-        session.run(entity.entityId, "light", isOn ? "turn_off" : "turn_on")
+        session.run(entity.entityId, "light", isOn ? "turn_off" : "turn_on", feel: .tap)
     }
 }
 
@@ -244,6 +251,8 @@ private struct DoorsWindowBody: View {
                             HPStatusPill(l.t(isOpen ? "home.chipmodals.doors.open" : "home.chipmodals.doors.closed"),
                                          kind: isOpen ? .danger : .quiet)
                         }
+                        .hpMenuRow()
+                        .entityMenu(id)
                     }
                 }
             }
@@ -349,6 +358,8 @@ private struct LocksWindowBody: View {
         .chipSwipe(l.t("security.locks.lock"), tone: .ok, enabled: !locked && !busy) {
             request(.lock, e)
         }
+        .hpMenuRow()
+        .entityMenu(e.entityId)
     }
 
     private func request(_ service: Locks.Service, _ e: HAEntity) {
@@ -372,7 +383,10 @@ private struct LocksWindowBody: View {
         let again = Locks.needsDialog(service, [e]) ? LockRequest(service: service, entity: e) : nil
         Task { @MainActor in
             // a refusal shows its notice (`HomeSession.call`)
-            do { try await session.call("lock", service.rawValue, data: data, target: ["entity_id": .string(e.entityId)]) } catch {
+            do {
+                try await session.call("lock", service.rawValue, data: data, target: ["entity_id": .string(e.entityId)])
+                session.feel(.success)
+            } catch {
                 // a quick refusal can land while the alert still closes; wait for that first
                 if let again {
                     try? await Task.sleep(for: .milliseconds(400))
@@ -467,6 +481,8 @@ private struct GarageWindowBody: View {
         .chipSwipe(l.t("garage.close"), tone: .ok, enabled: Garage.canAct(e, .close)) {
             send(e, "close_cover")
         }
+        .hpMenuRow()
+        .entityMenu(e.entityId)
     }
 
     private func button(_ icon: String, _ title: String, _ name: String, enabled: Bool, iconSize: CGFloat = 15,
@@ -490,7 +506,10 @@ private struct GarageWindowBody: View {
     private func send(_ e: HAEntity, _ service: String, askAgain: Bool = false) {
         let session = session
         Task { @MainActor in
-            do { try await session.call("cover", service, target: ["entity_id": .string(e.entityId)]) } catch {
+            do {
+                try await session.call("cover", service, target: ["entity_id": .string(e.entityId)])
+                session.feel(.success)
+            } catch {
                 if askAgain {
                     try? await Task.sleep(for: .milliseconds(400))
                     pending = e
@@ -557,5 +576,7 @@ private struct PeopleWindowBody: View {
         .padding(.leading, 14)
         .padding(.trailing, 16)
         .accessibilityElement(children: .combine)
+        .hpMenuRow()
+        .entityMenu(e.entityId)
     }
 }

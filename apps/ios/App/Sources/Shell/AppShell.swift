@@ -82,7 +82,7 @@ struct AppShell: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(AccentStyle(.tabInk))
         // the chips and hints (overview) and the avatar menu open their windows once per window, not once per page
-        .sheet(item: $nav.chipWindow) { chip in
+        .sheet(item: $nav.chipWindow, onDismiss: nav.chipWindowClosed) { chip in
             ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
         }
         // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)

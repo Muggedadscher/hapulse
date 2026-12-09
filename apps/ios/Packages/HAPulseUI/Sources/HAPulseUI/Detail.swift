@@ -56,6 +56,7 @@ public struct HPDetailHeader<Trailing: View>: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .hpPointer(.circle)
                 .accessibilityLabel(closeLabel)
             }
             if stacked { texts }
@@ -73,7 +74,7 @@ public struct HPDetailHeader<Trailing: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
             if let subtitle {
-                Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+                Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(subtitle)
             }
             if let caption {
                 Text(caption).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
@@ -110,7 +111,7 @@ public struct HPDetailValue: View {
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
                              : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         layout {
-            Text(value).hpText(.title2).foregroundStyle(.glas(.label)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(value).hpText(.title2).foregroundStyle(.glas(.label)).lineLimit(1).minimumScaleFactor(0.6).hpCounting(value)
             if !stacked { Spacer(minLength: 8) }
             if let when {
                 Text(when).hpText(.footnote).foregroundStyle(.glas(.label2))

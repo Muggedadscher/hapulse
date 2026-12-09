@@ -55,17 +55,18 @@ public struct HPRoomCard: View {
                 HStack(spacing: 8) {
                     ZStack {
                         Circle().fill(circle.0)
-                        HPIcon(icon, size: 15, strokeWidth: 2).foregroundStyle(circle.1)
+                        HPIcon(icon, size: 15, strokeWidth: 2).hpSymbolFade(icon).foregroundStyle(circle.1)
                     }
                     .frame(width: 26, height: 26)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(line1).hpText(.footnote).foregroundStyle(.glas(.label2)).monospacedDigit().lineLimit(1)
+                        Text(line1).hpText(.footnote).foregroundStyle(.glas(.label2)).monospacedDigit().lineLimit(1).hpCounting(line1)
                         if let line2 {
                             Text(line2)
                                 .hpText(.footnote, weight: line2IsStatus ? .semibold : nil)
                                 .foregroundStyle(line2IsStatus ? AnyShapeStyle(.glas(.label)) : AnyShapeStyle(.glas(.label2)))
                                 .monospacedDigit()
                                 .lineLimit(1)
+                                .hpCounting(line2)
                         }
                     }
                 }
@@ -83,7 +84,7 @@ public struct HPRoomCard: View {
             .hpShadow(.card)
             .contentShape(shape)
         }
-        .buttonStyle(HPPressButtonStyle())
+        .buttonStyle(HPPressButtonStyle(pointer: .tile))
         .accessibilityLabel(label)
     }
 }
@@ -120,6 +121,7 @@ public struct HPRoomHead: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 HPIcon(icon, size: 15, strokeWidth: 2)
+                    .hpSymbolFade(icon)
                     .foregroundStyle(colors.1)
                     .frame(width: 26, height: 26)
                     .background(colors.0, in: Circle())
@@ -132,18 +134,18 @@ public struct HPRoomHead: View {
                         Text(status).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
                     }
                     if stacked, let climate {
-                        Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1)
+                        Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(climate)
                     }
                 }
                 Spacer(minLength: 8)
                 if !stacked, let climate {
-                    Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1)
+                    Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(climate)
                 }
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(HPPressButtonStyle())
+        .buttonStyle(HPPressButtonStyle(pointer: .text))
         .accessibilityLabel(label)
         .accessibilityAddTraits(.isHeader)
     }

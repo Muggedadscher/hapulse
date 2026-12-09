@@ -166,6 +166,14 @@ struct NotificationsSheet: View {
                                             .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete) {
                                                 session.dismissNotification(n.id)
                                             }
+                                            .hpMenuRow()
+                                            .contextMenu {
+                                                Button(role: .destructive) {
+                                                    session.dismissNotification(n.id)
+                                                } label: {
+                                                    Label { Text(l.t("glas.swipe.dismiss")) } icon: { HPIconImage.image("lucide.x") }
+                                                }
+                                            }
                                     }
                                 }
                             }
@@ -216,6 +224,7 @@ private struct NotificationRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .hpPointer(.circle)
             .accessibilityLabel(l.t("glas.notifications.dismissOne", ["title": .text(n.title)]))
             .accessibilityIdentifier("hp.notification.dismiss")
         }

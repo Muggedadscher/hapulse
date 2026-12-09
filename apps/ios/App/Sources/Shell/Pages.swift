@@ -54,6 +54,20 @@ struct PageList<Content: View>: View {
 }
 
 extension View {
+    /// Pulling the page down: is the connection alive (else connect anew), and the registries again. Not cut off when
+    /// the page redraws meanwhile: iOS then cancels the task of the pull, the refresh itself goes on.
+    func hpRefreshable() -> some View { modifier(Refreshable()) }
+}
+
+private struct Refreshable: ViewModifier {
+    @Environment(HomeSession.self) private var session
+
+    func body(content: Content) -> some View {
+        content.refreshable { [session] in await Task { await session.refresh() }.value }
+    }
+}
+
+extension View {
     /// A row of a `PageList`: the row's own insets, so `HPListRow` keeps its 16 inside. The surface is the system's
     /// (light #FFFFFF like Glas `group`, dark #1C1C1E like Glas `card`): a `listRowBackground` of our own took the
     /// press state away (iOS 27.2). Separator in the system colour, starting at the row's first text.
@@ -94,6 +108,7 @@ struct OverviewPage: View {
         }
         .toolbarTitleDisplayMode(.inlineLarge)
         .roomDestination()
+        .hpRefreshable()
     }
 
     /// "Guten Morgen, Alice 👋" (web `GreetingBlock`); the weather line follows with the weather stage.
@@ -160,26 +175,7 @@ struct DeviceTileCell: View {
                      openLabel: l.t("glas.devices.detailAria", ["name": .text(d.name), "room": .text(d.room ?? ""), "state": .text(state)]),
                      onToggle: d.canSwitch ? { session.toggle(d.id) } : nil, onOpen: { nav.showDetail(d.id, from: zoomID) })
             .hpZoomSource(zoomID)
-            .contextMenu {
-                if d.canSwitch {
-                    Button {
-                        session.toggle(d.id)
-                    } label: {
-                        Label { Text(l.t(d.isOn ? "glas.context.turnOff" : "glas.context.turnOn")) } icon: { HPIconImage.image("lucide.power") }
-                    }
-                }
-                Button {
-                    session.toggleFavorite(d.id)
-                } label: {
-                    Label { Text(l.t(session.settings.favorites.contains(d.id) ? "glas.context.favoriteRemove" : "glas.context.favoriteAdd")) }
-                        icon: { HPIconImage.image("lucide.star") }
-                }
-                Button {
-                    nav.showDetail(d.id, from: zoomID)
-                } label: {
-                    Label { Text(l.t("glas.context.details")) } icon: { HPIconImage.image("lucide.info") }
-                }
-            }
+            .entityMenu(d.id, source: zoomID)
     }
 }
 

@@ -36,6 +36,7 @@ public struct HPCardHead: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .hpPointer(.text)
             }
         }
         .frame(minHeight: 44)
@@ -119,6 +120,7 @@ public struct HPListRow<Trailing: View>: View {
                 ZStack {
                     Circle().fill(tone?.fill ?? AnyShapeStyle(.glas(.fill)))
                     HPIcon(icon, size: 18, strokeWidth: 2)
+                        .hpSymbolFade(icon)
                         .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
                 }
                 .frame(width: 32, height: 32)
@@ -127,7 +129,7 @@ public struct HPListRow<Trailing: View>: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).hpText(.body).foregroundStyle(.glas(.label))
                 if let subtitle {
-                    Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2))
+                    Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(subtitle)
                 }
             }
             Spacer(minLength: 8)

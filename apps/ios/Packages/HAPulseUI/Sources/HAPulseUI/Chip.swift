@@ -44,11 +44,12 @@ public struct HPStatusChip: View {
 
     public var body: some View {
         let label = HStack(spacing: 8) {
-            HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(iconStyle)
+            HPIcon(icon, size: 18, strokeWidth: 2).hpSymbolFade(icon).foregroundStyle(iconStyle)
             Text(text)
                 .hpText(.subhead, weight: emphasised ? .semibold : nil)
                 .foregroundStyle(.glas(.label))
                 .lineLimit(1)
+                .hpCounting(text)
         }
         .padding(.leading, 13)
         .padding(.trailing, 16)

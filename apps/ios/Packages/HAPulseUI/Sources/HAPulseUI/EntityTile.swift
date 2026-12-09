@@ -48,6 +48,7 @@ public struct HPDeviceTile: View {
                     circle
                 }
                 .buttonStyle(.plain)
+                .hpPointer(.circle)
                 .accessibilityLabel(toggleLabel)
                 .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
             } else {
@@ -63,7 +64,7 @@ public struct HPDeviceTile: View {
                         // two lines before a name is cut ("Bedroom Speaker", "Schalter überbrücken")
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+                    Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(state)
                 }
                 .padding(.leading, 6)
                 .padding(.trailing, 10)
@@ -79,6 +80,7 @@ public struct HPDeviceTile: View {
         .background(isOn ? AnyShapeStyle(.glas(.tileOn)) : AnyShapeStyle(.glas(.card)), in: shape)
         .hpShadow(isOn ? .tileLift : nil)
         .hpAnimation(.easeInOut(duration: 0.35), value: isOn)
+        .hpPointer(.tile)
         .accessibilityElement(children: .contain)
     }
 }
@@ -88,6 +90,7 @@ extension HPDeviceTile {
         ZStack {
             Circle().fill(isOn ? tone.fill : AnyShapeStyle(.glas(.fill)))
             HPIcon(icon, size: 20, strokeWidth: 1.75)
+                .hpSymbolFade(icon)
                 .foregroundStyle(isOn ? tone.glyph : AnyShapeStyle(.glas(.label2)))
         }
         .frame(width: 36, height: 36)
@@ -144,13 +147,14 @@ public struct HPRoomTile: View {
             // the insets of the device tile: circle 10 from the edge, text 10 beside it
             HStack(spacing: 10) {
                 HPIcon(icon, size: 20, strokeWidth: 1.75)
+                    .hpSymbolFade(icon)
                     .foregroundStyle(fg)
                     .frame(width: 36, height: 36)
                     .background(bg, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label))
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                    Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+                    Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(state)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -160,7 +164,8 @@ public struct HPRoomTile: View {
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .buttonStyle(HPPressButtonStyle())
+        .buttonStyle(HPPressButtonStyle(pointer: .tile))
+        .hpAnimation(.easeInOut(duration: 0.35), value: chip)
         .accessibilityElement(children: .combine)
     }
 }
