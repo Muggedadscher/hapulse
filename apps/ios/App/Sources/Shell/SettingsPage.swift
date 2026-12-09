@@ -72,7 +72,7 @@ struct SettingsPage: View {
                 .padding(.vertical, 10)
                 .accessibilityElement(children: .combine)
 
-                HPListRow(l.t("settings.connection.row.status"), icon: "lucide.wifi", tone: .blue) {
+                HPListRow(l.t("settings.connection.row.status"), icon: "lucide.wifi", tone: .accent) {
                     HStack(spacing: 6) {
                         Circle().fill(statusColor).frame(width: 8, height: 8).accessibilityHidden(true)
                         Text(statusText(l)).hpText(.subhead).foregroundStyle(statusInk)
@@ -81,13 +81,13 @@ struct SettingsPage: View {
                 .accessibilityIdentifier("hp.session.status")
 
                 if !demo, let address = app.address {
-                    HPListRow(l.t("settings.connection.row.url"), icon: "lucide.hash") {
+                    HPListRow(l.t("settings.connection.row.url"), icon: "lucide.hash", tone: .accent) {
                         Text(address.absoluteString).hpText(.subhead).foregroundStyle(.glas(.label2))
                             .lineLimit(1).truncationMode(.middle)
                     }
                 }
                 if !demo, app.connection == .token {
-                    HPListRow(l.t("settings.connection.row.token"), icon: "lucide.hash") {
+                    HPListRow(l.t("settings.connection.row.token"), icon: "lucide.hash", tone: .accent) {
                         Text("••••••••" + (app.tokenTail ?? "")).hpText(.subhead).foregroundStyle(.glas(.label2))
                     }
                 }
@@ -189,7 +189,7 @@ struct SettingsPage: View {
                     .padding(.vertical, 10)
                 if let link = URL(string: "https://github.com/Muggedadscher/hapulse") {
                     Link(destination: link) {
-                        HPListRow("github.com/Muggedadscher/hapulse", icon: "lucide.folder-git-2") {
+                        HPListRow("github.com/Muggedadscher/hapulse", icon: "lucide.folder-git-2", tone: .accent) {
                             HPIcon("lucide.external-link", size: 16, strokeWidth: 1.75).foregroundStyle(.glas(.label3))
                         }
                         .contentShape(Rectangle())

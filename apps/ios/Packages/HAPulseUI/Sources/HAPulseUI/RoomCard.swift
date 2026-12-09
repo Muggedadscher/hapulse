@@ -11,7 +11,7 @@ public enum HPRoomCardTone: Sendable, Hashable {
     case alarm
 }
 
-/// A room card of the overview (web `.g-room` in Glas, phone): at least 96 high, radius 22, on `card` with its shadow;
+/// A room card of the iPad's rooms page (web `.g-room` in Glas, phone): at least 96 high, radius 22, on `card` with its shadow;
 /// on top the name 600 17/22, below a circle 26 (glyph 15) and two lines 13/18 `label2` (a status in line 2: `label`,
 /// 600). A tap opens the room.
 public struct HPRoomCard: View {
@@ -36,7 +36,7 @@ public struct HPRoomCard: View {
         self.action = action
     }
 
-    private var circle: (AnyShapeStyle, AnyShapeStyle) {
+    static func circleColors(_ tone: HPRoomCardTone?) -> (AnyShapeStyle, AnyShapeStyle) {
         switch tone {
         case .on: (AnyShapeStyle(.glas(.yellow)), AnyShapeStyle(.glas(.glyphDark)))
         case .warn: (AnyShapeStyle(.glas(.warnSoft)), AnyShapeStyle(.glas(.warnInk)))
@@ -47,6 +47,7 @@ public struct HPRoomCard: View {
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let circle = Self.circleColors(tone)
         Button(action: action) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(name).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(1)
@@ -84,5 +85,66 @@ public struct HPRoomCard: View {
         }
         .buttonStyle(HPPressButtonStyle())
         .accessibilityLabel(label)
+    }
+}
+
+/// The heading of a room's section on the overview (Apple Home): the room's symbol in a circle 26, its name 600 20/25
+/// with a chevron, under it a status if there is one ("Window open", 13/18 600), right the climate 15/20 `label2`.
+/// It opens the room.
+public struct HPRoomHead: View {
+    let name: String
+    let icon: String
+    let status: String?
+    let climate: String?
+    let tone: HPRoomCardTone?
+    let label: String
+    let action: () -> Void
+
+    public init(name: String, icon: String, status: String?, climate: String?, tone: HPRoomCardTone?, label: String,
+                action: @escaping () -> Void) {
+        self.name = name
+        self.icon = icon
+        self.status = status
+        self.climate = climate
+        self.tone = tone
+        self.label = label
+        self.action = action
+    }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    public var body: some View {
+        let colors = HPRoomCard.circleColors(tone)
+        // with the accessibility text sizes the climate stands under the name, which keeps the width
+        let stacked = typeSize.isAccessibilitySize
+        Button(action: action) {
+            HStack(spacing: 8) {
+                HPIcon(icon, size: 15, strokeWidth: 2)
+                    .foregroundStyle(colors.1)
+                    .frame(width: 26, height: 26)
+                    .background(colors.0, in: Circle())
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 4) {
+                        Text(name).hpText(.title3).foregroundStyle(.glas(.label)).lineLimit(1)
+                        HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.5).foregroundStyle(.glas(.label3))
+                    }
+                    if let status {
+                        Text(status).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
+                    }
+                    if stacked, let climate {
+                        Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 8)
+                if !stacked, let climate {
+                    Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1)
+                }
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(HPPressButtonStyle())
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(.isHeader)
     }
 }

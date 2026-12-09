@@ -198,6 +198,7 @@
   "home.energy.solarProduced": "Solproduktion",
   "home.entityDetail.attributesLabel": "attribut",
   "home.entityDetail.emptyAttrs": "inga ytterligare attribut",
+  "home.favorites.title": "Favoriter",
   "home.favorites.listAria": "Favoritenheter",
   "home.favorites.toggleAria": "växla {name}",
   "home.favorites.detailsAria": "{name} detaljer",

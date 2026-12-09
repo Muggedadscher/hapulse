@@ -20,6 +20,7 @@ struct PageScroll<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) { content }
                 .padding(.horizontal, sizeClass == .compact ? 16 : 20)
+                .padding(.top, 8)
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -62,65 +63,69 @@ extension View {
 }
 
 /// Overview (stage 5): the summary chips, then the sections in the user's order (`HomeSections`). Ported so far:
-/// notices, scenes, rooms, waste; "devices" shows the frame's device tiles until the devices card follows; the other sections
-/// (hero, energy, climate, blinds, security, NVR, activity) come with their stages.
+/// notices, scenes, devices (the favourites), rooms (a section per room with its devices, like Apple Home), waste; the
+/// other sections (hero, energy, climate, blinds, security, NVR, activity) come with their stages. An empty section is
+/// not shown.
 /// A device tile's circle switches, the rest opens the detail; a long press shows the context menu.
 struct OverviewPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
-    /// The greeting has scrolled under the bar: the bar shows "Übersicht" (web: the scroll edge's small title, K21).
+    /// The page is scrolled: the bar names the page instead of greeting (web: the scroll edge's small title, K21).
     @State private var scrolled = false
 
     var body: some View {
         let l = model.localizer
-        PageScroll(scrolledAfter: 56, onScrolled: { scrolled = $0 }) {
-            // the greeting follows the hour
-            TimelineView(.everyMinute) { context in
-                let hour = Calendar.current.component(.hour, from: max(context.date, Date.now))
-                let name = Greeting.displayName(userName: session.settings.userName, user: session.user,
-                                                entities: session.entities.entities)
-                GreetingHeader(title: Greeting.title(l, hour: hour, name: name), subtitle: l.t("home.greeting.subtitle"))
-            }
-            if session.loaded {
-                SummaryChipsRow()
-                    .accessibilityIdentifier("hp.scene.shell")
-                // every minute: hints depend on the time (waste "today", …)
-                TimelineView(.everyMinute) { context in
-                    let now = max(context.date, Date.now)
-                    let hints = HintsSection.hints(session, model.localizer, now: now)
-                    let rooms = RoomsQuickAccess.rooms(session)
-                    let bins = WasteCard.bins(session, model.localizer, now: now)
-                    let c = session.settings
-                    let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
-                                                        mobileHidden: c.strings("mobileHiddenSections"),
-                                                        compact: sizeClass == .compact, hasRooms: !rooms.isEmpty,
-                                                        hasWaste: !bins.isEmpty, hasNvr: false, hasHints: !hints.isEmpty)
-                    VStack(alignment: .leading, spacing: 20) {
-                        ForEach(sections, id: \.self) { id in
-                            switch id {
-                            case "hints": HintsCard(hints: hints)
-                            case "scenes": ScenesCard()
-                            case "rooms": RoomsQuickAccess()
-                            case "waste": WasteCard(bins: bins)
-                            case "devices":
-                                HPTileGrid {
-                                    ForEach(ShellDevice.list(session)) { d in
-                                        DeviceTileCell(device: d)
-                                    }
-                                }
-                            default: EmptyView()
-                            }
-                        }
-                    }
+        // every minute: the greeting follows the hour, hints depend on the time (waste "today", …)
+        TimelineView(.everyMinute) { context in
+            let now = max(context.date, Date.now)
+            PageScroll(scrolledAfter: 24, onScrolled: { scrolled = $0 }) {
+                if session.loaded {
+                    SummaryChipsRow()
+                        .accessibilityIdentifier("hp.scene.shell")
+                    sections(l, now: now)
+                } else {
+                    LoadingCard()
                 }
-            } else {
-                LoadingCard()
+            }
+            // the greeting is the page's title, in the bar's row beside the avatar, its line the subtitle
+            .navigationTitle(scrolled ? l.t("nav.overview") : greeting(l, now: now))
+            .navigationSubtitle(scrolled ? "" : l.t("home.greeting.subtitle"))
+        }
+        .toolbarTitleDisplayMode(.inlineLarge)
+    }
+
+    /// "Guten Morgen, Alice 👋" (web `GreetingBlock`); the weather line follows with the weather stage.
+    private func greeting(_ l: Localizer, now: Date) -> String {
+        Greeting.title(l, hour: Calendar.current.component(.hour, from: now),
+                       name: Greeting.displayName(userName: session.settings.userName, user: session.user,
+                                                  entities: session.entities.entities))
+    }
+
+    private func sections(_ l: Localizer, now: Date) -> some View {
+        let hints = HintsSection.hints(session, l, now: now)
+        let rooms = RoomsOverview.rooms(session)
+        let devices = ShellDevice.list(session)
+        let favorites = FavoritesSection.devices(session)
+        let scenes = ScenesCard.scenes(session)
+        let bins = WasteCard.bins(session, l, now: now)
+        let c = session.settings
+        let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
+                                            mobileHidden: c.strings("mobileHiddenSections"),
+                                            compact: sizeClass == .compact, hasRooms: !rooms.isEmpty || !devices.isEmpty,
+                                            hasWaste: !bins.isEmpty, hasNvr: false, hasHints: !hints.isEmpty)
+        return VStack(alignment: .leading, spacing: 20) {
+            ForEach(sections, id: \.self) { id in
+                switch id {
+                case "hints": HintsCard(hints: hints)
+                case "scenes": if !scenes.isEmpty { ScenesCard(scenes: scenes) }
+                case "devices": if !favorites.isEmpty { FavoritesSection(devices: favorites) }
+                case "rooms": RoomsOverview(rooms: rooms, devices: devices)
+                case "waste": WasteCard(bins: bins)
+                default: EmptyView()
+                }
             }
         }
-        // the page's own title is the greeting; the bar names the page once it has scrolled away
-        .navigationTitle(scrolled ? l.t("nav.overview") : "")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -136,6 +141,8 @@ struct LoadingCard: View {
 /// A device tile with its context menu (web `useGlasContextMenu`: switch, favourite).
 struct DeviceTileCell: View {
     let device: ShellDevice
+    /// The name as the tile's section needs it: short under the room's heading, with the room in the favourites.
+    let name: String
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -144,15 +151,17 @@ struct DeviceTileCell: View {
         let l = model.localizer
         let d = device
         let state = d.stateText(l, session)
-        HPDeviceTile(icon: d.icon, room: d.room, name: d.name, state: state, isOn: d.isOn, tone: d.tone,
+        HPDeviceTile(icon: d.icon, name: name, state: state, isOn: d.isOn, tone: d.tone,
                      toggleLabel: l.t("home.favorites.toggleAria", ["name": .text(d.name)]),
                      openLabel: l.t("glas.devices.detailAria", ["name": .text(d.name), "room": .text(d.room ?? ""), "state": .text(state)]),
-                     onToggle: { session.toggle(d.id) }, onOpen: { nav.detailID = d.id })
+                     onToggle: d.canSwitch ? { session.toggle(d.id) } : nil, onOpen: { nav.detailID = d.id })
             .contextMenu {
-                Button {
-                    session.toggle(d.id)
-                } label: {
-                    Label { Text(l.t(d.isOn ? "glas.context.turnOff" : "glas.context.turnOn")) } icon: { HPIconImage.image("lucide.power") }
+                if d.canSwitch {
+                    Button {
+                        session.toggle(d.id)
+                    } label: {
+                        Label { Text(l.t(d.isOn ? "glas.context.turnOff" : "glas.context.turnOn")) } icon: { HPIconImage.image("lucide.power") }
+                    }
                 }
                 Button {
                     session.toggleFavorite(d.id)

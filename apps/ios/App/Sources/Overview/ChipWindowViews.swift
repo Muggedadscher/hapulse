@@ -43,7 +43,9 @@ struct ChipWindowSheet: View {
         ScrollView {
             VStack(spacing: 0) {
                 HPDetailHeader(icon: icon, title: l.t(titleKey), subtitle: look.text, tone: nil,
-                               closeLabel: l.t("common.close"), onClose: onClose)
+                               closeLabel: l.t("common.close"), onClose: onClose) {
+                    if chip == .lights { LightsAllOffButton() }
+                }
                     .accessibilityIdentifier("hp.scene.chip")
                 Group {
                     switch chip {
@@ -113,7 +115,31 @@ private struct ChipWindowGroupTitle<Trailing: View>: View {
     }
 }
 
-/// Lights by room in the user's order, then the rest; "turn all off" while one is on; a row's switch (or a tap on
+/// "Turn all off" in the lights window's head, as text like the buttons of an iOS bar (web: a prominent button above
+/// the list); only while a light is on.
+private struct LightsAllOffButton: View {
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        let on = ChipWindows.lightsOn(session.entities.entities, hidden: session.settings.hiddenEntities)
+        if !on.isEmpty {
+            Button {
+                session.run(on, "light", "turn_off")
+            } label: {
+                Text(model.localizer.t("home.chipmodals.lights.turnAllOff")).hpText(.subhead, weight: .semibold)
+                    .foregroundStyle(.accentPart(.accentInk))
+                    .multilineTextAlignment(.trailing)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(HPPressButtonStyle())
+            .accessibilityIdentifier("hp.lights.allOff")
+        }
+    }
+}
+
+/// Lights by room in the user's order, then the rest; a row's switch (or a tap on
 /// the row) toggles the light; a light that is on swipes to "Off".
 private struct LightsWindowBody: View {
     @Environment(AppModel.self) private var model
@@ -125,29 +151,17 @@ private struct LightsWindowBody: View {
         let hidden = session.settings.hiddenEntities
         let groups = ChipWindows.lightGroups(entities, rooms: session.rooms, roomOrder: session.settings.strings("roomOrder"),
                                              hidden: hidden)
-        let on = ChipWindows.lightsOn(entities, hidden: hidden)
         VStack(alignment: .leading, spacing: 18) {
             if groups.isEmpty {
                 ChipWindowEmpty(icon: "lucide.lightbulb", title: l.t("home.chipmodals.lights.emptyTitle"),
                                 text: l.t("home.chipmodals.lights.emptyDescription"))
             } else {
-                if !on.isEmpty {
-                    Button {
-                        session.run(on, "light", "turn_off")
-                    } label: {
-                        Text(l.t("home.chipmodals.lights.turnAllOff")).hpText(.headline)
-                            .foregroundStyle(.accentPart(.onProminent))
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(.accentPart(.prominent), in: Capsule())
-                    }
-                    .buttonStyle(HPPressButtonStyle())
-                }
                 ForEach(groups, id: \.key) { group in
                     VStack(alignment: .leading, spacing: 8) {
                         ChipWindowGroupTitle(group.room?.name ?? l.t("home.chipmodals.lights.otherLabel"))
                         HPListGroup(separatorInset: 60) {
                             ForEach(group.ids, id: \.self) { id in
-                                if let e = entities[id] { LightRow(entity: e) }
+                                if let e = entities[id] { LightRow(entity: e, room: group.room?.name) }
                             }
                         }
                     }
@@ -159,6 +173,8 @@ private struct LightsWindowBody: View {
 
 private struct LightRow: View {
     let entity: HAEntity
+    /// The group's room: its name stands above and is left out of the light's (VoiceOver still says it).
+    let room: String?
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
 
@@ -169,7 +185,8 @@ private struct LightRow: View {
         let state: String? = isOn
             ? ChipWindows.brightnessPercent(entity).map { "\($0) %" } // like the tiles
             : l.t("home.chipmodals.lights.offState")
-        HPListRow(name, subtitle: state, icon: "lucide.lightbulb", tone: isOn ? .yellow : nil, minHeight: 56) {
+        let short = room.map { RoomSections.stripRoomName(name, $0) } ?? name
+        HPListRow(short, subtitle: state, icon: "lucide.lightbulb", tone: isOn ? .yellow : nil, minHeight: 56) {
             Toggle(l.t("home.chipmodals.lights.toggleAria", ["name": .text(name)]),
                    isOn: Binding(get: { isOn }, set: { _ in toggle(isOn) }))
                 .hpSwitch(showsLabel: false)

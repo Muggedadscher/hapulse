@@ -55,7 +55,23 @@ struct RoomTileLook {
     }
 }
 
+extension RoomTileLook {
+    /// The two lines of a room card and what it says to VoiceOver.
+    func lines(_ l: Localizer, name: String) -> RoomTile.Lines {
+        RoomTile.lines(l, name: name, iconName: iconName, isStatus: isStatus, temperature: temperature, humidity: humidity,
+                       lights: lights, lightsOn: lightsOn, devices: devices)
+    }
+}
+
 extension RoomTile.Tone {
+    var cardTone: HPRoomCardTone {
+        switch self {
+        case .on: .on
+        case .warn: .warn
+        case .alarm: .alarm
+        }
+    }
+
     /// The circle's colour: yellow while a light is on; a status warns (orange) or alarms (red).
     var hpTone: HPTone {
         switch self {
@@ -67,10 +83,12 @@ extension RoomTile.Tone {
 }
 
 /// Rooms: the session's rooms in the user's order (hidden rooms left out), each with its state and temperature;
-/// a row pushes the room's page.
+/// a row pushes the room's page. Regular width (iPad): a grid of room cards that uses the width.
 struct RoomsPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         let l = model.localizer
@@ -90,6 +108,20 @@ struct RoomsPage: View {
                         }
                         .accessibilityIdentifier("hp.scene.rooms")
                     }
+                }
+            } else if sizeClass == .regular {
+                PageScroll {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
+                        ForEach(rooms) { room in
+                            let look = RoomTileLook(room, session: session)
+                            let lines = look.lines(l, name: room.name)
+                            HPRoomCard(name: room.name, icon: "lucide.\(look.iconName)", line1: lines.line1, line2: lines.line2,
+                                       line2IsStatus: lines.isStatus, tone: look.tone.map(\.cardTone),
+                                       label: lines.accessibilityLabel) { nav.roomsPath = [room.id] }
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("hp.scene.rooms")
                 }
             } else {
                 // the list of iOS (press state, chevron, pointer effect on the iPad), not a rebuilt one
@@ -158,7 +190,8 @@ struct RoomPage: View {
                                 if section.key == .scene {
                                     // scene tiles like the overview's, name only (web room page)
                                     let scenes = section.ids.compactMap { session.entities[$0] }
-                                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                                    // the same columns as the devices below
+                                    HPTileGrid {
                                         ForEach(Array(scenes.enumerated()), id: \.element.entityId) { i, scene in
                                             SceneTileCell(scene: scene, index: i,
                                                           name: RoomSections.stripRoomName(scene.friendlyName ?? scene.entityId, room.name)
@@ -183,7 +216,7 @@ struct RoomPage: View {
                 .accessibilityIdentifier("hp.scene.room")
             }
         }
-        .pageTitle(room?.name ?? "")
+        .pageTitle(room?.name ?? "", pushed: true)
         .hpPageToolbar()
     }
 }
@@ -208,11 +241,19 @@ struct EntityRoomTile: View {
             act(d)
         }
         .contextMenu {
-            if canSwitch(d) {
+            if d.canSwitch {
                 Button {
                     session.toggle(e.entityId)
                 } label: {
                     Label { Text(l.t(d.isOn ? "glas.context.turnOff" : "glas.context.turnOn")) } icon: { HPIconImage.image("lucide.power") }
+                }
+            }
+            if ShellDevice.favorable.contains(d.domain) {
+                Button {
+                    session.toggleFavorite(e.entityId)
+                } label: {
+                    Label { Text(l.t(session.settings.favorites.contains(e.entityId) ? "glas.context.favoriteRemove" : "glas.context.favoriteAdd")) }
+                        icon: { HPIconImage.image("lucide.star") }
                 }
             }
             Button {
@@ -228,13 +269,8 @@ struct EntityRoomTile: View {
         return d.isOn ? .lit(d.tone) : .neutral
     }
 
-    /// Not while Home Assistant does not reach the device: a tap then opens the detail.
-    private func canSwitch(_ d: ShellDevice) -> Bool {
-        EntityDisplay.isToggleable(d.domain) && d.state != "unavailable" && d.state != "unknown"
-    }
-
     private func act(_ d: ShellDevice) {
-        if canSwitch(d) {
+        if d.canSwitch {
             session.toggle(d.id)
         } else if d.domain == "scene" {
             session.run(d.id, "scene", "turn_on")

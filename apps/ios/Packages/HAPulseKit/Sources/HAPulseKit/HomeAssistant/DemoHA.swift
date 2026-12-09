@@ -209,8 +209,10 @@ public actor DemoHA: HATransport {
             e["state"] = .string(state)
             e["attributes"] = .object(attrs)
             states[id] = .object(e)
-            var plus: JSONObject = ["s": .string(state), "a": .object(attrs), "lu": .number(seconds)]
-            if state != old { plus["lc"] = .number(seconds) }
+            // what the user switches changes now, not on the demo's fixed day ("gerade eben" in the detail)
+            let at = JSONValue.number(Date().timeIntervalSince1970)
+            var plus: JSONObject = ["s": .string(state), "a": .object(attrs), "lu": at]
+            if state != old { plus["lc"] = at }
             changes[id] = .object(["+": .object(plus)])
         }
         guard !changes.isEmpty else { return }

@@ -3,57 +3,93 @@ import Charts
 
 // MARK: - Header
 
-/// The head of an entity detail (web `GlasDetailHead`): 44 | title | 44. Left the state tile 40 (radius 12), centre
-/// title 600 17/22 and subtitle 13/18 `label2`, right a close button (32 circle in `fill`, hit area 44).
-public struct HPDetailHeader: View {
+/// The head of a window (web `GlasDetailHead`, `SheetHeader`): the state tile 40 (radius 12), then title 600 17/22 and
+/// subtitle 13/18 `label2` on one left edge with the content below, right the window's own action (a device's switch,
+/// "turn all off") and the close button (32 circle in `fill`, hit area 44). The web centres the title.
+public struct HPDetailHeader<Trailing: View>: View {
     let icon: String
     let title: String
     let subtitle: String?
+    let caption: String?
     let tone: HPTone?
     let closeLabel: String
     let onClose: () -> Void
+    let trailing: Trailing
 
-    /// - Parameter tone: lit state colour; nil = off (`fill` / `label2`)
-    public init(icon: String, title: String, subtitle: String? = nil, tone: HPTone?, closeLabel: String, onClose: @escaping () -> Void) {
+    /// - Parameters:
+    ///   - caption: a second line under the subtitle (a device's room under its state)
+    ///   - tone: lit state colour; nil = off (`fill` / `label2`)
+    ///   - trailing: the window's action, left of the close button
+    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, closeLabel: String,
+                onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.icon = icon
         self.title = title
         self.subtitle = subtitle
         self.tone = tone
         self.closeLabel = closeLabel
         self.onClose = onClose
+        self.caption = caption
+        self.trailing = trailing()
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public var body: some View {
-        HStack(spacing: 0) {
-            HPIcon(icon, size: 22, strokeWidth: 1.75)
-                .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
-                .frame(width: 40, height: 40)
-                .background(tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .frame(width: 44, height: 44)
-                .accessibilityHidden(true)
-            VStack(spacing: 0) {
-                Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(1)
-                if let subtitle {
-                    Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+        // with the accessibility text sizes the texts stand below, over the full width
+        let stacked = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                HPIcon(icon, size: 22, strokeWidth: 1.75)
+                    .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
+                    .frame(width: 40, height: 40)
+                    .background(tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(.trailing, 4)
+                    .accessibilityHidden(true)
+                if stacked { Spacer(minLength: 0) } else { texts }
+                trailing
+                Button(action: onClose) {
+                    HPIcon("lucide.x", size: 18, strokeWidth: 2.25)
+                        .foregroundStyle(.glas(.label2))
+                        .frame(width: 32, height: 32)
+                        .background(.glas(.fill), in: Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(closeLabel)
             }
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            Button(action: onClose) {
-                HPIcon("lucide.x", size: 18, strokeWidth: 2.25)
-                    .foregroundStyle(.glas(.label2))
-                    .frame(width: 32, height: 32)
-                    .background(.glas(.fill), in: Circle())
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(closeLabel)
+            if stacked { texts }
         }
         .padding(.top, 16)
-        .padding(.horizontal, 14)
-        .padding(.bottom, 6)
+        // the tile on the content's edge (16), the close circle (6 inside its hit area) on the other
+        .padding(.leading, 16)
+        .padding(.trailing, 10)
+        .padding(.bottom, 12)
+        // a container of its own: an identifier set from outside must not replace the ones of switch and button
+        .accessibilityElement(children: .contain)
+    }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
+            if let subtitle {
+                Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+            }
+            if let caption {
+                Text(caption).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension HPDetailHeader where Trailing == EmptyView {
+    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, closeLabel: String,
+                onClose: @escaping () -> Void) {
+        self.init(icon: icon, title: title, subtitle: subtitle, caption: caption, tone: tone, closeLabel: closeLabel,
+                  onClose: onClose) { EmptyView() }
     }
 }
 
@@ -234,6 +270,8 @@ public struct HPOnOffSegment: Identifiable, Sendable, Hashable {
 
 /// The on/off history of a switchable entity (web: not a bar chart but one bar): 36 high, radius 10, `fill`; on
 /// stretches yellow, unavailable ones `fill2`. The on label sits on the longest on stretch if it covers more than 18 %.
+/// Below it the times (web `timeTicks`: 5 evenly spaced, short weekdays beyond 48 h; only start and end with the
+/// accessibility text sizes).
 public struct HPOnOffBar: View {
     let segments: [HPOnOffSegment]
     let onLabel: String
@@ -257,7 +295,33 @@ public struct HPOnOffBar: View {
             .joined(separator: ", ")
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public var body: some View {
+        VStack(spacing: 4) {
+            bar
+            if let start = segments.first?.start, let end = segments.last?.end, end > start {
+                HStack(spacing: 0) {
+                    let parts = typeSize.isAccessibilitySize ? 1 : 4
+                    ForEach(0...parts, id: \.self) { i in
+                        Text(tick(start.addingTimeInterval(end.timeIntervalSince(start) * Double(i) / Double(parts)),
+                                  days: end.timeIntervalSince(start) > 48 * 3600))
+                            .fixedSize()
+                        if i < parts { Spacer(minLength: 0) }
+                    }
+                }
+                .hpText(.caption1)
+                .foregroundStyle(.glas(.label2))
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func tick(_ date: Date, days: Bool) -> String {
+        days ? date.formatted(.dateTime.weekday(.abbreviated).locale(locale)) : date.formatted(.dateTime.hour().minute().locale(locale))
+    }
+
+    private var bar: some View {
         GeometryReader { geo in
             let start = segments.first?.start ?? .now
             let total = max((segments.last?.end ?? .now).timeIntervalSince(start), 1)

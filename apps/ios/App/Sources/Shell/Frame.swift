@@ -3,7 +3,7 @@ import HAPulseKit
 import HAPulseUI
 
 // The parts of the frame around the pages (web Glas: components/glas/AvatarMenu.tsx, NotificationsSheet.tsx,
-// app/glas/GlasNavGroups.tsx with PulseLogo, MoreValue.tsx's foot, components/home/GreetingBlock.tsx).
+// app/glas/GlasNavGroups.tsx with PulseLogo, MoreValue.tsx's foot).
 
 extension View {
     /// The avatar with its menu at the top right of a page (web: fixed on the phone, in the header row on the
@@ -238,25 +238,6 @@ private struct NotificationRow: View {
             }
         }
         return s
-    }
-}
-
-/// The overview's greeting (web `GreetingBlock`): "Guten Morgen, Alice 👋" and "Das passiert gerade in deinem
-/// Zuhause." as the page's own large title; the weather line follows with the weather stage.
-struct GreetingHeader: View {
-    let title: String
-    let subtitle: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).hpText(.greetingPhone).foregroundStyle(.glas(.label))
-                .accessibilityAddTraits(.isHeader)
-            Text(subtitle).hpText(.subhead).foregroundStyle(.glas(.label2))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("hp.greeting")
     }
 }
 
