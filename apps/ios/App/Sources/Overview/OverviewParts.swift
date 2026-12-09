@@ -428,5 +428,6 @@ struct RoomsOverview: View {
         }
         .hpZoomSource(zoomRoom(room.id))
         .roomMenu(room) { nav.overviewPath = [room.id] }
+        .accessibilityIdentifier("hp.roomhead.\(room.id)")
     }
 }

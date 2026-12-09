@@ -148,8 +148,8 @@ struct RoomsPage: View {
                 .accessibilityIdentifier("hp.scene.rooms")
             }
         }
+        .hpRefreshable() // before the destination: the room pages do not get it
         .roomDestination()
-        .hpRefreshable()
     }
 }
 
@@ -231,8 +231,9 @@ struct RoomPage: View {
                 .accessibilityIdentifier("hp.scene.room")
             }
         }
+        // no pull to refresh here: pulling a zoomed page down is iOS's way back, a quick pull closed the room instead
+        // of refreshing it (iOS 27.2; `interactiveDismissDisabled` does not change that)
         .environment(\.hpRoomOnPage, roomId)
-        .hpRefreshable()
         .pageTitle(room?.name ?? "", pushed: true)
         .hpPageToolbar()
     }

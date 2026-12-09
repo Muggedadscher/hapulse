@@ -269,6 +269,106 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The menus on a long press (German, light and dark pictures), in the web's order: a light in the lights window
+    /// opens its room (the window closes first; back leads to the overview), a room's heading turns its lights off, the
+    /// lights chip turns all off. On iPhone and iPad.
+    @MainActor
+    func testContextMenus() throws {
+        let app = XCUIApplication()
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "chip", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            XCTAssertTrue(any["hp.scene.chip"].waitForExistence(timeout: 20), "lights window did not appear")
+            let row = any.matching(NSPredicate(format: "label CONTAINS 'Nightstand Light, an'")).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "light missing in the window")
+            row.press(forDuration: 1.2)
+            for title in ["Details", "Ausschalten", "Zu Favoriten", "Raum öffnen"] {
+                XCTAssertTrue(app.buttons[title].firstMatch.waitForExistence(timeout: 5), "\(title) missing in the light's menu")
+            }
+            sleep(1)
+            try save(app, "menu-light-de-\(scheme)")
+            app.buttons["Raum öffnen"].firstMatch.tap()
+            XCTAssertTrue(any["hp.scene.room"].waitForExistence(timeout: 10), "the room did not open")
+            XCTAssertFalse(any["hp.scene.chip"].exists, "the window stayed over the room")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 10), "back does not lead to the overview")
+            app.terminate()
+        }
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        let chip = app.buttons["6 an"].firstMatch
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "lights chip missing")
+        app.buttons["hp.roomhead.bedroom"].firstMatch.press(forDuration: 1.2)
+        let roomOff = app.buttons["Licht ausschalten"].firstMatch
+        XCTAssertTrue(roomOff.waitForExistence(timeout: 5), "the room's menu does not turn its lights off")
+        try save(app, "menu-room-de-light")
+        roomOff.tap()
+        XCTAssertTrue(app.buttons["5 an"].firstMatch.waitForExistence(timeout: 10), "the room's light stayed on")
+        app.buttons["5 an"].firstMatch.press(forDuration: 1.2)
+        let allOff = app.buttons["Alle ausschalten"].firstMatch
+        XCTAssertTrue(allOff.waitForExistence(timeout: 5), "the lights chip has no menu")
+        allOff.tap()
+        XCTAssertTrue(waitFor { !app.buttons["5 an"].exists }, "the lights stayed on")
+        app.terminate()
+    }
+
+    /// Pulling the overview and the rooms down loads anew and leaves the page as it was (German, light). On iPhone and
+    /// iPad. (A room has none: pulling its zoomed page down is iOS's way back.)
+    @MainActor
+    func testPullToRefresh() throws {
+        for scene in ["shell", "rooms"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light"]
+            app.launch()
+            let page = app.descendants(matching: .any)["hp.scene.\(scene)"]
+            XCTAssertTrue(page.waitForExistence(timeout: 20), "\(scene) did not appear")
+            sleep(1)
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)))
+            sleep(1)
+            XCTAssertTrue(page.exists, "\(scene) went away")
+            app.terminate()
+        }
+    }
+
+    /// The keyboard on the iPad (German, light): ⌘1 and ⌘2 change between overview and rooms, ⌘, opens the settings,
+    /// ⌘R stays on the page, ⌘. closes the detail, a window and the notifications (the same action as Esc, which
+    /// `typeKey` does not bring to the app in the simulator). Skipped on the phone. The pointer effects have no test:
+    /// the simulator draws none, not even on iPadOS's own buttons.
+    @MainActor
+    func testKeyboard() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad only") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        var any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        app.typeKey("2", modifierFlags: .command)
+        XCTAssertTrue(any["hp.scene.rooms"].waitForExistence(timeout: 10), "⌘2 does not open the rooms")
+        app.typeKey("1", modifierFlags: .command)
+        XCTAssertTrue(waitFor { any["hp.scene.shell"].isHittable }, "⌘1 does not open the overview")
+        app.typeKey(",", modifierFlags: .command)
+        XCTAssertTrue(any["hp.scene.settings"].waitForExistence(timeout: 10), "⌘, does not open the settings")
+        app.typeKey("r", modifierFlags: .command)
+        XCTAssertTrue(any["hp.scene.settings"].exists, "⌘R left the page")
+        app.terminate()
+
+        // the detail beside the page, a window over it, the notifications at the avatar
+        for scene in ["sheet", "chip", "notifications"] {
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light"]
+            app.launch()
+            any = app.descendants(matching: .any)
+            XCTAssertTrue(any["hp.scene.\(scene)"].waitForExistence(timeout: 20), "\(scene) did not appear")
+            sleep(1)
+            app.typeKey(".", modifierFlags: .command)
+            XCTAssertTrue(waitFor { !any["hp.scene.\(scene)"].exists }, "⌘. does not close \(scene)")
+            app.terminate()
+        }
+    }
+
     /// The iPad navigation (German, light and dark). Portrait: the pages themselves in the top bar (Übersicht,
     /// Räume, …), no groups. Landscape: the sidebar with the app mark and the groups "Zuhause", "Bereiche",
     /// "System". Skipped on the phone.

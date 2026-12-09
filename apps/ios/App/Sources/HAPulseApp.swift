@@ -26,6 +26,7 @@ struct HAPulseApp: App {
                 .preferredColorScheme(model.scheme)
                 .environment(\.glasAccentHue, model.accentHue)
         }
+        .commands { PageCommands(localizer: model.localizer) }
         // the app's phase (all windows), not one window's: a window in the background must not cut the connection
         // of the visible one
         .onChange(of: scenePhase) { _, phase in

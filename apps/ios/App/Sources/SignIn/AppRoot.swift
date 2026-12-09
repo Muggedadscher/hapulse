@@ -62,6 +62,9 @@ struct ShellRoot: View {
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
             .environment(\.hpZoom, zoom)
+            // for the keyboard shortcuts (`PageCommands`)
+            .focusedSceneValue(nav)
+            .focusedSceneValue(session)
             // here and not in the feedback layer: that one sits on the window and on every sheet, it would tap twice
             .sensoryFeedback(trigger: session.feedback) { _, new in
                 switch new?.kind {

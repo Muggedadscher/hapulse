@@ -106,6 +106,16 @@ final class WindowNav {
     /// without a tap (start option), the first avatar that shows takes it.
     var notificationsAnchor: UUID?
 
+    /// The window is in compact width (phone, narrow iPad window), set by `AppShell`.
+    var compact = false
+
+    /// A keyboard shortcut chose a page: what lies over the window closes, then the page opens.
+    func go(to page: NavPage, more: [NavPage]) {
+        notificationsOpen = false
+        detailID = nil
+        leaveChipWindow { self.open(page, compact: self.compact, more: more) }
+    }
+
     /// Opens a page: as its tab where it is one, otherwise pushed in "More" (compact width; `more` = the pages
     /// behind "More").
     func open(_ page: NavPage, compact: Bool, more: [NavPage]) {

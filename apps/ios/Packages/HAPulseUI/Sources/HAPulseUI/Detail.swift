@@ -57,6 +57,7 @@ public struct HPDetailHeader<Trailing: View>: View {
                 }
                 .buttonStyle(.plain)
                 .hpPointer(.circle)
+                .keyboardShortcut(.cancelAction) // Esc, ⌘.
                 .accessibilityLabel(closeLabel)
             }
             if stacked { texts }
