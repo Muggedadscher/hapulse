@@ -4,8 +4,8 @@ import HAPulseUI
 
 /// The keyboard shortcuts of the app (iPad with a keyboard; hold ⌘ or pull the menu bar down to see them): ⌘1…⌘9 the
 /// pages in the user's order, as in the sidebar, ⌘R loads anew, ⌘, opens the settings. (Esc and ⌘. close the open
-/// detail or window: the close button of `HPDetailHeader`.) They act on the window in front: each has its own navigation (`WindowNav`), handed over
-/// by `ShellRoot`; before the sign-in there is none and the menus are empty.
+/// detail or window: the close button of `HPDetailHeader`.) They act on the window in front: each has its own
+/// navigation (`WindowNav`), handed over by `ShellRoot`; before the sign-in there is none and the menus are empty.
 struct PageCommands: Commands {
     let localizer: Localizer
     @FocusedValue(WindowNav.self) private var nav

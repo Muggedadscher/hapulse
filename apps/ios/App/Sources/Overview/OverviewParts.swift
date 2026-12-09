@@ -378,7 +378,6 @@ struct RoomsOverview: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// The rooms with devices in the stored order (`roomsWithDevices`; hidden rooms stay, like the web's overview).
     @MainActor

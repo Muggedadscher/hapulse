@@ -10,6 +10,7 @@ struct WasteCard: View {
     let bins: [Waste.Bin]
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(WindowNav.self) private var nav
     @State private var openBin: Waste.Bin?
 
     /// `detectWasteBins` over the visible entities, as the web passes the hidden list.
@@ -78,6 +79,7 @@ struct WasteCard: View {
                     }
                     .buttonStyle(.plain)
                     .hpPointer(.row)
+                    .hpZoomSource("waste.\(bin.entityId)")
                     .accessibilityIdentifier("hp.waste.\(bin.entityId)")
                 }
             }
@@ -86,7 +88,10 @@ struct WasteCard: View {
         .accessibilityIdentifier("hp.waste")
         .sheet(item: $openBin) { bin in
             WasteBinSheet(bin: bin) { openBin = nil }
+                .hpZoomTarget("waste.\(bin.entityId)")
         }
+        // a keyboard shortcut can change the page under the open sheet
+        .onChange(of: nav.selection) { openBin = nil }
     }
 }
 

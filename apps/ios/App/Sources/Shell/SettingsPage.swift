@@ -113,7 +113,7 @@ struct SettingsPage: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                    .hpPointer(.row)
+                .hpPointer(.row)
                 .accessibilityIdentifier("hp.session.signout")
             }
         }
