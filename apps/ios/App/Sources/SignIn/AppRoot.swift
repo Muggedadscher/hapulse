@@ -88,8 +88,7 @@ struct ShellRoot: View {
             .onChange(of: session.hasStoredSettings ? session.settings : nil, initial: true) { _, settings in
                 if let settings { model.adopt(settings) }
             }
-            // Home Assistant's words for states in the UI language, once connected (none in the demo: the app's own
-            // words stand in)
+            // Home Assistant's words for states in the UI language, once connected (the demo has them too)
             .task(id: "\(model.localizer.locale.rawValue)|\(session.loaded)") {
                 guard session.loaded else { return }
                 await session.loadStateTranslations(language: model.localizer.locale.rawValue)

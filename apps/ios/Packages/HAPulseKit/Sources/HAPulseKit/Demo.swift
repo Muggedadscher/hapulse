@@ -16,6 +16,55 @@ public struct DemoHome: Sendable {
         return DemoHome(now: now, registries: raw["registries"] ?? .null, entities: raw["entities"]?.object ?? [:],
                         notifications: raw["notifications"]?.array ?? [])
     }
+
+    /// The words of the demo home in one language (`packages/core/locales/demo/<locale>.json`).
+    struct Words: Decodable {
+        /// by the web demo's own text: names of rooms, devices, scenes and bins, the notifications' texts
+        var names: [String: String]
+        /// Home Assistant's state words under Home Assistant's keys (`component.media_player.…`)
+        var states: [String: String]
+
+        static let none = Words(names: [:], states: [:])
+
+        /// No file or a broken one leaves the demo in the web's words.
+        static func load(_ locale: String) -> Words {
+            guard let url = Resources.url("locales/demo/\(locale).json"), let data = try? Data(contentsOf: url) else { return .none }
+            return (try? JSONDecoder().decode(Words.self, from: data)) ?? .none
+        }
+    }
+
+    /// The same home as somebody speaking `locale` would have named it, with a name for the home itself
+    /// (`zone.home`; the web's demo has none). Ids, states and numbers stay, so every rule sees the same home.
+    /// Names without a translation stay as they are (people, what no page of the app shows yet).
+    public func localized(_ locale: AppLocale) -> DemoHome {
+        let names = Words.load(locale.rawValue).names
+        func word(_ v: JSONValue?) -> JSONValue? { v?.string.flatMap { names[$0] }.map(JSONValue.string) }
+        func translate(_ o: JSONObject, _ keys: [String]) -> JSONObject {
+            var o = o
+            for k in keys { if let w = word(o[k]) { o[k] = w } }
+            return o
+        }
+        func each(_ list: JSONValue?, _ keys: [String]) -> JSONValue {
+            .array((list?.array ?? []).map { $0.object.map { .object(translate($0, keys)) } ?? $0 })
+        }
+        var entities = entities.mapValues { e -> JSONValue in
+            guard var o = e.object, var a = o["attributes"]?.object else { return e }
+            a = translate(a, ["friendly_name"])
+            // the bins are named after the collection's type
+            if let types = a["types"]?.array { a["types"] = .array(types.map { word($0) ?? $0 }) }
+            if a["upcoming"]?.array != nil { a["upcoming"] = each(a["upcoming"], ["type"]) }
+            o["attributes"] = .object(a)
+            return .object(o)
+        }
+        let name = Localizer(locale: locale).t("settings.connection.demoHome")
+        entities[HomeName.zone] = .object(["entity_id": .string(HomeName.zone), "state": "1",
+                                           "attributes": .object(["friendly_name": .string(name), "icon": "mdi:home"]),
+                                           "last_changed": .string(ISO8601.string(now)), "last_updated": .string(ISO8601.string(now))])
+        var registries = registries.object ?? [:]
+        registries["areas"] = each(registries["areas"], ["name"])
+        return DemoHome(now: now, registries: .object(registries), entities: entities,
+                        notifications: notifications.map { $0.object.map { .object(translate($0, ["title", "message"])) } ?? $0 })
+    }
 }
 
 enum CocoaErrorShim: Error { case missing(String) }

@@ -10,20 +10,22 @@ enum NavPage: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
     var labelKey: String { "nav.\(rawValue)" }
 
-    var icon: String {
+    /// The SF Symbol in the tab bar, the sidebar and the "More" list: bars and menus carry Apple's symbols, the web's
+    /// stay on what is the home's (devices, rooms, scenes). The system fills them where iOS does (the bar's tabs).
+    var symbol: String {
         switch self {
-        case .overview: "lucide.house"
-        case .rooms: "lucide.layout-grid"
-        case .nvr: "lucide.cctv"
-        case .pool: "lucide.waves-horizontal"
-        case .devices: "lucide.cpu"
-        case .automations: "lucide.workflow"
-        case .energy: "lucide.activity"
-        case .security: "lucide.shield-check"
-        case .music: "lucide.music"
-        case .scenes: "lucide.sparkles"
-        case .system: "lucide.monitor"
-        case .settings: "lucide.settings"
+        case .overview: "house"
+        case .rooms: "square.grid.2x2"
+        case .nvr: "video"
+        case .pool: "water.waves"
+        case .devices: "cpu"
+        case .automations: "flowchart"
+        case .energy: "bolt"
+        case .security: "checkmark.shield"
+        case .music: "music.note"
+        case .scenes: "sparkles"
+        case .system: "desktopcomputer"
+        case .settings: "gearshape"
         }
     }
 }

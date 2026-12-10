@@ -62,7 +62,7 @@ public final class AppController {
     private let log = Log("app")
 
     public init(auth: HAAuth, transport: any HATransport, clientOptions: HAClient.Options = .init(),
-                makeDemo: @escaping @MainActor () throws -> HomeSession = { try HomeSession.demo() }) {
+                makeDemo: @escaping @MainActor () throws -> HomeSession = { try HomeSession.demo(.en) }) {
         self.auth = auth
         self.transport = transport
         self.clientOptions = clientOptions
@@ -125,6 +125,12 @@ public final class AppController {
         }
         pendingURL = hass
         return page
+    }
+
+    /// The user corrects what they typed: what was wrong with it no longer stands beside it.
+    public func clearProblem() {
+        guard !busy else { return }
+        problem = nil
     }
 
     /// The sign-in window was closed without a result.

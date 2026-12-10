@@ -119,7 +119,9 @@ public actor DemoHA: HATransport {
             await ok()
             await send(["id": id, "type": "event", "event": .object(["type": "current", "notifications": .object(notifications)])])
         case "frontend/get_translations":
-            await ok(.object(["resources": .object([:])]))
+            // Home Assistant's own words for the states, under its own keys
+            let words = DemoHome.Words.load(m["language"]?.string ?? "en").states
+            await ok(.object(["resources": .object(words.mapValues(JSONValue.string))]))
         case "config/area_registry/list":
             await ok(registries["areas"] ?? .array([]))
         case "config/device_registry/list":

@@ -64,7 +64,7 @@ struct AvatarMenuButton: View {
             } label: {
                 // the count as the menu item's second line (iOS menus show no badges), not "(3)" in the title,
                 // which wrapped. Icon and Texts straight in the button label: inside a `Label` title the second Text was dropped.
-                HPIconImage.image("lucide.bell")
+                Image(systemName: "bell")
                 Text(l.t("glas.avatar.notifications"))
                 if count > 0 { Text(l.t("glas.notifications.unread", ["count": .number(Double(count))])) }
             }
@@ -73,7 +73,7 @@ struct AvatarMenuButton: View {
                 nav.detailID = nil
                 nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)
             } label: {
-                Label { Text(l.t("nav.settings")) } icon: { HPIconImage.image("lucide.settings") }
+                Label(l.t("nav.settings"), systemImage: NavPage.settings.symbol)
             }
             .accessibilityIdentifier("hp.avatar.settings")
         } label: {
@@ -171,7 +171,7 @@ struct NotificationsSheet: View {
                                                 Button(role: .destructive) {
                                                     session.dismissNotification(n.id)
                                                 } label: {
-                                                    Label { Text(l.t("glas.swipe.dismiss")) } icon: { HPIconImage.image("lucide.x") }
+                                                    Label(l.t("glas.swipe.dismiss"), systemImage: "xmark")
                                                 }
                                             }
                                     }
@@ -275,7 +275,7 @@ struct AppMark: View {
     }
 }
 
-/// Below the "More" list: "Version 0.1.0 · F85" (web `GlasMoreFoot`). The version is the app's; the fork number is
+/// Below the "More" list: "Version 0.1.0 · F86" (web `GlasMoreFoot`). The version is the app's; the fork number is
 /// the web state the app was last compared with (`HPWebFork`, set in project.yml with every comparison).
 struct MoreFoot: View {
     @Environment(AppModel.self) private var model

@@ -89,7 +89,7 @@ struct ShellDevice: Identifiable, Hashable {
     }
 
     /// The state line of a tile: "80 %" for a dimmed light, otherwise Home Assistant's word for the state (the app's
-    /// own on/off while Home Assistant's words are not loaded, the demo has none).
+    /// own on/off while Home Assistant's words are not loaded or miss the state).
     /// - Parameter withLevel: false where the brightness stands beside (the detail's slider): then "On"
     @MainActor
     func stateText(_ l: Localizer, _ session: HomeSession, withLevel: Bool = true) -> String {

@@ -15,8 +15,8 @@ struct DemoDevice: Identifiable, Hashable {
     let icon: String
     let tone: HPTone
 
-    static func load() -> [DemoDevice] {
-        guard let home = try? DemoHome.load() else { return [] }
+    static func load(_ locale: AppLocale) -> [DemoDevice] {
+        guard let home = try? DemoHome.load().localized(locale) else { return [] }
         var areaNames: [String: String] = [:]
         for a in home.registries["areas"]?.array ?? [] {
             if let id = a["area_id"]?.string, let name = a["name"]?.string { areaNames[id] = name }

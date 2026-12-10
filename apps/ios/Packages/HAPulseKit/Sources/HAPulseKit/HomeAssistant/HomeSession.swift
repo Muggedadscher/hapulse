@@ -215,9 +215,9 @@ public final class HomeSession {
         (inbox, inboxIn) = AsyncStream<Incoming>.makeStream()
     }
 
-    /// A session against the built-in demo home.
-    public static func demo() throws -> HomeSession {
-        let ha = DemoHA(home: try DemoHome.load())
+    /// A session against the built-in demo home, its names in the app's language.
+    public static func demo(_ locale: AppLocale) throws -> HomeSession {
+        let ha = DemoHA(home: try DemoHome.load().localized(locale))
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         return HomeSession(client: client)
     }

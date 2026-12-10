@@ -1,3 +1,6 @@
+#if canImport(AppKit)
+import AppKit
+#endif
 import Foundation
 import Testing
 @testable import HAPulseKit
@@ -35,7 +38,10 @@ import Testing
         let l = Localizer(locale: .de)
         for a in ContextAction.allCases {
             #expect(l.t(a.titleKey) != a.titleKey, "\(a)")
-            #expect(IconLibrary.icon(a.icon) != nil, "\(a.icon) is missing in icons.json")
+            #if canImport(AppKit)
+            // a wrong name draws nothing and reports nothing
+            #expect(NSImage(systemSymbolName: a.symbol, accessibilityDescription: nil) != nil, "no SF Symbol \(a.symbol)")
+            #endif
         }
     }
 }

@@ -52,18 +52,17 @@ public enum ContextAction: String, Sendable, CaseIterable {
 
     public var titleKey: String { "glas.context.\(rawValue)" }
 
-    /// The symbol in the menu, the web's.
-    public var icon: String {
+    /// The SF Symbol in the menu (menus carry Apple's symbols, not the web's icons).
+    public var symbol: String {
         switch self {
-        case .activate: "lucide.sparkles"
-        case .details: "lucide.info"
-        case .turnOn: "lucide.power"
-        case .turnOff: "lucide.power-off"
-        case .run: "lucide.play"
-        case .press: "lucide.zap"
-        case .favoriteAdd: "lucide.star"
-        case .favoriteRemove: "lucide.star-off"
-        case .room: "lucide.door-open"
+        case .activate: "sparkles"
+        case .details: "info.circle"
+        case .turnOn, .turnOff: "power" // "poweroff" is a bare circle, the word beside it says which
+        case .run: "play"
+        case .press: "hand.tap"
+        case .favoriteAdd: "star"
+        case .favoriteRemove: "star.slash"
+        case .room: "door.left.hand.open"
         }
     }
 }

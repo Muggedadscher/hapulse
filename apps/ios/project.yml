@@ -13,8 +13,8 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     # The web state (fork number F…) this app was last compared with; set with every comparison (README "Regeln").
-    # Shown below "More" as "Version 0.1.0 · F85" like the web's foot.
-    HP_WEB_FORK: "85"
+    # Shown below "More" as "Version 0.1.0 · F86" like the web's foot.
+    HP_WEB_FORK: "86"
 packages:
   HAPulseKit:
     path: Packages/HAPulseKit

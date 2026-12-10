@@ -3,8 +3,8 @@ import Testing
 @testable import HAPulseKit
 
 /// The frame of the app against the web: sidebar groups (`navGroups`), the notifications sheet (`newestFirst`,
-/// `createdMs`, `relativeTime`) and the overview's greeting (components/home/greeting.ts), golden cases in
-/// `Fixtures/frame.json`; plus the notifications of the session and the demo, and the app's mark.
+/// `createdMs`, `relativeTime`), golden cases in `Fixtures/frame.json`; plus the notifications of the session and the
+/// demo, the home's name and the app's mark.
 @Suite struct FrameTests {
     struct Fixture: Decodable {
         struct Group: Decodable { let order: [String]; let hidden: [String]; let out: [Out]; struct Out: Decodable { let id: String; let ids: [String] } }
@@ -12,16 +12,10 @@ import Testing
         struct Order: Decodable { let list: [Item]; let out: [String] }
         struct Created: Decodable { let input: String?; let ms: Double? }
         struct Relative: Decodable { let seconds: Double; let out: Out; struct Out: Decodable { let key: String; let count: Int? } }
-        struct Hour: Decodable { let hour: Int; let key: String }
-        struct User: Decodable { let id: String; let name: String }
-        struct Person: Decodable { let entity_id: String; let attributes: [String: JSONValue] }
-        struct Display: Decodable { let userName: String?; let user: User?; let entities: [Person]; let out: String? }
         let groups: [Group]
         let order: [Order]
         let created: [Created]
         let relative: [Relative]
-        let hours: [Hour]
-        let display: [Display]
     }
 
     static let fixture: Fixture = try! Golden.load("frame")
@@ -79,26 +73,17 @@ import Testing
         #expect(NotificationOrder.relativeText(l, createdAt: "kaputt", now: now) == nil)
     }
 
-    @Test func greetingLikeTheWeb() {
-        for c in Self.fixture.hours { #expect(Greeting.key(hour: c.hour) == c.key) }
-        for c in Self.fixture.display {
-            var entities: [String: HAEntity] = [:]
-            for p in c.entities {
-                entities[p.entity_id] = HAEntity(entityId: p.entity_id, state: "home", attributes: p.attributes, context: [:],
-                                                 lastChangedMs: 0, lastUpdatedMs: 0)
-            }
-            let user = c.user.map { HAUser(id: $0.id, name: $0.name, isAdmin: false, isOwner: false) }
-            #expect(Greeting.displayName(userName: c.userName, user: user, entities: entities) == c.out,
-                    "\(c.userName ?? "nil") \(c.user?.id ?? "nil") \(c.entities.map(\.entity_id))")
+    @Test func homeName() {
+        func home(_ name: JSONValue?) -> [String: HAEntity] {
+            ["zone.home": HAEntity(entityId: "zone.home", state: "0", attributes: name.map { ["friendly_name": $0] } ?? [:],
+                                   context: [:], lastChangedMs: 0, lastUpdatedMs: 0)]
         }
-    }
-
-    @Test func greetingTitle() {
-        let l = Localizer(locale: .de)
-        #expect(Greeting.title(l, hour: 8, name: "Alice") == "Guten Morgen, Alice 👋")
-        #expect(Greeting.title(l, hour: 13, name: "  ") == "Guten Tag 👋")
-        #expect(Greeting.title(l, hour: 20, name: nil) == "Guten Abend 👋")
-        #expect(Greeting.title(Localizer(locale: .en), hour: 8, name: "Alice") == "Good morning, Alice 👋")
+        #expect(HomeName.title(entities: home("Am See"), appName: "Pulse") == "Am See")
+        #expect(HomeName.title(entities: home("  Am See "), appName: nil) == "Am See")
+        // no name: the app's, as in the sidebar
+        #expect(HomeName.title(entities: home("  "), appName: "Pulse") == "Pulse")
+        #expect(HomeName.title(entities: home(nil), appName: nil) == "HAPulse")
+        #expect(HomeName.title(entities: [:], appName: "") == "HAPulse")
     }
 
     @Test func appMark() {

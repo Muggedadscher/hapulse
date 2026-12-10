@@ -168,7 +168,9 @@ struct HomeSessionTests {
         await s.start()
         try await eventuallyMain("loaded") { s.loaded }
         await s.loadStateTranslations(language: "de")
-        #expect(s.stateTranslations.isEmpty) // the demo has none; the call must not fail
+        #expect(EntityDisplay.lookup(s.stateTranslations, domain: "media_player", state: "playing") == "Wiedergabe")
+        await s.loadStateTranslations(language: "xx") // a language without words: none, and no failure
+        #expect(s.stateTranslations.isEmpty)
         await s.stop()
     }
 
