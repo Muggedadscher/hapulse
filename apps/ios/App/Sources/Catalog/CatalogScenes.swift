@@ -154,7 +154,12 @@ struct ControlsScene: View {
 /// Scene `tiles`: device tiles of the overview (2 columns on the phone) and room tiles, from the demo home.
 struct TilesScene: View {
     let l: Localizer
-    @State private var devices = DemoDevice.load()
+    @State private var devices: [DemoDevice]
+
+    init(l: Localizer) {
+        self.l = l
+        _devices = State(initialValue: DemoDevice.load(l.locale))
+    }
 
     var body: some View {
         CatalogPage(scene: "tiles", title: l.t("nav.devices")) {

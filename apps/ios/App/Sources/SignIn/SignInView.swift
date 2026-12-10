@@ -62,6 +62,7 @@ struct SignInView: View {
         .onChange(of: app.problem, initial: true) { _, problem in
             if problem != nil, app.problemWay == .token { tokenOpen = true }
         }
+        .onChange(of: address) { app.clearProblem() }
         .sheet(isPresented: $tokenOpen) {
             TokenSignIn(app: app, localizer: localizer, address: $address)
         }
@@ -156,6 +157,7 @@ private struct TokenSignIn: View {
                 }
                 .disabled(app.busy)
                 .padding(24)
+                .onChange(of: token) { app.clearProblem() }
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)

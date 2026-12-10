@@ -127,6 +127,12 @@ public final class AppController {
         return page
     }
 
+    /// The user corrects what they typed: what was wrong with it no longer stands beside it.
+    public func clearProblem() {
+        guard !busy else { return }
+        problem = nil
+    }
+
     /// The sign-in window was closed without a result.
     public func cancelSignIn() {
         pendingURL = nil

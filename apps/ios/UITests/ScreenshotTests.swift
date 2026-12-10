@@ -91,9 +91,11 @@ final class ScreenshotTests: XCTestCase {
         let submit = app.buttons["hp.signin.submit"].firstMatch
         submit.tap()
         XCTAssertTrue(any["hp.signin.problem"].waitForExistence(timeout: 5), "the missing address is not reported")
+        try save(app, "signin-problem-de-light")
         let field = app.textFields["hp.signin.url"].firstMatch
         field.tap()
         field.typeText("ha.local")
+        XCTAssertFalse(any["hp.signin.problem"].exists, "the problem stands beside the corrected address")
         XCTAssertTrue(submit.isHittable, "the keyboard covers the main button")
         try save(app, "signin-typing-de-light")
 

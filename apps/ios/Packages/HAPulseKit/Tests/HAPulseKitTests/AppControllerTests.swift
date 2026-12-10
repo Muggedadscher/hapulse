@@ -40,6 +40,8 @@ struct AppControllerTests {
         #expect(app.phase == .signedOut)
         #expect(await app.beginSignIn(address: " ") == nil)
         #expect(app.problem == .missingURL)
+        app.clearProblem() // the user types on
+        #expect(app.problem == nil)
         let page = try #require(await app.beginSignIn(address: "https://ha.example:8123/"))
         #expect(app.busy)
         let state = try #require(URLComponents(url: page, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value)

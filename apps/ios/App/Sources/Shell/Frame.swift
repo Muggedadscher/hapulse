@@ -275,7 +275,7 @@ struct AppMark: View {
     }
 }
 
-/// Below the "More" list: "Version 0.1.0 · F85" (web `GlasMoreFoot`). The version is the app's; the fork number is
+/// Below the "More" list: "Version 0.1.0 · F86" (web `GlasMoreFoot`). The version is the app's; the fork number is
 /// the web state the app was last compared with (`HPWebFork`, set in project.yml with every comparison).
 struct MoreFoot: View {
     @Environment(AppModel.self) private var model
