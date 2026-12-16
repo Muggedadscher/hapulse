@@ -171,16 +171,24 @@ public enum HeatingPlans {
     public struct Draft: Equatable, Hashable, Sendable {
         public var days: [HeatingWeekday]
         public var blocks: [TimePeriod]
-        public init(days: [HeatingWeekday], blocks: [TimePeriod]) {
+        /// The periods are a proposal that Home Assistant does not hold yet: ✓ saves them also when nothing was touched.
+        public var proposed: Bool
+        public init(days: [HeatingWeekday], blocks: [TimePeriod], proposed: Bool = false) {
             self.days = days
             self.blocks = blocks
+            self.proposed = proposed
+        }
+
+        /// Whether there is something to save, or to lose.
+        public func edited(_ days: [HeatingWeekday], _ blocks: [TimePeriod]) -> Bool {
+            proposed || days != self.days || !TimePeriods.same(blocks, self.blocks)
         }
     }
 
     /// A group's days and periods, or for "times for other days" the days without a comfort period with a first one.
     public static func draft(_ week: HeatingWeek, _ group: DayGroup?) -> Draft {
         if let group { return Draft(days: group.days, blocks: group.blocks) }
-        return Draft(days: HeatingWeekday.allCases.filter { week[$0].isEmpty }, blocks: [newDayBlock])
+        return Draft(days: HeatingWeekday.allCases.filter { week[$0].isEmpty }, blocks: [newDayBlock], proposed: true)
     }
 
     public static func addBlock(_ blocks: [TimePeriod]) -> [TimePeriod]? {

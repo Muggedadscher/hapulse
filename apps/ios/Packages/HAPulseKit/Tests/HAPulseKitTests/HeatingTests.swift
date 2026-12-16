@@ -326,12 +326,49 @@ struct HeatingServiceTests {
         let late = [TimePeriod(from: "10:00", to: "11:00")]
         #expect(await s.saveHeatingWeek(Self.schedule, HeatingPlans.week(shown, days: [.monday, .sunday], blocks: late), days: [.monday, .sunday]).ok)
         // monday's old times are set again: the stale week would say "nothing to do"
-        let r = await s.saveHeatingTimes(Self.schedule, days: [.monday], blocks: shown[.monday], shown: shown)
+        let r = await s.saveHeatingTimes(Self.schedule, days: [.monday], blocks: shown[.monday])
         #expect(r.ok && r.week?[.monday] == shown[.monday] && r.week?[.sunday] == late)
         // nothing differs: nothing is sent
         let count = await ha.calls.filter { $0["service"]?.string == "trigger" }.count
-        #expect(await s.saveHeatingTimes(Self.schedule, days: [.monday], blocks: shown[.monday], shown: shown).ok)
+        #expect(await s.saveHeatingTimes(Self.schedule, days: [.monday], blocks: shown[.monday]).ok)
         #expect(await ha.calls.filter { $0["service"]?.string == "trigger" }.count == count)
+        await s.stop()
+        // the schedule cannot be read: not saved, also when the shown week says nothing would change
+        #expect(await s.saveHeatingTimes(Self.schedule, days: [.monday], blocks: shown[.monday]) == .init(ok: false, week: nil))
+    }
+
+    /// The proposal for days without times is saved as it is; an existing group untouched is not.
+    @Test func proposalIsSavedUntouched() {
+        let week = HeatingPlans.week(HeatingWeek(), days: [.monday], blocks: [TimePeriod(from: "07:00", to: "09:00")])
+        let proposal = HeatingPlans.draft(week, nil)
+        #expect(proposal.days.count == 6 && proposal.edited(proposal.days, proposal.blocks))
+        let group = HeatingPlans.draft(week, HeatingPlans.dayGroups(week)[0])
+        #expect(group.days == [.monday] && !group.edited(group.days, group.blocks))
+        #expect(group.edited([.monday, .tuesday], group.blocks) && group.edited(group.days, []))
+    }
+
+    /// No answer to the start of the automation: fine when it says it has started, else not applied.
+    @Test func lateAnswerOfTheAutomation() async throws {
+        let ha = FakeHA()
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        o.commandTimeout = .milliseconds(150)
+        let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { "good" }, options: o))
+        await s.start()
+        try await eventuallyMain("connected") { if case .connected = s.status { true } else { false } }
+        try await eventuallyMainAsync("subscribed") { await ha.subscriptions["subscribe_entities"] != nil }
+        func push(_ triggered: String) async {
+            await ha.push("subscribe_entities", .object(["a": .object([Self.automation: .object([
+                "s": "on", "a": .object(["last_triggered": .string(triggered)]), "c": "x", "lc": 1])])]))
+        }
+        await push("2026-12-16T10:00:00+00:00")
+        try await eventuallyMain("there") { s.entities[Self.automation] != nil }
+        await ha.setHoldOnly("trigger")
+        await #expect(throws: HomeSession.HeatingPlanNotApplied.self) { try await s.setHeatingPlan(Self.automation, on: true) }
+        async let on: Void = s.setHeatingPlan(Self.automation, on: true)
+        try await Task.sleep(for: .milliseconds(40))
+        await push("2026-12-16T11:00:00+00:00")
+        try await on
         await s.stop()
     }
 

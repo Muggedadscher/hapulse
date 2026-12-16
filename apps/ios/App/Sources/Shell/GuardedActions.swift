@@ -118,7 +118,10 @@ private struct DoorRequests: ViewModifier {
     private func send(_ r: DoorRequest) {
         let session = session
         // the question may have stood open for a while: a door that moves by now must not get another impulse
-        if r.action == .open, let now = session.entities[r.entity.entityId], !Garage.canAct(now, .open) { return }
+        if r.action == .open, let now = session.entities[r.entity.entityId], !Garage.canAct(now, .open) {
+            session.feel(.failure)
+            return
+        }
         Task { @MainActor in
             do {
                 try await session.call("cover", r.action.rawValue, target: ["entity_id": .string(r.entity.entityId)])

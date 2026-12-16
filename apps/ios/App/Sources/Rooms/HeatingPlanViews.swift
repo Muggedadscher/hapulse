@@ -242,7 +242,8 @@ private struct HeatingPlanWindow: View {
             }
             // a change made elsewhere does not always announce itself
             .task {
-                if let id = plan.schedule, case .connected = session.status { await store.load(id, session) }
+                // the card's own read is enough when it is still under way
+                if let id = plan.schedule, !store.loading, case .connected = session.status { await store.load(id, session) }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -379,6 +380,8 @@ private struct HeatingTimesPage: View {
     @Environment(\.dismiss) private var dismiss
     @State private var days: [HeatingWeekday]
     @State private var blocks: [TimePeriod]
+    /// a clock field shows a time that is not possible yet
+    @State private var unsettled = false
     @State private var busy = false
     @State private var failed = false
 
@@ -391,7 +394,7 @@ private struct HeatingTimesPage: View {
         _blocks = State(initialValue: start.blocks)
     }
 
-    private var edited: Bool { days != start.days || !TimePeriods.same(blocks, start.blocks) }
+    private var edited: Bool { start.edited(days, blocks) }
 
     var body: some View {
         let l = model.localizer
@@ -447,7 +450,7 @@ private struct HeatingTimesPage: View {
         .onDisappear { held = false }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(role: .confirm) { save() }.disabled(busy || store.week == nil || days.isEmpty)
+                Button(role: .confirm) { save() }.disabled(busy || unsettled || store.week == nil || days.isEmpty)
                     .accessibilityLabel(l.t("heatingPlan.save"))
                     .accessibilityIdentifier("hp.heating.times.save")
             }
@@ -459,6 +462,7 @@ private struct HeatingTimesPage: View {
     private func edit(_ next: [TimePeriod]) {
         blocks = next
         failed = false
+        unsettled = false // also when the period with the open clock was removed
     }
 
     /// One end of a period as the clock field of iOS, in steps of 5 minutes and never over its neighbours (a time
@@ -470,7 +474,7 @@ private struct HeatingTimesPage: View {
             blocks.indices.contains(i) ? TimePeriods.move(blocks, i, edge, to: Double(TimePeriods.field(m, edge))) : nil
         }
         return LabeledContent(title) {
-            HPTimeField(minutes: time, label: name, locale: Locale(identifier: l.locale.rawValue)) { m in
+            HPTimeField(minutes: time, label: name, locale: Locale(identifier: l.locale.rawValue), unsettled: $unsettled) { m in
                 moved(m).map { TimePeriods.minutes(edge == .from ? $0[i].from : $0[i].to) } ?? m
             } commit: { m in
                 if let next = moved(m), next != blocks { edit(next) }
@@ -479,13 +483,13 @@ private struct HeatingTimesPage: View {
     }
 
     private func save() {
-        guard !busy, let week = store.week, !days.isEmpty else { return }
+        guard !busy, store.week != nil, !days.isEmpty else { return }
         // nothing touched: what stands in Home Assistant stays, also if it was changed there meanwhile
         guard edited else { return dismiss() }
         busy = true
         failed = false
         Task {
-            let r = await session.saveHeatingTimes(scheduleId, days: days, blocks: blocks, shown: week)
+            let r = await session.saveHeatingTimes(scheduleId, days: days, blocks: blocks)
             if let week = r.week { store.adopt(week) }
             busy = false
             if r.ok {

@@ -26,8 +26,16 @@ extension HomeSession {
     /// The plan is on, but its automation could not be started: it applies only from the next comfort time on.
     public struct HeatingPlanNotApplied: Error {}
 
+    /// The answer comes when the run has ended, which can take longer than the app waits: then the automation itself
+    /// says whether it has started.
     private func applyHeatingPlan(_ automation: String) async throws {
-        try await call("automation", "trigger", target: ["entity_id": .string(automation)], mayTakeLong: true)
+        func started() -> JSONValue? { entities[automation]?.attributes["last_triggered"] }
+        let before = started()
+        let answer = try await call("automation", "trigger", target: ["entity_id": .string(automation)], mayTakeLong: true)
+        guard answer == .null, started() == before else { return }
+        let n = Notices.failure("automation", "trigger", HAError.timeout)
+        notify(n.key, n.vars)
+        throw HAError.timeout
     }
 
     /// What ✓ in the plan's window sends; nil = not touched.
@@ -94,19 +102,21 @@ extension HomeSession {
     }
 
     /// Gives `days` the periods `blocks`, starting from the schedule as it is now: it may have been changed elsewhere
-    /// since it was shown. Only days that really change are sent.
-    /// - Parameter shown: the week as shown, for when the schedule cannot be read now
-    public func saveHeatingTimes(_ scheduleId: String, days: [HeatingWeekday], blocks: [TimePeriod], shown: HeatingWeek,
+    /// since it was shown. Only days that really change are sent; when the schedule cannot be read, nothing is.
+    public func saveHeatingTimes(_ scheduleId: String, days: [HeatingWeekday], blocks: [TimePeriod],
                                  retry: Duration = .milliseconds(600)) async -> HeatingSaveResult {
         await working {
-            let now = await heatingWeek(scheduleId) ?? shown
+            guard let now = await heatingWeek(scheduleId) else { return HeatingSaveResult(ok: false, week: nil) }
             return await saveWeek(scheduleId, HeatingPlans.week(now, days: days, blocks: blocks), HeatingPlans.changedDays(now, days, blocks), retry)
         }
     }
 
     private func saveWeek(_ scheduleId: String, _ week: HeatingWeek, _ days: [HeatingWeekday], _ retry: Duration) async -> HeatingSaveResult {
         guard days.allSatisfy({ HeatingPlans.valid(week[$0]) }) else { return HeatingSaveResult(ok: false, week: nil) }
-        if days.isEmpty { return HeatingSaveResult(ok: true, week: await heatingWeek(scheduleId)) }
+        if days.isEmpty {
+            let week = await heatingWeek(scheduleId)
+            return HeatingSaveResult(ok: week != nil, week: week)
+        }
         let sent = (try? await call(
             "automation", "trigger",
             data: ["variables": .object(["zeitplan": .string(scheduleId), "tage": HeatingPlans.saveDays(week, days)])],
@@ -172,6 +182,8 @@ public final class HeatingWeekStore {
     public private(set) var adopted = 0
     /// Whose periods these are: another schedule starts empty.
     private var id: String?
+    /// A read is under way.
+    public private(set) var loading = false
     private var generation = 0
     private var confirming = false
 
@@ -188,7 +200,9 @@ public final class HeatingWeekStore {
         }
         let keep = confirming
         confirming = false
+        loading = true
         let w = await session.heatingWeek(scheduleId)
+        if mine == generation { loading = false }
         // a failed confirmation keeps the saved week
         guard mine == generation, !Task.isCancelled, !(keep && w == nil) else { return }
         week = w
@@ -198,6 +212,7 @@ public final class HeatingWeekStore {
     /// Takes the periods a save has read back; a read still under way no longer overwrites them.
     public func adopt(_ week: HeatingWeek) {
         generation += 1
+        loading = false
         confirming = true
         self.week = week
         failed = false

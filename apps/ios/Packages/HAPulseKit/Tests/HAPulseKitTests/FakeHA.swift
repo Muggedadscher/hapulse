@@ -44,6 +44,8 @@ actor FakeHA: HATransport {
     var hold = false
     private var held: [(Int, JSONValue)] = []
     func setHold(_ on: Bool) { hold = on }
+    private var holdOnly: String?
+    func setHoldOnly(_ service: String?) { holdOnly = service }
     func answerHeld() async {
         hold = false
         let waiting = held
@@ -105,7 +107,7 @@ actor FakeHA: HATransport {
         case "ping":
             if answerPings { await reply(["id": id, "type": "pong"]) }
         case "call_service":
-            if hold {
+            if hold || (holdOnly != nil && m["service"]?.string == holdOnly) {
                 held.append((n, id))
             } else if m["domain"]?.string == "nope" || refuseService || (refuse != nil && m["service"]?.string == refuse) {
                 await reply(["id": id, "type": "result", "success": false,

@@ -394,7 +394,7 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         try save(app, "heating-times-de-light")
         // an end before the start is not possible: the field ends on the nearest time it can be, and shows that one
-        func setEnd(_ hour: String, _ minute: String, picture: String? = nil) throws {
+        func setEnd(_ hour: String, _ minute: String, picture: String? = nil, confirm: Bool = false) throws {
             let field = app.datePickers.element(boundBy: 1)
             XCTAssertTrue(field.waitForExistence(timeout: 5), "no time field")
             field.buttons.firstMatch.tap()
@@ -403,7 +403,7 @@ final class ScreenshotTests: XCTestCase {
             wheels.element(boundBy: 1).adjust(toPickerWheelValue: minute)
             wheels.element(boundBy: 0).adjust(toPickerWheelValue: hour)
             if let picture { try save(app, picture) }
-            app.navigationBars.firstMatch.tap()
+            if confirm { app.buttons["hp.heating.times.save"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { app.navigationBars.firstMatch.tap() }
             XCTAssertTrue(waitFor { !wheels.firstMatch.exists }, "the clock stayed open")
         }
         func length(_ text: String) -> Bool { app.staticTexts[text].waitForExistence(timeout: 5) }
@@ -413,6 +413,9 @@ final class ScreenshotTests: XCTestCase {
         // midnight is the end of the day
         try setEnd("00", "00")
         XCTAssertTrue(length("16 Std."), "08:00 to midnight expected")
+        // ✓ while the clock shows an impossible time only closes it: nothing is saved that was not shown
+        try setEnd("07", "30", confirm: true)
+        XCTAssertTrue(length("5 Min."), "the tap on ✓ went through the open clock")
         try setEnd("22", "30")
         XCTAssertTrue(length("14 Std. 30 Min."), "08:00 to 22:30 expected")
         // something to lose: a swipe down does not close the window
@@ -428,6 +431,25 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["hp.heating.times.save"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Heizplan"].waitForExistence(timeout: 10), "saving the times did not lead back")
         XCTAssertFalse(app.staticTexts["Nicht gespeichert. Home Assistant hat die Änderung nicht übernommen."].exists)
+        // days without times get the proposed one, also when it is taken as it is
+        let workdays = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Werktags'")).firstMatch
+        reveal(workdays, app)
+        workdays.tap()
+        let clear = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Zeiten für' AND label ENDSWITH 'löschen'")).firstMatch
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        reveal(clear, app)
+        clear.tap()
+        app.buttons["hp.heating.times.save"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Heizplan"].waitForExistence(timeout: 10), "clearing the times did not lead back")
+        let more = app.buttons["Zeiten für weitere Tage"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "no way to the days without times")
+        reveal(more, app)
+        more.tap()
+        XCTAssertTrue(app.buttons["hp.heating.times.save"].firstMatch.waitForExistence(timeout: 5))
+        sleep(1)
+        app.buttons["hp.heating.times.save"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Heizplan"].waitForExistence(timeout: 10), "saving the proposal did not lead back")
+        XCTAssertTrue(waitFor { !more.exists }, "the proposal was not saved")
         app.buttons["hp.heating.save"].firstMatch.tap()
         XCTAssertTrue(waitFor { !any["hp.heating.window"].exists }, "the window stayed")
         app.terminate()
