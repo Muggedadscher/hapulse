@@ -16,68 +16,68 @@
   },
   {
     "locale": "en",
-    "key": "energy.notConfigured.title",
-    "out": "Energy isn’t set up yet"
+    "key": "energy.error",
+    "out": "Couldn’t load energy data. Check your Home Assistant connection."
   },
   {
     "locale": "en",
-    "key": "entityDetail.activity",
-    "out": "Activity"
+    "key": "energy.sources.totalReturnedToGrid",
+    "out": "Returned to grid"
   },
   {
     "locale": "en",
-    "key": "glas.hero.lightsOff",
-    "out": "Lights off"
+    "key": "glas.energy.chartAria.month",
+    "out": "Energy used per day, last 30 days"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.times.addFirst",
-    "out": "Add a comfort time"
+    "key": "heatingPlan.sheet.ecoHint",
+    "out": "Otherwise"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.doors.closed",
-    "out": "Closed"
+    "key": "home.blinds.stopAria",
+    "out": "Stop blinds"
   },
   {
     "locale": "en",
-    "key": "home.scenes.emptyTitle",
-    "out": "No favorite scenes"
+    "key": "home.roomsQuickAccess.deviceLabel.one",
+    "out": "Device"
   },
   {
     "locale": "en",
-    "key": "music.library.error",
-    "out": "Couldn’t load your library — check the connection to Home Assistant."
+    "key": "music.control.source",
+    "out": "Source"
   },
   {
     "locale": "en",
-    "key": "nvr.class.motion",
-    "out": "Motion"
+    "key": "notifications.title",
+    "out": "Notifications"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style",
-    "out": "Style"
+    "key": "nvr.settings.glassStrength.groupAria",
+    "out": "How strongly the glass is tinted"
   },
   {
     "locale": "en",
-    "key": "pool.details.title",
-    "out": "Details"
+    "key": "pool.battery.sun",
+    "out": "Sun from"
   },
   {
     "locale": "en",
-    "key": "roomTemp.listAria",
-    "out": "Source of the room temperature"
+    "key": "room.section.label.light",
+    "out": "Lights"
   },
   {
     "locale": "en",
-    "key": "security.section.show.securityHero",
-    "out": "Show Overview"
+    "key": "security.section.label.doors",
+    "out": "Doors"
   },
   {
     "locale": "en",
-    "key": "settings.status.disconnected",
-    "out": "Disconnected"
+    "key": "settings.language.label",
+    "out": "Language"
   },
   {
     "locale": "en",
@@ -1310,68 +1310,68 @@
   },
   {
     "locale": "de",
-    "key": "energy.notConfigured.title",
-    "out": "Energie ist noch nicht eingerichtet"
+    "key": "energy.error",
+    "out": "Energiedaten konnten nicht geladen werden. Prüfe deine Home-Assistant-Verbindung."
   },
   {
     "locale": "de",
-    "key": "entityDetail.activity",
-    "out": "Aktivität"
+    "key": "energy.sources.totalReturnedToGrid",
+    "out": "Ins Netz eingespeist"
   },
   {
     "locale": "de",
-    "key": "glas.hero.lightsOff",
-    "out": "Licht aus"
+    "key": "glas.energy.chartAria.month",
+    "out": "Verbrauch je Tag, letzte 30 Tage"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.times.addFirst",
-    "out": "Komfortzeit hinzufügen"
+    "key": "heatingPlan.sheet.ecoHint",
+    "out": "Sonst"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.doors.closed",
-    "out": "Geschlossen"
+    "key": "home.blinds.stopAria",
+    "out": "Rollläden stoppen"
   },
   {
     "locale": "de",
-    "key": "home.scenes.emptyTitle",
-    "out": "Keine Lieblingsszenen"
+    "key": "home.roomsQuickAccess.deviceLabel.one",
+    "out": "Gerät"
   },
   {
     "locale": "de",
-    "key": "music.library.error",
-    "out": "Bibliothek konnte nicht geladen werden — prüfe die Verbindung zu Home Assistant."
+    "key": "music.control.source",
+    "out": "Quelle"
   },
   {
     "locale": "de",
-    "key": "nvr.class.motion",
-    "out": "Bewegung"
+    "key": "notifications.title",
+    "out": "Benachrichtigungen"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style",
-    "out": "Stil"
+    "key": "nvr.settings.glassStrength.groupAria",
+    "out": "Wie stark das Glas getönt ist"
   },
   {
     "locale": "de",
-    "key": "pool.details.title",
-    "out": "Details"
+    "key": "pool.battery.sun",
+    "out": "Sonne ab"
   },
   {
     "locale": "de",
-    "key": "roomTemp.listAria",
-    "out": "Quelle der Raumtemperatur"
+    "key": "room.section.label.light",
+    "out": "Licht"
   },
   {
     "locale": "de",
-    "key": "security.section.show.securityHero",
-    "out": "Übersicht einblenden"
+    "key": "security.section.label.doors",
+    "out": "Türen"
   },
   {
     "locale": "de",
-    "key": "settings.status.disconnected",
-    "out": "Getrennt"
+    "key": "settings.language.label",
+    "out": "Sprache"
   },
   {
     "locale": "de",
@@ -2604,68 +2604,68 @@
   },
   {
     "locale": "es",
-    "key": "energy.notConfigured.title",
-    "out": "Energía aún no está configurada"
+    "key": "energy.error",
+    "out": "No se pudieron cargar los datos de energía. Comprueba tu conexión con Home Assistant."
   },
   {
     "locale": "es",
-    "key": "entityDetail.activity",
-    "out": "Actividad"
+    "key": "energy.sources.totalReturnedToGrid",
+    "out": "Devuelta a la red"
   },
   {
     "locale": "es",
-    "key": "glas.hero.lightsOff",
-    "out": "Luces apagadas"
+    "key": "glas.energy.chartAria.month",
+    "out": "Consumo por día, últimos 30 días"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.times.addFirst",
-    "out": "Añadir hora de confort"
+    "key": "heatingPlan.sheet.ecoHint",
+    "out": "El resto del tiempo"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.doors.closed",
-    "out": "Cerrada"
+    "key": "home.blinds.stopAria",
+    "out": "Detener persianas"
   },
   {
     "locale": "es",
-    "key": "home.scenes.emptyTitle",
-    "out": "Sin escenas favoritas"
+    "key": "home.roomsQuickAccess.deviceLabel.one",
+    "out": "Dispositivo"
   },
   {
     "locale": "es",
-    "key": "music.library.error",
-    "out": "No se pudo cargar la biblioteca; comprueba la conexión con Home Assistant."
+    "key": "music.control.source",
+    "out": "Fuente"
   },
   {
     "locale": "es",
-    "key": "nvr.class.motion",
-    "out": "Movimiento"
+    "key": "notifications.title",
+    "out": "Notificaciones"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style",
-    "out": "Estilo"
+    "key": "nvr.settings.glassStrength.groupAria",
+    "out": "Cuánto se tiñe el cristal"
   },
   {
     "locale": "es",
-    "key": "pool.details.title",
-    "out": "Detalles"
+    "key": "pool.battery.sun",
+    "out": "Sol desde"
   },
   {
     "locale": "es",
-    "key": "roomTemp.listAria",
-    "out": "Fuente de la temperatura de la habitación"
+    "key": "room.section.label.light",
+    "out": "Luces"
   },
   {
     "locale": "es",
-    "key": "security.section.show.securityHero",
-    "out": "Mostrar Resumen"
+    "key": "security.section.label.doors",
+    "out": "Puertas"
   },
   {
     "locale": "es",
-    "key": "settings.status.disconnected",
-    "out": "Desconectado"
+    "key": "settings.language.label",
+    "out": "Idioma"
   },
   {
     "locale": "es",
@@ -3898,68 +3898,68 @@
   },
   {
     "locale": "fr",
-    "key": "energy.notConfigured.title",
-    "out": "L’énergie n’est pas encore configurée"
+    "key": "energy.error",
+    "out": "Impossible de charger les données d’énergie. Vérifiez votre connexion à Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "entityDetail.activity",
-    "out": "Activité"
+    "key": "energy.sources.totalReturnedToGrid",
+    "out": "Réinjecté au réseau"
   },
   {
     "locale": "fr",
-    "key": "glas.hero.lightsOff",
-    "out": "Lumières éteintes"
+    "key": "glas.energy.chartAria.month",
+    "out": "Consommation par jour, 30 derniers jours"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.times.addFirst",
-    "out": "Ajouter une heure de confort"
+    "key": "heatingPlan.sheet.ecoHint",
+    "out": "Le reste du temps"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.doors.closed",
-    "out": "Fermée"
+    "key": "home.blinds.stopAria",
+    "out": "Arrêter les volets"
   },
   {
     "locale": "fr",
-    "key": "home.scenes.emptyTitle",
-    "out": "Aucune scène favorite"
+    "key": "home.roomsQuickAccess.deviceLabel.one",
+    "out": "Appareil"
   },
   {
     "locale": "fr",
-    "key": "music.library.error",
-    "out": "Impossible de charger la bibliothèque — vérifiez la connexion à Home Assistant."
+    "key": "music.control.source",
+    "out": "Source"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.motion",
-    "out": "Mouvement"
+    "key": "notifications.title",
+    "out": "Notifications"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style",
-    "out": "Style"
+    "key": "nvr.settings.glassStrength.groupAria",
+    "out": "Intensité de la teinte du verre"
   },
   {
     "locale": "fr",
-    "key": "pool.details.title",
-    "out": "Détails"
+    "key": "pool.battery.sun",
+    "out": "Soleil dès"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.listAria",
-    "out": "Source de la température de la pièce"
+    "key": "room.section.label.light",
+    "out": "Lumières"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.securityHero",
-    "out": "Afficher Aperçu"
+    "key": "security.section.label.doors",
+    "out": "Portes"
   },
   {
     "locale": "fr",
-    "key": "settings.status.disconnected",
-    "out": "Déconnecté"
+    "key": "settings.language.label",
+    "out": "Langue"
   },
   {
     "locale": "fr",
@@ -5192,68 +5192,68 @@
   },
   {
     "locale": "it",
-    "key": "energy.notConfigured.title",
-    "out": "Energia non è ancora configurata"
+    "key": "energy.error",
+    "out": "Impossibile caricare i dati energetici. Controlla la connessione a Home Assistant."
   },
   {
     "locale": "it",
-    "key": "entityDetail.activity",
-    "out": "Attività"
+    "key": "energy.sources.totalReturnedToGrid",
+    "out": "Immessa in rete"
   },
   {
     "locale": "it",
-    "key": "glas.hero.lightsOff",
-    "out": "Luci spente"
+    "key": "glas.energy.chartAria.month",
+    "out": "Consumo giornaliero, ultimi 30 giorni"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.times.addFirst",
-    "out": "Aggiungi un orario comfort"
+    "key": "heatingPlan.sheet.ecoHint",
+    "out": "Altrimenti"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.doors.closed",
-    "out": "Chiusa"
+    "key": "home.blinds.stopAria",
+    "out": "Ferma tapparelle"
   },
   {
     "locale": "it",
-    "key": "home.scenes.emptyTitle",
-    "out": "Nessuna scena preferita"
+    "key": "home.roomsQuickAccess.deviceLabel.one",
+    "out": "Dispositivo"
   },
   {
     "locale": "it",
-    "key": "music.library.error",
-    "out": "Impossibile caricare la libreria — controlla la connessione a Home Assistant."
+    "key": "music.control.source",
+    "out": "Sorgente"
   },
   {
     "locale": "it",
-    "key": "nvr.class.motion",
-    "out": "Movimento"
+    "key": "notifications.title",
+    "out": "Notifiche"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style",
-    "out": "Stile"
+    "key": "nvr.settings.glassStrength.groupAria",
+    "out": "Quanto è colorato il vetro"
   },
   {
     "locale": "it",
-    "key": "pool.details.title",
-    "out": "Dettagli"
+    "key": "pool.battery.sun",
+    "out": "Sole da"
   },
   {
     "locale": "it",
-    "key": "roomTemp.listAria",
-    "out": "Fonte della temperatura della stanza"
+    "key": "room.section.label.light",
+    "out": "Luci"
   },
   {
     "locale": "it",
-    "key": "security.section.show.securityHero",
-    "out": "Mostra Panoramica"
+    "key": "security.section.label.doors",
+    "out": "Porte"
   },
   {
     "locale": "it",
-    "key": "settings.status.disconnected",
-    "out": "Disconnesso"
+    "key": "settings.language.label",
+    "out": "Lingua"
   },
   {
     "locale": "it",
@@ -6486,68 +6486,68 @@
   },
   {
     "locale": "pt",
-    "key": "energy.notConfigured.title",
-    "out": "A energia ainda não está configurada"
+    "key": "energy.error",
+    "out": "Não foi possível carregar os dados de energia. Verifica a tua ligação ao Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "entityDetail.activity",
-    "out": "Atividade"
+    "key": "energy.sources.totalReturnedToGrid",
+    "out": "Devolvida à rede"
   },
   {
     "locale": "pt",
-    "key": "glas.hero.lightsOff",
-    "out": "Luzes apagadas"
+    "key": "glas.energy.chartAria.month",
+    "out": "Consumo por dia, últimos 30 dias"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.times.addFirst",
-    "out": "Adicionar hora de conforto"
+    "key": "heatingPlan.sheet.ecoHint",
+    "out": "No resto do tempo"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.doors.closed",
-    "out": "Fechada"
+    "key": "home.blinds.stopAria",
+    "out": "Parar estores"
   },
   {
     "locale": "pt",
-    "key": "home.scenes.emptyTitle",
-    "out": "Sem cenas favoritas"
+    "key": "home.roomsQuickAccess.deviceLabel.one",
+    "out": "Dispositivo"
   },
   {
     "locale": "pt",
-    "key": "music.library.error",
-    "out": "Não foi possível carregar a biblioteca — verifica a ligação ao Home Assistant."
+    "key": "music.control.source",
+    "out": "Fonte"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.motion",
-    "out": "Movimento"
+    "key": "notifications.title",
+    "out": "Notificações"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style",
-    "out": "Estilo"
+    "key": "nvr.settings.glassStrength.groupAria",
+    "out": "Quanto o vidro é tingido"
   },
   {
     "locale": "pt",
-    "key": "pool.details.title",
-    "out": "Detalhes"
+    "key": "pool.battery.sun",
+    "out": "Sol a partir de"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.listAria",
-    "out": "Fonte da temperatura da divisão"
+    "key": "room.section.label.light",
+    "out": "Luzes"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.securityHero",
-    "out": "Mostrar Visão geral"
+    "key": "security.section.label.doors",
+    "out": "Portas"
   },
   {
     "locale": "pt",
-    "key": "settings.status.disconnected",
-    "out": "Desligado"
+    "key": "settings.language.label",
+    "out": "Idioma"
   },
   {
     "locale": "pt",
@@ -7780,68 +7780,68 @@
   },
   {
     "locale": "sv",
-    "key": "energy.notConfigured.title",
-    "out": "Energi är inte konfigurerat än"
+    "key": "energy.error",
+    "out": "Kunde inte läsa in energidata. Kontrollera din Home Assistant-anslutning."
   },
   {
     "locale": "sv",
-    "key": "entityDetail.activity",
-    "out": "Aktivitet"
+    "key": "energy.sources.totalReturnedToGrid",
+    "out": "Återmatad till elnätet"
   },
   {
     "locale": "sv",
-    "key": "glas.hero.lightsOff",
-    "out": "Lampor släckta"
+    "key": "glas.energy.chartAria.month",
+    "out": "Förbrukning per dag, senaste 30 dagarna"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.times.addFirst",
-    "out": "Lägg till en komforttid"
+    "key": "heatingPlan.sheet.ecoHint",
+    "out": "Annars"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.doors.closed",
-    "out": "Stängd"
+    "key": "home.blinds.stopAria",
+    "out": "Stoppa persienner"
   },
   {
     "locale": "sv",
-    "key": "home.scenes.emptyTitle",
-    "out": "Inga favoritscener"
+    "key": "home.roomsQuickAccess.deviceLabel.one",
+    "out": "Enhet"
   },
   {
     "locale": "sv",
-    "key": "music.library.error",
-    "out": "Kunde inte ladda biblioteket — kontrollera anslutningen till Home Assistant."
+    "key": "music.control.source",
+    "out": "Källa"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.motion",
-    "out": "Rörelse"
+    "key": "notifications.title",
+    "out": "Aviseringar"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style",
-    "out": "Stil"
+    "key": "nvr.settings.glassStrength.groupAria",
+    "out": "Hur starkt glaset är tonat"
   },
   {
     "locale": "sv",
-    "key": "pool.details.title",
-    "out": "Detaljer"
+    "key": "pool.battery.sun",
+    "out": "Sol från"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.listAria",
-    "out": "Källa för rumstemperaturen"
+    "key": "room.section.label.light",
+    "out": "Belysning"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.securityHero",
-    "out": "Visa Översikt"
+    "key": "security.section.label.doors",
+    "out": "Dörrar"
   },
   {
     "locale": "sv",
-    "key": "settings.status.disconnected",
-    "out": "Frånkopplad"
+    "key": "settings.language.label",
+    "out": "Språk"
   },
   {
     "locale": "sv",

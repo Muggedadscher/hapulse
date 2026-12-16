@@ -6,7 +6,7 @@
  * touch the HAConnection directly (mirrors `ha/energy.ts`).
  */
 
-import { parseNumericHistory, demoHistory, demoBatterySoc } from '@hapulse/core';
+import { parseNumericHistory, demoHistory, demoBatterySoc, demoBatteryDays } from '@hapulse/core';
 import type { SensorHistoryPoint } from '@hapulse/core';
 import { useConnectionStore, getLiveConnection } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
@@ -30,7 +30,11 @@ export async function getHistory(
     if (entityId === 'sensor.demo_battery_soc') {
       const d = new Date(startMs);
       const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-      return demoBatterySoc(day, endMs, Number.isNaN(current) ? 71 : current).filter((p) => p.t >= startMs);
+      const soc = Number.isNaN(current) ? 71 : current;
+      // [fork] the window's history reaches back days: a cycle per day before today
+      const e = new Date(endMs);
+      if (day < new Date(e.getFullYear(), e.getMonth(), e.getDate()).getTime()) return demoBatteryDays(startMs, endMs, soc);
+      return demoBatterySoc(day, endMs, soc).filter((p) => p.t >= startMs);
     }
     return demoHistory(entityId, startMs, endMs, Number.isNaN(current) ? 20 : current);
   }

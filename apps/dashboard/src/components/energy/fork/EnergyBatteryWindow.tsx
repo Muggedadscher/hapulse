@@ -11,6 +11,9 @@
  * that it saves and stays. A failed call keeps the window open and says whether a part was saved, with the
  * integration's own hint: the battery's app may hold the battery's only connection.
  *
+ * Under the battery now its history (EnergyBatteryHistory.tsx): the charge over the last 24 hours or 7 days and when it
+ * charged, discharged and rested.
+ *
  * E5b: with the integration's power setpoint the manual mode is HAPulse's steering (EnergyBatteryControl): a permanent
  * command or the daily plan, whose times open as a window on this one (EnergyBatteryTimesPage; its ✓ only takes them
  * here). ✓ then sends the calls of core batterySaveCalls in their order (ha/battery.ts: the plan switched on again
@@ -50,6 +53,7 @@ import type { BatteryKeptControl } from './EnergyBatteryControl';
 import { BATTERY_STATE_KEY, BatteryRing, formatBatteryPower, formatBatteryTime, fullAtToday, lastsUntilText } from './EnergyBatteryParts';
 import { BatteryLimitSlider, BatteryRangeBar } from './EnergyBatteryRange';
 import { EnergyBatteryTimesPage } from './EnergyBatteryTimesPage';
+import { BatteryHistorySection } from './EnergyBatteryHistory';
 
 interface EnergyBatteryWindowProps {
   open: boolean;
@@ -338,6 +342,9 @@ export function EnergyBatteryWindow({ open, battery, onClose }: EnergyBatteryWin
           )}
         </div>
       </section>
+
+      {/* [fork] what the battery did: the charge over 24 hours or 7 days and its phases (16.12.2026) */}
+      <BatteryHistorySection ids={battery.ids.soc} capacities={battery.ids.capacities} nowSoc={soc} reserve={battery.details.reserve} chargeLimit={battery.details.chargeLimit} />
 
       {mode && (
         <>
