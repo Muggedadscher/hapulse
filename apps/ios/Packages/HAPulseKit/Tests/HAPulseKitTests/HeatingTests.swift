@@ -338,6 +338,6 @@ struct HeatingServiceTests {
     @Test func onlyAnAnswerIsARefusal() {
         #expect(HAError.refused(HAError("home_assistant_error", "wrong code")))
         for e in [HAError.notConnected, .timeout, .protocolError, HAError("closed", "")] { #expect(!HAError.refused(e)) }
-        #expect(!HAError.refused(URLError(.networkConnectionLost)))
+        #expect(!HAError.refused(CancellationError()))
     }
 }
