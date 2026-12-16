@@ -147,10 +147,13 @@ public struct HPHistoryChart: View {
     let valueText: (Double) -> String
     let emptyText: String
     let locale: Locale
+    let shown: ClosedRange<Date>?
 
-    public init(points: [HPHistoryPoint], tone: HPTone = .accent, height: CGFloat = 120, locale: Locale,
+    /// - Parameter shown: the time the axis covers; nil = from the first to the last point
+    public init(points: [HPHistoryPoint], tone: HPTone = .accent, height: CGFloat = 120, locale: Locale, shown: ClosedRange<Date>? = nil,
                 emptyText: String, valueText: @escaping (Double) -> String) {
         self.points = points
+        self.shown = shown
         self.tone = tone
         self.height = height
         self.locale = locale
@@ -167,17 +170,10 @@ public struct HPHistoryChart: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// 5 ticks spread evenly over the shown time (web: 5 ticks); only start and end with the accessibility text
-    /// sizes, where five labels would overlap.
-    private var ticks: [Date] {
-        guard let a = points.first?.time else { return [] }
-        let parts = typeSize.isAccessibilitySize ? 1 : 4
-        return (0...parts).map { a.addingTimeInterval(span * Double($0) / Double(parts)) }
-    }
-
-    private var span: TimeInterval {
-        guard let a = points.first?.time, let b = points.last?.time else { return 0 }
-        return b.timeIntervalSince(a)
+    private var time: ClosedRange<Date> {
+        if let shown { return shown }
+        guard let a = points.first?.time, let b = points.last?.time, b >= a else { return .now ... .now }
+        return a...b
     }
 
     public var body: some View {
@@ -204,34 +200,24 @@ public struct HPHistoryChart: View {
         let stacked = typeSize.isAccessibilitySize
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         return layout {
-            Chart(points) { p in
-                AreaMark(x: .value("t", p.time), yStart: .value("v", lo), yEnd: .value("v", p.value))
-                    .foregroundStyle(tone.fill)
-                    .opacity(0.22)
-                    .interpolationMethod(.monotone)
-                LineMark(x: .value("t", p.time), y: .value("v", p.value))
-                    .foregroundStyle(tone.ink)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.monotone)
-            }
-            .chartYScale(domain: domain)
-            .chartYAxis(.hidden)
-            .chartXScale(domain: (points.first?.time ?? .now)...(points.last?.time ?? .now))
-            .chartXAxis {
-                AxisMarks(values: ticks) { v in
-                    let i = v.index
-                    AxisValueLabel(anchor: i == 0 ? .topLeading : i == v.count - 1 ? .topTrailing : .top) {
-                        if let d = v.as(Date.self) {
-                            Text(span > 48 * 3600 ? d.formatted(.dateTime.weekday(.abbreviated).locale(locale))
-                                                  : d.formatted(.dateTime.hour().minute().locale(locale)))
-                                .hpText(.caption1)
-                                .foregroundStyle(.glas(.label2))
-                                .fixedSize()
-                        }
-                    }
+            VStack(spacing: 6) {
+                Chart(points) { p in
+                    AreaMark(x: .value("t", p.time), yStart: .value("v", lo), yEnd: .value("v", p.value))
+                        .foregroundStyle(tone.fill)
+                        .opacity(0.22)
+                        .interpolationMethod(.monotone)
+                    LineMark(x: .value("t", p.time), y: .value("v", p.value))
+                        .foregroundStyle(tone.ink)
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                        .interpolationMethod(.monotone)
                 }
+                .chartYScale(domain: domain)
+                .chartYAxis(.hidden)
+                .chartXScale(domain: time)
+                .chartXAxis(.hidden)
+                .frame(height: height)
+                HPTimeTicks(time: time, locale: locale)
             }
-            .frame(height: height + 24)
             Group {
                 if stacked {
                     HStack {
@@ -255,6 +241,34 @@ public struct HPHistoryChart: View {
     }
 }
 
+/// The words under a time axis, spread evenly (web: 5 ticks): the time, beyond 48 h the weekday, beyond a week the date
+/// (a weekday would not say which week). Only start and end with the accessibility text sizes, where five would overlap.
+struct HPTimeTicks: View {
+    let time: ClosedRange<Date>
+    let locale: Locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let parts = typeSize.isAccessibilitySize ? 1 : 4
+        let span = time.upperBound.timeIntervalSince(time.lowerBound)
+        HStack(spacing: 0) {
+            ForEach(0...parts, id: \.self) { i in
+                Text(text(time.lowerBound.addingTimeInterval(span * Double(i) / Double(parts)), span)).fixedSize()
+                if i < parts { Spacer(minLength: 0) }
+            }
+        }
+        .hpText(.caption1)
+        .foregroundStyle(.glas(.label2))
+        .accessibilityHidden(true)
+    }
+
+    private func text(_ d: Date, _ span: TimeInterval) -> String {
+        if span <= 48 * 3600 { return d.formatted(.dateTime.hour().minute().locale(locale)) }
+        if span <= 8 * 86400 { return d.formatted(.dateTime.weekday(.abbreviated).locale(locale)) }
+        return d.formatted(.dateTime.day().month(.defaultDigits).locale(locale))
+    }
+}
+
 // MARK: - On/off bar
 
 /// A stretch of an on/off history.
@@ -263,11 +277,14 @@ public struct HPOnOffSegment: Identifiable, Sendable, Hashable {
     public let start: Date
     public let end: Date
     public let state: State
+    /// The state in words where "on" does not say it ("Open", "Heat"); nil = the bar's `onLabel`
+    public let label: String?
     public var id: Date { start }
-    public init(start: Date, end: Date, state: State) {
+    public init(start: Date, end: Date, state: State, label: String? = nil) {
         self.start = start
         self.end = end
         self.state = state
+        self.label = label
     }
 }
 
@@ -292,36 +309,27 @@ public struct HPOnOffBar: View {
     /// The on stretches as times, for VoiceOver; empty when it was never on.
     private var onRanges: String {
         // the locale's own clock (18:00 in German, 6:00 PM in English)
+        let days = span > 48 * 3600
         let time = Date.FormatStyle.dateTime.hour().minute().locale(locale)
-        return segments.filter { $0.state == .on }
-            .map { "\($0.start.formatted(time))–\($0.end.formatted(time))" }
+        let start = days ? time.day().month(.defaultDigits) : time
+        // the newest ones; hundreds of a month would never end
+        return segments.filter { $0.state == .on }.suffix(8)
+            .map { "\($0.label.map { $0 + " " } ?? "")\($0.start.formatted(start))–\($0.end.formatted(days ? start : time))" }
             .joined(separator: ", ")
     }
 
-    @Environment(\.dynamicTypeSize) private var typeSize
+    private var span: TimeInterval {
+        guard let start = segments.first?.start, let end = segments.last?.end else { return 0 }
+        return end.timeIntervalSince(start)
+    }
 
     public var body: some View {
         VStack(spacing: 4) {
             bar
             if let start = segments.first?.start, let end = segments.last?.end, end > start {
-                HStack(spacing: 0) {
-                    let parts = typeSize.isAccessibilitySize ? 1 : 4
-                    ForEach(0...parts, id: \.self) { i in
-                        Text(tick(start.addingTimeInterval(end.timeIntervalSince(start) * Double(i) / Double(parts)),
-                                  days: end.timeIntervalSince(start) > 48 * 3600))
-                            .fixedSize()
-                        if i < parts { Spacer(minLength: 0) }
-                    }
-                }
-                .hpText(.caption1)
-                .foregroundStyle(.glas(.label2))
-                .accessibilityHidden(true)
+                HPTimeTicks(time: start...end, locale: locale)
             }
         }
-    }
-
-    private func tick(_ date: Date, days: Bool) -> String {
-        days ? date.formatted(.dateTime.weekday(.abbreviated).locale(locale)) : date.formatted(.dateTime.hour().minute().locale(locale))
     }
 
     private var bar: some View {
@@ -339,7 +347,7 @@ public struct HPOnOffBar: View {
                         .frame(width: max(w, 1))
                         .overlay {
                             if s == longest, w / geo.size.width > 0.18 {
-                                Text(onLabel).hpText(.footnote, weight: .semibold).foregroundStyle(tone.glyph).lineLimit(1)
+                                Text(s.label ?? onLabel).hpText(.footnote, weight: .semibold).foregroundStyle(tone.glyph).lineLimit(1)
                             }
                         }
                         .offset(x: x)

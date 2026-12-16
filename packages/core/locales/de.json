@@ -1080,6 +1080,7 @@
   "entityDetail.range7d": "7 Tage",
   "entityDetail.range24h": "24 Stunden",
   "entityDetail.historyEmpty": "Kein aufgezeichneter Verlauf für diesen Zeitraum",
+  "entityDetail.historyFailed": "Verlauf konnte nicht geladen werden",
   "entityDetail.activityEmpty": "Keine aktuelle Aktivität",
   "entityDetail.members": "Gruppierte Entitäten",
   "entityDetail.today": "Heute",

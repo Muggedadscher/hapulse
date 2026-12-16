@@ -26,57 +26,57 @@
   },
   {
     "locale": "en",
-    "key": "glas.energy.chartAria.month",
-    "out": "Energy used per day, last 30 days"
+    "key": "glas.energy.chartAria.day",
+    "out": "Energy used per hour today"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.sheet.ecoHint",
-    "out": "Otherwise"
+    "key": "heatingPlan.sheet.ecoAllDay",
+    "out": "Eco all day"
   },
   {
     "locale": "en",
-    "key": "home.blinds.stopAria",
-    "out": "Stop blinds"
+    "key": "home.blinds.state.partial",
+    "out": "Partial"
   },
   {
     "locale": "en",
-    "key": "home.roomsQuickAccess.deviceLabel.one",
-    "out": "Device"
+    "key": "home.roomCard.motionTitle",
+    "out": "Motion detected"
   },
   {
     "locale": "en",
-    "key": "music.control.source",
-    "out": "Source"
+    "key": "music.control.shuffle",
+    "out": "Shuffle"
   },
   {
     "locale": "en",
-    "key": "notifications.title",
-    "out": "Notifications"
+    "key": "notifications.empty",
+    "out": "No notifications"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.glassStrength.groupAria",
-    "out": "How strongly the glass is tinted"
+    "key": "nvr.settings.glassStrength.clear",
+    "out": "Clear"
   },
   {
     "locale": "en",
-    "key": "pool.battery.sun",
-    "out": "Sun from"
+    "key": "pool.battery.soc",
+    "out": "Battery"
   },
   {
     "locale": "en",
-    "key": "room.section.label.light",
-    "out": "Lights"
+    "key": "room.section.label.garage",
+    "out": "Garage doors"
   },
   {
     "locale": "en",
-    "key": "security.section.label.doors",
-    "out": "Doors"
+    "key": "security.section.hideMobile.windows",
+    "out": "Hide Windows on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.language.label",
+    "key": "settings.language.groupAria",
     "out": "Language"
   },
   {
@@ -1320,57 +1320,57 @@
   },
   {
     "locale": "de",
-    "key": "glas.energy.chartAria.month",
-    "out": "Verbrauch je Tag, letzte 30 Tage"
+    "key": "glas.energy.chartAria.day",
+    "out": "Verbrauch je Stunde heute"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.sheet.ecoHint",
-    "out": "Sonst"
+    "key": "heatingPlan.sheet.ecoAllDay",
+    "out": "Ganztägig Eco"
   },
   {
     "locale": "de",
-    "key": "home.blinds.stopAria",
-    "out": "Rollläden stoppen"
+    "key": "home.blinds.state.partial",
+    "out": "Teilweise"
   },
   {
     "locale": "de",
-    "key": "home.roomsQuickAccess.deviceLabel.one",
-    "out": "Gerät"
+    "key": "home.roomCard.motionTitle",
+    "out": "Bewegung erkannt"
   },
   {
     "locale": "de",
-    "key": "music.control.source",
-    "out": "Quelle"
+    "key": "music.control.shuffle",
+    "out": "Zufallswiedergabe"
   },
   {
     "locale": "de",
-    "key": "notifications.title",
-    "out": "Benachrichtigungen"
+    "key": "notifications.empty",
+    "out": "Keine Benachrichtigungen"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.glassStrength.groupAria",
-    "out": "Wie stark das Glas getönt ist"
+    "key": "nvr.settings.glassStrength.clear",
+    "out": "Klar"
   },
   {
     "locale": "de",
-    "key": "pool.battery.sun",
-    "out": "Sonne ab"
+    "key": "pool.battery.soc",
+    "out": "Akku"
   },
   {
     "locale": "de",
-    "key": "room.section.label.light",
-    "out": "Licht"
+    "key": "room.section.label.garage",
+    "out": "Garagentore"
   },
   {
     "locale": "de",
-    "key": "security.section.label.doors",
-    "out": "Türen"
+    "key": "security.section.hideMobile.windows",
+    "out": "Fenster auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "settings.language.label",
+    "key": "settings.language.groupAria",
     "out": "Sprache"
   },
   {
@@ -2614,57 +2614,57 @@
   },
   {
     "locale": "es",
-    "key": "glas.energy.chartAria.month",
-    "out": "Consumo por día, últimos 30 días"
+    "key": "glas.energy.chartAria.day",
+    "out": "Consumo por hora hoy"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.sheet.ecoHint",
-    "out": "El resto del tiempo"
+    "key": "heatingPlan.sheet.ecoAllDay",
+    "out": "Eco todo el día"
   },
   {
     "locale": "es",
-    "key": "home.blinds.stopAria",
-    "out": "Detener persianas"
+    "key": "home.blinds.state.partial",
+    "out": "Parcial"
   },
   {
     "locale": "es",
-    "key": "home.roomsQuickAccess.deviceLabel.one",
-    "out": "Dispositivo"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimiento detectado"
   },
   {
     "locale": "es",
-    "key": "music.control.source",
-    "out": "Fuente"
+    "key": "music.control.shuffle",
+    "out": "Aleatorio"
   },
   {
     "locale": "es",
-    "key": "notifications.title",
-    "out": "Notificaciones"
+    "key": "notifications.empty",
+    "out": "Sin notificaciones"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.glassStrength.groupAria",
-    "out": "Cuánto se tiñe el cristal"
+    "key": "nvr.settings.glassStrength.clear",
+    "out": "Claro"
   },
   {
     "locale": "es",
-    "key": "pool.battery.sun",
-    "out": "Sol desde"
+    "key": "pool.battery.soc",
+    "out": "Batería"
   },
   {
     "locale": "es",
-    "key": "room.section.label.light",
-    "out": "Luces"
+    "key": "room.section.label.garage",
+    "out": "Puertas de garaje"
   },
   {
     "locale": "es",
-    "key": "security.section.label.doors",
-    "out": "Puertas"
+    "key": "security.section.hideMobile.windows",
+    "out": "Ocultar Ventanas en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.language.label",
+    "key": "settings.language.groupAria",
     "out": "Idioma"
   },
   {
@@ -3908,57 +3908,57 @@
   },
   {
     "locale": "fr",
-    "key": "glas.energy.chartAria.month",
-    "out": "Consommation par jour, 30 derniers jours"
+    "key": "glas.energy.chartAria.day",
+    "out": "Consommation par heure aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.sheet.ecoHint",
-    "out": "Le reste du temps"
+    "key": "heatingPlan.sheet.ecoAllDay",
+    "out": "Éco toute la journée"
   },
   {
     "locale": "fr",
-    "key": "home.blinds.stopAria",
-    "out": "Arrêter les volets"
+    "key": "home.blinds.state.partial",
+    "out": "Entrouvert"
   },
   {
     "locale": "fr",
-    "key": "home.roomsQuickAccess.deviceLabel.one",
-    "out": "Appareil"
+    "key": "home.roomCard.motionTitle",
+    "out": "Mouvement détecté"
   },
   {
     "locale": "fr",
-    "key": "music.control.source",
-    "out": "Source"
+    "key": "music.control.shuffle",
+    "out": "Lecture aléatoire"
   },
   {
     "locale": "fr",
-    "key": "notifications.title",
-    "out": "Notifications"
+    "key": "notifications.empty",
+    "out": "Aucune notification"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.glassStrength.groupAria",
-    "out": "Intensité de la teinte du verre"
+    "key": "nvr.settings.glassStrength.clear",
+    "out": "Clair"
   },
   {
     "locale": "fr",
-    "key": "pool.battery.sun",
-    "out": "Soleil dès"
+    "key": "pool.battery.soc",
+    "out": "Batterie"
   },
   {
     "locale": "fr",
-    "key": "room.section.label.light",
-    "out": "Lumières"
+    "key": "room.section.label.garage",
+    "out": "Portes de garage"
   },
   {
     "locale": "fr",
-    "key": "security.section.label.doors",
-    "out": "Portes"
+    "key": "security.section.hideMobile.windows",
+    "out": "Masquer Fenêtres sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.language.label",
+    "key": "settings.language.groupAria",
     "out": "Langue"
   },
   {
@@ -5202,57 +5202,57 @@
   },
   {
     "locale": "it",
-    "key": "glas.energy.chartAria.month",
-    "out": "Consumo giornaliero, ultimi 30 giorni"
+    "key": "glas.energy.chartAria.day",
+    "out": "Consumo orario di oggi"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.sheet.ecoHint",
-    "out": "Altrimenti"
+    "key": "heatingPlan.sheet.ecoAllDay",
+    "out": "Eco tutto il giorno"
   },
   {
     "locale": "it",
-    "key": "home.blinds.stopAria",
-    "out": "Ferma tapparelle"
+    "key": "home.blinds.state.partial",
+    "out": "Parziale"
   },
   {
     "locale": "it",
-    "key": "home.roomsQuickAccess.deviceLabel.one",
-    "out": "Dispositivo"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimento rilevato"
   },
   {
     "locale": "it",
-    "key": "music.control.source",
-    "out": "Sorgente"
+    "key": "music.control.shuffle",
+    "out": "Casuale"
   },
   {
     "locale": "it",
-    "key": "notifications.title",
-    "out": "Notifiche"
+    "key": "notifications.empty",
+    "out": "Nessuna notifica"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.glassStrength.groupAria",
-    "out": "Quanto è colorato il vetro"
+    "key": "nvr.settings.glassStrength.clear",
+    "out": "Chiaro"
   },
   {
     "locale": "it",
-    "key": "pool.battery.sun",
-    "out": "Sole da"
+    "key": "pool.battery.soc",
+    "out": "Batteria"
   },
   {
     "locale": "it",
-    "key": "room.section.label.light",
-    "out": "Luci"
+    "key": "room.section.label.garage",
+    "out": "Porte del garage"
   },
   {
     "locale": "it",
-    "key": "security.section.label.doors",
-    "out": "Porte"
+    "key": "security.section.hideMobile.windows",
+    "out": "Nascondi Finestre su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.language.label",
+    "key": "settings.language.groupAria",
     "out": "Lingua"
   },
   {
@@ -6496,57 +6496,57 @@
   },
   {
     "locale": "pt",
-    "key": "glas.energy.chartAria.month",
-    "out": "Consumo por dia, últimos 30 dias"
+    "key": "glas.energy.chartAria.day",
+    "out": "Consumo por hora hoje"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.sheet.ecoHint",
-    "out": "No resto do tempo"
+    "key": "heatingPlan.sheet.ecoAllDay",
+    "out": "Eco todo o dia"
   },
   {
     "locale": "pt",
-    "key": "home.blinds.stopAria",
-    "out": "Parar estores"
+    "key": "home.blinds.state.partial",
+    "out": "Parcial"
   },
   {
     "locale": "pt",
-    "key": "home.roomsQuickAccess.deviceLabel.one",
-    "out": "Dispositivo"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimento detetado"
   },
   {
     "locale": "pt",
-    "key": "music.control.source",
-    "out": "Fonte"
+    "key": "music.control.shuffle",
+    "out": "Aleatório"
   },
   {
     "locale": "pt",
-    "key": "notifications.title",
-    "out": "Notificações"
+    "key": "notifications.empty",
+    "out": "Sem notificações"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.glassStrength.groupAria",
-    "out": "Quanto o vidro é tingido"
+    "key": "nvr.settings.glassStrength.clear",
+    "out": "Claro"
   },
   {
     "locale": "pt",
-    "key": "pool.battery.sun",
-    "out": "Sol a partir de"
+    "key": "pool.battery.soc",
+    "out": "Bateria"
   },
   {
     "locale": "pt",
-    "key": "room.section.label.light",
-    "out": "Luzes"
+    "key": "room.section.label.garage",
+    "out": "Portões de garagem"
   },
   {
     "locale": "pt",
-    "key": "security.section.label.doors",
-    "out": "Portas"
+    "key": "security.section.hideMobile.windows",
+    "out": "Ocultar Janelas em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.language.label",
+    "key": "settings.language.groupAria",
     "out": "Idioma"
   },
   {
@@ -7790,57 +7790,57 @@
   },
   {
     "locale": "sv",
-    "key": "glas.energy.chartAria.month",
-    "out": "Förbrukning per dag, senaste 30 dagarna"
+    "key": "glas.energy.chartAria.day",
+    "out": "Förbrukning per timme i dag"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.sheet.ecoHint",
-    "out": "Annars"
+    "key": "heatingPlan.sheet.ecoAllDay",
+    "out": "Eco hela dagen"
   },
   {
     "locale": "sv",
-    "key": "home.blinds.stopAria",
-    "out": "Stoppa persienner"
+    "key": "home.blinds.state.partial",
+    "out": "Delvis"
   },
   {
     "locale": "sv",
-    "key": "home.roomsQuickAccess.deviceLabel.one",
-    "out": "Enhet"
+    "key": "home.roomCard.motionTitle",
+    "out": "Rörelse upptäckt"
   },
   {
     "locale": "sv",
-    "key": "music.control.source",
-    "out": "Källa"
+    "key": "music.control.shuffle",
+    "out": "Blanda"
   },
   {
     "locale": "sv",
-    "key": "notifications.title",
-    "out": "Aviseringar"
+    "key": "notifications.empty",
+    "out": "Inga aviseringar"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.glassStrength.groupAria",
-    "out": "Hur starkt glaset är tonat"
+    "key": "nvr.settings.glassStrength.clear",
+    "out": "Klar"
   },
   {
     "locale": "sv",
-    "key": "pool.battery.sun",
-    "out": "Sol från"
+    "key": "pool.battery.soc",
+    "out": "Batteri"
   },
   {
     "locale": "sv",
-    "key": "room.section.label.light",
-    "out": "Belysning"
+    "key": "room.section.label.garage",
+    "out": "Garageportar"
   },
   {
     "locale": "sv",
-    "key": "security.section.label.doors",
-    "out": "Dörrar"
+    "key": "security.section.hideMobile.windows",
+    "out": "Dölj Fönster på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.language.label",
+    "key": "settings.language.groupAria",
     "out": "Språk"
   },
   {

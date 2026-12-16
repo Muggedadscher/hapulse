@@ -160,9 +160,11 @@ public enum EntityHistory {
     }
 
     /// The measured values, the first one moved to the start of the shown time. More than `count` of them are thinned
-    /// out per slot to the lowest and highest, so peaks and the written minimum and maximum stay right.
+    /// out per slot to the lowest and highest, so peaks and the written minimum and maximum stay right. The last value
+    /// holds until the end: a sensor that has nothing new to say has not stopped measuring.
     public static func values(_ points: [HistoryPoint], start: Date, end: Date, count: Int = 400) -> [Value] {
-        let all = points.compactMap { p in number(p.state).map { Value(time: min(max(p.start, start), end), value: $0) } }
+        var all = points.compactMap { p in number(p.state).map { Value(time: min(max(p.start, start), end), value: $0) } }
+        if let last = all.last, last.time < end, points.last.map({ !missing($0.state) }) ?? false { all.append(Value(time: end, value: last.value)) }
         guard all.count > count, count >= 2, end > start else { return all }
         let slots = count / 2, width = end.timeIntervalSince(start) / Double(slots)
         var out: [Value] = []

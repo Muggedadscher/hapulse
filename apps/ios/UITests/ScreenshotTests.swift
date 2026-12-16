@@ -486,6 +486,33 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// History and activity of a device: the time is switched, a change made here is there at once, the attributes open.
+    @MainActor
+    func testDetailHistory() throws {
+        let app = XCUIApplication()
+        func open(_ id: String) {
+            app.launchArguments = ["-hp-scene", "room", "-hp-room", "living_room", "-hp-detail", id, "-hp-locale", "de", "-hp-scheme", "light"]
+            app.launch()
+            XCTAssertTrue(app.descendants(matching: .any)["hp.detail.range"].waitForExistence(timeout: 20), "no history in \(id)")
+        }
+        open("sensor.living_room_temperature")
+        try save(app, "history-sensor-de-light")
+        let month = app.buttons["30D"].firstMatch
+        month.tap()
+        XCTAssertTrue(waitFor { month.isSelected }, "30D not chosen")
+        try save(app, "history-sensor-30d-de-light")
+        // measured values have no activity
+        XCTAssertFalse(app.staticTexts["Aktivität"].exists)
+
+        open("light.living_room_shelf")
+        let toggle = app.switches["hp.detail.switch"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        let control = toggle.switches.firstMatch
+        (control.exists ? control : toggle).tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Gerade eben'")).firstMatch.waitForExistence(timeout: 10), "the change is not in the history")
+        try save(app, "history-light-de-light")
+    }
+
     /// Scrolls up until `element` can be tapped above the tab bar.
     @MainActor
     private func reveal(_ element: XCUIElement, _ app: XCUIApplication) {

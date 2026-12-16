@@ -499,6 +499,7 @@
   "entityDetail.activityEmpty": "Nessuna attività recente",
   "entityDetail.history": "Cronologia",
   "entityDetail.historyEmpty": "Nessuna cronologia registrata per questo periodo",
+  "entityDetail.historyFailed": "Impossibile caricare la cronologia",
   "entityDetail.members": "Entità raggruppate",
   "entityDetail.range24h": "24 ore",
   "entityDetail.range7d": "7 giorni",

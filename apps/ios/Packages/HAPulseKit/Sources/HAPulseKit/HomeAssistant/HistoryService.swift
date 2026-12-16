@@ -36,9 +36,24 @@ public final class EntityHistoryStore {
         public var entries: [LogbookEntry]
         /// Home Assistant did not answer: nothing is known, which is not the same as "no changes".
         public let failed: Bool
+        /// Measured values (a chart) instead of states (a bar).
+        public fileprivate(set) var numeric: Bool
 
-        public var numeric: Bool { EntityHistory.isNumeric(points) }
+        public init(id: String, range: HistoryRange, end: Date, points: [HistoryPoint], entries: [LogbookEntry], failed: Bool = false) {
+            self.id = id
+            self.range = range
+            self.end = end
+            self.points = points
+            self.entries = entries
+            self.failed = failed
+            numeric = EntityHistory.isNumeric(points)
+        }
+
         public var start: Date { end.addingTimeInterval(-range.seconds) }
+        /// The last real change; nil when the series only holds the state it began with.
+        public var lastChange: Date? {
+            zip(points, points.dropFirst()).reversed().first { $0.state != $1.state }?.1.start
+        }
     }
 
     public private(set) var loaded: Loaded?
@@ -77,6 +92,7 @@ public final class EntityHistoryStore {
             l.entries.insert(LogbookEntry(when: at, state: e.state), at: 0)
         }
         l.end = max(l.end, at)
+        l.numeric = EntityHistory.isNumeric(l.points)
         loaded = l
     }
 }

@@ -499,6 +499,7 @@
   "entityDetail.activityEmpty": "Sem atividade recente",
   "entityDetail.history": "Histórico",
   "entityDetail.historyEmpty": "Sem histórico registado para este período",
+  "entityDetail.historyFailed": "Não foi possível carregar o histórico",
   "entityDetail.members": "Entidades agrupadas",
   "entityDetail.range24h": "24 horas",
   "entityDetail.range7d": "7 dias",
