@@ -221,10 +221,25 @@ public final class AppController {
     // MARK: foreground / background
 
     /// App in the background: close the connection (iOS would cut it anyway); subscriptions stay registered.
-    public func pause() async { await session?.stop() }
+    /// Work still under way (`HomeSession.running`) may end first, at most `limit`; back in the foreground before
+    /// that, the connection simply stays.
+    public func pause(limit: Duration = .seconds(10)) async {
+        guard let session else { return }
+        pauses += 1
+        let mine = pauses
+        let end = ContinuousClock.now + limit
+        while session.running > 0, ContinuousClock.now < end, mine == pauses { try? await Task.sleep(for: .milliseconds(100)) }
+        guard mine == pauses else { return }
+        await session.stop()
+    }
+
+    private var pauses = 0
 
     /// Back in the foreground: reconnect.
-    public func resume() async { await session?.start() }
+    public func resume() async {
+        pauses += 1
+        await session?.start()
+    }
 
     // MARK: internals
 

@@ -15,9 +15,19 @@ extension HomeSession {
     /// Switches a room's plan, i.e. its whole automation (its window and frost handling too: the caller asks before
     /// switching off). After switching on, the automation is started once, so the plan applies at once.
     public func setHeatingPlan(_ automation: String, on: Bool) async throws {
-        let target: [String: JSONValue] = ["entity_id": .string(automation)]
-        try await call("automation", on ? "turn_on" : "turn_off", target: target)
-        if on { try await call("automation", "trigger", target: target) }
+        try await working {
+            try await call("automation", on ? "turn_on" : "turn_off", target: ["entity_id": .string(automation)])
+            if on {
+                do { try await applyHeatingPlan(automation) } catch { throw HeatingPlanNotApplied() }
+            }
+        }
+    }
+
+    /// The plan is on, but its automation could not be started: it applies only from the next comfort time on.
+    public struct HeatingPlanNotApplied: Error {}
+
+    private func applyHeatingPlan(_ automation: String) async throws {
+        try await call("automation", "trigger", target: ["entity_id": .string(automation)], mayTakeLong: true)
     }
 
     /// What ✓ in the plan's window sends; nil = not touched.
@@ -25,10 +35,13 @@ extension HomeSession {
         public var on: Bool?
         public var comfort: Double?
         public var eco: Double?
-        public init(on: Bool? = nil, comfort: Double? = nil, eco: Double? = nil) {
+        /// Still to do from a save that stopped after switching on (`HeatingPlanNotApplied`): start the automation.
+        public var apply = false
+        public init(on: Bool? = nil, comfort: Double? = nil, eco: Double? = nil, apply: Bool = false) {
             self.on = on
             self.comfort = comfort
             self.eco = eco
+            self.apply = apply
         }
 
         private static func changed(_ draft: Double?, _ helper: HeatingPlans.Helper?) -> Double? {
@@ -38,10 +51,12 @@ extension HomeSession {
 
         /// The draft without what Home Assistant already holds.
         public func changes(_ plan: HeatingPlanState) -> HeatingDraft {
-            HeatingDraft(on: on == plan.on ? nil : on, comfort: Self.changed(comfort, plan.comfort), eco: Self.changed(eco, plan.eco))
+            // an automation Home Assistant does not reach holds nothing: neither on nor off is done
+            HeatingDraft(on: plan.switchable && on == plan.on ? nil : on, comfort: Self.changed(comfort, plan.comfort), eco: Self.changed(eco, plan.eco),
+                         apply: apply && plan.on && on != false)
         }
 
-        public var isEmpty: Bool { on == nil && comfort == nil && eco == nil }
+        public var isEmpty: Bool { on == nil && comfort == nil && eco == nil && !apply }
     }
 
     /// Sends the changed values. When the plan goes on, the temperatures first, so that switching on applies the new
@@ -49,14 +64,18 @@ extension HomeSession {
     /// throws and stops the steps after it.
     public func saveHeatingDraft(_ plan: HeatingPlanState, _ draft: HeatingDraft) async throws {
         let d = draft.changes(plan)
+        // Home Assistant would accept the call and do nothing
+        guard d.on == nil || plan.switchable else { throw HAError("unavailable", "\(plan.plan.automation) is not available") }
         func set(_ helper: HeatingPlans.Helper?, _ value: Double?) async throws {
             guard let helper, let value else { return }
             try await call("input_number", "set_value", data: ["value": .number(value)], target: ["entity_id": .string(helper.id)])
         }
-        if d.on == false { try await setHeatingPlan(plan.plan.automation, on: false) }
-        try await set(plan.comfort, d.comfort)
-        try await set(plan.eco, d.eco)
-        if d.on == true { try await setHeatingPlan(plan.plan.automation, on: true) }
+        try await working {
+            if d.on == false { try await setHeatingPlan(plan.plan.automation, on: false) }
+            try await set(plan.comfort, d.comfort)
+            try await set(plan.eco, d.eco)
+            if d.on == true { try await setHeatingPlan(plan.plan.automation, on: true) } else if d.apply { try await applyHeatingPlan(plan.plan.automation) }
+        }
     }
 
     public struct HeatingSaveResult: Equatable, Sendable {
@@ -67,15 +86,31 @@ extension HomeSession {
     }
 
     /// Saves `days` of `week` with one start of the save automation, then reads the schedule back; a second read
-    /// after `retry` when the first does not match yet. Invalid periods are never sent.
+    /// after `retry` when the first does not match yet. Invalid periods are never sent. The read-back decides, also
+    /// when the automation did not answer in time.
     public func saveHeatingWeek(_ scheduleId: String, _ week: HeatingWeek, days: [HeatingWeekday],
                                 retry: Duration = .milliseconds(600)) async -> HeatingSaveResult {
+        await working { await saveWeek(scheduleId, week, days, retry) }
+    }
+
+    /// Gives `days` the periods `blocks`, starting from the schedule as it is now: it may have been changed elsewhere
+    /// since it was shown. Only days that really change are sent.
+    /// - Parameter shown: the week as shown, for when the schedule cannot be read now
+    public func saveHeatingTimes(_ scheduleId: String, days: [HeatingWeekday], blocks: [TimePeriod], shown: HeatingWeek,
+                                 retry: Duration = .milliseconds(600)) async -> HeatingSaveResult {
+        await working {
+            let now = await heatingWeek(scheduleId) ?? shown
+            return await saveWeek(scheduleId, HeatingPlans.week(now, days: days, blocks: blocks), HeatingPlans.changedDays(now, days, blocks), retry)
+        }
+    }
+
+    private func saveWeek(_ scheduleId: String, _ week: HeatingWeek, _ days: [HeatingWeekday], _ retry: Duration) async -> HeatingSaveResult {
         guard days.allSatisfy({ HeatingPlans.valid(week[$0]) }) else { return HeatingSaveResult(ok: false, week: nil) }
         if days.isEmpty { return HeatingSaveResult(ok: true, week: await heatingWeek(scheduleId)) }
         let sent = (try? await call(
             "automation", "trigger",
             data: ["variables": .object(["zeitplan": .string(scheduleId), "tage": HeatingPlans.saveDays(week, days)])],
-            target: ["entity_id": .string(HeatingPlans.saveAutomation)])) != nil
+            target: ["entity_id": .string(HeatingPlans.saveAutomation)], mayTakeLong: true)) != nil
         var actual = await heatingWeek(scheduleId)
         if sent, let first = actual, !HeatingPlans.matches(week, first, days) {
             try? await Task.sleep(for: retry)
@@ -135,6 +170,8 @@ public final class HeatingWeekStore {
     public private(set) var failed = false
     /// Counts the adopted saves: each wants one more read to confirm it.
     public private(set) var adopted = 0
+    /// Whose periods these are: another schedule starts empty.
+    private var id: String?
     private var generation = 0
     private var confirming = false
 
@@ -143,6 +180,12 @@ public final class HeatingWeekStore {
     public func load(_ scheduleId: String, _ session: HomeSession) async {
         generation += 1
         let mine = generation
+        if id != scheduleId {
+            id = scheduleId
+            week = nil
+            failed = false
+            confirming = false
+        }
         let keep = confirming
         confirming = false
         let w = await session.heatingWeek(scheduleId)

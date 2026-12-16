@@ -196,6 +196,8 @@ private struct HeatingPlanWindow: View {
     @State private var draft = HomeSession.HeatingDraft()
     @State private var busy = false
     @State private var failed = false
+    /// the times page has something to lose, or saves
+    @State private var held = false
 
     var body: some View {
         let l = model.localizer
@@ -236,7 +238,11 @@ private struct HeatingPlanWindow: View {
             .navigationSubtitle(room.name)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: HeatingPlans.Draft.self) { start in
-                HeatingTimesPage(scheduleId: plan.schedule ?? "", start: start, store: store)
+                HeatingTimesPage(scheduleId: plan.schedule ?? "", start: start, store: store, held: $held)
+            }
+            // a change made elsewhere does not always announce itself
+            .task {
+                if let id = plan.schedule, case .connected = session.status { await store.load(id, session) }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -254,7 +260,7 @@ private struct HeatingPlanWindow: View {
             .accessibilityIdentifier("hp.heating.window")
         }
         // a swipe down would drop what was set, and while ✓ runs it would not take back what is sent
-        .interactiveDismissDisabled(changed || busy)
+        .interactiveDismissDisabled(changed || busy || held)
         .hpFeedback()
     }
 
@@ -267,6 +273,7 @@ private struct HeatingPlanWindow: View {
             HPCapsuleStepper(value: Binding(get: { shown ?? h.min }, set: { new in
                                  // without a value the first tap starts from the lowest one, as in the web
                                  let from = shown ?? h.min
+                                 guard new != from else { return }
                                  value.wrappedValue = h.stepped(from, new > from ? 1 : -1)
                                  session.feel(.tap)
                              }), range: h.min...max(h.max, h.min), label: name,
@@ -335,6 +342,7 @@ private struct HeatingPlanWindow: View {
                 session.feel(.success)
                 dismiss()
             } catch {
+                if error is HomeSession.HeatingPlanNotApplied { draft.apply = true }
                 failed = true // the refusal shows its notice as well
             }
             busy = false
@@ -362,7 +370,10 @@ private struct SaveFailed: View {
 /// through the save automation, which is read back; not taken over → the page stays and says so. Back discards.
 private struct HeatingTimesPage: View {
     let scheduleId: String
+    let start: HeatingPlans.Draft
     let store: HeatingWeekStore
+    /// the window must not be swiped away
+    @Binding var held: Bool
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.dismiss) private var dismiss
@@ -371,14 +382,16 @@ private struct HeatingTimesPage: View {
     @State private var busy = false
     @State private var failed = false
 
-    init(scheduleId: String, start: HeatingPlans.Draft, store: HeatingWeekStore) {
+    init(scheduleId: String, start: HeatingPlans.Draft, store: HeatingWeekStore, held: Binding<Bool>) {
         self.scheduleId = scheduleId
+        self.start = start
         self.store = store
+        _held = held
         _days = State(initialValue: start.days)
         _blocks = State(initialValue: start.blocks)
     }
 
-    private var changed: [HeatingWeekday] { store.week.map { HeatingPlans.changedDays($0, days, blocks) } ?? [] }
+    private var edited: Bool { days != start.days || !TimePeriods.same(blocks, start.blocks) }
 
     var body: some View {
         let l = model.localizer
@@ -430,7 +443,8 @@ private struct HeatingTimesPage: View {
         .navigationTitle(days.isEmpty ? l.t("heatingPlan.times.title") : text.days(days))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(busy)
-        .interactiveDismissDisabled(!changed.isEmpty || busy)
+        .onChange(of: edited || busy, initial: true) { _, now in held = now }
+        .onDisappear { held = false }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { save() }.disabled(busy || store.week == nil || days.isEmpty)
@@ -447,32 +461,31 @@ private struct HeatingTimesPage: View {
         failed = false
     }
 
-    /// One end of a period as the clock field of iOS, in steps of 5 minutes and never over its neighbours.
+    /// One end of a period as the clock field of iOS, in steps of 5 minutes and never over its neighbours (a time
+    /// beyond them becomes the nearest possible one when the field closes).
     private func clock(_ i: Int, _ edge: TimePeriods.Edge, _ title: String, _ l: Localizer) -> some View {
-        let midnight = Calendar.current.startOfDay(for: .now)
-        let calendar = Calendar.current
-        let time = edge == .from ? blocks[i].from : blocks[i].to
-        return DatePicker(title, selection: Binding(get: {
-            let m = TimePeriods.minutes(time)
-            // wall clock, so that the two days a year with a shifted hour show the right time
-            return calendar.date(bySettingHour: m / 60 % 24, minute: m % 60, second: 0, of: midnight) ?? midnight
-        }, set: { date in
-            let c = calendar.dateComponents([.hour, .minute], from: date)
-            guard blocks.indices.contains(i) else { return }
-            edit(TimePeriods.move(blocks, i, edge, to: Double(TimePeriods.field((c.hour ?? 0) * 60 + (c.minute ?? 0), edge))))
-        }), displayedComponents: .hourAndMinute)
-        .environment(\.locale, Locale(identifier: l.locale.rawValue))
-        .accessibilityLabel(blocks.count > 1 ? l.t("heatingPlan.times.nth", ["label": .text(title), "n": .number(Double(i + 1))]) : title)
+        let time = TimePeriods.minutes(edge == .from ? blocks[i].from : blocks[i].to)
+        let name = blocks.count > 1 ? l.t("heatingPlan.times.nth", ["label": .text(title), "n": .number(Double(i + 1))]) : title
+        func moved(_ m: Int) -> [TimePeriod]? {
+            blocks.indices.contains(i) ? TimePeriods.move(blocks, i, edge, to: Double(TimePeriods.field(m, edge))) : nil
+        }
+        return LabeledContent(title) {
+            HPTimeField(minutes: time, label: name, locale: Locale(identifier: l.locale.rawValue)) { m in
+                moved(m).map { TimePeriods.minutes(edge == .from ? $0[i].from : $0[i].to) } ?? m
+            } commit: { m in
+                if let next = moved(m), next != blocks { edit(next) }
+            }
+        }
     }
 
     private func save() {
         guard !busy, let week = store.week, !days.isEmpty else { return }
-        let changed = changed
-        guard !changed.isEmpty else { return dismiss() }
+        // nothing touched: what stands in Home Assistant stays, also if it was changed there meanwhile
+        guard edited else { return dismiss() }
         busy = true
         failed = false
         Task {
-            let r = await session.saveHeatingWeek(scheduleId, HeatingPlans.week(week, days: days, blocks: blocks), days: changed)
+            let r = await session.saveHeatingTimes(scheduleId, days: days, blocks: blocks, shown: week)
             if let week = r.week { store.adopt(week) }
             busy = false
             if r.ok {

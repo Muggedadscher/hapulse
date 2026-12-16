@@ -3,7 +3,8 @@ import HAPulseKit
 import HAPulseUI
 
 /// What locks and garage doors are asked to do, the same from their windows and from the detail: unlocking and opening
-/// always ask first, a wrong code or a refusal asks again.
+/// always ask first, a wrong code or a refusal asks again. No answer (connection lost, too slow) does not: the call may
+/// have been carried out, the state shows it.
 
 struct LockRequest: Equatable {
     let service: Locks.Service
@@ -73,10 +74,11 @@ private struct LockRequests: ViewModifier {
                 try await session.call("lock", r.service.rawValue, data: data, target: ["entity_id": .string(r.entity.entityId)])
                 session.feel(.success)
             } catch {
-                // a quick refusal can land while the alert still closes; wait for that first
-                if Locks.needsDialog(r.service, [r.entity]) {
+                // a quick refusal can land while the alert still closes; wait for that first. A question that is
+                // open by then is for another lock and stays
+                if HAError.refused(error), Locks.needsDialog(r.service, [r.entity]) {
                     try? await Task.sleep(for: .milliseconds(400))
-                    ask(r)
+                    if !asking { ask(r) }
                 }
             }
         }
@@ -115,14 +117,16 @@ private struct DoorRequests: ViewModifier {
     /// Sends a cover service to one door; a refused opening asks again once the alert has closed.
     private func send(_ r: DoorRequest) {
         let session = session
+        // the question may have stood open for a while: a door that moves by now must not get another impulse
+        if r.action == .open, let now = session.entities[r.entity.entityId], !Garage.canAct(now, .open) { return }
         Task { @MainActor in
             do {
                 try await session.call("cover", r.action.rawValue, target: ["entity_id": .string(r.entity.entityId)])
                 session.feel(.success)
             } catch {
-                if r.action == .open {
+                if r.action == .open, HAError.refused(error) {
                     try? await Task.sleep(for: .milliseconds(400))
-                    ask(r.entity)
+                    if !asking { ask(r.entity) }
                 }
             }
         }

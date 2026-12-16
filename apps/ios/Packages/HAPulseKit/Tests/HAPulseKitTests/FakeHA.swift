@@ -37,6 +37,21 @@ actor FakeHA: HATransport {
     /// Refuses every service call (no rights).
     var refuseService = false
     func setRefuseService(_ on: Bool) { refuseService = on }
+    /// Refuses this service only.
+    var refuse: String?
+    func setRefuse(_ service: String?) { refuse = service }
+    /// Keeps service calls waiting for their answer until `answerHeld`.
+    var hold = false
+    private var held: [(Int, JSONValue)] = []
+    func setHold(_ on: Bool) { hold = on }
+    func answerHeld() async {
+        hold = false
+        let waiting = held
+        held = []
+        for (n, id) in waiting {
+            await boxes[n]?.put(try! HAClient.encode(["id": id, "type": "result", "success": true, "result": .object([:])]))
+        }
+    }
     /// Refuses to open sockets (no network, wrong address).
     var unreachable = false
     func setUnreachable(_ on: Bool) { unreachable = on }
@@ -90,7 +105,9 @@ actor FakeHA: HATransport {
         case "ping":
             if answerPings { await reply(["id": id, "type": "pong"]) }
         case "call_service":
-            if m["domain"]?.string == "nope" || refuseService {
+            if hold {
+                held.append((n, id))
+            } else if m["domain"]?.string == "nope" || refuseService || (refuse != nil && m["service"]?.string == refuse) {
                 await reply(["id": id, "type": "result", "success": false,
                              "error": .object(["code": "service_not_found", "message": "Service nope.x not found."])])
             } else {

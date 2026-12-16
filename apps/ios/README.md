@@ -102,12 +102,17 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     `DeviceControls` wählt nach Geräteart, neue Arten kommen dort dazu. Eigene Namen aus dem Web (`entityOverrides`)
     über `HomeSession.name(of:)` bzw. `ShellDevice.make(ownName:)`.
   - Schlösser und Garagentore nur über `lockRequests` und `doorRequests` (`Shell/GuardedActions.swift`): Entriegeln und
-    Öffnen fragen immer nach, eine Ablehnung fragt erneut. Sollwerte nur über `SetpointStepper`, Regler nur über
+    Öffnen fragen immer nach. Erneut gefragt wird nur nach einer Ablehnung (`HAError.refused`), nie nach einem Abbruch
+    oder ohne Antwort: der Befehl kann angekommen sein. Sollwerte nur über `SetpointStepper`, Regler nur über
     `SettledSlider` (senden erst beim Loslassen, halten den Wert bis zur Antwort, höchstens 4 s).
   - Heizplan: Regeln in `HeatingPlans`, Schreibwege in `HeatingService.swift` (Vorlage `heatingSave.ts`, Weg durch Home
     Assistant in `docs/HEIZPLAN.md`). Der Aufruf gelingt auch, wenn die Automation ablehnt; darum wird nachgelesen und
     verglichen, und das Fenster bleibt sonst offen. `DemoHA` prüft Anfragen wie die Automation; die Demo-Zeitpläne
-    folgen der echten Uhr, darum liest kein UI-Test Zeiten.
+    folgen der echten Uhr, darum liest kein UI-Test den Zustand „jetzt“. Uhrzeiten wählt `HPTimeField` (5 Minuten; zeigt
+    immer den Wert, der gilt; `DatePicker` von SwiftUI tut das nicht).
+  - Im Hintergrund wartet `AppController.pause` bis zu 10 s auf laufende Aufrufe (`HomeSession.running`), bevor die
+    Verbindung endet. Speichern in mehreren Schritten gehört darum in `HomeSession.working`. Automationen antworten
+    erst nach ihrem Lauf: solche Aufrufe mit `mayTakeLong`.
   - Räume: iPhone Liste, iPad Raster aus Raumkarten. „Mehr“ in den Gruppen der Seitenleiste.
   - Fensterkopf (`HPDetailHeader`): Symbol, Name und Zustand linksbündig, rechts die Aktion des Fensters (Schalter,
     „Alle ausschalten“) und ×. Ein Gerät nennt seinen Namen und seine Prozentzahl nur einmal.

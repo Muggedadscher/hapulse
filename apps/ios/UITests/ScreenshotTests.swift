@@ -393,6 +393,34 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Wochenende"].waitForExistence(timeout: 5), "the times did not open")
         sleep(1)
         try save(app, "heating-times-de-light")
+        // an end before the start is not possible: the field ends on the nearest time it can be, and shows that one
+        func setEnd(_ hour: String, _ minute: String, picture: String? = nil) throws {
+            let field = app.datePickers.element(boundBy: 1)
+            XCTAssertTrue(field.waitForExistence(timeout: 5), "no time field")
+            field.buttons.firstMatch.tap()
+            let wheels = app.pickerWheels
+            XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 5), "the clock did not open")
+            wheels.element(boundBy: 1).adjust(toPickerWheelValue: minute)
+            wheels.element(boundBy: 0).adjust(toPickerWheelValue: hour)
+            if let picture { try save(app, picture) }
+            app.navigationBars.firstMatch.tap()
+            XCTAssertTrue(waitFor { !wheels.firstMatch.exists }, "the clock stayed open")
+        }
+        func length(_ text: String) -> Bool { app.staticTexts[text].waitForExistence(timeout: 5) }
+        try setEnd("07", "30", picture: "heating-clock-de-light")
+        XCTAssertTrue(length("5 Min."), "07:30 is before 08:00: 08:05 expected")
+        try save(app, "heating-clock-after-de-light")
+        // midnight is the end of the day
+        try setEnd("00", "00")
+        XCTAssertTrue(length("16 Std."), "08:00 to midnight expected")
+        try setEnd("22", "30")
+        XCTAssertTrue(length("14 Std. 30 Min."), "08:00 to 22:30 expected")
+        // something to lose: a swipe down does not close the window
+        app.buttons["Samstag"].firstMatch.tap()
+        app.navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        XCTAssertTrue(any["hp.heating.times"].waitForExistence(timeout: 3), "a swipe closed the window with unsaved times")
+        app.buttons["Samstag"].firstMatch.tap()
         let second = app.buttons["Zweite Zeit am Tag"].firstMatch
         reveal(second, app)
         second.tap()

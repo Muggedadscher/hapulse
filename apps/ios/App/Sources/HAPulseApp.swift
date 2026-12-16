@@ -34,10 +34,36 @@ struct HAPulseApp: App {
         // of the visible one
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .background: Task { await app.pause() }
+            case .background: pause()
             case .active: Task { await app.resume() }
             default: break
             }
         }
+    }
+
+    /// iOS gives a few seconds in the background for calls still under way (a save in several steps, a garage door).
+    private func pause() {
+        let work = BackgroundWork()
+        Task {
+            await app.pause()
+            work.end()
+        }
+    }
+}
+
+@MainActor
+private final class BackgroundWork {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init() {
+        id = UIApplication.shared.beginBackgroundTask(withName: "Home Assistant") { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }

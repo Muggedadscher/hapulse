@@ -134,7 +134,7 @@ struct SetpointStepper: View {
 
     var body: some View {
         let shown = pending.shown(reported) ?? reported
-        HPCapsuleStepper(value: Binding(get: { shown }, set: { step(from: shown, up: $0 > shown) }),
+        HPCapsuleStepper(value: Binding(get: { shown }, set: { if $0 != shown { step(from: shown, up: $0 > shown) } }),
                          range: min(range.lowerBound, shown)...max(range.upperBound, shown),
                          label: label, decreaseLabel: lower, increaseLabel: raise, valueText: text)
     }

@@ -154,6 +154,8 @@ struct DetailInspector: ViewModifier {
             .inspector(isPresented: Binding(get: { device != nil && !compact }, set: { if !$0 { nav.detailID = nil } })) {
                 if let device {
                     DeviceDetail(device: device)
+                        // another device starts anew: a value just sent belongs to the one it was sent to
+                        .id(device.id)
                         .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
                 }
             }

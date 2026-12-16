@@ -236,7 +236,9 @@ public struct HPCapsuleStepper: View {
     }
 
     private func change(_ delta: Double) {
-        value = min(max(value + delta, range.lowerBound), range.upperBound)
+        // VoiceOver can adjust at the end of the range too, where the buttons are off: no change, no call
+        let new = min(max(value + delta, range.lowerBound), range.upperBound)
+        if new != value { value = new }
     }
 
     public var body: some View {

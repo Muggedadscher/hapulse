@@ -137,13 +137,27 @@ public final class HomeSession {
         feedback = Feedback(id: (feedback?.id ?? 0) + 1, kind: kind)
     }
 
+    /// What still waits for Home Assistant. The app keeps the connection for it when it goes to the background
+    /// (`AppController.pause`): a save in several steps or a lock must not be cut off half way.
+    public private(set) var running = 0
+
+    /// Counts `body` as one piece of work until it ends, also between its calls.
+    func working<T>(_ body: () async throws -> T) async rethrows -> T {
+        running += 1
+        defer { running -= 1 }
+        return try await body()
+    }
+
     /// Calls a service. A failure is shown as a notice and thrown, so a caller that waits for the result (lock code,
     /// garage question) can keep its UI open (`callService` of the web's ha/service.ts).
+    /// - Parameter mayTakeLong: no answer in time is no failure (an automation answers only once its run has ended)
     @discardableResult
     public func call(_ domain: String, _ service: String, data: [String: JSONValue]? = nil,
-                     target: [String: JSONValue]? = nil) async throws -> JSONValue {
+                     target: [String: JSONValue]? = nil, mayTakeLong: Bool = false) async throws -> JSONValue {
         do {
-            return try await client.callService(domain, service, data: data, target: target)
+            return try await working { try await client.callService(domain, service, data: data, target: target) }
+        } catch let e as HAError where mayTakeLong && e == .timeout {
+            return .null
         } catch {
             log.error("\(domain).\(service) failed: \(error)")
             let n = Notices.failure(domain, service, error)

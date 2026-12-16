@@ -275,11 +275,69 @@ struct HeatingServiceTests {
         #expect(store.week?[.sunday].count == 1 && !store.failed)
         let saved = HeatingPlans.week(HeatingWeek(), days: [.sunday], blocks: [TimePeriod(from: "01:00", to: "02:00")])
         store.adopt(saved)
+        // another schedule never shows this one's periods
+        let other = HeatingWeekStore()
+        await other.load(Self.schedule, s)
+        await other.load("schedule.nicht_da", s)
+        #expect(other.week == nil && other.failed)
         // the confirming read fails: the saved week stays; the next failure shows
-        await store.load("schedule.nicht_da", s)
-        #expect(store.week == saved && !store.failed)
-        await store.load("schedule.nicht_da", s)
-        #expect(store.week == nil && store.failed)
         await s.stop()
+        await store.load(Self.schedule, s)
+        #expect(store.week == saved && !store.failed)
+        await store.load(Self.schedule, s)
+        #expect(store.week == nil && store.failed)
+    }
+
+    /// Switched on but not started (`automation.trigger` refused): said so, and the retry starts it.
+    @Test func startingIsMadeUpFor() async throws {
+        let ha = FakeHA()
+        await ha.setRefuse("trigger")
+        let s = try await session(ha, token: "good")
+        try await eventuallyMain("connected") { if case .connected = s.status { true } else { false } }
+        func entity(_ id: String, _ state: String) -> HAEntity {
+            HAEntity(entityId: id, state: state, attributes: [:], context: [:], lastChangedMs: 0, lastUpdatedMs: 0)
+        }
+        func plan(_ state: String) throws -> HeatingPlanState {
+            try #require(HeatingPlanState(.init(areaId: "a", automation: Self.automation, thermostats: []), roomEntityIds: [], week: nil, weekFailed: false, now: .now) {
+                $0 == Self.automation ? entity($0, state) : nil
+            })
+        }
+        var draft = HomeSession.HeatingDraft(on: true)
+        await #expect(throws: HomeSession.HeatingPlanNotApplied.self) { try await s.saveHeatingDraft(try plan("off"), draft) }
+        draft.apply = true
+        #expect(!draft.changes(try plan("on")).isEmpty)
+        await ha.setRefuse(nil)
+        try await s.saveHeatingDraft(try plan("on"), draft)
+        let services = await ha.received.compactMap { $0["service"]?.string }
+        #expect(services == ["turn_on", "trigger", "trigger"])
+        // switched off after all: nothing left to start
+        #expect(HomeSession.HeatingDraft(on: false, apply: true).changes(try plan("on")) == .init(on: false))
+        // Home Assistant does not reach the automation: "off" is not done, and not claimed
+        #expect(!HomeSession.HeatingDraft(on: false).changes(try plan("unavailable")).isEmpty)
+        await #expect(throws: HAError.self) { try await s.saveHeatingDraft(try plan("unavailable"), .init(on: false)) }
+        #expect(await ha.received.compactMap { $0["service"]?.string }.count == 3)
+        await s.stop()
+    }
+
+    /// The schedule was changed elsewhere since it was shown: every chosen day is compared with what holds now.
+    @Test func timesStartFromTheScheduleAsItIs() async throws {
+        let (s, ha) = try await demo()
+        let shown = try #require(await s.heatingWeek(Self.schedule))
+        let late = [TimePeriod(from: "10:00", to: "11:00")]
+        #expect(await s.saveHeatingWeek(Self.schedule, HeatingPlans.week(shown, days: [.monday, .sunday], blocks: late), days: [.monday, .sunday]).ok)
+        // monday's old times are set again: the stale week would say "nothing to do"
+        let r = await s.saveHeatingTimes(Self.schedule, days: [.monday], blocks: shown[.monday], shown: shown)
+        #expect(r.ok && r.week?[.monday] == shown[.monday] && r.week?[.sunday] == late)
+        // nothing differs: nothing is sent
+        let count = await ha.calls.filter { $0["service"]?.string == "trigger" }.count
+        #expect(await s.saveHeatingTimes(Self.schedule, days: [.monday], blocks: shown[.monday], shown: shown).ok)
+        #expect(await ha.calls.filter { $0["service"]?.string == "trigger" }.count == count)
+        await s.stop()
+    }
+
+    @Test func onlyAnAnswerIsARefusal() {
+        #expect(HAError.refused(HAError("home_assistant_error", "wrong code")))
+        for e in [HAError.notConnected, .timeout, .protocolError, HAError("closed", "")] { #expect(!HAError.refused(e)) }
+        #expect(!HAError.refused(URLError(.networkConnectionLost)))
     }
 }
