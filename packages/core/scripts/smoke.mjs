@@ -208,6 +208,8 @@ import {
   combinedSocSeries,
   simplifyLine,
   demoBatterySoc,
+  batteryPhases,
+  demoBatteryDays,
   computeEnergyDashboard,
   energyStatisticIds,
   // [fork] heating plan
@@ -2806,6 +2808,37 @@ console.log('\n── energy origins, power, battery ──');
     const ser = combinedSocSeries([[{ t: 0, v: 40 }, { t: 20, v: 60 }], [{ t: 10, v: 100 }]], [3, 1], 0, 30, 10);
     assertEqual(ser.map((p) => p.v).join(), '40,55,70,70', 'combined series: last value per battery, weighted, a battery joins when it has a value');
     assertEqual(combinedSocSeries([[{ t: 5, v: 40 }]], null, 0, 10, 5).length, 2, 'combined series: no point before the first value');
+    // [fork] the battery's phases: the household's 15./16.12.2026 (minutes from 00:00 on the 15th)
+    {
+      const m = (h, min) => (h * 60 + min) * 60_000;
+      const day = [[0, 0, 85], [10, 44, 90], [10, 45, 92], [10, 48, 95], [11, 1, 94], [11, 27, 93], [15, 0, 83], [20, 8, 50], [23, 3, 31], [23, 12, 30],
+        [34, 27, 31], [35, 0, 32], [35, 19, 33], [35, 48, 35]].map(([h, mi, v]) => ({ t: m(h, mi), v }));
+      const ph = batteryPhases(day, m(35, 57));
+      assertEqual(ph.map((p) => `${p.kind}:${p.fromSoc}-${p.toSoc}`).join(' '), 'charge:85-95 discharge:95-30 rest:30-30 charge:30-35',
+        'battery phases: charged, discharged to the reserve, rested overnight, charges again');
+      assertEqual([ph[1].from, ph[1].to].join(), [m(11, 1), m(23, 12)].join(), 'battery phases: discharge from the first lower reading until 30 % was first seen');
+      assertEqual([ph[2].from, ph[2].to].join(), [m(23, 12), m(34, 27)].join(), 'battery phases: the rest until the charge first rose');
+      assertEqual(ph[3].to, null, 'battery phases: the last move still lasts');
+      assertEqual(ph[0].from, m(10, 44), 'battery phases: the first move starts at its first step, not at the window start');
+      // a wobble of a point or two is no phase
+      const wob = [60, 61, 60, 59, 60, 61, 60].map((v, i) => ({ t: i * 600_000, v }));
+      assertEqual(batteryPhases(wob, 7 * 600_000, { minRestMs: 3_600_000 }).map((p) => p.kind).join(), 'rest', 'battery phases: wobble within the swing = one rest');
+      assertEqual(batteryPhases(wob, 30 * 60_000).length, 0, 'battery phases: a short quiet series has no phase');
+      // the series ends at a turn: rests there once long enough, else the move lasts
+      const down = [80, 70, 60, 50].map((v, i) => ({ t: i * 600_000, v }));
+      assertEqual(batteryPhases(down, 1_900_000).map((p) => `${p.kind}:${p.to}`).join(), 'discharge:null', 'battery phases: just arrived = still discharging');
+      assertEqual(batteryPhases(down, 1_800_000 + 3_700_000).map((p) => `${p.kind}:${p.to}`).join(), 'discharge:1800000,rest:null', 'battery phases: an hour at the end = a lasting rest');
+      // it left the last turn by less than the swing: rest, then the small move that runs now
+      const tail = [...down, { t: m(5, 0), v: 51 }, { t: m(6, 0), v: 52 }];
+      assertEqual(batteryPhases(tail, m(6, 10)).map((p) => `${p.kind}:${p.fromSoc}-${p.toSoc}:${p.to === null ? 'now' : 'end'}`).join(), 'discharge:80-50:end,rest:50-50:end,charge:50-52:now',
+        'battery phases: a slow start after the turn is shown as it runs');
+      assertEqual(batteryPhases([], 0).length, 0, 'battery phases: no readings, no phase');
+      // the demo: a cycle per day, deterministic, ends at now
+      const now = new Date(2026, 11, 16, 11, 30).getTime();
+      const demo = demoBatteryDays(now - 8 * 86_400_000, now, 35);
+      assertEqual(demo[demo.length - 1].v, 35, 'demo battery days: ends at the battery now');
+      assert(batteryPhases(demo, now).filter((p) => p.kind === 'discharge').length >= 7, 'demo battery days: a discharge every day');
+    }
     // the drawn line: whole-percent steps of a steady charge go, corners and the ends stay
     const steps = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3].map((v, i) => ({ t: i, v }));
     assertEqual(simplifyLine(steps, 1.5).map((p) => p.t).join(), '0,9', 'simplified line: steps within the tolerance become one straight line');

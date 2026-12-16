@@ -177,8 +177,11 @@
 .en-bat-win {
   --en-battery: var(--positive);
   --en-battery-ink: var(--positive);
+  --en-battery-soft: color-mix(in srgb, var(--positive) 16%, transparent);
   --en-track: var(--bg-subtle);
   --en-reserve: var(--text-faint);
+  --en-rule: var(--line);
+  --en-label: var(--text-dim);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -770,4 +773,94 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+/* ---- The history in the battery's window (EnergyBatteryHistory.tsx, 16.12.2026): the span, the charge as a line of
+   fixed height and the phases as rows with a symbol square (charged green, discharged orange, rested grey). ---- */
+.en-bat-hist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 4px;
+}
+
+.en-bat__chart--hist {
+  flex: none;
+  height: 150px;
+  min-height: 0;
+  margin-bottom: 4px;
+}
+
+.en-bat-hist__empty {
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+}
+
+.en-bat-hist__list {
+  margin: 0 -14px;
+  padding: 0;
+  list-style: none;
+}
+
+.en-bat-hist__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.en-bat-hist__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--text-dim);
+}
+
+.en-bat-hist__row--charge .en-bat-hist__icon {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.en-bat-hist__row--discharge .en-bat-hist__icon {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.en-bat-hist__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.en-bat-hist__what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.en-bat-hist__tag {
+  color: var(--positive);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.en-bat-hist__tag--discharge {
+  color: var(--warning);
+}
+
+.en-bat-hist__when {
+  color: var(--text-dim);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }

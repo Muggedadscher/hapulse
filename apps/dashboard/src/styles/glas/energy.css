@@ -461,22 +461,22 @@
   margin-top: 4px;
 }
 
-:root[data-style='glas'] .energy-page .en-bat__rule--base {
+:root[data-style='glas'] :is(.energy-page, .en-bat-win) .en-bat__rule--base {
   stroke: var(--g-sep-strong);
 }
 
-:root[data-style='glas'] .energy-page .en-bat__tick {
+:root[data-style='glas'] :is(.energy-page, .en-bat-win) .en-bat__tick {
   font-family: var(--g-font);
 }
 
 /* the reserve in the chart: a dashed hairline, its label in the axis column in label2 */
-:root[data-style='glas'] .energy-page .en-bat__reserve-line {
+:root[data-style='glas'] :is(.energy-page, .en-bat-win) .en-bat__reserve-line {
   stroke: var(--g-label-2);
   stroke-width: 1px;
   stroke-dasharray: 3 3;
 }
 
-:root[data-style='glas'] .energy-page .en-bat__reserve-label {
+:root[data-style='glas'] :is(.energy-page, .en-bat-win) .en-bat__reserve-label {
   fill: var(--g-label-2);
   font: 400 11px var(--g-font);
 }
@@ -526,7 +526,10 @@
 :root[data-style='glas'] .en-bat-win {
   --en-battery: var(--g-chart-battery);
   --en-battery-ink: var(--g-green-ink);
+  --en-battery-soft: var(--g-green-soft);
   --en-track: var(--g-fill);
+  --en-rule: var(--g-sep);
+  --en-label: var(--g-label-2);
   --en-reserve: var(--g-label-3);
   gap: 0;
   font-family: var(--g-font);
@@ -1234,4 +1237,74 @@
 
 :root[data-style='glas'] .energy-page .g-house__soc--glow {
   opacity: 0.65;
+}
+
+/* ---- The history in the battery's window (EnergyBatteryHistory.tsx): the span as the battery's segment, the chart in
+   the card's look, the phases as rows 60 like the modes, a symbol square 30 (charged green, discharged orange, rested
+   fill2), the text 17/22 with the reached limit 13/18 600 in its ink, the time 13/18 label2. ---- */
+:root[data-style='glas'] .en-bat-hist {
+  gap: 14px;
+  padding: 14px 16px 2px;
+}
+
+:root[data-style='glas'] .en-bat-hist__empty {
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .en-bat-hist__list {
+  margin: 0 -16px;
+}
+
+:root[data-style='glas'] .en-bat-hist__row {
+  position: relative;
+  min-height: 60px;
+  padding: 9px 16px;
+  border-top: 0;
+  font-family: var(--g-font);
+}
+
+/* the hairline starts at the text, after the symbol (16 + 30 + 12) */
+:root[data-style='glas'] .en-bat-hist__row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 58px;
+  border-top: 0.5px solid var(--g-sep);
+}
+
+:root[data-style='glas'] .en-bat-hist__icon {
+  border-radius: 9px;
+  background: var(--g-fill-2);
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .en-bat-hist__row--charge .en-bat-hist__icon {
+  background: var(--g-green);
+  color: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .en-bat-hist__row--discharge .en-bat-hist__icon {
+  background: var(--g-orange);
+  color: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .en-bat-hist__what {
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .en-bat-hist__tag {
+  color: var(--g-green-ink);
+  font: 600 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .en-bat-hist__tag--discharge {
+  color: var(--g-warn-ink);
+}
+
+:root[data-style='glas'] .en-bat-hist__when {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
 }

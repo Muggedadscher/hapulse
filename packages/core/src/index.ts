@@ -310,6 +310,9 @@ export {
   simplifyLine,
   demoBatterySoc,
 } from './energyFlow.js';
+// [fork] the battery's past in phases (history in the battery's window)
+export { batteryPhases, demoBatteryDays } from './batteryHistory.js';
+export type { BatteryPhase, BatteryPhaseKind, BatteryPhaseOptions } from './batteryHistory.js';
 export type {
   EnergyAllocation,
   EnergyPageWindow,

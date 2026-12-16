@@ -38,6 +38,22 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 87,
+    date: '2026-12-16',
+    title: { de: 'Verlauf der Batterie', en: 'Battery history' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Im Fenster „Details“ der Batterie zeigt „Verlauf“ den Ladezustand der letzten 24 Stunden oder 7 Tage und darunter, wann sie geladen, entladen und geruht hat, mit Uhrzeit und „Reserve erreicht“',
+            en: 'In the battery’s “Details” window, “History” shows the charge over the last 24 hours or 7 days and, below it, when it charged, discharged and rested, with the time and “Reserve reached”',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 86,
     date: '2026-12-03',
     title: { de: 'Assistent schlägt Änderungen vor', en: 'Assistant proposes changes' },

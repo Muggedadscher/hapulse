@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F87 — 2026-12-16
+
+**Verlauf der Batterie** · _Battery history_
+
+### Neu / Added
+
+- Im Fenster „Details“ der Batterie zeigt „Verlauf“ den Ladezustand der letzten 24 Stunden oder 7 Tage und darunter, wann sie geladen, entladen und geruht hat, mit Uhrzeit und „Reserve erreicht“  
+  _In the battery’s “Details” window, “History” shows the charge over the last 24 hours or 7 days and, below it, when it charged, discharged and rested, with the time and “Reserve reached”_
+
 ## F86 — 2026-12-03
 
 **Assistent schlägt Änderungen vor** · _Assistant proposes changes_
