@@ -18,6 +18,7 @@ struct ClimateTile: View {
         let d = ShellDevice.make(e, room: nil, ownName: session.settings.ownName(e.entityId))
         let look = ClimateLook(e, session, l)
         let zoomID = "page.\(e.entityId)"
+        let name = d.named ? d.name : RoomSections.stripRoomName(d.name, roomName)
         let stepper = e.domain == "climate" ? SetpointStepper(climate: e, session, l) : SetpointStepper(humidifier: e, session, l)
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         layout {
@@ -28,7 +29,7 @@ struct ClimateTile: View {
                         .frame(width: 36, height: 36)
                         .background(look.tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: Circle())
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(d.named ? d.name : RoomSections.stripRoomName(d.name, roomName))
+                        Text(name)
                             .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(2)
                         let state = [look.action, look.current].compactMap { $0 }.joined(separator: " · ")
                         Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
@@ -44,7 +45,10 @@ struct ClimateTile: View {
             .hpPointer(.row)
             .accessibilityElement(children: .combine)
             if let stepper {
-                stepper.accessibilityIdentifier("hp.setpoint.\(e.entityId)")
+                stepper
+                    // a room can have several thermostats
+                    .accessibilityLabel("\(name), \(l.t("cards.climate.target"))")
+                    .accessibilityIdentifier("hp.setpoint.\(e.entityId)")
             }
         }
         .padding(.horizontal, 10)
@@ -70,7 +74,7 @@ struct RoomGlanceRow: View {
                 ForEach(glances) { g in
                     let warm = g.kind == .temperature
                     let text = warm ? l.number(g.value, maxDecimals: 1, minDecimals: 1) + " " + (g.unit ?? session.temperatureUnit?.rawValue ?? "°C")
-                                    : l.number(g.value, maxDecimals: 0) + " %"
+                                    : l.number(g.value, maxDecimals: 0) + "\u{00A0}%"
                     let source = "glance.\(g.entityId)"
                     HPStatusChip(icon: warm ? "lucide.thermometer" : "lucide.droplets", text: text) { nav.showDetail(g.entityId, from: source) }
                         .accessibilityLabel(l.t(warm ? "glas.hero.temperatureAria" : "glas.hero.humidityAria", ["value": .text(text)]))

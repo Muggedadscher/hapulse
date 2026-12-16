@@ -10,7 +10,7 @@ Nur iOS 27 (Mindestversion 27.0, Entscheidung Jannick 03.12.2026; Liquid Glass, 
 | Ordner | Inhalt |
 |---|---|
 | `Packages/HAPulseKit` | Logik ohne UI (läuft auch unter Linux): Texte (`I18n`, Plural, Zahlenformat), Glas-Farben und Akzent (`RGBA`, `GlasAccent`), Symbole (`SVGPath`), Demo-Haus. `Sources/HAPulseKit/Data` und `Generated/` sind erzeugt. |
-| `Packages/HAPulseUI` | SwiftUI-Bausteine: Farben (`.glas(.card)`, `HPTone`), Schrift (`.hpText(.title)`), Glasflächen (`.hpGlass`), Symbole (`HPIcon`), Bewegung (`HPMotion`), Schatten (`.hpShadow`), Karte/Liste (`HPCard`, `HPSection`, `HPListGroup`), Chips (`HPStatusChip`, `HPChoicePill`, `HPStatusPill`), `HPSegment` (Segment von iOS), Schalter (`.hpSwitch()`), Regler (`HPTrackSlider`, `HPLightCapsule`, nur noch im Katalog), Stepper (`HPCapsuleStepper`, `HPRoundButton`), Wischaktion (`hpSwipeAction`), Kacheln (`HPDeviceTile`, `HPRoomTile`, `HPRoomCard`, Raum-Überschrift `HPRoomHead`), Detail (`HPDetailHeader`, `HPHistoryChart`, `HPOnOffBar`). Nur Darstellung, Daten kommen als einfache Werte. |
+| `Packages/HAPulseUI` | SwiftUI-Bausteine: Farben (`.glas(.card)`, `HPTone`), Schrift (`.hpText(.title)`), Glasflächen (`.hpGlass`), Symbole (`HPIcon`), Bewegung (`HPMotion`), Schatten (`.hpShadow`), Karte/Liste (`HPCard`, `HPSection`, `HPListGroup`), Chips (`HPStatusChip`, `HPChoicePill`, `HPStatusPill`), `HPSegment` (Segment von iOS), Schaltflächen (`HPActionButton` in `HPActionRow`), Umbruch (`HPFlow`), Tagesbalken (`HPDayBar`), Schalter (`.hpSwitch()`), Regler (`HPTrackSlider`, `HPLightCapsule`, nur noch im Katalog), Stepper (`HPCapsuleStepper`, `HPRoundButton`), Wischaktion (`hpSwipeAction`), Kacheln (`HPDeviceTile`, `HPRoomTile`, `HPRoomCard`, Raum-Überschrift `HPRoomHead`), Detail (`HPDetailHeader`, `HPHistoryChart`, `HPOnOffBar`). Nur Darstellung, Daten kommen als einfache Werte. |
 | `App/` | App-Ziel: `HAPulseApp`, Startoptionen für Tests, Anmeldung in `Sources/SignIn` (`AppRoot` zeigt nach der Anmeldung den Rahmen auf der Sitzung von `AppController`), Rahmen in `Sources/Shell` (TabView `sidebarAdaptable`: iPhone 4 Tabs + „Mehr“ wie im Web, iPad Seitenleiste in den Gruppen des Webs mit App-Zeichen; Avatar-Menü, Benachrichtigungen in `Frame.swift`; Detail als Inspector bzw. Sheet; Einstellungen Sprache/Verbindung/Info; `AppModel` für alle Fenster, `WindowNav` je Fenster), Katalog-Szenen in `Sources/Catalog`. |
 | `UITests/` | Bildschirmfotos je Szene × Sprache × Hell/Dunkel. |
 | `project.yml` | XcodeGen-Projekt; die `.xcodeproj` wird erzeugt, nie eingecheckt. |
@@ -40,9 +40,9 @@ cd apps/ios && xcodegen generate
 open HAPulse.xcodeproj
 ```
 
-Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testSignInForms` (Adresse tippen, fehlende Angaben, Token-Blatt), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.).
+Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testSignInForms` (Adresse tippen, fehlende Angaben, Token-Blatt), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.), `testRoomClimateAndHeatingPlan` (Sollwert, Heizplan: Rückfrage, Fenster, Zeiten speichern), `testDetailControls` (Bedienung je Geräteart, Rückfrage bei Garage und Schloss).
 
-Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tiles|detail|signin|shell|rooms|room|settings|sheet|chip|notifications|more`, `-hp-locale de`, `-hp-scheme dark`, `-hp-accent 210`.
+Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tiles|detail|signin|shell|rooms|room|settings|sheet|chip|notifications|more`, `-hp-locale de`, `-hp-scheme dark`, `-hp-accent 210`; in der Szene `room` auch `-hp-room living_room` (Bereichs-Id des Demo-Hauses) und `-hp-detail climate.living_room` (öffnet das Detail, auch in `sheet`).
 
 ## CI
 
@@ -96,6 +96,18 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     (`shortName`), in den Favoriten mit (`fullName`). Aus = Fläche `card`, Schrift `label`, nur der Kreis grau.
   - Farbe nach Geräteart: Licht gelb, Schalter und Sauger grün, Ventilator türkis, Medien blau, Klima orange. Das Web
     färbt auch Schalter gelb.
+  - Raumseite (Abgleich mit dem Web: `docs/raumseite-abgleich.md`): oben Temperatur und Luftfeuchte (`RoomGlanceRow`,
+    Tipp öffnet die Quelle), an der Überschrift „Licht“ der Knopf für alle Lichter, in „Klima“ breite Kacheln mit − +
+    (`ClimateTile`) und darunter der Heizplan (`HeatingPlanCard`). Alles andere wird im Detail bedient:
+    `DeviceControls` wählt nach Geräteart, neue Arten kommen dort dazu. Eigene Namen aus dem Web (`entityOverrides`)
+    über `HomeSession.name(of:)` bzw. `ShellDevice.make(ownName:)`.
+  - Schlösser und Garagentore nur über `lockRequests` und `doorRequests` (`Shell/GuardedActions.swift`): Entriegeln und
+    Öffnen fragen immer nach, eine Ablehnung fragt erneut. Sollwerte nur über `SetpointStepper`, Regler nur über
+    `SettledSlider` (senden erst beim Loslassen, halten den Wert bis zur Antwort, höchstens 4 s).
+  - Heizplan: Regeln in `HeatingPlans`, Schreibwege in `HeatingService.swift` (Vorlage `heatingSave.ts`, Weg durch Home
+    Assistant in `docs/HEIZPLAN.md`). Der Aufruf gelingt auch, wenn die Automation ablehnt; darum wird nachgelesen und
+    verglichen, und das Fenster bleibt sonst offen. `DemoHA` prüft Anfragen wie die Automation; die Demo-Zeitpläne
+    folgen der echten Uhr, darum liest kein UI-Test Zeiten.
   - Räume: iPhone Liste, iPad Raster aus Raumkarten. „Mehr“ in den Gruppen der Seitenleiste.
   - Fensterkopf (`HPDetailHeader`): Symbol, Name und Zustand linksbündig, rechts die Aktion des Fensters (Schalter,
     „Alle ausschalten“) und ×. Ein Gerät nennt seinen Namen und seine Prozentzahl nur einmal.

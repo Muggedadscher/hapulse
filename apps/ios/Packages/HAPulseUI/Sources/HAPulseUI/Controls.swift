@@ -245,12 +245,14 @@ public struct HPCapsuleStepper: View {
             Text(valueText(value))
                 .hpText(.headline)
                 .foregroundStyle(.glas(.label))
+                .lineLimit(1)
+                .fixedSize()
                 .frame(minWidth: 56)
                 .contentTransition(.numericText(value: value))
                 .hpAnimation(HPMotion.snappy, value: value)
             stepButton("lucide.plus", increaseLabel, enabled: value < range.upperBound) { change(step) }
         }
-        .frame(height: 40)
+        .frame(minHeight: 40)
         .background(.glas(.fill), in: Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)

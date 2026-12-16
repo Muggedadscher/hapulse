@@ -177,7 +177,7 @@ extension SetpointStepper {
         guard let value = sp.value, sp.min < sp.max, e.state == "on" else { return nil }
         self.init(reported: value, range: sp.min...sp.max, label: l.t("cards.climate.target"),
                   lower: l.t("cards.humidifier.decreaseAria"), raise: l.t("cards.humidifier.increaseAria"),
-                  text: { l.number($0) + " %" }, next: { sp.stepped(from: $0, up: $1) }) {
+                  text: { l.number($0) + "\u{00A0}%" }, next: { sp.stepped(from: $0, up: $1) }) {
             try await session.call("humidifier", "set_humidity", data: ["humidity": .number($0)], target: ["entity_id": .string(e.entityId)])
         }
     }
@@ -204,7 +204,7 @@ struct ClimateLook {
             current = e.attributes["current_temperature"]?.number.map { l.number($0, maxDecimals: 1, minDecimals: 1) + " " + (session.temperatureUnit?.rawValue ?? "°") }
             tone = switch ClimateTone(climate: e) { case .heat: .orange; case .cool: .blue; default: nil }
         } else {
-            current = e.attributes["current_humidity"]?.number.map { l.number($0) + " %" }
+            current = e.attributes["current_humidity"]?.number.map { l.number($0) + "\u{00A0}%" }
             tone = HumidifierTone(e) == .active ? .blue : nil
         }
     }
@@ -214,13 +214,17 @@ struct ClimateLook {
 private struct ControlRow<Trailing: View>: View {
     let title: String
     @ViewBuilder let trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             Text(title).hpText(.body).foregroundStyle(.glas(.label))
-            Spacer(minLength: 8)
+            if !stacked { Spacer(minLength: 8) }
             trailing
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .frame(minHeight: 48)
     }
 }
@@ -324,7 +328,7 @@ private struct LightControls: View {
             if device.dimmable {
                 SettledSlider(title: l.t("cards.light.brightness"), reported: device.level ?? 0, range: 0...100,
                               tint: HPTone.yellow.fill, id: "hp.detail.brightness",
-                              text: { l.number($0, maxDecimals: 0) + " %" }) { session.setLevel(entity.entityId, $0) }
+                              text: { l.number($0, maxDecimals: 0) + "\u{00A0}%" }) { session.setLevel(entity.entityId, $0) }
             }
             // colours only while it is on, as in the web: setting them would switch it on
             if device.isOn, let range = look.kelvin {
@@ -413,7 +417,7 @@ private struct MediaControls: View {
             }
             if let volume = a["volume_level"]?.number {
                 SettledSlider(title: l.t("cards.media.volumeAria"), reported: (volume * 100).rounded(), range: 0...100, tint: HPTone.blue.fill,
-                              id: "hp.detail.volume", text: { l.number($0, maxDecimals: 0) + " %" }) {
+                              id: "hp.detail.volume", text: { l.number($0, maxDecimals: 0) + "\u{00A0}%" }) {
                     session.send("media_player", "volume_set", data: ["volume_level": .number($0 / 100)],
                                  target: ["entity_id": .string(entity.entityId)])
                 }
@@ -439,7 +443,7 @@ private struct VacuumControls: View {
                 if let battery = entity.attributes["battery_level"]?.number {
                     HStack(spacing: 4) {
                         HPIcon("lucide.battery", size: 16, strokeWidth: 1.75)
-                        Text(l.number(battery, maxDecimals: 0) + " %").hpText(.subhead)
+                        Text(l.number(battery, maxDecimals: 0) + "\u{00A0}%").hpText(.subhead)
                     }
                     .foregroundStyle(.glas(.label2))
                     .accessibilityElement(children: .combine)

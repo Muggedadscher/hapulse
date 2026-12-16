@@ -4,7 +4,7 @@ Stand: Nachhol-Schritt 4, Web-Stand `main` 837ad2f. Quelle im Web: `apps/dashboa
 `components/home/HeroRoomCard.tsx`, `components/cards/*`, `components/heating/*`.
 Grundsatz: Funktionen wie im Web, Form nach iOS. Kacheln zeigen Name und Zustand, bedient wird im Detail.
 
-| Funktion im Web | Stand App | Schritt 4 |
+| Funktion im Web | App vor Schritt 4 | Seit Schritt 4 |
 |---|---|---|
 | Abschnitte, Reihenfolge, ausgeblendete Geräte, Garage getrennt | vorhanden | – |
 | Temperatur und Luftfeuchte des Raums, Tipp öffnet die Quelle | fehlt | Zeile unter dem Titel |
@@ -13,7 +13,7 @@ Grundsatz: Funktionen wie im Web, Form nach iOS. Kacheln zeigen Name und Zustand
 | Wiedergabe/Pause | fehlt | im Detail |
 | Bedienung je Gerät (Klima, Luftfeuchte, Rollladen, Garage, Schloss, Medien, Sauger, Lichtfarbe) | nur Schalter und Helligkeit | im Detail |
 | Heizplan: Karte, Schalter mit Rückfrage, Komfort/Eco, Zeiten | fehlt | Karte und Fenster |
-| Heizplan: Zeiten ändern | fehlt | zuletzt |
+| Heizplan: Zeiten ändern | fehlt | eigene Seite im Fenster, Uhrzeitfelder von iOS statt Ring |
 | Eigene Namen (`entityOverrides`) | fehlt | ja |
 | Nicht erreichbare Geräte gedämpft | fehlt | ja |
 | Wörter und Farben der Kontakte und Melder (offen, nass, erkannt …) | Wort von Home Assistant | Farbe nach Geräteklasse |

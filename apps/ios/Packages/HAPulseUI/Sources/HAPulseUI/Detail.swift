@@ -118,6 +118,7 @@ public struct HPDetailValue: View {
                 Text(when).hpText(.footnote).foregroundStyle(.glas(.label2))
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }

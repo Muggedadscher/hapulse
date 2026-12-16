@@ -40,12 +40,13 @@ public struct HeatingText: Sendable {
     /// "14 Std. 30 Min."; a part that is zero is left out, except the minutes of a period under an hour.
     public func duration(_ p: TimePeriod) -> String {
         let total = TimePeriods.length(p)
-        func part(_ v: Int, _ unit: UnitDuration) -> String {
-            Measurement(value: Double(v), unit: unit).formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(locale))
+        // `Duration`, not `Measurement`: its format style exists in the Linux Foundation too (CI)
+        func part(_ minutes: Int, _ unit: Duration.UnitsFormatStyle.Unit) -> String {
+            Duration.seconds(minutes * 60).formatted(.units(allowed: [unit], width: .abbreviated).locale(locale))
         }
         let (h, m) = (total / 60, total % 60)
         if h == 0 { return part(m, .minutes) }
-        return m == 0 ? part(h, .hours) : "\(part(h, .hours)) \(part(m, .minutes))"
+        return m == 0 ? part(h * 60, .hours) : "\(part(h * 60, .hours)) \(part(m, .minutes))"
     }
 
     public enum Width: Sendable { case long, short, narrow }
