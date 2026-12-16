@@ -102,8 +102,16 @@ struct ShellRoot: View {
         let rooms = Rooms.ordered(session.rooms, roomOrder: session.settings.strings("roomOrder"),
                                   hiddenRooms: session.settings.strings("hiddenRooms"),
                                   locale: Locale(identifier: model.localizer.locale.rawValue))
-        if let room = rooms.first(where: { r in (r.domains["light"] ?? []).contains { session.entities[$0]?.state == "on" } }) ?? rooms.first {
+        if let room = rooms.first(where: { $0.id == LaunchOptions.current.room })
+            ?? rooms.first(where: { r in (r.domains["light"] ?? []).contains { session.entities[$0]?.state == "on" } }) ?? rooms.first {
             nav.openRoom(room.id)
+            if let id = LaunchOptions.current.detail {
+                // the change of page closes an open detail (`AppShell`): open it once the page is there
+                Task {
+                    try? await Task.sleep(for: .seconds(1))
+                    nav.showDetail(id)
+                }
+            }
         }
     }
 
@@ -115,7 +123,7 @@ struct ShellRoot: View {
             nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
             pushSceneRoom()
         case "settings": nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)
-        case "sheet": nav.detailID = ShellDevice.list(session).first { $0.isOn }?.id
+        case "sheet": nav.detailID = LaunchOptions.current.detail ?? ShellDevice.list(session).first { $0.isOn }?.id
         case "chip": nav.chipWindow = .lights
         case "notifications": nav.notificationsOpen = true
         case "more": if sizeClass == .compact, !session.nav.more.isEmpty { nav.selection = moreTabID }

@@ -269,16 +269,7 @@ private struct DoorsWindowBody: View {
 private struct LocksWindowBody: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    /// The last request; kept while the alert closes, so its title and buttons stay.
-    @State private var pending: LockRequest?
-    @State private var asking = false
-    @State private var code = ""
-
-    struct LockRequest: Identifiable {
-        let service: Locks.Service
-        let entity: HAEntity
-        var id: String { entity.entityId + service.rawValue }
-    }
+    @State private var request: LockRequest?
 
     var body: some View {
         let l = model.localizer
@@ -296,29 +287,14 @@ private struct LocksWindowBody: View {
                 }
             }
         }
-        .alert(pending.map { l.t($0.service == .unlock ? "security.locks.unlock" : "security.locks.lock") } ?? "",
-               isPresented: $asking, presenting: pending) { request in
-            if Locks.needsCode(request.entity) {
-                SecureField(l.t("security.locks.codePlaceholder"), text: $code)
-                    .keyboardType(Locks.codeIsNumeric(request.entity) ? .numberPad : .default)
-            }
-            Button(l.t("security.locks.cancel"), role: .cancel) {}
-            Button(l.t(request.service == .unlock ? "security.locks.unlock" : "security.locks.lock"),
-                   role: request.service == .unlock ? .destructive : nil) {
-                run(request.service, request.entity, code: code)
-            }
-            .disabled(Locks.needsCode(request.entity) && code.isEmpty)
-        } message: { request in
-            Text(l.t(request.service == .unlock ? "security.locks.confirmUnlockOne" : "security.locks.confirmLockOne",
-                     ["name": .text(request.entity.friendlyName ?? request.entity.entityId)]))
-        }
+        .lockRequests($request)
     }
 
     private func row(_ e: HAEntity, _ l: Localizer) -> some View {
         let locked = e.state == "locked"
         let busy = Locks.busy(e.state)
         let service: Locks.Service = locked ? .unlock : .lock
-        let name = e.friendlyName ?? e.entityId
+        let name = session.name(of: e)
         let room = ChipWindows.roomName(e.entityId, rooms: session.rooms)
         let state = EntityDisplay.label(l, session.stateTranslations, domain: "lock", state: e.state)
         let tone: HPTone = locked ? .green : .red
@@ -339,7 +315,7 @@ private struct LocksWindowBody: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             Button {
-                request(service, e)
+                request = LockRequest(service: service, entity: e)
             } label: {
                 Text(l.t(locked ? "security.locks.unlock" : "security.locks.lock")).hpText(.subhead, weight: .semibold)
                     .foregroundStyle(.glas(.label))
@@ -356,44 +332,10 @@ private struct LocksWindowBody: View {
         .padding(.leading, 14)
         .padding(.trailing, 12)
         .chipSwipe(l.t("security.locks.lock"), tone: .ok, enabled: !locked && !busy) {
-            request(.lock, e)
+            request = LockRequest(service: .lock, entity: e)
         }
         .hpMenuRow()
         .entityMenu(e.entityId)
-    }
-
-    private func request(_ service: Locks.Service, _ e: HAEntity) {
-        if Locks.needsDialog(service, [e]) {
-            ask(LockRequest(service: service, entity: e))
-        } else {
-            run(service, e, code: "")
-        }
-    }
-
-    private func ask(_ request: LockRequest) {
-        code = ""
-        pending = request
-        asking = true
-    }
-
-    /// Sends the call; refused (wrong code, Home Assistant error) → the question again with an empty field.
-    private func run(_ service: Locks.Service, _ e: HAEntity, code: String) {
-        let session = session
-        let data: [String: JSONValue]? = Locks.needsCode(e) ? ["code": .string(code)] : nil
-        let again = Locks.needsDialog(service, [e]) ? LockRequest(service: service, entity: e) : nil
-        Task { @MainActor in
-            // a refusal shows its notice (`HomeSession.call`)
-            do {
-                try await session.call("lock", service.rawValue, data: data, target: ["entity_id": .string(e.entityId)])
-                session.feel(.success)
-            } catch {
-                // a quick refusal can land while the alert still closes; wait for that first
-                if let again {
-                    try? await Task.sleep(for: .milliseconds(400))
-                    ask(again)
-                }
-            }
-        }
     }
 }
 
@@ -401,14 +343,11 @@ private struct LocksWindowBody: View {
 /// door's status icon (closed green, open or moving red, unreachable amber), name, room, the state in its colour on
 /// the right, then a row of buttons: Stop (only while it moves and when it can), Close, Open. Closing runs at once,
 /// opening always asks; only a door that can act right now gets the call. A door that can close swipes to "Close". A
-/// refused opening asks again (the web keeps its dialog open); a refused close or stop is only logged (the web shows
-/// a toast; the app has no error banner yet).
+/// refused opening asks again (the web keeps its dialog open); every refusal shows its notice (`doorRequests`).
 private struct GarageWindowBody: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    /// The door to open; kept while the alert closes.
-    @State private var pending: HAEntity?
-    @State private var asking = false
+    @State private var request: DoorRequest?
 
     var body: some View {
         let l = model.localizer
@@ -426,12 +365,7 @@ private struct GarageWindowBody: View {
                 }
             }
         }
-        .alert(l.t("garage.open"), isPresented: $asking, presenting: pending) { door in
-            Button(l.t("garage.cancel"), role: .cancel) {}
-            Button(l.t("garage.open"), role: .destructive) { send(door, "open_cover", askAgain: true) }
-        } message: { door in
-            Text(l.t("garage.confirmOpenOne", ["name": .text(door.friendlyName ?? door.entityId)]))
-        }
+        .doorRequests($request)
     }
 
     private func row(_ e: HAEntity, _ l: Localizer) -> some View {
@@ -441,7 +375,7 @@ private struct GarageWindowBody: View {
         case .unavailable: (AnyShapeStyle(.glas(.warnSoft)), AnyShapeStyle(.glas(.warnInk)))
         case .open, .moving: (AnyShapeStyle(.glas(.redSoft)), AnyShapeStyle(.glas(.redInk)))
         }
-        let name = e.friendlyName ?? e.entityId
+        let name = session.name(of: e)
         let room = ChipWindows.roomName(e.entityId, rooms: session.rooms)
         let state = EntityDisplay.label(l, session.stateTranslations, domain: "cover", state: e.state,
                                         deviceClass: e.attributes["device_class"]?.string)
@@ -462,61 +396,16 @@ private struct GarageWindowBody: View {
                 Text(state).hpText(.subhead, weight: .semibold).foregroundStyle(ink)
             }
             .accessibilityElement(children: .combine)
-            HStack(spacing: 8) {
-                if Garage.canStop(e) {
-                    button("lucide.square", l.t("garage.stop"), name, enabled: true, iconSize: 13) { send(e, "stop_cover") }
-                }
-                button("lucide.arrow-down", l.t("garage.close"), name, enabled: Garage.canAct(e, .close)) {
-                    send(e, "close_cover")
-                }
-                button("lucide.arrow-up", l.t("garage.open"), name, enabled: Garage.canAct(e, .open)) {
-                    pending = e
-                    asking = true
-                }
-            }
+            DoorButtons(door: e, request: $request)
         }
         .padding(.vertical, 12)
         .padding(.leading, 14)
         .padding(.trailing, 12)
         .chipSwipe(l.t("garage.close"), tone: .ok, enabled: Garage.canAct(e, .close)) {
-            send(e, "close_cover")
+            request = DoorRequest(action: .close, entity: e)
         }
         .hpMenuRow()
         .entityMenu(e.entityId)
-    }
-
-    private func button(_ icon: String, _ title: String, _ name: String, enabled: Bool, iconSize: CGFloat = 15,
-                        action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                HPIcon(icon, size: iconSize, strokeWidth: 1.75)
-                Text(title).hpText(.subhead, weight: .semibold)
-            }
-            .foregroundStyle(.glas(.label))
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(.glas(.fill), in: Capsule())
-        }
-        .buttonStyle(HPPressButtonStyle())
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.4)
-        .accessibilityLabel(Text(verbatim: "\(title): \(name)"))
-    }
-
-    /// Sends a cover service to one door; a refused opening asks again once the alert has closed.
-    private func send(_ e: HAEntity, _ service: String, askAgain: Bool = false) {
-        let session = session
-        Task { @MainActor in
-            do {
-                try await session.call("cover", service, target: ["entity_id": .string(e.entityId)])
-                session.feel(.success)
-            } catch {
-                if askAgain {
-                    try? await Task.sleep(for: .milliseconds(400))
-                    pending = e
-                    asking = true
-                }
-            }
-        }
     }
 }
 

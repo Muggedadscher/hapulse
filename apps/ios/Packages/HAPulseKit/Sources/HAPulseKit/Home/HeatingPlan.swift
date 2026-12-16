@@ -168,7 +168,7 @@ public enum HeatingPlans {
     // MARK: editing
 
     /// What the times page edits: the chosen days and the periods they get.
-    public struct Draft: Equatable, Sendable {
+    public struct Draft: Equatable, Hashable, Sendable {
         public var days: [HeatingWeekday]
         public var blocks: [TimePeriod]
         public init(days: [HeatingWeekday], blocks: [TimePeriod]) {

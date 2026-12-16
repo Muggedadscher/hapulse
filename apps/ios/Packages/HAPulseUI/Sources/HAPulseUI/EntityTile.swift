@@ -117,10 +117,13 @@ public struct HPRoomTile: View {
     let name: String
     let state: String
     let chip: HPChipTone
+    let dimmed: Bool
     let action: () -> Void
 
-    public init(icon: String, name: String, state: String, chip: HPChipTone = .neutral, action: @escaping () -> Void) {
+    /// - Parameter dimmed: Home Assistant does not reach the device
+    public init(icon: String, name: String, state: String, chip: HPChipTone = .neutral, dimmed: Bool = false, action: @escaping () -> Void) {
         self.icon = icon
+        self.dimmed = dimmed
         self.name = name
         self.state = state
         self.chip = chip
@@ -152,6 +155,8 @@ public struct HPRoomTile: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            // symbol and name step back, the words that say why stay readable on the undimmed surface
+            .opacity(dimmed ? 0.6 : 1)
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: tileMinHeight, alignment: .leading)

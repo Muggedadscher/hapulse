@@ -155,9 +155,10 @@ struct RoomsPage: View {
 /// The zoom id of a room's card, row or heading.
 func zoomRoom(_ id: String) -> String { "room-page.\(id)" }
 
-/// One room: its sections in the web's order (`roomSections`: the user's order, hidden entities left out), each a
-/// title and its tiles. A tile switches what can be switched, runs a scene or button, else opens the detail; a long
-/// press shows the context menu.
+/// One room: its temperature and humidity, then its sections in the web's order (`roomSections`: the user's order,
+/// hidden entities left out), each a title and its tiles. A tile switches what can be switched, runs a scene or button,
+/// else opens the detail; a long press shows the context menu. "Light" switches all its lights; "climate" has the
+/// thermostats with their target and the room's heating plan.
 struct RoomPage: View {
     let roomId: String
     @Environment(AppModel.self) private var model
@@ -184,22 +185,36 @@ struct RoomPage: View {
     var body: some View {
         let l = model.localizer
         let room = session.rooms.first { $0.id == roomId }
+        let plan = session.heatingPlans[roomId].flatMap { session.entities[$0.automation] == nil ? nil : $0 }
         PageScroll {
             if let room {
-                let sections = Rooms.sections(room, entities: session.entities, settings: session.settings).sections
+                let sections = Rooms.sections(room, entities: session.entities, settings: session.settings, heatingPlan: plan != nil).sections
+                    .filter { Self.titleKey($0.key) != nil }
                 VStack(alignment: .leading, spacing: 20) {
+                    RoomGlanceRow(room: room)
+                    if sections.isEmpty {
+                        ContentUnavailableView(Self.sentence(l.t("room.empty.title"), l), systemImage: "square.dashed")
+                    }
                     ForEach(sections, id: \.key) { section in
                         if let key = Self.titleKey(section.key) {
                             VStack(alignment: .leading, spacing: 6) {
-                                HPCardHead(l.t(key))
-                                if section.key == .scene {
+                                head(section, l.t(key), l)
+                                if section.key == .climate {
+                                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10)], alignment: .leading, spacing: 10) {
+                                        ForEach(section.ids, id: \.self) { id in
+                                            if let e = session.entities[id] { ClimateTile(entity: e, roomName: room.name) }
+                                        }
+                                    }
+                                    if let plan { HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading).padding(.top, section.ids.isEmpty ? 0 : 4) }
+                                } else if section.key == .scene {
                                     // scene tiles like the overview's, name only (web room page)
                                     let scenes = section.ids.compactMap { session.entities[$0] }
                                     // the same columns as the devices below
                                     HPTileGrid {
                                         ForEach(Array(scenes.enumerated()), id: \.element.entityId) { i, scene in
                                             SceneTileCell(scene: scene, index: i,
-                                                          name: RoomSections.stripRoomName(scene.friendlyName ?? scene.entityId, room.name)
+                                                          name: session.settings.ownName(scene.entityId)
+                                                              ?? RoomSections.stripRoomName(scene.friendlyName ?? scene.entityId, room.name)
                                                               .replacingOccurrences(of: "_", with: " "),
                                                           showsSubtitle: false)
                                         }
@@ -219,6 +234,12 @@ struct RoomPage: View {
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.scene.room")
+            } else if session.registries != nil {
+                // the room was removed or renamed in Home Assistant; back is in the bar
+                ContentUnavailableView(Self.sentence(l.t("room.notFound.title"), l), systemImage: "door.left.hand.closed")
+                    .accessibilityIdentifier("hp.room.missing")
+            } else {
+                LoadingCard()
             }
         }
         // no pull to refresh here: pulling a zoomed page down is iOS's way back, a quick pull closed the room instead
@@ -226,6 +247,21 @@ struct RoomPage: View {
         .environment(\.hpRoomOnPage, roomId)
         .pageTitle(room?.name ?? "", pushed: true)
         .hpPageToolbar()
+    }
+
+    /// The web writes these two texts in small letters (its classic look); here they start a line.
+    private static func sentence(_ text: String, _ l: Localizer) -> String {
+        text.prefix(1).uppercased(with: Locale(identifier: l.locale.rawValue)) + text.dropFirst()
+    }
+
+    /// A section's title; "Light" switches all its lights (web: the light pill of the room's card): off while one is on,
+    /// else on.
+    private func head(_ section: RoomSection, _ title: String, _ l: Localizer) -> some View {
+        let reachable = section.key == .light ? section.ids.filter { id in session.entities[id].map { $0.state == "on" || $0.state == "off" } == true } : []
+        let on = reachable.filter { session.entities[$0]?.state == "on" }
+        return HPCardHead(title, link: reachable.isEmpty ? nil : l.t(on.isEmpty ? "home.hero.lightsOnAria" : "home.hero.lightsOffAria"), chevron: false) {
+            session.run(on.isEmpty ? reachable : on, "light", on.isEmpty ? "turn_on" : "turn_off", feel: .success)
+        }
     }
 }
 
@@ -240,13 +276,13 @@ struct EntityRoomTile: View {
     var body: some View {
         let l = model.localizer
         let e = entity
-        let d = ShellDevice.make(e, room: nil)
+        let d = ShellDevice.make(e, room: nil, ownName: session.settings.ownName(e.entityId))
         // a scene or button tile shows only its name (its state is the time it last ran), like the web's scene tile
         let runs = ShellDevice.runnable.contains(d.domain)
-        let stripped = RoomSections.stripRoomName(d.name, roomName)
+        let stripped = d.named ? d.name : RoomSections.stripRoomName(d.name, roomName)
         let name = d.domain == "scene" ? stripped.replacingOccurrences(of: "_", with: " ") : stripped
         let zoomID = "page.\(e.entityId)"
-        HPRoomTile(icon: d.icon, name: name, state: runs ? "" : d.stateText(l, session), chip: chip(d)) {
+        HPRoomTile(icon: d.icon, name: name, state: runs ? "" : d.stateText(l, session), chip: chip(d), dimmed: e.state == "unavailable") {
             act(d)
         }
         .hpZoomSource(zoomID)
@@ -254,7 +290,13 @@ struct EntityRoomTile: View {
     }
 
     private func chip(_ d: ShellDevice) -> HPChipTone {
-        if d.domain == "binary_sensor" { return d.state == "on" ? .warn : .neutral }
+        switch SensorTone(entity) {
+        case .danger: return .soft(.red)
+        case .positive: return .soft(.green)
+        case .info: return .warn
+        case .accent: return .soft(.blue)
+        case nil: break
+        }
         return d.isOn ? .lit(d.tone) : .neutral
     }
 

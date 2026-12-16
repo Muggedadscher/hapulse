@@ -21,6 +21,17 @@
     "component.camera.entity_component._.state.idle": "Idle",
     "component.person.entity_component._.state.home": "Home",
     "component.person.entity_component._.state.not_home": "Away",
-    "component.weather.entity_component._.state.sunny": "Sunny"
+    "component.weather.entity_component._.state.sunny": "Sunny",
+    "component.climate.entity_component._.state.cool": "Cool",
+    "component.climate.entity_component._.state.auto": "Auto",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.heating": "Heating",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.cooling": "Cooling",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.idle": "Idle",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.off": "Off",
+    "component.humidifier.entity_component._.state.on": "On",
+    "component.humidifier.entity_component._.state.off": "Off",
+    "component.humidifier.entity_component._.state_attributes.action.state.drying": "Drying",
+    "component.humidifier.entity_component._.state_attributes.action.state.idle": "Idle",
+    "component.humidifier.entity_component._.state_attributes.action.state.off": "Off"
   }
 }
