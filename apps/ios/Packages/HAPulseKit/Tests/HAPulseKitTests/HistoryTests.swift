@@ -122,23 +122,23 @@ struct HistoryStoreTests {
         let id = "light.living_room_ceiling"
         await store.load(s, id, .day)
         let l = try #require(store.loaded)
-        #expect(!store.loading && !l.failed && !l.numeric && l.points.last?.state == "on" && l.entries.first?.state == "on")
-        let before = l.entries.count
+        #expect(!store.loading && !l.failed && !l.numeric && l.points.last?.state == "on" && l.entries?.first?.state == "on")
+        let before = try #require(l.entries).count
         #expect(before > 3)
 
         // switched while it is open: there at once, and again after a new reading
         s.send("light", "turn_off", target: ["entity_id": .string(id)])
         try await eventuallyMain("off") { s.entities[id]?.state == "off" }
         store.follow(try #require(s.entities[id]))
-        #expect(store.loaded?.entries.first?.state == "off" && store.loaded?.entries.count == before + 1)
+        #expect(store.loaded?.entries?.first?.state == "off" && store.loaded?.entries?.count == before + 1)
         store.follow(try #require(s.entities[id]))
-        #expect(store.loaded?.entries.count == before + 1)
+        #expect(store.loaded?.entries?.count == before + 1)
         await store.load(s, id, .week)
-        #expect(store.loaded?.range == .week && store.loaded?.points.last?.state == "off" && store.loaded?.entries.first?.state == "off")
+        #expect(store.loaded?.range == .week && store.loaded?.points.last?.state == "off" && store.loaded?.entries?.first?.state == "off")
 
         // measured values: a chart, no activity
         await store.load(s, "sensor.living_room_temperature", .day)
-        #expect(store.loaded?.numeric == true && store.loaded?.entries.isEmpty == true)
+        #expect(store.loaded?.numeric == true && store.loaded?.entries?.isEmpty == true)
         await s.stop()
     }
 
@@ -146,7 +146,7 @@ struct HistoryStoreTests {
         let s = try await demo(), store = EntityHistoryStore()
         await s.stop()
         await store.load(s, "light.living_room_ceiling", .day)
-        #expect(store.loaded?.failed == true && store.loading == false)
+        #expect(store.loaded?.failed == true && store.loaded?.entries == nil && store.loading == false)
     }
 
     @Test func theLastRequestWins() async throws {

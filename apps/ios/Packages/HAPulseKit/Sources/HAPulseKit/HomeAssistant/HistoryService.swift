@@ -33,13 +33,14 @@ public final class EntityHistoryStore {
         /// When it was read; what happened since is added by `follow`.
         public var end: Date
         public var points: [HistoryPoint]
-        public var entries: [LogbookEntry]
-        /// Home Assistant did not answer: nothing is known, which is not the same as "no changes".
+        /// nil when the logbook did not answer (it can fail alone).
+        public var entries: [LogbookEntry]?
+        /// Home Assistant did not answer: nothing is known, which is not the same as "no history".
         public let failed: Bool
         /// Measured values (a chart) instead of states (a bar).
         public fileprivate(set) var numeric: Bool
 
-        public init(id: String, range: HistoryRange, end: Date, points: [HistoryPoint], entries: [LogbookEntry], failed: Bool = false) {
+        public init(id: String, range: HistoryRange, end: Date, points: [HistoryPoint], entries: [LogbookEntry]?, failed: Bool = false) {
             self.id = id
             self.range = range
             self.end = end
@@ -76,7 +77,7 @@ public final class EntityHistoryStore {
         guard mine == generation else { return }
         loading = false
         guard !Task.isCancelled else { return }
-        loaded = Loaded(id: id, range: range, end: end, points: points ?? [], entries: entries ?? [], failed: points == nil && entries == nil)
+        loaded = Loaded(id: id, range: range, end: end, points: points ?? [], entries: entries, failed: points == nil)
         if let e = session.entities[id] { follow(e) }
     }
 
@@ -88,8 +89,8 @@ public final class EntityHistoryStore {
         guard at > l.points.last?.start ?? l.start, at >= l.start else { return }
         l.points.append(HistoryPoint(state: e.state, start: at))
         // measured values are no activity (Home Assistant's logbook leaves them out too)
-        if EntityHistory.number(e.state) == nil, at > l.entries.first?.when ?? .distantPast, l.entries.first?.state != e.state {
-            l.entries.insert(LogbookEntry(when: at, state: e.state), at: 0)
+        if EntityHistory.number(e.state) == nil, let last = l.entries, at > last.first?.when ?? .distantPast, last.first?.state != e.state {
+            l.entries = [LogbookEntry(when: at, state: e.state)] + last
         }
         l.end = max(l.end, at)
         l.numeric = EntityHistory.isNumeric(l.points)

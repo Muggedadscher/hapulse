@@ -44,10 +44,10 @@ struct DeviceHistory: View {
                 }
             }
             // measured values have no activity in Home Assistant
-            if let loaded, !loaded.failed, !loaded.numeric {
+            if let loaded, !loaded.numeric, let entries = loaded.entries {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(l.t("entityDetail.activity")).hpText(.title3).foregroundStyle(.glas(.label)).accessibilityAddTraits(.isHeader)
-                    ActivityList(entries: loaded.entries, device: device, deviceClass: entity.attributes["device_class"]?.string)
+                    ActivityList(entries: entries, device: device, deviceClass: entity.attributes["device_class"]?.string)
                 }
             }
         }
