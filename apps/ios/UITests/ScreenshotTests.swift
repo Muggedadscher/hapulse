@@ -436,7 +436,10 @@ final class ScreenshotTests: XCTestCase {
         reveal(workdays, app)
         workdays.tap()
         let clear = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Zeiten für' AND label ENDSWITH 'löschen'")).firstMatch
-        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        if !clear.waitForExistence(timeout: 5) {
+            try save(app, "failed-heating-times-open") // seen once on the iPad, not again in 52 tries: what did it show?
+            XCTFail("the tap on the weekdays opened nothing")
+        }
         reveal(clear, app)
         clear.tap()
         app.buttons["hp.heating.times.save"].firstMatch.tap()
