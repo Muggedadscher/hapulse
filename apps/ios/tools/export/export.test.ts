@@ -667,6 +667,148 @@ describe('iOS export', () => {
     writeJson(join(FIX, 'security.json'), { now: FIXED_NOW, garages, sets, homes, scenes: scenesCases });
   });
 
+  it('golden: heating plan, setpoints and room climate', async () => {
+    const climate = await import('../../../dashboard/src/components/home/climateLogic');
+    const heatingSave = await import('../../../dashboard/src/components/heating/heatingSave');
+    let seed = 11;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const times = ['00:00', '05:30', '06:00', '08:30', '12:00', '16:30', '22:00', '23:55', '24:00'];
+    type Week = ReturnType<typeof core.emptyHeatingWeek>;
+    const randomBlocks = () => {
+      // sorted cut points make valid days; touching periods happen too
+      const cuts = [...new Set(Array.from({ length: r(6) }, () => pick(times)))].sort();
+      const blocks = [];
+      for (let i = 0; i + 1 < cuts.length; i += r(3) === 0 ? 1 : 2) blocks.push({ from: cuts[i]!, to: cuts[i + 1]! });
+      return blocks;
+    };
+    const randomWeek = (): Week => {
+      const week = core.emptyHeatingWeek();
+      const a = randomBlocks();
+      for (const d of core.HEATING_WEEKDAYS) week[d] = r(3) === 0 ? randomBlocks() : a.map((b) => ({ ...b }));
+      return week;
+    };
+    const full = [{ from: '00:00', to: '24:00' }];
+    const always = Object.fromEntries(core.HEATING_WEEKDAYS.map((d) => [d, full])) as Week;
+    const weeks = [core.emptyHeatingWeek(), always, { ...always, sunday: [] }, ...Array.from({ length: 60 }, randomWeek)];
+
+    // the status line at many instants (the generator runs in UTC)
+    const status = [];
+    for (let i = 0; i < 600; i++) {
+      const now = new Date(Date.parse(FIXED_NOW) + r(7 * 24 * 60) * 60_000 + r(60) * 1000);
+      const input = {
+        automationOn: r(12) > 0, scheduleOn: pick([true, false, null]), windowOpen: r(12) === 0,
+        week: r(6) === 0 ? null : pick(weeks),
+        nextEvent: pick([null, 'kaputt', new Date(now.getTime() + r(3 * 24 * 60) * 60_000).toISOString(), '2026-06-17T00:00:00+00:00', '2026-06-01T00:00:00+00:00']),
+      };
+      status.push({ ...input, now: now.toISOString(), result: core.heatingPlanStatus({ ...input, now }) });
+    }
+
+    const raw = (from: unknown, to: unknown) => ({ 'schedule.x': { monday: [{ from, to }] } });
+    const responses: unknown[] = [
+      null, 'x', {}, { 'schedule.x': null }, { 'schedule.y': {} }, { 'schedule.x': {} }, { 'schedule.x': { monday: 'x' } }, { 'schedule.x': { monday: [null] } },
+      { 'schedule.x': { monday: [{ from: '16:30:00', to: '22:00:00', data: {} }, { from: '06:00:00', to: '08:30:00' }], sunday: [] } },
+      raw('06:00:00', '23:59:59.999999'), raw('00:00', '24:00:00'), raw('24:00', '24:00'), raw('6:5', '7:00'), raw('6:05', '7:00'), raw('06:00:10', '06:00:50'),
+      raw(' 06:00 ', '07:00'), raw('25:00', '26:00'), raw('06:60', '07:00'), raw('06:00', null), raw('06:00:61', '07:00'), raw('08:00', '07:00'), raw('', ''),
+    ];
+    const blockLists = [
+      [], [{ from: '06:00', to: '08:00' }, { from: '08:00', to: '24:00' }], [{ from: '08:00', to: '10:00' }, { from: '06:00', to: '08:01' }],
+      [{ from: '06:00', to: '06:00' }], [{ from: '24:00', to: '24:00' }], [{ from: '6:00', to: '08:00' }], [{ from: '06:00', to: '24:01' }], [{ from: '06:00', to: '24:00' }],
+      Array.from({ length: 10 }, (_, i) => ({ from: core.periodTimeOf(i * 60), to: core.periodTimeOf(i * 60 + 30) })),
+      Array.from({ length: 11 }, (_, i) => ({ from: core.periodTimeOf(i * 60), to: core.periodTimeOf(i * 60 + 30) })),
+      [{ from: '06:00', to: '06:03' }, { from: '06:05', to: '07:00' }], [{ from: '00:05', to: '23:55' }], full,
+      ...weeks.map((w) => w.monday),
+    ];
+    const edits = [];
+    for (const blocks of blockLists.filter((b) => core.validHeatingBlocks(b))) {
+      const sorted = core.sortHeatingBlocks(blocks);
+      const moves = sorted.flatMap((_, index) => (['from', 'to'] as const).flatMap((edge) =>
+        [0, 3, 361, 602.5, 1439, 1440].map((minutes) => ({ index, edge, minutes, range: core.periodEdgeRange(sorted, index, edge), result: core.movePeriodEdge(sorted, index, edge, minutes) }))));
+      edits.push({ blocks: sorted, moves, added: core.addHeatingBlock(sorted), lengths: sorted.map(core.periodLength) });
+    }
+    const plansReg = {
+      areas: [], devices: [{ id: 'd1', area_id: 'bad', name: 'x' }],
+      entities: [
+        ['automation.b', 'kueche', ['heizplan']], ['automation.a', 'kueche', ['heizplan']], ['schedule.k', 'kueche', ['heizplan']],
+        ['input_number.k_komfort', 'kueche', ['heizplan']], ['input_number.k_eco', 'kueche', ['heizplan']], ['climate.k2', 'kueche', []], ['climate.k1', 'kueche', []],
+        ['automation.heizplan_speichern', 'flur', ['heizplan']], ['automation.ohne', 'flur', []], ['input_number.bad_comfort', null, ['heizplan']],
+        ['automation.aus', 'bad', ['heizplan']], ['automation.lose', null, ['heizplan']], ['schedule.nur', 'buero', ['heizplan']],
+      ].map(([entity_id, area_id, labels]) => ({
+        entity_id, area_id, labels, device_id: entity_id === 'input_number.bad_comfort' ? 'd1' : null, entity_category: null, hidden_by: entity_id === 'schedule.k' ? 'user' : null,
+        disabled_by: entity_id === 'automation.a' ? 'user' : null, original_name: null, icon: null, platform: 'x',
+      })),
+    } as never;
+
+    const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) =>
+      ({ entity_id, state, attributes, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'x', parent_id: null, user_id: null } });
+    const follow = [];
+    for (let i = 0; i < 200; i++) {
+      const input = {
+        phase: pick(['comfort', 'eco', 'off', 'window', 'unknown'] as const), expected: pick([null, 18, 20.5, 21]), changedAt: 0, now: pick([0, 179_999, 180_000, 900_000]),
+        thermostats: Array.from({ length: r(3) }, (_, k) => ent(`climate.t${k}`, pick(['heat', 'off', 'unavailable', 'unknown']), {
+          ...(r(5) ? { temperature: pick([18, 20.5, 20.7, 20.8, 21, 'x']) } : {}), ...(r(2) ? { target_temp_step: pick([0.1, 0.5, 1]) } : {}),
+        })),
+      };
+      follow.push({ ...input, result: core.heatingThermostatDeviates(input as never) });
+    }
+
+    const climateCases = [];
+    for (let i = 0; i < 250; i++) {
+      const attrs: Record<string, unknown> = {};
+      if (r(5)) attrs['temperature'] = pick([18, 20.5, 21.3, 7, 35, null, 'x']);
+      if (r(2)) attrs['target_temp_step'] = pick([0.1, 0.5, 1, 2]);
+      if (r(2)) attrs['min_temp'] = pick([5, 7, 15]);
+      if (r(2)) attrs['max_temp'] = pick([25, 30, 90]);
+      const unit = pick([null, '°C', '°F'] as const);
+      const sp = climate.climateSetpoint(attrs, unit);
+      const e = ent('climate.x', pick(['off', 'heat', 'cool', 'auto', 'heat_cool', 'unavailable']), { hvac_action: pick([undefined, 'heating', 'cooling', 'idle', 'drying']) });
+      const h: Record<string, unknown> = {};
+      if (r(5)) h['humidity'] = pick([45, 52.5, 60, null]);
+      if (r(2)) h['target_humidity_step'] = pick([0, 1, 5, -1]);
+      if (r(2)) h['min_humidity'] = pick([30, 80]);
+      if (r(2)) h['max_humidity'] = pick([70, 100]);
+      const hs = core.humiditySetpoint(h);
+      const he = ent('humidifier.x', pick(['on', 'off', 'unavailable']), { action: pick([undefined, 'drying', 'humidifying', 'idle', 'off']) });
+      climateCases.push({
+        attributes: attrs, unit, setpoint: sp, up: sp.value === null ? null : climate.stepSetpoint(sp.value, 1, sp), down: sp.value === null ? null : climate.stepSetpoint(sp.value, -1, sp),
+        entity: e, tone: core.climateTone(e),
+        humidity: h, humiditySetpoint: hs, humidityUp: hs.value === null ? null : core.stepHumidity(hs.value, 1, hs), humidityDown: hs.value === null ? null : core.stepHumidity(hs.value, -1, hs),
+        humidifier: he, humidifierTone: core.humidifierTone(he),
+      });
+    }
+    const helpers = [];
+    for (let i = 0; i < 60; i++) {
+      const h = { id: 'input_number.x', value: 20, min: 5, max: 30, step: pick([0.1, 0.5, 1]), unit: '°C' };
+      const value = pick([5, 18, 20.5, 21.3, 30]);
+      helpers.push({ step: h.step, value, up: heatingSave.stepHeatingValue(value, 1, h), down: heatingSave.stepHeatingValue(value, -1, h) });
+    }
+
+    const glances = [];
+    for (let i = 0; i < 200; i++) {
+      const map: Record<string, ReturnType<typeof ent>> = {};
+      const sensors = ['sensor.a', 'sensor.b', 'sensor.c', 'sensor.d'].filter(() => r(4) > 0);
+      for (const id of sensors) if (r(8)) map[id] = ent(id, pick(['21.5', '48', 'unavailable', '22 °C']), { device_class: pick(['temperature', 'humidity', 'power', undefined]), ...(r(3) ? { unit_of_measurement: pick(['°C', '%', '']) } : {}) });
+      const climates = ['climate.a', 'climate.b'].filter(() => r(3) > 0);
+      for (const id of climates) if (r(5)) map[id] = ent(id, 'heat', { current_temperature: pick([19, 21.4, null, 'x']) });
+      const room = { id: 'a', name: 'A', entityIds: [...sensors, ...climates], domains: { sensor: sensors, climate: climates } };
+      const source = pick([undefined, undefined, 'sensor.a', 'sensor.b', 'climate.a', 'climate.b', 'sensor.fremd']);
+      glances.push({ sensors, climates, entities: Object.values(map), source: source ?? null, result: core.roomGlances(room as never, map, source) });
+    }
+
+    const weekCases = weeks.map((w) => ({
+      week: w, groups: core.heatingDayGroups(w).map((g) => ({ ...g, kind: core.heatingDayGroupKind(g.days) })),
+      save: core.heatingSaveDays(w, ['sunday', 'monday', 'wednesday']), changed: core.heatingChangedDays(w, ['sunday', 'monday', 'tuesday'], weeks[5]!.monday),
+    }));
+    writeJson(join(FIX, 'heating.json'), {
+      status, responses: responses.map((response) => ({ response, week: core.parseHeatingWeek(response, 'schedule.x') })),
+      valid: blockLists.map((blocks) => ({ blocks, valid: core.validHeatingBlocks(blocks) })), edits, weeks: weekCases, compare: weeks[5]!.monday,
+      plans: { registries: plansReg, result: core.findHeatingPlans(plansReg) }, demoPlans: core.findHeatingPlans(core.DEMO_REGISTRIES), follow, climate: climateCases, helpers, glances,
+    });
+  });
+
   it('golden: waste', () => {
     // detectWasteBins over random sensors of the waste_collection_schedule integration (generator runs in UTC)
     let seed = 3;

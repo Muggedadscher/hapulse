@@ -55,6 +55,20 @@ public final class HomeSession {
     /// state change: views read it on every update.
     public private(set) var rooms: [Room] = []
 
+    /// The rooms' heating plans by area id, found anew with the registries.
+    public private(set) var heatingPlans: [String: HeatingPlanEntities] = [:]
+
+    /// Home Assistant's temperature unit (`get_config`, after every connect); nil while unknown.
+    public private(set) var temperatureUnit: TemperatureUnit?
+
+    private func loadConfig() {
+        configTask?.cancel()
+        configTask = Task { [weak self] in
+            guard let client = self?.client, let r = try? await client.command(["type": "get_config"]), !Task.isCancelled else { return }
+            self?.temperatureUnit = r["unit_system"]?["temperature"]?.string.flatMap(TemperatureUnit.init(rawValue:))
+        }
+    }
+
     private func rebuildRooms() {
         rooms = registries.map { Rooms.build($0, entities: entities) } ?? []
     }
@@ -164,6 +178,7 @@ public final class HomeSession {
         let before = registryFetches
         if await client.checkConnection() {
             loadUser()
+            loadConfig()
             loadRegistries()
         }
         while registryFetches == before, !closed, ContinuousClock.now < deadline, !Task.isCancelled {
@@ -176,6 +191,7 @@ public final class HomeSession {
     private var tasks: [Task<Void, Never>] = []
     private var userTask: Task<Void, Never>?
     private var registryTask: Task<Void, Never>?
+    private var configTask: Task<Void, Never>?
     private var wired = false
     /// set by `close()`: a `.connected` still buffered in the status stream starts nothing any more
     private var closed = false
@@ -244,9 +260,11 @@ public final class HomeSession {
                     self.reconnecting = ConnectionBanner.next(lost: self.reconnecting, s)
                     if case .connected = s, !self.closed {
                         self.loadUser()
+                        self.loadConfig()
                         self.loadRegistries()
                     } else {
                         self.userTask?.cancel()
+                        self.configTask?.cancel()
                         self.registryTask?.cancel()
                     }
                 }
@@ -259,6 +277,8 @@ public final class HomeSession {
     public func stop() async {
         userTask?.cancel()
         userTask = nil
+        configTask?.cancel()
+        configTask = nil
         registryTask?.cancel()
         registryTask = nil
         await client.stop()
@@ -454,6 +474,7 @@ public final class HomeSession {
                     guard !Task.isCancelled, let self else { return }
                     if self.registries != r {
                         self.registries = r
+                        self.heatingPlans = HeatingPlans.find(r)
                         self.rebuildRooms()
                     }
                     self.registryFetches += 1
