@@ -29,6 +29,7 @@ public struct SettingsState: Equatable, Sendable {
     public var userName: String? { raw["userName"]?.string }
     public func strings(_ key: String) -> [String] { customization[key]?.array?.compactMap(\.string) ?? [] }
     public var favorites: [String] { strings("favorites") }
+    public var historyRange: HistoryRange { HistoryRange(stored: customization["detailHistoryRange"]?.string) }
     /// The entity's own name from the web's settings (`entityOverrides`); nil when it has none.
     public func ownName(_ id: String) -> String? {
         customization["entityOverrides"]?[id]?["name"]?.string.flatMap { $0.isEmpty ? nil : $0 }
