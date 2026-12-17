@@ -526,6 +526,10 @@ Banner, „Was ist neu“, Einstellungen, Onboarding (nur Tokens), Seitenleiste/
 
 ## 3. Etappen
 
+> **Stand 2026-12-17:** Der User hat entschieden, Klassisch ganz zu entfernen. Alles in diesem Plan über
+> Klassisch-Pixelgleichheit, Klassisch-Vergleiche und „Klassisch-Code wird nicht gelöscht“ ist damit überholt; es gilt
+> die Regel „Nur noch Glas“ in `CLAUDE.md`.
+
 Jede Etappe = **ein Branch + ein PR** (`claude/glas-etappe-<n>-…`), CI grün, Screenshots angehängt, `CHANGELOG`-Eintrag
 (§6), `docs/SYNC.md`-Inventar aktualisiert (neue Dateien, neue `[fork]`-Stellen). Vor jedem Push:
 `npm run typecheck && npm run build && npm test -w @hapulse/core` (+ `npm test -w @hapulse/dashboard`, `npm run lint`).
