@@ -14,7 +14,6 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { useCanEdit } from '../../ha/hooks';
 import { useT } from '../../i18n/useT';
 import { useShellStore } from '../../app/glas/shellStore'; // [fork] Glas (docs/glas/PLAN-ETAPPE-2.md K23)
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork]
 import './EditToggle.css';
 
 interface EditToggleProps {
@@ -36,9 +35,8 @@ export function EditToggle({ className = '', variant = 'icon' }: EditToggleProps
   }, [canEdit, editingEnabled, editMode, setEditMode]);
 
   // [fork] Glas (K23): a page that shows this toggle offers "Bearbeiten" in the header capsule and the avatar menu
-  const glas = useIsGlas();
   const addEditTarget = useShellStore((s) => s.addEditTarget);
-  const offers = glas && variant === 'icon' && canEdit && editingEnabled;
+  const offers = variant === 'icon' && canEdit && editingEnabled;
   useLayoutEffect(() => (offers ? addEditTarget() : undefined), [offers, addEditTarget]);
 
   if (!canEdit || !editingEnabled) return null;

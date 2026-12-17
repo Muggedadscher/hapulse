@@ -22,7 +22,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
-import { useIsGlas } from './useUiStyle';
 import { useShellStore } from './shellStore';
 import {
   DESKTOP_EDGE_FROM,
@@ -69,7 +68,7 @@ const SHEEN: readonly (readonly [press: string, glass: string | null])[] = [
 const MENU_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
 
 export function GlasRuntime({ nav }: { nav: readonly GlasNavItem[] }) {
-  return useIsGlas() ? <GlasRuntimeOn nav={nav} /> : null;
+  return <GlasRuntimeOn nav={nav} />;
 }
 
 /** Position of `el` in the document from the offset chain — transforms (entry animation, title scale) do not count. */

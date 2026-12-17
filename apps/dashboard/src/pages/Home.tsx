@@ -4,7 +4,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { GreetingBlock } from '../components/home/GreetingBlock';
 import { ScenesCard } from '../components/home/ScenesCard';
 import { HeroRoomCard } from '../components/home/HeroRoomCard';
-import { EnergyWidget } from '../components/home/EnergyWidget';
 import { DevicesCard } from '../components/home/DevicesCard';
 import { ClimateCard } from '../components/home/ClimateCard';
 import { BlindsCard } from '../components/home/BlindsCard';
@@ -19,7 +18,6 @@ import { HintsCard, HintWindows } from '../components/home/HintsCard'; // [fork]
 import type { HintWindow } from '../components/home/HintsCard'; // [fork]
 import { useHints } from '../components/home/useHints'; // [fork]
 import { EnergyGlas } from '../components/glas/home/EnergyGlas'; // [fork] Glas Etappe 4, K75
-import { useIsGlas } from '../app/glas/useUiStyle'; // [fork]
 import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork] Glas: cards keep their own height
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K78, K96)
 import { SummaryChipsBar } from '../components/home/SummaryChipsBar';
@@ -322,7 +320,6 @@ export function Home() {
   const hasWaste = wasteBins.length > 0;
   const hasNvr = useNvrConfigured(); // [fork] NVR card only when a Sentinel connection is configured
   const { hints, cameraNames } = useHints(); // [fork] the hints card renders only while there is one
-  const isGlas = useIsGlas(); // [fork]
 
   // Compute display order from stored order
   const orderedIds = applyStoredOrder([...SECTION_IDS], homeSectionOrder);
@@ -437,7 +434,7 @@ export function Home() {
           <HeroRoomCard rooms={roomsWithDevices} entities={entities} />
         );
       case 'energy':
-        return isGlas ? <EnergyGlas /> : <EnergyWidget />; // [fork] Glas: own card, variant V4 (K75)
+        return <EnergyGlas />; // [fork] Glas: own card, variant V4 (K75)
       case 'devices':
         return (
           <DevicesCard
@@ -497,14 +494,10 @@ export function Home() {
 
   // [fork] Glas: masonry outside edit mode (cards keep their own height, the next one closes up)
   const pageRef = useRef<HTMLDivElement>(null);
-  useGlasMasonry(pageRef, isGlas && !editMode, [visibleIds.join(',')]);
+  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')]);
 
   return (
     <div ref={pageRef} className="page home-page stagger-rise">
-      {/* Summary chips: mobile-only normally; --edit makes it visible on desktop in edit mode
-          (HeaderCluster suppresses its own chips when editMode is true to avoid duplication). */}
-      {!isGlas && chipsBar}{/* [fork] */}
-
       {/* Greeting row: text + (mobile) bell/avatar + edit toggle.
           Uses the shared PageHeaderActions so the placement matches every other page. */}
       <div className="home-page__header">
@@ -513,7 +506,7 @@ export function Home() {
           <EditToggle className="home-page__edit-toggle" />
         </PageHeaderActions>
       </div>
-      {isGlas && chipsBar}{/* [fork] */}
+      {chipsBar}{/* [fork] Glas: the summary chips below the greeting */}
 
       {/* Sortable overview grid */}
       <SortableGrid

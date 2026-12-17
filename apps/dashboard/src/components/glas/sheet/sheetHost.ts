@@ -3,8 +3,8 @@
  * K64, K72). Applies what the pure stack (`sheetStack.ts`) decides: only the window on top is not `inert`, the windows
  * lie in stack order (z-index 1000 + place, under the toasts at 1100; the inspector at 400, under the context menu),
  * `data-g-sheets` on :root while a modal window is open (scroll lock and tab bar by CSS), `data-g-inspector` while the
- * inspector is open (the page makes room, gestures.css), and one Esc listener for all windows. Only Glas windows are
- * here; switching to Klassisch removes every window and with it everything written here.
+ * inspector is open (the page makes room, gestures.css), and one Esc listener for all windows. Every window is
+ * here.
  */
 
 import {

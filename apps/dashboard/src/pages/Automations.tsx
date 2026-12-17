@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Scaling } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import { AutomationHeroCard } from '../components/glas/tafel/heroes'; // [fork] Glas tafel or the classic hero
+import { AutomationsTafel } from '../components/glas/tafel/AutomationsTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
 import { AutomationActivityFeed } from '../components/automation/AutomationActivityFeed';
 import { AutomationCategoryCard } from '../components/automation/AutomationCategoryCard';
 import { SortableGrid } from '../components/ui/SortableGrid';
@@ -357,7 +357,7 @@ export function Automations() {
 
   function renderWidget(id: string) {
     if (id === 'hero') {
-      return <AutomationHeroCard automations={automations} categories={categories} />;
+      return <AutomationsTafel automations={automations} categories={categories} />;
     }
     if (id === 'activity') {
       return <AutomationActivityFeed automations={automations} />;
