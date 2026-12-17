@@ -16,73 +16,73 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.modeAuto",
-    "out": "Automatic"
+    "key": "energy.battery.historySpan",
+    "out": "History period"
   },
   {
     "locale": "en",
-    "key": "energy.section.hide.hero",
-    "out": "Hide Overview"
+    "key": "energy.scope.year",
+    "out": "This year"
   },
   {
     "locale": "en",
-    "key": "garage.emptyTitle",
-    "out": "No garage doors"
+    "key": "garage.cancel",
+    "out": "Cancel"
   },
   {
     "locale": "en",
-    "key": "glas.themeHint",
-    "out": "The Glass style uses one neutral palette. Your theme stays saved for Classic."
+    "key": "glas.tabs.expand",
+    "out": "Show tab bar"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.unskip",
-    "out": "Set up anyway"
+    "key": "heatingSetup.step.prepare",
+    "out": "Preparing"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.wind",
-    "out": "Wind"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Gusts"
   },
   {
     "locale": "en",
-    "key": "home.section.show.waste",
-    "out": "Show Waste collection"
+    "key": "home.section.show.hints",
+    "out": "Show Notices"
   },
   {
     "locale": "en",
-    "key": "music.section.hideMobile.nowPlaying",
-    "out": "Hide Now Playing on mobile"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Hide Now Playing"
   },
   {
     "locale": "en",
-    "key": "nvr.events.none",
-    "out": "No events in the loaded days."
+    "key": "nvr.error.retry",
+    "out": "Retry"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.system",
-    "out": "System"
+    "key": "nvr.storage.recordings",
+    "out": "Recordings"
   },
   {
     "locale": "en",
-    "key": "pool.target.finishBy",
-    "out": "Done by"
+    "key": "pool.schedule.on",
+    "out": "Schedule on"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.action.vacation",
-    "out": "Vacation"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarm"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.mode.dark",
-    "out": "Dark"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Sparkles"
   },
   {
     "locale": "en",
-    "key": "system.title",
-    "out": "System"
+    "key": "system.section.show.systemMonitor",
+    "out": "Show System Monitor"
   },
   {
     "locale": "en",
@@ -1315,73 +1315,73 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.modeAuto",
-    "out": "Automatisch"
+    "key": "energy.battery.historySpan",
+    "out": "Zeitraum des Verlaufs"
   },
   {
     "locale": "de",
-    "key": "energy.section.hide.hero",
-    "out": "Übersicht ausblenden"
+    "key": "energy.scope.year",
+    "out": "Dieses Jahr"
   },
   {
     "locale": "de",
-    "key": "garage.emptyTitle",
-    "out": "Keine Garagentore"
+    "key": "garage.cancel",
+    "out": "Abbrechen"
   },
   {
     "locale": "de",
-    "key": "glas.themeHint",
-    "out": "Im Stil Glas gilt eine neutrale Farbpalette. Das Design bleibt für Klassisch gespeichert."
+    "key": "glas.tabs.expand",
+    "out": "Tab-Leiste einblenden"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.unskip",
-    "out": "Doch einrichten"
+    "key": "heatingSetup.step.prepare",
+    "out": "Vorbereiten"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.wind",
-    "out": "Wind"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Böen"
   },
   {
     "locale": "de",
-    "key": "home.section.show.waste",
-    "out": "Müllabholung einblenden"
+    "key": "home.section.show.hints",
+    "out": "Hinweise einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hideMobile.nowPlaying",
-    "out": "Wiedergabe auf Mobilgeräten ausblenden"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Wiedergabe ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.events.none",
-    "out": "Keine Ereignisse in den geladenen Tagen."
+    "key": "nvr.error.retry",
+    "out": "Erneut versuchen"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.system",
-    "out": "System"
+    "key": "nvr.storage.recordings",
+    "out": "Aufnahmen"
   },
   {
     "locale": "de",
-    "key": "pool.target.finishBy",
-    "out": "Fertig bis"
+    "key": "pool.schedule.on",
+    "out": "Zeitplan aktiv"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.action.vacation",
-    "out": "Urlaub"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarm"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.mode.dark",
-    "out": "Dunkel"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Funkeln"
   },
   {
     "locale": "de",
-    "key": "system.title",
-    "out": "System"
+    "key": "system.section.show.systemMonitor",
+    "out": "Systemmonitor einblenden"
   },
   {
     "locale": "de",
@@ -2614,73 +2614,73 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.modeAuto",
-    "out": "Automático"
+    "key": "energy.battery.historySpan",
+    "out": "Periodo del historial"
   },
   {
     "locale": "es",
-    "key": "energy.section.hide.hero",
-    "out": "Ocultar Resumen"
+    "key": "energy.scope.year",
+    "out": "Este año"
   },
   {
     "locale": "es",
-    "key": "garage.emptyTitle",
-    "out": "No hay puertas de garaje"
+    "key": "garage.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "es",
-    "key": "glas.themeHint",
-    "out": "El estilo Cristal usa una paleta neutra. Tu tema se guarda para Clásico."
+    "key": "glas.tabs.expand",
+    "out": "Mostrar barra de pestañas"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.unskip",
-    "out": "Configurar igualmente"
+    "key": "heatingSetup.step.prepare",
+    "out": "Preparar"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.wind",
-    "out": "Viento"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Rachas"
   },
   {
     "locale": "es",
-    "key": "home.section.show.waste",
-    "out": "Mostrar Recogida de residuos"
+    "key": "home.section.show.hints",
+    "out": "Mostrar Avisos"
   },
   {
     "locale": "es",
-    "key": "music.section.hideMobile.nowPlaying",
-    "out": "Ocultar Reproduciendo en móvil"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Ocultar Reproduciendo"
   },
   {
     "locale": "es",
-    "key": "nvr.events.none",
-    "out": "No hay eventos en los días cargados."
+    "key": "nvr.error.retry",
+    "out": "Reintentar"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.system",
-    "out": "Sistema"
+    "key": "nvr.storage.recordings",
+    "out": "Grabaciones"
   },
   {
     "locale": "es",
-    "key": "pool.target.finishBy",
-    "out": "Listo a las"
+    "key": "pool.schedule.on",
+    "out": "Programación activa"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.action.vacation",
-    "out": "Vacaciones"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarma"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.mode.dark",
-    "out": "Oscuro"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Destellos"
   },
   {
     "locale": "es",
-    "key": "system.title",
-    "out": "Sistema"
+    "key": "system.section.show.systemMonitor",
+    "out": "Mostrar Monitor del sistema"
   },
   {
     "locale": "es",
@@ -3913,73 +3913,73 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.modeAuto",
-    "out": "Automatique"
+    "key": "energy.battery.historySpan",
+    "out": "Période de l'historique"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hide.hero",
-    "out": "Masquer Aperçu"
+    "key": "energy.scope.year",
+    "out": "Cette année"
   },
   {
     "locale": "fr",
-    "key": "garage.emptyTitle",
-    "out": "Aucune porte de garage"
+    "key": "garage.cancel",
+    "out": "Annuler"
   },
   {
     "locale": "fr",
-    "key": "glas.themeHint",
-    "out": "Le style Verre utilise une palette neutre. Votre thème reste enregistré pour Classique."
+    "key": "glas.tabs.expand",
+    "out": "Afficher la barre d’onglets"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.unskip",
-    "out": "Configurer quand même"
+    "key": "heatingSetup.step.prepare",
+    "out": "Préparation"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.wind",
-    "out": "Vent"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Rafales"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.waste",
-    "out": "Afficher Collecte des déchets"
+    "key": "home.section.show.hints",
+    "out": "Afficher Alertes"
   },
   {
     "locale": "fr",
-    "key": "music.section.hideMobile.nowPlaying",
-    "out": "Masquer Lecture en cours sur mobile"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Masquer Lecture en cours"
   },
   {
     "locale": "fr",
-    "key": "nvr.events.none",
-    "out": "Aucun événement sur les jours chargés."
+    "key": "nvr.error.retry",
+    "out": "Réessayer"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.system",
-    "out": "Système"
+    "key": "nvr.storage.recordings",
+    "out": "Enregistrements"
   },
   {
     "locale": "fr",
-    "key": "pool.target.finishBy",
-    "out": "Terminé à"
+    "key": "pool.schedule.on",
+    "out": "Programmation active"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.action.vacation",
-    "out": "Vacances"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarme"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.mode.dark",
-    "out": "Sombre"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Étincelles"
   },
   {
     "locale": "fr",
-    "key": "system.title",
-    "out": "Système"
+    "key": "system.section.show.systemMonitor",
+    "out": "Afficher Moniteur système"
   },
   {
     "locale": "fr",
@@ -5212,73 +5212,73 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.modeAuto",
-    "out": "Automatico"
+    "key": "energy.battery.historySpan",
+    "out": "Periodo della cronologia"
   },
   {
     "locale": "it",
-    "key": "energy.section.hide.hero",
-    "out": "Nascondi Panoramica"
+    "key": "energy.scope.year",
+    "out": "Quest’anno"
   },
   {
     "locale": "it",
-    "key": "garage.emptyTitle",
-    "out": "Nessuna porta del garage"
+    "key": "garage.cancel",
+    "out": "Annulla"
   },
   {
     "locale": "it",
-    "key": "glas.themeHint",
-    "out": "Lo stile Vetro usa una tavolozza neutra. Il tuo tema resta salvato per Classico."
+    "key": "glas.tabs.expand",
+    "out": "Mostra barra delle schede"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.unskip",
-    "out": "Imposta comunque"
+    "key": "heatingSetup.step.prepare",
+    "out": "Preparazione"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.wind",
-    "out": "Vento"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Raffiche"
   },
   {
     "locale": "it",
-    "key": "home.section.show.waste",
-    "out": "Mostra Raccolta rifiuti"
+    "key": "home.section.show.hints",
+    "out": "Mostra Avvisi"
   },
   {
     "locale": "it",
-    "key": "music.section.hideMobile.nowPlaying",
-    "out": "Nascondi In riproduzione su mobile"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Nascondi In riproduzione"
   },
   {
     "locale": "it",
-    "key": "nvr.events.none",
-    "out": "Nessun evento nei giorni caricati."
+    "key": "nvr.error.retry",
+    "out": "Riprova"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.system",
-    "out": "Sistema"
+    "key": "nvr.storage.recordings",
+    "out": "Registrazioni"
   },
   {
     "locale": "it",
-    "key": "pool.target.finishBy",
-    "out": "Pronto entro"
+    "key": "pool.schedule.on",
+    "out": "Pianificazione attiva"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.action.vacation",
-    "out": "Vacanza"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Allarme"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.mode.dark",
-    "out": "Scuro"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Scintille"
   },
   {
     "locale": "it",
-    "key": "system.title",
-    "out": "Sistema"
+    "key": "system.section.show.systemMonitor",
+    "out": "Mostra Monitor di sistema"
   },
   {
     "locale": "it",
@@ -6511,73 +6511,73 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.modeAuto",
-    "out": "Automático"
+    "key": "energy.battery.historySpan",
+    "out": "Período do histórico"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hide.hero",
-    "out": "Ocultar Visão geral"
+    "key": "energy.scope.year",
+    "out": "Este ano"
   },
   {
     "locale": "pt",
-    "key": "garage.emptyTitle",
-    "out": "Nenhum portão de garagem"
+    "key": "garage.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "pt",
-    "key": "glas.themeHint",
-    "out": "O estilo Vidro usa uma paleta neutra. O seu tema fica guardado para Clássico."
+    "key": "glas.tabs.expand",
+    "out": "Mostrar barra de separadores"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.unskip",
-    "out": "Configurar mesmo assim"
+    "key": "heatingSetup.step.prepare",
+    "out": "Preparar"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.wind",
-    "out": "Vento"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Rajadas"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.waste",
-    "out": "Mostrar Recolha de lixo"
+    "key": "home.section.show.hints",
+    "out": "Mostrar Avisos"
   },
   {
     "locale": "pt",
-    "key": "music.section.hideMobile.nowPlaying",
-    "out": "Ocultar A reproduzir em dispositivos móveis"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Ocultar A reproduzir"
   },
   {
     "locale": "pt",
-    "key": "nvr.events.none",
-    "out": "Sem eventos nos dias carregados."
+    "key": "nvr.error.retry",
+    "out": "Tentar novamente"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.system",
-    "out": "Sistema"
+    "key": "nvr.storage.recordings",
+    "out": "Gravações"
   },
   {
     "locale": "pt",
-    "key": "pool.target.finishBy",
-    "out": "Concluído até"
+    "key": "pool.schedule.on",
+    "out": "Agendamento ativo"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.action.vacation",
-    "out": "Férias"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarme"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.mode.dark",
-    "out": "Escuro"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Brilhos"
   },
   {
     "locale": "pt",
-    "key": "system.title",
-    "out": "Sistema"
+    "key": "system.section.show.systemMonitor",
+    "out": "Mostrar Monitor do sistema"
   },
   {
     "locale": "pt",
@@ -7810,73 +7810,73 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.modeAuto",
-    "out": "Automatiskt"
+    "key": "energy.battery.historySpan",
+    "out": "Historikens period"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hide.hero",
-    "out": "Dölj Översikt"
+    "key": "energy.scope.year",
+    "out": "I år"
   },
   {
     "locale": "sv",
-    "key": "garage.emptyTitle",
-    "out": "Inga garageportar"
+    "key": "garage.cancel",
+    "out": "Avbryt"
   },
   {
     "locale": "sv",
-    "key": "glas.themeHint",
-    "out": "Stilen Glas använder en neutral palett. Ditt tema sparas för Klassisk."
+    "key": "glas.tabs.expand",
+    "out": "Visa flikfältet"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.unskip",
-    "out": "Skapa ändå"
+    "key": "heatingSetup.step.prepare",
+    "out": "Förbereder"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.wind",
-    "out": "Vind"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Byar"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.waste",
-    "out": "Visa Sophämtning"
+    "key": "home.section.show.hints",
+    "out": "Visa Observera"
   },
   {
     "locale": "sv",
-    "key": "music.section.hideMobile.nowPlaying",
-    "out": "Dölj Nu spelas på mobil"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Dölj Nu spelas"
   },
   {
     "locale": "sv",
-    "key": "nvr.events.none",
-    "out": "Inga händelser under de inlästa dagarna."
+    "key": "nvr.error.retry",
+    "out": "Försök igen"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.system",
-    "out": "System"
+    "key": "nvr.storage.recordings",
+    "out": "Inspelningar"
   },
   {
     "locale": "sv",
-    "key": "pool.target.finishBy",
-    "out": "Klart till"
+    "key": "pool.schedule.on",
+    "out": "Schema på"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.action.vacation",
-    "out": "Semester"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Larm"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.mode.dark",
-    "out": "Mörkt"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Glitter"
   },
   {
     "locale": "sv",
-    "key": "system.title",
-    "out": "System"
+    "key": "system.section.show.systemMonitor",
+    "out": "Visa Systemövervakning"
   },
   {
     "locale": "sv",

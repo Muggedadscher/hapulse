@@ -54,6 +54,10 @@ export const FORK_RELEASES: ForkRelease[] = [
             en: 'Missed rings show under “Hints”, the rings of the last days in a list, from there straight to the recording',
           },
           {
+            de: 'Hat die Tür ein Schloss in Home Assistant, steht im Klingel-Fenster „Tür öffnen“, mit Rückfrage vor dem Öffnen',
+            en: 'If the door has a lock in Home Assistant, the ring window offers “Open door”, with a confirmation before it opens',
+          },
+          {
             de: 'Einstellungen → Klingel: je Gerät Fenster, Gong, Live-Bild sofort und Bildschirm anlassen (für Wand-iPads), Probeklingeln; Admins richten die Klingeln für alle ein',
             en: 'Settings → Doorbell: per device the window, chime, live picture at once and keeping the screen on (for wall iPads), a test ring; admins set up the doorbells for everyone',
           },

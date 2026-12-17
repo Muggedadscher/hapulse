@@ -5,6 +5,7 @@ import {
   doorbellCandidates,
   doorbellRingAt,
   doorbellRingsFromHistory,
+  lockCandidates,
   missedRings,
   quickReplyOptions,
   sanitizeDoorbells,
@@ -13,6 +14,7 @@ import {
 } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import { useDoorbellUi } from '../src/doorbell/doorbellStore';
+import { missedList } from '../src/doorbell/useDoorbells';
 
 const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}, last_changed = ''): HassEntity => ({
   entity_id, state, last_changed, last_updated: last_changed,
@@ -24,16 +26,16 @@ const T = Date.parse('2026-12-17T08:00:00Z');
 describe('sanitizeDoorbells', () => {
   it('keeps usable entries, fills defaults, drops junk and doubled ids', () => {
     const out = sanitizeDoorbells([
-      { id: 'a', entityId: 'binary_sensor.klingel_besucher', cameraId: '40' },
+      { id: 'a', entityId: 'binary_sensor.klingel_besucher', cameraId: '40', lockEntity: 'lock.haustuer' },
       { id: 'a', entityId: 'event.other' },
       { entityId: 'light.kitchen' },
       null,
       'x',
-      { entityId: 'event.door', name: ' Haustür ', autoCloseSec: 99999, quickReplyEntity: '' },
+      { entityId: 'event.door', name: ' Haustür ', autoCloseSec: 99999, quickReplyEntity: '', lockEntity: 'switch.door' },
     ]);
     expect(out).toEqual([
-      { id: 'a', name: '', entityId: 'binary_sensor.klingel_besucher', cameraId: '40', quickReplyEntity: null, autoCloseSec: DOORBELL_AUTO_CLOSE_DEFAULT },
-      { id: 'event.door', name: 'Haustür', entityId: 'event.door', cameraId: null, quickReplyEntity: null, autoCloseSec: 3600 },
+      { id: 'a', name: '', entityId: 'binary_sensor.klingel_besucher', cameraId: '40', quickReplyEntity: null, lockEntity: 'lock.haustuer', autoCloseSec: DOORBELL_AUTO_CLOSE_DEFAULT },
+      { id: 'event.door', name: 'Haustür', entityId: 'event.door', cameraId: null, quickReplyEntity: null, lockEntity: null, autoCloseSec: 3600 },
     ]);
     expect(sanitizeDoorbells(undefined)).toEqual([]);
     expect(sanitizeDoorbells({})).toEqual([]);
@@ -140,5 +142,33 @@ describe('ring window store', () => {
     useDoorbellUi.getState().recordRing('a', 100_000);
     useDoorbellUi.getState().setRings('a', [10_000, 100_005]);
     expect(useDoorbellUi.getState().rings['a']).toEqual([10_000, 100_000]);
+  });
+});
+
+describe('missed while the window is open', () => {
+  const doors = sanitizeDoorbells([{ id: 'a', entityId: 'binary_sensor.a' }, { id: 'b', entityId: 'binary_sensor.b' }]);
+  const rings = { a: [1000, 5000, 9000], b: [7000] };
+  it('the open window\'s rings are not missed, earlier ones and other doors are', () => {
+    const open = { doorbellId: 'a', at: 5000, lastAt: 9000, count: 2, test: false };
+    expect(missedList(doors, rings, 0, open).map((m) => `${m.doorbell.id}${m.at}`)).toEqual(['b7000', 'a1000']);
+  });
+  it('a test window hides nothing, no window hides nothing', () => {
+    const test = { doorbellId: 'a', at: 5000, lastAt: 5000, count: 1, test: true };
+    expect(missedList(doors, rings, 0, test)).toHaveLength(4);
+    expect(missedList(doors, rings, 4000, null).map((m) => m.at)).toEqual([9000, 7000, 5000]);
+  });
+});
+
+describe('lockCandidates', () => {
+  it('lists locks only, door locks first', () => {
+    const out = lockCandidates([
+      ent('lock.garage', 'locked', { friendly_name: 'Garage' }),
+      ent('lock.homekeytest_hausture_lock', 'locked', { friendly_name: 'HomeKeyTest Haustüre Haustürschloss' }),
+      ent('switch.door', 'off'),
+    ]);
+    expect(out.map((c) => [c.entityId, c.likely])).toEqual([
+      ['lock.homekeytest_hausture_lock', true],
+      ['lock.garage', false],
+    ]);
   });
 });

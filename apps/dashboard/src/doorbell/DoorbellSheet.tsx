@@ -10,7 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { BellRing, MessageSquare, Video } from 'lucide-react';
+import { BellRing, Lock, LockOpen, MessageSquare, Video } from 'lucide-react';
 import { doorbellName, formatNumber, quickReplyOptions } from '@hapulse/core';
 import type { DoorbellConfig } from '@hapulse/core';
 import { Modal } from '../components/ui/Modal';
@@ -22,6 +22,8 @@ import { useT, useLocale } from '../i18n/useT';
 import { useDoorbellDevice, useDoorbellUi } from './doorbellStore';
 import { chimeUnlocked, subscribeChime, unlockChime } from './chime';
 import { DoorbellLive } from './DoorbellLive';
+import { useLockAction } from '../components/security/LockConfirm';
+import { lockBusy } from '../components/security/lockLogic';
 import './doorbell.css';
 
 export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
@@ -37,6 +39,8 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
   const door = ring ? doorbells.find((d) => d.id === ring.doorbellId) : undefined;
   const entity = useEntityStore((s) => (door ? s.entities[door.entityId] : undefined));
   const reply = useEntityStore((s) => (door?.quickReplyEntity ? s.entities[door.quickReplyEntity] : undefined));
+  const lock = useEntityStore((s) => (door?.lockEntity ? s.entities[door.lockEntity] : undefined));
+  const lockAction = useLockAction();
   const [sent, setSent] = useState<string | null>(null);
   const [touched, setTouched] = useState(0);
   const [unlocked, setUnlocked] = useState(chimeUnlocked);
@@ -85,6 +89,16 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
       .then(() => setSent(option))
       .catch(() => undefined); // callService has shown Home Assistant's error
   };
+  // "Tür öffnen": unlocking always asks first (useLockAction, as everywhere in HAPulse); an open door can be locked
+  const lockState = lock?.state ?? 'unavailable';
+  const lockLocked = lockState === 'locked';
+  const lockUsable = !!lock && (lockLocked || lockState === 'unlocked' || lockState === 'open');
+  const lockMoving = lockState === 'locking' || lockState === 'unlocking' || lockState === 'opening';
+  const lockPress = () => {
+    if (!lock || !lockUsable || lockBusy(lockState)) return;
+    touch();
+    lockAction.request(lockLocked ? 'unlock' : 'lock', [lock]);
+  };
   const toCamera = () => {
     if (!camera) return;
     if (!ring.test) markSeen(ring.lastAt);
@@ -121,6 +135,19 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
           <div className="doorbell-sheet__bell" aria-hidden="true"><BellRing size={48} strokeWidth={1.5} /></div>
         )}
         {soundOn && !unlocked && <p className="doorbell-sheet__note">{t('doorbell.soundLocked')}</p>}
+        {door.lockEntity && (
+          <button
+            type="button"
+            className={`btn doorbell-sheet__lock ${lockLocked ? 'btn--primary' : 'btn--ghost'}`}
+            onClick={lockPress}
+            disabled={!lockUsable || lockBusy(lockState)}
+            data-doorbell-lock={lockState}
+          >
+            {lockLocked ? <LockOpen size={18} strokeWidth={1.75} /> : <Lock size={18} strokeWidth={1.75} />}
+            {lockMoving ? t('doorbell.lockBusy') : !lockUsable ? t('doorbell.lockUnavailable') : lockLocked ? t('doorbell.openDoor') : t('doorbell.lockDoor')}
+          </button>
+        )}
+        {lockAction.dialog}
         {options.length > 0 && (
           <div className="doorbell-sheet__replies" role="group" aria-label={t('doorbell.quickReply')}>
             <span className="doorbell-sheet__replies-label">

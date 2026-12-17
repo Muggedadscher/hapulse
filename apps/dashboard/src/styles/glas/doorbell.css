@@ -1,0 +1,15 @@
+/* [fork] Doorbell in Glas (doorbell/). The setup's selects fill their row: the package's Glas rule caps them at
+   200 px, which cut the entity names off. */
+:root[data-style='glas'] .doorbell-setup__row .nvr-select__native {
+  width: 100%;
+  max-width: none;
+}
+
+/* the settings rows keep their button at the row's end on a phone; the label and its hint wrap instead */
+:root[data-style='glas'] .settings-page [data-doorbell-settings] .card .settings-card__row--inline:has(> .admin-entities-btn) {
+  flex-wrap: nowrap;
+}
+:root[data-style='glas'] .settings-page [data-doorbell-settings] .card .settings-card__row--inline:has(> .admin-entities-btn) > .settings-card__row-label {
+  flex: 1 1 0%;
+  min-width: 0;
+}

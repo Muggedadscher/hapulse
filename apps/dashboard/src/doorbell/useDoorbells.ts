@@ -10,6 +10,7 @@ import type { DoorbellConfig } from '@hapulse/core';
 import { useSettingsStore } from '../stores/settingsStore';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useDoorbellDevice, useDoorbellUi } from './doorbellStore';
+import type { DoorbellRing } from './doorbellStore';
 
 export function useDoorbells(): DoorbellConfig[] {
   const raw = useSettingsStore((s) => s.customization.doorbells);
@@ -42,15 +43,29 @@ export function useDoorbellHistory(doorbells: DoorbellConfig[]): void {
   }, [key, status, demo, setRings]);
 }
 
-/** Rings not seen on this device yet, newest first, with the door each belongs to. */
+/**
+ * Rings not seen on this device yet, newest first, with the door each belongs to. The rings of the window that is
+ * open right now are being seen, so they are not missed (closing the window marks them seen); a test ring hides none.
+ */
+export function missedList(
+  doorbells: DoorbellConfig[],
+  rings: Record<string, number[]>,
+  seenAt: number,
+  open: DoorbellRing | null,
+): { at: number; doorbell: DoorbellConfig }[] {
+  const out: { at: number; doorbell: DoorbellConfig }[] = [];
+  for (const d of doorbells) {
+    const showing = open && open.doorbellId === d.id && !open.test ? open.at : Infinity;
+    for (const at of missedRings(rings[d.id] ?? [], seenAt)) if (at < showing) out.push({ at, doorbell: d });
+  }
+  return out.sort((a, b) => b.at - a.at);
+}
+
 export function useMissedRings(doorbells: DoorbellConfig[]): { at: number; doorbell: DoorbellConfig }[] {
   const rings = useDoorbellUi((s) => s.rings);
+  const open = useDoorbellUi((s) => s.ring);
   const seenAt = useDoorbellDevice((s) => s.seenAt);
-  return useMemo(() => {
-    const out: { at: number; doorbell: DoorbellConfig }[] = [];
-    for (const d of doorbells) for (const at of missedRings(rings[d.id] ?? [], seenAt)) out.push({ at, doorbell: d });
-    return out.sort((a, b) => b.at - a.at);
-  }, [doorbells, rings, seenAt]);
+  return useMemo(() => missedList(doorbells, rings, seenAt, open), [doorbells, rings, seenAt, open]);
 }
 
 /** All known rings (history + live), newest first. */

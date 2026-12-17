@@ -182,6 +182,7 @@ export {
   missedRings,
   doorbellCandidates,
   quickReplyCandidates,
+  lockCandidates,
   quickReplyOptions,
   suggestDoorbellCamera,
   doorbellName,

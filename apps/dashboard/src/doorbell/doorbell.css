@@ -88,6 +88,14 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
+.doorbell-sheet__lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+}
 .doorbell-sheet__replies {
   display: flex;
   flex-direction: column;
@@ -254,6 +262,18 @@ button.doorbell-history__row {
   font: 14px var(--font-body);
   min-width: 0;
 }
+.doorbell-setup__row .nvr-select {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+/* the whole entity name: the select fills its row (the package caps it at 200 px elsewhere) */
+.doorbell-setup__row .nvr-select__native {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
 .doorbell-setup__remove {
   align-self: flex-start;
   color: var(--danger);
@@ -276,4 +296,12 @@ button.doorbell-history__row {
   font-size: 12px;
   font-weight: 400;
   color: var(--text-faint);
+}
+/* the button stays at the row's end on a phone, the label and its hint wrap */
+[data-doorbell-settings] .settings-card__row--inline:has(> .admin-entities-btn) {
+  flex-wrap: nowrap;
+}
+[data-doorbell-settings] .settings-card__row--inline:has(> .admin-entities-btn) > .settings-card__row-label {
+  flex: 1 1 0%;
+  min-width: 0;
 }

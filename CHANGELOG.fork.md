@@ -16,6 +16,8 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
   _When the doorbell rings, HAPulse opens a window on every open device with the picture of the door (live on a tap or at once), a chime, the doorbell’s quick replies and the way to the camera_
 - Verpasste Klingeln stehen unter „Hinweise“, die Klingeln der letzten Tage in einer Liste, von dort direkt zur Aufnahme  
   _Missed rings show under “Hints”, the rings of the last days in a list, from there straight to the recording_
+- Hat die Tür ein Schloss in Home Assistant, steht im Klingel-Fenster „Tür öffnen“, mit Rückfrage vor dem Öffnen  
+  _If the door has a lock in Home Assistant, the ring window offers “Open door”, with a confirmation before it opens_
 - Einstellungen → Klingel: je Gerät Fenster, Gong, Live-Bild sofort und Bildschirm anlassen (für Wand-iPads), Probeklingeln; Admins richten die Klingeln für alle ein  
   _Settings → Doorbell: per device the window, chime, live picture at once and keeping the screen on (for wall iPads), a test ring; admins set up the doorbells for everyone_
 

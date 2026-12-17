@@ -22,6 +22,8 @@ export interface DoorbellConfig {
   cameraId: string | null;
   /** `select.*` entity whose options are quick-reply messages (Reolink), or null. */
   quickReplyEntity: string | null;
+  /** `lock.*` entity of this door ("Tür öffnen" in the ring window, always with a confirmation), or null. */
+  lockEntity: string | null;
   /** The ring window closes itself after this many seconds (0 = stays open). */
   autoCloseSec: number;
 }
@@ -44,6 +46,7 @@ export function doorbellDomain(entityId: string): DoorbellDomain | null {
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const strOrNull = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
+const lockOrNull = (v: unknown): string | null => (typeof v === 'string' && v.startsWith('lock.') ? v : null);
 
 /**
  * The stored list, type-checked: a synced or imported document can carry anything. Entries without a usable entity
@@ -68,6 +71,7 @@ export function sanitizeDoorbells(raw: unknown): DoorbellConfig[] {
       entityId,
       cameraId: strOrNull(r['cameraId']),
       quickReplyEntity: strOrNull(r['quickReplyEntity']),
+      lockEntity: lockOrNull(r['lockEntity']),
       autoCloseSec: typeof sec === 'number' && Number.isFinite(sec) && sec >= 0 ? Math.min(Math.round(sec), 3600) : DOORBELL_AUTO_CLOSE_DEFAULT,
     });
   }
@@ -179,6 +183,18 @@ export function quickReplyCandidates(entities: readonly HassEntity[]): { entityI
   const hint = /quick_reply|schnellantwort|quick reply|réponse rapide|risposta rapida|respuesta rápida|resposta rápida|snabbsvar/i;
   return entities
     .filter((e) => e.entity_id.startsWith('select.'))
+    .map((e) => {
+      const name = displayName(e);
+      return { entityId: e.entity_id, name, likely: hint.test(name) || hint.test(e.entity_id) };
+    })
+    .sort((a, b) => Number(b.likely) - Number(a.likely) || a.name.localeCompare(b.name));
+}
+
+/** Locks that can open a door, likely ones first (names that say front door / door in one of the UI languages). */
+export function lockCandidates(entities: readonly HassEntity[]): { entityId: string; name: string; likely: boolean }[] {
+  const hint = /haust[üu]r|t[üu]r|door|porte|puerta|porta|dörr|entr/i;
+  return entities
+    .filter((e) => e.entity_id.startsWith('lock.'))
     .map((e) => {
       const name = displayName(e);
       return { entityId: e.entity_id, name, likely: hint.test(name) || hint.test(e.entity_id) };

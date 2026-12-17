@@ -12,6 +12,7 @@ import {
   doorbellCandidates,
   formatNumber,
   quickReplyCandidates,
+  lockCandidates,
   sanitizeDoorbells,
   suggestDoorbellCamera,
 } from '@hapulse/core';
@@ -66,6 +67,7 @@ export function DoorbellSetupModal({ open, onClose }: { open: boolean; onClose: 
   const list = useMemo(() => Object.values(entities), [entities]);
   const sensors = useMemo(() => doorbellCandidates(list), [list]);
   const replies = useMemo(() => quickReplyCandidates(list), [list]);
+  const locks = useMemo(() => lockCandidates(list), [list]);
   const nameOf = (id: string) => sensors.find((s) => s.entityId === id)?.name ?? id;
 
   const patch = (id: string, p: Partial<DoorbellConfig>) => setDraft(draft.map((d) => (d.id === id ? { ...d, ...p } : d)));
@@ -82,6 +84,8 @@ export function DoorbellSetupModal({ open, onClose }: { open: boolean; onClose: 
         entityId: pick.entityId,
         cameraId: suggestDoorbellCamera(pick.name, cameras),
         quickReplyEntity: reply?.entityId ?? null,
+        // never preselected: opening a door is chosen on purpose
+        lockEntity: null,
         autoCloseSec: DOORBELL_AUTO_CLOSE_DEFAULT,
       },
     ]);
@@ -153,6 +157,16 @@ export function DoorbellSetupModal({ open, onClose }: { open: boolean; onClose: 
                   {replies.map((r) => <option key={r.entityId} value={r.entityId}>{r.likely ? `★ ${r.name}` : r.name}</option>)}
                 </Select>
               </div>
+              {(locks.length > 0 || d.lockEntity) && (
+                <div className="doorbell-setup__row">
+                  <span className="doorbell-setup__label">{t('doorbell.setup.lock')}</span>
+                  <Select value={d.lockEntity ?? ''} onChange={(v) => patch(d.id, { lockEntity: v || null })} label={t('doorbell.setup.lock')}>
+                    <option value="">{t('doorbell.setup.none')}</option>
+                    {d.lockEntity && !locks.some((l) => l.entityId === d.lockEntity) && <option value={d.lockEntity}>{d.lockEntity}</option>}
+                    {locks.map((l) => <option key={l.entityId} value={l.entityId}>{l.likely ? `★ ${l.name}` : l.name}</option>)}
+                  </Select>
+                </div>
+              )}
               <div className="doorbell-setup__row">
                 <span className="doorbell-setup__label">{t('doorbell.setup.autoClose')}</span>
                 <Select value={String(d.autoCloseSec)} onChange={(v) => patch(d.id, { autoCloseSec: Number(v) })} label={t('doorbell.setup.autoClose')}>
