@@ -1080,6 +1080,7 @@
   "entityDetail.range7d": "7 jours",
   "entityDetail.range24h": "24 heures",
   "entityDetail.historyEmpty": "Aucun historique enregistré pour cette période",
+  "entityDetail.historyFailed": "Impossible de charger l'historique",
   "entityDetail.activityEmpty": "Aucune activité récente",
   "entityDetail.members": "Entités groupées",
   "entityDetail.today": "Aujourd'hui",

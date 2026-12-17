@@ -380,14 +380,17 @@ public final class HomeSession {
         /// Only an admin without global management (`canChangeGlass`).
         public var glassStrength: GlasStrength?
         public var reduceTransparency: Bool?
+        /// The time shown in the detail, for every device.
+        public var historyRange: HistoryRange?
 
         public init(language: String? = nil, favorites: [String]? = nil, accentHue: Double?? = nil,
-                    glassStrength: GlasStrength? = nil, reduceTransparency: Bool? = nil) {
+                    glassStrength: GlasStrength? = nil, reduceTransparency: Bool? = nil, historyRange: HistoryRange? = nil) {
             self.language = language
             self.favorites = favorites
             self.accentHue = accentHue
             self.glassStrength = glassStrength
             self.reduceTransparency = reduceTransparency
+            self.historyRange = historyRange
         }
     }
 

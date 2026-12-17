@@ -29,6 +29,7 @@ public enum SettingsWrite {
         doc["v"] = 1
         if let language = change.language { doc["language"] = .string(language) }
         if let favorites = change.favorites { doc["favorites"] = .array(favorites.map(JSONValue.string)) }
+        if let range = change.historyRange { doc["detailHistoryRange"] = .string(range.rawValue) }
     }
 
     /// The change in the full snapshot (no global management).
@@ -37,6 +38,11 @@ public enum SettingsWrite {
         if let favorites = change.favorites {
             var c = doc["customization"]?.object ?? [:]
             c["favorites"] = .array(favorites.map(JSONValue.string))
+            doc["customization"] = .object(c)
+        }
+        if let range = change.historyRange {
+            var c = doc["customization"]?.object ?? [:]
+            c["detailHistoryRange"] = .string(range.rawValue)
             doc["customization"] = .object(c)
         }
         if let hue = change.accentHue {

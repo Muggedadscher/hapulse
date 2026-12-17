@@ -102,12 +102,7 @@ struct ShellDevice: Identifiable, Hashable {
     @MainActor
     func stateText(_ l: Localizer, _ session: HomeSession, withLevel: Bool = true) -> String {
         if withLevel, let level { return l.number(level, maxDecimals: 0) + " %" }
-        let res = session.stateTranslations
-        let word: EntityDisplay.Label = { domain, state, deviceClass in
-            if let ha = EntityDisplay.lookup(res, domain: domain, state: state, deviceClass: deviceClass) { return ha }
-            if state == "on" || state == "off" { return l.t(state == "on" ? "cards.sensor.on" : "cards.sensor.off") }
-            return EntityDisplay.label(l, res, domain: domain, state: state, deviceClass: deviceClass)
-        }
+        let word = session.stateWord(l)
         // values with their unit, numbers and timestamps in the UI language (`formatEntityState`), else the word
         guard let e = session.entities[id] else { return word(domain, state, nil) }
         // a thermostat and a humidifier say what they do now ("Heizt"), not their mode
@@ -121,6 +116,16 @@ struct ShellDevice: Identifiable, Hashable {
 }
 
 extension HomeSession {
+    /// The word for a state: Home Assistant's own one, the app's on/off while those are not loaded or miss the state.
+    func stateWord(_ l: Localizer) -> EntityDisplay.Label {
+        let res = stateTranslations
+        return { domain, state, deviceClass in
+            if let ha = EntityDisplay.lookup(res, domain: domain, state: state, deviceClass: deviceClass) { return ha }
+            if state == "on" || state == "off" { return l.t(state == "on" ? "cards.sensor.on" : "cards.sensor.off") }
+            return EntityDisplay.label(l, res, domain: domain, state: state, deviceClass: deviceClass)
+        }
+    }
+
     /// Any entity as the detail shows it, with the room it belongs to.
     func device(_ id: String?) -> ShellDevice? {
         guard let id, let e = entities[id] else { return nil }

@@ -809,6 +809,38 @@ describe('iOS export', () => {
     });
   });
 
+  it('golden: entity history', () => {
+    let seed = 5;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const now = Date.parse(FIXED_NOW);
+    const states = ['on', 'off', 'unavailable', 'unknown', '21.4', '-3', '1e3', '', ' 7 ', '.5', '5.', 'inf', 'nan', '+2', '1.2.3'];
+    const rows = (): unknown[] => Array.from({ length: r(7) }, () => pick<unknown>([
+      { s: pick(states), lu: now / 1000 - r(90000) + 0.25 }, { s: pick(states), lu: now / 1000 - r(90000) },
+      { state: pick(states), last_updated: new Date(now - r(90000) * 1000).toISOString() },
+      { state: pick(states), last_changed: new Date(now - r(90000) * 1000).toISOString() },
+      { s: 5, lu: 1 }, { s: 'on' }, null, 'x', { state: 'on', last_updated: 'nie' },
+    ]));
+    const series = Array.from({ length: 200 }, rows).map((input) => {
+      const points = core.parseHistoryStates(input);
+      return { input, points, numeric: core.isNumericHistory(points) };
+    });
+    const logbook = Array.from({ length: 60 }, () => Array.from({ length: r(7) }, () => pick<unknown>([
+      { when: now / 1000 - r(90000), state: pick(states) }, { when: now / 1000 - r(5), state: 'on', context_user_id: 'u' },
+      { when: now / 1000, name: 'Automation', message: 'triggered' }, { when: 'x', state: 'on' }, null,
+    ]))).map((input) => ({ input, entries: core.parseLogbookEntries(input) }));
+    const ent = (id: string, state: string) => ({ entity_id: id, state, attributes: {}, context: { id: 'x' }, last_changed: FIXED_NOW, last_updated: FIXED_NOW });
+    const demo = [['light.a', 'on'], ['light.b', 'off'], ['lock.a', 'locked'], ['cover.a', 'open'], ['media_player.tv', 'playing'],
+      ['climate.x', 'heat'], ['person.a', 'home'], ['vacuum.a', 'docked'], ['sensor.temp', '21.4'], ['sensor.power', '730'], ['sensor.neg', '-0.2']]
+      .flatMap(([id, state]) => [24, 168].map((hours) => ({
+        id, state, hours, points: core.generateDemoHistory(ent(id!, state!) as never, now - hours * 3_600_000, now),
+      })));
+    writeJson(join(FIX, 'history.json'), { now: FIXED_NOW, series, logbook, demo });
+  });
+
   it('golden: waste', () => {
     // detectWasteBins over random sensors of the waste_collection_schedule integration (generator runs in UTC)
     let seed = 3;

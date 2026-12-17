@@ -19,6 +19,9 @@ public actor DemoHA: HATransport {
     private var systemData: [String: JSONValue] = [:]
     private var userData: [String: JSONValue] = [:]
     public private(set) var calls: [JSONValue] = []
+    /// The made-up past of the devices ends when the demo starts; what is switched after that is kept.
+    private let started = Date()
+    private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
 
     public init(home: DemoHome) {
         states = home.entities
@@ -155,6 +158,23 @@ public actor DemoHA: HATransport {
             await ok()
         case "get_config":
             await ok(.object(["unit_system": .object(["temperature": "°C"])]))
+        case "history/history_during_period":
+            var out: JSONObject = [:]
+            for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                out[id] = .array(past(id, m).map { .object(["s": .string($0.state), "lu": .number($0.start.timeIntervalSince1970)]) })
+            }
+            await ok(.object(out))
+        case "logbook/get_events":
+            var out: [JSONValue] = []
+            for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                let points = past(id, m)
+                // measured values are not in Home Assistant's logbook; the first stretch only starts with the shown time
+                guard !EntityHistory.isNumeric(points) else { continue }
+                for (a, b) in zip(points, points.dropFirst()) where a.state != b.state {
+                    out.append(.object(["entity_id": .string(id), "state": .string(b.state), "when": .number(b.start.timeIntervalSince1970)]))
+                }
+            }
+            await ok(.array(out))
         case "call_service":
             calls.append(m)
             followClock()
@@ -174,6 +194,16 @@ public actor DemoHA: HATransport {
             await send(["id": id, "type": "result", "success": false,
                         "error": .object(["code": "unknown_command", "message": "Not available in the demo."])])
         }
+    }
+
+    /// An entity's past for a history request: the web's made-up one, then what was switched in this demo.
+    private func past(_ id: String, _ m: JSONValue) -> [HistoryPoint] {
+        guard let state = states[id]?["state"]?.string, let start = m["start_time"]?.string.flatMap(ISO8601.parse) else { return [] }
+        let changes = switched[id]?.changes ?? []
+        let base = switched[id]?.before ?? state
+        let before = start < started ? EntityHistory.demo(id, state: base, start: start, end: started)
+            : [HistoryPoint(state: changes.last { $0.start <= start }?.state ?? base, start: start)]
+        return before + changes.filter { $0.start > start }
     }
 
     private func targets(_ m: JSONValue) -> [String] {
@@ -252,7 +282,10 @@ public actor DemoHA: HATransport {
         guard var e = states[id]?.object else { return .object([:]) }
         let at = JSONValue.number(Date().timeIntervalSince1970)
         var plus: JSONObject = ["s": .string(state), "a": .object(attrs), "lu": at]
-        if state != e["state"]?.string { plus["lc"] = at }
+        if let old = e["state"]?.string, state != old {
+            plus["lc"] = at
+            switched[id, default: (old, [])].changes.append(HistoryPoint(state: state, start: Date(timeIntervalSince1970: at.number ?? 0)))
+        }
         e["state"] = .string(state)
         e["attributes"] = .object(attrs)
         states[id] = .object(e)

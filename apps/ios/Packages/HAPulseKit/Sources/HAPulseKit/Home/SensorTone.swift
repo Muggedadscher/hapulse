@@ -7,7 +7,12 @@ public enum SensorTone: String, Sendable {
 
     public init?(_ e: HAEntity) {
         guard e.domain == "binary_sensor", e.state == "on" else { return nil }
-        self = switch e.attributes["device_class"]?.string {
+        self = Self.of(deviceClass: e.attributes["device_class"]?.string)
+    }
+
+    /// The colour of "on" for a device class.
+    public static func of(deviceClass: String?) -> SensorTone {
+        switch deviceClass {
         case "moisture", "smoke", "gas", "carbon_monoxide", "problem": .danger
         case "presence", "occupancy", "connectivity", "plug": .positive
         case "door", "window", "motion", "vibration": .info

@@ -1080,6 +1080,7 @@
   "entityDetail.range7d": "7 dagar",
   "entityDetail.range24h": "24 timmar",
   "entityDetail.historyEmpty": "Ingen registrerad historik för denna period",
+  "entityDetail.historyFailed": "Historiken kunde inte laddas",
   "entityDetail.activityEmpty": "Ingen aktivitet nyligen",
   "entityDetail.members": "Grupperade entiteter",
   "entityDetail.today": "Idag",

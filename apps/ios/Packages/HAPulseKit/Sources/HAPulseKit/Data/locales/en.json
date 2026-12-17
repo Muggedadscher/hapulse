@@ -499,6 +499,7 @@
   "entityDetail.activityEmpty": "No recent activity",
   "entityDetail.history": "History",
   "entityDetail.historyEmpty": "No recorded history for this period",
+  "entityDetail.historyFailed": "History couldn't be loaded",
   "entityDetail.members": "Grouped entities",
   "entityDetail.range24h": "24 hours",
   "entityDetail.range7d": "7 days",
