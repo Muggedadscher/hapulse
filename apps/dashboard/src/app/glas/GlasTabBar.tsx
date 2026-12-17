@@ -1,6 +1,6 @@
 /**
  * [fork] Glas frame (stage 2) — the floating tab bar's own layers (GLAS-DESIGN §7.1, plan docs/glas/PLAN-ETAPPE-2.md
- * §3.1, K20). Rendered as the first child of upstream's `<nav className="app-tabs">`; in Klassisch it renders nothing.
+ * §3.1, K20). Rendered as the first child of upstream's `<nav className="app-tabs">`.
  *
  * - `.g-tabs__glass`: the glass surface. Minimised it shrinks to a 52-px circle (`--g-tab-*` from `tabMinGeometry`).
  * - `.g-tabs__lens`: glides to the shown entry (`useLens`); on a route behind "Mehr" it sits on "Mehr".
@@ -75,7 +75,7 @@ function GlasTabBarOn({ morePaths, moreOpen, moreRef }: GlasTabBarProps) {
 
   useLens(navRef, { pick, onChange, enabled: true });
 
-  // back to Klassisch: nothing of ours stays on upstream's elements
+  // on unmount nothing of ours stays on upstream's elements
   useLayoutEffect(() => {
     const nav = navRef.current;
     return () => {

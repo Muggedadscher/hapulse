@@ -4,8 +4,8 @@
  * right where it goes (home, battery, grid); a band's width is its power. The scale stays fixed for the session until
  * a new highest total (a cloud does not make the bands jump), with a minimum width so small flows stay visible. Every
  * node says its name, its power and what it does. The power comes from the `stat_rate` sensors of Home Assistant's
- * energy settings (core `energyPowerIds`, `energyPowerNow`), read only here (a narrow store selector). Klassisch draws
- * the bands; Glas the house model of EnergyNowHouse.tsx (same links, plus the batteries' charge for its slot). The look
+ * energy settings (core `energyPowerIds`, `energyPowerNow`), read only here (a narrow store selector), drawn as
+ * the house model of EnergyNowHouse.tsx (same links, plus the batteries' charge for its slot). The look
  * in EnergyNow.css and styles/glas/energy.css.
  */
 

@@ -1,7 +1,7 @@
 /**
  * [fork] The overview energy card's battery line after draft v5 (plan glas/energie-neu/umsetzung/PLAN.md): a small ring,
  * "Battery" and "71 % · charging", below the chart and set apart, because it shows now while the chart shows the
- * period. Both styles (the overview's Glas card and the classic widget); renders nothing without a charge sensor.
+ * period. In the overview's energy card and the energy widget; renders nothing without a charge sensor.
  */
 
 import React from 'react';

@@ -1,7 +1,7 @@
 /**
  * [fork] The heating plan's window (plan: glas/heizung-zeitplan/PLAN.md, Etappe 2a/2b; draft LIESMICH.md): the
- * switch, comfort and eco with steppers, and the comfort times grouped by equal days. Glas: a sheet, from 900 px a
- * dialog in two columns (Modal); × discards, ✓ saves, like sheets in iOS 26. Klassisch: Cancel / Save in the foot.
+ * switch, comfort and eco with steppers, and the comfort times grouped by equal days. A sheet, from 900 px a
+ * dialog in two columns (Modal); × discards, ✓ saves, like sheets in iOS 26.
  *
  * Changes of the switch and the temperatures wait for ✓, which sets them in the order of heatingSave.ts. A failed call
  * keeps the window open with "Not saved … Try again" (callService has shown the error). A group of days, and "times
@@ -146,8 +146,7 @@ export function HeatingPlanSheet({ open, view, roomName, onClose }: HeatingPlanS
   const busyRef = useRef(false);
   // The times page on this window; kept after closing (open false) so its window can leave animated
   const [times, setTimes] = useState<{ key: number; open: boolean; start: HeatingTimesDraft } | null>(null);
-  // In Klassisch every open dialog listens for Esc: the one that closes the times page must not close this window
-  // too. Cleared only after that event (the listeners run in either order, React may render in between).
+  // While the times page is open, this window does not close (cleared only after the page's own close).
   const timesOpen = useRef(false);
   const close = () => {
     if (!busyRef.current && !timesOpen.current) onClose();
@@ -172,7 +171,7 @@ export function HeatingPlanSheet({ open, view, roomName, onClose }: HeatingPlanS
     setTimes((cur) => (cur ? { ...cur, open: false } : cur));
     window.setTimeout(() => {
       timesOpen.current = false;
-      // Klassisch gives the focus back to the opener only while it is there (Glas asks timesReturn itself)
+      // the focus goes back to the opener only while it is there
       const active = document.activeElement;
       if (!active || active === document.body) timesReturn()?.focus({ preventScroll: true });
     }, 0);

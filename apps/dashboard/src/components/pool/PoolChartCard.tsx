@@ -75,8 +75,7 @@ export function PoolChartCard() {
   const shownIdx = activeIdx != null && activeIdx >= 0 && activeIdx <= lastIdx ? activeIdx : lastIdx;
   const shown = bars[shownIdx];
 
-  // The shown day's runtime: in Klassisch at the end of the head row (value over day); in Glas the head is the title
-  // above the surface, so the figure opens the surface instead (the day 13 label2 above the big value, like the energy
+  // The shown day's runtime: the head is the title above the surface, so the figure opens the surface instead (the day 13 label2 above the big value, like the energy
   // page's cards)
   const readoutValue = shown ? (
     <span className="pool-chart__readout-value data-font">

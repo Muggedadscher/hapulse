@@ -1,6 +1,6 @@
 /**
  * [fork] Shared parts of the energy page's head after draft v5 (plan glas/energie-neu/umsetzung/PLAN.md), used by the
- * Glas tafel and the classic hero: the comparison with the period before as a sentence ("−12 % ggü. gestern", the
+ * Glas tafel: the comparison with the period before as a sentence ("−12 % ggü. gestern", the
  * same span up to the last full hour, `useEnergyCompare`) and the cost's symbol (€ for euros, a banknote for other or unknown currencies).
  */
 

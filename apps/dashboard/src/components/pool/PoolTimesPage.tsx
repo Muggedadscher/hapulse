@@ -1,8 +1,7 @@
 /**
  * [fork] The pool schedule's times (plan glas/pool-zeiten/PLAN.md): the same editor as the heating plan's times —
  * the days as round chips, the 24-hour ring, "An ab" / "Aus ab" for each run, another run, deleting runs
- * (components/schedule/ScheduleTimes). It opens from "Bearbeiten" on the schedule card: in Glas a sheet with × and ✓,
- * in Klassisch a dialog with Cancel / Save.
+ * (components/schedule/ScheduleTimes). It opens from "Bearbeiten" on the schedule card: a sheet with × and ✓.
  *
  * The scheduler behind it (switch.schedule_zeitplan_poolpumpe) holds ONE set of runs for all chosen days; on a day
  * left out it does not switch at all. ✓ writes days and runs with `scheduler.edit` (savePoolSchedule: contiguous
