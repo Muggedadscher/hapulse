@@ -144,15 +144,15 @@ final class ScreenshotTests: XCTestCase {
         guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad only") }
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
-        for scheme in ["light", "dark"] {
+        for (scene, scheme) in [("shell", "light"), ("sheet", "light"), ("sheet", "dark")] {
             let app = XCUIApplication()
-            app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", scheme]
             app.launch()
-            XCTAssertTrue(app.descendants(matching: .any)["hp.scene.sheet"].waitForExistence(timeout: 20), "sheet did not appear")
+            XCTAssertTrue(app.descendants(matching: .any)["hp.scene.\(scene)"].waitForExistence(timeout: 20), "\(scene) did not appear")
             sleep(2) // the sidebar and inspector settle after the rotation
-            try save(app, "landscape-sheet-de-\(scheme)")
+            try save(app, "landscape-\(scene)-de-\(scheme)")
             if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
-                try app.debugDescription.write(to: URL(fileURLWithPath: dir).appendingPathComponent("landscape-sheet-de-\(scheme).ax.txt"),
+                try app.debugDescription.write(to: URL(fileURLWithPath: dir).appendingPathComponent("landscape-\(scene)-de-\(scheme).ax.txt"),
                                                atomically: true, encoding: .utf8)
             }
             app.terminate()

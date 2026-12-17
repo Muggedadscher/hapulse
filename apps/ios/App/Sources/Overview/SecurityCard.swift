@@ -74,7 +74,7 @@ struct SecurityCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: row.value).hpText(.body, weight: row.tone == .alarm || row.tone == .warn ? .semibold : nil)
                     .monospacedDigit()
-                    .foregroundStyle(.glas(ink ?? .label2)).lineLimit(1)
+                    .foregroundStyle(.glas(ink ?? .label2)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                     .layoutPriority(1)
                     .hpCounting(row.value)
             }
