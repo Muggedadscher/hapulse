@@ -72,4 +72,36 @@ import Testing
         #expect(p(46, "it") == "46%")
         #expect(p(46, "pt") == "46%")
     }
+
+    @Test func columnsFollowTheWidth() {
+        #expect([0, 361, 599, 600, 794, 909, 910, 984, 1219, 1220, 3000].map { HomeGrid.columns($0) } == [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4])
+        #expect(HomeGrid.columns(.infinity) == 1)
+    }
+
+    @Test func spansComeFromTheWebSettings() {
+        let stored: JSONValue = .object(["energy": 2, "hints": 1, "rooms": 1, "devices": 2, "waste": 9, "security": 0])
+        let ids = ["energy", "hints", "rooms", "devices", "waste", "security", "scenes", "nvr"]
+        #expect(ids.map { HomeGrid.span($0, stored: stored) } == [2, 4, 4, 2, 4, 1, 4, 1])
+        #expect(HomeGrid.span("energy", stored: nil) == 1)
+        #expect(HomeGrid.span("energy", stored: .object(["energy": "x"])) == 1)
+    }
+
+    @Test func cardsCloseUp() {
+        // three columns: the fourth card goes below the shortest, the full row below everything, the last not above it
+        let r = HomeGrid.place([(1, 100), (1, 300), (1, 200), (1, 50), (4, 80), (1, 10)], columns: 3)
+        #expect(r.slots.map(\.column) == [0, 1, 2, 0, 0, 0])
+        #expect(r.slots.map(\.y) == [0, 0, 0, 120, 320, 420])
+        #expect(r.slots.map(\.span) == [1, 1, 1, 1, 3, 1])
+        #expect(r.height == 430)
+        // a wide card that only fits further down holds the next one back, though a place above it is free
+        let wide = HomeGrid.place([(1, 100), (2, 100), (2, 40), (1, 40)], columns: 2)
+        #expect(wide.slots.map(\.y) == [0, 120, 240, 300])
+        #expect(HomeGrid.place([], columns: 3).height == 0)
+    }
+
+    @Test func roomsStandAlone() {
+        #expect(HomeGrid.blocks(["hints", "energy", "rooms", "waste", "nvr"]) == [["hints", "energy"], ["rooms"], ["waste", "nvr"]])
+        #expect(HomeGrid.blocks(["rooms", "waste"]) == [["rooms"], ["waste"]])
+        #expect(HomeGrid.blocks([]) == [])
+    }
 }

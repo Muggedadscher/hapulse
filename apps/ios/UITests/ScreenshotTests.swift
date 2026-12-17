@@ -273,6 +273,51 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The overview's cards (German): security opens the window of its row; an open garage door becomes a notice, which
+    /// opens the garage window again; closing it there removes the notice and leaves the window open. A bin's row opens
+    /// its window. On iPhone and iPad.
+    @MainActor
+    func testOverviewCards() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        XCTAssertFalse(any["hp.hints"].exists, "a notice although nothing deviates")
+        let garage = app.buttons["hp.security.garage"].firstMatch
+        reveal(garage, app)
+        garage.tap()
+        let open = app.buttons["Öffnen: Garagentor"].firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "the garage window did not open from the security card")
+        open.tap()
+        let confirm = app.alerts.buttons["Öffnen"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "opening does not ask")
+        confirm.tap()
+        let close = app.buttons["Schließen: Garagentor"].firstMatch
+        XCTAssertTrue(waitFor { close.isEnabled }, "the door did not open")
+        app.buttons["Schließen"].firstMatch.tap() // the window's ✕
+        XCTAssertTrue(waitFor { !close.exists }, "the window stayed")
+        let hint = app.buttons["hp.hint.garage-open"].firstMatch
+        XCTAssertTrue(hint.waitForExistence(timeout: 10), "no notice about the open garage")
+        for _ in 0..<3 where !hint.isHittable { app.swipeDown() }
+        sleep(1)
+        try save(app, "overview-hint-de-light")
+        hint.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 10), "the notice did not open the garage window")
+        close.tap()
+        XCTAssertTrue(waitFor { !close.isEnabled }, "the door did not close")
+        XCTAssertTrue(open.exists, "the window went away with its notice")
+        app.buttons["Schließen"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !hint.exists }, "the notice stayed")
+        let bin = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.waste.'")).firstMatch
+        reveal(bin, app)
+        bin.tap()
+        XCTAssertTrue(app.staticTexts["Nächste Termine"].waitForExistence(timeout: 10), "the bin window did not open")
+        sleep(1)
+        try save(app, "overview-bin-de-light")
+        app.terminate()
+    }
+
     /// The detail's one head: its switch turns the light off and the head says so; the lights window's "Alle
     /// ausschalten" in the head turns the rest off and then goes away (German, light). On iPhone and iPad.
     @MainActor

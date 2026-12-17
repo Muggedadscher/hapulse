@@ -8,10 +8,10 @@ import HAPulseUI
 /// date at the end) is not ported; the app shows the phone rows everywhere.
 struct WasteCard: View {
     let bins: [Waste.Bin]
+    /// Opens a bin's window; the page keeps it, so it outlives the card.
+    let onOpen: (OpenBin) -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(WindowNav.self) private var nav
-    @State private var openBin: Waste.Bin?
 
     /// `detectWasteBins` over the visible entities, as the web passes the hidden list.
     @MainActor static func bins(_ session: HomeSession, _ l: Localizer, now: Date) -> [Waste.Bin] {
@@ -41,7 +41,7 @@ struct WasteCard: View {
                     let date = bin.nextDate.map { HintsCard.wasteDate($0, locale: locale) }
                     let countdown = Waste.countdown(bin.daysTo, l)
                     Button {
-                        openBin = bin
+                        onOpen(OpenBin(bin: bin, source: "waste.\(bin.entityId)"))
                     } label: {
                         HStack(spacing: 0) {
                             Circle()
@@ -57,6 +57,7 @@ struct WasteCard: View {
                                 VStack(alignment: .leading, spacing: 0) {
                                     Text(verbatim: bin.name).hpText(.body, weight: first ? .semibold : nil)
                                         .foregroundStyle(.glas(.label)).lineLimit(1)
+                                        .minimumScaleFactor(0.72) // a narrow column on the iPad
                                     if let date {
                                         Text(verbatim: date).hpText(.subhead).monospacedDigit()
                                             .foregroundStyle(.glas(.label2)).lineLimit(1)
@@ -86,13 +87,14 @@ struct WasteCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.waste")
-        .sheet(item: $openBin) { bin in
-            WasteBinSheet(bin: bin) { openBin = nil }
-                .hpZoomTarget("waste.\(bin.entityId)")
-        }
-        // a keyboard shortcut can change the page under the open sheet
-        .onChange(of: nav.selection) { openBin = nil }
     }
+}
+
+/// The bin whose window is open and the row or hint it grew out of.
+struct OpenBin: Identifiable {
+    let bin: Waste.Bin
+    let source: String
+    var id: String { source }
 }
 
 /// A bin's next dates (web `WasteBinModal` in Glas): the countdown big (warn ink today/tomorrow) with the date, then

@@ -667,6 +667,91 @@ describe('iOS export', () => {
     writeJson(join(FIX, 'security.json'), { now: FIXED_NOW, garages, sets, homes, scenes: scenesCases });
   });
 
+  it('golden: security and activity card of the overview', async () => {
+    // the rules of both cards live in the web's components: rendered in Glas, the rows read back from the HTML
+    const en = JSON.parse(readFileSync(join(CORE, 'locales/en.json'), 'utf8')) as Record<string, string>;
+    const states = {
+      'component.alarm_control_panel.entity_component._.state.armed_away': 'Armed away',
+      'component.cover.entity_component.blind.state.open': 'Blind open',
+      'component.binary_sensor.entity_component.smoke.state.on': 'Smoke detected',
+      'component.climate.entity_component._.state.heat': 'Heat mode',
+    };
+    vi.doMock('../../../dashboard/src/app/glas/useUiStyle', () => ({ useIsGlas: () => true }));
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => (key: string, vars?: Record<string, string | number>) => core.translate(en, en, 'en', key, vars),
+      useLocale: () => 'en',
+      useStateLabel: () => (domain: string, state: string, opts?: never) =>
+        !state ? '' : (core.lookupEntityState(states, domain, state, opts) ?? en[`entityState.${state}`] ?? core.humanizeState(state)),
+    }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { MemoryRouter } = await import('react-router');
+    const { SecurityCard } = await import('../../../dashboard/src/components/home/SecurityCard');
+    const { ActivityCard } = await import('../../../dashboard/src/components/home/ActivityCard');
+    const html = (card: unknown, entities: unknown) =>
+      renderToStaticMarkup(createElement(MemoryRouter, null, createElement(card as never, { entities } as never)));
+    const plain = (x: string) => x.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+    const span = (row: string, cls: string) => plain(new RegExp(`class="${cls}[^"]*"[^>]*>([^<]*)<`).exec(row)?.[1] ?? '');
+    const icon = (row: string) => /class="lucide lucide-([a-z0-9-]+)/.exec(row)?.[1] ?? null;
+
+    let seed = 23;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const now = Date.parse(FIXED_NOW);
+    let tick = 0;
+    const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) => {
+      // every entity changed at another time: the web keeps Home Assistant's order for equal times, the app has none
+      const at = new Date(now - ((tick++ * 7919) % 100_003) * 1000).toISOString();
+      const name = pick([undefined, 'Front_Door', "Anna's thing", 'Keller']);
+      return { entity_id, state, attributes: { ...attributes, ...(name ? { friendly_name: name } : {}) }, last_changed: at, last_updated: at, context: { id: 'x', parent_id: null, user_id: null } };
+    };
+    const coverStates = ['closed', 'closed', 'open', 'opening', 'unavailable', 'unknown'];
+    const onOff = ['on', 'off', 'off', 'off', 'unavailable', 'unknown'];
+    const makers = [
+      () => ent(`alarm_control_panel.a${r(2)}`, pick(['disarmed', 'armed_home', 'armed_away', 'armed_night', 'arming', 'pending', 'triggered', 'unavailable'])),
+      () => ent(`lock.l${r(3)}`, pick(['locked', 'locked', 'unlocked', 'locking', 'jammed', 'unavailable'])),
+      () => ent(`cover.g_${r(3)}`, pick(coverStates), { device_class: pick(['garage', 'gate', 'blind', 'blind']) }),
+      () => ent(`binary_sensor.x${r(12)}`, pick(onOff), { device_class: pick(['motion', 'window', 'opening', 'door', 'garage_door', 'smoke', 'connectivity']), ...(r(6) === 0 ? { entity_category: 'diagnostic' } : {}) }),
+      () => ent(`camera.c${r(3)}`, pick(['idle', 'unavailable'])),
+      () => ent(`light.l${r(4)}`, pick(onOff)), () => ent(`switch.s${r(4)}`, pick(onOff)), () => ent(`fan.f${r(2)}`, pick(onOff)),
+      () => ent(`media_player.m${r(3)}`, pick(['playing', 'paused', 'idle', 'off'])),
+      () => ent(`climate.c${r(2)}`, pick(['heat', 'off', 'auto']), pick([{}, { temperature: 21.5 }, { temperature: 22.4 }, { temperature: null }, { temperature: 19 }])),
+      () => ent(`vacuum.v${r(2)}`, pick(['docked', 'cleaning'])), () => ent(`sensor.t${r(3)}`, '21'),
+    ];
+    const homes = [];
+    for (let i = 0; i < 250; i++) {
+      const list: ReturnType<typeof ent>[] = [];
+      for (let k = r(16); k > 0; k--) {
+        const e = pick(makers)();
+        if (!list.some((x) => x.entity_id === e.entity_id)) list.push(e);
+      }
+      const map = Object.fromEntries(list.map((e) => [e.entity_id, e]));
+      const security = html(SecurityCard, map);
+      const activity = html(ActivityCard, map);
+      homes.push({
+        entities: list,
+        security: security === '' ? null : {
+          rows: security.split('<div class="security-row"').slice(1).map((row) => ({
+            tone: /^ data-g-tone="([a-z]+)"/.exec(row)?.[1] ?? null, icon: icon(row),
+            label: span(row, 'security-row__label'), value: span(row, 'security-row__value'),
+          })),
+          allNormal: security.includes('security-card__summary"'), calm: security.includes('lucide-shield-check'),
+        },
+        activity: activity.split('<li class="activity-row"').slice(1).map((row) => ({
+          icon: icon(row), name: span(row, 'activity-row__name'), text: span(row, 'activity-row__desc'), time: span(row, 'activity-row__time'),
+        })),
+      });
+    }
+    expect(homes.filter((h) => h.security?.allNormal).length).toBeGreaterThan(5);
+    writeJson(join(FIX, 'overviewCards.json'), { states, homes });
+    vi.doUnmock('../../../dashboard/src/app/glas/useUiStyle');
+    vi.doUnmock('../../../dashboard/src/i18n/useT');
+    vi.resetModules();
+  });
+
   it('golden: heating plan, setpoints and room climate', async () => {
     const climate = await import('../../../dashboard/src/components/home/climateLogic');
     const heatingSave = await import('../../../dashboard/src/components/heating/heatingSave');

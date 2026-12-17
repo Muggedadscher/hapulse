@@ -1,0 +1,56 @@
+import SwiftUI
+import HAPulseKit
+
+/// The overview's cards in columns (`HomeGrid`): one on the phone, two to four on the iPad, as many as the page's
+/// width holds at that moment (sidebar, an open detail and Split View narrow it). Accessibility sizes: one column.
+struct OverviewGrid: Layout {
+    var singleColumn = false
+
+    struct Span: LayoutValueKey { static let defaultValue = 1 }
+
+    struct Cache {
+        var width: CGFloat = -1
+        var slots: [HomeGrid.Slot] = []
+        var heights: [CGFloat] = []
+        var columnWidth: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+    // a card changed: measure again
+    func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache() }
+
+    private func arrange(_ width: CGFloat, _ subviews: Subviews, _ cache: inout Cache) {
+        guard cache.width != width else { return }
+        let columns = singleColumn ? 1 : HomeGrid.columns(width)
+        let gap = CGFloat(HomeGrid.gap)
+        cache.width = width
+        cache.columnWidth = max(0, (width - gap * CGFloat(columns - 1)) / CGFloat(columns))
+        let spans = subviews.map { min(columns, max(1, $0[Span.self])) }
+        cache.heights = zip(subviews, spans).map { $0.sizeThatFits(ProposedViewSize(width: cardWidth($1, cache), height: nil)).height }
+        let placed = HomeGrid.place(zip(spans, cache.heights).map { ($0, Double($1)) }, columns: columns)
+        cache.slots = placed.slots
+        cache.height = placed.height
+    }
+
+    private func cardWidth(_ span: Int, _ cache: Cache) -> CGFloat {
+        cache.columnWidth * CGFloat(span) + CGFloat(HomeGrid.gap) * CGFloat(span - 1)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        // without a width (an ideal size) the narrowest iPhone's
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 343, height: 0)).width
+        guard width.isFinite else { return CGSize(width: 343, height: 0) }
+        arrange(width, subviews, &cache)
+        return CGSize(width: width, height: cache.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        arrange(bounds.width, subviews, &cache)
+        for (i, slot) in cache.slots.enumerated() {
+            let x = bounds.minX + CGFloat(slot.column) * (cache.columnWidth + CGFloat(HomeGrid.gap))
+            subviews[i].place(at: CGPoint(x: x, y: bounds.minY + CGFloat(slot.y)), anchor: .topLeading,
+                              proposal: ProposedViewSize(width: cardWidth(slot.span, cache), height: cache.heights[i]))
+        }
+    }
+}
