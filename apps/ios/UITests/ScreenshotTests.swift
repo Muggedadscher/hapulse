@@ -439,21 +439,19 @@ final class ScreenshotTests: XCTestCase {
         workdays.tap()
         let clear = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Zeiten für' AND label ENDSWITH 'löschen'")).firstMatch
         XCTAssertTrue(app.navigationBars["Werktags"].waitForExistence(timeout: 5), "the weekdays did not open")
-        // in the iPad's small window the row is below the fold, and a form builds its rows only when they come near
+        // never wait for a row of the form: in the iPad's small window it can be below the fold, where none is built yet
         reveal(clear, app)
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "no way to clear the times")
         clear.tap()
         app.buttons["hp.heating.times.save"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Heizplan"].waitForExistence(timeout: 10), "clearing the times did not lead back")
         let more = app.buttons["Zeiten für weitere Tage"].firstMatch
-        XCTAssertTrue(more.waitForExistence(timeout: 5), "no way to the days without times")
         reveal(more, app)
         more.tap()
         XCTAssertTrue(app.buttons["hp.heating.times.save"].firstMatch.waitForExistence(timeout: 5))
         sleep(1)
         app.buttons["hp.heating.times.save"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Heizplan"].waitForExistence(timeout: 10), "saving the proposal did not lead back")
-        XCTAssertTrue(waitFor { !more.exists }, "the proposal was not saved")
+        reveal(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Werktags, 06:00 bis 22:00'")).firstMatch, app)
         app.buttons["hp.heating.save"].firstMatch.tap()
         XCTAssertTrue(waitFor { !any["hp.heating.window"].exists }, "the window stayed")
         app.terminate()
