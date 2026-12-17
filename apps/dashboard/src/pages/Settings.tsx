@@ -32,14 +32,13 @@ import { ForkChangelogModal } from '../components/changelog/ForkChangelogModal';
 import { Modal } from '../components/ui/Modal';
 import { SectionLabel } from '../components/ui/SectionLabel';
 import { UserAvatar } from '../components/ui/UserAvatar';
-import { ThemeSwatch } from '../components/settings/ThemeSwatch';
 import { PulseLogo, APP_ICON_IDS, type AppIconId } from '../components/ui/PulseLogo';
 import { RoomRow } from '../components/settings/RoomRow';
 import { EntityRow } from '../components/settings/EntityRow';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { ManagedHint } from '../components/settings/ManagedHint'; // [fork]
 import { DeviceModeRow } from '../components/settings/DeviceModeRow'; // [fork]
-import { StyleSettings, GlasThemeHint } from '../components/settings/StyleSettings'; // [fork] Glas
+import { StyleSettings } from '../components/settings/StyleSettings'; // [fork] Glas
 import { useIsGlas } from '../app/glas/useUiStyle'; // [fork] Glas
 import { Segment } from '../components/glas/Segment'; // [fork] Glas
 import { glasAccent } from '@hapulse/core'; // [fork] Glas
@@ -277,7 +276,6 @@ function AppearanceSection() {
       appName: s.appName, appIcon: s.appIcon, appIconHidden: s.appIconHidden,
     }))
   );
-  const setTheme = useSettingsStore((s) => s.setTheme);
   const setMode = useSettingsStore((s) => s.setMode);
   const setAccentHue = useSettingsStore((s) => s.setAccentHue);
   const language = useSettingsStore((s) => s.language);
@@ -317,11 +315,6 @@ function AppearanceSection() {
   if (hueForGlas !== isGlas) {
     setHueForGlas(isGlas);
     if (accentHue === undefined) setLocalHue(getDefaultHue(theme));
-  }
-
-  function handleThemeSelect(t: ThemeName) {
-    setTheme(t);
-    if (accentHue === undefined) setLocalHue(getDefaultHue(t));
   }
 
   function handleHueChange(hue: number) {
@@ -489,28 +482,7 @@ function AppearanceSection() {
         </div>
 
         <fieldset className="managed-fieldset" disabled={locked}>{/* [fork] */}
-        {/* Theme picker */}
-        {isGlas ? <GlasThemeHint /> : ( // [fork] Glas: no colour worlds; the theme stays saved for Klassisch
-        <div className="settings-card__row">
-          <div className="settings-card__row-label">
-            <span className="settings-card__icon-chip" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-              <Palette size={14} strokeWidth={1.75} />
-            </span>
-            {t('settings.appearance.theme.label')}
-          </div>
-          <div className="theme-grid">
-            {THEME_NAMES.map((themeName) => (
-              <ThemeSwatch
-                key={themeName}
-                name={themeName}
-                active={theme === themeName}
-                previewMode={resolved}
-                onClick={() => handleThemeSelect(themeName)}
-              />
-            ))}
-          </div>
-        </div>
-        )}{/* [fork] */}
+        {/* [fork] Theme picker removed 2026-12-17: Glas has one neutral palette (Klassisch is being removed) */}
 
         {/* Accent hue */}
         <div className="settings-card__row">

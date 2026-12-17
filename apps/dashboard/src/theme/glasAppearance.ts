@@ -47,9 +47,14 @@ export interface StyleFields {
   reduceTransparency: boolean;
 }
 
-export const CLASSIC_STYLE: StyleFields = { uiStyle: 'classic', glassStrength: 'clear', reduceTransparency: false };
+/** What a device without stored settings shows. Since 2026-12-17 (Klassisch is being removed) always Glas. */
+export const DEFAULT_STYLE: StyleFields = { uiStyle: 'glas', glassStrength: 'clear', reduceTransparency: false };
 
-export const normalizeUiStyle = (v: unknown): UiStyle => (v === 'glas' ? 'glas' : 'classic');
+/**
+ * Since 2026-12-17 always Glas, whatever is stored (Jannick: Klassisch is removed). A stored `'classic'` stays in the
+ * settings untouched, so reverting this change brings the old choice back.
+ */
+export const normalizeUiStyle = (_v: unknown): UiStyle => 'glas';
 export const normalizeGlassStrength = (v: unknown): GlasStrength =>
   (GLAS_STRENGTHS as readonly unknown[]).includes(v) ? (v as GlasStrength) : 'clear';
 
@@ -75,16 +80,16 @@ export function resolveAppearance(s: {
 
 /**
  * Pure, for the pre-paint in main.tsx (the persisted store has not hydrated yet): the style fields from the raw
- * `hapulse:settings` value. Missing, broken or old data → Klassisch.
+ * `hapulse:settings` value. Missing, broken or old data → Glas.
  */
 export function readPersistedStyle(raw: string | null): StyleFields {
-  if (!raw) return { ...CLASSIC_STYLE };
+  if (!raw) return { ...DEFAULT_STYLE };
   try {
     const parsed = JSON.parse(raw) as { state?: { customization?: Record<string, unknown> } } | null;
     const c = parsed?.state?.customization;
-    return c && typeof c === 'object' ? styleFields(c) : { ...CLASSIC_STYLE };
+    return c && typeof c === 'object' ? styleFields(c) : { ...DEFAULT_STYLE };
   } catch {
-    return { ...CLASSIC_STYLE };
+    return { ...DEFAULT_STYLE };
   }
 }
 
