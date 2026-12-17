@@ -1,7 +1,6 @@
 /**
  * [fork] Glas frame (stage 2) — runtime of the frame (plan docs/glas/PLAN-ETAPPE-2.md §2.1). Mounted once in
- * AppLayout as a child of `.app-layout`. In Klassisch it renders nothing and listens to nothing; switching back to
- * Klassisch removes everything it wrote.
+ * AppLayout as a child of `.app-layout`.
  *
  * - Scroll (phone): `--g-y` (how far the large title has run under the avatar band) and `--g-edge` (opacity of the
  *   scroll edge) on `.app-main` and `.g-edge` (K22); `data-tabs-min` on the root while the tab bar is minimised.
@@ -251,7 +250,7 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
     setImmersiveThemeColor(false);
   }, []);
 
-  // The inspector belongs to the page beside it: another route closes it (K60). Modal windows stay as in Klassisch.
+  // The inspector belongs to the page beside it: another route closes it (K60). Modal windows stay.
   const routeRef = useRef(pathname);
   useEffect(() => {
     if (routeRef.current === pathname) return;

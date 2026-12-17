@@ -3,8 +3,7 @@
  * battery's window like the heating plan's times page: the 24-hour ring and the time fields of components/schedule/
  * (no days: the plan holds every day), under the chosen time its way (charge | discharge) and power with the same
  * notes as the permanent command. Charging times are green on the ring, discharging ones orange; outside the times the
- * battery rests. In Glas a page on the window with a round back button and ✓, in Klassisch a dialog with
- * Cancel / Apply.
+ * battery rests. A page on the window with a round back button and ✓.
  *
  * ✓ only takes the times into the window's draft (`onDone`); the window's own ✓ saves them with the mode and the
  * limits in one go. Back and Cancel discard. A new time takes the way of the chosen one (discharging for the first,

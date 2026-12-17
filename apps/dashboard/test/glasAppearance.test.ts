@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { THEMES, GLAS_COLORS, glasCssVars } from '@hapulse/core';
+import { GLAS_COLORS, glasCssVars } from '@hapulse/core';
 
 // --- a minimal <html> + <meta name="theme-color">: inline style keeps insertion order like the CSSOM -----------------
 class FakeStyle {
@@ -77,10 +77,9 @@ const G = await import('../src/theme/glasAppearance');
 type Input = import('../src/theme/glasAppearance').AppearanceInput;
 
 const ENV = { contrastMore: false, reducedTransparency: false, supportsLinear: true };
-const classic = (over: Partial<Input> = {}): Input => ({
-  theme: 'aurora', mode: 'light', uiStyle: 'classic', glassStrength: 'clear', reduceTransparency: false, ...over,
+const glas = (over: Partial<Input> = {}): Input => ({
+  theme: 'aurora', mode: 'light', uiStyle: 'glas', glassStrength: 'clear', reduceTransparency: false, ...over,
 });
-const glas = (over: Partial<Input> = {}): Input => classic({ uiStyle: 'glas', ...over });
 const glasVars = () => root.style.entries().filter(([k]) => k.startsWith('--g-'));
 const domState = () => ({ style: root.style.entries(), attrs: [...root.attrs.entries()].sort(), themeColor: meta.getAttribute('content'),
   head: head.children.map((n) => n.id) });
@@ -116,17 +115,7 @@ describe('resolveAppearance / readPersistedStyle', () => {
 });
 
 describe('applyAppearance', () => {
-  it('Klassisch writes exactly the classic theme and no Glas trace', () => {
-    G.applyAppearance(classic(), ENV);
-    expect(root.style.getPropertyValue('--bg')).toBe(THEMES.aurora.light.bg);
-    expect(glasVars()).toEqual([]);
-    expect(root.getAttribute('data-style')).toBe('classic');
-    expect(root.getAttribute('data-glass')).toBeNull();
-    expect(root.getAttribute('data-contrast')).toBeNull();
-    expect(meta.getAttribute('content')).toBe('#f3f4f6');
-  });
-
-  it('Glas writes the iOS palette on the classic names, the --g-* variables and the attributes', () => {
+  it('Glas writes the iOS palette on the base names, the --g-* variables and the attributes', () => {
     G.applyAppearance(glas(), ENV);
     expect(root.style.getPropertyValue('--bg')).toBe('#F2F2F7');
     expect(root.style.getPropertyValue('--accent')).toBe('#A64B00');
@@ -140,20 +129,6 @@ describe('applyAppearance', () => {
     G.applyAppearance(glas({ mode: 'dark' }), ENV);
     expect(root.style.getPropertyValue('--bg')).toBe('#000000');
     expect(meta.getAttribute('content')).toBe('#000000');
-  });
-
-  it('Glas → Klassisch leaves exactly the state of a fresh Klassisch load', () => {
-    for (const over of [{}, { accentHue: 200 }, { theme: 'forest' as const, mode: 'dark' as const }]) {
-      installDom();
-      G.applyAppearance(classic(over), ENV);
-      const fresh = domState();
-
-      installDom();
-      G.applyAppearance(glas({ ...over, glassStrength: 'tinted' }), { ...ENV, contrastMore: true });
-      expect(glasVars().length).toBeGreaterThan(0);
-      G.applyAppearance(classic(over), ENV);
-      expect(domState()).toEqual(fresh);
-    }
   });
 
   it('"reduce transparency", the system setting and more contrast make the glass opaque', () => {
@@ -207,13 +182,10 @@ describe('applyAppearance', () => {
     G.applyAppearance(glas({ glassStrength: 'tinted', accentHue: 200, theme: 'ocean' }), ENV);
     expect(set).toHaveBeenCalled();
     expect(root.getAttribute('data-theme')).toBe('ocean');
-    expect(root.style.getPropertyValue('--bg')).toBe(GLAS_COLORS.light.bg); // Glas still wins over the classic tokens
+    expect(root.style.getPropertyValue('--bg')).toBe(GLAS_COLORS.light.bg); // Glas still wins over the base tokens
   });
 
-  it('Glas writes the dark subtree: the variables of dark mode on [data-glas-scheme="dark"], Klassisch removes it', () => {
-    G.applyAppearance(classic(), ENV);
-    expect(darkScope()).toBeNull();
-
+  it('Glas writes the dark subtree: the variables of dark mode on [data-glas-scheme="dark"]', () => {
     G.applyAppearance(glas({ accentHue: 200, glassStrength: 'tinted' }), ENV);
     const css = darkScope()!;
     expect(css.startsWith(":root[data-style='glas'] [data-glas-scheme='dark'], :root[data-style='glas'][data-g-immersive] .modal-backdrop, ")).toBe(true);
@@ -240,13 +212,9 @@ describe('applyAppearance', () => {
     expect(darkScope()).toBe(G.darkScopeCss(more));
     expect(more['--text-dim']).toBe(GLAS_COLORS.dark.glassLabel2);
     expect(more['--g-glass-tint']).toBe('1');
-
-    G.applyAppearance(classic(), ENV);
-    expect(darkScope()).toBeNull();
-    expect(head.children).toHaveLength(0);
   });
 
-  it('while the camera page is shown the browser colour is the dark page\'s in Glas; Klassisch ignores it', () => {
+  it('while the camera page is shown the browser colour is the dark page\'s', () => {
     try {
       G.applyAppearance(glas(), ENV);
       expect(meta.getAttribute('content')).toBe(GLAS_COLORS.light.bg);
@@ -257,22 +225,16 @@ describe('applyAppearance', () => {
       expect(meta.getAttribute('content')).toBe(GLAS_COLORS.dark.bg);
       G.setImmersiveThemeColor(false);
       expect(meta.getAttribute('content')).toBe(GLAS_COLORS.light.bg);
-
-      // Klassisch keeps the colour of index.html, shown camera page or not
-      G.applyAppearance(classic(), ENV);
+      // a mode change while it is shown: still dark
       G.setImmersiveThemeColor(true);
-      expect(meta.getAttribute('content')).toBe('#f3f4f6');
-      G.applyAppearance(classic({ mode: 'dark' }), ENV);
-      expect(meta.getAttribute('content')).toBe('#f3f4f6');
-      // back to Glas while it is still shown: dark at once
-      G.applyAppearance(glas(), ENV);
+      G.applyAppearance(glas({ mode: 'dark' }), ENV);
       expect(meta.getAttribute('content')).toBe(GLAS_COLORS.dark.bg);
     } finally {
       G.setImmersiveThemeColor(false);
     }
   });
 
-  it('"auto" follows the system colour scheme in both styles', () => {
+  it('"auto" follows the system colour scheme', () => {
     media.state[DARK] = true;
     G.applyAppearance(glas({ mode: 'auto' }), ENV);
     expect(root.style.getPropertyValue('--bg')).toBe('#000000');
@@ -281,7 +243,7 @@ describe('applyAppearance', () => {
 });
 
 describe('watchAppearance', () => {
-  it('re-applies on a system switch: colour scheme only in "auto", contrast and transparency only in Glas', () => {
+  it('re-applies on a system switch: colour scheme only in "auto", contrast and transparency always', () => {
     let current = glas({ mode: 'auto' });
     const stop = G.watchAppearance(() => current);
     G.applyAppearance(current, G.readMediaEnv());
@@ -299,20 +261,21 @@ describe('watchAppearance', () => {
     media.flip(LESS_GLASS, false);
     expect(root.getAttribute('data-glass')).toBe('clear');
 
-    current = classic({ mode: 'light' });
+    current = glas({ mode: 'light' });
     G.applyAppearance(current, G.readMediaEnv());
     const before = domState();
     media.flip(DARK, false);
+    expect(domState()).toEqual(before); // a fixed mode ignores the colour scheme
     media.flip(MORE, true);
-    expect(domState()).toEqual(before); // Klassisch with a fixed mode ignores all three
+    expect(root.getAttribute('data-contrast')).toBe('more');
 
     stop();
     expect(media.count(DARK) + media.count(MORE) + media.count(LESS_GLASS)).toBe(0);
   });
 
   it('a second watch replaces the first (no double listeners)', () => {
-    G.watchAppearance(() => classic());
-    const stop = G.watchAppearance(() => classic());
+    G.watchAppearance(() => glas());
+    const stop = G.watchAppearance(() => glas());
     expect(media.count(DARK)).toBe(1);
     stop();
     expect(media.count(DARK)).toBe(0);

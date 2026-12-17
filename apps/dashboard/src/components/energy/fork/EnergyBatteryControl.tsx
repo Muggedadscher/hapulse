@@ -9,8 +9,8 @@
  * checks: the battery did not take the running time ("Send again"), another schedule steers the same setpoint, the
  * battery cannot be reached ("Switch the plan off"). Switching Permanent ⇄ Plan keeps what was set each way.
  *
- * Only a draft until ✓ of the window (core batterySaveCalls). `BatteryChoice` is the Glas segment, in Klassisch plain
- * radio buttons (Klassisch only works, plan E5 "nur Glas"); `BatteryDayBar` the plan's day.
+ * Only a draft until ✓ of the window (core batterySaveCalls). `BatteryChoice` is the Glas segment;
+ * `BatteryDayBar` the plan's day.
  */
 
 import type { ReactNode } from 'react';
@@ -39,7 +39,7 @@ export interface BatteryChoiceOption<V extends string> {
   label: string;
 }
 
-/** A choice of two or three: the Glas segment, in Klassisch radio buttons. */
+/** A choice of two or three: the Glas segment. */
 export function BatteryChoice<V extends string>({
   options,
   value,

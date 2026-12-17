@@ -2,8 +2,8 @@
  * [fork] The battery's window (plan glas/energie-neu/umsetzung/PLAN-E4-AKKU.md, E5), opened by "Details" on the card:
  * what the battery does now (ring, charge, state with power, "full at about" or "lasts until about", the energy
  * stored), its mode (Automatic or Manual, each saying what it does) and its charge range (the picture reserve | usable
- * | above the limit with the usable kWh, a slider each for "charge to" and the reserve). Glas: a sheet, from 900 px a
- * dialog; × discards, ✓ saves, like the heating plan's window. Klassisch: the same parts plainly, Cancel / Save below.
+ * | above the limit with the usable kWh, a slider each for "charge to" and the reserve). A sheet, from 900 px a
+ * dialog; × discards, ✓ saves, like the heating plan's window.
  *
  * Everyone may set the three, not only admins (Jannick, 18.11.2026). ✓ sends only what differs, the limits first and
  * the mode last (core batteryWrites). A new mode asks first: the integration then takes the battery over from its app and clears the
@@ -146,8 +146,7 @@ export function EnergyBatteryWindow({ open, battery, onClose }: EnergyBatteryWin
   const [quickBusy, setQuickBusy] = useState(false);
   // While ✓ runs, the window stays: × would not undo the calls already sent, and a refusal must stay visible
   const busyRef = useRef(false);
-  // In Klassisch every open dialog listens for Esc: the one that closes the question must not close this window too.
-  // Cleared only after that event (the listeners run in either order).
+  // While the question is open, this window does not close (cleared only after the question's own close).
   const askingRef = useRef(false);
   // [fork] E5b: the plan's times on this window; kept after closing (open false) so its window can leave animated
   const [times, setTimes] = useState<{ key: number; open: boolean; start: BatteryPlanPeriod[] } | null>(null);
@@ -286,7 +285,7 @@ export function EnergyBatteryWindow({ open, battery, onClose }: EnergyBatteryWin
     setTimes((cur) => (cur ? { ...cur, open: false } : cur));
     window.setTimeout(() => {
       timesOpen.current = false;
-      // Klassisch gives the focus back to the opener only while it is there (Glas asks timesReturn itself)
+      // the focus goes back to the opener only while it is there
       const active = document.activeElement;
       if (!active || active === document.body) timesReturn()?.focus({ preventScroll: true });
     }, 0);

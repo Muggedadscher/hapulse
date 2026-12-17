@@ -22,7 +22,7 @@ export function ClimateAllModal({ open, onClose }: ClimateAllModalProps) {
   const locale = useLocale();
   const planAreas = useHeatingPlanAreas(); // [fork]
   const rooms = useRooms(); // [fork]
-  // [fork] Klassisch: every open Modal hears Esc; while a heating plan's window is open above, its Esc is not ours
+  // [fork] while a heating plan's window is open above, this one does not close
   const [planOpen, setPlanOpen] = React.useState(false);
   const close = React.useCallback(() => {
     if (!planOpen) onClose();

@@ -162,9 +162,8 @@ export interface CustomizationSettings {
    */
   roomTemperatureSource: Record<string, string>;
   /**
-   * Second style "Glas" (docs/GLAS-PLAN.md): `'classic'` | `'glas'`. Only look and motion change.
-   * GLOBAL like every customization field: under admin management the admin sets it for everybody (E1).
-   * Read through `resolveAppearance` (theme/glasAppearance.ts), which maps unknown values to `'classic'`.
+   * The style (docs/GLAS-PLAN.md). Since 2026-12-17 only Glas exists: `resolveAppearance` (theme/glasAppearance.ts)
+   * reads every value as `'glas'`; a stored `'classic'` is kept untouched. GLOBAL like every customization field.
    */
   uiStyle: string;
   /** Glas: `'clear'` | `'tinted'` | `'opaque'` (unknown → `'clear'`). GLOBAL (E2). */

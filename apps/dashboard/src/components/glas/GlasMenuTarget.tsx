@@ -1,7 +1,7 @@
 /**
  * [fork] Wraps one tile or row so the Glas context menu opens on it (stage 4, docs/glas/PLAN-ETAPPE-4.md K81):
  * `<GlasMenuTarget entityId name><button …/></GlasMenuTarget>`. The child keeps its own handlers and ref; the menu's
- * handlers run after them. In Klassisch and in the edit mode the child renders unchanged (no handlers added).
+ * handlers run after them. In the edit mode the child renders unchanged (no handlers added).
  */
 
 import React, { cloneElement, useCallback, useRef } from 'react';

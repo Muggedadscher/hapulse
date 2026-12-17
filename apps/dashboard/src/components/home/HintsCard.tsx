@@ -6,7 +6,7 @@
  * for a room without a heating plan (admins only), the room.
  * The windows live in Home (`HintWindows`), outside the grid: when an action in a window resolves the last hint, the
  * card goes away but the window stays open.
- * Klassisch: a card with rows. Glas: a list card on the phone, a row of capsules from 900 px (styles/glas/home.css).
+ * A list card on the phone, a row of capsules from 900 px (styles/glas/home.css).
  */
 
 import React, { useMemo } from 'react';

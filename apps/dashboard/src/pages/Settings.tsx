@@ -458,7 +458,7 @@ function AppearanceSection() {
         </div>
 
         <fieldset className="managed-fieldset" disabled={locked}>{/* [fork] */}
-        {/* [fork] Theme picker removed 2026-12-17: Glas has one neutral palette (Klassisch is being removed) */}
+        {/* [fork] Theme picker removed 2026-12-17: Glas has one neutral palette (Klassisch removed) */}
 
         {/* Accent hue */}
         <div className="settings-card__row">

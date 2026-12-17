@@ -1,10 +1,10 @@
 /**
  * [fork] The energy page's cards "Consumption" and "Solar" after draft v5 (plan glas/energie-neu/umsetzung/PLAN.md):
  * each answers one question with one big figure — where the home's power came from ("85 % own power") and where the
- * solar went ("65 % used itself") — the shares below it and a chart of the period by origin or destination. Both
- * styles: the classic card frame (`energy-card__*`, the classes of the cards they replace, so Glas's frame in
+ * solar went ("65 % used itself") — the shares below it and a chart of the period by origin or destination. The
+ * card frame (`energy-card__*`, the classes of the cards they replace, so Glas's frame in
  * styles/glas/pages.css applies); the look in EnergyOrigin.css and, for Glas, styles/glas/energy.css. Colours: solar
- * yellow, battery green, grid grey (Glas) — the classic accent, positive and info in Klassisch. The figures come from
+ * yellow, battery green, grid grey. The figures come from
  * core `energyOriginBars` / `energyShares`, the same allocation as Home Assistant's energy distribution.
  */
 
@@ -55,7 +55,7 @@ interface ChartBar {
   start: number;
 }
 
-/** Columns by count, like the classic page's chart in Glas: gap and widest column in px, top radius. */
+/** Columns by count, like the energy page's chart: gap and widest column in px, top radius. */
 function look(n: number): { gap: number; maxW: number; radius: number } {
   if (n <= 12) return { gap: 4, maxW: 26, radius: 6 };
   if (n <= 25) return { gap: 3, maxW: 14, radius: 4 };

@@ -10,9 +10,7 @@
  * moved away (`clip-path`), so rows on glass need no opaque fill. It is pointer-only (`aria-hidden`, not focusable):
  * every action has a visible twin in the row (×, switch, "Lock", "Close") for keyboards and screen readers.
  *
- * One row is open at a time. A tap on the open row, a press anywhere else and scrolling close it. In Klassisch the
- * row comes back with its own props and children; its children keep the same keys in both styles, so a switch of the
- * style does not mount them anew, and a switch while the row is open leaves nothing on it.
+ * One row is open at a time. A tap on the open row, a press anywhere else and scrolling close it.
  */
 
 import {

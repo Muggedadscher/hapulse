@@ -522,7 +522,7 @@ export function Home() {
           const sc = spanClass(currentSpan);
           const currentHeight = getHeightLevel(id, homeSectionHeights);
           const hc = heightClass(currentHeight);
-          // [fork] Glas L: taller from 900 px (K78); a height cap (set in Klassisch) wins
+          // [fork] Glas L: taller from 900 px (K78); a height cap ("⋯") wins
           const tall = glasEdit.isTall(id);
 
           const widget = renderWidget(id as SectionId);

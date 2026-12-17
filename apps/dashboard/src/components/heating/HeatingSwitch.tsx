@@ -2,7 +2,7 @@
 
 
 /**
- * The plan switch: Glas draws the iOS switch (controls.css `.g-switch`), Klassisch its own track. Disabled by
+ * The plan switch: the iOS switch (controls.css `.g-switch`). Disabled by
  * `aria-disabled`, not `disabled`: a disabled button loses the keyboard focus, and the switch is disabled while its
  * own call runs.
  */

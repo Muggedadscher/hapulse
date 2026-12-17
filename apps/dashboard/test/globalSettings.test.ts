@@ -335,7 +335,7 @@ describe('Glas style', () => {
     // e.g. left over from importing an admin's export before the management started
     useSettingsStore.getState().updateCustomization({ uiStyle: 'classic', glassStrength: 'opaque', reduceTransparency: true });
     await startAs(USER);
-    // the stored default is still 'classic' (core, changed with the iOS data in a later stage) but reads as Glas
+    // whatever is stored, it reads as Glas
     expect(useSettingsStore.getState().customization).toMatchObject({ glassStrength: 'clear', reduceTransparency: false });
     expect(resolveAppearanceOf(useSettingsStore.getState()).uiStyle).toBe('glas');
   });
