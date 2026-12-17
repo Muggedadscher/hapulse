@@ -1,7 +1,6 @@
 import React from 'react';
 import { useT } from '../../i18n/useT';
 import { greetingKey } from './greeting'; // [fork] rules shared with the iOS app
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas: weather line (docs/glas/PLAN-ETAPPE-2.md §3.4)
 import { WeatherLine } from '../glas/WeatherLine'; // [fork]
 import './home.css';
 
@@ -18,7 +17,6 @@ export function GreetingBlock({ userName }: GreetingBlockProps) {
   const t = useT();
   const greeting = t(greetingKey(new Date().getHours()));
   const name = userName?.trim();
-  const glas = useIsGlas(); // [fork]
 
   return (
     <div className="greeting">
@@ -26,7 +24,7 @@ export function GreetingBlock({ userName }: GreetingBlockProps) {
         {name ? t('home.greeting.withName', { greeting, name }) : greeting} <span aria-hidden="true">👋</span>
       </h1>
       <p className="greeting__subtitle">{t('home.greeting.subtitle')}</p>
-      {glas && <WeatherLine />}{/* [fork] */}
+      <WeatherLine />{/* [fork] */}
     </div>
   );
 }

@@ -93,45 +93,6 @@
   border-radius: var(--radius-pill);
 }
 
-.heating-switch__track {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  border-radius: 12px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  transition: background 180ms ease-out, border-color 180ms ease-out;
-}
-
-.heating-switch__track::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--text-faint);
-  transition: transform 180ms ease-out, background 180ms ease-out;
-}
-
-.heating-switch__track--on {
-  background: var(--positive);
-  border-color: var(--positive);
-}
-
-.heating-switch__track--on::after {
-  background: var(--bg-card);
-  transform: translateX(20px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heating-switch__track,
-  .heating-switch__track::after {
-    transition: none;
-  }
-}
-
 /* ── Today ─────────────────────────────────────────────── */
 .heating-card__today {
   display: flex;

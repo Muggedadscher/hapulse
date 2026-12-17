@@ -45,7 +45,6 @@ import {
 import type { BatteryCall, BatteryControlDraft, BatteryModeKey, BatteryModeOption, BatteryPlanPeriod, BatterySaveDraft } from '@hapulse/core';
 import { Modal } from '../../ui/Modal';
 import { BatterySaveError, recheckBattery, runBatteryCalls, sendBatteryCall } from '../../../ha/battery';
-import { useIsGlas } from '../../../app/glas/useUiStyle';
 import { useLocale, useT } from '../../../i18n/useT';
 import type { BatteryNow } from './EnergyBattery';
 import { BatteryControlSection } from './EnergyBatteryControl';
@@ -137,7 +136,6 @@ function ModePicker({
 export function EnergyBatteryWindow({ open, battery, onClose }: EnergyBatteryWindowProps) {
   const t = useT();
   const locale = useLocale();
-  const glas = useIsGlas();
   const { controls, detailIds, steer, soc, status, showState, power, capacity } = battery;
   const [draft, setDraft] = useState<BatterySaveDraft>(NO_DRAFT);
   const [busy, setBusy] = useState(false);
@@ -478,25 +476,13 @@ export function EnergyBatteryWindow({ open, battery, onClose }: EnergyBatteryWin
         className="en-bat-win-panel"
         swipeToClose={!changed && !busy}
         trailing={
-          glas && canSet ? (
+          canSet ? (
             <button type="button" className="g-sched-done" aria-label={t('energy.battery.save')} disabled={busy || blocked} onClick={save}>
               <span className="g-sched-done__circle" aria-hidden="true">
                 <Check size={18} strokeWidth={2.5} />
               </span>
             </button>
           ) : undefined
-        }
-        footer={
-          glas || !canSet ? undefined : (
-            <div className="g-confirm__actions en-bat-win__actions">
-              <button type="button" className="btn btn--secondary" disabled={busy} onClick={close}>
-                {t('glas.sheet.cancel')}
-              </button>
-              <button type="button" className="btn btn--primary" disabled={busy || blocked} onClick={save}>
-                {t('energy.battery.save')}
-              </button>
-            </div>
-          )
         }
       >
         {body}

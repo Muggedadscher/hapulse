@@ -15,7 +15,6 @@ import { HEATING_WEEKDAYS, heatingDayGroups } from '@hapulse/core';
 import type { HeatingDayGroup } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { useLocale, useT } from '../../i18n/useT';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import type { HeatingHelper, HeatingPlanView } from './useHeatingPlan';
 import { heatingDraftChanged, saveHeatingDraft, stepHeatingValue } from './heatingSave';
 import { HeatingSwitch } from './HeatingSwitch';
@@ -137,7 +136,6 @@ function DayGroup({ group, onEdit }: { group: HeatingDayGroup; onEdit: (from: HT
 
 export function HeatingPlanSheet({ open, view, roomName, onClose }: HeatingPlanSheetProps) {
   const t = useT();
-  const glas = useIsGlas();
   // Drafts: what the window shows until ✓; null = not touched (shows HA's value)
   const [on, setOn] = useState<boolean | null>(null);
   const [comfort, setComfort] = useState<number | null>(null);
@@ -292,31 +290,17 @@ export function HeatingPlanSheet({ open, view, roomName, onClose }: HeatingPlanS
     <Modal
       open={open}
       onClose={close}
-      title={glas ? t('heatingPlan.title') : t('heatingPlan.sheet.titleRoom', { room: roomName })}
+      title={t('heatingPlan.title')}
       subtitle={roomName}
       icon={<CalendarClock size={18} strokeWidth={1.75} />}
       className="modal-panel--wide heating-sheet-panel"
       swipeToClose={!changed && !busy}
       trailing={
-        glas ? (
-          <button type="button" className="g-sched-done" aria-label={t('heatingPlan.save')} disabled={busy} onClick={() => void save()}>
-            <span className="g-sched-done__circle" aria-hidden="true">
-              <Check size={18} strokeWidth={2.5} />
-            </span>
-          </button>
-        ) : undefined
-      }
-      footer={
-        glas ? undefined : (
-          <div className="heating-confirm__actions">
-            <button type="button" className="btn btn--secondary" disabled={busy} onClick={close}>
-              {t('heatingPlan.cancel')}
-            </button>
-            <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void save()}>
-              {t('heatingPlan.save')}
-            </button>
-          </div>
-        )
+        <button type="button" className="g-sched-done" aria-label={t('heatingPlan.save')} disabled={busy} onClick={() => void save()}>
+          <span className="g-sched-done__circle" aria-hidden="true">
+            <Check size={18} strokeWidth={2.5} />
+          </span>
+        </button>
       }
     >
       {body}

@@ -1,6 +1,5 @@
 import React from 'react';
-import { AlignJustify, Blinds } from 'lucide-react'; // [fork] Blinds: Glas symbol
-import { useIsGlas } from '../../../app/glas/useUiStyle'; // [fork]
+import { Blinds } from 'lucide-react'; // [fork] Blinds: Glas symbol
 import { useShallow } from 'zustand/react/shallow';
 import { Modal } from '../../ui/Modal';
 import { EmptyState } from '../../ui/EmptyState';
@@ -20,7 +19,7 @@ interface BlindsAllModalProps {
 export function BlindsAllModal({ open, onClose, room }: BlindsAllModalProps) { // [fork] room
   const t = useT();
   const locale = useLocale();
-  const Icon = useIsGlas() ? Blinds : AlignJustify; // [fork] Glas: the blind symbol, "≡" read as a menu button
+  const Icon = Blinds; // [fork] Glas: the blind symbol, "≡" read as a menu button
   const coverEntities = useEntityStore(
     useShallow((s) =>
       Object.values(s.entities)

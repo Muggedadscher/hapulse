@@ -16,7 +16,6 @@ import { addHeatingBlock, HEATING_WEEKDAYS, heatingChangedDays, heatingWeekWith 
 import type { HeatingBlock, HeatingWeek, HeatingWeekday } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { useLocale, useT } from '../../i18n/useT';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import { saveHeatingWeek } from '../../ha/heatingPlan';
 import { ScheduleTimes } from '../schedule/ScheduleTimes';
 import type { ScheduleTimesLabels } from '../schedule/ScheduleTimes';
@@ -39,7 +38,6 @@ interface HeatingTimesPageProps {
 export function HeatingTimesPage({ open, scheduleId, week, start, returnFocus, onSaved, onClose }: HeatingTimesPageProps) {
   const t = useT();
   const locale = useLocale();
-  const glas = useIsGlas();
   const [days, setDays] = useState<HeatingWeekday[]>(start.days);
   const [blocks, setBlocks] = useState<HeatingBlock[]>(start.blocks);
   const [busy, setBusy] = useState(false);
@@ -127,25 +125,11 @@ export function HeatingTimesPage({ open, scheduleId, week, start, returnFocus, o
       returnFocus={returnFocus}
       swipeToClose={!changed && !busy}
       trailing={
-        glas ? (
-          <button type="button" className="g-sched-done" aria-label={t('heatingPlan.save')} disabled={!canSave} onClick={() => void save()}>
-            <span className="g-sched-done__circle" aria-hidden="true">
-              <Check size={18} strokeWidth={2.5} />
-            </span>
-          </button>
-        ) : undefined
-      }
-      footer={
-        glas ? undefined : (
-          <div className="sched-footer">
-            <button type="button" className="btn btn--secondary" disabled={busy} onClick={close}>
-              {t('heatingPlan.cancel')}
-            </button>
-            <button type="button" className="btn btn--primary" disabled={!canSave} onClick={() => void save()}>
-              {t('heatingPlan.save')}
-            </button>
-          </div>
-        )
+        <button type="button" className="g-sched-done" aria-label={t('heatingPlan.save')} disabled={!canSave} onClick={() => void save()}>
+          <span className="g-sched-done__circle" aria-hidden="true">
+            <Check size={18} strokeWidth={2.5} />
+          </span>
+        </button>
       }
     >
       {body}

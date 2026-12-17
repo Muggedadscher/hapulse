@@ -1,7 +1,6 @@
 /**
  * [fork] The devices page's head in Glas (plan docs/glas/PLAN-TAFELN.md): the home's health as the head,
- * the four counts as the tafel's grid (a count has no state, so its symbol stays `label2`). The facts are those of
- * the classic DevicesHeroCard, which Klassisch keeps.
+ * the four counts as the tafel's grid (a count has no state, so its symbol stays `label2`).
  */
 
 import React from 'react';

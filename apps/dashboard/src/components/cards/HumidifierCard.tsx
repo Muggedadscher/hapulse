@@ -15,7 +15,6 @@ import { useLocale, useStateLabel, useT } from '../../i18n/useT';
 import { currentHumidity, humidifierTone, humiditySetpoint, stepHumidity } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import './cards.css';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 
 interface HumidifierCardProps {
   entity: HassEntity;
@@ -28,7 +27,6 @@ export function HumidifierCard({ entity, name }: HumidifierCardProps) {
   const t = useT();
   const locale = useLocale();
   const sl = useStateLabel();
-  const glas = useIsGlas();
   const entityId = entity.entity_id;
   const isOn = entity.state === 'on';
   const deviceClass = typeof entity.attributes['device_class'] === 'string' ? (entity.attributes['device_class'] as string) : undefined;
@@ -78,7 +76,7 @@ export function HumidifierCard({ entity, name }: HumidifierCardProps) {
   const pct = (v: number) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(v / 100);
 
   return (
-    <Card className="climate-card humidifier-card" data-tone={glas ? GLAS_TONE[humidifierTone(entity)] : undefined}>
+    <Card className="climate-card humidifier-card" data-tone={GLAS_TONE[humidifierTone(entity)]}>
       <div className="climate-card__header">
         <div className="icon-chip climate-card__chip">
           <Droplets size={20} strokeWidth={1.75} />

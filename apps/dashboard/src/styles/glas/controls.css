@@ -275,8 +275,7 @@
     .auto-row-toggle__knob,
     .pool-switch__thumb,
     .admin-toggle__thumb,
-    .device-toggle__knob,
-    .device-toggle__thumb
+    .device-toggle__knob
   ),
 :root[data-style='glas'] .lights-modal__toggle-track::after {
   top: 2px;
@@ -294,7 +293,7 @@
     .auto-row-toggle input:checked + .auto-row-toggle__track .auto-row-toggle__knob,
     .pool-switch input:checked + .pool-switch__track .pool-switch__thumb,
     .admin-toggle--on .admin-toggle__thumb,
-    .device-toggle--on :is(.device-toggle__knob, .device-toggle__thumb)
+    .device-toggle--on .device-toggle__knob
   ),
 :root[data-style='glas'] .lights-modal__toggle input:checked + .lights-modal__toggle-track::after {
   background: var(--g-knob);
@@ -480,8 +479,7 @@
       .auto-row-toggle__knob,
       .pool-switch__thumb,
       .admin-toggle__thumb,
-      .device-toggle__knob,
-      .device-toggle__thumb
+      .device-toggle__knob
     ),
   :root[data-style='glas'] .lights-modal__toggle-track::after {
     top: 1px;
@@ -506,7 +504,7 @@
       .auto-row-toggle input:checked + .auto-row-toggle__track .auto-row-toggle__knob,
       .pool-switch input:checked + .pool-switch__track .pool-switch__thumb,
       .admin-toggle--on .admin-toggle__thumb,
-      .device-toggle--on :is(.device-toggle__knob, .device-toggle__thumb)
+      .device-toggle--on .device-toggle__knob
     ),
   :root[data-style='glas'] .lights-modal__toggle input:checked + .lights-modal__toggle-track::after {
     background: HighlightText;

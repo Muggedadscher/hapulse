@@ -2,11 +2,11 @@
  * [fork] Tafel — the building blocks of the pages' head cards in Glas (plan docs/glas/PLAN-TAFELN.md,
  * docs/GLAS-DESIGN.md §7.34): the head (symbol in a circle 56, a small line above, the state in its ink), the figures
  * as a grid with hairlines between the cells, rings for gauges and note rows for faults. Colour only for states
- * (GLAS-DESIGN §2.2): a count's symbol stays `label2`. Looks in styles/glas/tafel.css; every page's tafel keeps the
- * facts of its classic hero and only changes how they are shown.
+ * (GLAS-DESIGN §2.2): a count's symbol stays `label2`. Looks in styles/glas/tafel.css.
  */
 
 import React from 'react';
+import './Tafel.css';
 
 /** A state's colour family; `none` = no state (counts, a neutral head). */
 export type TafelTone = 'none' | 'ok' | 'warn' | 'danger' | 'solar';
