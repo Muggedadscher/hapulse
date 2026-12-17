@@ -257,6 +257,8 @@ final class ScreenshotTests: XCTestCase {
         let add = app.buttons["Zu Favoriten"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 10), "context menu has no favourite action")
         add.tap()
+        // a tap in the very moment the minute changes can get lost (1 of 7 there, 0 of 24 otherwise); the menu stays open
+        if !waitFor(timeout: 3, { !add.exists }) { add.tap() }
         let favorites = any["hp.favorites"]
         XCTAssertTrue(favorites.waitForExistence(timeout: 10), "favourites section did not appear")
         XCTAssertTrue(favorites.staticTexts["Badezimmer Spiegellicht"].waitForExistence(timeout: 5)
@@ -436,11 +438,10 @@ final class ScreenshotTests: XCTestCase {
         reveal(workdays, app)
         workdays.tap()
         let clear = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Zeiten für' AND label ENDSWITH 'löschen'")).firstMatch
-        if !clear.waitForExistence(timeout: 5) {
-            try save(app, "failed-heating-times-open") // seen once on the iPad, not again in 52 tries: what did it show?
-            XCTFail("the tap on the weekdays opened nothing")
-        }
+        XCTAssertTrue(app.navigationBars["Werktags"].waitForExistence(timeout: 5), "the weekdays did not open")
+        // in the iPad's small window the row is below the fold, and a form builds its rows only when they come near
         reveal(clear, app)
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "no way to clear the times")
         clear.tap()
         app.buttons["hp.heating.times.save"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Heizplan"].waitForExistence(timeout: 10), "clearing the times did not lead back")
