@@ -34,7 +34,7 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: 
 
 function Row({ icon, tone, label, hint, children }: {
   icon: React.ReactNode;
-  tone: 'accent' | 'info' | 'positive';
+  tone: 'accent' | 'info';
   label: string;
   hint?: string | undefined;
   children: React.ReactNode;
@@ -94,12 +94,12 @@ export function DoorbellSettings() {
                 <Switch checked={dev.keepAwake} onChange={(v) => dev.set({ keepAwake: v })} label={t('doorbell.settings.keepAwake')} />
               </Row>
             )}
-            <Row icon={<History {...ic} />} tone="positive" label={t('doorbell.settings.history')}>
+            <Row icon={<History {...ic} />} tone="info" label={t('doorbell.settings.history')}>
               <button type="button" className="btn btn--ghost admin-entities-btn" onClick={() => setHistoryOpen(true)}>
                 {t('doorbell.settings.historyBtn')}<ChevronRight size={14} strokeWidth={2} />
               </button>
             </Row>
-            <Row icon={<MonitorSmartphone {...ic} />} tone="positive" label={t('doorbell.settings.test')} hint={t('doorbell.settings.testHint')}>
+            <Row icon={<MonitorSmartphone {...ic} />} tone="accent" label={t('doorbell.settings.test')} hint={t('doorbell.settings.testHint')}>
               <button type="button" className="btn btn--ghost admin-entities-btn" onClick={testRing}>
                 <Bell size={14} strokeWidth={2} />{t('doorbell.settings.testBtn')}
               </button>
