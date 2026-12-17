@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F88 — 2026-12-17
+
+**Nur noch Glas** · _Glass only_
+
+### Geändert / Changed
+
+- Den Stil „Klassisch“ gibt es nicht mehr: HAPulse zeigt immer Glas, auch beim allerersten Start auf einem neuen Gerät  
+  _The “Classic” style is gone: HAPulse always shows Glass, even on the very first start on a new device_
+- Unter Einstellungen → Darstellung fallen die Zeile „Stil“ und die Farbwelten weg; Glas-Stärke, „Transparenz reduzieren“, Hell/Dunkel und die Akzentfarbe bleiben  
+  _Settings → Appearance no longer has the “Style” row and the colour themes; glass strength, “Reduce transparency”, light/dark and the accent colour stay_
+
 ## F87 — 2026-12-16
 
 **Verlauf der Batterie** · _Battery history_

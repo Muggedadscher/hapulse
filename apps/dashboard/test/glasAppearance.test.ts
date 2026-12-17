@@ -90,24 +90,28 @@ beforeEach(installDom);
 afterEach(() => vi.unstubAllGlobals());
 
 describe('resolveAppearance / readPersistedStyle', () => {
-  it('normalizes the stored fields; the device override wins over the shared mode', () => {
+  it('normalizes the stored fields; the device override wins over the shared mode; the style is always Glas', () => {
     const base = { theme: 'ocean' as const, mode: 'light' as const, accentHue: 200 };
     expect(G.resolveAppearance({ ...base, modeOverride: 'dark', customization: { uiStyle: 'glas', glassStrength: 'tinted', reduceTransparency: true } }))
       .toEqual({ theme: 'ocean', mode: 'dark', accentHue: 200, uiStyle: 'glas', glassStrength: 'tinted', reduceTransparency: true });
     expect(G.resolveAppearance({ ...base, modeOverride: null, customization: { uiStyle: 'Glas', glassStrength: 'milky', reduceTransparency: 'yes' } }))
-      .toMatchObject({ mode: 'light', uiStyle: 'classic', glassStrength: 'clear', reduceTransparency: false });
-    expect(G.resolveAppearance({ ...base, customization: {} })).toMatchObject({ uiStyle: 'classic', glassStrength: 'clear', reduceTransparency: false });
+      .toMatchObject({ mode: 'light', uiStyle: 'glas', glassStrength: 'clear', reduceTransparency: false });
+    expect(G.resolveAppearance({ ...base, customization: {} })).toMatchObject({ uiStyle: 'glas', glassStrength: 'clear', reduceTransparency: false });
+    // a stored Klassisch (from before 2026-12-17) is read as Glas
+    expect(G.resolveAppearance({ ...base, customization: { uiStyle: 'classic' } })).toMatchObject({ uiStyle: 'glas' });
   });
 
   it('reads the style from the raw persisted settings before the store hydrates', () => {
     const raw = (customization: unknown) => JSON.stringify({ state: { theme: 'aurora', customization }, version: 0 });
-    expect(G.readPersistedStyle(null)).toEqual(G.CLASSIC_STYLE);
-    expect(G.readPersistedStyle('{not json')).toEqual(G.CLASSIC_STYLE);
-    expect(G.readPersistedStyle(JSON.stringify({ state: { theme: 'aurora' } }))).toEqual(G.CLASSIC_STYLE); // before Glas existed
-    expect(G.readPersistedStyle('null')).toEqual(G.CLASSIC_STYLE);
+    expect(G.readPersistedStyle(null)).toEqual(G.DEFAULT_STYLE);
+    expect(G.readPersistedStyle('{not json')).toEqual(G.DEFAULT_STYLE);
+    expect(G.readPersistedStyle(JSON.stringify({ state: { theme: 'aurora' } }))).toEqual(G.DEFAULT_STYLE); // before Glas existed
+    expect(G.readPersistedStyle('null')).toEqual(G.DEFAULT_STYLE);
     expect(G.readPersistedStyle(raw({ uiStyle: 'glas', glassStrength: 'opaque', reduceTransparency: true })))
       .toEqual({ uiStyle: 'glas', glassStrength: 'opaque', reduceTransparency: true });
-    expect(G.readPersistedStyle(raw({ uiStyle: 42, glassStrength: null }))).toEqual(G.CLASSIC_STYLE);
+    expect(G.readPersistedStyle(raw({ uiStyle: 42, glassStrength: null }))).toEqual(G.DEFAULT_STYLE);
+    expect(G.readPersistedStyle(raw({ uiStyle: 'classic' }))).toEqual(G.DEFAULT_STYLE);
+    expect(G.DEFAULT_STYLE.uiStyle).toBe('glas');
   });
 });
 

@@ -38,6 +38,26 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 88,
+    date: '2026-12-17',
+    title: { de: 'Nur noch Glas', en: 'Glass only' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Den Stil „Klassisch“ gibt es nicht mehr: HAPulse zeigt immer Glas, auch beim allerersten Start auf einem neuen Gerät',
+            en: 'The “Classic” style is gone: HAPulse always shows Glass, even on the very first start on a new device',
+          },
+          {
+            de: 'Unter Einstellungen → Darstellung fallen die Zeile „Stil“ und die Farbwelten weg; Glas-Stärke, „Transparenz reduzieren“, Hell/Dunkel und die Akzentfarbe bleiben',
+            en: 'Settings → Appearance no longer has the “Style” row and the colour themes; glass strength, “Reduce transparency”, light/dark and the accent colour stay',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 87,
     date: '2026-12-16',
     title: { de: 'Verlauf der Batterie', en: 'Battery history' },

@@ -380,7 +380,7 @@ async function shoot() {
   const { srv, url } = await baseUrl(3);
   const out = path.resolve(srv ? process.argv[5] : process.argv[4]);
   fs.mkdirSync(out, { recursive: true });
-  const style = arg('style', 'classic');
+  const style = arg('style', 'glas'); // since 2026-12-17 the app is always Glas
   const strength = arg('strength', 'clear');
   const reduce = flag('reduce');
   const contrast = flag('contrast');
