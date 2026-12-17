@@ -89,6 +89,17 @@
     "component.camera.entity_component._.state.idle": "Inativa",
     "component.person.entity_component._.state.home": "Em casa",
     "component.person.entity_component._.state.not_home": "Fora de casa",
-    "component.weather.entity_component._.state.sunny": "Ensolarado"
+    "component.weather.entity_component._.state.sunny": "Ensolarado",
+    "component.climate.entity_component._.state.cool": "Arrefecer",
+    "component.climate.entity_component._.state.auto": "Automático",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.heating": "A aquecer",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.cooling": "A arrefecer",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.idle": "Inativo",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.off": "Desligado",
+    "component.humidifier.entity_component._.state.on": "Ligado",
+    "component.humidifier.entity_component._.state.off": "Desligado",
+    "component.humidifier.entity_component._.state_attributes.action.state.drying": "A secar",
+    "component.humidifier.entity_component._.state_attributes.action.state.idle": "Inativo",
+    "component.humidifier.entity_component._.state_attributes.action.state.off": "Desligado"
   }
 }

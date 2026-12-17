@@ -236,7 +236,9 @@ public struct HPCapsuleStepper: View {
     }
 
     private func change(_ delta: Double) {
-        value = min(max(value + delta, range.lowerBound), range.upperBound)
+        // VoiceOver can adjust at the end of the range too, where the buttons are off: no change, no call
+        let new = min(max(value + delta, range.lowerBound), range.upperBound)
+        if new != value { value = new }
     }
 
     public var body: some View {
@@ -245,12 +247,14 @@ public struct HPCapsuleStepper: View {
             Text(valueText(value))
                 .hpText(.headline)
                 .foregroundStyle(.glas(.label))
+                .lineLimit(1)
+                .fixedSize()
                 .frame(minWidth: 56)
                 .contentTransition(.numericText(value: value))
                 .hpAnimation(HPMotion.snappy, value: value)
             stepButton("lucide.plus", increaseLabel, enabled: value < range.upperBound) { change(step) }
         }
-        .frame(height: 40)
+        .frame(minHeight: 40)
         .background(.glas(.fill), in: Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
@@ -287,18 +291,26 @@ public struct HPCapsuleStepper: View {
 public struct HPHueSlider: View {
     @Binding var hue: Double
     let label: String
+    let spectrum: Spectrum
     let onCommit: ((Double) -> Void)?
     @Environment(\.colorScheme) private var scheme
 
+    /// What the track shows: the accent colours, or the colours a lamp gives (hue of HSV, web `.light-card__hue`).
+    public enum Spectrum: Sendable { case accent, light }
+
     /// - Parameter hue: 0…359
-    public init(hue: Binding<Double>, label: String, onCommit: ((Double) -> Void)? = nil) {
+    public init(hue: Binding<Double>, spectrum: Spectrum = .accent, label: String, onCommit: ((Double) -> Void)? = nil) {
         self._hue = hue
+        self.spectrum = spectrum
         self.label = label
         self.onCommit = onCommit
     }
 
     private var stops: [Color] {
-        stride(from: 0.0, through: 360.0, by: 30.0).map { h in
+        if spectrum == .light {
+            return stride(from: 0.0, through: 360.0, by: 30.0).map { Color(hue: $0 / 360, saturation: 0.75, brightness: 0.95) }
+        }
+        return stride(from: 0.0, through: 360.0, by: 30.0).map { h in
             Color(RGBA(css: AccentCache.shared.accent(hue: h.truncatingRemainder(dividingBy: 360), dark: scheme == .dark).accent) ?? RGBA(0, 0, 0))
         }
     }

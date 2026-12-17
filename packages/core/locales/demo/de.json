@@ -85,6 +85,17 @@
     "component.camera.entity_component._.state.idle": "Leerlauf",
     "component.person.entity_component._.state.home": "Zuhause",
     "component.person.entity_component._.state.not_home": "Abwesend",
-    "component.weather.entity_component._.state.sunny": "Sonnig"
+    "component.weather.entity_component._.state.sunny": "Sonnig",
+    "component.climate.entity_component._.state.cool": "Kühlen",
+    "component.climate.entity_component._.state.auto": "Automatisch",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.heating": "Heizt",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.cooling": "Kühlt",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.idle": "Leerlauf",
+    "component.climate.entity_component._.state_attributes.hvac_action.state.off": "Aus",
+    "component.humidifier.entity_component._.state.on": "An",
+    "component.humidifier.entity_component._.state.off": "Aus",
+    "component.humidifier.entity_component._.state_attributes.action.state.drying": "Entfeuchtung",
+    "component.humidifier.entity_component._.state_attributes.action.state.idle": "Leerlauf",
+    "component.humidifier.entity_component._.state_attributes.action.state.off": "Aus"
   }
 }

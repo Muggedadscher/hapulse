@@ -112,6 +112,7 @@ public actor DemoHA: HATransport {
             await ok(.object(["id": "user_alice", "name": "Alice", "is_admin": true, "is_owner": true]))
         case "subscribe_entities":
             entitySubs.append(Int(id.number ?? 0))
+            followClock()
             await ok()
             await send(["id": id, "type": "event", "event": .object(["a": .object(states.mapValues(compressed))])])
         case "persistent_notification/subscribe":
@@ -152,10 +153,23 @@ public actor DemoHA: HATransport {
             dataSubs.removeAll { $0.id == sub }
             notificationSubs.removeAll { $0 == sub }
             await ok()
+        case "get_config":
+            await ok(.object(["unit_system": .object(["temperature": "°C"])]))
         case "call_service":
             calls.append(m)
-            await ok(.object(["context": .object(["id": "demo"])]))
-            await serviceCall(m)
+            followClock()
+            if m["domain"]?.string == "persistent_notification" {
+                await ok(.object(["context": .object(["id": "demo"])]))
+                await notificationCall(m["service"]?.string ?? "", m["service_data"]?.object ?? [:])
+                return
+            }
+            // the states change before the answer, so what reads back after the answer sees them
+            let changes = react(m)
+            var result: JSONObject = ["context": .object(["id": "demo"])]
+            if m["return_response"]?.bool == true { result["response"] = .object(schedules(targets(m))) }
+            await ok(.object(result))
+            guard !changes.isEmpty else { return }
+            for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changes)])]) }
         default:
             await send(["id": id, "type": "result", "success": false,
                         "error": .object(["code": "unknown_command", "message": "Not available in the demo."])])
@@ -171,22 +185,34 @@ public actor DemoHA: HATransport {
         }
     }
 
-    /// The few reactions the demo needs to feel alive; everything else is accepted and changes nothing.
-    private func serviceCall(_ m: JSONValue) async {
+    /// The few reactions the demo needs to feel alive; everything else is accepted and changes nothing. Returns what
+    /// changed, as `subscribe_entities` reports it.
+    private func react(_ m: JSONValue) -> JSONObject {
         let service = m["service"]?.string ?? ""
-        if m["domain"]?.string == "persistent_notification" {
-            await notificationCall(service, m["service_data"]?.object ?? [:])
-            return
-        }
         let data = m["service_data"]?.object ?? [:]
         var changes: JSONObject = [:]
+        if m["domain"]?.string == "automation", service == "trigger", targets(m).contains(HeatingPlans.saveAutomation) {
+            return saveHeating(data["variables"])
+        }
         for id in targets(m) {
-            guard var e = states[id]?.object else { continue }
+            guard let e = states[id]?.object else { continue }
             let domain = id.split(separator: ".").first.map(String.init) ?? ""
             var attrs = e["attributes"]?.object ?? [:]
             let old = e["state"]?.string ?? ""
             var state = old
             switch (domain, service) {
+            case ("media_player", "turn_on"): state = "idle"
+            case ("media_player", "toggle"): state = old == "off" ? "idle" : "off"
+            case ("media_player", "media_play_pause"): state = old == "playing" ? "paused" : "playing"
+            case ("media_player", "volume_set"): if let v = data["volume_level"] { attrs["volume_level"] = v }
+            case ("vacuum", "start"): state = "cleaning"
+            case ("vacuum", "pause"): state = "paused"
+            case ("vacuum", "return_to_base"): state = "docked"
+            case ("climate", "set_temperature"): if let t = data["temperature"] { attrs["temperature"] = t }
+            case ("climate", "set_hvac_mode"): if let mode = data["hvac_mode"]?.string { state = mode }
+            case ("humidifier", "set_humidity"): if let h = data["humidity"] { attrs["humidity"] = h }
+            case ("humidifier", "set_mode"): if let mode = data["mode"] { attrs["mode"] = mode }
+            case ("automation", "trigger"): attrs["last_triggered"] = .string(ISO8601.string(Date()))
             case (_, "turn_on"): state = "on"
             case (_, "turn_off"): state = "off"
             case (_, "toggle"): state = old == "on" ? "off" : "on"
@@ -198,27 +224,113 @@ public actor DemoHA: HATransport {
                 state = p > 0 ? "open" : "closed"
             case ("lock", "lock"): state = "locked"
             case ("lock", "unlock"): state = "unlocked"
-            case ("climate", "set_temperature"): if let t = data["temperature"] { attrs["temperature"] = t }
-            case ("climate", "set_hvac_mode"): if let mode = data["hvac_mode"]?.string { state = mode }
             case ("alarm_control_panel", let s) where s.hasPrefix("alarm_"):
                 state = s == "alarm_disarm" ? "disarmed" : "armed_" + s.dropFirst("alarm_arm_".count)
-            case ("input_number", "set_value"), ("number", "set_value"): if let v = data["value"] { state = v.number.map(HANumber.stateText) ?? state }
+            case ("input_number", "set_value"), ("number", "set_value"):
+                // Home Assistant refuses values outside the range
+                guard let v = data["value"]?.number, v >= attrs["min"]?.number ?? -.infinity, v <= attrs["max"]?.number ?? .infinity else { continue }
+                state = HANumber.stateText(v)
             case ("input_select", "select_option"), ("select", "select_option"): state = data["option"]?.string ?? state
             default: continue
             }
-            if domain == "light", service != "turn_off", let b = data["brightness"] { attrs["brightness"] = b }
+            if domain == "light", service != "turn_off" {
+                if let b = data["brightness"] { attrs["brightness"] = b }
+                if let k = data["color_temp_kelvin"] { attrs["color_temp_kelvin"] = k; attrs["color_mode"] = "color_temp" }
+                if let c = data["hs_color"] { attrs["hs_color"] = c; attrs["color_mode"] = "hs" }
+            }
             if domain == "light", state == "off" { attrs["brightness"] = .null }
-            e["state"] = .string(state)
-            e["attributes"] = .object(attrs)
-            states[id] = .object(e)
-            // what the user switches changes now, not on the demo's fixed day ("gerade eben" in the detail)
-            let at = JSONValue.number(Date().timeIntervalSince1970)
-            var plus: JSONObject = ["s": .string(state), "a": .object(attrs), "lu": at]
-            if state != old { plus["lc"] = at }
-            changes[id] = .object(["+": .object(plus)])
+            if domain == "climate" { attrs["hvac_action"] = .string(Self.climateAction(state, attrs)) }
+            if domain == "humidifier" { attrs["action"] = .string(Self.humidifierAction(state, attrs)) }
+            changes[id] = change(id, state, attrs)
         }
-        guard !changes.isEmpty else { return }
-        for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changes)])]) }
+        return changes
+    }
+
+    /// Stores an entity's new state and returns its `+` part. What the user switches changes now, not on the demo's
+    /// fixed day ("gerade eben" in the detail).
+    private func change(_ id: String, _ state: String, _ attrs: JSONObject) -> JSONValue {
+        guard var e = states[id]?.object else { return .object([:]) }
+        let at = JSONValue.number(Date().timeIntervalSince1970)
+        var plus: JSONObject = ["s": .string(state), "a": .object(attrs), "lu": at]
+        if state != e["state"]?.string { plus["lc"] = at }
+        e["state"] = .string(state)
+        e["attributes"] = .object(attrs)
+        states[id] = .object(e)
+        return .object(["+": .object(plus)])
+    }
+
+    private static func climateAction(_ state: String, _ attrs: JSONObject) -> String {
+        guard state != "off" else { return "off" }
+        let current = attrs["current_temperature"]?.number ?? 0, target = attrs["temperature"]?.number ?? 0
+        if state != "cool", current < target { return "heating" }
+        if state != "heat", current > target { return "cooling" }
+        return "idle"
+    }
+
+    private static func humidifierAction(_ state: String, _ attrs: JSONObject) -> String {
+        guard state == "on" else { return "off" }
+        return (attrs["current_humidity"]?.number ?? 0) > (attrs["humidity"]?.number ?? 0) ? "drying" : "idle"
+    }
+}
+
+// MARK: heating plan (web `heatingPlanDemo.ts`)
+
+extension DemoHA {
+    /// The schedule entity's attribute that holds the demo's periods.
+    static let weekAttribute = "demo_week"
+
+    private func demoWeek(_ id: String) -> HeatingWeek? {
+        states[id]?["attributes"]?[Self.weekAttribute].flatMap { HeatingPlans.parseWeek(.object([id: $0]), id) }
+    }
+
+    /// The answer of `schedule.get_schedule`.
+    private func schedules(_ ids: [String]) -> JSONObject {
+        var out: JSONObject = [:]
+        for id in ids { if let w = states[id]?["attributes"]?[Self.weekAttribute] { out[id] = w } }
+        return out
+    }
+
+    /// The demo schedules follow the real clock, not the demo's fixed day: state and `next_event` as Home Assistant
+    /// reports them.
+    private func followClock() {
+        for id in states.keys where id.hasPrefix("schedule.") {
+            guard let week = demoWeek(id), var e = states[id]?.object, var a = e["attributes"]?.object else { continue }
+            let (state, next) = Self.scheduleState(week, Date())
+            e["state"] = .string(state)
+            a["next_event"] = next
+            e["attributes"] = .object(a)
+            states[id] = .object(e)
+        }
+    }
+
+    static func scheduleState(_ week: HeatingWeek, _ now: Date, calendar: Calendar = .current) -> (String, JSONValue) {
+        let s = HeatingPlans.status(automationOn: true, scheduleOn: nil, week: week, now: now, calendar: calendar)
+        let at = s.until.flatMap { u in
+            calendar.date(byAdding: .day, value: u.dayOffset, to: calendar.startOfDay(for: now))
+                .flatMap { calendar.date(byAdding: .minute, value: TimePeriods.minutes(u.time), to: $0) }
+        }
+        return (s.phase == .comfort ? "on" : "off", at.map { .string(ISO8601.string($0)) } ?? .null)
+    }
+
+    /// The save automation: the same check as in Home Assistant, an invalid request changes nothing.
+    private func saveHeating(_ variables: JSONValue?) -> JSONObject {
+        guard let id = variables?["zeitplan"]?.string, var week = demoWeek(id),
+              let days = variables?["tage"]?.array, (1...7).contains(days.count) else { return [:] }
+        for d in days {
+            guard let day = d["tag"]?.string.flatMap(HeatingWeekday.init(rawValue:)), let list = d["bloecke"]?.array else { return [:] }
+            let blocks = list.compactMap { b in
+                b["from"]?.string.flatMap { from in b["to"]?.string.map { TimePeriod(from: from, to: $0) } }
+            }
+            guard blocks.count == list.count, HeatingPlans.valid(blocks) else { return [:] }
+            week[day] = TimePeriods.sorted(blocks)
+        }
+        var attrs = states[id]?["attributes"]?.object ?? [:]
+        attrs[Self.weekAttribute] = .object(Dictionary(uniqueKeysWithValues: HeatingWeekday.allCases.map { day in
+            (day.rawValue, .array(week[day].map { .object(["from": .string($0.from), "to": .string($0.to)]) }))
+        }))
+        let (state, next) = Self.scheduleState(week, Date())
+        attrs["next_event"] = next
+        return [id: change(id, state, attrs)]
     }
 }
 

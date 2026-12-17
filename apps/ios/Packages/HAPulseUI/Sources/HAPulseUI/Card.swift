@@ -1,17 +1,20 @@
 import SwiftUI
 
 /// The title row above a card (web `.g-card-head`): at least 44 high, title 600 20/25 `label`, optional icon 18
-/// `label2` and a trailing link 15/20 `label2`.
+/// `label2` and a trailing link 15/20 `label2`, with a chevron when it leads somewhere;
+/// without one it acts here and has the accent of a button.
 public struct HPCardHead: View {
     let title: String
     let icon: String?
     let link: String?
+    let chevron: Bool
     let action: (() -> Void)?
 
-    public init(_ title: String, icon: String? = nil, link: String? = nil, action: (() -> Void)? = nil) {
+    public init(_ title: String, icon: String? = nil, link: String? = nil, chevron: Bool = true, action: (() -> Void)? = nil) {
         self.title = title
         self.icon = icon
         self.link = link
+        self.chevron = chevron
         self.action = action
     }
 
@@ -29,9 +32,9 @@ public struct HPCardHead: View {
                 Button(action: action) {
                     HStack(spacing: 2) {
                         Text(link).hpText(.subhead)
-                        HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2)
+                        if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
                     }
-                    .foregroundStyle(.glas(.label2))
+                    .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }

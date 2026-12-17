@@ -25,6 +25,13 @@ public struct HAError: Error, Equatable, Sendable, CustomStringConvertible {
     public static let protocolError = HAError("protocol", "Unexpected message from Home Assistant")
 
     public var description: String { "\(code): \(message)" }
+
+    /// Home Assistant answered and said no. Everything else (no answer in time, the line gone while waiting) says
+    /// nothing about whether the call was carried out.
+    public static func refused(_ error: any Error) -> Bool {
+        guard let e = error as? HAError else { return false }
+        return ![notConnected.code, timeout.code, protocolError.code, authInvalid.code, "closed", "bad_url"].contains(e.code)
+    }
 }
 
 /// Supplies a valid access token for each (re)connect. The OAuth layer refreshes an expired token in here.

@@ -8,6 +8,8 @@ import HAPulseUI
 struct ShellDevice: Identifiable, Hashable {
     let id: String
     let name: String
+    /// `name` is the user's own one from the web's settings: shown as it is, the room's name stays in it
+    let named: Bool
     let roomId: String?
     let room: String?
     let domain: String
@@ -46,23 +48,28 @@ struct ShellDevice: Identifiable, Hashable {
             guard let entry = entries[id] else { return true } // no registry entry (or none loaded): nothing hides it
             return entry.entityCategory == nil && entry.hiddenBy == nil && entry.disabledBy == nil
         }
-        return ids.sorted().compactMap { id in all[id].map { make($0, room: roomOf[id]) } }
+        return ids.sorted().compactMap { id in all[id].map { make($0, room: roomOf[id], ownName: session.settings.ownName(id)) } }
     }
 
     /// The name under the room's heading: without the room's name ("Bedroom Ceiling" → "Ceiling").
-    var shortName: String { room.map { RoomSections.stripRoomName(name, $0) } ?? name }
+    var shortName: String { named ? name : room.map { RoomSections.stripRoomName(name, $0) } ?? name }
 
     /// The name where no heading names the room (favourites): with the room's name, once.
     var fullName: String {
-        guard let room, shortName == name, name.localizedCaseInsensitiveCompare(room) != .orderedSame else { return name }
+        guard !named, let room, shortName == name, name.localizedCaseInsensitiveCompare(room) != .orderedSame else { return name }
         return "\(room) \(name)"
     }
 
+    /// The detail's head has a switch: what toggles, and a humidifier (its tile opens the detail, as in the web).
+    var hasSwitch: Bool { EntityDisplay.isToggleable(domain) || domain == "humidifier" }
+
     /// Switched by the app; not while Home Assistant does not reach the device (a tap then opens the detail).
-    var canSwitch: Bool { EntityDisplay.isToggleable(domain) && state != "unavailable" && state != "unknown" }
+    var canSwitch: Bool { EntityDisplay.isToggleable(domain) && reachable }
+
+    var reachable: Bool { state != "unavailable" && state != "unknown" }
 
     /// One entity as a tile shows it: icon and tone by domain, whether it is on, a light's brightness.
-    static func make(_ e: HAEntity, room: Room?) -> ShellDevice {
+    static func make(_ e: HAEntity, room: Room?, ownName: String? = nil) -> ShellDevice {
         let id = e.entityId
         // a media player counts as on unless it is off (idle or paused players are on: toggling turns them off)
         let on: Bool = switch e.domain {
@@ -80,11 +87,12 @@ struct ShellDevice: Identifiable, Hashable {
         case "vacuum": ("lucide.\(EntityDisplay.icon(e))", .green)
         case "light": (id.contains("lamp") || id.contains("nightstand") || id.contains("desk") ? "lucide.lamp" : "lucide.lightbulb", .yellow)
         case "climate": ("lucide.\(EntityDisplay.icon(e))", .orange)
+        case "humidifier": ("lucide.\(EntityDisplay.icon(e))", .blue)
         default: ("lucide.\(EntityDisplay.icon(e))", .accent)
         }
         let modes = e.attributes["supported_color_modes"]?.array?.compactMap(\.string) ?? []
         let dimmable = e.domain == "light" && (modes.contains { $0 != "onoff" } || (e.attributes["brightness"] ?? .null) != .null)
-        return ShellDevice(id: id, name: e.friendlyName ?? id, roomId: room?.id, room: room?.name, domain: e.domain,
+        return ShellDevice(id: id, name: ownName ?? e.friendlyName ?? id, named: ownName != nil, roomId: room?.id, room: room?.name, domain: e.domain,
                            state: e.state, isOn: on, level: on ? level : nil, dimmable: dimmable, icon: icon, tone: tone)
     }
 
@@ -102,6 +110,12 @@ struct ShellDevice: Identifiable, Hashable {
         }
         // values with their unit, numbers and timestamps in the UI language (`formatEntityState`), else the word
         guard let e = session.entities[id] else { return word(domain, state, nil) }
+        // a thermostat and a humidifier say what they do now ("Heizt"), not their mode
+        if domain == "climate" || domain == "humidifier", reachable { return ClimateLook(e, session, l).action }
+        // a blind says how far it is open, unless its word says it all (closed, moving)
+        if domain == "cover", state == "open", !Garage.isGarageDoor(e), let p = e.attributes["current_position"]?.number, p < 100 {
+            return l.t("cards.cover.percentOpen", ["percent": .number(p)])
+        }
         return EntityDisplay.formatState(e, locale: l.locale.rawValue, label: word)
     }
 }
@@ -110,8 +124,11 @@ extension HomeSession {
     /// Any entity as the detail shows it, with the room it belongs to.
     func device(_ id: String?) -> ShellDevice? {
         guard let id, let e = entities[id] else { return nil }
-        return ShellDevice.make(e, room: rooms.first { $0.domains[e.domain]?.contains(id) == true })
+        return ShellDevice.make(e, room: rooms.first { $0.domains[e.domain]?.contains(id) == true }, ownName: settings.ownName(id))
     }
+
+    /// The name an entity goes by: the user's own one, else Home Assistant's.
+    func name(of e: HAEntity) -> String { settings.ownName(e.entityId) ?? e.friendlyName ?? e.entityId }
 
     /// Runs a service on one entity (a scene, a button); the result arrives with the entity subscription, a failure
     /// shows its notice.

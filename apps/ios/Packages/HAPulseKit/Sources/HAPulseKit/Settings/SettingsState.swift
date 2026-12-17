@@ -29,6 +29,10 @@ public struct SettingsState: Equatable, Sendable {
     public var userName: String? { raw["userName"]?.string }
     public func strings(_ key: String) -> [String] { customization[key]?.array?.compactMap(\.string) ?? [] }
     public var favorites: [String] { strings("favorites") }
+    /// The entity's own name from the web's settings (`entityOverrides`); nil when it has none.
+    public func ownName(_ id: String) -> String? {
+        customization["entityOverrides"]?[id]?["name"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+    }
     public var hiddenEntities: [String] { strings("hiddenEntities") }
     /// "clear", "tinted" or "opaque"; anything else counts as "clear" (web `normalizeGlassStrength`).
     public var glassStrength: GlasStrength { customization["glassStrength"]?.string.flatMap(GlasStrength.init(rawValue:)) ?? .clear }

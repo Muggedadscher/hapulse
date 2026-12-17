@@ -31,6 +31,47 @@ struct AppControllerTests {
         #expect(HAURL.normalize("https://") == nil)
     }
 
+    /// To the background while a call still waits: the connection stays until the answer is there, then it closes.
+    @Test func backgroundWaitsForRunningCalls() async throws {
+        let ha = FakeHA()
+        let app = make(ha)
+        await app.launch()
+        await app.signInWithToken(address: hass.absoluteString, token: "good")
+        try await eventuallyMainAsync("connected") { await connected(app) }
+        let s = try #require(app.session)
+        await ha.setHold(true)
+        let open = Task { try await s.call("cover", "open_cover") }
+        try await eventuallyMain("sent") { s.running == 1 }
+        let pause = Task { await app.pause() }
+        try await Task.sleep(for: .milliseconds(250))
+        #expect(await connected(app))
+        await ha.answerHeld()
+        _ = try await open.value
+        await pause.value
+        #expect(await !connected(app))
+        // back before the end: the connection stays
+        await app.resume()
+        try await eventuallyMainAsync("connected again") { await connected(app) }
+        await ha.setHold(true)
+        let lock = Task { try await s.call("lock", "lock") }
+        try await eventuallyMain("sent") { s.running == 1 }
+        let second = Task { await app.pause() }
+        try await Task.sleep(for: .milliseconds(150))
+        await app.resume()
+        await second.value
+        #expect(await connected(app))
+        await ha.answerHeld()
+        _ = try await lock.value
+        // nothing under way: at once; a call without an answer holds it only for the limit
+        await ha.setHold(true)
+        let lost = Task { try await s.call("lock", "lock") }
+        try await eventuallyMain("sent") { s.running == 1 }
+        await app.pause(limit: .milliseconds(200))
+        #expect(await !connected(app))
+        await #expect(throws: HAError.notConnected) { _ = try await lost.value }
+        await app.signOut()
+    }
+
     @Test func signInWithTheHomeAssistantPage() async throws {
         let ha = FakeHA()
         await ha.setToken("A1")

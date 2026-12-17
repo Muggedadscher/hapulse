@@ -10,6 +10,10 @@ struct LaunchOptions {
     var localeGiven = false
     var scheme: ColorScheme?
     var accentHue: Double?
+    /// The room of the scene `room` (a Home Assistant area id of the demo home) and the device whose detail the scenes
+    /// `room` and `sheet` open.
+    var room: String?
+    var detail: String?
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -27,6 +31,6 @@ struct LaunchOptions {
         default: nil
         }
         return LaunchOptions(scene: value("-hp-scene"), locale: locale, localeGiven: value("-hp-locale").flatMap(AppLocale.init(rawValue:)) != nil,
-                             scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init))
+                             scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"))
     }
 }
