@@ -1,6 +1,6 @@
 /**
- * [fork] Keep the screen on while HAPulse is shown (Screen Wake Lock API), for wall tablets (Settings → Klingel →
- * "Bildschirm wach halten"). The browser releases the lock when the page is hidden; it is taken again when the page
+ * [fork] Keep the screen on while HAPulse is shown (Screen Wake Lock API), for wall tablets (Settings → "Dieses Gerät" →
+ * "Wand-Display", app/WallDisplay.tsx). The browser releases the lock when the page is hidden; it is taken again when the page
  * comes back. Without the API (older browsers) nothing happens. A page can only keep a screen on, never wake one up.
  */
 

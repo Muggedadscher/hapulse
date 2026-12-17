@@ -1,10 +1,10 @@
 /**
  * [fork] Doorbell state of THIS device.
  *
- * `useDoorbellDevice` (persisted in localStorage, never synced or exported): how this device answers a ring — the
- * window, the chime, the live picture at once or on a tap (Sentinel serves at most 6 live pictures at a time, a phone
- * should not take one away from a wall tablet), keeping the screen awake (wall tablets) — and up to when the rings
- * have been seen here (`seenAt`; a fresh device starts now, so it does not report the last 10 days as missed).
+ * `useDoorbellDevice` (persisted in localStorage, never synced or exported): whether this device shows the ring window
+ * (with the chime) and up to when the rings have been seen here (`seenAt`; a fresh device starts now, so it does not
+ * report the last 10 days as missed). Live picture at once and the screen kept on come from "Wand-Display"
+ * (stores/deviceStore.ts), a setting of the device, not of the doorbell.
  *
  * `useDoorbellUi` (memory only): the ring window that is open and the rings known this session (history + live).
  */
@@ -13,41 +13,32 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { mergeRings } from '@hapulse/core';
 
-export type DoorbellLiveMode = 'auto' | 'tap';
-
 export interface DoorbellDeviceState {
-  popup: boolean;
-  sound: boolean;
-  live: DoorbellLiveMode;
-  keepAwake: boolean;
+  /** Show the ring window (with the chime) on this device. */
+  show: boolean;
   /** Rings up to this time (epoch ms) count as seen on this device. */
   seenAt: number;
-  set: (patch: Partial<Omit<DoorbellDeviceState, 'set' | 'markSeen'>>) => void;
+  setShow: (show: boolean) => void;
   markSeen: (at?: number) => void;
 }
 
 export const useDoorbellDevice = create<DoorbellDeviceState>()(
   persist(
     (set, get) => ({
-      popup: true,
-      sound: true,
-      live: 'tap',
-      keepAwake: false,
+      show: true,
       seenAt: Date.now(),
-      set: (patch) => set(patch),
+      setShow: (show) => set({ show }),
       markSeen: (at) => set({ seenAt: Math.max(get().seenAt, at ?? Date.now()) }),
     }),
     {
       name: 'hapulse:doorbell-device',
-      partialize: (s) => ({ popup: s.popup, sound: s.sound, live: s.live, keepAwake: s.keepAwake, seenAt: s.seenAt }),
+      partialize: (s) => ({ show: s.show, seenAt: s.seenAt }),
       merge: (persisted, current) => {
-        const p = (persisted ?? {}) as Partial<DoorbellDeviceState>;
+        const p = (persisted ?? {}) as Partial<DoorbellDeviceState> & { popup?: unknown };
+        const show = typeof p.show === 'boolean' ? p.show : typeof p.popup === 'boolean' ? p.popup : current.show;
         return {
           ...current,
-          popup: typeof p.popup === 'boolean' ? p.popup : current.popup,
-          sound: typeof p.sound === 'boolean' ? p.sound : current.sound,
-          live: p.live === 'auto' || p.live === 'tap' ? p.live : current.live,
-          keepAwake: typeof p.keepAwake === 'boolean' ? p.keepAwake : current.keepAwake,
+          show,
           seenAt: typeof p.seenAt === 'number' && Number.isFinite(p.seenAt) ? p.seenAt : current.seenAt,
         };
       },

@@ -69,77 +69,197 @@
   color: var(--on-accent);
 }
 
-/* --- ring window ------------------------------------------------------ */
-.doorbell-sheet__body {
+/* --- call screen (like an incoming FaceTime call) -------------------- */
+.doorbell-call__body {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
-.doorbell-sheet__note {
+/* the picture, blurred, as the call screen's background (Glas only, styles/glas/doorbell.css) */
+.doorbell-call__glow {
+  display: none;
+}
+.doorbell-call__head {
+  text-align: center;
+}
+.doorbell-call__name {
   margin: 0;
-  font-size: 13px;
+  font: 600 22px/1.2 var(--font-display);
+  color: var(--text);
+}
+.doorbell-call__status {
+  margin: 4px 0 0;
+  font-size: 15px;
   color: var(--text-dim);
 }
-.doorbell-sheet__bell {
+.doorbell-call__picture {
+  position: relative;
+}
+.doorbell-call__bell {
   display: grid;
   place-items: center;
-  height: 160px;
+  height: 200px;
   border-radius: var(--radius-card);
   background: var(--accent-soft);
   color: var(--accent);
 }
-.doorbell-sheet__lock {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
+.doorbell-call__camera {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, black 55%, transparent);
+  color: white;
+  cursor: pointer;
 }
-.doorbell-sheet__replies {
+.doorbell-call__note {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.doorbell-call__note--sent {
+  color: var(--positive);
+}
+.doorbell-call__btns {
+  display: flex;
+  justify-content: center;
+  gap: clamp(20px, 8vw, 48px);
+  padding: 4px 0 8px;
+}
+.doorbell-call__btn {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
+  min-width: 74px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 500 13px/1.2 var(--font-body);
+  cursor: pointer;
 }
-.doorbell-sheet__replies-label {
+.doorbell-call__btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.doorbell-call__disc {
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+.doorbell-call__btn--go .doorbell-call__disc {
+  background: var(--positive);
+  color: var(--on-accent);
+}
+.doorbell-call__btn:focus-visible {
+  outline: none;
+}
+.doorbell-call__btn:focus-visible .doorbell-call__disc {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.doorbell-call__btn-label {
+  max-width: 96px;
+  text-align: center;
+}
+/* Klassisch: the window's own header already names the door */
+:root:not([data-style='glas']) .doorbell-call .modal-body .doorbell-call__head {
+  display: none;
+}
+
+/* live marker on the picture */
+.doorbell-live__pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-faint);
-}
-.doorbell-sheet__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.doorbell-chip {
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
+  background: color-mix(in srgb, black 55%, transparent);
+  color: white;
+  font: 600 12px/1.2 var(--font-body);
+  pointer-events: none;
+}
+.doorbell-live__pill > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* --- quick replies ---------------------------------------------------- */
+.doorbell-replies__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.doorbell-replies__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
   color: var(--text);
-  font: 500 14px/1.2 var(--font-body);
+  font: 15px/1.35 var(--font-body);
+  text-align: left;
   cursor: pointer;
 }
-.doorbell-chip--sent {
-  border-color: var(--positive);
-  background: var(--positive-soft);
+@media (hover: hover) {
+  .doorbell-replies__row:hover {
+    background: var(--bg-card-hover);
+  }
+}
+.doorbell-replies__check {
+  flex: none;
   color: var(--positive);
 }
-.doorbell-sheet__sent {
-  margin: 0;
+.doorbell-replies__hint {
+  margin: 10px 12px 0;
   font-size: 13px;
-  color: var(--positive);
+  color: var(--text-faint);
 }
-.doorbell-sheet__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
+
+/* --- ring pictures (hint, list of rings) ------------------------------ */
+.doorbell-thumb {
+  flex: none;
+  width: 64px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--bg-subtle);
+}
+.doorbell-thumb--bell {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.doorbell-thumb--hint {
+  width: 44px;
+  height: 34px;
+  border-radius: 8px;
 }
 
 /* --- list of rings ---------------------------------------------------- */
@@ -184,105 +304,26 @@ button.doorbell-history__row {
     background: var(--bg-card-hover);
   }
 }
-.doorbell-history__dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line);
-}
-.doorbell-history__dot--new {
-  background: var(--accent);
+.doorbell-history__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 .doorbell-history__time {
-  flex: none;
-  min-width: 3.2em;
   font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);
 }
 .doorbell-history__name {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.doorbell-history__new {
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .doorbell-history__go {
   flex: none;
   color: var(--text-faint);
-}
-
-/* --- setup ------------------------------------------------------------ */
-.doorbell-setup {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.doorbell-setup__door {
-  margin: 0;
-  padding: 12px 14px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.doorbell-setup__legend {
-  padding: 0 6px;
-  font-weight: 600;
-  color: var(--text);
-}
-.doorbell-setup__row {
-  display: grid;
-  grid-template-columns: minmax(110px, 34%) 1fr;
-  align-items: center;
-  gap: 10px;
-}
-.doorbell-setup__label {
-  font-size: 13px;
-  color: var(--text-dim);
-}
-.doorbell-setup__input {
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--bg-subtle);
-  color: var(--text);
-  font: 14px var(--font-body);
-  min-width: 0;
-}
-.doorbell-setup__row .nvr-select {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-}
-/* the whole entity name: the select fills its row (the package caps it at 200 px elsewhere) */
-.doorbell-setup__row .nvr-select__native {
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  text-overflow: ellipsis;
-}
-.doorbell-setup__remove {
-  align-self: flex-start;
-  color: var(--danger);
-}
-@media (max-width: 520px) {
-  .doorbell-setup__row {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
 }
 
 /* --- settings rows ---------------------------------------------------- */
@@ -297,11 +338,41 @@ button.doorbell-history__row {
   font-weight: 400;
   color: var(--text-faint);
 }
-/* the button stays at the row's end on a phone, the label and its hint wrap */
-[data-doorbell-settings] .settings-card__row--inline:has(> .admin-entities-btn) {
-  flex-wrap: nowrap;
+.doorbell-settings__thumb {
+  flex: none;
+  width: 48px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--bg-subtle);
 }
-[data-doorbell-settings] .settings-card__row--inline:has(> .admin-entities-btn) > .settings-card__row-label {
-  flex: 1 1 0%;
-  min-width: 0;
+.doorbell-settings__foot {
+  margin: 6px 4px 0;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+/* the lock picker: value + chevron, the native select lies invisibly on top */
+.doorbell-settings__pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 55%;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.doorbell-settings__pick-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doorbell-settings__pick > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.doorbell-settings__foot:not(:last-child) {
+  margin-bottom: 22px;
 }

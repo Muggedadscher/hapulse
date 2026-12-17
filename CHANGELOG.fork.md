@@ -12,14 +12,16 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 ### Neu / Added
 
-- Wenn es klingelt, öffnet HAPulse auf jedem offenen Gerät ein Fenster mit dem Bild der Tür (live auf Tippen oder sofort), Gong, Schnellantworten der Klingel und dem Weg zur Kamera  
-  _When the doorbell rings, HAPulse opens a window on every open device with the picture of the door (live on a tap or at once), a chime, the doorbell’s quick replies and the way to the camera_
-- Verpasste Klingeln stehen unter „Hinweise“, die Klingeln der letzten Tage in einer Liste, von dort direkt zur Aufnahme  
-  _Missed rings show under “Hints”, the rings of the last days in a list, from there straight to the recording_
-- Hat die Tür ein Schloss in Home Assistant, steht im Klingel-Fenster „Tür öffnen“, mit Rückfrage vor dem Öffnen  
-  _If the door has a lock in Home Assistant, the ring window offers “Open door”, with a confirmation before it opens_
-- Einstellungen → Klingel: je Gerät Fenster, Gong, Live-Bild sofort und Bildschirm anlassen (für Wand-iPads), Probeklingeln; Admins richten die Klingeln für alle ein  
-  _Settings → Doorbell: per device the window, chime, live picture at once and keeping the screen on (for wall iPads), a test ring; admins set up the doorbells for everyone_
+- Wenn es klingelt, zeigt HAPulse auf jedem offenen Gerät das Bild der Tür wie einen eingehenden Anruf, mit Gong und runden Knöpfen für Antworten (Schnellantworten der Klingel), Öffnen und Schließen  
+  _When the doorbell rings, HAPulse shows the picture of the door on every open device like an incoming call, with a chime and round buttons to reply (the doorbell’s quick replies), open and close_
+- Hat die Tür ein Schloss in Home Assistant, öffnet „Öffnen“ sie nach einer Rückfrage  
+  _If the door has a lock in Home Assistant, “Open” unlocks it after a confirmation_
+- Verpasste Klingeln stehen mit Bild unter „Hinweise“, die Klingeln der letzten Tage in einer Liste mit Bildern, von dort direkt zur Aufnahme  
+  _Missed rings show with a picture under “Hints”, the rings of the last days in a list with pictures, from there straight to the recording_
+- HAPulse findet Klingeln in Home Assistant und die passende Kamera selbst; Admins schalten sie unter Einstellungen → Klingel nur noch ein oder aus  
+  _HAPulse finds doorbells in Home Assistant and the matching camera by itself; admins only switch them on or off under Settings → Doorbell_
+- Einstellungen → Dieses Gerät → Wand-Display: der Bildschirm bleibt an und beim Klingeln läuft das Live-Bild sofort (für Wand-iPads)  
+  _Settings → This device → Wall display: the screen stays on and the live picture starts at once when someone rings (for wall iPads)_
 
 ## F87 — 2026-12-16
 

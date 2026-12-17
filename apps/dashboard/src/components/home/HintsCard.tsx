@@ -26,6 +26,7 @@ import { useLocale, useStateLabel, useT } from '../../i18n/useT';
 import type { TFunction } from '../../i18n/useT';
 import { NVR_ROOT } from '../../nvr/paths';
 import { useDoorbellUi } from '../../doorbell/doorbellStore'; // doorbell: the list of rings
+import { HintRingThumb, useDoorbellNameOf } from '../../doorbell/RingThumb'; // doorbell: picture + name of the ring
 import './HintsCard.css';
 
 /** The window a hint opens; Home keeps it (`HintWindows`). */
@@ -96,6 +97,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
   const rooms = useRooms();
   const openEntityDetail = useUIStore((s) => s.openEntityDetail);
   const editMode = useUIStore((s) => s.editMode);
+  const doorbellName = useDoorbellNameOf(hints.find((h) => h.kind === 'doorbell-missed')?.entityIds[0]); // [fork]
 
   // entity → room name, for "2 windows open · Bedroom, Bath"
   const roomOf = useMemo(() => {
@@ -137,7 +139,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
       case 'heating-missing':
         return { title: t('hints.heatingMissing'), sub: h.room?.name ?? places };
       case 'doorbell-missed':
-        return { title: t('doorbell.hintMissed', { count: h.count }), sub: h.lastAt ? ringWhen(h.lastAt, locale, t) : '' };
+        return { title: t('doorbell.hintMissed', { count: h.count }), sub: [doorbellName, h.lastAt ? ringWhen(h.lastAt, locale, t) : ''].filter(Boolean).join(' · ') };
       case 'waste-soon': {
         const b = h.bin;
         const name = b?.name ?? '';
@@ -209,7 +211,11 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
                   onClick={() => act(h)}
                   aria-haspopup={h.kind === 'camera-not-recording' || h.kind === 'heating-missing' ? undefined : 'dialog'}
                 >
-                  <span className="hint-row__icon" aria-hidden="true"><HintIcon kind={h.kind} /></span>
+                  {h.kind === 'doorbell-missed' && h.lastAt ? (
+                    <HintRingThumb entityId={h.entityIds[0]} at={h.lastAt} />/* [fork] doorbell: the picture of the ring */
+                  ) : (
+                    <span className="hint-row__icon" aria-hidden="true"><HintIcon kind={h.kind} /></span>
+                  )}
                   <span className="hint-row__text">
                     <span className="hint-row__title">{title}</span>
                     {sub && <span className="hint-row__sub">{sub}</span>}

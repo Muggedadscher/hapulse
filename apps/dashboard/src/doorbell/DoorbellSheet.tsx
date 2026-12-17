@@ -1,7 +1,9 @@
 /**
- * [fork] The ring window: "Es klingelt an der Haustür" with the door's picture (still at once, live on a tap or at
- * once on a wall tablet), the quick-reply messages of the doorbell (a Home Assistant `select`, Reolink) and the way
- * to the camera page. Opens on every device that wants it (Settings → Klingel → "Fenster öffnen").
+ * [fork] The ring window, built like an incoming call: the doorbell's name and "Es klingelt · 10:08" on top, the door's
+ * picture (still at once, live at once on a "Wand-Display", else on a tap), round buttons below — Antworten (the
+ * doorbell's quick replies, a Home Assistant `select`, Reolink), Öffnen (the door's lock, always asks first) and
+ * Schließen. Always dark (Glas: dark subtree, theme/glasAppearance.ts). In Glas a large sheet below 900 px, a dialog
+ * above. Opens on every device that wants it (Settings → Klingel → "Bei Klingeln anzeigen").
  *
  * It closes by itself `autoCloseSec` after the last ring (or the last touch). Closed that way without a touch, nobody
  * has seen the ring here: it stays in "missed" (the hint on the overview). Closed by hand or touched, the ring counts
@@ -10,21 +12,37 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { BellRing, Lock, LockOpen, MessageSquare, Video } from 'lucide-react';
-import { doorbellName, formatNumber, quickReplyOptions } from '@hapulse/core';
+import { BellRing, Check, Lock, LockOpen, MessageSquare, Video, X } from 'lucide-react';
+import { formatNumber, quickReplyOptions } from '@hapulse/core';
 import type { DoorbellConfig } from '@hapulse/core';
 import { Modal } from '../components/ui/Modal';
 import { useEntityStore } from '../stores/entityStore';
+import { useDeviceStore } from '../stores/deviceStore';
 import { callService } from '../ha/service';
 import { nvrUsable, useNvrConfig } from '../nvr/config';
 import { cameraPath } from '../nvr/paths';
 import { useT, useLocale } from '../i18n/useT';
+import { useLockAction } from '../components/security/LockConfirm';
+import { lockBusy } from '../components/security/lockLogic';
 import { useDoorbellDevice, useDoorbellUi } from './doorbellStore';
 import { chimeUnlocked, subscribeChime, unlockChime } from './chime';
 import { DoorbellLive } from './DoorbellLive';
-import { useLockAction } from '../components/security/LockConfirm';
-import { lockBusy } from '../components/security/lockLogic';
 import './doorbell.css';
+
+function CallButton({ icon, label, onClick, tone, disabled, ...rest }: {
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
+  tone?: 'go' | undefined;
+  disabled?: boolean | undefined;
+} & Record<`data-${string}`, string>) {
+  return (
+    <button type="button" className={`doorbell-call__btn${tone ? ` doorbell-call__btn--${tone}` : ''}`} onClick={onClick} disabled={disabled} {...rest}>
+      <span className="doorbell-call__disc" aria-hidden="true">{icon}</span>
+      <span className="doorbell-call__btn-label">{label}</span>
+    </button>
+  );
+}
 
 export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
   const t = useT();
@@ -33,15 +51,14 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
   const ring = useDoorbellUi((s) => s.ring);
   const closeRing = useDoorbellUi((s) => s.closeRing);
   const markSeen = useDoorbellDevice((s) => s.markSeen);
-  const liveMode = useDoorbellDevice((s) => s.live);
-  const soundOn = useDoorbellDevice((s) => s.sound);
+  const wall = useDeviceStore((s) => s.wallDisplay);
   const cfg = useNvrConfig();
   const door = ring ? doorbells.find((d) => d.id === ring.doorbellId) : undefined;
-  const entity = useEntityStore((s) => (door ? s.entities[door.entityId] : undefined));
   const reply = useEntityStore((s) => (door?.quickReplyEntity ? s.entities[door.quickReplyEntity] : undefined));
   const lock = useEntityStore((s) => (door?.lockEntity ? s.entities[door.lockEntity] : undefined));
   const lockAction = useLockAction();
   const [sent, setSent] = useState<string | null>(null);
+  const [repliesOpen, setRepliesOpen] = useState(false);
   const [touched, setTouched] = useState(0);
   const [unlocked, setUnlocked] = useState(chimeUnlocked);
   const seenRef = useRef(false);
@@ -51,6 +68,7 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
   useEffect(() => {
     seenRef.current = false;
     setSent(null);
+    setRepliesOpen(false);
   }, [ring?.doorbellId, ring?.at]);
 
   // close by itself after the last ring (or the last touch): then the ring stays "missed"
@@ -76,9 +94,8 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
     if (!ring.test) markSeen(ring.lastAt);
     closeRing();
   };
-  const name = doorbellName(door, entity);
   const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(ring.lastAt);
-  const subtitle = ring.count > 1 ? t('doorbell.ringCount', { n: formatNumber(ring.count, locale), time }) : t('doorbell.ringAt', { time });
+  const status = ring.count > 1 ? t('doorbell.ringCount', { n: formatNumber(ring.count, locale), time }) : t('doorbell.ringAt', { time });
   const camera = door.cameraId && nvrUsable(cfg) ? door.cameraId : null;
   const options = quickReplyOptions(reply);
 
@@ -89,16 +106,6 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
       .then(() => setSent(option))
       .catch(() => undefined); // callService has shown Home Assistant's error
   };
-  // "Tür öffnen": unlocking always asks first (useLockAction, as everywhere in HAPulse); an open door can be locked
-  const lockState = lock?.state ?? 'unavailable';
-  const lockLocked = lockState === 'locked';
-  const lockUsable = !!lock && (lockLocked || lockState === 'unlocked' || lockState === 'open');
-  const lockMoving = lockState === 'locking' || lockState === 'unlocking' || lockState === 'opening';
-  const lockPress = () => {
-    if (!lock || !lockUsable || lockBusy(lockState)) return;
-    touch();
-    lockAction.request(lockLocked ? 'unlock' : 'lock', [lock]);
-  };
   const toCamera = () => {
     if (!camera) return;
     if (!ring.test) markSeen(ring.lastAt);
@@ -106,69 +113,77 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
     navigate(cameraPath(camera));
   };
 
+  // "Öffnen": unlocking always asks first (useLockAction, as everywhere in HAPulse); an open door can be locked again
+  const lockState = lock?.state ?? 'unavailable';
+  const lockLocked = lockState === 'locked';
+  const lockMoving = lockState === 'locking' || lockState === 'unlocking' || lockState === 'opening';
+  const lockUsable = !!lock && (lockLocked || lockState === 'unlocked' || lockState === 'open');
+  const lockPress = () => {
+    if (!lock || !lockUsable || lockBusy(lockState)) return;
+    touch();
+    lockAction.request(lockLocked ? 'unlock' : 'lock', [lock]);
+  };
+  const lockLabel = lockMoving ? t('doorbell.lockBusy') : !lockUsable ? t('doorbell.lockUnavailable') : lockLocked ? t('doorbell.openDoor') : t('doorbell.lockDoor');
+
   return (
-    <Modal
-      open
-      onClose={close}
-      title={t('doorbell.ringTitle', { name })}
-      subtitle={subtitle}
-      icon={<BellRing size={18} strokeWidth={1.75} />}
-      className="doorbell-sheet"
-      contentKey={`${ring.doorbellId}-${ring.at}`}
-      footer={(
-        <div className="doorbell-sheet__actions">
-          {camera && (
-            <button type="button" className="btn btn--ghost" onClick={toCamera}>
-              <Video size={16} strokeWidth={1.75} />{t('doorbell.toCamera')}
-            </button>
-          )}
-          <button type="button" className="btn btn--primary" onClick={close}>{t('doorbell.close')}</button>
-        </div>
-      )}
-    >
-      {/* any touch inside counts as seen and keeps the window open */}
-      <div className="doorbell-sheet__body" onPointerDown={touch} onKeyDown={touch}>
-        {ring.test && <p className="doorbell-sheet__note">{t('doorbell.testNote')}</p>}
-        {camera && cfg ? (
-          <DoorbellLive client={cfg.client} cameraId={camera} name={name} autoLive={liveMode === 'auto'} />
-        ) : (
-          <div className="doorbell-sheet__bell" aria-hidden="true"><BellRing size={48} strokeWidth={1.5} /></div>
-        )}
-        {soundOn && !unlocked && <p className="doorbell-sheet__note">{t('doorbell.soundLocked')}</p>}
-        {door.lockEntity && (
-          <button
-            type="button"
-            className={`btn doorbell-sheet__lock ${lockLocked ? 'btn--primary' : 'btn--ghost'}`}
-            onClick={lockPress}
-            disabled={!lockUsable || lockBusy(lockState)}
-            data-doorbell-lock={lockState}
-          >
-            {lockLocked ? <LockOpen size={18} strokeWidth={1.75} /> : <Lock size={18} strokeWidth={1.75} />}
-            {lockMoving ? t('doorbell.lockBusy') : !lockUsable ? t('doorbell.lockUnavailable') : lockLocked ? t('doorbell.openDoor') : t('doorbell.lockDoor')}
-          </button>
-        )}
-        {lockAction.dialog}
-        {options.length > 0 && (
-          <div className="doorbell-sheet__replies" role="group" aria-label={t('doorbell.quickReply')}>
-            <span className="doorbell-sheet__replies-label">
-              <MessageSquare size={14} strokeWidth={1.75} />{t('doorbell.quickReply')}
-            </span>
-            <div className="doorbell-sheet__chips">
-              {options.map((o) => (
-                <button
-                  key={o}
-                  type="button"
-                  className={`doorbell-chip${sent === o ? ' doorbell-chip--sent' : ''}`}
-                  onClick={() => sendReply(o)}
-                >
-                  {o}
-                </button>
-              ))}
-            </div>
-            {sent && <p className="doorbell-sheet__sent" role="status">{t('doorbell.replySent', { text: sent })}</p>}
+    <>
+      <Modal open onClose={close} title={door.name} subtitle={status} className="doorbell-call" contentKey={`${ring.doorbellId}-${ring.at}`}>
+        {/* any touch inside counts as seen and keeps the window open */}
+        <div className="doorbell-call__body" onPointerDown={touch} onKeyDown={touch}>
+          {camera && cfg && <img className="doorbell-call__glow" src={cfg.client.snapshotUrl(camera, Math.floor(ring.at / 1000), 320)} alt="" aria-hidden="true" crossOrigin="anonymous" />}
+          <header className="doorbell-call__head">
+            <h2 className="doorbell-call__name">{door.name}</h2>
+            <p className="doorbell-call__status">{ring.test ? t('doorbell.testNote') : status}</p>
+          </header>
+          <div className="doorbell-call__picture">
+            {camera && cfg ? (
+              <DoorbellLive client={cfg.client} cameraId={camera} name={door.name} autoLive={wall} />
+            ) : (
+              <div className="doorbell-call__bell" aria-hidden="true"><BellRing size={56} strokeWidth={1.5} /></div>
+            )}
+            {camera && (
+              <button type="button" className="doorbell-call__camera" onClick={toCamera} aria-label={t('doorbell.toCamera')}>
+                <Video size={18} strokeWidth={1.75} />
+              </button>
+            )}
           </div>
-        )}
-      </div>
-    </Modal>
+          {!unlocked && <p className="doorbell-call__note">{t('doorbell.soundLocked')}</p>}
+          {sent && <p className="doorbell-call__note doorbell-call__note--sent" role="status">{t('doorbell.replySent', { text: sent })}</p>}
+          <div className="doorbell-call__btns">
+            {options.length > 0 && (
+              <CallButton icon={<MessageSquare size={28} strokeWidth={1.75} />} label={t('doorbell.reply')} onClick={() => { touch(); setRepliesOpen(true); }} data-doorbell-action="reply" />
+            )}
+            {door.lockEntity && (
+              <CallButton
+                icon={lockLocked ? <LockOpen size={28} strokeWidth={1.75} /> : <Lock size={28} strokeWidth={1.75} />}
+                label={lockLabel}
+                onClick={lockPress}
+                tone={lockLocked ? 'go' : undefined}
+                disabled={!lockUsable || lockBusy(lockState)}
+                data-doorbell-action="lock"
+                data-lock-state={lockState}
+              />
+            )}
+            <CallButton icon={<X size={28} strokeWidth={1.75} />} label={t('doorbell.close')} onClick={close} data-doorbell-action="close" />
+          </div>
+        </div>
+      </Modal>
+      {/* beside the call screen, not in it: a medium sheet on top, like the quick replies (a window inside a window
+          would cover the call screen as a page) */}
+      {lockAction.dialog}
+      <Modal open={repliesOpen} onClose={() => setRepliesOpen(false)} title={t('doorbell.reply')} className="doorbell-replies">
+        <ul className="doorbell-replies__list" role="list">
+          {options.map((o) => (
+            <li key={o}>
+              <button type="button" className="doorbell-replies__row" onClick={() => { sendReply(o); setRepliesOpen(false); }}>
+                <span>{o}</span>
+                {sent === o && <Check size={20} strokeWidth={2} className="doorbell-replies__check" aria-label={t('doorbell.replyPlayed')} />}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="doorbell-replies__hint">{t('doorbell.replyHint')}</p>
+      </Modal>
+    </>
   );
 }

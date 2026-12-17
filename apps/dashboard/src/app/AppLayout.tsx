@@ -71,6 +71,7 @@ import { weatherTemp } from '../components/glas/WeatherLine'; // [fork]
 import { GlasMoreFoot, GlasMoreValue } from '../components/glas/MoreValue'; // [fork] Glas: More menu values and foot (K97)
 import { glasLinkClick } from './glas/glasNavigate'; // [fork] Glas: page changes as view transitions (K107)
 import { DoorbellWatcher } from '../doorbell/DoorbellWatcher'; // [fork] doorbell
+import { WallDisplay } from './WallDisplay'; // [fork]
 import './AppLayout.css';
 
 /* =========================================================
@@ -821,6 +822,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       {/* [fork] failed service calls */}
       <Toaster />
       <DoorbellWatcher />{/* [fork] doorbell: ring window, chime, missed rings (doorbell/) */}
+      <WallDisplay />{/* [fork] Wand-Display: screen stays on (stores/deviceStore.ts) */}
     </div>
   );
 }

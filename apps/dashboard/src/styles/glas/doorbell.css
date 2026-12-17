@@ -1,15 +1,124 @@
-/* [fork] Doorbell in Glas (doorbell/). The setup's selects fill their row: the package's Glas rule caps them at
-   200 px, which cut the entity names off. */
-:root[data-style='glas'] .doorbell-setup__row .nvr-select__native {
-  width: 100%;
-  max-width: none;
+/* [fork] Doorbell in Glas (doorbell/). The call screen is dark in light mode too (theme/glasAppearance.ts
+   ALWAYS_DARK), like an incoming FaceTime call: name and time on top, the picture, round buttons below. */
+
+/* the body names the door itself; the window's title stays for screen readers (aria-labelledby reads hidden text) */
+:root[data-style='glas'] .modal-panel.doorbell-call .g-sheet-header {
+  display: none;
+}
+:root[data-style='glas'] .modal-panel.doorbell-call .doorbell-call__body {
+  gap: 18px;
+  padding-top: 18px;
+}
+:root[data-style='glas'] .doorbell-call__name {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-style='glas'] .doorbell-call__status {
+  font-size: 16px;
 }
 
-/* the settings rows keep their button at the row's end on a phone; the label and its hint wrap instead */
-:root[data-style='glas'] .settings-page [data-doorbell-settings] .card .settings-card__row--inline:has(> .admin-entities-btn) {
+/* phone: one screen high (large sheet), the picture takes what the head and the buttons leave */
+:root[data-style='glas'] .modal-backdrop[data-g-pres='sheet'] > .modal-panel.doorbell-call .doorbell-call__body {
+  min-height: calc(100dvh - 96px);
+}
+:root[data-style='glas'] .modal-backdrop[data-g-pres='sheet'] > .modal-panel.doorbell-call .doorbell-call__head {
+  padding-top: 28px;
+}
+:root[data-style='glas'] .modal-backdrop[data-g-pres='sheet'] > .modal-panel.doorbell-call .doorbell-call__picture {
+  margin-top: 24px;
+}
+:root[data-style='glas'] .modal-panel.doorbell-call .doorbell-call__btns {
+  margin-top: auto;
+}
+:root[data-style='glas'] .modal-backdrop[data-g-pres='sheet'] > .modal-panel.doorbell-call .doorbell-live__stage {
+  --stage-maxh: min(62dvh, 640px);
+}
+
+/* iPad and desktop: a big dialog */
+:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel.doorbell-call {
+  max-width: 760px;
+}
+:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel.doorbell-call .doorbell-live__stage {
+  --stage-maxh: min(60dvh, 560px);
+}
+
+:root[data-style='glas'] .doorbell-call .doorbell-live__stage,
+:root[data-style='glas'] .doorbell-call__bell {
+  border-radius: 24px;
+}
+:root[data-style='glas'] .doorbell-call__bell {
+  height: 240px;
+  background: var(--bg-subtle);
+}
+
+/* the picture, blurred, lies behind everything like the caller's picture in FaceTime */
+:root[data-style='glas'] .modal-panel.doorbell-call .doorbell-call__glow {
+  display: block;
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(48px) saturate(1.4);
+  opacity: 0.5;
+  pointer-events: none;
+}
+:root[data-style='glas'] .modal-panel.doorbell-call .doorbell-call__body > :not(.doorbell-call__glow) {
+  position: relative;
+}
+:root[data-style='glas'] .modal-panel.doorbell-call .modal-body {
+  overflow-x: hidden;
+}
+
+/* round buttons: glass discs, "Öffnen" green */
+:root[data-style='glas'] .doorbell-call__btns {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+:root[data-style='glas'] .doorbell-call__disc {
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  transition: transform 0.15s ease;
+}
+:root[data-style='glas'] .doorbell-call__btn--go .doorbell-call__disc {
+  background: var(--positive);
+  color: var(--on-accent);
+}
+:root[data-style='glas'] .doorbell-call__btn:active:not(:disabled) .doorbell-call__disc {
+  transform: scale(0.94);
+}
+@media (hover: hover) {
+  :root[data-style='glas'] .doorbell-call__btn:hover:not(:disabled) .doorbell-call__disc {
+    background: color-mix(in srgb, var(--text) 26%, transparent);
+  }
+  :root[data-style='glas'] .doorbell-call__btn--go:hover:not(:disabled) .doorbell-call__disc {
+    background: color-mix(in srgb, var(--positive) 85%, var(--text));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .doorbell-call__disc {
+    transition: none;
+  }
+}
+
+/* quick replies: an iOS list */
+:root[data-style='glas'] .doorbell-replies__row {
+  border-radius: 12px;
+}
+
+/* the settings rows keep their button or picker at the row's end on a phone; the label and its hint wrap instead */
+:root[data-style='glas'] .settings-page [data-doorbell-settings] .card .settings-card__row--inline {
   flex-wrap: nowrap;
 }
-:root[data-style='glas'] .settings-page [data-doorbell-settings] .card .settings-card__row--inline:has(> .admin-entities-btn) > .settings-card__row-label {
+:root[data-style='glas'] .settings-page [data-doorbell-settings] .card .settings-card__row--inline > .settings-card__row-label {
   flex: 1 1 0%;
   min-width: 0;
+}
+
+/* the ring's picture in the hint row: a little narrower than the icon slot it replaces, with the same gap */
+:root[data-style='glas'] .home-page .doorbell-thumb--hint {
+  width: 40px;
+  height: 30px;
+  margin-right: 12px;
 }

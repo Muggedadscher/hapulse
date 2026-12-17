@@ -11,78 +11,73 @@
   },
   {
     "locale": "en",
-    "key": "devices.toolbar.gridViewAria",
-    "out": "Grid view"
+    "key": "devices.title",
+    "out": "Devices"
   },
   {
     "locale": "en",
-    "key": "energy.battery.historySpan",
-    "out": "History period"
+    "key": "energy.battery.planStillOn",
+    "out": "The schedule is still on. At its next time it switches the battery back to Manual."
   },
   {
     "locale": "en",
-    "key": "energy.scope.year",
-    "out": "This year"
+    "key": "energy.section.show.consumption",
+    "out": "Show Consumption"
   },
   {
     "locale": "en",
-    "key": "garage.cancel",
-    "out": "Cancel"
+    "key": "glas.context.activate",
+    "out": "Activate"
   },
   {
     "locale": "en",
-    "key": "glas.tabs.expand",
-    "out": "Show tab bar"
+    "key": "globalSettings.confirm.body1",
+    "out": "Your current settings will then apply to every Home Assistant user on every device. This cannot be switched off again."
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.prepare",
-    "out": "Preparing"
+    "key": "history.empty",
+    "out": "No history recorded for this range."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Gusts"
+    "key": "home.devices.emptyTitle",
+    "out": "No active devices"
   },
   {
     "locale": "en",
-    "key": "home.section.show.hints",
-    "out": "Show Notices"
+    "key": "home.security.allLocked",
+    "out": "All locked"
   },
   {
     "locale": "en",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Hide Now Playing"
+    "key": "music.zones.empty",
+    "out": "No rooms with media players found."
   },
   {
     "locale": "en",
-    "key": "nvr.error.retry",
-    "out": "Retry"
+    "key": "nvr.home.viewAll",
+    "out": "View all"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.recordings",
-    "out": "Recordings"
+    "key": "onboarding.finishingSignIn",
+    "out": "Finishing sign-in…"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.on",
-    "out": "Schedule on"
+    "key": "pool.times.empty",
+    "out": "Off all day"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarm"
+    "key": "security.hero.notConfigured",
+    "out": "Not configured"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Sparkles"
-  },
-  {
-    "locale": "en",
-    "key": "system.section.show.systemMonitor",
-    "out": "Show System Monitor"
+    "key": "settings.backup.importBtn",
+    "out": "Import settings"
   },
   {
     "locale": "en",
@@ -889,46 +884,6 @@
   },
   {
     "locale": "en",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 doorbells, applies to everyone"
-  },
-  {
-    "locale": "en",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 doorbell, applies to everyone"
-  },
-  {
-    "locale": "en",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 doorbells, applies to everyone"
-  },
-  {
-    "locale": "en",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 doorbells, applies to everyone"
-  },
-  {
-    "locale": "en",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 doorbells, applies to everyone"
-  },
-  {
-    "locale": "en",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -1289,6 +1244,46 @@
   },
   {
     "locale": "en",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 notifications"
+  },
+  {
+    "locale": "en",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 notification"
+  },
+  {
+    "locale": "en",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 notifications"
+  },
+  {
+    "locale": "en",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 notifications"
+  },
+  {
+    "locale": "en",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 notifications"
+  },
+  {
+    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1310,78 +1305,73 @@
   },
   {
     "locale": "de",
-    "key": "devices.toolbar.gridViewAria",
-    "out": "Rasteransicht"
+    "key": "devices.title",
+    "out": "Geräte"
   },
   {
     "locale": "de",
-    "key": "energy.battery.historySpan",
-    "out": "Zeitraum des Verlaufs"
+    "key": "energy.battery.planStillOn",
+    "out": "Der Zeitplan ist noch eingeschaltet. Zur nächsten Zeit schaltet er die Batterie wieder auf Manuell."
   },
   {
     "locale": "de",
-    "key": "energy.scope.year",
-    "out": "Dieses Jahr"
+    "key": "energy.section.show.consumption",
+    "out": "Verbrauch einblenden"
   },
   {
     "locale": "de",
-    "key": "garage.cancel",
-    "out": "Abbrechen"
+    "key": "glas.context.activate",
+    "out": "Aktivieren"
   },
   {
     "locale": "de",
-    "key": "glas.tabs.expand",
-    "out": "Tab-Leiste einblenden"
+    "key": "globalSettings.confirm.body1",
+    "out": "Deine aktuellen Einstellungen gelten dann für alle Home-Assistant-Benutzer auf allen Geräten. Das lässt sich nicht wieder abschalten."
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.prepare",
-    "out": "Vorbereiten"
+    "key": "history.empty",
+    "out": "Für diesen Zeitraum ist kein Verlauf aufgezeichnet."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Böen"
+    "key": "home.devices.emptyTitle",
+    "out": "Keine aktiven Geräte"
   },
   {
     "locale": "de",
-    "key": "home.section.show.hints",
-    "out": "Hinweise einblenden"
+    "key": "home.security.allLocked",
+    "out": "Alle verriegelt"
   },
   {
     "locale": "de",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Wiedergabe ausblenden"
+    "key": "music.zones.empty",
+    "out": "Keine Räume mit Medienplayern gefunden."
   },
   {
     "locale": "de",
-    "key": "nvr.error.retry",
-    "out": "Erneut versuchen"
+    "key": "nvr.home.viewAll",
+    "out": "Alle anzeigen"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.recordings",
-    "out": "Aufnahmen"
+    "key": "onboarding.finishingSignIn",
+    "out": "Anmeldung wird abgeschlossen…"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.on",
-    "out": "Zeitplan aktiv"
+    "key": "pool.times.empty",
+    "out": "Den ganzen Tag aus"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarm"
+    "key": "security.hero.notConfigured",
+    "out": "Nicht konfiguriert"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Funkeln"
-  },
-  {
-    "locale": "de",
-    "key": "system.section.show.systemMonitor",
-    "out": "Systemmonitor einblenden"
+    "key": "settings.backup.importBtn",
+    "out": "Einstellungen importieren"
   },
   {
     "locale": "de",
@@ -2188,46 +2178,6 @@
   },
   {
     "locale": "de",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Klingeln, gilt für alle"
-  },
-  {
-    "locale": "de",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Klingel, gilt für alle"
-  },
-  {
-    "locale": "de",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Klingeln, gilt für alle"
-  },
-  {
-    "locale": "de",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Klingeln, gilt für alle"
-  },
-  {
-    "locale": "de",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Klingeln, gilt für alle"
-  },
-  {
-    "locale": "de",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -2588,6 +2538,46 @@
   },
   {
     "locale": "de",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Benachrichtigungen"
+  },
+  {
+    "locale": "de",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Benachrichtigung"
+  },
+  {
+    "locale": "de",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Benachrichtigungen"
+  },
+  {
+    "locale": "de",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Benachrichtigungen"
+  },
+  {
+    "locale": "de",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Benachrichtigungen"
+  },
+  {
+    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2609,78 +2599,73 @@
   },
   {
     "locale": "es",
-    "key": "devices.toolbar.gridViewAria",
-    "out": "Vista de cuadrícula"
+    "key": "devices.title",
+    "out": "Dispositivos"
   },
   {
     "locale": "es",
-    "key": "energy.battery.historySpan",
-    "out": "Periodo del historial"
+    "key": "energy.battery.planStillOn",
+    "out": "La programación sigue activa. En el próximo horario volverá a poner la batería en Manual."
   },
   {
     "locale": "es",
-    "key": "energy.scope.year",
-    "out": "Este año"
+    "key": "energy.section.show.consumption",
+    "out": "Mostrar Consumo"
   },
   {
     "locale": "es",
-    "key": "garage.cancel",
-    "out": "Cancelar"
+    "key": "glas.context.activate",
+    "out": "Activar"
   },
   {
     "locale": "es",
-    "key": "glas.tabs.expand",
-    "out": "Mostrar barra de pestañas"
+    "key": "globalSettings.confirm.body1",
+    "out": "Tus ajustes actuales se aplicarán a todos los usuarios de Home Assistant en todos los dispositivos. No se puede desactivar después."
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.prepare",
-    "out": "Preparar"
+    "key": "history.empty",
+    "out": "No hay historial registrado para este período."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Rachas"
+    "key": "home.devices.emptyTitle",
+    "out": "Sin dispositivos activos"
   },
   {
     "locale": "es",
-    "key": "home.section.show.hints",
-    "out": "Mostrar Avisos"
+    "key": "home.security.allLocked",
+    "out": "Todas bloqueadas"
   },
   {
     "locale": "es",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Ocultar Reproduciendo"
+    "key": "music.zones.empty",
+    "out": "No se encontraron estancias con reproductores multimedia."
   },
   {
     "locale": "es",
-    "key": "nvr.error.retry",
-    "out": "Reintentar"
+    "key": "nvr.home.viewAll",
+    "out": "Ver todo"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.recordings",
-    "out": "Grabaciones"
+    "key": "onboarding.finishingSignIn",
+    "out": "Finalizando inicio de sesión…"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.on",
-    "out": "Programación activa"
+    "key": "pool.times.empty",
+    "out": "Apagada todo el día"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarma"
+    "key": "security.hero.notConfigured",
+    "out": "Sin configurar"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Destellos"
-  },
-  {
-    "locale": "es",
-    "key": "system.section.show.systemMonitor",
-    "out": "Mostrar Monitor del sistema"
+    "key": "settings.backup.importBtn",
+    "out": "Importar ajustes"
   },
   {
     "locale": "es",
@@ -3487,46 +3472,6 @@
   },
   {
     "locale": "es",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 timbres, vale para todos"
-  },
-  {
-    "locale": "es",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 timbre, vale para todos"
-  },
-  {
-    "locale": "es",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 timbres, vale para todos"
-  },
-  {
-    "locale": "es",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 timbres, vale para todos"
-  },
-  {
-    "locale": "es",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 timbres, vale para todos"
-  },
-  {
-    "locale": "es",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -3887,6 +3832,46 @@
   },
   {
     "locale": "es",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 notificaciones"
+  },
+  {
+    "locale": "es",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 notificación"
+  },
+  {
+    "locale": "es",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 notificaciones"
+  },
+  {
+    "locale": "es",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 notificaciones"
+  },
+  {
+    "locale": "es",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 notificaciones"
+  },
+  {
+    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3908,78 +3893,73 @@
   },
   {
     "locale": "fr",
-    "key": "devices.toolbar.gridViewAria",
-    "out": "Affichage en grille"
+    "key": "devices.title",
+    "out": "Appareils"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.historySpan",
-    "out": "Période de l'historique"
+    "key": "energy.battery.planStillOn",
+    "out": "Le planning est encore actif. Au prochain horaire, il repasse la batterie en Manuel."
   },
   {
     "locale": "fr",
-    "key": "energy.scope.year",
-    "out": "Cette année"
+    "key": "energy.section.show.consumption",
+    "out": "Afficher Consommation"
   },
   {
     "locale": "fr",
-    "key": "garage.cancel",
-    "out": "Annuler"
+    "key": "glas.context.activate",
+    "out": "Activer"
   },
   {
     "locale": "fr",
-    "key": "glas.tabs.expand",
-    "out": "Afficher la barre d’onglets"
+    "key": "globalSettings.confirm.body1",
+    "out": "Vos réglages actuels s'appliqueront alors à tous les utilisateurs de Home Assistant sur tous les appareils. Impossible de désactiver ensuite."
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.prepare",
-    "out": "Préparation"
+    "key": "history.empty",
+    "out": "Aucun historique enregistré pour cette période."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Rafales"
+    "key": "home.devices.emptyTitle",
+    "out": "Aucun appareil actif"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.hints",
-    "out": "Afficher Alertes"
+    "key": "home.security.allLocked",
+    "out": "Tout verrouillé"
   },
   {
     "locale": "fr",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Masquer Lecture en cours"
+    "key": "music.zones.empty",
+    "out": "Aucune pièce équipée d’un lecteur multimédia."
   },
   {
     "locale": "fr",
-    "key": "nvr.error.retry",
-    "out": "Réessayer"
+    "key": "nvr.home.viewAll",
+    "out": "Tout voir"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.recordings",
-    "out": "Enregistrements"
+    "key": "onboarding.finishingSignIn",
+    "out": "Finalisation de la connexion…"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.on",
-    "out": "Programmation active"
+    "key": "pool.times.empty",
+    "out": "Arrêt toute la journée"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarme"
+    "key": "security.hero.notConfigured",
+    "out": "Non configuré"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Étincelles"
-  },
-  {
-    "locale": "fr",
-    "key": "system.section.show.systemMonitor",
-    "out": "Afficher Moniteur système"
+    "key": "settings.backup.importBtn",
+    "out": "Importer des réglages"
   },
   {
     "locale": "fr",
@@ -4786,46 +4766,6 @@
   },
   {
     "locale": "fr",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "1 sonnette, s'applique à tous"
-  },
-  {
-    "locale": "fr",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 sonnette, s'applique à tous"
-  },
-  {
-    "locale": "fr",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 sonnettes, s'applique à tous"
-  },
-  {
-    "locale": "fr",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 sonnettes, s'applique à tous"
-  },
-  {
-    "locale": "fr",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 sonnettes, s'applique à tous"
-  },
-  {
-    "locale": "fr",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -5186,6 +5126,46 @@
   },
   {
     "locale": "fr",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 notification"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 notification"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 notifications"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 notifications"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 notifications"
+  },
+  {
+    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5207,78 +5187,73 @@
   },
   {
     "locale": "it",
-    "key": "devices.toolbar.gridViewAria",
-    "out": "Vista griglia"
+    "key": "devices.title",
+    "out": "Dispositivi"
   },
   {
     "locale": "it",
-    "key": "energy.battery.historySpan",
-    "out": "Periodo della cronologia"
+    "key": "energy.battery.planStillOn",
+    "out": "Il programma è ancora attivo. Al prossimo orario riporterà la batteria su Manuale."
   },
   {
     "locale": "it",
-    "key": "energy.scope.year",
-    "out": "Quest’anno"
+    "key": "energy.section.show.consumption",
+    "out": "Mostra Consumo"
   },
   {
     "locale": "it",
-    "key": "garage.cancel",
-    "out": "Annulla"
+    "key": "glas.context.activate",
+    "out": "Attiva"
   },
   {
     "locale": "it",
-    "key": "glas.tabs.expand",
-    "out": "Mostra barra delle schede"
+    "key": "globalSettings.confirm.body1",
+    "out": "Le tue impostazioni attuali varranno per tutti gli utenti di Home Assistant su tutti i dispositivi. Non si può più disattivare."
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.prepare",
-    "out": "Preparazione"
+    "key": "history.empty",
+    "out": "Nessuna cronologia registrata per questo intervallo."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Raffiche"
+    "key": "home.devices.emptyTitle",
+    "out": "Nessun dispositivo attivo"
   },
   {
     "locale": "it",
-    "key": "home.section.show.hints",
-    "out": "Mostra Avvisi"
+    "key": "home.security.allLocked",
+    "out": "Tutte bloccate"
   },
   {
     "locale": "it",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Nascondi In riproduzione"
+    "key": "music.zones.empty",
+    "out": "Nessuna stanza con lettori multimediali trovata."
   },
   {
     "locale": "it",
-    "key": "nvr.error.retry",
-    "out": "Riprova"
+    "key": "nvr.home.viewAll",
+    "out": "Vedi tutto"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.recordings",
-    "out": "Registrazioni"
+    "key": "onboarding.finishingSignIn",
+    "out": "Completamento accesso…"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.on",
-    "out": "Pianificazione attiva"
+    "key": "pool.times.empty",
+    "out": "Spenta tutto il giorno"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Allarme"
+    "key": "security.hero.notConfigured",
+    "out": "Non configurato"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Scintille"
-  },
-  {
-    "locale": "it",
-    "key": "system.section.show.systemMonitor",
-    "out": "Mostra Monitor di sistema"
+    "key": "settings.backup.importBtn",
+    "out": "Importa impostazioni"
   },
   {
     "locale": "it",
@@ -6085,46 +6060,6 @@
   },
   {
     "locale": "it",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 campanelli, vale per tutti"
-  },
-  {
-    "locale": "it",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 campanello, vale per tutti"
-  },
-  {
-    "locale": "it",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 campanelli, vale per tutti"
-  },
-  {
-    "locale": "it",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 campanelli, vale per tutti"
-  },
-  {
-    "locale": "it",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 campanelli, vale per tutti"
-  },
-  {
-    "locale": "it",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -6485,6 +6420,46 @@
   },
   {
     "locale": "it",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 notifiche"
+  },
+  {
+    "locale": "it",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 notifica"
+  },
+  {
+    "locale": "it",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 notifiche"
+  },
+  {
+    "locale": "it",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 notifiche"
+  },
+  {
+    "locale": "it",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 notifiche"
+  },
+  {
+    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6506,78 +6481,73 @@
   },
   {
     "locale": "pt",
-    "key": "devices.toolbar.gridViewAria",
-    "out": "Vista de grelha"
+    "key": "devices.title",
+    "out": "Dispositivos"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.historySpan",
-    "out": "Período do histórico"
+    "key": "energy.battery.planStillOn",
+    "out": "O agendamento ainda está ligado. No próximo horário volta a pôr a bateria em Manual."
   },
   {
     "locale": "pt",
-    "key": "energy.scope.year",
-    "out": "Este ano"
+    "key": "energy.section.show.consumption",
+    "out": "Mostrar Consumo"
   },
   {
     "locale": "pt",
-    "key": "garage.cancel",
-    "out": "Cancelar"
+    "key": "glas.context.activate",
+    "out": "Ativar"
   },
   {
     "locale": "pt",
-    "key": "glas.tabs.expand",
-    "out": "Mostrar barra de separadores"
+    "key": "globalSettings.confirm.body1",
+    "out": "As suas definições atuais passam a valer para todos os utilizadores do Home Assistant em todos os dispositivos. Não pode ser desativado depois."
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.prepare",
-    "out": "Preparar"
+    "key": "history.empty",
+    "out": "Sem histórico registado para este período."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Rajadas"
+    "key": "home.devices.emptyTitle",
+    "out": "Sem dispositivos ativos"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.hints",
-    "out": "Mostrar Avisos"
+    "key": "home.security.allLocked",
+    "out": "Todas trancadas"
   },
   {
     "locale": "pt",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Ocultar A reproduzir"
+    "key": "music.zones.empty",
+    "out": "Não foram encontradas divisões com leitores multimédia."
   },
   {
     "locale": "pt",
-    "key": "nvr.error.retry",
-    "out": "Tentar novamente"
+    "key": "nvr.home.viewAll",
+    "out": "Ver tudo"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.recordings",
-    "out": "Gravações"
+    "key": "onboarding.finishingSignIn",
+    "out": "A concluir o início de sessão…"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.on",
-    "out": "Agendamento ativo"
+    "key": "pool.times.empty",
+    "out": "Desligada todo o dia"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarme"
+    "key": "security.hero.notConfigured",
+    "out": "Não configurado"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Brilhos"
-  },
-  {
-    "locale": "pt",
-    "key": "system.section.show.systemMonitor",
-    "out": "Mostrar Monitor do sistema"
+    "key": "settings.backup.importBtn",
+    "out": "Importar definições"
   },
   {
     "locale": "pt",
@@ -7384,46 +7354,6 @@
   },
   {
     "locale": "pt",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "1 campainha, vale para todos"
-  },
-  {
-    "locale": "pt",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 campainha, vale para todos"
-  },
-  {
-    "locale": "pt",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 campainhas, vale para todos"
-  },
-  {
-    "locale": "pt",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 campainhas, vale para todos"
-  },
-  {
-    "locale": "pt",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 campainhas, vale para todos"
-  },
-  {
-    "locale": "pt",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -7784,6 +7714,46 @@
   },
   {
     "locale": "pt",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 notificação"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 notificação"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 notificações"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 notificações"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 notificações"
+  },
+  {
+    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7805,78 +7775,73 @@
   },
   {
     "locale": "sv",
-    "key": "devices.toolbar.gridViewAria",
-    "out": "Rutnätsvy"
+    "key": "devices.title",
+    "out": "Enheter"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.historySpan",
-    "out": "Historikens period"
+    "key": "energy.battery.planStillOn",
+    "out": "Schemat är fortfarande på. Vid nästa tid ställer det batteriet på Manuellt igen."
   },
   {
     "locale": "sv",
-    "key": "energy.scope.year",
-    "out": "I år"
+    "key": "energy.section.show.consumption",
+    "out": "Visa Förbrukning"
   },
   {
     "locale": "sv",
-    "key": "garage.cancel",
-    "out": "Avbryt"
+    "key": "glas.context.activate",
+    "out": "Aktivera"
   },
   {
     "locale": "sv",
-    "key": "glas.tabs.expand",
-    "out": "Visa flikfältet"
+    "key": "globalSettings.confirm.body1",
+    "out": "Dina nuvarande inställningar gäller då för alla Home Assistant-användare på alla enheter. Det går inte att stänga av igen."
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.prepare",
-    "out": "Förbereder"
+    "key": "history.empty",
+    "out": "Ingen historik registrerad för det här intervallet."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Byar"
+    "key": "home.devices.emptyTitle",
+    "out": "Inga aktiva enheter"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.hints",
-    "out": "Visa Observera"
+    "key": "home.security.allLocked",
+    "out": "Allt låst"
   },
   {
     "locale": "sv",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Dölj Nu spelas"
+    "key": "music.zones.empty",
+    "out": "Inga rum med mediespelare hittades."
   },
   {
     "locale": "sv",
-    "key": "nvr.error.retry",
-    "out": "Försök igen"
+    "key": "nvr.home.viewAll",
+    "out": "Visa alla"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.recordings",
-    "out": "Inspelningar"
+    "key": "onboarding.finishingSignIn",
+    "out": "Slutför inloggning…"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.on",
-    "out": "Schema på"
+    "key": "pool.times.empty",
+    "out": "Av hela dagen"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Larm"
+    "key": "security.hero.notConfigured",
+    "out": "Ej konfigurerad"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Glitter"
-  },
-  {
-    "locale": "sv",
-    "key": "system.section.show.systemMonitor",
-    "out": "Visa Systemövervakning"
+    "key": "settings.backup.importBtn",
+    "out": "Importera inställningar"
   },
   {
     "locale": "sv",
@@ -8683,46 +8648,6 @@
   },
   {
     "locale": "sv",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 dörrklockor, gäller alla"
-  },
-  {
-    "locale": "sv",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 dörrklocka, gäller alla"
-  },
-  {
-    "locale": "sv",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 dörrklockor, gäller alla"
-  },
-  {
-    "locale": "sv",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 dörrklockor, gäller alla"
-  },
-  {
-    "locale": "sv",
-    "key": "doorbell.settings.setupCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 dörrklockor, gäller alla"
-  },
-  {
-    "locale": "sv",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -9080,6 +9005,46 @@
       "count": 1000000
     },
     "out": "1000000 lampor tända"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 aviseringar"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 avisering"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 aviseringar"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 aviseringar"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.notifications.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 aviseringar"
   },
   {
     "locale": "sv",

@@ -175,19 +175,19 @@ export {
   DOORBELL_MERGE_MS,
   DOORBELL_HISTORY_DAYS,
   doorbellDomain,
-  sanitizeDoorbells,
+  sanitizeDoorbellSettings,
+  setDoorbellSetting,
+  findDoorbells,
+  resolveDoorbells,
   doorbellRingAt,
   doorbellRingsFromHistory,
   mergeRings,
   missedRings,
-  doorbellCandidates,
-  quickReplyCandidates,
   lockCandidates,
   quickReplyOptions,
   suggestDoorbellCamera,
-  doorbellName,
 } from './doorbell.js';
-export type { DoorbellConfig, DoorbellDomain } from './doorbell.js';
+export type { DoorbellConfig, DoorbellDomain, DoorbellSetting, FoundDoorbell } from './doorbell.js';
 
 // [fork] Pool pump — schedule model + timeslot conversion (DOM-free)
 export {

@@ -1,7 +1,7 @@
 /**
  * [fork] "Es hat geklingelt": every ring of the last days (Home Assistant's history, 10 days) and of this session,
- * newest first, by day. Rings not seen on this device are marked. A row with a camera opens the recording at that
- * moment (Sentinel camera page with `?at=`). Opened from the hint on the overview and from Settings → Klingel;
+ * newest first, by day, each with its picture (RingThumb). Rings not seen on this device say so. A row with a camera
+ * opens the recording at that moment (Sentinel camera page with `?at=`). Opened from the hint on the overview and from Settings → Klingel;
  * closing it counts all rings as seen on this device.
  */
 
@@ -11,13 +11,12 @@ import { Bell, ChevronRight } from 'lucide-react';
 import type { DoorbellConfig } from '@hapulse/core';
 import { Modal } from '../components/ui/Modal';
 import { EmptyState } from '../components/ui/EmptyState';
-import { useEntityStore } from '../stores/entityStore';
 import { nvrUsable, useNvrConfig } from '../nvr/config';
 import { cameraPath } from '../nvr/paths';
 import { useT, useLocale } from '../i18n/useT';
 import { useDoorbellDevice, useDoorbellUi } from './doorbellStore';
 import { useAllRings } from './useDoorbells';
-import { doorbellName } from '@hapulse/core';
+import { RingThumb } from './RingThumb';
 import './doorbell.css';
 
 /** A recording starts a few seconds before the ring (the visitor walks up). */
@@ -31,7 +30,6 @@ export function DoorbellHistoryModal({ doorbells }: { doorbells: DoorbellConfig[
   const setOpen = useDoorbellUi((s) => s.setHistoryOpen);
   const seenAt = useDoorbellDevice((s) => s.seenAt);
   const markSeen = useDoorbellDevice((s) => s.markSeen);
-  const entities = useEntityStore((s) => s.entities);
   const cfg = useNvrConfig();
   const rings = useAllRings(doorbells);
   // the marks stay while the window is open, the rings count as seen when it closes
@@ -68,16 +66,17 @@ export function DoorbellHistoryModal({ doorbells }: { doorbells: DoorbellConfig[
               <h3 className="doorbell-history__date">{d.label}</h3>
               <ul className="doorbell-history__list">
                 {d.rows.map((r) => {
-                  const name = doorbellName(r.doorbell, entities[r.doorbell.entityId]);
+                  const name = r.doorbell.name;
                   const missed = r.at > seenWhenOpened;
                   const cam = usable && r.doorbell.cameraId ? r.doorbell.cameraId : null;
                   const body = (
                     <>
-                      <span className={`doorbell-history__dot${missed ? ' doorbell-history__dot--new' : ''}`} aria-hidden="true" />
-                      <span className="doorbell-history__time">{timeFmt.format(r.at)}</span>
-                      <span className="doorbell-history__name">
-                        {name}
-                        {missed && <span className="doorbell-history__new">{t('doorbell.missedTag')}</span>}
+                      <RingThumb doorbell={r.doorbell} at={r.at} width={160} />
+                      <span className="doorbell-history__text">
+                        <span className="doorbell-history__time">{timeFmt.format(r.at)}</span>
+                        <span className="doorbell-history__name">
+                          {missed ? t('doorbell.historyMissed', { name }) : name}
+                        </span>
                       </span>
                       {cam && <ChevronRight size={16} strokeWidth={1.75} className="doorbell-history__go" aria-hidden="true" />}
                     </>

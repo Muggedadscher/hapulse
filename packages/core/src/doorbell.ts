@@ -1,31 +1,41 @@
 /**
  * [fork] Doorbell ("Klingel") — pure rules, no React/DOM, shared with the iOS app.
  *
- * A doorbell is configured by an admin (GLOBAL `customization.doorbells`): the Home Assistant entity that reports a
- * press, the Sentinel camera that shows the door, optionally an entity that plays a quick reply. Any doorbell that
- * reaches HA works, nothing is tied to one brand: a `binary_sensor` that turns on while it rings (Reolink "Besucher"),
- * an `event` entity (state = time of the last event; Ring, Doorbird, ESPHome) or an `input_button`/`button` (state =
- * time of the last press; a stand-in to try the window without a doorbell).
+ * HAPulse finds the doorbells itself (`findDoorbells`): the Home Assistant entity that reports a press, the quick-reply
+ * select of the same device and the Sentinel camera with the device's name. Nothing is tied to one brand: Reolink's
+ * "Besucher" sensor (`binary_sensor`, translation key `visitor`), an `event` entity with device class `doorbell` (Ring,
+ * Doorbird, ESPHome) or, as a fallback, a binary sensor or event whose name says doorbell. An admin only switches a found
+ * doorbell off or gives it a door lock (GLOBAL `customization.doorbells`, `sanitizeDoorbellSettings`).
  */
 
-import type { HassEntity } from './types.js';
+import type { HassEntity, Registries } from './types.js';
 import type { RawHistoryState } from './sensorHistory.js';
 
+/** A doorbell as the app uses it: what was found plus the admin's choice. */
 export interface DoorbellConfig {
-  /** Stable id of this door (generated when it is added; survives renaming). */
+  /** Stable id: the entity that reports a press. */
   id: string;
-  /** Display name ("Haustür"); empty = the sensor's name. */
+  /** Display name: the device's name ("Klingel JaJo"), else the entity's. */
   name: string;
+  /** Area of the device, or null. */
+  area: string | null;
   /** The entity that reports a press. */
   entityId: string;
   /** Sentinel camera id that shows the door, or null (window without a picture). */
   cameraId: string | null;
-  /** `select.*` entity whose options are quick-reply messages (Reolink), or null. */
+  /** `select.*` entity that plays a quick-reply message at the door (Reolink), or null. */
   quickReplyEntity: string | null;
-  /** `lock.*` entity of this door ("Tür öffnen" in the ring window, always with a confirmation), or null. */
+  /** `lock.*` entity of this door ("Öffnen" in the ring window, always with a confirmation), or null. */
   lockEntity: string | null;
-  /** The ring window closes itself after this many seconds (0 = stays open). */
+  /** The ring window closes itself after this many seconds. */
   autoCloseSec: number;
+}
+
+/** What the admin stores per found doorbell (GLOBAL). A doorbell without an entry is on, without a lock. */
+export interface DoorbellSetting {
+  entityId: string;
+  enabled: boolean;
+  lockEntity: string | null;
 }
 
 export const DOORBELL_AUTO_CLOSE_DEFAULT = 120;
@@ -45,37 +55,34 @@ export function doorbellDomain(entityId: string): DoorbellDomain | null {
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-const strOrNull = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 const lockOrNull = (v: unknown): string | null => (typeof v === 'string' && v.startsWith('lock.') ? v : null);
 
 /**
- * The stored list, type-checked: a synced or imported document can carry anything. Entries without a usable entity
- * are dropped, a missing id gets one from the entity (stable), doubled ids keep the first.
+ * The stored admin choices, type-checked: a synced or imported document can carry anything. Entries without a usable
+ * entity are dropped, doubled entities keep the first.
  */
-export function sanitizeDoorbells(raw: unknown): DoorbellConfig[] {
+export function sanitizeDoorbellSettings(raw: unknown): DoorbellSetting[] {
   if (!Array.isArray(raw)) return [];
-  const out: DoorbellConfig[] = [];
-  const ids = new Set<string>();
+  const out: DoorbellSetting[] = [];
+  const seen = new Set<string>();
   for (const item of raw) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
     const r = item as Record<string, unknown>;
     const entityId = str(r['entityId']);
-    if (!doorbellDomain(entityId)) continue;
-    const id = str(r['id']) || entityId;
-    if (ids.has(id)) continue;
-    ids.add(id);
-    const sec = r['autoCloseSec'];
-    out.push({
-      id,
-      name: str(r['name']).trim(),
-      entityId,
-      cameraId: strOrNull(r['cameraId']),
-      quickReplyEntity: strOrNull(r['quickReplyEntity']),
-      lockEntity: lockOrNull(r['lockEntity']),
-      autoCloseSec: typeof sec === 'number' && Number.isFinite(sec) && sec >= 0 ? Math.min(Math.round(sec), 3600) : DOORBELL_AUTO_CLOSE_DEFAULT,
-    });
+    if (!doorbellDomain(entityId) || seen.has(entityId)) continue;
+    seen.add(entityId);
+    out.push({ entityId, enabled: r['enabled'] !== false, lockEntity: lockOrNull(r['lockEntity']) });
   }
   return out;
+}
+
+/** The admin's list with one doorbell changed (added when it had no entry yet). */
+export function setDoorbellSetting(raw: unknown, entityId: string, patch: Partial<Omit<DoorbellSetting, 'entityId'>>): DoorbellSetting[] {
+  const list = sanitizeDoorbellSettings(raw);
+  const i = list.findIndex((d) => d.entityId === entityId);
+  const cur = i >= 0 ? list[i]! : { entityId, enabled: true, lockEntity: null };
+  const next = { ...cur, ...patch };
+  return i >= 0 ? list.map((d, j) => (j === i ? next : d)) : [...list, next];
 }
 
 const NOT_A_STATE = new Set(['unavailable', 'unknown', '']);
@@ -157,37 +164,90 @@ export function missedRings(rings: readonly number[], seenAt: number): number[] 
 }
 
 const NAME_HINT = /klingel|doorbell|besucher|visitor|türklingel|turklingel|sonnette|timbre|campanello|campainha|dörrklocka|ringklocka/i;
+/** Reolink's select that plays a message now (not "auto_quick_reply_message", which sets the automatic answer). */
+const QUICK_REPLY_KEYS = new Set(['play_quick_reply_message']);
+const QUICK_REPLY_HINT = /quick_reply|schnellantwort|quick reply|réponse rapide|risposta rapida|respuesta rápida|resposta rápida|snabbsvar/i;
+const QUICK_REPLY_AUTO = /auto/i;
 
 function displayName(e: HassEntity): string {
   return str(e.attributes['friendly_name']) || e.entity_id;
 }
 
-/**
- * Entities that can serve as a doorbell, likely ones first: an `event` with device class `doorbell`, then names or ids
- * that say doorbell in one of the UI languages (Reolink's "Besucher"/"Visitor" sensor has no device class), then every
- * other binary sensor, event and button, by name. Unavailable entities stay in the list (a doorbell can be offline).
- */
-export function doorbellCandidates(entities: readonly HassEntity[]): { entityId: string; name: string; likely: boolean }[] {
-  const out: { entityId: string; name: string; likely: boolean }[] = [];
-  for (const e of entities) {
-    if (!doorbellDomain(e.entity_id)) continue;
-    const name = displayName(e);
-    const likely = e.attributes['device_class'] === 'doorbell' || NAME_HINT.test(name) || NAME_HINT.test(e.entity_id);
-    out.push({ entityId: e.entity_id, name, likely });
-  }
-  return out.sort((a, b) => Number(b.likely) - Number(a.likely) || a.name.localeCompare(b.name));
+/** A doorbell HAPulse found, before the admin's choice. */
+export interface FoundDoorbell {
+  entityId: string;
+  name: string;
+  area: string | null;
+  cameraId: string | null;
+  quickReplyEntity: string | null;
 }
 
-/** A `select` that plays quick-reply messages, likely ones first (Reolink: "…Schnellantwort-Nachricht abspielen"). */
-export function quickReplyCandidates(entities: readonly HassEntity[]): { entityId: string; name: string; likely: boolean }[] {
-  const hint = /quick_reply|schnellantwort|quick reply|réponse rapide|risposta rapida|respuesta rápida|resposta rápida|snabbsvar/i;
-  return entities
-    .filter((e) => e.entity_id.startsWith('select.'))
-    .map((e) => {
-      const name = displayName(e);
-      return { entityId: e.entity_id, name, likely: hint.test(name) || hint.test(e.entity_id) };
-    })
-    .sort((a, b) => Number(b.likely) - Number(a.likely) || a.name.localeCompare(b.name));
+/** How sure the entity reports a doorbell press: 2 = by its kind, 1 = by its name, 0 = not a doorbell. */
+function doorbellScore(e: HassEntity, reg: { translation_key?: string | null; entity_category?: string | null; disabled_by?: string | null } | undefined): number {
+  const domain = doorbellDomain(e.entity_id);
+  if (domain !== 'binary_sensor' && domain !== 'event') return 0;
+  if (reg?.disabled_by || reg?.entity_category) return 0;
+  if (reg?.translation_key === 'visitor' || e.attributes['device_class'] === 'doorbell') return 2;
+  return NAME_HINT.test(displayName(e)) || NAME_HINT.test(e.entity_id) ? 1 : 0;
+}
+
+/**
+ * The doorbells in this Home Assistant, one per device (the surest entity wins), by name. Each gets the quick-reply
+ * select of its device (Reolink `play_quick_reply_message`, else a select whose name says quick reply and not "auto")
+ * and the Sentinel camera whose name matches the device's (`suggestDoorbellCamera`). Without registries (demo, old
+ * connection) every entity stands alone.
+ */
+export function findDoorbells(
+  entities: readonly HassEntity[],
+  registries: Registries | null,
+  cameras: readonly { id: string; name: string }[],
+): FoundDoorbell[] {
+  const regOf = new Map((registries?.entities ?? []).map((r) => [r.entity_id, r]));
+  const devOf = new Map((registries?.devices ?? []).map((d) => [d.id, d]));
+  const areaOf = new Map((registries?.areas ?? []).map((a) => [a.area_id, a.name]));
+  const best = new Map<string, { e: HassEntity; score: number }>();
+  for (const e of entities) {
+    const reg = regOf.get(e.entity_id);
+    const score = doorbellScore(e, reg);
+    if (score === 0) continue;
+    const key = reg?.device_id ?? e.entity_id;
+    const cur = best.get(key);
+    if (!cur || score > cur.score || (score === cur.score && e.entity_id < cur.e.entity_id)) best.set(key, { e, score });
+  }
+  const out: FoundDoorbell[] = [];
+  for (const [key, { e }] of best) {
+    const reg = regOf.get(e.entity_id);
+    const dev = reg?.device_id ? devOf.get(reg.device_id) : undefined;
+    const name = (dev?.name_by_user || dev?.name || '').trim() || displayName(e);
+    const areaId = reg?.area_id ?? dev?.area_id ?? null;
+    let quickReplyEntity: string | null = null;
+    if (dev) {
+      const selects = entities.filter((x) => x.entity_id.startsWith('select.') && regOf.get(x.entity_id)?.device_id === key);
+      const byKey = selects.find((x) => QUICK_REPLY_KEYS.has(regOf.get(x.entity_id)?.translation_key ?? ''));
+      const byName = selects.find((x) => QUICK_REPLY_HINT.test(x.entity_id) && !QUICK_REPLY_AUTO.test(x.entity_id));
+      quickReplyEntity = (byKey ?? byName)?.entity_id ?? null;
+    }
+    out.push({
+      entityId: e.entity_id,
+      name,
+      area: areaId ? (areaOf.get(areaId) ?? null) : null,
+      cameraId: suggestDoorbellCamera(name, cameras),
+      quickReplyEntity,
+    });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The doorbells the app uses: the found ones the admin did not switch off, with their lock. */
+export function resolveDoorbells(found: readonly FoundDoorbell[], rawSettings: unknown): DoorbellConfig[] {
+  const settings = new Map(sanitizeDoorbellSettings(rawSettings).map((s) => [s.entityId, s]));
+  const out: DoorbellConfig[] = [];
+  for (const f of found) {
+    const s = settings.get(f.entityId);
+    if (s && !s.enabled) continue;
+    out.push({ id: f.entityId, ...f, lockEntity: s?.lockEntity ?? null, autoCloseSec: DOORBELL_AUTO_CLOSE_DEFAULT });
+  }
+  return out;
 }
 
 /** Locks that can open a door, likely ones first (names that say front door / door in one of the UI languages). */
@@ -224,7 +284,4 @@ export function suggestDoorbellCamera(doorbellName: string, cameras: readonly { 
   return best?.id ?? null;
 }
 
-/** Name shown for a door: its own name, else the entity's name. */
-export function doorbellName(cfg: DoorbellConfig, entity: HassEntity | undefined): string {
-  return cfg.name || (entity ? displayName(entity) : cfg.entityId);
-}
+

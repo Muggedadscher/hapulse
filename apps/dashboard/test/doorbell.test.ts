@@ -2,17 +2,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   collectHints,
-  doorbellCandidates,
   doorbellRingAt,
   doorbellRingsFromHistory,
+  findDoorbells,
   lockCandidates,
   missedRings,
   quickReplyOptions,
-  sanitizeDoorbells,
+  resolveDoorbells,
+  sanitizeDoorbellSettings,
+  setDoorbellSetting,
   suggestDoorbellCamera,
   DOORBELL_AUTO_CLOSE_DEFAULT,
 } from '@hapulse/core';
-import type { HassEntity } from '@hapulse/core';
+import type { EntityRegistryEntry, HassEntity, Registries } from '@hapulse/core';
 import { useDoorbellUi } from '../src/doorbell/doorbellStore';
 import { missedList } from '../src/doorbell/useDoorbells';
 
@@ -23,22 +25,77 @@ const ent = (entity_id: string, state: string, attributes: Record<string, unknow
 });
 const T = Date.parse('2026-12-17T08:00:00Z');
 
-describe('sanitizeDoorbells', () => {
-  it('keeps usable entries, fills defaults, drops junk and doubled ids', () => {
-    const out = sanitizeDoorbells([
-      { id: 'a', entityId: 'binary_sensor.klingel_besucher', cameraId: '40', lockEntity: 'lock.haustuer' },
-      { id: 'a', entityId: 'event.other' },
+describe('admin settings', () => {
+  it('keeps usable entries, drops junk and doubled entities', () => {
+    const out = sanitizeDoorbellSettings([
+      { entityId: 'binary_sensor.klingel_besucher', enabled: false, lockEntity: 'lock.haustuer' },
+      { entityId: 'binary_sensor.klingel_besucher', enabled: true },
       { entityId: 'light.kitchen' },
       null,
       'x',
-      { entityId: 'event.door', name: ' Haustür ', autoCloseSec: 99999, quickReplyEntity: '', lockEntity: 'switch.door' },
+      { entityId: 'event.door', lockEntity: 'switch.door' },
     ]);
     expect(out).toEqual([
-      { id: 'a', name: '', entityId: 'binary_sensor.klingel_besucher', cameraId: '40', quickReplyEntity: null, lockEntity: 'lock.haustuer', autoCloseSec: DOORBELL_AUTO_CLOSE_DEFAULT },
-      { id: 'event.door', name: 'Haustür', entityId: 'event.door', cameraId: null, quickReplyEntity: null, lockEntity: null, autoCloseSec: 3600 },
+      { entityId: 'binary_sensor.klingel_besucher', enabled: false, lockEntity: 'lock.haustuer' },
+      { entityId: 'event.door', enabled: true, lockEntity: null },
     ]);
-    expect(sanitizeDoorbells(undefined)).toEqual([]);
-    expect(sanitizeDoorbells({})).toEqual([]);
+    expect(sanitizeDoorbellSettings(undefined)).toEqual([]);
+    expect(sanitizeDoorbellSettings({})).toEqual([]);
+  });
+  it('one doorbell changed, added when new', () => {
+    const one = setDoorbellSetting(undefined, 'event.door', { enabled: false });
+    expect(one).toEqual([{ entityId: 'event.door', enabled: false, lockEntity: null }]);
+    expect(setDoorbellSetting(one, 'event.door', { lockEntity: 'lock.a' })).toEqual([{ entityId: 'event.door', enabled: false, lockEntity: 'lock.a' }]);
+  });
+});
+
+describe('findDoorbells', () => {
+  // the Reolink doorbell of HA Riegel: visitor sensor without device class, motion sensors and two quick-reply selects
+  const reg = (entity_id: string, extra: Partial<EntityRegistryEntry> = {}): EntityRegistryEntry => ({
+    entity_id, area_id: null, device_id: 'dev1', entity_category: null, hidden_by: null, disabled_by: null, original_name: null, icon: null, ...extra,
+  });
+  const registries: Registries = {
+    areas: [{ area_id: 'aussen', name: 'Außen' }],
+    devices: [{ id: 'dev1', area_id: 'aussen', name: 'Klingel JaJo' }],
+    entities: [
+      reg('binary_sensor.aussen_klingel_jajo_besucher', { translation_key: 'visitor' }),
+      reg('binary_sensor.aussen_klingel_jajo_bewegung', { translation_key: 'motion' }),
+      reg('select.aussen_klingel_jajo_automatische_schnellantwort', { translation_key: 'auto_quick_reply_message', entity_category: 'config' }),
+      reg('select.aussen_klingel_jajo_schnellantwort_nachricht_abspielen', { translation_key: 'play_quick_reply_message' }),
+    ],
+  };
+  const entities = [
+    ent('binary_sensor.aussen_klingel_jajo_bewegung', 'off', { friendly_name: 'Klingel JaJo Bewegung', device_class: 'motion' }),
+    ent('binary_sensor.aussen_klingel_jajo_besucher', 'off', { friendly_name: 'Klingel JaJo Besucher' }),
+    ent('select.aussen_klingel_jajo_automatische_schnellantwort', 'off', { friendly_name: 'Klingel JaJo Automatische Schnellantwort' }),
+    ent('select.aussen_klingel_jajo_schnellantwort_nachricht_abspielen', 'unknown', { options: ['Hi, we will be right there.'] }),
+    ent('binary_sensor.window', 'off', { friendly_name: 'Fenster' }),
+  ];
+  const cams = [{ id: '33', name: 'Einfahrt' }, { id: '40', name: 'Klingel JaJo' }];
+  it('one doorbell per device: the visitor sensor, its quick reply (not the automatic one), area and camera', () => {
+    expect(findDoorbells(entities, registries, cams)).toEqual([{
+      entityId: 'binary_sensor.aussen_klingel_jajo_besucher',
+      name: 'Klingel JaJo',
+      area: 'Außen',
+      cameraId: '40',
+      quickReplyEntity: 'select.aussen_klingel_jajo_schnellantwort_nachricht_abspielen',
+    }]);
+  });
+  it('without registries: by name, each entity alone, no quick reply', () => {
+    const out = findDoorbells([entities[1]!, entities[4]!], null, cams);
+    expect(out).toEqual([{ entityId: 'binary_sensor.aussen_klingel_jajo_besucher', name: 'Klingel JaJo Besucher', area: null, cameraId: '40', quickReplyEntity: null }]);
+  });
+  it('a device-class doorbell counts, disabled entities do not', () => {
+    const r: Registries = { areas: [], devices: [], entities: [reg('binary_sensor.b', { device_id: null, disabled_by: 'user' })] };
+    expect(findDoorbells([ent('binary_sensor.a', 'off', { device_class: 'doorbell', friendly_name: 'Haustür' }), ent('binary_sensor.b', 'off', { device_class: 'doorbell' })], r, []).map((d) => d.entityId)).toEqual(['binary_sensor.a']);
+  });
+  it('the admin switches one off and gives one a lock', () => {
+    const found = findDoorbells(entities, registries, cams);
+    expect(resolveDoorbells(found, [{ entityId: 'binary_sensor.aussen_klingel_jajo_besucher', enabled: false }])).toEqual([]);
+    expect(resolveDoorbells(found, [{ entityId: 'binary_sensor.aussen_klingel_jajo_besucher', lockEntity: 'lock.haustuer' }])[0]).toMatchObject({
+      id: 'binary_sensor.aussen_klingel_jajo_besucher', lockEntity: 'lock.haustuer', autoCloseSec: DOORBELL_AUTO_CLOSE_DEFAULT,
+    });
+    expect(resolveDoorbells(found, undefined)).toHaveLength(1);
   });
 });
 
@@ -90,17 +147,7 @@ describe('rings from history', () => {
   });
 });
 
-describe('setup helpers', () => {
-  it('candidates: Reolink "Besucher" without device class comes first', () => {
-    const list = doorbellCandidates([
-      ent('binary_sensor.window', 'off', { friendly_name: 'Fenster' }),
-      ent('binary_sensor.aussen_klingel_jajo_besucher', 'off', { friendly_name: 'Klingel JaJo Besucher' }),
-      ent('sensor.temp', '20'),
-    ]);
-    expect(list.map((c) => c.entityId)).toEqual(['binary_sensor.aussen_klingel_jajo_besucher', 'binary_sensor.window']);
-    expect(list[0]?.likely).toBe(true);
-    expect(list[1]?.likely).toBe(false);
-  });
+describe('helpers', () => {
   it('quick reply options without off/empty', () => {
     expect(quickReplyOptions(ent('select.k', 'off', { options: ['off', 'Komme gleich', '', 'Bitte abstellen'] }))).toEqual(['Komme gleich', 'Bitte abstellen']);
     expect(quickReplyOptions(undefined)).toEqual([]);
@@ -146,7 +193,10 @@ describe('ring window store', () => {
 });
 
 describe('missed while the window is open', () => {
-  const doors = sanitizeDoorbells([{ id: 'a', entityId: 'binary_sensor.a' }, { id: 'b', entityId: 'binary_sensor.b' }]);
+  const doors = resolveDoorbells([
+    { entityId: 'a', name: 'A', area: null, cameraId: null, quickReplyEntity: null },
+    { entityId: 'b', name: 'B', area: null, cameraId: null, quickReplyEntity: null },
+  ], undefined);
   const rings = { a: [1000, 5000, 9000], b: [7000] };
   it('the open window\'s rings are not missed, earlier ones and other doors are', () => {
     const open = { doorbellId: 'a', at: 5000, lastAt: 9000, count: 2, test: false };

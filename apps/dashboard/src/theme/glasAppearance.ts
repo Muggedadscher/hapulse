@@ -120,6 +120,9 @@ export const DARK_SCOPE_ID = 'glas-dark-scope';
  */
 export const IMMERSIVE_FLOATING = ['.modal-backdrop', '.notifications-panel', '.user-avatar-menu__panel', '.g-avatar-menu', '.toaster'] as const;
 
+/** [fork] Windows that are dark in light mode too: the doorbell's call screen (like an incoming FaceTime call). */
+export const ALWAYS_DARK = ['.modal-backdrop:has(> .modal-panel.doorbell-call)'] as const;
+
 /**
  * Pure: the rule for the dark subtree — the Glas variables of dark mode on `[data-glas-scheme='dark']` and, while the
  * camera page is shown (`data-g-immersive`), on the floating surfaces.
@@ -127,7 +130,8 @@ export const IMMERSIVE_FLOATING = ['.modal-backdrop', '.notifications-panel', '.
 export function darkScopeCss(vars: Readonly<Record<string, string>>): string {
   const decls = Object.entries(vars).map(([name, value]) => `${name}: ${value};`);
   const floating = IMMERSIVE_FLOATING.map((sel) => `:root[data-style='glas'][data-g-immersive] ${sel}`).join(', ');
-  return `:root[data-style='glas'] [data-glas-scheme='dark'], ${floating} { color-scheme: dark; ${decls.join(' ')} }`;
+  const always = ALWAYS_DARK.map((sel) => `:root[data-style='glas'] ${sel}`).join(', '); // [fork] doorbell
+  return `:root[data-style='glas'] [data-glas-scheme='dark'], ${floating}, ${always} { color-scheme: dark; ${decls.join(' ')} }`;
 }
 
 /** theme-color of index.html, remembered on the first call so Klassisch gets exactly it back. */

@@ -3,7 +3,7 @@
  *
  * At once Sentinel's current still (refreshed every 2 s), then the live picture through the package's
  * `PlayerController` (the same player as the camera page: WebRTC, else MSE, else MJPEG), without a timeline.
- * "Live sofort" (wall tablets) starts it right away, otherwise a tap on the picture does: Sentinel serves at most six
+ * On a "Wand-Display" (stores/deviceStore.ts) it starts right away, otherwise a tap on the picture does: Sentinel serves at most six
  * live pictures at a time (recorded playback counts too), so phones do not take them away from the wall tablets.
  * When Sentinel refuses (too many), the controller falls back on its own; the still keeps showing until a picture runs.
  */
@@ -71,7 +71,11 @@ export function DoorbellLive({ client, cameraId, name, autoLive }: {
           <img ref={img} crossOrigin="anonymous" className="nvr-stage__video nvr-stage__img hidden" alt="" />
           <canvas ref={freeze} className="nvr-stage__video nvr-stage__freeze hidden" />
           {!running && <img className="nvr-stage__video doorbell-live__still" src={still} crossOrigin="anonymous" alt="" />}
-          {label && <span className="doorbell-live__label">{label}</span>}
+          {running ? (
+            <span className="doorbell-live__pill"><i aria-hidden="true" />{t('doorbell.live')}</span>
+          ) : (
+            label && <span className="doorbell-live__label">{label}</span>
+          )}
           <button
             type="button"
             className="doorbell-live__sound"
