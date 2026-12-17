@@ -1,4 +1,5 @@
-// [fork] click-fuzz-test.cjs <hapulse-base> [mobile] [glas] [edit] [hint] — HA demo mode (glas: in the style "Glas"):
+// [fork] click-fuzz-test.cjs <hapulse-base> [mobile] [glas] [edit] [hint] — HA demo mode (the app is always Glas since
+// 2026-12-17; `glas` also stores the old style field):
 // opens every page of the navigation and clicks every control in the page content once (re-queried after each click),
 // closes dialogs again (Escape / close button) and returns to the page when a click navigated away. Destructive controls
 // (reset/delete/log out/import/…) are skipped. edit: each page in edit mode (its edit switch, in Glas on the phone the
@@ -9,7 +10,8 @@
 const WS = require('ws'), http = require('http');
 const BASE = process.argv[2], MOBILE = process.argv.includes('mobile'), GLAS = process.argv.includes('glas');
 const EDIT = process.argv.includes('edit'), HINT = process.argv.includes('hint');
-// the controls that leave edit mode (Klassisch, Glas desktop capsule, Glas phone "Fertig" and the avatar menu)
+// the controls that leave edit mode (the toggle of the base markup, the desktop capsule, the phone's "Fertig" and the
+// avatar menu)
 const EDIT_SWITCH = '.edit-toggle, .g-edit-capsule, .g-done, .g-avatar__btn';
 const MAX_PER_PAGE = 80;
 const SKIP = /reset|delete|remove|log ?out|sign ?out|disconnect|import|clear|entfernen|löschen|abmelden|zurücksetzen|apply to everyone|für alle/i;

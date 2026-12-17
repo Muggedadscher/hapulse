@@ -144,7 +144,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/components/glas/edit/*` | Glas-Bearbeiten (Etappe 4, ab Etappe 5 für alle Seiten mit Raster): Leiste `SizeBar`, „⋯“-Fenster `SizeSheet`, `noDrag.ts`, Hook `useGlasSectionEdit` (S/M/L, ‹ ›, „⋯“; die klassischen Handler bleiben in den Seiten) |
 | `apps/dashboard/src/components/glas/detail/{GlasDetailHead,LightBrightnessControl}.tsx`, `lightLevel.ts`, `apps/dashboard/test/lightLevel.test.ts` | Glas-Detail: Zustands-Kachel, Zustandszeile, Diagrammfarbe, senkrechter Helligkeitsregler (gesendet beim Loslassen) |
 | `apps/dashboard/scripts/glas-checks-home.cjs` | Übersichts-Szenen (`home-hints`, `home-edit`, `energy-bubble`, `detail-light`) und `checks --part home` für `glas-shots.cjs` |
-| `apps/dashboard/scripts/glas-checks-pages.cjs` | Etappe 5 (übrige Seiten): `checks --part pages` für `glas-shots.cjs` (Schalter, Regler/Stepper/Pillen/Play, Felder, Abschnitts- und Kartentitel, Rahmen, Bearbeiten S/M/L, Segmente, das Verhalten jeder Seite `pagesKeep`, Leerzustände, Menüs `pagesMenus`) und die Szenen `<seite>-edit` für den Klassisch-Vergleich |
+| `apps/dashboard/scripts/glas-checks-pages.cjs` | Etappe 5 (übrige Seiten): `checks --part pages` für `glas-shots.cjs` (Schalter, Regler/Stepper/Pillen/Play, Felder, Abschnitts- und Kartentitel, Rahmen, Bearbeiten S/M/L, Segmente, das Verhalten jeder Seite `pagesKeep`, Leerzustände, Menüs `pagesMenus`) und die Szenen `<seite>-edit` |
 | `apps/dashboard/src/app/glas/useGlasImmersive.ts` | Etappe 6 (E13): die Kameraseite meldet sich als immersiv (`glasUiStore.immersive`); daraus setzt `GlasRuntime` `data-g-immersive` an `:root` (unter 900 px ohne Rahmen, `shell.css`) und `AppLayout` den dunklen Teilbaum |
 | `apps/dashboard/scripts/glas-checks-nvr.cjs` | Etappe 6 (NVR): nachgestelltes Sentinel (`192.0.2.10`, Playwright-Route, Aufnahme-Segmente mit ffmpeg), Szenen `nvr-*` und `checks --part nvr` (`nvrImmersive`, `nvrKeep`, `nvrPages`, reduzierte Bewegung, erzwungene Farben, deckend) |
 | `apps/dashboard/src/app/glas/{glasNavigate,routeChunks}.ts`, `apps/dashboard/test/glasNavigate.test.ts` | Etappe 7 (K107): Seitenwechsel in Glas als View Transition (Tab-Leiste, Seitenleiste, Mehr-Menü, Kamera öffnen und ihr Zurück; die Entscheidung „welcher Übergang“ ist getestet); das Chunk der Zielseite lädt beim Drücken (dieselben Module wie `Router.tsx`, der Test vergleicht beide Listen) |
@@ -363,8 +363,8 @@ Nach jedem Upstream-Merge:
    erkennt, `MARKER_ICONS`) — ein Lucide-Update, das sie ändert, fällt dort auf; neue
    Elemente in `.app-content`, `.app-tabs` oder der Seitenleiste vor dem Merge in beiden Stilen ansehen (Glas fixiert
    den Kopf, die Tab-Leiste und die Seitenleiste).
-6. Screenshot-Matrix beider Stile ansehen und die Laufzeitprüfungen laufen lassen:
-   `node apps/dashboard/scripts/glas-shots.cjs shoot --serve apps/dashboard/dist <ordner> --style classic|glas`,
+6. Screenshot-Matrix ansehen (seit 17.12.2026 nur Glas) und die Laufzeitprüfungen laufen lassen:
+   `node apps/dashboard/scripts/glas-shots.cjs shoot --serve apps/dashboard/dist <ordner>`,
    `… checks --serve apps/dashboard/dist` (Kopf des Skripts beschreibt `compare` und `checks`).
 7. Seit Etappe 3 (Fenster): jedes Fenster, das `Modal` nutzt, bekommt in Glas Rahmen, Kopf, Griff und Bewegung von
    selbst. Upstream-Änderungen an `components/ui/Modal.tsx` (Fokus, Portal, Esc, Props) mit

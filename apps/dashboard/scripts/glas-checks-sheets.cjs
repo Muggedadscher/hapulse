@@ -9,9 +9,9 @@
 /* global __g, __s -- helpers in the page (glas-shots.cjs pageHelpers, sheetHelpers below) */
 
 module.exports = function sheets(h) {
-  const { DE, DEVICES, ABORTED, tap, run, settleAnimations, isGlas, seedScript, pageHelpers } = h;
+  const { DE, DEVICES, ABORTED, tap, run, settleAnimations, seedScript, pageHelpers } = h;
 
-  // ---- scenes (§6.0): one window each; a window a style or width does not have is skipped with a note ----
+  // ---- scenes (§6.0): one window each; a window a width does not have is skipped with a note ----
 
   /** Tap a trigger on the page after bringing it to the middle of the screen. Playwright's own click retried while the
    *  cards still moved in ("element is not stable") and then scrolled with a different alignment each time, so the page
@@ -41,12 +41,9 @@ module.exports = function sheets(h) {
     }
     return '';
   };
-  const glasOnly = (step) => async (page) => ((await isGlas(page)) ? step(page) : 'Glas only');
-  const nvrHead = (classicKey, glasKey) => async (page) => ((await isGlas(page))
-    ? seq(sel('.nvr-actions .g-hmenu__btn'), sel(`.g-hmenu__item:has-text("${DE[glasKey]}")`))(page)
-    : sel(`.nvr-actions [aria-label="${DE[classicKey]}"]`)(page));
-  /** "Manuell" in the pool window: the classic button, in Glas the option of the mode segment (plan Etappe 5 K92). */
-  const POOL_MANUAL = '.modal-body .pool-modal__mode-btn--manual, .modal-body .g-seg--pool .g-seg__opt[data-value="Manuell"]';
+  const nvrHead = (key) => seq(sel('.nvr-actions .g-hmenu__btn'), sel(`.g-hmenu__item:has-text("${DE[key]}")`));
+  /** "Manuell" in the pool window: the option of the mode segment (plan Etappe 5 K92). */
+  const POOL_MANUAL = '.modal-body .g-seg--pool .g-seg__opt[data-value="Manuell"]';
   const NVR = { customization: { scryptedUrl: 'https://192.0.2.10/endpoint/@local/sentinel-nvr/public/', scryptedToken: 'demo' } };
 
   const scenes = {
@@ -64,19 +61,21 @@ module.exports = function sheets(h) {
     'win-waste': { act: sel('.waste-hero, .g-waste__row') }, // Glas: the first row of its list (stage 4)
     'win-detail': { path: '/room/living_room', act: (page, tile = '.sensor-tile') => reach(page, tile) },
     'win-manual': { act: seq(chip('pool'), sel(POOL_MANUAL)) },
-    'win-schedule': { path: '/pool', act: sel(`.pool-card .btn:has-text("${DE['pool.schedule.edit']}")`) },
+    // the schedule sits in the filter time's "Details" window since #169: its editor is a window on that window
+    'win-schedule': { path: '/pool', act: seq(sel('.pool-target .pool-card__link'),
+      sel(`.pool-details .pool-card .btn:has-text("${DE['pool.schedule.edit']}")`)) },
     'win-whatsnew': { path: '/settings', act: sel('.about-card__link--button') },
     'win-device': { path: '/devices', act: sel('.device-card') },
     'win-unlock': { act: seq(chip('locks'), sel('.modal-body .locks-row__btn--unlock')) },
     'win-unlock-security': { path: '/security', act: sel('.locks-row__btn--unlock') },
     'win-garage-open': { act: seq(chip('garage'), sel('.modal-body .garage-row__btn--open')) },
     'win-entities': { path: '/settings', act: sel(`button:has-text("${DE['settings.admin.editEntitiesBtn']}")`) },
-    // the windows of the NVR overview's head: Klassisch from its buttons, Glas from the "⋯" menu (plan E7 N2)
-    'win-nvr-setup': { path: '/nvr', ...NVR, act: nvrHead('nvr.setup.modalTitle', 'glas.nvr.menu.setup') },
-    'win-nvr-rooms': { path: '/nvr', ...NVR, act: nvrHead('cameraSource.rooms.title', 'glas.nvr.menu.rooms') },
+    // the windows of the NVR overview's head, from its "⋯" menu (plan E7 N2)
+    'win-nvr-setup': { path: '/nvr', ...NVR, act: nvrHead('glas.nvr.menu.setup') },
+    'win-nvr-rooms': { path: '/nvr', ...NVR, act: nvrHead('glas.nvr.menu.rooms') },
     'win-keypad': { act: seq(chip('alarm'), sel('.modal-body .alarm-btn--away')) },
     'win-keypad-security': { path: '/security', act: sel('.alarm-btn--away') },
-    'win-pool-restart': { path: '/pool', act: glasOnly(sel('.pool-admin__restart')) },
+    'win-pool-restart': { path: '/pool', act: sel('.pool-admin__restart') },
     // the heating plan of the demo living room (Etappe 2a): its window and the question before switching off
     'win-heating': { path: '/room/living_room', act: sel('.heating-card__open') },
     'win-heating-off': { path: '/room/living_room', act: sel('.heating-card__head .heating-switch') },
@@ -89,15 +88,12 @@ module.exports = function sheets(h) {
     sc.path = sc.path || '/';
     sc.viewport = true;
   }
-  /** Windows a style or width does not have. Any other skip fails the window checks: a trigger that an upstream merge
-   *  renamed would otherwise pass without its window ever opening. */
-  const SKIPS = {
-    classic: ['phone win-weather', 'phone win-pool-restart', 'desktop win-pool-restart'],
-    glas: [],
-  };
-  const skipped = (windows, style) => {
+  /** Windows a width does not have (none so far). Any other skip fails the window checks: a trigger that an upstream
+   *  merge renamed would otherwise pass without its window ever opening. */
+  const SKIPS = [];
+  const skipped = (windows) => {
     const list = Object.entries(windows).filter(([, v]) => v.skipped);
-    return { all: list.map(([n]) => n), unexpected: list.filter(([n]) => !SKIPS[style].includes(n)).map(([n, v]) => `${n}: ${v.skipped}`) };
+    return { all: list.map(([n]) => n), unexpected: list.filter(([n]) => !SKIPS.includes(n)).map(([n, v]) => `${n}: ${v.skipped}`) };
   };
 
   // ---- checks --part sheets ----
@@ -231,68 +227,6 @@ module.exports = function sheets(h) {
       const head = __s.panel().querySelector('.g-sheet-header__titles');
       const b = head.getBoundingClientRect();
       return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-    });
-
-    // 1. Klassisch: every window as on main — no g-* element, no data-g-* attribute, no inline variable of the
-    //    runtime; the scroll lock comes back. The DOM goes to --dom-out for a comparison with main's build.
-    await block('sheetsClassic', async () => {
-      const res = { windows: {}, dom: {} };
-      for (const device of ['phone', 'desktop']) {
-        for (const [name, sc] of Object.entries(scenes)) {
-          const w = await open(device, 'classic', sc.path, sc);
-          const note = await sc.act(w.page);
-          if (note) {
-            res.windows[`${device} ${name}`] = { skipped: note };
-            await w.close();
-            continue;
-          }
-          await settleAnimations(w.page);
-          const r = await ev(w.page, () => ({ dialogs: document.querySelectorAll('[role="dialog"]').length, remnants: __g.remnants().count,
-            overflow: document.body.style.overflow, dom: __s.classicDom() }));
-          res.dom[`${device} ${name}`] = r.dom;
-          for (let i = 0; i < (sc.escapes || 1); i++) {
-            await w.page.keyboard.press('Escape');
-            await sleep(150);
-          }
-          const after = await ev(w.page, () => ({ dialogs: document.querySelectorAll('[role="dialog"]').length, overflow: document.body.style.overflow }));
-          res.windows[`${device} ${name}`] = { dialogs: r.dialogs, remnants: r.remnants, after };
-          await w.close();
-        }
-      }
-      if (opts.domOut) require('fs').writeFileSync(opts.domOut, JSON.stringify(res.dom, null, 1));
-      out.sheetsClassic = res.windows;
-      // the keypad has no Escape in Klassisch (K56), the pool restart is Glas only
-      const bad = Object.entries(res.windows).filter(([n, v]) => !v.skipped && (v.dialogs < 1 && !/keypad/.test(n) || v.remnants > 0
-        || (!/keypad/.test(n) && (v.after.dialogs > 0 || v.after.overflow !== ''))));
-      const skips = skipped(res.windows, 'classic');
-      out.sheetsClassicBad = bad.map(([n]) => n).concat(skips.unexpected);
-      out.sheetsClassicSkipped = skips.all;
-      out.sheetsClassicOk = out.sheetsClassicBad.length === 0;
-    });
-
-    // 2. The three side findings of Klassisch (K63) as a measurement: (a) Escape closes nested windows all at once,
-    //    (b) both windows leave in a deleted subtree and the scroll lock stays, (c) the lock code field loses the focus
-    //    (null: the demo lock has no code). A report, no failure: Klassisch stays as it is without Jannick's OK.
-    await block('sheetsK63', async () => {
-      const res = {};
-      const a = await open('phone', 'classic', '/');
-      await scenes['win-unlock'].act(a.page);
-      res.nestedBefore = await ev(a.page, () => document.querySelectorAll('[role="dialog"]').length);
-      res.focusInCode = await ev(a.page, () => (document.querySelector('.lock-confirm__code')
-        ? document.activeElement === document.querySelector('.lock-confirm__code') : null));
-      await a.page.keyboard.press('Escape');
-      await sleep(150);
-      res.nestedAfterOneEscape = await ev(a.page, () => document.querySelectorAll('[role="dialog"]').length);
-      await a.close();
-      const b = await open('phone', 'classic', '/');
-      await scenes['win-unlock'].act(b.page);
-      await ev(b.page, () => { history.pushState({}, '', '/pool'); dispatchEvent(new PopStateEvent('popstate')); });
-      await sleep(400);
-      res.subtreeLeft = await ev(b.page, () => ({ dialogs: document.querySelectorAll('[role="dialog"]').length, overflow: document.body.style.overflow }));
-      await b.close();
-      out.sheetsK63 = { a: res.nestedBefore === 2 && res.nestedAfterOneEscape === 0, b: res.subtreeLeft.overflow === 'hidden',
-        c: res.focusInCode === null ? null : !res.focusInCode, raw: res };
-      out.sheetsK63Ok = true;
     });
 
     // 3. Geometry (K50, K52, K53): medium, large, landscape phone (only large), iPad upright, desktop dialogs.
@@ -652,46 +586,6 @@ module.exports = function sheets(h) {
         && res.reduced.length > 0 && res.reduced.every((a) => a.ms <= 200 && a.props.every((p) => p === 'opacity'));
     });
 
-    // 11. A window that stays: switching the style with a window open (Glas → Klassisch → Glas) — no ghost, no
-    //     opening movement, the scroll lock right and free afterwards. Closed after a switch either way, the window
-    //     gives the focus back to its trigger (review finding 5).
-    await block('sheetsStyleSwitch', async () => {
-      const w = await open('phone', 'glas', '/settings');
-      await openWin(w.page, 'win-entities');
-      const click = (id) => ev(w.page, (q) => document.querySelector(`[data-glas-style-option="${q}"]`).click(), id);
-      await click('classic');
-      await sleep(300);
-      const classic = await ev(w.page, () => ({ dialogs: document.querySelectorAll('[role="dialog"]').length, ghosts: document.querySelectorAll('.g-sheet-ghost').length,
-        style: document.documentElement.getAttribute('data-style'), overflow: document.body.style.overflow, remnants: __g.remnants().count }));
-      await click('glas');
-      await sleep(300);
-      const glas = await ev(w.page, () => ({ dialogs: __s.panels().length, ghosts: document.querySelectorAll('.g-sheet-ghost').length,
-        style: document.documentElement.getAttribute('data-style'), sheets: document.documentElement.hasAttribute('data-g-sheets'),
-        overflow: document.body.style.overflow, moving: __s.motion().length }));
-      await w.page.keyboard.press('Escape');
-      await sleep(80);
-      await settleAnimations(w.page);
-      const after = await ev(w.page, () => __s.rest(null));
-      await w.close();
-      const focus = {};
-      for (const [from, to] of [['glas', 'classic'], ['classic', 'glas']]) {
-        const f = await open('phone', from, '/settings');
-        await openWin(f.page, 'win-entities');
-        await ev(f.page, (q) => document.querySelector(`[data-glas-style-option="${q}"]`).click(), to);
-        await sleep(300);
-        await f.page.keyboard.press('Escape');
-        await sleep(400);
-        await settleAnimations(f.page);
-        focus[`${from}→${to}`] = await ev(f.page, () => __s.rest('.admin-entities-btn'));
-        await f.close();
-      }
-      out.sheetsStyleSwitch = { classic, glas, after, focus };
-      out.sheetsStyleSwitchOk = classic.dialogs === 1 && classic.ghosts === 0 && classic.style !== 'glas' && classic.overflow === 'hidden'
-        && classic.remnants === 0 && glas.dialogs === 1 && glas.ghosts === 0 && glas.style === 'glas' && glas.sheets
-        && glas.overflow === '' && glas.moving === 0 && after.clean
-        && Object.values(focus).every((r) => r.clean && r.focusOnChip);
-    });
-
     // 13. Closing animates on every way (K47, K69): windows that disappear instead of getting open=false (device,
     //     confirmation), the detail, closing by dragging, a route change with a sheet and its page (both leave together,
     //     nothing stays inert), and a scrolled list keeps its position in the ghost.
@@ -971,16 +865,16 @@ module.exports = function sheets(h) {
       out.sheetsOriginExpiryOk = first.w >= end.w * 0.9;
     });
 
-    // 17. Performance (GLAS-PLAN §5.5, plan §6.3), at full speed and at 4× CPU slowdown, Klassisch at 4× as the
-    //     baseline: frames dropped in the 900 ms after the press that opens a window and after the press that closes it,
-    //     long tasks, and how long the ghost's synchronous work takes — from the backdrop's clone until the ghost queues
-    //     its decision (copy, frozen styles, stills, insertion) — with the number of nodes of the window. Required
-    //     (Etappe 7 K110): opening a window, Glas at 4× drops at most 2 frames more than Klassisch at 4× (median of three
-    //     runs each, the styles taking turns); the rest is a report.
+    // 17. Performance (GLAS-PLAN §5.5, plan §6.3), at full speed and at 4× CPU slowdown: frames dropped in the 900 ms
+    //     after the press that opens a window and after the press that closes it, long tasks, and how long the ghost's
+    //     synchronous work takes — from the backdrop's clone until the ghost queues its decision (copy, frozen styles,
+    //     stills, insertion) — with the number of nodes of the window. A report (median of three runs at 4×); until
+    //     2026-12-17 the budget was Glas ≤ Klassisch + 2 frames (Etappe 7 K110), Klassisch is gone and the budget is the
+    //     device's. Required: every run opens and closes its window.
     await block('sheetsPerf', async () => {
       const res = {};
       const dropped = {};
-      const runs = [[['glas', 1], ['glas', 4], ['classic', 4]], [['glas', 4], ['classic', 4]], [['glas', 4], ['classic', 4]]];
+      const runs = [[['glas', 1], ['glas', 4]], [['glas', 4]], [['glas', 4]]];
       for (const [style, rate] of runs.flat()) {
         for (const [key, name] of [['lights', 'win-lights'], ['entities', 'win-entities'], ['detail', 'win-detail']]) {
           const sc = scenes[name];
@@ -1034,7 +928,7 @@ module.exports = function sheets(h) {
           const closing = { ...(await frames()), ghost: await ev(w.page, () => window.__perf.clones.slice()) };
           await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
           await cdp.detach();
-          const id = `${key}@${rate}x${style === 'classic' ? ' Klassisch' : ''}`;
+          const id = `${key}@${rate}x`;
           if (!res[id]) res[id] = { opening, closing };
           (dropped[id] = dropped[id] || []).push(opening.dropped);
           await w.close();
@@ -1043,17 +937,16 @@ module.exports = function sheets(h) {
       const median = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
       res.budget = {};
       for (const key of ['lights', 'entities', 'detail']) {
-        const glas = median(dropped[`${key}@4x`]);
-        const classic = median(dropped[`${key}@4x Klassisch`]);
-        res.budget[key] = { glas, classic, runs: { glas: dropped[`${key}@4x`], classic: dropped[`${key}@4x Klassisch`] }, ok: glas <= classic + 2 };
+        const runs4 = dropped[`${key}@4x`] || [];
+        res.budget[key] = { glas: median(runs4), runs: runs4, ok: runs4.length === 3 };
       }
       out.sheetsPerf = res;
       out.sheetsPerfOk = Object.values(res.budget).every((b) => b.ok);
     });
 
-    // 11b. The heating plan of the demo living room (Etappe 2a, glas/heizung-zeitplan/PLAN.md) in both styles: switching
-    //      off asks and then switches the automation off, on acts at once; + in the window changes nothing until ✓ (Glas)
-    //      or "Speichern" (Klassisch), which saves and closes; × or "Abbrechen" discards.
+    // 11b. The heating plan of the demo living room (Etappe 2a, glas/heizung-zeitplan/PLAN.md): switching off asks and
+    //      then switches the automation off, on acts at once; + in the window changes nothing until ✓, which saves and
+    //      closes; × discards.
     await block('sheetsHeating', async () => {
       const res = {};
       const card = (page) => ev(page, () => ({
@@ -1062,7 +955,7 @@ module.exports = function sheets(h) {
         status: document.querySelector('.heating-card__status')?.textContent ?? null,
       }));
       const plus = () => __s.panel().querySelectorAll('.heating-sheet__temp--comfort .heating-stepper__btn')[1];
-      for (const style of ['glas', 'classic']) {
+      for (const style of ['glas']) {
         const r = {};
         const w = await open('phone', style, '/room/living_room');
         r.before = await card(w.page);
@@ -1079,13 +972,13 @@ module.exports = function sheets(h) {
         await press(w.page, plus);
         r.draft = await ev(w.page, () => __s.panel().querySelector('.heating-sheet__temp--comfort .heating-stepper__value')?.textContent);
         r.cardWhileDraft = (await card(w.page)).comfort;
-        await press(w.page, () => __s.panel().querySelector('.g-sheet-header__close') || __s.panel().querySelector('.modal-footer .btn--secondary'));
+        await press(w.page, () => __s.panel().querySelector('.g-sheet-header__close'));
         await until(w.page, () => !__s.panels().length);
         await settleAnimations(w.page);
         r.discarded = (await card(w.page)).comfort;
         await openWin(w.page, 'win-heating');
         await press(w.page, plus);
-        await press(w.page, () => __s.panel().querySelector('.g-sched-done') || __s.panel().querySelector('.modal-footer .btn--primary'));
+        await press(w.page, () => __s.panel().querySelector('.g-sched-done'));
         await until(w.page, () => !__s.panels().length);
         await settleAnimations(w.page);
         r.saved = (await card(w.page)).comfort;
@@ -1100,8 +993,8 @@ module.exports = function sheets(h) {
         && clean(r.saved) === '21,5°C');
     });
 
-    // 11c. Editing the times (Etappe 2b) in both styles: a group opens its page on the window (Glas: a page with a
-    //      round back button like the ×, no subtitle, as high as every large sheet); the start knob moves by keys,
+    // 11c. Editing the times (Etappe 2b): a group opens its page on the window (a page with a round back button like the
+    //      ×, no subtitle, as high as every large sheet); the start knob moves by keys,
     //      the end knob by dragging along the ring; back or Esc discards and closes only the page; another period is
     //      added and removed; ✓ saves into the demo schedule and the window under it shows the new time. "Times for
     //      other days" shows only while a day has no times: after Saturday's times are deleted (Sunday deselected keeps
@@ -1119,24 +1012,22 @@ module.exports = function sheets(h) {
         await press(page, (sq) => __s.panel().querySelector(sq), q);
       };
       out.sheetsHeatingTimes = res; // partial results stay visible when a step fails
-      for (const style of ['glas', 'classic']) {
+      for (const style of ['glas']) {
         const r = {};
         res[style] = r;
         const w = await open('phone', style, '/room/living_room');
         await openWin(w.page, 'win-heating-times');
         r.page = await ev(w.page, () => ({ ...__s.stack(), dialogs: __s.panels().length,
-          title: (__s.panel().querySelector('.g-sheet-header__title, .modal-header__title') || {}).textContent }));
-        if (style === 'glas') {
-          r.head = await ev(w.page, () => {
-            const p = __s.panel();
-            const back = p.querySelector('.g-sheet-header__back');
-            const circle = back && back.querySelector('.g-sheet-header__close-circle');
-            return { label: back && back.getAttribute('aria-label'), text: back && back.textContent.trim(),
-              w: back && back.offsetWidth, h: back && back.offsetHeight,
-              circle: circle && `${circle.offsetWidth}x${circle.offsetHeight}`,
-              subtitle: !!p.querySelector('.g-sheet-header__subtitle'), top: Math.round(p.getBoundingClientRect().top) };
-          });
-        }
+          title: (__s.panel().querySelector('.g-sheet-header__title') || {}).textContent }));
+        r.head = await ev(w.page, () => {
+          const p = __s.panel();
+          const back = p.querySelector('.g-sheet-header__back');
+          const circle = back && back.querySelector('.g-sheet-header__close-circle');
+          return { label: back && back.getAttribute('aria-label'), text: back && back.textContent.trim(),
+            w: back && back.offsetWidth, h: back && back.offsetHeight,
+            circle: circle && `${circle.offsetWidth}x${circle.offsetHeight}`,
+            subtitle: !!p.querySelector('.g-sheet-header__subtitle'), top: Math.round(p.getBoundingClientRect().top) };
+        });
         r.start = await ev(w.page, fields);
         await w.page.focus('.sched-ring__knob--from');
         for (let i = 0; i < 6; i++) await w.page.keyboard.press('ArrowRight');
@@ -1156,9 +1047,8 @@ module.exports = function sheets(h) {
         }
         await w.page.mouse.up();
         r.drag = await ev(w.page, fields);
-        // back (Glas) or Esc (Klassisch) discards and leaves the window under it
-        if (style === 'glas') await press(w.page, () => __s.panel().querySelector('.g-sheet-header__back'));
-        else await w.page.keyboard.press('Escape');
+        // back discards and leaves the window under it
+        await press(w.page, () => __s.panel().querySelector('.g-sheet-header__back'));
         await until(w.page, () => __s.panels().length === 1);
         await settleAnimations(w.page);
         r.back = await ev(w.page, below);
@@ -1173,7 +1063,7 @@ module.exports = function sheets(h) {
         r.label = await ev(w.page, () => __s.panel().querySelector('.sched__input')?.getAttribute('aria-label'));
         await pressIn(w.page, '.sched__clear');
         r.removed = await ev(w.page, fields);
-        await press(w.page, () => __s.panel().querySelector('.g-sched-done') || __s.panel().querySelector('.modal-footer .btn--primary'));
+        await press(w.page, () => __s.panel().querySelector('.g-sched-done'));
         await until(w.page, () => __s.panels().length === 1, null, 6000);
         await settleAnimations(w.page);
         r.saved = await ev(w.page, below);
@@ -1184,7 +1074,7 @@ module.exports = function sheets(h) {
         await settleAnimations(w.page);
         await pressIn(w.page, '.sched__day[aria-label="Sonntag"]');
         await pressIn(w.page, '.sched__clear');
-        await press(w.page, () => __s.panel().querySelector('.g-sched-done') || __s.panel().querySelector('.modal-footer .btn--primary'));
+        await press(w.page, () => __s.panel().querySelector('.g-sched-done'));
         await until(w.page, () => __s.panels().length === 1, null, 6000);
         await settleAnimations(w.page);
         r.addRow = await ev(w.page, () => __s.panel().querySelector('.heating-sheet .heating-add')?.textContent ?? null);
@@ -1194,7 +1084,7 @@ module.exports = function sheets(h) {
         await settleAnimations(w.page);
         r.addDays = await ev(w.page, () => ({
           pressed: [...__s.panel().querySelectorAll('.sched__day[aria-pressed="true"]')].map((b) => b.textContent),
-          disabled: !!(__s.panel().querySelector('.g-sched-done') || __s.panel().querySelector('.modal-footer .btn--primary')).disabled,
+          disabled: !!(__s.panel().querySelector('.g-sched-done')).disabled,
           fields: [...__s.panel().querySelectorAll('.sched__input')].map((i) => i.value),
         }));
         // a whole day: both knobs at midnight; a drag against the clock takes the end
@@ -1221,11 +1111,10 @@ module.exports = function sheets(h) {
         await w.close();
       }
       const two = (f, a, b) => Array.isArray(f) && f[0] === a && f[1] === b;
-      out.sheetsHeatingTimesOk = Object.entries(res).every(([style, r]) => (style === 'glas'
-        ? r.page.windows === 2 && r.page.top.pres === 'page' && r.page.top.back && r.page.below.inert
-          && r.head.label === 'Zurück' && r.head.text === '' && r.head.w >= 44 && r.head.h >= 44 && r.head.circle === '32x32'
-          && !r.head.subtitle && near(r.head.top, 52)
-        : r.page.dialogs === 2) && r.page.title === 'Werktags'
+      out.sheetsHeatingTimesOk = Object.values(res).every((r) => r.page.windows === 2 && r.page.top.pres === 'page'
+        && r.page.top.back && r.page.below.inert
+        && r.head.label === 'Zurück' && r.head.text === '' && r.head.w >= 44 && r.head.h >= 44 && r.head.circle === '32x32'
+        && !r.head.subtitle && near(r.head.top, 52) && r.page.title === 'Werktags'
         && two(r.start, '06:00', '08:30') && two(r.keys, '06:30', '08:30') && two(r.drag, '06:30', '10:00')
         && r.back.dialogs === 1 && r.back.first === '06:00'
         && r.added === 3 && r.label === 'Komfort ab, Zeit 1' && r.removed.length === 4 && r.removed[0] === '06:30'
@@ -1235,7 +1124,7 @@ module.exports = function sheets(h) {
         && two(r.overlap.fields, '00:00', '22:00') && r.overlap.focus);
     });
 
-    // 11d. Setting up a plan (Etappe 4) in both styles, in the demo bedroom (thermostat off at 18 °C, can also cool, a
+    // 11d. Setting up a plan (Etappe 4), in the demo bedroom (thermostat off at 18 °C, can also cool, a
     //      window contact): Home shows the hint, a tap opens the room; "Nicht einrichten" leaves one line with "Doch
     //      einrichten" and takes the hint away; the window has the thermostat not chosen (it can cool) and the window
     //      contact chosen, the button waits for a thermostat; "Einrichten" closes the window and the plan card takes the
@@ -1255,7 +1144,7 @@ module.exports = function sheets(h) {
         await sleep(150);
         await press(page, (sq) => document.querySelector(sq), q);
       };
-      for (const style of ['glas', 'classic']) {
+      for (const style of ['glas']) {
         const r = {};
         res[style] = r;
         const w = await open('phone', style, '/');
@@ -1337,7 +1226,7 @@ module.exports = function sheets(h) {
         }
       }
       out.sheetsAll = res;
-      const skips = skipped(res, 'glas');
+      const skips = skipped(res);
       out.sheetsAllSkipped = skips.all;
       out.sheetsAllUnexpectedSkips = skips.unexpected;
       out.sheetsAllOk = skips.unexpected.length === 0
@@ -1450,12 +1339,6 @@ module.exports = function sheets(h) {
         const b = p.getBoundingClientRect();
         const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 60));
         return !!hit && p.contains(hit);
-      },
-      /** The Klassisch DOM of the open windows, without React's generated ids. */
-      classicDom() {
-        return [...document.querySelectorAll('.modal-backdrop, .numpad-overlay')].map((el) => el.outerHTML
-          .replace(/_r_[0-9a-z]+_/g, '_r_')
-          .replace(/ aria-labelledby="[^"]*"/g, '').replace(/ id="_r_"/g, ''));
       },
     };
   }

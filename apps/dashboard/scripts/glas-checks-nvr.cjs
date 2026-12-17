@@ -322,11 +322,8 @@ module.exports = function nvr(h) {
     await run(page, 300);
     return '';
   };
-  const isGlasPage = (page) => page.evaluate(() => document.documentElement.getAttribute('data-style') === 'glas');
-  /** A window of the overview's head: Klassisch from its button, Glas from the "⋯" menu (plan E7 N2). */
-  const headWindow = (classicKey, glasKey) => async (page) => ((await isGlasPage(page))
-    ? taps('.g-hmenu__btn', `.g-hmenu__item:has-text("${DE[glasKey]}")`)(page)
-    : taps(`.nvr-actions > .icon-btn${L(classicKey)}`)(page));
+  /** A window of the overview's head, from its "⋯" menu (plan E7 N2). */
+  const headWindow = (glasKey) => taps('.g-hmenu__btn', `.g-hmenu__item:has-text("${DE[glasKey]}")`);
   const scenes = {
     // the overview: hero, events strip, camera tiles (offline, recording hangs), hourly chart, storage
     'nvr-overview': { path: '/nvr', customization: withNvr(), prepare: prepare(), media: true },
@@ -393,12 +390,12 @@ module.exports = function nvr(h) {
     } },
     // the windows of the overview's head: the connection, the cameras' rooms
     'nvr-setup-window': { path: '/nvr', customization: withNvr(), prepare: prepare(), media: true,
-      act: headWindow('nvr.setup.modalTitle', 'glas.nvr.menu.setup') },
+      act: headWindow('glas.nvr.menu.setup') },
     'nvr-rooms': { path: '/nvr', customization: withNvr(), prepare: prepare(), media: true,
-      act: headWindow('cameraSource.rooms.title', 'glas.nvr.menu.rooms') },
-    // Glas: the head's "⋯" menu open (plan E7 N2); Klassisch has its buttons instead
+      act: headWindow('glas.nvr.menu.rooms') },
+    // the head's "⋯" menu open (plan E7 N2)
     'nvr-menu': { path: '/nvr', customization: withNvr(), prepare: prepare(), viewport: true, media: true,
-      act: async (page) => ((await isGlasPage(page)) ? taps('.g-hmenu__btn')(page) : 'Glas only') },
+      act: taps('.g-hmenu__btn') },
     // the camera page's date and time window
     'nvr-cam-date': { path: '/nvr/1', customization: withNvr(), prepare: prepare(), viewport: true, media: true, act: async (page) => {
       const note = await liveShown(page);
@@ -975,12 +972,12 @@ module.exports = function nvr(h) {
       out.nvrImmersiveOk = bad.length === 0;
     });
 
-    // 2. The camera page's functions (J5–J7), the same steps in Klassisch and Glas: deep link to a recording, ±15 s,
+    // 2. The camera page's functions (J5–J7): deep link to a recording, ±15 s,
     //    pause/play, tempo, sound (the switch; the stand-in's recording has no audio track: audible sound is lab),
     //    snapshot (download), fullscreen, tabs (the running event says "läuft"), class filter, zoom, keyboard, LIVE,
     //    date window (a day and a time), Picture-in-Picture refused in a Home-Screen app (the note offers Safari), clip
     //    mode, "l" for live. Scrub and the relay: lab.
-    const keepRun = async (device, style) => {
+    const keepRun = async (device) => {
       const r = recording();
       const res = {};
       const step = async (name, fn) => {
@@ -990,7 +987,7 @@ module.exports = function nvr(h) {
           res[name] = { ok: false, why: String(e && e.message).split('\n')[0].slice(0, 160) };
         }
       };
-      const o = await open(device, style, r.path, { sentinel: { now: r.now } });
+      const o = await open(device, 'glas', r.path, { sentinel: { now: r.now } });
       const { page } = o;
       const st = () => ev(page, () => window.__snvr.state());
       const ts = () => ev(page, () => window.__snvr.ctl.currentTs());
@@ -1064,7 +1061,7 @@ module.exports = function nvr(h) {
           });
           await ev(page, () => document.exitFullscreen());
           const off = await until(page, () => !document.fullscreenElement);
-          const glas = style !== 'glas' || (look.radius === '0px' && (device !== 'phone' || look.shade === 'none'));
+          const glas = (look.radius === '0px' && (device !== 'phone' || look.shade === 'none'));
           return { ok: on && off && glas, look };
         });
         await step('tabs', async () => {
@@ -1115,7 +1112,7 @@ module.exports = function nvr(h) {
           await click('.nvr-vtl .livejump');
           const live = await until(page, () => window.__snvr.state().live, null, 10000);
           const badge = await ev(page, () => (document.querySelector('.nvr-cam__badge--live') || {}).textContent || null);
-          return { ok: live && (style !== 'glas' || badge === DE['nvr.live']), badge };
+          return { ok: live && badge === DE['nvr.live'], badge };
         });
         await step('date', async () => {
           await click('.nvr-datechip__lbl');
@@ -1187,10 +1184,10 @@ module.exports = function nvr(h) {
     await block('nvrKeep', async () => {
       const res = {};
       for (const device of ['phone', 'desktop']) {
-        for (const style of ['classic', 'glas']) res[`${device}-${style}`] = await keepRun(device, style);
+        res[device] = await keepRun(device);
       }
       const bad = [];
-      const names = Object.keys(res['phone-classic']);
+      const names = Object.keys(res.phone);
       for (const [k, steps] of Object.entries(res)) {
         if (!same(Object.keys(steps), names)) bad.push(`${k}: steps ${Object.keys(steps).join(',')}`);
         for (const [s, v] of Object.entries(steps)) if (!v.ok) bad.push(`${k} ${s}: ${JSON.stringify(v).slice(0, 200)}`);
@@ -1199,8 +1196,8 @@ module.exports = function nvr(h) {
       out.nvrKeepOk = bad.length === 0 && names.length === 17;
     });
 
-    // 3. The other NVR views (J1, J2, J4, J8–J12), the same steps in Klassisch and Glas with the same outcome, plus the
-    //    Glas looks of K105 that a check can read (circles 44, radii, the strip's time).
+    // 3. The other NVR views (J1, J2, J4, J8–J12) and the Glas looks of K105 that a check can read (circles 44, radii,
+    //    the strip's time).
     const overview = (page) => ev(page, () => {
       const q = (s) => document.querySelector(s);
       const all = (s) => [...document.querySelectorAll(s)];
@@ -1209,14 +1206,14 @@ module.exports = function nvr(h) {
       return {
         actions: all('.nvr-actions > .icon-btn').map((b) => ({ label: b.getAttribute('aria-label'), title: b.getAttribute('title'),
           size: [Math.round(__g.r(b).w), Math.round(__g.r(b).h)], radius: cs(b).borderTopLeftRadius, fill: __n.rgba(cs(b).backgroundColor)[3] })),
-        // Glas: the head's actions behind one "⋯" (plan E7 N2)
+        // the head's actions behind one "⋯" (plan E7 N2)
         menu: q('.nvr-actions .g-hmenu__btn') ? (() => {
           const b = q('.nvr-actions .g-hmenu__btn');
           return { label: b.getAttribute('aria-label'), size: [Math.round(__g.r(b).w), Math.round(__g.r(b).h)],
             radius: cs(b).borderTopLeftRadius, fill: __n.rgba(cs(b).backgroundColor)[3] };
         })() : null,
-        // Glas: the NVR card's tiles and events (`.nvr-gl-page`), read as the same facts as the package's
-        tiles: q('.nvr-layout .nvr-gl-page') ? all('.nvr-layout .nvr-gl__cam').map((t) => {
+        // the NVR card's tiles and events (`.nvr-gl-page`)
+        tiles: all('.nvr-layout .nvr-gl__cam').map((t) => {
           // the picture in front (@sentinel-nvr/web ≥ 0.22.1 loads the next snapshot in a second <img> behind it, z-index 0)
           const img = [...t.querySelectorAll('img.nvr-camtile__img')].find((i) => i.style.zIndex !== '0');
           const state = t.getAttribute('data-state');
@@ -1225,16 +1222,9 @@ module.exports = function nvr(h) {
             dot: t.querySelector('.nvr-gl__dot') ? (state === 'ok' ? 'rec' : 'off') : null,
             img: img ? ((/api\/(snapshot|thumb)/.exec(img.src) || [])[1] || 'other') + (img.complete && img.naturalWidth > 0 ? '' : ' (not loaded)') : 'placeholder',
             meta: txt(t.querySelector('.nvr-gl__today')), radius: cs(t).borderTopLeftRadius };
-        }) : all('.nvr-layout .nvr-camtile').map((t) => {
-          const img = [...t.querySelectorAll('img.nvr-camtile__img')].find((i) => i.style.zIndex !== '0');
-          return { name: t.getAttribute('aria-label'), badge: txt(t.querySelector('.nvr-camtile__offline')),
-            dot: t.querySelector('.nvr-camtile__dot') ? (t.querySelector('.nvr-camtile__dot--off') ? 'off' : 'rec') : null,
-            img: img ? ((/api\/(snapshot|thumb)/.exec(img.src) || [])[1] || 'other') + (img.complete && img.naturalWidth > 0 ? '' : ' (not loaded)') : 'placeholder',
-            meta: txt(t.querySelector('.nvr-camtile__meta')), radius: cs(t).borderTopLeftRadius };
         }),
-        // the hero's facts: the state and the values (events today, recording, storage, retention); Glas has its own
-        // hero, a tafel like the other pages' heads (GLAS-DESIGN §7.34), Klassisch the package's (the pill, the figure and
-        // the tiles after the cameras online)
+        // the hero's facts: the state and the values (events today, recording, storage, retention); a tafel like the
+        // other pages' heads (GLAS-DESIGN §7.34)
         hero: q('.nvr-overview .nvr-tafel')
           ? { state: txt(q('.nvr-overview .nvr-tafel .nvr-tafel__title')),
             values: all('.nvr-overview .nvr-tafel .nvr-tafel__value').map(txt).map((v) => v.replace(/\s+/g, '')),
@@ -1254,33 +1244,24 @@ module.exports = function nvr(h) {
                 round: parseFloat(cs(badge).borderTopLeftRadius) >= badge.getBoundingClientRect().width / 2 - 0.5,
                 title: `${title.fontSize} ${title.fontWeight}`, red: title.color === red && cs(badge).color === red };
             })() }
-          : { state: txt(q('.nvr-hero .nvr-pill')),
-            values: [q('.nvr-hero__primary-value'), ...all('.nvr-hero .nvr-stat__value').slice(1)].map(txt).map((v) => v.replace(/\s+/g, '')),
-            problem: !!q('.nvr-hero .nvr-pill--danger') },
-        // Klassisch: the classes as symbols on the pictures; Glas: as words under the time, as on the NVR card
-        strip: q('.nvr-layout .nvr-gl-page') ? { n: all('.nvr-layout .nvr-gl__ev').length,
+          : null,
+        // the classes as words under the time, as on the NVR card
+        strip: { n: all('.nvr-layout .nvr-gl__ev').length,
           labels: all('.nvr-layout .nvr-gl__ev-sub').map((el) => txt(el).split(' · ')[0]),
           days: all('.nvr-layout .nvr-gl__ev-day').length,
           img: q('.nvr-layout .nvr-gl__ev-img') ? cs(q('.nvr-layout .nvr-gl__ev-img')).borderTopLeftRadius : null,
-          time: q('.nvr-layout .nvr-gl__ev-time') ? [cs(q('.nvr-layout .nvr-gl__ev-time')).fontSize, cs(q('.nvr-layout .nvr-gl__ev-time')).fontWeight] : null }
-          : { n: all('.nvr-layout .nvr-strip__item').length, badges: all('.nvr-layout .nvr-strip .nvr-cbadge').length,
-            days: all('.nvr-layout .nvr-strip__day').length,
-            img: q('.nvr-strip__img') ? cs(q('.nvr-strip__img')).borderTopLeftRadius : null,
-            time: q('.nvr-strip__time') ? [cs(q('.nvr-strip__time')).fontSize, cs(q('.nvr-strip__time')).fontWeight] : null },
+          time: q('.nvr-layout .nvr-gl__ev-time') ? [cs(q('.nvr-layout .nvr-gl__ev-time')).fontSize, cs(q('.nvr-layout .nvr-gl__ev-time')).fontWeight] : null },
         bars: all('.nvr-chart__bar').length,
         meter: !!q('.nvr-meter') && __g.visible(q('.nvr-meter')),
       };
     });
-    /** Opens a window of the overview's head: Klassisch from its button, Glas from the "⋯" menu (plan E7 N2). */
-    const headOpen = async (page, style, which) => {
-      if (style === 'glas') {
-        await page.locator('.g-hmenu__btn').click();
-        await page.locator(`.g-hmenu__item:has-text("${DE[which === 'setup' ? 'glas.nvr.menu.setup' : 'glas.nvr.menu.rooms']}")`).click();
-      } else {
-        await page.locator(`.nvr-actions > ${L(which === 'setup' ? 'nvr.setup.modalTitle' : 'cameraSource.rooms.title')}`).click();
-      }
+    /** Opens a window of the overview's head from its "⋯" menu (plan E7 N2). */
+    const headOpen = async (page, which) => {
+      await page.locator('.g-hmenu__btn').click();
+      await page.locator(`.g-hmenu__item:has-text("${DE[which === 'setup' ? 'glas.nvr.menu.setup' : 'glas.nvr.menu.rooms']}")`).click();
     };
-    const pagesRun = async (style) => {
+    const pagesRun = async () => {
+      const style = 'glas';
       const r = {};
       // J1: the routes
       {
@@ -1309,7 +1290,7 @@ module.exports = function nvr(h) {
           r.overview = await overview(o.page);
           r.overview.yesterday = EVENTS.filter(([, ago]) => now - ago * MIN < berlinMidnight(now)).length;
           // F46: from 900 px the events strip scrolls with the mouse through its glass buttons (NvrStrip), shown on hover
-          if (style === 'glas') {
+          {
             const paddles = () => ev(o.page, () => [...document.querySelectorAll('.nvr-layout .nvr-gl__strip--events .nvr-gl__paddle')]
               .map((b) => [b.dataset.dir, getComputedStyle(b).opacity]));
             const p = { idle: await paddles() };
@@ -1322,12 +1303,12 @@ module.exports = function nvr(h) {
             await o.page.mouse.move(0, 0);
             r.overview.paddles = p;
           }
-          await headOpen(o.page, style, 'setup');
+          await headOpen(o.page, 'setup');
           await until(o.page, () => !!document.querySelector('[role="dialog"] .nvr-setup__fields'));
           r.connection = await ev(o.page, () => document.querySelector('[role="dialog"] .nvr-setup__fields input[type="url"]').value);
           await o.page.keyboard.press('Escape');
           await until(o.page, () => !document.querySelector('[role="dialog"] .nvr-setup__fields'));
-          await headOpen(o.page, style, 'rooms');
+          await headOpen(o.page, 'rooms');
           const rows = await until(o.page, () => document.querySelectorAll('.nvr-camrooms__row').length === 4);
           await o.page.getByRole('button', { name: DE['cameraSource.rooms.suggest'] }).click();
           const values = await ev(o.page, () => [...document.querySelectorAll('.nvr-camrooms .nvr-select__native')].map((s) => s.value));
@@ -1348,8 +1329,8 @@ module.exports = function nvr(h) {
           await ev(o.page, () => document.dispatchEvent(new Event('visibilitychange')));
           const banner = await until(o.page, () => !!document.querySelector('.nvr-banner'));
           r.trouble = await ev(o.page, () => ({ banner: (document.querySelector('.nvr-banner') || {}).textContent || null,
-            danger: !!document.querySelector('.nvr-hero .nvr-pill--danger, .nvr-tafel--problem'),
-            state: ((document.querySelector('.nvr-hero .nvr-pill, .nvr-overview .nvr-tafel .nvr-tafel__title') || {}).textContent || '').trim() }));
+            danger: !!document.querySelector('.nvr-tafel--problem'),
+            state: ((document.querySelector('.nvr-overview .nvr-tafel .nvr-tafel__title') || {}).textContent || '').trim() }));
           r.trouble.shown = banner;
         } finally {
           await o.close();
@@ -1398,7 +1379,7 @@ module.exports = function nvr(h) {
             });
           };
           s.fields = await ev(page, () => ({ url: !!document.querySelector('.nvr-setup input[type="url"]'),
-            modes: document.querySelectorAll('.g-seg--nvr-auth [role="radio"], .nvr-setup__mode > button').length,
+            modes: document.querySelectorAll('.g-seg--nvr-auth [role="radio"]').length,
             token: !!document.querySelector('.nvr-setup input[type="password"]') }));
           await page.locator('.nvr-setup input[type="url"]').fill(BASE);
           await page.locator('.nvr-setup input[type="password"]').fill('demo');
@@ -1408,13 +1389,11 @@ module.exports = function nvr(h) {
           log.set('fail', 'unreachable');
           s.unreachable = await probe();
           log.set('fail', null);
-          if (style === 'glas') {
-            await page.locator('.g-seg--nvr-auth [role="radio"]').first().focus();
-            await page.keyboard.press('ArrowRight');
-            s.manual = await ev(page, () => ({ focus: document.activeElement.textContent.trim(),
-              account: !!document.querySelector('.nvr-setup input[autocomplete="username"]') }));
-            await page.keyboard.press('Space');
-          } else await page.locator('.nvr-setup__mode > button').nth(1).click();
+          await page.locator('.g-seg--nvr-auth [role="radio"]').first().focus();
+          await page.keyboard.press('ArrowRight');
+          s.manual = await ev(page, () => ({ focus: document.activeElement.textContent.trim(),
+            account: !!document.querySelector('.nvr-setup input[autocomplete="username"]') }));
+          await page.keyboard.press('Space');
           await until(page, () => !!document.querySelector('.nvr-setup input[autocomplete="username"]'));
           await page.locator('.nvr-setup input[autocomplete="username"]').fill('admin');
           await page.locator('.nvr-setup input[autocomplete="current-password"]').fill('secret');
@@ -1477,34 +1456,31 @@ module.exports = function nvr(h) {
       return r;
     };
     await block('nvrPages', async () => {
-      const classic = await pagesRun('classic');
-      const glas = await pagesRun('glas');
+      const glas = await pagesRun();
       const bad = [];
       const want = (cond, what) => {
         if (!cond) bad.push(what);
       };
       const j = JSON.stringify;
-      for (const [style, r] of [['classic', classic], ['glas', glas]]) {
+      for (const [style, r] of [['glas', glas]]) {
         const ov = r.overview;
         want(Object.values(r.routes).every(Boolean), `${style} routes ${j(r.routes)}`);
         want(same(ov.tiles.map((t) => [t.name, t.badge, t.dot]), [['Einfahrt', null, 'rec'], ['Garage', null, 'rec'],
           ['Carport', DE['nvr.cameras.offline'], 'off'], ['Hof', DE['nvr.cameras.stalled'], 'off']]), `${style} tiles ${j(ov.tiles)}`);
         want(ov.tiles[2].img === 'thumb' && ov.tiles[0].img === 'snapshot', `${style} tile pictures ${j(ov.tiles.map((t) => t.img))}`);
-        want(ov.strip.n === EVENTS.length && ov.strip.days === ov.yesterday && (style === 'classic'
-          ? ov.strip.badges === EVENTS.reduce((n, e) => n + e[2].length, 0)
+        want(ov.strip.n === EVENTS.length && ov.strip.days === ov.yesterday
           // (the package orders an event's classes by priority: compare them as sets)
-          : same(ov.strip.labels.map((l) => l.split(', ').sort().join()), EVENTS.map((e) => e[2].map((c) => DE[`nvr.class.${c}`]).sort().join()))),
+          && same(ov.strip.labels.map((l) => l.split(', ').sort().join()), EVENTS.map((e) => e[2].map((c) => DE[`nvr.class.${c}`]).sort().join())),
         `${style} strip ${j(ov.strip)} (${ov.yesterday} yesterday)`);
         want(ov.bars === 24 && ov.meter, `${style} chart/storage ${j([ov.bars, ov.meter])}`);
         // Carport offline, Hof hanging (counts as online, named)
         want(ov.hero.state === `${DE['nvr.hero.offline.one'].replace('{count}', '1')} · ${DE['nvr.hero.stalled.one'].replace('{count}', '1')}`
           && ov.hero.problem && ov.hero.values.length === 4
           && ov.hero.values.every(Boolean)
-          && (style === 'classic' || (ov.hero.look.grad === 'none' && ov.hero.look.badge === 56 && ov.hero.look.round
-            && ov.hero.look.title === '22px 700' && ov.hero.look.red)), `${style} hero ${j(ov.hero)}`);
-        // the head: Klassisch its two buttons (and the link), Glas one "⋯" (its menu: nvrMenu)
-        if (style === 'classic') want(ov.actions.length === 2 && ov.actions.every((a) => a.label && a.title === a.label) && !ov.menu, `classic head actions ${j(ov.actions)}`);
-        else want(ov.actions.length === 0 && ov.menu && ov.menu.label === DE['glas.headerMenu.label'], `glas head ${j([ov.actions, ov.menu])}`);
+          && ov.hero.look.grad === 'none' && ov.hero.look.badge === 56 && ov.hero.look.round
+          && ov.hero.look.title === '22px 700' && ov.hero.look.red, `${style} hero ${j(ov.hero)}`);
+        // the head: one "⋯" (its menu: nvrMenu)
+        want(ov.actions.length === 0 && ov.menu && ov.menu.label === DE['glas.headerMenu.label'], `glas head ${j([ov.actions, ov.menu])}`);
         want(r.connection === BASE, `${style} connection window ${r.connection}`);
         want(r.rooms.rows && r.rooms.closed && same(r.rooms.values, ['', 'garage', '', '']) && same(r.rooms.stored, { 2: 'garage' }),
           `${style} rooms ${j(r.rooms)}`);
@@ -1520,27 +1496,11 @@ module.exports = function nvr(h) {
           && s.login404 === `fail: ${DE['nvr.setup.loginOld']}` && s.login429 === `fail: ${DE['nvr.setup.loginBusy']}`,
         `${style} setup login ${j([s.login401, s.login403, s.login404, s.login429])}`);
         want(s.saved && s.stored[1] === 'demo' && s.stored[0], `${style} setup save ${j([s.saved, s.stored])}`);
-        if (style === 'glas') want(s.manual && s.manual.focus === DE['nvr.setup.authLogin'] && !s.manual.account, `glas segment manual ${j(s.manual)}`);
+        want(s.manual && s.manual.focus === DE['nvr.setup.authLogin'] && !s.manual.account, `glas segment manual ${j(s.manual)}`);
         want(r.error.text.includes(DE['nvr.error.title']) && r.error.text.includes(DE['nvr.error.unauthorized']) && r.error.retried
           && r.error.unreachable && r.error.loading === DE['nvr.loading'] && r.error.loaded, `${style} error/loading ${j(r.error)}`);
         want(r.hint.shown && r.hint.text === DE['cameraSource.detail.hint'] && r.hint.nav, `${style} hint ${j(r.hint)}`);
       }
-      // the same outcome in both styles (looks aside)
-      const plain = (r) => j({ ...r, overview: { ...r.overview, actions: null, menu: null, paddles: null,
-        hero: r.overview.hero && { ...r.overview.hero, look: null },
-        tiles: r.overview.tiles.map((t) => ({ ...t, radius: null })),
-        strip: { ...r.overview.strip, img: null, time: null, badges: null, labels: null } },
-      setup: { ...r.setup, manual: null } });
-      /** Paths where two plain values differ (at most 6). */
-      const diff = (a, b, at = '', acc = []) => {
-        if (acc.length >= 6) return acc;
-        if (a && b && typeof a === 'object' && typeof b === 'object') {
-          for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diff(a[k], b[k], at + '.' + k, acc);
-        } else if (j(a) !== j(b)) acc.push(`${at}: ${j(a)} ≠ ${j(b)}`.slice(0, 240));
-        return acc;
-      };
-      const d = diff(JSON.parse(plain(classic)), JSON.parse(plain(glas)));
-      want(!d.length, 'styles differ (classic ≠ glas): ' + d.join(' | '));
       // K105 in Glas: the head's "⋯" a filled circle 44 (E7 N2)
       const g = glas.overview;
       want(g.menu && same(g.menu.size, [44, 44]) && ['50%', '22px'].includes(g.menu.radius) && g.menu.fill > 0, 'glas head ' + j(g.menu));
@@ -1551,18 +1511,16 @@ module.exports = function nvr(h) {
       const pd = g.paddles || {};
       want(same(pd.idle, [['next', '0']]) && same(pd.hover, [['next', '1']]) && pd.scrolled
         && (pd.after || []).some(([d]) => d === 'prev'), 'glas strip buttons ' + j(pd));
-      want(classic.overview.actions.every((a) => same(a.size, [40, 40])), 'classic head actions ' + j(classic.overview.actions));
       out.nvrPages = { bad, glas: { overview: g, setup: glas.setup, security: glas.security } };
       out.nvrPagesOk = bad.length === 0;
     });
 
     // 3b. Glas: the head's actions behind one "⋯" (plan E7 N2). Phone: a glass circle 40 left of the avatar (12 apart, at
     //     its height), fixed; from 900 px a filled circle 44 at the end of the head row. The menu under it, its right
-    //     edge on the circle's: "Sentinel öffnen" (Klassisch's link, a new tab), "Räume", "Einrichtung"; keys, focus and
+    //     edge on the circle's: "Sentinel öffnen" (a link to the plugin's entry, a new tab), "Räume", "Einrichtung"; keys, focus and
     //     closing as the avatar menu; it follows its circle when the page scrolls or the window changes, closes when
     //     the breakpoint changes; a window opened from it gives the focus back to the ⋯. A non-admin under managed
     //     settings has only the link: no menu, the circle is the link. Opaque glass: no blur with the menu open.
-    //     Klassisch keeps its buttons (control).
     const menuState = (page) => ev(page, () => {
       const q = (s) => document.querySelector(s);
       const cs = (el) => getComputedStyle(el);
@@ -1609,17 +1567,6 @@ module.exports = function nvr(h) {
       shareSecrets: false } }, version: 0 } };
     const menuRun = async () => {
       const r = {};
-      // Klassisch (control): its link and two buttons, no "⋯"
-      {
-        const o = await open('desktop', 'classic', '/nvr');
-        try {
-          await overviewReady(o.page);
-          r.classic = await ev(o.page, () => ({ controls: document.querySelectorAll('.nvr-actions > :is(a, button)').length,
-            menu: !!document.querySelector('.g-hmenu'), href: document.querySelector('.nvr-actions > a').getAttribute('href') }));
-        } finally {
-          await o.close();
-        }
-      }
       // phone: a tap opens it, a tap beside it closes it, "Räume" opens the rooms window, the circle stays when scrolling
       {
         const o = await open('phone', 'glas', '/nvr');
@@ -1745,8 +1692,8 @@ module.exports = function nvr(h) {
       const j = JSON.stringify;
       const label = DE['glas.headerMenu.label'];
       const texts = [DE['nvr.open'], DE['glas.nvr.menu.rooms'], DE['glas.nvr.menu.setup']];
-      const href = r.classic.href;
-      want(r.classic.controls === 3 && !r.classic.menu && href, 'classic ' + j(r.classic));
+      // the plugin's entry (the package's `entryUrl`: its public base)
+      const href = BASE;
       /** The open menu: its items, under the circle `c` with its right edge on the circle's. */
       const menuOk = (s, c, what) => {
         const m = s.menu;
@@ -1940,12 +1887,11 @@ module.exports = function nvr(h) {
     });
 
     // 7. Clip mode (plan E7 N3, @sentinel-nvr/web 0.19.0), in German and in English (the 12-hour clock: the widest
-    //    times), on the phone and in the desktop column, in both styles: the close button stays in the row of the edges
-    //    and no time is cut (it wrapped into a row of its own on the desktop in English, 0.18.0). Glas: the bar a
+    //    times), on the phone and in the desktop column: the close button stays in the row of the edges and no time is
+    //    cut (it wrapped into a row of its own on the desktop in English, 0.18.0). The bar a
     //    floating card (radius 26, the rim, 8 from the column's edges), the edges a segment (at least 44, the key over
     //    the time; the lens only under an active edge: it appears and goes where it is and slides only from one edge to
-    //    the other), the close button a circle 44, the buttons capsules 50. Klassisch keeps the chips of 0.18.0 (no
-    //    segment).
+    //    the other), the close button a circle 44, the buttons capsules 50.
     const measureClip = () => {
       const q = (s) => document.querySelector(s);
       const all = (s) => [...document.querySelectorAll(s)];
@@ -1964,7 +1910,7 @@ module.exports = function nvr(h) {
         bar: { radius: getComputedStyle(bar).borderTopLeftRadius, rim: getComputedStyle(bar, '::before').content,
           edges: [Math.round(r(bar).left - col.left), Math.round(col.right - r(bar).right), Math.round(col.bottom - r(bar).bottom)] },
         btns: all('.nvr-clipbar__actions .nvr-btn').map((b) => [Math.round(r(b).height), getComputedStyle(b).borderTopLeftRadius]),
-        // the first row's boxes relative to the bar (Klassisch in German: as in 0.18.0)
+        // the first row's boxes relative to the bar
         rects: [...all('.nvr-clipbar .nvr-clipchip').flatMap((c) => [c, ...c.children]), close].map((el) => {
           const b = r(el);
           const o = r(bar);
@@ -1975,7 +1921,7 @@ module.exports = function nvr(h) {
     await block('nvrClip', async () => {
       const res = {};
       const bad = [];
-      for (const style of ['classic', 'glas']) {
+      for (const style of ['glas']) {
         for (const device of ['phone', 'desktop']) {
           for (const lang of ['de', 'en']) {
             const key = `${style}-${device}-${lang}`;
@@ -1992,8 +1938,7 @@ module.exports = function nvr(h) {
               if (!(m.chips.length === 2 && m.chips.every((c) => Math.abs(c.mid - m.close.mid) <= 2))) b.push('close button not in the row ' + JSON.stringify([m.chips.map((c) => c.mid), m.close.mid]));
               if (m.chips.some((c) => c.cut)) b.push('time cut ' + JSON.stringify(m.chips));
               if (lang === 'en' && !m.chips.every((c) => /\b[AP]M\b/.test(c.text))) b.push('not the 12-hour clock ' + JSON.stringify(m.chips.map((c) => c.text)));
-              if (style === 'classic' && m.seg) b.push('segment in Klassisch');
-              if (style === 'glas') {
+              {
                 if (!(m.seg && m.seg.h >= 44 && !m.seg.edge && m.seg.lens === '0')) b.push('segment ' + JSON.stringify(m.seg));
                 if (!(same(m.close.size, [44, 44]) && m.close.radius === '22px')) b.push('close button ' + JSON.stringify(m.close));
                 if (!(m.bar.radius === '26px' && m.bar.rim !== 'none' && same(m.bar.edges, [8, 8, 8]))) b.push('bar ' + JSON.stringify(m.bar));
@@ -2032,7 +1977,7 @@ module.exports = function nvr(h) {
         }
       }
       out.nvrClip = { bad, detail: res };
-      out.nvrClipOk = bad.length === 0 && Object.keys(res).length === 8;
+      out.nvrClipOk = bad.length === 0 && Object.keys(res).length === 4;
     });
 
     out.nvrPageErrors = pageErrors;

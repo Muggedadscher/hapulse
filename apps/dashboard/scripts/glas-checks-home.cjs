@@ -5,12 +5,12 @@
 //
 // The checks run in real time like the gesture checks (glas-checks-gestures.cjs) and change the demo through
 // `window.__hapulseDemo` (apps/dashboard/src/ha/demoControl.ts): a hint appears and goes, a scene member changes, a
-// room gets a picture, an entity's detail opens. Blocks without "Glas" in their comment run in both styles.
+// room gets a picture, an entity's detail opens.
 
 /* global __h -- the overview checks' helpers in the page (homeHelpers below) */
 
 module.exports = function home(h) {
-  const { DE, DEVICES, ABORTED, run, settleAnimations, isGlas, seedScript } = h;
+  const { DE, DEVICES, ABORTED, run, settleAnimations, seedScript } = h;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const LOCK = 'lock.front_door';
@@ -75,9 +75,10 @@ module.exports = function home(h) {
       await binTomorrow(page);
       await run(page, 100);
       await settleAnimations(page);
-      return (await page.evaluate(() => document.querySelectorAll('.hint-row').length)) === 3 ? '' : 'hints missing';
+      // (and the demo's standing "Heizplan fehlt", see homeHints)
+      return (await page.evaluate(() => document.querySelectorAll('.hint-row:not([data-kind="heating-missing"])').length)) === 3 ? '' : 'hints missing';
     } },
-    // edit mode: Glas shows the bar over every card, Klassisch its badges; the hints card is empty
+    // edit mode: the bar over every card; the hints card is empty
     'home-edit': { path: '/', act: async (page) => {
       const done = await page.evaluate(() => {
         const b = document.querySelector('.home-page__edit-toggle');
@@ -90,7 +91,6 @@ module.exports = function home(h) {
     } },
     // the energy card with a bar picked (Glas)
     'energy-bubble': { path: '/', act: async (page) => {
-      if (!(await isGlas(page))) return 'Glas only';
       if (!(await bringSection(page, 'energy'))) return 'no energy card';
       const bars = page.locator('.g-energy__bars button.g-energy__bar');
       const n = await bars.count();
@@ -187,13 +187,19 @@ module.exports = function home(h) {
 
     // 1. Hints: appear and go live; a hidden entity does not count; a door after ten minutes; each row opens its
     //    window (water: the sensor's detail); an action in the window that resolves the hint leaves the window open;
-    //    the order by severity; in edit mode the empty card. Klassisch and Glas at 1440, Glas on the phone.
+    //    the order by severity; in edit mode the empty card. At 1440 and on the phone.
     await block('homeHints', async () => {
       const res = {};
-      for (const [device, style] of [['desktop', 'classic'], ['desktop', 'glas'], ['phone', 'glas']]) {
+      for (const [device, style] of [['desktop', 'glas'], ['phone', 'glas']]) {
         const w = await open(device, style, '/', { customization: { hiddenEntities: [WINDOW] } });
         const page = w.page;
-        const hints = () => ev(page, () => __h.hints());
+        // the demo bedroom has a thermostat without a heating plan: its "Heizplan fehlt" (admins, Heizplan Etappe 4)
+        // stands all the time and is left out here
+        const hints = async () => {
+          const h = await ev(page, () => __h.hints());
+          const rows = h.rows.filter((x) => x.kind !== 'heating-missing');
+          return { section: h.section && rows.length > 0, rows };
+        };
         const r = {};
         r.start = await hints();
         await patch(page, WINDOW, { state: 'on' });
@@ -229,7 +235,7 @@ module.exports = function home(h) {
         await until(page, () => !!document.querySelector('.hint-row[data-kind="door-open"]'));
         r.doorOld = (await hints()).rows.map((x) => x.kind);
         await patch(page, DOOR, { state: 'off' });
-        await until(page, () => !document.querySelector('.hint-row'));
+        await until(page, () => !document.querySelector('.hint-row:not([data-kind="heating-missing"])'));
 
         // each row opens its window
         const bin = await entity(page, BIN);
@@ -263,20 +269,22 @@ module.exports = function home(h) {
         await patch(page, LOCK, { state: 'unlocked' });
         await patch(page, CHECK_WINDOW, { state: 'on', attributes: { device_class: 'window', friendly_name: 'Prüffenster' } });
         await binTomorrow(page);
-        await until(page, () => document.querySelectorAll('.hint-row').length === 4);
+        await until(page, () => document.querySelectorAll('.hint-row:not([data-kind="heating-missing"])').length === 4);
         r.order = (await hints()).rows.map((x) => x.kind);
         await patch(page, ALARM, { state: 'disarmed' });
         await patch(page, LOCK, { state: 'locked' });
         await patch(page, CHECK_WINDOW, null);
         await patch(page, BIN, { attributes: { daysTo: bin.attributes.daysTo, upcoming: bin.attributes.upcoming } });
-        await until(page, () => !document.querySelector('.hint-row'));
+        await until(page, () => !document.querySelector('.hint-row:not([data-kind="heating-missing"])'));
 
-        // edit mode: the empty card, so it can be hidden and shown again
+        // edit mode: the card stays (empty but for the demo's standing "Heizplan fehlt"), so it can be hidden and shown
+        // again
         await editMode(page);
         r.edit = await ev(page, () => {
           const c = document.querySelector('.home-page [data-section="hints"]');
           const e = c && c.querySelector('.hints-card__empty');
-          return { card: !!c, empty: e ? e.textContent.trim() : null };
+          return { card: !!c, empty: e ? e.textContent.trim() : null,
+            kinds: c ? [...c.querySelectorAll('.hint-row')].map((x) => x.getAttribute('data-kind')) : [] };
         });
         await editMode(page);
         r.after = await hints();
@@ -293,19 +301,19 @@ module.exports = function home(h) {
           && r.doorNew.length === 0 && same(r.doorOld, ['door-open'])
           && Object.values(t).every((x) => x.shown && x.gone && same(lower(x.got || []), lower([x.want])))
           && same(r.order, ['alarm-triggered', 'lock-open', 'window-open', 'waste-soon'])
-          && r.edit.card && r.edit.empty === DE['hints.empty'] && !r.after.section;
+          && r.edit.card && (r.edit.empty === DE['hints.empty'] || same(r.edit.kinds, ['heating-missing'])) && !r.after.section;
         res[`${device}-${style}`] = r;
       }
       out.homeHints = res;
       out.homeHintsOk = Object.values(res).every((r) => r.ok);
     });
 
-    // 2. A scene is "Aktiv" after it was activated (Glas: with its ring) and loses it when a member changes after the
+    // 2. A scene is "Aktiv" after it was activated (with its ring) and loses it when a member changes after the
     //    grace time; before and after, the tile names its members ("3 Geräte").
     await block('homeScene', async () => {
       const res = {};
       const label = fill('home.scenes.activateAria', { name: SCENE_NAME });
-      for (const style of ['classic', 'glas']) {
+      for (const style of ['glas']) {
         const w = await open('desktop', style, '/', { customization: { favorites: FAVORITES } });
         const page = w.page;
         const tile = () => ev(page, (l) => {
@@ -329,11 +337,9 @@ module.exports = function home(h) {
       }
       out.homeScene = res;
       const members = plural('home.scenes.members', 3);
-      out.homeSceneOk = ['classic', 'glas'].every((s) => {
-        const r = res[s];
-        return !!r.before && !r.before.active && r.before.sub === members && r.active.active && r.active.sub === DE['home.scenes.active']
-          && r.active.ring === (s === 'glas') && !r.changed.active && r.changed.sub === members;
-      });
+      const r = res.glas;
+      out.homeSceneOk = !!r.before && !r.before.active && r.before.sub === members && r.active.active
+        && r.active.sub === DE['home.scenes.active'] && r.active.ring && !r.changed.active && r.changed.sub === members;
     });
 
     // 3. Nothing lost (GLAS-PLAN stage 4): the main room's media pill only while playing, › and the card open the room,
@@ -344,7 +350,7 @@ module.exports = function home(h) {
       const res = {};
       // `at` names the step a failure stopped in
       out.homeKeep = res;
-      for (const [device, style] of [['desktop', 'classic'], ['desktop', 'glas'], ['phone', 'glas']]) {
+      for (const [device, style] of [['desktop', 'glas'], ['phone', 'glas']]) {
         const w = await open(device, style, '/', { customization: { favorites: FAVORITES, hiddenSections: [], homeSectionHeights: { security: 1 } } });
         const page = w.page;
         const r = {};
@@ -375,8 +381,8 @@ module.exports = function home(h) {
         };
         r.heroOpen = { chevron: await toRoom('.hero-room-card .hero-pill--nav'), card: await toRoom('.hero-room-card .hero-room-card__sub') };
 
-        // main room: the stepper changes the setpoint, the lights pill switches the room's lights. Klassisch then shows
-        // the next most active room (upstream; Glas keeps the room for a minute), so only Glas switches them on again.
+        // main room: the stepper changes the setpoint, the lights pill switches the room's lights off and on again (the
+        // card keeps the room for a minute).
         await ev(page, () => window.scrollTo(0, 0));
         const sp0 = (await entity(page, CLIMATE)).attributes.temperature;
         await click(page, `.hero-room-card .hero-pill__step-btn[aria-label="${DE['home.hero.raiseTempAria']}"]`);
@@ -386,20 +392,18 @@ module.exports = function home(h) {
         await click(page, '.hero-room-card .hero-pill--lights');
         await until(page, (ids) => ids.every((i) => window.__hapulseDemo.entity(i).state === 'off'), ROOM_LIGHTS);
         const lights1 = await states(ROOM_LIGHTS);
-        if (style === 'glas') {
-          await click(page, '.hero-room-card .hero-pill--lights');
-          await until(page, (ids) => ids.every((i) => window.__hapulseDemo.entity(i).state === 'on'), ROOM_LIGHTS);
-        }
-        r.heroLights = { before: lights0, off: lights1, on: style === 'glas' ? await states(ROOM_LIGHTS) : null };
+        await click(page, '.hero-room-card .hero-pill--lights');
+        await until(page, (ids) => ids.every((i) => window.__hapulseDemo.entity(i).state === 'on'), ROOM_LIGHTS);
+        r.heroLights = { before: lights0, off: lights1, on: await states(ROOM_LIGHTS) };
 
         // climate card: the room list moves the controls (the demo opens on the bedroom, whose thermostat is off),
         // the stepper changes the shown room's setpoint
         at('climate');
         await bringSection(page, 'climate');
-        const roomSel = style === 'glas' ? '.home-page [data-section="climate"] .g-pick__row' : '.home-page [data-section="climate"] .climate-card__room-row';
+        const roomSel = '.home-page [data-section="climate"] .g-pick__row';
         const rooms = () => ev(page, (sel) => [...document.querySelectorAll(sel)].map((x) => ({
-          name: (x.querySelector('.g-pick__name, .climate-card__room-name') || x).textContent.trim(),
-          on: x.getAttribute('aria-checked') === 'true' || x.classList.contains('climate-card__room-row--selected'),
+          name: (x.querySelector('.g-pick__name') || x).textContent.trim(),
+          on: x.getAttribute('aria-checked') === 'true',
         })), roomSel);
         const pickRoom = async (name) => {
           await page.locator(roomSel).filter({ hasText: name }).first().click();
@@ -415,7 +419,7 @@ module.exports = function home(h) {
         r.climateStep = [sp1, (await entity(page, CLIMATE)).attributes.temperature];
         r.climateRoom = { start: room0, living: roomLiving, bedroom: await pickRoom('Bedroom') };
 
-        // blinds: open, stop, close (the labels differ between the classic card, the Glas phone and the Glas rows)
+        // blinds: open, stop, close (the labels differ between the phone and the rows)
         at('blinds');
         await bringSection(page, 'blinds');
         r.blinds = [];
@@ -448,16 +452,14 @@ module.exports = function home(h) {
         await bringSection(page, 'rooms');
         const status = () => ev(page, () => {
           const glas = [...document.querySelectorAll('.home-page .g-room')].find((x) => (x.querySelector('.g-room__name') || {}).textContent === 'Bedroom');
-          if (glas) return { status: glas.hasAttribute('data-status'), tone: glas.getAttribute('data-tone') };
-          const tile = [...document.querySelectorAll('.home-page .rooms-quick-tile')].find((x) => (x.querySelector('.rooms-quick-tile__name') || {}).textContent === 'Bedroom');
-          return tile ? { status: tile.classList.contains('rooms-quick-tile--status'), tone: null } : null;
+          return glas ? { status: glas.hasAttribute('data-status'), tone: glas.getAttribute('data-tone') } : null;
         });
         const st0 = await status();
         await patch(page, WINDOW, { state: 'on' });
-        await until(page, () => !!document.querySelector('.home-page .g-room[data-status], .home-page .rooms-quick-tile--status'));
+        await until(page, () => !!document.querySelector('.home-page .g-room[data-status]'));
         const st1 = await status();
         await patch(page, WINDOW, { state: 'off' });
-        await until(page, () => !document.querySelector('.home-page .g-room[data-status], .home-page .rooms-quick-tile--status'));
+        await until(page, () => !document.querySelector('.home-page .g-room[data-status]'));
         r.roomStatus = [st0, st1, await status()];
 
         // the question before unlocking: cancel keeps it locked, confirm unlocks; locking needs no question
@@ -522,14 +524,14 @@ module.exports = function home(h) {
           && r.heroOpen.chevron === '/room/living_room' && r.heroOpen.card === '/room/living_room'
           && same(r.devicesEmpty, [DE['home.devices.emptyHintNoFavorites'], DE['home.devices.emptyHintAllOff']])
           && same(r.heroLights.before, ['on', 'on', 'off']) && r.heroLights.off.every((s) => s === 'off')
-          && (style === 'classic' || r.heroLights.on.every((s) => s === 'on'))
+          && r.heroLights.on.every((s) => s === 'on')
           && r.heroStep[1] > r.heroStep[0] && r.climateStep[1] > r.climateStep[0]
-          && Object.values(r.climateRoom).every((list) => list.length === 2 && list.filter((x) => x.on).length === 1)
+          && Object.values(r.climateRoom).every((list) => list.length === 3 && list.filter((x) => x.on).length === 1)
           && r.climateRoom.living.find((x) => x.on).name === 'Living Room' && r.climateRoom.bedroom.find((x) => x.on).name === 'Bedroom'
           && same(r.blinds, ['open', 'stopped', 'closed'])
           && r.security.rows.length === 7 && r.security.rows.every(([l, v]) => l && v) && r.security.capped
           && /auto|scroll/.test(r.security.overflow) && r.security.inner > 20 && r.security.scrolled > 0
-          && r.roomStatus[0] && !r.roomStatus[0].status && r.roomStatus[1].status && (style === 'classic' || r.roomStatus[1].tone === 'warn')
+          && r.roomStatus[0] && !r.roomStatus[0].status && r.roomStatus[1].status && r.roomStatus[1].tone === 'warn'
           && !r.roomStatus[2].status
           && r.unlock.asked.state === 'locked' && r.unlock.cancelled === 'locked' && r.unlock.confirmed === 'unlocked'
           && r.unlock.locked === 'locked' && !r.unlock.question
@@ -606,10 +608,9 @@ module.exports = function home(h) {
       out.homeEnergyOk = Object.values(res).every((r) => r.ok);
     });
 
-    // 5. Glas, edit mode from 900 px: S/M/L write the classic span and height plus `tallSections`; "⋯" sets columns and
+    // 5. Glas, edit mode from 900 px: S/M/L write the span and height plus `tallSections`; "⋯" sets columns and
     //    a height cap (a cap ends L); ‹ › move a card and keep the focus; Space on the eye hides without a keyboard drag,
-    //    the phone button hides on phones; a press on the bar never drags, one on the card does. After a style switch
-    //    Klassisch shows the same order and spans.
+    //    the phone button hides on phones; a press on the bar never drags, one on the card does.
     await block('homeEdit', async () => {
       const res = {};
       const w = await open('desktop', 'glas');
@@ -730,28 +731,6 @@ module.exports = function home(h) {
       await drag(from, to);
       res.cardDrag = await order();
 
-      // the same order and spans after a switch to Klassisch (L reads as M there)
-      await page.click(`${bar('scenes')} [role="radio"]:has-text("L")`);
-      await settle();
-      await page.click(`${bar('energy')} [role="radio"]:has-text("S")`);
-      await settle();
-      await editMode(page);
-      const spans = () => ev(page, () => [...document.querySelectorAll('.home-page .overview-grid [data-section]')].map((c) => {
-        const m = c.className.match(/span-(\d)/);
-        return `${c.dataset.section}:${m ? m[1] : '?'}`;
-      }).join(','));
-      res.glas = await spans();
-      await ev(page, () => {
-        const s = JSON.parse(localStorage.getItem('hapulse:settings'));
-        s.state.customization.uiStyle = 'classic';
-        localStorage.setItem('hapulse:settings', JSON.stringify(s));
-      });
-      await page.reload({ waitUntil: 'load' });
-      await page.waitForFunction(() => document.querySelector('#root > *'));
-      await settle(900);
-      res.classic = await spans();
-      res.classicStyle = await ev(page, () => document.documentElement.getAttribute('data-style'));
-      res.classicTall = await ev(page, () => document.querySelectorAll('.g-tall').length);
       await w.close();
 
       out.homeEdit = res;
@@ -763,8 +742,7 @@ module.exports = function home(h) {
         && res.moveSpace.order[3] === second && res.moveSpace.focus === `1|${second}` && same(res.moveBack, o1)
         && res.eye.hidden.includes(second) && same(res.eye.order, o1) && !/picked up/i.test(res.eye.live) && !res.eyeBack.includes(second)
         && res.phone.hidden.includes(second) && res.phone.pressed === 'true' && !res.phoneBack.includes(second)
-        && same(res.barDrag, o1) && !same(res.cardDrag, o1)
-        && res.glas === res.classic && res.classicStyle !== 'glas' && res.classicTall === 0;
+        && same(res.barDrag, o1) && !same(res.cardDrag, o1);
     });
 
     // 6. Glas: the light's capsule with the keyboard — the level moves at once, Home Assistant gets it when the key is
@@ -858,7 +836,7 @@ module.exports = function home(h) {
 
     // 8. Glas: the context menu on scene tiles and devices — a right click (desktop) or a long press (phone) opens it,
     //    Esc closes it and gives the focus back; "Aktivieren", "Ausschalten" (the device stays in the card), the
-    //    context-menu key, "Raum öffnen"; no menu in edit mode; Klassisch has none.
+    //    context-menu key, "Raum öffnen"; no menu in edit mode.
     await block('homeMenu', async () => {
       const res = {};
       const menu = (page) => ev(page, () => {
@@ -882,18 +860,6 @@ module.exports = function home(h) {
       };
       const devices = (page) => ev(page, () => [...document.querySelectorAll('.home-page .g-device')].map((d) => ({
         name: d.querySelector('.g-device__name').textContent, on: d.hasAttribute('data-on') })));
-
-      // Klassisch
-      {
-        const w = await open('desktop', 'classic', '/', { customization: { favorites: FAVORITES } });
-        const page = w.page;
-        const tile = page.locator('.scene-tile').first();
-        await tile.scrollIntoViewIfNeeded();
-        await tile.click({ button: 'right' });
-        await sleep(400);
-        res.classic = { menu: await menu(page), lifted: await ev(page, () => !!document.querySelector('[data-g-lifted]')) };
-        await w.close();
-      }
 
       // desktop
       {
@@ -990,8 +956,7 @@ module.exports = function home(h) {
       const d = res.desktop;
       const p = res.phone;
       const FAV = [DE['glas.context.favoriteAdd'], DE['glas.context.favoriteRemove']];
-      out.homeMenuOk = res.classic.menu === null && !res.classic.lifted
-        && !!d.scene.items && d.scene.items[0] === DE['glas.context.activate'] && d.scene.items.includes(DE['glas.context.details'])
+      out.homeMenuOk = !!d.scene.items && d.scene.items[0] === DE['glas.context.activate'] && d.scene.items.includes(DE['glas.context.details'])
         && d.scene.items.some((x) => FAV.includes(x)) && d.scene.items.includes(DE['glas.context.room']) && d.scene.lifted
         && !d.sceneEsc.menu && d.sceneEsc.focus && d.activated
         && !!d.device && d.device[0] === DE['glas.context.details'] && d.device.includes(DE['glas.context.turnOff']) && d.device.includes(DE['glas.context.room'])
@@ -1037,33 +1002,30 @@ module.exports = function home(h) {
       out.homeKeptOffOk = Object.values(res).every((r) => r.ok);
     });
 
-    // 10. A room picture from Home Assistant: Klassisch shows it on the main room card, Glas keeps the card plain (E8).
+    // 10. A room picture from Home Assistant: the main room card stays plain (E8).
     await block('homePicture', async () => {
-      const res = {};
-      for (const style of ['classic', 'glas']) {
-        const w = await open('desktop', style);
-        const page = w.page;
-        await ev(page, ([ids, pic]) => ids.forEach((id) => window.__hapulseDemo.patchArea(id, { picture: pic })), [AREAS, PICTURE]);
-        await until(page, () => !!document.querySelector('.hero-room-card--photo'), null, style === 'classic' ? 4000 : 1200);
-        res[style] = await ev(page, () => {
-          const c = document.querySelector('.hero-room-card');
-          return { photo: c.classList.contains('hero-room-card--photo'), var: c.style.getPropertyValue('--hero-photo') !== '' };
-        });
-        await w.close();
-      }
+      const w = await open('desktop', 'glas');
+      const page = w.page;
+      await ev(page, ([ids, pic]) => ids.forEach((id) => window.__hapulseDemo.patchArea(id, { picture: pic })), [AREAS, PICTURE]);
+      await until(page, () => !!document.querySelector('.hero-room-card--photo'), null, 1200);
+      const res = await ev(page, () => {
+        const c = document.querySelector('.hero-room-card');
+        return { photo: c.classList.contains('hero-room-card--photo'), var: c.style.getPropertyValue('--hero-photo') !== '' };
+      });
+      await w.close();
       out.homePicture = res;
-      out.homePictureOk = res.classic.photo && res.classic.var && !res.glas.photo && !res.glas.var;
+      out.homePictureOk = !res.photo && !res.var;
     });
 
     // 11. Glas from 900 px (F81): every card keeps its own height (masonry). Checked on the page: the card fills its cell
     //     (no stretch), cards never overlap, the gap between two cards of one column is the grid's gap (26 px, plus at
     //     most one 4-px row of rounding; above a wider card a column may end earlier), and no card lies above a card that comes before it (with energy as a full row
-    //     in the middle). Empty scenes and devices are hidden and come back in edit mode (classic grid again), and after
-    //     edit mode the masonry is back. Klassisch: no masonry, empty cards shown; the phone: no masonry, empties hidden.
+    //     in the middle). Empty scenes and devices are hidden and come back in edit mode (plain grid again), and after
+    //     edit mode the masonry is back. The phone: no masonry, empties hidden.
     await block('homeMasonry', async () => {
       const res = {};
       const cases = [
-        ['desktop', 'glas', {}], ['desktop', 'glas', { energy: 4 }], ['desktop', 'classic', {}], ['phone', 'glas', {}],
+        ['desktop', 'glas', {}], ['desktop', 'glas', { energy: 4 }], ['phone', 'glas', {}],
       ];
       for (const [device, style, spans] of cases) {
         const w = await open(device, style, '/', { customization: { favorites: [], homeSectionSpans: { hints: 4, hero: 2, rooms: 4, ...spans } } });
@@ -1157,12 +1119,12 @@ module.exports = function home(h) {
         }
         await w.close();
         const hidden = (v) => !v.ids.includes('scenes') && !v.ids.includes('devices');
-        const masonry = style === 'glas' && device === 'desktop';
+        const masonry = device === 'desktop';
         const laid = (v) => v.overlap === 0 && v.masonry === masonry && (masonry ? v.spans === v.n : v.spans === 0)
           && (!masonry || (v.above === 0 && v.gaps.some((x) => x.same) && v.gaps.every((x) => x.g >= 26 && (!x.same || x.g < 31))
             && v.fill.every((f) => Math.abs(f) <= 1)));
         r.ok = laid(r.view) && laid(r.after)
-          && (style === 'glas' ? hidden(r.view) && hidden(r.after) : !hidden(r.view))
+          && hidden(r.view) && hidden(r.after)
           && r.edit.overlap === 0 && r.edit.ids.includes('scenes') && r.edit.ids.includes('devices') && !r.edit.masonry
           && r.edit.spans === 0 && (device !== 'desktop' || (r.roLoop === 0 && laid(r.resized) && (!masonry || (r.grow.frames > 20 && r.grow.bad === 0))));
         res[`${device}-${style}${spans.energy ? '-energy4' : ''}`] = r;
