@@ -1,0 +1,92 @@
+import SwiftUI
+import HAPulseKit
+import HAPulseUI
+
+/// The overview's "Security" (web `SecurityCard` in Glas, phone): a row per kind of device the home has, calm rows grey,
+/// only a deviation in colour; "All sensors normal" below while nothing deviates. The web's rows open nothing and the
+/// card links to the security page; that page is not in the app yet, so a row opens the window of its chip.
+struct SecurityCard: View {
+    let card: SecurityOverview.Card
+    @Environment(AppModel.self) private var model
+    @Environment(WindowNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    @MainActor static func card(_ session: HomeSession, _ l: Localizer) -> SecurityOverview.Card? {
+        let visible = session.visibleEntities
+        return SecurityOverview.card(visible.keys.sorted().compactMap { visible[$0] }, l, session.stateTranslations) {
+            session.settings.ownName($0.entityId) ?? $0.friendlyName
+        }
+    }
+
+    static func window(_ kind: SecurityOverview.Kind) -> SummaryChips.Chip? {
+        switch kind {
+        case .locks: .locks
+        case .garage: .garage
+        case .windows, .doors: .doors
+        case .alarm, .motion, .cameras: nil
+        }
+    }
+
+    var body: some View {
+        let l = model.localizer
+        VStack(alignment: .leading, spacing: 6) {
+            HPCardHead(l.t("home.security.title"), icon: "lucide.shield")
+            HPListGroup(separatorInset: 56) {
+                ForEach(card.rows) { row in
+                    if let chip = Self.window(row.kind) {
+                        Button { nav.chipWindow = chip } label: { line(row, opens: true) }
+                            .buttonStyle(.plain)
+                            .hpPointer(.row)
+                            .accessibilityIdentifier("hp.security.\(row.kind.rawValue)")
+                    } else {
+                        line(row, opens: false)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("hp.security.\(row.kind.rawValue)")
+                    }
+                }
+            }
+            if card.allNormal {
+                Text(l.t("home.security.allNormal")).hpText(.footnote).foregroundStyle(.glas(.label2))
+                    .padding(.horizontal, 16)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.security")
+    }
+
+    private func line(_ row: SecurityOverview.Row, opens: Bool) -> some View {
+        let ink: GlasColor? = switch row.tone {
+        case .alarm: .redInk
+        case .warn: .warnInk
+        case .info: .blueInk
+        case nil: nil
+        }
+        // with the accessibility text sizes the value stands under the label
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+        return HStack(spacing: 0) {
+            HPIcon(row.icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(ink ?? .label2))
+                .frame(width: 24, alignment: .leading)
+                .padding(.trailing, 16)
+                .accessibilityHidden(true)
+            layout {
+                Text(verbatim: row.label).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(1)
+                    .minimumScaleFactor(0.8) // a narrow column on the iPad: the name whole, a little smaller
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: row.value).hpText(.body, weight: row.tone == .alarm || row.tone == .warn ? .semibold : nil)
+                    .monospacedDigit()
+                    .foregroundStyle(.glas(ink ?? .label2)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    .layoutPriority(1)
+                    .hpCounting(row.value)
+            }
+            if opens {
+                HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.25).foregroundStyle(.glas(.label3))
+                    .padding(.leading, 8)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+}

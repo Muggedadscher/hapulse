@@ -14,8 +14,8 @@ extension HomeSession {
 /// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
 /// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
 /// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
-/// or danger also the weight. The lights and doors chips open their window; the other windows (people, alarm,
-/// media, pool, garage, locks) come with a later stage, until then those chips do nothing on a tap.
+/// or danger also the weight. People, lights, doors, garage and locks open their window; the alarm, media and pool windows
+/// come with a later stage, until then those chips do nothing on a tap.
 struct SummaryChipsRow: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -132,37 +132,52 @@ private struct HintMenu: ViewModifier {
 
 struct HintsCard: View {
     let hints: [Hints.Hint]
+    /// Opens a bin's window; the page keeps it, so it outlives the card.
+    let onOpenBin: (OpenBin) -> Void
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         let l = model.localizer
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("hints.title"), icon: "lucide.bell")
-            HPListGroup(separatorInset: 60) {
-                ForEach(hints) { h in
-                    let words = self.text(h, l)
-                    Button {
-                        act(h)
-                    } label: {
-                        HPListRow(words.title, subtitle: words.sub.isEmpty ? nil : words.sub, icon: Self.icon(h.kind),
-                                  tone: Self.tone(h.severity), minHeight: 60) {
-                            HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))
-                        }
+            if sizeClass == .compact || typeSize.isAccessibilitySize {
+                HPListGroup(separatorInset: 60) { ForEach(hints) { row($0, l) } }
+            } else {
+                // the iPad (web from 900 px: a row of capsules): side by side, each on a surface of its own
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 290), spacing: 10)], spacing: 10) {
+                    ForEach(hints) { h in
+                        row(h, l)
+                            .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
-                    .buttonStyle(.plain)
-                    .hpPointer(.row)
-                    .hpMenuRow()
-                    .hpZoomSource("hint.\(h.id)")
-                    .modifier(HintMenu(hint: h))
-                    .accessibilityIdentifier("hp.hint.\(h.kind.rawValue)")
                 }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.hints")
+    }
+
+    private func row(_ h: Hints.Hint, _ l: Localizer) -> some View {
+        let words = text(h, l)
+        return Button {
+            act(h)
+        } label: {
+            HPListRow(words.title, subtitle: words.sub.isEmpty ? nil : words.sub, icon: Self.icon(h.kind),
+                      tone: Self.tone(h.severity), minHeight: 60) {
+                HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .hpPointer(.row)
+        .hpMenuRow()
+        .hpZoomSource("hint.\(h.id)")
+        .modifier(HintMenu(hint: h))
+        .accessibilityIdentifier("hp.hint.\(h.kind.rawValue)")
     }
 
     static func icon(_ kind: Hints.Kind) -> String {
@@ -224,10 +239,9 @@ struct HintsCard: View {
             return (l.t("hints.alarm", ["state": .text(state)]), name(id))
         case .leak: return (l.t("hints.leak"), places)
         case .smoke: return (l.t("hints.smoke"), places)
-        // "Tap to close/lock" comes with the garage and locks windows; until then a tap opens the detail
-        case .garageOpen: return (count("hints.garageOpen"), names)
+        case .garageOpen: return (count("hints.garageOpen"), l.t("hints.tapToClose"))
         case .garageFault: return (count("hints.garageFault"), names)
-        case .lockOpen: return (count("hints.lockOpen"), names)
+        case .lockOpen: return (count("hints.lockOpen"), l.t("hints.tapToLock"))
         case .lockFault: return (count("hints.lockFault"), names)
         case .windowOpen: return (count("hints.windowOpen"), places)
         case .doorOpen: return (count("hints.doorOpen"), places)
@@ -240,16 +254,20 @@ struct HintsCard: View {
         }
     }
 
-    /// What a hint opens. The chip windows (garage, locks, doors, alarm) and the bin window come with their stage;
-    /// until then the first entity's detail stands in.
+    /// What a hint opens, as in the web: the garage, locks or doors window, the bin, the room without a heating plan;
+    /// a sensor's detail. The alarm window comes with the security page, until then the panel's detail stands in.
     private func act(_ h: Hints.Hint) {
         switch h.kind {
+        case .garageOpen, .garageFault: nav.chipWindow = .garage
+        case .lockOpen, .lockFault: nav.chipWindow = .locks
+        case .windowOpen, .doorOpen: nav.chipWindow = .doors
+        case .wasteSoon:
+            if let bin = h.bin { onOpenBin(OpenBin(bin: bin, source: "hint.\(h.id)")) }
         case .cameraNotRecording:
             nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
         case .heatingMissing:
-            guard let room = h.room else { return }
-            nav.openRoom(room.areaId)
-        default:
+            if let room = h.room { nav.openRoom(room.areaId) }
+        case .leak, .smoke, .alarmTriggered, .alarmPending:
             if let id = h.entityIds.first { nav.showDetail(id, from: "hint.\(h.id)") }
         }
     }

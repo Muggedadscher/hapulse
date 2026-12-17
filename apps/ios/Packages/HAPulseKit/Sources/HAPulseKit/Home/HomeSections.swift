@@ -89,3 +89,58 @@ public enum RoomTile {
                 .locale(Locale(identifier: locale)))
     }
 }
+
+/// The overview's cards in columns on a wide page (web: `.overview-grid` with `useGlasMasonry`): every card keeps its
+/// own height and the next one closes up below; a card never moves above one that comes before it.
+public enum HomeGrid {
+    public static let gap = 20.0
+    static let maxColumns = 4
+    /// Narrower, the energy figures and the security rows no longer fit on their line.
+    static let minColumnWidth = 290.0
+
+    /// How many columns fit into `width`.
+    public static func columns(_ width: Double) -> Int {
+        guard width.isFinite else { return 1 }
+        return min(maxColumns, max(1, Int((width + gap) / (minColumnWidth + gap))))
+    }
+
+    /// Columns a section takes (the web's `homeSectionSpans`, set in its edit mode). Hints, scenes and favourites are
+    /// full rows unless the user sized them; hints and rooms always are.
+    public static func span(_ id: String, stored: JSONValue?) -> Int {
+        if id == "hints" || id == "rooms" { return maxColumns }
+        if let own = stored?[id]?.number, own.isFinite { return min(maxColumns, max(1, Int(own))) }
+        return id == "scenes" || id == "devices" ? maxColumns : 1
+    }
+
+    public struct Slot: Equatable, Sendable {
+        public var column: Int
+        public var span: Int
+        public var y: Double
+    }
+
+    /// Where the cards go: each into the highest free place, from the left, not above the card before it.
+    public static func place(_ cards: [(span: Int, height: Double)], columns: Int) -> (slots: [Slot], height: Double) {
+        var bottoms = Array(repeating: 0.0, count: max(1, columns))
+        var slots: [Slot] = []
+        var last = 0.0
+        for card in cards {
+            let span = min(max(1, card.span), bottoms.count)
+            var best = (column: 0, y: Double.infinity)
+            for column in 0...(bottoms.count - span) {
+                let y = max(last, bottoms[column..<(column + span)].max() ?? 0)
+                if y < best.y { best = (column, y) }
+            }
+            slots.append(Slot(column: best.column, span: span, y: best.y))
+            for c in best.column..<(best.column + span) { bottoms[c] = best.y + card.height + gap }
+            last = best.y
+        }
+        return (slots, max(0, (bottoms.max() ?? 0) - gap))
+    }
+
+    /// The sections in rows: the rooms alone (a long, lazy list), everything between them as one block of cards.
+    public static func blocks(_ ids: [String]) -> [[String]] {
+        ids.reduce(into: [[String]]()) { out, id in
+            if id == "rooms" || out.isEmpty || out.last == ["rooms"] { out.append([id]) } else { out[out.count - 1].append(id) }
+        }
+    }
+}
