@@ -252,7 +252,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(any["hp.scenes"].exists, "an empty scenes section is shown")
         // the tile under "Badezimmer" says the whole name and the room to VoiceOver, its text is only "Spiegellicht"
         let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
-        XCTAssertTrue(tile.waitForExistence(timeout: 10), "tile missing under its room")
+        reveal(tile, app)
         tile.press(forDuration: 1.2)
         let add = app.buttons["Zu Favoriten"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 10), "context menu has no favourite action")
@@ -261,6 +261,7 @@ final class ScreenshotTests: XCTestCase {
         if !waitFor(timeout: 3, { !add.exists }) { add.tap() }
         let favorites = any["hp.favorites"]
         XCTAssertTrue(favorites.waitForExistence(timeout: 10), "favourites section did not appear")
+        scrollUp(to: favorites, app) // it stands above the cards, the rooms below them
         XCTAssertTrue(favorites.staticTexts["Badezimmer Spiegellicht"].waitForExistence(timeout: 5)
                       || favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch.exists, "favourite tile missing")
         sleep(1)
@@ -299,7 +300,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { !close.exists }, "the window stayed")
         let hint = app.buttons["hp.hint.garage-open"].firstMatch
         XCTAssertTrue(hint.waitForExistence(timeout: 10), "no notice about the open garage")
-        for _ in 0..<3 where !hint.isHittable { app.swipeDown() }
+        scrollUp(to: hint, app)
         sleep(1)
         try save(app, "overview-hint-de-light")
         hint.tap()
@@ -380,12 +381,15 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         let chip = app.buttons["6 an"].firstMatch
         XCTAssertTrue(chip.waitForExistence(timeout: 5), "lights chip missing")
-        app.buttons["hp.roomhead.bedroom"].firstMatch.press(forDuration: 1.2)
+        let bedroom = app.buttons["hp.roomhead.bedroom"].firstMatch
+        reveal(bedroom, app)
+        bedroom.press(forDuration: 1.2)
         let roomOff = app.buttons["Licht ausschalten"].firstMatch
         XCTAssertTrue(roomOff.waitForExistence(timeout: 5), "the room's menu does not turn its lights off")
         try save(app, "menu-room-de-light")
         roomOff.tap()
         XCTAssertTrue(app.buttons["5 an"].firstMatch.waitForExistence(timeout: 10), "the room's light stayed on")
+        scrollUp(to: app.buttons["5 an"].firstMatch, app)
         app.buttons["5 an"].firstMatch.press(forDuration: 1.2)
         let allOff = app.buttons["Alle ausschalten"].firstMatch
         XCTAssertTrue(allOff.waitForExistence(timeout: 5), "the lights chip has no menu")
@@ -556,6 +560,12 @@ final class ScreenshotTests: XCTestCase {
         (control.exists ? control : toggle).tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Gerade eben'")).firstMatch.waitForExistence(timeout: 10), "the change is not in the history")
         try save(app, "history-light-de-light")
+    }
+
+    /// Back up the page until `element` can be tapped below the title.
+    @MainActor
+    private func scrollUp(to element: XCUIElement, _ app: XCUIApplication) {
+        for _ in 0..<6 where !(element.isHittable && element.frame.minY > 100) { app.swipeDown(velocity: .slow) }
     }
 
     /// Scrolls up until `element` can be tapped above the tab bar.
