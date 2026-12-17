@@ -1,6 +1,6 @@
 /**
  * [fork] Glas sheets (stage 3) — the runtime of one window (plan docs/glas/PLAN-ETAPPE-3.md §3.1–3.6, §4.3, K47–K55,
- * K60, K65, K66, K69, K70). `Modal` calls it. In Klassisch it returns `on: false` and touches nothing.
+ * K60, K65, K66, K69, K70). `Modal` calls it.
  *
  * In Glas, once per opening and in the layout phase (before the first frame): register the window in the stack,
  * decide the presentation (a page when rendered inside another open window, a sheet below 900 px, a dialog from 900,
@@ -12,7 +12,6 @@
  */
 
 import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { useIsGlas } from '../../../app/glas/useUiStyle';
 import { SheetContext, type SheetParent } from './SheetContext';
 import {
   addWindow,
@@ -90,17 +89,12 @@ export interface GrabberControl {
 }
 
 export interface GlasSheet {
-  on: boolean;
-  /** `on` for effects that must stay silent in Glas without re-running (Modal's focus effect). */
-  onRef: { readonly current: boolean };
-  /** The element the window opened from, taken in either style (stable; Modal: focus back after a style switch). */
-  openedFrom: { readonly current: HTMLElement | null };
   /** Rendered inside another open Glas window: a page with a round back button, no grabber (K48). */
   page: boolean;
-  /** For the window's content (`SheetContext`); null in Klassisch. */
-  context: SheetParent | null;
-  /** On `.modal-backdrop`; stable per window, undefined in Klassisch (K47). */
-  backdropRef: ((el: HTMLDivElement | null) => (() => void) | undefined) | undefined;
+  /** For the window's content (`SheetContext`). */
+  context: SheetParent;
+  /** On `.modal-backdrop`; stable per window (K47). */
+  backdropRef: (el: HTMLDivElement | null) => (() => void) | undefined;
   grabber: GrabberControl;
 }
 
@@ -159,7 +153,6 @@ const PAGE_SHADOW_REACH = 40;
 const DRAG_START = '.g-sheet-grabber, .g-sheet-header';
 const DRAG_NOT = 'a, input, select, textarea, label, button:not(.g-sheet-grabber), [role="button"]';
 
-const glasNow = () => document.documentElement.dataset.style === 'glas';
 const noop = () => {};
 
 /** Content height the panel would like: its in-flow parts, the body at its full scroll height. */
@@ -208,12 +201,9 @@ function geometry(panel: HTMLElement): Keyframe {
 }
 
 export function useGlasSheet(o: SheetOptions): GlasSheet {
-  const glas = useIsGlas();
   const parent = useContext(SheetContext);
   const optsRef = useRef(o);
   optsRef.current = o;
-  const onRef = useRef(glas);
-  onRef.current = glas;
   const [st] = useState<Runtime>(() => ({
     id: newWindowId(),
     backdrop: null,
@@ -247,8 +237,6 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
     const active = document.activeElement;
     st.trigger = peekOrigin()?.el ?? (active instanceof HTMLElement && active !== document.body ? active : null);
   }
-  const openedFrom = useMemo(() => ({ get current() { return st.trigger; } }), [st]);
-
   const backdropRef = useCallback((el: HTMLDivElement | null) => {
     st.backdrop = el;
     if (!el) return undefined;
@@ -292,7 +280,7 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
   useLayoutEffect(() => {
     const backdrop = st.backdrop;
     const panel = optsRef.current.panelRef.current;
-    if (!glas || !o.open || !backdrop || !panel) return;
+    if (!o.open || !backdrop || !panel) return;
     const scrim = backdrop.querySelector<HTMLElement>(':scope > .g-sheet-scrim');
     const fresh = !st.wasOpen;
 
@@ -849,17 +837,8 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
       const trigger = st.trigger;
       const returnFocus = optsRef.current.returnFocus;
       queueMicrotask(() => {
+        // The window stays (StrictMode, Suspense): nothing to give back.
         if (panel.isConnected) {
-          // The window stays (StrictMode, Suspense) — or it is Klassisch now: leave it as Klassisch draws it.
-          if (!glasNow()) {
-            backdrop.removeAttribute('data-g-pres');
-            backdrop.style.removeProperty('--g-kb');
-            panel.setAttribute('aria-modal', 'true');
-            for (const attr of ['data-g-sheet', 'data-g-mat', PUSHED]) panel.removeAttribute(attr);
-            for (const prop of ['left', 'top', 'width', 'height', 'max-height', 'transform', 'border-radius']) {
-              panel.style.removeProperty(prop);
-            }
-          }
           return;
         }
         // The window left: the focus goes back to its trigger unless it already went somewhere (K55) — but not behind a
@@ -878,16 +857,16 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
         // content back, moving when the page slides out on its own.
         queueMicrotask(() =>
           queueMicrotask(() => {
-            if (panel.isConnected && glasNow()) return;
-            const animate = !panel.isConnected && glasNow() && !reducedMotion() && parentPanel.isConnected;
+            if (panel.isConnected) return;
+            const animate = !reducedMotion() && parentPanel.isConnected;
             setPushed(parentPanel, false, animate);
           }),
         );
       }
     };
-    // `o.open` and `glas` decide an opening; everything else is read through refs (K48: once per opening).
+    // `o.open` decides an opening; everything else is read through refs (K48: once per opening).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [glas, o.open]);
+  }, [o.open]);
 
   // ---- asked for again while open (K60): the trigger for the focus, and up from under another window ----
   const requestRef = useRef(o.requestKey);
@@ -895,9 +874,9 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
     const prev = requestRef.current;
     requestRef.current = o.requestKey;
     // `wasOpen` still holds the last commit: false while this commit opens the window
-    if (!glas || !o.open || !st.registered || !st.wasOpen || prev === o.requestKey) return;
+    if (!o.open || !st.registered || !st.wasOpen || prev === o.requestKey) return;
     st.request();
-  }, [glas, o.open, o.requestKey, st]);
+  }, [o.open, o.requestKey, st]);
 
   // ---- content swap (K70): a new key while open; the window stays ----
   const keyRef = useRef(o.contentKey);
@@ -906,7 +885,7 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
     keyRef.current = o.contentKey;
     const panel = optsRef.current.panelRef.current;
     // not in the commit that opens the window (its entry fades the content in) or raises it (its morph does)
-    if (!glas || !o.open || !st.registered || !st.wasOpen || st.raised || prev === o.contentKey || !panel) return;
+    if (!o.open || !st.registered || !st.wasOpen || st.raised || prev === o.contentKey || !panel) return;
     const reduce = reducedMotion();
     for (const part of parts(panel)) {
       play(
@@ -915,7 +894,7 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
         { duration: reduce ? REDUCED_MS : 300, easing: reduce ? 'ease' : spring('smooth') },
       );
     }
-  }, [glas, o.open, o.contentKey, st]);
+  }, [o.open, o.contentKey, st]);
 
   // Last: remembers whether the window was open in this commit, for the next run of the effects above.
   useLayoutEffect(() => {
@@ -924,12 +903,9 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
   });
 
   return {
-    on: glas,
-    onRef,
-    openedFrom,
-    page: glas && parent !== null,
-    context: glas ? context : null,
-    backdropRef: glas ? backdropRef : undefined,
+    page: parent !== null,
+    context,
+    backdropRef,
     grabber,
   };
 }

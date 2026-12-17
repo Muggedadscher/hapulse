@@ -189,7 +189,7 @@ export function spawnGhost(backdrop: HTMLElement, src: GhostSource): void {
     ghosts.push(ghost);
     queueMicrotask(() => decide(ghost, backdrop));
   } catch {
-    // no ghost; the window just closes as in Klassisch
+    // no ghost; the window just closes without the animation
   }
 }
 

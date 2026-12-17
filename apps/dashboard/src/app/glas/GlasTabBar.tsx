@@ -13,7 +13,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { useLocation } from 'react-router';
 import { ChevronUp } from 'lucide-react';
-import { useIsGlas } from './useUiStyle';
 import { useShellStore } from './shellStore';
 import { useLens } from './useLens';
 import { pathIn, tabMinGeometry } from './glasScroll';
@@ -29,7 +28,7 @@ export interface GlasTabBarProps {
 const MIN_VARS = ['--g-tab-sx', '--g-tab-sy', '--g-tab-rx', '--g-tab-dx'] as const;
 
 export function GlasTabBar(props: GlasTabBarProps) {
-  return useIsGlas() ? <GlasTabBarOn {...props} /> : null;
+  return <GlasTabBarOn {...props} />;
 }
 
 function GlasTabBarOn({ morePaths, moreOpen, moreRef }: GlasTabBarProps) {

@@ -26,7 +26,6 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import { allDone, play, reducedMotion, spring } from './sheet/sheetMotion';
 import { swipeAxis, swipeReveal, swipeRest, swipeSpec, type SwipeSpec } from './swipeMath';
 
@@ -83,7 +82,6 @@ function setRef<T>(ref: React.Ref<T> | undefined, value: T | null): void {
 }
 
 export function SwipeRow({ children, label, tone, width, onAction, disabled = false }: SwipeRowProps) {
-  const glas = useIsGlas();
   const rowRef = useRef<HTMLElement | null>(null);
   const actRef = useRef<HTMLDivElement | null>(null);
   /** How far the row has moved to the left now, and where it rests (0 = closed). */
@@ -194,24 +192,6 @@ export function SwipeRow({ children, label, tone, width, onAction, disabled = fa
     if (disabled && !drag.current && (rest.current > 0 || reveal.current > 0)) settle(0);
   }, [disabled, settle]);
 
-  // Glas → Klassisch: nothing stays behind, before the first Klassisch paint (the row is the same element in both).
-  useLayoutEffect(() => {
-    if (glas) return;
-    stopAnims();
-    drag.current = null;
-    reveal.current = 0;
-    rest.current = 0;
-    unlisten.current?.();
-    unlisten.current = null;
-    if (openRow === me.current) openRow = null;
-    const row = rowRef.current;
-    if (row?.hasAttribute('data-g-swipe-state')) {
-      row.style.removeProperty('transform');
-      row.removeAttribute('data-g-swipe-state');
-    }
-    setShown(false);
-  }, [glas, stopAnims]);
-
   useEffect(
     () => () => {
       for (const a of anims.current) a?.cancel();
@@ -244,10 +224,10 @@ export function SwipeRow({ children, label, tone, width, onAction, disabled = fa
     onActionRef.current();
   };
 
-  // keyed, so that the action coming and going (and a switch of the style) never mounts the row's own children anew
+  // keyed, so that the action coming and going never mounts the row's own children anew
   const kids = [
     ...Children.toArray(own.children),
-    glas && shown ? (
+    shown ? (
       <div
         key="g-swipe-act"
         ref={actRef}
@@ -259,8 +239,6 @@ export function SwipeRow({ children, label, tone, width, onAction, disabled = fa
       </div>
     ) : null,
   ];
-
-  if (!glas) return cloneElement(children, { ref: setRow } as Partial<RowProps>, ...kids);
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
     own.onPointerDown?.(e);

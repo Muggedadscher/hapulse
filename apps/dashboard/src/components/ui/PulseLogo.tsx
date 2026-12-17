@@ -1,6 +1,5 @@
 import React from 'react';
 import { Home, Sparkles, Zap, Star, Heart, Flame, Leaf, type LucideIcon } from 'lucide-react';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas wordmark (docs/glas/PLAN-ETAPPE-2.md K34)
 
 /** Alternate icons a user can pick for the sidebar logo, keyed by id.
  *  'pulse' is the default heartbeat glyph and is drawn separately below
@@ -38,7 +37,6 @@ interface PulseLogoProps {
  */
 export function PulseLogo({ size = 36, wordmark = false, name = 'HAPulse', icon = 'pulse', hideIcon = false }: PulseLogoProps) {
   const Alternate = APP_ICON_ALTERNATES[icon];
-  const glas = useIsGlas(); // [fork]
 
   return (
     <span
@@ -94,11 +92,11 @@ export function PulseLogo({ size = 36, wordmark = false, name = 'HAPulse', icon 
         <span
           style={{
             fontFamily: 'var(--font-display)',
-            fontWeight: glas ? 700 : 600, // [fork] Glas: 20/25 700 (.2 px)
+            fontWeight: 700, // [fork] Glas wordmark: 20/25 700 (.2 px), docs/glas/PLAN-ETAPPE-2.md K34
             fontSize: '1.25rem',
-            letterSpacing: glas ? '0.2px' : '-0.02em', // [fork]
+            letterSpacing: '0.2px', // [fork]
             color: 'var(--text)',
-            lineHeight: glas ? '25px' : 1, // [fork]
+            lineHeight: '25px', // [fork]
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',

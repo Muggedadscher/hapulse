@@ -8,7 +8,7 @@ import {
   EnergyGasCard,
   EnergyNotConfigured,
 } from '../components/energy/EnergyCards';
-import { EnergyHeroCard } from '../components/glas/tafel/heroes'; // [fork] Glas tafel or the classic hero
+import { EnergyTafel } from '../components/glas/tafel/EnergyTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
 import { EnergySolarShareCard, EnergyUsageCard } from '../components/energy/fork/EnergyOrigin'; // [fork] draft v5
 import { EnergyNowCard } from '../components/energy/fork/EnergyNow'; // [fork] draft v5
 import { EnergyBatteryCard } from '../components/energy/fork/EnergyBattery'; // [fork] draft v5
@@ -25,7 +25,6 @@ import { useConnectionStore } from '../stores/connectionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { applyStoredOrder } from '../lib/order';
-import { useIsGlas } from '../app/glas/useUiStyle'; // [fork]
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
 import type { EnergyDashboard, EnergyPeriod } from '@hapulse/core';
 import './Page.css';
@@ -213,7 +212,6 @@ function availableSections(d: EnergyDashboard, live: { now: boolean; battery: bo
 
 export function Energy() {
   const t = useT();
-  const isGlas = useIsGlas(); // [fork]
   const [period, setPeriod] = useState<EnergyPeriod>('today');
   const { state, dashboard, prefs, currency, loadedPeriod } = useEnergy(period); // [fork] prefs, loadedPeriod
   const live = useEnergyLiveSections(prefs); // [fork] draft v5: cards "Now" and "Battery"
@@ -286,12 +284,12 @@ export function Energy() {
   });
   // [fork] Glas: while another period loads, the cards stay and dim instead of the loading line (as the overview's
   // energy card, plan K75, K92): the period segment keeps its focus, the arrows can go on
-  const glasStale = isGlas && state === 'loading' && dashboard !== null;
+  const glasStale = state === 'loading' && dashboard !== null;
 
   function renderWidget(id: string, d: EnergyDashboard) {
     switch (id) {
       case 'hero':
-        return <EnergyHeroCard dashboard={d} period={period} onPeriodChange={setPeriod} currency={currency} dataPeriod={loadedPeriod} />; // [fork] dataPeriod
+        return <EnergyTafel dashboard={d} period={period} onPeriodChange={setPeriod} currency={currency} dataPeriod={loadedPeriod} />; // [fork] dataPeriod
       case 'usage':
         return <EnergyUsageCard dashboard={d} period={loadedPeriod} />; // [fork] draft v5: consumption by origin (the data's period)
       case 'now': // [fork] draft v5

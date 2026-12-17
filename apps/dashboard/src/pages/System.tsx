@@ -12,7 +12,7 @@ import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
 import { HeightHandle, HeightDots, heightClass, getHeightLevel } from '../components/ui/SectionResize';
 import { ActivityCard } from '../components/home/ActivityCard';
-import { SystemHeroCard } from '../components/glas/tafel/heroes'; // [fork] Glas tafel or the classic hero
+import { SystemTafel } from '../components/glas/tafel/SystemTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
 import { SystemMonitorCard } from '../components/system/SystemMonitorCard';
 import { BatteriesCard } from '../components/system/BatteriesCard';
 import { applyStoredOrder } from '../lib/order';
@@ -277,7 +277,7 @@ export function System() {
     switch (id) {
       case 'system_hero':
         return (
-          <SystemHeroCard
+          <SystemTafel
             systemMonitorEntities={systemMonitorEntities}
             systemMonitorIndex={systemMonitorIndex}
             lowBatteryCount={lowBatteryCount}
