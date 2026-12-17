@@ -4,7 +4,6 @@ import { Bell, X, CheckCheck, BellOff } from 'lucide-react';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { callService, subscribeNotifications } from '../../ha/service';
 import { useT } from '../../i18n/useT';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas: bell 44 (docs/glas/PLAN-ETAPPE-2.md K41)
 import { SwipeRow } from '../glas/SwipeRow'; // [fork] Glas: swipe a row to dismiss it (docs/glas/PLAN-ETAPPE-3.md K59)
 import './NotificationsPanel.css';
 
@@ -98,7 +97,6 @@ interface PanelProps {
 
 function Panel({ panelRef, style, notifications, onDismiss, onDismissAll }: PanelProps) {
   const t = useT();
-  const glas = useIsGlas(); // [fork]
   const count = notifications.length;
   return ReactDOM.createPortal(
     <div
@@ -141,7 +139,7 @@ function Panel({ panelRef, style, notifications, onDismiss, onDismissAll }: Pane
             ))}
           </div>
         )}
-        {glas && count > 0 && <p className="g-notes__hint">{t('glas.swipe.hint')}</p>}{/* [fork] Glas: the swipe hint */}
+        {count > 0 && <p className="g-notes__hint">{t('glas.swipe.hint')}</p>}{/* [fork] Glas: the swipe hint */}
       </div>
     </div>,
     document.body
@@ -154,7 +152,7 @@ function Panel({ panelRef, style, notifications, onDismiss, onDismissAll }: Pane
 
 export function NotificationsPanel() {
   const t = useT();
-  const bell = useIsGlas() ? 44 : 40; // [fork] Glas: 44 inside the 48 glass capsule
+  const bell = 44; // [fork] Glas: 44 inside the 48 glass capsule
   const notifications = useNotifications();
   const count = notifications.length;
 

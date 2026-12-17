@@ -35,9 +35,6 @@
   background: var(--hero-gradient);
   pointer-events: none;
 }
-.hero-room-card--photo::before {
-  background: var(--hero-photo) center / cover no-repeat;
-}
 
 .hero-room-card__top {
   position: relative;
@@ -232,22 +229,6 @@
   color: var(--on-accent);
 }
 
-/* Text-anchored scrims: dark bands behind the title (top) and the pills
-   (bottom), leaving the middle of the photo untouched. A single dark wash
-   grays the whole image — over a pale picture it reads as a broken/dirty
-   image — while vertical bands keep the photo looking like the photo and
-   make the white text safe over any image, light or dark. */
-.hero-room-card--photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.28) 30%, rgba(0, 0, 0, 0) 52%),
-    linear-gradient(to top, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.2) 26%, rgba(0, 0, 0, 0) 46%);
-}
-
 /* Capped hero: crop, don't scroll. The generic capped-card fallback pins a
    card-coloured sticky header, which paints an opaque bar across the photo or
    gradient backdrop (issue #18 — the backdrop is a ::before, so the header's
@@ -271,23 +252,4 @@
   padding-top: 0;
   background: none;
 }
-/* Over a photo, content must read light regardless of theme/mode. The text
-   shadow is a second line of defence for the band's soft mid-section. */
-.hero-room-card--photo .hero-room-card__name {
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-}
-.hero-room-card--photo .hero-room-card__sub {
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-/* Glance chips sit at the top-right where the band is thinnest — a dark
-   translucent chip stays readable over a white wall, which the previous
-   white-tinted chip did not. */
-.hero-room-card--photo .hero-room-card__glance-chip {
-  background: rgba(0, 0, 0, 0.32);
-  color: #fff;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-color: rgba(255, 255, 255, 0.18);
-}
+

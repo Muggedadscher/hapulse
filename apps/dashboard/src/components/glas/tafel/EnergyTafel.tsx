@@ -3,8 +3,7 @@
  * the period segment, the home's consumption large with the solar yield and the comparison below it like the
  * overview's energy card, then the amounts in pairs (battery charged / discharged, from the grid / exported) and the
  * grid's cost, at most two columns. Only the sun is coloured (its chart colour, GLAS-DESIGN §2.4); the amounts have no
- * state. While another period loads the figures dim (Energy.tsx `data-g-stale`, tafel.css). The classic
- * EnergyHeroCard shows the same facts.
+ * state. While another period loads the figures dim (Energy.tsx `data-g-stale`, tafel.css).
  */
 
 import React from 'react';

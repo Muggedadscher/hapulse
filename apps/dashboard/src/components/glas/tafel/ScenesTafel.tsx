@@ -1,8 +1,7 @@
 /**
  * [fork] The scenes page's head in Glas (plan docs/glas/PLAN-TAFELN.md): the last used scene as the head
  * (name, how long ago), the counts as the tafel's grid — total, used today, rooms. Without any use the head says so
- * ("Zuletzt genutzt · Nie"). The facts are those of the classic SceneHeroCard (a scene's state is its last activation), which
- * Klassisch keeps.
+ * ("Zuletzt genutzt · Nie"). A scene's state is its last activation.
  */
 
 import React from 'react';
@@ -11,19 +10,34 @@ import { formatNumber } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { useLocale, useT } from '../../../i18n/useT';
-import { formatRelativeTime } from '../../scenes/SceneHeroCard';
 import { TafelGrid, TafelHead, TAFEL_ICON } from './Tafel';
+import type { TFunction } from '../../../i18n/useT';
 
 interface ScenesTafelProps {
   scenes: HassEntity[];
   roomCount: number;
 }
 
+/** Takes the translator as a parameter: it runs outside any component body. */
+function formatRelativeTime(t: TFunction, iso: string | null | undefined): string {
+  if (!iso || iso === 'unknown') return t('scenes.time.never');
+  try {
+    const delta = Date.now() - new Date(iso).getTime();
+    if (delta < 60000) return t('scenes.time.justNow');
+    if (delta < 3600000) return t('scenes.time.minutesAgo', { count: Math.floor(delta / 60000) });
+    if (delta < 86400000) return t('scenes.time.hoursAgo', { count: Math.floor(delta / 3600000) });
+    if (delta < 172800000) return t('scenes.time.yesterday');
+    return t('scenes.time.daysAgo', { count: Math.floor(delta / 86400000) });
+  } catch {
+    return t('scenes.time.unknown');
+  }
+}
+
 function sceneName(e: HassEntity): string {
   return (e.attributes.friendly_name as string | undefined) ?? e.entity_id.split('.')[1]!.replace(/_/g, ' ');
 }
 
-/** today in the viewer's time zone, as the classic hero counts it */
+/** today in the viewer's time zone */
 function isToday(iso: string): boolean {
   const d = new Date(iso);
   const now = new Date();

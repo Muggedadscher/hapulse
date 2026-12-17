@@ -35,51 +35,6 @@
   justify-content: center;
 }
 
-.en-now__flow {
-  position: relative;
-  height: 220px;
-}
-
-.en-now__svg {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-
-.en-now__band {
-  fill-opacity: var(--en-band);
-}
-
-.en-now__stop--solar {
-  stop-color: var(--en-solar);
-}
-
-.en-now__stop--battery {
-  stop-color: var(--en-battery);
-}
-
-.en-now__stop--grid {
-  stop-color: var(--en-grid);
-}
-
-.en-now__bar--solar {
-  fill: var(--en-solar);
-  stroke: var(--en-solar-edge);
-}
-
-.en-now__bar--battery {
-  fill: var(--en-battery);
-  stroke: var(--en-battery-edge);
-}
-
-.en-now__bar--grid {
-  fill: var(--en-grid);
-}
-
-.en-now__bar {
-  stroke-width: 1px;
-}
-
 .en-now__node {
   position: absolute;
   display: flex;
@@ -120,12 +75,6 @@
   color: var(--text-dim);
   font-size: 0.8125rem;
   line-height: 1.125rem;
-}
-
-@media (forced-colors: active) {
-  .en-now__band {
-    fill-opacity: 1;
-  }
 }
 
 /* a narrow card: where the power comes from on the left, where it goes on the right, without bands */

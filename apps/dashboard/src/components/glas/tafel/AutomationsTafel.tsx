@@ -1,8 +1,7 @@
 /**
  * [fork] The automations page's head in Glas (plan docs/glas/PLAN-TAFELN.md): the last run as the head
  * (name, how long ago), the counts as the tafel's grid — total, active, disabled, categories (counts, no colour).
- * Without any run the head says so ("Zuletzt ausgeführt · Nie"). The facts are those of the classic AutomationHeroCard
- * (same sort, same relative time), which Klassisch keeps.
+ * Without any run the head says so ("Zuletzt ausgeführt · Nie").
  */
 
 import React from 'react';
@@ -11,12 +10,27 @@ import { formatNumber } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { useLocale, useT } from '../../../i18n/useT';
-import { formatRelativeTime } from '../../automation/AutomationHeroCard';
 import { TafelGrid, TafelHead, TAFEL_ICON } from './Tafel';
+import type { TFunction } from '../../../i18n/useT';
 
 interface AutomationsTafelProps {
   automations: HassEntity[];
   categories: string[];
+}
+
+/** Takes the translator as a parameter: it runs outside any component body. */
+function formatRelativeTime(t: TFunction, iso: string | null | undefined): string {
+  if (!iso) return t('automations.time.never');
+  try {
+    const delta = Date.now() - new Date(iso).getTime();
+    if (delta < 60000) return t('automations.time.justNow');
+    if (delta < 3600000) return t('automations.time.minutesAgo', { count: Math.floor(delta / 60000) });
+    if (delta < 86400000) return t('automations.time.hoursAgo', { count: Math.floor(delta / 3600000) });
+    if (delta < 172800000) return t('automations.time.yesterday');
+    return t('automations.time.daysAgo', { count: Math.floor(delta / 86400000) });
+  } catch {
+    return t('automations.time.unknown');
+  }
 }
 
 export function AutomationsTafel({ automations, categories }: AutomationsTafelProps) {

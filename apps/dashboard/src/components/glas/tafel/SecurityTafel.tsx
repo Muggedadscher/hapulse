@@ -3,8 +3,8 @@
  * people in a row, the protections as the tafel's grid of words (locks, garage doors, doors, windows, motion,
  * cameras). Colour only where something differs, like the status chips (K87): closed, locked, quiet and the cameras
  * stay `label2`; open doors and windows and motion in warnInk, open locks and garage doors in redInk, faults in
- * warnInk, each at symbol and word. The rules are the classic hero's (lockSummary/lockTone,
- * garageSummary, alarmGradientClass), which Klassisch keeps.
+ * warnInk, each at symbol and word. Locks and garage doors follow lockSummary/lockTone and
+ * garageSummary.
  */
 
 import React from 'react';
@@ -21,7 +21,6 @@ import { useCameraCount } from '../../../nvr/cameraSource';
 import { GarageSummaryIcon } from '../../garage/GarageIcon';
 import { summaryTone } from '../../garage/garageText';
 import { lockSummary, lockTone } from '../../security/lockLogic';
-import { alarmGradientClass } from '../../security/SecurityHeroCard';
 import { TafelGrid, TafelHead, TAFEL_ICON } from './Tafel';
 import type { TafelFigure, TafelTone } from './Tafel';
 
@@ -36,12 +35,11 @@ interface SecurityTafelProps {
   cameras: HassEntity[];
 }
 
-/** the alarm's tone, from the classic hero's states: armed green, triggered and pending red, else none */
+/** the alarm's tone: armed green, triggered and pending red, else none */
 function alarmTone(state: string | undefined): TafelTone {
-  const cls = alarmGradientClass(state);
-  if (cls.endsWith('--triggered')) return 'danger';
-  if (cls.endsWith('--disarmed')) return 'none';
-  return 'ok';
+  if (state === 'triggered' || state === 'pending') return 'danger';
+  if (state?.startsWith('armed_')) return 'ok';
+  return 'none';
 }
 
 function AlarmIcon({ state }: { state: string | undefined }) {

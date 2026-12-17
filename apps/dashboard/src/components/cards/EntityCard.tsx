@@ -15,7 +15,6 @@ import { GarageCard } from '../garage/GarageCard'; // [fork]
 import { HumidifierCard } from './HumidifierCard'; // [fork]
 import { useLongPress } from '../../lib/useLongPress';
 import { useUIStore } from '../../stores/uiStore';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas context menu (docs/glas/PLAN-ETAPPE-3.md K58)
 import { useGlasUiStore } from '../../stores/glasUiStore'; // [fork]
 
 interface EntityCardProps {
@@ -95,7 +94,7 @@ export function EntityCard({ entity, name: nameOverride, detailPress = true }: E
   // [fork] Glas: a long press, a right click and the context-menu key open the context menu instead (K58); the edit
   // mode keeps the detail (dragging there starts with a press, too)
   const editMode = useUIStore((s) => s.editMode); // [fork]
-  const glasMenu = useIsGlas() && !editMode; // [fork]
+  const glasMenu = !editMode; // [fork]
   const openContextMenu = useGlasUiStore((s) => s.openContextMenu); // [fork]
   const pressRef = useRef<HTMLDivElement>(null); // [fork]
   const openMenu = useCallback( // [fork]

@@ -8,13 +8,11 @@ import {
   Lightbulb, Plug, Fan, Speaker, Tv, ChevronRight, RefreshCw, Layers, Star,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
-import { domainOf, isToggleable, formatEntityState } from '@hapulse/core';
-import type { HassEntityMap, HassEntity, Locale, Room } from '@hapulse/core';
+import { domainOf, isToggleable } from '@hapulse/core';
+import type { HassEntityMap, HassEntity, Room } from '@hapulse/core';
 import { callService } from '../../ha/service';
-import { useLocale, useT, useStateLabel } from '../../i18n/useT';
-import type { StateLabel } from '../../i18n/useT';
+import { useT } from '../../i18n/useT';
 import './DevicesCard.css';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas tiles and rows (K83)
 import { useKeptOffStore } from '../../stores/keptOffStore'; // [fork]
 import { GlasDeviceItem } from '../glas/home/GlasDeviceItem'; // [fork]
 
@@ -59,10 +57,6 @@ function deviceIconChip(entity: HassEntity): { icon: React.ReactNode; bg: string
   }
 }
 
-function statusLabel(entity: HassEntity, locale: Locale, sl: StateLabel): string {
-  return formatEntityState(entity, locale, sl);
-}
-
 function findRoomName(entityId: string, rooms: Room[]): string | undefined {
   for (const room of rooms) {
     if (room.entityIds.includes(entityId)) return room.name;
@@ -73,9 +67,6 @@ function findRoomName(entityId: string, rooms: Room[]): string | undefined {
 export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
   const navigate = useNavigate();
   const t = useT();
-  const sl = useStateLabel();
-  const locale = useLocale();
-  const isGlas = useIsGlas(); // [fork]
   const keptOff = useKeptOffStore((s) => s.ids); // [fork]
 
   // All favorited device entities (available, right domain)
@@ -87,7 +78,7 @@ export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
 
   // Subset that are currently on/active
   // [fork] Glas: plus the ones switched off in this card since the page loaded (K83)
-  const activeDevices = favDevices.filter((e) => isActiveState(e) || (isGlas && keptOff.includes(e.entity_id)));
+  const activeDevices = favDevices.filter((e) => isActiveState(e) || keptOff.includes(e.entity_id));
   const onCount = favDevices.filter(isActiveState).length; // [fork] Glas: "4 an" next to the title
 
   const handleToggle = useCallback((entity: HassEntity) => {
@@ -110,7 +101,7 @@ export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
             <Layers size={16} strokeWidth={1.75} />
           </span>
           <span className="devices-card__title">{t('home.devices.title')}</span>
-          {isGlas && onCount > 0 && <span className="g-devices__meta">{t('home.hero.onCount', { count: onCount })}</span>}{/* [fork] */}
+          {onCount > 0 && <span className="g-devices__meta">{t('home.hero.onCount', { count: onCount })}</span>}{/* [fork] */}
         </div>
         {activeDevices.length > 0 && (
           <button
@@ -143,47 +134,18 @@ export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
             const domain = domainOf(entity.entity_id);
             const toggleable = isToggleable(domain);
             const isOn = isActiveState(entity);
-            if (isGlas) { // [fork]
-              return (
-                <GlasDeviceItem
-                  key={entity.entity_id}
-                  entity={entity}
-                  name={name}
-                  roomName={roomName}
-                  icon={chip.icon}
-                  on={isOn}
-                  toggleable={toggleable}
-                  onToggle={() => handleToggle(entity)}
-                />
-              );
-            }
-
+            // [fork] Glas
             return (
-              <li key={entity.entity_id} className="device-row">
-                <span className="device-row__icon" style={{ background: chip.bg, color: chip.color }} aria-hidden="true">
-                  {chip.icon}
-                </span>
-                <div className="device-row__info">
-                  <span className="device-row__name">{name}</span>
-                  {roomName && <span className="device-row__room">{roomName}</span>}
-                </div>
-                <div className="device-row__control">
-                  {toggleable ? (
-                    <button
-                      className={`device-toggle${isOn ? ' device-toggle--on' : ''}`}
-                      onClick={() => handleToggle(entity)}
-                      aria-label={isOn ? t('home.devices.turnOffAria', { name }) : t('home.devices.turnOnAria', { name })}
-                      aria-pressed={isOn}
-                      role="switch"
-                      type="button"
-                    >
-                      <span className="device-toggle__thumb" />
-                    </button>
-                  ) : (
-                    <span className="device-row__status">{statusLabel(entity, locale, sl)}</span>
-                  )}
-                </div>
-              </li>
+              <GlasDeviceItem
+                key={entity.entity_id}
+                entity={entity}
+                name={name}
+                roomName={roomName}
+                icon={chip.icon}
+                on={isOn}
+                toggleable={toggleable}
+                onToggle={() => handleToggle(entity)}
+              />
             );
           })}
         </ul>

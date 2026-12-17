@@ -8,7 +8,6 @@ import { Card } from '../ui/Card';
 import type { HassEntity } from '@hapulse/core';
 import { isAlarmActionDisabled, isAlarmActionSupported, type AlarmAction } from './alarmLogic'; // [fork]
 import { Modal } from '../ui/Modal'; // [fork] Glas: the keypad is a window (docs/glas/PLAN-ETAPPE-3.md K56)
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork]
 import { shake } from '../glas/sheet/shake'; // [fork]
 import './AlarmPanelCard.css';
 
@@ -46,7 +45,6 @@ function NumpadModal({ actionLabel, onConfirm, onCancel }: NumpadModalProps) {
   const t = useT();
   const [digits, setDigits] = useState('');
   const [sending, setSending] = useState(false);
-  const glas = useIsGlas(); // [fork]
   const dotsRef = useRef<HTMLDivElement>(null); // [fork] Glas: a wrong code shakes the dots
 
   const addDigit = useCallback((d: string) => {
@@ -138,21 +136,10 @@ function NumpadModal({ actionLabel, onConfirm, onCancel }: NumpadModalProps) {
 
   // [fork] Glas: a window with the action as its title — a page in the alarm window, elsewhere a sheet of its own,
   // with Esc and focus; it never closes by dragging (K51, K56)
-  if (glas) {
-    return (
-      <Modal open onClose={onCancel} title={actionLabel} swipeToClose={false}>
-        <div className="numpad-modal">{pad}</div>
-      </Modal>
-    );
-  }
-
-  return ( // [fork] moved below the Glas window, as on main otherwise
-    <div className="numpad-overlay" onClick={onCancel} role="dialog" aria-modal="true" aria-label={t('security.alarmPanel.numpad.dialogAria')}>{/* [fork] moved */}
-      <div className="numpad-modal" onClick={(e) => e.stopPropagation()}>{/* [fork] moved */}
-        <h3 className="numpad-modal__title">{actionLabel}</h3>{/* [fork] moved */}
-        {pad}{/* [fork] */}
-      </div>
-    </div>
+  return (
+    <Modal open onClose={onCancel} title={actionLabel} swipeToClose={false}>
+      <div className="numpad-modal">{pad}</div>
+    </Modal>
   );
 }
 

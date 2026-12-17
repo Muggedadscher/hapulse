@@ -506,46 +506,6 @@
   accent-color: var(--warning);
 }
 
-/* ---- E5b: the steering (EnergyBatteryControl.tsx), the times page (EnergyBatteryTimesPage.tsx) and the card's
-   warning. Klassisch only works (plan E5 "nur Glas"): plain radio buttons, a row, a bar. ---- */
-.en-bat-choice {
-  display: flex;
-  gap: 4px;
-  padding: 3px;
-  border-radius: var(--radius-control);
-  background: var(--bg-subtle);
-}
-
-.en-bat-choice__opt {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 36px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: calc(var(--radius-control) - 2px);
-  background: none;
-  color: var(--text-dim);
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.en-bat-choice__opt[aria-checked='true'] {
-  background: var(--bg-raised);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.en-bat-choice__opt:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-
-.en-bat-choice__opt:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
 /* "Permanent | Schedule" over the group */
 .en-bat-ctl__how {
   display: flex;

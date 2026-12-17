@@ -5,7 +5,6 @@ import type { TKey, TFunction } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import type { HassEntity, SystemMonitorIndex } from '@hapulse/core';
 import { formatNumber, dataSizeBytes, formatDataSize } from '@hapulse/core'; // [fork]
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas sizes in GB
 import './SystemMonitorCard.css';
 
 interface SystemMonitorCardProps {
@@ -89,7 +88,6 @@ function barColorClass(val: number): string {
 export function SystemMonitorCard({ entities, index, nameOf }: SystemMonitorCardProps) { // [fork] nameOf
   const t = useT();
   const locale = useLocale(); // [fork] number formatting
-  const glas = useIsGlas(); // [fork]
   if (entities.length === 0) return null;
 
   const groups = categorise(entities, index);
@@ -116,7 +114,7 @@ export function SystemMonitorCard({ entities, index, nameOf }: SystemMonitorCard
                   entity.attributes.friendly_name ?? entity.entity_id.split('.')[1]!
                 ).replace(/_/g, ' ');
                 const barPct = metricBarWidth(entity);
-                const bytes = glas && entity.state !== 'unavailable' && entity.state !== 'unknown' ? dataSizeBytes(entity) : null; // [fork] Glas: decimal GB
+                const bytes = entity.state !== 'unavailable' && entity.state !== 'unknown' ? dataSizeBytes(entity) : null; // [fork] Glas: decimal GB
                 const formatted = bytes !== null ? formatDataSize(bytes, locale) : formatValue(entity, t, index.keyOf(entity.entity_id), locale); // [fork] locale, size
 
                 return (

@@ -1,0 +1,16 @@
+/* [fork] The pages' head cards keep the class names of the heroes they replaced (security-hero-card, …): the Glas page
+   rules and the probes find them by these. The base rules those heroes gave the classes and the tafel still relies on
+   (everything else is set by styles/glas/tafel.css). */
+.security-hero-card,
+.system-hero-card {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  transition: background 400ms ease-out;
+}
+
+.auto-hero-card,
+.scene-hero-card {
+  position: relative;
+  overflow: hidden;
+}

@@ -16,7 +16,6 @@ import { Check, Zap, ZapOff } from 'lucide-react';
 import { addBatteryPeriod, batteryPlanOutOfRange, batteryStartPower } from '@hapulse/core';
 import type { BatteryPlanPeriod, BatterySetpointControl } from '@hapulse/core';
 import { Modal } from '../../ui/Modal';
-import { useIsGlas } from '../../../app/glas/useUiStyle';
 import { useLocale, useT } from '../../../i18n/useT';
 import { ScheduleTimes } from '../../schedule/ScheduleTimes';
 import type { ScheduleTimesLabels } from '../../schedule/ScheduleTimes';
@@ -40,7 +39,6 @@ const wayOf = (setpoint: number): Way => (setpoint > 0 ? 'charge' : 'discharge')
 export function EnergyBatteryTimesPage({ open, start, setpoint, returnFocus, onDone, onClose }: EnergyBatteryTimesPageProps) {
   const t = useT();
   const locale = useLocale();
-  const glas = useIsGlas();
   const [periods, setPeriods] = useState<BatteryPlanPeriod[]>(() => start.map((p) => ({ ...p })));
   const [selected, setSelected] = useState(0);
 
@@ -124,25 +122,11 @@ export function EnergyBatteryTimesPage({ open, start, setpoint, returnFocus, onD
       returnFocus={returnFocus}
       swipeToClose={!changed}
       trailing={
-        glas ? (
-          <button type="button" className="g-sched-done" aria-label={t('energy.battery.timesDone')} onClick={done}>
-            <span className="g-sched-done__circle" aria-hidden="true">
-              <Check size={18} strokeWidth={2.5} />
-            </span>
-          </button>
-        ) : undefined
-      }
-      footer={
-        glas ? undefined : (
-          <div className="sched-footer">
-            <button type="button" className="btn btn--secondary" onClick={onClose}>
-              {t('glas.sheet.cancel')}
-            </button>
-            <button type="button" className="btn btn--primary" onClick={done}>
-              {t('energy.battery.timesDone')}
-            </button>
-          </div>
-        )
+        <button type="button" className="g-sched-done" aria-label={t('energy.battery.timesDone')} onClick={done}>
+          <span className="g-sched-done__circle" aria-hidden="true">
+            <Check size={18} strokeWidth={2.5} />
+          </span>
+        </button>
       }
     >
       <ScheduleTimes

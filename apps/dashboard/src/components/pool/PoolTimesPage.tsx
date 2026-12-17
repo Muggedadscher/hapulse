@@ -28,7 +28,6 @@ import {
 import type { PoolScheduleModel, PoolWeekday, TimePeriod } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { useLocale, useT } from '../../i18n/useT';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import { savePoolSchedule } from '../../ha/pool';
 import { ScheduleTimes } from '../schedule/ScheduleTimes';
 import type { ScheduleTimesLabels } from '../schedule/ScheduleTimes';
@@ -65,7 +64,6 @@ const addRun = (periods: readonly TimePeriod[]) => addPeriod(periods, { max: POO
 export function PoolTimesPage({ open, initial, readable, onClose }: PoolTimesPageProps) {
   const t = useT();
   const locale = useLocale();
-  const glas = useIsGlas();
   const [days, setDays] = useState<PoolWeekday[]>(() => sortWeekdays([...initial.weekdays]));
   const [periods, setPeriods] = useState<TimePeriod[]>(() => poolWindowsToPeriods(initial.windows));
   const [busy, setBusy] = useState(false);
@@ -137,25 +135,11 @@ export function PoolTimesPage({ open, initial, readable, onClose }: PoolTimesPag
       className="pool-times-panel"
       swipeToClose={!changed && !busy}
       trailing={
-        glas ? (
-          <button type="button" className="g-sched-done" aria-label={t('pool.schedule.editor.save')} disabled={!canSave} onClick={() => void save()}>
-            <span className="g-sched-done__circle" aria-hidden="true">
-              <Check size={18} strokeWidth={2.5} />
-            </span>
-          </button>
-        ) : undefined
-      }
-      footer={
-        glas ? undefined : (
-          <div className="sched-footer">
-            <button type="button" className="btn btn--secondary" disabled={busy} onClick={close}>
-              {t('pool.schedule.editor.cancel')}
-            </button>
-            <button type="button" className="btn btn--primary" disabled={!canSave} onClick={() => void save()}>
-              {t('pool.schedule.editor.save')}
-            </button>
-          </div>
-        )
+        <button type="button" className="g-sched-done" aria-label={t('pool.schedule.editor.save')} disabled={!canSave} onClick={() => void save()}>
+          <span className="g-sched-done__circle" aria-hidden="true">
+            <Check size={18} strokeWidth={2.5} />
+          </span>
+        </button>
       }
     >
       <ScheduleTimes

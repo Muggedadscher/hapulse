@@ -3,16 +3,13 @@
  * Structure mirrors ClimateCard: controls for the selected room at top,
  * scrollable room list below.
  */
-import React, { useCallback, useState } from 'react';
-import { ChevronUp, ChevronDown, ChevronRight, Square, AlignJustify, Blinds } from 'lucide-react'; // [fork] Blinds: Glas symbol
+import React, { useState } from 'react';
+import { ChevronRight, Blinds } from 'lucide-react'; // [fork] Blinds: Glas symbol
 import { Card } from '../ui/Card';
 import type { HassEntityMap, HassEntity, Room } from '@hapulse/core';
 import { isGarageDoor } from '@hapulse/core'; // [fork]
-import { callService } from '../../ha/service';
 import { useT } from '../../i18n/useT';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas (docs/glas/PLAN-ETAPPE-4.md K83)
 import { GlasBlindsBody } from '../glas/home/GlasBlindsBody'; // [fork]
-import type { TKey } from '../../i18n/useT';
 import './BlindsCard.css';
 
 interface BlindsCardProps {
@@ -54,99 +51,14 @@ function chipColorKey(entries: BlindRoomEntry[]): BlindKey {
   return blindColorKey(avg, false);
 }
 
-const BLIND_GAUGE_COLOR: Record<BlindKey, string> = {
-  open:    'var(--accent)',
-  partial: 'var(--warning)',
-  closed:  'var(--info)',
-  moving:  'var(--positive)',
-};
-
-const BLIND_DOT_COLOR: Record<BlindKey, string> = {
-  open:    'var(--accent)',
-  partial: 'var(--warning)',
-  closed:  'var(--info)',
-  moving:  'var(--positive)',
-};
-
-const BLIND_LABEL_KEY: Record<BlindKey, TKey> = {
-  open:    'home.blinds.state.open',
-  partial: 'home.blinds.state.partial',
-  closed:  'home.blinds.state.closed',
-  moving:  'home.blinds.state.moving',
-};
-
 // ── Arc Gauge (position %) ────────────────────────────────────────────────────
-
-interface ArcGaugeProps {
-  value: number;   // 0–100
-  label: string;
-  size?: number;
-  fillColor?: string;
-}
-
-function ArcGauge({ value, size = 120, label, fillColor = 'var(--accent)' }: ArcGaugeProps) {
-  const t = useT();
-  const cx = size / 2;
-  const cy = size / 2;
-  const r = size * 0.38;
-  const strokeW = size * 0.075;
-  const startAngle = 160;
-  const totalDeg = 220;
-  const pct = Math.max(0, Math.min(1, value / 100));
-  const fillDeg = pct * totalDeg;
-
-  function polarToXY(angleDeg: number, radius: number) {
-    const rad = ((angleDeg - 90) * Math.PI) / 180;
-    return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
-  }
-
-  function arcPath(startDeg: number, endDeg: number, radius: number) {
-    const start = polarToXY(startDeg, radius);
-    const end = polarToXY(endDeg, radius);
-    const sweep = endDeg - startDeg > 180 ? 1 : 0;
-    return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${sweep} 1 ${end.x} ${end.y}`;
-  }
-
-  const trackPath = arcPath(startAngle, startAngle + totalDeg, r);
-  const fillPath = fillDeg > 2 ? arcPath(startAngle, startAngle + fillDeg, r) : '';
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      aria-label={t('home.blinds.gaugeAria', { percent: Math.round(value), label })}
-      role="img"
-    >
-      <path d={trackPath} fill="none" stroke="var(--border)" strokeWidth={strokeW} strokeLinecap="round" />
-      {fillPath && (
-        <path d={fillPath} fill="none" stroke={fillColor} strokeWidth={strokeW} strokeLinecap="round" />
-      )}
-      <text
-        x={cx} y={cy - 4}
-        textAnchor="middle" dominantBaseline="middle"
-        style={{ fontFamily: 'var(--font-display)', fontSize: size * 0.22, fontWeight: 700, fill: 'var(--text)', letterSpacing: '-0.03em' }}
-      >
-        {Math.round(value)}%
-      </text>
-      <text
-        x={cx} y={cy + size * 0.14}
-        textAnchor="middle" dominantBaseline="middle"
-        style={{ fontFamily: 'var(--font-body)', fontSize: size * 0.1, fill: 'var(--text-faint)' }}
-      >
-        {label}
-      </text>
-    </svg>
-  );
-}
 
 // ── BlindsCard ────────────────────────────────────────────────────────────────
 
 export function BlindsCard({ entities, rooms, onSeeAll, onOpenRoom }: BlindsCardProps) { // [fork] onOpenRoom
   const t = useT();
-  const isGlas = useIsGlas(); // [fork]
   // [fork] Glas: the blind symbol as everywhere else in the app (CoverCard, devices); "≡" read as a menu button
-  const TitleIcon = isGlas ? Blinds : AlignJustify;
+  const TitleIcon = Blinds;
   const [selectedRoomName, setSelectedRoomName] = useState<string | null>(null);
 
   const blindRooms: BlindRoomEntry[] = rooms.flatMap((room) => {
@@ -173,24 +85,6 @@ export function BlindsCard({ entities, rooms, onSeeAll, onOpenRoom }: BlindsCard
   // hook count changes between renders and React throws error #310.
   const activeRoom =
     blindRooms.find((r) => r.name === selectedRoomName) ?? blindRooms[0];
-
-  const handleOpen = useCallback(() => {
-    for (const e of activeRoom?.entities ?? []) {
-      void callService('cover', 'open_cover', {}, { entity_id: e.entity_id });
-    }
-  }, [activeRoom]);
-
-  const handleStop = useCallback(() => {
-    for (const e of activeRoom?.entities ?? []) {
-      void callService('cover', 'stop_cover', {}, { entity_id: e.entity_id });
-    }
-  }, [activeRoom]);
-
-  const handleClose = useCallback(() => {
-    for (const e of activeRoom?.entities ?? []) {
-      void callService('cover', 'close_cover', {}, { entity_id: e.entity_id });
-    }
-  }, [activeRoom]);
 
   if (blindRooms.length === 0 || !activeRoom) {
     return (
@@ -225,8 +119,6 @@ export function BlindsCard({ entities, rooms, onSeeAll, onOpenRoom }: BlindsCard
     );
   }
 
-  const colorKey = blindColorKey(activeRoom.avgPosition, activeRoom.anyMoving);
-  const gaugeColor = BLIND_GAUGE_COLOR[colorKey];
   const chipKey = chipColorKey(blindRooms);
 
   return (
@@ -252,82 +144,18 @@ export function BlindsCard({ entities, rooms, onSeeAll, onOpenRoom }: BlindsCard
         )}
       </div>
 
-      {isGlas ? ( // [fork] Glas: blinds picture and rooms (phone), a row per room (desktop)
-        <GlasBlindsBody
-          room={activeRoom}
-          rooms={blindRooms}
-          onSelect={setSelectedRoomName}
-          onOpen={
-            // all the room's covers: the window filters them live (a cover that comes back while it is open shows up)
-            onOpenRoom &&
-            ((r) =>
-              onOpenRoom({ name: r.name, entityIds: rooms.find((x) => x.name === r.name)?.domains['cover'] ?? r.entities.map((e) => e.entity_id) }))
-          }
-        />
-      ) : (<>{/* [fork] */}
-      {/* Controls — top, reflect selected room */}
-      <div className="blinds-card__gauge-wrap" data-blind={colorKey}>
-        <ArcGauge
-          value={activeRoom.avgPosition}
-          label={t(BLIND_LABEL_KEY[colorKey])}
-          size={128}
-          fillColor={gaugeColor}
-        />
-        <div className="blinds-card__controls">
-          <button
-            className="blinds-card__ctrl-btn"
-            onClick={handleClose}
-            aria-label={t('home.blinds.closeAria')}
-            type="button"
-          >
-            <ChevronDown size={16} strokeWidth={2} />
-          </button>
-          <button
-            className="blinds-card__ctrl-btn blinds-card__ctrl-btn--stop"
-            onClick={handleStop}
-            aria-label={t('home.blinds.stopAria')}
-            type="button"
-          >
-            <Square size={12} strokeWidth={2} />
-          </button>
-          <button
-            className="blinds-card__ctrl-btn"
-            onClick={handleOpen}
-            aria-label={t('home.blinds.openAria')}
-            type="button"
-          >
-            <ChevronUp size={16} strokeWidth={2} />
-          </button>
-        </div>
-      </div>
-
-      {/* Room list — scrollable when it exceeds cap */}
-      <ul className="blinds-card__rooms" aria-label={t('home.blinds.roomsAria')}>
-        {blindRooms.map((entry) => {
-          const entryKey = blindColorKey(entry.avgPosition, entry.anyMoving);
-          const isSelected = entry.name === activeRoom.name;
-          const posLabel = entry.anyMoving
-            ? t('home.blinds.state.moving')
-            : `${Math.round(entry.avgPosition)}%`;
-
-          return (
-            <li
-              key={entry.name}
-              className={`blinds-card__room-row${isSelected ? ' blinds-card__room-row--selected' : ''}`}
-              onClick={() => setSelectedRoomName(entry.name)}
-            >
-              <span
-                className="blinds-card__room-dot"
-                style={{ background: BLIND_DOT_COLOR[entryKey] }}
-                aria-hidden="true"
-              />
-              <span className="blinds-card__room-name">{entry.name}</span>
-              <span className="blinds-card__room-pos">{posLabel}</span>
-            </li>
-          );
-        })}
-      </ul>
-      </>)}{/* [fork] */}
+      {/* [fork] Glas: blinds picture and rooms (phone), a row per room (desktop) */}
+      <GlasBlindsBody
+        room={activeRoom}
+        rooms={blindRooms}
+        onSelect={setSelectedRoomName}
+        onOpen={
+          // all the room's covers: the window filters them live (a cover that comes back while it is open shows up)
+          onOpenRoom &&
+          ((r) =>
+            onOpenRoom({ name: r.name, entityIds: rooms.find((x) => x.name === r.name)?.domains['cover'] ?? r.entities.map((e) => e.entity_id) }))
+        }
+      />
     </Card>
   );
 }
