@@ -38,6 +38,30 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 88,
+    date: '2026-12-17',
+    title: { de: 'Türklingel', en: 'Doorbell' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Wenn es klingelt, öffnet HAPulse auf jedem offenen Gerät ein Fenster mit dem Bild der Tür (live auf Tippen oder sofort), Gong, Schnellantworten der Klingel und dem Weg zur Kamera',
+            en: 'When the doorbell rings, HAPulse opens a window on every open device with the picture of the door (live on a tap or at once), a chime, the doorbell’s quick replies and the way to the camera',
+          },
+          {
+            de: 'Verpasste Klingeln stehen unter „Hinweise“, die Klingeln der letzten Tage in einer Liste, von dort direkt zur Aufnahme',
+            en: 'Missed rings show under “Hints”, the rings of the last days in a list, from there straight to the recording',
+          },
+          {
+            de: 'Einstellungen → Klingel: je Gerät Fenster, Gong, Live-Bild sofort und Bildschirm anlassen (für Wand-iPads), Probeklingeln; Admins richten die Klingeln für alle ein',
+            en: 'Settings → Doorbell: per device the window, chime, live picture at once and keeping the screen on (for wall iPads), a test ring; admins set up the doorbells for everyone',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 87,
     date: '2026-12-16',
     title: { de: 'Verlauf der Batterie', en: 'Battery history' },

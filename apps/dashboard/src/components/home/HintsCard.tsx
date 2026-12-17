@@ -12,7 +12,7 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import {
-  Bell, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorOpen, Lock, LockOpen, ShieldAlert, Cctv, Trash2,
+  Bell, BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorOpen, Lock, LockOpen, ShieldAlert, Cctv, Trash2,
 } from 'lucide-react';
 import type { Hint, WasteBin } from '@hapulse/core';
 import { Card } from '../ui/Card';
@@ -25,6 +25,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { useLocale, useStateLabel, useT } from '../../i18n/useT';
 import type { TFunction } from '../../i18n/useT';
 import { NVR_ROOT } from '../../nvr/paths';
+import { useDoorbellUi } from '../../doorbell/doorbellStore'; // doorbell: the list of rings
 import './HintsCard.css';
 
 /** The window a hint opens; Home keeps it (`HintWindows`). */
@@ -35,6 +36,15 @@ function nameList(names: string[], t: TFunction): string {
   const unique = [...new Set(names.filter(Boolean))];
   if (unique.length <= 3) return unique.join(', ');
   return `${unique.slice(0, 3).join(', ')} ${t('hints.more', { n: unique.length - 3 })}`;
+}
+
+/** "zuletzt 09:22", or with the day when it was not today ("zuletzt Mo., 15. Dez., 18:03"). */
+function ringWhen(at: number, locale: string, t: TFunction): string {
+  const today = new Date().toDateString() === new Date(at).toDateString();
+  const fmt = new Intl.DateTimeFormat(locale, today
+    ? { hour: '2-digit', minute: '2-digit' }
+    : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return t('doorbell.hintLast', { time: fmt.format(at) });
 }
 
 function HintIcon({ kind }: { kind: Hint['kind'] }) {
@@ -63,6 +73,8 @@ function HintIcon({ kind }: { kind: Hint['kind'] }) {
       return <Cctv {...p} />;
     case 'heating-missing':
       return <CalendarClock {...p} />;
+    case 'doorbell-missed':
+      return <BellRing {...p} />;
     case 'waste-soon':
       return <Trash2 {...p} />;
   }
@@ -124,6 +136,8 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
         return { title: t('hints.cameraNotRecording', { count: h.count }), sub: nameList(cameraNames, t) };
       case 'heating-missing':
         return { title: t('hints.heatingMissing'), sub: h.room?.name ?? places };
+      case 'doorbell-missed':
+        return { title: t('doorbell.hintMissed', { count: h.count }), sub: h.lastAt ? ringWhen(h.lastAt, locale, t) : '' };
       case 'waste-soon': {
         const b = h.bin;
         const name = b?.name ?? '';
@@ -162,6 +176,9 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
         break;
       case 'heating-missing':
         if (h.room) void navigate(`/room/${h.room.areaId}`);
+        break;
+      case 'doorbell-missed':
+        useDoorbellUi.getState().setHistoryOpen(true);
         break;
       case 'waste-soon':
         if (h.bin) onOpen({ kind: 'bin', bin: h.bin });

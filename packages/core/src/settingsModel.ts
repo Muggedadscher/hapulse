@@ -156,6 +156,8 @@ export interface CustomizationSettings {
   navOrderV2Migrated: boolean;
   /** Sentinel camera id → HA area id (null = no room): room pages show these cameras (nvr/cameraSource.ts). */
   nvrCameraRooms: Record<string, string | null>;
+  /** Doorbells (doorbell.ts `DoorbellConfig`; read through `sanitizeDoorbells`). GLOBAL: the admin sets them up. */
+  doorbells: unknown[];
   /**
    * HA area id → entity id the room's temperature comes from (a temperature sensor or a thermostat of the room;
    * core `roomTemperature`). Missing = automatic (first temperature sensor, else the thermostat). GLOBAL.
@@ -233,6 +235,7 @@ export const DEFAULT_CUSTOMIZATION: CustomizationSettings = {
   tallSections: [],
   navOrderV2Migrated: false,
   nvrCameraRooms: {},
+  doorbells: [],
   roomTemperatureSource: {},
   uiStyle: 'classic',
   glassStrength: 'clear',

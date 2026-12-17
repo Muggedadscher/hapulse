@@ -1,7 +1,7 @@
 /**
  * [fork] Home hints (docs/GLAS-PLAN.md §2.11, docs/glas/PLAN-ETAPPE-4.md K76): collects the inputs — the entities
  * without the hidden ones, the waste bins, the Sentinel cameras that should record but don't (only while Sentinel is
- * the camera source), for admins the rooms without a heating plan — and asks core's `collectHints`. A door that is not yet open long enough re-evaluates itself
+ * the camera source), for admins the rooms without a heating plan, the doorbell rings not seen on this device — and asks core's `collectHints`. A door that is not yet open long enough re-evaluates itself
  * when it gets there, a bin's "today"/"tomorrow" at local midnight.
  */
 
@@ -12,6 +12,7 @@ import { sentinelRecordingState } from '@sentinel-nvr/web/api';
 import { useCustomization, useEntityMap } from '../../ha/hooks';
 import { useSentinelCameras } from '../../nvr/cameraSource';
 import { useHeatingSetupRooms } from '../heating/useHeatingSetup';
+import { useDoorbells, useMissedRings } from '../../doorbell/useDoorbells';
 
 export interface HomeHints {
   hints: Hint[];
@@ -28,6 +29,13 @@ export function useHints(): HomeHints {
   const heatingMissing = useMemo(() => setupRooms.filter((r) => !r.skipped), [setupRooms]);
   // the time of the last scheduled re-evaluation; the time itself is read fresh on every run
   const [now, setNow] = useState(() => Date.now());
+  // rings not seen on this device (doorbell/)
+  const doorbells = useDoorbells();
+  const missed = useMissedRings(doorbells);
+  const doorbellMissed = useMemo(
+    () => (missed.length > 0 ? { rings: missed.map((m) => m.at), entityIds: [...new Set(missed.map((m) => m.doorbell.entityId))] } : undefined),
+    [missed],
+  );
 
   // Offline or stalled; a camera whose recording is switched off is not a deviation.
   const notRecording = useMemo(
@@ -53,12 +61,13 @@ export function useHints(): HomeHints {
       waste,
       camerasNotRecording: camerasKey ? camerasKey.split('\n').length : 0,
       heatingMissing,
+      doorbellMissed,
     });
     // a bin's day moves at local midnight, also without an entity update (a sensor without its own `daysTo`)
     const midnight = waste.length > 0 ? new Date(at).setHours(24, 0, 0, 0) : null;
     const recheckAt = r.recheckAt === null ? midnight : midnight === null ? r.recheckAt : Math.min(r.recheckAt, midnight);
     return { hints: r.hints, recheckAt };
-  }, [entities, hiddenEntities, now, camerasKey, heatingMissing]);
+  }, [entities, hiddenEntities, now, camerasKey, heatingMissing, doorbellMissed]);
 
   useEffect(() => {
     if (result.recheckAt === null) return undefined;

@@ -168,6 +168,26 @@ export type {
 export { parseNumericHistory, demoHistory } from './sensorHistory.js';
 export type { RawHistoryState, SensorHistoryPoint } from './sensorHistory.js';
 
+// [fork] Doorbell — ring detection, missed rings, setup suggestions (DOM-free, shared with the iOS app)
+export {
+  DOORBELL_AUTO_CLOSE_DEFAULT,
+  DOORBELL_FRESH_MS,
+  DOORBELL_MERGE_MS,
+  DOORBELL_HISTORY_DAYS,
+  doorbellDomain,
+  sanitizeDoorbells,
+  doorbellRingAt,
+  doorbellRingsFromHistory,
+  mergeRings,
+  missedRings,
+  doorbellCandidates,
+  quickReplyCandidates,
+  quickReplyOptions,
+  suggestDoorbellCamera,
+  doorbellName,
+} from './doorbell.js';
+export type { DoorbellConfig, DoorbellDomain } from './doorbell.js';
+
 // [fork] Pool pump — schedule model + timeslot conversion (DOM-free)
 export {
   POOL_DAY_MINUTES,

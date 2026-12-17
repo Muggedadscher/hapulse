@@ -16,68 +16,73 @@
   },
   {
     "locale": "en",
-    "key": "energy.error",
-    "out": "Couldn’t load energy data. Check your Home Assistant connection."
+    "key": "energy.battery.modeAuto",
+    "out": "Automatic"
   },
   {
     "locale": "en",
-    "key": "energy.sources.totalReturnedToGrid",
-    "out": "Returned to grid"
+    "key": "energy.section.hide.hero",
+    "out": "Hide Overview"
   },
   {
     "locale": "en",
-    "key": "glas.energy.chartAria.day",
-    "out": "Energy used per hour today"
+    "key": "garage.emptyTitle",
+    "out": "No garage doors"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.sheet.ecoAllDay",
-    "out": "Eco all day"
+    "key": "glas.themeHint",
+    "out": "The Glass style uses one neutral palette. Your theme stays saved for Classic."
   },
   {
     "locale": "en",
-    "key": "home.blinds.state.partial",
-    "out": "Partial"
+    "key": "heatingSetup.unskip",
+    "out": "Set up anyway"
   },
   {
     "locale": "en",
-    "key": "home.roomCard.motionTitle",
-    "out": "Motion detected"
+    "key": "home.chipmodals.weather.stat.wind",
+    "out": "Wind"
   },
   {
     "locale": "en",
-    "key": "music.control.shuffle",
-    "out": "Shuffle"
+    "key": "home.section.show.waste",
+    "out": "Show Waste collection"
   },
   {
     "locale": "en",
-    "key": "notifications.empty",
-    "out": "No notifications"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Hide Now Playing on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.glassStrength.clear",
-    "out": "Clear"
+    "key": "nvr.events.none",
+    "out": "No events in the loaded days."
   },
   {
     "locale": "en",
-    "key": "pool.battery.soc",
-    "out": "Battery"
+    "key": "nvr.storage.system",
+    "out": "System"
   },
   {
     "locale": "en",
-    "key": "room.section.label.garage",
-    "out": "Garage doors"
+    "key": "pool.target.finishBy",
+    "out": "Done by"
   },
   {
     "locale": "en",
-    "key": "security.section.hideMobile.windows",
-    "out": "Hide Windows on mobile"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Vacation"
   },
   {
     "locale": "en",
-    "key": "settings.language.groupAria",
-    "out": "Language"
+    "key": "settings.appearance.mode.dark",
+    "out": "Dark"
+  },
+  {
+    "locale": "en",
+    "key": "system.title",
+    "out": "System"
   },
   {
     "locale": "en",
@@ -844,6 +849,86 @@
   },
   {
     "locale": "en",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 0
+    },
+    "out": "Someone rang 0 times"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1
+    },
+    "out": "Someone rang"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 2
+    },
+    "out": "Someone rang 2 times"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 5
+    },
+    "out": "Someone rang 5 times"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Someone rang 1000000 times"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 doorbells, applies to everyone"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 doorbell, applies to everyone"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 doorbells, applies to everyone"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 doorbells, applies to everyone"
+  },
+  {
+    "locale": "en",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 doorbells, applies to everyone"
+  },
+  {
+    "locale": "en",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -1204,86 +1289,6 @@
   },
   {
     "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 unread"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 unread"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 unread"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 unread"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 unread"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1310,68 +1315,73 @@
   },
   {
     "locale": "de",
-    "key": "energy.error",
-    "out": "Energiedaten konnten nicht geladen werden. Prüfe deine Home-Assistant-Verbindung."
+    "key": "energy.battery.modeAuto",
+    "out": "Automatisch"
   },
   {
     "locale": "de",
-    "key": "energy.sources.totalReturnedToGrid",
-    "out": "Ins Netz eingespeist"
+    "key": "energy.section.hide.hero",
+    "out": "Übersicht ausblenden"
   },
   {
     "locale": "de",
-    "key": "glas.energy.chartAria.day",
-    "out": "Verbrauch je Stunde heute"
+    "key": "garage.emptyTitle",
+    "out": "Keine Garagentore"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.sheet.ecoAllDay",
-    "out": "Ganztägig Eco"
+    "key": "glas.themeHint",
+    "out": "Im Stil Glas gilt eine neutrale Farbpalette. Das Design bleibt für Klassisch gespeichert."
   },
   {
     "locale": "de",
-    "key": "home.blinds.state.partial",
-    "out": "Teilweise"
+    "key": "heatingSetup.unskip",
+    "out": "Doch einrichten"
   },
   {
     "locale": "de",
-    "key": "home.roomCard.motionTitle",
-    "out": "Bewegung erkannt"
+    "key": "home.chipmodals.weather.stat.wind",
+    "out": "Wind"
   },
   {
     "locale": "de",
-    "key": "music.control.shuffle",
-    "out": "Zufallswiedergabe"
+    "key": "home.section.show.waste",
+    "out": "Müllabholung einblenden"
   },
   {
     "locale": "de",
-    "key": "notifications.empty",
-    "out": "Keine Benachrichtigungen"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Wiedergabe auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.glassStrength.clear",
-    "out": "Klar"
+    "key": "nvr.events.none",
+    "out": "Keine Ereignisse in den geladenen Tagen."
   },
   {
     "locale": "de",
-    "key": "pool.battery.soc",
-    "out": "Akku"
+    "key": "nvr.storage.system",
+    "out": "System"
   },
   {
     "locale": "de",
-    "key": "room.section.label.garage",
-    "out": "Garagentore"
+    "key": "pool.target.finishBy",
+    "out": "Fertig bis"
   },
   {
     "locale": "de",
-    "key": "security.section.hideMobile.windows",
-    "out": "Fenster auf Mobilgeräten ausblenden"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Urlaub"
   },
   {
     "locale": "de",
-    "key": "settings.language.groupAria",
-    "out": "Sprache"
+    "key": "settings.appearance.mode.dark",
+    "out": "Dunkel"
+  },
+  {
+    "locale": "de",
+    "key": "system.title",
+    "out": "System"
   },
   {
     "locale": "de",
@@ -2138,6 +2148,86 @@
   },
   {
     "locale": "de",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 0
+    },
+    "out": "Es hat 0-mal geklingelt"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1
+    },
+    "out": "Es hat geklingelt"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 2
+    },
+    "out": "Es hat 2-mal geklingelt"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 5
+    },
+    "out": "Es hat 5-mal geklingelt"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Es hat 1000000-mal geklingelt"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Klingeln, gilt für alle"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Klingel, gilt für alle"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Klingeln, gilt für alle"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Klingeln, gilt für alle"
+  },
+  {
+    "locale": "de",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Klingeln, gilt für alle"
+  },
+  {
+    "locale": "de",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -2498,86 +2588,6 @@
   },
   {
     "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Benachrichtigung"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 ungelesen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 ungelesen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 ungelesen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 ungelesen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 ungelesen"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2604,68 +2614,73 @@
   },
   {
     "locale": "es",
-    "key": "energy.error",
-    "out": "No se pudieron cargar los datos de energía. Comprueba tu conexión con Home Assistant."
+    "key": "energy.battery.modeAuto",
+    "out": "Automático"
   },
   {
     "locale": "es",
-    "key": "energy.sources.totalReturnedToGrid",
-    "out": "Devuelta a la red"
+    "key": "energy.section.hide.hero",
+    "out": "Ocultar Resumen"
   },
   {
     "locale": "es",
-    "key": "glas.energy.chartAria.day",
-    "out": "Consumo por hora hoy"
+    "key": "garage.emptyTitle",
+    "out": "No hay puertas de garaje"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.sheet.ecoAllDay",
-    "out": "Eco todo el día"
+    "key": "glas.themeHint",
+    "out": "El estilo Cristal usa una paleta neutra. Tu tema se guarda para Clásico."
   },
   {
     "locale": "es",
-    "key": "home.blinds.state.partial",
-    "out": "Parcial"
+    "key": "heatingSetup.unskip",
+    "out": "Configurar igualmente"
   },
   {
     "locale": "es",
-    "key": "home.roomCard.motionTitle",
-    "out": "Movimiento detectado"
+    "key": "home.chipmodals.weather.stat.wind",
+    "out": "Viento"
   },
   {
     "locale": "es",
-    "key": "music.control.shuffle",
-    "out": "Aleatorio"
+    "key": "home.section.show.waste",
+    "out": "Mostrar Recogida de residuos"
   },
   {
     "locale": "es",
-    "key": "notifications.empty",
-    "out": "Sin notificaciones"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Ocultar Reproduciendo en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.glassStrength.clear",
-    "out": "Claro"
+    "key": "nvr.events.none",
+    "out": "No hay eventos en los días cargados."
   },
   {
     "locale": "es",
-    "key": "pool.battery.soc",
-    "out": "Batería"
+    "key": "nvr.storage.system",
+    "out": "Sistema"
   },
   {
     "locale": "es",
-    "key": "room.section.label.garage",
-    "out": "Puertas de garaje"
+    "key": "pool.target.finishBy",
+    "out": "Listo a las"
   },
   {
     "locale": "es",
-    "key": "security.section.hideMobile.windows",
-    "out": "Ocultar Ventanas en móvil"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Vacaciones"
   },
   {
     "locale": "es",
-    "key": "settings.language.groupAria",
-    "out": "Idioma"
+    "key": "settings.appearance.mode.dark",
+    "out": "Oscuro"
+  },
+  {
+    "locale": "es",
+    "key": "system.title",
+    "out": "Sistema"
   },
   {
     "locale": "es",
@@ -3432,6 +3447,86 @@
   },
   {
     "locale": "es",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 0
+    },
+    "out": "Han llamado 0 veces"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1
+    },
+    "out": "Han llamado al timbre"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 2
+    },
+    "out": "Han llamado 2 veces"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 5
+    },
+    "out": "Han llamado 5 veces"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Han llamado 1000000 veces"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 timbres, vale para todos"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 timbre, vale para todos"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 timbres, vale para todos"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 timbres, vale para todos"
+  },
+  {
+    "locale": "es",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 timbres, vale para todos"
+  },
+  {
+    "locale": "es",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -3792,86 +3887,6 @@
   },
   {
     "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificación"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 sin leer"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 sin leer"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 sin leer"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 sin leer"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 sin leer"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3898,68 +3913,73 @@
   },
   {
     "locale": "fr",
-    "key": "energy.error",
-    "out": "Impossible de charger les données d’énergie. Vérifiez votre connexion à Home Assistant."
+    "key": "energy.battery.modeAuto",
+    "out": "Automatique"
   },
   {
     "locale": "fr",
-    "key": "energy.sources.totalReturnedToGrid",
-    "out": "Réinjecté au réseau"
+    "key": "energy.section.hide.hero",
+    "out": "Masquer Aperçu"
   },
   {
     "locale": "fr",
-    "key": "glas.energy.chartAria.day",
-    "out": "Consommation par heure aujourd’hui"
+    "key": "garage.emptyTitle",
+    "out": "Aucune porte de garage"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.sheet.ecoAllDay",
-    "out": "Éco toute la journée"
+    "key": "glas.themeHint",
+    "out": "Le style Verre utilise une palette neutre. Votre thème reste enregistré pour Classique."
   },
   {
     "locale": "fr",
-    "key": "home.blinds.state.partial",
-    "out": "Entrouvert"
+    "key": "heatingSetup.unskip",
+    "out": "Configurer quand même"
   },
   {
     "locale": "fr",
-    "key": "home.roomCard.motionTitle",
-    "out": "Mouvement détecté"
+    "key": "home.chipmodals.weather.stat.wind",
+    "out": "Vent"
   },
   {
     "locale": "fr",
-    "key": "music.control.shuffle",
-    "out": "Lecture aléatoire"
+    "key": "home.section.show.waste",
+    "out": "Afficher Collecte des déchets"
   },
   {
     "locale": "fr",
-    "key": "notifications.empty",
-    "out": "Aucune notification"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Masquer Lecture en cours sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.glassStrength.clear",
-    "out": "Clair"
+    "key": "nvr.events.none",
+    "out": "Aucun événement sur les jours chargés."
   },
   {
     "locale": "fr",
-    "key": "pool.battery.soc",
-    "out": "Batterie"
+    "key": "nvr.storage.system",
+    "out": "Système"
   },
   {
     "locale": "fr",
-    "key": "room.section.label.garage",
-    "out": "Portes de garage"
+    "key": "pool.target.finishBy",
+    "out": "Terminé à"
   },
   {
     "locale": "fr",
-    "key": "security.section.hideMobile.windows",
-    "out": "Masquer Fenêtres sur mobile"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Vacances"
   },
   {
     "locale": "fr",
-    "key": "settings.language.groupAria",
-    "out": "Langue"
+    "key": "settings.appearance.mode.dark",
+    "out": "Sombre"
+  },
+  {
+    "locale": "fr",
+    "key": "system.title",
+    "out": "Système"
   },
   {
     "locale": "fr",
@@ -4726,6 +4746,86 @@
   },
   {
     "locale": "fr",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 0
+    },
+    "out": "On a sonné"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1
+    },
+    "out": "On a sonné"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 2
+    },
+    "out": "On a sonné 2 fois"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 5
+    },
+    "out": "On a sonné 5 fois"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "On a sonné 1000000 fois"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 0
+    },
+    "out": "1 sonnette, s'applique à tous"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 sonnette, s'applique à tous"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 sonnettes, s'applique à tous"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 sonnettes, s'applique à tous"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 sonnettes, s'applique à tous"
+  },
+  {
+    "locale": "fr",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -5086,86 +5186,6 @@
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 non lue"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 non lue"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 non lues"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 non lues"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 non lues"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5192,68 +5212,73 @@
   },
   {
     "locale": "it",
-    "key": "energy.error",
-    "out": "Impossibile caricare i dati energetici. Controlla la connessione a Home Assistant."
+    "key": "energy.battery.modeAuto",
+    "out": "Automatico"
   },
   {
     "locale": "it",
-    "key": "energy.sources.totalReturnedToGrid",
-    "out": "Immessa in rete"
+    "key": "energy.section.hide.hero",
+    "out": "Nascondi Panoramica"
   },
   {
     "locale": "it",
-    "key": "glas.energy.chartAria.day",
-    "out": "Consumo orario di oggi"
+    "key": "garage.emptyTitle",
+    "out": "Nessuna porta del garage"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.sheet.ecoAllDay",
-    "out": "Eco tutto il giorno"
+    "key": "glas.themeHint",
+    "out": "Lo stile Vetro usa una tavolozza neutra. Il tuo tema resta salvato per Classico."
   },
   {
     "locale": "it",
-    "key": "home.blinds.state.partial",
-    "out": "Parziale"
+    "key": "heatingSetup.unskip",
+    "out": "Imposta comunque"
   },
   {
     "locale": "it",
-    "key": "home.roomCard.motionTitle",
-    "out": "Movimento rilevato"
+    "key": "home.chipmodals.weather.stat.wind",
+    "out": "Vento"
   },
   {
     "locale": "it",
-    "key": "music.control.shuffle",
-    "out": "Casuale"
+    "key": "home.section.show.waste",
+    "out": "Mostra Raccolta rifiuti"
   },
   {
     "locale": "it",
-    "key": "notifications.empty",
-    "out": "Nessuna notifica"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Nascondi In riproduzione su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.glassStrength.clear",
-    "out": "Chiaro"
+    "key": "nvr.events.none",
+    "out": "Nessun evento nei giorni caricati."
   },
   {
     "locale": "it",
-    "key": "pool.battery.soc",
-    "out": "Batteria"
+    "key": "nvr.storage.system",
+    "out": "Sistema"
   },
   {
     "locale": "it",
-    "key": "room.section.label.garage",
-    "out": "Porte del garage"
+    "key": "pool.target.finishBy",
+    "out": "Pronto entro"
   },
   {
     "locale": "it",
-    "key": "security.section.hideMobile.windows",
-    "out": "Nascondi Finestre su mobile"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Vacanza"
   },
   {
     "locale": "it",
-    "key": "settings.language.groupAria",
-    "out": "Lingua"
+    "key": "settings.appearance.mode.dark",
+    "out": "Scuro"
+  },
+  {
+    "locale": "it",
+    "key": "system.title",
+    "out": "Sistema"
   },
   {
     "locale": "it",
@@ -6020,6 +6045,86 @@
   },
   {
     "locale": "it",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 0
+    },
+    "out": "Hanno suonato 0 volte"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1
+    },
+    "out": "Hanno suonato"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 2
+    },
+    "out": "Hanno suonato 2 volte"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 5
+    },
+    "out": "Hanno suonato 5 volte"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Hanno suonato 1000000 volte"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 campanelli, vale per tutti"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 campanello, vale per tutti"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 campanelli, vale per tutti"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 campanelli, vale per tutti"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 campanelli, vale per tutti"
+  },
+  {
+    "locale": "it",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -6380,86 +6485,6 @@
   },
   {
     "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notifica"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 non lette"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 non letta"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 non lette"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 non lette"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 non lette"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6486,68 +6511,73 @@
   },
   {
     "locale": "pt",
-    "key": "energy.error",
-    "out": "Não foi possível carregar os dados de energia. Verifica a tua ligação ao Home Assistant."
+    "key": "energy.battery.modeAuto",
+    "out": "Automático"
   },
   {
     "locale": "pt",
-    "key": "energy.sources.totalReturnedToGrid",
-    "out": "Devolvida à rede"
+    "key": "energy.section.hide.hero",
+    "out": "Ocultar Visão geral"
   },
   {
     "locale": "pt",
-    "key": "glas.energy.chartAria.day",
-    "out": "Consumo por hora hoje"
+    "key": "garage.emptyTitle",
+    "out": "Nenhum portão de garagem"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.sheet.ecoAllDay",
-    "out": "Eco todo o dia"
+    "key": "glas.themeHint",
+    "out": "O estilo Vidro usa uma paleta neutra. O seu tema fica guardado para Clássico."
   },
   {
     "locale": "pt",
-    "key": "home.blinds.state.partial",
-    "out": "Parcial"
+    "key": "heatingSetup.unskip",
+    "out": "Configurar mesmo assim"
   },
   {
     "locale": "pt",
-    "key": "home.roomCard.motionTitle",
-    "out": "Movimento detetado"
+    "key": "home.chipmodals.weather.stat.wind",
+    "out": "Vento"
   },
   {
     "locale": "pt",
-    "key": "music.control.shuffle",
-    "out": "Aleatório"
+    "key": "home.section.show.waste",
+    "out": "Mostrar Recolha de lixo"
   },
   {
     "locale": "pt",
-    "key": "notifications.empty",
-    "out": "Sem notificações"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Ocultar A reproduzir em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.glassStrength.clear",
-    "out": "Claro"
+    "key": "nvr.events.none",
+    "out": "Sem eventos nos dias carregados."
   },
   {
     "locale": "pt",
-    "key": "pool.battery.soc",
-    "out": "Bateria"
+    "key": "nvr.storage.system",
+    "out": "Sistema"
   },
   {
     "locale": "pt",
-    "key": "room.section.label.garage",
-    "out": "Portões de garagem"
+    "key": "pool.target.finishBy",
+    "out": "Concluído até"
   },
   {
     "locale": "pt",
-    "key": "security.section.hideMobile.windows",
-    "out": "Ocultar Janelas em dispositivos móveis"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Férias"
   },
   {
     "locale": "pt",
-    "key": "settings.language.groupAria",
-    "out": "Idioma"
+    "key": "settings.appearance.mode.dark",
+    "out": "Escuro"
+  },
+  {
+    "locale": "pt",
+    "key": "system.title",
+    "out": "Sistema"
   },
   {
     "locale": "pt",
@@ -7314,6 +7344,86 @@
   },
   {
     "locale": "pt",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 0
+    },
+    "out": "Tocaram à campainha"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1
+    },
+    "out": "Tocaram à campainha"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 2
+    },
+    "out": "Tocaram 2 vezes"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 5
+    },
+    "out": "Tocaram 5 vezes"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Tocaram 1000000 vezes"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 0
+    },
+    "out": "1 campainha, vale para todos"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 campainha, vale para todos"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 campainhas, vale para todos"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 campainhas, vale para todos"
+  },
+  {
+    "locale": "pt",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 campainhas, vale para todos"
+  },
+  {
+    "locale": "pt",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -7674,86 +7784,6 @@
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 por ler"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 por ler"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 por ler"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 por ler"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 por ler"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7780,68 +7810,73 @@
   },
   {
     "locale": "sv",
-    "key": "energy.error",
-    "out": "Kunde inte läsa in energidata. Kontrollera din Home Assistant-anslutning."
+    "key": "energy.battery.modeAuto",
+    "out": "Automatiskt"
   },
   {
     "locale": "sv",
-    "key": "energy.sources.totalReturnedToGrid",
-    "out": "Återmatad till elnätet"
+    "key": "energy.section.hide.hero",
+    "out": "Dölj Översikt"
   },
   {
     "locale": "sv",
-    "key": "glas.energy.chartAria.day",
-    "out": "Förbrukning per timme i dag"
+    "key": "garage.emptyTitle",
+    "out": "Inga garageportar"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.sheet.ecoAllDay",
-    "out": "Eco hela dagen"
+    "key": "glas.themeHint",
+    "out": "Stilen Glas använder en neutral palett. Ditt tema sparas för Klassisk."
   },
   {
     "locale": "sv",
-    "key": "home.blinds.state.partial",
-    "out": "Delvis"
+    "key": "heatingSetup.unskip",
+    "out": "Skapa ändå"
   },
   {
     "locale": "sv",
-    "key": "home.roomCard.motionTitle",
-    "out": "Rörelse upptäckt"
+    "key": "home.chipmodals.weather.stat.wind",
+    "out": "Vind"
   },
   {
     "locale": "sv",
-    "key": "music.control.shuffle",
-    "out": "Blanda"
+    "key": "home.section.show.waste",
+    "out": "Visa Sophämtning"
   },
   {
     "locale": "sv",
-    "key": "notifications.empty",
-    "out": "Inga aviseringar"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Dölj Nu spelas på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.glassStrength.clear",
-    "out": "Klar"
+    "key": "nvr.events.none",
+    "out": "Inga händelser under de inlästa dagarna."
   },
   {
     "locale": "sv",
-    "key": "pool.battery.soc",
-    "out": "Batteri"
+    "key": "nvr.storage.system",
+    "out": "System"
   },
   {
     "locale": "sv",
-    "key": "room.section.label.garage",
-    "out": "Garageportar"
+    "key": "pool.target.finishBy",
+    "out": "Klart till"
   },
   {
     "locale": "sv",
-    "key": "security.section.hideMobile.windows",
-    "out": "Dölj Fönster på mobil"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Semester"
   },
   {
     "locale": "sv",
-    "key": "settings.language.groupAria",
-    "out": "Språk"
+    "key": "settings.appearance.mode.dark",
+    "out": "Mörkt"
+  },
+  {
+    "locale": "sv",
+    "key": "system.title",
+    "out": "System"
   },
   {
     "locale": "sv",
@@ -8608,6 +8643,86 @@
   },
   {
     "locale": "sv",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 0
+    },
+    "out": "Det har ringt 0 gånger"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1
+    },
+    "out": "Det har ringt"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 2
+    },
+    "out": "Det har ringt 2 gånger"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 5
+    },
+    "out": "Det har ringt 5 gånger"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.hintMissed",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Det har ringt 1000000 gånger"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dörrklockor, gäller alla"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 dörrklocka, gäller alla"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dörrklockor, gäller alla"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dörrklockor, gäller alla"
+  },
+  {
+    "locale": "sv",
+    "key": "doorbell.settings.setupCount",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dörrklockor, gäller alla"
+  },
+  {
+    "locale": "sv",
     "key": "energy.battery.rivals",
     "vars": {
       "count": 0
@@ -8965,86 +9080,6 @@
       "count": 1000000
     },
     "out": "1000000 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 avisering"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 olästa"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 oläst"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 olästa"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 olästa"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.unread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 olästa"
   },
   {
     "locale": "sv",

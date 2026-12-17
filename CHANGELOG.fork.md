@@ -6,6 +6,19 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F88 — 2026-12-17
+
+**Türklingel** · _Doorbell_
+
+### Neu / Added
+
+- Wenn es klingelt, öffnet HAPulse auf jedem offenen Gerät ein Fenster mit dem Bild der Tür (live auf Tippen oder sofort), Gong, Schnellantworten der Klingel und dem Weg zur Kamera  
+  _When the doorbell rings, HAPulse opens a window on every open device with the picture of the door (live on a tap or at once), a chime, the doorbell’s quick replies and the way to the camera_
+- Verpasste Klingeln stehen unter „Hinweise“, die Klingeln der letzten Tage in einer Liste, von dort direkt zur Aufnahme  
+  _Missed rings show under “Hints”, the rings of the last days in a list, from there straight to the recording_
+- Einstellungen → Klingel: je Gerät Fenster, Gong, Live-Bild sofort und Bildschirm anlassen (für Wand-iPads), Probeklingeln; Admins richten die Klingeln für alle ein  
+  _Settings → Doorbell: per device the window, chime, live picture at once and keeping the screen on (for wall iPads), a test ring; admins set up the doorbells for everyone_
+
 ## F87 — 2026-12-16
 
 **Verlauf der Batterie** · _Battery history_
