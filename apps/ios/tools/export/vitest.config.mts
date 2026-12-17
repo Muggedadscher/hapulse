@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url';
 // be fixed; it is not part of `npm test`, so a change in the web code never turns the web CI red.
 export default defineConfig({
   root: fileURLToPath(new URL('../../../..', import.meta.url)),
+  // dashboard files import `@hapulse/core`, whose package entry is the built dist; CI runs this without a build
+  resolve: {
+    alias: { '@hapulse/core': fileURLToPath(new URL('../../../../packages/core/src/index.ts', import.meta.url)) },
+  },
   test: {
     include: ['apps/ios/tools/export/export.test.ts'],
     environment: 'node',
