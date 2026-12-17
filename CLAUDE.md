@@ -16,10 +16,13 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
 - Keine Umformatierungen von Upstream-Dateien. Nur Design-Tokens (kein Hex),
   vorhandene Bausteine wiederverwenden (`Modal`, `Card`, `EmptyState`, `.btn …`).
 - `@hapulse/core` bleibt React-/DOM-frei (HA-Logik dort, Components sind dünn).
-- **Zwei Stile (Klassisch und Glas):** Jede neue Fork-Funktion in beiden Stilen prüfen (`apps/dashboard/scripts/glas-shots.cjs`,
-  Klick-Fuzz auch mit `glas`); neue Settings-Felder auch für Glas durchdenken (Scope-Tabelle, Darstellung). Glas-CSS nur in
-  `apps/dashboard/src/styles/glas/` und nur unter `:root[data-style='glas']`. Glas geht vor (User, 2026-10-10): keine Umwege,
-  nur um Klassisch pixelgleich zu halten; beabsichtigte Klassisch-Änderungen einzeln im PR (`docs/GLAS-PLAN.md` §3).
+- **Nur noch Glas (Entscheid des Users, 2026-12-17):** Klassisch wird entfernt (Plan in Stufen, Zustand im
+  Projektgedächtnis). Bis der Code weg ist, gilt: Klassisch ist eingefroren — neue Funktionen und Änderungen nur für
+  Glas bauen und prüfen, keine Klassisch-Zweige (`useIsGlas() ? … : …`) mehr anlegen, keine Klassisch-Prüfungen
+  (Pixelvergleich, `--style classic`, Klick-Fuzz ohne `glas`) mehr laufen lassen, Klassisch-Fehler nicht mehr beheben.
+  Neue Settings-Felder für Glas durchdenken (Scope-Tabelle, Darstellung). Glas-CSS nur in
+  `apps/dashboard/src/styles/glas/` und nur unter `:root[data-style='glas']` (das Attribut bleibt, die Grund-CSS der
+  Komponenten ist das Fundament, auf dem Glas aufsetzt).
 - Vor jedem Push: `npm run typecheck && npm run build && npm test -w @hapulse/core`.
 - **Changelog:** Jede für Nutzer sichtbare Fork-Änderung bekommt im selben PR einen Eintrag in
   `packages/core/src/forkChangelog.ts` (DE + EN, neuer Release `F<n+1>` mit Merge-Datum oder der neueste, solange er
