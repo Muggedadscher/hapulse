@@ -7,7 +7,8 @@
  * Deep link: `?at=<ms>&ev=<eventTs>` (from the events strip / Home card)
  * starts playback at `at` with the event frame as poster.
  *
- * Glas (docs/glas/PLAN-ETAPPE-6.md K101–K104, E13): the package's immersive appearance. The page says it is shown
+ * Glas (docs/glas/PLAN-ETAPPE-6.md K101–K104, E13): the package's immersive page (since @sentinel-nvr/web 0.23.0
+ * always, no prop). The page says it is shown
  * (`useGlasImmersive`): on the phone the frame goes and the page owns the screen, the content column turns dark
  * (AppLayout). The header carries the name with LIVE or the picture's time and "open in Sentinel" as a round button;
  * no bell or avatar there; back leads to the page the camera was opened from, at the same place, the picture shrinking
@@ -66,7 +67,6 @@ export function NvrCameraPage() {
           storagePrefix="hapulse-nvr-ar-" // keep the aspect cache key this install already uses
           brand={TELEMETRY_BRAND}
           crossOrigin
-          appearance="immersive"
           header={(at, info) => (
             <CameraTitle name={name} onBack={() => glasCameraBack(navigate, camId, NVR_ROOT)} live={info.live} at={at}>
               <a className="nvr-iconbtn" href={openLink(at)} target="_blank" rel="noreferrer noopener" aria-label={t('nvr.open')} title={t('nvr.open')}>

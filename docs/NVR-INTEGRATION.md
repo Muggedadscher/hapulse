@@ -126,8 +126,8 @@ Im zweiten HAPulse-Stil „Glas“ (`docs/GLAS-DESIGN.md`) bleiben alle NVR-Ansi
 in Sentinels eigener UI. Seit dem 17.12.2026 gibt es nur noch Glas; die Erwähnungen von Klassisch unten sind Geschichte. Plan, Abweichungen und Messwerte: `docs/glas/PLAN-ETAPPE-6.md`, der Übergang
 beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
 
-- **Kameraseite (Paket ≥ 0.18.0):** `NvrCameraPage` rendert `CameraPage` in Glas mit `appearance="immersive"` (README des
-  Pakets, „Immersive appearance“). Unter 900 px gehört der Seite der Bildschirm: sie
+- **Kameraseite (Paket ≥ 0.18.0):** `NvrCameraPage` rendert `CameraPage` immersiv (README des Pakets, „Immersive
+  appearance“; bis 0.22.x mit `appearance="immersive"`, seit 0.23.0 immer, ohne Prop). Unter 900 px gehört der Seite der Bildschirm: sie
   meldet sich über `useGlasImmersive` (`app/glas/useGlasImmersive.ts`, Zustand `immersive` in `stores/glasUiStore.ts`),
   `GlasRuntime` setzt daraus vor dem Zeichnen `data-g-immersive` an `:root`, und `styles/glas/shell.css` nimmt Tab-Leiste,
   Chip-Zeile und die Ränder von `.app-content`/`.app-main` weg; das Verbindungs-Banner schwebt oben über dem Bild. Ab
@@ -147,7 +147,7 @@ beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
   ruhigen Kopf, „Sentinel öffnen“, „Räume“ und „Einrichtung“ liegen im Menü „⋯“ neben dem Avatar
   (`components/glas/HeaderMenu.tsx`, beim Schließen geht der Fokus auf den Knopf zurück), der Speicherhinweis ist eine
   Fußnote (`.nvr-note`), und Token/Konto der Einrichtung ist ein `Segment` (`NvrSetup.tsx`). **Seit Paket 0.21.0 sind die Glas-Teile Paket-Code** (damit Sentinels eigene UI denselben Stil nutzen
-  kann): der Kopf ist `Hero appearance="glass"` (Tafel `.nvr-tafel`), der Körper der Home-Karte `GlassNvr`, die
+  kann): der Kopf ist `Hero` (Tafel `.nvr-tafel`; bis 0.22.x mit `appearance="glass"`), der Körper der Home-Karte `GlassNvr`, die
   Übersicht `GlassSections` (erst „Kameras“, dann „Ereignisse“, `.nvr-gl-page`), ihr Aussehen steht in
   `@sentinel-nvr/web/ui/glas.css` (in `styles/glas/index.css` vor `nvr.css` geladen); HAPulse liefert nur Daten, Texte
   und die Seitenrahmen. Die Klassen eines Ereignisses stehen als Wort unter der Uhrzeit, nicht als Symbol auf dem Bild

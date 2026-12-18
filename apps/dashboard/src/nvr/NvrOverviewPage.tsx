@@ -5,8 +5,8 @@
  * editable — deliberately lean for upstream merges, like the Pool page).
  * The cameras and events take the Home card's look: the cameras first as large pictures, then the events as a
  * strip of pictures (on the desktop as on the phone, F46). Since @sentinel-nvr/web 0.21.0 these parts and the hero's
- * tafel are the package's (GlassSections, Hero appearance="glass"; Sentinel's own UI shows the same), looks in
- * @sentinel-nvr/web/ui/glas.css. `nvr-overview` names this page's content for it.
+ * tafel are the package's (GlassSections, Hero — always the tafel since 0.23.0; Sentinel's own UI shows the same),
+ * looks in @sentinel-nvr/web/ui/glas.css. `nvr-overview` names this page's content for it.
  */
 
 import React, { useCallback, useRef, useState } from 'react';
@@ -106,7 +106,7 @@ export function NvrOverviewPage() {
               <p className="nvr-banner" role="status"><WifiOff size={14} strokeWidth={2} />{t('nvr.error.stale')}</p>
             )}
             {/* Glas: a calm hero like security and system (plan docs/glas/PLAN-ETAPPE-7.md N2) */}
-            <Hero cameras={cameras} stats={stats} appearance="glass" />
+            <Hero cameras={cameras} stats={stats} />
             {/* the Home card's cameras and events */}
             <GlassSections cameras={cameras} events={recent} />
             <div className="nvr-grid">
