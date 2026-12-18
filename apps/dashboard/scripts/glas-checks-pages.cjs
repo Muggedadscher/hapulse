@@ -9,13 +9,13 @@
 // energy from its counter (`__hapulseDemo.energyLoads()`).
 
 module.exports = function pages(h) {
-  const { DE, DEVICES, ABORTED, settleAnimations, seedScript, run, isGlas } = h;
+  const { DE, DEVICES, ABORTED, settleAnimations, seedScript, run } = h;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // the energy checks' date (as `shoot`: 2026-10-06 12:30 Berlin): the demo's figures depend on the hour
   const ENERGY_AT = Date.parse('2026-10-06T10:30:00Z');
 
   /**
-   * The classic switches that Glas draws as the iOS switch (K91), where the demo shows them. `box` is the control a tap
+   * The list switches drawn as the iOS switch (K91), where the demo shows them. `box` is the control a tap
    * and Space reach (the label or the button), `capsule` the drawn track (null = the box itself), `knob` its knob
    * (null = the capsule's ::after), `state` reads on/off. `open` brings the switch on screen.
    */
@@ -88,7 +88,7 @@ module.exports = function pages(h) {
     };
     const ev = (page, fn, a) => page.evaluate(fn, a);
 
-    /** A real-time document of the demo in Glas (or Klassisch). */
+    /** A real-time document of the demo. */
     const open = async (device, style, p, extra = {}) => {
       const ctx = await browser.newContext({
         ...DEVICES[device], ...(extra.viewport ? { viewport: extra.viewport } : {}), locale: 'de-DE',
@@ -776,10 +776,10 @@ module.exports = function pages(h) {
       out.pagesFrameOk = Object.values(res).every((r) => r.ok);
     });
 
-    // ---- K96 edit bar on the pages with a card grid (pagesEdit): S / M / L write the fields Klassisch reads (span,
-    //      height, `tallSections` `<page>:<id>`), "⋯" sets columns and a cap, ‹ › keep the focus, the eye and the phone
-    //      toggle; the bar covers nothing (desktop, iPad, phone); after a switch to Klassisch the same order, spans and
-    //      hidden cards. One page after the other as they come in. ----
+    // ---- K96 edit bar on the pages with a card grid (pagesEdit): S / M / L write the fields (span, height,
+    //      `tallSections` `<page>:<id>`), "⋯" sets columns and a cap, ‹ › keep the focus, the eye and the phone toggle;
+    //      the bar covers nothing (desktop, iPad, phone); after a reload the same order, spans and hidden cards. One page
+    //      after the other as they come in. ----
     const EDIT_PAGES = [
       { page: 'security', path: '/security', root: '.security-page', spans: 'securitySectionSpans', heights: 'securitySectionHeights',
         hidden: 'hiddenSecuritySections', mobile: 'mobileHiddenSecuritySections', card: 'people' },
@@ -792,9 +792,9 @@ module.exports = function pages(h) {
       { page: 'system', path: '/system', root: '.system-page', spans: 'systemSectionSpans', heights: 'systemSectionHeights',
         hidden: 'hiddenSystemSections', mobile: 'mobileHiddenSystemSections', card: 'batteries' },
     ];
-    /** Edit mode: the header capsule, on a phone in Glas the avatar menu. */
+    /** Edit mode: the header capsule, on a phone the avatar menu. */
     const enterEdit = async (page) => {
-      if (await page.locator('.g-edit-capsule:visible, .edit-toggle:visible').count()) await click(page, '.g-edit-capsule, .edit-toggle');
+      if (await page.locator('.g-edit-capsule:visible').count()) await click(page, '.g-edit-capsule');
       else {
         await click(page, '.g-avatar__btn');
         await click(page, `.g-avatar-menu__item:has-text("${DE['glas.avatar.edit']}")`);
@@ -834,7 +834,7 @@ module.exports = function pages(h) {
       // parts: a page of EDIT_PAGES or `music` (`--only pagesEdit:automations`)
       const editPart = (name) => !onlyParts('pagesEdit').length || onlyParts('pagesEdit').includes(name);
       for (const cfg of EDIT_PAGES.filter((c) => editPart(c.page))) {
-        // S / M / L, "⋯", ‹ ›, eye and phone on the desktop; then the switch to Klassisch
+        // S / M / L, "⋯", ‹ ›, eye and phone on the desktop; then a reload
         {
           const { page, close } = await open('desktop', 'glas', cfg.path);
           try {
@@ -906,7 +906,7 @@ module.exports = function pages(h) {
             r.eye = await toggle(0, cfg.hidden);
             r.phone = await toggle(1, cfg.mobile);
 
-            // the same layout after the switch to Klassisch (L reads as M there): A is L, the second card hidden
+            // the same layout after a reload: A is L, the second card hidden
             await page.click(`${bar(A)} [role="radio"]:has-text("L")`);
             await settle();
             await page.locator(`${bar(second)} [aria-pressed]`).nth(0).click();
@@ -915,19 +915,12 @@ module.exports = function pages(h) {
               const m = `${e.parentElement.className} ${e.className}`.match(/span-(\d)/);
               return `${e.dataset.section}:${m ? m[1] : 1}:${e.classList.contains('overview-grid__cell--hidden') ? 'h' : ''}`;
             }).join(','), cfg.root);
-            r.glas = await layout();
-            await ev(page, () => {
-              const st = JSON.parse(localStorage.getItem('hapulse:settings'));
-              st.state.customization.uiStyle = 'classic';
-              localStorage.setItem('hapulse:settings', JSON.stringify(st));
-            });
+            r.before = await layout();
             await page.reload({ waitUntil: 'load' });
             await page.waitForFunction(() => document.querySelector('#root > *'));
             await settle(900);
             await enterEdit(page);
-            r.classic = await layout();
-            r.classicStyle = await ev(page, () => document.documentElement.getAttribute('data-style'));
-            r.classicGlas = await ev(page, () => document.querySelectorAll('.g-tall, .g-size-bar').length);
+            r.reloaded = await layout();
 
             const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
             const ok = !!r.name && r.L.span === 2 && r.L.tall && !r.L.height && r.L.cell >= 470 + 38
@@ -936,7 +929,7 @@ module.exports = function pages(h) {
               && r.move.order[2] === second && r.move.focus === `1|${second}` && same(r.moveBack, o1)
               && r.eye.stored && r.eye.pressed === 'true' && !r.eye.back
               && r.phone.stored && r.phone.pressed === 'true' && !r.phone.back
-              && r.glas === r.classic && r.classicStyle !== 'glas' && r.classicGlas === 0;
+              && r.before.split(',').includes(`${A}:2:`) && new RegExp(`(^|,)${second}:\\d:h(,|$)`).test(r.before) && r.before === r.reloaded;
             res[`${cfg.page}-desktop`] = { ok, order: o1, ...r };
           } catch (e) {
             res[`${cfg.page}-desktop`] = { ok: false, error: String(e.message).slice(0, 200) };
@@ -955,9 +948,10 @@ module.exports = function pages(h) {
               const bars = await ev(page, (root) => document.querySelectorAll(`${root} .overview-grid__cell--editing > .g-size-bar`).length, cfg.root);
               const cells = await ev(page, (root) => document.querySelectorAll(`${root} .overview-grid__cell--editing`).length, cfg.root);
               const hits = await barCovers(page, cfg.root);
-              const classic = await ev(page, (root) => [...document.querySelectorAll(`${root} .overview-grid__cell--editing > :is(.edit-badge, .overview-span-dots, .overview-resize-handle, .section-height-dots, .section-height-handle)`)]
+              // none of the older edit controls beside the bar
+              const old = await ev(page, (root) => [...document.querySelectorAll(`${root} .overview-grid__cell--editing > :is(.edit-badge, .overview-span-dots, .overview-resize-handle, .section-height-dots, .section-height-handle)`)]
                 .filter((e) => e.getClientRects().length).length, cfg.root);
-              res[`${cfg.page}-${device}-${variant}`] = { ok: bars > 0 && bars === cells && hits.length === 0 && classic === 0, bars, cells, hits: hits.slice(0, 6), classic };
+              res[`${cfg.page}-${device}-${variant}`] = { ok: bars > 0 && bars === cells && hits.length === 0 && old === 0, bars, cells, hits: hits.slice(0, 6), old };
             } catch (e) {
               res[`${cfg.page}-${device}-${variant}`] = { ok: false, error: String(e.message).slice(0, 200) };
             }
@@ -965,9 +959,9 @@ module.exports = function pages(h) {
           }
         }
       }
-      // Music (K96, no card grid): the eye and the phone stand at each card's corner as in Klassisch and cover nothing
-      // of a card (text, controls); they write the fields Klassisch reads; a hidden card dims its content, not its
-      // badges (the eye inverted); after the switch to Klassisch the same cards are hidden
+      // Music (K96, no card grid): the eye and the phone stand at each card's corner and cover nothing of a card (text,
+      // controls); they write their fields; a hidden card dims its content, not its badges (the eye inverted); after a
+      // reload the same cards are hidden
       const MUSIC_CARDS = ['now-playing-card', 'zones-card', 'queue-card', 'other-players-card', 'library-card'];
       const musicCust = (page) => ev(page, () => JSON.parse(localStorage.getItem('hapulse:settings') || '{}').state?.customization || {});
       const musicLayout = (page) => ev(page, (cards) => [...document.querySelectorAll('.music-page .edit-entity-wrap--editing')].map((w) => {
@@ -1009,7 +1003,7 @@ module.exports = function pages(h) {
           const look = await covers();
           const r = { look };
           if (device === 'desktop') {
-            // eye and phone on the zones card: the field Klassisch reads, the look of a hidden card, and back
+            // eye and phone on the zones card: the stored field, the look of a hidden card, and back
             const wrap = page.locator('.music-page .edit-entity-wrap--editing', { has: page.locator('.zones-card') });
             const eye = wrap.locator(':scope > .edit-badge .edit-badge__btn--eye');
             const phone = wrap.locator(':scope > .edit-badge .edit-badge__btn--mobile');
@@ -1031,19 +1025,13 @@ module.exports = function pages(h) {
             await phone.click();
             await settle();
             r.phone = { stored: ((await musicCust(page)).mobileHiddenMusicSections || []).includes('zones'), pressed: await phone.getAttribute('aria-pressed') };
-            r.glas = await musicLayout(page);
-            // the switch to Klassisch: the same cards hidden there
-            await ev(page, () => {
-              const st = JSON.parse(localStorage.getItem('hapulse:settings'));
-              st.state.customization.uiStyle = 'classic';
-              localStorage.setItem('hapulse:settings', JSON.stringify(st));
-            });
+            r.before = await musicLayout(page);
+            // a reload: the same cards hidden
             await page.reload({ waitUntil: 'load' });
             await page.waitForFunction(() => document.querySelector('#root > *'));
             await settle(900);
             await enterEdit(page);
-            r.classic = await musicLayout(page);
-            r.classicStyle = await ev(page, () => document.documentElement.getAttribute('data-style'));
+            r.reloaded = await musicLayout(page);
             // and back: both toggles off
             await page.locator('.music-page .edit-entity-wrap--editing', { has: page.locator('.zones-card') }).locator(':scope > .edit-badge .edit-badge__btn--eye').click();
             await settle();
@@ -1054,8 +1042,8 @@ module.exports = function pages(h) {
           }
           const ok = look.wraps === 5 && look.badges === 5 && look.hits.length === 0
             && (device !== 'desktop' || (r.eye.stored && r.eye.wrap === '1' && r.eye.content === '0.4' && r.eye.badge === '1' && r.eye.inverted
-              && r.phone.stored && r.phone.pressed === 'true' && r.glas.includes('zones-card:hm') && r.glas === r.classic
-              && r.classicStyle !== 'glas' && r.back === false));
+              && r.phone.stored && r.phone.pressed === 'true' && r.before.includes('zones-card:hm') && r.before === r.reloaded
+              && r.back === false));
           res[`music-${device}`] = { ok, ...r, look: { ...look, hits: look.hits.slice(0, 6) } };
         } catch (e) {
           res[`music-${device}`] = { ok: false, error: String(e.message).slice(0, 200) };
@@ -1066,10 +1054,10 @@ module.exports = function pages(h) {
       out.pagesEditOk = Object.values(res).every((r) => r.ok);
     });
 
-    // ---- K92: the segments with the lens write what Klassisch writes. The pool's mode, on the page and in the chip's
-    //      window: "Automatik" sends the call of the classic button; manual activation (the arrows only move the focus,
-    //      Space chooses); "Manuell" asks for the run length on every tap, also when it is the mode, and sends nothing;
-    //      long labels turn the segment tight on the phone and are never cut; six options keep the classic buttons. ----
+    // ---- K92: the segments with the lens. The pool's mode, on the page and in the chip's window: "Automatik" sends one
+    //      select_option call; manual activation (the arrows only move the focus, Space chooses); "Manuell" asks for the
+    //      run length on every tap, also when it is the mode, and sends nothing; long labels turn the segment tight on
+    //      the phone and are never cut; six options are buttons instead. ----
     await block('pagesSegments', async () => {
       const res = {};
       // parts: pool, energy, music, devices, settings (`--only pagesSegments:settings`)
@@ -1078,33 +1066,19 @@ module.exports = function pages(h) {
       const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
       const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
       const setMode = (page, state, options) => ev(page, ([i, st, o]) => window.__hapulseDemo.patch(i, { state: st, ...(o ? { attributes: { options: o } } : {}) }), [MODE, state, options]);
-      /** The pool's window from the chip row (a JS click: on the phone the chip may sit outside the scrolled row; the
-       *  aria-label names the chip in both styles, `data-chip` exists in Glas only). */
+      /** The pool's window from the chip row (a JS click: on the phone the chip may sit outside the scrolled row). */
       const openChip = async (page) => {
         await ev(page, () => document.querySelector('.summary-chip[aria-label^="pool:"]').click());
         await sleep(400);
         await settleAnimations(page);
       };
       const ROOT = { page: '.pool-hero', sheet: '[role="dialog"]:has(.pool-modal)' };
-      const CLASSIC = { page: '.pool-hero .pool-mode__btn', sheet: '[role="dialog"] .pool-modal__mode-btn' };
+      /** The buttons that six options show instead of the segment. */
+      const BUTTONS = { page: '.pool-hero .pool-mode__btn', sheet: '[role="dialog"] .pool-modal__mode-btn' };
+      // the call "Automatik" sends (as the mode buttons send it)
+      const AUTO_CALL = [{ domain: 'input_select', service: 'select_option', data: { option: 'Automatik' }, target: { entity_id: MODE } }];
 
       if (segPart('pool')) {
-        // Klassisch: the call of the "Automatik" button on the page and in the window
-        const classic = {};
-        for (const where of ['page', 'sheet']) {
-          const { page, close } = await open('desktop', 'classic', where === 'page' ? '/pool' : '/');
-          try {
-            if (where === 'sheet') await openChip(page);
-            await clear(page);
-            await page.locator(CLASSIC[where], { hasText: 'Automatik' }).first().click();
-            await sleep(200);
-            classic[where] = await calls(page);
-          } catch (e) {
-            classic[where] = { error: String(e.message).slice(0, 160) };
-          }
-          await close();
-        }
-
         for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
           for (const where of ['page', 'sheet']) {
             const { page, close } = await open(device, 'glas', where === 'page' ? '/pool' : '/', { mode });
@@ -1130,7 +1104,7 @@ module.exports = function pages(h) {
                 await settleAnimations(page);
               };
 
-              // "Automatik" with a tap: the classic call
+              // "Automatik" with a tap: one select_option call
               await clear(page);
               await opt('Automatik').click();
               await sleep(200);
@@ -1174,22 +1148,22 @@ module.exports = function pages(h) {
               await reopen();
               const after = { calls: (await calls(page)).length, checked: (await state()).checked };
 
-              // six options: the classic buttons
+              // six options: buttons
               await setMode(page, 'Automatik', ['Ausgeschalten', 'Automatik', 'Manuell', 'Eco', 'Boost', 'Urlaub']);
               await sleep(300);
               await reopen();
-              const six = { segments: await page.locator(`${ROOT[where]} .g-seg--pool`).count(), buttons: await page.locator(CLASSIC[where]).count() };
+              const six = { segments: await page.locator(`${ROOT[where]} .g-seg--pool`).count(), buttons: await page.locator(BUTTONS[where]).count() };
 
               const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
               const ok = same(look.options, ['Ausgeschalten', 'Automatik', 'Manuell']) && look.checked === 'Manuell' && look.cut.length === 0
                 && (device === 'desktop' ? !look.tight : where === 'sheet' || look.tight)
-                && Array.isArray(classic[where]) && classic[where].length === 1 && same(tap, classic[where])
+                && same(tap, AUTO_CALL)
                 && arrow.calls === 0 && arrow.checked === 'Ausgeschalten' && arrow.focus === 'Automatik'
                 && space.length === 1 && space[0].data.option === 'Automatik' && space[0].target.entity_id === MODE
                 && manual.length === 3 && manual.every((m) => m.asked === 1 && m.sheetClosed !== false && m.checked === m.mode)
                 && after.calls === 0 && after.checked === 'Manuell'
                 && six.segments === 0 && six.buttons === 6;
-              res[`${device}-${where}`] = { ok, look, tap, classic: classic[where], arrow, space, manual, after, six };
+              res[`${device}-${where}`] = { ok, look, tap, arrow, space, manual, after, six };
             } catch (e) {
               res[`${device}-${where}`] = { ok: false, error: String(e.message).slice(0, 200) };
             }
@@ -1198,38 +1172,15 @@ module.exports = function pages(h) {
         }
       }
       if (segPart('energy')) {
-        // The energy period: a view, so a tap and the arrows choose at once; the hero shows the figure of Klassisch's tab.
-        // While a period loads (the demo holds its statistics: energyHold) Klassisch swaps the page for its loading line
-        // and the focus is gone; Glas keeps the cards and dims them (`data-g-stale`, .5; in the hero all but its period segment), so the
-        // segment keeps the focus and the arrows can go on.
+        // The energy period: a view, so a tap and the arrows choose at once; the hero shows the period's figure (the
+        // demo's figures at ENERGY_AT, as the period tabs before Glas showed them). While a period loads (the demo holds
+        // its statistics: energyHold) the page keeps the cards and dims them (`data-g-stale`, .5; in the hero all but
+        // its period segment), so the segment keeps the focus and the arrows can go on.
         const LABEL = { today: DE['energy.period.today'], week: DE['energy.period.week'], month: DE['energy.period.month'], year: DE['energy.period.year'] };
-        // the home's consumption: Klassisch's figure, Glas the tafel's total (the same words, spaces normalised)
-        const figure = (page) => ev(page, () => document.querySelector('.energy-hero__primary-value, .energy-hero .g-tafel__total-value')
+        // the home's consumption: the tafel's total (spaces normalised)
+        const figure = (page) => ev(page, () => document.querySelector('.energy-hero .g-tafel__total-value')
           ?.textContent.replace(/\s+/g, ' ').trim() ?? null);
-        const classicEnergy = {};
-        {
-          const { page, close } = await open('desktop', 'classic', '/energy', { fixedTime: ENERGY_AT });
-          try {
-            for (const p of ['week', 'month', 'year', 'today']) {
-              await page.locator('.energy-period__btn', { hasText: LABEL[p] }).click();
-              await sleep(300);
-              await page.waitForFunction((l) => document.querySelector('.energy-period__btn--active')?.textContent.trim() === l
-                && !document.querySelector('.energy-page__loading'), LABEL[p], { timeout: 5000 });
-              classicEnergy[p] = await figure(page);
-            }
-            // a held load: the loading line instead of the cards, the focus falls back to the page
-            await ev(page, () => window.__hapulseDemo.energyHold(true));
-            await page.locator('.energy-period__btn', { hasText: LABEL.month }).focus();
-            await page.keyboard.press('Enter');
-            await sleep(300);
-            classicEnergy.held = await ev(page, () => ({ loading: !!document.querySelector('.energy-page__loading'),
-              hero: !!document.querySelector('.energy-hero'), focus: document.activeElement === document.body }));
-            await ev(page, () => window.__hapulseDemo.energyHold(false));
-          } catch (e) {
-            classicEnergy.error = String(e.message).slice(0, 160);
-          }
-          await close();
-        }
+        const FIGURES = { today: '8,40 kWh', week: '26,9 kWh', month: '101 kWh', year: '5.023 kWh' };
         for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
           const { page, close } = await open(device, 'glas', '/energy', { mode, fixedTime: ENERGY_AT });
           try {
@@ -1257,7 +1208,7 @@ module.exports = function pages(h) {
             const look = await state();
             // a tap on "Woche"
             await opt('week').click();
-            await waitFigure(classicEnergy.week);
+            await waitFigure(FIGURES.week);
             await sleep(300);
             const tap = await state();
             // the arrow from "Woche" while the load is held: "Monat" is chosen, the cards stay dimmed, the focus stays
@@ -1266,29 +1217,28 @@ module.exports = function pages(h) {
             await sleep(400);
             const held = await state();
             await ev(page, () => window.__hapulseDemo.energyHold(false));
-            await waitFigure(classicEnergy.month);
+            await waitFigure(FIGURES.month);
             await sleep(300);
             const loaded = await state();
             // and on: End chooses "Jahr", Home "Heute"
             await page.keyboard.press('End');
-            await waitFigure(classicEnergy.year);
+            await waitFigure(FIGURES.year);
             const end = await state();
             await page.keyboard.press('Home');
-            await waitFigure(classicEnergy.today);
+            await waitFigure(FIGURES.today);
             const home = await state();
             const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
             const plain = (st) => st.stale === false && !st.loading && st.dim.card === '1' && st.dim.stats === '1' && st.dim.head === '1';
-            const ok = !classicEnergy.error && look.role === 'radiogroup'
+            const ok = look.role === 'radiogroup'
               && same(look.options, ['today', 'week', 'month', 'year'].map((v) => `${v}:${LABEL[v]}`))
-              && look.checked === 'today' && look.figure === classicEnergy.today && look.cut.length === 0 && look.h === 44 && plain(look)
-              && tap.checked === 'week' && tap.figure === classicEnergy.week && plain(tap)
+              && look.checked === 'today' && look.figure === FIGURES.today && look.cut.length === 0 && look.h === 44 && plain(look)
+              && tap.checked === 'week' && tap.figure === FIGURES.week && plain(tap)
               && held.checked === 'month' && held.focus === 'month' && held.stale === true && !held.loading
-              && held.figure === classicEnergy.week && held.dim.card === '0.5' && held.dim.stats === '0.5' && held.dim.head === '1'
-              && loaded.checked === 'month' && loaded.focus === 'month' && loaded.figure === classicEnergy.month && plain(loaded)
-              && end.checked === 'year' && end.focus === 'year' && end.figure === classicEnergy.year
-              && home.checked === 'today' && home.focus === 'today' && home.figure === classicEnergy.today
-              && new Set([classicEnergy.today, classicEnergy.week, classicEnergy.month, classicEnergy.year]).size === 4;
-            res[`${device}-energy`] = { ok, classic: classicEnergy, look, tap, held, loaded, end: [end.checked, end.figure], home: [home.checked, home.figure] };
+              && held.figure === FIGURES.week && held.dim.card === '0.5' && held.dim.stats === '0.5' && held.dim.head === '1'
+              && loaded.checked === 'month' && loaded.focus === 'month' && loaded.figure === FIGURES.month && plain(loaded)
+              && end.checked === 'year' && end.focus === 'year' && end.figure === FIGURES.year
+              && home.checked === 'today' && home.focus === 'today' && home.figure === FIGURES.today;
+            res[`${device}-energy`] = { ok, look, tap, held, loaded, end: [end.checked, end.figure], home: [home.checked, home.figure] };
           } catch (e) {
             res[`${device}-energy`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
@@ -1297,23 +1247,8 @@ module.exports = function pages(h) {
       }
 
       if (segPart('music')) {
-        // Music: the zones' view is a segment of two symbols (list, grid) instead of Klassisch's two buttons; a view, so
-        // the arrows choose; either view shows the rooms Klassisch shows in it
-        let classicZones;
-        {
-          const { page, close } = await open('desktop', 'classic', '/music');
-          try {
-            const names = () => ev(page, () => ({ tiles: [...document.querySelectorAll('.zone-grid-card__name')].map((e) => e.textContent.trim()),
-              rows: [...document.querySelectorAll('.zone-row__name')].map((e) => e.textContent.trim()) }));
-            const grid = await names();
-            await page.locator('.zones-card__view-btn').nth(0).click();
-            await sleep(200);
-            classicZones = { grid, list: await names() };
-          } catch (e) {
-            classicZones = { error: String(e.message).slice(0, 160) };
-          }
-          await close();
-        }
+        // Music: the zones' view is a segment of two symbols (list, grid); a view, so the arrows choose; both views show
+        // the same rooms in the same order
         for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
           const { page, close } = await open(device, 'glas', '/music', { mode });
           try {
@@ -1345,17 +1280,15 @@ module.exports = function pages(h) {
               keys[`${Object.keys(keys).length}:${key}`] = { checked: st.checked, focus: st.focus, n: st.checked === 'grid' ? st.tiles.length : st.rows.length };
             }
             const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-            const cg = classicZones.grid || {};
-            const cl = classicZones.list || {};
-            const ok = !classicZones.error && (cg.tiles || []).length > 0 && same(cl.rows, cg.tiles) && look.role === 'radiogroup'
+            const ok = look.tiles.length > 0 && same(tap.rows, look.tiles) && look.role === 'radiogroup'
               && look.label === DE['music.zones.viewModeAria']
               && same(look.options, [`list:${DE['music.zones.listView']}`, `grid:${DE['music.zones.gridView']}`])
               && look.checked === 'grid' && look.h === 44 && look.w === 88 && look.buttons === 0
-              && same(look.tiles, cg.tiles) && look.rows.length === 0
-              && tap.checked === 'list' && tap.focus === 'list' && same(tap.rows, cl.rows) && tap.tiles.length === 0
+              && look.rows.length === 0
+              && tap.checked === 'list' && tap.focus === 'list' && tap.tiles.length === 0
               && same(Object.values(keys).map((k) => `${k.checked}/${k.focus}/${k.n}`),
-                ['grid', 'list', 'grid', 'list'].map((v) => `${v}/${v}/${cg.tiles.length}`));
-            res[`${device}-music`] = { ok, classic: classicZones, look, tap: [tap.checked, tap.focus, tap.rows.length], keys };
+                ['grid', 'list', 'grid', 'list'].map((v) => `${v}/${v}/${look.tiles.length}`));
+            res[`${device}-music`] = { ok, look, tap: [tap.checked, tap.focus, tap.rows.length], keys };
           } catch (e) {
             res[`${device}-music`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
@@ -1364,22 +1297,8 @@ module.exports = function pages(h) {
       }
 
       if (segPart('devices')) {
-        // Devices: grid | list is the same segment of two symbols instead of Klassisch's two buttons; a view, so the
-        // arrows choose; either view lists the devices Klassisch lists in it
-        let classicDevices;
-        {
-          const { page, close } = await open('desktop', 'classic', '/devices');
-          try {
-            const names = () => ev(page, () => [...document.querySelectorAll('.devices-results .device-card__name')].map((e) => e.textContent.trim()));
-            const grid = await names();
-            await page.locator('.devices-view-toggle__btn').nth(0).click();
-            await sleep(300);
-            classicDevices = { grid, list: await names() };
-          } catch (e) {
-            classicDevices = { error: String(e.message).slice(0, 160) };
-          }
-          await close();
-        }
+        // Devices: grid | list is the same segment of two symbols; a view, so the arrows choose; both views list the same
+        // devices in the same order
         for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
           const { page, close } = await open(device, 'glas', '/devices', { mode });
           try {
@@ -1411,16 +1330,15 @@ module.exports = function pages(h) {
               keys[`${Object.keys(keys).length}:${key}`] = { checked: st.checked, focus: st.focus, n: st[st.checked].length };
             }
             const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-            const cg = classicDevices.grid || [];
-            const ok = !classicDevices.error && cg.length > 0 && same(classicDevices.list, cg) && look.role === 'radiogroup'
+            const ok = look.grid.length > 0 && same(tap.list, look.grid) && look.role === 'radiogroup'
               && look.label === DE['devices.toolbar.viewModeAria']
               && same(look.options, [`list:${DE['devices.toolbar.listViewAria']}`, `grid:${DE['devices.toolbar.gridViewAria']}`])
               && look.checked === 'grid' && look.h === 44 && look.w === 88 && look.buttons === 0
-              && same(look.grid, cg) && look.list.length === 0
-              && tap.checked === 'list' && tap.focus === 'list' && same(tap.list, classicDevices.list) && tap.grid.length === 0
+              && look.list.length === 0
+              && tap.checked === 'list' && tap.focus === 'list' && tap.grid.length === 0
               && same(Object.values(keys).map((k) => `${k.checked}/${k.focus}/${k.n}`),
-                ['grid', 'list', 'grid', 'list'].map((v) => `${v}/${v}/${cg.length}`));
-            res[`${device}-devices`] = { ok, classic: classicDevices.error || classicDevices.grid.length, look: { ...look, grid: look.grid.length },
+                ['grid', 'list', 'grid', 'list'].map((v) => `${v}/${v}/${look.grid.length}`));
+            res[`${device}-devices`] = { ok, look: { ...look, grid: look.grid.length },
               tap: [tap.checked, tap.focus, tap.list.length], keys };
           } catch (e) {
             res[`${device}-devices`] = { ok: false, error: String(e.message).slice(0, 200) };
@@ -1428,54 +1346,28 @@ module.exports = function pages(h) {
           await close();
         }
       }
-      // Settings: style, glass strength, light/dark and this device's light/dark are segments with manual activation
-      // (they write): the arrows only move the focus, Space, Enter and a tap choose and write what Klassisch's button of
-      // the same choice writes. A switch of the style hands the focus to the other style's control of the same choice,
-      // in both directions. The device row exists under the admin management (its meta seeded as active).
+      // Settings: glass strength, light/dark and this device's light/dark are segments with manual activation (they
+      // write): the arrows only move the focus, Space, Enter and a tap choose and write. The device row exists under
+      // the admin management (its meta seeded as active).
       if (segPart('settings')) {
         const SEG = {
-          style: DE['glas.style.groupAria'], strength: DE['glas.strength.groupAria'],
+          strength: DE['glas.strength.groupAria'],
           mode: DE['settings.appearance.mode.groupAria'], device: DE['globalSettings.deviceMode.label'],
         };
         const settingsState = (page) => ev(page, () => JSON.parse(localStorage.getItem('hapulse:settings') || '{}').state || {});
         const written = async (page) => {
           await sleep(150);
           const st = await settingsState(page);
-          return { mode: st.mode, modeOverride: st.modeOverride ?? null, uiStyle: st.customization?.uiStyle ?? null,
-            glassStrength: st.customization?.glassStrength ?? null };
+          return { mode: st.mode, modeOverride: st.modeOverride ?? null, glassStrength: st.customization?.glassStrength ?? null };
         };
-        /** What has the focus: a segment option (`seg:<group>:<value>`), a classic button (`btn:<text>`) or else. */
+        /** What has the focus: a segment option (`seg:<group>:<value>`) or else. */
         const focused = (page) => ev(page, () => {
           const a = document.activeElement;
           if (!a || a === document.body) return 'body';
           const seg = a.closest('.g-seg');
           if (seg) return `seg:${seg.getAttribute('aria-label')}:${a.dataset.value}`;
-          if (a.classList.contains('mode-toggle__btn')) return `btn:${a.closest('.mode-toggle').getAttribute('aria-label')}:${a.textContent.trim()}`;
           return a.tagName.toLowerCase() + (a.className ? '.' + String(a.className).split(' ')[0] : '');
         });
-        const classicBtn = (page, group, text) => page.locator(`.mode-toggle[aria-label="${group}"] .mode-toggle__btn`, { hasText: text }).first();
-        let classicSettings;
-        {
-          const { page, close } = await open('desktop', 'classic', '/settings', { storage: SETTINGS_MANAGED });
-          try {
-            const r = {};
-            await classicBtn(page, SEG.mode, DE['settings.appearance.mode.auto']).click();
-            r.auto = (await written(page)).mode;
-            await classicBtn(page, SEG.device, DE['settings.appearance.mode.dark']).click();
-            r.deviceDark = (await written(page)).modeOverride;
-            await classicBtn(page, SEG.device, DE['globalSettings.deviceMode.follow']).click();
-            r.deviceFollow = (await written(page)).modeOverride;
-            // Klassisch → Glas with the mouse: the segment's "Glas" takes the focus
-            await page.locator('.mode-toggle__btn[data-glas-style-option="glas"]').click();
-            await sleep(300);
-            await settleAnimations(page);
-            r.toGlas = { ...(await written(page)), style: await ev(page, () => document.documentElement.dataset.style ?? null), focus: await focused(page) };
-            classicSettings = r;
-          } catch (e) {
-            classicSettings = { error: String(e.message).slice(0, 160) };
-          }
-          await close();
-        }
         for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
           const { page, close } = await open(device, 'glas', '/settings', { mode, storage: SETTINGS_MANAGED });
           try {
@@ -1502,7 +1394,7 @@ module.exports = function pages(h) {
               await sleep(150);
               return { focus: await focused(page), ...(await written(page)) };
             };
-            // light/dark: the arrow moves the focus only, Space chooses; a tap on "Auto" writes what Klassisch's "Auto" writes
+            // light/dark: the arrow moves the focus only, Space chooses; a tap on "Auto" writes it
             const next = mode === 'light' ? 'dark' : 'auto';
             await opt('mode', mode).focus();
             const modeArrow = await step('ArrowRight');
@@ -1519,24 +1411,7 @@ module.exports = function pages(h) {
             const deviceTap = await written(page);
             const deviceHome = await step('Home');
             const deviceSpace = await step('Space');
-            // style: the arrow does not switch; Space switches to Klassisch and its "Klassisch" button has the focus
-            await opt('style', 'glas').focus();
-            const styleArrow = { ...(await step('ArrowLeft')), style: await ev(page, () => document.documentElement.dataset.style ?? null) };
-            await page.keyboard.press('Space');
-            await sleep(300);
-            await settleAnimations(page);
-            const toClassic = { ...(await written(page)), style: await ev(page, () => document.documentElement.dataset.style ?? null),
-              focus: await focused(page), strength: await seg('strength').count() };
-            // and back with the keyboard: Enter on Klassisch's "Glas" button, the segment's "Glas" takes the focus
-            await page.locator('.mode-toggle__btn[data-glas-style-option="glas"]').focus();
-            await page.keyboard.press('Enter');
-            await sleep(300);
-            await settleAnimations(page);
-            const back = { ...(await written(page)), style: await ev(page, () => document.documentElement.dataset.style ?? null),
-              focus: await focused(page), strength: await seg('strength').count() };
-
             const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-            const C = classicSettings;
             const shape = (k, vals, checked) => {
               const l = look[k];
               const where = device === 'desktop' ? l.right === 16 && l.beside : l.left === 16 && l.right === 16 && !l.beside;
@@ -1544,27 +1419,19 @@ module.exports = function pages(h) {
                 && l.cut.length === 0 && where;
             };
             const segOf = (k, v) => `seg:${SEG[k]}:${v}`;
-            const ok = !C.error && C.auto === 'auto' && C.deviceDark === 'dark' && C.deviceFollow === null
-              && C.toGlas.uiStyle === 'glas' && C.toGlas.style === 'glas' && C.toGlas.focus === segOf('style', 'glas')
-              && shape('style', [`classic:${DE['glas.style.classic']}`, `glas:${DE['glas.style.glas']}`], 'glas')
-              && shape('strength', ['clear', 'tinted', 'opaque'].map((v) => `${v}:${DE[`glas.strength.${v}`]}`), 'clear')
+            const ok = shape('strength', ['clear', 'tinted', 'opaque'].map((v) => `${v}:${DE[`glas.strength.${v}`]}`), 'clear')
               && shape('mode', ['light', 'dark', 'auto'].map((v) => `${v}:${DE[`settings.appearance.mode.${v}`]}`), mode)
               && shape('device', [`follow:${DE['globalSettings.deviceMode.follow']}`,
                 ...['light', 'dark', 'auto'].map((v) => `${v}:${DE[`settings.appearance.mode.${v}`]}`)], 'follow')
               && modeArrow.focus === segOf('mode', next) && modeArrow.mode === mode
-              && modeSpace.focus === segOf('mode', next) && modeSpace.mode === next && modeTap.mode === C.auto
+              && modeSpace.focus === segOf('mode', next) && modeSpace.mode === next && modeTap.mode === 'auto'
               && strengthTap.glassStrength === 'tinted' && strengthTap.focus === segOf('strength', 'tinted')
               && strengthArrow.focus === segOf('strength', 'opaque') && strengthArrow.glassStrength === 'tinted'
               && strengthEnter.glassStrength === 'opaque'
-              && deviceTap.modeOverride === C.deviceDark && deviceHome.focus === segOf('device', 'follow') && deviceHome.modeOverride === 'dark'
-              && deviceSpace.modeOverride === C.deviceFollow
-              && styleArrow.focus === segOf('style', 'classic') && styleArrow.uiStyle === 'glas' && styleArrow.style === 'glas'
-              && toClassic.uiStyle === 'classic' && toClassic.style === 'classic' && toClassic.strength === 0
-              && toClassic.focus === `btn:${SEG.style}:${DE['glas.style.classic']}`
-              && back.uiStyle === 'glas' && back.style === 'glas' && back.strength === 1 && back.focus === segOf('style', 'glas');
-            res[`${device}-settings`] = { ok, classic: C, look, mode: [modeArrow, modeSpace, modeTap.mode],
-              strength: [strengthTap, strengthArrow, strengthEnter.glassStrength], device: [deviceTap.modeOverride, deviceHome, deviceSpace.modeOverride],
-              style: [styleArrow, toClassic, back] };
+              && deviceTap.modeOverride === 'dark' && deviceHome.focus === segOf('device', 'follow') && deviceHome.modeOverride === 'dark'
+              && deviceSpace.modeOverride === null;
+            res[`${device}-settings`] = { ok, look, mode: [modeArrow, modeSpace, modeTap.mode],
+              strength: [strengthTap, strengthArrow, strengthEnter.glassStrength], device: [deviceTap.modeOverride, deviceHome, deviceSpace.modeOverride] };
           } catch (e) {
             res[`${device}-settings`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
@@ -1575,9 +1442,9 @@ module.exports = function pages(h) {
       out.pagesSegmentsOk = Object.values(res).every((r) => r.ok);
     });
 
-    // ---- §3.1 "Nicht verlieren" (pagesKeep) page by page: what a page could do in Klassisch it still does in Glas.
-    //      Service calls are counted on the entity's last_updated (the demo stamps it on every call it applies).
-    //      Glas only; where a comparison with Klassisch is named, Klassisch is opened too. ----
+    // ---- §3.1 "Nicht verlieren" (pagesKeep) page by page: what a page could do before Glas it still does (Klassisch
+    //      was the reference until its removal on 17.12.2026; each step's result is checked on its own).
+    //      Service calls are counted on the entity's last_updated (the demo stamps it on every call it applies). ----
     /** A watch on the calls that reach `id`; `count()` = calls so far, `stop()` ends it and returns the count. */
     const watchCalls = async (page, id) => {
       await ev(page, (i) => {
@@ -1620,16 +1487,15 @@ module.exports = function pages(h) {
       const res = {};
       const keepPart = (name) => !onlyParts('pagesKeep').length || onlyParts('pagesKeep').includes(name);
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-        // Room G: sections in Klassisch's order; half/full writes the same field as Klassisch (desktop: the handle
-        // is dragged by one column)
+        // Room G: the sections; half/full writes the room's span (desktop: the handle is dragged by one column)
         if (keepPart('room')) {
           const got = {};
-          for (const style of ['classic', 'glas']) {
+          for (const style of ['glas']) {
             const { page, close } = await open(device, style, '/room/living_room', { mode });
             try {
               got[style] = { order: await roomSections(page) };
               if (device === 'desktop') {
-                await page.locator('.g-edit-capsule:visible, .edit-toggle:visible').first().click();
+                await page.locator('.g-edit-capsule:visible').first().click();
                 await sleep(300);
                 await settleAnimations(page);
                 const handle = page.locator('.room-page__section:has(.light-card) .room-section__resize-handle').first();
@@ -1651,8 +1517,8 @@ module.exports = function pages(h) {
             await close();
           }
           const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-          const ok = !got.classic.error && !got.glas.error && got.glas.order.length > 3 && same(got.classic.order, got.glas.order)
-            && (device !== 'desktop' || (same(got.classic.spans, got.glas.spans) && Object.values(got.glas.spans).includes(1) && got.glas.half));
+          const ok = !got.glas.error && got.glas.order.length > 3
+            && (device !== 'desktop' || (same(Object.values(got.glas.spans), [1]) && got.glas.half));
           res[`${device}-room-sections`] = { ok, ...got };
         }
 
@@ -2145,9 +2011,8 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // Energy N (since draft v5, plan glas/energie-neu/umsetzung): on the same date as Klassisch the same figures — the
-        // hero's consumption, comparison and amounts (Glas shows the solar yield as the line under the consumption,
-        // Klassisch as a tile), the big shares, the share rows, the bars of "Consumption" and "Solar" (their heights and
+        // Energy N (since draft v5, plan glas/energie-neu/umsetzung): on a fixed date the hero's consumption, comparison
+        // and amounts (the solar yield as the line under the consumption), the big shares, the share rows, the bars of "Consumption" and "Solar" (their heights and
         // parts), "Now" (sentence, nodes, bands) and "Battery" (state line, chart), devices and water; in Glas the chart
         // grey, green and yellow, the flow's columns and the battery ring in their colours, 24 columns of today at most 14 wide, the
         // device bars orange; every card in the picture, no value cut, the page no wider than the window; the hero does not
@@ -2189,17 +2054,6 @@ module.exports = function pages(h) {
               sections: [...document.querySelectorAll('.energy-page .overview-grid [data-section]')].map((e) => e.dataset.section),
             };
           });
-          let classicTexts;
-          {
-            const { page, close } = await open(device, 'classic', '/energy', { mode, fixedTime: ENERGY_AT });
-            try {
-              await page.waitForSelector('.energy-hero__compare', { timeout: 5000 }).catch(() => {});
-              classicTexts = await texts(page);
-            } catch (e) {
-              classicTexts = { error: String(e.message).slice(0, 160) };
-            }
-            await close();
-          }
           const { page, close } = await open(device, 'glas', '/energy', { mode, fixedTime: ENERGY_AT });
           try {
             await page.waitForSelector('.energy-hero .g-tafel__compare', { timeout: 5000 }).catch(() => {});
@@ -2288,48 +2142,38 @@ module.exports = function pages(h) {
               await page.mouse.move(0, 0);
             }
             // the house shows the same nodes as the bands, in its corners' order; it has no bands
-            const norm = (x) => ({ ...x, nowNodes: [...x.nowNodes].sort(), bands: null });
-            const same = JSON.stringify(norm(glasTexts)) === JSON.stringify(norm(classicTexts));
-            const ok = same && glasTexts.sections.join() === 'hero,now,battery,usage,solar,devices,water' && glasTexts.usage.length === 24
+            const ok = glasTexts.sections.join() === 'hero,now,battery,usage,solar,devices,water' && glasTexts.usage.length === 24
               && glasTexts.compare !== null && glasTexts.pv !== null && glasTexts.bigs.length === 3
-              && glasTexts.nowSay.length === 1 && glasTexts.nowNodes.length === 4 && classicTexts.bands === 3 && glasTexts.bands === 0
+              && glasTexts.nowSay.length === 1 && glasTexts.nowNodes.length === 4 && glasTexts.bands === 0
               && glasTexts.batSub.length === 1 && look.grid && look.battery && look.solar && look.house && look.ring && look.bars === 24 && look.widths.length === 1 && look.widths[0] <= 14 && look.hollow === 0
               && look.deviceBars && look.figure === '600 34px/41px' && look.figureColor && look.tiles && look.icons
               && look.cut.length === 0 && look.out.length === 0 && !look.wide && look.loading && hover !== false;
-            res[`${device}-energy`] = { ok, same, ...(same ? {} : { glas: glasTexts, classic: classicTexts }), look, hover };
+            res[`${device}-energy`] = { ok, ...(ok ? {} : { glas: glasTexts }), look, hover };
           } catch (e) {
             res[`${device}-energy`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
           await close();
         }
 
-        // Music: the same steps in Klassisch and Glas send the same calls (a range's numbers as the change from its value
-        // before) and change the page alike — Now Playing's transport, mute, source, seek and volume (keys); another
+        // Music: each step sends its call (a range's numbers as the change from its value before) and changes the page —
+        // Now Playing's transport, mute, source, seek and volume (keys); another
         // player's play/pause and choosing it; a zone's mute and volume; the queue's shuffle, repeat, group, removing
-        // and dragging a track, moving the queue; the library's media types, favourites, search, item menu (Escape as
-        // in Klassisch) and play. Glas then drags seek (one call, on release), volume and a zone's volume (calls while
+        // and dragging a track, moving the queue; the library's media types, favourites, search, item menu (Escape) and
+        // play. Then a drag on seek (one call, on release), volume and a zone's volume (calls while
         // dragging).
         if (keepPart('music')) {
           const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
           const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
           const texts = (page, sel) => ev(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length)
             .map((e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
-          const runMusic = async (page, style) => {
+          const runMusic = async (page) => {
             const steps = {};
-            const fallbacks = [];
-            /** A real tap on the visible match (scrolled to the middle); Klassisch falls back to a JS click where its own
-             *  layout keeps the control from the pointer (NEBENBEFUNDE: its item menu clipped by the art). */
+            /** A real tap on the visible match (scrolled to the middle). */
             const tap = async (sel, o = {}) => {
               const loc = (o.text ? page.locator(sel, { hasText: o.text }) : page.locator(sel)).filter({ visible: true }).nth(o.nth || 0);
               await loc.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
               await settleAnimations(page);
-              try {
-                await loc.click({ timeout: 2500 });
-              } catch (e) {
-                if (style !== 'classic') throw e;
-                fallbacks.push(sel);
-                await loc.evaluate((el) => el.click());
-              }
+              await loc.click({ timeout: 2500 });
               await sleep(250);
               await settleAnimations(page);
             };
@@ -2437,7 +2281,7 @@ module.exports = function pages(h) {
             await step('tilePlay', () => tap('.library-tile__play', { nth: 1 }), target);
             await step('transfer', () => tap('.queue-card__transfer .queue-card__ctl'), () => texts(page, '.queue-card__transfer-row'));
             await step('transferRow', () => tap('.queue-card__transfer-row'), () => page.locator('.queue-card__player-native').inputValue());
-            return { steps, fallbacks };
+            return { steps };
           };
           /** A range dragged from `from` to `to` (fractions of its width) with the mouse: calls while it is down, after
            *  the release, and the last one. */
@@ -2460,10 +2304,10 @@ module.exports = function pages(h) {
           };
 
           const got = {};
-          for (const style of ['classic', 'glas']) {
+          for (const style of ['glas']) {
             const { page, close } = await open(device, style, '/music', { mode });
             try {
-              got[style] = await runMusic(page, style);
+              got[style] = await runMusic(page);
             } catch (e) {
               got[style] = { error: String(e.message).slice(0, 200) };
             }
@@ -2484,8 +2328,7 @@ module.exports = function pages(h) {
             await close();
           }
           const g = (got.glas && got.glas.steps) || {};
-          const same = !!got.classic && !!got.glas && !got.classic.error && !got.glas.error
-            && JSON.stringify(got.classic.steps) === JSON.stringify(g);
+          const same = !!got.glas && !got.glas.error; // the steps ran
           const sends = ['previous', 'pause', 'next', 'mute', 'source', 'playerPp', 'zoneMute', 'queueShuffle', 'queueRepeat', 'groupRow', 'transferRow']
             .filter((k) => !(g[k] && g[k].sent.length === 1));
           const twice = ['seek', 'volume'].filter((k) => !(g[k] && g[k].sent.length === 2));
@@ -2505,21 +2348,20 @@ module.exports = function pages(h) {
             && drags.seek.last.seek_position / drags.seek.max > 0.5 && drags.seek.last.seek_position / drags.seek.max < 0.7
             && drags.volume.during >= 1 && drags.volume.last.volume_level > 0.55 && drags.volume.last.volume_level < 0.8
             && drags.zone.during >= 1;
-          res[`${device}-music`] = { ok: fine && dragged, same, sends, twice, glas: g, ...(same ? {} : { classic: got.classic && got.classic.steps }),
-            errors: [got.classic && got.classic.error, got.glas && got.glas.error].filter(Boolean),
-            fallbacks: { classic: got.classic && got.classic.fallbacks, glas: got.glas && got.glas.fallbacks }, drags };
+          res[`${device}-music`] = { ok: fine && dragged, same, sends, twice, glas: g, 
+            errors: [got.glas && got.glas.error].filter(Boolean), drags };
         }
 
-        // Devices O1–O7, the same steps in Klassisch and Glas: search (also without a match), room and integration,
-        // grid | list, a device's window with its switch, star, eye and "hide all" (Escape closes it as in Klassisch),
+        // Devices O1–O7: search (also without a match), room and integration, grid | list, a device's window with its
+        // switch, star, eye and "hide all" (Escape closes it),
         // a thermostat's stepper, a TV's transport, blinds, the lock (unlocking asks first) and the garage door
-        // (opening asks first). Glas alone: tiles, rows and controls in their measures (K93, K94).
+        // (opening asks first). Then tiles, rows and controls in their measures (K93, K94).
         if (keepPart('devices')) {
           const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
           const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
           const texts = (page, sel) => ev(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length)
             .map((e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
-          const runDevices = async (page, style) => {
+          const runDevices = async (page) => {
             const steps = {};
             const tap = async (sel, o = {}) => {
               const loc = (o.text ? page.locator(sel, { hasText: o.text }) : page.locator(sel)).filter({ visible: true }).nth(o.nth || 0);
@@ -2550,7 +2392,7 @@ module.exports = function pages(h) {
               if (!el) return null;
               const panel = el.closest('[role="dialog"]');
               return {
-                // the classic header or the Glas sheet head: the dialog's label either way
+                // the sheet head: the dialog's label
                 title: document.getElementById(panel?.getAttribute('aria-labelledby') || '')?.textContent.trim(),
                 chips: [...el.querySelectorAll('.device-modal__chip')].map((c) => c.textContent.trim()),
                 sections: [...el.querySelectorAll('.device-modal__section-label')].map((s) => s.textContent.replace(/\s+/g, ' ').trim()),
@@ -2576,9 +2418,9 @@ module.exports = function pages(h) {
 
             await step('start', async () => {}, async () => {
               const all = await names();
-              // the hero's facts: Klassisch's status chip and figures, Glas the tafel's head and cells (Glas groups digits)
-              return { n: all.length, first: all.slice(0, 3), status: (await texts(page, '.devices-hero__status, .devices-hero .g-tafel__title'))[0],
-                figures: (await texts(page, '.devices-hero__stat-value, .devices-hero .g-tafel__value')).map((v) => v.replace(/\D/g, '')) };
+              // the hero's facts: the tafel's head and cells (digits grouped)
+              return { n: all.length, first: all.slice(0, 3), status: (await texts(page, '.devices-hero .g-tafel__title'))[0],
+                figures: (await texts(page, '.devices-hero .g-tafel__value')).map((v) => v.replace(/\D/g, '')) };
             });
             await step('search', () => search('kitchen'), names);
             await step('searchNone', () => search('zzzz'), () => texts(page, '.devices-empty-filter'));
@@ -2586,9 +2428,9 @@ module.exports = function pages(h) {
             await step('room', () => choose(0, 'Bedroom'), names);
             await step('integration', async () => { await choose(0, DE['devices.toolbar.allRooms']); await choose(1, 'Z-Wave'); }, names);
             await step('filtersOff', () => choose(1, DE['devices.toolbar.allIntegrations']), async () => (await names()).length);
-            await step('list', () => (style === 'glas' ? tap('.devices-toolbar .g-seg__opt[data-value="list"]') : tap('.devices-view-toggle__btn', { nth: 0 })),
+            await step('list', () => tap('.devices-toolbar .g-seg__opt[data-value="list"]'),
               async () => ({ names: (await texts(page, '.devices-results--list .device-card__name')).length, counts: (await texts(page, '.devices-results--list .device-card__count')).slice(0, 4) }));
-            await step('grid', () => (style === 'glas' ? tap('.devices-toolbar .g-seg__opt[data-value="grid"]') : tap('.devices-view-toggle__btn', { nth: 1 })),
+            await step('grid', () => tap('.devices-toolbar .g-seg__opt[data-value="grid"]'),
               async () => (await texts(page, '.devices-results--grid .device-card__name')).length);
             await step('open', () => window_('Bedroom Lights'), win);
             await step('toggle', () => tap('[role="dialog"] .device-toggle'), win);
@@ -2681,10 +2523,10 @@ module.exports = function pages(h) {
             return { grid, list, win };
           };
           const got = {};
-          for (const style of ['classic', 'glas']) {
+          for (const style of ['glas']) {
             const { page, close } = await open(device, style, '/devices', { mode });
             try {
-              got[style] = await runDevices(page, style);
+              got[style] = await runDevices(page);
             } catch (e) {
               got[style] = { error: String(e.message).slice(0, 200) };
             }
@@ -2701,8 +2543,7 @@ module.exports = function pages(h) {
             await close();
           }
           const g = (got.glas && got.glas.steps) || {};
-          const same = !!got.classic && !!got.glas && !got.classic.error && !got.glas.error
-            && JSON.stringify(got.classic.steps) === JSON.stringify(g);
+          const same = !!got.glas && !got.glas.error; // the steps ran
           const one = (k, want) => !!g[k] && g[k].sent.length === 1 && g[k].sent[0].startsWith(want);
           const st = g.start ? g.start.dom : {};
           const fine = same && st.n > 10
@@ -2729,13 +2570,13 @@ module.exports = function pages(h) {
             && look.list.radius === '22px' && look.list.rows === st.n && look.list.minH >= 60
             && look.win.buttons.length >= 4 && look.win.buttons.every((b) => b.size === '36x36' && b.hit)
             && look.win.rows.every((h) => h >= 52) && look.win.section === '600 15px none' && look.win.hideAll === 44;
-          res[`${device}-devices`] = { ok: fine && measured, same, glas: g, ...(same ? {} : { classic: got.classic && (got.classic.steps || got.classic) }),
-            errors: [got.classic && got.classic.error, got.glas && got.glas.error].filter(Boolean), look };
+          res[`${device}-devices`] = { ok: fine && measured, same, glas: g, 
+            errors: [got.glas && got.glas.error].filter(Boolean), look };
         }
 
-        // Automations P1–P4, the same steps in Klassisch and Glas: the hero's figures, the activity and the categories,
+        // Automations P1–P4: the hero's figures, the activity and the categories,
         // a row's switch (a tap and Space), the search (also without a match), room (an automation placed in the
-        // living room) and category. Glas alone: rows, separators, lists to the surface's edges, the hero's tafel and
+        // living room) and category. Then rows, separators, lists to the surface's edges, the hero's tafel and
         // the choices in their measures (K94).
         if (keepPart('automations')) {
           const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
@@ -2757,17 +2598,13 @@ module.exports = function pages(h) {
               const vis = (s, root = document) => [...root.querySelectorAll(s)].filter((e) => e.getClientRects().length);
               const hero = document.querySelector('.auto-hero-card');
               const parts = (e) => (e ? [...e.children].map(txt).filter(Boolean).join(' ') : null);
-              // the hero's facts in either markup: Klassisch's figure, last run and stats; Glas the tafel's cells and head
-              const tafel = hero && hero.classList.contains('g-tafel');
+              // the hero's facts: the tafel's cells and head
               const cell = (k) => hero.querySelector(`.g-tafel__cell[data-tafel="${k}"]`);
               const fig = (c) => `${txt(c.querySelector('.g-tafel__value'))} ${txt(c.querySelector('.g-tafel__label'))}`;
               return {
-                hero: hero && (tafel
-                  ? { total: txt(cell('total').querySelector('.g-tafel__value')),
-                    lastRan: hero.querySelector('.g-tafel__sub') ? parts(hero.querySelector('.g-tafel__head-text')) : null,
-                    stats: ['active', 'disabled', 'categories'].map((k) => fig(cell(k))) }
-                  : { total: txt(hero.querySelector('.auto-hero-card__total')),
-                    lastRan: parts(hero.querySelector('.auto-hero-card__last-ran')), stats: vis('.auto-hero-card__stat', hero).map(parts) }),
+                hero: hero && { total: txt(cell('total').querySelector('.g-tafel__value')),
+                  lastRan: hero.querySelector('.g-tafel__sub') ? parts(hero.querySelector('.g-tafel__head-text')) : null,
+                  stats: ['active', 'disabled', 'categories'].map((k) => fig(cell(k))) },
                 feed: vis('.auto-feed-row').map((r) => ['name', 'cat', 'time'].map((k) => txt(r.querySelector(`.auto-feed-row__${k}`))).join('|')),
                 cats: vis('.auto-cat-card').map((c) => [txt(c.querySelector('.auto-cat-card__title')), txt(c.querySelector('.auto-cat-card__count')),
                   ...[...c.querySelectorAll('.auto-cat-row')].map((r) => [txt(r.querySelector('.auto-cat-row__name')), txt(r.querySelector('.auto-cat-row__time')),
@@ -2849,7 +2686,7 @@ module.exports = function pages(h) {
             };
           });
           const got = {};
-          for (const style of ['classic', 'glas']) {
+          for (const style of ['glas']) {
             const { page, close } = await open(device, style, '/automations', { mode });
             try {
               await place(page);
@@ -2870,8 +2707,7 @@ module.exports = function pages(h) {
             await close();
           }
           const g = (got.glas && got.glas.steps) || {};
-          const same = !!got.classic && !!got.glas && !got.classic.error && !got.glas.error
-            && JSON.stringify(got.classic.steps) === JSON.stringify(g);
+          const same = !!got.glas && !got.glas.error; // the steps ran
           const st = g.start ? g.start.dom : {};
           const stats = (v) => (v && v.hero ? v.hero.stats.join() : '');
           const counts = (on, off) => `${on} ${DE['automations.hero.statActive']},${off} ${DE['automations.hero.statDisabled']},5 ${DE['automations.hero.categoryLabel.other']}`;
@@ -2887,13 +2723,13 @@ module.exports = function pages(h) {
             && look.feedH === 260 && look.feedScrolls && look.off && look.statsCut === 0
             && look.total === '600 28px/34px' && look.feedName && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedCat)
             && look.select === 44 && look.selectVisible === 36;
-          res[`${device}-automations`] = { ok: fine && measured, same, glas: g, ...(same ? {} : { classic: got.classic && (got.classic.steps || got.classic) }),
-            errors: [got.classic && got.classic.error, got.glas && got.glas.error].filter(Boolean), look };
+          res[`${device}-automations`] = { ok: fine && measured, same, glas: g, 
+            errors: [got.glas && got.glas.error].filter(Boolean), look };
         }
 
-        // Scenes Q1–Q4, the same steps in Klassisch and Glas: the hero's figures, the activity, the rooms with their
+        // Scenes Q1–Q4: the hero's figures, the activity, the rooms with their
         // tiles; a tile activates its scene by tap, Enter and Space, and no tile says "Aktiv" (K88: the overview only).
-        // Glas alone: the tiles in the overview's look (radius 22, circle 36 / from 900 px 40, name 15/20 600, the glyph
+        // Then the tiles in the overview's look (radius 22, circle 36 / from 900 px 40, name 15/20 600, the glyph
         // in the ink of its tone, no inline colour), two columns (four in a card two columns wide), on the phone on the
         // page background; the activity like the automations' (K94); nothing in the hero's tafel cut.
         if (keepPart('scenes')) {
@@ -2913,17 +2749,13 @@ module.exports = function pages(h) {
               const vis = (s, root = document) => [...root.querySelectorAll(s)].filter((e) => e.getClientRects().length);
               const parts = (e) => (e ? [...e.children].map(txt).filter(Boolean).join(' ') : null);
               const hero = document.querySelector('.scene-hero-card');
-              // the hero's facts in either markup (as the automations')
-              const tafel = hero && hero.classList.contains('g-tafel');
+              // the hero's facts: the tafel's cells and head (as the automations')
               const cell = (k) => hero.querySelector(`.g-tafel__cell[data-tafel="${k}"]`);
               const fig = (c) => `${txt(c.querySelector('.g-tafel__value'))} ${txt(c.querySelector('.g-tafel__label'))}`;
               return {
-                hero: hero && (tafel
-                  ? { total: txt(cell('total').querySelector('.g-tafel__value')),
-                    lastUsed: hero.querySelector('.g-tafel__sub') ? parts(hero.querySelector('.g-tafel__head-text')) : null,
-                    stats: ['today', 'rooms'].map((k) => fig(cell(k))) }
-                  : { total: txt(hero.querySelector('.scene-hero-card__total')),
-                    lastUsed: parts(hero.querySelector('.scene-hero-card__last-used')), stats: vis('.scene-hero-card__stat', hero).map(parts) }),
+                hero: hero && { total: txt(cell('total').querySelector('.g-tafel__value')),
+                  lastUsed: hero.querySelector('.g-tafel__sub') ? parts(hero.querySelector('.g-tafel__head-text')) : null,
+                  stats: ['today', 'rooms'].map((k) => fig(cell(k))) },
                 feed: vis('.scene-feed-row').map((r) => ['name', 'room', 'time'].map((k) => txt(r.querySelector(`.scene-feed-row__${k}`))).join('|')),
                 rooms: vis('.scene-room-card').map((c) => [txt(c.querySelector('.scene-room-card__title')), txt(c.querySelector('.scene-room-card__count')),
                   ...vis('.scene-tile', c).map((t) => txt(t.querySelector('.scene-tile__name'))
@@ -2998,7 +2830,7 @@ module.exports = function pages(h) {
             };
           });
           const got = {};
-          for (const style of ['classic', 'glas']) {
+          for (const style of ['glas']) {
             const { page, close } = await open(device, style, '/scenes', { mode });
             try {
               got[style] = await runScenes(page);
@@ -3031,8 +2863,7 @@ module.exports = function pages(h) {
             await close();
           }
           const g = (got.glas && got.glas.steps) || {};
-          const same = !!got.classic && !!got.glas && !got.classic.error && !got.glas.error
-            && JSON.stringify(got.classic.steps) === JSON.stringify(g);
+          const same = !!got.glas && !got.glas.error; // the steps ran
           const st = g.start ? g.start.dom : {};
           const first = (step) => (step && step.dom && step.dom.feed[0]) || '';
           const lastUsed = (step, n) => !!step && !!step.dom && !!step.dom.hero && step.dom.hero.lastUsed === `${DE['scenes.hero.lastUsed']} ${n} ${DE['scenes.time.justNow']}`;
@@ -3061,13 +2892,13 @@ module.exports = function pages(h) {
             && look.edges.join() === '0,0,0' && look.top && look.feedH === 260 && look.feedScrolls && look.feedName
             && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedRoom) && look.statsCut === 0
             && (phone || wide === 4);
-          res[`${device}-scenes`] = { ok: fine && measured, same, glas: g, ...(same ? {} : { classic: got.classic && (got.classic.steps || got.classic) }),
-            errors: [got.classic && got.classic.error, got.glas && got.glas.error].filter(Boolean), look, wide };
+          res[`${device}-scenes`] = { ok: fine && measured, same, glas: g, 
+            errors: [got.glas && got.glas.error].filter(Boolean), look, wide };
         }
 
-        // System R1–R5, the same content in Klassisch and Glas under the same values: the hero's state, gauges with their
+        // System R1–R5, under fixed values: the hero's state, gauges with their
         // bands and the alerts (low batteries, unavailable), the monitor's groups, values and bar bands, the batteries with
-        // their bands and the count of low ones. Glas alone: the hero's rings in their band's colour, the alerts' symbol
+        // their bands and the count of low ones. Then the hero's rings in their band's colour, the alerts' symbol
         // in warnInk (a fault, not the system's health: the head says that), the text 600 `label`; the
         // monitor's group titles 600 15/20 `label2` without a symbol, tiles in `fill` radius 12 without a border, bars 6
         // high in green / yellow / red, the groups scrolling 400 high up to the surface's edges; the batteries as an inset
@@ -3101,15 +2932,12 @@ module.exports = function pages(h) {
             const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
             const cls = (e, base) => (e ? ([...e.classList].find((c) => c.startsWith(`${base}--`)) || '').slice(base.length + 2) : '');
             return {
-              // the hero's facts in either markup: the state; the gauges with their threshold band (Klassisch's value chips,
-              // Glas the rings: ok, warn, critical); the alerts' words (Klassisch's chips with a symbol, Glas the notes)
-              status: txt(document.querySelector('.system-page :is(.system-hero-card__status, .system-hero-card .g-tafel__title)')),
-              gauges: [...[...document.querySelectorAll('.system-page .system-hero-chip:not(:has(> svg))')]
-                .map((c) => `${cls(c, 'system-hero-chip')}:${txt(c).replace(/\s/g, '')}`),
-              ...[...document.querySelectorAll('.system-page .system-hero-card .g-tafel__ring')]
+              // the hero's facts: the state; the rings with their threshold band (ok, warn, critical); the alerts' words
+              status: txt(document.querySelector('.system-page .system-hero-card .g-tafel__title')),
+              gauges: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__ring')]
                 .map((r) => `${{ danger: 'critical' }[r.dataset.tone] || r.dataset.tone}:${txt(r.querySelector('.g-tafel__ring-label'))}`
-                  + txt(r.querySelector('.g-tafel__ring-value')).replace(/\s/g, ''))],
-              alerts: [...document.querySelectorAll('.system-page :is(.system-hero-chip:has(> svg), .system-hero-card .g-tafel__note)')].map(txt),
+                  + txt(r.querySelector('.g-tafel__ring-value')).replace(/\s/g, '')),
+              alerts: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__note')].map(txt),
               groups: [...document.querySelectorAll('.system-page .sys-monitor-group')].map((g) => [txt(g.querySelector('.sys-monitor-group__label')),
                 ...[...g.querySelectorAll('.sys-metric-tile')].map((t) => {
                   const f = t.querySelector('.sys-metric-bar__fill');
@@ -3255,15 +3083,13 @@ module.exports = function pages(h) {
           const got = {};
           let look = null;
           let act = null;
-          for (const style of ['classic', 'glas']) {
+          for (const style of ['glas']) {
             const { page, close } = await open(device, style, '/system', { mode });
             try {
               await prep(page);
               got[style] = await content(page);
-              if (style === 'glas') {
-                look = await systemLook(page);
-                act = { system: await activityLook(page, '.system-page') };
-              }
+              look = await systemLook(page);
+              act = { system: await activityLook(page, '.system-page') };
             } catch (e) {
               got[style] = { error: String(e.message).slice(0, 200) };
             }
@@ -3279,12 +3105,10 @@ module.exports = function pages(h) {
             await close();
           }
           const g = got.glas || {};
-          // F68: Glas shows sizes in decimal GB (formatDataSize), Klassisch keeps HA's unit; everything else is the same
-          const glasSizes = (c) => (c && c.groups ? { ...c, groups: c.groups.map((x) => x.replace('Memory free|3.624 MiB', 'Memory free|3,8 GB')
-            .replace('Disk free (/)|25 GiB', 'Disk free (/)|26,6 GB')) } : c);
-          const same = !!got.classic && !got.classic.error && !g.error && JSON.stringify(glasSizes(got.classic)) === JSON.stringify(g)
-            && JSON.stringify(got.classic) !== JSON.stringify(g);
-          const fine = same && g.status === DE['system.hero.status.critical']
+          // F68: sizes in decimal GB (formatDataSize), not in HA's unit
+          const sizes = !g.error && !!g.groups && g.groups.some((x) => x.includes('Memory free|3,8 GB'))
+            && g.groups.some((x) => x.includes('Disk free (/)|26,6 GB'));
+          const fine = sizes && g.status === DE['system.hero.status.critical']
             && g.gauges.join() === ['warn:CPU82%', 'critical:RAM93%', 'ok:Speicher61%'].join()
             && g.alerts.join() === [DE['system.hero.lowBatteryCount.other'].replace('{count}', '2'),
               DE['system.hero.unavailableCount.one'].replace('{count}', '1')].join()
@@ -3306,20 +3130,18 @@ module.exports = function pages(h) {
             && L.badge === 'true true 600 13px/18px 26 999px';
           const likeHome = !!act && !!act.system && !!act.home && !act.system.error && !act.home.error
             && JSON.stringify(act.system) === JSON.stringify(act.home);
-          res[`${device}-system`] = { ok: fine && measured && likeHome, same, glas: g, ...(same ? {} : { classic: got.classic }), look, likeHome,
+          res[`${device}-system`] = { ok: fine && measured && likeHome, glas: g, look, likeHome,
             ...(likeHome ? {} : { act }) };
         }
-        // Settings (S1–S16): every row does in Glas what it does in Klassisch. The same steps run in both styles and
-        // must leave the same settings behind: app name (S2), app symbol (S3), light/dark (S4), language (S6), accent
-        // and its reset (S8, the hue itself differs: Glas starts from its own orange), editing (S10, the rooms follow),
+        // Settings (S1–S16): every row does what it should and leaves its setting behind: app name (S2), app symbol (S3), light/dark (S4), language (S6), accent
+        // and its reset (S8), editing (S10, the rooms follow),
         // the entities window with search, rename, star and eye (S11), room order and eye (S13), export as a file and
         // import up to the file dialog (S14), version line, "Neuerungen" and the project link (S15), and last the demo's
         // way to the onboarding (S1; with a real connection "Trennen" signs out at once, there is no dialog). Under the
         // admin management (second document): this device's light/dark (S5) and the management's rows (S12); its
-        // switch and button need a real connection and are off in the demo, in both styles, like "für alle übernehmen"
-        // without the management, so its dialog is not reached here. The colour worlds (S7) are Klassisch's: Glas
-        // shows the hint instead and keeps the saved theme. S9 (locked rows) and S16 (sync with HA) need a non-admin or
-        // a real connection. Glas also measures the list: rows 52, hairlines from the text (56) or the edge (16), none
+        // switch and button need a real connection and are off in the demo, like "für alle übernehmen" without the
+        // management, so its dialog is not reached here. The colour worlds (S7) are gone; the saved theme stays. S9 (locked rows) and S16 (sync with HA) need a non-admin or
+        // a real connection. Then the list's measures: rows 52, hairlines from the text (56) or the edge (16), none
         // above a list's first row, chips without tint in `label2`, values in `label2`, swatches 44, buttons 44.
         if (keepPart('settings')) {
           const state = (page) => ev(page, () => JSON.parse(localStorage.getItem('hapulse:settings') || '{}').state || {});
@@ -3328,7 +3150,7 @@ module.exports = function pages(h) {
             await sleep(200);
           };
           const visible = (page, sel) => page.locator(sel).filter({ visible: true }).count();
-          const steps = async (page, style) => {
+          const steps = async (page) => {
             const r = {};
             // S2: the app name is the browser title
             await page.locator(`input[aria-label="${DE['settings.appearance.appName.label']}"]`).fill('Testhaus');
@@ -3353,15 +3175,8 @@ module.exports = function pages(h) {
             await lang.selectOption('auto');
             await sleep(300);
             r.languageBack = [(await state(page)).language, await ev(page, () => document.querySelector('.page__title').textContent.trim())];
-            // S7: Klassisch's colour worlds; Glas shows the hint and keeps the saved theme
-            if (style === 'classic') {
-              await page.locator('.theme-grid > *').nth(1).click();
-              await sleep(200);
-              r.themes = [await page.locator('.theme-grid > *').count(), (await state(page)).theme];
-            } else {
-              r.themes = [await page.locator('.theme-grid').count(), (await state(page)).theme,
-                await ev(page, (txt) => [...document.querySelectorAll('.settings-page .managed-row-hint')].some((p) => p.textContent.trim() === txt), DE['glas.themeHint'])];
-            }
+            // S7: no colour worlds (removed with Klassisch); the saved theme stays as it is
+            r.themes = [await page.locator('.theme-grid').count(), (await state(page)).theme];
             // S8: the accent with the keys, then "Zurücksetzen"
             const slider = page.locator(`input[aria-label="${DE['settings.appearance.accent.hueAria']}"]`);
             await slider.focus();
@@ -3463,9 +3278,9 @@ module.exports = function pages(h) {
             await choose(page, DE['globalSettings.deviceMode.label'], DE['settings.appearance.mode.light']);
             const st = await state(page);
             r.device = [st.mode, st.modeOverride];
-            // the hints both styles show (Glas adds those of its theme note and of "Transparenz reduzieren")
-            r.hints = await ev(page, (glasOnly) => [...document.querySelectorAll('.settings-page .managed-row-hint')].map((p) => p.textContent.trim())
-              .filter((t) => !glasOnly.includes(t)), [DE['glas.themeHint'], DE['glas.reduceTransparency.hint']]);
+            // the management's hints (without the one of "Transparenz reduzieren")
+            r.hints = await ev(page, (skip) => [...document.querySelectorAll('.settings-page .managed-row-hint')].map((p) => p.textContent.trim())
+              .filter((t) => t !== skip), DE['glas.reduceTransparency.hint']);
             // S12 under the management: who and when, the switch and the button (off without a real connection), no lock
             r.meta = await ev(page, () => document.querySelector('.global-admin__meta')?.textContent.trim() ?? null);
             const share = page.locator(`button[role="switch"][aria-label="${DE['globalSettings.admin.shareLabel']}"]`);
@@ -3542,12 +3357,12 @@ module.exports = function pages(h) {
           });
           const got = {};
           let look = null;
-          for (const style of ['classic', 'glas']) {
+          for (const style of ['glas']) {
             {
               const { page, close } = await open(device, style, '/settings', { mode });
               try {
-                if (style === 'glas') look = await settingsLook(page);
-                got[style] = await steps(page, style);
+                look = await settingsLook(page);
+                got[style] = await steps(page);
               } catch (e) {
                 got[style] = { error: String(e.message).slice(0, 200) };
               }
@@ -3564,16 +3379,12 @@ module.exports = function pages(h) {
             }
           }
           const g = got.glas || {};
-          const k = got.classic || {};
-          // the same results, apart from the colour worlds (S7)
-          const strip = (r) => ({ ...r, themes: undefined, sliderShift: undefined });
-          const same = !g.error && !k.error && JSON.stringify(strip(g)) === JSON.stringify(strip(k))
-            && !!got.glasManaged && !got.glasManaged.error && JSON.stringify(got.glasManaged) === JSON.stringify(got.classicManaged);
+          const ran = !g.error && !!got.glasManaged && !got.glasManaged.error;
           const m = got.glasManaged || {};
-          const fine = same && g.name[0] === 'Testhaus' && g.name[1] === 'Testhaus'
+          const fine = ran && g.name[0] === 'Testhaus' && g.name[1] === 'Testhaus'
             && g.icon.join() === 'heart,false,/icons/heart.svg' && g.iconNone[0] === true && g.iconNone[1] === DE['settings.appearance.appIcon.none']
             && g.mode === 'dark' && g.language.join() === 'en,Settings' && g.languageBack.join() === `auto,${DE['settings.title']}`
-            && k.themes.join() === '4,sunset' && g.themes.join() === '0,aurora,true'
+            && g.themes.join() === '0,aurora'
             && g.accent.join() === 'number,1' && g.sliderShift === 0 && g.accentReset.join() === 'true,0'
             && g.editing[0] !== g.editing[1] && g.editing[2] === (g.editing[1] ? 1 : 0) && g.editingBack.join() === `${g.editing[0]},1`
             && g.search.length > 0 && g.entity[1] === 'Testlampe' && g.entity[2] === true && g.entity[3] === true && g.entity[4] === 'Testlampe'
@@ -3596,15 +3407,14 @@ module.exports = function pages(h) {
             && L.title === '600 15px/20px true none' && L.swatches.join() === '44x44 12px' && L.ring
             && L.buttons.join() === '44 true true true' && L.select === '400 17px/22px true rgba(0, 0, 0, 0)'
             && L.version === '400 15px/20px true none' && L.chevron;
-          res[`${device}-settings`] = { ok: fine && measured, same, glas: g, glasManaged: m, ...(same ? {} : { classic: k, classicManaged: got.classicManaged }),
+          res[`${device}-settings`] = { ok: fine && measured, glas: g, glasManaged: m, ...(ran ? {} : { errors: [g.error, got.glasManaged && got.glasManaged.error] }),
             look: measured ? { ok: true } : look };
         }
-        // Onboarding (T1–T6): logged out, without the demo. The same steps run in both styles and must give the same
-        // results: "/" leads to the onboarding (T6); logo, name and tagline (T1); the sign-in without a URL, then on a
-        // page served over HTTPS (a test origin the context serves from the build) with an HTTP URL the mixed-content
+        // Onboarding (T1–T6): logged out, without the demo: "/" leads to the onboarding (T6); logo, name and tagline
+        // (T1); the sign-in without a URL, then on a page served over HTTPS (a test origin the context serves from the build) with an HTTP URL the mixed-content
         // warning and error, and with an HTTPS URL the way to Home Assistant's login page (T2, intercepted); the token
         // way opens and closes, refuses a missing token and the HTTP URL on HTTPS, and a refused connection shows the
-        // loader, then the error (T3, T5); the demo starts (T4). Glas also measures (K98): the card without a frame,
+        // loader, then the error (T3, T5); the demo starts (T4). Then the measures (K98): the card without a frame,
         // one prominent action as a capsule 50, the other buttons capsules 50 without a frame (grey, tinted), the
         // fields of K94, warning and error as tinted areas without a frame, "Erweitert" without a frame from the
         // fields' edge, hairlines around "Oder".
@@ -3760,14 +3570,14 @@ module.exports = function pages(h) {
           });
           const got = {};
           let look = null;
-          for (const style of ['classic', 'glas']) {
+          for (const style of ['glas']) {
             got[style] = {};
             for (const origin of ['http', 'https']) {
               const { page, close } = await openOut(style, origin);
               try {
                 if (origin === 'http') Object.assign(got[style], await steps(page));
                 else {
-                  const o = await httpsSteps(page, style === 'glas');
+                  const o = await httpsSteps(page, true);
                   Object.assign(got[style], o.r);
                   if (o.look) look = o.look;
                 }
@@ -3778,9 +3588,9 @@ module.exports = function pages(h) {
             }
           }
           const g = got.glas;
-          const same = !g.error && !got.classic.error && JSON.stringify(g) === JSON.stringify(got.classic);
+          const ran = !g.error;
           const refused = DE['onboarding.connectionError'].replace('{message}', '');
-          const fine = same && g.guard === '/onboarding' && g.head.join('|') === `true|HAPulse|${DE['onboarding.tagline']}`
+          const fine = ran && g.guard === '/onboarding' && g.head.join('|') === `true|HAPulse|${DE['onboarding.tagline']}`
             && g.emptyUrl.join() === `${DE['onboarding.errorMissingUrl']}|alert` && g.httpPage.join() === '0,0'
             && g.advanced.join() === 'true,2' && g.noToken.join() === `${DE['onboarding.errorMissingToken']}|alert`
             && g.refused[0].startsWith(refused) && g.refused.slice(1).join() === DE['onboarding.connecting']
@@ -3794,7 +3604,7 @@ module.exports = function pages(h) {
             && L.fields.join() === '44 4px rgba(0, 0, 0, 0) true 17px'
             && L.warnings.join() === '0px 12px true true 400 13px/18px' && L.errors.join() === '0px 12px true true 400 15px/20px'
             && L.advanced === '0px visible 0px rgba(0, 0, 0, 0)' && L.toggle === '400 15px/20px true 44 0' && L.line === '0.5px true';
-          res[`${device}-onboarding`] = { ok: fine && measured, same, glas: g, ...(same ? {} : { classic: got.classic }), look: measured ? { ok: true } : look };
+          res[`${device}-onboarding`] = { ok: fine && measured, glas: g, look: measured ? { ok: true } : look };
         }
       }
       out.pagesKeep = res;
@@ -4086,12 +3896,12 @@ module.exports = function pages(h) {
 
     // ---- K97 menus. chips: each chip's window has the chip's words as its subtitle (the same count, hidden entities
     //      left out, live while it is open, also when the hints card opens it); titles, subtitles and the lights' "Alle
-    //      ausschalten" start with a capital in the text itself (no CSS case); Klassisch has no subtitle.
+    //      ausschalten" start with a capital in the text itself (no CSS case).
     //      more (phone): today's energy, the scenes and the system's state on the right of their rows (the others
     //      without a value), the foot "Version … · F…" under the list; today's energy is fetched only while the menu is
     //      open (the demo counts its statistics requests) and equals the overview's. rooms: the menu's symbol shows the
     //      room's state like the overview's room tiles (the same symbol; an open window or door a warning, an open gate
-    //      an alarm, before lights on), its name says it for screen readers, live; Klassisch unchanged. all: "Klima
+    //      an alarm, before lights on), its name says it for screen readers, live. all: "Klima
     //      alle" and "Rollläden alle" have the room's controls (capsule 40, pills 36, little blind 40 radius 12, position
     //      15/20 600, buttons 40). ----
     await block('pagesMenus', async () => {
@@ -4230,21 +4040,6 @@ module.exports = function pages(h) {
             await close();
           }
         }
-
-        // Klassisch: no subtitle, the classic head
-        {
-          const { page, close } = await open('phone', 'classic', '/');
-          try {
-            await reachClick(page, chipSel('lights'));
-            const h = await head(page);
-            const glasHead = await ev(page, () => !!document.querySelector('.g-sheet-header'));
-            await shut(page);
-            res['phone-classic-chips'] = { ok: h.subtitle === null && !glasHead && h.title === DE['home.chipmodals.lights.title'], ...h, glasHead };
-          } catch (e) {
-            res['phone-classic-chips'] = { ok: false, error: String(e.message).slice(0, 200) };
-          }
-          await close();
-        }
       }
 
       if (menuPart('more')) {
@@ -4358,7 +4153,7 @@ module.exports = function pages(h) {
           Kitchen: ['on', say('glas.hero.lightsOn.one', 1)], 'Living Room': ['on', say('glas.hero.lightsOn.other', 2)],
           Office: ['on', say('glas.hero.lightsOn.other', 2)], Bathroom: [null, null],
         };
-        for (const [device, style] of [['phone', 'glas'], ['desktop', 'glas'], ['phone', 'classic']]) {
+        for (const [device, style] of [['phone', 'glas'], ['desktop', 'glas']]) {
           const { page, close } = await open(device, style, '/');
           try {
             await ev(page, () => {
@@ -4388,36 +4183,30 @@ module.exports = function pages(h) {
             const byName = Object.fromEntries(rows.map((r) => [r.name, r]));
             let ok;
             const detail = {};
-            if (style === 'glas') {
-              const tok = { ...(await tokens(page, ['--g-yellow', '--g-warn-soft', '--g-red-soft'], 'background')),
-                ...(await tokens(page, ['--g-glyph-dark', '--g-warn-ink', '--g-red-ink', '--g-yellow-ink'])) };
-              const each = Object.entries(WANT).map(([name, [tone, said]]) => {
-                const r = byName[name];
-                if (!r) return { name, ok: false, error: 'no row' };
-                const [bg, ink] = tone ? TONES[device][tone] : [null, null];
-                const look = !tone || ((!bg || r.bg === tok[bg]) && r.color === tok[ink]);
-                const same = tiles[name] == null || r.icon === tiles[name];
-                return { name, ok: r.tone === tone && r.aria === (said ? `${name}, ${said}` : null) && look && same, tone: r.tone, aria: r.aria, look, same };
-              });
-              const circle = device !== 'phone' || rows.every((r) => r.size[0] === 32 && r.size[1] === 32);
-              // live: the window closes while the menu is open: the bedroom is back to its own symbol, yellow
-              await ev(page, () => window.__hapulseDemo.patch('binary_sensor.bedroom_window', { state: 'off' }));
-              const live = await page.waitForFunction(() => [...document.querySelectorAll('.rooms-menu--open .rooms-menu__row')]
-                .find((r) => r.querySelector('.rooms-menu__row-name').textContent.trim() === 'Bedroom')?.getAttribute('data-tone') === 'on', null, { timeout: 3000 })
-                .then(() => true, () => false);
-              await sleep(400);
-              await settleAnimations(page);
-              const after = Object.fromEntries((await read()).map((r) => [r.name, r]));
-              const tilesAfter = await tileIcon();
-              const liveOk = live && after.Bedroom.aria === `Bedroom, ${say('glas.hero.lightsOn.one', 1)}` && after.Bedroom.icon !== byName.Bedroom.icon
-                && (tilesAfter.Bedroom == null || after.Bedroom.icon === tilesAfter.Bedroom);
-              ok = each.every((x) => x.ok) && circle && liveOk && Object.keys(tiles).length > 0;
-              Object.assign(detail, { each, circle, live, liveOk, tiles: Object.keys(tiles) });
-            } else {
-              // Klassisch: no state in the menu (the room's own symbol, no tone, no extra name)
-              ok = rows.length >= 7 && rows.every((r) => r.tone === null && r.aria === null);
-              Object.assign(detail, { rows: rows.map((r) => ({ name: r.name, tone: r.tone, aria: r.aria })) });
-            }
+            const tok = { ...(await tokens(page, ['--g-yellow', '--g-warn-soft', '--g-red-soft'], 'background')),
+              ...(await tokens(page, ['--g-glyph-dark', '--g-warn-ink', '--g-red-ink', '--g-yellow-ink'])) };
+            const each = Object.entries(WANT).map(([name, [tone, said]]) => {
+              const r = byName[name];
+              if (!r) return { name, ok: false, error: 'no row' };
+              const [bg, ink] = tone ? TONES[device][tone] : [null, null];
+              const look = !tone || ((!bg || r.bg === tok[bg]) && r.color === tok[ink]);
+              const same = tiles[name] == null || r.icon === tiles[name];
+              return { name, ok: r.tone === tone && r.aria === (said ? `${name}, ${said}` : null) && look && same, tone: r.tone, aria: r.aria, look, same };
+            });
+            const circle = device !== 'phone' || rows.every((r) => r.size[0] === 32 && r.size[1] === 32);
+            // live: the window closes while the menu is open: the bedroom is back to its own symbol, yellow
+            await ev(page, () => window.__hapulseDemo.patch('binary_sensor.bedroom_window', { state: 'off' }));
+            const live = await page.waitForFunction(() => [...document.querySelectorAll('.rooms-menu--open .rooms-menu__row')]
+              .find((r) => r.querySelector('.rooms-menu__row-name').textContent.trim() === 'Bedroom')?.getAttribute('data-tone') === 'on', null, { timeout: 3000 })
+              .then(() => true, () => false);
+            await sleep(400);
+            await settleAnimations(page);
+            const after = Object.fromEntries((await read()).map((r) => [r.name, r]));
+            const tilesAfter = await tileIcon();
+            const liveOk = live && after.Bedroom.aria === `Bedroom, ${say('glas.hero.lightsOn.one', 1)}` && after.Bedroom.icon !== byName.Bedroom.icon
+              && (tilesAfter.Bedroom == null || after.Bedroom.icon === tilesAfter.Bedroom);
+            ok = each.every((x) => x.ok) && circle && liveOk && Object.keys(tiles).length > 0;
+            Object.assign(detail, { each, circle, live, liveOk, tiles: Object.keys(tiles) });
             await page.keyboard.press('Escape');
             await sleep(200);
             res[`${device}-${style}-rooms`] = { ok, ...detail };
@@ -4488,9 +4277,8 @@ module.exports = function pages(h) {
     return ran.every((k) => out[k + 'Ok']) && pageErrors.length === 0;
   }
 
-  // ---- Scenes for `shoot` (its paused clock: only `run` moves time): a page in edit mode, Glas with its bars and
-  //      Klassisch with its badges, so that `compare` also holds Klassisch's edit mode pixel-identical (as `home-edit`
-  //      does on the overview). On a phone Glas enters edit mode from the avatar menu. ----
+  // ---- Scenes for `shoot` (its paused clock: only `run` moves time): a page in edit mode with its bars (as
+  //      `home-edit` does on the overview). On a phone edit mode opens from the avatar menu. ----
   const editScene = (p) => ({ path: p, act: async (page) => {
     const press = async (sel, text) => {
       const done = await page.evaluate(([s, t]) => {
@@ -4502,10 +4290,9 @@ module.exports = function pages(h) {
       await settleAnimations(page);
       return done;
     };
-    const phoneGlas = page.viewportSize().width < 900 && (await isGlas(page));
-    const done = phoneGlas
+    const done = page.viewportSize().width < 900
       ? (await press('.g-avatar__btn')) && (await press('.g-avatar-menu__item', DE['glas.avatar.edit']))
-      : await press('.g-edit-capsule, .edit-toggle');
+      : await press('.g-edit-capsule');
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await run(page, 100);
     await settleAnimations(page);

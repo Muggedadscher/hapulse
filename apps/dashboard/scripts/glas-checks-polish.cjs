@@ -3,13 +3,13 @@
 //
 // Blocks: polishHover (K108: after a tap every control shows its resting state — on touch screens no hover tint
 // stays; in forced colours the tiles and buttons of the windows keep an edge), polishContrast (K109: contrast on the
-// screen), polishPerf (K110: scrolling the overview at 4× CPU slowdown, Glas against Klassisch), polishReduced
-// (GLAS-DESIGN §6.4: reduced motion everywhere), polishPreview (K111: the style row without "Vorschau" in seven
-// languages, read-only for non-admins) and polishTransitions (K107: page changes as view transitions). The checks run in
+// screen), polishPerf (K110: scrolling the overview at 4× CPU slowdown, reported), polishReduced
+// (GLAS-DESIGN §6.4: reduced motion everywhere), polishPreview (K111: the Glas rows read-only for non-admins) and
+// polishTransitions (K107: page changes as view transitions). The checks run in
 // real time like the page checks.
 
 module.exports = function polish(h) {
-  const { DE, DEVICES, ABORTED, settleAnimations, seedScript, SCENES, NVR, textsOf } = h;
+  const { DE, DEVICES, ABORTED, settleAnimations, seedScript, SCENES, NVR } = h;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /** The pages of the hover sweep (the NVR overview and a camera page with the Sentinel stand-in). */
@@ -1218,18 +1218,17 @@ module.exports = function polish(h) {
     });
 
     // ---- K110: performance (GLAS-PLAN §5.5, E17) — the phone with 4× CPU slowdown (it slows the main thread only, not
-    //      the compositor and the blur), Glas against Klassisch under the same emulation: the overview scrolled for 3 s
-    //      by a wheel gesture, p95 of the frame times (median of three runs each, the styles taking turns) Glas ≤ 1.25 ×
-    //      Klassisch. A miss goes to Jannick with the numbers; changes wait for the device (E17). Without a GPU (WebGL
-    //      renderer SwiftShader/llvmpipe) the blur is drawn in software: the numbers are reported, the budget is the
-    //      device's (main's Glas measured 2.99 there as well). Opening a window: sheetsPerf ----
+    //      the compositor and the blur): the overview scrolled for 3 s by a wheel gesture, p95 of the frame times
+    //      (median of three runs), reported. Until 2026-12-17 the budget was Glas ≤ 1.25 × Klassisch; Klassisch is gone,
+    //      the budget is the device's (E17). Without a GPU (WebGL renderer SwiftShader/llvmpipe) the blur is drawn in
+    //      software and the numbers say little. The check: every run scrolls. Opening a window: sheetsPerf ----
     await block('polishPerf', async () => {
-      const res = { runs: { classic: [], glas: [] }, p95: {}, budget: 1.25 };
+      const res = { runs: { glas: [] }, p95: {} };
       const within = (pr, ms, what) => Promise.race([pr, sleep(ms).then(() => {
         throw new Error(what + ' did not end');
       })]);
       for (let i = 0; i < 3; i++) {
-        for (const style of ['classic', 'glas']) {
+        for (const style of ['glas']) {
           const o = await open('phone', style, '/');
           try {
             const cdp = await o.ctx.newCDPSession(o.page);
@@ -1265,10 +1264,9 @@ module.exports = function polish(h) {
         }
       }
       const median = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-      for (const style of ['classic', 'glas']) res.p95[style] = median(res.runs[style].map((r) => r.p95));
-      res.ratio = +(res.p95.glas / res.p95.classic).toFixed(2);
+      res.p95.glas = median(res.runs.glas.map((r) => r.p95));
       out.polishPerf = res;
-      const probe = await open('phone', 'classic', '/');
+      const probe = await open('phone', 'glas', '/');
       try {
         res.renderer = await ev(probe.page, () => {
           const gl = document.createElement('canvas').getContext('webgl');
@@ -1279,8 +1277,7 @@ module.exports = function polish(h) {
         await probe.close();
       }
       res.software = !res.renderer || /swiftshader|llvmpipe|software/i.test(res.renderer);
-      out.polishPerfOk = ['classic', 'glas'].every((s) => res.runs[s].every((r) => r.scrolled > 300))
-        && (res.software || res.ratio <= res.budget);
+      out.polishPerfOk = res.runs.glas.every((r) => r.scrolled > 300);
     });
 
     // ---- GLAS-DESIGN §6.4, GLAS-PLAN Etappe 7: reduced motion once for everything — every route (opened and scrolled),
@@ -1353,58 +1350,42 @@ module.exports = function polish(h) {
         && !Object.values(res.views).some((v) => v.skipped);
     });
 
-    // ---- K111: the style row says "Glas" without "Vorschau" in all seven languages; non-admins see it read-only (with
-    //      "Den Stil legt ein Administrator fest." without the admin management, with its hints under it); admins can
-    //      change it ----
+    // ---- K111: the Glas rows under Einstellungen → Darstellung (strength, reduce transparency; the style row is gone
+    //      since 2026-12-17): admins can change them, non-admins see them read-only ("nur Administratoren" without the
+    //      admin management, its hint with it) ----
     await block('polishPreview', async () => {
-      const res = { labels: {}, access: {} };
-      for (const lang of ['de', 'en', 'es', 'fr', 'it', 'pt', 'sv']) {
-        const T = textsOf(lang);
-        const o = await open('desktop', 'glas', '/settings', { state: { language: lang } });
-        try {
-          res.labels[lang] = await ev(o.page, () => {
-            const opt = document.querySelector('[data-glas-style-option="glas"]');
-            return opt ? opt.textContent.trim() : null;
-          });
-          if (res.labels[lang] !== T['glas.style.glas']) res.labels[lang] += ' (expected ' + T['glas.style.glas'] + ')';
-        } finally {
-          await o.close();
-        }
-      }
+      const res = { access: {} };
       const MANAGED = { 'hapulse:global-meta': { state: { meta: { managed: true, rev: 1, activatedAt: '2026-10-02T18:00:00Z',
         activatedBy: { id: 'user_bob', name: 'Bob' }, updatedAt: '2026-10-09T07:30:00Z', updatedBy: { id: 'user_bob', name: 'Bob' },
         shareSecrets: false } }, version: 0 } };
       for (const [key, admin, storage] of [['admin', true, undefined], ['user', false, undefined], ['userManaged', false, MANAGED]]) {
-        for (const style of ['classic', 'glas']) {
-          const o = await open('desktop', style, '/settings', { storage });
-          try {
-            if (!admin) await ev(o.page, () => window.__hapulseDemo.admin(false));
-            await sleep(200);
-            res.access[`${key} ${style}`] = await ev(o.page, () => {
-              const row = document.querySelector('[data-glas-style-option]').closest('.settings-card__row');
-              const fieldset = row.closest('fieldset');
-              const opts = [...row.querySelectorAll('[data-glas-style-option]')];
-              return { shown: !!row, disabled: !!fieldset && fieldset.disabled, optionsDisabled: opts.every((b) => b.matches(':disabled')),
-                hint: row.querySelector('.managed-row-hint')?.textContent || '' };
-            });
-          } finally {
-            await o.close();
-          }
+        const o = await open('desktop', 'glas', '/settings', { storage });
+        try {
+          if (!admin) await ev(o.page, () => window.__hapulseDemo.admin(false));
+          await sleep(200);
+          res.access[key] = await ev(o.page, (aria) => {
+            const group = document.querySelector(`[role="radiogroup"][aria-label="${aria}"]`);
+            const row = group && group.closest('.settings-card__row');
+            const fieldset = row && row.closest('fieldset');
+            const opts = group ? [...group.querySelectorAll('[role="radio"]')] : [];
+            return { shown: !!row, disabled: !!fieldset && fieldset.disabled, optionsDisabled: opts.length === 3 && opts.every((b) => b.matches(':disabled')),
+              hint: (row && row.querySelector('.managed-row-hint')?.textContent) || '' };
+          }, DE['glas.strength.groupAria']);
+        } finally {
+          await o.close();
         }
       }
       out.polishPreview = res;
       const a = res.access;
-      out.polishPreviewOk = Object.entries(res.labels).every(([lang, l]) => l === textsOf(lang)['glas.style.glas'] && !/\(/.test(l))
-        && ['classic', 'glas'].every((s) => a[`admin ${s}`].shown && !a[`admin ${s}`].disabled
-          && !a[`admin ${s}`].hint.includes(DE['glas.style.adminOnly'])
-          && a[`user ${s}`].disabled && a[`user ${s}`].optionsDisabled && a[`user ${s}`].hint.includes(DE['glas.style.adminOnly'])
-          && a[`userManaged ${s}`].disabled && a[`userManaged ${s}`].hint.includes(DE['globalSettings.mode.hintGlobal'])
-          && !a[`userManaged ${s}`].hint.includes(DE['glas.style.adminOnly']));
+      out.polishPreviewOk = a.admin.shown && !a.admin.disabled && !a.admin.hint.includes(DE['glas.style.adminOnly'])
+        && a.user.disabled && a.user.optionsDisabled && a.user.hint.includes(DE['glas.style.adminOnly'])
+        && a.userManaged.disabled && a.userManaged.hint.includes(DE['globalSettings.mode.hintGlobal'])
+        && !a.userManaged.hint.includes(DE['glas.style.adminOnly']);
     });
 
     // ---- K107: page changes as view transitions — tabs, sidebar, More menu, camera tiles and the camera page's back in
-    //      Glas (back: to where the camera was opened, the picture shrinking into its tile); everything else, Klassisch,
-    //      reduced motion and a browser without the API as specified ----
+    //      Glas (back: to where the camera was opened, the picture shrinking into its tile); everything else, reduced
+    //      motion and a browser without the API as specified ----
     await block('polishTransitions', async () => {
       const res = {};
       const bad = [];
@@ -1712,8 +1693,8 @@ module.exports = function polish(h) {
         }
       }
 
-      // phone, Glas, a browser without view transitions; phone and desktop Klassisch
-      for (const [key, style, device, noApi] of [['noApi', 'glas', 'phone', true], ['classic', 'classic', 'phone', false]]) {
+      // phone, a browser without view transitions
+      for (const [key, style, device, noApi] of [['noApi', 'glas', 'phone', true]]) {
         const o = await open(device, style, '/', { init: [recordTransitions, noApi] });
         try {
           const h1 = await ev(o.page, () => (document.querySelector('main h1') || {}).textContent);
@@ -1722,22 +1703,6 @@ module.exports = function polish(h) {
           res[key] = await ev(o.page, (before) => ({ path: location.pathname, newH1: (document.querySelector('main h1') || {}).textContent !== before,
             transitions: window.__vt.length, names: [...document.querySelectorAll('[style*="view-transition-name"]')].length }), h1);
           want(res[key].path === '/pool' && res[key].newH1 && res[key].transitions === 0 && res[key].names === 0, `${key} ${JSON.stringify(res[key])}`);
-        } finally {
-          await o.close();
-        }
-      }
-      {
-        const o = await open('desktop', 'classic', '/energy', { init: rec });
-        try {
-          const popup = o.ctx.waitForEvent('page', { timeout: 4000 }).catch(() => null);
-          await sideLink(o.page, 'nav.scenes').click({ modifiers: ['Control'] });
-          const opened = await popup;
-          await sideLink(o.page, 'nav.security').click();
-          await sleep(900);
-          res.classicDesktop = { opened: !!opened, path: await ev(o.page, () => location.pathname), transitions: await count(o.page) };
-          if (opened) await opened.close();
-          want(res.classicDesktop.opened && res.classicDesktop.path === '/security' && res.classicDesktop.transitions === 0,
-            `Klassisch desktop ${JSON.stringify(res.classicDesktop)}`);
         } finally {
           await o.close();
         }
