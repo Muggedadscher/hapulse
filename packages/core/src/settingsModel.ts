@@ -163,7 +163,9 @@ export interface CustomizationSettings {
   roomTemperatureSource: Record<string, string>;
   /**
    * The style (docs/GLAS-PLAN.md). Since 2026-12-17 only Glas exists: `resolveAppearance` (theme/glasAppearance.ts)
-   * reads every value as `'glas'`; a stored `'classic'` is kept untouched. GLOBAL like every customization field.
+   * reads every value as `'glas'`; a stored `'classic'` is kept untouched (a revert brings it back). The default is
+   * `'glas'` since then, so new installs and documents without the field also store Glas. GLOBAL like every
+   * customization field.
    */
   uiStyle: string;
   /** Glas: `'clear'` | `'tinted'` | `'opaque'` (unknown → `'clear'`). GLOBAL (E2). */
@@ -233,7 +235,7 @@ export const DEFAULT_CUSTOMIZATION: CustomizationSettings = {
   navOrderV2Migrated: false,
   nvrCameraRooms: {},
   roomTemperatureSource: {},
-  uiStyle: 'classic',
+  uiStyle: 'glas',
   glassStrength: 'clear',
   reduceTransparency: false,
   libraryPlayerId: null,

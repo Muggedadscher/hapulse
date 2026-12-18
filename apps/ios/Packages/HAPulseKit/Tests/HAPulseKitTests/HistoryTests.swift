@@ -151,9 +151,12 @@ struct HistoryStoreTests {
 
     @Test func theLastRequestWins() async throws {
         let s = try await demo(), store = EntityHistoryStore()
-        async let a: Void = store.load(s, "light.living_room_ceiling", .month)
-        async let b: Void = store.load(s, "sensor.living_room_temperature", .day)
-        _ = await (a, b)
+        // The month request starts first; `async let` fixes no order, so the day request only starts once the month
+        // request is under way (or already done, then the day request wins anyway).
+        let first = Task { await store.load(s, "light.living_room_ceiling", .month) }
+        while !store.loading && store.loaded == nil { await Task.yield() }
+        await store.load(s, "sensor.living_room_temperature", .day)
+        await first.value
         #expect(store.loading == false && store.loaded != nil)
         let last = store.loaded
         #expect(last?.id == "sensor.living_room_temperature" && last?.range == .day)
