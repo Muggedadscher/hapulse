@@ -67,9 +67,6 @@
 :root[data-style='glas'] .modal-panel.doorbell-call .doorbell-call__body > :not(.doorbell-call__glow) {
   position: relative;
 }
-:root[data-style='glas'] .modal-panel.doorbell-call .modal-body {
-  overflow-x: hidden;
-}
 
 /* round buttons: glass discs, "Öffnen" green */
 :root[data-style='glas'] .doorbell-call__btns {

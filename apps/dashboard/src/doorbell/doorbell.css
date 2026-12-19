@@ -70,6 +70,10 @@
 }
 
 /* --- call screen (like an incoming FaceTime call) -------------------- */
+/* the blurred picture behind the call reaches past the window's edge; never scroll sideways to it */
+.modal-panel.doorbell-call .modal-body {
+  overflow-x: hidden;
+}
 .doorbell-call__body {
   position: relative;
   display: flex;
