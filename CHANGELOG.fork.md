@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F91 — 2026-12-19
+
+**Klingel weckt das Wandtablet** · _The doorbell wakes the wall tablet_
+
+### Neu / Added
+
+- Beim Klingeln beendet HAPulse im Fully Kiosk Browser den Bildschirmschoner, damit das Klingelbild zu sehen ist  
+  _When it rings, HAPulse ends the screensaver of the Fully Kiosk Browser so the ring window can be seen_
+- Der Gong klingt dort auch ohne vorheriges Antippen  
+  _The chime sounds there without a tap first_
+
 ## F90 — 2026-12-19
 
 **Flüssiger auf Wandtablets** · _Smoother on wall tablets_

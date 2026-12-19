@@ -38,6 +38,26 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 91,
+    date: '2026-12-19',
+    title: { de: 'Klingel weckt das Wandtablet', en: 'The doorbell wakes the wall tablet' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Beim Klingeln beendet HAPulse im Fully Kiosk Browser den Bildschirmschoner, damit das Klingelbild zu sehen ist',
+            en: 'When it rings, HAPulse ends the screensaver of the Fully Kiosk Browser so the ring window can be seen',
+          },
+          {
+            de: 'Der Gong klingt dort auch ohne vorheriges Antippen',
+            en: 'The chime sounds there without a tap first',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 90,
     date: '2026-12-19',
     title: { de: 'Flüssiger auf Wandtablets', en: 'Smoother on wall tablets' },
