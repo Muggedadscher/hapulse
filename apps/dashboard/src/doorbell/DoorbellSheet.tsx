@@ -27,6 +27,7 @@ import { lockBusy } from '../components/security/lockLogic';
 import { useDoorbellDevice, useDoorbellUi } from './doorbellStore';
 import { chimeUnlocked, subscribeChime, unlockChime } from './chime';
 import { DoorbellLive } from './DoorbellLive';
+import { wakeKiosk } from './wakeKiosk';
 import './doorbell.css';
 
 function CallButton({ icon, label, onClick, tone, disabled, ...rest }: {
@@ -67,6 +68,10 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
   const seenRef = useRef(false);
 
   useEffect(() => subscribeChime(() => setUnlocked(chimeUnlocked())), []);
+  // every ring wakes a wall tablet, also one that counts up the open window
+  useEffect(() => {
+    if (ring?.lastAt) wakeKiosk();
+  }, [ring?.doorbellId, ring?.lastAt]);
   // a new window starts unseen and without a sent message
   useEffect(() => {
     seenRef.current = false;
