@@ -44,6 +44,8 @@ import { glasAccent } from '@hapulse/core'; // [fork] Glas
 import { GlobalSettingsAdmin } from '../components/settings/GlobalSettingsAdmin'; // [fork]
 import { useEditingEnabled, useIsManaged, useSettingsLocked } from '../ha/managedHooks'; // [fork]
 
+import { DoorbellSettings } from '../doorbell/DoorbellSettings'; // [fork] doorbell
+import { DeviceSettings } from '../components/settings/DeviceSettings'; // [fork] Wand-Display
 import './Page.css';
 import './Settings.css';
 
@@ -1029,6 +1031,8 @@ export function Settings() {
       </div>
       <ConnectionSection />
       <AppearanceSection />
+      <DeviceSettings />{/* [fork] Wand-Display */}
+      <DoorbellSettings />{/* [fork] doorbell */}
       <AdminSection />
       <RoomsSection />
       <BackupSection />
