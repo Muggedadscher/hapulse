@@ -10,12 +10,11 @@ import { useNavigate } from 'react-router';
 import { Card } from '../ui/Card';
 import { domainOf } from '@hapulse/core';
 import { isGarageDoor } from '@hapulse/core'; // [fork]
-import { GarageIcon, garageTone } from '../garage/GarageIcon'; // [fork]
+import { GarageIcon } from '../garage/GarageIcon'; // [fork]
 import type { HassEntityMap, HassEntity } from '@hapulse/core';
 import { useT, useStateLabel } from '../../i18n/useT';
 import type { TFunction, StateLabel } from '../../i18n/useT';
 import './ActivityCard.css';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas (docs/glas/PLAN-ETAPPE-4.md K83)
 
 interface ActivityCardProps {
   entities: HassEntityMap;
@@ -44,40 +43,6 @@ function activityIcon(entity: HassEntity): React.ReactNode {
       if (dc === 'motion') return <Activity size={15} strokeWidth={1.75} />;
       return <Activity size={15} strokeWidth={1.75} />;
     default: return <Activity size={15} strokeWidth={1.75} />;
-  }
-}
-
-function activityChipStyle(entity: HassEntity): { bg: string; color: string } {
-  if (isGarageDoor(entity)) { // [fork] like locks: green closed, red open, amber unreachable
-    const tone = garageTone(entity.state);
-    const v = tone === 'closed' ? 'positive' : tone === 'open' ? 'danger' : 'warning';
-    return { bg: `var(--${v}-soft)`, color: `var(--${v})` };
-  }
-  const domain = domainOf(entity.entity_id);
-  switch (domain) {
-    case 'light':
-    case 'switch':
-    case 'fan':
-      return { bg: 'var(--accent-soft)', color: 'var(--accent)' };
-    case 'media_player':
-    case 'climate':
-      return { bg: 'var(--info-soft)', color: 'var(--info)' };
-    case 'lock':
-    case 'alarm_control_panel':
-      return {
-        bg: entity.state === 'locked' || entity.state === 'disarmed'
-          ? 'var(--positive-soft)'
-          : 'var(--danger-soft)',
-        color: entity.state === 'locked' || entity.state === 'disarmed'
-          ? 'var(--positive)'
-          : 'var(--danger)',
-      };
-    case 'binary_sensor':
-      return entity.state === 'on'
-        ? { bg: 'var(--warning-soft)', color: 'var(--warning)' }
-        : { bg: 'var(--bg-subtle)', color: 'var(--text-faint)' };
-    default:
-      return { bg: 'var(--bg-subtle)', color: 'var(--text-faint)' };
   }
 }
 
@@ -127,7 +92,6 @@ export function ActivityCard({ entities, hideSeeAll = false }: ActivityCardProps
   const navigate = useNavigate();
   const t = useT();
   const sl = useStateLabel();
-  const isGlas = useIsGlas(); // [fork]
   const recent = Object.values(entities)
     .filter((e) => {
       if (e.state === 'unavailable' || e.state === 'unknown') return false;
@@ -167,18 +131,13 @@ export function ActivityCard({ entities, hideSeeAll = false }: ActivityCardProps
 
       <ul className="activity-card__list card-scroll-body" aria-label={t('home.activity.listAria')}>
         {recent.map((entity) => {
-          const chip = activityChipStyle(entity);
           const name = (entity.attributes.friendly_name ?? entity.entity_id.split('.')[1]!).replace(/_/g, ' ');
           const desc = shortActivityDescription(entity, t, sl);
           const time = formatActivityTime(entity.last_changed);
 
           return (
             <li key={entity.entity_id} className="activity-row">
-              <span
-                className="activity-row__icon"
-                style={isGlas ? undefined : { background: chip.bg, color: chip.color } /* [fork] Glas: plain symbols */}
-                aria-hidden="true"
-              >
+              <span className="activity-row__icon" aria-hidden="true">{/* [fork] Glas: plain symbols */}
                 {activityIcon(entity)}
               </span>
               <div className="activity-row__info">

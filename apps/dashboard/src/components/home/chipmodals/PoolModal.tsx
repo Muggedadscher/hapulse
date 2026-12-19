@@ -20,7 +20,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { useEntityStore } from '../../../stores/entityStore';
 import { usePoolTimer, formatCountdown } from '../../pool/usePoolTimer';
 import { PumpManualModal } from '../../pool/PumpManualModal';
-import { useIsGlas } from '../../../app/glas/useUiStyle';
 import { POOL_SEGMENT_MAX, PoolModeSegment } from '../../glas/PoolModeSegment';
 import './PoolModal.css';
 
@@ -62,8 +61,8 @@ export function PoolModal({ open, onClose }: PoolModalProps) {
 
   // Manuell asks for the run length first (like the pump hero); the chip modal closes so dialogs don't stack
   const [manualOpen, setManualOpen] = useState(false);
-  const glas = useIsGlas(); // Glas: the mode as a segment with a lens (plan docs/glas/PLAN-ETAPPE-5.md K92)
-  const segment = glas && options.length > 0 && options.length <= POOL_SEGMENT_MAX;
+  // Glas: the mode as a segment with a lens (plan docs/glas/PLAN-ETAPPE-5.md K92), buttons when it has more modes
+  const segment = options.length > 0 && options.length <= POOL_SEGMENT_MAX;
 
   const handleOpenPool = useCallback(() => {
     onClose();

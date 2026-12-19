@@ -4,7 +4,7 @@
  * „Aus“; core humidifier.ts) and the current humidity. A row is named after its room, like the thermostats above
  * („Bad“, not „Luftentfeuchter Bad“); a room with more than one device names them by their own names. A tap opens the device's detail, whose control is the
  * HumidifierCard (target −/+, On/Off). Only devices with a room (HA area or the device's area), like the thermostats.
- * Klassisch uses the card's room rows (HumidifierRows.css), Glas the rows of the room choice (styles/glas/humidifier.css).
+ * The rows are those of the room choice (styles/glas/humidifier.css).
  */
 
 import React from 'react';
@@ -13,7 +13,6 @@ import { currentHumidity, humidifierTone } from '@hapulse/core';
 import type { HassEntity, HassEntityMap, Room } from '@hapulse/core';
 import { useLocale, useStateLabel, useT } from '../../i18n/useT';
 import { useUIStore } from '../../stores/uiStore';
-import './HumidifierRows.css';
 
 export interface RoomHumidifier {
   entity: HassEntity;
@@ -40,10 +39,9 @@ export function roomHumidifiers(rooms: readonly Room[], entities: HassEntityMap)
 
 interface HumidifierRowsProps {
   humidifiers: readonly RoomHumidifier[];
-  glas: boolean;
 }
 
-export function HumidifierRows({ humidifiers, glas }: HumidifierRowsProps) {
+export function HumidifierRows({ humidifiers }: HumidifierRowsProps) {
   const t = useT();
   const sl = useStateLabel();
   const locale = useLocale();
@@ -64,43 +62,23 @@ export function HumidifierRows({ humidifiers, glas }: HumidifierRowsProps) {
 
   const title = t('home.climate.humidity');
 
-  if (glas) {
-    return (
-      <div className="g-humid">
-        <h3 className="g-humid__title">{title}</h3>
-        <div className="g-pick g-pick--humid" role="list" aria-label={title}>
-          {rows.map((r) => (
-            <div key={r.id} role="listitem">
-              <button type="button" className="g-pick__row" onClick={() => openEntityDetail(r.id)}>
-                <span className="g-pick__line">
-                  <span className="g-pick__name">{r.name}</span>
-                  <span className="g-pick__note g-humid__state" data-tone={r.tone}>{r.label}</span>
-                  <span className="g-pick__value">{r.value}</span>
-                  <ChevronRight className="g-humid__chev" size={16} strokeWidth={2.25} aria-hidden="true" />
-                </span>
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="climate-card__humid">
-      <h3 className="climate-card__humid-title">{title}</h3>
-      <ul className="climate-card__rooms" aria-label={title}>
+    <div className="g-humid">
+      <h3 className="g-humid__title">{title}</h3>
+      <div className="g-pick g-pick--humid" role="list" aria-label={title}>
         {rows.map((r) => (
-          <li key={r.id} className="climate-card__room-row climate-card__humid-row">
-            <button type="button" className="climate-card__humid-btn" onClick={() => openEntityDetail(r.id)}>
-              <span className="climate-card__room-dot climate-card__humid-dot" data-tone={r.tone} aria-hidden="true" />
-              <span className="climate-card__room-name">{r.name}</span>
-              <span className="climate-card__humid-state" data-tone={r.tone}>{r.label}</span>
-              <span className="climate-card__room-temp">{r.value}</span>
+          <div key={r.id} role="listitem">
+            <button type="button" className="g-pick__row" onClick={() => openEntityDetail(r.id)}>
+              <span className="g-pick__line">
+                <span className="g-pick__name">{r.name}</span>
+                <span className="g-pick__note g-humid__state" data-tone={r.tone}>{r.label}</span>
+                <span className="g-pick__value">{r.value}</span>
+                <ChevronRight className="g-humid__chev" size={16} strokeWidth={2.25} aria-hidden="true" />
+              </span>
             </button>
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

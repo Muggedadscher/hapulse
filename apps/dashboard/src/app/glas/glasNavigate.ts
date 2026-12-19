@@ -6,7 +6,7 @@
  * back (`glasCameraBack`). In Glas, where the browser has `document.startViewTransition`, the old page fades out and the
  * new one in (160 ms) while the new page's sections rise 6 px; a camera tile's picture grows into the camera page's
  * still (540 ms), and back the picture shrinks into its tile on the page the camera was opened from (480 ms, K107
- * addendum). Klassisch and every other navigation (status pill, rooms menu, back in a room, the browser's back/forward
+ * addendum). Every other navigation (status pill, rooms menu, back in a room, the browser's back/forward
  * and Safari's swipe) navigate as before; browsers without the API navigate without a transition (in Glas the camera
  * page's back still leads to where the camera was opened). Reduced motion: a 200-ms fade, no rise, no morph (§6.4).
  *
@@ -72,7 +72,7 @@ export function takesLinkClick(e: LinkClick, target: string | null, from: string
   );
 }
 
-/** Which transition a navigation gets: none in Klassisch or without the API, only a fade under reduced motion. */
+/** Which transition a navigation gets: none without the API, only a fade under reduced motion. */
 export function transitionFor(
   want: GlasWant,
   env: { glas: boolean; supported: boolean; reduced: boolean },
@@ -155,7 +155,7 @@ export function noteRouteCommit(pathname: string, search = ''): void {
   }
 }
 
-/** GlasRuntime goes (Klassisch): no route on screen, no way in. */
+/** GlasRuntime goes: no route on screen, no way in. */
 export function forgetRoute(): void {
   here = null;
   wayIn = null;
@@ -317,7 +317,7 @@ function landed(tile: HTMLElement): void {
 
 /**
  * Navigates to `to` as a Glas view transition of the kind `want`. Returns false and does nothing when no transition
- * applies (Klassisch, no API), so the link's own handling or a plain `navigate` takes over.
+ * applies (no API), so the link's own handling or a plain `navigate` takes over.
  */
 export function glasNavigate(navigate: GlasNavigateFn, to: string, want: GlasWant, opts: GlasNavigateOptions = {}): boolean {
   const root = document.documentElement;

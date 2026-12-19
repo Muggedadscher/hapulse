@@ -123,7 +123,6 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/test/nvrLocales.test.ts` | Jeder `nvr.*`-Schlüssel des Pakets `@sentinel-nvr/web` existiert in HAPulses Locales (sonst erscheint er roh) |
 | `packages/core/src/glasTokens.ts` | Stil Glas: Farben, Akzent (`glasAccent`), Federn, Kontrast-Hilfen, Abbildung auf die 24 HAPulse-Tokens + `--g-*` (DOM-frei) |
 | `apps/dashboard/src/theme/glasAppearance.ts` | Stil Glas: `applyAppearance` (umhüllt `applyTheme`, schreibt Tokens + `--g-*` + Attribute auf `:root`), `resolveAppearance`, `readPersistedStyle` (Pre-Paint), `watchAppearance`; seit Etappe 6 der dunkle Teilbaum (`<style id="glas-dark-scope">` für `[data-glas-scheme='dark']`) und `setImmersiveThemeColor` |
-| `apps/dashboard/src/app/glas/useUiStyle.ts` | `useUiStyle`/`useIsGlas` für Komponenten |
 | `apps/dashboard/src/styles/glas/*.css` | Glas-CSS (`index`, `base`, `accent`, `material`, `motion`; Rahmen seit Etappe 2: `shell`, `tabbar`, `menus`, `titles`, `feedback`; Fenster seit Etappe 3: `sheets`, `sheet-content`; Gesten und Inspector seit Etappe 3b: `gestures`; Übersicht und Detail seit Etappe 4: `home`, `home-cards`, `home-lists`, `controls`, `detail`, `edit`, `nvr`; übrige Seiten seit Etappe 5: `pages`, `cards`, `lists`, `security`, `pool`, `energy`, `music`, `devices`, `system`, `settings`, `onboarding`; Heizplan: `heating`); jeder Selektor beginnt mit `:root[data-style='glas']` |
 | `apps/dashboard/src/app/glas/{GlasRuntime,GlasTabBar,GlasNavGroups}.tsx`, `{glasScroll,menuKeys,navGroups,shellStore,useLens}.ts` | Glas-Rahmen (Etappe 2): Scroll-Kante und kleiner Titel, Tab-Leiste minimieren, Linse, Pfeiltasten in Räume-/Mehr-Menü, Gruppen der Seitenleiste, Bearbeiten-Angebot je Seite; seit Etappe 6 `data-g-immersive` an `:root` und die dunkle Browserfarbe, solange die Kameraseite offen ist |
 | `apps/dashboard/src/components/glas/{AvatarMenu,DoneCapsule,WeatherLine}.tsx`, `weatherIcon.ts` | Glas am Handy: Avatar-Menü (Benachrichtigungen, Bearbeiten, Einstellungen), „Fertig“, Wetterzeile; Wettersymbol je Zustand |
@@ -144,9 +143,8 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/components/glas/home/*` | Glas-Übersicht: `EnergyGlas` (Zahl `energyFigure.ts`, auch im Mehr-Menü), Hauptraum (`HeroLights`, `HeroGlance`), Geräte (`GlasDeviceItem`), Klima/Rollläden (`GlasClimateBody`, `GlasBlindsBody`, `GlasArc`, `GlasRoomPicker`), Räume (`GlasRoomTile`), Szenen (`SceneRing`, `sceneTone.ts`) |
 | `apps/dashboard/src/components/glas/edit/*` | Glas-Bearbeiten (Etappe 4, ab Etappe 5 für alle Seiten mit Raster): Leiste `SizeBar`, „⋯“-Fenster `SizeSheet`, `noDrag.ts`, Hook `useGlasSectionEdit` (S/M/L, ‹ ›, „⋯“; die klassischen Handler bleiben in den Seiten) |
 | `apps/dashboard/src/components/glas/detail/{GlasDetailHead,LightBrightnessControl}.tsx`, `lightLevel.ts`, `apps/dashboard/test/lightLevel.test.ts` | Glas-Detail: Zustands-Kachel, Zustandszeile, Diagrammfarbe, senkrechter Helligkeitsregler (gesendet beim Loslassen) |
-| `apps/dashboard/src/nvr/HomeSnapshot.tsx` | Schnappschuss der klassischen NVR-Karte (der Glas-Körper der Karte, die Glas-Übersicht und ihr Kopf kommen seit Paket 0.21.0 aus `@sentinel-nvr/web`: `GlassNvr`, `GlassSections`, `Hero appearance="glass"`; Kopf, Fehler und Daten bleiben in `NvrHomeCard`) |
 | `apps/dashboard/scripts/glas-checks-home.cjs` | Übersichts-Szenen (`home-hints`, `home-edit`, `energy-bubble`, `detail-light`) und `checks --part home` für `glas-shots.cjs` |
-| `apps/dashboard/scripts/glas-checks-pages.cjs` | Etappe 5 (übrige Seiten): `checks --part pages` für `glas-shots.cjs` (Schalter, Regler/Stepper/Pillen/Play, Felder, Abschnitts- und Kartentitel, Rahmen, Bearbeiten S/M/L, Segmente, das Verhalten jeder Seite `pagesKeep`, Leerzustände, Menüs `pagesMenus`) und die Szenen `<seite>-edit` für den Klassisch-Vergleich |
+| `apps/dashboard/scripts/glas-checks-pages.cjs` | Etappe 5 (übrige Seiten): `checks --part pages` für `glas-shots.cjs` (Schalter, Regler/Stepper/Pillen/Play, Felder, Abschnitts- und Kartentitel, Rahmen, Bearbeiten S/M/L, Segmente, das Verhalten jeder Seite `pagesKeep`, Leerzustände, Menüs `pagesMenus`) und die Szenen `<seite>-edit` |
 | `apps/dashboard/src/app/glas/useGlasImmersive.ts` | Etappe 6 (E13): die Kameraseite meldet sich als immersiv (`glasUiStore.immersive`); daraus setzt `GlasRuntime` `data-g-immersive` an `:root` (unter 900 px ohne Rahmen, `shell.css`) und `AppLayout` den dunklen Teilbaum |
 | `apps/dashboard/scripts/glas-checks-nvr.cjs` | Etappe 6 (NVR): nachgestelltes Sentinel (`192.0.2.10`, Playwright-Route, Aufnahme-Segmente mit ffmpeg), Szenen `nvr-*` und `checks --part nvr` (`nvrImmersive`, `nvrKeep`, `nvrPages`, reduzierte Bewegung, erzwungene Farben, deckend) |
 | `apps/dashboard/src/app/glas/{glasNavigate,routeChunks}.ts`, `apps/dashboard/test/glasNavigate.test.ts` | Etappe 7 (K107): Seitenwechsel in Glas als View Transition (Tab-Leiste, Seitenleiste, Mehr-Menü, Kamera öffnen und ihr Zurück; die Entscheidung „welcher Übergang“ ist getestet); das Chunk der Zielseite lädt beim Drücken (dieselben Module wie `Router.tsx`, der Test vergleicht beide Listen) |
@@ -183,7 +181,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/components/music/QueueCard.tsx` | MA-Verbindung nur für Admins im verwalteten Modus |
 | `apps/dashboard/src/components/home/EntityDetailModal.tsx` | Favoriten-Stern im verwalteten Modus; bei Kameraquelle Sentinel Hinweis statt HA-Kamerabild |
 | `apps/dashboard/src/pages/Security.tsx` | Kameraquelle Sentinel → keine HA-Kameras |
-| `apps/dashboard/src/components/security/SecurityHeroCard.tsx`, `components/home/SecurityCard.tsx` | Kamerazähler aus Sentinel |
+| `apps/dashboard/src/components/home/SecurityCard.tsx` | Kamerazähler aus Sentinel |
 | `apps/dashboard/src/pages/Room.tsx` | Sektion `nvrCameras`, keine HA-Kameras bei Kameraquelle Sentinel; Heizplan-Karte in „Klima“ nach den Thermostaten, „Klima“ auch für den Plan allein, nicht im Bearbeiten-Modus |
 | `apps/dashboard/src/pages/Home.tsx` | keine HA-Kamera-Favoriten bei Kameraquelle Sentinel |
 | `apps/dashboard/src/ha/useDevices.ts` | `camera.*` ausblenden bei Kameraquelle Sentinel |
@@ -239,7 +237,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `packages/core/src/demo.ts` | Demo-Pool-Entities (`demoPoolEntities`, IDs wie `poolConfig.ts`) — Pool-Seite in Demo/Labor |
 | `packages/core/scripts/smoke.mjs` | Testblöcke „pool schedule“, „waste collection“, „sentinel nvr“, „glas tokens“; seit Etappe 4 Hinweise, Schlösser, aktive Szenen, Glas-Energie, Größen, Hauptraum; seit Etappe 5 die Zählung der Chips; seit PLAN-TEXTE der Block „text case“ (`withCase`, Case-Dateien nennen nur Schlüssel ihrer Sprache) |
 | `apps/dashboard/src/components/home/SummaryChips.tsx`, `SummaryChipsBar.tsx`, `chipmodals/index.ts` | Chips Pool, Garage, Schlösser in der Home-Leiste (+ Fenster, Standardplatz) |
-| `apps/dashboard/src/components/home/SecurityCard.tsx`, `components/security/SecurityHeroCard.tsx` | Garagen-Zeile/-Chip; Schlösser nach gemeinsamer Regel (`lockSummary`: offen rot, blockiert/nicht erreichbar gelb) |
+| `apps/dashboard/src/components/home/SecurityCard.tsx` | Garagen-Zeile/-Chip; Schlösser nach gemeinsamer Regel (`lockSummary`: offen rot, blockiert/nicht erreichbar gelb) |
 | `apps/dashboard/src/components/security/{LockConfirm,lockLogic}.*` | Bestätigung beim Entriegeln, Code-Feld, Klick-Stopp im Portal; `lockSummary`/`lockTone`/`lockSummaryText` |
 | `apps/dashboard/src/pages/{Security,Room}.tsx`, `components/home/{BlindsCard,chipmodals/BlindsAllModal,ActivityCard,FavoriteTile}.tsx`, `components/cards/EntityCard.tsx`, `components/devices/DeviceEntityRow.tsx`, `components/settings/DomainIcon.tsx` | Garagentore als eigene Sektion, raus aus Rollläden, Symbole/Farben |
 | `packages/core/src/{domain,roomIcons,demo}.ts` | Garagentore: Zustandsanzeige, Raum-Symbol `car`, Demo-Tore |
@@ -365,8 +363,8 @@ Nach jedem Upstream-Merge:
    erkennt, `MARKER_ICONS`) — ein Lucide-Update, das sie ändert, fällt dort auf; neue
    Elemente in `.app-content`, `.app-tabs` oder der Seitenleiste vor dem Merge in beiden Stilen ansehen (Glas fixiert
    den Kopf, die Tab-Leiste und die Seitenleiste).
-6. Screenshot-Matrix beider Stile ansehen und die Laufzeitprüfungen laufen lassen:
-   `node apps/dashboard/scripts/glas-shots.cjs shoot --serve apps/dashboard/dist <ordner> --style classic|glas`,
+6. Screenshot-Matrix ansehen (seit 17.12.2026 nur Glas) und die Laufzeitprüfungen laufen lassen:
+   `node apps/dashboard/scripts/glas-shots.cjs shoot --serve apps/dashboard/dist <ordner>`,
    `… checks --serve apps/dashboard/dist` (Kopf des Skripts beschreibt `compare` und `checks`).
 7. Seit Etappe 3 (Fenster): jedes Fenster, das `Modal` nutzt, bekommt in Glas Rahmen, Kopf, Griff und Bewegung von
    selbst. Upstream-Änderungen an `components/ui/Modal.tsx` (Fokus, Portal, Esc, Props) mit

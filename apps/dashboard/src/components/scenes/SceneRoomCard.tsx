@@ -7,7 +7,6 @@ import { useT } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import { RoomDisplayIcon } from '../ui/RoomDisplayIcon';
 import { callService } from '../../ha/service';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas: the overview's scene tiles (K88)
 import { glasSceneTone } from '../glas/home/sceneTone'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import '../../components/home/ScenesCard.css';
@@ -21,13 +20,6 @@ interface SceneRoomCardProps {
   roomHaIcon?: string | null | undefined;
   scenes: HassEntity[];
 }
-
-const SCENE_ICON_COLORS = [
-  { bg: 'var(--accent-soft)',   color: 'var(--accent)' },
-  { bg: 'var(--info-soft)',     color: 'var(--info)' },
-  { bg: 'var(--positive-soft)', color: 'var(--positive)' },
-  { bg: 'var(--warning-soft)',  color: 'var(--warning)' },
-] as const;
 
 function sceneIcon(name: string): React.ReactNode {
   const n = name.toLowerCase();
@@ -51,7 +43,6 @@ function sceneName(e: HassEntity): string {
 
 export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneRoomCardProps) {
   const t = useT();
-  const glas = useIsGlas(); // [fork]
   return (
     <Card className="scene-room-card">
       <div className="scene-room-card__header">
@@ -77,7 +68,6 @@ export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneR
       <div className="scene-room-card__grid">
         {scenes.map((entity, idx) => {
           const name    = sceneName(entity);
-          const palette = SCENE_ICON_COLORS[idx % SCENE_ICON_COLORS.length]!;
           return (
             <button
               key={entity.entity_id}
@@ -85,13 +75,9 @@ export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneR
               className="scene-tile scene-tile--compact"
               onClick={() => void callService('scene', 'turn_on', {}, { entity_id: entity.entity_id })}
               aria-label={t('scenes.room.activateAria', { name })}
-              data-tone={glas ? glasSceneTone(sceneIcon(name), idx) : undefined /* [fork] the overview's look (K88) */}
+              data-tone={glasSceneTone(sceneIcon(name), idx) /* [fork] the overview's look (K88) */}
             >
-              <span
-                className="scene-tile__icon"
-                style={glas ? undefined : { background: palette.bg, color: palette.color } /* [fork] Glas: CSS */}
-                aria-hidden="true"
-              >
+              <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
                 {sceneIcon(name)}
               </span>
               <span className="scene-tile__name">{name}</span>

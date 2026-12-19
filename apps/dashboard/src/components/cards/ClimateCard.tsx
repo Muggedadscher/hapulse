@@ -7,7 +7,6 @@ import { climateTone, formatNumber } from '@hapulse/core'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import './cards.css';
 import { climateSetpoint, stepSetpoint } from '../home/climateLogic'; // [fork]
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas: the circle in the colour of what it does (K95, K97)
 import { useTemperatureUnit } from '../../ha/temperatureUnit'; // [fork]
 
 interface ClimateCardProps {
@@ -36,7 +35,6 @@ export function ClimateCard({ entity, name, children }: ClimateCardProps) { // [
   const hvacAction = entity.attributes.hvac_action as string | undefined;
   const currentMode = entity.state;
   const isOff = currentMode === 'off';
-  const glas = useIsGlas(); // [fork]
 
   // Optimistic local temperature — updates immediately on step, syncs from entity otherwise
   const [localTemp, setLocalTemp] = useState(targetTemp ?? currentTemp ?? 20);
@@ -73,7 +71,7 @@ export function ClimateCard({ entity, name, children }: ClimateCardProps) { // [
     : sl('climate', currentMode);
 
   return (
-    <Card className="climate-card" data-tone={glas ? (isOff ? 'off' : climateTone(entity)) : undefined /* [fork] */}>
+    <Card className="climate-card" data-tone={isOff ? 'off' : climateTone(entity) /* [fork] Glas */}>
       {/* Header: icon chip + name/action */}
       <div className="climate-card__header">
         <div className="icon-chip climate-card__chip">

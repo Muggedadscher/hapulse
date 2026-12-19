@@ -9,12 +9,11 @@
  * checks: the battery did not take the running time ("Send again"), another schedule steers the same setpoint, the
  * battery cannot be reached ("Switch the plan off"). Switching Permanent ⇄ Plan keeps what was set each way.
  *
- * Only a draft until ✓ of the window (core batterySaveCalls). `BatteryChoice` is the Glas segment, in Klassisch plain
- * radio buttons (Klassisch only works, plan E5 "nur Glas"); `BatteryDayBar` the plan's day.
+ * Only a draft until ✓ of the window (core batterySaveCalls). `BatteryChoice` is the Glas segment;
+ * `BatteryDayBar` the plan's day.
  */
 
-import { useRef } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ChevronRight, CircleAlert } from 'lucide-react';
 import {
   batteryCommandOf,
@@ -26,7 +25,6 @@ import {
   periodMinutes,
 } from '@hapulse/core';
 import type { BatteryCommand, BatteryCommandKind, BatteryControlDraft, BatteryPlanPeriod, BatterySteer } from '@hapulse/core';
-import { useIsGlas } from '../../../app/glas/useUiStyle';
 import { useLocale, useT } from '../../../i18n/useT';
 import type { TFunction } from '../../../i18n/useT';
 import { Segment } from '../../glas/Segment';
@@ -41,7 +39,7 @@ export interface BatteryChoiceOption<V extends string> {
   label: string;
 }
 
-/** A choice of two or three: the Glas segment, in Klassisch radio buttons. */
+/** A choice of two or three: the Glas segment. */
 export function BatteryChoice<V extends string>({
   options,
   value,
@@ -57,83 +55,15 @@ export function BatteryChoice<V extends string>({
   disabled?: boolean;
   className?: string;
 }) {
-  const glas = useIsGlas();
-  if (glas) {
-    return (
-      <Segment
-        options={options}
-        value={value}
-        onChange={onChange}
-        label={label}
-        disabled={disabled}
-        className={className ? `g-seg--battery ${className}` : 'g-seg--battery'}
-      />
-    );
-  }
-  return <BatteryChoiceClassic options={options} value={value} onChange={onChange} label={label} disabled={disabled} className={className} />;
-}
-
-/** Klassisch: plain radio buttons, arrows (wrapping), Home and End choose; one tab stop, as in the mode's rows. */
-function BatteryChoiceClassic<V extends string>({
-  options,
-  value,
-  onChange,
-  label,
-  disabled,
-  className,
-}: {
-  options: readonly BatteryChoiceOption<V>[];
-  value: V;
-  onChange: (value: V) => void;
-  label: string;
-  disabled: boolean;
-  className: string | undefined;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const n = options.length;
-  const found = options.findIndex((o) => o.value === value);
-  // the tab stop and where the arrows start: the chosen option, else the first
-  const index = Math.max(0, found);
-  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (disabled) return;
-    let i: number | null = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = (index + 1) % n;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = (index - 1 + n) % n;
-    else if (e.key === 'Home') i = 0;
-    else if (e.key === 'End') i = n - 1;
-    const next = i === null ? undefined : options[i];
-    if (i === null || !next) return;
-    e.preventDefault();
-    if (next.value !== value) onChange(next.value);
-    ref.current?.querySelectorAll<HTMLButtonElement>('.en-bat-choice__opt')[i]?.focus();
-  }
   return (
-    <div
-      ref={ref}
-      role="radiogroup"
-      aria-label={label}
-      aria-disabled={disabled || undefined}
-      className={className ? `en-bat-choice ${className}` : 'en-bat-choice'}
-      onKeyDown={onKeyDown}
-    >
-      {options.map((o, i) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={i === found}
-          tabIndex={i === index ? 0 : -1}
-          disabled={disabled}
-          className="en-bat-choice__opt"
-          data-value={o.value}
-          onClick={() => {
-            if (o.value !== value) onChange(o.value);
-          }}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <Segment
+      options={options}
+      value={value}
+      onChange={onChange}
+      label={label}
+      disabled={disabled}
+      className={className ? `g-seg--battery ${className}` : 'g-seg--battery'}
+    />
   );
 }
 

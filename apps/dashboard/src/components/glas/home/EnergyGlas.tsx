@@ -8,7 +8,7 @@
  * solar the home used itself (yellow) on top, axis on the right with fine solid lines, the dashed Ø line, hours still
  * to come as stubs; below it the battery line (EnergyBatteryLine). Tap or hover a bar for the
  * bubble; arrow keys, Home and End walk the bars, Esc closes. Data from `useEnergyWindow`; without an energy setup in
- * Home Assistant the classic card with its setup prompt shows instead (§7.9 "Leer/nicht eingerichtet").
+ * Home Assistant the energy widget with its setup prompt shows instead (§7.9 "Leer/nicht eingerichtet").
  */
 
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -178,7 +178,7 @@ export function EnergyGlas() {
 
   // Not set up in Home Assistant: the HAPulse setup prompt stays (§7.9).
   if (state === 'not-configured') return <EnergyWidget />;
-  // While loading for the first time (and after an error without anything to show), render nothing, like Klassisch.
+  // While loading for the first time (and after an error without anything to show), render nothing.
   if (!data) return null;
   return (
     <EnergyGlasCard

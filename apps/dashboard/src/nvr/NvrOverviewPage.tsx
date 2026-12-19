@@ -3,26 +3,24 @@
  * HAPulse page: hero summary, recent-events strip, camera grid, and the two
  * detail cards (events per hour, storage & retention). Fixed layout (not
  * editable — deliberately lean for upstream merges, like the Pool page).
- * In Glas the cameras and events take the Home card's look: the cameras first as large pictures, then the events as a
+ * The cameras and events take the Home card's look: the cameras first as large pictures, then the events as a
  * strip of pictures (on the desktop as on the phone, F46). Since @sentinel-nvr/web 0.21.0 these parts and the hero's
- * tafel are the package's (GlassSections, Hero appearance="glass"; Sentinel's own UI shows the same), looks in
- * @sentinel-nvr/web/ui/glas.css. `nvr-overview` names this page's content for it.
+ * tafel are the package's (GlassSections, Hero — always the tafel since 0.23.0; Sentinel's own UI shows the same),
+ * looks in @sentinel-nvr/web/ui/glas.css. `nvr-overview` names this page's content for it.
  */
 
 import React, { useCallback, useRef, useState } from 'react';
 import { Cctv, ExternalLink, MapPin, RefreshCw, Settings2, WifiOff } from 'lucide-react';
 import { EmptyState } from '../components/ui/EmptyState';
-import { IconButton } from '../components/ui/IconButton';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { HeaderMenu } from '../components/glas/HeaderMenu';
 import { useT } from '../i18n/useT';
 import { useNvrOverview } from './store';
 import { NvrSetupCard, NvrSetupModal } from './components/NvrSetup';
 import { NvrCameraRoomsModal } from './components/NvrCameraRoomsModal';
-import { Hero, EventsStrip, CameraGrid, GlassSections, HistogramCard, StorageCard } from '@sentinel-nvr/web/ui';
+import { Hero, GlassSections, HistogramCard, StorageCard } from '@sentinel-nvr/web/ui';
 import { NvrUi } from './ui';
 import { useSettingsLocked } from '../ha/managedHooks';
-import { useIsGlas } from '../app/glas/useUiStyle';
 import './nvr.css';
 
 export function NvrOverviewPage() {
@@ -32,7 +30,6 @@ export function NvrOverviewPage() {
   const [roomsOpen, setRoomsOpen] = useState(false);
   // Under global admin management only admins (re)configure Sentinel; the others use the shared access.
   const locked = useSettingsLocked();
-  const glas = useIsGlas();
   // Glas: the head's actions behind one "⋯" (plan docs/glas/PLAN-ETAPPE-7.md N2). A window opened from its menu gives
   // the focus back to the ⋯ (the menu item is gone by then); opened elsewhere (the error state), to what opened it.
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -56,7 +53,7 @@ export function NvrOverviewPage() {
       <div className="page__header-row">
         <h1 className="page__title">{t('nvr.title')}</h1>
         <div className="nvr-actions">
-          {cfg && glas && (
+          {cfg && (
             <HeaderMenu
               label={t('glas.headerMenu.label')}
               buttonRef={menuButton}
@@ -68,24 +65,6 @@ export function NvrOverviewPage() {
                 ]),
               ]}
             />
-          )}
-          {cfg && !glas && (
-            <>
-              <a className="btn btn--ghost nvr-actions__btn" href={cfg.client.entryUrl} target="_blank" rel="noreferrer noopener" aria-label={t('nvr.open')} title={t('nvr.open')}>
-                <ExternalLink size={16} strokeWidth={1.75} />
-                <span className="nvr-actions__label">{t('nvr.open')}</span>
-              </a>
-              {!locked && (
-                <IconButton label={t('cameraSource.rooms.title')} title={t('cameraSource.rooms.title')} variant="ghost" size={40} onClick={() => setRoomsOpen(true)}>
-                  <MapPin size={18} strokeWidth={1.75} />
-                </IconButton>
-              )}
-              {!locked && (
-                <IconButton label={t('nvr.setup.modalTitle')} title={t('nvr.setup.modalTitle')} variant="ghost" size={40} onClick={() => setSetupOpen(true)}>
-                  <Settings2 size={18} strokeWidth={1.75} />
-                </IconButton>
-              )}
-            </>
           )}
           <PageHeaderActions />
         </div>
@@ -127,16 +106,9 @@ export function NvrOverviewPage() {
               <p className="nvr-banner" role="status"><WifiOff size={14} strokeWidth={2} />{t('nvr.error.stale')}</p>
             )}
             {/* Glas: a calm hero like security and system (plan docs/glas/PLAN-ETAPPE-7.md N2) */}
-            <Hero cameras={cameras} stats={stats} appearance={glas ? 'glass' : undefined} />
-            {/* Glas: the Home card's cameras and events */}
-            {glas ? (
-              <GlassSections cameras={cameras} events={recent} />
-            ) : (
-              <>
-                <EventsStrip events={recent} />
-                <CameraGrid cameras={cameras} />
-              </>
-            )}
+            <Hero cameras={cameras} stats={stats} />
+            {/* the Home card's cameras and events */}
+            <GlassSections cameras={cameras} events={recent} />
             <div className="nvr-grid">
               <HistogramCard histogram={histogram} />
               <StorageCard stats={stats} />
@@ -145,8 +117,8 @@ export function NvrOverviewPage() {
         </NvrUi>
       )}
 
-      <NvrSetupModal open={setupOpen} onClose={() => setSetupOpen(false)} returnFocus={glas ? toMenu : undefined} />
-      {!locked && <NvrCameraRoomsModal open={roomsOpen} onClose={() => setRoomsOpen(false)} cameras={cameras} returnFocus={glas ? toMenu : undefined} />}
+      <NvrSetupModal open={setupOpen} onClose={() => setSetupOpen(false)} returnFocus={toMenu} />
+      {!locked && <NvrCameraRoomsModal open={roomsOpen} onClose={() => setRoomsOpen(false)} cameras={cameras} returnFocus={toMenu} />}
     </div>
   );
 }

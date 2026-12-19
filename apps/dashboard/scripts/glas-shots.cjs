@@ -4,15 +4,15 @@
 //   node apps/dashboard/scripts/glas-shots.cjs compare <dir-a> <dir-b> [<diff-dir>] [--expect <regex>]
 //   node apps/dashboard/scripts/glas-shots.cjs checks  <base-url | --serve <dist>>
 //     [--part stage1|frame|sheets|gestures|home|pages|nvr|polish]
-//     [--dom-out <file>] [--only <block>,…] [--no-media] [--engine chromium|webkit]
+//     [--only <block>,…] [--no-media] [--engine chromium|webkit]
 //
-// shoot options: --style classic|glas  --strength clear|tinted|opaque  --reduce  --modes light,dark
+// shoot options: --strength clear|tinted|opaque  --reduce  --modes light,dark
 //   --devices phone,ipad,desktop  --scenes home,room,…  --contrast  --forced-colors  --engine chromium|webkit
 //   --suffix <text> (appended to every file name)  --lang en|de|es|fr|it|pt|sv (the app's language and the browser's
 //   locale, appended to the file names; the scenes click and insert that language's texts. Without it German, as the
 //   checks)
 //   Frame scenes of stage 2 (docs/glas/PLAN-ETAPPE-2.md §6.3) open a menu, scroll or insert a banner/toast and are taken
-//   at viewport size (fixed layers); a scene that does not exist in a style or at a width is listed as skipped.
+//   at viewport size (fixed layers); a scene that does not exist at a width is listed as skipped.
 //   --elements <css> (also one picture per matching element, named after its first line of text, e.g.
 //     "--scenes settings --elements .settings-page__section" → …-settings__2-darstellung.png)
 //   Window scenes of stage 3 (win-…, glas-checks-sheets.cjs, docs/glas/PLAN-ETAPPE-3.md §6.0) open one window each,
@@ -23,18 +23,18 @@
 //   glas-checks-pages.cjs) take a page in edit mode at full length; they are not in the default list either. The NVR
 //   scenes of stage 6 (nvr-overview, nvr-cam, nvr-cam-night, nvr-cam-events, nvr-cam-date, nvr-cam-rec, nvr-security,
 //   nvr-room, nvr-error, nvr-trouble, nvr-setup, nvr-setup-login, nvr-setup-window, nvr-rooms, and of stage 7 nvr-menu
-//   (Glas: the overview head's "⋯" menu open) and nvr-cam-clip (clip mode on the recording), and nvr-home (the overview
+//   (the overview head's "⋯" menu open) and nvr-cam-clip (clip mode on the recording), and nvr-home (the overview
 //   with the NVR card, F46); glas-checks-nvr.cjs)
 //   answer Sentinel's routes with a stand-in (pictures and recordings made with ffmpeg and libvpx-vp9; without them the
 //   run fails, with --no-media they are skipped and listed); all but nvr-cam-rec and nvr-cam-clip (the playing time
-//   moves), nvr-menu (Glas only) and nvr-home are in the default list.
+//   moves), nvr-menu and nvr-home are in the default list.
 // compare --expect <regex>: files whose name matches may differ (listed, but not an error).
 // checks: stage 1 (docs/glas/PLAN-ETAPPE-0-1.md §2), the frame of stage 2 (PLAN-ETAPPE-2.md §6.3), the windows of
 //   stage 3 (PLAN-ETAPPE-3.md §6.2, glas-checks-sheets.cjs), the gestures and the inspector of stage 3b
 //   (glas-checks-gestures.cjs), the overview's content of stage 4 (PLAN-ETAPPE-4.md §3, glas-checks-home.cjs), the
 //   other pages of stage 5 (PLAN-ETAPPE-5.md §3, glas-checks-pages.cjs), the NVR views of stage 6 (PLAN-ETAPPE-6.md
 //   §3, glas-checks-nvr.cjs) and the polish of stage 7 (PLAN-ETAPPE-7.md §3, glas-checks-polish.cjs); --part runs one.
-//   --dom-out: the Klassisch DOM of every window as JSON, to compare a build with main's. --only runs some blocks of the
+//   Since 2026-12-17 the app is always Glas: no check compares with Klassisch any more. --only runs some blocks of the
 //   window, gesture, overview, page, NVR or polish checks (e.g. sheetsDrag, gesturesInspector, homeHints, pagesSwitches,
 //   nvrImmersive, polishHover). --no-media: without ffmpeg (VP9) the NVR checks are skipped and reported instead of
 //   failing the run. --engine webkit (Playwright's WebKit, Etappe 7 K112): the blocks that need CDP (touch drags, safe
@@ -95,9 +95,9 @@ const SCENES = {
   rooms: { path: '/', viewport: true, act: (page) => tap(page, isPhone(page)
     ? `.app-tabs__item[aria-label="${DE['nav.rooms']}"]` : ".sidebar-nav__item[aria-haspopup='menu']") },
   edit: { path: '/', viewport: true, act: async (page) => {
-    const note = isPhone(page) && (await isGlas(page))
+    const note = isPhone(page)
       ? (await tap(page, '.g-avatar__btn')) || (await tap(page, `.g-avatar-menu__item:has-text("${DE['glas.avatar.edit']}")`))
-      : await tap(page, '.g-edit-capsule, .edit-toggle');
+      : await tap(page, '.g-edit-capsule');
     // the edit mode adds rows above the toggle; the page sometimes ends up scrolled (also on main): back to the top
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await run(page, 50);
@@ -290,21 +290,20 @@ const MATERIAL_PROBE = `(() => {
 })();`;
 
 const isPhone = (page) => page.viewportSize().width < 900;
-const isGlas = (page) => page.evaluate(() => document.documentElement.getAttribute('data-style') === 'glas');
 
 // stage 3: the windows — scenes win-… and `checks --part sheets`
-const SHEETS = require('./glas-checks-sheets.cjs')({ DE, DEVICES, ABORTED, tap, run, settleAnimations, isGlas, seedScript,
+const SHEETS = require('./glas-checks-sheets.cjs')({ DE, DEVICES, ABORTED, tap, run, settleAnimations, seedScript,
   pageHelpers });
 Object.assign(SCENES, SHEETS.scenes);
 // stage 3b: the gestures and the inspector — scenes ctx-card, swipe-… and `checks --part gestures`
-const GESTURES = require('./glas-checks-gestures.cjs')({ DE, DEVICES, ABORTED, run, settleAnimations, isGlas, seedScript,
+const GESTURES = require('./glas-checks-gestures.cjs')({ DE, DEVICES, ABORTED, run, settleAnimations, seedScript,
   pageHelpers, sheetHelpers: SHEETS.sheetHelpers, reach: SHEETS.reach });
 Object.assign(SCENES, GESTURES.scenes);
 // stage 4: the overview's content — scenes home-hints, home-edit, energy-bubble, detail-light and `checks --part home`
-const HOME = require('./glas-checks-home.cjs')({ DE, DEVICES, ABORTED, run, settleAnimations, isGlas, seedScript });
+const HOME = require('./glas-checks-home.cjs')({ DE, DEVICES, ABORTED, run, settleAnimations, seedScript });
 Object.assign(SCENES, HOME.scenes);
 // stage 5: the other pages — scenes security-edit, energy-edit, … and `checks --part pages`
-const PAGES = require('./glas-checks-pages.cjs')({ DE, DEVICES, ABORTED, settleAnimations, seedScript, run, isGlas });
+const PAGES = require('./glas-checks-pages.cjs')({ DE, DEVICES, ABORTED, settleAnimations, seedScript, run });
 Object.assign(SCENES, PAGES.scenes);
 // stage 6: the NVR views with a Sentinel stand-in — scenes nvr-… and `checks --part nvr`
 const NVR = require('./glas-checks-nvr.cjs')({ DE, DEVICES, ABORTED, settleAnimations, seedScript, run, FIXED, pageHelpers, textsOf });
@@ -380,7 +379,7 @@ async function shoot() {
   const { srv, url } = await baseUrl(3);
   const out = path.resolve(srv ? process.argv[5] : process.argv[4]);
   fs.mkdirSync(out, { recursive: true });
-  const style = arg('style', 'classic');
+  const style = arg('style', 'glas'); // since 2026-12-17 the app is always Glas
   const strength = arg('strength', 'clear');
   const reduce = flag('reduce');
   const contrast = flag('contrast');
@@ -500,31 +499,13 @@ async function compare() {
   process.exit(result.differ.length || result.missing.length ? 1 : 0);
 }
 
-/** Runtime checks of stage 1: pre-paint, switching without remnants (and the accent slider following the style), OS
- * mode in "auto", no web fonts, reduced motion, white switch knobs on the orange track, borderless cards that keep
+/** Runtime checks of stage 1: pre-paint, OS mode in "auto", no web fonts, reduced motion, white switch knobs on the orange track, borderless cards that keep
  * their state borders. */
 async function stage1Checks(browser, url, out) {
-  const cmp = await browser.newPage();
-  const rootState = (page) => page.evaluate(() => {
-    const s = document.documentElement.style, vars = {};
-    for (let i = 0; i < s.length; i++) vars[s.item(i)] = s.getPropertyValue(s.item(i)).trim();
-    const meta = document.querySelector('meta[name="theme-color"]');
-    return {
-      vars,
-      attrs: ['data-style', 'data-glass', 'data-contrast', 'data-theme', 'data-mode'].map((a) => document.documentElement.getAttribute(a)),
-      themeColor: meta ? meta.getAttribute('content') : null,
-    };
-  });
-  const shot = async (page) => {
-    await page.mouse.move(0, 0);
-    await repaint(page);
-    return page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
-  };
-
   // 1. pre-paint: when React mounts its first node, Glas must already be applied (the frame before any script runs is
   //    the lab's job, plan §6.2). Web fonts: none may be requested once Glas is applied. The browser's first layout
-  //    runs before the app's script (empty page, HTML defaults = Klassisch) and may already fetch the body font for
-  //    its metrics — exactly as in Klassisch; those requests are listed apart and do not count.
+  //    runs before the app's script (empty page, HTML defaults) and may already fetch the body font for its metrics;
+  //    those requests are listed apart and do not count.
   {
     const ctx = await newContext(browser, 'phone', { demo: true, mode: 'dark', style: 'glas', strength: 'clear' });
     let applied = false; // per document: set by the page as soon as data-style="glas" is on <html>
@@ -554,59 +535,6 @@ async function stage1Checks(browser, url, out) {
     out.fontsBeforeApp = fonts.filter((f) => f.beforeApp).map((f) => f.file);
     out.glasFontRequests = fonts.filter((f) => !f.beforeApp).map((f) => f.file);
     out.noWebfontsOk = out.glasFontRequests.length === 0;
-    await ctx.close();
-  }
-
-  // 2. Glas → Klassisch at runtime (settings UI) leaves exactly the state of a fresh Klassisch load of the same build:
-  //    inline variables, attributes, theme-color — and the pixels of the start page after navigating there. Without a
-  //    chosen hue the accent slider shows the default of the style on screen, in both directions.
-  {
-    const hue = (page) => page.locator('.accent-slider').inputValue();
-    const ref = await newContext(browser, 'desktop', { demo: true, mode: 'light', style: 'classic' });
-    const refSettings = (await openPage(ref, url + '/settings')).page;
-    const fresh = await rootState(refSettings);
-    const freshHue = await hue(refSettings);
-    const freshHome = await shot((await openPage(ref, url + '/')).page);
-    await refSettings.locator('[data-glas-style-option="glas"]').click();
-    await run(refSettings, 200);
-    const toGlasHue = await hue(refSettings);
-    await ref.close();
-    const ctx = await newContext(browser, 'desktop', { demo: true, mode: 'light', style: 'glas', strength: 'tinted' });
-    const { page } = await openPage(ctx, url + '/settings');
-    const before = await rootState(page);
-    const glasHue = await hue(page);
-    const btn = page.locator('[data-glas-style-option="classic"]');
-    out.switchButtonFound = (await btn.count()) === 1;
-    if (out.switchButtonFound) {
-      await btn.click();
-      await run(page, 200);
-    }
-    const after = await rootState(page);
-    const afterHue = await hue(page);
-    const keys = new Set([...Object.keys(fresh.vars), ...Object.keys(after.vars)]);
-    const diffs = [...keys].filter((k) => fresh.vars[k] !== after.vars[k]).map((k) => ({ k, fresh: fresh.vars[k], after: after.vars[k] }));
-    // in-app navigation (no reload) to the start page, then the same picture as a fresh Klassisch start
-    await page.evaluate(() => { history.pushState({}, '', '/'); dispatchEvent(new PopStateEvent('popstate')); });
-    await page.waitForLoadState('networkidle'); // the start page's lazy chunk
-    await run(page, 200);
-    await settleAnimations(page);
-    await page.waitForLoadState('networkidle');
-    await run(page, 200);
-    const home = await pixelDiff(cmp, freshHome, await shot(page), false);
-    out.switchBack = {
-      glasVarsBefore: Object.keys(before.vars).filter((k) => k.startsWith('--g-')).length,
-      glasVarsAfter: Object.keys(after.vars).filter((k) => k.startsWith('--g-')).length,
-      attrs: { fresh: fresh.attrs, after: after.attrs },
-      themeColor: { before: before.themeColor, fresh: fresh.themeColor, after: after.themeColor },
-      diffs,
-      homePixels: home.pixels,
-      accentSlider: { classicFresh: freshHue, classicToGlas: toGlasHue, glasFresh: glasHue, glasToClassic: afterHue },
-    };
-    out.switchBackOk = out.switchButtonFound && out.switchBack.glasVarsBefore > 0 && out.switchBack.glasVarsAfter === 0
-      && diffs.length === 0 && JSON.stringify(fresh.attrs) === JSON.stringify(after.attrs)
-      && fresh.themeColor === after.themeColor && before.themeColor !== after.themeColor && home.pixels === 0;
-    // the two defaults differ (34 vs 35 for aurora light), so a stale slider shows up
-    out.accentSliderOk = freshHue !== glasHue && afterHue === freshHue && toGlasHue === glasHue;
     await ctx.close();
   }
 
@@ -649,7 +577,7 @@ async function stage1Checks(browser, url, out) {
     out.reducedMotionOk = out.reducedMotion.normal > 0 && out.reducedMotion.reduce === 0;
   }
 
-  // 5. switch knobs on the orange track are white in Glas, in both modes (Klassisch paints some with --on-accent, which
+  // 5. switch knobs on the orange track are white, in both modes (the base CSS paints some with --on-accent, which
   //    the accent areas turn dark). Every page of the demo that shows a switched-on switch.
   {
     const KNOBS = {
@@ -696,9 +624,9 @@ async function stage1Checks(browser, url, out) {
   }
 
   // 6. cards are borderless in Glas, except borders that show a state: a triggered alarm card (added to the security
-  //    page, whose stylesheets define it) keeps the border Klassisch gives it. Note: in the production build the
-  //    shared chunk with .alarm-panel-card--triggered is linked before the one with .card, so Klassisch shows the
-  //    plain card border there, not the red one — `triggeredIsDanger` reports it, Glas only must not hide it.
+  //    page, whose stylesheets define it) keeps the border the base CSS gives it. Note: in the production build the
+  //    shared chunk with .alarm-panel-card--triggered is linked before the one with .card, so the base CSS shows the
+  //    plain card border there, not the red one — `triggeredIsDanger` reports it, Glas must not hide it.
   {
     const ctx = await newContext(browser, 'desktop', { demo: true, mode: 'light', style: 'glas', strength: 'clear' });
     const { page } = await openPage(ctx, url + '/security');
@@ -721,8 +649,7 @@ async function stage1Checks(browser, url, out) {
     await ctx.close();
   }
 
-  await cmp.close();
-  return out.prePaintOk && out.noWebfontsOk && out.switchBackOk && out.accentSliderOk && out.autoModeOk && out.reducedMotionOk
+  return out.prePaintOk && out.noWebfontsOk && out.autoModeOk && out.reducedMotionOk
     && out.knobsOk && out.cardBordersOk;
 }
 
@@ -731,6 +658,12 @@ async function stage1Checks(browser, url, out) {
 /** Every page of the demo, and a room that does not exist (no header actions there). */
 const FRAME_ROUTES = ['/', '/room/living_room', '/room/nope', '/security', '/pool', '/energy', '/music', '/devices',
   '/automations', '/scenes', '/system', '/settings', '/nvr'];
+/** Where a route shows "Bearbeiten" and the chips (frameRoutes): no edit on the fixed pages, nor on the phone for a room
+ * that does not exist; no chips on the phone's start page (they are in its summary). */
+const FRAME_EXPECT = (device, p) => ({
+  edit: !['/pool', '/devices', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
+  chips: !(device === 'phone' && p === '/'),
+});
 
 /** Helpers in every document of the frame checks (`window.__g`). Runs in the page. */
 function pageHelpers() {
@@ -889,36 +822,6 @@ async function frameChecks(browser, url, out) {
     return { open: !!document.querySelector('.g-avatar-menu:not(.g-avatar-menu--closing)'), n: items.length,
       i: items.indexOf(document.activeElement), onAvatar: document.activeElement === btn,
       expanded: btn && btn.getAttribute('aria-expanded'), texts: items.map((x) => x.textContent.trim()) };
-  });
-
-  // 1. Klassisch: nothing of the frame — on a fresh load, and after switching back from Glas with the frame in use
-  //    (tab bar minimised and its lens placed, desktop scrolled, a sheen surface pressed)
-  await block('frameClassic', async () => {
-    const res = {};
-    for (const device of ['phone', 'desktop']) {
-      const fresh = await open(device, 'classic', '/');
-      res[device] = await ev(fresh.page, () => __g.remnants());
-      await fresh.close();
-      const used = await open(device, 'glas', '/settings');
-      await scrollTick(used.page, 600);
-      res[device + 'Before'] = await ev(used.page, () => document.documentElement.hasAttribute(innerWidth < 900 ? 'data-tabs-min' : 'data-g-scrolled'));
-      // a press without a click: the sheen runtime only listens to pointerdown (upstream elements keep the variables
-      // in Klassisch unless they are removed)
-      res[device + 'Sheen'] = await ev(used.page, () => {
-        const el = document.querySelector('.header-cluster .notifications-wrap');
-        if (!el) return false;
-        const b = __g.r(el);
-        el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: b.x + 4, clientY: b.y + 4 }));
-        return el.style.getPropertyValue('--gx') !== '';
-      });
-      await used.page.locator('[data-glas-style-option="classic"]').click();
-      await run(used.page, 50);
-      res[device + 'AfterSwitch'] = await ev(used.page, () => __g.remnants());
-      await used.close();
-    }
-    out.frameClassic = res;
-    out.frameClassicOk = res.phoneBefore === true && res.desktopBefore === true && res.desktopSheen === true
-      && ['phone', 'desktop', 'phoneAfterSwitch', 'desktopAfterSwitch'].every((k) => res[k].count === 0 && res[k].nonItems === 0);
   });
 
   // 2. Phone tab bar: minimises scrolling down (> 24 px from the turning point), expands scrolling up, near the top and
@@ -1148,9 +1051,10 @@ async function frameChecks(browser, url, out) {
       && res.roomsDesktop.place.gap <= 24 && near(res.roomsDesktop.place.w, 280);
   });
 
-  // 8. Every route, phone/iPad/desktop, Klassisch next to Glas: "Bearbeiten" exactly where Klassisch shows an edit
-  //    toggle (K23), chips where Klassisch has them (A17); at rest at most three glass surfaces, no glass in glass, no
-  //    backdrop root above a glass surface; fixed buttons at their place and on top (the scroll edge catches no tap);
+  // 8. Every route, phone/iPad/desktop: "Bearbeiten" exactly on the routes that can be edited (K23), the chips
+  //    everywhere but the phone's start page (A17) — the table `FRAME_EXPECT`, read from Klassisch's edit toggle and
+  //    chips before Klassisch was removed (2026-12-17, build d887284, all rows green); at rest at most three glass
+  //    surfaces, no glass in glass, no backdrop root above a glass surface; fixed buttons at their place and on top (the scroll edge catches no tap);
   //    hit areas of the frame ≥ 44; desktop header flush with the content.
   await block('frameRoutes', async () => {
     const rows = [];
@@ -1160,13 +1064,7 @@ async function frameChecks(browser, url, out) {
     for (const device of ['phone', 'ipad', 'desktop']) {
       const phone = device === 'phone';
       for (const p of FRAME_ROUTES) {
-        const k = await open(device, 'classic', p);
-        await settleAnimations(k.page); // the entry animation starts at opacity 0
-        const classic = await ev(k.page, () => ({
-          edit: [...document.querySelectorAll('.edit-toggle')].filter((el) => __g.visible(el)).length > 0,
-          chips: [...document.querySelectorAll('.app-chips-mobile, .header-cluster__chips')].some((el) => __g.visible(el)),
-        }));
-        await k.close();
+        const expect = FRAME_EXPECT(device, p);
         const g = await open(device, 'glas', p);
         await settleAnimations(g.page);
         const row = await ev(g.page, ([isPhone, hits]) => {
@@ -1221,13 +1119,13 @@ async function frameChecks(browser, url, out) {
         }
         await g.close();
         const n = row.glass.length;
-        const okRow = row.edit === classic.edit && row.chips === classic.chips && n <= 3 && n >= (phone ? 1 : 2)
+        const okRow = row.edit === expect.edit && row.chips === expect.chips && n <= 3 && n >= (phone ? 1 : 2)
           && row.glass.every((x) => !x.inGlass && x.roots.length === 0) && row.small.length === 0
           && (row.edge === null || row.edge === 'none')
           && (phone ? Object.values(row.fixed).every((f) => f.ok && f.onTop && f.roots.length === 0)
             && !row.edgeTap.edgeTook && row.edgeTap.avatarOnTop
             : row.onTop.length === 0 && (!row.flush || (near(row.flush.left, 0) && near(row.flush.right, 0))));
-        rows.push({ device, path: p, ok: okRow, classic, ...row, glass: row.glass.map((x) => x.el + (x.inGlass ? ' IN GLASS' : '')
+        rows.push({ device, path: p, ok: okRow, expect, ...row, glass: row.glass.map((x) => x.el + (x.inGlass ? ' IN GLASS' : '')
           + (x.roots.length ? ' ROOTS ' + x.roots.join(' | ') : '')) });
       }
     }
@@ -1326,8 +1224,8 @@ async function frameChecks(browser, url, out) {
       && Object.entries(res).every(([k, v]) => (k === 'contrastScrolled' ? v.glass === 'opaque' && v.blur.length === 0 : v.length === 0));
   });
 
-  // 11. Desktop sidebar: groups "Zuhause", "Bereiche", "System" with every visible entry; edit mode = the flat list as
-  //     in Klassisch (drag, eyes); collapsed to 72 with a tooltip on every entry
+  // 11. Desktop sidebar: groups "Zuhause", "Bereiche", "System" with every visible entry; edit mode = the flat list
+  //     (drag, eyes); collapsed to 72 with a tooltip on every entry
   await block('sidebar', async () => {
     const { page, close } = await open('desktop', 'glas', '/');
     const read = () => ev(page, () => ({
@@ -1469,7 +1367,7 @@ async function frameChecks(browser, url, out) {
   });
 
   out.framePageErrors = pageErrors;
-  return out.frameClassicOk && out.tabsMinOk && out.tabGeometryOk && out.tabsExpandOk && out.avatarMenuOk && out.notificationsOk
+  return out.tabsMinOk && out.tabGeometryOk && out.tabsExpandOk && out.avatarMenuOk && out.notificationsOk
     && out.menusOk && out.frameRoutesOk && out.editEverywhereOk && out.opaqueOk && out.sidebarOk && out.reducedMotionFrameOk
     && out.focusWalkOk && pageErrors.length === 0;
 }
@@ -1484,7 +1382,7 @@ async function checks() {
   if (part === 'all' || part === 'stage1') ok = (await stage1Checks(browser, url, out)) && ok;
   if (part === 'all' || part === 'frame') ok = (await frameChecks(browser, url, out)) && ok;
   if (part === 'all' || part === 'sheets') {
-    ok = (await SHEETS.sheetsChecks(browser, url, out, { domOut: arg('dom-out', ''), only: list('only', '') })) && ok;
+    ok = (await SHEETS.sheetsChecks(browser, url, out, { only: list('only', '') })) && ok;
   }
   if (part === 'all' || part === 'gestures') ok = (await GESTURES.gesturesChecks(browser, url, out, { only: list('only', '') })) && ok;
   if (part === 'all' || part === 'home') ok = (await HOME.homeChecks(browser, url, out, { only: list('only', '') })) && ok;

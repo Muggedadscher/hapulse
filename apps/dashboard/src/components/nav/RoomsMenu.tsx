@@ -60,7 +60,7 @@ export function RoomsMenu({ open, onClose, triggerRef }: RoomsMenuProps) {
   const rooms = useRooms();
   const customization = useCustomization();
   const sortedRooms = applyRoomOrder(rooms, customization.roomOrder, customization.hiddenRooms, locale);
-  const glasStatus = useRoomsMenuStatus(rooms, open); // [fork] null in Klassisch
+  const glasStatus = useRoomsMenuStatus(rooms, open); // [fork]
 
   // Focus first row when open
   useEffect(() => {

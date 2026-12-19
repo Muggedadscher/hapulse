@@ -66,15 +66,19 @@ extension View {
     }
 }
 
-/// Overview (stage 5): the summary chips, then the sections in the user's order (`HomeSections`). Ported so far:
-/// notices, scenes, devices (the favourites), rooms (a section per room with its devices, like Apple Home), waste; the
-/// other sections (hero, energy, climate, blinds, security, NVR, activity) come with their stages. An empty section is
-/// not shown.
+/// Overview (stage 5): the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
+/// columns (`OverviewGrid`). Ported so far: notices, scenes, devices (the favourites), security, waste, activity, rooms
+/// (a section per room with its devices, like Apple Home, always a row of its own); the other sections (hero, climate,
+/// blinds, NVR) come with their stages. An empty section is not shown.
 /// A device tile's circle switches, the rest opens the detail; a long press shows the context menu.
 struct OverviewPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The bin window, opened by the waste card or a hint: the page keeps it, so it stays when the card goes.
+    @State private var openBin: OpenBin?
 
     var body: some View {
         let l = model.localizer
@@ -96,6 +100,12 @@ struct OverviewPage: View {
         .navigationTitle(session.loaded ? HomeName.title(entities: session.entities.entities, appName: session.settings.appName) : "")
         .toolbarTitleDisplayMode(.inlineLarge)
         .hpRefreshable()
+        .sheet(item: $openBin) { open in
+            WasteBinSheet(bin: open.bin) { openBin = nil }
+                .hpZoomTarget(open.source)
+        }
+        // a keyboard shortcut can change the page under the open sheet
+        .onChange(of: nav.selection) { openBin = nil }
     }
 
     private func sections(_ l: Localizer, now: Date) -> some View {
@@ -106,19 +116,45 @@ struct OverviewPage: View {
         let scenes = ScenesCard.scenes(session)
         let bins = WasteCard.bins(session, l, now: now)
         let c = session.settings
+        let security = SecurityCard.card(session, l)
+        let activity = ActivityCard.items(session, l)
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
                                             mobileHidden: c.strings("mobileHiddenSections"),
                                             compact: sizeClass == .compact, hasRooms: !rooms.isEmpty || !devices.isEmpty,
                                             hasWaste: !bins.isEmpty, hasNvr: false, hasHints: !hints.isEmpty)
-        return VStack(alignment: .leading, spacing: 20) {
-            ForEach(sections, id: \.self) { id in
+            // only what has something to show: an empty card would still take a place in the grid
+            .filter { id in
                 switch id {
-                case "hints": HintsCard(hints: hints)
-                case "scenes": if !scenes.isEmpty { ScenesCard(scenes: scenes) }
-                case "devices": if !favorites.isEmpty { FavoritesSection(devices: favorites) }
-                case "rooms": RoomsOverview(rooms: rooms, devices: devices)
-                case "waste": WasteCard(bins: bins)
-                default: EmptyView()
+                case "hints", "waste", "rooms": true
+                case "scenes": !scenes.isEmpty
+                case "devices": !favorites.isEmpty
+                case "security": security != nil
+                case "activity": !activity.isEmpty
+                default: false
+                }
+            }
+        return VStack(alignment: .leading, spacing: 20) {
+            // by place, not by content: a hint that comes or goes must not build its block's cards anew
+            ForEach(Array(HomeGrid.blocks(sections).enumerated()), id: \.offset) { _, block in
+                if block == ["rooms"] {
+                    RoomsOverview(rooms: rooms, devices: devices)
+                } else {
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+                        ForEach(block, id: \.self) { id in
+                            Group {
+                                switch id {
+                                case "hints": HintsCard(hints: hints) { openBin = $0 }
+                                case "scenes": ScenesCard(scenes: scenes)
+                                case "devices": FavoritesSection(devices: favorites)
+                                case "security": if let security { SecurityCard(card: security) }
+                                case "activity": ActivityCard(items: activity)
+                                case "waste": WasteCard(bins: bins) { openBin = $0 }
+                                default: EmptyView()
+                                }
+                            }
+                            .layoutValue(key: OverviewGrid.Span.self, value: HomeGrid.span(id, stored: c.customization["homeSectionSpans"]))
+                        }
+                    }
                 }
             }
         }

@@ -2,11 +2,10 @@
  * [fork] The Glas context menu on a tile or row (stage 4, docs/glas/PLAN-ETAPPE-4.md K81): scene tiles and the
  * device card get what `EntityCard` does since stage 3b (K58) — a long press (550 ms), a right click or the
  * context-menu key opens the menu, the click that ends a hold is swallowed. The element itself is the card the
- * menu lifts. In Klassisch and in the edit mode it returns no handlers, so nothing changes there.
+ * menu lifts. In the edit mode it returns no handlers, so nothing changes there.
  */
 
 import React, { useCallback, useRef } from 'react';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import { useLongPress } from '../../lib/useLongPress';
 import { useGlasUiStore } from '../../stores/glasUiStore';
 import { useUIStore } from '../../stores/uiStore';
@@ -30,7 +29,7 @@ export function useGlasContextMenu(
   onSwitch?: (on: boolean) => void,
 ): GlasMenuHandlers {
   const editMode = useUIStore((s) => s.editMode);
-  const on = useIsGlas() && !editMode;
+  const on = !editMode;
   const openContextMenu = useGlasUiStore((s) => s.openContextMenu);
   const heldRef = useRef(false);
   const open = useCallback(

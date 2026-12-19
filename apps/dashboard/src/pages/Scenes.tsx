@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { Scaling } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import { SceneHeroCard } from '../components/glas/tafel/heroes'; // [fork] Glas tafel or the classic hero
+import { ScenesTafel } from '../components/glas/tafel/ScenesTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
 import { SceneActivityFeed } from '../components/scenes/SceneActivityFeed';
 import { SceneRoomCard } from '../components/scenes/SceneRoomCard';
 import { SortableGrid } from '../components/ui/SortableGrid';
@@ -290,7 +290,7 @@ export function Scenes() {
 
   function renderWidget(id: string) {
     if (id === 'hero') {
-      return <SceneHeroCard scenes={scenes} roomCount={namedRoomCount} />;
+      return <ScenesTafel scenes={scenes} roomCount={namedRoomCount} />;
     }
     if (id === 'activity') {
       return (

@@ -1,7 +1,7 @@
 /**
  * [fork] The system page's head in Glas (plan docs/glas/PLAN-TAFELN.md): the health as the head, CPU,
- * memory and disk as rings coloured by the classic thresholds (deriveHealth, metricChipClass in SystemHeroCard), low
- * batteries and unavailable devices as note rows. Klassisch keeps SystemHeroCard.
+ * memory and disk as rings coloured by thresholds (warn above 75/80 %, critical above
+ * 90 %), low batteries and unavailable devices as note rows.
  */
 
 import React from 'react';
@@ -10,7 +10,6 @@ import { pickSystemMetrics } from '@hapulse/core';
 import type { HassEntity, SystemMonitorIndex } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { useLocale, useT } from '../../../i18n/useT';
-import { deriveHealth, metricChipClass } from '../../system/SystemHeroCard';
 import { TafelHead, TafelNotes, TafelRings } from './Tafel';
 import type { TafelGauge, TafelNote } from './Tafel';
 import { HealthIcon, healthTone } from './health';
@@ -22,9 +21,28 @@ interface SystemTafelProps {
   unavailableCount: number;
 }
 
+type SystemHealth = 'healthy' | 'warning' | 'critical' | 'unknown';
+
+function deriveHealth(
+  cpu: HassEntity | undefined,
+  mem: HassEntity | undefined,
+  disk: HassEntity | undefined,
+): SystemHealth {
+  const c = cpu ? parseFloat(cpu.state) : NaN;
+  const m = mem ? parseFloat(mem.state) : NaN;
+  const d = disk ? parseFloat(disk.state) : NaN;
+
+  if (isNaN(c) && isNaN(m) && isNaN(d)) return 'unknown';
+
+  if ((!isNaN(c) && c > 90) || (!isNaN(m) && m > 90) || (!isNaN(d) && d > 90)) return 'critical';
+  if ((!isNaN(c) && c > 75) || (!isNaN(m) && m > 80) || (!isNaN(d) && d > 80)) return 'warning';
+  return 'healthy';
+}
+
 function gaugeTone(value: number, warnAt: number, critAt: number): TafelGauge['tone'] {
-  const cls = metricChipClass(value, warnAt, critAt);
-  return cls.endsWith('--critical') ? 'danger' : cls.endsWith('--warn') ? 'warn' : 'ok';
+  if (value > critAt) return 'danger';
+  if (value > warnAt) return 'warn';
+  return 'ok';
 }
 
 export function SystemTafel({ systemMonitorEntities, systemMonitorIndex, lowBatteryCount, unavailableCount }: SystemTafelProps) {

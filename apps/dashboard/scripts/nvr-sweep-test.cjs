@@ -5,20 +5,17 @@
 // Clip download (package ≥ 0.17.0): clip mode from the info bar and from the event list, an edge set by scrolling, the
 // edge holds while the video plays, create → save → the MP4 lands in a temp folder (CDP download events, ffprobe if
 // installed), close. `noexport` as an extra argument = Sentinel without features:["export"] → the button must be absent.
-// `glas` = the same walk in the Glas style (docs/glas/PLAN-ETAPPE-6.md §3): Glas home card, and the camera page
-// immersive (package appearance, root flag; on the phone without tab bar, which comes back on the way back) and the
+// Glas (always since 2026-12-17; `glas` is still accepted, docs/glas/PLAN-ETAPPE-6.md §3): Glas home card, the camera
+// page immersive (package appearance, root flag; on the phone without tab bar, which comes back on the way back) and the
 // view transitions (docs/glas/PLAN-ETAPPE-7.md K107): a camera tile opens the camera page with the morph into its still,
 // "Back" returns to the page the camera was opened from with the picture shrinking into its tile there (or closing where
-// it is when no tile on screen shows it); in Klassisch neither starts a transition.
+// it is when no tile on screen shows it).
 const WS = require('ws'), http = require('http'), nodeFs = require('fs'), os = require('os'), pth = require('path'), { spawnSync } = require('child_process');
 const BASE = process.argv[2], NVR = process.argv[3], TOKEN = process.argv[4] || '', MOBILE = process.argv.includes('mobile');
 const NOEXPORT = process.argv.includes('noexport');
-const GLAS = process.argv.includes('glas');
-const HOME = GLAS ? { card: '.nvr-gl', cam: '.nvr-gl__cam', ev: '.nvr-gl__ev' } : { card: '.nvr-home', cam: '.nvr-home__cam', ev: '.nvr-home__ev' };
-// the overview /nvr: in Glas the NVR card's tiles and events, in Klassisch the package's
-const OV = GLAS
-  ? { tile: '.nvr-layout .nvr-gl__cam', ev: '.nvr-layout .nvr-gl__ev', img: '.nvr-layout :is(img.nvr-camtile__img,.nvr-gl__ev-img)' }
-  : { tile: '.nvr-camtile', ev: '.nvr-strip__item', img: '.nvr-camtile__img,.nvr-strip__img img' };
+const HOME = { card: '.nvr-gl', cam: '.nvr-gl__cam', ev: '.nvr-gl__ev' };
+// the overview /nvr: the NVR card's tiles and events
+const OV = { tile: '.nvr-layout .nvr-gl__cam', ev: '.nvr-layout .nvr-gl__ev', img: '.nvr-layout :is(img.nvr-camtile__img,.nvr-gl__ev-img)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const getJSON = (u) => new Promise((res, rej) => { http.get(u, (r) => { let d = ''; r.on('data', (c) => (d += c)); r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { rej(e); } }); }).on('error', rej); });
 (async () => {
@@ -56,7 +53,7 @@ const getJSON = (u) => new Promise((res, rej) => { http.get(u, (r) => { let d = 
   const W = MOBILE ? 390 : 1280, H = MOBILE ? 844 : 900;
   await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: MOBILE ? 3 : 1, mobile: MOBILE, screenWidth: W, screenHeight: H });
   if (MOBILE) await cmd('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-  const settings = { state: { theme: 'aurora', mode: 'light', lastSeenVersion: '99.0.0', lastSeenFork: 99, customization: { scryptedUrl: NVR, scryptedToken: TOKEN, ...(GLAS ? { uiStyle: 'glas' } : {}) } }, version: 0 };
+  const settings = { state: { theme: 'aurora', mode: 'light', lastSeenVersion: '99.0.0', lastSeenFork: 99, customization: { scryptedUrl: NVR, scryptedToken: TOKEN } }, version: 0 };
   await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('hapulse:connection',JSON.stringify({demo:true,mode:'demo'}));if(!sessionStorage.getItem('__seeded')){localStorage.setItem('hapulse:settings',${JSON.stringify(JSON.stringify(settings))});sessionStorage.setItem('__seeded','1');}window.__vt=[];const _vt=Document.prototype.startViewTransition;if(_vt)Document.prototype.startViewTransition=function(a){const named=()=>Array.from(document.querySelectorAll('body *')).filter(e=>getComputedStyle(e).viewTransitionName!=='none').map(e=>String(e.className||e.tagName)+(e.getAttribute('data-src')?'['+e.getAttribute('data-src')+']':''));const r={kind:document.documentElement.getAttribute('data-g-vt'),named0:named()};window.__vt.push(r);const t=_vt.call(this,a);t.ready.then(()=>{r.named=named();r.cam=document.getAnimations().filter(x=>x.effect&&x.effect.pseudoElement==='::view-transition-group(g-cam)').map(x=>x.effect.getTiming().duration);r.close=document.getAnimations().filter(x=>x.animationName==='g-vt-close').map(x=>x.effect.getTiming().duration);r.landing=Array.from(document.querySelectorAll('[data-g-landing]')).map(e=>e.getAttribute('data-nvr-camera')+':'+e.getAttribute('data-g-landing'));},e=>{r.err=String(e&&e.name);});return t;};window.__dl=[];const _c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download){window.__dl.push(this.download);if(/\\.jpe?g$/i.test(this.download))return;}return _c.call(this);};` });
   const steps = [];
   const step = (name, ok, info) => steps.push({ name, ok: !!ok, ...(info !== undefined ? { info } : {}) });
@@ -74,12 +71,11 @@ const getJSON = (u) => new Promise((res, rej) => { http.get(u, (r) => { let d = 
   // view transitions since the last reset (the init script records them): Glas opens a camera with the morph into the
   // still (the tile's picture named first, the still at `ready`, the group 540 ms); back names the stage's picture first
   // and lands it in the camera's tile (its picture box at `ready`, the group 480 ms, the tile's marks waiting) or, with
-  // no tile on screen showing a picture, closes it where it is (270 ms); Klassisch: none
+  // no tile on screen showing a picture, closes it where it is (270 ms)
   const vtReset = () => ev('window.__vt.length=0');
   const vtStep = async (where, want) => {
     await sleep(900);
     const vt = JSON.parse(await ev('JSON.stringify(window.__vt)'));
-    if (!GLAS) return step(`classic: no view transition (${where})`, vt.length === 0, vt);
     const v = vt[0] || {};
     const named = v.named || [], close = (v.close || []).join(), landing = (v.landing || []).join();
     const ok = vt.length === 1 && v.kind === want && !v.err && (want === 'camera'
@@ -97,7 +93,7 @@ const getJSON = (u) => new Promise((res, rej) => { http.get(u, (r) => { let d = 
     // ---------- home card ----------
     await go('/'); await sleep(6000);
     const home = await ev(`JSON.stringify({style:document.documentElement.getAttribute('data-style'),card:!!document.querySelector('${HOME.card}'),cams:document.querySelectorAll('${HOME.cam}').length,evs:document.querySelectorAll('${HOME.ev}').length,imgs:Array.from(document.querySelectorAll('${HOME.card} img')).filter(i=>i.complete&&i.naturalWidth>0).length})`).then(JSON.parse);
-    step('home: NVR card with camera, events, images', home.card && home.cams >= 1 && home.evs >= 1 && home.imgs >= 1 && (home.style === 'glas') === GLAS, home);
+    step('home: NVR card with camera, events, images', home.card && home.cams >= 1 && home.evs >= 1 && home.imgs >= 1 && home.style === 'glas', home);
     await click(HOME.ev);
     step('home event → camera page plays it', await until(`location.pathname.startsWith('/nvr/')&&window.__snvr&&__snvr.state().label==='playing'&&!__snvr.state().live`, 15000), { path: await path(), st: await st() });
     await go('/'); await sleep(4000);
@@ -111,14 +107,14 @@ const getJSON = (u) => new Promise((res, rej) => { http.get(u, (r) => { let d = 
     step('/nvr: tiles, event strip, images', ov.tiles >= 1 && ov.strip >= 1 && ov.imgs >= 2, ov);
     await click(OV.ev);
     step('strip event → recording', await until(`location.pathname.startsWith('/nvr/')&&window.__snvr&&__snvr.state().label==='playing'&&__snvr.state().transport==='relay'`, 15000), { path: await path() });
-    // Glas: the page is immersive (on the phone without the tab bar) and gives the frame back on the way back
+    // the page is immersive (on the phone without the tab bar) and gives the frame back on the way back
     const frame = () => ev(`JSON.stringify({flag:document.documentElement.hasAttribute('data-g-immersive'),page:!!document.querySelector('.nvr-cam[data-nvr-appearance="immersive"]'),tabs:(()=>{const e=document.querySelector('.app-tabs');return !!e&&e.getBoundingClientRect().height>0})()})`).then(JSON.parse);
-    if (GLAS) { const f = await frame(); step('glas: camera page immersive', f.flag && f.page && (!MOBILE || !f.tabs), f); }
+    { const f = await frame(); step('glas: camera page immersive', f.flag && f.page && (!MOBILE || !f.tabs), f); }
     await vtReset();
     await click('button', '^back');
     step('back → /nvr', await until(`location.pathname==='/nvr'`, 5000), { path: await path() });
     await vtStep('back', 'back');
-    if (GLAS) { await sleep(300); const f = await frame(); step('glas: frame back after the camera page', !f.flag && !f.page && (!MOBILE || f.tabs), f); }
+    { await sleep(300); const f = await frame(); step('glas: frame back after the camera page', !f.flag && !f.page && (!MOBILE || f.tabs), f); }
     await vtReset();
     await click(OV.tile);
     await vtStep('overview tile', 'camera');

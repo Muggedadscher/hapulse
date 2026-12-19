@@ -211,8 +211,8 @@ export function applyGlobalSettings(cur: ScopedState, payload: GlobalSettingsPay
   }
   // Same for the hints section marker and the section order it belongs to (Glas Etappe 4, K76).
   if (incoming.homeSectionOrder) incoming.hintsSectionMigrated ??= false;
-  // Glas: a document written before the style existed carries none — the admin's choice is then Klassisch,
-  // not a style this device happened to keep (e.g. from an imported export).
+  // A document written before the style fields existed carries none: the defaults, not values this device happened
+  // to keep (e.g. from an imported export).
   incoming.uiStyle ??= DEFAULT_CUSTOMIZATION.uiStyle;
   incoming.glassStrength ??= DEFAULT_CUSTOMIZATION.glassStrength;
   incoming.reduceTransparency ??= DEFAULT_CUSTOMIZATION.reduceTransparency;

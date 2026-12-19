@@ -25,7 +25,6 @@ import './Room.css';
 import { useAreaCameraIds, useCameraSource } from '../nvr/cameraSource'; // [fork]
 import { NvrRoomCameras } from '../nvr/NvrRoomCameras'; // [fork]
 import { roomSections, combinedEntityOrder, stripRoomName, type RoomSectionKey } from '@hapulse/core'; // [fork] room page rules
-import { useIsGlas } from '../app/glas/useUiStyle'; // [fork] Glas: back as a glass circle 44 (docs/glas/PLAN-ETAPPE-2.md K41)
 import { glasSceneTone } from '../components/glas/home/sceneTone'; // [fork] Glas: scene tiles like the overview (K95)
 import { HeatingPlanCard } from '../components/heating/HeatingPlanCard'; // [fork] heating plan per room (docs/HEIZPLAN.md)
 import { useAreaHasHeatingPlan } from '../components/heating/useHeatingPlan'; // [fork]
@@ -33,13 +32,6 @@ import { HeatingSetupCard } from '../components/heating/HeatingSetupCard'; // [f
 import { RoomTemperatureSource } from '../components/room/RoomTemperatureSource'; // [fork] where the room's temperature comes from
 
 // ── Scene helpers ─────────────────────────────────────────────────────────────
-
-const SCENE_ICON_COLORS = [
-  { bg: 'var(--accent-soft)', color: 'var(--accent)' },
-  { bg: 'var(--info-soft)', color: 'var(--info)' },
-  { bg: 'var(--positive-soft)', color: 'var(--positive)' },
-  { bg: 'var(--warning-soft)', color: 'var(--warning)' },
-] as const;
 
 function sceneIcon(name: string): React.ReactNode {
   const n = name.toLowerCase();
@@ -257,7 +249,6 @@ export function Room() {
   // [fork] hooks before the early return (rules-of-hooks, React #310)
   const cameraSource = useCameraSource(); // [fork] Sentinel replaces HA's camera entities
   const areaCameraIds = useAreaCameraIds(areaId ?? ''); // [fork]
-  const glas = useIsGlas(); // [fork]
   const heatingPlan = useAreaHasHeatingPlan(areaId ?? ''); // [fork] the plan card stands in "Klima" (not while arranging)
   const handleReorderSections = useCallback(
     (newKeys: string[]) => {
@@ -355,7 +346,6 @@ export function Room() {
       // ones — issue #14). Scene tiles stay bespoke: their tap activates.
       if (isSensor) return <EntityCard key={entityId} entity={entity} name={name} />;
       if (key === 'scene') {
-        const palette = SCENE_ICON_COLORS[idx % SCENE_ICON_COLORS.length]!;
         const displayName = name.replace(/_/g, ' ');
         return (
           <button
@@ -363,14 +353,10 @@ export function Room() {
             className={['scene-tile', 'scene-tile--compact', isHidden && editMode ? 'scene-tile--hidden' : ''].filter(Boolean).join(' ')}
             onClick={() => void callService('scene', 'turn_on', {}, { entity_id: entityId })}
             aria-label={t('room.scene.activate', { name: displayName })}
-            data-tone={glas ? glasSceneTone(sceneIcon(displayName), idx) : undefined /* [fork] the overview's look (K88, K95) */}
+            data-tone={glasSceneTone(sceneIcon(displayName), idx) /* [fork] the overview's look (K88, K95) */}
             type="button"
           >
-            <span
-              className="scene-tile__icon"
-              style={glas ? undefined : { background: palette.bg, color: palette.color } /* [fork] Glas: CSS */}
-              aria-hidden="true"
-            >
+            <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
               {sceneIcon(displayName)}
             </span>
             <span className="scene-tile__name">{displayName}</span>
@@ -462,9 +448,9 @@ export function Room() {
       <div className="room-page__header">
         <IconButton
           label={t('common.back')}
-          size={glas ? 44 : 40} // [fork] Glas: 44
+          size={44} // [fork] Glas: 44
           variant="ghost"
-          className={glas ? 'g-back' : ''} // [fork] Glas: fixed glass circle
+          className="g-back" // [fork] Glas: fixed glass circle
           onClick={() => void navigate(-1)}
         >
           <ChevronLeft size={20} strokeWidth={1.75} />

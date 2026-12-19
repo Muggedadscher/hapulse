@@ -174,11 +174,6 @@
   max-width: 96px;
   text-align: center;
 }
-/* Klassisch: the window's own header already names the door */
-:root:not([data-style='glas']) .doorbell-call .modal-body .doorbell-call__head {
-  display: none;
-}
-
 /* live marker on the picture */
 .doorbell-live__pill {
   position: absolute;

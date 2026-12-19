@@ -5,7 +5,7 @@
  * Only the Glas paths live here: S / M / L, ‹ › with the focus kept on the button, and "⋯". The pages keep their
  * classic handlers for the eye, the phone, the span and the order, and hand them in. S / M / L write the classic span
  * and height plus the Glas-only "taller" entry (`tallSections`, key `<page>:<id>`, core sizePresets.ts) in one
- * change; a height cap from "⋯" leaves "taller" (the cap sets the height). In Klassisch nothing renders.
+ * change; a height cap from "⋯" leaves "taller" (the cap sets the height).
  */
 
 import React, { useLayoutEffect, useRef, useState } from 'react';
@@ -13,7 +13,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { sizeOfPreset, tallKey, withTall, type SizePreset } from '@hapulse/core';
 import { useSettingsStore, type CustomizationSettings } from '../../../stores/settingsStore';
 import { useUIStore } from '../../../stores/uiStore';
-import { useIsGlas } from '../../../app/glas/useUiStyle';
 import { SizeBar } from './SizeBar';
 import { SizeSheet } from './SizeSheet';
 
@@ -64,16 +63,15 @@ export interface SectionBarProps {
 }
 
 export interface GlasSectionEdit {
-  /** Glas L on this card (a height cap set in Klassisch wins): the cell gets `g-tall`. */
+  /** Glas L on this card (a height cap wins): the cell gets `g-tall`. */
   isTall: (id: string) => boolean;
-  /** The bar above a card; null in Klassisch. */
+  /** The bar above a card. */
   renderBar: (id: string, bar: SectionBarProps) => React.ReactNode;
-  /** The "⋯" window; null in Klassisch. */
+  /** The "⋯" window. */
   sheet: React.ReactNode;
 }
 
 export function useGlasSectionEdit(o: GlasSectionEditOptions): GlasSectionEdit {
-  const isGlas = useIsGlas();
   const editMode = useUIStore((s) => s.editMode);
   const spans = useSettingsStore(useShallow((s) => s.customization[o.spansField]));
   const heights = useSettingsStore(useShallow((s) => s.customization[o.heightsField]));
@@ -81,7 +79,7 @@ export function useGlasSectionEdit(o: GlasSectionEditOptions): GlasSectionEdit {
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
   const [sheetFor, setSheetFor] = useState<string | null>(null);
   const moveFocus = useRef<{ id: string; dir: -1 | 1 } | null>(null);
-  if (sheetFor !== null && !(editMode && isGlas)) setSheetFor(null); // leaving edit mode or Glas closes "⋯"
+  if (sheetFor !== null && !editMode) setSheetFor(null); // leaving edit mode closes "⋯"
 
   // A moved card's DOM node can be re-inserted, which drops the focus: give it back (the other arrow at an end).
   useLayoutEffect(() => {
@@ -98,7 +96,7 @@ export function useGlasSectionEdit(o: GlasSectionEditOptions): GlasSectionEdit {
   });
 
   const isTall = (id: string) =>
-    isGlas && o.heightOf(id) === 0 && (tallSections ?? []).includes(tallKey(o.page, id));
+    o.heightOf(id) === 0 && (tallSections ?? []).includes(tallKey(o.page, id));
 
   function patch(id: string, span: number | null, height: number | null, tall: boolean | null) {
     const next: Partial<CustomizationSettings> = {};
@@ -127,7 +125,6 @@ export function useGlasSectionEdit(o: GlasSectionEditOptions): GlasSectionEdit {
   }
 
   function renderBar(id: string, bar: SectionBarProps): React.ReactNode {
-    if (!isGlas) return null;
     const index = o.visibleIds.indexOf(id);
     return (
       <SizeBar
@@ -150,7 +147,7 @@ export function useGlasSectionEdit(o: GlasSectionEditOptions): GlasSectionEdit {
     );
   }
 
-  const sheet = isGlas ? (
+  const sheet = (
     <SizeSheet
       open={editMode && sheetFor !== null}
       onClose={() => setSheetFor(null)}
@@ -160,7 +157,7 @@ export function useGlasSectionEdit(o: GlasSectionEditOptions): GlasSectionEdit {
       onSpan={(span) => sheetFor && o.onSpan(sheetFor, span)}
       onHeight={(level) => sheetFor && patch(sheetFor, null, level, level > 0 ? false : null)}
     />
-  ) : null;
+  );
 
   return { isTall, renderBar, sheet };
 }

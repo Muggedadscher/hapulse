@@ -1,8 +1,7 @@
 /**
  * [fork] The pool schedule's times (plan glas/pool-zeiten/PLAN.md): the same editor as the heating plan's times —
  * the days as round chips, the 24-hour ring, "An ab" / "Aus ab" for each run, another run, deleting runs
- * (components/schedule/ScheduleTimes). It opens from "Bearbeiten" on the schedule card: in Glas a sheet with × and ✓,
- * in Klassisch a dialog with Cancel / Save.
+ * (components/schedule/ScheduleTimes). It opens from "Bearbeiten" on the schedule card: a sheet with × and ✓.
  *
  * The scheduler behind it (switch.schedule_zeitplan_poolpumpe) holds ONE set of runs for all chosen days; on a day
  * left out it does not switch at all. ✓ writes days and runs with `scheduler.edit` (savePoolSchedule: contiguous
@@ -28,7 +27,6 @@ import {
 import type { PoolScheduleModel, PoolWeekday, TimePeriod } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { useLocale, useT } from '../../i18n/useT';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import { savePoolSchedule } from '../../ha/pool';
 import { ScheduleTimes } from '../schedule/ScheduleTimes';
 import type { ScheduleTimesLabels } from '../schedule/ScheduleTimes';
@@ -65,7 +63,6 @@ const addRun = (periods: readonly TimePeriod[]) => addPeriod(periods, { max: POO
 export function PoolTimesPage({ open, initial, readable, onClose }: PoolTimesPageProps) {
   const t = useT();
   const locale = useLocale();
-  const glas = useIsGlas();
   const [days, setDays] = useState<PoolWeekday[]>(() => sortWeekdays([...initial.weekdays]));
   const [periods, setPeriods] = useState<TimePeriod[]>(() => poolWindowsToPeriods(initial.windows));
   const [busy, setBusy] = useState(false);
@@ -137,25 +134,11 @@ export function PoolTimesPage({ open, initial, readable, onClose }: PoolTimesPag
       className="pool-times-panel"
       swipeToClose={!changed && !busy}
       trailing={
-        glas ? (
-          <button type="button" className="g-sched-done" aria-label={t('pool.schedule.editor.save')} disabled={!canSave} onClick={() => void save()}>
-            <span className="g-sched-done__circle" aria-hidden="true">
-              <Check size={18} strokeWidth={2.5} />
-            </span>
-          </button>
-        ) : undefined
-      }
-      footer={
-        glas ? undefined : (
-          <div className="sched-footer">
-            <button type="button" className="btn btn--secondary" disabled={busy} onClick={close}>
-              {t('pool.schedule.editor.cancel')}
-            </button>
-            <button type="button" className="btn btn--primary" disabled={!canSave} onClick={() => void save()}>
-              {t('pool.schedule.editor.save')}
-            </button>
-          </div>
-        )
+        <button type="button" className="g-sched-done" aria-label={t('pool.schedule.editor.save')} disabled={!canSave} onClick={() => void save()}>
+          <span className="g-sched-done__circle" aria-hidden="true">
+            <Check size={18} strokeWidth={2.5} />
+          </span>
+        </button>
       }
     >
       <ScheduleTimes

@@ -5,7 +5,7 @@ import { useDevices } from '../ha/useDevices';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { useT, useLocale } from '../i18n/useT';
 import { EmptyState } from '../components/ui/EmptyState';
-import { DevicesHeroCard } from '../components/glas/tafel/heroes'; // [fork] Glas tafel or the classic hero
+import { DevicesTafel } from '../components/glas/tafel/DevicesTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
 import { DevicesToolbar, type FilterOption } from '../components/devices/DevicesToolbar';
 import { DeviceCard } from '../components/devices/DeviceCard';
 import { DeviceDetailsModal } from '../components/devices/DeviceDetailsModal';
@@ -99,7 +99,7 @@ export function Devices() {
         />
       ) : (
         <>
-          <DevicesHeroCard summary={summary} />
+          <DevicesTafel summary={summary} />
 
           <DevicesToolbar
             search={search}

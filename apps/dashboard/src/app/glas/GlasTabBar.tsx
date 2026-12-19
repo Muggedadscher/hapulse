@@ -1,6 +1,6 @@
 /**
  * [fork] Glas frame (stage 2) — the floating tab bar's own layers (GLAS-DESIGN §7.1, plan docs/glas/PLAN-ETAPPE-2.md
- * §3.1, K20). Rendered as the first child of upstream's `<nav className="app-tabs">`; in Klassisch it renders nothing.
+ * §3.1, K20). Rendered as the first child of upstream's `<nav className="app-tabs">`.
  *
  * - `.g-tabs__glass`: the glass surface. Minimised it shrinks to a 52-px circle (`--g-tab-*` from `tabMinGeometry`).
  * - `.g-tabs__lens`: glides to the shown entry (`useLens`); on a route behind "Mehr" it sits on "Mehr".
@@ -13,7 +13,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { useLocation } from 'react-router';
 import { ChevronUp } from 'lucide-react';
-import { useIsGlas } from './useUiStyle';
 import { useShellStore } from './shellStore';
 import { useLens } from './useLens';
 import { pathIn, tabMinGeometry } from './glasScroll';
@@ -29,7 +28,7 @@ export interface GlasTabBarProps {
 const MIN_VARS = ['--g-tab-sx', '--g-tab-sy', '--g-tab-rx', '--g-tab-dx'] as const;
 
 export function GlasTabBar(props: GlasTabBarProps) {
-  return useIsGlas() ? <GlasTabBarOn {...props} /> : null;
+  return <GlasTabBarOn {...props} />;
 }
 
 function GlasTabBarOn({ morePaths, moreOpen, moreRef }: GlasTabBarProps) {
@@ -76,7 +75,7 @@ function GlasTabBarOn({ morePaths, moreOpen, moreRef }: GlasTabBarProps) {
 
   useLens(navRef, { pick, onChange, enabled: true });
 
-  // back to Klassisch: nothing of ours stays on upstream's elements
+  // on unmount nothing of ours stays on upstream's elements
   useLayoutEffect(() => {
     const nav = navRef.current;
     return () => {

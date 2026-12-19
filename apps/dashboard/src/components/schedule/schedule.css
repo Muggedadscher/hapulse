@@ -371,13 +371,6 @@
   outline-offset: 2px;
 }
 
-/* ── Cancel / Save under the page (Klassisch) ──────────── */
-.sched-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
 /* [fork] The battery's plan (EnergyBatteryTimesPage, plan PLAN-E4-AKKU.md E5b): the tone follows the chosen time,
    each arc its own way: charging green, discharging orange. */
 .sched--charge {

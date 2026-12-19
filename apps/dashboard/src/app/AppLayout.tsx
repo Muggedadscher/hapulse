@@ -33,7 +33,6 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
-  Cloud,
   MoreHorizontal,
   Bot, // [fork] Haus-Assistent
 } from 'lucide-react';
@@ -64,7 +63,6 @@ import { GlasRuntime } from './glas/GlasRuntime'; // [fork] Glas frame (docs/gla
 import { GlasTabBar } from './glas/GlasTabBar'; // [fork]
 import { GlasNavGroups } from './glas/GlasNavGroups'; // [fork]
 import { useCanEditHere } from './glas/shellStore'; // [fork]
-import { useIsGlas } from './glas/useUiStyle'; // [fork]
 import { useGlasUiStore } from '../stores/glasUiStore'; // [fork] Glas: the camera page's dark column (E13)
 import { weatherIcon } from '../components/glas/weatherIcon'; // [fork]
 import { weatherTemp } from '../components/glas/WeatherLine'; // [fork]
@@ -231,14 +229,13 @@ function WeatherGlance({ onClick }: WeatherGlanceProps) {
   const locale = useLocale(); // [fork] number formatting
   const sl = useStateLabel();
   const weather = useWeatherEntity();
-  const glas = useIsGlas(); // [fork]
   if (!weather) return null;
 
   const temp = weather.attributes.temperature as number | undefined;
   const condition = sl('weather', weather.state);
   const unit = (weather.attributes.temperature_unit as string | undefined) ?? '°';
   const tempPart = temp != null ? `, ${formatNumber(temp, locale)}${unit}` : ''; // [fork] locale
-  const Icon = glas ? weatherIcon(weather.state) : Cloud; // [fork] Glas: symbol by condition (K44)
+  const Icon = weatherIcon(weather.state); // [fork] Glas: symbol by condition (K44)
 
   return (
     <button
@@ -250,7 +247,7 @@ function WeatherGlance({ onClick }: WeatherGlanceProps) {
       <Icon size={16} strokeWidth={1.75} aria-hidden="true" />{/* [fork] Icon */}
       {temp != null && (
         <span className="header-cluster__weather-temp">
-          {glas ? weatherTemp(temp, unit, locale) : <>{Math.round(temp)}{unit}</>}{/* [fork] Glas: "14 °C" */}
+          {weatherTemp(temp, unit, locale)}{/* [fork] Glas: "14 °C" */}
         </span>
       )}
       <span className="header-cluster__weather-condition">{condition}</span>
@@ -267,7 +264,6 @@ function HeaderCluster() {
   const navigate = useNavigate();
   const avatarInfo = useCurrentUserAvatar();
   const editMode = useUIStore((s) => s.editMode);
-  const glas = useIsGlas(); // [fork] Glas: back 48, capsule "Bearbeiten"/"Fertig" (docs/glas/PLAN-ETAPPE-2.md §4.2)
   const canEditHere = useCanEditHere(); // [fork]
   // [fork] unused detailEntityId/closeEntityDetail selectors removed (lint; the modal lives below)
   const isHome = location.pathname === '/';
@@ -281,9 +277,9 @@ function HeaderCluster() {
       {isRoom && (
         <IconButton
           label={t('common.back')}
-          size={glas ? 48 : 40} // [fork] Glas: 48
+          size={48} // [fork] Glas: 48
           variant="ghost"
-          className={glas ? 'g-head-back' : ''} // [fork]
+          className="g-head-back" // [fork]
           onClick={() => void navigate(-1)}
         >
           <ChevronLeft size={20} strokeWidth={1.75} />
@@ -299,9 +295,8 @@ function HeaderCluster() {
       {/* Right-pinned weather + edit toggle (rooms) + bell + avatar */}
       <div className="header-cluster">
         <WeatherGlance onClick={() => setWeatherOpen(true)} />
-        {isRoom && !glas && <EditToggle />}{/* [fork] Glas: the capsule below */}
         <NotificationsPanel />
-        {glas && (canEditHere || editMode || isRoom) && <EditToggle variant="label" />}{/* [fork] K23, K24; rooms as above */}
+        {(canEditHere || editMode || isRoom) && <EditToggle variant="label" />}{/* [fork] K23, K24; rooms as above */}
         {avatarInfo && (
           <UserAvatar
             name={avatarInfo.name}
@@ -343,7 +338,6 @@ export function AppLayout({ children }: AppLayoutProps) {
   const appIconHidden = useSettingsStore((s) => s.appIconHidden);
 
   const editMode = useUIStore((s) => s.editMode);
-  const glas = useIsGlas(); // [fork] Glas frame
   const immersive = useGlasUiStore((s) => s.immersive); // [fork] Glas: camera page shown (docs/glas/PLAN-ETAPPE-6.md K103)
   const detailEntityId = useUIStore((s) => s.detailEntityId);
   const closeEntityDetail = useUIStore((s) => s.closeEntityDetail);
@@ -659,7 +653,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       >
         <span className="app-more-menu__row-icon" aria-hidden="true">{item.icon}</span>
         <span className="app-more-menu__row-name">{label}</span>
-        {glas && <GlasMoreValue id={id} open={moreOpen} />}{/* [fork] Glas: the value on the right (K97) */}
+        <GlasMoreValue id={id} open={moreOpen} />{/* [fork] Glas: the value on the right (K97) */}
         <ChevronRight size={16} strokeWidth={1.75} className="app-more-menu__row-chevron" aria-hidden="true" />
       </NavLink>
     );
@@ -702,7 +696,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           className="sidebar-nav"
           editMode={editMode}
         >
-          {glas && !editMode ? ( // [fork] Glas: groups "Zuhause", "Bereiche", "System" (E10); edit mode = flat list
+          {!editMode ? ( // [fork] Glas: groups "Zuhause", "Bereiche", "System" (E10); edit mode = flat list
             <GlasNavGroups ids={orderedIds} hidden={hiddenNav} renderItem={(id) => renderSidebarItem(id, false, false)} />
           ) : (
           <ul className="sidebar-nav__list" role="list">
@@ -751,14 +745,14 @@ export function AppLayout({ children }: AppLayoutProps) {
       >
         <div className="app-more-menu__inner">
           {moreTabIds.map(renderMoreRow)}
-          {glas && <GlasMoreFoot />}{/* [fork] Glas: "Version … · F…" below the list (K97) */}
+          <GlasMoreFoot />{/* [fork] Glas: "Version … · F…" below the list (K97) */}
         </div>
       </div>
 
       <GlasRuntime nav={NAV_CONFIG} />{/* [fork] Glas: scroll edge, tab bar state, "Fertig" on the phone */}
 
       {/* ---- Content area ---- */}
-      <div className="app-content" data-glas-scheme={glas && immersive ? 'dark' : undefined}>{/* [fork] Glas: dark subtree (K103) */}
+      <div className="app-content" data-glas-scheme={immersive ? 'dark' : undefined}>{/* [fork] Glas: dark subtree (K103) */}
         {/* Connection status banner */}
         {showBanner && (
           <div

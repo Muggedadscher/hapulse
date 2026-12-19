@@ -120,56 +120,6 @@
   padding-top: 0;
 }
 
-.device-row__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  flex-shrink: 0;
-  transition: background 160ms ease-out;
-}
-
-.device-row__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.device-row__name {
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.device-row__room {
-  font-size: 0.8125rem;
-  color: var(--text-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.device-row__control {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-}
-
-.device-row__status {
-  font-family: var(--font-data);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
-}
-
 /* Toggle switch */
 .device-toggle {
   position: relative;
@@ -187,22 +137,3 @@
   background: var(--accent);
 }
 
-.device-toggle__thumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-  transition: transform 180ms ease-out;
-}
-
-.device-toggle--on .device-toggle__thumb {
-  transform: translateX(18px);
-}
-
-:root[data-mode='dark'] .device-toggle__thumb {
-  background: var(--bg-raised);
-}
