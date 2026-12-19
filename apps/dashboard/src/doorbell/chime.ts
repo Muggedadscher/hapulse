@@ -3,7 +3,8 @@
  *
  * Browsers (Safari on iPhone and iPad above all) only play sound after the person has touched the page. `armChime`
  * listens for the first tap or key press and unlocks the audio context then; until that happened `chimeUnlocked()`
- * is false and the window shows "Ton einschalten". A wall tablet needs that one tap after every reload.
+ * is false and the window shows "Ton einschalten". A wall tablet needs that one tap after every reload, unless its browser
+ * allows sound without one (Fully Kiosk): then the first ring starts the context (`playChime`).
  */
 
 type Ctx = AudioContext;
@@ -74,10 +75,32 @@ export function subscribeChime(l: () => void): () => void {
   return () => listeners.delete(l);
 }
 
-/** Play "ding-dong" once. Returns false when the browser does not let the page play sound yet. */
-export function playChime(): boolean {
+/** A ring may sound up to this long after it: a tap soon after the ring still brings the chime, a late one does not. */
+const LATE_MS = 3000;
+
+/**
+ * Play "ding-dong" once. A browser that allows sound without a tap (Fully Kiosk with "Autoplay Audio" on) starts the
+ * audio context only now and then plays at once; elsewhere `resume` waits for the first tap.
+ */
+export function playChime(): void {
   const c = audioContext();
-  if (!c || c.state !== 'running') return false;
+  if (!c) return;
+  if (c.state === 'running') {
+    setUnlocked(true); // Fully's context runs from the start: no "tap once" hint then
+    dingDong(c);
+    return;
+  }
+  const asked = Date.now();
+  void c
+    .resume()
+    .then(() => {
+      setUnlocked(c.state === 'running');
+      if (c.state === 'running' && Date.now() - asked < LATE_MS) dingDong(c);
+    })
+    .catch(() => {});
+}
+
+function dingDong(c: Ctx): void {
   const tone = (freq: number, start: number, dur: number) => {
     const o = c.createOscillator();
     const g = c.createGain();
@@ -104,5 +127,4 @@ export function playChime(): boolean {
   const t = c.currentTime + 0.02;
   tone(659.25, t, 1.1); // E5
   tone(523.25, t + 0.55, 1.6); // C5
-  return true;
 }

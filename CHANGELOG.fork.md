@@ -14,6 +14,8 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Beim Klingeln beendet HAPulse im Fully Kiosk Browser den Bildschirmschoner, damit das Klingelbild zu sehen ist  
   _When it rings, HAPulse ends the screensaver of the Fully Kiosk Browser so the ring window can be seen_
+- Der Gong klingt dort auch ohne vorheriges Antippen  
+  _The chime sounds there without a tap first_
 
 ## F90 — 2026-12-19
 

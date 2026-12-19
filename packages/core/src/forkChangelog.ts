@@ -49,6 +49,10 @@ export const FORK_RELEASES: ForkRelease[] = [
             de: 'Beim Klingeln beendet HAPulse im Fully Kiosk Browser den Bildschirmschoner, damit das Klingelbild zu sehen ist',
             en: 'When it rings, HAPulse ends the screensaver of the Fully Kiosk Browser so the ring window can be seen',
           },
+          {
+            de: 'Der Gong klingt dort auch ohne vorheriges Antippen',
+            en: 'The chime sounds there without a tap first',
+          },
         ],
       },
     ],
