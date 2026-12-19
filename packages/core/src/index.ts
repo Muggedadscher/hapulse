@@ -184,6 +184,7 @@ export {
   mergeRings,
   missedRings,
   lockCandidates,
+  doorbellOpenService,
   quickReplyOptions,
   suggestDoorbellCamera,
 } from './doorbell.js';

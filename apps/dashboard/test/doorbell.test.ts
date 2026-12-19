@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   collectHints,
+  doorbellOpenService,
   doorbellRingAt,
   doorbellRingsFromHistory,
   findDoorbells,
@@ -88,6 +89,13 @@ describe('findDoorbells', () => {
   it('a device-class doorbell counts, disabled entities do not', () => {
     const r: Registries = { areas: [], devices: [], entities: [reg('binary_sensor.b', { device_id: null, disabled_by: 'user' })] };
     expect(findDoorbells([ent('binary_sensor.a', 'off', { device_class: 'doorbell', friendly_name: 'Haustür' }), ent('binary_sensor.b', 'off', { device_class: 'doorbell' })], r, []).map((d) => d.entityId)).toEqual(['binary_sensor.a']);
+  });
+  it('a name counts only without a device class: a door controller\'s button is not a second doorbell', () => {
+    const r: Registries = { areas: [], devices: [], entities: [] };
+    const taster = ent('event.tuercontroller_klingeltaster', 'unknown', { friendly_name: 'Türcontroller Klingeltaster', device_class: 'button' });
+    const plain = ent('event.klingel', 'unknown', { friendly_name: 'Klingel' });
+    expect(findDoorbells([taster, plain], r, []).map((d) => d.entityId)).toEqual(['event.klingel']);
+    expect(findDoorbells([ent('event.k', 'unknown', { friendly_name: 'Haustür', device_class: 'doorbell' })], r, [])).toHaveLength(1);
   });
   it('the admin switches one off and gives one a lock', () => {
     const found = findDoorbells(entities, registries, cams);
@@ -220,5 +228,14 @@ describe('lockCandidates', () => {
       ['lock.homekeytest_hausture_lock', true],
       ['lock.garage', false],
     ]);
+  });
+});
+
+describe('doorbellOpenService', () => {
+  it('lock.open where the lock can open (LockEntityFeature.OPEN), else lock.unlock', () => {
+    expect(doorbellOpenService(ent('lock.nuki', 'locked', { supported_features: 1 }))).toBe('open');
+    expect(doorbellOpenService(ent('lock.a', 'locked', { supported_features: 0 }))).toBe('unlock');
+    expect(doorbellOpenService(ent('lock.b', 'locked'))).toBe('unlock');
+    expect(doorbellOpenService(undefined)).toBe('unlock');
   });
 });

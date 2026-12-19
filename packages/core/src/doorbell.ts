@@ -188,6 +188,9 @@ function doorbellScore(e: HassEntity, reg: { translation_key?: string | null; en
   if (domain !== 'binary_sensor' && domain !== 'event') return 0;
   if (reg?.disabled_by || reg?.entity_category) return 0;
   if (reg?.translation_key === 'visitor' || e.attributes['device_class'] === 'doorbell') return 2;
+  // the name counts only without a device class: a door controller's "Klingeltaster" (event, device_class button) is
+  // the press of the same door, not a second doorbell
+  if (e.attributes['device_class']) return 0;
   return NAME_HINT.test(displayName(e)) || NAME_HINT.test(e.entity_id) ? 1 : 0;
 }
 
@@ -284,4 +287,14 @@ export function suggestDoorbellCamera(doorbellName: string, cameras: readonly { 
   return best?.id ?? null;
 }
 
+/** `LockEntityFeature.OPEN` of Home Assistant. */
+const LOCK_FEATURE_OPEN = 1;
 
+/**
+ * The service behind the doorbell's "Öffnen": `lock.open` where the lock can open the door itself (a Nuki pulls the
+ * latch only on `open`, `unlock` just withdraws the bolt; a door buzzer offers both), else `lock.unlock`.
+ */
+export function doorbellOpenService(lock: Pick<HassEntity, 'attributes'> | undefined): 'open' | 'unlock' {
+  const f = Number(lock?.attributes['supported_features'] ?? 0);
+  return Number.isFinite(f) && (f & LOCK_FEATURE_OPEN) !== 0 ? 'open' : 'unlock';
+}

@@ -19,9 +19,21 @@ import './LockConfirm.css';
 
 const stopBubble = (e: React.SyntheticEvent) => e.stopPropagation();
 
+/** [fork] `open` = HA `lock.open` (door opener / latch, the doorbell's "Öffnen"); asks like unlock. */
+export type LockService = 'lock' | 'unlock' | 'open';
+
+/** [fork] Own words for one caller (the doorbell asks "Haustür öffnen?") and a callback once HA accepted the call. */
+export interface LockRequestOptions {
+  title?: string;
+  question?: string;
+  confirm?: string;
+  onDone?: () => void;
+}
+
 interface Request {
-  service: 'lock' | 'unlock';
+  service: LockService;
   entities: HassEntity[];
+  opts?: LockRequestOptions | undefined;
 }
 
 function friendlyName(e: HassEntity): string {
@@ -33,10 +45,10 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const codeRef = useRef<HTMLInputElement>(null);
-  const { service, entities } = request;
+  const { service, entities, opts } = request;
   const withCode = entities.some(lockNeedsCode);
   const numeric = withCode && entities.filter(lockNeedsCode).every(lockCodeIsNumeric);
-  const unlock = service === 'unlock';
+  const unlock = service !== 'lock'; // open asks and looks like unlock
 
   const confirm = useCallback(async () => {
     if (busy || (withCode && !code)) return;
@@ -47,23 +59,26 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
       ),
     );
     setBusy(false);
-    if (results.every((r) => r.status === 'fulfilled')) onClose();
-    else {
+    if (results.every((r) => r.status === 'fulfilled')) {
+      onClose();
+      opts?.onDone?.();
+    } else {
       setCode('');
       shake(codeRef.current); // Glas only: a wrong code shakes the field (docs/glas/PLAN-ETAPPE-3.md K56)
     }
-  }, [busy, withCode, code, entities, service, onClose]);
+  }, [busy, withCode, code, entities, service, onClose, opts]);
 
-  const question =
+  const question = opts?.question ?? (
     entities.length === 1
       ? t(unlock ? 'security.locks.confirmUnlockOne' : 'security.locks.confirmLockOne', { name: friendlyName(entities[0]!) })
-      : t(unlock ? 'security.locks.confirmUnlockAll' : 'security.locks.confirmLockAll', { count: entities.length });
+      : t(unlock ? 'security.locks.confirmUnlockAll' : 'security.locks.confirmLockAll', { count: entities.length }));
+  const label = opts?.confirm ?? (unlock ? t('security.locks.unlock') : t('security.locks.lock'));
 
   return (
     <Modal
       open
       onClose={onClose}
-      title={unlock ? t('security.locks.unlock') : t('security.locks.lock')}
+      title={opts?.title ?? (unlock ? t('security.locks.unlock') : t('security.locks.lock'))}
       icon={unlock ? <LockOpen size={18} strokeWidth={1.75} /> : <Lock size={18} strokeWidth={1.75} />}
       footer={
         <div className="lock-confirm__actions">
@@ -76,7 +91,7 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
             onClick={() => void confirm()}
             disabled={busy || (withCode && !code)}
           >
-            {unlock ? t('security.locks.unlock') : t('security.locks.lock')}
+            {label}
           </button>
         </div>
       }
@@ -114,17 +129,19 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
  * render `dialog` somewhere in the component.
  */
 export function useLockAction(): {
-  request: (service: 'lock' | 'unlock', entities: HassEntity[]) => void;
+  request: (service: LockService, entities: HassEntity[], opts?: LockRequestOptions) => void;
   dialog: React.ReactNode;
 } {
   const [pending, setPending] = useState<Request | null>(null);
-  const request = useCallback((service: 'lock' | 'unlock', entities: HassEntity[]) => {
+  const request = useCallback((service: LockService, entities: HassEntity[], opts?: LockRequestOptions) => {
     if (entities.length === 0) return;
-    if (lockNeedsDialog(service, entities)) {
-      setPending({ service, entities });
+    if (service === 'open' || lockNeedsDialog(service, entities)) {
+      setPending({ service, entities, opts });
       return;
     }
-    for (const e of entities) void callService('lock', service, {}, { entity_id: e.entity_id }).catch(() => {});
+    void Promise.all(entities.map((e) => callService('lock', service, {}, { entity_id: e.entity_id })))
+      .then(() => opts?.onDone?.())
+      .catch(() => {});
   }, []);
   const close = useCallback(() => setPending(null), []);
   // The Modal is a portal, but React events still bubble through the component tree:

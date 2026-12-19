@@ -12,8 +12,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { BellRing, Check, Lock, LockOpen, MessageSquare, Video, X } from 'lucide-react';
-import { formatNumber, quickReplyOptions } from '@hapulse/core';
+import { BellRing, Check, LockOpen, MessageSquare, Video, X } from 'lucide-react';
+import { doorbellOpenService, formatNumber, quickReplyOptions } from '@hapulse/core';
 import type { DoorbellConfig } from '@hapulse/core';
 import { Modal } from '../components/ui/Modal';
 import { useEntityStore } from '../stores/entityStore';
@@ -60,6 +60,9 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
   const [sent, setSent] = useState<string | null>(null);
   const [repliesOpen, setRepliesOpen] = useState(false);
   const [touched, setTouched] = useState(0);
+  // "Öffnen" done in this window: the button says "Geöffnet" until the lock has left "locked" and come back (a buzzer
+  // reports unlocked for a moment), or 15 s pass without it ever leaving "locked"
+  const [opened, setOpened] = useState<{ at: number; left: boolean } | null>(null);
   const [unlocked, setUnlocked] = useState(chimeUnlocked);
   const seenRef = useRef(false);
 
@@ -69,7 +72,23 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
     seenRef.current = false;
     setSent(null);
     setRepliesOpen(false);
+    setOpened(null);
   }, [ring?.doorbellId, ring?.at]);
+
+  const lockState = lock?.state ?? 'unavailable';
+  useEffect(() => {
+    if (!opened) return undefined;
+    if (lockState !== 'locked') {
+      if (!opened.left) setOpened({ ...opened, left: true });
+      return undefined;
+    }
+    if (opened.left) {
+      setOpened(null);
+      return undefined;
+    }
+    const id = window.setTimeout(() => setOpened(null), Math.max(0, opened.at + 15_000 - Date.now()));
+    return () => window.clearTimeout(id);
+  }, [opened, lockState]);
 
   // close by itself after the last ring (or the last touch): then the ring stays "missed"
   useEffect(() => {
@@ -113,17 +132,22 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
     navigate(cameraPath(camera));
   };
 
-  // "Öffnen": unlocking always asks first (useLockAction, as everywhere in HAPulse); an open door can be locked again
-  const lockState = lock?.state ?? 'unavailable';
-  const lockLocked = lockState === 'locked';
+  // "Öffnen": always asks first ("Haustür öffnen?"), lock.open where the lock can open the door itself. Locking stays on
+  // the security page: the call screen only opens.
   const lockMoving = lockState === 'locking' || lockState === 'unlocking' || lockState === 'opening';
-  const lockUsable = !!lock && (lockLocked || lockState === 'unlocked' || lockState === 'open');
+  const lockUsable = !!lock && (lockState === 'locked' || lockState === 'unlocked' || lockState === 'open');
+  const lockName = (lock?.attributes['friendly_name'] as string | undefined) ?? door.lockEntity ?? '';
   const lockPress = () => {
     if (!lock || !lockUsable || lockBusy(lockState)) return;
     touch();
-    lockAction.request(lockLocked ? 'unlock' : 'lock', [lock]);
+    lockAction.request(doorbellOpenService(lock), [lock], {
+      title: t('doorbell.openDoor'),
+      question: t('doorbell.openQuestion', { name: lockName }),
+      confirm: t('doorbell.openDoor'),
+      onDone: () => setOpened({ at: Date.now(), left: false }),
+    });
   };
-  const lockLabel = lockMoving ? t('doorbell.lockBusy') : !lockUsable ? t('doorbell.lockUnavailable') : lockLocked ? t('doorbell.openDoor') : t('doorbell.lockDoor');
+  const lockLabel = opened ? t('doorbell.opened') : lockMoving ? t('doorbell.lockBusy') : !lockUsable ? t('doorbell.lockUnavailable') : t('doorbell.openDoor');
 
   return (
     <>
@@ -155,11 +179,11 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
             )}
             {door.lockEntity && (
               <CallButton
-                icon={lockLocked ? <LockOpen size={28} strokeWidth={1.75} /> : <Lock size={28} strokeWidth={1.75} />}
+                icon={opened ? <Check size={28} strokeWidth={2} /> : <LockOpen size={28} strokeWidth={1.75} />}
                 label={lockLabel}
                 onClick={lockPress}
-                tone={lockLocked ? 'go' : undefined}
-                disabled={!lockUsable || lockBusy(lockState)}
+                tone="go"
+                disabled={!opened && (!lockUsable || lockBusy(lockState))}
                 data-doorbell-action="lock"
                 data-lock-state={lockState}
               />
