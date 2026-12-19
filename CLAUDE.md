@@ -23,6 +23,10 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   Neue Settings-Felder für Glas durchdenken (Scope-Tabelle, Darstellung). Glas-CSS nur in
   `apps/dashboard/src/styles/glas/` und nur unter `:root[data-style='glas']` (das Attribut bleibt, die Grund-CSS der
   Komponenten ist das Fundament, auf dem Glas aufsetzt).
+- **Leistung (Wandtablet, F90):** Kein `:has(…)` vor einem Ziel ohne Klasse (`:has(.x) > :first-child`) und kein `:has()`
+  auf `[style]` — Chromium berechnet sonst bei jeder Kleinigkeit die ganze Seite neu (500 ms auf dem Fire HD 8); stattdessen
+  eine Klasse in der Komponente setzen (`card--scroll-body`). Wächter: `apps/dashboard/test/hasCost.test.ts`. Variablen, die
+  sich beim Scrollen ändern, direkt auf das Element setzen, das sie liest, nie auf `.app-main` oder `:root` (sie vererben).
 - Vor jedem Push: `npm run typecheck && npm run build && npm test -w @hapulse/core`.
 - **Changelog:** Jede für Nutzer sichtbare Fork-Änderung bekommt im selben PR einen Eintrag in
   `packages/core/src/forkChangelog.ts` (DE + EN, neuer Release `F<n+1>` mit Merge-Datum oder der neueste, solange er

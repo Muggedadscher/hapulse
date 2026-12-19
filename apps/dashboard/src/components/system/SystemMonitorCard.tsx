@@ -93,7 +93,7 @@ export function SystemMonitorCard({ entities, index, nameOf }: SystemMonitorCard
   const groups = categorise(entities, index);
 
   return (
-    <Card className="sys-monitor-card">
+    <Card className="sys-monitor-card card--scroll-body">{/* [fork] */}
       <div className="sys-monitor-card__header">
         <span className="sys-monitor-card__icon-chip" aria-hidden="true">
           <Cpu size={16} strokeWidth={1.75} />

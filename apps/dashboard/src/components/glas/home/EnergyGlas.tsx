@@ -321,7 +321,7 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
   const litBar = lit === null ? undefined : bars[lit];
 
   return (
-    <div className="g-energy" data-stale={stale ? 'true' : undefined}>
+    <div className="g-energy card--scroll-body" data-stale={stale ? 'true' : undefined}>
       <div className="g-card-head">
         <h2 className="g-card-head__title">
           <Zap className="g-card-head__icon" size={18} strokeWidth={2} aria-hidden="true" />

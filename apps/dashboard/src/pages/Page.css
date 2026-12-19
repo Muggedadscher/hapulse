@@ -318,17 +318,20 @@
 
 /* =========================================================
    Capped cards WITH a dedicated scroll body (.card-scroll-body)
+   [fork] The card itself carries .card--scroll-body whenever it renders such a body. Not `:has(.card-scroll-body)`:
+   `:has(…) > :first-child` makes the browser restyle the whole page on every change any :has() rule looks at
+   (500 ms on a wall tablet; test/hasCost.test.ts).
    The body scrolls; the header stays in normal flow. The scrollbar sits only
    beside the list — matching the app's other list cards (e.g. Window Sensor).
    ========================================================= */
-.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:has(.card-scroll-body),
-.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:has(.card-scroll-body) {
+.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > .card--scroll-body,
+.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > .card--scroll-body {
   max-height: none;
   min-height: 0;
   overflow: hidden;
 }
-.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:has(.card-scroll-body) > :first-child,
-.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:has(.card-scroll-body) > :first-child {
+.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > .card--scroll-body > :first-child,
+.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > .card--scroll-body > :first-child {
   flex: 0 0 auto; /* header doesn't scroll or shrink */
 }
 .overview-grid__cell[class*="section-h-"] .card-scroll-body {
@@ -356,8 +359,8 @@
    padding is relocated onto the header so its containing block reaches the
    scroll top (otherwise content peeks through the padding gap above it).
    ========================================================= */
-.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(:has(.card-scroll-body)),
-.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(:has(.card-scroll-body)) {
+.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(.card--scroll-body),
+.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(.card--scroll-body) {
   max-height: none;
   min-height: 0;
   padding-top: 0;
@@ -366,28 +369,28 @@
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(:has(.card-scroll-body)) > :first-child,
-.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(:has(.card-scroll-body)) > :first-child {
+.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(.card--scroll-body) > :first-child,
+.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(.card--scroll-body) > :first-child {
   position: sticky;
   top: 0;
   z-index: 2;
   padding-top: 1.25rem;
   background: var(--bg-card);
 }
-.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(:has(.card-scroll-body)):hover > :first-child,
-.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(:has(.card-scroll-body)):hover > :first-child {
+.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(.card--scroll-body):hover > :first-child,
+.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(.card--scroll-body):hover > :first-child {
   background: var(--bg-card-hover);
 }
-.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(:has(.card-scroll-body))::-webkit-scrollbar,
-.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(:has(.card-scroll-body))::-webkit-scrollbar {
+.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(.card--scroll-body)::-webkit-scrollbar,
+.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(.card--scroll-body)::-webkit-scrollbar {
   width: 4px;
 }
-.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(:has(.card-scroll-body))::-webkit-scrollbar-track,
-.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(:has(.card-scroll-body))::-webkit-scrollbar-track {
+.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(.card--scroll-body)::-webkit-scrollbar-track,
+.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(.card--scroll-body)::-webkit-scrollbar-track {
   background: transparent;
 }
-.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(:has(.card-scroll-body))::-webkit-scrollbar-thumb,
-.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(:has(.card-scroll-body))::-webkit-scrollbar-thumb {
+.overview-grid__cell[class*="section-h-"]:not(.overview-grid__cell--editing) > *:not(.card--scroll-body)::-webkit-scrollbar-thumb,
+.overview-grid__cell--editing[class*="section-h-"] .edit-section-outline > *:not(.card--scroll-body)::-webkit-scrollbar-thumb {
   background: var(--line);
   border-radius: 2px;
 }

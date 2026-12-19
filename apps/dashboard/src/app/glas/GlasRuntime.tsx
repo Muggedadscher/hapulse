@@ -2,8 +2,9 @@
  * [fork] Glas frame (stage 2) — runtime of the frame (plan docs/glas/PLAN-ETAPPE-2.md §2.1). Mounted once in
  * AppLayout as a child of `.app-layout`.
  *
- * - Scroll (phone): `--g-y` (how far the large title has run under the avatar band) and `--g-edge` (opacity of the
- *   scroll edge) on `.app-main` and `.g-edge` (K22); `data-tabs-min` on the root while the tab bar is minimised.
+ * - Scroll (phone): `--g-y` (how far the large title has run under the avatar band) on the large title and `.g-edge`,
+ *   `--g-edge` (opacity of the scroll edge) on `.g-edge` (K22); `data-tabs-min` on the root while the tab bar is
+ *   minimised. Never on `.app-main`: custom properties inherit, so every step would restyle the whole page.
  *   Desktop: `data-g-scrolled` on the root once the page has scrolled more than 8 px.
  * - The scroll edge `.g-edge` with the small title (phone, K21); none on the camera page.
  * - "Fertig" on the phone, on every route while editing (K24); on the desktop the header capsule shows it.
@@ -64,6 +65,8 @@ const SHEEN: readonly (readonly [press: string, glass: string | null])[] = [
   ['.header-cluster .notifications-wrap', null],
   ['.g-edit-capsule', null],
 ];
+/** What titles.css fades with `--g-y`: the large title and the lines below it. */
+const GLAS_TITLES = '.app-main :is(.page__title, .greeting__title, .greeting__subtitle, .g-weather-line)';
 const MENU_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
 
 export function GlasRuntime({ nav }: { nav: readonly GlasNavItem[] }) {
@@ -128,7 +131,6 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
       raf = 0;
       const scroller = document.scrollingElement ?? root;
       const y = scroller.scrollTop;
-      const main = document.querySelector<HTMLElement>('.app-main');
       const edge = edgeRef.current;
       if (desktop) {
         setFlag(root, 'data-g-scrolled', y > DESKTOP_EDGE_FROM);
@@ -136,9 +138,8 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
       }
       const gy = String(titleY(y, titleRef.current.top, titleRef.current.band));
       const ge = String(edgeOpacity(y));
-      setVar(main, '--g-y', gy);
+      for (const el of document.querySelectorAll<HTMLElement>(GLAS_TITLES)) setVar(el, '--g-y', gy);
       setVar(edge, '--g-y', gy);
-      setVar(main, '--g-edge', ge);
       setVar(edge, '--g-edge', ge);
 
       const prev = tabsRef.current;
@@ -171,7 +172,7 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
       window.removeEventListener('resize', schedule);
       root.removeAttribute('data-g-scrolled');
       // the edge comes and goes with the route: clean the one that is there now
-      for (const el of document.querySelectorAll<HTMLElement>('.app-main, .g-edge')) {
+      for (const el of document.querySelectorAll<HTMLElement>(`${GLAS_TITLES}, .g-edge`)) {
         el?.style.removeProperty('--g-y');
         el?.style.removeProperty('--g-edge');
       }

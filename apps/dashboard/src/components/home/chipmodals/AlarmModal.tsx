@@ -26,7 +26,8 @@ export function AlarmModal({ open, onClose }: AlarmModalProps) {
   const panels = useEntityStore(
     useShallow((s) =>
       sortAlarmPanels(
-        Object.values(s.entities).filter((e) => !hiddenEntities.includes(e.entity_id))
+        // [fork] the cheap check first: this runs on every entity update, open or not
+        Object.values(s.entities).filter((e) => e.entity_id.startsWith('alarm_control_panel.') && !hiddenEntities.includes(e.entity_id))
       )
     )
   );

@@ -87,7 +87,7 @@ export function EnergyWidget() {
   const stacked = dashboard.hasSolar || dashboard.hasBattery; // [fork] grid/solar stacked + PV line (user decision E3/E9, both styles)
 
   return (
-    <Card className="energy-widget">
+    <Card className="energy-widget card--scroll-body">{/* [fork] */}
       <div className="energy-widget__header">
         <div className="energy-widget__title-row">
           <span className="energy-widget__icon-chip" aria-hidden="true">

@@ -232,7 +232,7 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
           >
             {/* [fork] Glas: the bulb in a circle (desktop) */}
             <span className="g-hero-pill__circle" aria-hidden="true"><Lightbulb size={20} strokeWidth={1.75} /></span>
-            <span>{t('home.hero.lightsLabel')}</span>
+            <span className="g-hero-pill__word">{t('home.hero.lightsLabel')}</span>{/* [fork] */}
             <span className="hero-pill__state">{lightsOn ? t('home.hero.onCount', { count: visibleLightsOnCount }) : t('home.hero.off')}</span>
           </button>
         )}

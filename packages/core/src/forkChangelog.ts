@@ -38,6 +38,26 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 90,
+    date: '2026-12-19',
+    title: { de: 'Flüssiger auf Wandtablets', en: 'Smoother on wall tablets' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Scrollen, Menüs und Seitenwechsel stocken auf schwachen Geräten deutlich weniger: Kleine Änderungen berechnen nicht mehr die ganze Seite neu',
+            en: 'Scrolling, menus and page changes stutter far less on slow devices: small changes no longer restyle the whole page',
+          },
+          {
+            de: 'Meldungen aus Home Assistant machen auf der Übersicht weniger Arbeit',
+            en: 'Updates from Home Assistant cause less work on the overview',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 89,
     date: '2026-12-19',
     title: { de: 'Türklingel', en: 'Doorbell' },

@@ -103,7 +103,7 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
   // No climate entities found — show the card with a prompt to hide it
   if (climateRooms.length === 0 || !activeRoom || !activeEntity) {
     return (
-      <Card className="climate-card">
+      <Card className={`climate-card${humidifiers.length > 0 ? ' card--scroll-body' : ''}`}>{/* [fork] */}
         <div className="climate-card__header">
           <div className="climate-card__title-row">
             <span className="climate-card__icon-chip" aria-hidden="true">
@@ -138,7 +138,7 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
   const chipKey = chipColorKey(climateRooms);
 
   return (
-    <Card className="climate-card">
+    <Card className="climate-card card--scroll-body">{/* [fork] */}
       {/* Header */}
       <div className="climate-card__header">
         <div className="climate-card__title-row">

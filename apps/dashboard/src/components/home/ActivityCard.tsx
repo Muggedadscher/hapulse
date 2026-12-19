@@ -108,7 +108,7 @@ export function ActivityCard({ entities, hideSeeAll = false }: ActivityCardProps
   if (recent.length === 0) return null;
 
   return (
-    <Card className="activity-card">
+    <Card className="activity-card card--scroll-body">{/* [fork] */}
       <div className="activity-card__header">
         <div className="activity-card__title-row">
           <span className="activity-card__icon-chip" aria-hidden="true">

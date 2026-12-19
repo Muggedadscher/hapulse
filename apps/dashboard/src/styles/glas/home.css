@@ -7,7 +7,7 @@
    --g-card-head = height of the title row (44, the hit area of its link; the sketch draws 40 on the desktop),
    --g-card-gap = space between title row and surface. The cards' own row gap moves into the surface (waste, NVR).
 
-   A capped card that scrolls as a whole (Page.css "Fallback": no .card-scroll-body) keeps its title inside the
+   A capped card that scrolls as a whole (Page.css "Fallback": no .card--scroll-body) keeps its title inside the
    surface: a sticky title above a surface that scrolls away would not work. */
 
 /* ---- Columns by content width (K85): ≥ 1180 → 4, ≥ 900 → 3, < 480 → 1, else 2; below 900 px the classic rules
@@ -374,7 +374,7 @@
     .activity-card,
     .nvr-home,
     .hints-card
-  ):not(:has(.card-scroll-body)) {
+  ):not(.card--scroll-body) {
   background: var(--bg-card);
   box-shadow: var(--shadow-card);
 }
@@ -392,7 +392,7 @@
     .activity-card,
     .nvr-home,
     .hints-card
-  ):not(:has(.card-scroll-body))::before {
+  ):not(.card--scroll-body)::before {
   content: none;
 }
 
@@ -410,7 +410,7 @@
     .activity-card,
     .nvr-home,
     .hints-card
-  ):not(:has(.card-scroll-body))
+  ):not(.card--scroll-body)
   > :first-child {
   margin: 0 -16px 8px;
   padding: 6px 16px 0;
