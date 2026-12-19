@@ -132,7 +132,7 @@ export function SecurityCard({ entities }: SecurityCardProps) {
   };
 
   return (
-    <Card className="security-card">
+    <Card className="security-card card--scroll-body">{/* [fork] */}
       <div className="security-card__header">
         <div className="security-card__title-row">
           <span

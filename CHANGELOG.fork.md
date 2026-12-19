@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F90 — 2026-12-19
+
+**Flüssiger auf Wandtablets** · _Smoother on wall tablets_
+
+### Geändert / Changed
+
+- Scrollen, Menüs und Seitenwechsel stocken auf schwachen Geräten deutlich weniger: Kleine Änderungen berechnen nicht mehr die ganze Seite neu  
+  _Scrolling, menus and page changes stutter far less on slow devices: small changes no longer restyle the whole page_
+- Meldungen aus Home Assistant machen auf der Übersicht weniger Arbeit  
+  _Updates from Home Assistant cause less work on the overview_
+
 ## F89 — 2026-12-19
 
 **Türklingel** · _Doorbell_

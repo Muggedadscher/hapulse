@@ -339,7 +339,7 @@
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
     .scenes-page :is(.scene-feed-card, .scene-room-card)
-  ):not(:has(.card-scroll-body)) {
+  ):not(.card--scroll-body) {
   background: var(--bg-card);
   box-shadow: var(--shadow-card);
 }
@@ -352,7 +352,7 @@
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
     .scenes-page :is(.scene-feed-card, .scene-room-card)
-  ):not(:has(.card-scroll-body))::before {
+  ):not(.card--scroll-body)::before {
   content: none;
 }
 
@@ -365,7 +365,7 @@
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
     .scenes-page :is(.scene-feed-card, .scene-room-card)
-  ):not(:has(.card-scroll-body))
+  ):not(.card--scroll-body)
   > :first-child {
   margin: 0 -16px -4px;
   padding: 6px 16px 0;

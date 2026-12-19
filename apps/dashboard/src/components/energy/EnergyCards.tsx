@@ -120,7 +120,7 @@ export function EnergySourcesCard({ dashboard }: { dashboard: EnergyDashboard })
         <div className="energy-chart" role="img" aria-label={t('energy.sources.chartAria')}>
           {series.map((p) => (
             <div key={p.start} className="energy-chart__col">
-              <div className="energy-chart__stack">
+              <div className={`energy-chart__stack${p.solar === 0 ? ' g-no-solar' : ''}`}>{/* [fork] */}
                 <div
                   className="energy-chart__seg energy-chart__seg--solar"
                   style={{ height: `${(p.solar / max) * 100}%` }}

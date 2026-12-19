@@ -1287,7 +1287,7 @@
 
 /* while media plays the phone row has no room for the word "Licht" (the sketch) */
 @media (max-width: 899px) {
-  :root[data-style='glas'] .hero-room-card__pills:has(.hero-pill--media) .hero-pill[aria-pressed] > .g-hero-pill__circle + span {
+  :root[data-style='glas'] .hero-room-card__pills:has(.hero-pill--media) .hero-pill[aria-pressed] > .g-hero-pill__word {
     display: none;
   }
 }

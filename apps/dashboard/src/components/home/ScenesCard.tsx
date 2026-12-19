@@ -57,7 +57,7 @@ export function ScenesCard({ entities }: ScenesCardProps) {
   const scrollable = scenes.length > 4;
 
   return (
-    <Card className="scenes-card">
+    <Card className={`scenes-card${scenes.length > 0 ? ' card--scroll-body' : ''}`}>{/* [fork] */}
       <div className="scenes-card__header">
         <div className="scenes-card__title-row">
           <span className="scenes-card__icon-chip" aria-hidden="true">

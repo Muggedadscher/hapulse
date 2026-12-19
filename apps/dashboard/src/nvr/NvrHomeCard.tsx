@@ -6,6 +6,7 @@
  * NvrHomeGlas so Sentinel's own UI shows the same), header and error stay.
  */
 
+import { memo } from 'react';
 import { useNavigate } from 'react-router';
 import { Cctv, ChevronRight, WifiOff } from 'lucide-react';
 import { sentinelRecordingState } from '@sentinel-nvr/web/api';
@@ -19,7 +20,8 @@ import './nvr.css';
 
 const SNAPSHOT_MS = 10_000;
 
-export function NvrHomeCard() {
+/** Memo: Home renders on every entity update, this card lives on the NVR's own data (15 s poll, 10 s pictures). */
+export const NvrHomeCard = memo(function NvrHomeCard() {
   const t = useT();
   const navigate = useNavigate();
   const { cfg, status, cameras, recent, errorStatus } = useNvrOverview(15_000);
@@ -56,4 +58,4 @@ export function NvrHomeCard() {
       )}
     </Card>
   );
-}
+});

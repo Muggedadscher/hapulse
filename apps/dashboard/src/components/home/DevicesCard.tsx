@@ -94,7 +94,7 @@ export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
     : t('home.devices.emptyHintAllOff');
 
   return (
-    <Card className="devices-card">
+    <Card className={`devices-card${activeDevices.length > 0 ? ' card--scroll-body' : ''}`}>{/* [fork] */}
       <div className="devices-card__header">
         <div className="devices-card__title-row">
           <span className="devices-card__icon-chip" aria-hidden="true">

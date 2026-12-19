@@ -188,7 +188,8 @@
   }
 
   /* Coupled to the scroll (GLAS-DESIGN §6.3): the large title runs under the edge and hands over to the small title
-     there. --g-y comes from GlasRuntime on .app-main (K22), unitless px 0–64. */
+     there. --g-y comes from GlasRuntime on these elements themselves (K22), unitless px 0–64; a new element that
+     reads it here goes into GLAS_TITLES there. */
   :root[data-style='glas'] .app-main :is(.page__title, .greeting__title) {
     opacity: calc(1 - var(--g-y, 0) / 40);
     scale: calc(1 - 0.05 * min(var(--g-y, 0) / 48, 1));
