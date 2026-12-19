@@ -221,8 +221,8 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   Energie, Automationen, Szenen und System, die Menü-Werte (`MoreValue.tsx`, `roomsMenuStatus.ts`) und die Untertitel der
   Chip-Fenster (`chipLabels.ts`; die Zählung steht für beide Stile in Core `chipCounts.ts`). Prüfungen
   `checks --part pages` (`scripts/glas-checks-pages.cjs`; Demo-Hilfen `demoCalls.ts`, `demoEnergy.ts`). **NVR
-  (Etappe 6, `docs/glas/PLAN-ETAPPE-6.md`):** die Kameraseite ist in Glas das Paket `@sentinel-nvr/web` ≥ 0.18.0 mit
-  `appearance="immersive"` (Klassisch: Standard); sie meldet sich über `app/glas/useGlasImmersive.ts`, `GlasRuntime`
+  (Etappe 6, `docs/glas/PLAN-ETAPPE-6.md`):** die Kameraseite ist das Paket `@sentinel-nvr/web` (immersiv, seit
+  0.23.0 ohne Prop); sie meldet sich über `app/glas/useGlasImmersive.ts`, `GlasRuntime`
   setzt `data-g-immersive` (unter 900 px ohne Tab- und Chip-Leiste, `shell.css`), `AppLayout` macht die Inhaltsspalte
   zum dunklen Teilbaum (`data-glas-scheme="dark"`, Variablen aus `applyAppearance`, `<style id="glas-dark-scope">`);
   die Werte der Paket-Hooks (`--nvr-ctl-*`, `--nvr-float-*`, …), der Datumsdialog und der Look der Paket-Teile stehen
@@ -234,7 +234,7 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   Morph `g-cam` ins Standbild, Zurück der Kameraseite; alles andere navigiert wie Klassisch), Hover nur mit Zeiger
   (Glas-Hover unter `@media (hover: hover)`, Ruhe-Regeln unter `(hover: none)`, Wächter `styleRules` in
   `test/glasSelectors.test.ts`), Kontrast am Bildschirm (Regeln GLAS-DESIGN §2.5; Fenster über der Kameraseite dunkel,
-  `IMMERSIVE_FLOATING` in `glasAppearance.ts`). Sentinel-Übersicht in Glas: ruhiger Kopf (seit Paket 0.21.0 `Hero appearance="glass"`, Kacheln und Ereignisse
+  `IMMERSIVE_FLOATING` in `glasAppearance.ts`). Sentinel-Übersicht in Glas: ruhiger Kopf (seit Paket 0.21.0 `Hero` als Tafel, Kacheln und Ereignisse
   `GlassNvr`/`GlassSections` aus `@sentinel-nvr/web`, CSS `@sentinel-nvr/web/ui/glas.css`, Gleichstand der Tafel
   `test/glasParity.test.ts`),
   Aktionen hinter „⋯“ (`components/glas/HeaderMenu.tsx`; Tasten, Fokus und Schließen teilt es mit dem Avatar-Menü über
