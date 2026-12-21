@@ -16,68 +16,68 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.planStillOn",
-    "out": "The schedule is still on. At its next time it switches the battery back to Manual."
+    "key": "energy.battery.planForeign",
+    "out": "This schedule was changed outside HAPulse. Changes here replace it."
   },
   {
     "locale": "en",
-    "key": "energy.section.show.consumption",
-    "out": "Show Consumption"
+    "key": "energy.section.hideMobile.solar",
+    "out": "Hide Solar on mobile"
   },
   {
     "locale": "en",
-    "key": "glas.context.activate",
-    "out": "Activate"
+    "key": "glas.blinds.openAll",
+    "out": "Open all"
   },
   {
     "locale": "en",
-    "key": "globalSettings.confirm.body1",
-    "out": "Your current settings will then apply to every Home Assistant user on every device. This cannot be switched off again."
+    "key": "globalSettings.admin.writeError",
+    "out": "Saving to Home Assistant failed — retried with the next change."
   },
   {
     "locale": "en",
-    "key": "history.empty",
-    "out": "No history recorded for this range."
+    "key": "hints.tapToClose",
+    "out": "Tap to close"
   },
   {
     "locale": "en",
-    "key": "home.devices.emptyTitle",
-    "out": "No active devices"
+    "key": "home.climate.title",
+    "out": "Climate"
   },
   {
     "locale": "en",
-    "key": "home.security.allLocked",
+    "key": "home.section.showMobile.security",
+    "out": "Show Security on mobile"
+  },
+  {
+    "locale": "en",
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Show Players on mobile"
+  },
+  {
+    "locale": "en",
+    "key": "nvr.hero.title",
+    "out": "Sentinel NVR"
+  },
+  {
+    "locale": "en",
+    "key": "onboarding.demoButton",
+    "out": "Explore the demo home"
+  },
+  {
+    "locale": "en",
+    "key": "pool.times.addSecond",
+    "out": "Second run of the day"
+  },
+  {
+    "locale": "en",
+    "key": "security.hero.allLocked",
     "out": "All locked"
   },
   {
     "locale": "en",
-    "key": "music.zones.empty",
-    "out": "No rooms with media players found."
-  },
-  {
-    "locale": "en",
-    "key": "nvr.home.viewAll",
-    "out": "View all"
-  },
-  {
-    "locale": "en",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finishing sign-in…"
-  },
-  {
-    "locale": "en",
-    "key": "pool.times.empty",
-    "out": "Off all day"
-  },
-  {
-    "locale": "en",
-    "key": "security.hero.notConfigured",
-    "out": "Not configured"
-  },
-  {
-    "locale": "en",
-    "key": "settings.backup.importBtn",
-    "out": "Import settings"
+    "key": "settings.backup.error.notObject",
+    "out": "File is not a valid JSON object."
   },
   {
     "locale": "en",
@@ -1310,68 +1310,68 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.planStillOn",
-    "out": "Der Zeitplan ist noch eingeschaltet. Zur nächsten Zeit schaltet er die Batterie wieder auf Manuell."
+    "key": "energy.battery.planForeign",
+    "out": "Dieser Zeitplan wurde außerhalb von HAPulse geändert. Änderungen hier ersetzen ihn."
   },
   {
     "locale": "de",
-    "key": "energy.section.show.consumption",
-    "out": "Verbrauch einblenden"
+    "key": "energy.section.hideMobile.solar",
+    "out": "Solar auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "glas.context.activate",
-    "out": "Aktivieren"
+    "key": "glas.blinds.openAll",
+    "out": "Alle öffnen"
   },
   {
     "locale": "de",
-    "key": "globalSettings.confirm.body1",
-    "out": "Deine aktuellen Einstellungen gelten dann für alle Home-Assistant-Benutzer auf allen Geräten. Das lässt sich nicht wieder abschalten."
+    "key": "globalSettings.admin.writeError",
+    "out": "Speichern in Home Assistant fehlgeschlagen – wird bei der nächsten Änderung erneut versucht."
   },
   {
     "locale": "de",
-    "key": "history.empty",
-    "out": "Für diesen Zeitraum ist kein Verlauf aufgezeichnet."
+    "key": "hints.tapToClose",
+    "out": "Tippen zum Schließen"
   },
   {
     "locale": "de",
-    "key": "home.devices.emptyTitle",
-    "out": "Keine aktiven Geräte"
+    "key": "home.climate.title",
+    "out": "Klima"
   },
   {
     "locale": "de",
-    "key": "home.security.allLocked",
+    "key": "home.section.showMobile.security",
+    "out": "Sicherheit auf Mobilgeräten einblenden"
+  },
+  {
+    "locale": "de",
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Player auf Mobilgeräten einblenden"
+  },
+  {
+    "locale": "de",
+    "key": "nvr.hero.title",
+    "out": "Sentinel NVR"
+  },
+  {
+    "locale": "de",
+    "key": "onboarding.demoButton",
+    "out": "Das Demo-Zuhause erkunden"
+  },
+  {
+    "locale": "de",
+    "key": "pool.times.addSecond",
+    "out": "Zweite Laufzeit am Tag"
+  },
+  {
+    "locale": "de",
+    "key": "security.hero.allLocked",
     "out": "Alle verriegelt"
   },
   {
     "locale": "de",
-    "key": "music.zones.empty",
-    "out": "Keine Räume mit Medienplayern gefunden."
-  },
-  {
-    "locale": "de",
-    "key": "nvr.home.viewAll",
-    "out": "Alle anzeigen"
-  },
-  {
-    "locale": "de",
-    "key": "onboarding.finishingSignIn",
-    "out": "Anmeldung wird abgeschlossen…"
-  },
-  {
-    "locale": "de",
-    "key": "pool.times.empty",
-    "out": "Den ganzen Tag aus"
-  },
-  {
-    "locale": "de",
-    "key": "security.hero.notConfigured",
-    "out": "Nicht konfiguriert"
-  },
-  {
-    "locale": "de",
-    "key": "settings.backup.importBtn",
-    "out": "Einstellungen importieren"
+    "key": "settings.backup.error.notObject",
+    "out": "Datei ist kein gültiges JSON-Objekt."
   },
   {
     "locale": "de",
@@ -2604,68 +2604,68 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.planStillOn",
-    "out": "La programación sigue activa. En el próximo horario volverá a poner la batería en Manual."
+    "key": "energy.battery.planForeign",
+    "out": "Esta programación se cambió fuera de HAPulse. Los cambios aquí la reemplazan."
   },
   {
     "locale": "es",
-    "key": "energy.section.show.consumption",
-    "out": "Mostrar Consumo"
+    "key": "energy.section.hideMobile.solar",
+    "out": "Ocultar Solar en móvil"
   },
   {
     "locale": "es",
-    "key": "glas.context.activate",
-    "out": "Activar"
+    "key": "glas.blinds.openAll",
+    "out": "Abrir todo"
   },
   {
     "locale": "es",
-    "key": "globalSettings.confirm.body1",
-    "out": "Tus ajustes actuales se aplicarán a todos los usuarios de Home Assistant en todos los dispositivos. No se puede desactivar después."
+    "key": "globalSettings.admin.writeError",
+    "out": "No se pudo guardar en Home Assistant; se reintentará con el próximo cambio."
   },
   {
     "locale": "es",
-    "key": "history.empty",
-    "out": "No hay historial registrado para este período."
+    "key": "hints.tapToClose",
+    "out": "Toca para cerrar"
   },
   {
     "locale": "es",
-    "key": "home.devices.emptyTitle",
-    "out": "Sin dispositivos activos"
+    "key": "home.climate.title",
+    "out": "Clima"
   },
   {
     "locale": "es",
-    "key": "home.security.allLocked",
+    "key": "home.section.showMobile.security",
+    "out": "Mostrar Seguridad en móvil"
+  },
+  {
+    "locale": "es",
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Mostrar Reproductores en móvil"
+  },
+  {
+    "locale": "es",
+    "key": "nvr.hero.title",
+    "out": "Sentinel NVR"
+  },
+  {
+    "locale": "es",
+    "key": "onboarding.demoButton",
+    "out": "Explorar el hogar de demostración"
+  },
+  {
+    "locale": "es",
+    "key": "pool.times.addSecond",
+    "out": "Segunda marcha del día"
+  },
+  {
+    "locale": "es",
+    "key": "security.hero.allLocked",
     "out": "Todas bloqueadas"
   },
   {
     "locale": "es",
-    "key": "music.zones.empty",
-    "out": "No se encontraron estancias con reproductores multimedia."
-  },
-  {
-    "locale": "es",
-    "key": "nvr.home.viewAll",
-    "out": "Ver todo"
-  },
-  {
-    "locale": "es",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finalizando inicio de sesión…"
-  },
-  {
-    "locale": "es",
-    "key": "pool.times.empty",
-    "out": "Apagada todo el día"
-  },
-  {
-    "locale": "es",
-    "key": "security.hero.notConfigured",
-    "out": "Sin configurar"
-  },
-  {
-    "locale": "es",
-    "key": "settings.backup.importBtn",
-    "out": "Importar ajustes"
+    "key": "settings.backup.error.notObject",
+    "out": "El archivo no es un objeto JSON válido."
   },
   {
     "locale": "es",
@@ -3898,68 +3898,68 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.planStillOn",
-    "out": "Le planning est encore actif. Au prochain horaire, il repasse la batterie en Manuel."
+    "key": "energy.battery.planForeign",
+    "out": "Ce planning a été modifié en dehors de HAPulse. Les modifications faites ici le remplacent."
   },
   {
     "locale": "fr",
-    "key": "energy.section.show.consumption",
-    "out": "Afficher Consommation"
+    "key": "energy.section.hideMobile.solar",
+    "out": "Masquer Solaire sur mobile"
   },
   {
     "locale": "fr",
-    "key": "glas.context.activate",
-    "out": "Activer"
+    "key": "glas.blinds.openAll",
+    "out": "Tout ouvrir"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.confirm.body1",
-    "out": "Vos réglages actuels s'appliqueront alors à tous les utilisateurs de Home Assistant sur tous les appareils. Impossible de désactiver ensuite."
+    "key": "globalSettings.admin.writeError",
+    "out": "L'enregistrement dans Home Assistant a échoué — nouvel essai à la prochaine modification."
   },
   {
     "locale": "fr",
-    "key": "history.empty",
-    "out": "Aucun historique enregistré pour cette période."
+    "key": "hints.tapToClose",
+    "out": "Touchez pour fermer"
   },
   {
     "locale": "fr",
-    "key": "home.devices.emptyTitle",
-    "out": "Aucun appareil actif"
+    "key": "home.climate.title",
+    "out": "Climatisation"
   },
   {
     "locale": "fr",
-    "key": "home.security.allLocked",
+    "key": "home.section.showMobile.security",
+    "out": "Afficher Sécurité sur mobile"
+  },
+  {
+    "locale": "fr",
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Afficher Lecteurs sur mobile"
+  },
+  {
+    "locale": "fr",
+    "key": "nvr.hero.title",
+    "out": "Sentinel NVR"
+  },
+  {
+    "locale": "fr",
+    "key": "onboarding.demoButton",
+    "out": "Découvrir la maison de démo"
+  },
+  {
+    "locale": "fr",
+    "key": "pool.times.addSecond",
+    "out": "Deuxième plage de la journée"
+  },
+  {
+    "locale": "fr",
+    "key": "security.hero.allLocked",
     "out": "Tout verrouillé"
   },
   {
     "locale": "fr",
-    "key": "music.zones.empty",
-    "out": "Aucune pièce équipée d’un lecteur multimédia."
-  },
-  {
-    "locale": "fr",
-    "key": "nvr.home.viewAll",
-    "out": "Tout voir"
-  },
-  {
-    "locale": "fr",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finalisation de la connexion…"
-  },
-  {
-    "locale": "fr",
-    "key": "pool.times.empty",
-    "out": "Arrêt toute la journée"
-  },
-  {
-    "locale": "fr",
-    "key": "security.hero.notConfigured",
-    "out": "Non configuré"
-  },
-  {
-    "locale": "fr",
-    "key": "settings.backup.importBtn",
-    "out": "Importer des réglages"
+    "key": "settings.backup.error.notObject",
+    "out": "Le fichier n’est pas un objet JSON valide."
   },
   {
     "locale": "fr",
@@ -5192,68 +5192,68 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.planStillOn",
-    "out": "Il programma è ancora attivo. Al prossimo orario riporterà la batteria su Manuale."
+    "key": "energy.battery.planForeign",
+    "out": "Questo programma è stato modificato fuori da HAPulse. Le modifiche fatte qui lo sostituiscono."
   },
   {
     "locale": "it",
-    "key": "energy.section.show.consumption",
-    "out": "Mostra Consumo"
+    "key": "energy.section.hideMobile.solar",
+    "out": "Nascondi Solare su mobile"
   },
   {
     "locale": "it",
-    "key": "glas.context.activate",
-    "out": "Attiva"
+    "key": "glas.blinds.openAll",
+    "out": "Apri tutto"
   },
   {
     "locale": "it",
-    "key": "globalSettings.confirm.body1",
-    "out": "Le tue impostazioni attuali varranno per tutti gli utenti di Home Assistant su tutti i dispositivi. Non si può più disattivare."
+    "key": "globalSettings.admin.writeError",
+    "out": "Salvataggio in Home Assistant non riuscito: nuovo tentativo alla prossima modifica."
   },
   {
     "locale": "it",
-    "key": "history.empty",
-    "out": "Nessuna cronologia registrata per questo intervallo."
+    "key": "hints.tapToClose",
+    "out": "Tocca per chiudere"
   },
   {
     "locale": "it",
-    "key": "home.devices.emptyTitle",
-    "out": "Nessun dispositivo attivo"
+    "key": "home.climate.title",
+    "out": "Clima"
   },
   {
     "locale": "it",
-    "key": "home.security.allLocked",
+    "key": "home.section.showMobile.security",
+    "out": "Mostra Sicurezza su mobile"
+  },
+  {
+    "locale": "it",
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Mostra Lettori su mobile"
+  },
+  {
+    "locale": "it",
+    "key": "nvr.hero.title",
+    "out": "Sentinel NVR"
+  },
+  {
+    "locale": "it",
+    "key": "onboarding.demoButton",
+    "out": "Esplora la casa dimostrativa"
+  },
+  {
+    "locale": "it",
+    "key": "pool.times.addSecond",
+    "out": "Seconda fascia del giorno"
+  },
+  {
+    "locale": "it",
+    "key": "security.hero.allLocked",
     "out": "Tutte bloccate"
   },
   {
     "locale": "it",
-    "key": "music.zones.empty",
-    "out": "Nessuna stanza con lettori multimediali trovata."
-  },
-  {
-    "locale": "it",
-    "key": "nvr.home.viewAll",
-    "out": "Vedi tutto"
-  },
-  {
-    "locale": "it",
-    "key": "onboarding.finishingSignIn",
-    "out": "Completamento accesso…"
-  },
-  {
-    "locale": "it",
-    "key": "pool.times.empty",
-    "out": "Spenta tutto il giorno"
-  },
-  {
-    "locale": "it",
-    "key": "security.hero.notConfigured",
-    "out": "Non configurato"
-  },
-  {
-    "locale": "it",
-    "key": "settings.backup.importBtn",
-    "out": "Importa impostazioni"
+    "key": "settings.backup.error.notObject",
+    "out": "Il file non è un oggetto JSON valido."
   },
   {
     "locale": "it",
@@ -6486,68 +6486,68 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.planStillOn",
-    "out": "O agendamento ainda está ligado. No próximo horário volta a pôr a bateria em Manual."
+    "key": "energy.battery.planForeign",
+    "out": "Este agendamento foi alterado fora do HAPulse. As alterações feitas aqui substituem-no."
   },
   {
     "locale": "pt",
-    "key": "energy.section.show.consumption",
-    "out": "Mostrar Consumo"
+    "key": "energy.section.hideMobile.solar",
+    "out": "Ocultar Solar em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "glas.context.activate",
-    "out": "Ativar"
+    "key": "glas.blinds.openAll",
+    "out": "Abrir tudo"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.confirm.body1",
-    "out": "As suas definições atuais passam a valer para todos os utilizadores do Home Assistant em todos os dispositivos. Não pode ser desativado depois."
+    "key": "globalSettings.admin.writeError",
+    "out": "Falha ao guardar no Home Assistant — nova tentativa na próxima alteração."
   },
   {
     "locale": "pt",
-    "key": "history.empty",
-    "out": "Sem histórico registado para este período."
+    "key": "hints.tapToClose",
+    "out": "Toque para fechar"
   },
   {
     "locale": "pt",
-    "key": "home.devices.emptyTitle",
-    "out": "Sem dispositivos ativos"
+    "key": "home.climate.title",
+    "out": "Clima"
   },
   {
     "locale": "pt",
-    "key": "home.security.allLocked",
+    "key": "home.section.showMobile.security",
+    "out": "Mostrar Segurança em dispositivos móveis"
+  },
+  {
+    "locale": "pt",
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Mostrar Leitores em dispositivos móveis"
+  },
+  {
+    "locale": "pt",
+    "key": "nvr.hero.title",
+    "out": "Sentinel NVR"
+  },
+  {
+    "locale": "pt",
+    "key": "onboarding.demoButton",
+    "out": "Explorar a casa de demonstração"
+  },
+  {
+    "locale": "pt",
+    "key": "pool.times.addSecond",
+    "out": "Segundo período do dia"
+  },
+  {
+    "locale": "pt",
+    "key": "security.hero.allLocked",
     "out": "Todas trancadas"
   },
   {
     "locale": "pt",
-    "key": "music.zones.empty",
-    "out": "Não foram encontradas divisões com leitores multimédia."
-  },
-  {
-    "locale": "pt",
-    "key": "nvr.home.viewAll",
-    "out": "Ver tudo"
-  },
-  {
-    "locale": "pt",
-    "key": "onboarding.finishingSignIn",
-    "out": "A concluir o início de sessão…"
-  },
-  {
-    "locale": "pt",
-    "key": "pool.times.empty",
-    "out": "Desligada todo o dia"
-  },
-  {
-    "locale": "pt",
-    "key": "security.hero.notConfigured",
-    "out": "Não configurado"
-  },
-  {
-    "locale": "pt",
-    "key": "settings.backup.importBtn",
-    "out": "Importar definições"
+    "key": "settings.backup.error.notObject",
+    "out": "O ficheiro não é um objeto JSON válido."
   },
   {
     "locale": "pt",
@@ -7780,68 +7780,68 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.planStillOn",
-    "out": "Schemat är fortfarande på. Vid nästa tid ställer det batteriet på Manuellt igen."
+    "key": "energy.battery.planForeign",
+    "out": "Det här schemat ändrades utanför HAPulse. Ändringar här ersätter det."
   },
   {
     "locale": "sv",
-    "key": "energy.section.show.consumption",
-    "out": "Visa Förbrukning"
+    "key": "energy.section.hideMobile.solar",
+    "out": "Dölj Sol på mobil"
   },
   {
     "locale": "sv",
-    "key": "glas.context.activate",
-    "out": "Aktivera"
+    "key": "glas.blinds.openAll",
+    "out": "Öppna alla"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.confirm.body1",
-    "out": "Dina nuvarande inställningar gäller då för alla Home Assistant-användare på alla enheter. Det går inte att stänga av igen."
+    "key": "globalSettings.admin.writeError",
+    "out": "Det gick inte att spara i Home Assistant – försöker igen vid nästa ändring."
   },
   {
     "locale": "sv",
-    "key": "history.empty",
-    "out": "Ingen historik registrerad för det här intervallet."
+    "key": "hints.tapToClose",
+    "out": "Tryck för att stänga"
   },
   {
     "locale": "sv",
-    "key": "home.devices.emptyTitle",
-    "out": "Inga aktiva enheter"
+    "key": "home.climate.title",
+    "out": "Klimat"
   },
   {
     "locale": "sv",
-    "key": "home.security.allLocked",
+    "key": "home.section.showMobile.security",
+    "out": "Visa Säkerhet på mobil"
+  },
+  {
+    "locale": "sv",
+    "key": "music.section.showMobile.otherPlayers",
+    "out": "Visa Spelare på mobil"
+  },
+  {
+    "locale": "sv",
+    "key": "nvr.hero.title",
+    "out": "Sentinel NVR"
+  },
+  {
+    "locale": "sv",
+    "key": "onboarding.demoButton",
+    "out": "Utforska demohemmet"
+  },
+  {
+    "locale": "sv",
+    "key": "pool.times.addSecond",
+    "out": "Andra körtiden på dagen"
+  },
+  {
+    "locale": "sv",
+    "key": "security.hero.allLocked",
     "out": "Allt låst"
   },
   {
     "locale": "sv",
-    "key": "music.zones.empty",
-    "out": "Inga rum med mediespelare hittades."
-  },
-  {
-    "locale": "sv",
-    "key": "nvr.home.viewAll",
-    "out": "Visa alla"
-  },
-  {
-    "locale": "sv",
-    "key": "onboarding.finishingSignIn",
-    "out": "Slutför inloggning…"
-  },
-  {
-    "locale": "sv",
-    "key": "pool.times.empty",
-    "out": "Av hela dagen"
-  },
-  {
-    "locale": "sv",
-    "key": "security.hero.notConfigured",
-    "out": "Ej konfigurerad"
-  },
-  {
-    "locale": "sv",
-    "key": "settings.backup.importBtn",
-    "out": "Importera inställningar"
+    "key": "settings.backup.error.notObject",
+    "out": "Filen är inte ett giltigt JSON-objekt."
   },
   {
     "locale": "sv",
