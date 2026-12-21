@@ -361,11 +361,22 @@ private struct EnergyBatteryLine: View {
     let prefs: EnergyPrefs
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    @State private var open = false
 
     var body: some View {
         if let now = EnergyBattery.now(prefs, session.entities.entities, session.registries) {
-            let l = model.localizer
-            HStack(spacing: 10) {
+            Button { open = true } label: { line(now) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("hp.energy.battery")
+                .accessibilityHint(model.localizer.t("energy.battery.details"))
+                // the battery's window (the web opens it from the energy page, which the app does not have yet)
+                .sheet(isPresented: $open) { BatteryWindow(prefs: prefs) { open = false } }
+        }
+    }
+
+    private func line(_ now: EnergyBattery.Now) -> some View {
+        let l = model.localizer
+        return HStack(spacing: 10) {
                 ZStack {
                     Circle().stroke(.glas(.fill), lineWidth: 3)
                     Circle().trim(from: 0, to: max(0, min(100, now.soc ?? 0)) / 100)
@@ -388,12 +399,13 @@ private struct EnergyBatteryLine: View {
                 } else {
                     Text(l.t("energy.battery.unavailable")).foregroundStyle(.glas(.label2))
                 }
-            }
-            .hpText(.subhead)
-            .frame(minHeight: 48)
-            .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("hp.energy.battery")
+                HPIcon("lucide.chevron-right", size: 14, strokeWidth: 2.25).foregroundStyle(.glas(.label3))
+                    .accessibilityHidden(true)
         }
+        .hpText(.subhead)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
+        .accessibilityElement(children: .combine)
     }
 }

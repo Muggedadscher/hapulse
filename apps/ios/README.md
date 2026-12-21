@@ -103,6 +103,12 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Stunde, wenn Home Assistant die Stunde geschrieben hat) und hält jeden Zeitraum; beim Wechsel bleibt der alte gedimmt
     stehen, bis der neue da ist. Nicht an den Minuten-Takt der Seite hängen. Ohne Energie-Einrichtung keine Karte.
     `DemoEnergy` erfindet die Statistik wie das Demo des Webs (gleiche Zahlen, geprüft).
+  - Batterie-Fenster (`Overview/BatteryWindow.swift`, aus der Batteriezeile der Energie-Karte): nur lesend. Regeln in
+    `EnergyBattery.detail` (Leistung, Kapazität, „voll um“/„reicht bis“ auf die Viertelstunde, Grenzen, Modus) und
+    `Home/BatteryHistory.swift` (Phasen, Reihe aller Batterien je Minute, Demo-Tage, Texte in `BatteryText`), geprüft
+    gegen `Fixtures/battery.json` (drei Zeitzonen, drei Sprachen). `BatteryHistoryStore` lädt 8 Tage (ein Tag mehr als
+    gezeigt, für den echten Anfang der ältesten Phase) und alle 5 Minuten neu. Uhrzeiten baut `BatteryText.time` selbst,
+    weil Foundation sie unter Linux anders schreibt; vor AM/PM steht wie in Node ein normales Leerzeichen.
   - Kacheln: ein Raster (`HPTileGrid`), eine Höhe, nur Name und Zustand. Unter der Raum-Überschrift ohne Raumnamen
     (`shortName`), in den Favoriten mit (`fullName`). Aus = Fläche `card`, Schrift `label`, nur der Kreis grau.
   - Farbe nach Geräteart: Licht gelb, Schalter und Sauger grün, Ventilator türkis, Medien blau, Klima orange. Das Web

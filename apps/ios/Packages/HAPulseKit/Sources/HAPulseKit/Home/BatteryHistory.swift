@@ -240,7 +240,7 @@ public struct BatteryText: Sendable {
     }
 
     /// Local midnight `days` after the day of `ms`.
-    func midnight(_ ms: Int64, days: Int = 0) -> Int64 { BatteryHistory.localHour(ms, 24 * days, calendar) }
+    public func midnight(_ ms: Int64, days: Int = 0) -> Int64 { BatteryHistory.localHour(ms, 24 * days, calendar) }
 
     /// "Full at about" only while that is still today (`fullAtToday`).
     public func fullAt(_ at: Int64?, now: Int64) -> String? {
@@ -273,7 +273,7 @@ public struct BatteryText: Sendable {
         l.t("energy.battery.stored", ["stored": .text(kwh(soc / 100 * capacity)), "capacity": .text(kwh(capacity))])
     }
 
-    func kwh(_ v: Double) -> String { l.number(v, maxDecimals: 1) }
+    public func kwh(_ v: Double) -> String { l.number(v, maxDecimals: 1) }
 
     private func pct(_ v: Double) -> String { l.number(v, maxDecimals: 0) + " %" }
 
