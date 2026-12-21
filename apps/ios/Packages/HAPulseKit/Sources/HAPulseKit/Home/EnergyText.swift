@@ -32,10 +32,20 @@ public struct EnergyText: Sendable {
 
     /// A bar's time: "9–10 Uhr", "Di., 16. Dez.", "Heute"; a running one says so.
     public func when(_ bar: Energy.Bar, _ period: EnergyPeriod) -> String {
-        let text = period == .day
-            ? (bar.start..<bar.end).formatted(Date.IntervalFormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).hour())
+        let text = period == .day ? hours(bar.start, bar.end)
             : bar.current ? l.t("glas.energy.today") : bar.start.formatted(style.weekday(.abbreviated).day().month(.abbreviated))
         return bar.current ? l.t("glas.energy.running", ["when": .text(text)]) : text
+    }
+
+    private var twelveHours: Bool { locale.hourCycle == .oneToTwelve || locale.hourCycle == .zeroToEleven }
+
+    /// "09–10 Uhr", "9–10 AM", "11 AM – 12 PM" (iOS's interval style leaves the "Uhr" out).
+    func hours(_ start: Date, _ end: Date) -> String {
+        let to = end.formatted(style.hour())
+        if twelveHours, (calendar.component(.hour, from: start) < 12) != (calendar.component(.hour, from: end) < 12) {
+            return start.formatted(style.hour()) + " – " + to
+        }
+        return start.formatted(style.hour(.defaultDigits(amPM: .omitted))) + "–" + to
     }
 
     /// What a bar says to VoiceOver.
@@ -59,9 +69,8 @@ public struct EnergyText: Sendable {
         switch period {
         case .day:
             let hours = [0, 6, 12, 18].compactMap { h in bars.firstIndex { calendar.component(.hour, from: $0.start) == h }.map { (h, $0) } }
-            let twelve = locale.hourCycle == .oneToTwelve || locale.hourCycle == .zeroToEleven
             return hours.enumerated().map { k, m in
-                let whole = twelve || k == hours.count - 1
+                let whole = twelveHours || k == hours.count - 1
                 return Mark(index: m.1, text: whole ? bars[m.1].start.formatted(style.hour()) : String(m.0))
             }
         case .week:
