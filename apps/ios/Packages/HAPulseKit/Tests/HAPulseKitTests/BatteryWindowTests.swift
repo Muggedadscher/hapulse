@@ -30,6 +30,8 @@ import Testing
             let registries = Registries(areas: .array([]), devices: .array([]), entities: c["registry"] ?? .array([]))
             let d = try #require(EnergyBattery.detail(prefs, entities, registries, now: date), "case \(i)")
             #expect(d.now.soc == c["soc"]?.number, "case \(i)")
+            // the window says what the card's line says
+            #expect(d.now == EnergyBattery.now(prefs, entities, registries), "case \(i)")
             #expect(d.power == c["power"]?.number, "case \(i)")
             #expect(d.capacity == c["capacity"]?.number, "case \(i)")
             #expect(d.chargeLimit == c["details"]?["chargeLimit"]?.number, "case \(i)")
