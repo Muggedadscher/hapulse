@@ -45,7 +45,25 @@ public struct EnergyText: Sendable {
         if twelveHours, (calendar.component(.hour, from: start) < 12) != (calendar.component(.hour, from: end) < 12) {
             return start.formatted(style.hour()) + " – " + to
         }
-        return start.formatted(style.hour(.defaultDigits(amPM: .omitted))) + "–" + to
+        return bareHour(start) + "–" + to
+    }
+
+    /// The hour alone, padded as the language's clock pattern says ("09" in German, "9" in English). Built by hand:
+    /// `.hour(.defaultDigits(amPM: .omitted))` keeps the "Uhr" and pads English on Linux.
+    func bareHour(_ date: Date) -> String {
+        let pattern = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: locale) ?? "H"
+        let unquoted = pattern.split(separator: "'", omittingEmptySubsequences: false).enumerated().filter { $0.offset % 2 == 0 }.map(\.element).joined()
+        let symbol = unquoted.first { "HhKk".contains($0) } ?? "H"
+        let width = unquoted.filter { $0 == symbol }.count
+        let h = calendar.component(.hour, from: date)
+        let value = switch symbol {
+        case "h": h % 12 == 0 ? 12 : h % 12
+        case "K": h % 12
+        case "k": h == 0 ? 24 : h
+        default: h
+        }
+        let digits = String(value)
+        return String(repeating: "0", count: max(0, width - digits.count)) + digits
     }
 
     /// What a bar says to VoiceOver.
