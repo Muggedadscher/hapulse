@@ -201,6 +201,8 @@ struct DoorbellRingView: View {
             if seen, !ring.test { doorbell.state.markSeen(ring.lastAt) }
             doorbell.state.close()
         }
+        // a container: the identifier would otherwise land on every child
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.doorbell.ring")
     }
 
@@ -295,6 +297,8 @@ struct DoorbellHistoryView: View {
                 }
             }
         }
+        // a container: the identifier would otherwise land on every child
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.doorbell.history")
     }
 

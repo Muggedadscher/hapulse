@@ -26,7 +26,7 @@ public struct DemoHome: Sendable {
         let at = JSONValue.string(ISO8601.string(now))
         home.entities[Self.doorbellEntity] = .object([
             "entity_id": .string(Self.doorbellEntity), "state": "off",
-            "attributes": .object(["friendly_name": .string(name + " Besucher"), "device_class": "occupancy"]),
+            "attributes": .object(["friendly_name": .string(name + " Besucher")]),
             "last_changed": at, "last_updated": at,
         ])
         var r = registries.object ?? [:]

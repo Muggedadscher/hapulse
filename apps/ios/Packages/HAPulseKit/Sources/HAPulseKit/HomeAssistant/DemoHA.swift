@@ -135,7 +135,14 @@ public actor DemoHA: HATransport {
             await send(["id": id, "type": "event", "event": .object(["type": "current", "notifications": .object(notifications)])])
         case "frontend/get_translations":
             // Home Assistant's own words for the states, under its own keys
-            let words = DemoHome.Words.load(m["language"]?.string ?? "en").states
+            var words = DemoHome.Words.load(m["language"]?.string ?? "en").states
+            // the demo doorbell's press sensor has no device class: Home Assistant's general "An"/"Aus", which the
+            // web's demo words do not carry (its demo has no such sensor)
+            if states[DemoHome.doorbellEntity] != nil {
+                let l = Localizer(locale: AppLocale(rawValue: m["language"]?.string ?? "en") ?? .en)
+                words["component.binary_sensor.entity_component._.state.on"] = l.t("cards.sensor.on")
+                words["component.binary_sensor.entity_component._.state.off"] = l.t("cards.sensor.off")
+            }
             await ok(.object(["resources": .object(words.mapValues(JSONValue.string))]))
         case "config/area_registry/list":
             await ok(registries["areas"] ?? .array([]))
