@@ -630,18 +630,23 @@ describe('iOS export', () => {
         thermostats: [`climate.t${k}`, `climate.u${k}`].filter(() => r(3) > 0),
       }));
       const opts = { now, hidden, doorOpenMinutes: pick([undefined, 0, 5, 10]), waste, camerasNotRecording: pick([0, 0, 1, 3]), heatingMissing };
+      // missed doorbell rings without drawing from r, so the other homes stay as they were
+      const doorbellMissed = i % 4 === 0 ? { rings: i % 8 === 0 ? [] : [now - 60_000 * i, now - 3_600_000, now - 60_000 * (i + 1)].slice(0, 1 + (i % 3)),
+        entityIds: ['event.klingel_b', 'binary_sensor.klingel_a'].slice(0, 1 + (i % 2)) } : undefined;
+      if (doorbellMissed) Object.assign(opts, { doorbellMissed });
       const chips = core.chipCounts(map, { poolPump: 'switch.pool_pump', poolRequired: ['switch.pool_pump', 'sensor.pool_temp'] });
       const result = core.collectHints(list, opts as never);
       homes.push({
         entities: list, hidden, doorOpenMinutes: opts.doorOpenMinutes ?? null, waste, camerasNotRecording: opts.camerasNotRecording, heatingMissing,
+        doorbellMissed: doorbellMissed ?? null,
         chips: {
           // the app has no insertion order of the entity map: people sorted by entity id
           peopleHome: chips.peopleHome.map((e: { entity_id: string }) => e.entity_id).sort(),
           lightsOn: chips.lightsOn, openDoorWindow: chips.openDoorWindow, alarm: chips.alarm?.entity_id ?? null,
           mediaPlaying: chips.mediaPlaying, pool: chips.pool, garages: chips.garages, locks: chips.locks,
         },
-        hints: result.hints.map((h: { id: string; kind: string; severity: string; count: number; entityIds: string[]; room?: unknown }) =>
-          ({ id: h.id, kind: h.kind, severity: h.severity, count: h.count, entityIds: h.entityIds, room: h.room ?? null })),
+        hints: result.hints.map((h: { id: string; kind: string; severity: string; count: number; entityIds: string[]; room?: unknown; lastAt?: number }) =>
+          ({ id: h.id, kind: h.kind, severity: h.severity, count: h.count, entityIds: h.entityIds, room: h.room ?? null, lastAt: h.lastAt ?? null })),
         recheckAt: result.recheckAt === null ? null : iso(result.recheckAt),
       });
     }
@@ -1138,6 +1143,92 @@ describe('iOS export', () => {
     else process.env.TZ = before;
     // one case per line: the statistics would make a pretty-printed file of many thousand lines
     writeText(join(FIX, 'energy.json'), `{"cases": [\n${cases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"battery": [\n${battery.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"demo": ${JSON.stringify(demo)}}\n`);
+  });
+
+  it('golden: doorbell', () => {
+    // core doorbell.ts over random homes: which entity is a doorbell, its quick replies and camera; rings live and
+    // from the history; missed rings; the lock's service
+    let seed = 31;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    const now = Date.parse(FIXED_NOW);
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}, lc = now) =>
+      ({ entity_id, state, attributes, last_changed: iso(lc), last_updated: iso(lc), context: { id: 'c' } });
+    const names = ['Klingel JaJo', 'Haustür Besucher', 'Front Doorbell', 'Garten', 'Sonnette entrée', 'Visitor', 'Bewegung', 'Türklingel', 'Klingeltaster', 'Kamera Hof'];
+    const homes: unknown[] = [];
+    for (let k = 0; k < 120; k++) {
+      const entities: Record<string, unknown>[] = [];
+      const regs: Record<string, unknown>[] = [];
+      const devices: Record<string, unknown>[] = [];
+      const areas = [{ area_id: 'flur', name: 'Flur' }, { area_id: 'garten', name: 'Garten' }];
+      const n = 1 + r(5);
+      for (let d = 0; d < n; d++) {
+        const dev = r(5) ? `dev${d}` : null;
+        const devName = pick(names);
+        if (dev) devices.push({ id: dev, name: devName, name_by_user: r(4) ? null : pick(['', 'Eingang', ' Tür vorne ']), area_id: r(2) ? pick(['flur', 'garten', 'weg']) : null });
+        const parts = 1 + r(3);
+        for (let p = 0; p < parts; p++) {
+          const domain = pick(['binary_sensor', 'event', 'event', 'sensor', 'button', 'binary_sensor']);
+          const id = `${domain}.${pick(['klingel', 'doorbell', 'besucher', 'motion', 'door', 'ring', 'visitor'])}_${d}_${p}`;
+          const dc = pick([undefined, undefined, 'doorbell', 'motion', 'button', '']);
+          entities.push(ent(id, pick(['off', 'on', 'unknown', '2026-06-15T09:40:30.123456+00:00']), {
+            ...(r(3) ? { friendly_name: r(2) ? `${devName} ${pick(['Besucher', 'Klingel', 'Bewegung', ''])}`.trim() : pick(names) } : {}),
+            ...(dc !== undefined ? { device_class: dc } : {}),
+          }));
+          regs.push({ entity_id: id, device_id: dev, area_id: r(4) ? null : pick(['flur', 'garten']), translation_key: r(3) ? null : pick(['visitor', 'motion', null]),
+            entity_category: r(8) ? null : 'diagnostic', disabled_by: r(10) ? null : 'user' });
+        }
+        if (dev && r(2)) {
+          const sel = `select.${pick(['play_quick_reply', 'klingel_schnellantwort', 'auto_quick_reply_message', 'volume'])}_${d}`;
+          entities.push(ent(sel, 'off', { options: pick([['off', 'Komme gleich', '', 'Bitte warten'], ['Moment'], [], 'x']) }));
+          regs.push({ entity_id: sel, device_id: dev, translation_key: pick([null, 'play_quick_reply_message', 'auto_quick_reply_message']) });
+          if (r(3) === 0) {
+            const sel2 = `select.quick_reply_${d}_b`;
+            entities.push(ent(sel2, 'off', { options: ['A'] }));
+            regs.push({ entity_id: sel2, device_id: dev, translation_key: null });
+          }
+        }
+      }
+      const cameras = [...Array(r(4))].map((_, i) => ({ id: `cam${i}`, name: pick(['Klingel JaJo', 'Hof', 'Haustür', 'Front door', 'Doorbell Cam', 'Garten Nord', 'Türklingel Kamera']) }));
+      const withRegs = r(6) !== 0;
+      const registries = withRegs ? { areas, devices, entities: regs } : null;
+      const found = core.findDoorbells(entities as never, registries as never, cameras);
+      const quick = entities.filter((e) => String(e['entity_id']).startsWith('select.')).map((e) => ({ id: e['entity_id'], options: core.quickReplyOptions(e as never) }));
+      homes.push({ entities, registries, cameras, found, quick });
+    }
+    // live rings: a state before and after
+    const live: unknown[] = [];
+    const states = ['off', 'on', 'unavailable', 'unknown', '', '2026-06-15T09:40:30.123Z', '2026-06-15T09:40:30.123456+00:00', '2026-06-15T09:38:00+00:00',
+      '2026-06-15T09:41:00.000Z', '2026-06-15T09:39:59.999Z', 'garbage', '2026-06-15'];
+    for (let k = 0; k < 300; k++) {
+      const id = `${pick(['binary_sensor', 'event', 'input_button', 'button', 'sensor'])}.door`;
+      const prev = r(8) ? ent(id, pick(states)) : undefined;
+      const next = r(12) ? ent(id, pick(states), {}, now - r(100_000)) : undefined;
+      live.push({ prev: prev ?? null, next: next ?? null, at: core.doorbellRingAt(prev as never, next as never, now) });
+    }
+    // rings from the history, missed ones
+    const history: unknown[] = [];
+    for (let k = 0; k < 120; k++) {
+      const id = `${pick(['binary_sensor', 'event', 'button', 'sensor'])}.door`;
+      const rows: Record<string, unknown>[] = [];
+      let t = now / 1000 - 86400 * 3;
+      for (let i = 0, m = r(25); i < m; i++) {
+        t += pick([1, 5, 15, 19.999, 20, 25, 600, 3600]);
+        const s = id.startsWith('binary_sensor') ? pick(['off', 'on', 'on', 'unavailable']) : pick([iso(t * 1000), iso(t * 1000), 'unknown', iso((t - 5) * 1000)]);
+        rows.push({ ...(r(20) ? { s } : {}), ...(r(4) ? { lu: t } : {}), ...(r(2) ? { lc: t - pick([0, 0.5]) } : {}) });
+      }
+      const rings = core.doorbellRingsFromHistory(id, rows as never);
+      const seenAt = pick([0, now - 86400_000, rings[Math.floor(rings.length / 2)] ?? 0]);
+      history.push({ entityId: id, rows, rings, seenAt, missed: core.missedRings(rings, seenAt) });
+    }
+    const locks = [undefined, {}, { supported_features: 1 }, { supported_features: 0 }, { supported_features: 3 }, { supported_features: '1' },
+      { supported_features: 'x' }, { supported_features: -1 }, { supported_features: 2 }, { supported_features: null }, { supported_features: 4294967297 }]
+      .map((a) => ({ attributes: a ?? null, service: core.doorbellOpenService(a === undefined ? undefined : ({ attributes: a } as never)) }));
+    writeText(join(FIX, 'doorbell.json'), `{"homes": [\n${homes.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"live": ${JSON.stringify(live)},\n"history": ${JSON.stringify(history)},\n"locks": ${JSON.stringify(locks)}}\n`);
   });
 
   it('golden: subscribe_entities', async () => {

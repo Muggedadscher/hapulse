@@ -93,6 +93,8 @@ import Testing
             }
             let r = Hints.collect(list, now: now, hidden: Set(Self.ids(h["hidden"])), doorOpenMinutes: h["doorOpenMinutes"]?.number.map { Int($0) },
                                   waste: waste, camerasNotRecording: Int(h["camerasNotRecording"]?.number ?? 0), heatingMissing: missing,
+                                  doorbellMissed: h["doorbellMissed"].flatMap { $0 == .null ? nil : (
+                                      rings: ($0["rings"]?.array ?? []).compactMap { $0.number.map { Int64($0) } }, entityIds: Self.ids($0["entityIds"])) },
                                   locale: Locale(identifier: "en"))
             let want = h["hints"]?.array ?? []
             #expect(r.hints.map(\.id) == want.compactMap { $0["id"]?.string }, "home \(i)")
@@ -104,6 +106,7 @@ import Testing
                 #expect(got.entityIds == Self.ids(w["entityIds"]), "home \(i) \(got.id)")
                 #expect(got.room?.areaId == w["room"]?["areaId"]?.string)
                 #expect(got.room?.name == w["room"]?["name"]?.string)
+                #expect(got.lastAt == w["lastAt"]?.number.map { Int64($0) }, "home \(i) \(got.id)")
             }
             #expect(r.recheckAt.map { Int64(($0.timeIntervalSince1970 * 1000).rounded()) } == h["recheckAt"]?.string.map { Self.ms(.string($0)) },
                     "home \(i)")

@@ -246,8 +246,10 @@ public final class HomeSession {
     }
 
     /// A session against the built-in demo home, its names in the app's language.
-    public static func demo(_ locale: AppLocale) throws -> HomeSession {
-        let ha = DemoHA(home: try DemoHome.load().localized(locale))
+    /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start.
+    public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil) throws -> HomeSession {
+        let home = try DemoHome.load().localized(locale)
+        let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         return HomeSession(client: client)
     }

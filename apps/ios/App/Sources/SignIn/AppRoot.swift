@@ -57,6 +57,8 @@ struct ShellRoot: View {
 
     var body: some View {
         AppShell()
+            // rings answered on every page: the ring window, the chime, the list of rings
+            .modifier(DoorbellHost())
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)

@@ -9,6 +9,9 @@ public actor DemoHA: HATransport {
 
     private var states: [String: JSONValue]
     private let registries: JSONValue
+    /// The demo doorbell rings this long after the first subscription (`-hp-doorbell ring`); its past rings are made up.
+    private let ringAfter: TimeInterval?
+    private var rang = false
     private let energyPrefs: JSONValue
     private let now: Date
     private var box: Mailbox?
@@ -24,7 +27,8 @@ public actor DemoHA: HATransport {
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
 
-    public init(home: DemoHome) {
+    public init(home: DemoHome, ringAfter: TimeInterval? = nil) {
+        self.ringAfter = ringAfter
         states = home.entities
         registries = home.registries
         energyPrefs = home.energyPrefs
@@ -120,13 +124,27 @@ public actor DemoHA: HATransport {
             followClock()
             await ok()
             await send(["id": id, "type": "event", "event": .object(["a": .object(states.mapValues(compressed))])])
+            if let ringAfter, !rang, states[DemoHome.doorbellEntity] != nil {
+                rang = true
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(ringAfter))
+                    await self?.ring(DemoHome.doorbellEntity)
+                }
+            }
         case "persistent_notification/subscribe":
             notificationSubs.append(Int(id.number ?? 0))
             await ok()
             await send(["id": id, "type": "event", "event": .object(["type": "current", "notifications": .object(notifications)])])
         case "frontend/get_translations":
             // Home Assistant's own words for the states, under its own keys
-            let words = DemoHome.Words.load(m["language"]?.string ?? "en").states
+            var words = DemoHome.Words.load(m["language"]?.string ?? "en").states
+            // the demo doorbell's press sensor has no device class: Home Assistant's general "An"/"Aus", which the
+            // web's demo words do not carry (its demo has no such sensor)
+            if states[DemoHome.doorbellEntity] != nil {
+                let l = Localizer(locale: AppLocale(rawValue: m["language"]?.string ?? "en") ?? .en)
+                words["component.binary_sensor.entity_component._.state.on"] = l.t("cards.sensor.on")
+                words["component.binary_sensor.entity_component._.state.off"] = l.t("cards.sensor.off")
+            }
             await ok(.object(["resources": .object(words.mapValues(JSONValue.string))]))
         case "config/area_registry/list":
             await ok(registries["areas"] ?? .array([]))
@@ -174,6 +192,7 @@ public actor DemoHA: HATransport {
         case "history/history_during_period":
             var out: JSONObject = [:]
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                if id == DemoHome.doorbellEntity { out[id] = doorbellPast(); continue }
                 out[id] = .array(past(id, m).map { .object(["s": .string($0.state), "lu": .number($0.start.timeIntervalSince1970)]) })
             }
             await ok(.object(out))
@@ -207,6 +226,33 @@ public actor DemoHA: HATransport {
             await send(["id": id, "type": "result", "success": false,
                         "error": .object(["code": "unknown_command", "message": "Not available in the demo."])])
         }
+    }
+
+    /// Presses the doorbell: on, and off again 3 s later, as a Reolink reports it.
+    public func ring(_ id: String) async {
+        guard let e = states[id]?.object else { return }
+        let attrs = e["attributes"]?.object ?? [:]
+        for state in ["on", "off"] {
+            let c = change(id, state, attrs)
+            for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object([id: c])])]) }
+            if state == "on" { try? await Task.sleep(for: .seconds(3)) }
+        }
+    }
+
+    /// The doorbell's past: rings 2 h and 26 h before the demo started, then what rang since.
+    private func doorbellPast() -> JSONValue {
+        let start = started.timeIntervalSince1970
+        var rows: [JSONValue] = [.object(["s": "off", "lu": .number(start - 3 * 86_400)])]
+        for ago in [26.0, 2.0] {
+            let t = start - ago * 3600
+            rows.append(.object(["s": "on", "lu": .number(t), "lc": .number(t)]))
+            rows.append(.object(["s": "off", "lu": .number(t + 3), "lc": .number(t + 3)]))
+        }
+        for p in switched[DemoHome.doorbellEntity]?.changes ?? [] {
+            let t = p.start.timeIntervalSince1970
+            rows.append(.object(["s": .string(p.state), "lu": .number(t), "lc": .number(t)]))
+        }
+        return .array(rows)
     }
 
     /// An entity's past for a history request: the web's made-up one, then what was switched in this demo.
