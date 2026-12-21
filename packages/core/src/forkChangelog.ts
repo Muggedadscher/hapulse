@@ -38,6 +38,22 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 92,
+    date: '2026-12-21',
+    title: { de: 'Energiewerte immer in kWh', en: 'Energy values always in kWh' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Zähler, die in Wh messen, erscheinen auf der Energie-Seite und in den Karten nicht mehr tausendfach zu groß, auch die Kosten stimmen dann',
+            en: 'Meters that count in Wh no longer show 1000 times too large on the energy page and cards, and their costs are right too',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 91,
     date: '2026-12-19',
     title: { de: 'Klingel weckt das Wandtablet', en: 'The doorbell wakes the wall tablet' },

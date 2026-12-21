@@ -292,6 +292,14 @@ function entityUnit(entities: HassEntityMap | undefined, statId: string, fallbac
   return typeof unit === 'string' && unit.length > 0 ? unit : fallback;
 }
 
+/** [fork] Units of Home Assistant's energy class: its statistics arrive in kWh (`fetchStatistics` asks for them so). */
+const ENERGY_UNITS = new Set(['mWh', 'Wh', 'kWh', 'MWh', 'GWh', 'TWh', 'J', 'kJ', 'MJ', 'GJ', 'cal', 'kcal', 'Mcal', 'Gcal']);
+
+/** [fork] The unit gas is shown in: kWh for a gas meter that counts energy (converted like electricity), else its own. */
+export function gasDisplayUnit(unit: string): string {
+  return ENERGY_UNITS.has(unit) ? 'kWh' : unit;
+}
+
 function priceFromEntity(entities: HassEntityMap | undefined, entityId: string | null | undefined): number | null {
   if (!entityId) return null;
   const e = entities?.[entityId];
@@ -402,7 +410,7 @@ export function computeEnergyDashboard(
 
   const gasConsumed = sumChangeMany(stats, gasSources.map((s) => s.stat_energy_from));
   const gasUnit = gasSources.length
-    ? (gasSources[0]!.unit_of_measurement ?? entityUnit(entities, gasSources[0]!.stat_energy_from, 'm³'))
+    ? gasDisplayUnit(gasSources[0]!.unit_of_measurement ?? entityUnit(entities, gasSources[0]!.stat_energy_from, 'm³')) // [fork] gasDisplayUnit
     : 'm³';
 
   const water: EnergyWaterUsage[] = waterSources.map((s) => ({
