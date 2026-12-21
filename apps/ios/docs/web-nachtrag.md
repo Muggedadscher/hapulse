@@ -16,7 +16,7 @@ Aufwand: S = ein PR von wenigen Stunden, M = ein PR von einem Tag, L = mehrere P
 | F84, F86 | **Seite „Assistent“**: Fragen zum Haus, Antworten live; Änderungen nur als Vorschlag mit „Freigeben“ | fehlt | **L.** Der Dienst läuft unter `/assistant/api/` auf dem HAPulse-Server, nicht bei Home Assistant. Die App kennt bisher nur die Adressen von Home Assistant und Sentinel: braucht eine **HAPulse-Adresse** in den Einstellungen und Erreichbarkeit von außen (ungeprüft). „Freigeben“ löst Änderungen aus: vorher unabhängig prüfen |
 | F78, F79 | **Pool**: Karten „Filterzeit“ und „Sonne & Akku“, Grund der Automatik | fehlt mit der Pool-Seite | **L**, mit der Pool-Etappe; Ziel und „Fertig bis“ sind Schreibzugriffe |
 | F82, F83 | **Kameras**: Standbilder ohne Flackern, Ereignisse starten am Anfang | fehlt mit der NVR-Seite | mit der NVR-Etappe (der Sentinel-Client ist da); in der App gleich so bauen |
-| F85 | **Zustände in der eigenen Sprache**, auch solange die Wörter von Home Assistant laden; Licht „16 %“ | ungeprüft | **S**: prüfen, ob die App beim Start englische Wörter zeigt (Alarm, Schloss, Rollladen) |
+| F85 | **Zustände in der eigenen Sprache**, auch solange die Wörter von Home Assistant laden; Licht „16 %“ | vorhanden: F85 kam aus dem App-PR 179, die App hat eigene Wörter für Alarm, Schloss und Rollladen (`entityState.*`) | – |
 | F81 | **Übersicht ohne Leerraum**, leere Bereiche ausgeblendet | vorhanden (Karten so hoch wie ihr Inhalt, leere Bereiche weg) | – |
 | F88 | **Nur noch Glas** | vorhanden (die App kannte nie Klassisch) | – |
 | F90, F91 | Wandtablet: flüssiger, Fully Kiosk wecken | betrifft nur das Web | – |
@@ -26,7 +26,6 @@ Vorschlag für die Reihenfolge (nach Nutzen, alles ohne Apple-Entwicklerkonto):
 1. **Türklingel im Vordergrund**: Klingel-Fenster, Gong, verpasste Klingeln unter „Hinweise“, Liste. Öffnen und
    Schnellantwort mit eigener Prüfung.
 2. **Batterie-Fenster mit Verlauf** (F87 und F80).
-3. **Zustände in der eigenen Sprache** prüfen (F85).
-4. **Assistent**, sobald geklärt ist, wie die App den HAPulse-Server erreicht.
+3. **Assistent**, sobald geklärt ist, wie die App den HAPulse-Server erreicht.
 
 Pool und Kameras kommen mit ihren Etappen. Klingeln bei geschlossener App erst mit Apple-Entwicklerkonto.
