@@ -221,3 +221,15 @@ public struct SentinelClient: Sendable {
         return (s.addingPercentEncoding(withAllowedCharacters: allowed) ?? s).replacingOccurrences(of: " ", with: "+")
     }
 }
+
+extension SentinelClient {
+    /// The Sentinel connection from the settings (web `resolveNvrConfig`): `scryptedUrl` and `scryptedToken`, a token
+    /// in the pasted URL when none is set; nil without a token (web `nvrUsable`: a URL alone would only bring 401s).
+    public static func from(settings customization: JSONObject) -> SentinelClient? {
+        guard let setup = SentinelSetup.parse(customization["scryptedUrl"]?.string) else { return nil }
+        let own = (customization["scryptedToken"]?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let token = own.isEmpty ? (setup.token ?? "") : own
+        guard !token.isEmpty else { return nil }
+        return SentinelClient(origin: setup.origin, token: token, prefix: setup.prefix)
+    }
+}
