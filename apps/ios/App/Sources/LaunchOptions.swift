@@ -14,6 +14,9 @@ struct LaunchOptions {
     /// `room` and `sheet` open.
     var room: String?
     var detail: String?
+    /// `-hp-doorbell on|ring`: the demo home gets a doorbell (the web's demo has none); `ring` rings it 3 s after the
+    /// start.
+    var doorbell: String?
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -31,6 +34,7 @@ struct LaunchOptions {
         default: nil
         }
         return LaunchOptions(scene: value("-hp-scene"), locale: locale, localeGiven: value("-hp-locale").flatMap(AppLocale.init(rawValue:)) != nil,
-                             scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"))
+                             scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
+                             doorbell: value("-hp-doorbell"))
     }
 }

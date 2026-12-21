@@ -46,14 +46,14 @@ public enum Hints {
         // the order inside one severity
         case alarmTriggered = "alarm-triggered", leak, smoke, garageOpen = "garage-open", lockOpen = "lock-open"
         case garageFault = "garage-fault", lockFault = "lock-fault", windowOpen = "window-open", doorOpen = "door-open"
-        case alarmPending = "alarm-pending", cameraNotRecording = "camera-not-recording"
+        case alarmPending = "alarm-pending", cameraNotRecording = "camera-not-recording", doorbellMissed = "doorbell-missed"
         case heatingMissing = "heating-missing", wasteSoon = "waste-soon"
 
         public var severity: Severity {
             switch self {
             case .alarmTriggered, .leak, .smoke, .garageOpen, .lockOpen: .critical
             case .garageFault, .lockFault, .windowOpen, .doorOpen, .alarmPending, .cameraNotRecording: .warning
-            case .heatingMissing, .wasteSoon: .info
+            case .doorbellMissed, .heatingMissing, .wasteSoon: .info
             }
         }
         var order: Int { Self.allCases.firstIndex(of: self)! }
@@ -83,6 +83,8 @@ public enum Hints {
         /// the entities behind the hint, sorted; empty for cameras
         public var entityIds: [String]
         public var bin: Waste.Bin?
+        /// missed doorbell rings: the newest one (ms)
+        public var lastAt: Int64?
         public var room: (areaId: String, name: String)? {
             get { roomId.map { ($0, roomName ?? "") } }
             set { roomId = newValue?.areaId; roomName = newValue?.name }
@@ -106,6 +108,7 @@ public enum Hints {
     /// without an entity update (a door reaching its minutes).
     public static func collect(_ entities: [HAEntity], now: Date, hidden: Set<String> = [], doorOpenMinutes: Int? = nil,
                                waste: [Waste.Bin] = [], camerasNotRecording: Int = 0, heatingMissing: [MissingPlan] = [],
+                               doorbellMissed: (rings: [Int64], entityIds: [String])? = nil,
                                locale: Locale = .current) -> (hints: [Hint], recheckAt: Date?) {
         let visible = entities.filter { !hidden.contains($0.entityId) }
         let nowMs = Int64((now.timeIntervalSince1970 * 1000).rounded(.down))
@@ -142,6 +145,11 @@ public enum Hints {
         }
         if camerasNotRecording > 0 {
             hints.append(Hint(id: Kind.cameraNotRecording.rawValue, kind: .cameraNotRecording, count: camerasNotRecording, entityIds: []))
+        }
+        if let rang = doorbellMissed, let last = rang.rings.max() {
+            var h = Hint(id: Kind.doorbellMissed.rawValue, kind: .doorbellMissed, count: rang.rings.count, entityIds: JSString.sortUTF16(rang.entityIds))
+            h.lastAt = last
+            hints.append(h)
         }
         for room in heatingMissing {
             let ids = JSString.sortUTF16(room.thermostats.filter { !hidden.contains($0) })

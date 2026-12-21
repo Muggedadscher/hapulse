@@ -274,9 +274,53 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
-    /// The overview's cards (German): security opens the window of its row; an open garage door becomes a notice, which
-    /// opens the garage window again; closing it there removes the notice and leaves the window open. A bin's row opens
-    /// its window. On iPhone and iPad.
+    /// The doorbell (only with `-hp-doorbell`: the web's demo has none): missed rings as a notice, the list of rings,
+    /// then a ring with its window.
+    @MainActor
+    func testDoorbell() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        let hint = app.buttons["hp.hint.doorbell-missed"].firstMatch
+        XCTAssertTrue(hint.waitForExistence(timeout: 15), "no notice about the missed rings")
+        XCTAssertTrue(hint.label.contains("2-mal geklingelt"), "wrong notice: \(hint.label)")
+        scrollUp(to: hint, app)
+        sleep(1)
+        try save(app, "doorbell-hint-de-light")
+        hint.tap()
+        XCTAssertTrue(any["hp.doorbell.history"].waitForExistence(timeout: 10), "the list of rings did not open")
+        XCTAssertTrue(app.staticTexts["Klingel Haustür · verpasst"].firstMatch.waitForExistence(timeout: 5), "the rings are not marked missed")
+        sleep(1)
+        try save(app, "doorbell-history-de-light")
+        app.buttons["hp.doorbell.history.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !hint.exists }, "the notice stayed after the list was seen")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
+        app.launch()
+        XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open")
+        XCTAssertTrue(app.staticTexts["Klingel Haustür"].firstMatch.exists, "the window does not name the doorbell")
+        sleep(1)
+        try save(app, "doorbell-ring-de")
+        app.buttons["hp.doorbell.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        // closing saw the ring and everything before it
+        XCTAssertFalse(app.buttons["hp.hint.doorbell-missed"].exists, "a notice although the ring was seen")
+        app.terminate()
+
+        // a ring while a device's detail is open comes on top of it
+        app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
+        app.launch()
+        XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open over the detail")
+        sleep(1)
+        try save(app, "doorbell-ring-over-detail-de")
+        app.buttons["hp.doorbell.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        app.terminate()
+    }
+
     /// The energy card with the demo's statistics: the three periods, the value of a tapped bar, the battery line; then
     /// dark and with the largest text.
     @MainActor
@@ -367,6 +411,9 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The overview's cards (German): security opens the window of its row; an open garage door becomes a notice, which
+    /// opens the garage window again; closing it there removes the notice and leaves the window open. A bin's row opens
+    /// its window. On iPhone and iPad.
     @MainActor
     func testOverviewCards() throws {
         let app = XCUIApplication()

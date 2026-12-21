@@ -29,6 +29,8 @@ targets:
       - App/Resources
     dependencies:
       - package: HAPulseKit
+      - package: HAPulseKit
+        product: SentinelKit
       - package: HAPulseUI
     info:
       path: App/Info.plist

@@ -5,8 +5,8 @@ import Foundation
 public struct DemoHome: Sendable {
     /// The instant the demo data were computed for (ISO 8601).
     public let now: Date
-    public let registries: JSONValue
-    public let entities: [String: JSONValue]
+    public var registries: JSONValue
+    public var entities: [String: JSONValue]
     public let notifications: [JSONValue]
     /// Home Assistant's energy settings of the demo (`DEMO_ENERGY_PREFS`); its statistics are made up (`DemoEnergy`).
     public var energyPrefs: JSONValue = .null
@@ -18,6 +18,28 @@ public struct DemoHome: Sendable {
         var home = DemoHome(now: now, registries: raw["registries"] ?? .null, entities: raw["entities"]?.object ?? [:],
                             notifications: raw["notifications"]?.array ?? [])
         home.energyPrefs = raw["energyPrefs"] ?? .null
+        return home
+    }
+
+    /// A Reolink-style doorbell for screenshots and UI tests (`-hp-doorbell`): the web's demo has none, so the plain demo
+    /// stays the web's home. The press sensor (translation key `visitor`) on a device in the hallway.
+    public static let doorbellEntity = "binary_sensor.demo_klingel_besucher"
+
+    public func withDoorbell(name: String = "Klingel Haustür") -> DemoHome {
+        var home = self
+        let at = JSONValue.string(ISO8601.string(now))
+        home.entities[Self.doorbellEntity] = .object([
+            "entity_id": .string(Self.doorbellEntity), "state": "off",
+            "attributes": .object(["friendly_name": .string(name + " Besucher")]),
+            "last_changed": at, "last_updated": at,
+        ])
+        var r = registries.object ?? [:]
+        r["devices"] = .array((r["devices"]?.array ?? []) + [.object([
+            "id": "dev_doorbell", "area_id": "hallway", "name": .string(name), "manufacturer": "Reolink", "model": "Video Doorbell"])])
+        r["entities"] = .array((r["entities"]?.array ?? []) + [.object([
+            "entity_id": .string(Self.doorbellEntity), "device_id": "dev_doorbell", "area_id": .null, "disabled_by": .null,
+            "entity_category": .null, "hidden_by": .null, "platform": "reolink", "translation_key": "visitor"])])
+        home.registries = .object(r)
         return home
     }
 

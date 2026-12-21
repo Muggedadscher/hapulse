@@ -75,6 +75,7 @@ struct OverviewPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    @Environment(DoorbellModel.self) private var doorbell
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The bin window, opened by the waste card or a hint: the page keeps it, so it stays when the card goes.
@@ -134,7 +135,8 @@ struct OverviewPage: View {
     }
 
     private func sections(_ l: Localizer, now: Date) -> some View {
-        let hints = HintsSection.hints(session, l, now: now)
+        let doors = doorbell.doorbells(session, locale: Locale(identifier: l.locale.rawValue))
+        let hints = HintsSection.hints(session, l, now: now, doorbellMissed: doorbell.missedForHints(doors))
         let rooms = RoomsOverview.rooms(session)
         let devices = ShellDevice.list(session)
         let favorites = FavoritesSection.devices(session)
