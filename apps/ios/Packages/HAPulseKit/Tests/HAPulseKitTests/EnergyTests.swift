@@ -97,3 +97,41 @@ import Testing
         #expect(de.when(week[6], .week) == "Heute (läuft noch)" && de.when(week[2], .week).hasSuffix("12. Dez."))
     }
 }
+
+/// The demo's made-up statistics against the web's demo, and the demo server's answers.
+@MainActor @Suite struct DemoEnergyTests {
+    @Test func sameNumbersAsTheWeb() throws {
+        let g = try Golden.load("energy", as: JSONValue.self)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        for (i, c) in try #require(g["demo"]?.array).enumerated() {
+            let want = try #require(c["stats"]?.object)
+            let got = DemoEnergy.statistics(Array(want.keys), bucket: c["bucket"]?.string ?? "", start: ISO8601.parse(c["start"]?.string ?? "")!,
+                                            end: ISO8601.parse(c["end"]?.string ?? "")!, calendar: calendar)
+            for (id, rows) in want {
+                let mine = got[id]?.array ?? []
+                #expect(mine.count == rows.array?.count, "case \(i) \(id)")
+                for (a, b) in zip(mine, rows.array ?? []) {
+                    #expect(a["start"] == b["start"] && a["end"] == b["end"], "case \(i) \(id)")
+                    #expect(abs((a["change"]?.number ?? .nan) - (b["change"]?.number ?? .nan)) < 0.0015, "case \(i) \(id)")
+                }
+            }
+        }
+    }
+
+    @Test func theDemoServerAnswers() async throws {
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: DemoHA(home: try DemoHome.load()),
+                                                 token: { DemoHA.token }, options: o))
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded }
+        let store = EnergyStore()
+        let wait = await store.step(s, .week)
+        let shown = try #require(store.shown(.week))
+        #expect(!shown.stale && shown.data.bars.count == 7 && shown.data.home > 0 && shown.data.prefs.hasBattery)
+        #expect(shown.data.bars.filter(\.hasData).count >= 6 && wait > 0 && wait <= 3600 + 90)
+        #expect(EnergyBattery.now(shown.data.prefs, s.entities.entities, s.registries)?.soc == 71)
+        await s.stop()
+    }
+}

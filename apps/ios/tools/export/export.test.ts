@@ -99,6 +99,7 @@ describe('iOS export', () => {
       registries: core.DEMO_REGISTRIES,
       entities: core.DEMO_ENTITIES,
       notifications: core.DEMO_NOTIFICATIONS,
+      energyPrefs: core.DEMO_ENERGY_PREFS,
     });
   });
 
@@ -1127,8 +1128,16 @@ describe('iOS export', () => {
       }
       battery.push({ prefs, entities, registry: regs, now: out });
     }
+    // the demo's made-up statistics (Berlin): hours across a clock change, days, a running bucket
+    process.env.TZ = 'Europe/Berlin';
+    const demoIds = ['sensor.demo_grid_consumption', 'sensor.demo_grid_return', 'sensor.demo_solar_production', 'sensor.demo_battery_in', 'sensor.demo_battery_out', 'sensor.demo_water'];
+    const demo = [['hour', '2026-10-24T22:00:00.000Z', '2026-10-25T23:00:00.000Z'], ['day', '2026-11-17T23:00:00.000Z', '2026-12-16T10:41:00.000Z'],
+      ['hour', '2026-12-15T23:00:00.000Z', '2026-12-16T10:41:00.000Z'], ['day', '2026-03-22T23:00:00.000Z', '2026-04-01T09:00:00.000Z']]
+      .map(([bucket, start, end]) => ({ bucket, start, end, stats: core.demoEnergyStatistics(demoIds, bucket as never, start!, end!) }));
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
     // one case per line: the statistics would make a pretty-printed file of many thousand lines
-    writeText(join(FIX, 'energy.json'), `{"cases": [\n${cases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"battery": [\n${battery.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n]}\n`);
+    writeText(join(FIX, 'energy.json'), `{"cases": [\n${cases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"battery": [\n${battery.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"demo": ${JSON.stringify(demo)}}\n`);
   });
 
   it('golden: subscribe_entities', async () => {
