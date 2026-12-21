@@ -629,18 +629,23 @@ describe('iOS export', () => {
         thermostats: [`climate.t${k}`, `climate.u${k}`].filter(() => r(3) > 0),
       }));
       const opts = { now, hidden, doorOpenMinutes: pick([undefined, 0, 5, 10]), waste, camerasNotRecording: pick([0, 0, 1, 3]), heatingMissing };
+      // missed doorbell rings without drawing from r, so the other homes stay as they were
+      const doorbellMissed = i % 4 === 0 ? { rings: i % 8 === 0 ? [] : [now - 60_000 * i, now - 3_600_000, now - 60_000 * (i + 1)].slice(0, 1 + (i % 3)),
+        entityIds: ['event.klingel_b', 'binary_sensor.klingel_a'].slice(0, 1 + (i % 2)) } : undefined;
+      if (doorbellMissed) Object.assign(opts, { doorbellMissed });
       const chips = core.chipCounts(map, { poolPump: 'switch.pool_pump', poolRequired: ['switch.pool_pump', 'sensor.pool_temp'] });
       const result = core.collectHints(list, opts as never);
       homes.push({
         entities: list, hidden, doorOpenMinutes: opts.doorOpenMinutes ?? null, waste, camerasNotRecording: opts.camerasNotRecording, heatingMissing,
+        doorbellMissed: doorbellMissed ?? null,
         chips: {
           // the app has no insertion order of the entity map: people sorted by entity id
           peopleHome: chips.peopleHome.map((e: { entity_id: string }) => e.entity_id).sort(),
           lightsOn: chips.lightsOn, openDoorWindow: chips.openDoorWindow, alarm: chips.alarm?.entity_id ?? null,
           mediaPlaying: chips.mediaPlaying, pool: chips.pool, garages: chips.garages, locks: chips.locks,
         },
-        hints: result.hints.map((h: { id: string; kind: string; severity: string; count: number; entityIds: string[]; room?: unknown }) =>
-          ({ id: h.id, kind: h.kind, severity: h.severity, count: h.count, entityIds: h.entityIds, room: h.room ?? null })),
+        hints: result.hints.map((h: { id: string; kind: string; severity: string; count: number; entityIds: string[]; room?: unknown; lastAt?: number }) =>
+          ({ id: h.id, kind: h.kind, severity: h.severity, count: h.count, entityIds: h.entityIds, room: h.room ?? null, lastAt: h.lastAt ?? null })),
         recheckAt: result.recheckAt === null ? null : iso(result.recheckAt),
       });
     }
