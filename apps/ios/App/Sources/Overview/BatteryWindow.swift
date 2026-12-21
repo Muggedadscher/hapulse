@@ -120,6 +120,7 @@ struct BatteryWindow: View {
           .accessibilityIdentifier("hp.battery.range")
           Text(l.t("energy.battery.rangeNote")).hpText(.footnote).foregroundStyle(.glas(.label2))
               .padding(.horizontal, 16)
+              .accessibilityIdentifier("hp.battery.rangeNote")
         }
     }
 
@@ -167,9 +168,9 @@ private struct BatteryHero: View {
                         let moving = (state == .charging || state == .discharging) && detail.power != nil
                         let rest = [moving ? detail.power.map(words.power) : nil, words.fullAt(detail.fullAt, now: nowMs),
                                     words.lastsUntil(detail.until, now: nowMs)].compactMap { $0 }
-                        (Text(l.t("energy.battery.\(state.rawValue)"))
-                            .fontWeight(state == .charging || state == .full || state == .reserve ? .semibold : .regular)
-                            .foregroundStyle(.glas(state == .reserve ? .warnInk : state == .charging || state == .full ? .greenInk : .label2))
+                        // in the window the state word is always semibold, black where the line has it grey
+                        (Text(l.t("energy.battery.\(state.rawValue)")).fontWeight(.semibold)
+                            .foregroundStyle(.glas(state == .reserve ? .warnInk : state == .charging || state == .full ? .greenInk : .label))
                          + Text(verbatim: rest.isEmpty ? "" : " · " + rest.joined(separator: " · ")).foregroundStyle(.glas(.label2)))
                             .hpText(.subhead)
                             .accessibilityIdentifier("hp.battery.state")

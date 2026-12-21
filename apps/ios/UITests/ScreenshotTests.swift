@@ -356,8 +356,10 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(waitFor { any.matching(identifier: "hp.battery.phase").count > 3 }, "the week shows no more phases")
             sleep(1)
             try save(app, "battery-week-de-light")
-            any["hp.battery.window"].firstMatch.swipeUp()
-            XCTAssertTrue(any["hp.battery.range"].firstMatch.waitForExistence(timeout: 5), "no range")
+            let range = any["hp.battery.range"].firstMatch
+            XCTAssertTrue(range.waitForExistence(timeout: 5), "no range")
+            let note = any["hp.battery.rangeNote"].firstMatch
+            for _ in 0..<6 where !note.isHittable { any["hp.battery.window"].firstMatch.swipeUp() }
             XCTAssertTrue(any["hp.battery.mode"].firstMatch.label.contains("Automatisch"), "mode says \(any["hp.battery.mode"].firstMatch.label)")
             sleep(1)
             try save(app, "battery-range-de-light")
