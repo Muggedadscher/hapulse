@@ -5,14 +5,14 @@
  * The input_select's own options as text (the classic buttons show a symbol next to it; a segment never mixes the
  * two). It writes the mode, so the arrows only move the focus and Space/Enter choose (manual activation). "Manuell"
  * asks for the run length first — on every tap, also when it is already the mode — and the mode changes only when the
- * run starts, as in Klassisch. With more than `POOL_SEGMENT_MAX` options the callers keep the classic buttons.
+ * run starts, With more than `POOL_SEGMENT_MAX` options the callers show buttons.
  */
 
 import { setPoolMode } from '../../ha/pool';
 import { POOL_ENTITIES, poolModeTone } from '../pool/poolConfig';
 import { Segment } from './Segment';
 
-/** The most options a segment shows (GLAS-DESIGN §7.27); more keep the classic buttons. */
+/** The most options a segment shows (GLAS-DESIGN §7.27); more become buttons. */
 export const POOL_SEGMENT_MAX = 5;
 
 interface PoolModeSegmentProps {

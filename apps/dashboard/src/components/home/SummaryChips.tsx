@@ -8,7 +8,6 @@ import { GarageSummaryIcon } from '../garage/GarageIcon'; // [fork]
 import { summaryTone } from '../garage/garageText'; // [fork]
 import { Lock, LockOpen } from 'lucide-react'; // [fork] locks chip
 import { lockTone } from '../security/lockLogic'; // [fork]
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork]
 import { SortableGrid } from '../ui/SortableGrid';
 import { SortableItem } from '../ui/SortableItem';
 import { applyStoredOrder } from '../../lib/order';
@@ -45,7 +44,6 @@ export function SummaryChips({
 }: SummaryChipsProps) {
   const t = useT();
   const sl = useStateLabel();
-  const isGlas = useIsGlas(); // [fork] Glas colours each chip's glyph by its kind (K87)
   // [fork] The counts come from core (chipCounts.ts, rules unchanged) so the chips' windows show the same (K97).
   const counts = summaryCounts(entities);
   const labels = chipLabels(counts, t, sl);
@@ -227,8 +225,8 @@ export function SummaryChips({
           >
             {editMode ? (
               <div
-                data-chip={isGlas ? chip.id : undefined} // [fork]
-                data-tone={isGlas && chip.id === 'alarm' ? alarmTone : undefined} // [fork]
+                data-chip={chip.id} // [fork]
+                data-tone={chip.id === 'alarm' ? alarmTone : undefined} // [fork]
                 className={[
                   'summary-chip',
                   'edit-item-outline',
@@ -257,8 +255,8 @@ export function SummaryChips({
             ) : (
               <button
                 type="button"
-                data-chip={isGlas ? chip.id : undefined} // [fork]
-                data-tone={isGlas && chip.id === 'alarm' ? alarmTone : undefined} // [fork]
+                data-chip={chip.id} // [fork]
+                data-tone={chip.id === 'alarm' ? alarmTone : undefined} // [fork]
                 className={[
                   'summary-chip',
                   'summary-chip--clickable',

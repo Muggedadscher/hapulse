@@ -92,6 +92,11 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Übersicht wie Apple Home: „Favoriten“ (Bereich `devices` des Webs, auch ausgeschaltete), dann je Raum ein Abschnitt
     (Bereich `rooms`) mit Überschrift, die den Raum öffnet, und seinen schaltbaren Geräten; Geräte ohne Raum zuletzt.
     Leere Bereiche erscheinen nicht. Reihenfolge und Ausblenden kommen weiter aus den Web-Einstellungen.
+  - Karten der Übersicht (Abgleich mit dem Web: `docs/uebersicht-abgleich.md`): auf dem iPad in Spalten
+    (`OverviewGrid`, Regeln in `HomeGrid`: 290 pt Mindestbreite, höchstens 4 Spalten, Breiten aus `homeSectionSpans`, die
+    Höhen des Webs nicht), auf dem iPhone und mit den Bedienungshilfe-Schriftgrößen untereinander; die Räume immer als
+    eigene Zeile. Ein neuer Bereich wird in `OverviewPage.sections` herausgefiltert, solange er nichts zeigt, sonst bleibt
+    im Raster ein leerer Platz. Das Tonnen-Fenster gehört der Seite: es bleibt offen, auch wenn der Hinweis verschwindet.
   - Kacheln: ein Raster (`HPTileGrid`), eine Höhe, nur Name und Zustand. Unter der Raum-Überschrift ohne Raumnamen
     (`shortName`), in den Favoriten mit (`fullName`). Aus = Fläche `card`, Schrift `label`, nur der Kreis grau.
   - Farbe nach Geräteart: Licht gelb, Schalter und Sauger grün, Ventilator türkis, Medien blau, Klima orange. Das Web

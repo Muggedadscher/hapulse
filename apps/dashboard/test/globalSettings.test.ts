@@ -46,6 +46,7 @@ vi.mock('../src/stores/connectionStore', () => ({
 }));
 
 const { useSettingsStore } = await import('../src/stores/settingsStore');
+const { resolveAppearance: resolveAppearanceOf } = await import('../src/theme/glasAppearance');
 const { useGlobalSettingsStore, EMPTY_GLOBAL_META } = await import('../src/stores/globalSettingsStore');
 const G = await import('../src/ha/globalSettings');
 const { startHASettingsSync, stopHASettingsSync } = await import('../src/ha/settingsSync');
@@ -106,6 +107,7 @@ describe('scope table', () => {
       'uiStyle', 'glassStrength', 'reduceTransparency', // Glas: the admin sets the style for everybody (E1/E2)
       'hintsSectionMigrated', 'tallSections', // Etappe 4: home hints placed once; Glas L sizes (E6) for everybody
       'roomTemperatureSource', // the room's temperature source, chosen by the admin for everybody
+      'doorbells', // the doorbells, set up by the admin for everybody
     ];
     const all = [...KNOWN_GLOBAL, ...scope.USER_CUSTOMIZATION_KEYS, ...scope.SECRET_CUSTOMIZATION_KEYS].sort();
     expect(Object.keys(INITIAL.customization).sort()).toEqual(all);
@@ -328,13 +330,15 @@ describe('Glas style', () => {
     return doc({ rev, settings: { ...base, customization: cust as typeof base.customization } });
   }
 
-  it('a document from before Glas means Klassisch: a managed non-admin is never stuck in a style nobody chose', async () => {
+  it('a document from before Glas gets the defaults: a managed non-admin keeps no strength nobody chose', async () => {
     ha = fakeHA(false);
     ha.system.set(G.GLOBAL_KEY, preGlasDoc());
     // e.g. left over from importing an admin's export before the management started
-    useSettingsStore.getState().updateCustomization({ uiStyle: 'glas', glassStrength: 'opaque', reduceTransparency: true });
+    useSettingsStore.getState().updateCustomization({ uiStyle: 'classic', glassStrength: 'opaque', reduceTransparency: true });
     await startAs(USER);
-    expect(useSettingsStore.getState().customization).toMatchObject({ uiStyle: 'classic', glassStrength: 'clear', reduceTransparency: false });
+    // whatever is stored, it reads as Glas
+    expect(useSettingsStore.getState().customization).toMatchObject({ glassStrength: 'clear', reduceTransparency: false });
+    expect(resolveAppearanceOf(useSettingsStore.getState()).uiStyle).toBe('glas');
   });
 
   it("an admin's Glas that is not pushed yet survives another admin's document without the style", async () => {
@@ -350,7 +354,7 @@ describe('Glas style', () => {
     expect(pushed.settings.customization).toMatchObject({ uiStyle: 'glas' });
   });
 
-  it('rides along in export/import; wrong types fall back, unknown words read as Klassisch, an older file means Klassisch', async () => {
+  it('rides along in export/import; wrong types fall back, the style always reads as Glas', async () => {
     const { resolveAppearance } = await import('../src/theme/glasAppearance');
     const s = () => useSettingsStore.getState();
     s().updateCustomization({ uiStyle: 'glas', glassStrength: 'tinted', reduceTransparency: true });
@@ -359,16 +363,17 @@ describe('Glas style', () => {
 
     const withStyle = (c: Record<string, unknown>) => JSON.stringify({ ...exported, customization: { ...exported.customization, ...c } });
     s().importSettings(withStyle({ uiStyle: 42, glassStrength: null, reduceTransparency: 'yes' }));
-    expect(s().customization).toMatchObject({ uiStyle: 'classic', glassStrength: 'clear', reduceTransparency: false });
+    expect(s().customization).toMatchObject({ glassStrength: 'clear', reduceTransparency: false });
+    expect(resolveAppearance(s())).toMatchObject({ uiStyle: 'glas' });
 
-    s().importSettings(withStyle({ uiStyle: 'Glass', glassStrength: 'milky' }));
-    expect(resolveAppearance(s())).toMatchObject({ uiStyle: 'classic', glassStrength: 'clear' });
+    s().importSettings(withStyle({ uiStyle: 'classic', glassStrength: 'milky' }));
+    expect(resolveAppearance(s())).toMatchObject({ uiStyle: 'glas', glassStrength: 'clear' });
 
     s().importSettings(withStyle({ uiStyle: 'glas' }));
     const { uiStyle: _u, glassStrength: _g, reduceTransparency: _r, ...older } = exported.customization;
     void _u; void _g; void _r;
     s().importSettings(JSON.stringify({ ...exported, customization: older }));
-    expect(resolveAppearance(s())).toMatchObject({ uiStyle: 'classic', glassStrength: 'clear', reduceTransparency: false });
+    expect(resolveAppearance(s())).toMatchObject({ uiStyle: 'glas', glassStrength: 'clear', reduceTransparency: false });
   });
 });
 

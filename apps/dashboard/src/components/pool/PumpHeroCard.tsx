@@ -18,7 +18,6 @@ import { POOL_ENTITIES, poolModeTone } from './poolConfig';
 import { PumpManualModal } from './PumpManualModal';
 import { poolReason } from './poolPlan';
 import type { PoolReasonKey } from './poolPlan';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import { POOL_SEGMENT_MAX, PoolModeSegment } from '../glas/PoolModeSegment';
 
 const REASON_KEYS: Record<PoolReasonKey, TKey> = {
@@ -44,7 +43,6 @@ export function PumpHeroCard() {
   const runtime = useEntity(POOL_ENTITIES.runtimeToday);
   const reasonE = useEntity(POOL_ENTITIES.reason);
   const [manualOpen, setManualOpen] = useState(false);
-  const glas = useIsGlas(); // Glas: the mode as a segment with a lens (plan docs/glas/PLAN-ETAPPE-5.md K92)
 
   const running = pump?.state === 'on';
   const options = (mode?.attributes['options'] as string[] | undefined) ?? [];
@@ -78,11 +76,11 @@ export function PumpHeroCard() {
         )}
       </div>
 
-      {options.length > 0 && glas && options.length <= POOL_SEGMENT_MAX && (
+      {options.length > 0 && options.length <= POOL_SEGMENT_MAX && (
         <PoolModeSegment options={options} value={activeOption} label={t('pool.mode.title')} onManual={() => setManualOpen(true)} />
       )}
 
-      {options.length > 0 && !(glas && options.length <= POOL_SEGMENT_MAX) && (
+      {options.length > POOL_SEGMENT_MAX && ( // more modes than the segment holds: buttons
         <div className="pool-mode" role="group" aria-label={t('pool.mode.title')}>
           {options.map((opt) => {
             const active = opt === activeOption;

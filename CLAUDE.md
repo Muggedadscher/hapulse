@@ -16,10 +16,17 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
 - Keine Umformatierungen von Upstream-Dateien. Nur Design-Tokens (kein Hex),
   vorhandene Bausteine wiederverwenden (`Modal`, `Card`, `EmptyState`, `.btn …`).
 - `@hapulse/core` bleibt React-/DOM-frei (HA-Logik dort, Components sind dünn).
-- **Zwei Stile (Klassisch und Glas):** Jede neue Fork-Funktion in beiden Stilen prüfen (`apps/dashboard/scripts/glas-shots.cjs`,
-  Klick-Fuzz auch mit `glas`); neue Settings-Felder auch für Glas durchdenken (Scope-Tabelle, Darstellung). Glas-CSS nur in
-  `apps/dashboard/src/styles/glas/` und nur unter `:root[data-style='glas']`. Glas geht vor (User, 2026-10-10): keine Umwege,
-  nur um Klassisch pixelgleich zu halten; beabsichtigte Klassisch-Änderungen einzeln im PR (`docs/GLAS-PLAN.md` §3).
+- **Nur noch Glas (Entscheid des Users, 2026-12-17):** Klassisch wird entfernt (Plan in Stufen, Zustand im
+  Projektgedächtnis). Bis der Code weg ist, gilt: Klassisch ist eingefroren — neue Funktionen und Änderungen nur für
+  Glas bauen und prüfen, keine Klassisch-Zweige (`useIsGlas() ? … : …`) mehr anlegen, keine Klassisch-Prüfungen
+  (Pixelvergleich, `--style classic`, Klick-Fuzz ohne `glas`) mehr laufen lassen, Klassisch-Fehler nicht mehr beheben.
+  Neue Settings-Felder für Glas durchdenken (Scope-Tabelle, Darstellung). Glas-CSS nur in
+  `apps/dashboard/src/styles/glas/` und nur unter `:root[data-style='glas']` (das Attribut bleibt, die Grund-CSS der
+  Komponenten ist das Fundament, auf dem Glas aufsetzt).
+- **Leistung (Wandtablet, F90):** Kein `:has(…)` vor einem Ziel ohne Klasse (`:has(.x) > :first-child`) und kein `:has()`
+  auf `[style]` — Chromium berechnet sonst bei jeder Kleinigkeit die ganze Seite neu (500 ms auf dem Fire HD 8); stattdessen
+  eine Klasse in der Komponente setzen (`card--scroll-body`). Wächter: `apps/dashboard/test/hasCost.test.ts`. Variablen, die
+  sich beim Scrollen ändern, direkt auf das Element setzen, das sie liest, nie auf `.app-main` oder `:root` (sie vererben).
 - Vor jedem Push: `npm run typecheck && npm run build && npm test -w @hapulse/core`.
 - **Changelog:** Jede für Nutzer sichtbare Fork-Änderung bekommt im selben PR einen Eintrag in
   `packages/core/src/forkChangelog.ts` (DE + EN, neuer Release `F<n+1>` mit Merge-Datum oder der neueste, solange er
@@ -51,7 +58,7 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   Home-Karte `'nvr'`, Sicherheits-Sektion `'nvr'` in `Security.tsx`, `nvr.css`).
   Datenmodell, API-Client, Player UND die komplette Kameraseite (`CameraPage`) kommen aus dem
   gemeinsamen npm-Paket **`@sentinel-nvr/web`** (`/api`, `/player`, `/ui`; Repo
-  `Muggedadscher/sentinel-nvr-web`, dort getestet) — `nvr/api.ts`/`nvr/format.ts` re-exportieren nur,
+  `Muggedadscher/sentinel-nvr-web`, dort getestet) — `nvr/api.ts` re-exportiert nur,
   `NvrCameraPage.tsx` ist ein Wrapper. UI-Fixes an der Kameraseite gehören ins Paket (beide Konsumenten
   sehen dann dasselbe). **Texte:** HAPulse übersetzt die `nvr.*`-Schlüssel des Pakets mit seinen EIGENEN Locales (`nvr/ui.tsx`) —
   neue Paket-Schlüssel bei jedem Paket-Update in alle 7 `packages/core/locales/*.json` übernehmen (`test/nvrLocales.test.ts`
@@ -128,7 +135,7 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   nach `locks`), `useGarageAction` (**Öffnen fragt immer nach, Schließen sofort**; Stopp nur beim
   Fahren und wenn unterstützt), `garageText.ts` (gemeinsame Ton-/Textregel für Chip, Home-Karte,
   Hero). Überall eingebunden: Home-Chip `'garage'` + `GarageModal`, Home-`SecurityCard`-Zeile,
-  `SecurityHeroCard`-Chip, Raum-Sektion `'garage'` (Tore raus aus „Rollläden“, `BlindsCard`/
+  Sicherheits-Tafel (`SecurityTafel`), Raum-Sektion `'garage'` (Tore raus aus „Rollläden“, `BlindsCard`/
   `BlindsAllModal` filtern sie), Raum-Status-Symbol `car` bei offenem Tor, Favoriten rot, Geräte-Zeile,
   Aktivität. Neue Sektionen bekommen bei älteren gespeicherten Reihenfolgen ihren Platz über
   `lib/defaultSlot.ts`. Chip-Marker `garageChipMigrated` (wie `poolChipMigrated`); `applyGlobal`
@@ -136,7 +143,7 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   bleibt ein Tür-Sensor (Türen-Chip/-Sektion). Labor-Probe CT 213: `/root/lab/hp-garage-test.cjs`.
 - **Schloss-Chip** (wie Garage): Home-Chip `'locks'` + `LocksModal` (Zeilen aus `LocksList`: Entriegeln fragt immer,
   Verriegeln nur bei Code-Schlössern). Gemeinsame Regel `lockSummary`/`lockTone`/`lockSummaryText` in
-  `components/security/lockLogic.ts` für Chip, Home-`SecurityCard` und `SecurityHeroCard`: offen (auch fahrend) = rot,
+  `components/security/lockLogic.ts` für Chip, Home-`SecurityCard` und `SecurityTafel`: offen (auch fahrend) = rot,
   `jammed`/`unavailable`/`unknown` = gelb „Störung“, nie „alle verriegelt“. Marker `locksChipMigrated` (wie Garage),
   Standardplatz nach dem Garagen-Chip (sonst nach Türen). Labor-Probe CT 213: `/root/lab/hp-locks-chip.cjs`.
 
@@ -218,8 +225,8 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   Energie, Automationen, Szenen und System, die Menü-Werte (`MoreValue.tsx`, `roomsMenuStatus.ts`) und die Untertitel der
   Chip-Fenster (`chipLabels.ts`; die Zählung steht für beide Stile in Core `chipCounts.ts`). Prüfungen
   `checks --part pages` (`scripts/glas-checks-pages.cjs`; Demo-Hilfen `demoCalls.ts`, `demoEnergy.ts`). **NVR
-  (Etappe 6, `docs/glas/PLAN-ETAPPE-6.md`):** die Kameraseite ist in Glas das Paket `@sentinel-nvr/web` ≥ 0.18.0 mit
-  `appearance="immersive"` (Klassisch: Standard); sie meldet sich über `app/glas/useGlasImmersive.ts`, `GlasRuntime`
+  (Etappe 6, `docs/glas/PLAN-ETAPPE-6.md`):** die Kameraseite ist das Paket `@sentinel-nvr/web` (immersiv, seit
+  0.23.0 ohne Prop); sie meldet sich über `app/glas/useGlasImmersive.ts`, `GlasRuntime`
   setzt `data-g-immersive` (unter 900 px ohne Tab- und Chip-Leiste, `shell.css`), `AppLayout` macht die Inhaltsspalte
   zum dunklen Teilbaum (`data-glas-scheme="dark"`, Variablen aus `applyAppearance`, `<style id="glas-dark-scope">`);
   die Werte der Paket-Hooks (`--nvr-ctl-*`, `--nvr-float-*`, …), der Datumsdialog und der Look der Paket-Teile stehen
@@ -231,7 +238,7 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   Morph `g-cam` ins Standbild, Zurück der Kameraseite; alles andere navigiert wie Klassisch), Hover nur mit Zeiger
   (Glas-Hover unter `@media (hover: hover)`, Ruhe-Regeln unter `(hover: none)`, Wächter `styleRules` in
   `test/glasSelectors.test.ts`), Kontrast am Bildschirm (Regeln GLAS-DESIGN §2.5; Fenster über der Kameraseite dunkel,
-  `IMMERSIVE_FLOATING` in `glasAppearance.ts`). Sentinel-Übersicht in Glas: ruhiger Kopf (seit Paket 0.21.0 `Hero appearance="glass"`, Kacheln und Ereignisse
+  `IMMERSIVE_FLOATING` in `glasAppearance.ts`). Sentinel-Übersicht in Glas: ruhiger Kopf (seit Paket 0.21.0 `Hero` als Tafel, Kacheln und Ereignisse
   `GlassNvr`/`GlassSections` aus `@sentinel-nvr/web`, CSS `@sentinel-nvr/web/ui/glas.css`, Gleichstand der Tafel
   `test/glasParity.test.ts`),
   Aktionen hinter „⋯“ (`components/glas/HeaderMenu.tsx`; Tasten, Fokus und Schließen teilt es mit dem Avatar-Menü über

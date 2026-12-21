@@ -12,7 +12,6 @@ import { summaryText } from '../garage/garageText';
 import { lockSummaryText } from '../security/lockLogic';
 import { useEntityStore } from '../../stores/entityStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import { useStateLabel, useT } from '../../i18n/useT';
 import type { StateLabel, TFunction } from '../../i18n/useT';
 
@@ -46,16 +45,14 @@ function withoutHidden(entities: HassEntityMap, hidden: readonly string[]): Hass
 
 /**
  * Glas: a chip window's subtitle — the chip's label over the same entities as the chip bar (hidden ones left out).
- * Undefined in Klassisch, which keeps its DOM, and while the window is closed, so a closed window re-renders on no
- * entity change.
+ * Undefined while the window is closed, so a closed window re-renders on no entity change.
  */
 export function useChipWindow(id: ChipId, open: boolean): string | undefined {
-  const glas = useIsGlas();
   const t = useT();
   const sl = useStateLabel();
   const hidden = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
   return useEntityStore((s) => {
-    if (!glas || !open) return undefined;
+    if (!open) return undefined;
     return chipLabels(summaryCounts(withoutHidden(s.entities, hidden)), t, sl)[id];
   });
 }

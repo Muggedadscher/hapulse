@@ -24,7 +24,7 @@ interface HeatingPlanStripProps {
   areaId: string;
   roomName: string;
   roomEntityIds: readonly string[];
-  /** The plan's window opened or closed (Klassisch: the outer window must not close on the same Esc). */
+  /** The plan's window opened or closed (the outer window must not close meanwhile). */
   onSheetChange?: ((open: boolean) => void) | undefined;
 }
 

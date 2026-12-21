@@ -38,6 +38,98 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 91,
+    date: '2026-12-19',
+    title: { de: 'Klingel weckt das Wandtablet', en: 'The doorbell wakes the wall tablet' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Beim Klingeln beendet HAPulse im Fully Kiosk Browser den Bildschirmschoner, damit das Klingelbild zu sehen ist',
+            en: 'When it rings, HAPulse ends the screensaver of the Fully Kiosk Browser so the ring window can be seen',
+          },
+          {
+            de: 'Der Gong klingt dort auch ohne vorheriges Antippen',
+            en: 'The chime sounds there without a tap first',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 90,
+    date: '2026-12-19',
+    title: { de: 'Flüssiger auf Wandtablets', en: 'Smoother on wall tablets' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Scrollen, Menüs und Seitenwechsel stocken auf schwachen Geräten deutlich weniger: Kleine Änderungen berechnen nicht mehr die ganze Seite neu',
+            en: 'Scrolling, menus and page changes stutter far less on slow devices: small changes no longer restyle the whole page',
+          },
+          {
+            de: 'Meldungen aus Home Assistant machen auf der Übersicht weniger Arbeit',
+            en: 'Updates from Home Assistant cause less work on the overview',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 89,
+    date: '2026-12-19',
+    title: { de: 'Türklingel', en: 'Doorbell' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Wenn es klingelt, zeigt HAPulse auf jedem offenen Gerät das Bild der Tür wie einen eingehenden Anruf, mit Gong und runden Knöpfen für Antworten (Schnellantworten der Klingel), Öffnen und Schließen',
+            en: 'When the doorbell rings, HAPulse shows the picture of the door on every open device like an incoming call, with a chime and round buttons to reply (the doorbell’s quick replies), open and close',
+          },
+          {
+            de: 'Hat die Tür ein Schloss in Home Assistant, öffnet „Öffnen“ sie nach einer Rückfrage',
+            en: 'If the door has a lock in Home Assistant, “Open” unlocks it after a confirmation',
+          },
+          {
+            de: 'Verpasste Klingeln stehen mit Bild unter „Hinweise“, die Klingeln der letzten Tage in einer Liste mit Bildern, von dort direkt zur Aufnahme',
+            en: 'Missed rings show with a picture under “Hints”, the rings of the last days in a list with pictures, from there straight to the recording',
+          },
+          {
+            de: 'HAPulse findet Klingeln in Home Assistant und die passende Kamera selbst; Admins schalten sie unter Einstellungen → Klingel nur noch ein oder aus',
+            en: 'HAPulse finds doorbells in Home Assistant and the matching camera by itself; admins only switch them on or off under Settings → Doorbell',
+          },
+          {
+            de: 'Einstellungen → Dieses Gerät → Wand-Display: der Bildschirm bleibt an und beim Klingeln läuft das Live-Bild sofort (für Wand-iPads)',
+            en: 'Settings → This device → Wall display: the screen stays on and the live picture starts at once when someone rings (for wall iPads)',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 88,
+    date: '2026-12-17',
+    title: { de: 'Nur noch Glas', en: 'Glass only' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Den Stil „Klassisch“ gibt es nicht mehr: HAPulse zeigt immer Glas, auch beim allerersten Start auf einem neuen Gerät',
+            en: 'The “Classic” style is gone: HAPulse always shows Glass, even on the very first start on a new device',
+          },
+          {
+            de: 'Unter Einstellungen → Darstellung fallen die Zeile „Stil“ und die Farbwelten weg; Glas-Stärke, „Transparenz reduzieren“, Hell/Dunkel und die Akzentfarbe bleiben',
+            en: 'Settings → Appearance no longer has the “Style” row and the colour themes; glass strength, “Reduce transparency”, light/dark and the accent colour stay',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 87,
     date: '2026-12-16',
     title: { de: 'Verlauf der Batterie', en: 'Battery history' },

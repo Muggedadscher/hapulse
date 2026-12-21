@@ -1,8 +1,8 @@
 // [fork] Glas: the overview's cards keep their own height and close up below each other ("masonry") from 900 px, outside
 // edit mode. CSS grid places the cards as before (order, widths); this hook only tells each cell how many of the
 // grid's small rows (--g-mas-row) it covers, measured from its content. Order and widths as before; placement is sparse
-// (home.css), so a card never moves above one that comes before it. Without the hook (Klassisch, edit mode, phone) the
-// grid stays the classic one with rows of equal height.
+// (home.css), so a card never moves above one that comes before it. Without the hook (edit mode, phone) the
+// grid keeps rows of equal height.
 import { useLayoutEffect, type RefObject } from "react";
 
 const ROW = 4; // px, must match --g-mas-row in styles/glas/home.css

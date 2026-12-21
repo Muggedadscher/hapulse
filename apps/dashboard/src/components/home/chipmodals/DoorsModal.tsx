@@ -85,8 +85,9 @@ export function DoorsModal({ open, onClose }: DoorsModalProps) {
   const sensors = useEntityStore(
     useShallow((s) =>
       Object.values(s.entities).filter((e) => {
-        if (hiddenEntities.includes(e.entity_id)) return false;
+        // [fork] the cheap check first: this runs on every entity update, open or not
         if (!e.entity_id.startsWith('binary_sensor.')) return false;
+        if (hiddenEntities.includes(e.entity_id)) return false;
         const dc = e.attributes.device_class as string | undefined;
         return (
           dc === 'door' ||

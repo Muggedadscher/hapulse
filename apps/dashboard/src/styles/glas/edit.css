@@ -326,7 +326,7 @@
       .scene-feed-card,
       .scene-room-card,
       .batteries-card
-    ):not(:has(.card-scroll-body))
+    ):not(.card--scroll-body)
     > :first-child {
     padding-right: 100px;
   }

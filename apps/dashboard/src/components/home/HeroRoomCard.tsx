@@ -5,19 +5,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
-  Lightbulb, Thermometer, Droplets, Wind, Minus, Plus, ChevronRight,
+  Lightbulb, Minus, Plus, ChevronRight,
 } from 'lucide-react';
 import { Flame, Pause } from 'lucide-react'; // [fork] Glas
-import { roomSummary, roomKind, withRoomTemperature } from '@hapulse/core'; // [fork] withRoomTemperature
+import { roomSummary, roomKind } from '@hapulse/core'; // [fork] withRoomTemperature
 import { climateTone, formatNumber, roomIconName } from '@hapulse/core'; // [fork] Glas (K83)
 import type { Room, HassEntityMap, RoomKind } from '@hapulse/core';
 import { callService } from '../../ha/service';
-import { useConnectionStore } from '../../stores/connectionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useLocale, useT } from '../../i18n/useT'; // [fork] useLocale
 import './HeroRoomCard.css';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas: plain card, lights, capsules (K83, E8)
 import { RoomDisplayIcon } from '../ui/RoomDisplayIcon'; // [fork]
 import { HeroGlance } from '../glas/home/HeroGlance'; // [fork]
 import { HeroLights } from '../glas/home/HeroLights'; // [fork]
@@ -25,15 +23,6 @@ import { RollingValue } from '../glas/RollingValue'; // [fork]
 import { climateSetpoint } from './climateLogic'; // [fork]
 import { useClimateStepper } from './useClimateStepper'; // [fork]
 import { useTemperatureUnit } from '../../ha/temperatureUnit'; // [fork]
-import { useRoomTemperatureSources } from '../../lib/roomTemperatureSource'; // [fork]
-
-/** Resolve an HA area picture path against the connection URL. */
-function resolvePicture(picture: string | null | undefined, baseUrl: string): string | null {
-  if (!picture) return null;
-  if (picture.startsWith('http://') || picture.startsWith('https://') || picture.startsWith('data:')) return picture;
-  if (!baseUrl) return picture;
-  return `${baseUrl.replace(/\/+$/, '')}/${picture.replace(/^\/+/, '')}`;
-}
 
 interface HeroRoomCardProps {
   rooms: Room[];
@@ -86,17 +75,13 @@ function roomGradient(name: string): string {
 export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
   const t = useT();
   const navigate = useNavigate();
-  const baseUrl = useConnectionStore((s) => s.url);
-  const isGlas = useIsGlas(); // [fork]
   const locale = useLocale(); // [fork]
   const temperatureUnit = useTemperatureUnit(); // [fork] HA's unit: the default step when the thermostat has none
   const [lightsPulse, setLightsPulse] = useState(0); // [fork] Glas: the light pill pulses when tapped
   const climateStepper = useClimateStepper(); // [fork] +/− like the climate card (quick taps count, step/min/max)
-  const temperatureSources = useRoomTemperatureSources(); // [fork] the room's chosen temperature source
   const hiddenEntities = useSettingsStore(
     useShallow((s) => s.customization.hiddenEntities)
   );
-  const [imgFailed, setImgFailed] = useState(false);
   // [fork] Glas: the room you act in stays the card's room for a minute. The card would otherwise jump to the next
   // most active room under your finger, e.g. when a light circle switches the room's last light off.
   const [held, setHeld] = useState<{ id: string; until: number } | null>(null);
@@ -105,36 +90,19 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
     const timer = window.setTimeout(() => setHeld(null), Math.max(0, held.until - Date.now()));
     return () => window.clearTimeout(timer);
   }, [held]);
-  const room = (isGlas && held ? rooms.find((r) => r.id === held.id) : undefined) ?? pickHeroRoom(rooms, entities); // [fork] held
-
-  // The photo renders as a CSS background (::before), not an <img> child —
-  // a child element is caught by the capped-section sticky-header rules in
-  // Page.css (`> :first-child`), which override its absolute positioning and
-  // break the card (issue #17). A pseudo-element cannot be selected there.
-  // Load failures are detected by preloading, replacing <img onError>.
-  const candidateUrl = isGlas ? null : resolvePicture(room?.picture, baseUrl); // [fork] Glas: never a photo (E8)
-  useEffect(() => {
-    setImgFailed(false);
-    if (!candidateUrl) return;
-    const probe = new Image();
-    probe.onerror = () => setImgFailed(true);
-    probe.src = candidateUrl;
-    return () => {
-      probe.onerror = null;
-    };
-  }, [candidateUrl]);
+  const room = (held ? rooms.find((r) => r.id === held.id) : undefined) ?? pickHeroRoom(rooms, entities); // [fork] held
 
   const handleNavigate = useCallback(() => {
     if (room) void navigate(`/room/${room.id}`);
   }, [navigate, room]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (isGlas && e.target !== e.currentTarget) return; // [fork] Glas: keys on the buttons inside act on them
+    if (e.target !== e.currentTarget) return; // [fork] Glas: keys on the buttons inside act on them
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       handleNavigate();
     }
-  }, [handleNavigate, isGlas]); // [fork] isGlas
+  }, [handleNavigate]);
 
   if (!room) {
     return (
@@ -144,28 +112,10 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
     );
   }
 
-  const summary = withRoomTemperature(roomSummary(room, entities), room, entities, temperatureSources[room.id]); // [fork] chosen source
   const gradient = roomGradient(room.name);
-  const photoUrl = imgFailed ? null : candidateUrl;
-  const hasPhoto = photoUrl != null;
 
   // Device counts for subtitle
   const totalDevices = Object.values(room.domains).flat().length;
-
-  // Top glance chips: temperature, humidity
-  const glanceChips: { icon: React.ReactNode; label: string }[] = [];
-  if (summary.temperature != null) {
-    glanceChips.push({
-      icon: <Thermometer size={13} strokeWidth={1.75} />,
-      label: `${Math.round(summary.temperature)}°`,
-    });
-  }
-  if (summary.humidity != null) {
-    glanceChips.push({
-      icon: <Droplets size={13} strokeWidth={1.75} />,
-      label: `${Math.round(summary.humidity)}%`,
-    });
-  }
 
   // Climate pill — first visible climate entity (excluding user-hidden entities)
   const climateIds = (room.domains['climate'] ?? []).filter((id) => !hiddenEntities.includes(id));
@@ -187,7 +137,7 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
 
   // [fork] Glas: acting in the card holds its room (see `held`)
   const holdRoom = () => {
-    if (isGlas) setHeld({ id: room.id, until: Date.now() + HERO_HOLD_MS });
+    setHeld({ id: room.id, until: Date.now() + HERO_HOLD_MS });
   };
 
   // [fork] plain handlers: these ran after the `!room` early return, so
@@ -195,7 +145,7 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
   const handleLightsToggle = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (visibleLightIds.length === 0) return;
-    if (isGlas) setLightsPulse((n) => n + 1); // [fork]
+    setLightsPulse((n) => n + 1); // [fork]
     holdRoom(); // [fork]
     const service = lightsOn ? 'turn_off' : 'turn_on';
     void callService('light', service, {}, { entity_id: visibleLightIds });
@@ -232,18 +182,15 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
 
   return (
     <div
-      className={`hero-room-card card${hasPhoto ? ' hero-room-card--photo' : ''}`}
+      className="hero-room-card card"
       role="button"
       tabIndex={0}
       aria-label={t('home.hero.roomAria', { name: room.name })}
       onClick={handleNavigate}
       onKeyDown={handleKeyDown}
-      style={{
-        '--hero-gradient': gradient,
-        ...(hasPhoto ? { '--hero-photo': `url("${photoUrl.replace(/"/g, '%22')}")` } : {}),
-      } as React.CSSProperties}
+      style={{ '--hero-gradient': gradient } as React.CSSProperties}
     >
-      {/* Backdrop (photo or gradient) is pure CSS — see the ::before/::after
+      {/* Backdrop (gradient) is pure CSS — see the ::before/::after
           rules. The title row below is deliberately the card's first CHILD so
           the capped-section header rules in Page.css act on the right element. */}
 
@@ -251,37 +198,26 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
       <div className="hero-room-card__top">
         <div>
           <h2 className="hero-room-card__name">
-            {isGlas && ( // [fork] Glas: the room's symbol in the title above the card (desktop)
-              <span className="g-hero__icon" aria-hidden="true">
-                <RoomDisplayIcon roomIcon={room.icon} iconName={roomIconName({ name: room.name, icon: room.icon ?? null })} isStatus={false} size={18} />
-              </span>
-            )}
+            {/* [fork] Glas: the room's symbol in the title above the card (desktop) */}
+            <span className="g-hero__icon" aria-hidden="true">
+              <RoomDisplayIcon roomIcon={room.icon} iconName={roomIconName({ name: room.name, icon: room.icon ?? null })} isStatus={false} size={18} />
+            </span>
             {room.name}
           </h2>
           <p className="hero-room-card__sub">
-            {isGlas && `${t('glas.hero.main')} · `}{/* [fork] */}
+            {`${t('glas.hero.main')} · `}{/* [fork] */}
             {t('home.hero.deviceCount', { count: totalDevices })}
-            {isGlas && hasLights && ( // [fork] desktop: " · 3 Lichter an"
+            {hasLights && ( // [fork] desktop: " · 3 Lichter an"
               <span className="g-hero__lights-sub">
                 {` · ${lightsOn ? t('glas.hero.lightsOn', { count: visibleLightsOnCount }) : t('glas.hero.lightsOff')}`}
               </span>
             )}
           </p>
         </div>
-        {isGlas && <HeroGlance room={room} entities={entities} />}{/* [fork] */}
-        {!isGlas && glanceChips.length > 0 && ( // [fork] !isGlas
-          <div className="hero-room-card__glance" role="list" aria-label={t('home.hero.conditionsAria')}>
-            {glanceChips.map((chip, i) => (
-              <span key={i} className="hero-room-card__glance-chip" role="listitem">
-                {chip.icon}
-                {chip.label}
-              </span>
-            ))}
-          </div>
-        )}
+        <HeroGlance room={room} entities={entities} />{/* [fork] */}
       </div>
 
-      {isGlas && <HeroLights ids={visibleLightIds} entities={entities} roomName={room.name} onAct={holdRoom} />}{/* [fork] */}
+      <HeroLights ids={visibleLightIds} entities={entities} roomName={room.name} onAct={holdRoom} />{/* [fork] */}
 
       {/* Bottom control pills */}
       <div className="hero-room-card__pills">
@@ -292,26 +228,20 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
             aria-label={lightsOn ? t('home.hero.lightsOffAria') : t('home.hero.lightsOnAria')}
             aria-pressed={lightsOn}
             type="button"
-            data-pulse={isGlas && lightsPulse > 0 ? (lightsPulse % 2 ? 'a' : 'b') : undefined /* [fork] */}
+            data-pulse={lightsPulse > 0 ? (lightsPulse % 2 ? 'a' : 'b') : undefined /* [fork] */}
           >
-            {isGlas ? ( // [fork] Glas: the bulb in a circle (desktop)
-              <span className="g-hero-pill__circle" aria-hidden="true"><Lightbulb size={20} strokeWidth={1.75} /></span>
-            ) : (
-              <Lightbulb size={15} strokeWidth={1.75} aria-hidden="true" />
-            )}
-            <span>{t('home.hero.lightsLabel')}</span>
+            {/* [fork] Glas: the bulb in a circle (desktop) */}
+            <span className="g-hero-pill__circle" aria-hidden="true"><Lightbulb size={20} strokeWidth={1.75} /></span>
+            <span className="g-hero-pill__word">{t('home.hero.lightsLabel')}</span>{/* [fork] */}
             <span className="hero-pill__state">{lightsOn ? t('home.hero.onCount', { count: visibleLightsOnCount }) : t('home.hero.off')}</span>
           </button>
         )}
 
         {climateEntity && (
-          <div className="hero-pill hero-pill--climate" data-tone={isGlas ? climateTone(climateEntity) : undefined /* [fork] */}>
-            {isGlas ? ( // [fork] Glas: flame in the colour of what the thermostat does
-              <span className="g-hero-pill__circle" aria-hidden="true"><Flame size={18} strokeWidth={2} /></span>
-            ) : (
-              <Thermometer size={15} strokeWidth={1.75} aria-hidden="true" />
-            )}
-            {isGlas && climateTemp != null ? ( // [fork]
+          <div className="hero-pill hero-pill--climate" data-tone={climateTone(climateEntity) /* [fork] */}>
+            {/* [fork] Glas: flame in the colour of what the thermostat does */}
+            <span className="g-hero-pill__circle" aria-hidden="true"><Flame size={18} strokeWidth={2} /></span>
+            {climateTemp != null ? ( // [fork]
               <span className="g-hero-setpoint"><RollingValue text={setpointText} value={climateTemp} /></span>
             ) : (
               <span>{climateTemp != null ? `${Math.round(climateTemp)}°` : t('home.hero.climateFallback')}</span>
@@ -346,11 +276,8 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
             aria-label={t('home.hero.toggleMediaAria')}
             type="button"
           >
-            {isGlas ? ( // [fork] Glas: pause, as the button pauses
-              <span className="g-hero-pill__circle" aria-hidden="true"><Pause size={18} fill="currentColor" strokeWidth={0} /></span>
-            ) : (
-              <Wind size={15} strokeWidth={1.75} aria-hidden="true" />
-            )}
+            {/* [fork] Glas: pause, as the button pauses */}
+            <span className="g-hero-pill__circle" aria-hidden="true"><Pause size={18} fill="currentColor" strokeWidth={0} /></span>
             <span>{t('home.hero.playing')}</span>
           </button>
         )}

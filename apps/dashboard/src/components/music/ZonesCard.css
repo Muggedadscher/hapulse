@@ -55,40 +55,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* View toggle */
-.zones-card__view-toggle {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  background: var(--bg-subtle);
-  border-radius: 8px;
-  padding: 3px;
-}
-
-.zones-card__view-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 24px;
-  border: none;
-  background: transparent;
-  color: var(--text-faint);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: color 140ms ease-out, background 140ms ease-out;
-}
-
-.zones-card__view-btn--active {
-  background: var(--bg-card);
-  color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.zones-card__view-btn:not(.zones-card__view-btn--active):hover {
-  color: var(--text-dim);
-}
-
 .zones-card__empty {
   font-family: var(--font-body);
   font-size: 0.875rem;

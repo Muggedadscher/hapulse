@@ -26,7 +26,8 @@ export type HintKind =
   | 'alarm-pending'
   | 'camera-not-recording'
   | 'heating-missing'
-  | 'waste-soon';
+  | 'waste-soon'
+  | 'doorbell-missed';
 
 export type HintSeverity = 'critical' | 'warning' | 'info';
 
@@ -43,6 +44,8 @@ export interface Hint {
   bin?: WasteBin | undefined;
   /** Heating plan missing: the room (area id and name). */
   room?: { areaId: string; name: string } | undefined;
+  /** Doorbell missed: time of the newest missed ring (epoch ms). */
+  lastAt?: number | undefined;
 }
 
 export interface HintOptions {
@@ -58,6 +61,8 @@ export interface HintOptions {
   camerasNotRecording?: number | undefined;
   /** Rooms with a thermostat but no heating plan (`findHeatingSetupRooms` without the skipped ones; admins only). */
   heatingMissing?: readonly { areaId: string; name: string; thermostats: readonly string[] }[] | undefined;
+  /** Doorbell rings nobody looked at on this device (`missedRings`, newest first) and the doorbell entities. */
+  doorbellMissed?: { rings: readonly number[]; entityIds: readonly string[] } | undefined;
 }
 
 export interface HintResult {
@@ -80,7 +85,7 @@ const SEVERITY_RANK: Record<HintSeverity, number> = { critical: 0, warning: 1, i
 const KIND_ORDER: readonly HintKind[] = [
   'alarm-triggered', 'leak', 'smoke', 'garage-open', 'lock-open',
   'garage-fault', 'lock-fault', 'window-open', 'door-open', 'alarm-pending', 'camera-not-recording',
-  'heating-missing', 'waste-soon',
+  'doorbell-missed', 'heating-missing', 'waste-soon',
 ];
 
 const SEVERITY: Record<HintKind, HintSeverity> = {
@@ -97,6 +102,7 @@ const SEVERITY: Record<HintKind, HintSeverity> = {
   'camera-not-recording': 'warning',
   'heating-missing': 'info',
   'waste-soon': 'info',
+  'doorbell-missed': 'info',
 };
 
 function deviceClass(e: HassEntity): string | undefined {
@@ -158,6 +164,13 @@ export function collectHints(entities: readonly HassEntity[], opts: HintOptions)
   }
   const cameras = opts.camerasNotRecording ?? 0;
   if (cameras > 0) hints.push({ id: 'camera-not-recording', kind: 'camera-not-recording', severity: 'warning', count: cameras, entityIds: [] });
+  const rang = opts.doorbellMissed;
+  if (rang && rang.rings.length > 0) {
+    hints.push({
+      id: 'doorbell-missed', kind: 'doorbell-missed', severity: SEVERITY['doorbell-missed'], count: rang.rings.length,
+      entityIds: [...rang.entityIds].sort(), lastAt: Math.max(...rang.rings),
+    });
+  }
   for (const room of opts.heatingMissing ?? []) {
     const ids = room.thermostats.filter((id) => !hidden.has(id)).sort();
     if (ids.length === 0) continue;

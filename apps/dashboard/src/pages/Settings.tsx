@@ -18,8 +18,8 @@ import { useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
 import { useUIStore } from '../stores/uiStore';
 import { useRooms, useCurrentUserAvatar, useCanEdit } from '../ha/hooks';
-import { THEMES, THEME_NAMES, resolveMode } from '../theme/themes';
-import type { ThemeName, ThemeMode } from '../theme/themes';
+import { THEME_NAMES, resolveMode } from '../theme/themes';
+import type { ThemeMode } from '../theme/themes';
 import { LOCALES, LOCALE_LABELS, CURRENT_VERSION } from '@hapulse/core';
 import { CURRENT_FORK_VERSION, forkLabel } from '@hapulse/core'; // [fork]
 import type { Room, HassEntity, Locale } from '@hapulse/core';
@@ -32,20 +32,20 @@ import { ForkChangelogModal } from '../components/changelog/ForkChangelogModal';
 import { Modal } from '../components/ui/Modal';
 import { SectionLabel } from '../components/ui/SectionLabel';
 import { UserAvatar } from '../components/ui/UserAvatar';
-import { ThemeSwatch } from '../components/settings/ThemeSwatch';
 import { PulseLogo, APP_ICON_IDS, type AppIconId } from '../components/ui/PulseLogo';
 import { RoomRow } from '../components/settings/RoomRow';
 import { EntityRow } from '../components/settings/EntityRow';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { ManagedHint } from '../components/settings/ManagedHint'; // [fork]
 import { DeviceModeRow } from '../components/settings/DeviceModeRow'; // [fork]
-import { StyleSettings, GlasThemeHint } from '../components/settings/StyleSettings'; // [fork] Glas
-import { useIsGlas } from '../app/glas/useUiStyle'; // [fork] Glas
+import { StyleSettings } from '../components/settings/StyleSettings'; // [fork] Glas
 import { Segment } from '../components/glas/Segment'; // [fork] Glas
 import { glasAccent } from '@hapulse/core'; // [fork] Glas
 import { GlobalSettingsAdmin } from '../components/settings/GlobalSettingsAdmin'; // [fork]
 import { useEditingEnabled, useIsManaged, useSettingsLocked } from '../ha/managedHooks'; // [fork]
 
+import { DoorbellSettings } from '../doorbell/DoorbellSettings'; // [fork] doorbell
+import { DeviceSettings } from '../components/settings/DeviceSettings'; // [fork] Wand-Display
 import './Page.css';
 import './Settings.css';
 
@@ -271,13 +271,12 @@ const APP_ICON_LABEL_KEYS: Record<AppIconId, TKey> = {
 
 function AppearanceSection() {
   const t = useT();
-  const { theme, mode, accentHue, appName, appIcon, appIconHidden } = useSettingsStore(
+  const { mode, accentHue, appName, appIcon, appIconHidden } = useSettingsStore(
     useShallow((s) => ({
-      theme: s.theme, mode: s.mode, accentHue: s.accentHue,
+      mode: s.mode, accentHue: s.accentHue,
       appName: s.appName, appIcon: s.appIcon, appIconHidden: s.appIconHidden,
     }))
   );
-  const setTheme = useSettingsStore((s) => s.setTheme);
   const setMode = useSettingsStore((s) => s.setMode);
   const setAccentHue = useSettingsStore((s) => s.setAccentHue);
   const language = useSettingsStore((s) => s.language);
@@ -288,7 +287,6 @@ function AppearanceSection() {
   const locked = useSettingsLocked(); // [fork] shared settings read-only for non-admins
   const managed = useIsManaged(); // [fork]
   const modeOverride = useSettingsStore((s) => s.modeOverride); // [fork] light/dark of THIS device
-  const isGlas = useIsGlas(); // [fork] Glas: one neutral palette, iOS orange as default accent
 
   const activeIcon: AppIconId = (APP_ICON_IDS as readonly string[]).includes(appIcon ?? '')
     ? (appIcon as AppIconId)
@@ -296,8 +294,8 @@ function AppearanceSection() {
 
   const resolved = resolveMode(effectiveMode({ mode, modeOverride })); // [fork] previews follow what this device shows
 
-  function getDefaultHue(t: ThemeName): number {
-    const accent = isGlas ? glasAccent(undefined, resolved).accent : THEMES[t][resolved].accent; // [fork] Glas
+  function getDefaultHue(): number {
+    const accent = glasAccent(undefined, resolved).accent; // [fork] Glas: iOS orange as default accent
     const r = parseInt(accent.slice(1, 3), 16) / 255;
     const g = parseInt(accent.slice(3, 5), 16) / 255;
     const b = parseInt(accent.slice(5, 7), 16) / 255;
@@ -311,18 +309,7 @@ function AppearanceSection() {
     return Math.round(h * 360);
   }
 
-  const [localHue, setLocalHue] = useState<number>(accentHue ?? getDefaultHue(theme));
-  // [fork] Glas: the default hue depends on the style; follow a style switch while no hue is chosen
-  const [hueForGlas, setHueForGlas] = useState(isGlas);
-  if (hueForGlas !== isGlas) {
-    setHueForGlas(isGlas);
-    if (accentHue === undefined) setLocalHue(getDefaultHue(theme));
-  }
-
-  function handleThemeSelect(t: ThemeName) {
-    setTheme(t);
-    if (accentHue === undefined) setLocalHue(getDefaultHue(t));
-  }
+  const [localHue, setLocalHue] = useState<number>(accentHue ?? getDefaultHue());
 
   function handleHueChange(hue: number) {
     setLocalHue(hue);
@@ -331,12 +318,12 @@ function AppearanceSection() {
 
   function handleResetHue() {
     setAccentHue(undefined);
-    setLocalHue(getDefaultHue(theme));
+    setLocalHue(getDefaultHue());
   }
 
   const accentPreviewColor = accentHue !== undefined
     ? `hsl(${accentHue}, 78%, ${resolved === 'dark' ? 60 : 50}%)`
-    : isGlas ? glasAccent(undefined, resolved).accent : THEMES[theme][resolved].accent; // [fork] Glas
+    : glasAccent(undefined, resolved).accent; // [fork] Glas
 
   const MODE_OPTIONS: { id: ThemeMode; labelKey: TKey }[] = [
     { id: 'light', labelKey: 'settings.appearance.mode.light' },
@@ -432,30 +419,14 @@ function AppearanceSection() {
             </span>
             {t('settings.appearance.mode.label')}
           </span>
-          {isGlas ? ( // [fork] Glas: the segment; it writes, so the arrows only move the focus (plan K92)
-            <Segment
-              className="g-seg--settings"
-              label={t('settings.appearance.mode.groupAria')}
-              value={mode}
-              onChange={setMode}
-              activation="manual"
-              options={MODE_OPTIONS.map((m) => ({ value: m.id, label: t(m.labelKey) }))}
-            />
-          ) : ( // [fork]
-          <div className="mode-toggle" role="group" aria-label={t('settings.appearance.mode.groupAria')}>
-            {MODE_OPTIONS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className={`mode-toggle__btn${mode === m.id ? ' mode-toggle__btn--active' : ''}`}
-                onClick={() => setMode(m.id)}
-                aria-pressed={mode === m.id}
-              >
-                {t(m.labelKey)}
-              </button>
-            ))}
-          </div>
-          )}{/* [fork] */}
+          <Segment // [fork] Glas: the segment; it writes, so the arrows only move the focus (plan K92)
+            className="g-seg--settings"
+            label={t('settings.appearance.mode.groupAria')}
+            value={mode}
+            onChange={setMode}
+            activation="manual"
+            options={MODE_OPTIONS.map((m) => ({ value: m.id, label: t(m.labelKey) }))}
+          />
           {managed && <p className="managed-row-hint">{t('globalSettings.mode.hintGlobal')}</p>}{/* [fork] */}
         </div>
 
@@ -489,28 +460,7 @@ function AppearanceSection() {
         </div>
 
         <fieldset className="managed-fieldset" disabled={locked}>{/* [fork] */}
-        {/* Theme picker */}
-        {isGlas ? <GlasThemeHint /> : ( // [fork] Glas: no colour worlds; the theme stays saved for Klassisch
-        <div className="settings-card__row">
-          <div className="settings-card__row-label">
-            <span className="settings-card__icon-chip" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-              <Palette size={14} strokeWidth={1.75} />
-            </span>
-            {t('settings.appearance.theme.label')}
-          </div>
-          <div className="theme-grid">
-            {THEME_NAMES.map((themeName) => (
-              <ThemeSwatch
-                key={themeName}
-                name={themeName}
-                active={theme === themeName}
-                previewMode={resolved}
-                onClick={() => handleThemeSelect(themeName)}
-              />
-            ))}
-          </div>
-        </div>
-        )}{/* [fork] */}
+        {/* [fork] Theme picker removed 2026-12-17: Glas has one neutral palette (Klassisch removed) */}
 
         {/* Accent hue */}
         <div className="settings-card__row">
@@ -527,7 +477,6 @@ function AppearanceSection() {
                 <button
                   type="button"
                   className="btn btn--ghost"
-                  style={isGlas ? undefined : { padding: '0.25rem 0.75rem', fontSize: '0.75rem', minHeight: 32 } /* [fork] Glas: CSS */}
                   onClick={handleResetHue}
                 >
                   {t('settings.appearance.accent.reset')}
@@ -896,7 +845,6 @@ function BackupSection() {
   const applyUser = useSettingsStore((s) => s.applyUser); // [fork]
   const locked = useSettingsLocked(); // [fork]
   const managed = useIsManaged(); // [fork]
-  const isGlas = useIsGlas(); // [fork] Glas: the import note's look comes from CSS
   const { connMode, connDemo, connStatus } = useConnectionStore(
     useShallow((s) => ({ connMode: s.mode, connDemo: s.demo, connStatus: s.status }))
   );
@@ -1001,7 +949,7 @@ function BackupSection() {
         </div>
         {importError && <p className="import-error" role="alert">{importError}</p>}
         {importSuccess && (
-          <p style={isGlas ? undefined : { fontSize: '0.8125rem', color: 'var(--positive)', padding: '0 1.375rem 0.75rem' } /* [fork] Glas: CSS */} role="status">
+          <p role="status">{/* [fork] Glas: the import note's look comes from CSS */}
             {t('settings.backup.importSuccess')}
           </p>
         )}
@@ -1083,6 +1031,8 @@ export function Settings() {
       </div>
       <ConnectionSection />
       <AppearanceSection />
+      <DeviceSettings />{/* [fork] Wand-Display */}
+      <DoorbellSettings />{/* [fork] doorbell */}
       <AdminSection />
       <RoomsSection />
       <BackupSection />

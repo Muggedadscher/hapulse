@@ -18,7 +18,7 @@ HAPulse-Seite aus nicht verändert (nur gelesen).
 | **`/nvr`** (Übersicht) | Hero („Sentinel NVR" – Ereignisse heute, Kameras online, Aufnahme, Speicher, Aufbewahrung), Ereignis-Leiste (letzte 24 h, Objekt-Ausschnitte + Klassen-Badges), Kamera-Kacheln (Snapshot alle 5 s, Aufnahme-Punkt, Offline-Badge, „N heute · vor 5 min"), „Ereignisse pro Stunde", „Speicher & Aufbewahrung" (Meter + Prognose, dieselbe Rechnung wie Sentinels Status-Seite). |
 | **`/nvr/:cameraId`** (Kamera) | 1:1-Port von Sentinels Zeitleisten-Seite: Bühne mit Live/Aufnahme-Video, Steuer-Pille (±15 s, Play/Pause, Tempo 1/2/4/8×), Stumm-Knopf, Snapshot/PiP/Vollbild; rechts Tabs Zeitleiste/Ereignisse, Klassenfilter, **vertikale Mehrtages-Zeitleiste** (Scroll = Scrub-Zeitraffer über `api/relay-rate`, Halten/Loslassen = Seek, Zoom, Live-Linie, Ereignis-Thumbnails), Datum-Chip + Datum/Uhrzeit-Dialog. Tastatur: Leertaste, ←/→ (±10 s, Shift 60 s), n/p Ereignis, l Live. Deep-Link `?at=<ms>&ev=<ts>`. |
 | **Sicherheits-Seite**, Sektion „Sentinel NVR" | Kamera-Kacheln + Ereignis-Leiste des NVR (alle Ereignisse der letzten 24 h) direkt unter Home Assistants eigener Kamera-Sektion (Section-ID `nvr`, volle Breite, Reorder/Hide/Resize wie die übrigen Sektionen). Erscheint nur bei konfigurierter Verbindung; ein NVR allein reicht, damit die Seite nicht leer ist. |
-| **Home-Karte** „Sentinel NVR" | Kamera-Snapshots (verkleinert, `w=640/960`; das geladene Bild meldet sie per `rememberTileSnapshot` → sofortiges Poster beim Öffnen der Kamera) + die Ereignisse (Klassisch die letzten 4 als Zeilen, Glas alle der letzten 24 h als Bilderreihe); Tap → Kamera-Zeitleiste (am Ereignis). Section-ID `nvr` (Reorder/Hide/Resize wie andere Karten), erscheint nur bei konfigurierter Verbindung. |
+| **Home-Karte** „Sentinel NVR" | Kamera-Snapshots (verkleinert, `w=640/960`; das geladene Bild meldet sie per `rememberTileSnapshot` → sofortiges Poster beim Öffnen der Kamera) + die Ereignisse (alle der letzten 24 h als Bilderreihe); Tap → Kamera-Zeitleiste (am Ereignis). Section-ID `nvr` (Reorder/Hide/Resize wie andere Karten), erscheint nur bei konfigurierter Verbindung. |
 | **Einrichtung** | Auf der NVR-Seite (Setup-Karte bzw. Zahnrad-Modal, Enter speichert): Scrypted-URL + entweder Zugriffs-Token **oder** Anmeldung mit einem Scrypted-**Administrator**-Konto (Login-Tausch `api/token-exchange` → das Plugin gibt sein Token heraus; eingeschränkte Scrypted-Konten bekommen 403, Plugin ≥ 2026-09-26). „Verbindung testen" (`api/stats`). Die alte Embed-URL mit `?token=` kann direkt eingefügt werden — ihr Token ersetzt den Inhalt des Token-Felds. Hinter einem Reverse-Proxy mit Pfad-Präfix die volle Plugin-URL einfügen (`https://proxy/scrypted/endpoint/@local/sentinel-nvr/public/`): der Präfix vor `/endpoint/` bleibt erhalten. |
 
 Wiedergabe-Pfade (aus Sentinels `PlayerController`, unverändert übernommen):
@@ -123,11 +123,11 @@ Sentinels UI eine eigenständige App ist:
 ## Glas-Stil (Etappe 1, 6 und 7, Oktober 2026)
 
 Im zweiten HAPulse-Stil „Glas“ (`docs/GLAS-DESIGN.md`) bleiben alle NVR-Ansichten Paket-Code mit demselben Verhalten wie
-in Klassisch und in Sentinels eigener UI. Plan, Abweichungen und Messwerte: `docs/glas/PLAN-ETAPPE-6.md`, der Übergang
+in Sentinels eigener UI. Seit dem 17.12.2026 gibt es nur noch Glas; die Erwähnungen von Klassisch unten sind Geschichte. Plan, Abweichungen und Messwerte: `docs/glas/PLAN-ETAPPE-6.md`, der Übergang
 beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
 
-- **Kameraseite (Paket ≥ 0.18.0):** `NvrCameraPage` rendert `CameraPage` in Glas mit `appearance="immersive"` (README des
-  Pakets, „Immersive appearance“), in Klassisch im Standard wie bisher. Unter 900 px gehört der Seite der Bildschirm: sie
+- **Kameraseite (Paket ≥ 0.18.0):** `NvrCameraPage` rendert `CameraPage` immersiv (README des Pakets, „Immersive
+  appearance“; bis 0.22.x mit `appearance="immersive"`, seit 0.23.0 immer, ohne Prop). Unter 900 px gehört der Seite der Bildschirm: sie
   meldet sich über `useGlasImmersive` (`app/glas/useGlasImmersive.ts`, Zustand `immersive` in `stores/glasUiStore.ts`),
   `GlasRuntime` setzt daraus vor dem Zeichnen `data-g-immersive` an `:root`, und `styles/glas/shell.css` nimmt Tab-Leiste,
   Chip-Zeile und die Ränder von `.app-content`/`.app-main` weg; das Verbindungs-Banner schwebt oben über dem Bild. Ab
@@ -139,17 +139,15 @@ beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
   Paket-Hooks (`--nvr-ctl-*` über dem Bild, `--nvr-float-*` über der Zeitleiste, `--nvr-seg-*`, `--nvr-live-*`,
   `--nvr-shade-top`/`--nvr-shade-bottom`, `--nvr-ease`/`--nvr-dur`) setzt seit Paket 0.21.0 dessen
   `@sentinel-nvr/web/ui/glas.css` (vorher `styles/glas/nvr.css`), deckend bei „Deckend“,
-  „Transparenz reduzieren“ und mehr Kontrast. `useFitAboveTabs` ist in Glas aus (dort gibt es auf dieser Seite keine
-  Tab-Leiste).
+  „Transparenz reduzieren“ und mehr Kontrast. Auf dieser Seite gibt es keine Tab-Leiste.
 - **Übrige Ansichten:** Sicherheits-Sektion, Raum-Kameras, Einrichtung, der Rahmen der Übersicht und der Hinweis im
   Detail einer HA-Kamera bekommen den Glas-Look per CSS an den Klassen des Pakets und des NVR-Moduls
   (`styles/glas/nvr.css`); die Paket-Teile selbst (Übersicht, Home-Körper, Kopf, Karten, Fenster Datum/Uhrzeit,
   Akzentflächen) stylt das Paket in `@sentinel-nvr/web/ui/glas.css`. Eigenes Markup nur in Glas: die Übersicht beginnt mit einem
   ruhigen Kopf, „Sentinel öffnen“, „Räume“ und „Einrichtung“ liegen im Menü „⋯“ neben dem Avatar
   (`components/glas/HeaderMenu.tsx`, beim Schließen geht der Fokus auf den Knopf zurück), der Speicherhinweis ist eine
-  Fußnote (`.nvr-note`), und Token/Konto der Einrichtung ist ein `Segment` (`NvrSetup.tsx`). Klassisch bleibt
-  unverändert. **Seit Paket 0.21.0 sind die Glas-Teile Paket-Code** (damit Sentinels eigene UI denselben Stil nutzen
-  kann): der Kopf ist `Hero appearance="glass"` (Tafel `.nvr-tafel`), der Körper der Home-Karte `GlassNvr`, die
+  Fußnote (`.nvr-note`), und Token/Konto der Einrichtung ist ein `Segment` (`NvrSetup.tsx`). **Seit Paket 0.21.0 sind die Glas-Teile Paket-Code** (damit Sentinels eigene UI denselben Stil nutzen
+  kann): der Kopf ist `Hero` (Tafel `.nvr-tafel`; bis 0.22.x mit `appearance="glass"`), der Körper der Home-Karte `GlassNvr`, die
   Übersicht `GlassSections` (erst „Kameras“, dann „Ereignisse“, `.nvr-gl-page`), ihr Aussehen steht in
   `@sentinel-nvr/web/ui/glas.css` (in `styles/glas/index.css` vor `nvr.css` geladen); HAPulse liefert nur Daten, Texte
   und die Seitenrahmen. Die Klassen eines Ereignisses stehen als Wort unter der Uhrzeit, nicht als Symbol auf dem Bild
@@ -158,7 +156,7 @@ beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
   Ereignisse als Bildstreifen darunter, Pfeil-Knöpfe für die Maus); die Home-Karte sieht seit F46 auf dem Desktop
   ebenfalls aus wie auf dem Handy. Die Schnappschüsse erneuern sich auf der Übersicht alle 5 s, auf der Home-Karte
   alle 10 s; ein gescheiterter wird alle 30 s im Hintergrund neu geladen, die Kachel wechselt erst zurück, wenn er da ist
-  (im Paket; die klassische Home-Karte mit `useSnapshotTick`/`HomeSnapshot`, die klassische Übersicht mit `CameraGrid`). Die Tafel des Kopfs ist eine Kopie der HAPulse-Tafel (`tafel.css`, `material.css`);
+  (im Paket). Die Tafel des Kopfs ist eine Kopie der HAPulse-Tafel (`tafel.css`, `material.css`);
   `test/glasParity.test.ts` hält beide gleich.
 - **Kamera öffnen und zurück (Etappe 7, Zurück seit F43):** In Glas wächst das Bild der gedrückten Kachel in das
   Standbild der Kameraseite (View Transition mit dem Namen `g-cam`, `app/glas/glasNavigate.ts`), ausgelöst von
@@ -170,8 +168,7 @@ beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
   dieser Kamera: Kacheln tragen `data-nvr-camera`, ihr Bild liegt in einer Box (`.nvr-camtile__pic` im Paket ab 0.19.2,
   in Glas seit 0.21.0 auch auf der Home-Karte). Ist dort keine Kachel mit Bild mindestens zur Hälfte zu sehen, schließt das
   Bild an Ort und Stelle. Damit beim Zurückkommen ein Bild zum Landen da ist, zeigen die Kacheln sofort das letzte Bild der Kamera, bis
-  der frische Schnappschuss dekodiert ist (Paket, `HomeSnapshot`; in beiden Stilen). Klassisch öffnet wie bisher,
-  Zurück führt dort an den Anfang von `/nvr`. Glas in Browsern ohne `document.startViewTransition` öffnet ohne
+  der frische Schnappschuss dekodiert ist (Paket). In Browsern ohne `document.startViewTransition` öffnet ohne
   Übergang, Zurück führt dort an dieselbe Seite und Stelle. Zurück/Vor des Browsers und Neuladen verhalten sich wie
   auf jeder Seite; die gemerkte Stelle gilt nur für Zurück auf der Kameraseite.
   `test/glasNavigate.test.ts` prüft, dass das installierte Paket die Klassen von Standbild, Bühnenebenen und Bildbox
@@ -236,18 +233,17 @@ HAPulse und Sentinel gleich aus. HAPulse liefert nur die Texte `nvr.clip.*` (27 
 
 | Datei | Zweck |
 |---|---|
-| npm `@sentinel-nvr/web/api` | DOM-freies Datenmodell (Typen aus `API.md`), `parseSentinelSetup`, URL-Helfer, Ereignisklassen, `sentinelEventPlayTs`, `sentinelStorageForecast`, `sentinelClipRuns`, `sentinelMergeDays`, Intl-Formatierer und der `SentinelClient` — gemeinsames Paket (Repo `Muggedadscher/sentinel-nvr-web`, dort getestet). `nvr/api.ts`/`nvr/format.ts` re-exportieren nur. |
+| npm `@sentinel-nvr/web/api` | DOM-freies Datenmodell (Typen aus `API.md`), `parseSentinelSetup`, URL-Helfer, Ereignisklassen, `sentinelEventPlayTs`, `sentinelStorageForecast`, `sentinelClipRuns`, `sentinelMergeDays`, Intl-Formatierer und der `SentinelClient` — gemeinsames Paket (Repo `Muggedadscher/sentinel-nvr-web`, dort getestet). `nvr/api.ts` re-exportiert nur. |
 | `apps/dashboard/src/nvr/api.ts` | re-exportiert `SentinelClient`, `SentinelHttpError` usw. aus dem Paket. |
 | `apps/dashboard/src/nvr/config.ts` | Verbindung aus den Settings ableiten (`useNvrConfig`, `getNvrConfig`), Client inkl. Proxy-Präfix (`clientFor`, `storedNvrUrl`). |
 | `apps/dashboard/src/nvr/store.ts` | Übersichts-Store + React-Hülle des gemeinsamen Pollers (`useNvrPolling`, `useNvrOverview`); 401/403 schaltet auf Fehler (keine alten Daten als aktuell), das Histogramm ist optional. Tests `test/nvrStore.test.ts`. |
 | `apps/dashboard/src/nvr/poller.ts` | Kern des Pollers ohne React/DOM (Takt, Sichtbarkeit, laufende Abfragen mitbenutzen), Tests `test/nvrPoller.test.ts`. `config.ts`: `test/nvrConfig.test.ts`. |
-| `apps/dashboard/src/nvr/format.ts` | Intl-Formatierung (Zeit, Tag, relativ, Tage). |
 | `apps/dashboard/src/nvr/paths.ts` | Routen-Helfer. |
 | npm `@sentinel-nvr/web/ui` | React-Komponenten (die komplette **Kameraseite** `CameraPage` + Kopfzeile `CameraTitle`, Hero/Stats, Ereignisleiste, Kamerakacheln, Ereignisliste, vertikale Zeitleiste, Datumswahl, `AppearanceSection`), `SentinelUiProvider` (Client, `t`, Locale, Navigation), Themes und die `nvr.*`-Wörterbücher; Styles `@sentinel-nvr/web/ui/ui.css`. Host-Wrapper: `nvr/ui.tsx`. |
 | npm `@sentinel-nvr/web/player` | `PlayerController`/`WebRtcSession`/`rlog` aus dem gemeinsamen Paket (Client injiziert, Labels als i18n-Keys, `storagePrefix`/`brand` als Host-Nähte). |
 | `apps/dashboard/src/nvr/components/*` | nur noch `NvrSetup` (Karte + Modal) und `DatePickerModal` — alle übrigen Komponenten kommen aus `@sentinel-nvr/web/ui`. |
 | `apps/dashboard/src/stores/settingsSecrets.ts` | gerätelokale Tokens: Origin-Bindung beim Import, `?token=`-Migration aus der URL. |
-| `apps/dashboard/src/nvr/NvrOverviewPage.tsx`, `NvrCameraPage.tsx`, `NvrHomeCard.tsx`, `NvrSecuritySection.tsx`, `useFitAboveTabs.ts`, `nvr.css` | Seiten, Home-Karte, Styles (nur Tokens; Glas-CSS in `styles/glas/nvr.css`, siehe „Glas-Stil“). `NvrCameraPage` ist seit 0.4.0 nur ein Wrapper um `CameraPage` (Routing, Kopfzeile mit Sentinel-Link, Modal um die Datumswahl); die Kameraseiten-Styles kommen aus dem Paket, `nvr.css` hält nur noch Setup/Home/Security und eine Ausnahme: mobil misst `useFitAboveTabs` den Platz vom Kameraseiten-Körper bis zur Tab-Leiste (`--nvr-cam-h`), weil HAPulse über der Seite noch die Chip-Zeile zeigt und die Paket-Höhe (für Sentinels eigene Seite gerechnet) sonst unter die Tab-Leiste reicht; in Glas aus. |
+| `apps/dashboard/src/nvr/NvrOverviewPage.tsx`, `NvrCameraPage.tsx`, `NvrHomeCard.tsx`, `NvrSecuritySection.tsx`, `nvr.css` | Seiten, Home-Karte, Styles (nur Tokens; Glas-CSS in `styles/glas/nvr.css`, siehe „Glas-Stil“). `NvrCameraPage` ist seit 0.4.0 nur ein Wrapper um `CameraPage` (Routing, Kopfzeile mit Sentinel-Link, Modal um die Datumswahl); die Kameraseiten-Styles kommen aus dem Paket, `nvr.css` hält nur noch Setup/Home/Security. |
 | `apps/dashboard/src/pages/Nvr.tsx` | Routen-Einstieg `/nvr/*` (Fork-Datei, war vorher die iframe-Seite). |
 | `apps/dashboard/src/app/glas/useGlasImmersive.ts` | Glas (Etappe 6): die Kameraseite meldet sich als immersiv (`glasUiStore.immersive`); `GlasRuntime` setzt `data-g-immersive`, `AppLayout` den dunklen Teilbaum. |
 | `apps/dashboard/scripts/glas-checks-nvr.cjs` | Glas (Etappe 6): nachgestelltes Sentinel, Szenen `nvr-*` und `checks --part nvr` für `glas-shots.cjs`. |

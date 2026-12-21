@@ -1,6 +1,6 @@
 /**
  * [fork] The card "Now" in Glas as a matte isometric house (draft glas/energie-neu/haus/3d, chosen 2026-11-19): the
- * same flows as the bands of Klassisch, drawn as a plate with the house (panels on the roof), the home battery in front
+ * flows between solar, battery, grid and house, drawn as a plate with the house (panels on the roof), the home battery in front
  * and the grid's mast behind. Two wires run in grooves on the plate: battery ↔ house and mast ↔ house; a wire takes the
  * colour of where its power comes from (solar yellow, battery green, grid grey) and its dots move the way the power
  * flows. Pure (no DOM): the geometry in world units (plate 0..100, z up) and the decisions, tested in

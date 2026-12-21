@@ -6,6 +6,56 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F91 — 2026-12-19
+
+**Klingel weckt das Wandtablet** · _The doorbell wakes the wall tablet_
+
+### Neu / Added
+
+- Beim Klingeln beendet HAPulse im Fully Kiosk Browser den Bildschirmschoner, damit das Klingelbild zu sehen ist  
+  _When it rings, HAPulse ends the screensaver of the Fully Kiosk Browser so the ring window can be seen_
+- Der Gong klingt dort auch ohne vorheriges Antippen  
+  _The chime sounds there without a tap first_
+
+## F90 — 2026-12-19
+
+**Flüssiger auf Wandtablets** · _Smoother on wall tablets_
+
+### Geändert / Changed
+
+- Scrollen, Menüs und Seitenwechsel stocken auf schwachen Geräten deutlich weniger: Kleine Änderungen berechnen nicht mehr die ganze Seite neu  
+  _Scrolling, menus and page changes stutter far less on slow devices: small changes no longer restyle the whole page_
+- Meldungen aus Home Assistant machen auf der Übersicht weniger Arbeit  
+  _Updates from Home Assistant cause less work on the overview_
+
+## F89 — 2026-12-19
+
+**Türklingel** · _Doorbell_
+
+### Neu / Added
+
+- Wenn es klingelt, zeigt HAPulse auf jedem offenen Gerät das Bild der Tür wie einen eingehenden Anruf, mit Gong und runden Knöpfen für Antworten (Schnellantworten der Klingel), Öffnen und Schließen  
+  _When the doorbell rings, HAPulse shows the picture of the door on every open device like an incoming call, with a chime and round buttons to reply (the doorbell’s quick replies), open and close_
+- Hat die Tür ein Schloss in Home Assistant, öffnet „Öffnen“ sie nach einer Rückfrage  
+  _If the door has a lock in Home Assistant, “Open” unlocks it after a confirmation_
+- Verpasste Klingeln stehen mit Bild unter „Hinweise“, die Klingeln der letzten Tage in einer Liste mit Bildern, von dort direkt zur Aufnahme  
+  _Missed rings show with a picture under “Hints”, the rings of the last days in a list with pictures, from there straight to the recording_
+- HAPulse findet Klingeln in Home Assistant und die passende Kamera selbst; Admins schalten sie unter Einstellungen → Klingel nur noch ein oder aus  
+  _HAPulse finds doorbells in Home Assistant and the matching camera by itself; admins only switch them on or off under Settings → Doorbell_
+- Einstellungen → Dieses Gerät → Wand-Display: der Bildschirm bleibt an und beim Klingeln läuft das Live-Bild sofort (für Wand-iPads)  
+  _Settings → This device → Wall display: the screen stays on and the live picture starts at once when someone rings (for wall iPads)_
+
+## F88 — 2026-12-17
+
+**Nur noch Glas** · _Glass only_
+
+### Geändert / Changed
+
+- Den Stil „Klassisch“ gibt es nicht mehr: HAPulse zeigt immer Glas, auch beim allerersten Start auf einem neuen Gerät  
+  _The “Classic” style is gone: HAPulse always shows Glass, even on the very first start on a new device_
+- Unter Einstellungen → Darstellung fallen die Zeile „Stil“ und die Farbwelten weg; Glas-Stärke, „Transparenz reduzieren“, Hell/Dunkel und die Akzentfarbe bleiben  
+  _Settings → Appearance no longer has the “Style” row and the colour themes; glass strength, “Reduce transparency”, light/dark and the accent colour stay_
+
 ## F87 — 2026-12-16
 
 **Verlauf der Batterie** · _Battery history_

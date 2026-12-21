@@ -156,15 +156,18 @@ export interface CustomizationSettings {
   navOrderV2Migrated: boolean;
   /** Sentinel camera id → HA area id (null = no room): room pages show these cameras (nvr/cameraSource.ts). */
   nvrCameraRooms: Record<string, string | null>;
+  /** Doorbells (doorbell.ts `DoorbellConfig`; read through `sanitizeDoorbells`). GLOBAL: the admin sets them up. */
+  doorbells: unknown[];
   /**
    * HA area id → entity id the room's temperature comes from (a temperature sensor or a thermostat of the room;
    * core `roomTemperature`). Missing = automatic (first temperature sensor, else the thermostat). GLOBAL.
    */
   roomTemperatureSource: Record<string, string>;
   /**
-   * Second style "Glas" (docs/GLAS-PLAN.md): `'classic'` | `'glas'`. Only look and motion change.
-   * GLOBAL like every customization field: under admin management the admin sets it for everybody (E1).
-   * Read through `resolveAppearance` (theme/glasAppearance.ts), which maps unknown values to `'classic'`.
+   * The style (docs/GLAS-PLAN.md). Since 2026-12-17 only Glas exists: `resolveAppearance` (theme/glasAppearance.ts)
+   * reads every value as `'glas'`; a stored `'classic'` is kept untouched (a revert brings it back). The default is
+   * `'glas'` since then, so new installs and documents without the field also store Glas. GLOBAL like every
+   * customization field.
    */
   uiStyle: string;
   /** Glas: `'clear'` | `'tinted'` | `'opaque'` (unknown → `'clear'`). GLOBAL (E2). */
@@ -233,8 +236,9 @@ export const DEFAULT_CUSTOMIZATION: CustomizationSettings = {
   tallSections: [],
   navOrderV2Migrated: false,
   nvrCameraRooms: {},
+  doorbells: [],
   roomTemperatureSource: {},
-  uiStyle: 'classic',
+  uiStyle: 'glas',
   glassStrength: 'clear',
   reduceTransparency: false,
   libraryPlayerId: null,

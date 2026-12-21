@@ -81,7 +81,7 @@
 /* without solar in the bar the grid part is its top */
 :root[data-style='glas']
   .energy-page
-  .energy-chart__stack:has(> .energy-chart__seg--solar[style*='height: 0%'])
+  .g-no-solar
   > .energy-chart__seg--grid {
   border-radius: var(--g-en-r) var(--g-en-r) 0 0;
 }

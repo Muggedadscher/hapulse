@@ -1,6 +1,6 @@
 /**
- * [fork] Colour of a scene tile in Glas (docs/GLAS-DESIGN.md §7.7, plan docs/glas/PLAN-ETAPPE-4.md K83). Klassisch
- * tints the icons by position; Glas gives each scene one of the sketch's colours: by the icon the upstream card picked
+ * [fork] Colour of a scene tile in Glas (docs/GLAS-DESIGN.md §7.7, plan docs/glas/PLAN-ETAPPE-4.md K83). Each
+ * scene gets one of the sketch's colours: by the icon the upstream card picked
  * for its name (sun yellow, moon indigo, TV purple, …), so the colour follows the same keywords, and by position for
  * the plain sparkles (yellow, purple, orange, indigo, the sketch's order). styles/glas/home-cards.css maps the tone to
  * the full colour (active circle, ring), the ink (inactive glyph) and the glyph on the full colour.

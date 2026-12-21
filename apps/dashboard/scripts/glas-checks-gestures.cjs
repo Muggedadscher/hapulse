@@ -12,7 +12,7 @@
    gestureHelpers below) */
 
 module.exports = function gestures(h) {
-  const { DE, DEVICES, ABORTED, run, settleAnimations, isGlas, seedScript, pageHelpers, sheetHelpers, reach } = h;
+  const { DE, DEVICES, ABORTED, run, settleAnimations, seedScript, pageHelpers, sheetHelpers, reach } = h;
 
   const LIGHT_ON = 'light.living_room_ceiling';
   const LIGHT_OFF = 'light.living_room_shelf';
@@ -75,10 +75,9 @@ module.exports = function gestures(h) {
     return page.evaluate((s) => __x.rows(s), sel);
   };
 
-  // ---- scenes: the context menu and an open swipe row (Glas only; Klassisch has neither) ----
+  // ---- scenes: the context menu and an open swipe row ----
 
   const menuScene = (id) => async (page) => {
-    if (!(await isGlas(page))) return 'Glas only';
     const c = await bring(page, id);
     if (!c) return 'no card ' + id;
     await page.mouse.click(c.x + c.w / 2, c.y + c.h / 2, { button: 'right' });
@@ -93,7 +92,6 @@ module.exports = function gestures(h) {
     await swipe(page, list[0], -100);
     return (await rows(page, sel)).some((r) => r.state === 'open') ? '' : 'row did not open';
   };
-  const glasOnly = (step) => async (page) => ((await isGlas(page)) ? step(page) : 'Glas only');
   const seq = (...steps) => async (page) => {
     for (const step of steps) {
       const note = await step(page);
@@ -109,9 +107,9 @@ module.exports = function gestures(h) {
     'ctx-card': { path: '/room/living_room', act: menuScene(LIGHT_ON) },
     // an off light: from two columns on, its grid cell is as tall as the on light's beside it — the hole is the card
     'ctx-card-off': { path: '/room/living_room', act: menuScene(LIGHT_OFF) },
-    'swipe-lights': { path: '/', act: glasOnly(seq((page) => reach(page, '.summary-chip[aria-label^="lights:"]'),
-      swipeScene('.modal-body [data-g-swipe]', true))) },
-    'swipe-notes': { path: '/', act: glasOnly(seq(openNotes, swipeScene('[data-g-swipe]'))) },
+    'swipe-lights': { path: '/', act: seq((page) => reach(page, '.summary-chip[aria-label^="lights:"]'),
+      swipeScene('.modal-body [data-g-swipe]', true)) },
+    'swipe-notes': { path: '/', act: seq(openNotes, swipeScene('[data-g-swipe]')) },
   };
   for (const sc of Object.values(scenes)) sc.viewport = true;
 
@@ -254,66 +252,6 @@ module.exports = function gestures(h) {
     /** Menu items against the expected order; 'FAV' stands for either favourites item. */
     const itemsOk = (items, want) => items.length === want.length
       && want.every((w, i) => (w === 'FAV' ? FAV.includes(items[i]) : items[i] === DE[`glas.context.${w}`]));
-
-    // 1. Klassisch: no menu (a right click keeps the browser's own, a long press opens the detail as on main), no swipe
-    //    rows, the detail as the upstream modal at every width; nothing of Glas in the document.
-    await block('gesturesClassic', async () => {
-      const res = {};
-      const d = await open('desktop', 'classic', '/room/living_room');
-      await ev(d.page, () => {
-        window.__ctx = [];
-        addEventListener('contextmenu', (e) => window.__ctx.push(e.defaultPrevented));
-      });
-      const c = await bring(d.page, LIGHT_ON);
-      await d.page.mouse.click(c.x + c.w / 2, c.y + c.h / 2, { button: 'right' });
-      await sleep(400);
-      res.rightClick = await ev(d.page, () => ({ menu: !!document.querySelector('.g-ctx'), prevented: window.__ctx,
-        dialogs: document.querySelectorAll('[role="dialog"]').length, lifted: !!document.querySelector('[data-g-lifted]') }));
-      const s = await bring(d.page, SENSOR);
-      await d.page.mouse.click(s.x + s.w / 2, s.y + s.h / 2);
-      await until(d.page, () => !!document.querySelector('[role="dialog"]'));
-      await settleAnimations(d.page);
-      res.detail = await ev(d.page, () => {
-        const p = document.querySelector('[role="dialog"]');
-        const b = p.getBoundingClientRect();
-        return { modal: p.getAttribute('aria-modal'), centre: Math.round(b.left + b.width / 2), overflow: document.body.style.overflow,
-          inspector: document.documentElement.hasAttribute('data-g-inspector'), remnants: __g.remnants().count };
-      });
-      await d.page.keyboard.press('Escape');
-      await sleep(200);
-      res.detailAfter = await ev(d.page, () => document.querySelectorAll('[role="dialog"]').length);
-      await d.close();
-
-      const p = await open('phone', 'classic', '/room/living_room');
-      await bring(p.page, LIGHT_ON);
-      const f = await hold(p.page, await pressPoint(p.page, LIGHT_ON), 750);
-      // lifted without CDP's click: it would land on the light card of the detail that opened under the finger
-      await f.cancel();
-      await sleep(400);
-      await settleAnimations(p.page);
-      res.longPress = await ev(p.page, (id) => ({ menu: !!document.querySelector('.g-ctx'), dialogs: document.querySelectorAll('[role="dialog"]').length,
-        state: __x.cardState(id) }), LIGHT_ON);
-      await p.close();
-
-      const q = await open('phone', 'classic', '/');
-      await reach(q.page, '.summary-chip[aria-label^="lights:"]');
-      await until(q.page, () => !!document.querySelector('.lights-modal__row'));
-      await settleAnimations(q.page);
-      const lit = (await rows(q.page, '.lights-modal__row')).filter((r) => r.on);
-      await swipe(q.page, lit[0], -100);
-      res.lights = await ev(q.page, () => ({ swipeRows: document.querySelectorAll('[data-g-swipe]').length,
-        actions: document.querySelectorAll('.g-swipe-act').length, remnants: __g.remnants().count }));
-      res.lightsRow = (await rows(q.page, '.lights-modal__row')).find((r) => r.text === lit[0].text);
-      await q.close();
-      out.gesturesClassic = res;
-      out.gesturesClassicOk = !res.rightClick.menu && res.rightClick.prevented.length === 1 && res.rightClick.prevented[0] === false
-        && res.rightClick.dialogs === 0 && !res.rightClick.lifted
-        && res.detail.modal === 'true' && near(res.detail.centre, 720) && res.detail.overflow === 'hidden' && !res.detail.inspector
-        && res.detail.remnants === 0 && res.detailAfter === 0
-        && !res.longPress.menu && res.longPress.dialogs === 1 && res.longPress.state === 'on'
-        && res.lights.swipeRows === 0 && res.lights.actions === 0 && res.lights.remnants === 0
-        && !!res.lightsRow && res.lightsRow.moved === 0 && res.lightsRow.on;
-    });
 
     // 2. The menu on the phone: a long press (550 ms) opens it while the finger is still down and the release keeps it;
     //    the card is lifted and shows through the hole (±1 px); the actions of a light; a tap on the hole closes without
@@ -824,34 +762,6 @@ module.exports = function gestures(h) {
         && res.lockLocked.row.state !== 'open' && res.lockLocked.row.moved === 0 && res.lockLocked.acts === 0
         && res.lock.opened.state === 'open' && near(res.lock.opened.moved, 112) && res.lock.opened.text === DE['security.locks.lock']
         && res.lock.unlockEnabled && res.lock.windows === 1;
-    });
-
-    // 6b. A switch to Klassisch while a row is open (an admin on another device switches the style for everyone): the
-    //     row in the bell's panel, which Klassisch keeps open, is back at its place with nothing of Glas on it or in the
-    //     document, and its children are the same nodes (a switch of the style does not mount them anew).
-    await block('gesturesSwipeStyle', async () => {
-      const w = await open('desktop', 'glas', '/settings');
-      const page = w.page;
-      const SEL = '.notifications-panel [data-g-swipe]';
-      await page.locator('.header-cluster .notifications-trigger').click();
-      await until(page, (q) => !!document.querySelector(q), SEL);
-      await settleAnimations(page);
-      await swipe(page, (await rows(page, SEL))[0], -60, { at: 0.5 });
-      const opened = (await rows(page, SEL))[0];
-      await ev(page, () => { window.__rowKid = document.querySelector('.notifications-panel .notif-row').firstElementChild; });
-      await ev(page, () => document.querySelector('[data-glas-style-option="classic"]').click());
-      await sleep(300);
-      const after = await ev(page, () => {
-        const row = document.querySelector('.notifications-panel .notif-row');
-        return { style: document.documentElement.getAttribute('data-style'), popover: !!document.querySelector('.notifications-panel'),
-          row: !!row, transform: row && getComputedStyle(row).transform, inline: row && row.getAttribute('style'),
-          sameKid: !!row && row.firstElementChild === window.__rowKid, acts: document.querySelectorAll('.g-swipe-act').length,
-          remnants: __g.remnants() };
-      });
-      await w.close();
-      out.gesturesSwipeStyle = { opened: { state: opened.state, moved: opened.moved }, after };
-      out.gesturesSwipeStyleOk = opened.state === 'open' && opened.moved > 50 && after.style === 'classic' && after.popover && after.row
-        && after.transform === 'none' && !after.inline && after.sameKid && after.acts === 0 && after.remnants.count === 0;
     });
 
     // 7. The inspector (K60) at 1440: the right panel 420 wide, not modal (no scrim, no scroll lock, the page answers

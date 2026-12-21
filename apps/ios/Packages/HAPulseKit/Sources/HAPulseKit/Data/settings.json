@@ -4,6 +4,7 @@
     "automationSectionOrder": [],
     "automationSectionSpans": {},
     "detailHistoryRange": "24h",
+    "doorbells": [],
     "editingEnabled": true,
     "energySectionHeights": {},
     "energySectionOrder": [],
@@ -74,7 +75,7 @@
     "systemSectionOrder": [],
     "systemSectionSpans": {},
     "tallSections": [],
-    "uiStyle": "classic",
+    "uiStyle": "glas",
     "wasteSectionMigrated": false,
     "weatherEntity": ""
   },

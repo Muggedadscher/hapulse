@@ -1,11 +1,9 @@
 /**
- * [fork] Appearance = the classic theme (`applyTheme`, unchanged) plus the optional second style "Glas".
+ * [fork] Appearance = the base theme (`applyTheme`) plus the style "Glas" (since 2026-12-17 the only style).
  *
- * Klassisch stays exactly as before: `applyAppearance` calls `applyTheme` first and, in Klassisch, only removes what
- * Glas left behind (`--g-*` inline variables, `data-glass`, `data-contrast`, the theme-color). In Glas it then writes
- * `glasCssVars(…)` from @hapulse/core inline on :root — the classic token names (so every existing component shows
- * the iOS palette without its own CSS) plus the Glas-own `--g-*` variables — and sets `data-style="glas"`, which the
- * Glas stylesheets (`styles/glas/`) key on. `prefers-contrast: more` and `prefers-reduced-transparency` are read here
+ * `applyAppearance` calls `applyTheme` first, then writes `glasCssVars(…)` from @hapulse/core inline on :root — the
+ * base token names (so every component shows the iOS palette without its own CSS) plus the Glas-own `--g-*`
+ * variables — and sets `data-style="glas"`, which the Glas stylesheets (`styles/glas/`) key on. `prefers-contrast: more` and `prefers-reduced-transparency` are read here
  * and written as values (plan K9/K13), so `glasTokens.ts` stays the only source of numbers.
  *
  * Plan: docs/glas/PLAN-ETAPPE-0-1.md §3.3. Settings fields: `customization.uiStyle`, `.glassStrength`,
@@ -14,8 +12,7 @@
  * Dark subtree (GLAS-PLAN §1.2 point 5, plan docs/glas/PLAN-ETAPPE-6.md K103): in Glas a `<style id="glas-dark-scope">`
  * holds the same variables in dark mode for `[data-glas-scheme="dark"]` — while the camera page (always dark) is shown,
  * AppLayout puts that attribute on the content column, which then gets the dark palette whatever this device's mode;
- * windows, panels and toasts opened meanwhile get it too (`IMMERSIVE_FLOATING`, Etappe 7).
- * Klassisch removes it. Meanwhile the browser colour is the dark page's too (`setImmersiveThemeColor`, GlasRuntime).
+ * windows, panels and toasts opened meanwhile get it too (`IMMERSIVE_FLOATING`, Etappe 7). Meanwhile the browser colour is the dark page's too (`setImmersiveThemeColor`, GlasRuntime).
  */
 
 import { glasCssVars, GLAS_COLORS, GLAS_STRENGTHS } from '@hapulse/core';
@@ -47,9 +44,14 @@ export interface StyleFields {
   reduceTransparency: boolean;
 }
 
-export const CLASSIC_STYLE: StyleFields = { uiStyle: 'classic', glassStrength: 'clear', reduceTransparency: false };
+/** What a device without stored settings shows. Always Glas (since 2026-12-17). */
+export const DEFAULT_STYLE: StyleFields = { uiStyle: 'glas', glassStrength: 'clear', reduceTransparency: false };
 
-export const normalizeUiStyle = (v: unknown): UiStyle => (v === 'glas' ? 'glas' : 'classic');
+/**
+ * Since 2026-12-17 always Glas, whatever is stored (Jannick: Klassisch is removed). A stored `'classic'` stays in the
+ * settings untouched, so reverting this change brings the old choice back.
+ */
+export const normalizeUiStyle = (_v: unknown): UiStyle => 'glas';
 export const normalizeGlassStrength = (v: unknown): GlasStrength =>
   (GLAS_STRENGTHS as readonly unknown[]).includes(v) ? (v as GlasStrength) : 'clear';
 
@@ -75,16 +77,16 @@ export function resolveAppearance(s: {
 
 /**
  * Pure, for the pre-paint in main.tsx (the persisted store has not hydrated yet): the style fields from the raw
- * `hapulse:settings` value. Missing, broken or old data → Klassisch.
+ * `hapulse:settings` value. Missing, broken or old data → Glas.
  */
 export function readPersistedStyle(raw: string | null): StyleFields {
-  if (!raw) return { ...CLASSIC_STYLE };
+  if (!raw) return { ...DEFAULT_STYLE };
   try {
     const parsed = JSON.parse(raw) as { state?: { customization?: Record<string, unknown> } } | null;
     const c = parsed?.state?.customization;
-    return c && typeof c === 'object' ? styleFields(c) : { ...CLASSIC_STYLE };
+    return c && typeof c === 'object' ? styleFields(c) : { ...DEFAULT_STYLE };
   } catch {
-    return { ...CLASSIC_STYLE };
+    return { ...DEFAULT_STYLE };
   }
 }
 
@@ -120,6 +122,9 @@ export const DARK_SCOPE_ID = 'glas-dark-scope';
  */
 export const IMMERSIVE_FLOATING = ['.modal-backdrop', '.notifications-panel', '.user-avatar-menu__panel', '.g-avatar-menu', '.toaster'] as const;
 
+/** [fork] Windows that are dark in light mode too: the doorbell's call screen (like an incoming FaceTime call). */
+export const ALWAYS_DARK = ['.modal-backdrop:has(> .modal-panel.doorbell-call)'] as const;
+
 /**
  * Pure: the rule for the dark subtree — the Glas variables of dark mode on `[data-glas-scheme='dark']` and, while the
  * camera page is shown (`data-g-immersive`), on the floating surfaces.
@@ -127,27 +132,23 @@ export const IMMERSIVE_FLOATING = ['.modal-backdrop', '.notifications-panel', '.
 export function darkScopeCss(vars: Readonly<Record<string, string>>): string {
   const decls = Object.entries(vars).map(([name, value]) => `${name}: ${value};`);
   const floating = IMMERSIVE_FLOATING.map((sel) => `:root[data-style='glas'][data-g-immersive] ${sel}`).join(', ');
-  return `:root[data-style='glas'] [data-glas-scheme='dark'], ${floating} { color-scheme: dark; ${decls.join(' ')} }`;
+  const always = ALWAYS_DARK.map((sel) => `:root[data-style='glas'] ${sel}`).join(', '); // [fork] doorbell
+  return `:root[data-style='glas'] [data-glas-scheme='dark'], ${floating}, ${always} { color-scheme: dark; ${decls.join(' ')} }`;
 }
 
-/** theme-color of index.html, remembered on the first call so Klassisch gets exactly it back. */
-let classicThemeColor: string | null | undefined;
-
 /** What the last `applyAppearance` decided the browser colour from (null = not applied yet). */
-let themeColorBase: { glas: boolean; resolved: ResolvedMode } | null = null;
+let themeColorBase: { resolved: ResolvedMode } | null = null;
 /** The camera page is shown (Glas, K103): its dark page sets the browser colour meanwhile. */
 let immersiveColor = false;
 
 function syncThemeColor(): void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta || !themeColorBase) return;
-  const { glas, resolved } = themeColorBase;
-  const color = glas ? GLAS_COLORS[immersiveColor ? 'dark' : resolved].bg : classicThemeColor;
-  if (color == null) meta.removeAttribute('content');
-  else if (meta.getAttribute('content') !== color) meta.setAttribute('content', color);
+  const color = GLAS_COLORS[immersiveColor ? 'dark' : themeColorBase.resolved].bg;
+  if (meta.getAttribute('content') !== color) meta.setAttribute('content', color);
 }
 
-/** Glas: while the camera page is shown, the browser colour is its dark page's (GlasRuntime; Klassisch ignores it). */
+/** While the camera page is shown, the browser colour is its dark page's (GlasRuntime). */
 export function setImmersiveThemeColor(on: boolean): void {
   if (immersiveColor === on) return;
   immersiveColor = on;
@@ -177,50 +178,41 @@ export function applyAppearance(a: AppearanceInput, env: MediaEnv = readMediaEnv
   const key = JSON.stringify([a.theme, a.mode, resolved, a.accentHue ?? null, a.uiStyle, a.glassStrength, a.reduceTransparency,
     env.contrastMore, env.reducedTransparency, env.supportsLinear]);
   if (last && last.root === root && last.key === key) return;
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (classicThemeColor === undefined) classicThemeColor = meta ? meta.getAttribute('content') : null;
 
-  // 1. Klassisch exactly as before (Glas overwrites the classic names below).
+  // 1. The base theme (Glas overwrites its names below).
   applyTheme(a.theme, a.mode, a.accentHue);
 
-  const glas = a.uiStyle === 'glas';
   const strength = effectiveStrength(a, env);
-  const vars = glas
-    ? glasCssVars({ mode: resolved, accentHue: a.accentHue, strength, contrastMore: env.contrastMore, supportsLinear: env.supportsLinear })
-    : {};
+  const vars = glasCssVars({ mode: resolved, accentHue: a.accentHue, strength, contrastMore: env.contrastMore, supportsLinear: env.supportsLinear });
 
-  // 2. No stale Glas variable survives (switching back to Klassisch, or a value Glas no longer sets).
+  // 2. No stale Glas variable survives (a value Glas no longer sets).
   for (const name of inlineGlasNames(root.style)) {
     if (!(name in vars)) root.style.removeProperty(name);
   }
-  // 3. Glas values (classic names + --g-*).
+  // 3. Glas values (base names + --g-*).
   for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
 
   // 4. Attributes the Glas CSS keys on.
-  root.setAttribute('data-style', glas ? 'glas' : 'classic');
-  if (glas) root.setAttribute('data-glass', strength);
-  else root.removeAttribute('data-glass');
-  if (glas && env.contrastMore) root.setAttribute('data-contrast', 'more');
+  root.setAttribute('data-style', 'glas');
+  root.setAttribute('data-glass', strength);
+  if (env.contrastMore) root.setAttribute('data-contrast', 'more');
   else root.removeAttribute('data-contrast');
 
   // 5. The dark subtree: the same input in dark mode (in dark mode the variables just written).
   let scope = document.getElementById(DARK_SCOPE_ID);
-  if (glas) {
-    const dark = resolved === 'dark'
-      ? vars
-      : glasCssVars({ mode: 'dark', accentHue: a.accentHue, strength, contrastMore: env.contrastMore, supportsLinear: env.supportsLinear });
-    const css = darkScopeCss(dark);
-    if (!scope) {
-      scope = document.createElement('style');
-      scope.id = DARK_SCOPE_ID;
-      document.head.appendChild(scope);
-    }
-    if (scope.textContent !== css) scope.textContent = css;
-  } else scope?.remove();
+  const dark = resolved === 'dark'
+    ? vars
+    : glasCssVars({ mode: 'dark', accentHue: a.accentHue, strength, contrastMore: env.contrastMore, supportsLinear: env.supportsLinear });
+  const css = darkScopeCss(dark);
+  if (!scope) {
+    scope = document.createElement('style');
+    scope.id = DARK_SCOPE_ID;
+    document.head.appendChild(scope);
+  }
+  if (scope.textContent !== css) scope.textContent = css;
 
-  // 6. Browser/status-bar colour: the Glas page background (the dark one while the camera page is shown), in Klassisch
-  // the original value.
-  themeColorBase = { glas, resolved };
+  // 6. Browser/status-bar colour: the Glas page background (the dark one while the camera page is shown).
+  themeColorBase = { resolved };
   syncThemeColor();
   last = { root, key };
 }
@@ -229,7 +221,7 @@ let unwatch: (() => void) | null = null;
 
 /**
  * Replaces `watchSystemMode`: re-applies on OS changes — colour scheme (only in "auto", as before), more contrast and
- * reduced transparency (only in Glas). Pass a getter so the latest settings are read. Returns a cleanup function.
+ * reduced transparency. Pass a getter so the latest settings are read. Returns a cleanup function.
  */
 export function watchAppearance(get: () => AppearanceInput): () => void {
   unwatch?.();
@@ -245,8 +237,8 @@ export function watchAppearance(get: () => AppearanceInput): () => void {
     subs.push(() => mql.removeEventListener('change', listener));
   };
   on('(prefers-color-scheme: dark)', (a) => a.mode === 'auto');
-  on(CONTRAST_MORE, (a) => a.uiStyle === 'glas');
-  on(REDUCED_TRANSPARENCY, (a) => a.uiStyle === 'glas');
+  on(CONTRAST_MORE, () => true);
+  on(REDUCED_TRANSPARENCY, () => true);
   const stop = () => {
     subs.forEach((s) => s());
     subs.length = 0;

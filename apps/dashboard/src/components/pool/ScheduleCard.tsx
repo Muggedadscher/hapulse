@@ -20,12 +20,10 @@ import { useLocale, useT } from '../../i18n/useT';
 import { setSwitch } from '../../ha/pool';
 import { POOL_ENTITIES, POOL_WEEKDAY_KEYS } from './poolConfig';
 import { PoolTimesPage, poolDayLength } from './PoolTimesPage';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 
 export function ScheduleCard() {
   const t = useT();
   const locale = useLocale();
-  const isGlas = useIsGlas();
   const scheduleSwitch = useEntity(POOL_ENTITIES.scheduleSwitch);
   const [editorOpen, setEditorOpen] = useState(false);
   // A fresh draft every time the page opens (PoolTimesPage takes its start once)
@@ -54,10 +52,10 @@ export function ScheduleCard() {
     return { time, turnsOn };
   }, [scheduleSwitch?.attributes, enabled, locale]);
 
-  // Klassisch names the switch by its state; in Glas the row's fixed label names it and the switch shows the state
-  const switchLabel = isGlas || enabled ? t('pool.schedule.on') : t('pool.schedule.off');
+  // Glas: the row's fixed label names the switch, the switch shows the state
+  const switchLabel = t('pool.schedule.on');
   const scheduleToggle = (
-    <label className="pool-switch" title={isGlas ? undefined : switchLabel}>
+    <label className="pool-switch">
       <input
         type="checkbox"
         checked={enabled}
@@ -75,17 +73,14 @@ export function ScheduleCard() {
           <CalendarClock size={16} strokeWidth={1.75} />
         </span>
         <h2 className="pool-card__title">{t('pool.schedule.title')}</h2>
-        {!isGlas && scheduleToggle}
       </div>
 
       {/* Glas: the title stands above the surface like the other pool cards, the switch is the surface's first row
           (as in iOS lists, a section title carries no control) */}
-      {isGlas && (
-        <div className="g-pool-toggle">
-          <span className="g-pool-toggle__label" aria-hidden="true">{t('pool.schedule.on')}</span>
-          {scheduleToggle}
-        </div>
-      )}
+      <div className="g-pool-toggle">
+        <span className="g-pool-toggle__label" aria-hidden="true">{t('pool.schedule.on')}</span>
+        {scheduleToggle}
+      </div>
 
       <div className={`pool-schedule__body${enabled ? '' : ' pool-schedule__body--disabled'}`}>
         {nextAction && (

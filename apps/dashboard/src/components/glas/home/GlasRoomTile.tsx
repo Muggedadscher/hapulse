@@ -2,7 +2,7 @@
  * [fork] A room tile of the overview in Glas (docs/GLAS-DESIGN.md §7.17, plan docs/glas/PLAN-ETAPPE-4.md K83).
  * On top the room's name, below a circle with its symbol and two short lines: temperature and humidity (else how many
  * devices), then what needs attention (open window or door, open gate, water, smoke) or its lights. The status symbol
- * replaces the room's own as in Klassisch (roomDisplayIcon); the circle turns warning or alarm, or yellow while a light
+ * replaces the room's own (roomDisplayIcon); the circle turns warning or alarm, or yellow while a light
  * is on. RoomsQuickAccess works out the values, the tile only lays them out (styles/glas/home-lists.css).
  */
 

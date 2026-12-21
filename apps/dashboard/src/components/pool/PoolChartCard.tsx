@@ -16,7 +16,6 @@ import type { PoolDayRuntime } from '@hapulse/core';
 import { useEntity } from '../../ha/hooks';
 import { useLocale, useT } from '../../i18n/useT';
 import { getHistory } from '../../ha/history';
-import { useIsGlas } from '../../app/glas/useUiStyle';
 import { POOL_ENTITIES } from './poolConfig';
 
 const DAYS = 14;
@@ -26,7 +25,6 @@ type LoadState = 'loading' | 'ready' | 'empty' | 'error';
 export function PoolChartCard() {
   const t = useT();
   const locale = useLocale();
-  const glas = useIsGlas();
   const runtime = useEntity(POOL_ENTITIES.runtimeToday);
   const unit = (runtime?.attributes['unit_of_measurement'] as string | undefined) ?? 'h';
   const runtimeDay = runtime?.last_updated ? new Date(runtime.last_updated).toDateString() : ''; // [fork]
@@ -77,8 +75,7 @@ export function PoolChartCard() {
   const shownIdx = activeIdx != null && activeIdx >= 0 && activeIdx <= lastIdx ? activeIdx : lastIdx;
   const shown = bars[shownIdx];
 
-  // The shown day's runtime: in Klassisch at the end of the head row (value over day); in Glas the head is the title
-  // above the surface, so the figure opens the surface instead (the day 13 label2 above the big value, like the energy
+  // The shown day's runtime: the head is the title above the surface, so the figure opens the surface instead (the day 13 label2 above the big value, like the energy
   // page's cards)
   const readoutValue = shown ? (
     <span className="pool-chart__readout-value data-font">
@@ -92,7 +89,7 @@ export function PoolChartCard() {
   ) : null;
   const readout = state === 'ready' && shown ? (
     <div className="pool-chart__readout">
-      {glas ? <>{readoutDay}{readoutValue}</> : <>{readoutValue}{readoutDay}</>}
+      {readoutDay}{readoutValue}
     </div>
   ) : null;
 
@@ -103,10 +100,9 @@ export function PoolChartCard() {
           <BarChart3 size={16} strokeWidth={1.75} />
         </span>
         <h2 className="pool-card__title">{t('pool.chart.title')}</h2>
-        {!glas && readout}
       </div>
 
-      {glas && readout}
+      {readout}
 
       <div className="pool-chart__body">
         {state === 'loading' && <p className="pool-chart__msg">{t('common.loading')}</p>}

@@ -12,7 +12,6 @@ import { Card } from '../ui/Card';
 import type { HassEntityMap } from '@hapulse/core';
 import { activeSceneIds, sceneMembers } from '@hapulse/core'; // [fork] active scene (Glas Etappe 4, K77)
 import { GlasMenuTarget } from '../glas/GlasMenuTarget'; // [fork] Glas context menu (K81)
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas tiles (K83)
 import { glasSceneTone } from '../glas/home/sceneTone'; // [fork]
 import { SceneRing } from '../glas/home/SceneRing'; // [fork]
 import { callService } from '../../ha/service';
@@ -23,13 +22,6 @@ import './ScenesCard.css';
 interface ScenesCardProps {
   entities: HassEntityMap;
 }
-
-const SCENE_ICON_COLORS = [
-  { bg: 'var(--accent-soft)', color: 'var(--accent)' },
-  { bg: 'var(--info-soft)', color: 'var(--info)' },
-  { bg: 'var(--positive-soft)', color: 'var(--positive)' },
-  { bg: 'var(--warning-soft)', color: 'var(--warning)' },
-];
 
 /** Pick an icon by scene name keywords */
 function sceneIcon(name: string): React.ReactNode {
@@ -54,7 +46,6 @@ export function ScenesCard({ entities }: ScenesCardProps) {
     .filter((e) => e.entity_id.startsWith('scene.') && favorites.includes(e.entity_id));
   const active = activeSceneIds(scenes, entities, Date.now()); // [fork]
   const uid = useId(); // [fork] subtitle ids
-  const isGlas = useIsGlas(); // [fork]
   // [fork] Glas: the scene tapped last pulses and sweeps its ring; a/b restarts the animation on every tap
   const [tap, setTap] = useState<{ id: string; n: number } | null>(null);
 
@@ -66,7 +57,7 @@ export function ScenesCard({ entities }: ScenesCardProps) {
   const scrollable = scenes.length > 4;
 
   return (
-    <Card className="scenes-card">
+    <Card className={`scenes-card${scenes.length > 0 ? ' card--scroll-body' : ''}`}>{/* [fork] */}
       <div className="scenes-card__header">
         <div className="scenes-card__title-row">
           <span className="scenes-card__icon-chip" aria-hidden="true">
@@ -88,7 +79,6 @@ export function ScenesCard({ entities }: ScenesCardProps) {
       {scenes.length > 0 ? (
         <div className={`card-scroll-body ${scrollable ? 'scenes-card__scroll-track' : 'scenes-card__grid'}`}>
           {scenes.map((scene, i) => {
-            const palette = SCENE_ICON_COLORS[i % SCENE_ICON_COLORS.length]!;
             const name = (scene.attributes.friendly_name ?? scene.entity_id.split('.')[1]!).replace(/_/g, ' ');
             const isActive = active.has(scene.entity_id); // [fork]
             const members = sceneMembers(scene).length; // [fork]
@@ -102,17 +92,13 @@ export function ScenesCard({ entities }: ScenesCardProps) {
                 aria-label={t('home.scenes.activateAria', { name })}
                 aria-describedby={isActive || members > 0 ? subId : undefined /* [fork] */}
                 data-active={isActive || undefined /* [fork] */}
-                data-tone={isGlas ? glasSceneTone(sceneIcon(name), i) : undefined /* [fork] */}
-                data-swept={isGlas && tap?.id === scene.entity_id ? (tap.n % 2 ? 'a' : 'b') : undefined /* [fork] */}
+                data-tone={glasSceneTone(sceneIcon(name), i) /* [fork] */}
+                data-swept={tap?.id === scene.entity_id ? (tap.n % 2 ? 'a' : 'b') : undefined /* [fork] */}
                 type="button"
               >
-                <span
-                  className="scene-tile__icon"
-                  style={isGlas ? undefined : { background: palette.bg, color: palette.color } /* [fork] Glas: CSS */}
-                  aria-hidden="true"
-                >
+                <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
                   {sceneIcon(name)}
-                  {isGlas && isActive && <SceneRing />}{/* [fork] */}
+                  {isActive && <SceneRing />}{/* [fork] */}
                 </span>
                 <span className="scene-tile__name">{name}</span>
                 {(isActive || members > 0) && ( // [fork] subtitle: "Aktiv" or "5 Geräte"

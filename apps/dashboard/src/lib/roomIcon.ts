@@ -18,13 +18,12 @@ export function roomDisplayIcon(
   entities: HassEntityMap,
   hiddenEntityIds: readonly string[] = [],
 ): { iconName: string; isStatus: boolean } {
-  const visibleEntities: HassEntityMap =
-    hiddenEntityIds.length === 0
-      ? entities
-      : Object.fromEntries(
-          Object.entries(entities).filter(([id]) => !hiddenEntityIds.includes(id))
-        );
-  const statusIcon = roomStatusIconName(room, visibleEntities);
+  // [fork] only the room's own entities count: leave the hidden ones out there instead of copying the whole entity map
+  // per room on every update
+  const visibleRoom = hiddenEntityIds.length === 0
+    ? room
+    : { ...room, entityIds: room.entityIds.filter((id) => !hiddenEntityIds.includes(id)) };
+  const statusIcon = roomStatusIconName(visibleRoom, entities);
   if (statusIcon !== null) {
     return { iconName: statusIcon, isStatus: true };
   }

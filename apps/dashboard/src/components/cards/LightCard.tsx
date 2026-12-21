@@ -6,7 +6,6 @@ import { useT, useLocale, useStateLabel } from '../../i18n/useT'; // [fork] useL
 import { formatEntityState, formatNumber } from '@hapulse/core'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import './cards.css';
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas tile: the state as text (docs/glas/PLAN-ETAPPE-5.md K91, K95)
 
 /** Color modes that mean "this light has an adjustable RGB/hue color", as
  *  opposed to 'color_temp' (white-only warmth) or 'onoff'/'brightness'. */
@@ -22,7 +21,6 @@ interface LightCardProps {
 
 export function LightCard({ entity, name, colorOnly }: LightCardProps) { // [fork] colorOnly
   const t = useT();
-  const glas = useIsGlas(); // [fork]
   const locale = useLocale(); // [fork]
   const sl = useStateLabel(); // [fork]
   const isOn = entity.state === 'on';
@@ -146,14 +144,11 @@ export function LightCard({ entity, name, colorOnly }: LightCardProps) { // [for
         {/* Name + brightness subtitle */}
         <div className="light-card__text">
           <span className="light-card__name">{name}</span>
-          {glas ? ( // [fork] Glas: its switch is hidden, so the line always names the state ("An · 78 %", "Aus")
-            <span className="light-card__subtitle">
-              {formatEntityState(entity, locale, sl)}
-              {isOn && supportsBrightness && ` · ${formatNumber(brightnessPercent, locale)} %`}
-            </span>
-          ) : isOn && supportsBrightness && (
-            <span className="light-card__subtitle">{brightnessPercent}%</span>
-          )}
+          {/* [fork] Glas: its switch is hidden, so the line always names the state ("An · 78 %", "Aus") */}
+          <span className="light-card__subtitle">
+            {formatEntityState(entity, locale, sl)}
+            {isOn && supportsBrightness && ` · ${formatNumber(brightnessPercent, locale)} %`}
+          </span>
 
         </div>
 

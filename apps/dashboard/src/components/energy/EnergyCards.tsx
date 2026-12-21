@@ -10,19 +10,13 @@ import {
   Plug,
   Flame,
   Droplets,
-  BatteryCharging,
-  BatteryPlus, // [fork] draft v5
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  House,
+  // [fork] draft v5
   ExternalLink,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { useT, useLocale } from '../../i18n/useT'; // [fork] useLocale
 import { formatNumber } from '@hapulse/core'; // [fork]
-import { useIsGlas } from '../../app/glas/useUiStyle'; // [fork] Glas period segment (K92)
 import { Segment } from '../glas/Segment'; // [fork]
-import { CostIcon, useEnergyCompareText } from './fork/energyHead'; // [fork] draft v5: comparison, cost symbol
 import type { TKey } from '../../i18n/useT';
 import type { EnergyDashboard, EnergyPeriod } from '@hapulse/core';
 import './EnergyCards.css';
@@ -54,7 +48,7 @@ export function fmtCost(n: number, currency: string | null, locale?: string): st
 }
 
 // ---------------------------------------------------------------------------
-// Period selector (lives in the hero header)
+// Period selector (in the Glas tafel)
 // ---------------------------------------------------------------------------
 
 const PERIODS: { id: EnergyPeriod; labelKey: TKey }[] = [
@@ -73,167 +67,18 @@ export function PeriodSelector({
   onChange: (p: EnergyPeriod) => void;
 }) {
   const t = useT();
-  const isGlas = useIsGlas(); // [fork]
   // [fork] Glas: the segment with the lens (plan docs/glas/PLAN-ETAPPE-5.md K92), a radiogroup like the overview's
   // energy card; a view, so the arrows choose (the page keeps the cards while the period loads, Energy.tsx)
-  if (isGlas) {
-    return (
-      <Segment
-        className="g-seg--energy"
-        label={t('energy.period.ariaLabel')}
-        value={period}
-        onChange={onChange}
-        options={PERIODS.map((p) => ({ value: p.id, label: t(p.labelKey) }))}
-      />
-    );
-  }
   return (
-    <div className="energy-period" role="tablist" aria-label={t('energy.period.ariaLabel')}>
-      {PERIODS.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          role="tab"
-          aria-selected={period === p.id}
-          className={`energy-period__btn${period === p.id ? ' energy-period__btn--active' : ''}`}
-          onClick={() => onChange(p.id)}
-        >
-          {t(p.labelKey)}
-        </button>
-      ))}
-    </div>
+    <Segment
+      className="g-seg--energy"
+      label={t('energy.period.ariaLabel')}
+      value={period}
+      onChange={onChange}
+      options={PERIODS.map((p) => ({ value: p.id, label: t(p.labelKey) }))}
+    />
   );
 }
-
-// ---------------------------------------------------------------------------
-// Hero card
-// ---------------------------------------------------------------------------
-
-interface StatTileProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  unit?: string;
-  tone?: 'accent' | 'info' | 'positive' | 'danger' | 'neutral';
-}
-
-function StatTile({ icon, label, value, unit, tone = 'neutral' }: StatTileProps) {
-  return (
-    <div className={`energy-stat energy-stat--${tone}`}>
-      <span className="energy-stat__icon" aria-hidden="true">{icon}</span>
-      <div className="energy-stat__body">
-        <span className="energy-stat__label">{label}</span>
-        <span className="energy-stat__value data-font">
-          {value}
-          {unit && <span className="energy-stat__unit"> {unit}</span>}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-export function EnergyHeroCard({
-  dashboard,
-  period,
-  onPeriodChange,
-  currency,
-  dataPeriod, // [fork]
-}: {
-  dashboard: EnergyDashboard;
-  period: EnergyPeriod;
-  onPeriodChange: (p: EnergyPeriod) => void;
-  currency: string | null;
-  /** [fork] the period `dashboard` belongs to while the next one loads (default `period`) */
-  dataPeriod?: EnergyPeriod;
-}) {
-  const t = useT();
-  const locale = useLocale(); // [fork] number formatting
-  const compare = useEnergyCompareText(dataPeriod ?? period); // [fork] draft v5
-  return (
-    <Card className="energy-hero">
-      <div className="energy-hero__header">
-        <div className="energy-card__title-row">
-          <span className="energy-card__icon-chip" aria-hidden="true">
-            <Zap size={16} strokeWidth={1.75} />
-          </span>
-          <span className="energy-card__title">{t('energy.title')}</span>
-        </div>
-        <PeriodSelector period={period} onChange={onPeriodChange} />
-      </div>
-
-      <div className="energy-hero__primary">
-        <span className="energy-hero__primary-label">
-          <House size={14} strokeWidth={2} /> {t('energy.hero.homeConsumption')}
-        </span>
-        <span className="energy-hero__primary-value data-font">
-          {fmtEnergy(dashboard.homeConsumption, locale)}
-          <span className="energy-hero__primary-unit"> kWh</span>
-        </span>
-        {compare !== null && <span className="energy-hero__compare">{compare}</span>}{/* [fork] draft v5 */}
-      </div>
-
-      <div className="energy-hero__stats">
-        {dashboard.hasBattery && ( // [fork] draft v5: the battery pair first (charged, discharged), as in Glas
-          <StatTile
-            icon={<BatteryPlus size={16} strokeWidth={1.75} />}
-            label={t('energy.tafel.batteryIn')}
-            value={fmtEnergy(dashboard.batteryIn, locale)}
-            unit="kWh"
-            tone="positive"
-          />
-        )}
-        {dashboard.hasBattery && (
-          <StatTile
-            icon={<BatteryCharging size={16} strokeWidth={1.75} />}
-            label={t('energy.tafel.batteryOut') /* [fork] draft v5: was energy.hero.batteryOut */}
-            value={fmtEnergy(dashboard.batteryOut, locale)}
-            unit="kWh"
-            tone="neutral"
-          />
-        )}
-        {dashboard.hasGrid && (
-          <StatTile
-            icon={<ArrowDownToLine size={16} strokeWidth={1.75} />}
-            label={t('energy.hero.fromGrid')}
-            value={fmtEnergy(dashboard.gridConsumed, locale)}
-            unit="kWh"
-            tone="info"
-          />
-        )}
-        {dashboard.hasGrid && (
-          <StatTile
-            icon={<ArrowUpFromLine size={16} strokeWidth={1.75} />}
-            label={t('energy.hero.returned')}
-            value={fmtEnergy(dashboard.gridReturned, locale)}
-            unit="kWh"
-            tone="positive"
-          />
-        )}
-        {dashboard.hasSolar && ( // [fork] draft v5: after the battery and grid pairs, so the pairs stay together
-          <StatTile
-            icon={<Sun size={16} strokeWidth={1.75} />}
-            label={t('energy.hero.solar')}
-            value={fmtEnergy(dashboard.solarProduced, locale)}
-            unit="kWh"
-            tone="accent"
-          />
-        )}
-        {dashboard.cost != null && (
-          <StatTile
-            icon={<CostIcon currency={currency} size={16} strokeWidth={1.75} /> /* [fork] draft v5: € instead of Zap */}
-            label={t('energy.hero.gridCost')}
-            value={fmtCost(dashboard.cost, currency, locale)}
-            tone="danger"
-          />
-        )}
-      </div>
-    </Card>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Sources chart card
-// ---------------------------------------------------------------------------
 
 export function EnergySourcesCard({ dashboard }: { dashboard: EnergyDashboard }) {
   const t = useT();
@@ -275,7 +120,7 @@ export function EnergySourcesCard({ dashboard }: { dashboard: EnergyDashboard })
         <div className="energy-chart" role="img" aria-label={t('energy.sources.chartAria')}>
           {series.map((p) => (
             <div key={p.start} className="energy-chart__col">
-              <div className="energy-chart__stack">
+              <div className={`energy-chart__stack${p.solar === 0 ? ' g-no-solar' : ''}`}>{/* [fork] */}
                 <div
                   className="energy-chart__seg energy-chart__seg--solar"
                   style={{ height: `${(p.solar / max) * 100}%` }}
