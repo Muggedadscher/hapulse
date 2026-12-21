@@ -139,6 +139,7 @@ export {
   energyStatisticIds,
   energyPeriodRange,
   isEnergyConfigured,
+  gasDisplayUnit, // [fork]
   DEMO_ENERGY_PREFS,
   demoEnergyStatistics,
 } from './energy.js';
