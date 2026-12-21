@@ -1,0 +1,387 @@
+import SwiftUI
+import AVFoundation
+import HAPulseKit
+import HAPulseUI
+import SentinelKit
+
+/// The doorbells of the home and their state on this device (web `useDoorbells` and `doorbellStore`): found in Home
+/// Assistant (`Doorbell.find`), minus the ones an admin switched off, plus Sentinel's cameras for the picture.
+@MainActor
+@Observable
+final class DoorbellModel {
+    let state = DoorbellState()
+    /// Sentinel's cameras (id and name), refreshed every 5 minutes while Sentinel is set up.
+    private(set) var cameras: [(id: String, name: String)] = []
+    private var camerasKey = ""
+
+    func doorbells(_ session: HomeSession, locale: Locale) -> [Doorbell.Config] {
+        let all = session.entities.entities
+        // the web keeps Home Assistant's order of the entities; the app has none and goes by entity id
+        let list = all.keys.sorted().compactMap { all[$0] }
+        let found = Doorbell.find(list, session.registries, cameras: cameras, locale: locale)
+        return Doorbell.resolve(found, settings: session.settings.customization["doorbells"])
+    }
+
+    func sentinel(_ session: HomeSession) -> SentinelClient? { SentinelClient.from(settings: session.settings.customization) }
+
+    func followCameras(_ client: SentinelClient) async {
+        while !Task.isCancelled {
+            if let list = try? await client.cameras() {
+                let key = list.map { "\($0.id)=\($0.name)" }.joined(separator: "|")
+                if key != camerasKey {
+                    camerasKey = key
+                    cameras = list.map { ($0.id, $0.name) }
+                }
+            }
+            try? await Task.sleep(for: .seconds(300))
+        }
+    }
+
+    /// For the hints: the rings not seen on this device (web `useHints`).
+    func missedForHints(_ doorbells: [Doorbell.Config]) -> (rings: [Int64], entityIds: [String])? {
+        let missed = state.missed(doorbells)
+        guard !missed.isEmpty else { return nil }
+        var ids: [String] = []
+        for m in missed where !ids.contains(m.doorbell.entityId) { ids.append(m.doorbell.entityId) }
+        return (missed.map(\.at), ids)
+    }
+}
+
+/// Listens for rings on every page and answers them on this device (web `DoorbellWatcher`): records the ring, opens the
+/// ring window and plays the chime. A ring is a state change of the doorbell's entity (`Doorbell.ringAt`). Also loads
+/// the rings of the last days once and holds the ring window and the list of rings.
+struct DoorbellHost: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @State private var doorbell = DoorbellModel()
+
+    func body(content: Content) -> some View {
+        let doors = session.loaded ? doorbell.doorbells(session, locale: Locale(identifier: model.localizer.locale.rawValue)) : []
+        let client = doorbell.sentinel(session)
+        content
+            .environment(doorbell)
+            .background { watchers(doors) }
+            .task(id: doors.map { "\($0.id)=\($0.entityId)" }.joined(separator: "|") + "|\(connected)") {
+                guard connected, !doors.isEmpty else { return }
+                await doorbell.state.loadHistory(session, doors)
+            }
+            .task(id: client?.base ?? "") {
+                guard let client else { return }
+                await doorbell.followCameras(client)
+            }
+            .sheet(item: ringBinding(doors)) { open in
+                DoorbellRingView(open: open, client: client).environment(doorbell)
+            }
+            .sheet(isPresented: historyBinding) {
+                DoorbellHistoryView(doors: doors, client: client).environment(doorbell)
+            }
+    }
+
+    /// One listener per doorbell: a ring records itself, opens the window and plays the chime.
+    private func watchers(_ doors: [Doorbell.Config]) -> some View {
+        ForEach(doors) { d in
+            Color.clear.onChange(of: session.entities[d.entityId]) { old, new in
+                guard let at = Doorbell.ringAt(previous: old, next: new, now: Doorbell.ms(Date())) else { return }
+                let state = doorbell.state
+                state.record(d.id, at: at)
+                state.open(d.id, at: at)
+                DoorbellChime.play()
+            }
+        }
+    }
+
+    private func ringBinding(_ doors: [Doorbell.Config]) -> Binding<RingOpen?> {
+        let state = doorbell.state
+        return Binding(get: {
+            guard let r = state.ring, let door = doors.first(where: { $0.id == r.doorbellId }) else { return nil }
+            return RingOpen(ring: r, door: door)
+        }, set: { if $0 == nil { closeByHand() } })
+    }
+
+    private var historyBinding: Binding<Bool> {
+        let state = doorbell.state
+        return Binding(get: { state.historyOpen }, set: { open in
+            guard !open else { return }
+            state.markSeen()
+            state.historyOpen = false
+        })
+    }
+
+    private var connected: Bool {
+        if case .connected = session.status { true } else { false }
+    }
+
+    /// Swiped away: like "Schließen".
+    private func closeByHand() {
+        guard let r = doorbell.state.ring else { return }
+        if !r.test { doorbell.state.markSeen(r.lastAt) }
+        doorbell.state.close()
+    }
+}
+
+struct RingOpen: Identifiable, Equatable {
+    let ring: DoorbellState.Ring
+    let door: Doorbell.Config
+    /// one window per door and first ring; more rings count up the open one
+    var id: String { "\(ring.doorbellId)-\(ring.at)" }
+}
+
+/// The ring window, built like an incoming call (web `DoorbellSheet`): the doorbell's name and "Es klingelt · 10:08",
+/// the door's picture (Sentinel's still every 2 s; without Sentinel a bell), a round "Schließen". Always dark. It closes
+/// by itself `autoCloseSec` after the last ring or touch; closed that way without a touch the ring stays missed.
+struct DoorbellRingView: View {
+    let open: RingOpen
+    let client: SentinelClient?
+    @Environment(AppModel.self) private var model
+    @Environment(DoorbellModel.self) private var doorbell
+    @State private var touched: Date?
+    @State private var seen = false
+
+    var body: some View {
+        let l = model.localizer
+        let ring = open.ring
+        let time = Date(timeIntervalSince1970: Double(ring.lastAt) / 1000)
+            .formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Locale(identifier: l.locale.rawValue)))
+        let status = ring.count > 1
+            ? l.t("doorbell.ringCount", ["n": .text(l.number(Double(ring.count), maxDecimals: 0)), "time": .text(time)])
+            : l.t("doorbell.ringAt", ["time": .text(time)])
+        VStack(spacing: 20) {
+            VStack(spacing: 4) {
+                Text(verbatim: open.door.name).hpText(.title1).foregroundStyle(.white)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: ring.test ? l.t("doorbell.testNote") : status).hpText(.subhead).foregroundStyle(.white.opacity(0.7))
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.top, 28)
+            picture
+                .frame(maxWidth: 720)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            Spacer(minLength: 0)
+            Button {
+                close()
+            } label: {
+                VStack(spacing: 8) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 26, weight: .medium))
+                        .frame(width: 72, height: 72)
+                        .background(.white.opacity(0.18), in: Circle())
+                    Text(l.t("doorbell.close")).hpText(.subhead)
+                }
+                .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+            .hpPointer(.row)
+            .accessibilityIdentifier("hp.doorbell.close")
+            .padding(.bottom, 24)
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.opacity(0.92).ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .contentShape(Rectangle())
+        // any touch inside counts as seen and keeps the window open
+        .simultaneousGesture(TapGesture().onEnded { touch() })
+        .task(id: "\(ring.lastAt)|\(touched?.timeIntervalSince1970 ?? 0)") {
+            let from = max(Double(ring.lastAt) / 1000, touched?.timeIntervalSince1970 ?? 0)
+            let left = from + Double(open.door.autoCloseSec) - Date().timeIntervalSince1970
+            try? await Task.sleep(for: .seconds(max(0, left)))
+            guard !Task.isCancelled else { return }
+            if seen, !ring.test { doorbell.state.markSeen(ring.lastAt) }
+            doorbell.state.close()
+        }
+        .accessibilityIdentifier("hp.doorbell.ring")
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if let client, let camera = open.door.cameraId {
+            DoorbellStill(client: client, camera: camera)
+        } else {
+            ZStack {
+                Color.white.opacity(0.08)
+                HPIcon("lucide.bell-ring", size: 56, strokeWidth: 1.5).foregroundStyle(.white.opacity(0.8))
+            }
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func touch() {
+        if !open.ring.test { seen = true }
+        touched = Date()
+    }
+
+    private func close() {
+        if !open.ring.test { doorbell.state.markSeen(open.ring.lastAt) }
+        doorbell.state.close()
+    }
+}
+
+/// Sentinel's still of the door, every 2 s; the last picture stays until the next one is there (no flashing).
+struct DoorbellStill: View {
+    let client: SentinelClient
+    let camera: String
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            Color.white.opacity(0.08)
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                ProgressView().tint(.white)
+            }
+        }
+        .accessibilityHidden(true)
+        .task(id: camera) {
+            while !Task.isCancelled {
+                if let url = URL(string: client.snapshotURL(camera: camera, bust: Date().timeIntervalSince1970 * 1000, width: 960)),
+                   let (data, _) = try? await URLSession.shared.data(from: url), let next = UIImage(data: data) {
+                    image = next
+                }
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+    }
+}
+
+/// "Es hat geklingelt" (web `DoorbellHistoryModal`): every ring of the last days and of this session, newest first, by
+/// day, each with Sentinel's picture of that moment. Rings not seen on this device say so; closing counts all as seen.
+/// The web opens the recording from a row; the app has no camera page yet.
+struct DoorbellHistoryView: View {
+    let doors: [Doorbell.Config]
+    let client: SentinelClient?
+    @Environment(AppModel.self) private var model
+    @Environment(DoorbellModel.self) private var doorbell
+    @Environment(\.dismiss) private var dismiss
+    @State private var seenWhenOpened: Int64 = 0
+
+    var body: some View {
+        let l = model.localizer
+        let locale = Locale(identifier: l.locale.rawValue)
+        let rings = doorbell.state.all(doors)
+        let days = Dictionary(grouping: rings) { Calendar.current.startOfDay(for: Self.date($0.at)) }
+        NavigationStack {
+            List {
+                if rings.isEmpty {
+                    ContentUnavailableView(l.t("doorbell.historyEmpty"), systemImage: "bell")
+                }
+                ForEach(days.keys.sorted(by: >), id: \.self) { day in
+                    Section {
+                        ForEach(days[day] ?? [], id: \.at) { r in
+                            row(r.at, r.doorbell, l, locale)
+                        }
+                    } header: {
+                        Text(verbatim: day.formatted(Date.FormatStyle(locale: locale).weekday(.wide).day().month(.wide)))
+                    }
+                }
+            }
+            .navigationTitle(l.t("doorbell.historyTitle"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
+                }
+            }
+        }
+        .onAppear { seenWhenOpened = doorbell.state.seenAt }
+        .accessibilityIdentifier("hp.doorbell.history")
+    }
+
+    private static func date(_ ms: Int64) -> Date { Date(timeIntervalSince1970: Double(ms) / 1000) }
+
+    private func row(_ at: Int64, _ door: Doorbell.Config, _ l: Localizer, _ locale: Locale) -> some View {
+        let missed = at > seenWhenOpened
+        return HStack(spacing: 12) {
+            RingThumb(client: client, camera: door.cameraId, at: at)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: Self.date(at).formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale)))
+                    .hpText(.headline).monospacedDigit()
+                Text(verbatim: missed ? l.t("doorbell.historyMissed", ["name": .text(door.name)]) : door.name)
+                    .hpText(.subhead).foregroundStyle(.glas(missed ? .warnInk : .label2))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The picture of a ring: Sentinel's recorded frame 2 s after it (the visitor stands at the door), else a bell
+/// (web `RingThumb`).
+struct RingThumb: View {
+    let client: SentinelClient?
+    let camera: String?
+    let at: Int64
+
+    var body: some View {
+        let url = client.flatMap { c in camera.flatMap { URL(string: c.url("api/frame?camera=\(SentinelURL.encodeComponent($0))&ts=\(at + 2000)&w=160")) } }
+        ZStack {
+            Rectangle().fill(.glas(.fill))
+            if let url {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image { image.resizable().scaledToFill() } else { bell }
+                }
+            } else {
+                bell
+            }
+        }
+        .frame(width: 64, height: 40)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private var bell: some View {
+        HPIcon("lucide.bell-ring", size: 18, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
+    }
+}
+
+/// The two-tone "ding-dong" of the web (`chime.ts`): E5 then C5, each a soft bell with a quiet octave. Made once as a
+/// buffer, played through the ambient audio session (quiet when the phone is set to silent, other sound keeps on).
+@MainActor
+enum DoorbellChime {
+    private static var engine: AVAudioEngine?
+    private static var player: AVAudioPlayerNode?
+    private static var buffer: AVAudioPCMBuffer?
+
+    static func play() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.ambient)
+            try AVAudioSession.sharedInstance().setActive(true)
+            if engine == nil {
+                let e = AVAudioEngine(), p = AVAudioPlayerNode()
+                let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+                e.attach(p)
+                e.connect(p, to: e.mainMixerNode, format: format)
+                try e.start()
+                engine = e; player = p; buffer = makeBuffer(format)
+            }
+            guard let engine, let player, let buffer else { return }
+            if !engine.isRunning { try engine.start() }
+            player.scheduleBuffer(buffer, at: nil, options: .interrupts)
+            player.play()
+        } catch {
+            // no sound is no reason to miss the window
+        }
+    }
+
+    private static func makeBuffer(_ format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        let rate = format.sampleRate, length = AVAudioFrameCount(rate * 2.3)
+        guard let b = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: length), let out = b.floatChannelData?[0] else { return nil }
+        b.frameLength = length
+        for i in 0..<Int(length) { out[i] = 0 }
+        // like Web Audio's exponential ramps: 0.0001 → peak in 20 ms, → 0.0001 at the end
+        func tone(_ freq: Double, start: Double, dur: Double, peak: Double, decay: Double) {
+            let s0 = Int(start * rate), n = Int((dur + 0.05) * rate)
+            for k in 0..<n where s0 + k < Int(length) {
+                let t = Double(k) / rate
+                let g = t < 0.02 ? 0.0001 * pow(peak / 0.0001, t / 0.02)
+                    : t < decay ? peak * pow(0.0001 / peak, (t - 0.02) / (decay - 0.02)) : 0
+                out[s0 + k] += Float(g * sin(2 * .pi * freq * t))
+            }
+        }
+        for (freq, start, dur) in [(659.25, 0.02, 1.1), (523.25, 0.57, 1.6)] {
+            tone(freq, start: start, dur: dur, peak: 0.5, decay: dur)
+            tone(freq * 2, start: start, dur: dur, peak: 0.12, decay: dur * 0.6)
+        }
+        return b
+    }
+}

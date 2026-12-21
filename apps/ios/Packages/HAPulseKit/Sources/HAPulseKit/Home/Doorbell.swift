@@ -36,7 +36,7 @@ public enum Doorbell {
     }
 
     /// Whole milliseconds like JavaScript's `Date` (the rest is cut off).
-    static func ms(_ d: Date) -> Int64 { Int64((d.timeIntervalSince1970 * 1000).rounded(.down)) }
+    public static func ms(_ d: Date) -> Int64 { Int64((d.timeIntervalSince1970 * 1000).rounded(.down)) }
 
     /// Did this state change start a ring? Its time, or nil (core `doorbellRingAt`).
     ///  - `binary_sensor`: off → on; not from `unavailable`/`unknown` and not on the first state seen.
