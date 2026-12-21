@@ -64,6 +64,7 @@ struct DoorbellHost: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @State private var doorbell = DoorbellModel(scene: LaunchOptions.current.scene != nil)
+    @State private var presenter = RingPresenter()
 
     func body(content: Content) -> some View {
         let doors = session.loaded ? doorbell.doorbells(session, locale: Locale(identifier: model.localizer.locale.rawValue)) : []
@@ -79,8 +80,15 @@ struct DoorbellHost: ViewModifier {
                 guard let client else { return }
                 await doorbell.followCameras(client)
             }
-            .sheet(item: ringBinding(doors)) { open in
-                DoorbellRingView(open: open, client: client).environment(doorbell)
+            .background { WindowReader { presenter.window = $0 } }
+            // above whatever is open: SwiftUI shows one sheet at a time, a ring must not wait for a closed detail
+            .onChange(of: ringOpen(doors), initial: true) { _, open in
+                presenter.onSwipedAway = closeByHand
+                guard let open else { return presenter.hide() }
+                presenter.show(DoorbellRingView(open: open, client: client)
+                    .environment(model)
+                    .environment(doorbell)
+                    .environment(\.hpLanguage, model.localizer.locale.rawValue))
             }
             .sheet(isPresented: historyBinding) {
                 DoorbellHistoryView(doors: doors, client: client).environment(doorbell)
@@ -100,12 +108,9 @@ struct DoorbellHost: ViewModifier {
         }
     }
 
-    private func ringBinding(_ doors: [Doorbell.Config]) -> Binding<RingOpen?> {
-        let state = doorbell.state
-        return Binding(get: {
-            guard let r = state.ring, let door = doors.first(where: { $0.id == r.doorbellId }) else { return nil }
-            return RingOpen(ring: r, door: door)
-        }, set: { if $0 == nil { closeByHand() } })
+    private func ringOpen(_ doors: [Doorbell.Config]) -> RingOpen? {
+        guard let r = doorbell.state.ring, let door = doors.first(where: { $0.id == r.doorbellId }) else { return nil }
+        return RingOpen(ring: r, door: door)
     }
 
     private var historyBinding: Binding<Bool> {
@@ -126,6 +131,62 @@ struct DoorbellHost: ViewModifier {
         guard let r = doorbell.state.ring else { return }
         if !r.test { doorbell.state.markSeen(r.lastAt) }
         doorbell.state.close()
+    }
+}
+
+/// Shows the ring window from the top of what this window presents (a detail, a settings sheet, …), as UIKit does for
+/// an incoming call; swiped away counts as "Schließen".
+@MainActor
+final class RingPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
+    weak var window: UIWindow?
+    var onSwipedAway: () -> Void = {}
+    private var host: UIHostingController<AnyView>?
+
+    func show(_ view: some View) {
+        if let host, host.presentingViewController != nil {
+            host.rootView = AnyView(view)
+            return
+        }
+        guard var top = window?.rootViewController else { return }
+        while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+        let vc = UIHostingController(rootView: AnyView(view))
+        vc.overrideUserInterfaceStyle = .dark
+        vc.modalPresentationStyle = top.traitCollection.horizontalSizeClass == .regular ? .formSheet : .pageSheet
+        vc.presentationController?.delegate = self
+        host = vc
+        top.present(vc, animated: true)
+    }
+
+    func hide() {
+        guard let host else { return }
+        self.host = nil
+        host.presentingViewController?.dismiss(animated: true)
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        host = nil
+        onSwipedAway()
+    }
+}
+
+/// Hands the view's window to the ring presenter.
+private struct WindowReader: UIViewRepresentable {
+    let found: (UIWindow?) -> Void
+    func makeUIView(context: Context) -> Probe { Probe(found: found) }
+    func updateUIView(_ uiView: Probe, context: Context) {}
+
+    final class Probe: UIView {
+        let found: (UIWindow?) -> Void
+        init(found: @escaping (UIWindow?) -> Void) {
+            self.found = found
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+        }
+        required init?(coder: NSCoder) { nil }
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            found(window)
+        }
     }
 }
 
@@ -151,7 +212,7 @@ struct DoorbellRingView: View {
         let l = model.localizer
         let ring = open.ring
         let time = Date(timeIntervalSince1970: Double(ring.lastAt) / 1000)
-            .formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Locale(identifier: l.locale.rawValue)))
+            .formatted(Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
         let status = ring.count > 1
             ? l.t("doorbell.ringCount", ["n": .text(l.number(Double(ring.count), maxDecimals: 0)), "time": .text(time)])
             : l.t("doorbell.ringAt", ["time": .text(time)])
@@ -310,7 +371,8 @@ struct DoorbellHistoryView: View {
         return HStack(spacing: 12) {
             RingThumb(client: client, camera: door.cameraId, at: at)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Self.date(at).formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale)))
+                // web: hour and minute with two digits each
+                Text(verbatim: Self.date(at).formatted(Date.FormatStyle(locale: locale).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)))
                     .hpText(.headline).monospacedDigit()
                 Text(verbatim: missed ? l.t("doorbell.historyMissed", ["name": .text(door.name)]) : door.name)
                     .hpText(.subhead).foregroundStyle(.glas(missed ? .warnInk : .label2))

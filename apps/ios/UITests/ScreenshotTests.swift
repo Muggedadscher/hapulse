@@ -312,6 +312,16 @@ final class ScreenshotTests: XCTestCase {
         // closing saw the ring and everything before it
         XCTAssertFalse(app.buttons["hp.hint.doorbell-missed"].exists, "a notice although the ring was seen")
         app.terminate()
+
+        // a ring while a device's detail is open comes on top of it
+        app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
+        app.launch()
+        XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open over the detail")
+        sleep(1)
+        try save(app, "doorbell-ring-over-detail-de")
+        app.buttons["hp.doorbell.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        app.terminate()
     }
 
     @MainActor
