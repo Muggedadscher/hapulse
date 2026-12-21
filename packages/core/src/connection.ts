@@ -191,6 +191,9 @@ export class HAConnection {
       statistic_ids: statisticIds,
       period,
       types: ['change', 'sum', 'state'],
+      // [fork] energy always in kWh, as Home Assistant's own energy dashboard asks for it: without this, a meter that
+      // records Wh came back in Wh and every card showed it 1000 times too large (prices are per kWh, too)
+      units: { energy: 'kWh' },
     });
   }
 

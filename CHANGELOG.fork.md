@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F92 — 2026-12-21
+
+**Energiewerte immer in kWh** · _Energy values always in kWh_
+
+### Behoben / Fixed
+
+- Zähler, die in Wh messen, erscheinen auf der Energie-Seite und in den Karten nicht mehr tausendfach zu groß, auch die Kosten stimmen dann  
+  _Meters that count in Wh no longer show 1000 times too large on the energy page and cards, and their costs are right too_
+
 ## F91 — 2026-12-19
 
 **Klingel weckt das Wandtablet** · _The doorbell wakes the wall tablet_

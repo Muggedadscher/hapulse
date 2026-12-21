@@ -212,6 +212,7 @@ import {
   demoBatteryDays,
   computeEnergyDashboard,
   energyStatisticIds,
+  gasDisplayUnit,
   // [fork] heating plan
   HEATING_PLAN_LABEL,
   HEATING_PLAN_SAVE_AUTOMATION,
@@ -2933,6 +2934,18 @@ console.log('\n── energy origins, power, battery ──');
   assert(near(computeEnergyDashboard(oldFormat, st).cost, 3 - 0.4), 'cost: the old flow format unchanged');
   const series = computeEnergyDashboard(prefs, { 'sensor.b_in': [{ start: 0, end: 1, change: 0.4 }], 'sensor.b_out': [{ start: 0, end: 1, change: 0.1 }] }).series;
   assert(series.length === 1 && near(series[0].batteryIn, 0.4) && near(series[0].batteryOut, 0.1), 'series: battery charge and discharge per bucket');
+
+  // units: statistics are asked for in kWh (a Wh meter came back in Wh = 1000 times too large), gas in an energy unit
+  // is labelled kWh, gas in m³ keeps its unit
+  const sent = [];
+  const fakeConn = { sendMessagePromise: async (msg) => { sent.push(msg); return {}; } };
+  await new HAConnection(fakeConn).fetchStatistics(['sensor.in'], 'hour', '2026-12-21T00:00:00Z');
+  assertEqual(JSON.stringify(sent[0]?.units), JSON.stringify({ energy: 'kWh' }), 'statistics: energy asked for in kWh');
+  assertEqual(gasDisplayUnit('Wh'), 'kWh', 'gas unit: Wh meter shown in kWh');
+  assertEqual(gasDisplayUnit('MJ'), 'kWh', 'gas unit: MJ meter shown in kWh');
+  assertEqual(gasDisplayUnit('m³'), 'm³', 'gas unit: volume keeps its unit');
+  const gasPrefs = { energy_sources: [{ type: 'gas', stat_energy_from: 'sensor.gas', unit_of_measurement: 'Wh' }], device_consumption: [] };
+  assertEqual(computeEnergyDashboard(gasPrefs, {}).gasUnit, 'kWh', 'gas unit: the dashboard labels a Wh gas meter kWh');
 }
 
 // ---------------------------------------------------------------------------

@@ -99,6 +99,7 @@ describe('iOS export', () => {
       registries: core.DEMO_REGISTRIES,
       entities: core.DEMO_ENTITIES,
       notifications: core.DEMO_NOTIFICATIONS,
+      energyPrefs: core.DEMO_ENERGY_PREFS,
     });
   });
 
@@ -1006,6 +1007,142 @@ describe('iOS export', () => {
       { recording: true, online: false }, { recording: true, online: true }, { recording: true, online: true, stalled: false },
     ].map((cam) => ({ cam, out: api.sentinelRecordingState(cam) }));
     writeJson(join(FIX, 'sentinel.json'), { setup, urls, client: clientUrls, states });
+  });
+
+  it('golden: energy card of the overview', () => {
+    // core glasEnergy.ts with energy.ts over random energy settings and statistics, in several time zones (clock change
+    // on the day, half-hour zones, a zone whose clock change is at midnight); the zone is set for this test only
+    // the high bits: the low ones of this generator repeat after a few steps
+    let seed = 23;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    const zones = ['Europe/Berlin', 'America/New_York', 'UTC', 'Asia/Kolkata', 'America/Santiago', 'Australia/Lord_Howe'];
+    // Berlin around its clock changes (29 March, 25 October), New York around its own (8 March, 1 November): each with
+    // every period first, then random ones
+    const fixed: [string, string][] = [
+      ...['2026-03-29T10:20:00Z', '2026-03-29T22:30:00Z', '2026-03-30T00:30:00Z', '2026-10-25T14:05:00Z', '2026-10-25T22:59:00Z',
+        '2026-10-26T08:00:00Z', '2026-04-27T12:00:00Z', '2026-06-15T09:41:00Z', '2026-12-31T23:30:00Z'].map((t) => ['Europe/Berlin', t] as [string, string]),
+      ...['2026-03-08T15:00:00Z', '2026-11-01T16:59:00Z', '2026-11-02T04:30:00Z'].map((t) => ['America/New_York', t] as [string, string]),
+    ];
+    const before = process.env.TZ;
+    const cases: unknown[] = [];
+    const battery: unknown[] = [];
+    try {
+      for (let k = 0; k < 150; k++) {
+        const set = k < fixed.length * 3 ? fixed[k % fixed.length]! : null;
+        const zone = set?.[0] ?? zones[k % zones.length]!;
+        process.env.TZ = zone;
+        const now = new Date(set ? set[1] : Date.UTC(2026, r(12), 1 + r(28), r(24), r(60)));
+        const period = set ? (['day', 'week', 'month'] as const)[Math.floor(k / fixed.length)]! : pick(['day', 'week', 'month'] as const);
+        // settings: the old lists, the flat grid format, or none of a kind; solar and batteries optional
+        const id = (n: string) => `sensor.${n}_${r(3)}`;
+        const sources: Record<string, unknown>[] = [];
+        const grids = r(3);
+        for (let g = 0; g < grids; g++) {
+          const from = id('grid_in'), to = id('grid_out');
+          if (r(2)) sources.push({ type: 'grid', flow_from: r(4) ? [{ stat_energy_from: from }, ...(r(3) ? [] : [{ stat_energy_from: id('grid_in2') }])] : [],
+            flow_to: r(3) ? [{ stat_energy_to: to }] : [], cost_adjustment_day: 0 });
+          else sources.push({ type: 'grid', stat_energy_from: from, stat_energy_to: r(3) ? to : null, stat_rate: 'sensor.grid_power' });
+        }
+        if (r(3)) sources.push({ type: 'solar', stat_energy_from: id('solar'), config_entry_solar_forecast: null });
+        if (r(2)) sources.push({ type: 'battery', stat_energy_from: id('bat_out'), stat_energy_to: id('bat_in') });
+        if (r(4) === 0) sources.push({ type: 'gas', stat_energy_from: 'sensor.gas' });
+        const prefs = { energy_sources: sources, device_consumption: r(4) ? [] : [{ stat_consumption: 'sensor.device' }] };
+        const ids = core.energyStatisticIds(prefs as never).filter((i) => i !== 'sensor.gas' && i !== 'sensor.device');
+        const win = core.glasEnergyWindow(period, now);
+        const cmp = core.glasEnergyCompare(win, now);
+        const rows = (from: number, to: number) => {
+          const out: Record<string, { start: number; end: number; change: number | null }[]> = {};
+          for (const i of ids) {
+            if (r(9) === 0) continue; // a statistic without rows
+            const list: { start: number; end: number; change: number | null }[] = [];
+            const step = win.bucket === 'hour' ? 3600_000 : 0;
+            for (let t = from; t < to; ) {
+              const d = new Date(t);
+              const next = step ? t + step : new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+              // what leaves the home (export, charging) mostly smaller than what comes in, so most homes use something
+              const most = /grid_out|bat_in/.test(i) ? 700 : 2500;
+              if (r(8)) list.push({ start: t + (r(15) === 0 ? 1800_000 : 0), end: next, change: r(20) === 0 ? null : r(25) === 0 ? -(r(300) / 1000) : r(most) / 1000 });
+              t = next;
+            }
+            out[i] = list;
+          }
+          return out;
+        };
+        const stats = rows(win.bounds[0]!, now.getTime());
+        const previous = cmp.previous.end > cmp.previous.start ? rows(cmp.previous.start, cmp.previous.end) : null;
+        const dash = core.computeEnergyDashboard(prefs as never, stats);
+        const change = previous
+          ? core.energyChange(core.computeEnergyDashboard(prefs as never, core.trimStatistics(stats, cmp.current.end)).homeConsumption,
+            core.computeEnergyDashboard(prefs as never, core.trimStatistics(previous, cmp.previous.end)).homeConsumption)
+          : null;
+        const bars = core.glasEnergyBars(win, dash.series, now);
+        cases.push({
+          zone, now: now.getTime(), period, prefs, stats, previous, bounds: win.bounds, compare: cmp,
+          configured: core.isEnergyConfigured(prefs as never), home: dash.homeConsumption, produced: dash.solarProduced,
+          hasGrid: dash.hasGrid, hasSolar: dash.hasSolar, hasBattery: dash.hasBattery, change, bars,
+          axisStep: core.energyAxis(Math.max(0, ...bars.map((b) => b.total))).step, average: core.energyAverage(bars),
+        });
+      }
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+    expect(new Date(2026, 5, 15).getTimezoneOffset()).toBe(0);
+    // the battery line now: useBatteryNow's chain over random batteries, their sensors and the registry
+    for (let k = 0; k < 250; k++) {
+      const n = pick([0, 1, 1, 1, 2]);
+      const entities: Record<string, unknown> = {};
+      const regs: Record<string, unknown>[] = [];
+      const sources: Record<string, unknown>[] = [];
+      const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) => {
+        entities[entity_id] = { entity_id, state, attributes, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'c' } };
+      };
+      for (let b = 0; b < n; b++) {
+        const soc = `sensor.bat${b}_soc`, power = `sensor.bat${b}_power`;
+        sources.push({ type: 'battery', stat_energy_from: `sensor.bat${b}_out`, stat_energy_to: `sensor.bat${b}_in`,
+          ...(r(6) ? { stat_soc: soc } : {}), ...(r(4) ? { stat_rate: power } : {}), ...(r(3) ? { capacity: pick([5.12, 10, 2.5, 0]) } : {}) });
+        if (r(8)) ent(soc, pick(['71', '99.6', '100', '10.4', '11', '12', '5', 'unavailable', '97', '98', '42.5abc']));
+        if (r(6)) ent(power, pick(['-1200', '0', '30', '-49', '50', '2.1', '-0.3', 'unknown', '800']), r(2) ? { unit_of_measurement: pick(['W', 'kW', 'Wh']) } : {});
+        const device = r(5) ? `dev${b}` : null;
+        const platform = r(5) ? 'aecc_battery' : 'other';
+        if (r(5)) regs.push({ entity_id: soc, device_id: device, platform, unique_id: `b${b}_soc` });
+        if (r(3)) regs.push({ entity_id: power, device_id: r(2) ? device : 'devX', platform, unique_id: `b${b}_power` });
+        const max = `number.bat${b}_max`, min = `number.bat${b}_min`;
+        if (r(4)) { regs.push({ entity_id: max, device_id: device, platform, unique_id: `b${b}_max_soc`, disabled_by: r(8) ? null : 'user' }); ent(max, pick(['98', '100', '0', '120', 'unavailable', '90'])); }
+        if (r(4)) { regs.push({ entity_id: min, device_id: device, platform, unique_id: `b${b}_min_soc` }); ent(min, pick(['10', '0', '99', '12', 'x'])); }
+        if (r(10) === 0) regs.push({ entity_id: `number.bat${b}_max2`, device_id: device, platform, unique_id: `x_max_soc` });
+      }
+      const prefs = { energy_sources: sources, device_consumption: [] };
+      const ids = core.energyBatteryIds(prefs as never);
+      let out: unknown = null;
+      if (ids && !ids.soc.some((i) => !entities[i])) {
+        const map = entities as never as Record<string, { state: string }>;
+        const socs = ids.soc.map((i) => { const v = parseFloat(map[i]?.state ?? ''); return Number.isFinite(v) ? v : null; });
+        const soc = core.combinedSoc(socs, ids.capacities);
+        const powers = ids.power.map((i) => core.powerWatts(entities as never, i));
+        const power = powers.length > 0 && powers.every((p) => p !== null) ? (powers as number[]).reduce((a, b) => a + b, 0) : null;
+        const capacity = ids.capacities ? ids.capacities.reduce((a, b) => a + b, 0) : null;
+        const details = core.batteryDetails(core.findBatteryDetails({ areas: [], devices: [], entities: regs } as never, ids.soc, ids.power), entities as never);
+        const status = soc === null ? null : core.batteryStatus(soc, power, capacity, new Date(FIXED_NOW), { full: details.chargeLimit, reserve: details.reserve });
+        const showState = !!status && (power !== null || status.state === 'full' || status.state === 'reserve');
+        out = { soc, state: showState ? status!.state : null };
+      }
+      battery.push({ prefs, entities, registry: regs, now: out });
+    }
+    // the demo's made-up statistics (Berlin): hours across a clock change, days, a running bucket
+    process.env.TZ = 'Europe/Berlin';
+    const demoIds = ['sensor.demo_grid_consumption', 'sensor.demo_grid_return', 'sensor.demo_solar_production', 'sensor.demo_battery_in', 'sensor.demo_battery_out', 'sensor.demo_water'];
+    const demo = [['hour', '2026-10-24T22:00:00.000Z', '2026-10-25T23:00:00.000Z'], ['day', '2026-11-17T23:00:00.000Z', '2026-12-16T10:41:00.000Z'],
+      ['hour', '2026-12-15T23:00:00.000Z', '2026-12-16T10:41:00.000Z'], ['day', '2026-03-22T23:00:00.000Z', '2026-04-01T09:00:00.000Z']]
+      .map(([bucket, start, end]) => ({ bucket, start, end, stats: core.demoEnergyStatistics(demoIds, bucket as never, start!, end!) }));
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+    // one case per line: the statistics would make a pretty-printed file of many thousand lines
+    writeText(join(FIX, 'energy.json'), `{"cases": [\n${cases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"battery": [\n${battery.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"demo": ${JSON.stringify(demo)}}\n`);
   });
 
   it('golden: doorbell', () => {

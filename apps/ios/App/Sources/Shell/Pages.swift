@@ -67,7 +67,7 @@ extension View {
 }
 
 /// Overview (stage 5): the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
-/// columns (`OverviewGrid`). Ported so far: notices, scenes, devices (the favourites), security, waste, activity, rooms
+/// columns (`OverviewGrid`). Ported so far: notices, energy, scenes, devices (the favourites), security, waste, activity, rooms
 /// (a section per room with its devices, like Apple Home, always a row of its own); the other sections (hero, climate,
 /// blinds, NVR) come with their stages. An empty section is not shown.
 /// A device tile's circle switches, the rest opens the detail; a long press shows the context menu.
@@ -80,6 +80,9 @@ struct OverviewPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The bin window, opened by the waste card or a hint: the page keeps it, so it stays when the card goes.
     @State private var openBin: OpenBin?
+    /// The energy card's statistics and its period (like the web, not kept: "Tag" when the app starts).
+    @State private var energy = EnergyStore()
+    @State private var energyPeriod: EnergyPeriod = .day
 
     var body: some View {
         let l = model.localizer
@@ -107,6 +110,20 @@ struct OverviewPage: View {
         }
         // a keyboard shortcut can change the page under the open sheet
         .onChange(of: nav.selection) { openBin = nil }
+        // the statistics once an hour (not with the minute above), anew for another period or a new connection
+        .task(id: EnergyRequest(period: energyPeriod, connected: connected)) {
+            guard connected else { return }
+            await energy.run(session, energyPeriod)
+        }
+    }
+
+    private var connected: Bool {
+        if case .connected = session.status { true } else { false }
+    }
+
+    private struct EnergyRequest: Equatable {
+        let period: EnergyPeriod
+        let connected: Bool
     }
 
     private func sections(_ l: Localizer, now: Date) -> some View {
@@ -120,6 +137,7 @@ struct OverviewPage: View {
         let c = session.settings
         let security = SecurityCard.card(session, l)
         let activity = ActivityCard.items(session, l)
+        let shownEnergy = energy.shown(energyPeriod, now: now)
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
                                             mobileHidden: c.strings("mobileHiddenSections"),
                                             compact: sizeClass == .compact, hasRooms: !rooms.isEmpty || !devices.isEmpty,
@@ -132,6 +150,7 @@ struct OverviewPage: View {
                 case "devices": !favorites.isEmpty
                 case "security": security != nil
                 case "activity": !activity.isEmpty
+                case "energy": shownEnergy != nil
                 default: false
                 }
             }
@@ -150,6 +169,10 @@ struct OverviewPage: View {
                                 case "devices": FavoritesSection(devices: favorites)
                                 case "security": if let security { SecurityCard(card: security) }
                                 case "activity": ActivityCard(items: activity)
+                                case "energy":
+                                    if let shownEnergy {
+                                        EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod)
+                                    }
                                 case "waste": WasteCard(bins: bins) { openBin = $0 }
                                 default: EmptyView()
                                 }

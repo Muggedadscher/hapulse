@@ -28,6 +28,8 @@ public struct EntityEntry: Equatable, Sendable {
     public var icon: String?
     public var platform: String?
     public var translationKey: String?
+    /// The integration's own id, never translated; `EnergyBattery` tells a battery's settings apart by its ending.
+    public var uniqueId: String?
     public var labels: [String]
 }
 
@@ -60,6 +62,7 @@ public struct Registries: Equatable, Sendable {
                                entityCategory: str(o, "entity_category"), hiddenBy: str(o, "hidden_by"),
                                disabledBy: str(o, "disabled_by"), originalName: str(o, "original_name"), icon: str(o, "icon"),
                                platform: str(o, "platform"), translationKey: str(o, "translation_key"),
+                               uniqueId: str(o, "unique_id"),
                                labels: (o["labels"]?.array ?? []).compactMap(\.string))
         }
     }

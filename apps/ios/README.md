@@ -97,6 +97,12 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Höhen des Webs nicht), auf dem iPhone und mit den Bedienungshilfe-Schriftgrößen untereinander; die Räume immer als
     eigene Zeile. Ein neuer Bereich wird in `OverviewPage.sections` herausgefiltert, solange er nichts zeigt, sonst bleibt
     im Raster ein leerer Platz. Das Tonnen-Fenster gehört der Seite: es bleibt offen, auch wenn der Hinweis verschwindet.
+  - Energie-Karte (`Overview/EnergyCard.swift`): die Regeln in `Home/Energy.swift` (Zeitfenster, Balken, Vergleich, Achse,
+    Ø, Batterie jetzt) mit Prüffällen aus dem Web (`Fixtures/energy.json`: sechs Zeitzonen, Tage mit 23 und 25 Stunden,
+    beide Formate des Netz-Eintrags), Texte in `EnergyText`. `EnergyStore` lädt einmal je Stunde (90 s nach der vollen
+    Stunde, wenn Home Assistant die Stunde geschrieben hat) und hält jeden Zeitraum; beim Wechsel bleibt der alte gedimmt
+    stehen, bis der neue da ist. Nicht an den Minuten-Takt der Seite hängen. Ohne Energie-Einrichtung keine Karte.
+    `DemoEnergy` erfindet die Statistik wie das Demo des Webs (gleiche Zahlen, geprüft).
   - Kacheln: ein Raster (`HPTileGrid`), eine Höhe, nur Name und Zustand. Unter der Raum-Überschrift ohne Raumnamen
     (`shortName`), in den Favoriten mit (`fullName`). Aus = Fläche `card`, Schrift `label`, nur der Kreis grau.
   - Farbe nach Geräteart: Licht gelb, Schalter und Sauger grün, Ventilator türkis, Medien blau, Klima orange. Das Web
