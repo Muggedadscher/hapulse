@@ -3,6 +3,12 @@ import SwiftUI
 import HAPulseKit
 import HAPulseUI
 
+/// The battery window the page holds open.
+struct OpenBattery: Identifiable {
+    let prefs: EnergyPrefs
+    var id: String { "battery" }
+}
+
 /// The home battery's window (web `EnergyBatteryWindow` with `EnergyBatteryHistory`), read only: the charge now with what
 /// it does ("Entlädt · 1,2 kW · reicht bis ca. 8:00 Uhr"), what it did over 24 hours or 7 days with its phases, its mode
 /// and its range. The web opens it from the energy page, the app from the battery line of the energy card (the energy

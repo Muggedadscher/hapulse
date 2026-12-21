@@ -12,6 +12,8 @@ struct EnergyCard: View {
     let data: EnergyStore.Loaded
     let stale: Bool
     @Binding var period: EnergyPeriod
+    /// a tap on the battery line: the page opens the battery's window
+    var onBattery: (EnergyPrefs) -> Void = { _ in }
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -38,7 +40,7 @@ struct EnergyCard: View {
                     .opacity(stale ? 0.5 : 1)
                     .animation(.easeOut(duration: 0.2), value: stale)
                     if prefs.hasBattery {
-                        EnergyBatteryLine(prefs: prefs)
+                        EnergyBatteryLine(prefs: prefs) { onBattery(prefs) }
                             .padding(.top, 14)
                     }
                 }
@@ -359,18 +361,17 @@ private struct Line: Shape {
 /// entities itself, so only this line follows them.
 private struct EnergyBatteryLine: View {
     let prefs: EnergyPrefs
+    /// opens the battery's window (the web opens it from the energy page, which the app does not have yet)
+    let onOpen: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    @State private var open = false
 
     var body: some View {
         if let now = EnergyBattery.now(prefs, session.entities.entities, session.registries) {
-            Button { open = true } label: { line(now) }
+            Button(action: onOpen) { line(now) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("hp.energy.battery")
                 .accessibilityHint(model.localizer.t("energy.battery.details"))
-                // the battery's window (the web opens it from the energy page, which the app does not have yet)
-                .sheet(isPresented: $open) { BatteryWindow(prefs: prefs) { open = false } }
         }
     }
 

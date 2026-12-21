@@ -1106,9 +1106,21 @@ describe('iOS export', () => {
       const days = day < new Date(e.getFullYear(), e.getMonth(), e.getDate()).getTime();
       return { start, end, soc: s, out: days ? core.demoBatteryDays(start, end, s as number) : core.demoBatterySoc(day, end, s as number).filter((p) => p.t >= start) };
     });
+    // Home Assistant's answer read as numbers (core `parseNumericHistory`, minimal shape)
+    const parse: unknown[] = [];
+    for (let k = 0; k < 60; k++) {
+      const raw = [...Array(r(10))].map(() => {
+        const o: Record<string, unknown> = {};
+        if (r(8)) o.s = pick(['71', '20.5', 'unavailable', 'unknown', '', '-3', '1e2', '12abc', 'Infinity', '0']);
+        if (r(4)) o.lu = pick([1781516460.1234, 1781516400, 1781516399.9995, 1781510000.5]);
+        if (r(3)) o.lc = pick([1781516300.25, 1781500000, 1781516460.1234]);
+        return r(20) ? o : null;
+      });
+      parse.push({ raw, out: core.parseNumericHistory(raw as never) });
+    }
     if (before === undefined) delete process.env.TZ;
     else process.env.TZ = before;
-    writeText(join(FIX, 'battery.json'), `{"now": [\n${now.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"phases": [\n${phases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"combined": ${JSON.stringify(combined)},\n"demo": ${JSON.stringify(demo)}}\n`);
+    writeText(join(FIX, 'battery.json'), `{"now": [\n${now.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"phases": [\n${phases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"combined": ${JSON.stringify(combined)},\n"demo": ${JSON.stringify(demo)},\n"parse": ${JSON.stringify(parse)}}\n`);
   });
 
   it('golden: energy card of the overview', () => {

@@ -280,40 +280,6 @@ final class ScreenshotTests: XCTestCase {
     /// The energy card with the demo's statistics: the three periods, the value of a tapped bar, the battery line; then
     /// dark and with the largest text.
     @MainActor
-    /// The battery's window from the energy card's battery line: the charge now, its history over 24 hours and 7 days
-    /// with the phases, the mode and the range.
-    func testBatteryWindow() throws {
-        let app = XCUIApplication()
-        for scheme in ["light", "dark"] {
-            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme]
-            app.launch()
-            let any = app.descendants(matching: .any)
-            let battery = any["hp.energy.battery"].firstMatch
-            XCTAssertTrue(battery.waitForExistence(timeout: 20), "no battery line")
-            for _ in 0..<4 where !battery.isHittable { app.swipeUp() }
-            battery.tap()
-            let now = any["hp.battery.now"].firstMatch
-            XCTAssertTrue(now.waitForExistence(timeout: 10), "the battery's window did not open")
-            XCTAssertTrue(now.label.contains("71"), "the window says \(now.label)")
-            XCTAssertTrue(now.label.contains("Lädt"), "the window says \(now.label)")
-            let phase = any["hp.battery.phase"].firstMatch
-            XCTAssertTrue(phase.waitForExistence(timeout: 10), "no phases in the history")
-            sleep(1)
-            try save(app, "battery-window-de-\(scheme)")
-            guard scheme == "light" else { break }
-            app.buttons["7 Tage"].firstMatch.tap()
-            XCTAssertTrue(waitFor { any.matching(identifier: "hp.battery.phase").count > 3 }, "the week shows no more phases")
-            sleep(1)
-            try save(app, "battery-week-de-light")
-            any["hp.battery.window"].firstMatch.swipeUp()
-            XCTAssertTrue(any["hp.battery.range"].firstMatch.waitForExistence(timeout: 5), "no range")
-            XCTAssertTrue(any["hp.battery.mode"].firstMatch.label.contains("Automatisch"), "mode says \(any["hp.battery.mode"].firstMatch.label)")
-            sleep(1)
-            try save(app, "battery-range-de-light")
-            app.terminate()
-        }
-    }
-
     func testEnergyCard() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
@@ -362,6 +328,41 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         try save(app, "energy-week-de-xxxl")
         app.terminate()
+    }
+
+    /// The battery's window from the energy card's battery line: the charge now, its history over 24 hours and 7 days
+    /// with the phases, the mode and the range.
+    @MainActor
+    func testBatteryWindow() throws {
+        let app = XCUIApplication()
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            let battery = any["hp.energy.battery"].firstMatch
+            XCTAssertTrue(battery.waitForExistence(timeout: 20), "no battery line")
+            for _ in 0..<4 where !battery.isHittable { app.swipeUp() }
+            battery.tap()
+            let now = any["hp.battery.now"].firstMatch
+            XCTAssertTrue(now.waitForExistence(timeout: 10), "the battery's window did not open")
+            XCTAssertTrue(now.label.contains("71"), "the window says \(now.label)")
+            XCTAssertTrue(now.label.contains("Lädt"), "the window says \(now.label)")
+            let phase = any["hp.battery.phase"].firstMatch
+            XCTAssertTrue(phase.waitForExistence(timeout: 10), "no phases in the history")
+            sleep(1)
+            try save(app, "battery-window-de-\(scheme)")
+            guard scheme == "light" else { break }
+            app.buttons["7 Tage"].firstMatch.tap()
+            XCTAssertTrue(waitFor { any.matching(identifier: "hp.battery.phase").count > 3 }, "the week shows no more phases")
+            sleep(1)
+            try save(app, "battery-week-de-light")
+            any["hp.battery.window"].firstMatch.swipeUp()
+            XCTAssertTrue(any["hp.battery.range"].firstMatch.waitForExistence(timeout: 5), "no range")
+            XCTAssertTrue(any["hp.battery.mode"].firstMatch.label.contains("Automatisch"), "mode says \(any["hp.battery.mode"].firstMatch.label)")
+            sleep(1)
+            try save(app, "battery-range-de-light")
+            app.terminate()
+        }
     }
 
     @MainActor

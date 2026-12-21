@@ -95,6 +95,17 @@ import Testing
         }
     }
 
+    @Test func readsTheAnswer() throws {
+        let cases = try #require(g["parse"]?.array)
+        #expect(cases.count == 60)
+        for (i, c) in cases.enumerated() {
+            let got = BatteryHistory.points(c["raw"])
+            // JSON writes Infinity as null
+            let want = (c["out"]?.array ?? []).map { BatteryHistory.Point(t: Int64($0["t"]?.number ?? 0), v: $0["v"]?.number ?? .infinity) }
+            #expect(got == want, "case \(i)")
+        }
+    }
+
     @Test func words() {
         let cal = calendar("Europe/Berlin")
         let now = Int64(ISO8601.parse("2026-12-16T09:41:00Z")!.timeIntervalSince1970 * 1000)
