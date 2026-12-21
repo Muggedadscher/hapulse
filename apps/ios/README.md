@@ -101,6 +101,10 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     (`shortName`), in den Favoriten mit (`fullName`). Aus = Fläche `card`, Schrift `label`, nur der Kreis grau.
   - Farbe nach Geräteart: Licht gelb, Schalter und Sauger grün, Ventilator türkis, Medien blau, Klima orange. Das Web
     färbt auch Schalter gelb.
+  - Türklingel (Abgleich: `docs/klingel-abgleich.md`): `DoorbellHost` liegt um die ganze Shell, hört auf jede Seite und
+    öffnet das Klingel-Fenster; Regeln in `Doorbell` (Kit, Prüffälle aus dem Web), Zustand auf dem Gerät in
+    `DoorbellState` („gesehen bis“ in `UserDefaults`, Screenshot-Szenen getrennt davon). Das Demo-Haus bekommt eine Klingel
+    nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs.
   - Raumseite (Abgleich mit dem Web: `docs/raumseite-abgleich.md`): oben Temperatur und Luftfeuchte (`RoomGlanceRow`,
     Tipp öffnet die Quelle), an der Überschrift „Licht“ der Knopf für alle Lichter, in „Klima“ breite Kacheln mit − +
     (`ClimateTile`) und darunter der Heizplan (`HeatingPlanCard`). Alles andere wird im Detail bedient:

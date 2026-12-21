@@ -9,10 +9,20 @@ import SentinelKit
 @MainActor
 @Observable
 final class DoorbellModel {
-    let state = DoorbellState()
+    let state: DoorbellState
     /// Sentinel's cameras (id and name), refreshed every 5 minutes while Sentinel is set up.
     private(set) var cameras: [(id: String, name: String)] = []
     private var camerasKey = ""
+
+    /// Screenshot scenes keep "seen" apart from the real one and start 30 h back, so the demo's rings count as missed.
+    init(scene: Bool) {
+        if scene, let d = UserDefaults(suiteName: "hp.scene.doorbell") {
+            d.removePersistentDomain(forName: "hp.scene.doorbell")
+            state = DoorbellState(defaults: d, now: Date().addingTimeInterval(-30 * 3600))
+        } else {
+            state = DoorbellState()
+        }
+    }
 
     func doorbells(_ session: HomeSession, locale: Locale) -> [Doorbell.Config] {
         let all = session.entities.entities
@@ -53,7 +63,7 @@ final class DoorbellModel {
 struct DoorbellHost: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    @State private var doorbell = DoorbellModel()
+    @State private var doorbell = DoorbellModel(scene: LaunchOptions.current.scene != nil)
 
     func body(content: Content) -> some View {
         let doors = session.loaded ? doorbell.doorbells(session, locale: Locale(identifier: model.localizer.locale.rawValue)) : []
@@ -183,6 +193,7 @@ struct DoorbellRingView: View {
         // any touch inside counts as seen and keeps the window open
         .simultaneousGesture(TapGesture().onEnded { touch() })
         .task(id: "\(ring.lastAt)|\(touched?.timeIntervalSince1970 ?? 0)") {
+            guard open.door.autoCloseSec > 0 else { return }
             let from = max(Double(ring.lastAt) / 1000, touched?.timeIntervalSince1970 ?? 0)
             let left = from + Double(open.door.autoCloseSec) - Date().timeIntervalSince1970
             try? await Task.sleep(for: .seconds(max(0, left)))
@@ -254,7 +265,6 @@ struct DoorbellHistoryView: View {
     @Environment(AppModel.self) private var model
     @Environment(DoorbellModel.self) private var doorbell
     @Environment(\.dismiss) private var dismiss
-    @State private var seenWhenOpened: Int64 = 0
 
     var body: some View {
         let l = model.localizer
@@ -281,17 +291,18 @@ struct DoorbellHistoryView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
+                        .accessibilityIdentifier("hp.doorbell.history.close")
                 }
             }
         }
-        .onAppear { seenWhenOpened = doorbell.state.seenAt }
         .accessibilityIdentifier("hp.doorbell.history")
     }
 
     private static func date(_ ms: Int64) -> Date { Date(timeIntervalSince1970: Double(ms) / 1000) }
 
     private func row(_ at: Int64, _ door: Doorbell.Config, _ l: Localizer, _ locale: Locale) -> some View {
-        let missed = at > seenWhenOpened
+        // closing the list marks them seen, so this holds while it is open
+        let missed = at > doorbell.state.seenAt
         return HStack(spacing: 12) {
             RingThumb(client: client, camera: door.cameraId, at: at)
             VStack(alignment: .leading, spacing: 2) {
