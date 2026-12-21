@@ -277,6 +277,59 @@ final class ScreenshotTests: XCTestCase {
     /// The overview's cards (German): security opens the window of its row; an open garage door becomes a notice, which
     /// opens the garage window again; closing it there removes the notice and leaves the window open. A bin's row opens
     /// its window. On iPhone and iPad.
+    /// The energy card with the demo's statistics: the three periods, the value of a tapped bar, the battery line; then
+    /// dark and with the largest text.
+    @MainActor
+    func testEnergyCard() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let card = any["hp.energy"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "no energy card")
+        let battery = any["hp.energy.battery"].firstMatch
+        XCTAssertTrue(battery.waitForExistence(timeout: 10), "no battery line")
+        XCTAssertTrue(battery.label.contains("71"), "battery line says \(battery.label)")
+        let chart = any["hp.energy.chart"].firstMatch
+        XCTAssertTrue(chart.label.contains("je Stunde heute"), "chart says \(chart.label)")
+        sleep(1)
+        try save(app, "energy-day-de-light")
+        for (title, words, name) in [("Woche", "letzte 7 Tage", "energy-week-de-light"), ("Monat", "letzte 30 Tage", "energy-month-de-light")] {
+            app.buttons[title].firstMatch.tap()
+            XCTAssertTrue(waitFor { chart.label.contains(words) }, "\(title): chart says \(chart.label)")
+            sleep(1)
+            try save(app, name)
+        }
+        app.buttons["Woche"].firstMatch.tap()
+        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") })
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.6)).tap()
+        let bubble = any["hp.energy.bubble"].firstMatch
+        XCTAssertTrue(bubble.waitForExistence(timeout: 5), "a tapped bar shows no value")
+        XCTAssertTrue(bubble.label.contains("kWh"), "bubble says \(bubble.label)")
+        sleep(1)
+        try save(app, "energy-bubble-de-light")
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.6)).tap()
+        XCTAssertTrue(waitFor { !bubble.exists }, "a second tap does not hide the value")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        XCTAssertTrue(card.waitForExistence(timeout: 20))
+        sleep(2)
+        try save(app, "energy-day-de-dark")
+        app.terminate()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(card.waitForExistence(timeout: 20))
+        app.buttons["Woche"].firstMatch.tap()
+        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") })
+        reveal(chart, app)
+        sleep(1)
+        try save(app, "energy-week-de-xxxl")
+        app.terminate()
+    }
+
     @MainActor
     func testOverviewCards() throws {
         let app = XCUIApplication()
