@@ -9,6 +9,7 @@ public actor DemoHA: HATransport {
 
     private var states: [String: JSONValue]
     private let registries: JSONValue
+    private let energyPrefs: JSONValue
     private let now: Date
     private var box: Mailbox?
     private var entitySubs: [Int] = []
@@ -26,6 +27,7 @@ public actor DemoHA: HATransport {
     public init(home: DemoHome) {
         states = home.entities
         registries = home.registries
+        energyPrefs = home.energyPrefs
         now = home.now
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
@@ -158,6 +160,17 @@ public actor DemoHA: HATransport {
             await ok()
         case "get_config":
             await ok(.object(["unit_system": .object(["temperature": "°C"])]))
+        case "energy/get_prefs":
+            if energyPrefs == .null {
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "not_found", "message": "No prefs"])])
+            } else {
+                await ok(energyPrefs)
+            }
+        case "recorder/statistics_during_period":
+            guard let start = m["start_time"]?.string.flatMap(ISO8601.parse) else { return await ok(.object([:])) }
+            let end = m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date()
+            let ids = m["statistic_ids"]?.array?.compactMap(\.string) ?? []
+            await ok(DemoEnergy.statistics(ids, bucket: m["period"]?.string ?? "hour", start: start, end: end))
         case "history/history_during_period":
             var out: JSONObject = [:]
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {

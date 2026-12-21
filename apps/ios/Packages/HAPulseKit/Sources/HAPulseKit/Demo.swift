@@ -8,13 +8,17 @@ public struct DemoHome: Sendable {
     public let registries: JSONValue
     public let entities: [String: JSONValue]
     public let notifications: [JSONValue]
+    /// Home Assistant's energy settings of the demo (`DEMO_ENERGY_PREFS`); its statistics are made up (`DemoEnergy`).
+    public var energyPrefs: JSONValue = .null
 
     public static func load() throws -> DemoHome {
         guard let url = Resources.url("demo.json") else { throw CocoaErrorShim.missing("demo.json") }
         let raw = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: url))
         guard let nowText = raw["now"]?.string, let now = ISO8601.parse(nowText) else { throw CocoaErrorShim.missing("now") }
-        return DemoHome(now: now, registries: raw["registries"] ?? .null, entities: raw["entities"]?.object ?? [:],
-                        notifications: raw["notifications"]?.array ?? [])
+        var home = DemoHome(now: now, registries: raw["registries"] ?? .null, entities: raw["entities"]?.object ?? [:],
+                            notifications: raw["notifications"]?.array ?? [])
+        home.energyPrefs = raw["energyPrefs"] ?? .null
+        return home
     }
 
     /// The words of the demo home in one language (`packages/core/locales/demo/<locale>.json`).
@@ -62,8 +66,10 @@ public struct DemoHome: Sendable {
                                            "last_changed": .string(ISO8601.string(now)), "last_updated": .string(ISO8601.string(now))])
         var registries = registries.object ?? [:]
         registries["areas"] = each(registries["areas"], ["name"])
-        return DemoHome(now: now, registries: .object(registries), entities: entities,
-                        notifications: notifications.map { $0.object.map { .object(translate($0, ["title", "message"])) } ?? $0 })
+        var home = DemoHome(now: now, registries: .object(registries), entities: entities,
+                            notifications: notifications.map { $0.object.map { .object(translate($0, ["title", "message"])) } ?? $0 })
+        home.energyPrefs = energyPrefs
+        return home
     }
 }
 
