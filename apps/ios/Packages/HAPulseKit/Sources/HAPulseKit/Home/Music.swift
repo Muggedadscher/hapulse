@@ -212,6 +212,7 @@ public enum Music {
         private func text(_ key: String) -> String? { lead.entity.attributes[key]?.string.flatMap { $0.isEmpty ? nil : $0 } }
 
         public var canVolume: Bool { lead.features.contains(.volume) }
+        public var canMute: Bool { lead.features.contains(.mute) }
         /// 0…1 as reported, also while muted
         public var level: Double { lead.entity.attributes["volume_level"]?.number ?? 0 }
         public var muted: Bool { lead.entity.attributes["is_volume_muted"]?.bool ?? false }
@@ -306,7 +307,9 @@ public enum Music {
         public var playing: [Speaker] { speakers.filter(\.isPlaying) }
         /// the playing ones whose volume can be set
         public var audible: [Speaker] { playing.filter(\.canVolume) }
-        public var muted: Bool { !audible.isEmpty && audible.allSatisfy(\.muted) }
+        /// the audible ones that can be muted
+        public var mutable: [Speaker] { audible.filter(\.canMute) }
+        public var muted: Bool { !mutable.isEmpty && mutable.allSatisfy(\.muted) }
         public var volume: Double { muted || audible.isEmpty ? 0 : audible.reduce(0) { $0 + $1.level } / Double(audible.count) }
         /// the title when all that play and name one play the same; nil: say how many play
         public var title: String? {
@@ -346,6 +349,14 @@ public enum Music {
             }
             return m.map { Companion(speaker: other, entityId: $0.id, joined: joined.contains($0.id)) }
         }
+    }
+
+    /// The entity that leads the group `speaker` plays in, its own without a group. Both integrations name the leader
+    /// first; a player that only follows cannot take others in.
+    public static func leader(_ speaker: Speaker) -> String {
+        let lead = speaker.lead
+        let group = groupMembers(lead)
+        return group.count > 1 && group.contains(lead.id) ? group[0] : lead.id
     }
 
     static func groupMembers(_ m: Member) -> [String] { strings(m.entity.attributes["group_members"]) }

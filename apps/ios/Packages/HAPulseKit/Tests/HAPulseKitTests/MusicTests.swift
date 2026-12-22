@@ -299,6 +299,12 @@ import Testing
         #expect(!zone(true, false).muted && abs(zone(true, false).volume - 0.4) < 1e-9)
         #expect(MusicCall.toggleMute(zone(true, false)).map(\.data) == [["is_volume_muted": true], ["is_volume_muted": true]])
         #expect(MusicCall.toggleMute(zone(true, true)).map(\.data) == [["is_volume_muted": false], ["is_volume_muted": false]])
+        #expect(MusicCall.turn(zone(true, false), to: 0.1).map(\.service) == ["volume_set", "volume_set", "volume_mute"])
+        #expect(MusicCall.turn(zone(true, true), to: 0).map(\.service) == ["volume_set", "volume_set"])
+        #expect(MusicCall.turn(zone(true, true).speakers[0], to: 0.1).last?.data == ["is_volume_muted": false])
+        #expect(MusicCall.turn(zone(true, true, features: 0).speakers[0], to: .nan).isEmpty)
+        // one without a mute keeps sounding and is not asked
+        #expect(MusicCall.toggleMute(zone(false, false, features: 4)).map(\.entityId) == ["media_player.tv"])
         // a player without volume is left alone
         #expect(MusicCall.volume(zone(false, false, features: 1), 0.5).map(\.entityId) == ["media_player.tv"])
     }
@@ -319,6 +325,13 @@ import Testing
         let joined = of(home("playing", "playing", members: ["media_player.kuche", "media_player.bad"]))
         #expect(joined.map(\.joined) == [true])
         let kitchen = Self.kitchen(ma: "playing", sonos: "playing")
+        // a speaker that only follows takes others in through the group's leader, which both integrations name first
+        func led(_ members: [String]) -> String {
+            Music.leader(Self.build([Self.player("kuche", "playing", ["group_members": .array(members.map(JSONValue.string))])], [])[0])
+        }
+        #expect(led(["media_player.bad", "media_player.kuche"]) == "media_player.bad")
+        #expect(led([]) == "media_player.kuche" && led(["media_player.kuche"]) == "media_player.kuche")
+        #expect(led(["media_player.x", "media_player.y"]) == "media_player.kuche")
         #expect(MusicCall.toggle(joined[0], with: kitchen) == MusicCall("unjoin", "media_player.bad"))
         #expect(MusicCall.toggle(of(home("playing", "playing"))[0], with: kitchen)
                 == MusicCall("join", "media_player.kuche", ["group_members": ["media_player.bad"]]))

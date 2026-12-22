@@ -38,14 +38,22 @@ public struct MusicCall: Equatable, Sendable {
 
     /// The same volume for all that play in the room, as in the web.
     public static func volume(_ z: Music.Zone, _ volume: Double) -> [MusicCall] { z.audible.compactMap { Self.volume($0, volume) } }
-    public static func toggleMute(_ z: Music.Zone) -> [MusicCall] { z.audible.map { mute($0, !z.muted) } }
+    public static func toggleMute(_ z: Music.Zone) -> [MusicCall] { z.mutable.map { mute($0, !z.muted) } }
+
+    /// What moving a volume line does: the new volume, and a muted speaker sounds again (as on an iPhone), after the
+    /// volume, so that it never comes back at the old loudness. The web leaves it muted.
+    public static func turn(_ s: Music.Speaker, to volume: Double) -> [MusicCall] {
+        guard let set = Self.volume(s, volume) else { return [] }
+        return s.muted && s.canMute && volume > 0 ? [set, mute(s, false)] : [set]
+    }
+    public static func turn(_ z: Music.Zone, to volume: Double) -> [MusicCall] { z.audible.flatMap { turn($0, to: volume) } }
 
     // MARK: groups and queue
 
     /// Lets `companion` play along with `leader`, or takes it out again.
     public static func toggle(_ companion: Music.Companion, with leader: Music.Speaker) -> MusicCall {
         companion.joined ? MusicCall("unjoin", companion.entityId)
-            : MusicCall("join", leader.lead.id, ["group_members": .array([.string(companion.entityId)])])
+            : MusicCall("join", Music.leader(leader), ["group_members": .array([.string(companion.entityId)])])
     }
 
     /// Moves the queue and goes on playing there; nil when one of the two is not Music Assistant's or both are the same.
