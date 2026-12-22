@@ -1,4 +1,71 @@
 {
+  "energyPrefs": {
+    "device_consumption": [
+      {
+        "name": "Dishwasher",
+        "stat_consumption": "sensor.demo_dev_dishwasher"
+      },
+      {
+        "name": "Washing Machine",
+        "stat_consumption": "sensor.demo_dev_washer"
+      },
+      {
+        "name": "Refrigerator",
+        "stat_consumption": "sensor.demo_dev_fridge"
+      },
+      {
+        "name": "Oven",
+        "stat_consumption": "sensor.demo_dev_oven"
+      },
+      {
+        "name": "EV Charger",
+        "stat_consumption": "sensor.demo_dev_ev"
+      }
+    ],
+    "device_consumption_water": [],
+    "energy_sources": [
+      {
+        "cost_adjustment_day": 0,
+        "flow_from": [
+          {
+            "entity_energy_price": null,
+            "number_energy_price": 0.32,
+            "stat_cost": null,
+            "stat_energy_from": "sensor.demo_grid_consumption"
+          }
+        ],
+        "flow_to": [
+          {
+            "entity_energy_price": null,
+            "number_energy_price": 0.08,
+            "stat_compensation": null,
+            "stat_energy_to": "sensor.demo_grid_return"
+          }
+        ],
+        "stat_rate": "sensor.demo_grid_power",
+        "type": "grid"
+      },
+      {
+        "config_entry_solar_forecast": null,
+        "stat_energy_from": "sensor.demo_solar_production",
+        "stat_rate": "sensor.demo_solar_power",
+        "type": "solar"
+      },
+      {
+        "capacity": 5.12,
+        "stat_energy_from": "sensor.demo_battery_out",
+        "stat_energy_to": "sensor.demo_battery_in",
+        "stat_rate": "sensor.demo_battery_power",
+        "stat_soc": "sensor.demo_battery_soc",
+        "type": "battery"
+      },
+      {
+        "number_energy_price": 0.004,
+        "stat_energy_from": "sensor.demo_water",
+        "type": "water"
+      }
+    ]
+  },
   "entities": {
     "alarm_control_panel.home": {
       "attributes": {

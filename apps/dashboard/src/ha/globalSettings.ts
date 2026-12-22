@@ -15,6 +15,7 @@
  * fields it really changed (system_data has no compare-and-set).
  */
 
+import { ownHapulseAddress } from '@hapulse/core';
 import type { HAConnection, HAUser } from '@hapulse/core';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useGlobalSettingsStore, EMPTY_GLOBAL_META } from '../stores/globalSettingsStore';
@@ -211,7 +212,23 @@ export async function activateGlobalSettings(opts: { shareSecrets: boolean }): P
   };
   await conn.setSystemData(GLOBAL_KEY, doc);
   handleRemote(doc);
+  recordOwnAddress();
   return 'activated';
+}
+
+/**
+ * [fork] An admin's browser notes this server's address (`customization.hapulseUrl`) so the iOS app finds the
+ * assistant service: only when the document has none yet, or an `http://` one and this page is `https://` (a wall
+ * tablet on the inside address came first); any other set address stays. Never a loopback dev server. It goes through the normal push (three-way merge): written straight into the
+ * document, the next applied document would see the store's empty default as a local change and take it back out.
+ */
+function recordOwnAddress(): void {
+  if (!isAdmin() || !_doc) return;
+  const own = ownHapulseAddress(globalThis.location?.origin);
+  const cur = _doc.settings.customization.hapulseUrl ?? '';
+  if (!own || own === cur) return;
+  if (cur && !(/^http:\/\//i.test(cur) && /^https:\/\//i.test(own))) return;
+  useSettingsStore.getState().updateCustomization({ hapulseUrl: own });
 }
 
 /** Share (or stop sharing) this admin's Sentinel / Music Assistant access with everybody. */
@@ -270,6 +287,8 @@ export async function startGlobalSettings(conn: Conn, user: HAUser | null, onMod
     useGlobalSettingsStore.getState().setLoaded(true);
   });
   _unsubStore = useSettingsStore.subscribe(onStoreChange);
+  // after the subscription: the change goes out with the next push
+  recordOwnAddress();
 }
 
 export function stopGlobalSettings(): void {

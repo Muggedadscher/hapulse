@@ -66,4 +66,25 @@ public enum SettingsWrite {
         out["customization"] = .object(c)
         return out
     }
+
+    /// The admin's next document for a layout change (web `writeDoc` with `pushNow`): the fresh one from Home
+    /// Assistant with only the patched customization fields laid over it, `rev` + 1, when and by whom; the shared
+    /// tokens only while they are shared. nil = no readable document (then nothing is written).
+    public static func globalDoc(_ remote: JSONValue?, patch: JSONObject, by user: JSONValue, at date: Date) -> JSONObject? {
+        guard case .object(var doc)? = remote, SettingsRules.isValidGlobalDoc(remote) else { return nil }
+        doc["settings"] = .object(SettingsRules.mergeGlobal(doc["settings"]?.object ?? [:], ["customization": .object(patch)]))
+        doc["rev"] = .number((doc["rev"]?.number ?? 0) + 1)
+        doc["updatedAt"] = .string(isoString(date))
+        doc["updatedBy"] = user
+        if doc["shareSecrets"]?.bool != true { doc["secrets"] = nil }
+        return doc
+    }
+
+    /// JavaScript's `Date.toISOString()`: UTC with milliseconds.
+    static func isoString(_ date: Date) -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        f.timeZone = TimeZone(identifier: "UTC")
+        return f.string(from: date)
+    }
 }

@@ -6,78 +6,91 @@
   },
   {
     "locale": "en",
-    "key": "cards.cover.close",
-    "out": "Close"
+    "key": "cards.climate.decreaseAria",
+    "out": "Decrease temperature"
   },
   {
     "locale": "en",
-    "key": "devices.title",
-    "out": "Devices"
+    "key": "devices.row.runLabel",
+    "out": "Run"
   },
   {
     "locale": "en",
-    "key": "energy.battery.planForeign",
-    "out": "This schedule was changed outside HAPulse. Changes here replace it."
+    "key": "energy.battery.nowAria",
+    "out": "Battery now"
   },
   {
     "locale": "en",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Hide Solar on mobile"
+    "key": "energy.section.hideMobile.gas",
+    "out": "Hide Gas on mobile"
   },
   {
     "locale": "en",
-    "key": "glas.blinds.openAll",
-    "out": "Open all"
+    "key": "glas.avatar.menuLabel",
+    "out": "Account menu"
   },
   {
     "locale": "en",
-    "key": "globalSettings.admin.writeError",
-    "out": "Saving to Home Assistant failed — retried with the next change."
+    "key": "globalSettings.admin.inactiveHint",
+    "out": "Right now every Home Assistant user has their own settings. Apply yours to everyone — afterwards only admins change appearance, pages, rooms and connections."
   },
   {
     "locale": "en",
-    "key": "hints.tapToClose",
-    "out": "Tap to close"
+    "key": "hints.lockFault.one",
+    "out": "Lock has a fault"
   },
   {
     "locale": "en",
-    "key": "home.climate.title",
-    "out": "Climate"
+    "key": "home.climate.roomsAria",
+    "out": "Room temperatures"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.security",
-    "out": "Show Security on mobile"
+    "key": "home.section.showMobile.nvr",
+    "out": "Show Sentinel NVR on mobile"
   },
   {
     "locale": "en",
-    "key": "music.section.showMobile.otherPlayers",
-    "out": "Show Players on mobile"
+    "key": "music.section.show.zones",
+    "out": "Show Zones"
   },
   {
     "locale": "en",
-    "key": "nvr.hero.title",
-    "out": "Sentinel NVR"
+    "key": "nvr.hero.storageProblem",
+    "out": "Storage unavailable — not recording"
   },
   {
     "locale": "en",
-    "key": "onboarding.demoButton",
-    "out": "Explore the demo home"
+    "key": "nvr.title",
+    "out": "NVR"
   },
   {
     "locale": "en",
-    "key": "pool.times.addSecond",
-    "out": "Second run of the day"
+    "key": "pool.target.title",
+    "out": "Filter time"
   },
   {
     "locale": "en",
-    "key": "security.hero.allLocked",
-    "out": "All locked"
+    "key": "security.empty.description",
+    "out": "Add an alarm panel, cameras, door sensors, or locks in Home Assistant."
   },
   {
     "locale": "en",
-    "key": "settings.backup.error.notObject",
-    "out": "File is not a valid JSON object."
+    "key": "settings.backup.error.invalidHiddenRooms",
+    "out": "customization.hiddenRooms must be an array."
+  },
+  {
+    "locale": "en",
+    "key": "waste.upcoming",
+    "out": "Upcoming collections"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "From the admin settings: 2.5. Only enter one here if the app should use another address, for example when away."
   },
   {
     "locale": "en",
@@ -273,14 +286,6 @@
       "name": 2.5
     },
     "out": "Show 2.5"
-  },
-  {
-    "locale": "en",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Toggle 2.5"
   },
   {
     "locale": "en",
@@ -1289,9 +1294,9 @@
   },
   {
     "locale": "en",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Hello {name}!"
+    "out": "From the admin settings: {address}. Only enter one here if the app should use another address, for example when away."
   },
   {
     "locale": "de",
@@ -1300,78 +1305,91 @@
   },
   {
     "locale": "de",
-    "key": "cards.cover.close",
-    "out": "Schließen"
+    "key": "cards.climate.decreaseAria",
+    "out": "Temperatur verringern"
   },
   {
     "locale": "de",
-    "key": "devices.title",
-    "out": "Geräte"
+    "key": "devices.row.runLabel",
+    "out": "Ausführen"
   },
   {
     "locale": "de",
-    "key": "energy.battery.planForeign",
-    "out": "Dieser Zeitplan wurde außerhalb von HAPulse geändert. Änderungen hier ersetzen ihn."
+    "key": "energy.battery.nowAria",
+    "out": "Batterie jetzt"
   },
   {
     "locale": "de",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Solar auf Mobilgeräten ausblenden"
+    "key": "energy.section.hideMobile.gas",
+    "out": "Gas auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "glas.blinds.openAll",
-    "out": "Alle öffnen"
+    "key": "glas.avatar.menuLabel",
+    "out": "Kontomenü"
   },
   {
     "locale": "de",
-    "key": "globalSettings.admin.writeError",
-    "out": "Speichern in Home Assistant fehlgeschlagen – wird bei der nächsten Änderung erneut versucht."
+    "key": "globalSettings.admin.inactiveHint",
+    "out": "Noch hat jeder Home-Assistant-Benutzer eigene Einstellungen. Übernimm deine für alle – danach ändern nur noch Admins Aussehen, Seiten, Räume und Verbindungen."
   },
   {
     "locale": "de",
-    "key": "hints.tapToClose",
-    "out": "Tippen zum Schließen"
+    "key": "hints.lockFault.one",
+    "out": "Schloss gestört"
   },
   {
     "locale": "de",
-    "key": "home.climate.title",
-    "out": "Klima"
+    "key": "home.climate.roomsAria",
+    "out": "Raumtemperaturen"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.security",
-    "out": "Sicherheit auf Mobilgeräten einblenden"
+    "key": "home.section.showMobile.nvr",
+    "out": "Sentinel NVR auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.showMobile.otherPlayers",
-    "out": "Player auf Mobilgeräten einblenden"
+    "key": "music.section.show.zones",
+    "out": "Zonen einblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.hero.title",
-    "out": "Sentinel NVR"
+    "key": "nvr.hero.storageProblem",
+    "out": "Speicher nicht erreichbar – keine Aufnahme"
   },
   {
     "locale": "de",
-    "key": "onboarding.demoButton",
-    "out": "Das Demo-Zuhause erkunden"
+    "key": "nvr.title",
+    "out": "NVR"
   },
   {
     "locale": "de",
-    "key": "pool.times.addSecond",
-    "out": "Zweite Laufzeit am Tag"
+    "key": "pool.target.title",
+    "out": "Filterzeit"
   },
   {
     "locale": "de",
-    "key": "security.hero.allLocked",
-    "out": "Alle verriegelt"
+    "key": "security.empty.description",
+    "out": "Füge eine Alarmzentrale, Kameras, Türsensoren oder Schlösser in Home Assistant hinzu."
   },
   {
     "locale": "de",
-    "key": "settings.backup.error.notObject",
-    "out": "Datei ist kein gültiges JSON-Objekt."
+    "key": "settings.backup.error.invalidHiddenRooms",
+    "out": "customization.hiddenRooms muss ein Array sein."
+  },
+  {
+    "locale": "de",
+    "key": "waste.upcoming",
+    "out": "Nächste Termine"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Aus den Admin-Einstellungen: 2,5. Hier nur eintragen, wenn die App eine andere Adresse nehmen soll, zum Beispiel von unterwegs."
   },
   {
     "locale": "de",
@@ -1567,14 +1585,6 @@
       "name": 2.5
     },
     "out": "2,5 einblenden"
-  },
-  {
-    "locale": "de",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 umschalten"
   },
   {
     "locale": "de",
@@ -2583,9 +2593,9 @@
   },
   {
     "locale": "de",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Hallo {name}!"
+    "out": "Aus den Admin-Einstellungen: {address}. Hier nur eintragen, wenn die App eine andere Adresse nehmen soll, zum Beispiel von unterwegs."
   },
   {
     "locale": "es",
@@ -2594,78 +2604,91 @@
   },
   {
     "locale": "es",
-    "key": "cards.cover.close",
-    "out": "Cerrar"
+    "key": "cards.climate.decreaseAria",
+    "out": "Bajar temperatura"
   },
   {
     "locale": "es",
-    "key": "devices.title",
-    "out": "Dispositivos"
+    "key": "devices.row.runLabel",
+    "out": "Ejecutar"
   },
   {
     "locale": "es",
-    "key": "energy.battery.planForeign",
-    "out": "Esta programación se cambió fuera de HAPulse. Los cambios aquí la reemplazan."
+    "key": "energy.battery.nowAria",
+    "out": "Batería ahora"
   },
   {
     "locale": "es",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Ocultar Solar en móvil"
+    "key": "energy.section.hideMobile.gas",
+    "out": "Ocultar Gas en móvil"
   },
   {
     "locale": "es",
-    "key": "glas.blinds.openAll",
-    "out": "Abrir todo"
+    "key": "glas.avatar.menuLabel",
+    "out": "Menú de la cuenta"
   },
   {
     "locale": "es",
-    "key": "globalSettings.admin.writeError",
-    "out": "No se pudo guardar en Home Assistant; se reintentará con el próximo cambio."
+    "key": "globalSettings.admin.inactiveHint",
+    "out": "Ahora cada usuario de Home Assistant tiene sus propios ajustes. Aplica los tuyos a todos: después solo los administradores cambian apariencia, páginas, habitaciones y conexiones."
   },
   {
     "locale": "es",
-    "key": "hints.tapToClose",
-    "out": "Toca para cerrar"
+    "key": "hints.lockFault.one",
+    "out": "Cerradura con fallo"
   },
   {
     "locale": "es",
-    "key": "home.climate.title",
-    "out": "Clima"
+    "key": "home.climate.roomsAria",
+    "out": "Temperaturas por estancia"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.security",
-    "out": "Mostrar Seguridad en móvil"
+    "key": "home.section.showMobile.nvr",
+    "out": "Mostrar Sentinel NVR en el móvil"
   },
   {
     "locale": "es",
-    "key": "music.section.showMobile.otherPlayers",
-    "out": "Mostrar Reproductores en móvil"
+    "key": "music.section.show.zones",
+    "out": "Mostrar Zonas"
   },
   {
     "locale": "es",
-    "key": "nvr.hero.title",
-    "out": "Sentinel NVR"
+    "key": "nvr.hero.storageProblem",
+    "out": "Almacenamiento no disponible: no se graba"
   },
   {
     "locale": "es",
-    "key": "onboarding.demoButton",
-    "out": "Explorar el hogar de demostración"
+    "key": "nvr.title",
+    "out": "NVR"
   },
   {
     "locale": "es",
-    "key": "pool.times.addSecond",
-    "out": "Segunda marcha del día"
+    "key": "pool.target.title",
+    "out": "Tiempo de filtrado"
   },
   {
     "locale": "es",
-    "key": "security.hero.allLocked",
-    "out": "Todas bloqueadas"
+    "key": "security.empty.description",
+    "out": "Añade un panel de alarma, cámaras, sensores de puerta o cerraduras en Home Assistant."
   },
   {
     "locale": "es",
-    "key": "settings.backup.error.notObject",
-    "out": "El archivo no es un objeto JSON válido."
+    "key": "settings.backup.error.invalidHiddenRooms",
+    "out": "customization.hiddenRooms debe ser un array."
+  },
+  {
+    "locale": "es",
+    "key": "waste.upcoming",
+    "out": "Próximas recogidas"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "De los ajustes de administrador: 2,5. Escribe una aquí solo si la app debe usar otra dirección, por ejemplo fuera de casa."
   },
   {
     "locale": "es",
@@ -2861,14 +2884,6 @@
       "name": 2.5
     },
     "out": "Mostrar 2,5"
-  },
-  {
-    "locale": "es",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Alternar 2,5"
   },
   {
     "locale": "es",
@@ -3877,9 +3892,9 @@
   },
   {
     "locale": "es",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "¡Hola, {name}!"
+    "out": "De los ajustes de administrador: {address}. Escribe una aquí solo si la app debe usar otra dirección, por ejemplo fuera de casa."
   },
   {
     "locale": "fr",
@@ -3888,78 +3903,91 @@
   },
   {
     "locale": "fr",
-    "key": "cards.cover.close",
-    "out": "Fermer"
+    "key": "cards.climate.decreaseAria",
+    "out": "Baisser la température"
   },
   {
     "locale": "fr",
-    "key": "devices.title",
-    "out": "Appareils"
+    "key": "devices.row.runLabel",
+    "out": "Exécuter"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.planForeign",
-    "out": "Ce planning a été modifié en dehors de HAPulse. Les modifications faites ici le remplacent."
+    "key": "energy.battery.nowAria",
+    "out": "Batterie maintenant"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Masquer Solaire sur mobile"
+    "key": "energy.section.hideMobile.gas",
+    "out": "Masquer Gaz sur mobile"
   },
   {
     "locale": "fr",
-    "key": "glas.blinds.openAll",
-    "out": "Tout ouvrir"
+    "key": "glas.avatar.menuLabel",
+    "out": "Menu du compte"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.admin.writeError",
-    "out": "L'enregistrement dans Home Assistant a échoué — nouvel essai à la prochaine modification."
+    "key": "globalSettings.admin.inactiveHint",
+    "out": "Pour l'instant, chaque utilisateur de Home Assistant a ses propres réglages. Appliquez les vôtres à tous — ensuite seuls les administrateurs modifient l'apparence, les pages, les pièces et les connexions."
   },
   {
     "locale": "fr",
-    "key": "hints.tapToClose",
-    "out": "Touchez pour fermer"
+    "key": "hints.lockFault.one",
+    "out": "Serrure en défaut"
   },
   {
     "locale": "fr",
-    "key": "home.climate.title",
-    "out": "Climatisation"
+    "key": "home.climate.roomsAria",
+    "out": "Températures par pièce"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.security",
-    "out": "Afficher Sécurité sur mobile"
+    "key": "home.section.showMobile.nvr",
+    "out": "Afficher Sentinel NVR sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.section.showMobile.otherPlayers",
-    "out": "Afficher Lecteurs sur mobile"
+    "key": "music.section.show.zones",
+    "out": "Afficher Zones"
   },
   {
     "locale": "fr",
-    "key": "nvr.hero.title",
-    "out": "Sentinel NVR"
+    "key": "nvr.hero.storageProblem",
+    "out": "Stockage indisponible – aucun enregistrement"
   },
   {
     "locale": "fr",
-    "key": "onboarding.demoButton",
-    "out": "Découvrir la maison de démo"
+    "key": "nvr.title",
+    "out": "NVR"
   },
   {
     "locale": "fr",
-    "key": "pool.times.addSecond",
-    "out": "Deuxième plage de la journée"
+    "key": "pool.target.title",
+    "out": "Durée de filtration"
   },
   {
     "locale": "fr",
-    "key": "security.hero.allLocked",
-    "out": "Tout verrouillé"
+    "key": "security.empty.description",
+    "out": "Ajoutez une centrale d’alarme, des caméras, des capteurs d’ouverture ou des serrures dans Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "settings.backup.error.notObject",
-    "out": "Le fichier n’est pas un objet JSON valide."
+    "key": "settings.backup.error.invalidHiddenRooms",
+    "out": "customization.hiddenRooms doit être un tableau."
+  },
+  {
+    "locale": "fr",
+    "key": "waste.upcoming",
+    "out": "Prochaines collectes"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Depuis les réglages d’administration : 2,5. Saisis-en une ici seulement si l’app doit utiliser une autre adresse, par exemple en déplacement."
   },
   {
     "locale": "fr",
@@ -4155,14 +4183,6 @@
       "name": 2.5
     },
     "out": "Afficher 2,5"
-  },
-  {
-    "locale": "fr",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Basculer 2,5"
   },
   {
     "locale": "fr",
@@ -5171,9 +5191,9 @@
   },
   {
     "locale": "fr",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Bonjour {name} !"
+    "out": "Depuis les réglages d’administration : {address}. Saisis-en une ici seulement si l’app doit utiliser une autre adresse, par exemple en déplacement."
   },
   {
     "locale": "it",
@@ -5182,78 +5202,91 @@
   },
   {
     "locale": "it",
-    "key": "cards.cover.close",
-    "out": "Chiudi"
+    "key": "cards.climate.decreaseAria",
+    "out": "Abbassa la temperatura"
   },
   {
     "locale": "it",
-    "key": "devices.title",
-    "out": "Dispositivi"
+    "key": "devices.row.runLabel",
+    "out": "Esegui"
   },
   {
     "locale": "it",
-    "key": "energy.battery.planForeign",
-    "out": "Questo programma è stato modificato fuori da HAPulse. Le modifiche fatte qui lo sostituiscono."
+    "key": "energy.battery.nowAria",
+    "out": "Batteria ora"
   },
   {
     "locale": "it",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Nascondi Solare su mobile"
+    "key": "energy.section.hideMobile.gas",
+    "out": "Nascondi Gas su mobile"
   },
   {
     "locale": "it",
-    "key": "glas.blinds.openAll",
-    "out": "Apri tutto"
+    "key": "glas.avatar.menuLabel",
+    "out": "Menu account"
   },
   {
     "locale": "it",
-    "key": "globalSettings.admin.writeError",
-    "out": "Salvataggio in Home Assistant non riuscito: nuovo tentativo alla prossima modifica."
+    "key": "globalSettings.admin.inactiveHint",
+    "out": "Al momento ogni utente di Home Assistant ha le proprie impostazioni. Applica le tue a tutti: poi solo gli amministratori modificano aspetto, pagine, stanze e connessioni."
   },
   {
     "locale": "it",
-    "key": "hints.tapToClose",
-    "out": "Tocca per chiudere"
+    "key": "hints.lockFault.one",
+    "out": "Serratura in errore"
   },
   {
     "locale": "it",
-    "key": "home.climate.title",
-    "out": "Clima"
+    "key": "home.climate.roomsAria",
+    "out": "Temperature delle stanze"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.security",
-    "out": "Mostra Sicurezza su mobile"
+    "key": "home.section.showMobile.nvr",
+    "out": "Mostra Sentinel NVR su mobile"
   },
   {
     "locale": "it",
-    "key": "music.section.showMobile.otherPlayers",
-    "out": "Mostra Lettori su mobile"
+    "key": "music.section.show.zones",
+    "out": "Mostra Zone"
   },
   {
     "locale": "it",
-    "key": "nvr.hero.title",
-    "out": "Sentinel NVR"
+    "key": "nvr.hero.storageProblem",
+    "out": "Archivio non disponibile – nessuna registrazione"
   },
   {
     "locale": "it",
-    "key": "onboarding.demoButton",
-    "out": "Esplora la casa dimostrativa"
+    "key": "nvr.title",
+    "out": "NVR"
   },
   {
     "locale": "it",
-    "key": "pool.times.addSecond",
-    "out": "Seconda fascia del giorno"
+    "key": "pool.target.title",
+    "out": "Tempo di filtrazione"
   },
   {
     "locale": "it",
-    "key": "security.hero.allLocked",
-    "out": "Tutte bloccate"
+    "key": "security.empty.description",
+    "out": "Aggiungi una centrale allarme, telecamere, sensori porta o serrature in Home Assistant."
   },
   {
     "locale": "it",
-    "key": "settings.backup.error.notObject",
-    "out": "Il file non è un oggetto JSON valido."
+    "key": "settings.backup.error.invalidHiddenRooms",
+    "out": "customization.hiddenRooms deve essere un array."
+  },
+  {
+    "locale": "it",
+    "key": "waste.upcoming",
+    "out": "Prossime raccolte"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Dalle impostazioni di amministrazione: 2,5. Inseriscine uno qui solo se l’app deve usare un altro indirizzo, ad esempio fuori casa."
   },
   {
     "locale": "it",
@@ -5449,14 +5482,6 @@
       "name": 2.5
     },
     "out": "Mostra 2,5"
-  },
-  {
-    "locale": "it",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Attiva/disattiva 2,5"
   },
   {
     "locale": "it",
@@ -6465,9 +6490,9 @@
   },
   {
     "locale": "it",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Ciao {name}!"
+    "out": "Dalle impostazioni di amministrazione: {address}. Inseriscine uno qui solo se l’app deve usare un altro indirizzo, ad esempio fuori casa."
   },
   {
     "locale": "pt",
@@ -6476,78 +6501,91 @@
   },
   {
     "locale": "pt",
-    "key": "cards.cover.close",
-    "out": "Fechar"
+    "key": "cards.climate.decreaseAria",
+    "out": "Baixar a temperatura"
   },
   {
     "locale": "pt",
-    "key": "devices.title",
-    "out": "Dispositivos"
+    "key": "devices.row.runLabel",
+    "out": "Executar"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.planForeign",
-    "out": "Este agendamento foi alterado fora do HAPulse. As alterações feitas aqui substituem-no."
+    "key": "energy.battery.nowAria",
+    "out": "Bateria agora"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Ocultar Solar em dispositivos móveis"
+    "key": "energy.section.hideMobile.gas",
+    "out": "Ocultar Gás em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "glas.blinds.openAll",
-    "out": "Abrir tudo"
+    "key": "glas.avatar.menuLabel",
+    "out": "Menu da conta"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.admin.writeError",
-    "out": "Falha ao guardar no Home Assistant — nova tentativa na próxima alteração."
+    "key": "globalSettings.admin.inactiveHint",
+    "out": "Neste momento cada utilizador do Home Assistant tem as suas próprias definições. Aplique as suas a todos — depois só os administradores alteram aspeto, páginas, divisões e ligações."
   },
   {
     "locale": "pt",
-    "key": "hints.tapToClose",
-    "out": "Toque para fechar"
+    "key": "hints.lockFault.one",
+    "out": "Fechadura com falha"
   },
   {
     "locale": "pt",
-    "key": "home.climate.title",
-    "out": "Clima"
+    "key": "home.climate.roomsAria",
+    "out": "Temperaturas das divisões"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.security",
-    "out": "Mostrar Segurança em dispositivos móveis"
+    "key": "home.section.showMobile.nvr",
+    "out": "Mostrar Sentinel NVR no telemóvel"
   },
   {
     "locale": "pt",
-    "key": "music.section.showMobile.otherPlayers",
-    "out": "Mostrar Leitores em dispositivos móveis"
+    "key": "music.section.show.zones",
+    "out": "Mostrar Zonas"
   },
   {
     "locale": "pt",
-    "key": "nvr.hero.title",
-    "out": "Sentinel NVR"
+    "key": "nvr.hero.storageProblem",
+    "out": "Armazenamento indisponível – sem gravação"
   },
   {
     "locale": "pt",
-    "key": "onboarding.demoButton",
-    "out": "Explorar a casa de demonstração"
+    "key": "nvr.title",
+    "out": "NVR"
   },
   {
     "locale": "pt",
-    "key": "pool.times.addSecond",
-    "out": "Segundo período do dia"
+    "key": "pool.target.title",
+    "out": "Tempo de filtragem"
   },
   {
     "locale": "pt",
-    "key": "security.hero.allLocked",
-    "out": "Todas trancadas"
+    "key": "security.empty.description",
+    "out": "Adiciona um painel de alarme, câmaras, sensores de porta ou fechaduras no Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "settings.backup.error.notObject",
-    "out": "O ficheiro não é um objeto JSON válido."
+    "key": "settings.backup.error.invalidHiddenRooms",
+    "out": "customization.hiddenRooms deve ser um array."
+  },
+  {
+    "locale": "pt",
+    "key": "waste.upcoming",
+    "out": "Próximas recolhas"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Das definições de administrador: 2,5. Introduz um aqui só se a app tiver de usar outro endereço, por exemplo fora de casa."
   },
   {
     "locale": "pt",
@@ -6743,14 +6781,6 @@
       "name": 2.5
     },
     "out": "Mostrar 2,5"
-  },
-  {
-    "locale": "pt",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Alternar 2,5"
   },
   {
     "locale": "pt",
@@ -7759,9 +7789,9 @@
   },
   {
     "locale": "pt",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Olá, {name}!"
+    "out": "Das definições de administrador: {address}. Introduz um aqui só se a app tiver de usar outro endereço, por exemplo fora de casa."
   },
   {
     "locale": "sv",
@@ -7770,78 +7800,91 @@
   },
   {
     "locale": "sv",
-    "key": "cards.cover.close",
-    "out": "Stäng"
+    "key": "cards.climate.decreaseAria",
+    "out": "Sänk temperatur"
   },
   {
     "locale": "sv",
-    "key": "devices.title",
-    "out": "Enheter"
+    "key": "devices.row.runLabel",
+    "out": "Kör"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.planForeign",
-    "out": "Det här schemat ändrades utanför HAPulse. Ändringar här ersätter det."
+    "key": "energy.battery.nowAria",
+    "out": "Batteriet nu"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Dölj Sol på mobil"
+    "key": "energy.section.hideMobile.gas",
+    "out": "Dölj Gas på mobil"
   },
   {
     "locale": "sv",
-    "key": "glas.blinds.openAll",
-    "out": "Öppna alla"
+    "key": "glas.avatar.menuLabel",
+    "out": "Kontomeny"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.admin.writeError",
-    "out": "Det gick inte att spara i Home Assistant – försöker igen vid nästa ändring."
+    "key": "globalSettings.admin.inactiveHint",
+    "out": "Just nu har varje Home Assistant-användare egna inställningar. Tillämpa dina för alla – därefter ändrar bara administratörer utseende, sidor, rum och anslutningar."
   },
   {
     "locale": "sv",
-    "key": "hints.tapToClose",
-    "out": "Tryck för att stänga"
+    "key": "hints.lockFault.one",
+    "out": "Lås har fel"
   },
   {
     "locale": "sv",
-    "key": "home.climate.title",
-    "out": "Klimat"
+    "key": "home.climate.roomsAria",
+    "out": "Rumstemperaturer"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.security",
-    "out": "Visa Säkerhet på mobil"
+    "key": "home.section.showMobile.nvr",
+    "out": "Visa Sentinel NVR på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.section.showMobile.otherPlayers",
-    "out": "Visa Spelare på mobil"
+    "key": "music.section.show.zones",
+    "out": "Visa Zoner"
   },
   {
     "locale": "sv",
-    "key": "nvr.hero.title",
-    "out": "Sentinel NVR"
+    "key": "nvr.hero.storageProblem",
+    "out": "Lagring inte tillgänglig – ingen inspelning"
   },
   {
     "locale": "sv",
-    "key": "onboarding.demoButton",
-    "out": "Utforska demohemmet"
+    "key": "nvr.title",
+    "out": "NVR"
   },
   {
     "locale": "sv",
-    "key": "pool.times.addSecond",
-    "out": "Andra körtiden på dagen"
+    "key": "pool.target.title",
+    "out": "Filtertid"
   },
   {
     "locale": "sv",
-    "key": "security.hero.allLocked",
-    "out": "Allt låst"
+    "key": "security.empty.description",
+    "out": "Lägg till en larmpanel, kameror, dörrsensorer eller lås i Home Assistant."
   },
   {
     "locale": "sv",
-    "key": "settings.backup.error.notObject",
-    "out": "Filen är inte ett giltigt JSON-objekt."
+    "key": "settings.backup.error.invalidHiddenRooms",
+    "out": "customization.hiddenRooms måste vara en array."
+  },
+  {
+    "locale": "sv",
+    "key": "waste.upcoming",
+    "out": "Kommande hämtningar"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Från admininställningarna: 2,5. Ange en här bara om appen ska använda en annan adress, till exempel när du är borta."
   },
   {
     "locale": "sv",
@@ -8037,14 +8080,6 @@
       "name": 2.5
     },
     "out": "Visa 2,5"
-  },
-  {
-    "locale": "sv",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Växla 2,5"
   },
   {
     "locale": "sv",
@@ -9053,8 +9088,8 @@
   },
   {
     "locale": "sv",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Hej {name}!"
+    "out": "Från admininställningarna: {address}. Ange en här bara om appen ska använda en annan adress, till exempel när du är borta."
   }
 ]

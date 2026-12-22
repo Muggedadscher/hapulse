@@ -11,7 +11,7 @@ Nur iOS 27 (Mindestversion 27.0, Entscheidung Jannick 03.12.2026; Liquid Glass, 
 |---|---|
 | `Packages/HAPulseKit` | Logik ohne UI (läuft auch unter Linux): Texte (`I18n`, Plural, Zahlenformat), Glas-Farben und Akzent (`RGBA`, `GlasAccent`), Symbole (`SVGPath`), Demo-Haus. `Sources/HAPulseKit/Data` und `Generated/` sind erzeugt. |
 | `Packages/HAPulseUI` | SwiftUI-Bausteine: Farben (`.glas(.card)`, `HPTone`), Schrift (`.hpText(.title)`), Glasflächen (`.hpGlass`), Symbole (`HPIcon`), Bewegung (`HPMotion`), Schatten (`.hpShadow`), Karte/Liste (`HPCard`, `HPSection`, `HPListGroup`), Chips (`HPStatusChip`, `HPChoicePill`, `HPStatusPill`), `HPSegment` (Segment von iOS), Schaltflächen (`HPActionButton` in `HPActionRow`), Umbruch (`HPFlow`), Tagesbalken (`HPDayBar`), Schalter (`.hpSwitch()`), Regler (`HPTrackSlider`, `HPLightCapsule`, nur noch im Katalog), Stepper (`HPCapsuleStepper`, `HPRoundButton`), Wischaktion (`hpSwipeAction`), Kacheln (`HPDeviceTile`, `HPRoomTile`, `HPRoomCard`, Raum-Überschrift `HPRoomHead`), Detail (`HPDetailHeader`, `HPHistoryChart`, `HPOnOffBar`). Nur Darstellung, Daten kommen als einfache Werte. |
-| `App/` | App-Ziel: `HAPulseApp`, Startoptionen für Tests, Anmeldung in `Sources/SignIn` (`AppRoot` zeigt nach der Anmeldung den Rahmen auf der Sitzung von `AppController`), Rahmen in `Sources/Shell` (TabView `sidebarAdaptable`: iPhone 4 Tabs + „Mehr“ wie im Web, iPad Seitenleiste in den Gruppen des Webs mit App-Zeichen; Avatar-Menü, Benachrichtigungen in `Frame.swift`; Detail als Inspector bzw. Sheet; Einstellungen Sprache/Verbindung/Info; `AppModel` für alle Fenster, `WindowNav` je Fenster), Katalog-Szenen in `Sources/Catalog`. |
+| `App/` | App-Ziel: `HAPulseApp`, Startoptionen für Tests, Anmeldung in `Sources/SignIn` (`AppRoot` zeigt nach der Anmeldung den Rahmen auf der Sitzung von `AppController`), Rahmen in `Sources/Shell` (TabView `sidebarAdaptable`: iPhone 4 Tabs + „Mehr“ wie im Web, iPad Seitenleiste in den Gruppen des Webs mit App-Zeichen; Avatar-Menü, Benachrichtigungen in `Frame.swift`; Detail als Inspector bzw. Sheet; Einstellungen Sprache/Verbindung/Assistent-Adresse/Info; `AppModel` für alle Fenster, `WindowNav` je Fenster), Katalog-Szenen in `Sources/Catalog`. |
 | `UITests/` | Bildschirmfotos je Szene × Sprache × Hell/Dunkel. |
 | `project.yml` | XcodeGen-Projekt; die `.xcodeproj` wird erzeugt, nie eingecheckt. |
 | `tools/export/` | Generator (vitest): kopiert Texte, Demo-Haus, Farben, Symbole aus dem Web und schreibt die Prüffälle. |
@@ -97,10 +97,53 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Höhen des Webs nicht), auf dem iPhone und mit den Bedienungshilfe-Schriftgrößen untereinander; die Räume immer als
     eigene Zeile. Ein neuer Bereich wird in `OverviewPage.sections` herausgefiltert, solange er nichts zeigt, sonst bleibt
     im Raster ein leerer Platz. Das Tonnen-Fenster gehört der Seite: es bleibt offen, auch wenn der Hinweis verschwindet.
+  - Energie-Karte (`Overview/EnergyCard.swift`): die Regeln in `Home/Energy.swift` (Zeitfenster, Balken, Vergleich, Achse,
+    Ø, Batterie jetzt) mit Prüffällen aus dem Web (`Fixtures/energy.json`: sechs Zeitzonen, Tage mit 23 und 25 Stunden,
+    beide Formate des Netz-Eintrags), Texte in `EnergyText`. `EnergyStore` lädt einmal je Stunde (90 s nach der vollen
+    Stunde, wenn Home Assistant die Stunde geschrieben hat) und hält jeden Zeitraum; beim Wechsel bleibt der alte gedimmt
+    stehen, bis der neue da ist. Nicht an den Minuten-Takt der Seite hängen. Ohne Energie-Einrichtung keine Karte.
+    `DemoEnergy` erfindet die Statistik wie das Demo des Webs (gleiche Zahlen, geprüft). „Details“ führt zur Energie-Seite.
+  - Energie-Seite (`Sources/Energy`, Vorlage `pages/Energy.tsx`): Tafel mit Zeitraum (Heute/Woche/Monat/Jahr), dann die
+    Karten in der gespeicherten Reihenfolge (`energySectionOrder`, ausgeblendete und auf dem Telefon ausgeblendete weg,
+    Breiten `energySectionSpans`) im Raster der Übersicht: Batterie, Verbrauch nach Herkunft, Solar nach Ziel, Geräte,
+    Wasser, Gas. Regeln in `Home/EnergyPage.swift` (Einstellungen beider Netz-Formate, Summen, Kosten, Zeitfenster mit
+    `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
+    Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
+    baut `EnergyPageWords` in der App. „Jetzt“ und die Steuerung der Batterie fehlen noch.
+  - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
+    eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
+    `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓ statt Ziehen),
+    ausblenden, auf Telefonen ausblenden; ausgeblendete Karten bleiben im Modus blass sichtbar. Die Änderungen sind
+    Patches aus `Home/EnergyLayout.swift`; `HomeSession.updateLayout` schreibt nur diese sechs Felder: mit globaler
+    Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
+    `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
+    fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
+    („Jetzt“), behalten beim Verschieben ihren Platz. L schreibt wie im Web „höher“ (`tallSections`), die App zeigt L wie
+    M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt.
+  - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite): nur lesend. Regeln in
+    `EnergyBattery.detail` (Leistung, Kapazität, „voll um“/„reicht bis“ auf die Viertelstunde, Grenzen, Modus) und
+    `Home/BatteryHistory.swift` (Phasen, Reihe aller Batterien je Minute, Demo-Tage, Texte in `BatteryText`), geprüft
+    gegen `Fixtures/battery.json` (drei Zeitzonen, drei Sprachen). `BatteryHistoryStore` lädt 8 Tage (ein Tag mehr als
+    gezeigt, für den echten Anfang der ältesten Phase) und alle 5 Minuten neu. Uhrzeiten baut `BatteryText.time` selbst,
+    weil Foundation sie unter Linux anders schreibt; vor AM/PM steht wie in Node ein normales Leerzeichen.
   - Kacheln: ein Raster (`HPTileGrid`), eine Höhe, nur Name und Zustand. Unter der Raum-Überschrift ohne Raumnamen
     (`shortName`), in den Favoriten mit (`fullName`). Aus = Fläche `card`, Schrift `label`, nur der Kreis grau.
   - Farbe nach Geräteart: Licht gelb, Schalter und Sauger grün, Ventilator türkis, Medien blau, Klima orange. Das Web
     färbt auch Schalter gelb.
+  - Türklingel (Abgleich: `docs/klingel-abgleich.md`): `DoorbellHost` liegt um die ganze Shell, hört auf jede Seite und
+    öffnet das Klingel-Fenster; Regeln in `Doorbell` (Kit, Prüffälle aus dem Web), Zustand auf dem Gerät in
+    `DoorbellState` („gesehen bis“ in `UserDefaults`, Screenshot-Szenen getrennt davon). Das Demo-Haus bekommt eine Klingel
+    nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs; dann mit
+    zwei Schnellantworten und der Haustür als Schloss (gespeicherte Einstellungen des Demo-Servers). „Öffnen“ geht über
+    `LockRequest` (eigene Wörter, `onDone`) und fragt immer, `Locks.Service.open` nur, wo das Schloss selbst öffnet.
+  - Assistent (`Sources/Assistant`, Vorlage `pages/Assistant.tsx`): Der Dienst läuft neben HAPulse unter
+    `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld in den Einstellungen
+    (`UserDefaults` `hp.assistantUrl`), sonst aus `customization.hapulseUrl` der Admin-Einstellungen (trägt der Browser
+    eines Admins selbst ein, nur mit globaler Verwaltung). `AssistantHTTP` schickt bei jedem Aufruf ein frisches
+    Home-Assistant-Token nur an diese Adresse und folgt keiner Weiterleitung. Regeln, Stream (`AssistantSSE`) und
+    Markdown (`AssistantMarkdown`) im Kit mit Prüffällen aus dem Web (`Fixtures/assistant.json`); das Gespräch
+    (`AssistantChat`) hängt an der Sitzung, läuft also beim Seitenwechsel weiter. Das Demo-Haus zeigt den Assistenten
+    wie das Web als nicht eingerichtet, mit `-hp-assistant on` antwortet `DemoAssistant` (Bilder, UI-Test).
   - Raumseite (Abgleich mit dem Web: `docs/raumseite-abgleich.md`): oben Temperatur und Luftfeuchte (`RoomGlanceRow`,
     Tipp öffnet die Quelle), an der Überschrift „Licht“ der Knopf für alle Lichter, in „Klima“ breite Kacheln mit − +
     (`ClimateTile`) und darunter der Heizplan (`HeatingPlanCard`). Alles andere wird im Detail bedient:

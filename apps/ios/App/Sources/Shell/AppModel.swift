@@ -5,7 +5,7 @@ import HAPulseUI
 /// A page of the main navigation (`NAV_CONFIG` in apps/dashboard/src/app/AppLayout.tsx). Order, hidden pages and the
 /// split into tab bar and "More" are the user's (`Navigation.layout`).
 enum NavPage: String, CaseIterable, Identifiable, Hashable {
-    case overview, rooms, nvr, pool, devices, automations, energy, security, music, scenes, system, settings
+    case overview, rooms, nvr, pool, devices, automations, energy, security, music, scenes, assistant, system, settings
 
     var id: String { rawValue }
     var labelKey: String { "nav.\(rawValue)" }
@@ -24,6 +24,7 @@ enum NavPage: String, CaseIterable, Identifiable, Hashable {
         case .security: "checkmark.shield"
         case .music: "music.note"
         case .scenes: "sparkles"
+        case .assistant: "bubble.left.and.text.bubble.right"
         case .system: "desktopcomputer"
         case .settings: "gearshape"
         }
@@ -152,9 +153,13 @@ final class AppModel {
     }
     /// A start option fixes the accent (screenshots, tests): the settings from Home Assistant do not replace it.
     let fixedAccent: Bool
+    /// The demo home answers with the scripted assistant (`-hp-assistant on`, screenshots and UI tests).
+    let demoAssistant: Bool
+    let demoService: DemoAssistant
 
     init(options: LaunchOptions) {
         fixedAccent = options.accentHue != nil
+        demoAssistant = options.assistant != nil
         scheme = options.scheme
         // screenshot scenes (-hp-scene) use only the start options, so stored settings never change the pictures
         let stored = options.scene == nil ? UserDefaults.standard.object(forKey: "hp.accentHue") as? Double : nil
@@ -162,6 +167,7 @@ final class AppModel {
         // the device's languages, with the app's own choice from the iOS settings first (`Locale.preferredLanguages`
         // carries it); the language the user picked in the web is the web's
         localizer = Localizer(locale: options.localeGiven ? options.locale : Self.resolve("auto"))
+        demoService = DemoAssistant(locale: localizer.locale)
     }
 
     static func resolve(_ pref: String) -> AppLocale {

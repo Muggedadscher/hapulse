@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F92 — 2026-12-21
+## F94 — 2026-12-22
 
 **Klingel: Ton an einer Stelle** · _Doorbell: sound in one place_
 
@@ -19,6 +19,26 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Das Klingelfenster erscheint auf jedem Gerät, auf dem HAPulse offen ist; „Bei Klingeln anzeigen“ am Gerät entfällt, nur „Wand-Display“ bleibt  
   _The doorbell window appears on every device with HAPulse open; “Show when someone rings” per device is gone, only “Wall display” stays_
+
+## F93 — 2026-12-22
+
+**Assistent: Freigabe nach Serverfehler** · _Assistant: approval after a server error_
+
+### Behoben / Fixed
+
+- Nach einem Serverfehler beim Freigeben fragt der Chat erst beim Assistenten nach, wie die Änderung ausgegangen ist, statt „Freigeben“ wieder anzubieten  
+  _After a server error while approving, the chat first asks the assistant how the change ended instead of offering “Approve” again_
+- Eine ausgeführte Änderung gilt nicht mehr als fehlgeschlagen, wenn danach nur das Protokoll nicht geschrieben werden kann  
+  _A change that ran no longer counts as failed when only its log entry cannot be written afterwards_
+
+## F92 — 2026-12-21
+
+**Energiewerte immer in kWh** · _Energy values always in kWh_
+
+### Behoben / Fixed
+
+- Zähler, die in Wh messen, erscheinen auf der Energie-Seite und in den Karten nicht mehr tausendfach zu groß, auch die Kosten stimmen dann  
+  _Meters that count in Wh no longer show 1000 times too large on the energy page and cards, and their costs are right too_
 
 ## F91 — 2026-12-19
 

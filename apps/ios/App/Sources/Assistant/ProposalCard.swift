@@ -1,0 +1,115 @@
+import SwiftUI
+import HAPulseKit
+import HAPulseUI
+
+/// A change the assistant proposed (web `components/assistant/ProposalCard.tsx`). The service runs the call only
+/// after "Freigeben"; the card shows the call as it would run and the state before it.
+struct ProposalCard: View {
+    let proposal: Assistant.Proposal
+    let problem: Assistant.Problem?
+    let onDecide: (Bool) -> Void
+    @Environment(AppModel.self) private var model
+    @State private var details = false
+
+    private var icon: (String, AnyShapeStyle) {
+        switch proposal.status {
+        case .done: ("checkmark.circle", AnyShapeStyle(.glas(.greenInk)))
+        case .failed: ("xmark.circle", AnyShapeStyle(.glas(.redInk)))
+        case .rejected, .expired: ("nosign", AnyShapeStyle(.glas(.label2)))
+        case .pending, .running: ("wrench.adjustable", AnyShapeStyle(.accentPart(.accentInk)))
+        }
+    }
+
+    static func pretty(_ v: JSONValue) -> String {
+        let e = JSONEncoder()
+        e.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return (try? e.encode(v)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+    }
+
+    /// "until 10:11": the time the proposal can still be approved, in the app's language.
+    private func until(_ l: Localizer) -> String? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        guard let date = f.date(from: proposal.expiresAt) ?? plain.date(from: proposal.expiresAt) else { return nil }
+        return date.formatted(Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
+    }
+
+    var body: some View {
+        let l = model.localizer
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: icon.0).font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(icon.1)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(l.t("assistant.proposal.label")).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
+                        .textCase(.uppercase)
+                    Text(proposal.title).hpText(.headline).foregroundStyle(.glas(.label))
+                }
+            }
+            DisclosureGroup(isExpanded: $details) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(l.t("assistant.proposal.call")).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
+                    code(Self.pretty(.object(["tool": .string(proposal.tool)].merging(proposal.call) { a, _ in a })))
+                    if proposal.before != .null {
+                        Text(l.t("assistant.proposal.before")).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
+                        code(Self.pretty(proposal.before))
+                    }
+                }
+                .padding(.top, 6)
+            } label: {
+                Text(l.t("assistant.proposal.details")).hpText(.subhead).foregroundStyle(.glas(.label2))
+            }
+            .tint(GlasStyle.glas(.label2))
+
+            if proposal.status == .pending {
+                Label(until(l).map { l.t("assistant.proposal.until", ["time": .text($0)]) } ?? l.t("assistant.proposal.waiting"),
+                      systemImage: "clock")
+                    .hpText(.footnote).foregroundStyle(.glas(.label2))
+                if let problem {
+                    Text(l.t("assistant.problem.\(problem.rawValue)")).hpText(.footnote).foregroundStyle(.glas(.redInk))
+                        .accessibilityIdentifier("hp.assistant.proposal.problem")
+                }
+                HStack(spacing: 10) {
+                    Button(l.t("assistant.proposal.reject")) { onDecide(false) }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("hp.assistant.proposal.reject")
+                    Button(l.t("assistant.proposal.approve")) { onDecide(true) }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("hp.assistant.proposal.approve")
+                }
+                .controlSize(.large)
+            } else {
+                Group {
+                    if proposal.status == .running {
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text(l.t("assistant.proposal.running"))
+                        }
+                    } else if proposal.status == .failed {
+                        Text(l.t("assistant.proposal.failed", ["error": .text(proposal.error ?? "")]))
+                    } else {
+                        Text(l.t("assistant.proposal.\(proposal.status.rawValue)"))
+                    }
+                }
+                .hpText(.subhead).foregroundStyle(proposal.status == .failed ? .glas(.redInk) : .glas(.label2))
+                .accessibilityIdentifier("hp.assistant.proposal.state")
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.glas(.card2), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.assistant.proposal")
+    }
+
+    private func code(_ text: String) -> some View {
+        ScrollView(.horizontal) {
+            Text(text).font(.system(.footnote, design: .monospaced)).foregroundStyle(.glas(.label))
+                .textSelection(.enabled)
+                .padding(10)
+        }
+        .background(.glas(.fill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}

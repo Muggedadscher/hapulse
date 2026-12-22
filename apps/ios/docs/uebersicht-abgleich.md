@@ -12,10 +12,25 @@ Grundsatz: Funktionen wie im Web, Form nach iOS.
 | Aktivität | fehlt | Karte; ein Tipp öffnet das Gerät (im Web ohne Tipp) |
 | Raster mit Spalten, gespeicherte Breiten (`homeSectionSpans`) | eine Spalte | Spalten auf dem iPad, Breiten übernommen |
 | Szenen, Favoriten, Räume | vorhanden | – |
+| Energie (`EnergyGlas.tsx`, Regeln `glasEnergy.ts`, `energy.ts`) | fehlt | Karte wie im Web: Tag/Woche/Monat, Verbrauch mit Vergleich und PV-Ertrag, Balken Netz/Batterie/Solar mit Achse und Ø, Wert beim Antippen, Batteriezeile (Nachtrag Energie, Web-Stand `main` 2c839bc) |
+
+Energie, was bewusst anders ist als im Web:
+
+- **Nicht eingerichtet**: keine Karte. Das Web zeigt dann seinen Einrichtungs-Hinweis; einrichten lässt sich Energie
+  in der App nicht.
+- **Kein Link „Details“**: die Energie-Seite gibt es in der App noch nicht.
+- **Statistik in kWh angefragt** (`units: {energy: "kWh"}`). Das Web fragt ohne Einheit; ein Zähler in Wh würde dort
+  vermutlich 1000-fach zu groß erscheinen (ungeprüft, im Web nicht nachgestellt).
+- **Balken wachsen nicht** beim Laden (im Web federnd nacheinander); Pfeiltasten wählen keinen Balken, VoiceOver liest
+  jeden Balken einzeln. Den Satz „Pfeiltasten wählen einen Balken“ spricht die App darum nicht.
+- **Mit den größten Schriften** zeigt die Woche nur jeden zweiten Tag unter den Balken und das Diagramm ist 180 statt
+  132 hoch.
+- **Neu laden**: einmal je Stunde 90 s nach der vollen Stunde und bei neuer Verbindung, nicht beim Herunterziehen.
+- **Batterie-Fenster aus der Batteriezeile**: Ein Tipp auf die Zeile öffnet das Fenster der Batterie (Pfeil am Ende der
+  Zeile). Im Web hängt es an der Energie-Seite, die es in der App noch nicht gibt. Abgleich: `batterie-abgleich.md`.
 
 Noch nicht in der App:
 
-- **Energie**: kommt als Nächstes (Branch `claude/project-thread-rwztnp-energie`).
 - **Klima**, **Rollläden** und **aktivster Raum** als eigene Karten. Klima und Rollläden bedient man
   bis dahin auf der Raumseite und im Detail.
 - **Alarm bedienen, Pool, Medien** aus den Chips: neue Schreibzugriffe, sie kommen mit eigener Prüfung bzw. mit ihren

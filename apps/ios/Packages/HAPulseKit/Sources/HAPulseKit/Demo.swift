@@ -5,16 +5,54 @@ import Foundation
 public struct DemoHome: Sendable {
     /// The instant the demo data were computed for (ISO 8601).
     public let now: Date
-    public let registries: JSONValue
-    public let entities: [String: JSONValue]
+    public var registries: JSONValue
+    public var entities: [String: JSONValue]
     public let notifications: [JSONValue]
+    /// Home Assistant's energy settings of the demo (`DEMO_ENERGY_PREFS`); its statistics are made up (`DemoEnergy`).
+    public var energyPrefs: JSONValue = .null
 
     public static func load() throws -> DemoHome {
         guard let url = Resources.url("demo.json") else { throw CocoaErrorShim.missing("demo.json") }
         let raw = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: url))
         guard let nowText = raw["now"]?.string, let now = ISO8601.parse(nowText) else { throw CocoaErrorShim.missing("now") }
-        return DemoHome(now: now, registries: raw["registries"] ?? .null, entities: raw["entities"]?.object ?? [:],
-                        notifications: raw["notifications"]?.array ?? [])
+        var home = DemoHome(now: now, registries: raw["registries"] ?? .null, entities: raw["entities"]?.object ?? [:],
+                            notifications: raw["notifications"]?.array ?? [])
+        home.energyPrefs = raw["energyPrefs"] ?? .null
+        return home
+    }
+
+    /// A Reolink-style doorbell for screenshots and UI tests (`-hp-doorbell`): the web's demo has none, so the plain demo
+    /// stays the web's home. The press sensor (translation key `visitor`) on a device in the hallway.
+    public static let doorbellEntity = "binary_sensor.demo_klingel_besucher"
+    /// its quick replies; the admin's setting gives it the front door's lock (`DemoHA`)
+    public static let doorbellReplies = "select.demo_klingel_schnellantwort"
+    public static let doorbellLock = "lock.front_door"
+
+    public func withDoorbell(name: String = "Klingel Haustür") -> DemoHome {
+        var home = self
+        let at = JSONValue.string(ISO8601.string(now))
+        home.entities[Self.doorbellEntity] = .object([
+            "entity_id": .string(Self.doorbellEntity), "state": "off",
+            "attributes": .object(["friendly_name": .string(name + " Besucher")]),
+            "last_changed": at, "last_updated": at,
+        ])
+        // the doorbell's quick replies, as a Reolink offers the messages recorded in its app
+        home.entities[Self.doorbellReplies] = .object([
+            "entity_id": .string(Self.doorbellReplies), "state": "off",
+            "attributes": .object(["friendly_name": .string(name + " Schnellantwort"),
+                                   "options": ["off", "Komme gleich", "Bitte vor die Tür stellen"]]),
+            "last_changed": at, "last_updated": at,
+        ])
+        var r = registries.object ?? [:]
+        r["devices"] = .array((r["devices"]?.array ?? []) + [.object([
+            "id": "dev_doorbell", "area_id": "hallway", "name": .string(name), "manufacturer": "Reolink", "model": "Video Doorbell"])])
+        r["entities"] = .array((r["entities"]?.array ?? []) + [.object([
+            "entity_id": .string(Self.doorbellEntity), "device_id": "dev_doorbell", "area_id": .null, "disabled_by": .null,
+            "entity_category": .null, "hidden_by": .null, "platform": "reolink", "translation_key": "visitor"]), .object([
+            "entity_id": .string(Self.doorbellReplies), "device_id": "dev_doorbell", "area_id": .null, "disabled_by": .null,
+            "entity_category": "config", "hidden_by": .null, "platform": "reolink", "translation_key": "play_quick_reply_message"])])
+        home.registries = .object(r)
+        return home
     }
 
     /// The words of the demo home in one language (`packages/core/locales/demo/<locale>.json`).
@@ -62,8 +100,10 @@ public struct DemoHome: Sendable {
                                            "last_changed": .string(ISO8601.string(now)), "last_updated": .string(ISO8601.string(now))])
         var registries = registries.object ?? [:]
         registries["areas"] = each(registries["areas"], ["name"])
-        return DemoHome(now: now, registries: .object(registries), entities: entities,
-                        notifications: notifications.map { $0.object.map { .object(translate($0, ["title", "message"])) } ?? $0 })
+        var home = DemoHome(now: now, registries: .object(registries), entities: entities,
+                            notifications: notifications.map { $0.object.map { .object(translate($0, ["title", "message"])) } ?? $0 })
+        home.energyPrefs = energyPrefs
+        return home
     }
 }
 

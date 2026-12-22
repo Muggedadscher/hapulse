@@ -274,6 +274,332 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The doorbell (only with `-hp-doorbell`: the web's demo has none): missed rings as a notice, the list of rings,
+    /// then a ring with its window.
+    @MainActor
+    func testDoorbell() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        let hint = app.buttons["hp.hint.doorbell-missed"].firstMatch
+        XCTAssertTrue(hint.waitForExistence(timeout: 15), "no notice about the missed rings")
+        XCTAssertTrue(hint.label.contains("2-mal geklingelt"), "wrong notice: \(hint.label)")
+        scrollUp(to: hint, app)
+        sleep(1)
+        try save(app, "doorbell-hint-de-light")
+        hint.tap()
+        XCTAssertTrue(any["hp.doorbell.history"].waitForExistence(timeout: 10), "the list of rings did not open")
+        XCTAssertTrue(app.staticTexts["Klingel Haustür · verpasst"].firstMatch.waitForExistence(timeout: 5), "the rings are not marked missed")
+        sleep(1)
+        try save(app, "doorbell-history-de-light")
+        app.buttons["hp.doorbell.history.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !hint.exists }, "the notice stayed after the list was seen")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
+        app.launch()
+        XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open")
+        XCTAssertTrue(app.staticTexts["Klingel Haustür"].firstMatch.exists, "the window does not name the doorbell")
+        sleep(1)
+        try save(app, "doorbell-ring-de")
+        // a quick reply: the list, one tap plays it and says so
+        let reply = app.buttons["hp.doorbell.reply"].firstMatch
+        XCTAssertTrue(reply.exists, "no Antworten although the doorbell has quick replies")
+        reply.tap()
+        let option = app.buttons["Komme gleich"].firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5), "the quick replies did not open")
+        sleep(1)
+        try save(app, "doorbell-replies-de")
+        option.tap()
+        XCTAssertTrue(any["hp.doorbell.sent"].waitForExistence(timeout: 5), "no note that the reply was played")
+        // Öffnen asks first; only the answer opens
+        let open = app.buttons["hp.doorbell.open"].firstMatch
+        XCTAssertTrue(open.exists && open.isEnabled, "no usable Öffnen although the doorbell has a lock")
+        open.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Öffnen did not ask")
+        XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'öffnen?'")).firstMatch.exists, "the wrong question")
+        sleep(1)
+        try save(app, "doorbell-open-ask-de")
+        alert.buttons["Öffnen"].tap()
+        XCTAssertTrue(waitFor { open.label.contains("Geöffnet") }, "the button did not say Geöffnet: \(open.label)")
+        sleep(1)
+        try save(app, "doorbell-opened-de")
+        app.buttons["hp.doorbell.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        // closing saw the ring and everything before it
+        XCTAssertFalse(app.buttons["hp.hint.doorbell-missed"].exists, "a notice although the ring was seen")
+        app.terminate()
+
+        // a ring while a device's detail is open comes on top of it
+        app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
+        app.launch()
+        XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open over the detail")
+        sleep(1)
+        try save(app, "doorbell-ring-over-detail-de")
+        app.buttons["hp.doorbell.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        app.terminate()
+    }
+
+    /// The energy card with the demo's statistics: the three periods, the value of a tapped bar, the battery line; then
+    /// dark and with the largest text.
+    @MainActor
+    func testEnergyCard() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let card = any["hp.energy"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "no energy card")
+        let battery = any["hp.energy.battery"].firstMatch
+        XCTAssertTrue(battery.waitForExistence(timeout: 10), "no battery line")
+        XCTAssertTrue(battery.label.contains("71"), "battery line says \(battery.label)")
+        let chart = any["hp.energy.chart"].firstMatch
+        XCTAssertTrue(chart.label.contains("je Stunde heute"), "chart says \(chart.label)")
+        sleep(1)
+        try save(app, "energy-day-de-light")
+        for (title, words, name) in [("Woche", "letzte 7 Tage", "energy-week-de-light"), ("Monat", "letzte 30 Tage", "energy-month-de-light")] {
+            app.buttons[title].firstMatch.tap()
+            XCTAssertTrue(waitFor { chart.label.contains(words) }, "\(title): chart says \(chart.label)")
+            sleep(1)
+            try save(app, name)
+        }
+        app.buttons["Woche"].firstMatch.tap()
+        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") })
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.6)).tap()
+        let bubble = any["hp.energy.bubble"].firstMatch
+        XCTAssertTrue(bubble.waitForExistence(timeout: 5), "a tapped bar shows no value")
+        XCTAssertTrue(bubble.label.contains("kWh"), "bubble says \(bubble.label)")
+        sleep(1)
+        try save(app, "energy-bubble-de-light")
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.6)).tap()
+        XCTAssertTrue(waitFor { !bubble.exists }, "a second tap does not hide the value")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        XCTAssertTrue(card.waitForExistence(timeout: 20))
+        sleep(2)
+        try save(app, "energy-day-de-dark")
+        app.terminate()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(card.waitForExistence(timeout: 20))
+        app.buttons["Woche"].firstMatch.tap()
+        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") })
+        reveal(chart, app)
+        sleep(1)
+        try save(app, "energy-week-de-xxxl")
+        app.terminate()
+    }
+
+    /// The energy page (German): the tafel with the period, the battery, consumption by origin, solar by destination,
+    /// devices and water; each period; the overview card's "Details" leads here. Light, dark and the largest text.
+    @MainActor
+    func testEnergyPage() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let details = any["hp.energy.details"].firstMatch
+        XCTAssertTrue(details.waitForExistence(timeout: 20), "no Details on the energy card")
+        details.buttons.firstMatch.tap()
+        let home = any["hp.energyPage.home"].firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 20), "Details did not open the energy page")
+        XCTAssertTrue(home.label.contains("kWh"), "the tafel says \(home.label)")
+        for id in ["hp.energyPage.battery", "hp.energyPage.usage", "hp.energyPage.figure.cost"] {
+            XCTAssertTrue(any[id].firstMatch.waitForExistence(timeout: 10), "no \(id)")
+        }
+        let chart = any["hp.energyPage.chart"].firstMatch
+        XCTAssertTrue(chart.label.contains("Verbrauch nach Herkunft"), "chart says \(chart.label)")
+        sleep(1)
+        try save(app, "energy-page-today-de-light")
+        let usageCard = any["hp.energyPage.usage"].firstMatch
+        for _ in 0..<6 where !usageCard.isHittable || usageCard.frame.maxY > app.frame.maxY - 120 { app.swipeUp() }
+        sleep(1)
+        try save(app, "energy-page-usage-de-light")
+        for _ in 0..<6 where !any["hp.energyPage.period"].firstMatch.isHittable { app.swipeDown() }
+        for (title, scope, name) in [("Woche", "Diese Woche", "energy-page-week-de-light"), ("Monat", "Dieser Monat", "energy-page-month-de-light"),
+                                     ("Jahr", "Dieses Jahr", "energy-page-year-de-light")] {
+            app.buttons[title].firstMatch.tap()
+            XCTAssertTrue(app.staticTexts[scope].firstMatch.waitForExistence(timeout: 20), "\(title): the cards did not follow")
+            XCTAssertTrue(waitFor { !any["hp.energyPage.note"].firstMatch.exists })
+            sleep(2)
+            try save(app, name)
+        }
+        for id in ["hp.energyPage.solar", "hp.energyPage.devices", "hp.energyPage.water"] {
+            let card = any[id].firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 10), "no \(id)")
+            for _ in 0..<8 where !card.isHittable { app.swipeUp() }
+        }
+        sleep(1)
+        try save(app, "energy-page-cards-de-light")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        XCTAssertTrue(home.waitForExistence(timeout: 20), "the energy scene shows no page")
+        sleep(2)
+        try save(app, "energy-page-today-de-dark")
+        app.terminate()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(home.waitForExistence(timeout: 20))
+        let usage = any["hp.energyPage.usage"].firstMatch
+        XCTAssertTrue(usage.waitForExistence(timeout: 10))
+        for _ in 0..<6 where !usage.isHittable { app.swipeUp() }
+        sleep(1)
+        try save(app, "energy-page-usage-de-xxxl")
+        app.terminate()
+    }
+
+    /// The battery's window from the energy page's battery card: the charge now, its history over 24 hours and 7 days
+    /// with the phases, the mode and the range.
+    @MainActor
+    func testBatteryWindow() throws {
+        let app = XCUIApplication()
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            let head = any["hp.energyPage.battery.head"].firstMatch
+            XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
+            for _ in 0..<4 where !head.isHittable { app.swipeUp() }
+            XCTAssertTrue(any["hp.energyPage.battery.now"].firstMatch.label.contains("71"), "the card says \(any["hp.energyPage.battery.now"].firstMatch.label)")
+            if scheme == "light" {
+                sleep(2)
+                try save(app, "energy-page-battery-de-light")
+            }
+            head.buttons.firstMatch.tap()
+            let now = any["hp.battery.now"].firstMatch
+            XCTAssertTrue(now.waitForExistence(timeout: 10), "the battery's window did not open")
+            XCTAssertTrue(now.label.contains("71"), "the window says \(now.label)")
+            XCTAssertTrue(now.label.contains("Lädt"), "the window says \(now.label)")
+            let phase = any["hp.battery.phase"].firstMatch
+            XCTAssertTrue(phase.waitForExistence(timeout: 10), "no phases in the history")
+            sleep(1)
+            try save(app, "battery-window-de-\(scheme)")
+            guard scheme == "light" else { break }
+            app.buttons["7 Tage"].firstMatch.tap()
+            XCTAssertTrue(waitFor { any.matching(identifier: "hp.battery.phase").count > 3 }, "the week shows no more phases")
+            sleep(1)
+            try save(app, "battery-week-de-light")
+            let range = any["hp.battery.range"].firstMatch
+            XCTAssertTrue(range.waitForExistence(timeout: 5), "no range")
+            let note = any["hp.battery.rangeNote"].firstMatch
+            for _ in 0..<6 where !note.isHittable { any["hp.battery.window"].firstMatch.swipeUp() }
+            XCTAssertTrue(any["hp.battery.mode"].firstMatch.label.contains("Automatisch"), "mode says \(any["hp.battery.mode"].firstMatch.label)")
+            sleep(1)
+            try save(app, "battery-range-de-light")
+            app.terminate()
+        }
+    }
+
+    /// Editing the energy page (the demo user is an admin, the demo home not managed): "Bearbeiten" shows a bar on
+    /// every card; a card moves one place, another one hides; "Fertig" shows the new page. On the iPad also a size.
+    @MainActor
+    func testEnergyPageEdit() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.energyPage.home"].firstMatch.waitForExistence(timeout: 20), "no energy page")
+        let edit = any["hp.energyPage.edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "no Bearbeiten for the admin")
+        edit.tap()
+        let heroBar = any["hp.energyPage.edit.hero"].firstMatch
+        XCTAssertTrue(heroBar.waitForExistence(timeout: 10), "edit mode shows no bars")
+        XCTAssertFalse(any["hp.energyPage.edit.hero.back"].firstMatch.isEnabled, "the first card can move back")
+        let wide = app.windows.firstMatch.frame.width > 700
+        if wide {
+            let small = any["hp.energyPage.edit.size.hero"].firstMatch.buttons.element(boundBy: 0)
+            XCTAssertTrue(small.waitForExistence(timeout: 5), "no sizes on the iPad")
+            small.tap()
+            XCTAssertTrue(waitFor { small.isSelected }, "S is not selected")
+        }
+        sleep(1)
+        try save(app, "energy-page-edit-de-light")
+        // the battery one place later: after the consumption
+        let forward = any["hp.energyPage.edit.battery.forward"].firstMatch
+        for _ in 0..<4 where !forward.isHittable { app.swipeUp() }
+        forward.tap()
+        let usageBar = any["hp.energyPage.edit.usage"].firstMatch, batteryBar = any["hp.energyPage.edit.battery"].firstMatch
+        XCTAssertTrue(waitFor { usageBar.frame.minY < batteryBar.frame.minY || usageBar.frame.minX < batteryBar.frame.minX && usageBar.frame.minY == batteryBar.frame.minY },
+                      "the battery did not move after the consumption")
+        // the devices hidden: still there while editing, faded, the eye pressed
+        let hide = any["hp.energyPage.edit.devices.hide"].firstMatch
+        for _ in 0..<6 where !hide.isHittable { app.swipeUp() }
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(any["hp.energyPage.devices"].firstMatch.exists, "a hidden card left edit mode")
+        sleep(1)
+        try save(app, "energy-page-edit-hidden-de-light")
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !heroBar.exists }, "Fertig left the bars")
+        XCTAssertTrue(waitFor { !any["hp.energyPage.devices"].firstMatch.exists }, "the hidden card is still shown")
+        let usage = any["hp.energyPage.usage"].firstMatch, battery = any["hp.energyPage.battery"].firstMatch
+        XCTAssertTrue(usage.exists && battery.exists, "a card is gone")
+        if !wide { XCTAssertLessThan(usage.frame.minY, battery.frame.minY, "the order did not stay") }
+        sleep(1)
+        try save(app, "energy-page-edited-de-light")
+        app.terminate()
+    }
+
+    /// The house assistant: in the demo home without `-hp-assistant` it is not set up (as in the web); with the scripted
+    /// one an example question gets an answer, a question about the light a proposal, and "Freigeben" runs it (German,
+    /// light and dark). On iPhone and iPad.
+    @MainActor
+    func testAssistant() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "assistant", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.assistant.unavailable"].firstMatch.waitForExistence(timeout: 20), "the demo's assistant is not 'not set up'")
+        app.terminate()
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "assistant", "-hp-locale", "de", "-hp-scheme", scheme, "-hp-assistant", "on"]
+            app.launch()
+            let intro = any["hp.assistant.intro"].firstMatch
+            XCTAssertTrue(intro.waitForExistence(timeout: 20), "no intro")
+            XCTAssertTrue(app.staticTexts["Hallo Demo!"].firstMatch.waitForExistence(timeout: 10), "no greeting")
+            sleep(1)
+            try save(app, "assistant-intro-de-\(scheme)")
+            app.buttons["Wie voll ist der Akku gerade?"].firstMatch.tap()
+            let answer = any["hp.assistant.answer"].firstMatch
+            XCTAssertTrue(answer.waitForExistence(timeout: 10), "no answer")
+            XCTAssertTrue(waitFor { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "82 %")).firstMatch.exists },
+                          "the answer is not there")
+            let input = any["hp.assistant.input"].firstMatch
+            input.tap()
+            input.typeText("Mach das Licht im Wohnzimmer aus")
+            any["hp.assistant.send"].firstMatch.tap()
+            let approve = any["hp.assistant.proposal.approve"].firstMatch
+            XCTAssertTrue(approve.waitForExistence(timeout: 15), "no proposal")
+            sleep(1)
+            try save(app, "assistant-proposal-de-\(scheme)")
+            guard scheme == "light" else {
+                app.terminate()
+                break
+            }
+            approve.tap()
+            let state = any["hp.assistant.proposal.state"].firstMatch
+            XCTAssertTrue(state.waitForExistence(timeout: 10), "no state after approving")
+            XCTAssertTrue(waitFor { state.label.contains("Ausgeführt") }, "the proposal says \(state.label)")
+            sleep(1)
+            try save(app, "assistant-done-de-light")
+            // a new conversation starts with the intro again
+            any["hp.assistant.new"].firstMatch.tap()
+            XCTAssertTrue(intro.waitForExistence(timeout: 10), "a new conversation shows no intro")
+            app.terminate()
+        }
+    }
+
     /// The overview's cards (German): security opens the window of its row; an open garage door becomes a notice, which
     /// opens the garage window again; closing it there removes the notice and leaves the window open. A bin's row opens
     /// its window. On iPhone and iPad.

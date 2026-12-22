@@ -37,10 +37,10 @@ import Testing
         let n = Navigation.layout(navOrder: order, hiddenNav: ["assistant"])
         #expect(!n.visible.contains("assistant") && !n.visible.contains("future-page"))
         #expect(n.visible.prefix(3) == ["overview", "rooms", "energy"])
-        #expect(n.visible.count == Navigation.ids.count)
+        #expect(n.visible.count == Navigation.ids.count - 1)
         #expect(n.tabs == ["overview", "rooms", "energy", "nvr"])
         let shown = Navigation.layout(navOrder: order, hiddenNav: [])
-        #expect(shown == n)
+        #expect(shown.visible.prefix(4) == ["assistant", "overview", "rooms", "energy"])
         #expect(Set(shown.tabs + shown.more) == Set(Navigation.ids))
     }
 

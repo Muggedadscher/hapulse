@@ -139,6 +139,7 @@ export {
   energyStatisticIds,
   energyPeriodRange,
   isEnergyConfigured,
+  gasDisplayUnit, // [fork]
   DEMO_ENERGY_PREFS,
   demoEnergyStatistics,
 } from './energy.js';
@@ -605,7 +606,7 @@ export type {
   GlobalSettingsDoc,
   ScopedPatch,
 } from './settingsScope.js';
-export { originOf, splitUrlToken, migrateUrlToken, keepDeviceSecrets } from './settingsSecrets.js';
+export { originOf, ownHapulseAddress, splitUrlToken, migrateUrlToken, keepDeviceSecrets } from './settingsSecrets.js';
 export type { DeviceSecretsFields } from './settingsSecrets.js';
 // [fork] room page sections (moved from apps/dashboard Room.tsx, lib/order.ts, lib/defaultSlot.ts)
 export {

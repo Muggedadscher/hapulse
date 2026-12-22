@@ -9,6 +9,10 @@ public actor DemoHA: HATransport {
 
     private var states: [String: JSONValue]
     private let registries: JSONValue
+    /// The demo doorbell rings this long after the first subscription (`-hp-doorbell ring`); its past rings are made up.
+    private let ringAfter: TimeInterval?
+    private var rang = false
+    private let energyPrefs: JSONValue
     private let now: Date
     private var box: Mailbox?
     private var entitySubs: [Int] = []
@@ -23,10 +27,17 @@ public actor DemoHA: HATransport {
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
 
-    public init(home: DemoHome) {
+    public init(home: DemoHome, ringAfter: TimeInterval? = nil) {
+        self.ringAfter = ringAfter
         states = home.entities
         registries = home.registries
+        energyPrefs = home.energyPrefs
         now = home.now
+        // the demo doorbell opens the front door: the admin's setting, as this user's stored settings (`HomeSession.snapshotKey`)
+        if home.entities[DemoHome.doorbellEntity] != nil {
+            userData["hapulse:settings"] = .object(["customization": .object(["doorbells": .array([.object([
+                "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])])])
+        }
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
         let shift = Date().timeIntervalSince(home.now)
@@ -55,6 +66,28 @@ public actor DemoHA: HATransport {
 
     /// What is stored for the user under `key` (tests).
     public func userValue(_ key: String) -> JSONValue? { userData[key] }
+
+    /// false: the demo user is no admin (tests); Home Assistant then refuses system-wide writes.
+    private var admin = true
+    public func setAdmin(_ value: Bool) { admin = value }
+
+    /// System-wide writes (tests): the subscribers may hear of one before its result (Home Assistant's order is not
+    /// documented), another admin's document may land between a write and its result, a write may be refused.
+    private var systemEchoFirst = false
+    private var afterSystemWrite: JSONValue?
+    private var refuseSystemWrites = 0
+    public func setSystemEchoFirst(_ value: Bool) { systemEchoFirst = value }
+    public func injectAfterSystemWrite(_ doc: JSONValue) { afterSystemWrite = doc }
+    public func refuseNextSystemWrites(_ count: Int) { refuseSystemWrites = count }
+
+    private func broadcastSystem(_ key: String, _ value: JSONValue) async {
+        for sub in dataSubs where sub.scope == "system" && sub.key == key {
+            await send(["id": .number(Double(sub.id)), "type": "event", "event": .object(["value": value])])
+        }
+    }
+
+    /// What is stored system-wide under `key` (tests).
+    public func systemValue(_ key: String) -> JSONValue? { systemData[key] }
 
     public func setUserData(_ key: String, _ value: JSONValue) async {
         userData[key] = value
@@ -112,19 +145,33 @@ public actor DemoHA: HATransport {
             await send(["id": id, "type": "pong"])
         case "auth/current_user":
             // the web's demo user, linked to person.alice
-            await ok(.object(["id": "user_alice", "name": "Alice", "is_admin": true, "is_owner": true]))
+            await ok(.object(["id": "user_alice", "name": "Alice", "is_admin": .bool(admin), "is_owner": .bool(admin)]))
         case "subscribe_entities":
             entitySubs.append(Int(id.number ?? 0))
             followClock()
             await ok()
             await send(["id": id, "type": "event", "event": .object(["a": .object(states.mapValues(compressed))])])
+            if let ringAfter, !rang, states[DemoHome.doorbellEntity] != nil {
+                rang = true
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(ringAfter))
+                    await self?.ring(DemoHome.doorbellEntity)
+                }
+            }
         case "persistent_notification/subscribe":
             notificationSubs.append(Int(id.number ?? 0))
             await ok()
             await send(["id": id, "type": "event", "event": .object(["type": "current", "notifications": .object(notifications)])])
         case "frontend/get_translations":
             // Home Assistant's own words for the states, under its own keys
-            let words = DemoHome.Words.load(m["language"]?.string ?? "en").states
+            var words = DemoHome.Words.load(m["language"]?.string ?? "en").states
+            // the demo doorbell's press sensor has no device class: Home Assistant's general "An"/"Aus", which the
+            // web's demo words do not carry (its demo has no such sensor)
+            if states[DemoHome.doorbellEntity] != nil {
+                let l = Localizer(locale: AppLocale(rawValue: m["language"]?.string ?? "en") ?? .en)
+                words["component.binary_sensor.entity_component._.state.on"] = l.t("cards.sensor.on")
+                words["component.binary_sensor.entity_component._.state.off"] = l.t("cards.sensor.off")
+            }
             await ok(.object(["resources": .object(words.mapValues(JSONValue.string))]))
         case "config/area_registry/list":
             await ok(registries["areas"] ?? .array([]))
@@ -146,6 +193,28 @@ public actor DemoHA: HATransport {
             for sub in dataSubs where sub.scope == "user" && sub.key == key {
                 await send(["id": .number(Double(sub.id)), "type": "event", "event": .object(["value": userData[key] ?? .null])])
             }
+        case "frontend/set_system_data":
+            // Home Assistant allows it to admins only
+            guard admin, refuseSystemWrites == 0 else {
+                refuseSystemWrites = max(0, refuseSystemWrites - 1)
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unauthorized", "message": "Unauthorized"])])
+                return
+            }
+            let key = m["key"]?.string ?? ""
+            let written = m["value"] ?? .null
+            systemData[key] = written
+            let other = afterSystemWrite
+            afterSystemWrite = nil
+            if let other { systemData[key] = other }
+            if systemEchoFirst {
+                await broadcastSystem(key, written)
+                if let other { await broadcastSystem(key, other) }
+            }
+            await ok()
+            if !systemEchoFirst {
+                await broadcastSystem(key, written)
+                if let other { await broadcastSystem(key, other) }
+            }
         case "frontend/get_system_data":
             await ok(.object(["value": systemData[m["key"]?.string ?? ""] ?? .null]))
         case "frontend/get_user_data":
@@ -157,10 +226,23 @@ public actor DemoHA: HATransport {
             notificationSubs.removeAll { $0 == sub }
             await ok()
         case "get_config":
-            await ok(.object(["unit_system": .object(["temperature": "°C"])]))
+            await ok(.object(["unit_system": .object(["temperature": "°C"]), "currency": "EUR"]))
+        case "energy/get_prefs":
+            if energyPrefs == .null {
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "not_found", "message": "No prefs"])])
+            } else {
+                await ok(energyPrefs)
+            }
+        case "recorder/statistics_during_period":
+            guard let start = m["start_time"]?.string.flatMap(ISO8601.parse) else { return await ok(.object([:])) }
+            let end = m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date()
+            let ids = m["statistic_ids"]?.array?.compactMap(\.string) ?? []
+            await ok(DemoEnergy.statistics(ids, bucket: m["period"]?.string ?? "hour", start: start, end: end))
         case "history/history_during_period":
             var out: JSONObject = [:]
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                if id == "sensor.demo_battery_soc" { out[id] = batteryPast(m); continue }
+                if id == DemoHome.doorbellEntity { out[id] = doorbellPast(); continue }
                 out[id] = .array(past(id, m).map { .object(["s": .string($0.state), "lu": .number($0.start.timeIntervalSince1970)]) })
             }
             await ok(.object(out))
@@ -194,6 +276,47 @@ public actor DemoHA: HATransport {
             await send(["id": id, "type": "result", "success": false,
                         "error": .object(["code": "unknown_command", "message": "Not available in the demo."])])
         }
+    }
+
+    /// The demo battery's charge as the web's demo gives it (`getHistory`): a day of charging with the sun, the days
+    /// before each one cycle.
+    private func batteryPast(_ m: JSONValue) -> JSONValue {
+        guard let start = m["start_time"]?.string.flatMap(ISO8601.parse) else { return .array([]) }
+        let end = m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date()
+        let s = Int64((start.timeIntervalSince1970 * 1000).rounded()), e = Int64((end.timeIntervalSince1970 * 1000).rounded())
+        let soc = states["sensor.demo_battery_soc"]?["state"]?.string.flatMap(Double.init) ?? 71
+        let cal = Calendar.current
+        let points = BatteryHistory.localHour(s, 0, cal) < BatteryHistory.localHour(e, 0, cal)
+            ? BatteryHistory.demoDays(start: s, now: e, nowSoc: soc, calendar: cal)
+            : BatteryHistory.demoDay(start: BatteryHistory.localHour(s, 0, cal), now: e, nowSoc: soc, calendar: cal).filter { $0.t >= s }
+        return .array(points.map { .object(["s": .string(HANumber.stateText($0.v)), "lu": .number(Double($0.t) / 1000)]) })
+    }
+
+    /// Presses the doorbell: on, and off again 3 s later, as a Reolink reports it.
+    public func ring(_ id: String) async {
+        guard let e = states[id]?.object else { return }
+        let attrs = e["attributes"]?.object ?? [:]
+        for state in ["on", "off"] {
+            let c = change(id, state, attrs)
+            for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object([id: c])])]) }
+            if state == "on" { try? await Task.sleep(for: .seconds(3)) }
+        }
+    }
+
+    /// The doorbell's past: rings 2 h and 26 h before the demo started, then what rang since.
+    private func doorbellPast() -> JSONValue {
+        let start = started.timeIntervalSince1970
+        var rows: [JSONValue] = [.object(["s": "off", "lu": .number(start - 3 * 86_400)])]
+        for ago in [26.0, 2.0] {
+            let t = start - ago * 3600
+            rows.append(.object(["s": "on", "lu": .number(t), "lc": .number(t)]))
+            rows.append(.object(["s": "off", "lu": .number(t + 3), "lc": .number(t + 3)]))
+        }
+        for p in switched[DemoHome.doorbellEntity]?.changes ?? [] {
+            let t = p.start.timeIntervalSince1970
+            rows.append(.object(["s": .string(p.state), "lu": .number(t), "lc": .number(t)]))
+        }
+        return .array(rows)
     }
 
     /// An entity's past for a history request: the web's made-up one, then what was switched in this demo.
@@ -254,6 +377,7 @@ public actor DemoHA: HATransport {
                 state = p > 0 ? "open" : "closed"
             case ("lock", "lock"): state = "locked"
             case ("lock", "unlock"): state = "unlocked"
+            case ("lock", "open"): state = "open"
             case ("alarm_control_panel", let s) where s.hasPrefix("alarm_"):
                 state = s == "alarm_disarm" ? "disarmed" : "armed_" + s.dropFirst("alarm_arm_".count)
             case ("input_number", "set_value"), ("number", "set_value"):

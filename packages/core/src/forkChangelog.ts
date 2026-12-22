@@ -38,8 +38,8 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 92,
-    date: '2026-12-21',
+    version: 94,
+    date: '2026-12-22',
     title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },
     sections: [
       {
@@ -57,6 +57,42 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Das Klingelfenster erscheint auf jedem Gerät, auf dem HAPulse offen ist; „Bei Klingeln anzeigen“ am Gerät entfällt, nur „Wand-Display“ bleibt',
             en: 'The doorbell window appears on every device with HAPulse open; “Show when someone rings” per device is gone, only “Wall display” stays',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 93,
+    date: '2026-12-22',
+    title: { de: 'Assistent: Freigabe nach Serverfehler', en: 'Assistant: approval after a server error' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Nach einem Serverfehler beim Freigeben fragt der Chat erst beim Assistenten nach, wie die Änderung ausgegangen ist, statt „Freigeben“ wieder anzubieten',
+            en: 'After a server error while approving, the chat first asks the assistant how the change ended instead of offering “Approve” again',
+          },
+          {
+            de: 'Eine ausgeführte Änderung gilt nicht mehr als fehlgeschlagen, wenn danach nur das Protokoll nicht geschrieben werden kann',
+            en: 'A change that ran no longer counts as failed when only its log entry cannot be written afterwards',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 92,
+    date: '2026-12-21',
+    title: { de: 'Energiewerte immer in kWh', en: 'Energy values always in kWh' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Zähler, die in Wh messen, erscheinen auf der Energie-Seite und in den Karten nicht mehr tausendfach zu groß, auch die Kosten stimmen dann',
+            en: 'Meters that count in Wh no longer show 1000 times too large on the energy page and cards, and their costs are right too',
           },
         ],
       },

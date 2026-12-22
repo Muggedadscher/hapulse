@@ -90,13 +90,14 @@ struct SummaryChipsRow: View {
 /// "today"/"tomorrow" moves at midnight without an entity update.
 /// The hints of the overview, recomputed by the page's minute timeline (waste "today/tomorrow" and so on).
 enum HintsSection {
-    @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date) -> [Hints.Hint] {
+    @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date,
+                                 doorbellMissed: (rings: [Int64], entityIds: [String])? = nil) -> [Hints.Hint] {
         let locale = Locale(identifier: l.locale.rawValue)
         let visible = session.visibleEntities
         let list = visible.keys.sorted().compactMap { visible[$0] }
         let waste = Waste.bins(list, now: now, locale: locale)
         // cameras (Sentinel) and missing heating plans (admins) come with their stages
-        return Hints.collect(list, now: now, waste: waste, locale: locale).hints
+        return Hints.collect(list, now: now, waste: waste, doorbellMissed: doorbellMissed, locale: locale).hints
     }
 }
 
@@ -137,6 +138,7 @@ struct HintsCard: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    @Environment(DoorbellModel.self) private var doorbell
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -193,6 +195,7 @@ struct HintsCard: View {
         case .doorOpen: "lucide.door-open"
         case .cameraNotRecording: "lucide.cctv"
         case .heatingMissing: "lucide.calendar-clock"
+        case .doorbellMissed: "lucide.bell-ring"
         case .wasteSoon: "lucide.trash-2"
         }
     }
@@ -203,6 +206,16 @@ struct HintsCard: View {
         case .warning: .orange
         case .info: .blue
         }
+    }
+
+    /// "Zuletzt 10:08" today, "Zuletzt Mo., 21. Dez., 10:08" before (web `ringWhen`).
+    static func ringWhen(_ ms: Int64, _ l: Localizer, now: Date = .now) -> String {
+        let date = Date(timeIntervalSince1970: Double(ms) / 1000)
+        let locale = Locale(identifier: l.locale.rawValue)
+        let style = Calendar.current.isDate(date, inSameDayAs: now)
+            ? Date.FormatStyle(locale: locale).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)
+            : Date.FormatStyle(locale: locale).weekday(.abbreviated).day().month(.abbreviated).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)
+        return l.t("doorbell.hintLast", ["time": .text(date.formatted(style))])
     }
 
     /// At most three names, then "+N" (`nameList`).
@@ -247,6 +260,12 @@ struct HintsCard: View {
         case .doorOpen: return (count("hints.doorOpen"), places)
         case .cameraNotRecording: return (count("hints.cameraNotRecording"), "")
         case .heatingMissing: return (l.t("hints.heatingMissing"), h.room?.name ?? places)
+        case .doorbellMissed:
+            // the web names the first doorbell by its own name (`useDoorbellNameOf`), then when it last rang
+            let door = doorbell.doorbells(session, locale: Locale(identifier: l.locale.rawValue))
+                .first { $0.entityId == h.entityIds.first }?.name
+            let when = h.lastAt.map { Self.ringWhen($0, l) }
+            return (count("doorbell.hintMissed"), [door, when].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
         case .wasteSoon:
             let bin = h.bin
             let title = l.t(bin?.daysTo == 0 ? "hints.wasteToday" : "hints.wasteTomorrow", ["name": .text(bin?.name ?? "")])
@@ -267,6 +286,8 @@ struct HintsCard: View {
             nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
         case .heatingMissing:
             if let room = h.room { nav.openRoom(room.areaId) }
+        case .doorbellMissed:
+            doorbell.state.historyOpen = true
         case .leak, .smoke, .alarmTriggered, .alarmPending:
             if let id = h.entityIds.first { nav.showDetail(id, from: "hint.\(h.id)") }
         }
