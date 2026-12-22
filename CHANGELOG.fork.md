@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F93 — 2026-12-22
+
+**Assistent: Freigabe nach Serverfehler** · _Assistant: approval after a server error_
+
+### Behoben / Fixed
+
+- Nach einem Serverfehler beim Freigeben fragt der Chat erst beim Assistenten nach, wie die Änderung ausgegangen ist, statt „Freigeben“ wieder anzubieten  
+  _After a server error while approving, the chat first asks the assistant how the change ended instead of offering “Approve” again_
+- Eine ausgeführte Änderung gilt nicht mehr als fehlgeschlagen, wenn danach nur das Protokoll nicht geschrieben werden kann  
+  _A change that ran no longer counts as failed when only its log entry cannot be written afterwards_
+
 ## F92 — 2026-12-21
 
 **Energiewerte immer in kWh** · _Energy values always in kWh_
