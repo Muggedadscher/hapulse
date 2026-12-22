@@ -7,6 +7,15 @@
  * allows sound without one (Fully Kiosk): then the first ring starts the context (`playChime`).
  */
 
+import { doorbellGongGain } from '@hapulse/core';
+import type { DoorbellConfig } from '@hapulse/core';
+
+/** How loud this device plays the gong for a doorbell, 0 = not at all (the admin's choice under Settings → Klingel). */
+export function doorbellGain(d: Pick<DoorbellConfig, 'wallSound' | 'wallVolume' | 'otherSound'>, wallDisplay: boolean): number {
+  if (wallDisplay) return d.wallSound ? doorbellGongGain(d.wallVolume) : 0;
+  return d.otherSound ? 1 : 0;
+}
+
 type Ctx = AudioContext;
 let ctx: Ctx | null = null;
 let unlocked = false;
@@ -82,12 +91,12 @@ const LATE_MS = 3000;
  * Play "ding-dong" once. A browser that allows sound without a tap (Fully Kiosk with "Autoplay Audio" on) starts the
  * audio context only now and then plays at once; elsewhere `resume` waits for the first tap.
  */
-export function playChime(): void {
+export function playChime(gain = 1): void {
   const c = audioContext();
-  if (!c) return;
+  if (!c || !(gain > 0)) return;
   if (c.state === 'running') {
     setUnlocked(true); // Fully's context runs from the start: no "tap once" hint then
-    dingDong(c);
+    dingDong(c, gain);
     return;
   }
   const asked = Date.now();
@@ -95,12 +104,16 @@ export function playChime(): void {
     .resume()
     .then(() => {
       setUnlocked(c.state === 'running');
-      if (c.state === 'running' && Date.now() - asked < LATE_MS) dingDong(c);
+      if (c.state === 'running' && Date.now() - asked < LATE_MS) dingDong(c, gain);
     })
     .catch(() => {});
 }
 
-function dingDong(c: Ctx): void {
+/** `gain` 0–1 scales the whole gong (core `doorbellGongGain`: the admin's volume for wall displays). */
+function dingDong(c: Ctx, gain: number): void {
+  const out = c.createGain();
+  out.gain.value = Math.min(1, Math.max(0, gain));
+  out.connect(c.destination);
   const tone = (freq: number, start: number, dur: number) => {
     const o = c.createOscillator();
     const g = c.createGain();
@@ -110,7 +123,7 @@ function dingDong(c: Ctx): void {
     g.gain.setValueAtTime(0.0001, start);
     g.gain.exponentialRampToValueAtTime(0.5, start + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-    o.connect(g).connect(c.destination);
+    o.connect(g).connect(out);
     o.start(start);
     o.stop(start + dur + 0.05);
     const o2 = c.createOscillator();
@@ -120,7 +133,7 @@ function dingDong(c: Ctx): void {
     g2.gain.setValueAtTime(0.0001, start);
     g2.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
     g2.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.6);
-    o2.connect(g2).connect(c.destination);
+    o2.connect(g2).connect(out);
     o2.start(start);
     o2.stop(start + dur + 0.05);
   };

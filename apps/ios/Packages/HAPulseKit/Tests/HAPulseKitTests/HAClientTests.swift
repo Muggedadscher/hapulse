@@ -10,7 +10,9 @@ final class Bag<T: Sendable>: @unchecked Sendable {
     var all: [T] { lock.lock(); defer { lock.unlock() }; return items }
 }
 
-func eventually(_ what: String = "", timeout: Duration = .seconds(3), _ check: () async -> Bool) async throws {
+/// The wait ends as soon as `check` holds; the bound only matters on a loaded runner (CI runs every suite in parallel,
+/// and loading the whole demo house took over 3 s there).
+func eventually(_ what: String = "", timeout: Duration = .seconds(15), _ check: () async -> Bool) async throws {
     let clock = ContinuousClock()
     let end = clock.now.advanced(by: timeout)
     while clock.now < end {
@@ -181,7 +183,7 @@ struct HAClientTests {
 }
 
 @MainActor
-func eventuallyMain(_ what: String = "", timeout: Duration = .seconds(3), _ check: @MainActor () -> Bool) async throws {
+func eventuallyMain(_ what: String = "", timeout: Duration = .seconds(15), _ check: @MainActor () -> Bool) async throws {
     let clock = ContinuousClock()
     let end = clock.now.advanced(by: timeout)
     while clock.now < end {
@@ -192,7 +194,7 @@ func eventuallyMain(_ what: String = "", timeout: Duration = .seconds(3), _ chec
 }
 
 @MainActor
-func eventuallyMainAsync(_ what: String = "", timeout: Duration = .seconds(3), _ check: @MainActor () async -> Bool) async throws {
+func eventuallyMainAsync(_ what: String = "", timeout: Duration = .seconds(15), _ check: @MainActor () async -> Bool) async throws {
     let clock = ContinuousClock()
     let end = clock.now.advanced(by: timeout)
     while clock.now < end {

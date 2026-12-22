@@ -186,10 +186,15 @@ export {
   missedRings,
   lockCandidates,
   doorbellOpenService,
+  chimeTone,
+  chimeVolume,
+  doorbellGongGain,
+  DOORBELL_SETTING_DEFAULTS,
+  DOORBELL_CHIME_DEFAULT_TONE,
   quickReplyOptions,
   suggestDoorbellCamera,
 } from './doorbell.js';
-export type { DoorbellConfig, DoorbellDomain, DoorbellSetting, FoundDoorbell } from './doorbell.js';
+export type { DoorbellChime, DoorbellConfig, DoorbellDomain, DoorbellSetting, FoundDoorbell } from './doorbell.js';
 
 // [fork] Pool pump — schedule model + timeslot conversion (DOM-free)
 export {

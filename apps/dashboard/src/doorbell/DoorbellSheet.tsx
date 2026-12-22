@@ -25,7 +25,7 @@ import { useT, useLocale } from '../i18n/useT';
 import { useLockAction } from '../components/security/LockConfirm';
 import { lockBusy } from '../components/security/lockLogic';
 import { useDoorbellDevice, useDoorbellUi } from './doorbellStore';
-import { chimeUnlocked, subscribeChime, unlockChime } from './chime';
+import { chimeUnlocked, doorbellGain, subscribeChime, unlockChime } from './chime';
 import { DoorbellLive } from './DoorbellLive';
 import { wakeKiosk } from './wakeKiosk';
 import './doorbell.css';
@@ -176,7 +176,7 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
               </button>
             )}
           </div>
-          {!unlocked && <p className="doorbell-call__note">{t('doorbell.soundLocked')}</p>}
+          {!unlocked && doorbellGain(door, wall) > 0 && <p className="doorbell-call__note">{t('doorbell.soundLocked')}</p>}
           {sent && <p className="doorbell-call__note doorbell-call__note--sent" role="status">{t('doorbell.replySent', { text: sent })}</p>}
           <div className="doorbell-call__btns">
             {options.length > 0 && (
