@@ -195,6 +195,15 @@ export {
   suggestDoorbellCamera,
 } from './doorbell.js';
 export type { DoorbellChime, DoorbellConfig, DoorbellDomain, DoorbellSetting, FoundDoorbell } from './doorbell.js';
+export {
+  DOORBELL_GONG_FILE,
+  DOORBELL_GONG_MEDIA_ID,
+  doorbellSpeakerAutomation,
+  doorbellSpeakerAutomationId,
+  findDoorbellSpeakers,
+  readDoorbellSpeakerAutomation,
+} from './doorbellSpeakers.js'; // [fork] doorbell gong on speakers
+export type { DoorbellSpeaker, DoorbellSpeakerAutomationInput } from './doorbellSpeakers.js';
 
 // [fork] Pool pump — schedule model + timeslot conversion (DOM-free)
 export {
