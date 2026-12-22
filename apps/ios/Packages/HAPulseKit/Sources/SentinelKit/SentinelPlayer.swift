@@ -18,6 +18,8 @@ import Observation
     /// size of the pictures of the running stream (0 = none yet)
     public private(set) var picture: (width: Int, height: Int) = (0, 0)
 
+    /// counts the places asked for that have no recording (the page says so once)
+    public private(set) var nothingThere = 0
     /// jumps within the running recording run fast to their target (false = cut)
     @ObservationIgnored public var runsToTarget = true
     static let runMaxMs: Double = 3_600_000
@@ -79,6 +81,8 @@ import Observation
     @ObservationIgnored private var seekAt: Double = 0
     @ObservationIgnored private var seekTarget: Double = 0
     @ObservationIgnored private var command = 0
+    /// counts the jumps: a new speed meanwhile does not make a jump's answer old
+    @ObservationIgnored private var seeks = 0
     @ObservationIgnored private var swap: (at: Double, width: Int)?
     @ObservationIgnored private var swapTimer: SentinelTimer?
     @ObservationIgnored private var capTimer: SentinelTimer?
@@ -94,7 +98,6 @@ import Observation
 
     private struct Seek {
         var ts: Double
-        var rate: Double
         var srate: Double
         var mark: Bool
     }
@@ -107,6 +110,9 @@ import Observation
         self.gate = gate
         self.relayOnly = relayOnly
     }
+
+    /// A forgotten `stop()` must not leave a stream running.
+    isolated deinit { session?.stop() }
 
     /// Another camera: everything of the one before ends. `signaling` = its address with these parameters.
     public func setCamera(signaling: @escaping ([(String, String)]) -> String?) {
@@ -148,6 +154,13 @@ import Observation
         }
         if live { return nil }
         return pausedTs ?? hiddenTs ?? failedTs
+    }
+
+    /// Where the user wants to be: the place a jump, a run or the gesture is on its way to, else the picture's. Pause,
+    /// background, another ±15 s and a rebuilt session go on from here, so nothing asked for gets lost on the way.
+    private var aim: Double? {
+        guard recorded != nil else { return position }
+        return pendingSeek?.ts ?? runTarget ?? (scrubMoves > 0 ? pendingTarget ?? lastTarget?.ts : nil) ?? position
     }
 
     private func setPosition(_ ts: Double, v: Double? = nil) { pos = (ts, now, v) }
@@ -304,7 +317,8 @@ import Observation
     private func play(at ts: Double, jump: Bool) {
         guard hasCamera else { return }
         guard let i = SentinelClips.index(at: ts, in: clips) else {
-            label = .noRecording
+            nothingThere += 1
+            if session == nil { label = .noRecording } // a running picture goes on
             return
         }
         paused = false
@@ -321,7 +335,7 @@ import Observation
         hiddenTs = nil
         if let s = recorded, s.active {
             if jump, runs(to: t) { return run(to: t) }
-            let seek = Seek(ts: t, rate: rate, srate: 1, mark: jump)
+            let seek = Seek(ts: t, srate: 1, mark: jump)
             if s.id == nil { pendingSeek = seek } else { relaySeek(seek) }
             return
         }
@@ -344,7 +358,7 @@ import Observation
         let s = begin(.recorded(ts), held: awaitStart)
         s.onFail = { [weak self, weak s] _ in
             guard let self, session === s else { return }
-            relayFailed(at: pendingSeek?.ts ?? position ?? ts)
+            relayFailed(at: aim ?? ts)
         }
         s.onId = { [weak self, weak s] in
             guard let self, session === s else { return }
@@ -387,7 +401,7 @@ import Observation
             return
         }
         rewindTs = startMs
-        relaySeek(Seek(ts: startMs, rate: rate, srate: 1, mark: true))
+        relaySeek(Seek(ts: startMs, srate: 1, mark: true))
     }
 
     // MARK: jumps
@@ -407,7 +421,7 @@ import Observation
             pendingSeek = k
         }
         if seekBusy { return wait() }
-        if !k.mark, let l = lastSeek, l.ts == k.ts, serverRate == k.rate, srate == k.srate, now - l.at < 1000 { return }
+        if !k.mark, let l = lastSeek, l.ts == k.ts, serverRate == rate, srate == k.srate, now - l.at < 1000 { return }
         if let l = lastSeek, now - l.at < Self.seekFloorMs {
             seekBusy = true
             wait()
@@ -422,6 +436,7 @@ import Observation
             // the server leaves the scrub profile for such a jump
             scrub = false
             scrubBegin()
+            pendingTarget = nil
             lastTarget = nil
         } else {
             capTimer?.cancel()
@@ -434,7 +449,7 @@ import Observation
         rewindShownAt = nil
         startMs = k.ts
         srate = k.srate
-        serverRate = scrub ? k.srate : k.rate
+        serverRate = scrub ? k.srate : rate
         lastSeek = (k.ts, now)
         watch = (-1, now, now + 5000, watch.dead)
         setPosition(k.ts)
@@ -443,18 +458,19 @@ import Observation
         seekTarget = k.ts
         seekAt = now
         command += 1
+        seeks += 1
         swap = (now, 0)
         swapTimer?.cancel()
         swapTimer = nil
-        let c = command
-        parts.relay(.seek(session: id, ts: k.ts, rate: k.rate, srate: k.srate, avoid: k.mark ? gate.lastWidth : nil)) { [weak self] a in
+        let n = seeks
+        parts.relay(.seek(session: id, ts: k.ts, rate: rate, srate: k.srate, avoid: k.mark ? gate.lastWidth : nil)) { [weak self] a in
             guard let self, session === s else { return }
             seekBusy = false
             guard a.ok else {
-                if rewinding, c == command { noRewindFor = k.ts }
-                return relayFailed(at: pendingSeek?.ts ?? position ?? k.ts)
+                if rewinding, n == seeks { noRewindFor = k.ts }
+                return relayFailed(at: aim ?? k.ts)
             }
-            if swap != nil, c == command {
+            if swap != nil, n == seeks {
                 let width = a.json?["w"]?.number.flatMap { Int(exactly: $0) } ?? 0
                 if width == 0 {
                     swapByTimer() // no marker: an older server, or no jump by the user
@@ -503,7 +519,7 @@ import Observation
 
     /// Only a longer way, or a stream that is not playing yet, is cut.
     private func runs(to t: Double) -> Bool {
-        guard runsToTarget, recorded?.id != nil, !awaitStart, !rewinding, swap == nil, !seekBusy, frames > 0, let at = runTarget ?? position else { return false }
+        guard runsToTarget, recorded?.id != nil, !awaitStart, !rewinding, swap == nil, !seekBusy, frames > 0, let at = aim else { return false }
         return abs(t - at) <= Self.runMaxMs
     }
 
@@ -514,13 +530,14 @@ import Observation
         if abs(t - at) > 60_000 { setScrub(true) }
         relayTarget(t)
         runTarget = t
+        applySound()
         label = .scrub
         scrubIdle()
     }
 
     /// ±N seconds; while the video still runs to a place, from there.
     public func skip(_ ms: Double) {
-        switch SentinelSkip.target(live: live, current: runTarget ?? position, by: ms, now: now) {
+        switch SentinelSkip.target(live: live, current: aim, by: ms, now: now) {
         case .live: goLive()
         case .to(let t): play(at: t)
         case .none: break
@@ -538,7 +555,7 @@ import Observation
             return
         }
         guard recorded?.active == true || hiddenTs != nil else { return }
-        pausedTs = position
+        pausedTs = aim
         hiddenTs = nil
         gate.hold()
         teardown()
@@ -565,7 +582,7 @@ import Observation
         let r = rate
         parts.relay(.speed(session: id, rate: r)) { [weak self] a in
             guard let self, session === s, !a.ok else { return }
-            relaySeek(Seek(ts: at ?? startMs, rate: rate, srate: 1, mark: false))
+            relaySeek(Seek(ts: at ?? startMs, srate: 1, mark: false))
         }
     }
 
@@ -575,7 +592,7 @@ import Observation
     }
 
     /// Recordings are silent at any other speed (the sound would be chopped).
-    private func applySound() { session?.setSound(sound && (live || rate == 1)) }
+    private func applySound() { session?.setSound(sound && (live || (rate == 1 && !scrub && runTarget == nil))) }
 
     // MARK: scrubbing (timeline gesture)
 
@@ -584,6 +601,7 @@ import Observation
         scrubOff = nil
         scrubMoves = 0
         runTarget = nil
+        applySound()
     }
 
     /// True until the picture has arrived after a gesture: so long the timeline stays where the finger left it.
@@ -613,6 +631,7 @@ import Observation
 
     private func setScrub(_ on: Bool, force: Bool = false) {
         guard let s = recorded, s.active, let id = s.id, scrub != on || (force && !on) else { return }
+        if on { pendingSeek = nil } // the finger wins
         let at = position // read before `scrub` drops: it is still held at the target
         if on {
             awaitStart = false
@@ -623,6 +642,7 @@ import Observation
             label = .scrub
         }
         scrub = on
+        applySound()
         command += 1
         if !on {
             srate = 1
@@ -633,7 +653,7 @@ import Observation
         watch = (-1, now, now + 5000, watch.dead)
         parts.relay(.scrub(session: id, on: on)) { [weak self] a in
             guard let self, session === s, !a.ok else { return }
-            relayFailed(at: position ?? startMs)
+            relayFailed(at: aim ?? startMs)
         }
     }
 
@@ -665,7 +685,8 @@ import Observation
                 return
             }
         }
-        if awaitStart || rewinding { // the user steers, the start no longer counts
+        if awaitStart || rewinding || pendingSeek != nil { // the user steers, the start or a waiting jump no longer counts
+            pendingSeek = nil
             awaitStart = false
             rewinding = false
             endSwap()
@@ -697,7 +718,8 @@ import Observation
                 guard let self else { return }
                 let steered = scrubMoves > 0
                 if steered, now - idleAt < Self.scrubOffMs + SentinelSettle.capMs {
-                    if targetBusy || pendingTarget != nil { return check(after: Self.settleCheckMs) }
+                    // no answer yet where the picture is: not arrived either
+                    if targetBusy || pendingTarget != nil || poll == nil { return check(after: Self.settleCheckMs) }
                     if let p = poll, let target = lastTarget?.ts {
                         var t = track ?? SentinelSettle(pos: p.t, target: target, now: now)
                         let st = t.step(.init(pos: p.t, at: p.at, rate: p.r, prev: p.prev), target: target, now: now)
@@ -711,6 +733,7 @@ import Observation
                 scrubMoves = 0
                 lastTarget = nil
                 runTarget = nil
+                applySound()
             }
         }
         check(after: Self.scrubOffMs)
@@ -743,7 +766,7 @@ import Observation
                 watch.at = now
             } else if now - watch.at > 4000, now > watch.grace {
                 s.peer?.stats { [parts] in parts.log("stall-snap", $0.json) }
-                return relayFailed(at: position ?? startMs)
+                return relayFailed(at: aim ?? startMs)
             }
         }
         guard session === s, !pollBusy else { return }
@@ -762,7 +785,7 @@ import Observation
         case .stale, .preSwap, .ignore: break
         case .dead:
             watch.dead += 1
-            if watch.dead >= SentinelRelay.deadPolls { relayFailed(at: position ?? startMs) }
+            if watch.dead >= SentinelRelay.deadPolls { relayFailed(at: aim ?? startMs) }
         case .position:
             guard let t else { return }
             watch.dead = 0
@@ -785,7 +808,7 @@ import Observation
     public func suspend() {
         guard !suspended else { return }
         suspended = true
-        if !live, recorded != nil { hiddenTs = position }
+        if !live, recorded != nil { hiddenTs = aim }
         gate.hold()
         teardown()
     }

@@ -32,9 +32,10 @@ import WebRTC
 final class PeerCore: NSObject, @unchecked Sendable {
     static let queue = DispatchQueue(label: "hapulse.webrtc", qos: .userInitiated)
     static let audio = PlaybackDevice()
-    static let factory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory(),
+    /// used on `queue` (the loopback server's queue too; the factory itself takes calls from any thread)
+    nonisolated(unsafe) static let factory = RTCPeerConnectionFactory(encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory(),
                                                   audioDevice: audio)
-    private static let none = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
+    nonisolated(unsafe) private static let none = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
 
     /// set once before the first call
     var event: (@MainActor (SentinelPeerEvent) -> Void)?

@@ -1,3 +1,4 @@
+import AVFoundation
 import SentinelKit
 import UIKit
 
@@ -6,6 +7,7 @@ import UIKit
     public let player: SentinelPlayer
     public let screen: CameraScreen
     private let target: Target
+    private var headphones: (any NSObjectProtocol)?
 
     /// Pictures of the last second and the longest wait between two of the last ten seconds in ms, to judge how smoothly
     /// it runs.
@@ -26,6 +28,16 @@ import UIKit
             WebRTCPeer(setup: setup, sink: FrameSink(epoch: epoch, gate: gate, output: screen.output) { target.frame($0, $1, $2, $3) })
         }, gate: gate)
         target.player = player
+        // headphones pulled out: the sound does not go on through the loudspeaker, like with any player of iOS
+        headphones = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak player] n in
+            guard n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+            MainActor.assumeIsolated { player?.setSound(false) }
+        }
+    }
+
+    isolated deinit {
+        if let headphones { NotificationCenter.default.removeObserver(headphones) }
+        player.stop()
     }
 
     /// The player is made with the parts that report to it.
@@ -51,6 +63,6 @@ import UIKit
 
     static var size: (width: Double, height: Double, scale: Double) {
         let s = UIApplication.shared.connectedScenes.lazy.compactMap { ($0 as? UIWindowScene)?.screen }.first
-        return (s?.bounds.width ?? 402, s?.bounds.height ?? 874, s?.scale ?? 3)
+        return (Double(s?.bounds.width ?? 402), Double(s?.bounds.height ?? 874), Double(s?.scale ?? 3))
     }
 }

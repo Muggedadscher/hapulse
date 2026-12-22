@@ -49,13 +49,15 @@ final class PlaybackDevice: NSObject, RTCAudioDevice, @unchecked Sendable {
     // MARK: the way the samples go
 
     private func update() {
-        let playing = lock.withLock { self.playing && delegate != nil }
+        let playing = lock.withLock { self.playing && self.delegate != nil }
         let next: Way = !playing ? .off : wanting.isEmpty || blocked ? .discard : .speaker
         guard next != way else { return }
         // WebRTC expects the samples to be fetched by one thread until it hears of an interruption
         stopWay()
-        let delegate = lock.withLock { self.delegate }
-        delegate?.dispatchAsync { [weak delegate] in delegate?.notifyAudioOutputInterrupted() }
+        if let native = lock.withLock({ self.delegate }) {
+            nonisolated(unsafe) let n = native // WebRTC runs the block on its own thread
+            native.dispatchAsync { n.notifyAudioOutputInterrupted() }
+        }
         way = next
         switch next {
         case .off: break
@@ -68,7 +70,7 @@ final class PlaybackDevice: NSObject, RTCAudioDevice, @unchecked Sendable {
                 startDiscarding()
             }
         }
-        if next != .speaker { releaseSession() }
+        if way != .speaker { releaseSession() }
     }
 
     private func stopWay() {

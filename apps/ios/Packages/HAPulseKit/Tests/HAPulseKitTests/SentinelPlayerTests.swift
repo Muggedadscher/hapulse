@@ -163,14 +163,17 @@ import Testing
     @Test func connectTimeoutTriesTurnOnlyThenFailsAndComesBack() {
         let l = Lab(), p = l.player!
         p.goLive()
+        let ask = #"{"type":"createLocalDescription","reqId":1,"dtype":"offer","setup":{"configuration":{"iceServers":[{"urls":["turns:192.0.2.7"]}]}}}"#
         l.sockets[0].onOpen?()
+        l.say(ask)
+        #expect(!l.peers[0].setup.relayOnly)
         l.run(12_000)
         #expect(l.sockets.count == 2 && l.sockets[0].closed && p.label == .loading)
         l.sockets[1].onOpen?()
-        l.say(#"{"type":"createLocalDescription","reqId":1,"dtype":"offer","setup":{}}"#)
-        #expect(l.peers[0].setup.relayOnly)
+        l.say(ask)
+        #expect(l.peers[1].setup.relayOnly)
         l.run(12_000)
-        #expect(p.label == .failed && l.peers[0].closed)
+        #expect(p.label == .failed && l.peers[1].closed)
         l.run(5000)
         #expect(p.label == .loading && l.sockets.count == 3)
         l.sockets[2].onClose?()
@@ -184,6 +187,22 @@ import Testing
         #expect(p.label == .live)
         l.run(20_000, fps: 10)
         #expect(l.sockets.count == 4) // the old retry timer is gone
+    }
+
+    @Test func withoutATurnServerEveryWayStaysOpen() {
+        let l = Lab(), p = l.player!
+        p.goLive()
+        l.sockets[0].onOpen?()
+        l.run(12_000) // the server is silent (restarting)
+        #expect(p.label == .failed && l.sockets.count == 1)
+        l.run(5000)
+        l.sockets[1].onOpen?()
+        l.say(#"{"type":"createLocalDescription","reqId":1,"dtype":"offer","setup":{}}"#)
+        l.run(12_000)
+        l.run(15_000)
+        l.sockets[2].onOpen?()
+        l.say(#"{"type":"createLocalDescription","reqId":1,"dtype":"offer","setup":{}}"#)
+        #expect(l.peers.count == 2 && l.peers.allSatisfy { !$0.setup.relayOnly })
     }
 
     @Test func connectedWithoutPicturesFails() {
@@ -514,5 +533,130 @@ import Testing
         for i in 0..<18 { #expect(x.take("t\(i)", [:], now: 2000) != nil) }
         #expect(x.take("z", [:], now: 2000) == nil)
         #expect(x.take("z", [:], now: 61_500) == ["dropped": .number(1)])
+    }
+
+    // MARK: found by the independent review (22.12.2026)
+
+    @Test func aFailureOnTheWayKeepsTheTarget() {
+        for how in ["gone", "ice", "background", "pause", "polls"] {
+            let l = Lab(runs: true), p = l.player!, ts = l.now - 1_800_000, to = ts + 600_000
+            l.playing(ts)
+            p.play(at: to)
+            if how == "gone" {
+                l.answer(ok: false)
+            } else {
+                l.answer()
+                l.answer()
+                l.run(300, fps: 20)
+            }
+            switch how {
+            case "ice": l.peers[0].onEvent?(.ice(.failed))
+            case "background": p.suspend(); p.resume()
+            case "pause": p.togglePause(); p.togglePause()
+            case "polls": l.position = { .object(["t": .number(-1)]) }; l.run(1900, fps: 20)
+            default: break
+            }
+            #expect(l.sockets.count == 2 && l.sockets[1].url.contains("start=\(Int(to))"), "\(how): \(l.sockets.last!.url)")
+        }
+    }
+
+    @Test func aNewSpeedDuringAJumpNeitherFreezesNorGetsLost() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        p.skip(-15_000)
+        p.setRate(2)
+        l.answer(.object(["w": .number(1264)]))
+        l.answer()
+        #expect(l.frame(1264) && p.label == .playing)
+        p.play(at: ts + 10_000)
+        l.run(200, fps: 20, width: 1264)
+        p.play(at: ts + 60_000)
+        p.setRate(4)
+        while !l.asked.isEmpty { l.answer(.object(["w": .number(1248)])) }
+        l.run(300, fps: 20)
+        #expect(l.commands.last?.contains("start=\(Int(ts + 60_000))&rate=4") == true)
+        let m = Lab()
+        m.player.play(at: ts)
+        m.player.play(at: ts + 60_000)
+        m.player.setRate(4)
+        m.connect()
+        #expect(m.commands.first?.contains("rate=4") == true)
+    }
+
+    @Test func theLastWishWins() {
+        // a waiting target must not steer away from a later far jump
+        let l = Lab(runs: true), p = l.player!, from = l.now - 36_000_000, far = l.now - 20_000_000
+        p.setClips([SentinelClip(id: "a", startTime: from, duration: 36_000_000)], range: SentinelRange(from: from, to: l.now + 60_000))
+        l.playing(l.now - 600_000)
+        p.skip(-15_000)
+        p.skip(-15_000)
+        p.play(at: far)
+        l.answer()
+        l.run(200, fps: 20)
+        #expect(l.commands.last?.contains("relay-seek") == true && l.commands.last?.contains("start=\(Int(far))") == true)
+        // nor a waiting jump pull the picture away from the finger
+        let m = Lab(), ts = m.now - 1_800_000
+        m.playing(ts)
+        m.player.play(at: ts + 100_000)
+        m.player.play(at: ts + 200_000)
+        m.player.scrubBegin()
+        m.player.scrubMove(to: ts + 500_000)
+        m.player.scrubMove(to: ts + 505_000)
+        for _ in 0..<4 where !m.asked.isEmpty {
+            m.answer(.object(["w": .number(1264)]))
+            m.run(200, fps: 20)
+            #expect(!m.commands.contains { $0.contains("start=\(Int(ts + 200_000))") })
+        }
+    }
+
+    @Test func everyTapCounts() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        let at = p.position!
+        for _ in 0..<3 { p.skip(15_000) }
+        l.answer(.object(["w": .number(1264)]))
+        l.run(200, fps: 20)
+        #expect(l.commands.last?.contains("start=\(Int((at + 45_000).rounded()))") == true)
+        let m = Lab(runs: true)
+        m.player.play(at: ts)
+        m.player.skip(15_000)
+        m.player.skip(15_000)
+        m.player.suspend()
+        m.player.resume()
+        #expect(m.sockets.last!.url.contains("start=\(Int(ts + 30_000))"))
+        m.player.skip(15_000)
+        m.connect()
+        #expect(m.commands.last?.contains("start=\(Int(ts + 45_000))") == true)
+    }
+
+    @Test func silentOnTheWay() {
+        let l = Lab(runs: true), p = l.player!, ts = l.now - 1_800_000
+        p.setSound(true)
+        l.playing(ts)
+        #expect(l.peers[0].sound)
+        p.play(at: ts + 30_000)
+        #expect(!l.peers[0].sound)
+        l.answer()
+        let t0 = l.now
+        l.position = { .object(["t": .number(ts + 30_000 + l.now - t0), "r": .number(1), "v": .number(1)]) }
+        l.run(3000, fps: 20)
+        #expect(l.peers[0].sound && p.sound)
+    }
+
+    @Test func aPlaceWithoutRecordingLeavesTheRunningPicture() {
+        let l = Lab(clips: false), p = l.player!
+        p.goLive()
+        l.connect()
+        l.frame()
+        p.skip(-15_000)
+        #expect(p.label == .live && p.live && p.nothingThere == 1)
+    }
+
+    @Test func aForgottenPlayerEndsItsStream() {
+        let l = Lab()
+        l.player.goLive()
+        l.connect()
+        l.player = nil
+        #expect(l.peers[0].closed && l.sockets[0].closed)
     }
 }

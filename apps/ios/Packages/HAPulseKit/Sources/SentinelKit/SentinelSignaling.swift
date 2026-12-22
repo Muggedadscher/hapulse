@@ -29,6 +29,8 @@ public struct SentinelPeerSetup: Equatable, Sendable {
     public var video: Direction?
     public var dataChannel: String?
 
+    var hasTurn: Bool { iceServers.contains { $0.urls.contains { $0.lowercased().hasPrefix("turn") } } }
+
     public init() {}
 
     public init(_ v: JSONValue?) {
@@ -190,7 +192,9 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     }
 }
 
-/// After a connect timeout or a connection without any media the next sessions use TURN only, for ten minutes.
+/// After a connect timeout or a connection without any media the next sessions use TURN only, for ten minutes, or until
+/// that fails too. Only where the server names a TURN server: without one nothing could ever connect (the web then falls
+/// back to other ways, the app has none).
 @MainActor public final class SentinelRelayOnly {
     public static let shared = SentinelRelayOnly()
     static let ms: Double = 600_000
@@ -198,6 +202,7 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     public init() {}
     func forced(_ now: Double) -> Bool { now < until }
     func force(_ now: Double) { until = now + Self.ms }
+    func lift() { until = 0 }
 }
 
 /// One live or recorded stream: signaling, peer connection, connect timeout, check that pictures are decoded.
@@ -229,6 +234,8 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     private var optionsTimer: SentinelTimer?
     private var checkTimer: SentinelTimer?
     private var answered = false
+    /// the server named a TURN server
+    private var turn = false
     private var resent = 0
 
     var onVideo: (() -> Void)?
@@ -321,7 +328,10 @@ public enum SentinelPeerEvent: Equatable, Sendable {
 
     private func retryRelayOnly() -> Bool {
         let now = parts.time.now
-        guard !relayOnly.forced(now) else { return false }
+        guard turn, !relayOnly.forced(now) else {
+            relayOnly.lift()
+            return false
+        }
         relayOnly.force(now)
         parts.log("retry-relay-only", ["kind": .string(mode.name)])
         stop()
@@ -356,7 +366,8 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     private func ensurePeer(_ setup: SentinelPeerSetup) -> any SentinelPeer {
         if let peer { return peer }
         var setup = setup
-        if relayOnly.forced(parts.time.now) { setup.relayOnly = true }
+        turn = setup.hasTurn
+        if turn, relayOnly.forced(parts.time.now) { setup.relayOnly = true }
         let p = parts.peer(setup, epoch)
         peer = p
         p.setSound(sound)
