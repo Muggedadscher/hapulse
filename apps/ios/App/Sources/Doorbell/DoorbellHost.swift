@@ -368,7 +368,7 @@ struct DoorbellRingView: View {
                             repliesOpen = false
                         } label: {
                             HStack {
-                                Text(verbatim: option).foregroundStyle(.primary)
+                                Text(verbatim: option).foregroundStyle(Color.primary)
                                 Spacer()
                                 if sent == option {
                                     Image(systemName: "checkmark").foregroundStyle(.tint)
@@ -391,6 +391,8 @@ struct DoorbellRingView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // dark like the ring window: its environment does not reach the sheet's own window
+        .preferredColorScheme(.dark)
     }
 
     private func send(_ option: String) {
