@@ -18,6 +18,9 @@ struct AssistantPage: View {
     /// The service still writes the answer whose stream broke off.
     @State private var stillWriting = false
     @FocusState private var inputFocused: Bool
+    /// The intro badge and the send button grow with the text size, like the text beside them.
+    @ScaledMetric(relativeTo: .title) private var introBadge: CGFloat = 56
+    @ScaledMetric(relativeTo: .body) private var sendSize: CGFloat = 34
 
     enum PageState: Equatable {
         case loading
@@ -156,9 +159,9 @@ struct AssistantPage: View {
     private func intro(_ l: Localizer) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Image(systemName: "bubble.left.and.text.bubble.right")
-                .font(.system(size: 28, weight: .light))
+                .font(.system(.title, weight: .light))
                 .foregroundStyle(.accentPart(.accent))
-                .frame(width: 56, height: 56)
+                .frame(width: min(introBadge, 84), height: min(introBadge, 84))
                 .background(.accentPart(.accentSoft), in: Circle())
                 .accessibilityHidden(true)
             Text(page.greeting(l)).hpText(.title2).foregroundStyle(.glas(.label))
@@ -204,8 +207,8 @@ struct AssistantPage: View {
                 Button {
                     submit()
                 } label: {
-                    Image(systemName: "arrow.up").font(.system(size: 17, weight: .bold))
-                        .frame(width: 34, height: 34)
+                    Image(systemName: "arrow.up").font(.system(.body, weight: .bold))
+                        .frame(width: min(sendSize, 50), height: min(sendSize, 50))
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)

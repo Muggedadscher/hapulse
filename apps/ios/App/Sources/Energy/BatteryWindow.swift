@@ -305,9 +305,9 @@ private struct BatteryHero: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 if let soc = detail.now.soc {
-                    (Text(verbatim: l.number(soc, maxDecimals: 0)).font(.system(size: 34, weight: .semibold))
+                    (Text(verbatim: l.number(soc, maxDecimals: 0)).font(.hp(.figure))
                         .foregroundStyle(.glas(.label))
-                     + Text(verbatim: "\u{00A0}%").font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2)))
+                     + Text(verbatim: "\u{00A0}%").font(.hp(.headline)).foregroundStyle(.glas(.label2)))
                         .monospacedDigit()
                     if let state = detail.now.state {
                         let moving = (state == .charging || state == .discharging) && detail.power != nil

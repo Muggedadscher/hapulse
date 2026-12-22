@@ -227,11 +227,12 @@ struct DeviceTileCell: View {
 /// A page of a later stage: only its title and icon, so the frame can be tried end to end.
 struct PlaceholderPage: View {
     let page: NavPage
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 40
 
     var body: some View {
         PageScroll {
             HPCard {
-                Image(systemName: page.symbol).font(.system(size: 40, weight: .light))
+                Image(systemName: page.symbol).font(.system(size: min(symbolSize, 64), weight: .light))
                     .foregroundStyle(.glas(.label3))
                     .frame(maxWidth: .infinity, minHeight: 160)
             }

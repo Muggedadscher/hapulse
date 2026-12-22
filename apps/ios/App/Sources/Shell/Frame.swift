@@ -262,8 +262,9 @@ struct AppMark: View {
                 HPLogo(size: 32, symbol: AppBrand.lucide(AppBrand.iconId(s.appIcon, hidden: false)))
             }
             Text(AppBrand.name(s.appName))
-                .font(.system(size: 20, weight: .bold))
                 .tracking(0.2)
+                .hpText(.title3, weight: .bold)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(.glas(.label))
                 .lineLimit(1)
                 .truncationMode(.tail)
