@@ -908,6 +908,16 @@
   padding-right: 8px;
 }
 
+/* a long room name wraps, a word only breaks when it does not fit on a line of its own: the number, the eye and the grip always stay whole */
+:root[data-style='glas'] .g-rooms__row > .g-set-row__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:root[data-style='glas'] .g-rooms__row > .g-set-row__value {
+  flex: none;
+}
+
 :root[data-style='glas'] .g-rooms__row[data-dragging] {
   z-index: 2;
   border-radius: 18px;
@@ -1106,6 +1116,7 @@
 }
 
 :root[data-style='glas'] .settings-page .g-entities .entity-group__summary {
+  overflow-wrap: anywhere;
   gap: 8px;
   min-height: 52px;
   padding: 4px 16px;
@@ -1133,12 +1144,14 @@
 }
 
 :root[data-style='glas'] .settings-page .g-entities .entity-group__count {
+  flex: none;
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
 
 :root[data-style='glas'] .settings-page .g-entities .entity-group__chevron {
+  flex: none;
   width: 18px;
   height: 18px;
   color: var(--g-label-3);
