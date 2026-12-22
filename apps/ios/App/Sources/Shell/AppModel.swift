@@ -144,8 +144,9 @@ final class WindowNav {
 @MainActor
 @Observable
 final class AppModel {
-    /// Fixed by a start option (screenshots, tests), else nil: the system's light or dark.
-    let scheme: ColorScheme?
+    /// Fixed by a start option (screenshots, tests), else nil: the system's light or dark. A screenshot scene's test
+    /// switches it in the running app (`SchemeSwitch`).
+    var scheme: ColorScheme?
     let localizer: Localizer
     /// The admin's accent hue (web setting `accentHue`, set in the web); nil = the default iOS orange.
     var accentHue: Double? {
