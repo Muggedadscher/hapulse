@@ -38,6 +38,22 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 95,
+    date: '2026-12-22',
+    title: { de: 'Kamera-Ereignisse öffnen ohne Hänger', en: 'Camera events open without a hang' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Kamera-Ereignis oder eine Kamera bleibt beim Öffnen nicht mehr gelegentlich 12 Sekunden beim Laden stehen',
+            en: 'Opening a camera event or a camera no longer sometimes stays on loading for 12 seconds',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 94,
     date: '2026-12-22',
     title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },
