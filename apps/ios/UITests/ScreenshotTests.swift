@@ -662,11 +662,13 @@ final class ScreenshotTests: XCTestCase {
             a.frame.minY < b.frame.minY - 1 || abs(a.frame.minY - b.frame.minY) <= 1 && a.frame.minX < b.frame.minX
         }
         XCTAssertTrue(before(heroBar, batteryBar), "the demo's order changed")
-        // held on the card's head (its middle; the card's own middle lies under the tab bar on iPhone, where a drag
-        // springs the tab open), dropped on the tafel's bar (its middle is empty on iPhone and iPad)
+        // held on the top of the card itself, just under its head: the head is a button ("Details"), and a drag
+        // never starts on a button (22.12.2026: a press there scrolled the page); the card's own middle lies under
+        // the tab bar on iPhone, where a drag springs the tab open. Dropped on the tafel's bar (its middle is empty on
+        // iPhone and iPad)
         let batteryHead = any["hp.energyPage.battery.head"].firstMatch
         XCTAssertTrue(batteryHead.isHittable, "the battery's head is not on screen")
-        let from = batteryHead.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        let from = batteryHead.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 1)).withOffset(CGVector(dx: 0, dy: 45))
         let to = heroBar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         from.press(forDuration: 1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.5)
         // `frame` of an element that is not there fails the test at once; while the drop settles the bars may be
