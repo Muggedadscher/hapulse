@@ -47,6 +47,10 @@ extension SentinelPlayer: SentinelTimelinePlayer {}
     public private(set) var events: [SentinelEvent] = []
     public private(set) var range: SentinelRange
     @ObservationIgnored public var reduceMotion = false
+    /// A clip's edge that belongs on the line: while there is one, the timeline rests there instead of following the
+    /// picture. `onMoved` hears where the finger takes it.
+    @ObservationIgnored public var hold: (@MainActor () -> Double?)?
+    @ObservationIgnored public var onMoved: (@MainActor (Double) -> Void)?
     @ObservationIgnored private weak var player: (any SentinelTimelinePlayer)?
     @ObservationIgnored private let now: @MainActor () -> Double
     /// the scale on its way (a tap on a group)
@@ -179,7 +183,7 @@ extension SentinelPlayer: SentinelTimelinePlayer {}
             if abs(log(goal / next)) < 0.01 { px = goal; pxGoal = nil } else { px = next; busy = true }
             regroup()
         }
-        guard !moving, let player, let target = player.live ? t : player.settling ? nil : player.position else { return busy }
+        guard !moving, let player, let target = hold?() ?? (player.live ? t : player.settling ? nil : player.position) else { return busy }
         let d = target - center
         if abs(d) * px > 3, !reduceMotion {
             center += d * part
@@ -206,6 +210,7 @@ extension SentinelPlayer: SentinelTimelinePlayer {}
         moved = true
         let ts = clamp(wanted), before = center, t = now()
         center = ts
+        onMoved?(ts)
         let low = min(before, ts), high = max(before, ts)
         // at most every 50 ms, so a fast sweep over many events purrs instead of hammering
         if t - lastPass >= 50, events.contains(where: { $0.timestamp > low && $0.timestamp <= high }) {

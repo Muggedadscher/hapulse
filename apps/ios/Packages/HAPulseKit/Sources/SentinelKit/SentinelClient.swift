@@ -79,6 +79,16 @@ public struct SentinelHistogram: Decodable, Equatable, Sendable {
 /// GET/POST for the client, so tests can answer without a plugin.
 public protocol SentinelHTTP: Sendable {
     func send(_ request: URLRequest) async throws -> (status: Int, contentType: String?, body: Data)
+    /// The answer into a file (a clip may have hundreds of MB); the HTTP status.
+    func download(_ request: URLRequest, to file: URL) async throws -> Int
+}
+
+extension SentinelHTTP {
+    public func download(_ request: URLRequest, to file: URL) async throws -> Int {
+        let r = try await send(request)
+        try r.body.write(to: file)
+        return r.status
+    }
 }
 
 public struct URLSessionSentinelHTTP: SentinelHTTP {
@@ -102,6 +112,12 @@ public struct URLSessionSentinelHTTP: SentinelHTTP {
         let (data, resp) = try await session.data(for: request)
         let h = resp as? HTTPURLResponse
         return (h?.statusCode ?? 0, h?.value(forHTTPHeaderField: "Content-Type"), data)
+    }
+
+    public func download(_ request: URLRequest, to file: URL) async throws -> Int {
+        let (loaded, resp) = try await session.download(for: request)
+        try FileManager.default.moveItem(at: loaded, to: file)
+        return (resp as? HTTPURLResponse)?.statusCode ?? 0
     }
 }
 
@@ -196,6 +212,15 @@ public struct SentinelClient: Sendable {
     public func picture(_ url: String, timeout: TimeInterval = 10) async -> Data? {
         guard let d = try? await request("", method: "GET", timeout: timeout, absolute: url), !d.isEmpty else { return nil }
         return d
+    }
+
+    /// The bytes behind an address into a file. `timeout` = the longest wait without a byte.
+    func download(_ address: String, to file: URL, timeout: TimeInterval = 30) async throws {
+        guard let u = URL(string: address) else { throw SentinelHTTPError(status: 0, path: "", code: nil) }
+        let req = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        let status: Int
+        do { status = try await http.download(req, to: file) } catch { throw SentinelHTTPError(status: 0, path: "", code: nil) }
+        guard (200..<300).contains(status) else { throw SentinelHTTPError(status: status, path: "", code: nil) }
     }
 
     /// Today's events per hour of the day in `tz`.

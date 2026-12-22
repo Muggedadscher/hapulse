@@ -1348,6 +1348,29 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "nvr-camera-recording")
         app.buttons["hp.nvr.cam.pause"].tap()
         XCTAssertTrue(waitFor { status.staticTexts["Pausiert"].exists }, "not paused")
+        // an event as a clip: its range, an edge on the line, the file for the share sheet
+        any.matching(identifier: "hp.nvr.cam.eventClip").element(boundBy: 1).tap()
+        let clip = any["hp.nvr.clip"].firstMatch
+        XCTAssertTrue(clip.waitForExistence(timeout: 5), "no clip bar")
+        app.buttons["hp.nvr.clip.from"].tap()
+        XCTAssertTrue(waitFor { app.buttons["hp.nvr.clip.from"].isSelected }, "the edge is not chosen")
+        settle()
+        try save(app, "nvr-camera-clip")
+        app.buttons["hp.nvr.clip.create"].tap()
+        XCTAssertTrue(app.buttons["hp.nvr.clip.share"].waitForExistence(timeout: 20), "the clip does not get ready")
+        try save(app, "nvr-camera-clip-ready")
+        app.buttons["hp.nvr.clip.close"].tap()
+        XCTAssertTrue(waitFor { !clip.exists }, "the clip bar stays")
+        app.buttons["hp.nvr.cam.snapshot"].tap()
+        XCTAssertTrue(any["hp.nvr.shot"].firstMatch.waitForExistence(timeout: 3), "no snapshot")
+        try save(app, "nvr-camera-snapshot")
+        // the iPhone turns by itself, the iPad fills the window
+        app.buttons["hp.nvr.cam.full"].tap()
+        let exit = app.buttons["hp.nvr.cam.exit"]
+        XCTAssertTrue(exit.waitForExistence(timeout: 5), "no full screen")
+        try save(app, "nvr-camera-full")
+        exit.tap()
+        XCTAssertTrue(waitFor(timeout: 5) { !exit.exists && golive.exists }, "full screen does not end")
         golive.tap()
         XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
         if UIDevice.current.userInterfaceIdiom == .pad {

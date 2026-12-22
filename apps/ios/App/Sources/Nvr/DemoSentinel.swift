@@ -79,6 +79,17 @@ struct DemoSentinel: SentinelHTTP {
         case "snapshot", "evthumb", "evframe", "frame", "thumb":
             let night = cameras.first { $0.id == query("camera") }?.night ?? false
             return (200, "image/jpeg", Self.picture(night: night))
+        case "export":
+            // the job is its own clock: ready two seconds after its start
+            return try json(.object(["id": .string("\(Int(now))"), "from": .number(query("from").flatMap(Double.init) ?? now), "to": .number(query("to").flatMap(Double.init) ?? now),
+                                     "gaps": .array([]), "estBytes": .number(8_400_000), "filename": "Einfahrt.mp4"]))
+        case "export-status":
+            let part = (now - (query("id").flatMap(Double.init) ?? 0)) / 2000
+            return try json(.object(["id": .string(query("id") ?? ""), "state": part < 1 ? "running" : "done", "progress": .number(min(1, part))]))
+        case "export-file":
+            return (200, "video/mp4", Data(count: 8_400_000))
+        case "export-cancel":
+            return try json(.object([:]))
         default:
             return (404, nil, Data())
         }

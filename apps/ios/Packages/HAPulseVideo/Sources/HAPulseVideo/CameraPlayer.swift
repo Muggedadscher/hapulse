@@ -6,6 +6,7 @@ import UIKit
 @MainActor public final class CameraPlayer {
     public let player: SentinelPlayer
     public let screen: CameraScreen
+    public let pip: CameraPiP
     private let target: Target
     private var headphones: (any NSObjectProtocol)?
 
@@ -24,10 +25,12 @@ import UIKit
         let gate = SentinelFrameGate(), screen = CameraScreen(gate: gate), target = Target()
         self.screen = screen
         self.target = target
+        pip = CameraPiP(screen)
         player = SentinelPlayer(parts: parts { setup, epoch in
             WebRTCPeer(setup: setup, sink: FrameSink(epoch: epoch, gate: gate, output: screen.output) { target.frame($0, $1, $2, $3) })
         }, gate: gate)
         target.player = player
+        pip.player = player
         // headphones pulled out: the sound does not go on through the loudspeaker, like with any player of iOS
         headphones = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak player] n in
             guard n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }

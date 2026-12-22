@@ -14,6 +14,11 @@ struct NvrTimeline: View {
     let clips: [SentinelClip]
     let runs: [SentinelRange]
     let motion: [SentinelRange]
+    /// the clip being set, with the edge on the line
+    var clip: SentinelRange?
+    var edge: SentinelClipRules.Edge?
+    /// nil = the plugin makes no clips
+    var onClip: ((SentinelEvent) -> Void)?
     let onPick: (SentinelEvent) -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -28,7 +33,7 @@ struct NvrTimeline: View {
             drawing(l)
             pictures(l)
             nowMark(l)
-            NvrTimelineScroll(model: model, onTap: tap, preview: held, playLabel: l.t("nvr.player.play"), onPlay: onPick)
+            NvrTimelineScroll(model: model, onTap: tap, preview: held, actions: actions(l))
                 .accessibilityHidden(true)
             line(l)
         }
@@ -40,6 +45,11 @@ struct NvrTimeline: View {
     }
 
     // MARK: touching
+
+    private func actions(_ l: Localizer) -> [NvrTimelineAction] {
+        [NvrTimelineAction(title: l.t("nvr.player.play"), symbol: "play", run: onPick)]
+            + (onClip.map { [NvrTimelineAction(title: l.t("nvr.clip.event"), symbol: "arrow.down.to.line", run: $0)] } ?? [])
+    }
 
     /// The event or the group under a point: on the pictures the one under the finger, else the marker beside it.
     private func group(at p: CGPoint, width: CGFloat) -> SentinelEventGroup? {
@@ -85,6 +95,15 @@ struct NvrTimeline: View {
             // the band runs on where nothing is recorded, so a gap shows
             fill(Self.band, 0, Self.bandWidth, size.height, .glas(.fill))
             for r in runs where model.onScreen(r.from, r.to) { bar(Self.band, Self.bandWidth, r.from, r.to, 2, GlasStyle(.blue).opacity(0.65)) }
+            if let clip {
+                let top = model.y(clip.to), bottom = model.y(clip.from), bad = clip.to - clip.from > SentinelClipRules.maxMs
+                let tone = bad ? AnyShapeStyle(.glas(.red)) : AnyShapeStyle(.accentPart(.prominent))
+                bar(0, size.width, clip.from, clip.to, 0, tone.opacity(0.16))
+                for (y, e) in [(top, SentinelClipRules.Edge.to), (bottom, .from)] {
+                    fill(0, y - 1, size.width, edge == e ? 3 : 2, tone)
+                    fill(Self.band - 4, y - 3, Self.bandWidth + 8, 6, tone, radius: 3)
+                }
+            }
             for m in motion where model.onScreen(m.from, m.to) { bar(Self.motionX, 3, m.from, m.to, 4, .glas(.green), radius: 1.5) }
             for ts in nights {
                 let y = model.y(ts)
@@ -186,6 +205,12 @@ struct NvrTimeline: View {
     }
 }
 
+struct NvrTimelineAction {
+    let title: String
+    let symbol: String
+    let run: (SentinelEvent) -> Void
+}
+
 /// The scroll view of iOS over the drawing: it brings the feel of scrolling (momentum, edges, trackpad); its place is
 /// translated into a time. Empty itself, so a fortnight at the finest scale costs nothing. It also drives the
 /// timeline's own movement, frame by frame only while something moves.
@@ -193,8 +218,8 @@ private struct NvrTimelineScroll: UIViewRepresentable {
     let model: SentinelTimelineModel
     let onTap: (CGPoint, CGFloat) -> Void
     let preview: (CGPoint, CGFloat) -> (SentinelEvent, AnyView)?
-    let playLabel: String
-    let onPlay: (SentinelEvent) -> Void
+    /// of the long press; a tap on the preview does the first one
+    let actions: [NvrTimelineAction]
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -336,7 +361,7 @@ private struct NvrTimelineScroll: UIViewRepresentable {
                 host.preferredContentSize = CGSize(width: 340, height: 255)
                 return host
             } actionProvider: { _ in
-                UIMenu(children: [UIAction(title: parent.playLabel, image: UIImage(systemName: "play")) { _ in parent.onPlay(ev) }])
+                UIMenu(children: parent.actions.map { a in UIAction(title: a.title, image: UIImage(systemName: a.symbol)) { _ in a.run(ev) } })
             }
         }
 
@@ -357,7 +382,7 @@ private struct NvrTimelineScroll: UIViewRepresentable {
 
         func contextMenuInteraction(_ i: UIContextMenuInteraction, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration,
                                     animator: any UIContextMenuInteractionCommitAnimating) {
-            if let held { parent.onPlay(held) }
+            if let held { parent.actions.first?.run(held) }
         }
     }
 

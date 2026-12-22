@@ -131,7 +131,9 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     nicht zu sehen ist. Die Zeitleiste (`NvrTimeline`) ist eine leere `UIScrollView` über einer Zeichnung: iOS liefert Wischen,
     Schwung und Ränder, `SentinelTimelineModel` (SentinelKit, getestet) rechnet daraus die Zeit auf der Linie, steuert den
     Player und gruppiert die Ereignisse; ein `CADisplayLink` läuft nur schnell, solange sich etwas bewegt. Tabs, Filter,
-    Datum und „Live“ stehen in `NvrPanel`. `-hp-nvr busy|calm|offline` setzt ein gezeichnetes Sentinel ein (`DemoSentinel`), das Video kommt dann
+    Datum und „Live“ stehen in `NvrPanel`. Clip: `SentinelClipMaker` (Bereich, Kante auf der Linie, Auftrag am Plugin, Datei),
+    Oberfläche `NvrClip`; gesichert wird über das Teilen-Blatt von iOS. Die App ist auf dem iPhone hochkant, nur diese Seite
+    darf sich drehen (`Shell/Orientation.swift`). Bild-in-Bild (`CameraPiP`) gibt es im Simulator nicht, nur auf Geräten. `-hp-nvr busy|calm|offline` setzt ein gezeichnetes Sentinel ein (`DemoSentinel`), das Video kommt dann
     aus der App selbst (`CameraPlayer.loopback`). Im Debug-Build schaltet „⋯“ zwischen „läuft zum Ziel“ und Springen um.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie

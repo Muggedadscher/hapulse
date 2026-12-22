@@ -1,6 +1,7 @@
 import AVFoundation
 import SentinelKit
 import SwiftUI
+import VideoToolbox
 import WebRTC
 
 /// Where the pictures of a player appear: a layer that keeps its last picture until the next one is let through
@@ -16,6 +17,14 @@ import WebRTC
         output = ScreenOutput(layer.sampleBufferRenderer)
     }
 
+    /// The picture on the screen as an image (snapshot); nil before the first one.
+    public func image() -> UIImage? {
+        guard let pixels = output.last else { return nil }
+        var out: CGImage?
+        VTCreateCGImageFromCVPixelBuffer(pixels, options: nil, imageOut: &out)
+        return out.map { UIImage(cgImage: $0) }
+    }
+
     /// Another camera: the old picture goes.
     public func clear() { output.clear() }
 }
@@ -25,11 +34,17 @@ final class ScreenOutput: @unchecked Sendable {
     private let lock = NSLock()
     private let renderer: AVSampleBufferVideoRenderer
     private var format: CMVideoFormatDescription?
+    private var shown: CVPixelBuffer?
+
+    var last: CVPixelBuffer? { lock.withLock { shown } }
 
     init(_ renderer: AVSampleBufferVideoRenderer) { self.renderer = renderer }
 
     func clear() {
-        lock.withLock { renderer.flush(removingDisplayedImage: true, completionHandler: nil) }
+        lock.withLock {
+            shown = nil
+            renderer.flush(removingDisplayedImage: true, completionHandler: nil)
+        }
     }
 
     /// false = the picture could not be put on the layer
@@ -50,6 +65,7 @@ final class ScreenOutput: @unchecked Sendable {
                                      Unmanaged.passUnretained(kCFBooleanTrue).toOpaque())
             }
             renderer.enqueue(sample)
+            shown = pixels
             return true
         }
     }

@@ -5,6 +5,7 @@ import HAPulseUI
 @main
 struct HAPulseApp: App {
     private let options = LaunchOptions.current
+    @UIApplicationDelegateAdaptor(Orientation.Delegate.self) private var delegate
     @State private var model: AppModel
     /// One sign-in and one connection for the whole app; every window (iPad) shows the same session.
     @State private var app: AppController

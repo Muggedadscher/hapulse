@@ -64,6 +64,8 @@ struct NvrEventList: View {
     let camera: String
     let events: [SentinelEvent]
     let now: Double
+    /// nil = the plugin makes no clips
+    var onClip: ((SentinelEvent) -> Void)?
     let onPick: (SentinelEvent) -> Void
     @Environment(AppModel.self) private var model
 
@@ -99,7 +101,24 @@ struct NvrEventList: View {
 
     private func row(_ ev: SentinelEvent, _ l: Localizer) -> some View {
         let span = ev.span(now: now)
-        return Button { onPick(ev) } label: {
+        return HStack(spacing: 0) {
+            play(ev, span, l)
+            if let onClip {
+                Button { onClip(ev) } label: {
+                    Image(systemName: "arrow.down.to.line").font(.system(size: 17, weight: .medium)).foregroundStyle(.glas(.label2))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(NvrControlStyle())
+                .padding(.trailing, -10)
+                .accessibilityLabel(l.t("nvr.clip.event"))
+                .accessibilityIdentifier("hp.nvr.cam.eventClip")
+            }
+        }
+    }
+
+    private func play(_ ev: SentinelEvent, _ span: SentinelEventSpan?, _ l: Localizer) -> some View {
+        Button { onPick(ev) } label: {
             HStack(spacing: 12) {
                 NvrEventPicture(client: client, camera: camera, ts: ev.timestamp)
                     .frame(width: 80, height: 60)
@@ -130,6 +149,7 @@ struct NvrEventList: View {
         .buttonStyle(HPPressButtonStyle(scale: 0.98))
         .contextMenu {
             Button(l.t("nvr.player.play"), systemImage: "play") { onPick(ev) }
+            if let onClip { Button(l.t("nvr.clip.event"), systemImage: "arrow.down.to.line") { onClip(ev) } }
         } preview: {
             NvrEventPicture(client: client, camera: camera, ts: ev.timestamp, large: true).frame(width: 340, height: 255)
         }

@@ -145,4 +145,24 @@ struct SentinelTimelineModelTests {
         m.move(to: midnight - 7_200_000)
         #expect(m.days.to == before)
     }
+
+    @Test("an edge on the line holds the timeline there, the finger takes it along")
+    func held() {
+        let (m, p, c) = make()
+        var edge: Double? = 99_000_000, heard: [Double] = []
+        m.hold = { edge }
+        m.onMoved = { heard.append($0); edge = $0 }
+        m.reduceMotion = true
+        m.tick()
+        #expect(m.center == 99_000_000 && p.live)
+        m.begin()
+        m.move(to: 98_000_000)
+        m.end()
+        m.tick()
+        #expect(heard == [98_000_000] && m.center == 98_000_000)
+        edge = nil
+        p.goLive()
+        m.tick()
+        #expect(m.center == c.now)
+    }
 }

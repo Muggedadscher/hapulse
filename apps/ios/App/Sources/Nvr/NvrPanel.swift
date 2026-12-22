@@ -11,6 +11,7 @@ struct NvrPanel: View {
     let player: SentinelPlayer
     let book: SentinelDayBook
     let timeline: SentinelTimelineModel
+    let clip: SentinelClipMaker
     @Binding var off: Set<SentinelEventClass>
     let now: Double
     /// to a day, or to a moment in it
@@ -25,8 +26,9 @@ struct NvrPanel: View {
     private enum Tab: Hashable { case timeline, events }
 
     init(client: SentinelClient, camera: String, player: SentinelPlayer, book: SentinelDayBook, timeline: SentinelTimelineModel,
-         off: Binding<Set<SentinelEventClass>>, now: Double, go: @escaping (Double, Double?) -> Void) {
-        (self.client, self.camera, self.player, self.book, self.timeline, self.now, self.go) = (client, camera, player, book, timeline, now, go)
+         clip: SentinelClipMaker, off: Binding<Set<SentinelEventClass>>, now: Double, go: @escaping (Double, Double?) -> Void) {
+        (self.client, self.camera, self.player, self.book, self.timeline, self.clip) = (client, camera, player, book, timeline, clip)
+        (self.now, self.go) = (now, go)
         _off = off
     }
 
@@ -43,7 +45,7 @@ struct NvrPanel: View {
         let title = l.t("nvr.tab.events") + " (\(count))"
         VStack(spacing: 0) {
             if twoCards {
-                filter(l)
+                if clip.range != nil { bar.padding(.bottom, 12) } else { filter(l) }
                 HStack(spacing: 12) {
                     card { line.overlay(alignment: .bottom) { floating(l) } }
                     card {
@@ -55,6 +57,9 @@ struct NvrPanel: View {
                         }
                     }
                 }
+            } else if clip.range != nil {
+                bar.padding(.horizontal, 12).padding(.vertical, 8)
+                line.ignoresSafeArea(edges: .bottom)
             } else {
                 HPSegment([HPSegmentOption(Tab.timeline, title: l.t("nvr.tab.timeline")), HPSegmentOption(Tab.events, title: title)],
                           selection: $tab, label: l.t("nvr.title"))
@@ -67,11 +72,12 @@ struct NvrPanel: View {
                 .overlay(alignment: .bottom) { floating(l) }
             }
         }
+        .hpAnimation(HPMotion.snappy, value: clip.range != nil)
         .sensoryFeedback(.selection, trigger: timeline.passed)
         .sensoryFeedback(.impact(weight: .medium), trigger: timeline.arrived)
         // without its drawing nothing moves the timeline on; the day and its number still follow the picture
-        .task(id: tab) {
-            while tab == .events, !Task.isCancelled {
+        .task(id: tab == .events && clip.range == nil) {
+            while tab == .events, clip.range == nil, !Task.isCancelled {
                 timeline.tick()
                 try? await Task.sleep(for: .milliseconds(500))
             }
@@ -98,13 +104,30 @@ struct NvrPanel: View {
     }
 
     private var line: some View {
-        NvrTimeline(model: timeline, client: client, camera: camera, clips: book.merged.clips, runs: book.runs, motion: book.merged.motion) { player.play(at: $0.playTs) }
+        NvrTimeline(model: timeline, client: client, camera: camera, clips: book.merged.clips, runs: book.runs, motion: book.merged.motion,
+                    clip: clip.range, edge: clip.edge, onClip: book.has("export") ? cut : nil) { ev in
+            // while a clip is set, an event is its range
+            if clip.range != nil { cut(ev) } else { player.play(at: ev.playTs) }
+        }
+    }
+
+    // MARK: clip
+
+    /// An event as a clip: its range on the timeline, the video at its start.
+    private func cut(_ ev: SentinelEvent) { player.play(at: clip.start(with: ev, oldest: book.earliest)) }
+
+    private var bar: some View {
+        NvrClipBar(maker: clip, clips: book.merged.clips) { edge in
+            clip.toggle(edge)
+            // the last seconds are not recorded yet: only the timeline goes there
+            if let at = clip.line, at < Date.now.timeIntervalSince1970 * 1000 - 8000 { player.play(at: at) }
+        } onClose: { clip.close() }
     }
 
     private func list(_ events: [SentinelEvent]) -> some View {
         ScrollViewReader { reader in
             ScrollView {
-                NvrEventList(client: client, camera: camera, events: events, now: now) { player.play(at: $0.playTs) }
+                NvrEventList(client: client, camera: camera, events: events, now: now, onClip: book.has("export") ? cut : nil) { player.play(at: $0.playTs) }
                     .padding(.horizontal, 16)
                     // the last row stays reachable above the date
                     .padding(.bottom, 72)
