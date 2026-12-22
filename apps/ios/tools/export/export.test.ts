@@ -1280,6 +1280,51 @@ describe('iOS export', () => {
       homes.push({ entities, registry: regs, soc, power, ids, controls, steer, modeKey, drafts, sliders,
         mismatch: [core.batteryPlanMismatch(steer, 'manual'), core.batteryPlanMismatch(steer, modeKey)] });
     }
+    // the app's own paths, fixed: it never sets a control in this step, so ✓ writes steering only through a new mode
+    // (the shown control goes with it) or a plan beyond the setpoint's range; each home with a plan off, on, foreign,
+    // too strong, or none, in both modes
+    const AUTO = 'Self-Consumption (AI)', MANUAL = 'Custom / Manual';
+    const fixedPlan = (state: string, weekdays: string[], value: number) => ({
+      'switch.schedule_batterie': ent('switch.schedule_batterie', state, {
+        tags: ['hapulse-batterie'], weekdays, entities: [SP], timeslots: ['00:00 - 18:00', '18:00 - 22:00', '22:00 - 24:00'],
+        actions: [{ service: 'number.set_value', data: { value: 0 } }, { service: 'number.set_value', data: { value } },
+          { service: 'number.set_value', data: { value: 0 } }],
+        current_slot: 0, friendly_name: 'Batterie',
+      }),
+    });
+    const fixedHomes: [string, string, Record<string, unknown>][] = [
+      [AUTO, '0', fixedPlan('off', ['daily'], -500)],
+      [AUTO, '0', fixedPlan('on', ['daily'], -500)],
+      [AUTO, '0', fixedPlan('on', ['mon'], -500)],
+      [MANUAL, '0', fixedPlan('on', ['daily'], -1200)],
+      [MANUAL, '-500', fixedPlan('on', ['daily'], -500)],
+      [AUTO, '0', {}],
+      [MANUAL, '200', {}],
+      [MANUAL, 'unavailable', {}],
+    ];
+    for (const [modeNow, setpointNow, plan] of fixedHomes) {
+      const regs = [['sensor.b_soc', 'x_soc'], ['sensor.b_power', 'x_power'], ['number.b_max', 'x_max_soc'], ['number.b_min', 'x_min_soc'],
+        ['select.b_mode', 'x_work_mode'], [SP, 'x_signed_power_setpoint']].map(([entity_id, unique_id]) => ({ entity_id, device_id: 'dev', platform: 'aecc_battery', unique_id }));
+      const entities: Record<string, unknown> = {
+        'number.b_max': ent('number.b_max', '98', { min: 50, max: 100, step: 5 }),
+        'number.b_min': ent('number.b_min', '10', { min: 5, max: 50, step: 5 }),
+        'select.b_mode': ent('select.b_mode', modeNow, { options: [AUTO, MANUAL] }),
+        [SP]: ent(SP, setpointNow, { min: -800, max: 800, step: 1 }),
+        ...plan,
+      };
+      const ids = core.findBatteryDetails({ areas: [], devices: [], entities: regs } as never, ['sensor.b_soc'], ['sensor.b_power']);
+      const controls = core.batteryControls(ids, entities as never);
+      const steer = core.batterySteer(ids?.setpoint ?? null, entities as never);
+      const drafts = [{}, { mode: MANUAL }, { mode: AUTO }, { reserve: 20 }, { chargeLimit: 90, mode: MANUAL }, { mode: modeNow, reserve: 10 }]
+        .map((d) => ({ mode: null, chargeLimit: null, reserve: null, control: null, ...d }) as Draft)
+        .map((draft) => {
+          const saved = core.batterySaved(controls, steer, draft);
+          return { draft, writes: core.batteryWrites(controls, draft), calls: core.batterySaveCalls(controls, steer, draft), saved,
+            recheck: core.batteryRecheck(controls, steer, saved), window: win(controls, steer, draft, false), windowBusy: win(controls, steer, draft, true).blocked };
+        });
+      homes.push({ entities, registry: regs, soc: ['sensor.b_soc'], power: ['sensor.b_power'], ids, controls, steer, modeKey: core.batteryModeKey(controls),
+        drafts, sliders: [], mismatch: [core.batteryPlanMismatch(steer, 'manual'), core.batteryPlanMismatch(steer, core.batteryModeKey(controls))] });
+    }
     // plans on their own: timeslots, what runs at a minute, problems, the range
     const plans: unknown[] = [];
     for (let k = 0; k < 200; k++) {

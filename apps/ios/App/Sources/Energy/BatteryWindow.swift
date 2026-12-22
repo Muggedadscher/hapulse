@@ -27,6 +27,8 @@ struct BatteryWindow: View {
     @State private var failed: Failed?
     @State private var asking = false
     @State private var quickBusy = false
+    /// false once the window is gone: a save that ends later must not close a window opened anew
+    @State private var shown = true
 
     enum Span: Hashable { case day, week }
     /// A failed ✓: nothing saved, or the first calls went through and a later one failed.
@@ -60,7 +62,8 @@ struct BatteryWindow: View {
                 VStack(spacing: 0) {
                     HPDetailHeader(icon: "lucide.battery", title: l.t("energy.battery.title"), subtitle: nil, tone: .green,
                                    closeLabel: l.t("common.close"), onClose: close) {
-                        if state.window.canSet { saveButton(state.window, l) }
+                        // without the battery's charge the window shows nothing to set (in the web it is gone)
+                        if state.window.canSet, detail != nil { saveButton(state.window, l) }
                     }
                     if let detail {
                         VStack(alignment: .leading, spacing: 0) {
@@ -101,6 +104,7 @@ struct BatteryWindow: View {
         } message: {
             Text(l.t("energy.battery.modeConfirmText", ["mode": .text(state.window.newMode.map { BatteryModeRows.name($0, l) } ?? "")]))
         }
+        .onDisappear { shown = false }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.battery.window")
     }
@@ -145,6 +149,8 @@ struct BatteryWindow: View {
 
     private func run() {
         let state = now
+        // the question may have stood open while Home Assistant changed
+        guard !busy, !state.window.blocked else { return }
         let calls = state.window.calls
         guard !calls.isEmpty else { onClose(); return }
         busy = true
@@ -158,7 +164,7 @@ struct BatteryWindow: View {
                     session.recheckBattery(state.ids, BatteryControl.saved(state.controls, state.steer, state.window.saveDraft))
                 }
                 session.feel(.success)
-                onClose()
+                if shown { onClose() }
             } catch let e as HomeSession.BatterySaveError {
                 failed = e.kept > 0 ? .part : Failed.none
             } catch {

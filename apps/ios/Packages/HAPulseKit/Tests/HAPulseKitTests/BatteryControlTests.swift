@@ -82,7 +82,7 @@ import Testing
 
     @Test func homesAsTheWeb() throws {
         let homes = try #require(g["homes"]?.array)
-        #expect(homes.count == 160)
+        #expect(homes.count == 168)
         for (i, h) in homes.enumerated() {
             let entities = (h["entities"]?.object ?? [:]).mapValues(SecurityTests.entity)
             let registries = Registries(areas: .array([]), devices: .array([]), entities: h["registry"] ?? .array([]))

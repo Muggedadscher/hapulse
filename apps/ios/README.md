@@ -117,7 +117,10 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     `Fixtures/battery-control.json` (160 Häuser, je 4 Entwürfe, Pläne, Leistungsstufen). `HomeSession.runBattery`
     (`HomeAssistant/BatterySave.swift`, Port von `ha/battery.ts`) sendet nacheinander, nimmt bei einem Fehler das
     Ausschalten des Plans zurück und sagt, wie viel hält; `recheckBattery` schaut 2 s später noch einmal. Ein Aufruf wartet
-    bis 2 Minuten (die Integration wiederholt, das Web wartet ohne Grenze). `DemoHA.refuse` lässt Aufrufe scheitern (Tests).
+    wie im Web, solange die Verbindung lebt (der Ping merkt eine tote, 10 Minuten sind nur die letzte Grenze); geht die App
+    während eines Speicherns in den Hintergrund, hält `AppController.pause` die Verbindung bis 25 statt 10 s.
+    `DemoHA.refuse` lässt Aufrufe scheitern (Tests). Die Prüffälle enthalten feste Häuser für die Wege der App (Plan aus,
+    an, fremd, zu stark, keiner; ✓ ohne Steuerungs-Entwurf).
     Im Fenster: Modus mit Rückfrage, „Laden bis“ und Reserve als Schieber, ✓ im Kopf; die Steuerung (Dauerhaft/Zeitplan)
     wird mit „Manuell“ nur gezeigt, Ändern kommt als Nächstes.
   - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite). Regeln in
