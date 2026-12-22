@@ -754,6 +754,7 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "security-unlock-ask-de-light")
             confirm.tap()
             XCTAssertTrue(withMatchingFace { any["hp.securityPage.figure.locks"].firstMatch.label.contains("1 entriegelt") }, "the tafel does not say unlocked")
+            settle()
             let lockAll = any["hp.securityPage.locks.lockAll"].firstMatch
             XCTAssertTrue(waitFor { lockAll.isEnabled }, "lock all is not enabled")
             lockAll.tap()
@@ -766,6 +767,8 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(open.waitForExistence(timeout: 5), "opening all does not ask")
             open.tap()
             XCTAssertTrue(withMatchingFace { any["hp.securityPage.figure.garage"].firstMatch.label.contains("1 Tor offen") }, "the garage did not open")
+            // the Face ID mark fades over the middle of the screen (on iPad over the alarm's buttons) and takes a tap
+            settle()
             // the alarm: the demo's panel wants a number code → the pad, "1234", confirm → armed away
             let away = any["hp.securityPage.alarm.arm_away"].firstMatch
             for _ in 0..<6 where !away.isHittable { app.swipeUp() }
