@@ -88,20 +88,23 @@ public final class SentinelSetupForm {
         if mine == round { probe = out }
     }
 
-    public enum Saved: Sendable { case saved, notSaved, refused }
+    /// `refused` = the account brought no token (`probe` says why); `dropped` = the fields changed meanwhile, or
+    /// something is under way.
+    public enum Saved: Sendable { case saved, notSaved, refused, dropped }
 
-    /// `store` gets the address without a token and the token. `.refused` = the account brought none (`probe` says why).
+    /// `store` gets the address without a token and the token.
     public func save(_ store: @MainActor (_ address: String, _ token: String) async -> Bool) async -> Saved {
-        guard complete, !busy, let s = parsed else { return .refused }
+        guard complete, !busy, let s = parsed else { return .dropped }
         let mine = round
         saving = true
         defer { saving = false }
         let t: String
         do { t = try await resolve(s) } catch {
-            if mine == round { probe = .failed(status: status(error), step: .login) }
+            guard mine == round else { return .dropped }
+            probe = .failed(status: status(error), step: .login)
             return .refused
         }
-        guard mine == round else { return .refused }
+        guard mine == round else { return .dropped }
         if mode == .login { fetched = t }
         guard await store(s.prefix.isEmpty ? s.origin : SentinelURL.publicBase(origin: s.origin, prefix: s.prefix), t) else { return .notSaved }
         password = ""

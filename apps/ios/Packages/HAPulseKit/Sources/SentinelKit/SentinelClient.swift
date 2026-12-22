@@ -105,7 +105,18 @@ public struct URLSessionSentinelHTTP: SentinelHTTP {
         c.requestCachePolicy = .reloadIgnoringLocalCacheData
         c.httpCookieStorage = nil
         c.httpShouldSetCookies = false
-        return URLSession(configuration: c)
+        return URLSession(configuration: c, delegate: SameServerForBodies(), delegateQueue: nil)
+    }
+
+    /// A request with a body (the Scrypted password) is not sent on to another server by a redirect.
+    private final class SameServerForBodies: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+            func origin(_ u: URL?) -> String? { u.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: true) }.flatMap(SentinelURL.origin) }
+            let from = task.originalRequest
+            let mayGo = (from?.httpMethod ?? "GET") == "GET" || origin(from?.url) == origin(request.url)
+            completionHandler(mayGo ? request : nil)
+        }
     }
 
     public func send(_ request: URLRequest) async throws -> (status: Int, contentType: String?, body: Data) {

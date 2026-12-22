@@ -161,9 +161,10 @@ struct SentinelSetupTests {
         var o = HAClient.Options()
         o.retryDelays = [.milliseconds(10)]
         o.pingInterval = .seconds(3600)
-        let app = AppController(auth: HAAuth(http: FakeTokenServer(), store: MemoryTokenStore()), secrets: store, transport: FakeHA(), clientOptions: o)
+        let tokens = MemoryTokenStore()
+        try await tokens.save(HATokens(hassURL: URL(string: "https://ha.example:8123")!, clientID: "", accessToken: "good", refreshToken: nil, expires: .distantFuture))
+        let app = AppController(auth: HAAuth(http: FakeTokenServer(), store: tokens), secrets: store, transport: FakeHA(), clientOptions: o)
         await app.launch()
-        await app.signInWithToken(address: "https://ha.example:8123", token: "good")
         try await eventuallyMain("signed in") { app.session != nil }
         #expect(app.session?.deviceSecrets.sentinelToken == "tok")
         await app.signOut()
