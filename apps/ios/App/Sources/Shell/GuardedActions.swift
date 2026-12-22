@@ -147,20 +147,19 @@ private struct LockRequests: ViewModifier {
                 return
             }
             // every lock at once like the web (`Promise.allSettled`); a refusal shows its notice (`HomeSession.call`)
-            let failed = await withTaskGroup(of: (HAEntity, Error?).self) { group in
-                for e in locks {
-                    let data: [String: JSONValue]? = Locks.needsCode(e) ? ["code": .string(code)] : nil
-                    group.addTask { @MainActor in
-                        do {
-                            try await session.call("lock", r.service.rawValue, data: data, target: ["entity_id": .string(e.entityId)])
-                            return (e, nil)
-                        } catch { return (e, error) }
-                    }
-                }
-                var out: [(HAEntity, Error)] = []
-                for await (e, error) in group { if let error { out.append((e, error)) } }
-                return out
+            // one task per lock, all started before the first is awaited (a task group here trips the region-based
+            // isolation checker of Xcode 27.2: "pattern … does not understand", 22.12.2026)
+            let calls = locks.map { e in
+                let data: [String: JSONValue]? = Locks.needsCode(e) ? ["code": .string(code)] : nil
+                return (e, Task { @MainActor () -> Error? in
+                    do {
+                        try await session.call("lock", r.service.rawValue, data: data, target: ["entity_id": .string(e.entityId)])
+                        return nil
+                    } catch { return error }
+                })
             }
+            var failed: [(HAEntity, Error)] = []
+            for (e, call) in calls { if let error = await call.value { failed.append((e, error)) } }
             if failed.isEmpty {
                 session.feel(.success)
                 r.onDone?()
@@ -238,19 +237,17 @@ private struct DoorRequests: ViewModifier {
                     return
                 }
             }
-            let failed = await withTaskGroup(of: (HAEntity, Error?).self) { group in
-                for door in doors {
-                    group.addTask { @MainActor in
-                        do {
-                            try await session.call("cover", r.action.rawValue, target: ["entity_id": .string(door.entityId)])
-                            return (door, nil)
-                        } catch { return (door, error) }
-                    }
-                }
-                var out: [(HAEntity, Error)] = []
-                for await (door, error) in group { if let error { out.append((door, error)) } }
-                return out
+            // one task per door, all started first (see the locks above for why not a task group)
+            let calls = doors.map { door in
+                (door, Task { @MainActor () -> Error? in
+                    do {
+                        try await session.call("cover", r.action.rawValue, target: ["entity_id": .string(door.entityId)])
+                        return nil
+                    } catch { return error }
+                })
             }
+            var failed: [(HAEntity, Error)] = []
+            for (door, call) in calls { if let error = await call.value { failed.append((door, error)) } }
             if failed.isEmpty {
                 session.feel(.success)
                 return
