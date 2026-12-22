@@ -50,6 +50,28 @@ public actor DemoHA: HATransport {
             }
             notifications[id] = .object(o)
         }
+        states = Self.shiftScenes(states, by: shift, start: started)
+    }
+
+    /// The scenes' last runs keep their distance to the clock too ("Vor 1h"). Only the last one still holds: the
+    /// members of the others count as changed since, when the demo starts.
+    private static func shiftScenes(_ home: [String: JSONValue], by shift: TimeInterval, start: Date) -> [String: JSONValue] {
+        var states = home
+        let runs = states.filter { $0.key.hasPrefix("scene.") }.compactMapValues { $0["state"]?.string.flatMap(ISO8601.parse) }
+        func members(_ id: String) -> [String] { home[id]?["attributes"]?["entity_id"]?.array?.compactMap(\.string) ?? [] }
+        let last = runs.max { ($0.value, $0.key) < ($1.value, $1.key) }.map { Set(members($0.key)) } ?? []
+        let start = JSONValue.string(ISO8601.string(start))
+        for (id, at) in runs {
+            for m in members(id) where !last.contains(m) {
+                guard var e = states[m]?.object else { continue }
+                e["last_updated"] = start
+                states[m] = .object(e)
+            }
+            guard var e = states[id]?.object else { continue }
+            e["state"] = .string(ISO8601.string(at.addingTimeInterval(shift)))
+            states[id] = .object(e)
+        }
+        return states
     }
 
     /// Refuses the next `times` calls of `domain.service` as Home Assistant refuses a call it cannot carry out (tests).
@@ -391,6 +413,8 @@ public actor DemoHA: HATransport {
             case ("humidifier", "set_humidity"): if let h = data["humidity"] { attrs["humidity"] = h }
             case ("humidifier", "set_mode"): if let mode = data["mode"] { attrs["mode"] = mode }
             case ("automation", "trigger"): attrs["last_triggered"] = .string(ISO8601.string(Date()))
+            // a scene's state is the time it last ran
+            case ("scene", "turn_on"): state = ISO8601.string(Date())
             case (_, "turn_on"): state = "on"
             case (_, "turn_off"): state = "off"
             case (_, "toggle"): state = old == "on" ? "off" : "on"

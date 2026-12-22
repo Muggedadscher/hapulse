@@ -79,7 +79,10 @@ final class WindowNav {
     func openRoom(_ id: String) {
         switch selection {
         case NavPage.overview.rawValue: overviewPath = [.room(id)]
-        case moreTabID: morePath = [.page(.rooms), .room(id)]
+        case moreTabID:
+            // on the page that is open there (the scenes' heading), so back leads to it; from the list itself on "Rooms"
+            let pages = morePath.filter { if case .page = $0 { true } else { false } }
+            morePath = (pages.isEmpty ? [.page(.rooms)] : pages) + [.room(id)]
         default:
             selection = NavPage.rooms.rawValue
             roomsPath = [.room(id)]

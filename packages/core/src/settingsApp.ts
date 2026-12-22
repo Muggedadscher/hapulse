@@ -33,7 +33,6 @@ const later = (why: string): AppUse => ({ state: 'later', why });
 const web = (why: string): AppUse => ({ state: 'web', why });
 
 const AUTOMATIONS = later('Seite „Automationen“');
-const SCENES = later('Seite „Szenen“');
 const MUSIC = later('Seite „Musik“');
 const SYSTEM = later('Seite „System“');
 
@@ -61,10 +60,10 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   hiddenAutomationSections: AUTOMATIONS,
   automationSectionSpans: AUTOMATIONS,
   automationSectionHeights: AUTOMATIONS,
-  sceneSectionOrder: SCENES,
-  hiddenSceneSections: SCENES,
-  sceneSectionSpans: SCENES,
-  sceneSectionHeights: SCENES,
+  sceneSectionOrder: 'read',
+  hiddenSceneSections: 'read',
+  sceneSectionSpans: 'read',
+  sceneSectionHeights: web('in der App ist jede Karte so hoch wie ihr Inhalt'),
   musicSectionOrder: MUSIC,
   hiddenMusicSections: MUSIC,
   musicSectionSpans: MUSIC,
@@ -83,7 +82,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   energySectionHeights: partial('bleibt beim Bearbeiten erhalten, begrenzt in der App aber keine Karte'),
   mobileHiddenSections: 'read',
   mobileHiddenAutomationSections: AUTOMATIONS,
-  mobileHiddenSceneSections: SCENES,
+  mobileHiddenSceneSections: 'read',
   mobileHiddenMusicSections: MUSIC,
   mobileHiddenSecuritySections: 'read',
   mobileHiddenSystemSections: SYSTEM,

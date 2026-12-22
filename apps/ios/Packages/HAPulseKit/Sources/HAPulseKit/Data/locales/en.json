@@ -1649,6 +1649,8 @@
   "scenes.activity.title": "Recent Activity",
   "scenes.activity.usedToday.one": "{count} used today",
   "scenes.activity.usedToday.other": "{count} used today",
+  "scenes.empty.description": "You create scenes in Home Assistant. They then appear here by room.",
+  "scenes.empty.title": "No scenes yet",
   "scenes.hero.lastUsed": "Last used",
   "scenes.hero.lastUsedAria": "Last used: {name}",
   "scenes.hero.roomLabel.one": "room",

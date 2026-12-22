@@ -49,7 +49,8 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
 | Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
 | Geräte | fehlt | eigene Seite folgt | – | – |
-| Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
+| Szenen: Tafel, Räume, letzte Aktivität, Auslösen | gleich | die Überschrift öffnet den Raum, ein Tipp auf die Aktivität die Details, „Aktiv“ und Zahl der Geräte stehen auch auf dieser Seite, der Raumname fällt aus dem Szenennamen weg, eine nicht erreichbare Szene lässt sich nicht auslösen, nach einer Woche steht das Datum; auf dem iPad geht die Tafel ohne eigene Einstellung über die ganze Breite | F99 | F99 |
+| Szenen bearbeiten | fehlt | Reihenfolge, Größe und Ausblenden aus dem Web gelten schon, ändern folgt als eigener Schritt | – | – |
 | Automationen | fehlt | eigene Seite folgt | – | – |
 | Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
 | System | fehlt | eigene Seite folgt | – | – |

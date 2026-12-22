@@ -55,11 +55,58 @@ import Testing
         #expect(ScenesPage.areaId(section: "hero") == nil)
     }
 
-    @Test func spansAsTheWeb() {
-        #expect(ScenesPage.span("hero", stored: nil) == 2)
-        #expect(ScenesPage.span("room_a", stored: nil) == 1)
-        #expect(ScenesPage.span("room_a", stored: .object(["room_a": .number(9)])) == 4)
-        #expect(ScenesPage.span("activity", stored: .object(["activity": .number(0)])) == 1)
+    @Test func spans() {
+        func span(_ id: String, _ stored: JSONValue? = nil, columns: Int = 3) -> Int { ScenesPage.span(id, stored: stored, columns: columns) }
+        #expect(span("hero") == 4)
+        #expect(span("room_a") == 1)
+        #expect([1, 2, 3, 4].map { span("activity", columns: $0) } == [1, 2, 1, 1])
+        #expect(span("hero", .object(["hero": .number(2)])) == 2)
+        #expect(span("room_a", .object(["room_a": .number(9)])) == 4)
+        #expect(span("activity", .object(["activity": .number(0)])) == 1)
+    }
+
+    @Test func namesNextToTheRoom() {
+        var scene = Self.scene("schlafen_zimmer_jannick", "unknown")
+        scene.attributes["friendly_name"] = .string("Schlafen Zimmer Jannick")
+        #expect(ScenesPage.name(scene, own: nil, room: "Zimmer Jannick") == "Schlafen")
+        #expect(ScenesPage.name(scene, own: "Gute Nacht Zimmer Jannick", room: "Zimmer Jannick") == "Gute Nacht Zimmer Jannick")
+        #expect(ScenesPage.name(scene, own: nil, room: nil) == "Schlafen Zimmer Jannick")
+        // a scene that is called like its room keeps its name
+        #expect(ScenesPage.name(scene, own: nil, room: "Schlafen Zimmer Jannick") == "Schlafen Zimmer Jannick")
+        scene.attributes["friendly_name"] = nil
+        #expect(ScenesPage.name(scene, own: nil, room: "Zimmer Jannick") == "schlafen")
+    }
+
+    @Test func timesInWords() throws {
+        let de = Localizer(locale: .de)
+        let berlin = try #require(TimeZone(identifier: "Europe/Berlin"))
+        let now = try #require(JSDate.parse("2026-12-22T20:00:00Z"))
+        func text(_ ago: Double) -> String { ScenesPage.timeText(de, now.addingTimeInterval(-ago), now: now, timeZone: berlin) }
+        #expect(text(-5) == "Gerade eben") // Home Assistant's clock is ahead
+        #expect(text(59) == "Gerade eben")
+        #expect(text(3599).lowercased() == "vor 59min")
+        #expect(text(3600).lowercased() == "vor 1h")
+        #expect(text(86_400) == "Gestern")
+        #expect(text(6.9 * 86_400).lowercased() == "vor 6t")
+        #expect(text(7 * 86_400) == "15. Dezember 2026")
+        #expect(ScenesPage.timeText(de, try #require(JSDate.parse("2025-07-08T22:30:00Z")), now: now, timeZone: berlin) == "9. Juli 2025")
+    }
+
+    /// In the demo home a scene that runs notes the time, as Home Assistant does, and counts as active.
+    @MainActor @Test func demoSceneNotesWhenItRan() async throws {
+        let demo = DemoHA(home: try DemoHome.load())
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: demo, token: { DemoHA.token }, options: o))
+        await s.start()
+        try await eventuallyMain("loaded") { s.entities["scene.living_room_relax"] != nil }
+        #expect(ScenesPage.activatedAt(s.entities["scene.living_room_relax"]!) == nil)
+        try await s.call("scene", "turn_on", target: ["entity_id": .string("scene.living_room_relax")])
+        try await eventuallyMain("ran") { ScenesPage.activatedAt(s.entities["scene.living_room_relax"]!) != nil }
+        let all = s.entities.entities, scenes = all.values.filter { $0.domain == "scene" }.sorted { $0.entityId < $1.entityId }
+        #expect(ScenesPage.usage(scenes, now: .now).last?.entityId == "scene.living_room_relax")
+        #expect(ActiveScenes.ids(scenes, states: { all[$0] }, now: .now) == ["scene.kitchen_cooking", "scene.living_room_relax"])
+        await s.close()
     }
 
     /// The scene's own room first, else its device's, else none; the same registry shape as Home Assistant sends.

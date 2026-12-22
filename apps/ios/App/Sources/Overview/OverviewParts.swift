@@ -349,7 +349,13 @@ struct ScenesCard: View {
     }
 }
 
-/// One scene tile: runs the scene; the subtitle says "Active" or how many devices it sets (`members`).
+extension HPSceneTone {
+    /// The colour of a scene by its name, the plain sparkles by its position in the list.
+    init(name: String, index: Int) { self = HPSceneTone(rawValue: SceneLook.tone(name, index: index)) ?? .yellow }
+}
+
+/// One scene tile: runs the scene; the subtitle says "Active", how many devices it sets (`members`) or that Home
+/// Assistant cannot reach it.
 struct SceneTileCell: View {
     let scene: HAEntity
     let index: Int
@@ -366,11 +372,12 @@ struct SceneTileCell: View {
         let shown = name ?? SceneLook.name(scene)
         let zoomID = "scene.\(scene.entityId)"
         let members = ActiveScenes.members(scene).count
-        let subtitle: String? = !showsSubtitle ? nil
-            : isActive ? l.t("home.scenes.active")
+        let available = scene.state != "unavailable"
+        let subtitle: String? = !available ? l.t("entityState.unavailable") : !showsSubtitle ? nil
             : members > 0 ? l.t("home.scenes.members", ["count": .number(Double(members))]) : nil
         HPSceneTile(icon: "lucide.\(SceneLook.icon(shown))", name: shown, subtitle: subtitle,
-                    tone: HPSceneTone(rawValue: SceneLook.tone(shown, index: index)) ?? .yellow, isActive: isActive,
+                    activeText: showsSubtitle ? l.t("home.scenes.active") : nil, tone: HPSceneTone(name: shown, index: index),
+                    isActive: isActive && available, isAvailable: available,
                     // the room page words it as the web's room page does
                     label: l.t(showsSubtitle ? "home.scenes.activateAria" : "room.scene.activate", ["name": .text(shown)])) {
             session.run(scene.entityId, "scene", "turn_on", feel: .success)

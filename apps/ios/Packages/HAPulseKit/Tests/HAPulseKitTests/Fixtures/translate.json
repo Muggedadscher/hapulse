@@ -71,18 +71,18 @@
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "security.alarmCard.armHome",
+    "out": "Arm Home"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Leaf"
   },
   {
     "locale": "en",
-    "key": "system.section.show.systemHero",
-    "out": "Show System Overview"
+    "key": "system.section.show.activity",
+    "out": "Show Activity"
   },
   {
     "locale": "en",
@@ -1370,18 +1370,18 @@
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "security.alarmCard.armHome",
+    "out": "Anwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Blatt"
   },
   {
     "locale": "de",
-    "key": "system.section.show.systemHero",
-    "out": "Systemübersicht einblenden"
+    "key": "system.section.show.activity",
+    "out": "Aktivität einblenden"
   },
   {
     "locale": "de",
@@ -2669,18 +2669,18 @@
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "security.alarmCard.armHome",
+    "out": "Armar en casa"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Hoja"
   },
   {
     "locale": "es",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Resumen del sistema"
+    "key": "system.section.show.activity",
+    "out": "Mostrar Actividad"
   },
   {
     "locale": "es",
@@ -3968,18 +3968,18 @@
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "security.alarmCard.armHome",
+    "out": "Armer à domicile"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Feuille"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.systemHero",
-    "out": "Afficher Aperçu système"
+    "key": "system.section.show.activity",
+    "out": "Afficher Activité"
   },
   {
     "locale": "fr",
@@ -5267,18 +5267,18 @@
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Codice"
+    "key": "security.alarmCard.armHome",
+    "out": "Attiva in casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Foglia"
   },
   {
     "locale": "it",
-    "key": "system.section.show.systemHero",
-    "out": "Mostra Panoramica sistema"
+    "key": "system.section.show.activity",
+    "out": "Mostra Attività"
   },
   {
     "locale": "it",
@@ -6566,18 +6566,18 @@
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "security.alarmCard.armHome",
+    "out": "Armar em casa"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Folha"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Visão geral do sistema"
+    "key": "system.section.show.activity",
+    "out": "Mostrar Atividade"
   },
   {
     "locale": "pt",
@@ -7865,18 +7865,18 @@
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Kod"
+    "key": "security.alarmCard.armHome",
+    "out": "Larma Hemma"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Löv"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.systemHero",
-    "out": "Visa Systemöversikt"
+    "key": "system.section.show.activity",
+    "out": "Visa Aktivitet"
   },
   {
     "locale": "sv",

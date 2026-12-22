@@ -788,6 +788,66 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The scenes page in the demo home: the tafel, the rooms with their scenes, a tap (the ring, then "Aktiv", the tafel
+    /// follows and counts up), the menu, a room's heading and back, the activity's detail. On iPhone and iPad.
+    @MainActor
+    func testScenesPage() throws {
+        let app = XCUIApplication()
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            let last = any["hp.scenesPage.last"].firstMatch
+            XCTAssertTrue(last.waitForExistence(timeout: 20), "no tafel")
+            XCTAssertTrue(waitFor { last.label.contains("Kochen") && last.label.contains("Küche") }, "the tafel does not name the last scene: \(last.label)")
+            XCTAssertTrue(last.label.contains("Aktiv"), "the last scene is not active: \(last.label)")
+            settle()
+            try save(app, "scenes-de-\(scheme)")
+            // "Entspannen" never ran: one more used today, the tafel names it
+            let today = any["hp.scenesPage.figure.today"].firstMatch
+            let before = Int(today.label.filter(\.isNumber)) ?? -1
+            let relax = app.buttons["hp.scenesPage.tile.scene.living_room_relax"].firstMatch
+            for _ in 0..<6 where !relax.isHittable { app.swipeUp() }
+            XCTAssertEqual(relax.value as? String, "2 Geräte")
+            relax.tap()
+            try save(app, "scenes-ring-de-\(scheme)")
+            XCTAssertTrue(waitFor { relax.value as? String == "Aktiv" }, "the scene does not say active")
+            settle()
+            try save(app, "scenes-active-de-\(scheme)")
+            let activity = any["hp.scenesPage.activity.scene.living_room_relax"].firstMatch
+            for _ in 0..<6 where !activity.isHittable { app.swipeUp() }
+            XCTAssertTrue(activity.label.contains("Gerade eben"), "the scene did not move into the list: \(activity.label)")
+            settle()
+            try save(app, "scenes-activity-de-\(scheme)")
+            for _ in 0..<6 where !last.isHittable { app.swipeDown() }
+            XCTAssertTrue(waitFor { last.label.contains("Entspannen") && last.label.contains("Wohnzimmer") }, "the tafel does not follow: \(last.label)")
+            XCTAssertEqual(Int(today.label.filter(\.isNumber)) ?? -1, before + 1, "used today does not count up")
+            if scheme == "dark" { app.terminate(); break }
+            settle()
+            let focus = app.buttons["hp.scenesPage.tile.scene.office_focus"].firstMatch
+            focus.press(forDuration: 1)
+            XCTAssertTrue(app.buttons["Aktivieren"].waitForExistence(timeout: 5), "no menu on a scene")
+            settle()
+            try save(app, "scenes-menu-de-light")
+            app.buttons["Details"].firstMatch.tap()
+            XCTAssertTrue(any["hp.scene.sheet"].firstMatch.waitForExistence(timeout: 5), "the menu does not open the detail")
+            app.terminate()
+        }
+        // a room's heading opens the room; on the phone back leads to the scenes again
+        app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let office = app.buttons["hp.scenesPage.room.office"].firstMatch
+        XCTAssertTrue(office.waitForExistence(timeout: 20), "no heading for the office")
+        office.tap()
+        XCTAssertTrue(any["hp.scene.room"].firstMatch.waitForExistence(timeout: 5), "the heading does not open the room")
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(any["hp.scenesPage.last"].firstMatch.waitForExistence(timeout: 5), "back does not lead to the scenes")
+        }
+        app.terminate()
+    }
+
     /// Editing the energy page by dragging (iOS 27 `reorderable`, the app's addition to the web's arrows): the battery
     /// held and dragged onto the tafel lands before it and stays after "Fertig". On iPhone and iPad.
     @MainActor

@@ -82,9 +82,40 @@ public enum ScenesPage {
         return ordered.filter { !gone.contains($0) }
     }
 
-    /// A section's columns (`sceneSectionSpans`, else the web's default), 1 to 4.
-    public static func span(_ id: String, stored: JSONValue?) -> Int {
+    /// A section's columns (`sceneSectionSpans`), 1 to 4. Without an own width the head takes the whole row (the web: two
+    /// columns) and the activity one of three columns or both of two.
+    public static func span(_ id: String, stored: JSONValue?, columns: Int) -> Int {
         if let own = stored?[id]?.number, own.isFinite { return min(HomeGrid.maxColumns, max(1, Int(own))) }
-        return id == hero || id == activity ? 2 : 1
+        return switch id {
+        case hero: HomeGrid.maxColumns
+        case activity: columns == 2 ? 2 : 1
+        default: 1
+        }
+    }
+
+    // MARK: texts
+
+    /// The name a scene goes by next to its room: the user's own one as it is, else Home Assistant's without the
+    /// room's name, as on the room's page.
+    public static func name(_ scene: HAEntity, own: String?, room: String?) -> String {
+        if let own { return own }
+        let name = SceneLook.name(scene)
+        guard let room else { return name }
+        let short = RoomSections.stripRoomName(name, room)
+        return short.isEmpty ? name : short
+    }
+
+    /// When a scene was used last ("Vor 1h"), after a week the date ("9. Juli 2025") instead of the web's many days.
+    public static func timeText(_ l: Localizer, _ at: Date, now: Date, timeZone: TimeZone = .current) -> String {
+        let s = now.timeIntervalSince(at)
+        func t(_ key: String, _ unit: Double) -> String { l.t("scenes.time.\(key)", ["count": .number((s / unit).rounded(.down))]) }
+        if s < 60 { return l.t("scenes.time.justNow") }
+        if s < 3600 { return t("minutesAgo", 60) }
+        if s < 86_400 { return t("hoursAgo", 3600) }
+        if s < 2 * 86_400 { return l.t("scenes.time.yesterday") }
+        if s < 7 * 86_400 { return t("daysAgo", 86_400) }
+        var style = Date.FormatStyle.dateTime.day().month(.wide).year().locale(Locale(identifier: l.locale.rawValue))
+        style.timeZone = timeZone
+        return at.formatted(style)
     }
 }

@@ -908,6 +908,8 @@
   "scenes.hero.roomLabel.other": "pièces",
   "scenes.room.countAria.one": "{count} scène",
   "scenes.room.countAria.other": "{count} scènes",
+  "scenes.empty.title": "Pas encore de scènes",
+  "scenes.empty.description": "Les scènes se créent dans Home Assistant. Elles apparaissent ensuite ici par pièce.",
   "scenes.room.activateAria": "Activer la scène : {name}",
   "settings.entities.renameAria": "Renommer {name}",
   "settings.entities.confirmRename": "Valider le renommage",
