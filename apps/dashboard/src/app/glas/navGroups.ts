@@ -17,6 +17,7 @@ const GROUP_OF: Readonly<Record<string, NavGroupId>> = {
   nvr: 'areas',
   pool: 'areas',
   security: 'areas',
+  door: 'areas', // [fork] Türcontroller
   energy: 'areas',
   music: 'areas',
   devices: 'areas',

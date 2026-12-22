@@ -28,6 +28,8 @@ export interface LockRequestOptions {
   question?: string;
   confirm?: string;
   onDone?: () => void;
+  /** [fork] Runs instead of the lock action once confirmed (the door controller's own "tuer_oeffnen", door/doorActions.ts). */
+  perform?: () => Promise<unknown>;
 }
 
 interface Request {
@@ -53,11 +55,13 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
   const confirm = useCallback(async () => {
     if (busy || (withCode && !code)) return;
     setBusy(true);
-    const results = await Promise.allSettled(
-      entities.map((e) =>
-        callService('lock', service, lockNeedsCode(e) ? { code } : {}, { entity_id: e.entity_id }),
-      ),
-    );
+    const results = opts?.perform
+      ? await Promise.allSettled([opts.perform()])
+      : await Promise.allSettled(
+        entities.map((e) =>
+          callService('lock', service, lockNeedsCode(e) ? { code } : {}, { entity_id: e.entity_id }),
+        ),
+      );
     setBusy(false);
     if (results.every((r) => r.status === 'fulfilled')) {
       onClose();

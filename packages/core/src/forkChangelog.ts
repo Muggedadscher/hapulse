@@ -38,6 +38,34 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 96,
+    date: '2026-12-22',
+    title: { de: 'Seite Haustür', en: 'Front door page' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Wo Home Assistant einen Türcontroller mit ESPHome kennt, gibt es im Menü die Seite „Haustür“: Bild der Klingel, Zustand und „Öffnen“ mit Rückfrage, der Name steht danach bei „Zuletzt geöffnet“',
+            en: 'Where Home Assistant knows an ESPHome door controller, the menu has a “Front door” page: the doorbell picture, the state and “Open” with a confirmation; your name then shows under “Last opened”',
+          },
+          {
+            de: 'Aktivität der letzten 10 Tage: Klingeln, Öffnen mit Finger oder in HAPulse, falsche Finger und Sperren, nach Tagen gruppiert; ein Klingeln öffnet die Aufnahme',
+            en: 'Activity of the last 10 days: rings, openings by finger or in HAPulse, wrong fingers and lockouts, grouped by day; a ring opens the recording',
+          },
+          {
+            de: 'Helligkeit des Lichts an der Tür, eine gesperrte Fingersperre aufheben, für Admins Klingelton und Technik mit Neustart',
+            en: 'The brightness of the light at the door, lifting a finger lockout, and for admins the ringtone and technical details with a restart',
+          },
+          {
+            de: 'Hinweise auf der Übersicht, wenn der Türcontroller nicht erreichbar oder der Fingersensor gesperrt ist; das kurze Summen beim Öffnen gilt nicht als offenes Schloss',
+            en: 'Hints on the overview when the door controller is not reachable or the fingerprint sensor is locked; the short buzz when opening no longer counts as an unlocked lock',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 95,
     date: '2026-12-22',
     title: { de: 'Kamera-Ereignisse öffnen ohne Hänger', en: 'Camera events open without a hang' },

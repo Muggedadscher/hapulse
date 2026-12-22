@@ -12,6 +12,7 @@ const PAGES: Record<string, () => Promise<unknown>> = {
   security: () => import('../../pages/Security'),
   nvr: () => import('../../pages/Nvr'),
   pool: () => import('../../pages/Pool'),
+  door: () => import('../../pages/Door'),
   assistant: () => import('../../pages/Assistant'),
   settings: () => import('../../pages/Settings'),
   devices: () => import('../../pages/Devices'),

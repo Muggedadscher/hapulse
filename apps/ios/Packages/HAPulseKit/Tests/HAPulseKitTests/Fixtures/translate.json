@@ -16,73 +16,73 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.nowAria",
-    "out": "Battery now"
+    "key": "doorbell.soundOn",
+    "out": "Sound on"
   },
   {
     "locale": "en",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Hide Gas on mobile"
+    "key": "energy.hero.fromGrid",
+    "out": "From grid"
   },
   {
     "locale": "en",
-    "key": "glas.avatar.menuLabel",
-    "out": "Account menu"
+    "key": "energy.tafel.batteryOut",
+    "out": "Battery discharged"
   },
   {
     "locale": "en",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Right now every Home Assistant user has their own settings. Apply yours to everyone — afterwards only admins change appearance, pages, rooms and connections."
+    "key": "glas.energy.chartAriaKeys",
+    "out": "Arrow keys select a bar."
   },
   {
     "locale": "en",
-    "key": "hints.lockFault.one",
-    "out": "Lock has a fault"
+    "key": "heatingPlan.sheet.noTimes",
+    "out": "No comfort times, eco always applies."
   },
   {
     "locale": "en",
-    "key": "home.climate.roomsAria",
-    "out": "Room temperatures"
+    "key": "home.blinds.state.partial",
+    "out": "Partial"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.nvr",
-    "out": "Show Sentinel NVR on mobile"
+    "key": "home.roomCard.motionTitle",
+    "out": "Motion detected"
   },
   {
     "locale": "en",
-    "key": "music.section.show.zones",
-    "out": "Show Zones"
+    "key": "music.control.shuffle",
+    "out": "Shuffle"
   },
   {
     "locale": "en",
-    "key": "nvr.hero.storageProblem",
-    "out": "Storage unavailable — not recording"
+    "key": "notifications.dismissAllButton",
+    "out": "Dismiss all"
   },
   {
     "locale": "en",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.settings.glassStrength",
+    "out": "Glass strength"
   },
   {
     "locale": "en",
-    "key": "pool.target.title",
-    "out": "Filter time"
+    "key": "pool.battery.on",
+    "out": "On from"
   },
   {
     "locale": "en",
-    "key": "security.empty.description",
-    "out": "Add an alarm panel, cameras, door sensors, or locks in Home Assistant."
+    "key": "room.section.label.cover",
+    "out": "Blinds"
   },
   {
     "locale": "en",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms must be an array."
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Hide Overview on mobile"
   },
   {
     "locale": "en",
-    "key": "waste.upcoming",
-    "out": "Upcoming collections"
+    "key": "settings.language.auto",
+    "out": "Auto"
   },
   {
     "locale": "en",
@@ -849,6 +849,46 @@
   },
   {
     "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 attempt"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 attempts"
+  },
+  {
+    "locale": "en",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -1249,46 +1289,6 @@
   },
   {
     "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1315,73 +1315,73 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.nowAria",
-    "out": "Batterie jetzt"
+    "key": "doorbell.soundOn",
+    "out": "Ton an"
   },
   {
     "locale": "de",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Gas auf Mobilgeräten ausblenden"
+    "key": "energy.hero.fromGrid",
+    "out": "Aus dem Netz"
   },
   {
     "locale": "de",
-    "key": "glas.avatar.menuLabel",
-    "out": "Kontomenü"
+    "key": "energy.tafel.batteryOut",
+    "out": "Batterie entladen"
   },
   {
     "locale": "de",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Noch hat jeder Home-Assistant-Benutzer eigene Einstellungen. Übernimm deine für alle – danach ändern nur noch Admins Aussehen, Seiten, Räume und Verbindungen."
+    "key": "glas.energy.chartAriaKeys",
+    "out": "Pfeiltasten wählen einen Balken."
   },
   {
     "locale": "de",
-    "key": "hints.lockFault.one",
-    "out": "Schloss gestört"
+    "key": "heatingPlan.sheet.noTimes",
+    "out": "Keine Komfortzeiten, es gilt immer Eco."
   },
   {
     "locale": "de",
-    "key": "home.climate.roomsAria",
-    "out": "Raumtemperaturen"
+    "key": "home.blinds.state.partial",
+    "out": "Teilweise"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.nvr",
-    "out": "Sentinel NVR auf Mobilgeräten einblenden"
+    "key": "home.roomCard.motionTitle",
+    "out": "Bewegung erkannt"
   },
   {
     "locale": "de",
-    "key": "music.section.show.zones",
-    "out": "Zonen einblenden"
+    "key": "music.control.shuffle",
+    "out": "Zufallswiedergabe"
   },
   {
     "locale": "de",
-    "key": "nvr.hero.storageProblem",
-    "out": "Speicher nicht erreichbar – keine Aufnahme"
+    "key": "notifications.dismissAllButton",
+    "out": "Alle schließen"
   },
   {
     "locale": "de",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.settings.glassStrength",
+    "out": "Glas-Stärke"
   },
   {
     "locale": "de",
-    "key": "pool.target.title",
-    "out": "Filterzeit"
+    "key": "pool.battery.on",
+    "out": "An ab"
   },
   {
     "locale": "de",
-    "key": "security.empty.description",
-    "out": "Füge eine Alarmzentrale, Kameras, Türsensoren oder Schlösser in Home Assistant hinzu."
+    "key": "room.section.label.cover",
+    "out": "Rollläden"
   },
   {
     "locale": "de",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms muss ein Array sein."
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Übersicht auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "waste.upcoming",
-    "out": "Nächste Termine"
+    "key": "settings.language.auto",
+    "out": "Auto"
   },
   {
     "locale": "de",
@@ -2148,6 +2148,46 @@
   },
   {
     "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Versuch"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Versuche"
+  },
+  {
+    "locale": "de",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -2548,46 +2588,6 @@
   },
   {
     "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Benachrichtigung"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2614,73 +2614,73 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.nowAria",
-    "out": "Batería ahora"
+    "key": "doorbell.soundOn",
+    "out": "Activar sonido"
   },
   {
     "locale": "es",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Ocultar Gas en móvil"
+    "key": "energy.hero.fromGrid",
+    "out": "De la red"
   },
   {
     "locale": "es",
-    "key": "glas.avatar.menuLabel",
-    "out": "Menú de la cuenta"
+    "key": "energy.tafel.batteryOut",
+    "out": "Batería descargada"
   },
   {
     "locale": "es",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Ahora cada usuario de Home Assistant tiene sus propios ajustes. Aplica los tuyos a todos: después solo los administradores cambian apariencia, páginas, habitaciones y conexiones."
+    "key": "glas.energy.chartAriaKeys",
+    "out": "Las flechas seleccionan una barra."
   },
   {
     "locale": "es",
-    "key": "hints.lockFault.one",
-    "out": "Cerradura con fallo"
+    "key": "heatingPlan.sheet.noTimes",
+    "out": "Sin horas de confort, siempre se aplica eco."
   },
   {
     "locale": "es",
-    "key": "home.climate.roomsAria",
-    "out": "Temperaturas por estancia"
+    "key": "home.blinds.state.partial",
+    "out": "Parcial"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.nvr",
-    "out": "Mostrar Sentinel NVR en el móvil"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimiento detectado"
   },
   {
     "locale": "es",
-    "key": "music.section.show.zones",
-    "out": "Mostrar Zonas"
+    "key": "music.control.shuffle",
+    "out": "Aleatorio"
   },
   {
     "locale": "es",
-    "key": "nvr.hero.storageProblem",
-    "out": "Almacenamiento no disponible: no se graba"
+    "key": "notifications.dismissAllButton",
+    "out": "Descartar todas"
   },
   {
     "locale": "es",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.settings.glassStrength",
+    "out": "Intensidad del cristal"
   },
   {
     "locale": "es",
-    "key": "pool.target.title",
-    "out": "Tiempo de filtrado"
+    "key": "pool.battery.on",
+    "out": "Encender desde"
   },
   {
     "locale": "es",
-    "key": "security.empty.description",
-    "out": "Añade un panel de alarma, cámaras, sensores de puerta o cerraduras en Home Assistant."
+    "key": "room.section.label.cover",
+    "out": "Persianas"
   },
   {
     "locale": "es",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms debe ser un array."
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Ocultar Resumen en móvil"
   },
   {
     "locale": "es",
-    "key": "waste.upcoming",
-    "out": "Próximas recogidas"
+    "key": "settings.language.auto",
+    "out": "Auto"
   },
   {
     "locale": "es",
@@ -3447,6 +3447,46 @@
   },
   {
     "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 intento"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 intentos"
+  },
+  {
+    "locale": "es",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -3847,46 +3887,6 @@
   },
   {
     "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificación"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificaciones"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3913,73 +3913,73 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.nowAria",
-    "out": "Batterie maintenant"
+    "key": "doorbell.soundOn",
+    "out": "Activer le son"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Masquer Gaz sur mobile"
+    "key": "energy.hero.fromGrid",
+    "out": "Du réseau"
   },
   {
     "locale": "fr",
-    "key": "glas.avatar.menuLabel",
-    "out": "Menu du compte"
+    "key": "energy.tafel.batteryOut",
+    "out": "Batterie déchargée"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Pour l'instant, chaque utilisateur de Home Assistant a ses propres réglages. Appliquez les vôtres à tous — ensuite seuls les administrateurs modifient l'apparence, les pages, les pièces et les connexions."
+    "key": "glas.energy.chartAriaKeys",
+    "out": "Les flèches sélectionnent une barre."
   },
   {
     "locale": "fr",
-    "key": "hints.lockFault.one",
-    "out": "Serrure en défaut"
+    "key": "heatingPlan.sheet.noTimes",
+    "out": "Aucune heure de confort, le mode éco s’applique toujours."
   },
   {
     "locale": "fr",
-    "key": "home.climate.roomsAria",
-    "out": "Températures par pièce"
+    "key": "home.blinds.state.partial",
+    "out": "Entrouvert"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.nvr",
-    "out": "Afficher Sentinel NVR sur mobile"
+    "key": "home.roomCard.motionTitle",
+    "out": "Mouvement détecté"
   },
   {
     "locale": "fr",
-    "key": "music.section.show.zones",
-    "out": "Afficher Zones"
+    "key": "music.control.shuffle",
+    "out": "Lecture aléatoire"
   },
   {
     "locale": "fr",
-    "key": "nvr.hero.storageProblem",
-    "out": "Stockage indisponible – aucun enregistrement"
+    "key": "notifications.dismissAllButton",
+    "out": "Tout effacer"
   },
   {
     "locale": "fr",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.settings.glassStrength",
+    "out": "Intensité du verre"
   },
   {
     "locale": "fr",
-    "key": "pool.target.title",
-    "out": "Durée de filtration"
+    "key": "pool.battery.on",
+    "out": "Marche dès"
   },
   {
     "locale": "fr",
-    "key": "security.empty.description",
-    "out": "Ajoutez une centrale d’alarme, des caméras, des capteurs d’ouverture ou des serrures dans Home Assistant."
+    "key": "room.section.label.cover",
+    "out": "Volets"
   },
   {
     "locale": "fr",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms doit être un tableau."
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Masquer Aperçu sur mobile"
   },
   {
     "locale": "fr",
-    "key": "waste.upcoming",
-    "out": "Prochaines collectes"
+    "key": "settings.language.auto",
+    "out": "Auto"
   },
   {
     "locale": "fr",
@@ -4746,6 +4746,46 @@
   },
   {
     "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 essais"
+  },
+  {
+    "locale": "fr",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -5146,46 +5186,6 @@
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5212,73 +5212,73 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.nowAria",
-    "out": "Batteria ora"
+    "key": "doorbell.soundOn",
+    "out": "Attiva audio"
   },
   {
     "locale": "it",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Nascondi Gas su mobile"
+    "key": "energy.hero.fromGrid",
+    "out": "Dalla rete"
   },
   {
     "locale": "it",
-    "key": "glas.avatar.menuLabel",
-    "out": "Menu account"
+    "key": "energy.tafel.batteryOut",
+    "out": "Batteria scaricata"
   },
   {
     "locale": "it",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Al momento ogni utente di Home Assistant ha le proprie impostazioni. Applica le tue a tutti: poi solo gli amministratori modificano aspetto, pagine, stanze e connessioni."
+    "key": "glas.energy.chartAriaKeys",
+    "out": "Le frecce selezionano una barra."
   },
   {
     "locale": "it",
-    "key": "hints.lockFault.one",
-    "out": "Serratura in errore"
+    "key": "heatingPlan.sheet.noTimes",
+    "out": "Nessun orario comfort, vale sempre eco."
   },
   {
     "locale": "it",
-    "key": "home.climate.roomsAria",
-    "out": "Temperature delle stanze"
+    "key": "home.blinds.state.partial",
+    "out": "Parziale"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.nvr",
-    "out": "Mostra Sentinel NVR su mobile"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimento rilevato"
   },
   {
     "locale": "it",
-    "key": "music.section.show.zones",
-    "out": "Mostra Zone"
+    "key": "music.control.shuffle",
+    "out": "Casuale"
   },
   {
     "locale": "it",
-    "key": "nvr.hero.storageProblem",
-    "out": "Archivio non disponibile – nessuna registrazione"
+    "key": "notifications.dismissAllButton",
+    "out": "Ignora tutte"
   },
   {
     "locale": "it",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.settings.glassStrength",
+    "out": "Intensità del vetro"
   },
   {
     "locale": "it",
-    "key": "pool.target.title",
-    "out": "Tempo di filtrazione"
+    "key": "pool.battery.on",
+    "out": "Acceso da"
   },
   {
     "locale": "it",
-    "key": "security.empty.description",
-    "out": "Aggiungi una centrale allarme, telecamere, sensori porta o serrature in Home Assistant."
+    "key": "room.section.label.cover",
+    "out": "Tapparelle"
   },
   {
     "locale": "it",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms deve essere un array."
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Nascondi Panoramica su mobile"
   },
   {
     "locale": "it",
-    "key": "waste.upcoming",
-    "out": "Prossime raccolte"
+    "key": "settings.language.auto",
+    "out": "Auto"
   },
   {
     "locale": "it",
@@ -6045,6 +6045,46 @@
   },
   {
     "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativo"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativi"
+  },
+  {
+    "locale": "it",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -6445,46 +6485,6 @@
   },
   {
     "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notifica"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifiche"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6511,73 +6511,73 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.nowAria",
-    "out": "Bateria agora"
+    "key": "doorbell.soundOn",
+    "out": "Ativar som"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Ocultar Gás em dispositivos móveis"
+    "key": "energy.hero.fromGrid",
+    "out": "Da rede"
   },
   {
     "locale": "pt",
-    "key": "glas.avatar.menuLabel",
-    "out": "Menu da conta"
+    "key": "energy.tafel.batteryOut",
+    "out": "Bateria descarregada"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Neste momento cada utilizador do Home Assistant tem as suas próprias definições. Aplique as suas a todos — depois só os administradores alteram aspeto, páginas, divisões e ligações."
+    "key": "glas.energy.chartAriaKeys",
+    "out": "As setas selecionam uma barra."
   },
   {
     "locale": "pt",
-    "key": "hints.lockFault.one",
-    "out": "Fechadura com falha"
+    "key": "heatingPlan.sheet.noTimes",
+    "out": "Sem horas de conforto, aplica-se sempre eco."
   },
   {
     "locale": "pt",
-    "key": "home.climate.roomsAria",
-    "out": "Temperaturas das divisões"
+    "key": "home.blinds.state.partial",
+    "out": "Parcial"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.nvr",
-    "out": "Mostrar Sentinel NVR no telemóvel"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimento detetado"
   },
   {
     "locale": "pt",
-    "key": "music.section.show.zones",
-    "out": "Mostrar Zonas"
+    "key": "music.control.shuffle",
+    "out": "Aleatório"
   },
   {
     "locale": "pt",
-    "key": "nvr.hero.storageProblem",
-    "out": "Armazenamento indisponível – sem gravação"
+    "key": "notifications.dismissAllButton",
+    "out": "Dispensar todas"
   },
   {
     "locale": "pt",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.settings.glassStrength",
+    "out": "Intensidade do vidro"
   },
   {
     "locale": "pt",
-    "key": "pool.target.title",
-    "out": "Tempo de filtragem"
+    "key": "pool.battery.on",
+    "out": "Ligar a partir de"
   },
   {
     "locale": "pt",
-    "key": "security.empty.description",
-    "out": "Adiciona um painel de alarme, câmaras, sensores de porta ou fechaduras no Home Assistant."
+    "key": "room.section.label.cover",
+    "out": "Estores"
   },
   {
     "locale": "pt",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms deve ser um array."
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Ocultar Visão geral em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "waste.upcoming",
-    "out": "Próximas recolhas"
+    "key": "settings.language.auto",
+    "out": "Auto"
   },
   {
     "locale": "pt",
@@ -7344,6 +7344,46 @@
   },
   {
     "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativas"
+  },
+  {
+    "locale": "pt",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -7744,46 +7784,6 @@
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificações"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7810,73 +7810,73 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.nowAria",
-    "out": "Batteriet nu"
+    "key": "doorbell.soundOn",
+    "out": "Ljud på"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Dölj Gas på mobil"
+    "key": "energy.hero.fromGrid",
+    "out": "Från elnätet"
   },
   {
     "locale": "sv",
-    "key": "glas.avatar.menuLabel",
-    "out": "Kontomeny"
+    "key": "energy.tafel.batteryOut",
+    "out": "Batteri urladdat"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Just nu har varje Home Assistant-användare egna inställningar. Tillämpa dina för alla – därefter ändrar bara administratörer utseende, sidor, rum och anslutningar."
+    "key": "glas.energy.chartAriaKeys",
+    "out": "Piltangenterna väljer en stapel."
   },
   {
     "locale": "sv",
-    "key": "hints.lockFault.one",
-    "out": "Lås har fel"
+    "key": "heatingPlan.sheet.noTimes",
+    "out": "Inga komforttider, eco gäller alltid."
   },
   {
     "locale": "sv",
-    "key": "home.climate.roomsAria",
-    "out": "Rumstemperaturer"
+    "key": "home.blinds.state.partial",
+    "out": "Delvis"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.nvr",
-    "out": "Visa Sentinel NVR på mobil"
+    "key": "home.roomCard.motionTitle",
+    "out": "Rörelse upptäckt"
   },
   {
     "locale": "sv",
-    "key": "music.section.show.zones",
-    "out": "Visa Zoner"
+    "key": "music.control.shuffle",
+    "out": "Blanda"
   },
   {
     "locale": "sv",
-    "key": "nvr.hero.storageProblem",
-    "out": "Lagring inte tillgänglig – ingen inspelning"
+    "key": "notifications.dismissAllButton",
+    "out": "Avfärda alla"
   },
   {
     "locale": "sv",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.settings.glassStrength",
+    "out": "Glasets styrka"
   },
   {
     "locale": "sv",
-    "key": "pool.target.title",
-    "out": "Filtertid"
+    "key": "pool.battery.on",
+    "out": "På från"
   },
   {
     "locale": "sv",
-    "key": "security.empty.description",
-    "out": "Lägg till en larmpanel, kameror, dörrsensorer eller lås i Home Assistant."
+    "key": "room.section.label.cover",
+    "out": "Persienner"
   },
   {
     "locale": "sv",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms måste vara en array."
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Dölj Översikt på mobil"
   },
   {
     "locale": "sv",
-    "key": "waste.upcoming",
-    "out": "Kommande hämtningar"
+    "key": "settings.language.auto",
+    "out": "Auto"
   },
   {
     "locale": "sv",
@@ -8643,6 +8643,46 @@
   },
   {
     "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 försök"
+  },
+  {
+    "locale": "sv",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -9040,46 +9080,6 @@
       "count": 1000000
     },
     "out": "1000000 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 avisering"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 aviseringar"
   },
   {
     "locale": "sv",

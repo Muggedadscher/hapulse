@@ -195,6 +195,47 @@ export {
   suggestDoorbellCamera,
 } from './doorbell.js';
 export type { DoorbellChime, DoorbellConfig, DoorbellDomain, DoorbellSetting, FoundDoorbell } from './doorbell.js';
+// [fork] Front-door controller: the "Haustür" page (doorController.ts)
+export {
+  DOOR_ENTITY_NAMES,
+  findDoorControllers,
+  nodeNameGuess,
+  doorServiceStem,
+  DOOR_SOURCE_MAX_BYTES,
+  doorOpenSource,
+  doorLockState,
+  DOOR_BUZZ_MAX_S,
+  doorBuzzLeft,
+  doorLockout,
+  doorLastOpened,
+  DOOR_EVENT_KINDS,
+  DOOR_LOG_TEXT,
+  parseDoorLogMessage,
+  doorActivityMatches,
+  splitDoorSource,
+  groupDoorActivity,
+  DOOR_WRONG_MERGE_MS,
+  DOOR_RING_ANSWER_MS,
+  buildDoorActivity,
+  DOOR_ACTIVITY_DAYS,
+  DOOR_LOG_AUTOMATION_PREFIX,
+  doorLogAutomationId,
+  doorLogAutomation,
+  doorRights,
+} from './doorController.js';
+export type {
+  DoorController,
+  DoorEntityRole,
+  DoorLockState,
+  DoorLockout,
+  DoorEventKind,
+  DoorLogEvent,
+  DoorActivityItem,
+  DoorActivityFilter,
+  DoorActivityRow,
+  RawLogbookRow,
+  DoorRights,
+} from './doorController.js';
 
 // [fork] Pool pump — schedule model + timeslot conversion (DOM-free)
 export {

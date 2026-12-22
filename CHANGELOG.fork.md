@@ -6,6 +6,21 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F96 — 2026-12-22
+
+**Seite Haustür** · _Front door page_
+
+### Neu / Added
+
+- Wo Home Assistant einen Türcontroller mit ESPHome kennt, gibt es im Menü die Seite „Haustür“: Bild der Klingel, Zustand und „Öffnen“ mit Rückfrage, der Name steht danach bei „Zuletzt geöffnet“  
+  _Where Home Assistant knows an ESPHome door controller, the menu has a “Front door” page: the doorbell picture, the state and “Open” with a confirmation; your name then shows under “Last opened”_
+- Aktivität der letzten 10 Tage: Klingeln, Öffnen mit Finger oder in HAPulse, falsche Finger und Sperren, nach Tagen gruppiert; ein Klingeln öffnet die Aufnahme  
+  _Activity of the last 10 days: rings, openings by finger or in HAPulse, wrong fingers and lockouts, grouped by day; a ring opens the recording_
+- Helligkeit des Lichts an der Tür, eine gesperrte Fingersperre aufheben, für Admins Klingelton und Technik mit Neustart  
+  _The brightness of the light at the door, lifting a finger lockout, and for admins the ringtone and technical details with a restart_
+- Hinweise auf der Übersicht, wenn der Türcontroller nicht erreichbar oder der Fingersensor gesperrt ist; das kurze Summen beim Öffnen gilt nicht als offenes Schloss  
+  _Hints on the overview when the door controller is not reachable or the fingerprint sensor is locked; the short buzz when opening no longer counts as an unlocked lock_
+
 ## F95 — 2026-12-22
 
 **Kamera-Ereignisse öffnen ohne Hänger** · _Camera events open without a hang_

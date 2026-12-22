@@ -1,0 +1,314 @@
+/* [fork] Page "Haustür" (pages/Door.tsx): the base layout; the Glas look in styles/glas/door.css.
+   Tokens only, no hex. */
+
+.door-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .door-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+.door-layout__col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ---- head: picture, state, "Öffnen" ---- */
+.door-head__picture {
+  margin-bottom: 16px;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+
+.door-head__picture .doorbell-live__stage {
+  --stage-maxh: min(48dvh, 520px);
+}
+
+.door-head__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.door-head__open,
+.door-head__reset {
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  gap: 8px;
+  font-size: 1.0625rem;
+}
+
+/* ---- sections: a title above a card ---- */
+.door-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.door-section__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+}
+
+.door-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.door-section__icon {
+  display: inline-flex;
+  color: var(--text-dim);
+}
+
+.door-section__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.door-section__foot {
+  margin: 8px 4px 0;
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.door-card {
+  padding: 4px 16px;
+}
+
+.door-card__empty {
+  margin: 0;
+  padding: 14px 0;
+  color: var(--text-dim);
+  font-size: 0.9375rem;
+}
+
+/* ---- rows (light, bell, technology) ---- */
+.door-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.door-row + .door-row {
+  border-top: 1px solid var(--line);
+}
+
+.door-row--button {
+  cursor: pointer;
+}
+
+.door-row--danger {
+  justify-content: center;
+  color: var(--danger);
+}
+
+.door-row--danger .door-row__icon {
+  color: var(--danger);
+}
+
+.door-row__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-dim);
+}
+
+.door-row__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.door-row--danger .door-row__text {
+  flex: 0 1 auto;
+}
+
+.door-row__label {
+  font-size: 0.9375rem;
+}
+
+.door-row__sub {
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+}
+
+.door-row__value {
+  flex: none;
+  color: var(--text-dim);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.door-row__btn {
+  flex: none;
+}
+
+.door-row__chev {
+  flex: none;
+  color: var(--text-faint);
+}
+
+/* ---- light ---- */
+.door-light {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 14px;
+}
+
+.door-light__slider {
+  flex: 1 1 auto;
+}
+
+.door-light__icon {
+  flex: none;
+  color: var(--text-dim);
+}
+
+/* ---- activity ---- */
+.door-act__filter {
+  margin-bottom: 12px;
+}
+
+.door-act__day + .door-act__day {
+  margin-top: 4px;
+}
+
+.door-act__date {
+  margin: 0;
+  padding: 12px 0 4px;
+  color: var(--text-dim);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.door-act__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.door-act__list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.door-act__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.door-act__row--go {
+  cursor: pointer;
+}
+
+.door-act__av,
+.door-act__ic {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+/* a person's initials: grey for everyone (plan: the same avatar as in "Fingerabdrücke") */
+.door-act__av {
+  background: var(--bg-subtle);
+  color: var(--text-dim);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.door-act__ic--accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.door-act__ic--warn {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.door-act__ic--grey {
+  background: var(--bg-subtle);
+  color: var(--text-dim);
+}
+
+.door-act__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.door-act__title {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.door-act__sub {
+  color: var(--text-dim);
+  font-size: 0.8125rem;
+}
+
+.door-act__time {
+  flex: none;
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.door-act__chev {
+  flex: none;
+  color: var(--text-faint);
+}

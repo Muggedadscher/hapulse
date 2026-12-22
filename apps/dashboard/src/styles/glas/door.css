@@ -1,0 +1,50 @@
+/* [fork] Page "Haustür" in Glas (pages/Door.tsx, base pages/Door.css): iOS lists inside the cards, the system's
+   label colours, the yellow of a wrong finger and the lockout as Glas ink. */
+
+:root[data-style='glas'] .door-section__title {
+  color: var(--g-label);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+:root[data-style='glas'] .door-section__icon,
+:root[data-style='glas'] .door-row__icon,
+:root[data-style='glas'] .door-light__icon {
+  color: var(--g-label-2);
+}
+:root[data-style='glas'] .door-section__foot,
+:root[data-style='glas'] .door-row__sub,
+:root[data-style='glas'] .door-act__time {
+  color: var(--g-label-3);
+}
+:root[data-style='glas'] .door-row + .door-row,
+:root[data-style='glas'] .door-act__list > li + li {
+  border-top-color: var(--g-sep);
+}
+:root[data-style='glas'] .door-row__value,
+:root[data-style='glas'] .door-act__sub,
+:root[data-style='glas'] .door-act__date {
+  color: var(--g-label-2);
+}
+:root[data-style='glas'] .door-row--danger,
+:root[data-style='glas'] .door-row--danger .door-row__icon {
+  color: var(--g-red-ink);
+}
+:root[data-style='glas'] .door-act__av,
+:root[data-style='glas'] .door-act__ic--grey {
+  background: var(--g-fill);
+  color: var(--g-label-2);
+}
+:root[data-style='glas'] .door-act__ic--warn {
+  background: var(--g-warn-soft);
+  color: var(--g-warn-ink);
+}
+:root[data-style='glas'] .door-head__picture {
+  border-radius: 18px;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .door-act__row--go:hover,
+  :root[data-style='glas'] .door-row--button:hover {
+    background: var(--g-fill-2);
+  }
+}
