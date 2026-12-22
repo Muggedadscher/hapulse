@@ -114,14 +114,17 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     baut `EnergyPageWords` in der App. „Jetzt“ fehlt noch.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
-    `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓ statt Ziehen),
+    `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓),
     ausblenden, auf Telefonen ausblenden; ausgeblendete Karten bleiben im Modus blass sichtbar. Die Änderungen sind
     Patches aus `Home/EnergyLayout.swift`; `HomeSession.updateLayout` schreibt nur diese sechs Felder: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
     („Jetzt“), behalten beim Verschieben ihren Platz. L schreibt wie im Web „höher“ (`tallSections`), die App zeigt L wie
-    M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt.
+    M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
+    **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `EnergyLayout.dragged` setzt den Zug aus den
+    Einzelschritten der Pfeile zusammen, er endet also dort, wo ebenso viele ‹ › hinführen. Die Pfeile bleiben für
+    VoiceOver und Tastatur.
   - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
     findet Ladegrenze, Reserve, Modus und Leistungs-Sollwert über die Registry, rechnet aus dem Entwurf die Aufrufe
     (`saveCalls`, die Grenzen in sicherer Reihenfolge, der Modus zuletzt, mit Sollwert auch Plan aus/an) und, was ✓ im

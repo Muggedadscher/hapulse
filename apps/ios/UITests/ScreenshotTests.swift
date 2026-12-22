@@ -703,6 +703,50 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Editing the energy page by dragging (iOS 27 `reorderable`, the app's addition to the web's arrows): the battery
+    /// held and dragged onto the tafel lands before it and stays after "Fertig". On iPhone and iPad.
+    @MainActor
+    func testEnergyPageDrag() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.energyPage.home"].firstMatch.waitForExistence(timeout: 20), "no energy page")
+        let edit = any["hp.energyPage.edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "no Bearbeiten for the admin")
+        edit.tap()
+        let heroBar = any["hp.energyPage.edit.hero"].firstMatch, batteryBar = any["hp.energyPage.edit.battery"].firstMatch
+        XCTAssertTrue(heroBar.waitForExistence(timeout: 10) && batteryBar.waitForExistence(timeout: 5), "edit mode shows no bars")
+        func before(_ a: XCUIElement, _ b: XCUIElement) -> Bool {
+            a.frame.minY < b.frame.minY - 1 || abs(a.frame.minY - b.frame.minY) <= 1 && a.frame.minX < b.frame.minX
+        }
+        XCTAssertTrue(before(heroBar, batteryBar), "the demo's order changed")
+        // in edit mode a card is moved, not used: its head's "Details" is off, a tap on it opens nothing
+        let batteryHead = any["hp.energyPage.battery.head"].firstMatch
+        XCTAssertTrue(batteryHead.isHittable, "the battery's head is not on screen")
+        XCTAssertFalse(batteryHead.buttons.firstMatch.exists, "the head still has a button while editing")
+        batteryHead.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertFalse(any["hp.battery.window"].firstMatch.waitForExistence(timeout: 2), "a tap on the head opened the window while editing")
+        // held on the head, as a person grabs a card (the card's own middle lies under the tab bar on iPhone, where a
+        // drag springs the tab open), dropped on the tafel's upper part and held there a second, so the cards make
+        // room before the finger lifts (on iPad a drop on the tafel's bar went back, 22.12.2026)
+        let from = batteryHead.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        let to = any["hp.energyPage.hero"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        from.press(forDuration: 1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 1)
+        // `frame` of an element that is not there fails the test at once; while the drop settles the bars may be
+        // missing for a moment, so ask for them first
+        XCTAssertTrue(waitFor { batteryBar.exists && heroBar.exists && before(batteryBar, heroBar) }, "the battery did not land before the tafel")
+        settle()
+        try save(app, "energy-page-drag-de-light")
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !heroBar.exists }, "Fertig left the bars")
+        let hero = any["hp.energyPage.hero"].firstMatch, battery = any["hp.energyPage.battery"].firstMatch
+        XCTAssertTrue(hero.exists && battery.exists, "a card is gone")
+        XCTAssertTrue(before(battery, hero), "the order did not stay")
+        app.terminate()
+    }
+
     /// The house assistant: in the demo home without `-hp-assistant` it is not set up (as in the web); with the scripted
     /// one an example question gets an answer, a question about the light a proposal, and "Freigeben" runs it (German,
     /// light and dark). On iPhone and iPad.
@@ -1175,11 +1219,15 @@ final class ScreenshotTests: XCTestCase {
         case .landscapeRight: turn = -.pi / 2
         default: return image
         }
-        // only a picture still in portrait needs it (a later runtime may hand it over upright)
-        guard image.size.height > image.size.width else { return image }
-        let size = CGSize(width: image.size.height, height: image.size.width)
+        // first drawn as it is meant to be seen: a picture that carries its turn only as a note (`imageOrientation`)
+        // loses it in `pngData()` and lay on its side (765e511, 22.12.2026)
         let format = UIGraphicsImageRendererFormat()
         format.scale = image.scale
+        let image = image.imageOrientation == .up ? image
+            : UIGraphicsImageRenderer(size: image.size, format: format).image { _ in image.draw(at: .zero) }
+        // only a picture still in portrait needs a turn (a later runtime may hand it over upright)
+        guard image.size.height > image.size.width else { return image }
+        let size = CGSize(width: image.size.height, height: image.size.width)
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             let cg = context.cgContext
             cg.translateBy(x: size.width / 2, y: size.height / 2)
