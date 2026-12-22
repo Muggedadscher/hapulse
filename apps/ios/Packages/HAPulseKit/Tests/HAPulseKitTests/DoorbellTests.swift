@@ -138,7 +138,8 @@ import Testing
         let ha = DemoHA(home: try DemoHome.load().withDoorbell())
         let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token }, options: o))
         await s.start()
-        try await eventuallyMain("loaded") { s.loaded }
+        // names and the quick-reply select come from the device registry, which can answer after the states
+        try await eventuallyMain("loaded") { s.loaded && s.registries != nil }
         let entities = s.entities.entities.keys.sorted().compactMap { s.entities.entities[$0] }
         let found = Doorbell.find(entities, s.registries, cameras: [])
         #expect(found.map(\.entityId) == [DemoHome.doorbellEntity] && found.first?.name == "Klingel Haustür")

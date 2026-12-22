@@ -39,7 +39,7 @@ interface DemoControl {
   patchArea: (id: string, patch: { picture?: string | null }) => AreaRegistryEntry | null;
   placeEntity: (id: string, areaId: string | null) => EntityRegistryEntry | null;
   /** [fork] Doorbell checks: puts entities on one device (created if new) with their translation keys, as Reolink does. */
-  placeOnDevice: (device: { id: string; name: string; areaId?: string | null }, entities: Record<string, string | null>) => void;
+  placeOnDevice: (device: { id: string; name: string; areaId?: string | null; viaDeviceId?: string | null }, entities: Record<string, string | null>) => void;
   openDetail: (id: string) => void;
   entity: (id: string) => HassEntity | null;
   calls: () => DemoCall[];
@@ -105,7 +105,7 @@ export function startDemoControl(conn: { setUrl: (url: string) => void; setAdmin
     placeOnDevice(device, entities) {
       const { registries, setRegistries } = useEntityStore.getState();
       if (!registries) return;
-      const dev = { id: device.id, name: device.name, area_id: device.areaId ?? null };
+      const dev = { id: device.id, name: device.name, area_id: device.areaId ?? null, via_device_id: device.viaDeviceId ?? null };
       const devices = [...registries.devices.filter((d) => d.id !== device.id), dev];
       const blank = { area_id: null, entity_category: null, hidden_by: null, disabled_by: null, original_name: null, icon: null };
       const next = registries.entities.filter((e) => !(e.entity_id in entities));
