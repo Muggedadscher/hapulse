@@ -1284,6 +1284,57 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { !range.exists }, "the detail does not close")
         XCTAssertTrue(row("sensor.demo_filter_rssi").exists, "the window closed with the detail")
 
+        // editing: a favourite, one entity hidden, then the whole device, and back through "Ausgeblendete zeigen"
+        start()
+        reveal(device("dev_air_filter"), app)
+        device("dev_air_filter").tap()
+        let more = app.buttons["hp.device.more"].firstMatch, done = app.buttons["hp.device.done"].firstMatch
+        func edit() {
+            XCTAssertTrue(more.waitForExistence(timeout: 5), "no menu in the window")
+            more.tap()
+            let entry = app.buttons["Bearbeiten"].firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 5), "nothing to edit with")
+            entry.tap()
+            XCTAssertTrue(done.waitForExistence(timeout: 5), "no edit mode")
+        }
+        func part(_ id: String, _ kind: String) -> XCUIElement {
+            any["hp.device.edit.\(id)"].firstMatch.descendants(matching: .button)["hp.device.edit.\(kind)"].firstMatch
+        }
+        edit()
+        part("switch.demo_filter_backlight", "favorite").tap()
+        part("select.demo_filter_index", "hide").tap()
+        XCTAssertTrue(waitFor { part("select.demo_filter_index", "hide").label.hasSuffix("einblenden") }, "hiding does not arrive")
+        XCTAssertTrue(part("switch.demo_filter_backlight", "favorite").label.contains("entfernen"), "no favourite")
+        settle()
+        try save(app, "device-edit-de-light")
+        done.tap()
+        XCTAssertTrue(row("switch.demo_filter_backlight").waitForExistence(timeout: 5), "editing does not end")
+        XCTAssertFalse(row("select.demo_filter_index").exists, "a hidden entity is still there")
+        settle()
+        try save(app, "device-edited-de-light")
+        edit()
+        app.buttons["hp.device.hideall"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Alle Entitäten anzeigen"].firstMatch.waitForExistence(timeout: 5), "not all are hidden")
+        settle()
+        try save(app, "device-edit-hidden-de-light")
+        done.tap()
+        XCTAssertTrue(waitFor { !head.exists && !device("dev_air_filter").exists }, "the hidden device is still there")
+        filter.tap()
+        let showHidden = app.buttons["Ausgeblendete zeigen"].firstMatch
+        XCTAssertTrue(showHidden.waitForExistence(timeout: 5), "no way back to the hidden devices")
+        settle()
+        try save(app, "devices-menu-hidden-de-light")
+        showHidden.tap()
+        reveal(device("dev_air_filter"), app)
+        settle()
+        try save(app, "devices-hidden-de-light")
+        device("dev_air_filter").tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "a hidden device does not open for editing")
+        app.buttons["hp.device.hideall"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Alle Entitäten ausblenden"].firstMatch.waitForExistence(timeout: 5), "showing all does not arrive")
+        done.tap()
+        XCTAssertTrue(row("select.demo_filter_index").waitForExistence(timeout: 5), "the entities are not back")
+
         // the lock asks
         start()
         reveal(device("dev_ha_lock"), app)

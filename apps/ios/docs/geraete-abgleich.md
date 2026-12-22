@@ -13,7 +13,8 @@ Vorlage: `apps/dashboard/src/pages/Devices.tsx`, `components/devices/*`, Regeln 
 | Gerätefenster: Raum, Integration, Hersteller, Modell, vier Gruppen mit Anzahl | gleich |
 | Bedienung je Zeile (Schalter, Schloss, Thermostat, Zahl, Auswahl, Rollladen, Garage, Medien, Sauger, Taste, Szene, Skript) | gleich |
 | Entriegeln und Garage öffnen fragen nach | gleich, danach Face ID wie überall in der App |
-| Favorit, Entität ausblenden, alle ausblenden | folgt als eigene Etappe |
+| Favorit, Entität ausblenden, alle ausblenden (nur Admins) | gleich, im Gerätefenster über „⋯“ → „Bearbeiten“ |
+| Bearbeiten-Modus der Seite zeigt ausgeblendete Geräte blass | gleich, im Menü oben rechts als „Ausgeblendete zeigen“; der Eintrag steht dort nur, wenn es welche gibt |
 | Laden, leeres Haus, keine Treffer | gleich, dazu „Filter zurücksetzen“ |
 
 Was bewusst anders ist:
@@ -31,3 +32,7 @@ Was bewusst anders ist:
 - **Schloss als Knopf** „Entriegeln“/„Verriegeln“ wie im Fenster der Schlösser (Web: Schalter).
 - **Schnelles Tippen auf − und +** zählt weiter, bevor Home Assistant antwortet (Web: rechnet vom alten Wert).
 - **Listen oder Kacheln** merkt sich das Gerät, wie im Web der Browser.
+- **Beim Bearbeiten nur Stern und Auge** in der Zeile, die Bedienung ist so lange weg (Web: beides nebeneinander).
+- **Ausblenden ändert nur die eine Entität** in der Liste, die Home Assistant gerade hat. Was ein anderer Admin
+  inzwischen ausgeblendet hat, bleibt so (das Web schreibt seine ganze Liste).
+- **Ein ganz ausgeblendetes Gerät** öffnet gleich im Bearbeiten-Modus, sonst wäre das Fenster leer; „Fertig“ schließt es.

@@ -16,73 +16,73 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.hintModeManual",
-    "out": "The battery follows the times and values set in its app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "The battery decides itself when to charge and discharge."
   },
   {
     "locale": "en",
-    "key": "energy.now.uses",
-    "out": "Using"
+    "key": "energy.now.unavailable",
+    "out": "The power sensors are not reachable right now."
   },
   {
     "locale": "en",
-    "key": "entityState.open",
-    "out": "Open"
+    "key": "entityState.locking",
+    "out": "Locking"
   },
   {
     "locale": "en",
-    "key": "glas.style.glas",
-    "out": "Glass"
+    "key": "glas.style.classic",
+    "out": "Classic"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.skippedTitle",
-    "out": "No heating plan"
+    "key": "heatingSetup.skippedText",
+    "out": "No plan is wanted for this room."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Hourly Forecast"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Weather entity"
   },
   {
     "locale": "en",
-    "key": "home.section.show.climate",
-    "out": "Show Climate"
+    "key": "home.section.show.blinds",
+    "out": "Show Blinds"
   },
   {
     "locale": "en",
-    "key": "music.queue.title",
-    "out": "Queue"
+    "key": "music.queue.nowLabel",
+    "out": "Now playing"
   },
   {
     "locale": "en",
-    "key": "nvr.date.prevMonth",
-    "out": "Previous month"
+    "key": "nvr.date.prevDay",
+    "out": "Previous day"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.userLabel",
-    "out": "Username"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.editor.title",
-    "out": "Edit schedule"
+    "key": "pool.schedule.editor.save",
+    "out": "Save schedule"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.armAway",
-    "out": "Arm Away"
+    "key": "sectionResize.noLimit",
+    "out": "no limit"
   },
   {
     "locale": "en",
-    "key": "settings.account.address",
-    "out": "Address"
+    "key": "settings.accent.teal",
+    "out": "Teal"
   },
   {
     "locale": "en",
-    "key": "settings.status.idle",
-    "out": "Idle"
+    "key": "settings.status.error",
+    "out": "Connection error"
   },
   {
     "locale": "en",
@@ -1315,73 +1315,73 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.hintModeManual",
-    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
+    "key": "energy.battery.hintModeAuto",
+    "out": "Die Batterie entscheidet selbst, wann sie lädt und entlädt."
   },
   {
     "locale": "de",
-    "key": "energy.now.uses",
-    "out": "Verbraucht"
+    "key": "energy.now.unavailable",
+    "out": "Die Leistungssensoren sind gerade nicht erreichbar."
   },
   {
     "locale": "de",
-    "key": "entityState.open",
-    "out": "Offen"
+    "key": "entityState.locking",
+    "out": "Wird verriegelt"
   },
   {
     "locale": "de",
-    "key": "glas.style.glas",
-    "out": "Glas"
+    "key": "glas.style.classic",
+    "out": "Klassisch"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Kein Heizplan"
+    "key": "heatingSetup.skippedText",
+    "out": "Für diesen Raum ist kein Plan gewünscht."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Stündliche Vorhersage"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Wetter-Entität"
   },
   {
     "locale": "de",
-    "key": "home.section.show.climate",
-    "out": "Klima einblenden"
+    "key": "home.section.show.blinds",
+    "out": "Rollläden einblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.title",
-    "out": "Warteschlange"
+    "key": "music.queue.nowLabel",
+    "out": "Läuft gerade"
   },
   {
     "locale": "de",
-    "key": "nvr.date.prevMonth",
-    "out": "Vormonat"
+    "key": "nvr.date.prevDay",
+    "out": "Vortag"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.userLabel",
-    "out": "Benutzername"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.editor.title",
-    "out": "Zeitplan bearbeiten"
+    "key": "pool.schedule.editor.save",
+    "out": "Zeitplan speichern"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.armAway",
-    "out": "Abwesend scharf"
+    "key": "sectionResize.noLimit",
+    "out": "kein Limit"
   },
   {
     "locale": "de",
-    "key": "settings.account.address",
-    "out": "Adresse"
+    "key": "settings.accent.teal",
+    "out": "Türkis"
   },
   {
     "locale": "de",
-    "key": "settings.status.idle",
-    "out": "Inaktiv"
+    "key": "settings.status.error",
+    "out": "Verbindungsfehler"
   },
   {
     "locale": "de",
@@ -2614,73 +2614,73 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batería sigue los horarios y valores de su app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batería decide sola cuándo carga y descarga."
   },
   {
     "locale": "es",
-    "key": "energy.now.uses",
-    "out": "Consume"
+    "key": "energy.now.unavailable",
+    "out": "Los sensores de potencia no están disponibles ahora mismo."
   },
   {
     "locale": "es",
-    "key": "entityState.open",
-    "out": "Abierto"
+    "key": "entityState.locking",
+    "out": "Bloqueando"
   },
   {
     "locale": "es",
-    "key": "glas.style.glas",
-    "out": "Cristal"
+    "key": "glas.style.classic",
+    "out": "Clásico"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Sin plan de calefacción"
+    "key": "heatingSetup.skippedText",
+    "out": "No se quiere un plan para esta estancia."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsión por horas"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entidad meteorológica"
   },
   {
     "locale": "es",
-    "key": "home.section.show.climate",
-    "out": "Mostrar Clima"
+    "key": "home.section.show.blinds",
+    "out": "Mostrar Persianas"
   },
   {
     "locale": "es",
-    "key": "music.queue.title",
-    "out": "Cola"
+    "key": "music.queue.nowLabel",
+    "out": "Sonando ahora"
   },
   {
     "locale": "es",
-    "key": "nvr.date.prevMonth",
-    "out": "Mes anterior"
+    "key": "nvr.date.prevDay",
+    "out": "Día anterior"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.userLabel",
-    "out": "Usuario"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.editor.title",
-    "out": "Editar programación"
+    "key": "pool.schedule.editor.save",
+    "out": "Guardar programación"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.armAway",
-    "out": "Armar fuera"
+    "key": "sectionResize.noLimit",
+    "out": "sin límite"
   },
   {
     "locale": "es",
-    "key": "settings.account.address",
-    "out": "Dirección"
+    "key": "settings.accent.teal",
+    "out": "Turquesa"
   },
   {
     "locale": "es",
-    "key": "settings.status.idle",
-    "out": "Inactivo"
+    "key": "settings.status.error",
+    "out": "Error de conexión"
   },
   {
     "locale": "es",
@@ -3913,73 +3913,73 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batterie suit les horaires et valeurs de son app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batterie décide elle-même quand charger et décharger."
   },
   {
     "locale": "fr",
-    "key": "energy.now.uses",
-    "out": "Consomme"
+    "key": "energy.now.unavailable",
+    "out": "Les capteurs de puissance ne sont pas joignables pour le moment."
   },
   {
     "locale": "fr",
-    "key": "entityState.open",
-    "out": "Ouvert"
+    "key": "entityState.locking",
+    "out": "Verrouillage"
   },
   {
     "locale": "fr",
-    "key": "glas.style.glas",
-    "out": "Verre"
+    "key": "glas.style.classic",
+    "out": "Classique"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Pas de planning de chauffage"
+    "key": "heatingSetup.skippedText",
+    "out": "Aucun planning n’est souhaité pour cette pièce."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Prévisions horaires"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entité météo"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.climate",
-    "out": "Afficher Climatisation"
+    "key": "home.section.show.blinds",
+    "out": "Afficher Volets"
   },
   {
     "locale": "fr",
-    "key": "music.queue.title",
-    "out": "File d'attente"
+    "key": "music.queue.nowLabel",
+    "out": "En cours"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.prevMonth",
-    "out": "Mois précédent"
+    "key": "nvr.date.prevDay",
+    "out": "Jour précédent"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.userLabel",
-    "out": "Nom d’utilisateur"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.editor.title",
-    "out": "Modifier la programmation"
+    "key": "pool.schedule.editor.save",
+    "out": "Enregistrer"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.armAway",
-    "out": "Armer absent"
+    "key": "sectionResize.noLimit",
+    "out": "sans limite"
   },
   {
     "locale": "fr",
-    "key": "settings.account.address",
-    "out": "Adresse"
+    "key": "settings.accent.teal",
+    "out": "Turquoise"
   },
   {
     "locale": "fr",
-    "key": "settings.status.idle",
-    "out": "Inactif"
+    "key": "settings.status.error",
+    "out": "Erreur de connexion"
   },
   {
     "locale": "fr",
@@ -5212,73 +5212,73 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batteria segue orari e valori impostati nella sua app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batteria decide da sola quando caricare e scaricare."
   },
   {
     "locale": "it",
-    "key": "energy.now.uses",
-    "out": "Consuma"
+    "key": "energy.now.unavailable",
+    "out": "I sensori di potenza non sono raggiungibili al momento."
   },
   {
     "locale": "it",
-    "key": "entityState.open",
-    "out": "Aperto"
+    "key": "entityState.locking",
+    "out": "Blocco in corso"
   },
   {
     "locale": "it",
-    "key": "glas.style.glas",
-    "out": "Vetro"
+    "key": "glas.style.classic",
+    "out": "Classico"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Nessun programma riscaldamento"
+    "key": "heatingSetup.skippedText",
+    "out": "Per questa stanza non si vuole un programma."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsioni orarie"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entità meteo"
   },
   {
     "locale": "it",
-    "key": "home.section.show.climate",
-    "out": "Mostra Clima"
+    "key": "home.section.show.blinds",
+    "out": "Mostra Tapparelle"
   },
   {
     "locale": "it",
-    "key": "music.queue.title",
-    "out": "Coda"
+    "key": "music.queue.nowLabel",
+    "out": "In riproduzione"
   },
   {
     "locale": "it",
-    "key": "nvr.date.prevMonth",
-    "out": "Mese precedente"
+    "key": "nvr.date.prevDay",
+    "out": "Giorno precedente"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.userLabel",
-    "out": "Nome utente"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.editor.title",
-    "out": "Modifica pianificazione"
+    "key": "pool.schedule.editor.save",
+    "out": "Salva pianificazione"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.armAway",
-    "out": "Attiva fuori casa"
+    "key": "sectionResize.noLimit",
+    "out": "nessun limite"
   },
   {
     "locale": "it",
-    "key": "settings.account.address",
-    "out": "Indirizzo"
+    "key": "settings.accent.teal",
+    "out": "Turchese"
   },
   {
     "locale": "it",
-    "key": "settings.status.idle",
-    "out": "Inattivo"
+    "key": "settings.status.error",
+    "out": "Errore di connessione"
   },
   {
     "locale": "it",
@@ -6511,73 +6511,73 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.hintModeManual",
-    "out": "A bateria segue os horários e valores da sua app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "A bateria decide sozinha quando carrega e descarrega."
   },
   {
     "locale": "pt",
-    "key": "energy.now.uses",
-    "out": "Consome"
+    "key": "energy.now.unavailable",
+    "out": "Os sensores de potência não estão acessíveis neste momento."
   },
   {
     "locale": "pt",
-    "key": "entityState.open",
-    "out": "Aberto"
+    "key": "entityState.locking",
+    "out": "A trancar"
   },
   {
     "locale": "pt",
-    "key": "glas.style.glas",
-    "out": "Vidro"
+    "key": "glas.style.classic",
+    "out": "Clássico"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Sem plano de aquecimento"
+    "key": "heatingSetup.skippedText",
+    "out": "Não se pretende um plano para esta divisão."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsão horária"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entidade meteorológica"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.climate",
-    "out": "Mostrar Clima"
+    "key": "home.section.show.blinds",
+    "out": "Mostrar Estores"
   },
   {
     "locale": "pt",
-    "key": "music.queue.title",
-    "out": "Fila"
+    "key": "music.queue.nowLabel",
+    "out": "A tocar agora"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.prevMonth",
-    "out": "Mês anterior"
+    "key": "nvr.date.prevDay",
+    "out": "Dia anterior"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.userLabel",
-    "out": "Nome de utilizador"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.editor.title",
-    "out": "Editar agendamento"
+    "key": "pool.schedule.editor.save",
+    "out": "Guardar agendamento"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.armAway",
-    "out": "Armar ausente"
+    "key": "sectionResize.noLimit",
+    "out": "sem limite"
   },
   {
     "locale": "pt",
-    "key": "settings.account.address",
-    "out": "Endereço"
+    "key": "settings.accent.teal",
+    "out": "Turquesa"
   },
   {
     "locale": "pt",
-    "key": "settings.status.idle",
-    "out": "Inativo"
+    "key": "settings.status.error",
+    "out": "Erro de ligação"
   },
   {
     "locale": "pt",
@@ -7810,73 +7810,73 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.hintModeManual",
-    "out": "Batteriet följer tider och värden från sin app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "Batteriet bestämmer själv när det laddar och laddar ur."
   },
   {
     "locale": "sv",
-    "key": "energy.now.uses",
-    "out": "Förbrukar"
+    "key": "energy.now.unavailable",
+    "out": "Effektsensorerna går inte att nå just nu."
   },
   {
     "locale": "sv",
-    "key": "entityState.open",
-    "out": "Öppen"
+    "key": "entityState.locking",
+    "out": "Låser"
   },
   {
     "locale": "sv",
-    "key": "glas.style.glas",
-    "out": "Glas"
+    "key": "glas.style.classic",
+    "out": "Klassisk"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Inget värmeschema"
+    "key": "heatingSetup.skippedText",
+    "out": "Inget schema önskas för det här rummet."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Timprognos"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Väderentitet"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.climate",
-    "out": "Visa Klimat"
+    "key": "home.section.show.blinds",
+    "out": "Visa Persienner"
   },
   {
     "locale": "sv",
-    "key": "music.queue.title",
-    "out": "Kö"
+    "key": "music.queue.nowLabel",
+    "out": "Spelas nu"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.prevMonth",
-    "out": "Föregående månad"
+    "key": "nvr.date.prevDay",
+    "out": "Föregående dag"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.userLabel",
-    "out": "Användarnamn"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.editor.title",
-    "out": "Redigera schema"
+    "key": "pool.schedule.editor.save",
+    "out": "Spara schema"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.armAway",
-    "out": "Larma Borta"
+    "key": "sectionResize.noLimit",
+    "out": "ingen gräns"
   },
   {
     "locale": "sv",
-    "key": "settings.account.address",
-    "out": "Adress"
+    "key": "settings.accent.teal",
+    "out": "Turkos"
   },
   {
     "locale": "sv",
-    "key": "settings.status.idle",
-    "out": "Inaktiv"
+    "key": "settings.status.error",
+    "out": "Anslutningsfel"
   },
   {
     "locale": "sv",
