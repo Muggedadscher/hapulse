@@ -3,7 +3,15 @@ import SwiftUI
 /// The title row above a card (web `.g-card-head`): at least 44 high, title 600 20/25 `label`, optional icon 18
 /// `label2` and a trailing link 15/20 `label2`, with a chevron when it leads somewhere;
 /// without one it acts here and has the accent of a button.
+extension EnvironmentValues {
+    /// A page in edit mode (cards are moved, not used): the link in a card head ("Details") is hidden and nothing
+    /// to tap, like the web (`.overview-grid__cell--editing .en-bat__more { visibility: hidden }`), so the whole head
+    /// grabs the card.
+    @Entry public var hpCardLinksOff: Bool = false
+}
+
 public struct HPCardHead: View {
+    @Environment(\.hpCardLinksOff) private var linksOff
     let title: String
     let icon: String?
     let link: String?
@@ -18,31 +26,59 @@ public struct HPCardHead: View {
         self.action = action
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public var body: some View {
+        // with the accessibility text sizes the link stands under the title, so the title keeps the whole width and
+        // never breaks inside a word (as Apple's list headers do)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                titleRow
+                linkButton
+            }
+        } else {
+            HStack(spacing: 8) {
+                titleRow
+                Spacer(minLength: 8)
+                linkButton
+            }
+            .frame(minHeight: 44)
+        }
+    }
+
+    private var titleRow: some View {
         HStack(spacing: 8) {
             if let icon {
                 HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2))
             }
-            Text(title)
-                .hpText(.title3)
+            HPWordText(title, style: .title3, lineLimit: 2)
                 .foregroundStyle(.glas(.label))
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if let link, let action {
-                Button(action: action) {
-                    HStack(spacing: 2) {
-                        Text(link).hpText(.subhead)
-                        if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
-                    }
-                    .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .hpPointer(.text)
-            }
         }
         .frame(minHeight: 44)
+    }
+
+    @ViewBuilder private var linkButton: some View {
+        if let link, let action {
+            if linksOff {
+                // keeps its place (the head does not jump), but is neither seen nor a button
+                linkLabel(link).hidden().accessibilityHidden(true)
+            } else {
+                Button(action: action) { linkLabel(link) }
+                    .buttonStyle(.plain)
+                    .hpPointer(.text)
+            }
+        }
+    }
+
+    private func linkLabel(_ link: String) -> some View {
+        HStack(spacing: 2) {
+            Text(link).hpText(.subhead)
+            if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
+        }
+        .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 

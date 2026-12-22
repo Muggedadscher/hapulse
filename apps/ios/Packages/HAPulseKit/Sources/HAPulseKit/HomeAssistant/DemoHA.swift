@@ -277,8 +277,21 @@ public actor DemoHA: HATransport {
                 await notificationCall(m["service"]?.string ?? "", m["service_data"]?.object ?? [:])
                 return
             }
+            if m["domain"]?.string == "scheduler" {
+                let (added, changed) = scheduler(m)
+                await ok(.object(["context": .object(["id": "demo"])]))
+                for sub in entitySubs {
+                    if !added.isEmpty { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["a": .object(added)])]) }
+                    if !changed.isEmpty { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changed)])]) }
+                }
+                return
+            }
             // the states change before the answer, so what reads back after the answer sees them
-            let changes = react(m)
+            var changes = react(m)
+            // a schedule switched on sets its running slot at once, as the scheduler integration does
+            if m["domain"]?.string == "switch", m["service"]?.string == "turn_on" {
+                for id in targets(m) where id.hasPrefix("switch.schedule_") { changes.merge(runSlot(id)) { $1 } }
+            }
             var result: JSONObject = ["context": .object(["id": "demo"])]
             if m["return_response"]?.bool == true { result["response"] = .object(schedules(targets(m))) }
             await ok(.object(result))
@@ -439,6 +452,81 @@ public actor DemoHA: HATransport {
     private static func humidifierAction(_ state: String, _ attrs: JSONObject) -> String {
         guard state == "on" else { return "off" }
         return (attrs["current_humidity"]?.number ?? 0) > (attrs["humidity"]?.number ?? 0) ? "drying" : "idle"
+    }
+}
+
+// MARK: scheduler (the battery's plan)
+
+extension DemoHA {
+    /// `scheduler.add`, `scheduler.edit` and `scheduler.run_action` as the scheduler integration answers them: a new
+    /// schedule is a `switch.schedule_…` that runs at once, with its slots as `HH:MM:SS - HH:MM:SS` and the actions
+    /// with `data`; running sets the slot of now. Returns the added entities (compressed) and the changes.
+    fileprivate func scheduler(_ m: JSONValue) -> (added: JSONObject, changed: JSONObject) {
+        let data = m["service_data"]?.object ?? [:]
+        switch m["service"]?.string ?? "" {
+        case "add":
+            var n = 1
+            while states["switch.schedule_demo_\(n)"] != nil { n += 1 }
+            let id = "switch.schedule_demo_\(n)"
+            var attrs = Self.slotAttributes(data["timeslots"])
+            attrs["tags"] = data["tags"] ?? .array([])
+            attrs["weekdays"] = data["weekdays"] ?? .array(["daily"])
+            attrs["friendly_name"] = data["name"] ?? .string(id)
+            let at = ISO8601.string(Date())
+            states[id] = .object(["entity_id": .string(id), "state": "on", "attributes": .object(attrs),
+                                  "last_changed": .string(at), "last_updated": .string(at), "context": .object(["id": "demo"])])
+            var changed: JSONObject = [:]
+            changed.merge(runSlot(id)) { $1 }
+            return ([id: compressed(states[id] ?? .null)], changed)
+        case "edit":
+            guard let id = data["entity_id"]?.string, let e = states[id]?.object else { return ([:], [:]) }
+            var attrs = e["attributes"]?.object ?? [:]
+            attrs.merge(Self.slotAttributes(data["timeslots"])) { $1 }
+            if let w = data["weekdays"] { attrs["weekdays"] = w }
+            var changed: JSONObject = [id: change(id, e["state"]?.string ?? "off", attrs)]
+            if e["state"]?.string == "on" { changed.merge(runSlot(id)) { $1 } }
+            return ([:], changed)
+        case "run_action":
+            guard let id = data["entity_id"]?.string else { return ([:], [:]) }
+            return ([:], runSlot(id))
+        default:
+            return ([:], [:])
+        }
+    }
+
+    /// The attributes of the slots the app sends (`BatteryControl.Timeslot`).
+    private static func slotAttributes(_ v: JSONValue?) -> JSONObject {
+        var slots: [JSONValue] = [], actions: [JSONValue] = [], targets: [String] = []
+        for t in v?.array ?? [] {
+            let start = t["start"]?.string ?? "00:00", stop = t["stop"]?.string ?? "00:00"
+            slots.append(.string("\(start):00 - \(stop):00"))
+            let a = t["actions"]?.array?.first
+            let target = a?["entity_id"]?.string ?? ""
+            if !targets.contains(target) { targets.append(target) }
+            actions.append(.object(["service": a?["service"] ?? "number.set_value", "entity_id": .string(target),
+                                    "data": a?["service_data"] ?? .object([:])]))
+        }
+        return ["timeslots": .array(slots), "actions": .array(actions), "entities": .array(targets.map(JSONValue.string))]
+    }
+
+    /// The schedule's slot of now: `current_slot` and its action carried out.
+    fileprivate func runSlot(_ id: String) -> JSONObject {
+        guard let e = states[id]?.object, e["state"]?.string == "on" else { return [:] }
+        var attrs = e["attributes"]?.object ?? [:]
+        let slots = attrs["timeslots"]?.array ?? [], actions = attrs["actions"]?.array ?? []
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        let minute = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        guard let i = slots.indices.first(where: { k in
+            guard let r = BatteryControl.slot(slots[k]) else { return false }
+            return r.start <= minute && minute < r.stop
+        }) else { return [:] }
+        attrs["current_slot"] = .number(Double(i))
+        var out: JSONObject = [id: change(id, "on", attrs)]
+        if i < actions.count, let target = actions[i]["entity_id"]?.string, let value = BatteryControl.slotValue(actions[i]),
+           let sp = states[target]?.object {
+            out[target] = change(target, HANumber.stateText(value), sp["attributes"]?.object ?? [:])
+        }
+        return out
     }
 }
 

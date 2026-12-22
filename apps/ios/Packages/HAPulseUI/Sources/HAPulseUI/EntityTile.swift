@@ -173,16 +173,22 @@ public struct HPRoomTile: View {
 /// accessibility text sizes one column, so names stay readable instead of being cut off.
 public struct HPTileGrid<Content: View>: View {
     let content: Content
+    let fixedColumns: Int?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+    /// - Parameter columns: that many equal columns (a section on the iPad as wide as its tiles); nil: as many as fit
+    public init(columns: Int? = nil, @ViewBuilder content: () -> Content) {
+        self.content = content()
+        self.fixedColumns = columns
+    }
 
     public var body: some View {
-        // on the iPad at least 210 wide: narrower, a name of one long word ("Nightstand") broke inside the word
+        // on the iPad at least 210 wide, so a name rarely needs to shrink
         let columns = typeSize.isAccessibilitySize
             ? [GridItem(.flexible())]
-            : [GridItem(.adaptive(minimum: sizeClass == .regular ? 210 : 160), spacing: 10)]
+            : fixedColumns.map { Array(repeating: GridItem(.flexible(), spacing: 10), count: max(1, $0)) }
+                ?? [GridItem(.adaptive(minimum: sizeClass == .regular ? 210 : 160), spacing: 10)]
         LazyVGrid(columns: columns, spacing: 10) { content }
     }
 }

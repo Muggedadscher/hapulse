@@ -5,19 +5,23 @@ import HAPulseUI
 /// A scrolling page on `bg`, the full width, at the same edge as the large title (16 on the phone, 20 on the iPad).
 struct PageScroll<Content: View>: View {
     let content: Content
+    /// a list page (settings) keeps Apple's reading width on the iPad, centred, instead of stretching its rows
+    let readableWidth: CGFloat?
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    init(@ViewBuilder content: () -> Content) {
+    init(readableWidth: CGFloat? = nil, @ViewBuilder content: () -> Content) {
         self.content = content()
+        self.readableWidth = readableWidth
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) { content }
+                .frame(maxWidth: readableWidth ?? .infinity, alignment: .leading)
                 .padding(.horizontal, sizeClass == .compact ? 16 : 20)
                 .padding(.top, 8)
                 .padding(.bottom, 32)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: readableWidth == nil ? .leading : .center)
         }
         // the page colour as the navigation container's background, so the bars above and below lie on the same
         // colour and iOS draws its soft scroll edge there (a background on the scroll view hid it)
@@ -232,11 +236,12 @@ struct DeviceTileCell: View {
 /// A page of a later stage: only its title and icon, so the frame can be tried end to end.
 struct PlaceholderPage: View {
     let page: NavPage
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 40
 
     var body: some View {
         PageScroll {
             HPCard {
-                Image(systemName: page.symbol).font(.system(size: 40, weight: .light))
+                Image(systemName: page.symbol).font(.system(size: min(symbolSize, 64), weight: .light))
                     .foregroundStyle(.glas(.label3))
                     .frame(maxWidth: .infinity, minHeight: 160)
             }

@@ -1416,7 +1416,7 @@ describe('iOS export', () => {
       const sp = { entityId: SP, value: 0, maxCharge: pick([800, 1000, 0]), maxDischarge: pick([800, 300, 0]) };
       plans.push({ periods, minute, sp, timeslots: core.batteryPlanTimeslots(periods, SP), at: periods.length ? core.batteryPlanAt(periods, minute) : null,
         problem: core.batteryPlanProblem(periods), outOfRange: core.batteryPlanOutOfRange(periods, sp),
-        clamp: periods.map((p) => core.clampBatterySetpoint(p.setpoint, sp)) });
+        clamp: periods.map((p) => core.clampBatterySetpoint(p.setpoint, sp)), add: core.addBatteryPeriod(periods, -350) });
     }
     const power = [0, 30, 49, 50, 230, 800, 1000.4, 1200, -5].map((most) => ({ most, keep: pick([null, 230, 75, 0, 5000]), stops: [] as number[], start: 0 }))
       .map((p) => ({ ...p, stops: core.batteryPowerStops(p.most, p.keep), start: core.batteryStartPower(p.most) }));
