@@ -55,52 +55,65 @@ struct BatteryWindow: View {
     var body: some View {
         let l = model.localizer
         let state = now
-        TimelineView(.everyMinute) { context in
-            let date = max(context.date, .now)
-            let detail = EnergyBattery.detail(prefs, session.entities.entities, session.registries, now: date)
-            ScrollView {
-                VStack(spacing: 0) {
-                    HPDetailHeader(icon: "lucide.battery", title: l.t("energy.battery.title"), subtitle: nil, tone: .green,
-                                   closeLabel: l.t("common.close"), onClose: close) {
-                        // without the battery's charge the window shows nothing to set (in the web it is gone)
-                        if state.window.canSet, detail != nil { saveButton(state.window, l) }
-                    }
-                    if let detail {
-                        VStack(alignment: .leading, spacing: 0) {
-                            BatteryHero(detail: detail, now: date)
-                            title(l.t("energy.battery.historyTitle"))
-                            BatteryHistoryGroup(store: history, span: $span, nowSoc: detail.now.soc, reserve: detail.reserve,
-                                                chargeLimit: detail.chargeLimit)
-                            if state.controls.mode != nil { mode(state, l) }
-                            if state.window.steering, let steer = state.steer, let shown = state.window.shownControl {
-                                title(l.t("energy.battery.controlTitle"))
-                                BatterySteeringView(steer: steer, control: shown, mismatch: mismatch(state, date),
-                                                    rivalNames: rivalNames(steer), quickBusy: quickBusy, now: date,
-                                                    onSendAgain: { if let p = steer.plan { quick(BatteryControl.planRunCall(p.entityId)) } },
-                                                    onPlanOff: { if let p = steer.plan { quick(BatteryControl.planOffCall(p.entityId)) } })
+        NavigationStack {
+            TimelineView(.everyMinute) { context in
+                let date = max(context.date, .now)
+                let detail = EnergyBattery.detail(prefs, session.entities.entities, session.registries, now: date)
+                ScrollView {
+                    VStack(spacing: 0) {
+                        if let detail {
+                            VStack(alignment: .leading, spacing: 0) {
+                                BatteryHero(detail: detail, now: date)
+                                title(l.t("energy.battery.historyTitle"))
+                                BatteryHistoryGroup(store: history, span: $span, nowSoc: detail.now.soc, reserve: detail.reserve,
+                                                    chargeLimit: detail.chargeLimit)
+                                if state.controls.mode != nil { mode(state, l) }
+                                if state.window.steering, let steer = state.steer, let shown = state.window.shownControl {
+                                    title(l.t("energy.battery.controlTitle"))
+                                    BatterySteeringView(steer: steer, control: shown, mismatch: mismatch(state, date),
+                                                        rivalNames: rivalNames(steer), quickBusy: quickBusy, now: date,
+                                                        onSendAgain: { if let p = steer.plan { quick(BatteryControl.planRunCall(p.entityId)) } },
+                                                        onPlanOff: { if let p = steer.plan { quick(BatteryControl.planOffCall(p.entityId)) } })
+                                }
+                                range(state, detail, l)
+                                status(l)
                             }
-                            range(state, detail, l)
-                            status(l)
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 24)
-                        // anew for other batteries or a new connection, like the energy card's statistics
-                        .task(id: HistoryRequest(ids: detail.socIds, connected: connected)) {
-                            guard connected else { return }
-                            await history.run(session, ids: detail.socIds, capacities: detail.capacities)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                            .padding(.bottom, 24)
+                            // anew for other batteries or a new connection, like the energy card's statistics
+                            .task(id: HistoryRequest(ids: detail.socIds, connected: connected)) {
+                                guard connected else { return }
+                                await history.run(session, ids: detail.socIds, capacities: detail.capacities)
+                            }
                         }
                     }
                 }
+                .toolbar {
+                    // as the heating plan and every iOS 27 sheet: × left, the title in the middle, ✓ right
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { close() }.disabled(busy)
+                            .tint(.primary)
+                            .accessibilityLabel(l.t("common.close"))
+                    }
+                    // without the battery's charge the window shows nothing to set (in the web it is gone)
+                    if state.window.canSet, detail != nil {
+                        ToolbarItem(placement: .confirmationAction) { saveButton(state.window, l) }
+                    }
+                }
             }
+            .navigationTitle(l.t("energy.battery.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .background(.glas(.card))
         }
-        .background(.glas(.card))
         .presentationDetents([.large])
         .hpSheetSurface()
         // a swipe down would drop what was set, and while ✓ runs it would not take back what is sent
         .interactiveDismissDisabled(state.window.changed || busy)
         .alert(l.t("energy.battery.modeConfirmTitle"), isPresented: $asking) {
             Button(l.t("glas.sheet.cancel"), role: .cancel) {}
-            Button(l.t("energy.battery.modeConfirmAction"), role: .destructive) { run() }
+            // changing the mode is not destructive: the accent, not red (red only for deleting and the like)
+            Button(l.t("energy.battery.modeConfirmAction")) { run() }
         } message: {
             Text(l.t("energy.battery.modeConfirmText", ["mode": .text(state.window.newMode.map { BatteryModeRows.name($0, l) } ?? "")]))
         }
@@ -122,19 +135,9 @@ struct BatteryWindow: View {
         if !busy { onClose() }
     }
 
-    /// ✓ in the head (web `.g-sched-done`): a filled circle; it waits while the save would not do what the window shows.
+    /// ✓ in the bar (web `.g-sched-done`); it waits while the save would not do what the window shows.
     private func saveButton(_ w: BatteryControl.Window, _ l: Localizer) -> some View {
-        Button { save() } label: {
-            HPIcon("lucide.check", size: 18, strokeWidth: 2.5)
-                .foregroundStyle(.accentPart(.onProminent))
-                .frame(width: 32, height: 32)
-                .background(.accentPart(.prominent), in: Circle())
-                .opacity(busy || w.blocked ? 0.5 : 1)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .hpPointer(.circle)
+        Button(role: .confirm) { save() }
         .disabled(busy || w.blocked)
         .accessibilityLabel(l.t("energy.battery.save"))
         .accessibilityIdentifier("hp.battery.save")
