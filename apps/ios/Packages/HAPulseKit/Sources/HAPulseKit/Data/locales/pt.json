@@ -1309,6 +1309,7 @@
   "nvr.class.motion": "Movimento",
   "nvr.class.package": "Encomenda",
   "nvr.class.person": "Pessoa",
+  "nvr.class.ring": "Campainha",
   "nvr.clip.busy": "Já está a decorrer uma exportação – tenta de novo daqui a pouco",
   "nvr.clip.cancel": "Cancelar",
   "nvr.clip.close": "Fechar",

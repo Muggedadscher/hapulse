@@ -56,33 +56,33 @@
   },
   {
     "locale": "en",
-    "key": "nvr.error.loadFailed",
-    "out": "Loading failed"
+    "key": "nvr.date.today",
+    "out": "Today"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.rate",
-    "out": "Recording rate"
+    "key": "nvr.storage.note.unknown",
+    "out": "Not enough recordings yet for a forecast."
   },
   {
     "locale": "en",
-    "key": "pool.schedule.off",
-    "out": "Schedule off"
+    "key": "pool.schedule.noWindows",
+    "out": "No times set"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.disarm",
-    "out": "Disarm"
+    "key": "security.alarmCard.codePlaceholder",
+    "out": "Code"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.appIcon.none",
+    "out": "No icon"
   },
   {
     "locale": "en",
-    "key": "system.section.show.systemHero",
-    "out": "Show System Overview"
+    "key": "system.section.show.batteries",
+    "out": "Show Batteries"
   },
   {
     "locale": "en",
@@ -1355,33 +1355,33 @@
   },
   {
     "locale": "de",
-    "key": "nvr.error.loadFailed",
-    "out": "Fehler beim Laden"
+    "key": "nvr.date.today",
+    "out": "Heute"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.rate",
-    "out": "Aufnahmerate"
+    "key": "nvr.storage.note.unknown",
+    "out": "Noch zu wenig Aufnahmen für eine Prognose."
   },
   {
     "locale": "de",
-    "key": "pool.schedule.off",
-    "out": "Zeitplan aus"
+    "key": "pool.schedule.noWindows",
+    "out": "Keine Zeiten festgelegt"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.disarm",
-    "out": "Unscharf"
+    "key": "security.alarmCard.codePlaceholder",
+    "out": "Code"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Kein Symbol"
   },
   {
     "locale": "de",
-    "key": "system.section.show.systemHero",
-    "out": "Systemübersicht einblenden"
+    "key": "system.section.show.batteries",
+    "out": "Batterien einblenden"
   },
   {
     "locale": "de",
@@ -2654,33 +2654,33 @@
   },
   {
     "locale": "es",
-    "key": "nvr.error.loadFailed",
-    "out": "Error al cargar"
+    "key": "nvr.date.today",
+    "out": "Hoy"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.rate",
-    "out": "Tasa de grabación"
+    "key": "nvr.storage.note.unknown",
+    "out": "Aún no hay suficientes grabaciones para una previsión."
   },
   {
     "locale": "es",
-    "key": "pool.schedule.off",
-    "out": "Programación desactivada"
+    "key": "pool.schedule.noWindows",
+    "out": "Sin horarios definidos"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.disarm",
-    "out": "Desarmar"
+    "key": "security.alarmCard.codePlaceholder",
+    "out": "Código"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Sin icono"
   },
   {
     "locale": "es",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Resumen del sistema"
+    "key": "system.section.show.batteries",
+    "out": "Mostrar Baterías"
   },
   {
     "locale": "es",
@@ -3953,33 +3953,33 @@
   },
   {
     "locale": "fr",
-    "key": "nvr.error.loadFailed",
-    "out": "Échec du chargement"
+    "key": "nvr.date.today",
+    "out": "Aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.rate",
-    "out": "Débit d’enregistrement"
+    "key": "nvr.storage.note.unknown",
+    "out": "Pas encore assez d’enregistrements pour une prévision."
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.off",
-    "out": "Programmation désactivée"
+    "key": "pool.schedule.noWindows",
+    "out": "Aucune plage définie"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.disarm",
-    "out": "Désarmer"
+    "key": "security.alarmCard.codePlaceholder",
+    "out": "Code"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Aucune icône"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.systemHero",
-    "out": "Afficher Aperçu système"
+    "key": "system.section.show.batteries",
+    "out": "Afficher Batteries"
   },
   {
     "locale": "fr",
@@ -5252,33 +5252,33 @@
   },
   {
     "locale": "it",
-    "key": "nvr.error.loadFailed",
-    "out": "Errore di caricamento"
+    "key": "nvr.date.today",
+    "out": "Oggi"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.rate",
-    "out": "Velocità di registrazione"
+    "key": "nvr.storage.note.unknown",
+    "out": "Non ci sono ancora abbastanza registrazioni per una previsione."
   },
   {
     "locale": "it",
-    "key": "pool.schedule.off",
-    "out": "Pianificazione disattivata"
+    "key": "pool.schedule.noWindows",
+    "out": "Nessun orario impostato"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.disarm",
-    "out": "Disattiva"
+    "key": "security.alarmCard.codePlaceholder",
+    "out": "Codice"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Nessuna icona"
   },
   {
     "locale": "it",
-    "key": "system.section.show.systemHero",
-    "out": "Mostra Panoramica sistema"
+    "key": "system.section.show.batteries",
+    "out": "Mostra Batterie"
   },
   {
     "locale": "it",
@@ -6551,33 +6551,33 @@
   },
   {
     "locale": "pt",
-    "key": "nvr.error.loadFailed",
-    "out": "Falha ao carregar"
+    "key": "nvr.date.today",
+    "out": "Hoje"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.rate",
-    "out": "Taxa de gravação"
+    "key": "nvr.storage.note.unknown",
+    "out": "Ainda não há gravações suficientes para uma previsão."
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.off",
-    "out": "Agendamento desligado"
+    "key": "pool.schedule.noWindows",
+    "out": "Sem horários definidos"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.disarm",
-    "out": "Desarmar"
+    "key": "security.alarmCard.codePlaceholder",
+    "out": "Código"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Sem ícone"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Visão geral do sistema"
+    "key": "system.section.show.batteries",
+    "out": "Mostrar Baterias"
   },
   {
     "locale": "pt",
@@ -7850,33 +7850,33 @@
   },
   {
     "locale": "sv",
-    "key": "nvr.error.loadFailed",
-    "out": "Inläsningen misslyckades"
+    "key": "nvr.date.today",
+    "out": "Idag"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.rate",
-    "out": "Inspelningstakt"
+    "key": "nvr.storage.note.unknown",
+    "out": "Ännu för få inspelningar för en prognos."
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.off",
-    "out": "Schema av"
+    "key": "pool.schedule.noWindows",
+    "out": "Inga tider inställda"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.disarm",
-    "out": "Avlarma"
+    "key": "security.alarmCard.codePlaceholder",
+    "out": "Kod"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Ingen ikon"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.systemHero",
-    "out": "Visa Systemöversikt"
+    "key": "system.section.show.batteries",
+    "out": "Visa Batterier"
   },
   {
     "locale": "sv",
