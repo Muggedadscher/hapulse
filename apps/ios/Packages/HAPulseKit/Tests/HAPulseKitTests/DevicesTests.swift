@@ -243,8 +243,10 @@ import Testing
         try await eventuallyMain("managed") { s.canEditLayout && s.managed }
         #expect(!s.setHidden([], true))
         #expect(s.setHidden(["sensor.a", "sensor.b"], true))
+        #expect(s.running == 1) // going into the background waits for it (`AppController.pause`)
         #expect(Set(s.settings.hiddenEntities).isSuperset(of: ["sensor.a", "sensor.b"])) // at once
         await s.flushSettings()
+        #expect(s.running == 0)
         func stored() async throws -> [String] {
             let v = await ha.systemValue(HomeSession.globalKey)
             return try #require(v?["settings"]?["customization"]?["hiddenEntities"]?.array).compactMap(\.string)

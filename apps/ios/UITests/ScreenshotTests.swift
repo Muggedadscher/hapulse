@@ -1325,6 +1325,8 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "devices-menu-hidden-de-light")
         showHidden.tap()
+        XCTAssertTrue(device("dev_air_filter").waitForExistence(timeout: 5), "the hidden device does not come back")
+        settle()
         reveal(device("dev_air_filter"), app)
         settle()
         try save(app, "devices-hidden-de-light")

@@ -33,6 +33,6 @@ Was bewusst anders ist:
 - **Schnelles Tippen auf − und +** zählt weiter, bevor Home Assistant antwortet (Web: rechnet vom alten Wert).
 - **Listen oder Kacheln** merkt sich das Gerät, wie im Web der Browser.
 - **Beim Bearbeiten nur Stern und Auge** in der Zeile, die Bedienung ist so lange weg (Web: beides nebeneinander).
-- **Ausblenden ändert nur die eine Entität** in der Liste, die Home Assistant gerade hat. Was ein anderer Admin
+- **Ausblenden ändert bei gemeinsamen Einstellungen nur die eine Entität** in der Liste, die Home Assistant gerade hat. Was ein anderer Admin
   inzwischen ausgeblendet hat, bleibt so (das Web schreibt seine ganze Liste).
 - **Ein ganz ausgeblendetes Gerät** öffnet gleich im Bearbeiten-Modus, sonst wäre das Fenster leer; „Fertig“ schließt es.

@@ -121,7 +121,9 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Prüffälle aus dem Web, Symbol und Farbe in `Home/DeviceLook.swift`. Die Liste entsteht neu, wenn sich Register,
     Ausgeblendetes oder Namen ändern, nicht bei jedem Zustand. Das Gerätefenster (`DeviceWindow`) hängt wie das Detail an
     `DetailInspector`: iPad Inspector, Telefon Blatt; das Detail einer Entität liegt darüber, Schließen führt zurück.
-    Entriegeln und Garage öffnen laufen über `GuardedActions`. Abgleich: `docs/geraete-abgleich.md`.
+    Entriegeln und Garage öffnen laufen über `GuardedActions`. Admins bearbeiten es über „⋯“: Favorit
+    (`toggleFavorite`) und Ausblenden (`HomeSession.setHidden`, Schreibweg wie `updateLayout`, die Liste wird auf dem
+    frisch gelesenen Dokument geändert). Abgleich: `docs/geraete-abgleich.md`.
   - Seite Sicherheit (`Sources/Security`, Vorlage `pages/Security.tsx`, Abgleich `docs/sicherheit-abgleich.md`):
     Regeln in `Home/SecurityPage.swift` (welche Geräte, welche Karten in welcher Reihenfolge, die Tafel), die Tafel
     gegen `Fixtures/securityTafel.json` (das gerenderte `SecurityTafel` des Webs). Schlösser und Garagentore handeln

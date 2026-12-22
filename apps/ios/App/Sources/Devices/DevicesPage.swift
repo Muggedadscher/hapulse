@@ -84,7 +84,7 @@ struct DevicesPage: View {
         // hiding can be taken back
         if let open = nav.deviceWindow {
             let now = devices.first { $0.id == open.id }
-                ?? Devices.device(open.id, registries, hidden: session.sentinelsCameras, locale: locale) { entities[$0] }
+                ?? (session.canEditLayout ? Devices.device(open.id, registries, hidden: session.sentinelsCameras, locale: locale) { entities[$0] } : nil)
             if now != open {
                 // with its device gone the detail on top closes too, else it would open again as a sheet of its own
                 if now == nil { nav.detailID = nil }

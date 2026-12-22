@@ -445,6 +445,7 @@ public final class HomeSession {
         let previous = writeChain
         let client = self.client
         pending[key, default: 0] += 1
+        running += 1 // the app waits for it before it goes into the background
         writeChain = Task { [weak self] in
             await previous?.value
             do {
@@ -454,6 +455,7 @@ public final class HomeSession {
                 self?.notify("toast.notConnected")
             }
             self?.pending[key, default: 1] -= 1
+            self?.running -= 1
         }
         return true
     }
@@ -497,8 +499,8 @@ public final class HomeSession {
     }
 
     /// Hides entities everywhere in HAPulse, for everybody, or shows them again (web `DeviceDetailsModal`), saved like the
-    /// layout. The list is changed as Home Assistant holds it when it is written, so what another admin hid meanwhile
-    /// stays hidden (the web writes its whole list).
+    /// layout. With global management the list is changed as Home Assistant holds it when it is written, so what another
+    /// admin hid meanwhile stays hidden (the web writes its whole list).
     @discardableResult
     public func setHidden(_ ids: [String], _ hide: Bool) -> Bool {
         guard canEditLayout, !ids.isEmpty else {
@@ -524,6 +526,7 @@ public final class HomeSession {
             recompute()
             let by: JSONValue = .object(["id": .string(user?.id ?? ""), "name": .string(user?.name ?? "")])
             pending[Self.globalKey, default: 0] += 1
+            running += 1 // the app waits for it before it goes into the background
             writeChain = Task { [weak self] in
                 await previous?.value
                 do {
@@ -542,6 +545,7 @@ public final class HomeSession {
                     self?.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
                 }
                 self?.pending[Self.globalKey, default: 1] -= 1
+                self?.running -= 1
                 self?.settleGlobal()
             }
         } else {
@@ -552,6 +556,7 @@ public final class HomeSession {
             snapshot = d
             recompute()
             pending[Self.snapshotKey, default: 0] += 1
+            running += 1 // the app waits for it before it goes into the background
             writeChain = Task { [weak self] in
                 await previous?.value
                 do {
@@ -561,6 +566,7 @@ public final class HomeSession {
                     self?.notify("toast.notConnected")
                 }
                 self?.pending[Self.snapshotKey, default: 1] -= 1
+                self?.running -= 1
             }
         }
         return true
