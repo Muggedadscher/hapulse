@@ -60,12 +60,15 @@ public final class HomeSession {
 
     /// Home Assistant's temperature unit (`get_config`, after every connect); nil while unknown.
     public private(set) var temperatureUnit: TemperatureUnit?
+    /// Home Assistant's currency (`get_config`, as the web asks for the energy page's cost); nil while unknown.
+    public private(set) var currency: String?
 
     private func loadConfig() {
         configTask?.cancel()
         configTask = Task { [weak self] in
             guard let client = self?.client, let r = try? await client.command(["type": "get_config"]), !Task.isCancelled else { return }
             self?.temperatureUnit = r["unit_system"]?["temperature"]?.string.flatMap(TemperatureUnit.init(rawValue:))
+            self?.currency = r["currency"]?.string
         }
     }
 
