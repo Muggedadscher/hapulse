@@ -54,7 +54,10 @@ public enum Pool {
     public enum Power: String, Sendable {
         case on, off, unreachable
 
-        public init(_ state: String) { self = Power(rawValue: state) ?? .unreachable }
+        public init(_ state: String) {
+            // the scheduler's switch is `triggered` for the minute after each of its switchings (`BatteryControl.runs`)
+            self = state == "triggered" ? .on : Power(rawValue: state) ?? .unreachable
+        }
     }
 
     /// What a mode is, whatever Home Assistant calls it (`poolModeTone`).
@@ -214,12 +217,14 @@ public enum Pool {
             step = n("step").flatMap { $0 > 0 ? $0 : nil } ?? fallback.step
         }
 
+        public func clamp(_ value: Double) -> Double { Swift.min(max, Swift.max(min, value)) }
+
         /// One step on, kept in the range; nil when nothing changes. `grid`: onto the multiples of the step (the target).
         public func next(_ value: Double?, up: Bool, grid: Bool = false) -> Double? {
             guard let value, value.isFinite else { return nil }
             var v = value + (up ? step : -step)
             if grid { v = Pool.round(v / step) * step }
-            v = Swift.min(max, Swift.max(min, v))
+            v = clamp(v)
             return v == value ? nil : v
         }
     }

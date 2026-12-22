@@ -14,10 +14,11 @@ extension Pool {
         public var days: [HeatingWeekday]
         /// When the pump is on: sorted, none touching another one.
         public var periods: [TimePeriod]
-        /// What the scheduler does after a run; kept as it is.
-        public var repeats: Repeat
+        /// What the scheduler does after a run; nil when it does not tell, as the scheduler of today: then saving leaves
+        /// it alone (the web writes `repeat`).
+        public var repeats: Repeat?
 
-        public init(days: [HeatingWeekday], periods: [TimePeriod], repeats: Repeat = .repeat) {
+        public init(days: [HeatingWeekday], periods: [TimePeriod], repeats: Repeat? = nil) {
             self.days = days.sorted()
             self.periods = Pool.joined(periods)
             self.repeats = repeats
@@ -35,7 +36,22 @@ extension Pool {
             }
             days = Self.days(a["weekdays"])
             periods = Pool.joined(windows)
-            repeats = a["repeat_type"]?.string.flatMap(Repeat.init(rawValue:)) ?? .repeat
+            repeats = a["repeat_type"]?.string.flatMap(Repeat.init(rawValue:))
+        }
+
+        /// Whether these attributes tell the whole schedule: every slot from when to when and on or off, and the days.
+        /// Saving writes the schedule as a whole, so what cannot be read (a slot at sunset) would be lost.
+        static func readable(_ a: [String: JSONValue]) -> Bool {
+            guard let slots = a["timeslots"]?.array, !slots.isEmpty, let actions = a["actions"]?.array, actions.count == slots.count,
+                  let days = a["weekdays"]?.array, !days.isEmpty else { return false }
+            return zip(slots, actions).allSatisfy { slot, action in
+                let parts = slot.string?.split(separator: "-", omittingEmptySubsequences: false).map(String.init) ?? []
+                guard parts.count == 2, let start = BatteryControl.clock(parts[0]), let stop = BatteryControl.clock(parts[1]) else { return false }
+                return (stop == 0 || stop > start) && (Pool.turnsOn(action) == true || Pool.turnsOff(action))
+            } && days.allSatisfy { d in
+                let t = JSString.of(d).lowercased()
+                return ["daily", "workday", "weekend"].contains(t) || HeatingWeekday.allCases.contains { $0.schedulerToken == t }
+            }
         }
 
         /// The scheduler's day words; nothing usable means every day (`parseWeekdays`).
@@ -56,11 +72,20 @@ extension Pool {
         public var minutes: Int { periods.reduce(0) { $0 + TimePeriods.length($1) } }
 
         /// The data of `scheduler.edit` (`savePoolSchedule`): the service reads its schedule from the data, not from a target.
+        ///
+        /// Open, as in the web:
+        /// - A first or last date and the conditions of a schedule are not in its attributes. `scheduler.edit` without them
+        ///   clears them, and the app cannot tell that there were any.
+        /// - A period until 24:00 before a day left out ends without a switching off: the next slot begins on the next
+        ///   chosen day, and the helper stays on until then.
         func editData(_ schedule: String, switches entity: String) -> [String: JSONValue] {
-            ["entity_id": .string(schedule),
-             "weekdays": .array(days.count == 7 ? ["daily"] : days.map { .string($0.schedulerToken) }),
-             "timeslots": .array(Pool.timeslots(periods, entity)),
-             "repeat_type": .string(repeats.rawValue)]
+            var data: [String: JSONValue] = [
+                "entity_id": .string(schedule),
+                "weekdays": .array(days.count == 7 ? ["daily"] : days.map { .string($0.schedulerToken) }),
+                "timeslots": .array(Pool.timeslots(periods, entity)),
+            ]
+            if let repeats { data["repeat_type"] = .string(repeats.rawValue) }
+            return data
         }
     }
 
@@ -68,6 +93,10 @@ extension Pool {
     static func turnsOn(_ action: JSONValue?) -> Bool? {
         guard let s = action?["service"]?.string else { return nil }
         return s == "turn_on" || s.hasSuffix(".turn_on")
+    }
+
+    static func turnsOff(_ action: JSONValue?) -> Bool {
+        action?["service"]?.string.map { $0 == "turn_off" || $0.hasSuffix(".turn_off") } ?? false
     }
 
     /// Sorted, periods that touch or overlap as one: the scheduler keeps no border between two "on" slots.
@@ -108,15 +137,25 @@ extension Pool {
         public let start: Schedule
         public private(set) var days: [HeatingWeekday]
         /// Sorted; touching periods stay apart until saved.
-        public var periods: [TimePeriod]
+        public var periods: [TimePeriod] { didSet { if periods != oldValue { touched = true } } }
+        /// The user has changed something, even if it was put back since.
+        private(set) var touched = false
 
-        public init(_ s: Schedule) {
+        /// nil while the schedule cannot be read as a whole: the draft would be "every day, no period", and saving it later
+        /// would write that.
+        public init?(_ s: PoolState.Schedule) {
+            guard s.readable else { return nil }
+            self.init(s.plan)
+        }
+
+        init(_ s: Schedule) {
             start = s
             days = s.days
             periods = s.periods
         }
 
         public mutating func toggle(_ day: HeatingWeekday) {
+            touched = true
             days = days.contains(day) ? days.filter { $0 != day } : (days + [day]).sorted()
         }
 

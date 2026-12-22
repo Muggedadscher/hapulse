@@ -71,7 +71,7 @@ public struct PoolState: Equatable, Sendable {
     public struct Schedule: Equatable, Sendable {
         public var power: Pool.Power
         public var plan: Pool.Schedule
-        /// The scheduler told its slots. Without them the plan reads "off all day", and saving would write that.
+        /// The scheduler told all of its slots and days. What is missing in the plan would be lost when it is saved.
         public var readable: Bool
         /// The next switching, while the schedule is on; `on` nil when it is not known which way.
         public var next: Next?
@@ -153,7 +153,7 @@ public struct PoolState: Equatable, Sendable {
                 let slot = a["next_slot"]?.number.flatMap { Int(exactly: $0) }.flatMap { actions.indices.contains($0) ? actions[$0] : nil }
                 next = Schedule.Next(at: at, on: Pool.turnsOn(slot))
             }
-            return Schedule(power: power, plan: Pool.Schedule(attributes: a), readable: a["timeslots"]?.array != nil, next: next)
+            return Schedule(power: power, plan: Pool.Schedule(attributes: a), readable: Pool.Schedule.readable(a), next: next)
         }
 
         figures = [("pool.data.runtimeToday", Pool.ID.runtimeToday), ("pool.data.consumptionToday", Pool.ID.consumptionToday),

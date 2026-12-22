@@ -149,6 +149,10 @@ public final class HomeSession {
     /// A save of the battery's window is under way (`runBattery`): the app keeps the connection longer when it goes
     /// into the background, so the undo of a broken save still reaches Home Assistant.
     public internal(set) var batterySaving = 0
+    /// Counts what decides whether the pool pump runs: the second step of a manual start belongs to the newest only.
+    var poolGeneration = 0
+    /// The battery limits just sent, until Home Assistant reports them (`setPoolSurplus`).
+    var poolSurplusSent: [Pool.SurplusEdge: PendingSetpoint] = [:]
 
     /// Counts `body` as one piece of work until it ends, also between its calls.
     func working<T>(_ body: () async throws -> T) async rethrows -> T {

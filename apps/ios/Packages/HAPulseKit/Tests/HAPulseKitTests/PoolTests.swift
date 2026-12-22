@@ -107,18 +107,44 @@ import Testing
         for (i, c) in try #require(g["schedules"]?.array).enumerated() {
             let plan = Pool.Schedule(attributes: c["attributes"]?.object ?? [:])
             #expect(plan.days == Self.days(c["days"]) && plan.periods == Self.periods(c["periods"]), "schedule \(i)")
-            #expect(plan.repeats.rawValue == c["repeats"]?.string && Double(plan.minutes) == c["minutes"]?.number, "schedule \(i)")
+            // the web takes a type it is not told for `repeat` and writes that; the app leaves it alone
+            #expect((plan.repeats ?? .repeat).rawValue == c["repeats"]?.string && Double(plan.minutes) == c["minutes"]?.number, "schedule \(i)")
             var draft = Pool.ScheduleDraft(plan)
             #expect(!draft.changed)
             for d in HeatingWeekday.allCases where draft.days.contains(d) != Self.days(c["chosen"]).contains(d) { draft.toggle(d) }
             draft.periods = Self.periods(c["edited"])
             #expect(draft.changed == c["changed"]?.bool && draft.valid == !Self.days(c["chosen"]).isEmpty, "schedule \(i)")
-            #expect(JSONValue.object(draft.result.editData(Pool.ID.schedule, switches: Pool.ID.scheduleBoolean)) == c["call"]?["data"], "schedule \(i)")
+            var data = c["call"]?["data"]?.object ?? [:]
+            if plan.repeats == nil { data["repeat_type"] = nil }
+            #expect(draft.result.editData(Pool.ID.schedule, switches: Pool.ID.scheduleBoolean) == data, "schedule \(i)")
         }
         var empty = Pool.ScheduleDraft(Pool.Schedule(days: [.monday], periods: []))
         #expect(empty.added == [TimePeriod(from: "12:00", to: "14:00")])
         empty.periods = (0..<10).map { TimePeriod(from: TimePeriods.time($0 * 60), to: TimePeriods.time($0 * 60 + 30)) }
         #expect(empty.added == nil)
+    }
+
+    /// The attributes of a schedule as the scheduler tells them.
+    static func plan(_ slots: [JSONValue], _ on: [Bool?], days: JSONValue? = .array(["daily"])) -> JSONObject {
+        var a: JSONObject = ["timeslots": .array(slots),
+                             "actions": .array(on.map { $0.map { .object(["service": .string($0 ? "input_boolean.turn_on" : "input_boolean.turn_off")]) } ?? .object([:]) })]
+        a["weekdays"] = days
+        return a
+    }
+
+    @Test func onlyAWhollyReadableScheduleCanBeEdited() throws {
+        func readable(_ a: JSONObject) -> Bool { Pool.Schedule.readable(a) }
+        let slots: [JSONValue] = ["00:00 - 12:00", "12:00 - 13:15", "13:15 - 00:00"], on: [Bool?] = [false, true, false]
+        #expect(readable(Self.plan(slots, on)) && readable(Self.plan(["00:00:00 - 00:00:00"], [true], days: .array(["mon", "weekend"]))))
+        #expect(!readable([:]) && !readable(Self.plan([], [])))
+        // a slot at sunset, one without an end, no action, one action too few, another service
+        #expect(!readable(Self.plan(["00:00 - 12:00", "12:00 - sunset-01:00:00", "13:15 - 00:00"], on)))
+        #expect(!readable(Self.plan(["00:00 - 12:00", "12:00", "13:15 - 00:00"], on)))
+        #expect(!readable(Self.plan(slots, [false, nil, false])) && !readable(Self.plan(slots, [false, true])))
+        #expect(!readable(["timeslots": .array(slots), "weekdays": .array(["daily"])]))
+        #expect(!readable(["timeslots": .array(["00:00 - 00:00"]), "weekdays": .array(["daily"]), "actions": .array([.object(["service": "input_boolean.toggle"])])]))
+        // days it does not know, or none
+        #expect(!readable(Self.plan(slots, on, days: .array(["mon", "holiday"]))) && !readable(Self.plan(slots, on, days: nil)))
     }
 
     // MARK: the cards
@@ -248,7 +274,7 @@ import Testing
         let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://ha.example")!, transport: ha, token: { "good" }))
         await s.start()
         try await eventuallyMainAsync("subscribed") { await ha.subscriptions["subscribe_entities"] != nil }
-        await ha.push("subscribe_entities", .object(["a": .object(states.mapValues { .object(["s": .string($0.0), "a": .object($0.1), "c": "c", "lc": 1]) })]))
+        await ha.push("subscribe_entities", Self.added(states))
         try await eventuallyMain("loaded") { s.loaded }
         return (ha, s)
     }
@@ -257,6 +283,16 @@ import Testing
         await ha.received.filter { $0["type"] == "call_service" }.map { "\($0["domain"]?.string ?? "").\($0["service"]?.string ?? "")" }
     }
 
+    /// The states as an event that adds them.
+    static func added(_ states: [String: (String, JSONObject)]) -> JSONValue {
+        .object(["a": .object(states.mapValues { .object(["s": .string($0.0), "a": .object($0.1), "c": "c", "lc": 1]) })])
+    }
+
+    static let slots = PoolTests.plan(["00:00 - 12:00", "12:00 - 14:00", "14:00 - 00:00"], [false, true, false])
+    /// A pump in automatic mode, with what a manual run needs.
+    static let running: [String: (String, JSONObject)] = [
+        Pool.ID.mode: ("Automatik", modes), Pool.ID.pump: ("on", [:]), Pool.ID.schedule: ("on", slots),
+        Pool.ID.manualDuration: ("30", [:]), Pool.ID.manualRestart: ("off", [:])]
     static let modes: JSONObject = ["options": .array(["Ausgeschalten", "Automatik", "Manuell"])]
 
     @Test func aManualRunSendsWhatTheWebSends() async throws {
@@ -283,7 +319,7 @@ import Testing
     }
 
     @Test func aRunThatEndsMeanwhileStartsByTheMode() async throws {
-        let (ha, s) = try await home([Pool.ID.mode: ("Manuell", Self.modes), Pool.ID.pump: ("on", [:])])
+        let (ha, s) = try await home(Self.running.merging([Pool.ID.mode: ("Manuell", Self.modes)]) { $1 })
         await ha.setHoldOnly("set_value")
         let start = Task { try await s.startPoolManual(minutes: 60) }
         try await eventuallyMainAsync("length sent") { await services(ha) == ["input_number.set_value"] }
@@ -302,7 +338,7 @@ import Testing
             Pool.ID.restartButton: ("unavailable", [:]), Pool.ID.schedule: ("unavailable", [:])])
         await #expect(throws: HAError("unavailable", "\(Pool.ID.pump) is not available")) { try await s.startPoolManual(minutes: 30) }
         s.setPoolPump(on: true)
-        s.setPoolBypass(on: false)
+        s.setPoolBypass(on: true)
         s.restartPoolController()
         // the schedule's slots are gone with it: saving would write "off all day"
         let draft = Pool.ScheduleDraft(Pool.Schedule(days: [.monday], periods: [TimePeriod(from: "10:00", to: "11:00")]))
@@ -311,6 +347,163 @@ import Testing
         s.setPoolMode("Automatik")
         try await eventuallyMainAsync("mode") { await services(ha) == ["input_select.select_option"] && s.running == 0 }
         #expect(!s.notices.isEmpty && s.notices.allSatisfy { $0.key == "toast.serviceFailed" })
+        await s.stop()
+    }
+
+    /// "Off" while the length of a start is on its way: the start must not turn the pump on after it.
+    @Test func whatTheUserChoosesDuringAStartWins() async throws {
+        let choices: [(String, @MainActor (HomeSession, Task<Void, any Error>) -> Void, [String])] = [
+            ("mode", { s, _ in s.setPoolMode("Ausgeschalten") }, ["input_select.select_option"]),
+            ("pump", { s, _ in s.setPoolPump(on: false) }, ["switch.turn_off"]),
+            ("window closed", { _, t in t.cancel() }, []),
+        ]
+        for (name, choose, calls) in choices {
+            let (ha, s) = try await home(Self.running)
+            await ha.setHoldOnly("set_value")
+            let start = Task { try await s.startPoolManual(minutes: 1440) }
+            try await eventuallyMainAsync("length sent") { await services(ha) == ["input_number.set_value"] }
+            choose(s, start)
+            try await eventuallyMainAsync("chosen") { await services(ha).count == 1 + calls.count }
+            await ha.setHoldOnly(nil)
+            await ha.answerHeld()
+            await #expect(throws: CancellationError.self, "\(name)") { try await start.value }
+            try await eventuallyMain("done") { s.running == 0 }
+            #expect(await services(ha) == ["input_number.set_value"] + calls && s.notices.isEmpty, "\(name)")
+            await s.stop()
+        }
+    }
+
+    @Test func ofTwoStartsOnlyTheNewestRuns() async throws {
+        let (ha, s) = try await home(Self.running)
+        await ha.setHoldOnly("set_value")
+        let first = Task { try await s.startPoolManual(minutes: 1440) }
+        try await eventuallyMainAsync("first") { await services(ha).count == 1 }
+        let second = Task { try await s.startPoolManual(minutes: 30) }
+        try await eventuallyMainAsync("second") { await services(ha).count == 2 }
+        await ha.setHoldOnly(nil)
+        await ha.answerHeld()
+        await #expect(throws: CancellationError.self) { try await first.value }
+        try await second.value
+        #expect(await services(ha) == ["input_number.set_value", "input_number.set_value", "input_select.select_option"])
+        await s.stop()
+    }
+
+    /// Home Assistant takes calls for a helper that is gone and does nothing: a 24 hour run would go on.
+    @Test func aStartWithoutItsHelpersSaysSo() async throws {
+        for (mode, missing) in [("Automatik", Pool.ID.manualDuration), ("Manuell", Pool.ID.manualRestart)] {
+            var states = Self.running
+            states[Pool.ID.mode] = (mode, Self.modes)
+            states[missing] = nil
+            let (ha, s) = try await home(states)
+            await #expect(throws: HAError("unavailable", "\(missing) is not available")) { try await s.startPoolManual(minutes: 30) }
+            #expect(await services(ha).isEmpty && s.notices.count == 1)
+            await s.stop()
+        }
+    }
+
+    @Test func whatIsRefusedShowsANotice() async throws {
+        let gone: [String: (String, JSONObject)] = [Pool.ID.mode: ("unavailable", [:]), Pool.ID.schedule: ("unavailable", [:])]
+        let refused: [@MainActor (HomeSession) async throws -> Void] = [
+            { #expect(!$0.stopPoolManual()) },
+            { s in await #expect(throws: HAError.self) { try await s.startPoolManual(minutes: 30) } },
+            { s in await #expect(throws: HAError.self) { try await s.savePoolSchedule(Pool.ScheduleDraft(Pool.Schedule(days: [.monday], periods: []))) } },
+            { $0.setPoolMode("Automatik") },
+            { $0.setPoolSiriMinutes(30) },
+        ]
+        for (i, act) in refused.enumerated() {
+            let (ha, s) = try await home(Self.running.merging(gone) { $1 })
+            try await act(s)
+            #expect(s.notices.count == 1, "\(i)")
+            #expect(await services(ha).isEmpty && s.running == 0, "\(i)")
+            await s.stop()
+        }
+    }
+
+    /// Stopping a run that someone ended by switching the pump off must not bring it back to automatic.
+    @Test func stoppingOutsideTheManualModeSendsNothing() async throws {
+        let (ha, s) = try await home(Self.running.merging([Pool.ID.mode: ("Ausgeschalten", Self.modes)]) { $1 })
+        #expect(!s.stopPoolManual())
+        s.setPoolPump(on: false) // sent after it
+        try await eventuallyMainAsync("sent") { await services(ha).contains("switch.turn_off") }
+        #expect(await services(ha) == ["switch.turn_off"] && s.notices.isEmpty)
+        await s.stop()
+    }
+
+    /// The scheduler's switch is `triggered` for a minute after each switching, just when the pump starts.
+    @Test func switchingOffIsHeldBackOnlyWhenItCannotArrive() async throws {
+        let (ha, s) = try await home(Self.running.merging([Pool.ID.schedule: ("triggered", Self.slots), Pool.ID.pump: ("unknown", [:])]) { $1 })
+        #expect(s.pool?.schedule?.power == .on && s.pool?.pump == .unreachable)
+        s.setPoolSchedule(on: false)
+        s.setPoolPump(on: false)
+        try await eventuallyMainAsync("both") { await services(ha) == ["switch.turn_off", "switch.turn_off"] }
+        #expect(s.notices.isEmpty)
+        s.setPoolPump(on: true)
+        #expect(s.notices.count == 1)
+        await s.stop()
+    }
+
+    @Test func aDraftNeedsAReadableSchedule() async throws {
+        let (_, s) = try await home(Self.running.merging([Pool.ID.schedule: ("unavailable", [:])]) { $1 })
+        let schedule = try #require(s.pool?.schedule)
+        #expect(Pool.ScheduleDraft(schedule) == nil)
+        await s.stop()
+    }
+
+    /// Home Assistant saved, but the answer got lost. Putting the old times back must be sent, though the draft then is
+    /// as it was opened; a draft nobody touched must not undo what others changed.
+    @Test func savingComparesWithWhatHomeAssistantHasNow() async throws {
+        let (ha, s) = try await home(Self.running)
+        let untouched = try #require(s.pool?.schedule.flatMap { Pool.ScheduleDraft($0) })
+        var draft = untouched
+        draft.periods = [TimePeriod(from: "08:00", to: "20:00")]
+        await ha.push("subscribe_entities", Self.added([
+            Pool.ID.schedule: ("on", PoolTests.plan(["00:00 - 08:00", "08:00 - 20:00", "20:00 - 00:00"], [false, true, false]))]))
+        try await eventuallyMain("changed") { s.pool?.schedule?.plan == draft.result }
+        try await s.savePoolSchedule(draft)
+        try await s.savePoolSchedule(untouched)
+        #expect(await services(ha).isEmpty)
+        draft.periods = draft.start.periods
+        #expect(!draft.changed)
+        try await s.savePoolSchedule(draft)
+        let data = await ha.received.last { $0["type"] == "call_service" }?["service_data"]
+        #expect(data?["timeslots"]?.array?.map { $0["start"]?.string } == ["00:00", "12:00", "14:00"])
+        // the scheduler does not tell its repeat type: it is left alone
+        #expect(data?["repeat_type"] == nil && data?["weekdays"] == .array(["daily"]))
+        await s.stop()
+    }
+
+    /// The values of the calls, in the order they were sent.
+    func values(_ ha: FakeHA) async -> [JSONValue] {
+        await ha.received.filter { $0["type"] == "call_service" }.compactMap { $0["service_data"]?["value"] ?? $0["service_data"]?["time"] }
+    }
+
+    @Test func valuesStayWithinTheirHelpers() async throws {
+        let percent: JSONObject = ["min": 30, "max": 100, "step": 5]
+        let (ha, s) = try await home(Self.running.merging([
+            Pool.ID.dailyTarget: ("4", ["min": 0, "max": 12, "step": 0.5]), Pool.ID.finishBy: ("20:00:00", [:]),
+            Pool.ID.solarThreshold: ("400", ["min": 0, "max": 800, "step": 50]), Pool.ID.batterySoc: ("79", [:]),
+            Pool.ID.surplusOn: ("90", percent), Pool.ID.surplusOff: ("80", percent)]) { $1 })
+        var expected: [JSONValue] = []
+        // one after the other: calls sent at once may arrive in another order
+        func expect(_ v: JSONValue, _ act: () -> Void) async throws {
+            expected.append(v)
+            act()
+            try await eventuallyMainAsync("\(v)") { await values(ha).count == expected.count }
+        }
+        try await expect(0) { s.setPoolTarget(-3) }
+        try await expect("23:00:00") { s.setPoolFinishBy(1500) }
+        try await expect(800) { s.setPoolSunThreshold(5000) }
+        // "on" down and "off" up before either is reported: the gap stays
+        try await expect(85) { s.setPoolSurplus(.on, 85) }
+        try await expect(80) { s.setPoolSurplus(.off, 85) }
+        // nor does a value that may have failed widen it
+        try await expect(95) { s.setPoolSurplus(.on, 95) }
+        try await expect(85) { s.setPoolSurplus(.off, 90) }
+        // once what was sent is no longer fresh, only the reported one counts
+        try await expect(85) { s.setPoolSurplus(.on, 80, now: .now.addingTimeInterval(PendingSetpoint.hold + 1)) }
+        #expect(await values(ha) == expected)
+        s.setPoolTarget(.nan)
+        #expect(await values(ha).count == expected.count && s.notices.isEmpty)
         await s.stop()
     }
 
@@ -354,7 +547,7 @@ import Testing
 
     @Test func theScheduleIsSavedAndReadBack() async throws {
         let (ha, s) = try await connected()
-        var draft = Pool.ScheduleDraft(try #require(s.pool?.schedule?.plan))
+        var draft = try #require(s.pool?.schedule.flatMap { Pool.ScheduleDraft($0) })
         #expect(draft.periods == [TimePeriod(from: "12:00", to: "14:00")] && draft.days.count == 7)
         try await s.savePoolSchedule(draft)
         #expect(await ha.calls.isEmpty)
