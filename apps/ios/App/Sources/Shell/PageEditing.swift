@@ -81,8 +81,8 @@ private struct PageEditButton: ViewModifier {
 ///
 /// A card in edit mode is moved, not used (as on the Home Screen): its head's link is off, and a clear layer over head and
 /// card takes every touch, so a press anywhere on it lifts it and nothing opens. VoiceOver still reads the card and moves
-/// it with the bar's arrows; it does not stop at the layer, so a page whose cards act on the house (`acts`: locks, scenes)
-/// has them switched off as well.
+/// it with the bar's arrows; it does not stop at the layer, so the menus of its rows are empty (`entityMenu`), and a page
+/// whose cards act on the house (`acts`: locks, scenes) has them switched off as well.
 struct PageEditCard<Card: View>: View {
     let layout: PageLayout
     let id: String
@@ -138,7 +138,7 @@ private struct PageEditBar: View {
         let name = l.t(layout.nameKey(id))
         HStack(spacing: 6) {
             if !compact {
-                let preset = Binding<PageLayout.Preset?>(get: { layout.size(id, in: c).preset }, set: { if let p = $0 { save(layout.sizePatch(id, p, in: session.settings.customization)) } })
+                let preset = Binding<PageLayout.Preset?>(get: { layout.preset(id, in: c) }, set: { if let p = $0 { save(layout.sizePatch(id, p, in: session.settings.customization)) } })
                 HPSegment(PageLayout.Preset.allCases.map { HPSegmentOption(Optional($0), title: $0.rawValue, accessibilityLabel: l.t("glas.edit.size\($0.rawValue)")) },
                           selection: preset, label: l.t("glas.edit.size"))
                     .frame(maxWidth: 150)

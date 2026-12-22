@@ -20,6 +20,9 @@ public struct PageLayout: Sendable {
     var undrawn: Set<String> = []
     /// A card's columns from the stored map (the page's own defaults).
     let span: @Sendable (String, JSONValue?) -> Int
+    /// The app shows a card without a stored width narrower than the web does (system): then no size is chosen in the bar,
+    /// so S is a choice of its own and not taken for "as it was".
+    var ownWidths = false
     /// The keys of a card's name and of the web's words "hide …" and "hide … on phones".
     public let nameKey, hideKey, hideMobileKey: @Sendable (String) -> String
 
@@ -37,7 +40,7 @@ public struct PageLayout: Sendable {
         spans: "systemSectionSpans", heights: "systemSectionHeights",
         slots: [],
         cards: SystemPage.cards,
-        span: { SystemPage.span($0, stored: $1) },
+        span: { SystemPage.span($0, stored: $1) }, ownWidths: true,
         nameKey: { id in
             switch id {
             case "system_hero": "nav.overview"
@@ -159,6 +162,11 @@ public struct PageLayout: Sendable {
 
     // MARK: size
 
+    /// What the bar shows as chosen: nil for an own size, and for a card without a stored width where the web's differs.
+    public func preset(_ id: String, in customization: JSONObject) -> Preset? {
+        ownWidths && HomeGrid.span(customization[spans]?[id]) == nil ? nil : size(id, in: customization).preset
+    }
+
     /// S, M and L of the Glas bar (core `SizePreset`).
     public enum Preset: String, CaseIterable, Sendable {
         case s = "S", m = "M", l = "L"
@@ -202,12 +210,12 @@ public struct PageLayout: Sendable {
     }
 
     /// The patch for S, M or L (web `handlePreset`): the span, no height cap and the tall mark, each map or list
-    /// written whole with the other cards' values kept.
+    /// written whole with the other cards' values kept (one that is no number, which web and app read as none, goes).
     public func sizePatch(_ id: String, _ preset: Preset, in customization: JSONObject) -> JSONObject {
         let size = Size(preset), key = "\(page):\(id)"
-        var spanMap = customization[spans]?.object ?? [:]
+        var spanMap = Self.numbers(spans, in: customization)
         spanMap[id] = .number(Double(size.span))
-        var heightMap = customization[heights]?.object ?? [:]
+        var heightMap = Self.numbers(heights, in: customization)
         heightMap[id] = .number(Double(size.height))
         // core `withTall`: order kept, no duplicates
         let rest = Self.strings(Self.tall, in: customization).filter { $0 != key }
@@ -216,6 +224,10 @@ public struct PageLayout: Sendable {
             heights: .object(heightMap),
             Self.tall: .array((size.tall ? rest + [key] : rest).map(JSONValue.string)),
         ]
+    }
+
+    private static func numbers(_ field: String, in customization: JSONObject) -> JSONObject {
+        (customization[field]?.object ?? [:]).filter { $0.value.number?.isFinite == true }
     }
 
     private static func strings(_ field: String, in customization: JSONObject) -> [String] {

@@ -30,8 +30,7 @@ public enum SystemPage {
 
     /// Columns a card takes (`systemSectionSpans`), one unless the user sized it.
     public static func span(_ id: String, stored: JSONValue?) -> Int {
-        guard let own = stored?[id]?.number, own.isFinite else { return 1 }
-        return min(HomeGrid.maxColumns, max(1, Int(own)))
+        HomeGrid.span(stored?[id]) ?? 1
     }
 
     // MARK: Tafel

@@ -142,7 +142,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
     Leiste wie `SizeBar` (S/M/L nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, auf Telefonen ausblenden) und
     `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
-    (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab). Regeln je Seite in `Home/PageLayout.swift`
+    (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
     (`.energy`, `.system`, `.security`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
     `HomeSession.updateLayout` schreibt nur Felder EINER Seite und `tallSections`: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;

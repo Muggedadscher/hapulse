@@ -1497,6 +1497,10 @@ final class ScreenshotTests: XCTestCase {
             button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "\(button.label) asks while editing")
         }
+        // nor what acts without asking: locking, closing, the alarm (it would do so for VoiceOver, too)
+        for id in ["locks.lockAll", "garage.closeAll", "alarm.arm_away"] {
+            XCTAssertFalse(any["hp.securityPage.\(id)"].firstMatch.isEnabled, "\(id) can act while editing")
+        }
         let hide = any["hp.securityPage.edit.motion.hide"].firstMatch
         reveal(hide, app)
         hide.tap()

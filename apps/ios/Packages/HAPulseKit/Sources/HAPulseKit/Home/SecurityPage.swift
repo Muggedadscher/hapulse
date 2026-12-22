@@ -92,7 +92,7 @@ public enum SecurityPage {
 
     /// A card's columns (`securitySectionSpans`, else the web's default), 1 to 4.
     public static func span(_ id: String, stored: JSONValue?) -> Int {
-        if let own = stored?[id]?.number, own.isFinite { return min(HomeGrid.maxColumns, max(1, Int(own))) }
+        if let own = HomeGrid.span(stored?[id]) { return own }
         return defaultSpans[id] ?? 1
     }
 

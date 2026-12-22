@@ -56,6 +56,11 @@ struct SecurityPageView: View {
         .accessibilityIdentifier("hp.securityPage")
     }
 
+    /// The cards are switched off in edit mode; should one ask all the same, nothing comes of it.
+    private func unlessEditing<T>(_ request: Binding<T?>) -> Binding<T?> {
+        Binding { request.wrappedValue } set: { if !editing { request.wrappedValue = $0 } }
+    }
+
     @ViewBuilder
     private func card(_ id: String, _ lists: SecurityPage.Lists, sentinel: Bool, now: Date) -> some View {
         switch id {
@@ -66,8 +71,8 @@ struct SecurityPageView: View {
         case "alarm_panel": if let alarm = lists.alarm { AlarmPanelCard(panel: alarm) }
         case "cameras": SecurityCamerasCard(cameras: lists.cameras, motion: lists.motion, base: app.isDemo ? nil : app.address)
         case "people": SecurityPeopleCard(people: lists.people, now: now)
-        case "locks": SecurityLocksCard(locks: lists.locks, request: $lockRequest)
-        case "garage": SecurityGarageCard(garages: lists.garages, request: $doorRequest)
+        case "locks": SecurityLocksCard(locks: lists.locks, request: unlessEditing($lockRequest))
+        case "garage": SecurityGarageCard(garages: lists.garages, request: unlessEditing($doorRequest))
         case "doors": SecuritySensorCard(kind: .doors, sensors: lists.doors, now: now)
         case "windows": SecuritySensorCard(kind: .windows, sensors: lists.windows, now: now)
         case "motion": SecuritySensorCard(kind: .motion, sensors: lists.motion, now: now)

@@ -74,11 +74,13 @@ struct PageLayoutTests {
     @Test func eachPagesSizes() {
         let c: JSONObject = ["systemSectionSpans": ["activity": 2], "securitySectionSpans": ["motion": 3],
                              "tallSections": ["energy:hero", "system:activity", "security:locks"], "securitySectionHeights": ["locks": 2]]
-        // the default of each page (security: the web's, system: one column in the app)
-        #expect(PageLayout.system.size("batteries", in: c).preset == .s)
-        #expect(PageLayout.system.size("activity", in: c).preset == .l)
-        #expect(PageLayout.security.size("security_hero", in: c).preset == .m)
-        #expect(PageLayout.security.size("motion", in: c).preset == nil)
+        // without a stored width: security has the web's, system one column where the web has two, so nothing is chosen
+        #expect(PageLayout.system.size("batteries", in: c).span == 1)
+        #expect(PageLayout.system.preset("batteries", in: c) == nil)
+        #expect(PageLayout.system.preset("batteries", in: ["systemSectionSpans": ["batteries": 1]]) == .s)
+        #expect(PageLayout.system.preset("activity", in: c) == .l)
+        #expect(PageLayout.security.preset("security_hero", in: c) == .m)
+        #expect(PageLayout.security.preset("motion", in: c) == nil)
         // a height cap from the web: no preset, and S, M or L lifts it
         #expect(PageLayout.security.size("locks", in: c) == .init(span: 2, height: 2, tall: false))
         let patch = PageLayout.security.sizePatch("locks", .m, in: c)
@@ -90,6 +92,12 @@ struct PageLayoutTests {
         // nonsense in the document
         #expect(PageLayout.system.size("activity", in: ["systemSectionHeights": ["activity": 1e300]]).height == 4)
         #expect(PageLayout.system.size("activity", in: ["systemSectionSpans": "x", "tallSections": 3]).preset == .s)
+        for page in PageLayout.all {
+            let odd: JSONObject = [page.spans: [page.cards[0]: 1e300, "x": .null], page.heights: ["x": "3"]]
+            #expect(page.size(page.cards[0], in: odd).span == 4)
+            let patch = page.sizePatch(page.cards[0], .m, in: odd)
+            #expect(PageLayout.isValid(patch) && patch[page.spans] == .object([page.cards[0]: 2]))
+        }
     }
 
     @Test func theMonitorCardCanBeEditedWhenTheRingsSayItAll() {
