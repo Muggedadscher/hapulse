@@ -107,7 +107,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/ha/globalSettings.ts` | Lesen/Anwenden/Schreiben von `hapulse:global` (HA `system_data`), Einrichten, Teilen |
 | `apps/dashboard/src/ha/userSettingsSync.ts` | USER-Felder unter `hapulse:user-settings` (nur im verwalteten Modus) |
 | `apps/dashboard/src/ha/managedHooks.ts` | `useIsManaged`, `useSettingsLocked`, `useEditingEnabled` |
-| `apps/dashboard/src/components/settings/{GlobalSettingsAdmin,ManagedHint,DeviceModeRow}.tsx`, `GlobalSettings.css` | Admin-Zeilen + Bestätigung, Sperrhinweis, Hell/Dunkel pro Gerät |
+| `apps/dashboard/src/components/settings/{GlobalSettingsAdmin,ManagedHint}.tsx`, `GlobalSettings.css` | Admin-Zeilen + Bestätigung, Sperrhinweis |
 | `apps/dashboard/src/components/home/FavoriteToggle.tsx` | Stern im Entity-Detailfenster (eigene Favoriten) |
 | `apps/dashboard/test/globalSettings.test.ts` | Tests mit nachgebautem HA (user_data/system_data) |
 | `apps/dashboard/test/cameraSource.test.ts` | Kameraquelle, Filter, Raumzuordnung, Namensvorschlag |
@@ -155,7 +155,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/test/{textCase.test.ts,keep-lower.json}` | Wächter der Schreibweise: Überlagerung ändert nur Groß/Klein und Platzhalter nicht; mit ihr beginnt kein Text und kein Satz klein, Namen stehen richtig; Ausnahmen mit Sprache und Grund in `keep-lower.json` |
 | `apps/dashboard/src/components/glas/{MoreValue.tsx,roomsMenuStatus.ts}`, `components/glas/home/roomTone.ts` | Glas-Menüs (Etappe 5, K97): Werte und Fuß im Mehr-Menü (Energie heute, Szenen, Systemzustand), Zustand je Raum im Räume-Menü; beide lesen nur bei offenem Menü und behalten beim Schließen den letzten Text; Ton- und Textregel gemeinsam mit den Raumkacheln (`GlasRoomTile`) |
 | `apps/dashboard/src/components/glas/{PoolModeSegment.tsx,keepInCard.ts}` | Glas (Etappe 5): Pool-Modus als Segment (Seite und Fenster; „Manuell“ fragt bei jedem Tipp nach der Dauer); Popover der Musik öffnen zur anderen Seite, wenn sie die Karte verließen (`data-g-flip`) |
-| `apps/dashboard/src/components/settings/StyleSettings.tsx` | Einstellungen „Stil“, Glas-Stärke, Transparenz reduzieren; `GlasThemeHint` |
+| `apps/dashboard/src/components/settings/{AboutPage,AccountPage,AppearancePage,BackupPage,EntitiesPage,LanguagePage,NamePage,RoomsPage}.tsx`, `{SettingsList,SettingsLink,SettingsTafel,parts}.tsx`, `settingsNav.ts` | Einstellungen als kurze Liste mit einer Seite je Zeile, Tafel und Suche (F99, GLAS-DESIGN §7.35); `settingsNav.ts` = Baum und Suche, getestet |
 | `apps/dashboard/test/{glasAppearance,glasSelectors}.test.ts` | Erscheinung (Umschalten ohne Reste, Pre-Paint-Lesen) und Selektor-Wächter der Glas-CSS (kennt auch die Klassen aus `@sentinel-nvr/web/ui/glas.css`) |
 | `apps/dashboard/test/glasParity.test.ts` | Gleichstand mit der Glas-Kopie im Paket `@sentinel-nvr/web`: Werte von `@sentinel-nvr/web/glas` gegen `glasTokens.ts`, Regeln der Paket-Tafel (`.nvr-tafel`, `.nvr-glass`) gegen `material.css`/`pages.css`/`tafel.css`, in beide Richtungen (auch eine neue HAPulse-Regel auf Tafel-Teilen, die das Paket hat). Rot nach einer Änderung an Glas-Werten oder der Tafel: dieselbe Änderung ins Paket bringen |
 | `apps/dashboard/scripts/glas-shots.cjs` | Screenshot-Matrix beider Stile, Pixelvergleich, Laufzeitprüfungen (siehe „Feature: Stil Glas“) |
@@ -175,8 +175,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/ha/settingsSync.ts` | Verwalteter Modus → nur `userSettingsSync`; gemeinsamer Anwende-Schutz |
 | `apps/dashboard/src/app/DashboardApp.tsx`, `main.tsx` | Hell/Dunkel pro Gerät (`modeOverride`) auch im First Paint |
 | `apps/dashboard/src/app/DashboardApp.tsx`, `main.tsx` | Stil Glas: `applyAppearance` statt `applyTheme` (auch im First Paint aus `hapulse:settings`), `watchAppearance` statt `watchSystemMode`; `DashboardApp.tsx` importiert `styles/glas/index.css` als letztes Stylesheet (so hat auch ein Host, der `<DashboardApp />` rendert, das Glas-CSS) |
-| `apps/dashboard/src/pages/Settings.tsx` | Sperren (Aussehen, Räume), Hell/Dunkel pro Gerät, Admin-Zeilen, Backup-Import im verwalteten Modus |
-| `apps/dashboard/src/pages/Settings.tsx` | Stil Glas: `<StyleSettings />` in „Darstellung“; in Glas `GlasThemeHint` statt der Farbwelt-Karten, Akzent-Vorschau aus `glasAccent`; ohne eigenen Farbton folgt der Akzent-Regler einem Stilwechsel |
+| `apps/dashboard/src/pages/Settings.tsx` | Seit F99 neu geschrieben: nur noch Rahmen (Liste, Unterseite, Suche), alles Weitere in `components/settings/` |
 | `apps/dashboard/src/ha/useDevices.ts`, `pages/Devices.tsx`, `components/devices/DeviceDetailsModal.tsx`, `components/home/chipmodals/WeatherModal.tsx` | wirksamer Bearbeiten-Schalter (`useEditingEnabled`) |
 | `apps/dashboard/src/components/music/QueueCard.tsx` | MA-Verbindung nur für Admins im verwalteten Modus |
 | `apps/dashboard/src/components/home/EntityDetailModal.tsx` | Favoriten-Stern im verwalteten Modus; bei Kameraquelle Sentinel Hinweis statt HA-Kamerabild |

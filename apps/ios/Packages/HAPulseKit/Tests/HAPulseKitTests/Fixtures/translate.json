@@ -31,58 +31,58 @@
   },
   {
     "locale": "en",
-    "key": "glas.swipe.off",
-    "out": "Off"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperatures"
+    "key": "heatingSetup.title",
+    "out": "Set up heating plan"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Feels like"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibility"
   },
   {
     "locale": "en",
-    "key": "home.section.show.hero",
-    "out": "Show Hero Room"
+    "key": "home.section.show.security",
+    "out": "Show Security"
   },
   {
     "locale": "en",
-    "key": "music.section.hide.library",
-    "out": "Hide Library"
+    "key": "music.section.hideMobile.library",
+    "out": "Hide Library on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.date.today",
-    "out": "Today"
+    "key": "nvr.error.unauthorized",
+    "out": "The NVR rejected the access token (401). Check the token and that token access is enabled in the plugin."
   },
   {
     "locale": "en",
-    "key": "nvr.storage.note.unknown",
-    "out": "Not enough recordings yet for a forecast."
+    "key": "nvr.storage.segments",
+    "out": "Segments"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.editor.weekdays",
-    "out": "Weekdays"
+    "key": "pool.schedule.title",
+    "out": "Schedule"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.armHome",
-    "out": "Arm Home"
+    "key": "security.alarmPanel.action.armAway",
+    "out": "Arm Away"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Leaf"
+    "key": "settings.appearance.accent.label",
+    "out": "Accent colour"
   },
   {
     "locale": "en",
-    "key": "system.section.show.activity",
-    "out": "Show Activity"
+    "key": "settings.title",
+    "out": "Settings"
   },
   {
     "locale": "en",
@@ -1330,58 +1330,58 @@
   },
   {
     "locale": "de",
-    "key": "glas.swipe.off",
-    "out": "Aus"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturen"
+    "key": "heatingSetup.title",
+    "out": "Heizplan einrichten"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Gefühlt"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Sichtweite"
   },
   {
     "locale": "de",
-    "key": "home.section.show.hero",
-    "out": "Hauptraum einblenden"
+    "key": "home.section.show.security",
+    "out": "Sicherheit einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hide.library",
-    "out": "Bibliothek ausblenden"
+    "key": "music.section.hideMobile.library",
+    "out": "Bibliothek auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.date.today",
-    "out": "Heute"
+    "key": "nvr.error.unauthorized",
+    "out": "Der NVR hat das Zugriffs-Token abgelehnt (401). Token prüfen und „Token-Zugang“ im Plugin einschalten."
   },
   {
     "locale": "de",
-    "key": "nvr.storage.note.unknown",
-    "out": "Noch zu wenig Aufnahmen für eine Prognose."
+    "key": "nvr.storage.segments",
+    "out": "Segmente"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.editor.weekdays",
-    "out": "Wochentage"
+    "key": "pool.schedule.title",
+    "out": "Zeitplan"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.armHome",
-    "out": "Anwesend scharf"
+    "key": "security.alarmPanel.action.armAway",
+    "out": "Abwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Blatt"
+    "key": "settings.appearance.accent.label",
+    "out": "Akzentfarbe"
   },
   {
     "locale": "de",
-    "key": "system.section.show.activity",
-    "out": "Aktivität einblenden"
+    "key": "settings.title",
+    "out": "Einstellungen"
   },
   {
     "locale": "de",
@@ -2629,58 +2629,58 @@
   },
   {
     "locale": "es",
-    "key": "glas.swipe.off",
-    "out": "Apagar"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Cerradas"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.title",
+    "out": "Configurar plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Sensación"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilidad"
   },
   {
     "locale": "es",
-    "key": "home.section.show.hero",
-    "out": "Mostrar Sala destacada"
+    "key": "home.section.show.security",
+    "out": "Mostrar Seguridad"
   },
   {
     "locale": "es",
-    "key": "music.section.hide.library",
-    "out": "Ocultar Biblioteca"
+    "key": "music.section.hideMobile.library",
+    "out": "Ocultar Biblioteca en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.date.today",
-    "out": "Hoy"
+    "key": "nvr.error.unauthorized",
+    "out": "El NVR rechazó el token de acceso (401). Comprueba el token y que el acceso por token esté activado en el plugin."
   },
   {
     "locale": "es",
-    "key": "nvr.storage.note.unknown",
-    "out": "Aún no hay suficientes grabaciones para una previsión."
+    "key": "nvr.storage.segments",
+    "out": "Segmentos"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.editor.weekdays",
-    "out": "Días de la semana"
+    "key": "pool.schedule.title",
+    "out": "Programación"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.armHome",
-    "out": "Armar en casa"
+    "key": "security.alarmPanel.action.armAway",
+    "out": "Armar fuera"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Hoja"
+    "key": "settings.appearance.accent.label",
+    "out": "Color de acento"
   },
   {
     "locale": "es",
-    "key": "system.section.show.activity",
-    "out": "Mostrar Actividad"
+    "key": "settings.title",
+    "out": "Ajustes"
   },
   {
     "locale": "es",
@@ -3928,58 +3928,58 @@
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.off",
-    "out": "Éteindre"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Fermées"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.helpers",
-    "out": "Températures"
+    "key": "heatingSetup.title",
+    "out": "Configurer le planning de chauffage"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Ressenti"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilité"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.hero",
-    "out": "Afficher Pièce principale"
+    "key": "home.section.show.security",
+    "out": "Afficher Sécurité"
   },
   {
     "locale": "fr",
-    "key": "music.section.hide.library",
-    "out": "Masquer Bibliothèque"
+    "key": "music.section.hideMobile.library",
+    "out": "Masquer Bibliothèque sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.today",
-    "out": "Aujourd’hui"
+    "key": "nvr.error.unauthorized",
+    "out": "Le NVR a refusé le jeton d’accès (401). Vérifie le jeton et que l’accès par jeton est activé dans le plugin."
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.note.unknown",
-    "out": "Pas encore assez d’enregistrements pour une prévision."
+    "key": "nvr.storage.segments",
+    "out": "Segments"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.editor.weekdays",
-    "out": "Jours de la semaine"
+    "key": "pool.schedule.title",
+    "out": "Programmation"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.armHome",
-    "out": "Armer à domicile"
+    "key": "security.alarmPanel.action.armAway",
+    "out": "Armer absent"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Feuille"
+    "key": "settings.appearance.accent.label",
+    "out": "Couleur d’accent"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.activity",
-    "out": "Afficher Activité"
+    "key": "settings.title",
+    "out": "Réglages"
   },
   {
     "locale": "fr",
@@ -5227,58 +5227,58 @@
   },
   {
     "locale": "it",
-    "key": "glas.swipe.off",
-    "out": "Spegni"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Chiuse"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperature"
+    "key": "heatingSetup.title",
+    "out": "Imposta programma riscaldamento"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Percepita"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilità"
   },
   {
     "locale": "it",
-    "key": "home.section.show.hero",
-    "out": "Mostra Stanza principale"
+    "key": "home.section.show.security",
+    "out": "Mostra Sicurezza"
   },
   {
     "locale": "it",
-    "key": "music.section.hide.library",
-    "out": "Nascondi Libreria"
+    "key": "music.section.hideMobile.library",
+    "out": "Nascondi Libreria su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.date.today",
-    "out": "Oggi"
+    "key": "nvr.error.unauthorized",
+    "out": "Il NVR ha rifiutato il token di accesso (401). Controlla il token e che l’accesso con token sia attivo nel plugin."
   },
   {
     "locale": "it",
-    "key": "nvr.storage.note.unknown",
-    "out": "Non ci sono ancora abbastanza registrazioni per una previsione."
+    "key": "nvr.storage.segments",
+    "out": "Segmenti"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.editor.weekdays",
-    "out": "Giorni della settimana"
+    "key": "pool.schedule.title",
+    "out": "Pianificazione"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.armHome",
-    "out": "Attiva in casa"
+    "key": "security.alarmPanel.action.armAway",
+    "out": "Attiva fuori casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Foglia"
+    "key": "settings.appearance.accent.label",
+    "out": "Colore d'accento"
   },
   {
     "locale": "it",
-    "key": "system.section.show.activity",
-    "out": "Mostra Attività"
+    "key": "settings.title",
+    "out": "Impostazioni"
   },
   {
     "locale": "it",
@@ -6526,58 +6526,58 @@
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.off",
-    "out": "Desligar"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Fechadas"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.title",
+    "out": "Configurar plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Sensação"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilidade"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.hero",
-    "out": "Mostrar Divisão principal"
+    "key": "home.section.show.security",
+    "out": "Mostrar Segurança"
   },
   {
     "locale": "pt",
-    "key": "music.section.hide.library",
-    "out": "Ocultar Biblioteca"
+    "key": "music.section.hideMobile.library",
+    "out": "Ocultar Biblioteca em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.today",
-    "out": "Hoje"
+    "key": "nvr.error.unauthorized",
+    "out": "O NVR recusou o token de acesso (401). Verifica o token e se o acesso por token está ativo no plugin."
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.note.unknown",
-    "out": "Ainda não há gravações suficientes para uma previsão."
+    "key": "nvr.storage.segments",
+    "out": "Segmentos"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.editor.weekdays",
-    "out": "Dias da semana"
+    "key": "pool.schedule.title",
+    "out": "Agendamento"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.armHome",
-    "out": "Armar em casa"
+    "key": "security.alarmPanel.action.armAway",
+    "out": "Armar ausente"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Folha"
+    "key": "settings.appearance.accent.label",
+    "out": "Cor de destaque"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.activity",
-    "out": "Mostrar Atividade"
+    "key": "settings.title",
+    "out": "Definições"
   },
   {
     "locale": "pt",
@@ -7825,58 +7825,58 @@
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.off",
-    "out": "Av"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Stängda"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturer"
+    "key": "heatingSetup.title",
+    "out": "Skapa värmeschema"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Känns som"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Sikt"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.hero",
-    "out": "Visa Huvudrum"
+    "key": "home.section.show.security",
+    "out": "Visa Säkerhet"
   },
   {
     "locale": "sv",
-    "key": "music.section.hide.library",
-    "out": "Dölj Bibliotek"
+    "key": "music.section.hideMobile.library",
+    "out": "Dölj Bibliotek på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.today",
-    "out": "Idag"
+    "key": "nvr.error.unauthorized",
+    "out": "NVR:n nekade åtkomsttoken (401). Kontrollera token och att tokenåtkomst är aktiverad i pluginet."
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.note.unknown",
-    "out": "Ännu för få inspelningar för en prognos."
+    "key": "nvr.storage.segments",
+    "out": "Segment"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.editor.weekdays",
-    "out": "Veckodagar"
+    "key": "pool.schedule.title",
+    "out": "Schema"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.armHome",
-    "out": "Larma Hemma"
+    "key": "security.alarmPanel.action.armAway",
+    "out": "Larma Borta"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Löv"
+    "key": "settings.appearance.accent.label",
+    "out": "Accentfärg"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.activity",
-    "out": "Visa Aktivitet"
+    "key": "settings.title",
+    "out": "Inställningar"
   },
   {
     "locale": "sv",

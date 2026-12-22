@@ -14,11 +14,11 @@ module.exports = function polish(h) {
 
   /** The pages of the hover sweep (the NVR overview and a camera page with the Sentinel stand-in). */
   const ROUTES = ['/', '/room/living_room', '/security', '/pool', '/energy', '/music', '/devices', '/automations', '/scenes',
-    '/system', '/settings', '/nvr', '/nvr/1'];
+    '/system', '/settings', '/settings/appearance', '/settings/rooms', '/settings/name', '/settings/devices', '/nvr', '/nvr/1'];
   /** The windows of the hover sweep and of the edges in forced colours (scenes of glas-checks-sheets.cjs). */
   const WINDOWS = ['win-people', 'win-lights', 'win-doors', 'win-garage', 'win-locks', 'win-alarm', 'win-pool', 'win-media',
     'win-weather', 'win-climate', 'win-blinds', 'win-waste', 'win-detail', 'win-manual', 'win-schedule', 'win-whatsnew',
-    'win-device', 'win-entities', 'win-keypad', 'win-nvr-setup', 'win-nvr-rooms', 'win-unlock', 'win-garage-open',
+    'win-device', 'win-keypad', 'win-nvr-setup', 'win-nvr-rooms', 'win-unlock', 'win-garage-open',
     'win-keypad-security', 'win-pool-restart'];
   /** Further scenes of glas-shots.cjs the hover sweep visits: the frame's menus, the edit modes, the context menu and
    *  the swipes, a toast, the detail of a light, the camera page's events and date window, the NVR windows, its head's
@@ -1351,15 +1351,15 @@ module.exports = function polish(h) {
     });
 
     // ---- K111: the Glas rows under Einstellungen → Darstellung (strength, reduce transparency; the style row is gone
-    //      since 2026-12-17): admins can change them, non-admins see them read-only ("nur Administratoren" without the
-    //      admin management, its hint with it) ----
+    //      since 2026-12-17): admins can change them, non-admins see them read-only; the foot says who can and whom it
+    //      reaches ----
     await block('polishPreview', async () => {
       const res = { access: {} };
       const MANAGED = { 'hapulse:global-meta': { state: { meta: { managed: true, rev: 1, activatedAt: '2026-10-02T18:00:00Z',
         activatedBy: { id: 'user_bob', name: 'Bob' }, updatedAt: '2026-10-09T07:30:00Z', updatedBy: { id: 'user_bob', name: 'Bob' },
         shareSecrets: false } }, version: 0 } };
       for (const [key, admin, storage] of [['admin', true, undefined], ['user', false, undefined], ['userManaged', false, MANAGED]]) {
-        const o = await open('desktop', 'glas', '/settings', { storage });
+        const o = await open('desktop', 'glas', '/settings/appearance', { storage });
         try {
           if (!admin) await ev(o.page, () => window.__hapulseDemo.admin(false));
           await sleep(200);
@@ -1369,7 +1369,7 @@ module.exports = function polish(h) {
             const fieldset = row && row.closest('fieldset');
             const opts = group ? [...group.querySelectorAll('[role="radio"]')] : [];
             return { shown: !!row, disabled: !!fieldset && fieldset.disabled, optionsDisabled: opts.length === 3 && opts.every((b) => b.matches(':disabled')),
-              hint: (row && row.querySelector('.managed-row-hint')?.textContent) || '' };
+              foot: (row && row.closest('.g-set-group').querySelector('.g-set-foot')?.textContent) || '' };
           }, DE['glas.strength.groupAria']);
         } finally {
           await o.close();
@@ -1377,10 +1377,9 @@ module.exports = function polish(h) {
       }
       out.polishPreview = res;
       const a = res.access;
-      out.polishPreviewOk = a.admin.shown && !a.admin.disabled && !a.admin.hint.includes(DE['glas.style.adminOnly'])
-        && a.user.disabled && a.user.optionsDisabled && a.user.hint.includes(DE['glas.style.adminOnly'])
-        && a.userManaged.disabled && a.userManaged.hint.includes(DE['globalSettings.mode.hintGlobal'])
-        && !a.userManaged.hint.includes(DE['glas.style.adminOnly']);
+      out.polishPreviewOk = a.admin.shown && !a.admin.disabled && a.user.disabled && a.user.optionsDisabled
+        && a.userManaged.disabled && a.userManaged.optionsDisabled
+        && a.admin.foot === DE['settings.foot.mineAdmin'] && a.user.foot === a.admin.foot && a.userManaged.foot === DE['settings.foot.everyone'];
     });
 
     // ---- K107: page changes as view transitions — tabs, sidebar, More menu, camera tiles and the camera page's back in

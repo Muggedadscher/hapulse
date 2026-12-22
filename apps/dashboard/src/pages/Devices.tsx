@@ -3,6 +3,7 @@ import { Cpu } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useDevices } from '../ha/useDevices';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
+import { EditToggle } from '../components/ui/EditToggle'; // [fork] hidden devices show in edit mode
 import { useT, useLocale } from '../i18n/useT';
 import { EmptyState } from '../components/ui/EmptyState';
 import { DevicesTafel } from '../components/glas/tafel/DevicesTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
@@ -11,7 +12,7 @@ import { DeviceCard } from '../components/devices/DeviceCard';
 import { DeviceDetailsModal } from '../components/devices/DeviceDetailsModal';
 import { integrationLabel } from '../components/devices/deviceMeta';
 import { useSettingsStore } from '../stores/settingsStore';
-import { useEditingEnabled } from '../ha/managedHooks'; // [fork]
+import { useIsEditing } from '../ha/managedHooks'; // [fork]
 import type { DeviceModel } from '@hapulse/core';
 import './Page.css';
 import './Devices.css';
@@ -21,7 +22,7 @@ export function Devices() {
   const locale = useLocale();
   const { state, progress, devices, summary } = useDevices();
 
-  const editingEnabled = useEditingEnabled(); // [fork] admins only under global management
+  const editing = useIsEditing(); // [fork] hidden devices show in edit mode only
   const hiddenEntities = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
   const hiddenSet = useMemo(() => new Set(hiddenEntities), [hiddenEntities]);
 
@@ -75,7 +76,7 @@ export function Devices() {
     <div className="page devices-page stagger-rise">
       <div className="page__header-row">
         <h1 className="page__title">{t('devices.title')}</h1>
-        <PageHeaderActions />
+        <PageHeaderActions><EditToggle /></PageHeaderActions>{/* [fork] */}
       </div>
 
       {state === 'loading' ? (
@@ -126,7 +127,7 @@ export function Devices() {
                     device={d}
                     view={view}
                     onSelect={setSelected}
-                    dimHidden={editingEnabled && deviceHidden}
+                    dimHidden={editing && deviceHidden}
                   />
                 );
               })}
