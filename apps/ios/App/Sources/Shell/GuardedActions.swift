@@ -9,6 +9,27 @@ import HAPulseUI
 struct LockRequest: Equatable {
     let service: Locks.Service
     let entity: HAEntity
+    /// The question in other words than the lock's own (the doorbell: "Öffnen", "Haustür öffnen?").
+    var words: Words?
+    /// After Home Assistant took the call (the doorbell's button then says "Geöffnet").
+    var onDone: (@MainActor () -> Void)?
+    /// every request is a new one, also the same again
+    private let id = UUID()
+
+    struct Words: Equatable {
+        let title: String
+        let question: String
+        let confirm: String
+    }
+
+    init(service: Locks.Service, entity: HAEntity, words: Words? = nil, onDone: (@MainActor () -> Void)? = nil) {
+        self.service = service
+        self.entity = entity
+        self.words = words
+        self.onDone = onDone
+    }
+
+    static func == (a: LockRequest, b: LockRequest) -> Bool { a.id == b.id }
 }
 
 struct DoorRequest: Equatable {
@@ -42,19 +63,20 @@ private struct LockRequests: ViewModifier {
                 request = nil
                 if Locks.needsDialog(new.service, [new.entity]) { ask(new) } else { run(new, code: "") }
             }
-            .alert(pending.map { l.t($0.service == .unlock ? "security.locks.unlock" : "security.locks.lock") } ?? "",
+            .alert(pending.map { $0.words?.title ?? l.t($0.service != .lock ? "security.locks.unlock" : "security.locks.lock") } ?? "",
                    isPresented: $asking, presenting: pending) { r in
                 if Locks.needsCode(r.entity) {
                     SecureField(l.t("security.locks.codePlaceholder"), text: $code)
                         .keyboardType(Locks.codeIsNumeric(r.entity) ? .numberPad : .default)
                 }
                 Button(l.t("security.locks.cancel"), role: .cancel) {}
-                Button(l.t(r.service == .unlock ? "security.locks.unlock" : "security.locks.lock"),
-                       role: r.service == .unlock ? .destructive : nil) { run(r, code: code) }
+                // opening asks and looks like unlocking (web `LockConfirm`)
+                Button(r.words?.confirm ?? l.t(r.service != .lock ? "security.locks.unlock" : "security.locks.lock"),
+                       role: r.service != .lock ? .destructive : nil) { run(r, code: code) }
                     .disabled(Locks.needsCode(r.entity) && code.isEmpty)
             } message: { r in
-                Text(l.t(r.service == .unlock ? "security.locks.confirmUnlockOne" : "security.locks.confirmLockOne",
-                         ["name": .text(session.name(of: r.entity))]))
+                Text(r.words?.question ?? l.t(r.service != .lock ? "security.locks.confirmUnlockOne" : "security.locks.confirmLockOne",
+                                              ["name": .text(session.name(of: r.entity))]))
             }
     }
 
@@ -73,6 +95,7 @@ private struct LockRequests: ViewModifier {
             do {
                 try await session.call("lock", r.service.rawValue, data: data, target: ["entity_id": .string(r.entity.entityId)])
                 session.feel(.success)
+                r.onDone?()
             } catch {
                 // a quick refusal can land while the alert still closes; wait for that first. A question that is
                 // open by then is for another lock and stays

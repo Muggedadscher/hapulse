@@ -116,6 +116,22 @@ import Testing
         #expect(Doorbell.resolve(found, settings: .array([.object(["entityId": "event.b", "lockEntity": "switch.x"])])).last?.lockEntity == nil)
     }
 
+    /// "Öffnen": `lock.open` only where the lock opens the door itself, and it always asks, like unlocking.
+    @Test func openingAsks() {
+        func lock(_ features: JSONValue?) -> HAEntity {
+            var attrs: JSONObject = [:]
+            if let features { attrs["supported_features"] = features }
+            return SecurityTests.entity(.object(["entity_id": "lock.a", "state": "locked", "attributes": .object(attrs)]))
+        }
+        #expect(Doorbell.openCall(lock(1)) == .open)
+        #expect(Doorbell.openCall(lock(0)) == .unlock)
+        #expect(Doorbell.openCall(nil) == .unlock)
+        #expect(Doorbell.openService(lock(3)) == "open")
+        #expect(Locks.needsDialog(.open, [lock(1)]))
+        #expect(Locks.needsDialog(.unlock, [lock(0)]))
+        #expect(!Locks.needsDialog(.lock, [lock(0)]))
+    }
+
     @Test func theDemoDoorbell() async throws {
         var o = HAClient.Options()
         o.pingInterval = .seconds(3600)
@@ -127,7 +143,12 @@ import Testing
         let found = Doorbell.find(entities, s.registries, cameras: [])
         #expect(found.map(\.entityId) == [DemoHome.doorbellEntity] && found.first?.name == "Klingel Haustür")
         let state = DoorbellState(defaults: defaults(), now: Date().addingTimeInterval(-30 * 3600))
-        let doors = Doorbell.resolve(found, settings: nil)
+        // the demo's quick replies and, from its stored settings, the front door's lock
+        #expect(found.first?.quickReplyEntity == DemoHome.doorbellReplies)
+        #expect(Doorbell.quickReplyOptions(s.entities.entities[DemoHome.doorbellReplies]) == ["Komme gleich", "Bitte vor die Tür stellen"])
+        try await eventuallyMain("settings") { s.settings.customization["doorbells"] != nil }
+        let doors = Doorbell.resolve(found, settings: s.settings.customization["doorbells"])
+        #expect(doors.first?.lockEntity == DemoHome.doorbellLock)
         await state.loadHistory(s, doors)
         #expect(state.rings[DemoHome.doorbellEntity]?.count == 2)
         #expect(state.missed(doors).count == 2)
