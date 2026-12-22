@@ -63,6 +63,7 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: HAPulse verbindet sich mit Home Assistant und Sentinel in deinem Heimnetz.
+        NSFaceIDUsageDescription: HAPulse fragt Face ID, bevor ein Schloss, ein Garagentor oder die Haustür öffnet.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.schleerag.hapulse
