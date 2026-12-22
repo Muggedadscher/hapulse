@@ -76,27 +76,28 @@ struct NvrTimeline: View {
         let now = Date.now.timeIntervalSince1970 * 1000
         let hours = Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)
         return Canvas { c, size in
+            func at(_ ts: Double) -> CGFloat { CGFloat(model.y(ts)) }
             func fill(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ style: some ShapeStyle, radius: CGFloat = 0) {
                 c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: radius), with: .style(style))
             }
             /// from … to in ms, at least `least` high
             func bar(_ x: CGFloat, _ w: CGFloat, _ from: Double, _ to: Double, _ least: CGFloat, _ style: some ShapeStyle, radius: CGFloat = 0) {
-                let top = max(-20, model.y(to)), bottom = min(size.height + 20, model.y(from))
+                let top = max(-20, at(to)), bottom = min(size.height + 20, at(from))
                 fill(x, top, w, max(least, bottom - top), style, radius: radius)
             }
             for t in marks.ticks {
                 let w: CGFloat = t.size == 2 ? 10 : t.size == 1 ? 6 : 4
-                fill(Self.band - 2 - w, model.y(t.ts) - 0.5, w, 1, .glas(.label3))
+                fill(Self.band - 2 - w, at(t.ts) - 0.5, w, 1, .glas(.label3))
             }
             for ts in marks.labels where !nights.contains(ts) {
                 let text = c.resolve(Text(verbatim: Date(timeIntervalSince1970: ts / 1000).formatted(hours)).font(.hp(.caption1)).monospacedDigit().foregroundStyle(.glas(.label2)))
-                c.draw(text, at: CGPoint(x: Self.axis, y: model.y(ts)), anchor: .trailing)
+                c.draw(text, at: CGPoint(x: Self.axis, y: at(ts)), anchor: .trailing)
             }
             // the band runs on where nothing is recorded, so a gap shows
             fill(Self.band, 0, Self.bandWidth, size.height, .glas(.fill))
             for r in runs where model.onScreen(r.from, r.to) { bar(Self.band, Self.bandWidth, r.from, r.to, 2, GlasStyle(.blue).opacity(0.65)) }
             if let clip {
-                let top = model.y(clip.to), bottom = model.y(clip.from), bad = clip.to - clip.from > SentinelClipRules.maxMs
+                let top = at(clip.to), bottom = at(clip.from), bad = clip.to - clip.from > SentinelClipRules.maxMs
                 let tone = bad ? AnyShapeStyle(.glas(.red)) : AnyShapeStyle(.accentPart(.prominent))
                 bar(0, size.width, clip.from, clip.to, 0, tone.opacity(0.16))
                 for (y, e) in [(top, SentinelClipRules.Edge.to), (bottom, .from)] {
@@ -106,7 +107,7 @@ struct NvrTimeline: View {
             }
             for m in motion where model.onScreen(m.from, m.to) { bar(Self.motionX, 3, m.from, m.to, 4, .glas(.green), radius: 1.5) }
             for ts in nights {
-                let y = model.y(ts)
+                let y = at(ts)
                 fill(Self.band, y - 0.5, size.width - Self.band - 16, 1, .glas(.sepStrong))
                 let text = c.resolve(Text(verbatim: NvrTime.day(ts, l)).font(.hp(.caption1)).fontWeight(.semibold).foregroundStyle(.glas(.label)))
                 c.draw(text, at: CGPoint(x: Self.badges, y: y - 4), anchor: .bottomLeading)
@@ -115,7 +116,7 @@ struct NvrTimeline: View {
                 for ev in g.events {
                     if let s = ev.span(now: now) { bar(Self.band, Self.bandWidth, s.start, s.end, 3, .glas(ev.mainClass.color)) }
                 }
-                let y = model.y(g.newest.timestamp), middle = Self.band + Self.bandWidth / 2
+                let y = at(g.newest.timestamp), middle = Self.band + Self.bandWidth / 2
                 if g.events.count > 1 {
                     let text = c.resolve(Text(verbatim: g.countLabel).font(.system(size: 10, weight: .bold)).monospacedDigit().foregroundStyle(.black))
                     let w = max(Self.bandWidth + 4, text.measure(in: size).width + 8)

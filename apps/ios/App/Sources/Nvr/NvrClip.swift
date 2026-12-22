@@ -23,7 +23,7 @@ struct NvrClipBar: View {
     }
 
     private func content(_ range: SentinelRange, _ hints: SentinelClipRules.Hints) -> some View {
-        let l = model.localizer, note = note(hints, l)
+        let l = model.localizer, note = self.note(hints, l)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 edge(.from, range.from, bad: false, l)
