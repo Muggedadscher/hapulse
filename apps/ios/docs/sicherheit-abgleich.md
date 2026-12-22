@@ -14,7 +14,9 @@ Stand: Sicherheit Teil 1, Web-Stand `main` c0dd78f. Quelle im Web: `apps/dashboa
 | Schlösser: „x von y verriegelt“, „Alle verriegeln“, „Alle entriegeln“ (fragt mit Anzahl), Zeilen mit Verriegeln/Entriegeln | gleich; Zeilen des Schlösser-Fensters (Glas teilt sie seit Etappe 5); **dazu Face ID vor dem Entriegeln** |
 | Garagentore: „x von y geschlossen“, „Alle schließen“, „Alle öffnen“ (fragt), nur Tore, die gerade können | gleich; Zeilen des Garagen-Fensters; **dazu Face ID vor dem Öffnen** |
 | Türen, Fenster, Bewegung: Anzahl offen bzw. erkannt, offene zuerst, Raum, Zustand, wie lange her | gleich |
-| Alarmanlage: Karte mit Scharfschalten (Modi, Code) | **fehlt**, Teil 2 (neuer Schreibzugriff, vorher unabhängige Prüfung); die Tafel zeigt den Alarm schon |
+| Alarmanlage: Zustand, Modi, die das Gerät kann (`supported_features`), gesperrt während Scharfschalten/Eingangsverzögerung außer „Unscharf“ | gleich (`Alarm.actions`, `isDisabled`), Prüffälle aus `alarmLogic` |
+| Ohne `code_format` sofort senden, mit Code das Tastenfeld (8 Ziffern, falscher Code → wackeln, von vorn) | gleich, als Blatt, das sich nicht wegziehen lässt; kein Face ID (der Code ist die Prüfung) |
+| Ausgelöster Alarm: roter Ring um die Karte | gleich |
 | Sentinel-Kameras und Ereignisse (`NvrSecuritySection`) | **fehlt**, mit der NVR-Seite; die Tafel zählt Sentinels Kameras schon |
 | Bearbeiten (Reihenfolge, S/M/L, Ausblenden, „⋯“) | **fehlt**, eigener Schritt wie bei der Energie-Seite |
 | Kamera-Reihenfolge (`entityOrder['__security:cameras']`) | wird gelesen, Ändern nur im Web |

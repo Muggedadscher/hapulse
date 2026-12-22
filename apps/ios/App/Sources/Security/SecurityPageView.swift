@@ -6,9 +6,9 @@ import SentinelKit
 /// The security page (web `pages/Security.tsx` in Glas, rules in `Home/SecurityPage.swift`): the tafel with the alarm,
 /// the people and the protections, then the cards in the user's order (`securitySectionOrder`, hidden ones left out,
 /// widths `securitySectionSpans`) on the overview's grid: cameras, people, locks, garage doors, doors, windows,
-/// motion. Locks and garage doors act like in their windows (`lockRequests`, `doorRequests`), with "all" buttons;
-/// unlocking and opening ask and then want Face ID. The alarm's own card (arming with a code), Sentinel's cameras and
-/// editing the page come later; the tafel shows the alarm already.
+/// motion, and the alarm card with its modes (`AlarmPanelCard`). Locks and garage doors act like in their windows
+/// (`lockRequests`, `doorRequests`), with "all" buttons; unlocking and opening ask and then want Face ID. Sentinel's
+/// cameras and editing the page come later.
 struct SecurityPageView: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -32,7 +32,7 @@ struct SecurityPageView: View {
                     ChipWindowEmpty(icon: "lucide.shield", title: l.t("security.empty.title"), text: l.t("security.empty.description"))
                         .accessibilityIdentifier("hp.securityPage.empty")
                 } else {
-                    let ids = SecurityPage.sections(lists, editing: false, nvr: sentinel, alarmCard: false, nvrCard: false,
+                    let ids = SecurityPage.sections(lists, editing: false, nvr: sentinel, alarmCard: true, nvrCard: false,
                                                     order: c.strings("securitySectionOrder"), hidden: c.strings("hiddenSecuritySections"),
                                                     mobileHidden: c.strings("mobileHiddenSecuritySections"), compact: sizeClass == .compact)
                     OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
@@ -57,6 +57,7 @@ struct SecurityPageView: View {
             SecurityTafelCard(tafel: SecurityPage.tafel(lists, cameraCount: sentinel ? doorbell.cameras.count : lists.cameras.count,
                                                         model.localizer, session.stateTranslations),
                               people: lists.people, base: app.isDemo ? nil : app.address)
+        case "alarm_panel": if let alarm = lists.alarm { AlarmPanelCard(panel: alarm) }
         case "cameras": SecurityCamerasCard(cameras: lists.cameras, motion: lists.motion, base: app.isDemo ? nil : app.address)
         case "people": SecurityPeopleCard(people: lists.people, now: now)
         case "locks": SecurityLocksCard(locks: lists.locks, request: $lockRequest)

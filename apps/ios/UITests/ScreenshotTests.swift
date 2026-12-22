@@ -553,8 +553,8 @@ final class ScreenshotTests: XCTestCase {
 
     /// The security page in the demo home (German, light and dark): the tafel with the alarm, the people and the
     /// protections, then the cards. "Alle entriegeln" asks, unlocks (the simulator has no code, so Face ID does not
-    /// ask) and the tafel says so; "Alle verriegeln" locks at once; "Alle öffnen" of the garage asks and opens. On
-    /// iPhone and iPad.
+    /// ask) and the tafel says so; "Alle verriegeln" locks at once; "Alle öffnen" of the garage asks and opens; the
+    /// alarm's "Abwesend scharf" asks for the code and arms. On iPhone and iPad.
     @MainActor
     func testSecurityPage() throws {
         let app = XCUIApplication()
@@ -590,6 +590,18 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(open.waitForExistence(timeout: 5), "opening all does not ask")
             open.tap()
             XCTAssertTrue(waitFor { any["hp.securityPage.figure.garage"].firstMatch.label.contains("1 Tor offen") }, "the garage did not open")
+            // the alarm: the demo's panel wants a number code → the pad, "1234", confirm → armed away
+            let away = any["hp.securityPage.alarm.arm_away"].firstMatch
+            for _ in 0..<6 where !away.isHittable { app.swipeUp() }
+            away.tap()
+            XCTAssertTrue(any["hp.alarmPad"].firstMatch.waitForExistence(timeout: 5), "no code pad")
+            for d in ["1", "2", "3", "4"] { any["hp.alarmPad.key.\(d)"].firstMatch.tap() }
+            sleep(1)
+            try save(app, "security-alarm-code-de-light")
+            any["hp.alarmPad.key.confirm"].firstMatch.tap()
+            XCTAssertTrue(waitFor { !any["hp.alarmPad"].firstMatch.exists }, "the pad stays open")
+            XCTAssertTrue(waitFor { any["hp.securityPage.alarm"].firstMatch.label.lowercased().contains("abwesend") }, "the tafel does not say armed away")
+            XCTAssertFalse(any["hp.securityPage.alarm.arm_away"].firstMatch.isEnabled, "armed away is still offered")
             sleep(1)
             try save(app, "security-cards-de-light")
             app.terminate()
