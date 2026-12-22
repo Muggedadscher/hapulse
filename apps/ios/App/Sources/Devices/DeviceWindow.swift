@@ -89,15 +89,16 @@ private struct DeviceEntityRow: View {
                     control
                 }
             } else {
+                let state = stateText(l)
                 detailButton {
                     HStack(spacing: 8) {
                         layout {
                             Text(verbatim: name).hpText(.body).foregroundStyle(.glas(.label))
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Text(verbatim: stateText(l)).hpText(.body).foregroundStyle(.glas(.label2))
+                            Text(verbatim: state).hpText(.body).foregroundStyle(.glas(.label2))
                                 .multilineTextAlignment(stacked ? .leading : .trailing)
                                 .lineLimit(3)
-                                .hpCounting(stateText(l))
+                                .hpCounting(state)
                         }
                         RowChevron()
                     }
@@ -130,7 +131,8 @@ private struct DeviceEntityRow: View {
         func run(_ service: String, feel: HomeSession.Feedback.Kind = .tap) { session.run(id, domain, service, feel: feel) }
         switch DeviceRowControl(entity) {
         case .toggle(let on):
-            return AnyView(Toggle(name, isOn: Binding(get: { on }, set: { _ in session.toggle(id) }))
+            // on or off, not "toggle": a second tap before the answer of a slow device must not undo the first
+            return AnyView(Toggle(name, isOn: Binding(get: { on }, set: { run($0 ? "turn_on" : "turn_off") }))
                 .hpSwitch(showsLabel: false)
                 .padding(.trailing, -6)) // the track on the row's edge, inside its hit area of 64
         case .lock(let locked, let busy):

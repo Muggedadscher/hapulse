@@ -27,12 +27,16 @@ struct DevicesPage: View {
 
     var body: some View {
         let l = model.localizer
-        let source = DevicesSource(session)
         PageScroll {
             content(l)
+                // list and tiles, page and results: one fades into the other
+                .hpAnimation(HPMotion.snappy, value: tiles)
+                .hpAnimation(HPMotion.snappy, value: filter.isEmpty)
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-        .onChange(of: source, initial: true) { _, source in load(source, l) }
+        .modifier(DevicesSourceWatch { load($0, l) })
+        // (the page below the subpage hears of a change there too: only one of the two answers)
+        .sensoryFeedback(.selection, trigger: unassigned ? false : tiles)
         // on the phone always there, under the title; on the iPad in the bar's row
         .searchable(text: $filter.text, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .toolbar,
                     prompt: l.t("devices.toolbar.searchPlaceholder"))
@@ -56,7 +60,11 @@ struct DevicesPage: View {
         // the window that is open follows, or closes when its device went away
         if let open = nav.deviceWindow {
             let now = devices.first { $0.id == open.id }
-            if now != open { nav.deviceWindow = now }
+            if now != open {
+                // with its device gone the detail on top closes too, else it would open again as a sheet of its own
+                if now == nil { nav.detailID = nil }
+                nav.deviceWindow = now
+            }
         }
         if unassigned { devices = devices.filter { $0.areaName == nil } }
         all = DeviceSearch(devices, l, locale: locale)
@@ -90,9 +98,7 @@ struct DevicesPage: View {
     }
 
     private func tafel(_ all: DeviceSearch, _ l: Localizer) -> some View {
-        let health = SystemHealth(session.entities.entities, registries: session.registries ?? Registries(),
-                                  hidden: Set(session.settings.hiddenEntities))
-        return DevicesTafelCard(health: health, summary: Devices.summary(all.devices), wide: columns > 1)
+        DevicesTafelCard(summary: Devices.summary(all.devices), wide: columns > 1)
     }
 
     /// Columns of rooms as on the overview; taller than wide (iPad in portrait, beside an open window) at most two.
@@ -259,6 +265,17 @@ private struct DevicesSource: Equatable {
     }
 }
 
+/// Reports what the list is made of, at first and with every change. On its own, so that a state somewhere in the house
+/// draws only this anew and not the page (an open filter menu, a search).
+private struct DevicesSourceWatch: ViewModifier {
+    let changed: (DevicesSource) -> Void
+    @Environment(HomeSession.self) private var session
+
+    func body(content: Content) -> some View {
+        content.onChange(of: DevicesSource(session), initial: true) { _, source in changed(source) }
+    }
+}
+
 /// The rooms in columns, each below the shortest one so far, so they read from left to right.
 enum DeviceColumns {
     static func split(_ sections: [DeviceSearch.Section], into count: Int) -> [[DeviceSearch.Section]] {
@@ -285,6 +302,7 @@ struct DevicesHead: View {
             HPWordText(title, style: .title3).foregroundStyle(.glas(.label))
             Spacer(minLength: 8)
             Text(verbatim: l.number(Double(count))).hpText(.subhead).foregroundStyle(.glas(.label2))
+                .hpCounting(l.number(Double(count)))
         }
         .frame(minHeight: 36)
         .padding(.horizontal, 4)
@@ -304,19 +322,22 @@ struct RowChevron: View {
 
 /// The page's head (web `DevicesTafel`): the home's health, then how many integrations, devices, entities and rooms.
 private struct DevicesTafelCard: View {
-    let health: SystemHealth
     let summary: DevicesSummary
     /// all four in one row (iPad)
     let wide: Bool
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
 
     var body: some View {
         let l = model.localizer
-        let (icon, soft, ink) = look
+        let health = SystemHealth(session.entities.entities, registries: session.registries ?? Registries(),
+                                  hidden: Set(session.settings.hiddenEntities))
+        let (icon, soft, ink) = look(health.level)
         HPCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     HPIcon(icon, size: 24, strokeWidth: 1.75)
+                        .hpSymbolFade(icon)
                         .foregroundStyle(ink)
                         .frame(width: 48, height: 48)
                         .background(soft, in: Circle())
@@ -336,8 +357,8 @@ private struct DevicesTafelCard: View {
         .accessibilityIdentifier("hp.devices.tafel")
     }
 
-    private var look: (icon: String, soft: AnyShapeStyle, ink: AnyShapeStyle) {
-        switch health.level {
+    private func look(_ level: SystemHealth.Level) -> (icon: String, soft: AnyShapeStyle, ink: AnyShapeStyle) {
+        switch level {
         case .healthy: ("lucide.circle-check", AnyShapeStyle(.glas(.greenSoft)), AnyShapeStyle(.glas(.greenInk)))
         case .warning: ("lucide.triangle-alert", AnyShapeStyle(.glas(.warnSoft)), AnyShapeStyle(.glas(.warnInk)))
         case .critical: ("lucide.circle-alert", AnyShapeStyle(.glas(.redSoft)), AnyShapeStyle(.glas(.redInk)))
@@ -377,6 +398,7 @@ private struct DevicesTafelCard: View {
             .hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label2))
             Text(verbatim: value).hpText(.title2).monospacedDigit().foregroundStyle(.glas(.label))
                 .lineLimit(1).minimumScaleFactor(0.6)
+                .hpCounting(value)
         }
         .padding(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 8))
         .frame(maxWidth: .infinity, alignment: .leading)
