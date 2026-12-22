@@ -180,13 +180,15 @@ struct BatteryPowerSlider: View {
     let label: String
     let id: String
     let words: BatteryText
+    /// the line over it (not in a form, which draws its own)
+    var separator = true
     let onChange: (Double) -> Void
 
     var body: some View {
         let stops = BatteryControl.powerStops(most, keep: keep ?? (watts <= most ? watts : nil))
         BatteryLimitSlider(id: id, label: label, value: watts,
                            slider: stops.isEmpty ? nil : BatteryControl.Slider(stops: stops, first: 0, last: stops.count - 1),
-                           disabled: disabled, tint: kind == .discharge ? GlasStyle.glas(.orangeInk) : GlasStyle.glas(.greenInk),
+                           separator: separator, disabled: disabled, tint: kind == .discharge ? GlasStyle.glas(.orangeInk) : GlasStyle.glas(.greenInk),
                            format: words.power, onChange: onChange)
     }
 }
@@ -203,18 +205,23 @@ struct BatteryDayBar: View {
                 let w = g.size.width
                 let x = { (m: Int) in CGFloat(min(max(m, 0), 1440)) / 1440 * w }
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.glas(.fill))
-                    ForEach(periods, id: \.self) { p in
-                        let from = TimePeriods.minutes(p.from), to = TimePeriods.minutes(p.to)
-                        Rectangle().fill(p.setpoint > 0 ? GlasStyle.glas(.chartBattery) : GlasStyle.glas(.orangeInk))
-                            .frame(width: max(1, x(to) - x(from)))
-                            .offset(x: x(from))
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.glas(.fill))
+                        ForEach(periods, id: \.self) { p in
+                            let from = TimePeriods.minutes(p.from), to = TimePeriods.minutes(p.to)
+                            Rectangle().fill(p.setpoint > 0 ? GlasStyle.glas(.chartBattery) : GlasStyle.glas(.orangeInk))
+                                .frame(width: max(1, x(to) - x(from)))
+                                .offset(x: x(from))
+                        }
                     }
-                    Rectangle().fill(.glas(.label)).frame(width: 2, height: 14).offset(x: x(nowMinute) - 1)
+                    .frame(height: 10)
+                    .clipShape(Capsule())
+                    // now over the bar, not cut by its rounding
+                    Capsule().fill(.glas(.label)).frame(width: 2, height: 16).offset(x: min(max(x(nowMinute) - 1, 0), w - 2))
                 }
-                .clipShape(Capsule())
+                .frame(height: 16)
             }
-            .frame(height: 10)
+            .frame(height: 16)
             HStack {
                 ForEach(["0", "6", "12", "18", "24"], id: \.self) { t in
                     Text(verbatim: t)
@@ -284,7 +291,8 @@ struct BatteryTimesPage: View {
                             .accessibilityIdentifier("hp.battery.times.way.\(i)")
                         }
                         BatteryPowerSlider(kind: w == .charge ? .charge : .discharge, watts: abs(periods[i].setpoint), most: most(w), keep: nil,
-                                           disabled: false, label: l.t("energy.battery.power"), id: "hp.battery.times.power.\(i)", words: words) {
+                                           disabled: false, label: l.t("energy.battery.power"), id: "hp.battery.times.power.\(i)", words: words,
+                                           separator: false) {
                             set(i, signed(w, $0))
                         }
                         .listRowInsets(EdgeInsets())
@@ -295,7 +303,8 @@ struct BatteryTimesPage: View {
                     }
                 }
                 Section {
-                    let w = periods.last.map { way($0.setpoint) } ?? firstWay
+                    // the way of the latest time, when the battery may still go that way
+                    let w = periods.last.map { way($0.setpoint) }.flatMap { most($0) > 0 ? $0 : nil } ?? firstWay
                     if let more = BatteryControl.addPeriod(periods, setpoint: signed(w, BatteryControl.startPower(most(w)))) {
                         Button(l.t(periods.isEmpty ? "energy.battery.timesAddFirst" : periods.count == 1 ? "energy.battery.timesAddSecond"
                                     : "energy.battery.timesAddMore"), systemImage: "plus") { edit(more) }

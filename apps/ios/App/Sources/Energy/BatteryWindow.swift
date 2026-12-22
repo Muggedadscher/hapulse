@@ -28,8 +28,16 @@ struct BatteryWindow: View {
     @State private var asking = false
     @State private var quickBusy = false
     @State private var kept = BatteryKept()
-    /// the plan's times as the times page starts with them, while it is open
-    @State private var times: [BatteryControl.PlanPeriod]?
+    /// bumped when the 45 s of a mismatch are over (the minute clock alone would show it up to a minute late)
+    @State private var tick = 0
+    /// the times page while it is open: the times it starts with and the setpoint's bounds when it opened (the page
+    /// stays whole should the setpoint go away meanwhile)
+    @State private var times: TimesPage?
+
+    private struct TimesPage {
+        let start: [BatteryControl.PlanPeriod]
+        let setpoint: BatteryControl.Setpoint
+    }
     /// false once the window is gone: a save that ends later must not close a window opened anew
     @State private var shown = true
 
@@ -80,7 +88,7 @@ struct BatteryWindow: View {
                                 BatterySteeringView(steer: steer, control: shown, kept: kept, disabled: busy || !state.window.reachable,
                                                     mismatch: mismatch(state, date), rivalNames: rivalNames(steer), quickBusy: quickBusy,
                                                     now: date, onControl: setControl,
-                                                    onOpenTimes: { if !busy, let p = shown.periods { times = p } },
+                                                    onOpenTimes: { if !busy, let p = shown.periods { times = TimesPage(start: p, setpoint: steer.setpoint) } },
                                                     onSendAgain: { if let p = steer.plan { quick(BatteryControl.planRunCall(p.entityId)) } },
                                                     onPlanOff: { if let p = steer.plan { quick(BatteryControl.planOffCall(p.entityId)) } })
                             }
@@ -104,8 +112,8 @@ struct BatteryWindow: View {
         // a swipe down would drop what was set, and while ✓ runs it would not take back what is sent
         .interactiveDismissDisabled(state.window.changed || busy)
         .sheet(isPresented: Binding(get: { times != nil }, set: { if !$0 { times = nil } })) {
-            if let start = times, let steer = state.steer {
-                BatteryTimesPage(start: start, setpoint: steer.setpoint) { periods in
+            if let page = times {
+                BatteryTimesPage(start: page.start, setpoint: page.setpoint) { periods in
                     setControl(.plan(periods))
                     failed = nil
                     times = nil
@@ -121,6 +129,11 @@ struct BatteryWindow: View {
             Text(l.t("energy.battery.modeConfirmText", ["mode": .text(state.window.newMode.map { BatteryModeRows.name($0, l) } ?? "")]))
         }
         .onDisappear { shown = false }
+        .task(id: mismatchDue(state)) {
+            guard let due = mismatchDue(state), due > .now else { return }
+            try? await Task.sleep(for: .seconds(due.timeIntervalSinceNow))
+            if !Task.isCancelled { tick += 1 }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.battery.window")
     }
@@ -212,10 +225,18 @@ struct BatteryWindow: View {
     /// The plan's running time did not reach the battery, 45 s after the later change of setpoint and plan (web
     /// `useLastingSince`).
     private func mismatch(_ state: Now, _ date: Date) -> Bool {
-        guard BatteryControl.mismatch(state.steer, modeKey: BatteryControl.modeKey(state.controls)), let steer = state.steer else { return false }
+        guard let due = mismatchDue(state) else { return false }
+        _ = tick // read, so the window is drawn again when the 45 s are over
+        return max(date, .now) >= due
+    }
+
+    /// When the battery counts as not having taken the plan's running time: 45 s after the later change of setpoint
+    /// and plan; nil while it has.
+    private func mismatchDue(_ state: Now) -> Date? {
+        guard BatteryControl.mismatch(state.steer, modeKey: BatteryControl.modeKey(state.controls)), let steer = state.steer else { return nil }
         let all = session.entities.entities
         let since = max(all[steer.setpoint.entityId]?.lastUpdatedMs ?? 0, steer.plan.flatMap { all[$0.entityId]?.lastUpdatedMs } ?? 0)
-        return Int64(date.timeIntervalSince1970 * 1000) - since >= 45_000
+        return Date(timeIntervalSince1970: Double(since + 45_000) / 1000)
     }
 
     private func rivalNames(_ steer: BatteryControl.Steer) -> [String] {

@@ -78,6 +78,8 @@ struct BatteryLimitSlider: View {
     let label: String
     let value: Double
     let slider: BatteryControl.Slider?
+    /// the line over it (not in a form, which draws its own)
+    var separator = true
     let disabled: Bool
     /// green; orange for discharging
     var tint = GlasStyle.glas(.greenInk)
@@ -118,7 +120,7 @@ struct BatteryLimitSlider: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
-        .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 16) }
+        .overlay(alignment: .top) { if separator { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 16) } }
     }
 
     /// The value's stop; should Home Assistant have changed under the draft, the nearest one.
