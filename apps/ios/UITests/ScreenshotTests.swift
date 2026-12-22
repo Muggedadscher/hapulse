@@ -551,6 +551,40 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Editing the energy page by dragging (iOS 27 `reorderable`, the app's addition to the web's arrows): the battery
+    /// held and dragged onto the tafel lands before it and stays after "Fertig". On iPhone and iPad.
+    @MainActor
+    func testEnergyPageDrag() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.energyPage.home"].firstMatch.waitForExistence(timeout: 20), "no energy page")
+        let edit = any["hp.energyPage.edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "no Bearbeiten for the admin")
+        edit.tap()
+        let heroBar = any["hp.energyPage.edit.hero"].firstMatch, batteryBar = any["hp.energyPage.edit.battery"].firstMatch
+        XCTAssertTrue(heroBar.waitForExistence(timeout: 10) && batteryBar.waitForExistence(timeout: 5), "edit mode shows no bars")
+        func before(_ a: XCUIElement, _ b: XCUIElement) -> Bool {
+            a.frame.minY < b.frame.minY - 1 || abs(a.frame.minY - b.frame.minY) <= 1 && a.frame.minX < b.frame.minX
+        }
+        XCTAssertTrue(before(heroBar, batteryBar), "the demo's order changed")
+        // held on the card, dropped on the tafel's bar (its middle is empty on iPhone and iPad)
+        let from = any["hp.energyPage.battery"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let to = heroBar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        from.press(forDuration: 1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(waitFor { before(batteryBar, heroBar) }, "the battery did not land before the tafel")
+        sleep(1)
+        try save(app, "energy-page-drag-de-light")
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !heroBar.exists }, "Fertig left the bars")
+        let hero = any["hp.energyPage.hero"].firstMatch, battery = any["hp.energyPage.battery"].firstMatch
+        XCTAssertTrue(hero.exists && battery.exists, "a card is gone")
+        XCTAssertTrue(before(battery, hero), "the order did not stay")
+        app.terminate()
+    }
+
     /// The house assistant: in the demo home without `-hp-assistant` it is not set up (as in the web); with the scripted
     /// one an example question gets an answer, a question about the light a proposal, and "Freigeben" runs it (German,
     /// light and dark). On iPhone and iPad.

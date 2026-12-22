@@ -5,7 +5,8 @@ import HAPulseUI
 /// The energy page (web `pages/Energy.tsx`, Glas): the tafel with the period, then the cards in the user's order
 /// (`energySectionOrder`, hidden ones left out) on the overview's grid: battery, consumption by origin, solar by
 /// destination, devices, water, gas. An admin edits the page like the web: "Bearbeiten" shows every card with a bar
-/// (size, order, hide, hide on phones), saved for everybody (`HomeSession.updateLayout`). The web's "Now" card and the
+/// (size, order, hide, hide on phones), saved for everybody (`HomeSession.updateLayout`); besides the web's arrows a card
+/// can be dragged to its place (iOS 27 `reorderable`). The web's "Now" card and the
 /// battery's controls come later. While another period loads, the last one stays dimmed; not set up in Home
 /// Assistant, the page says so.
 /// The statistics come again every hour (the web loads them once a visit).
@@ -114,6 +115,17 @@ struct EnergyPageView: View {
                 .animation(.easeOut(duration: 0.2), value: stale)
                 .layoutValue(key: OverviewGrid.Span.self, value: EnergyPage.span(id, stored: c.customization["energySectionSpans"]))
             }
+            .reorderable()
+        }
+        // dragged to its place while editing, saved like the arrows (the arrows stay for VoiceOver and the keyboard)
+        .reorderContainer(for: String.self, itemID: \.self, isEnabled: editing) { difference in
+            guard let id = difference.sources.first else { return }
+            let before: String? = switch difference.destination.position {
+            case .before(let other): other
+            case .end: nil
+            }
+            guard let next = EnergyLayout.dragged(id, before: before, shown: ids, stored: session.settings.strings("energySectionOrder")) else { return }
+            withAnimation(.snappy) { _ = session.updateLayout(["energySectionOrder": .array(next.map(JSONValue.string))]) }
         }
     }
 
