@@ -1309,6 +1309,7 @@
   "nvr.class.motion": "Rörelse",
   "nvr.class.package": "Paket",
   "nvr.class.person": "Person",
+  "nvr.class.ring": "Dörrklocka",
   "nvr.clip.busy": "En export pågår redan – försök igen om en stund",
   "nvr.clip.cancel": "Avbryt",
   "nvr.clip.close": "Stäng",

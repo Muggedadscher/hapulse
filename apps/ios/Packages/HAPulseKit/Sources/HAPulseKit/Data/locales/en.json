@@ -1309,6 +1309,7 @@
   "nvr.class.motion": "Motion",
   "nvr.class.package": "Package",
   "nvr.class.person": "Person",
+  "nvr.class.ring": "Doorbell",
   "nvr.clip.busy": "An export is already running – try again shortly",
   "nvr.clip.cancel": "Cancel",
   "nvr.clip.close": "Close",
