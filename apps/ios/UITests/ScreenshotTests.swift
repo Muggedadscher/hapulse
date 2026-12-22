@@ -546,6 +546,57 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Editing the energy page (the demo user is an admin, the demo home not managed): "Bearbeiten" shows a bar on
+    /// every card; a card moves one place, another one hides; "Fertig" shows the new page. On the iPad also a size.
+    @MainActor
+    func testEnergyPageEdit() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.energyPage.home"].firstMatch.waitForExistence(timeout: 20), "no energy page")
+        let edit = any["hp.energyPage.edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "no Bearbeiten for the admin")
+        edit.tap()
+        let heroBar = any["hp.energyPage.edit.hero"].firstMatch
+        XCTAssertTrue(heroBar.waitForExistence(timeout: 10), "edit mode shows no bars")
+        XCTAssertFalse(any["hp.energyPage.edit.hero.back"].firstMatch.isEnabled, "the first card can move back")
+        let wide = app.windows.firstMatch.frame.width > 700
+        if wide {
+            let small = any["hp.energyPage.edit.size.hero"].firstMatch.buttons.element(boundBy: 0)
+            XCTAssertTrue(small.waitForExistence(timeout: 5), "no sizes on the iPad")
+            small.tap()
+            XCTAssertTrue(waitFor { small.isSelected }, "S is not selected")
+        }
+        sleep(1)
+        try save(app, "energy-page-edit-de-light")
+        // the battery one place later: after the consumption
+        let forward = any["hp.energyPage.edit.battery.forward"].firstMatch
+        for _ in 0..<4 where !forward.isHittable { app.swipeUp() }
+        forward.tap()
+        let usageBar = any["hp.energyPage.edit.usage"].firstMatch, batteryBar = any["hp.energyPage.edit.battery"].firstMatch
+        XCTAssertTrue(waitFor { usageBar.frame.minY < batteryBar.frame.minY || usageBar.frame.minX < batteryBar.frame.minX && usageBar.frame.minY == batteryBar.frame.minY },
+                      "the battery did not move after the consumption")
+        // the devices hidden: still there while editing, faded, the eye pressed
+        let hide = any["hp.energyPage.edit.devices.hide"].firstMatch
+        for _ in 0..<6 where !hide.isHittable { app.swipeUp() }
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(any["hp.energyPage.devices"].firstMatch.exists, "a hidden card left edit mode")
+        sleep(1)
+        try save(app, "energy-page-edit-hidden-de-light")
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !heroBar.exists }, "Fertig left the bars")
+        XCTAssertTrue(waitFor { !any["hp.energyPage.devices"].firstMatch.exists }, "the hidden card is still shown")
+        let usage = any["hp.energyPage.usage"].firstMatch, battery = any["hp.energyPage.battery"].firstMatch
+        XCTAssertTrue(usage.exists && battery.exists, "a card is gone")
+        if !wide { XCTAssertLessThan(usage.frame.minY, battery.frame.minY, "the order did not stay") }
+        sleep(1)
+        try save(app, "energy-page-edited-de-light")
+        app.terminate()
+    }
+
     /// The house assistant: in the demo home without `-hp-assistant` it is not set up (as in the web); with the scripted
     /// one an example question gets an answer, a question about the light a proposal, and "Freigeben" runs it (German,
     /// light and dark). On iPhone and iPad.

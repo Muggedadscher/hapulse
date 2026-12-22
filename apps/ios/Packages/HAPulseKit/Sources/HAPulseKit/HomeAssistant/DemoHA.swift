@@ -72,6 +72,28 @@ public actor DemoHA: HATransport {
     /// What is stored for the user under `key` (tests).
     public func userValue(_ key: String) -> JSONValue? { userData[key] }
 
+    /// false: the demo user is no admin (tests); Home Assistant then refuses system-wide writes.
+    private var admin = true
+    public func setAdmin(_ value: Bool) { admin = value }
+
+    /// System-wide writes (tests): the subscribers may hear of one before its result (Home Assistant's order is not
+    /// documented), another admin's document may land between a write and its result, a write may be refused.
+    private var systemEchoFirst = false
+    private var afterSystemWrite: JSONValue?
+    private var refuseSystemWrites = 0
+    public func setSystemEchoFirst(_ value: Bool) { systemEchoFirst = value }
+    public func injectAfterSystemWrite(_ doc: JSONValue) { afterSystemWrite = doc }
+    public func refuseNextSystemWrites(_ count: Int) { refuseSystemWrites = count }
+
+    private func broadcastSystem(_ key: String, _ value: JSONValue) async {
+        for sub in dataSubs where sub.scope == "system" && sub.key == key {
+            await send(["id": .number(Double(sub.id)), "type": "event", "event": .object(["value": value])])
+        }
+    }
+
+    /// What is stored system-wide under `key` (tests).
+    public func systemValue(_ key: String) -> JSONValue? { systemData[key] }
+
     public func setUserData(_ key: String, _ value: JSONValue) async {
         userData[key] = value
         for s in dataSubs where s.scope == "user" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
@@ -128,7 +150,7 @@ public actor DemoHA: HATransport {
             await send(["id": id, "type": "pong"])
         case "auth/current_user":
             // the web's demo user, linked to person.alice
-            await ok(.object(["id": "user_alice", "name": "Alice", "is_admin": true, "is_owner": true]))
+            await ok(.object(["id": "user_alice", "name": "Alice", "is_admin": .bool(admin), "is_owner": .bool(admin)]))
         case "subscribe_entities":
             entitySubs.append(Int(id.number ?? 0))
             followClock()
@@ -175,6 +197,28 @@ public actor DemoHA: HATransport {
             await ok()
             for sub in dataSubs where sub.scope == "user" && sub.key == key {
                 await send(["id": .number(Double(sub.id)), "type": "event", "event": .object(["value": userData[key] ?? .null])])
+            }
+        case "frontend/set_system_data":
+            // Home Assistant allows it to admins only
+            guard admin, refuseSystemWrites == 0 else {
+                refuseSystemWrites = max(0, refuseSystemWrites - 1)
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unauthorized", "message": "Unauthorized"])])
+                return
+            }
+            let key = m["key"]?.string ?? ""
+            let written = m["value"] ?? .null
+            systemData[key] = written
+            let other = afterSystemWrite
+            afterSystemWrite = nil
+            if let other { systemData[key] = other }
+            if systemEchoFirst {
+                await broadcastSystem(key, written)
+                if let other { await broadcastSystem(key, other) }
+            }
+            await ok()
+            if !systemEchoFirst {
+                await broadcastSystem(key, written)
+                if let other { await broadcastSystem(key, other) }
             }
         case "frontend/get_system_data":
             await ok(.object(["value": systemData[m["key"]?.string ?? ""] ?? .null]))

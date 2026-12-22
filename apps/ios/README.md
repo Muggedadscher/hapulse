@@ -109,12 +109,22 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Wasser, Gas. Regeln in `Home/EnergyPage.swift` (Einstellungen beider Netz-Formate, Summen, Kosten, Zeitfenster mit
     `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
     Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
-    baut `EnergyPageWords` in der App. Nur lesend: „Jetzt“, die Steuerung der Batterie und das Bearbeiten fehlen noch.
+    baut `EnergyPageWords` in der App. „Jetzt“ fehlt noch, die Steuerung der Batterie ist erst lesend (unten).
+  - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
+    eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
+    `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓ statt Ziehen),
+    ausblenden, auf Telefonen ausblenden; ausgeblendete Karten bleiben im Modus blass sichtbar. Die Änderungen sind
+    Patches aus `Home/EnergyLayout.swift`; `HomeSession.updateLayout` schreibt nur diese sechs Felder: mit globaler
+    Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
+    `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
+    fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
+    („Jetzt“), behalten beim Verschieben ihren Platz. L schreibt wie im Web „höher“ (`tallSections`), die App zeigt L wie
+    M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt.
   - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
     findet Ladegrenze, Reserve, Modus und Leistungs-Sollwert über die Registry, rechnet aus dem Entwurf die Aufrufe
     (`saveCalls`, die Grenzen in sicherer Reihenfolge, der Modus zuletzt, mit Sollwert auch Plan aus/an) und, was ✓ im
     Fenster tut (`window`, Kopie der Ableitung aus `EnergyBatteryWindow.tsx`). Geprüft gegen
-    `Fixtures/battery-control.json` (160 Häuser, je 4 Entwürfe, Pläne, Leistungsstufen). `HomeSession.runBattery`
+    `Fixtures/battery-control.json` (160 zufällige Häuser mit je 4 Entwürfen, 8 feste, Pläne, Leistungsstufen). `HomeSession.runBattery`
     (`HomeAssistant/BatterySave.swift`, Port von `ha/battery.ts`) sendet nacheinander, nimmt bei einem Fehler das
     Ausschalten des Plans zurück und sagt, wie viel hält; `recheckBattery` schaut 2 s später noch einmal. Ein Aufruf wartet
     wie im Web, solange die Verbindung lebt (der Ping merkt eine tote, 10 Minuten sind nur die letzte Grenze); geht die App
