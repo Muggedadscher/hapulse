@@ -12,7 +12,7 @@ Vorlage: `apps/dashboard/src/pages/Devices.tsx`, `components/devices/*`, Regeln 
 | Gerätekarte: Symbol, Name, Raum, Anzahl | Zeile oder Kachel; der Raum steht einmal als Überschrift |
 | Gerätefenster: Raum, Integration, Hersteller, Modell, vier Gruppen mit Anzahl | gleich |
 | Bedienung je Zeile (Schalter, Schloss, Thermostat, Zahl, Auswahl, Rollladen, Garage, Medien, Sauger, Taste, Szene, Skript) | gleich |
-| Entriegeln und Garage öffnen fragen nach | gleich |
+| Entriegeln und Garage öffnen fragen nach | gleich, danach Face ID wie überall in der App |
 | Favorit, Entität ausblenden, alle ausblenden | folgt als eigene Etappe |
 | Laden, leeres Haus, keine Treffer | gleich, dazu „Filter zurücksetzen“ |
 
