@@ -3,6 +3,7 @@ import { Clock, Sparkles } from 'lucide-react';
 import { useT } from '../../i18n/useT';
 import type { TFunction } from '../../i18n/useT';
 import { Card } from '../ui/Card';
+import { SCENE_ACTIVITY_MAX, sceneUsage } from '@hapulse/core'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import './SceneActivityFeed.css';
 
@@ -38,16 +39,9 @@ function sceneName(e: HassEntity): string {
 
 export function SceneActivityFeed({ scenes, areaMap, entityAreaMap }: SceneActivityFeedProps) {
   const t = useT();
-  const recent = scenes
-    .filter((e) => e.state !== 'unknown')
-    .sort((a, b) => {
-      try {
-        return new Date(b.state).getTime() - new Date(a.state).getTime();
-      } catch {
-        return 0;
-      }
-    })
-    .slice(0, 8);
+  // [fork] the head says how many scenes ran today, not how many rows the list has; an unavailable scene is no activation
+  const { activated, today } = sceneUsage(scenes, Date.now());
+  const recent = activated.slice(0, SCENE_ACTIVITY_MAX);
 
   return (
     <Card className="scene-feed-card">
@@ -59,7 +53,7 @@ export function SceneActivityFeed({ scenes, areaMap, entityAreaMap }: SceneActiv
           <span className="scene-feed-card__title">{t('scenes.activity.title')}</span>
         </div>
         <span className="scene-feed-card__sub">
-          {t('scenes.activity.usedToday', { count: recent.length })}
+          {t('scenes.activity.usedToday', { count: today })}
         </span>
       </div>
 

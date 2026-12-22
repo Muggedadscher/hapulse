@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { LayoutGrid, Sparkles } from 'lucide-react';
-import { formatNumber } from '@hapulse/core';
+import { formatNumber, sceneUsage } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { useLocale, useT } from '../../../i18n/useT';
@@ -37,21 +37,13 @@ function sceneName(e: HassEntity): string {
   return (e.attributes.friendly_name as string | undefined) ?? e.entity_id.split('.')[1]!.replace(/_/g, ' ');
 }
 
-/** today in the viewer's time zone */
-function isToday(iso: string): boolean {
-  const d = new Date(iso);
-  const now = new Date();
-  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-}
-
 export function ScenesTafel({ scenes, roomCount }: ScenesTafelProps) {
   const t = useT();
   const locale = useLocale();
   const n = (v: number) => formatNumber(v, locale, { maxDecimals: 0 });
   const total = scenes.length;
-  const activated = scenes.filter((e) => e.state !== 'unknown');
-  const usedToday = activated.filter((e) => isToday(e.state)).length;
-  const lastUsed = [...activated].sort((a, b) => new Date(b.state).getTime() - new Date(a.state).getTime())[0];
+  const { activated, today: usedToday } = sceneUsage(scenes, Date.now());
+  const lastUsed = activated[0];
 
   return (
     <Card className="scene-hero-card g-tafel">
