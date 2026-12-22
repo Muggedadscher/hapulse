@@ -1287,7 +1287,7 @@ final class ScreenshotTests: XCTestCase {
 
         // editing: a favourite, one entity hidden, then the whole device, and back through "Ausgeblendete zeigen"
         start()
-        reveal(device("dev_air_filter"), app)
+        reveal(device("dev_air_filter"), app, swipes: 16)
         device("dev_air_filter").tap()
         let more = app.buttons["hp.device.more"].firstMatch, done = app.buttons["hp.device.done"].firstMatch
         func edit() {
@@ -1328,7 +1328,7 @@ final class ScreenshotTests: XCTestCase {
         showHidden.tap()
         XCTAssertTrue(device("dev_air_filter").waitForExistence(timeout: 5), "the hidden device does not come back")
         settle()
-        reveal(device("dev_air_filter"), app)
+        reveal(device("dev_air_filter"), app, swipes: 16)
         settle()
         try save(app, "devices-hidden-de-light")
         device("dev_air_filter").tap()
