@@ -10,7 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import {
-  BellRing, Check, ChevronRight, Cpu, DoorClosed, Fingerprint, History, Lock, LockOpen, Moon, Music, Package, RotateCcw,
+  Bell, Check, ChevronRight, Cpu, DoorClosed, Fingerprint, History, Lightbulb, Lock, LockOpen, Moon, Music, Package, RotateCcw,
   Sun, SunDim,
 } from 'lucide-react';
 import { doorBuzzLeft, doorLastOpened, doorLockout, doorLockState, doorRights } from '@hapulse/core';
@@ -290,7 +290,7 @@ function DoorLightCard({ c }: { c: DoorController }) {
   const valueText = `${Math.round(v)} %`;
   return (
     <section className="door-section" data-door-section="light">
-      <SectionTitle icon={<Sun {...ICON} />} title={t('door.light')} />
+      <SectionTitle icon={<Lightbulb {...ICON} />} title={t('door.light')} />
       <Card className="door-card">
         <Row icon={<Moon {...ICON} />} label={label} value={valueText} />
         <div className="door-light">
@@ -355,7 +355,7 @@ function DoorAdmin({ c, stem }: { c: DoorController; stem: string | null }) {
   return (
     <>
       <section className="door-section" data-door-section="bell">
-        <SectionTitle icon={<BellRing {...ICON} />} title={t('door.bell')} />
+        <SectionTitle icon={<Bell {...ICON} />} title={t('door.bell')} />
         <Card className="door-card">
           <Row icon={<Music {...ICON} />} label={t('door.bellSound')} onClick={() => void navigate('/settings')} />
         </Card>
