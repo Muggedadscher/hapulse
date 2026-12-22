@@ -12,7 +12,8 @@ den Pool-Zeitplan. Registry (gelesen): `number.…_power_setpoint` hat die Endun
 max 800, Schritt 1), `number.…_battery_power` ist der alte, vorzeichenlose Sollwert (`_power_setpoint`), der Modus
 hat genau die Optionen „Self-Consumption (AI)“ und „Custom / Manual“. Die Steuerung ist live also vorhanden: schon
 Teil 1 übernimmt darum die Speicherlogik vollständig (ein Wechsel auf „Manuell“ schreibt wie im Web den Sollwert mit),
-auch wenn er die Steuerung selbst noch nicht anzeigt.
+und zeigt die Steuerung mit „Manuell“ schon lesend (Dauerhaft/Zeitplan mit den Hinweisen des Webs, „Erneut senden“
+und „Zeitplan aus“), damit ✓ nie etwas schreibt, was das Fenster nicht zeigt.
 
 ## Teil 1 (ein PR): Betriebsart, Ladegrenze, Reserve
 

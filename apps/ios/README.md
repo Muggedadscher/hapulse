@@ -110,7 +110,17 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
     Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
     baut `EnergyPageWords` in der App. Nur lesend: „Jetzt“, die Steuerung der Batterie und das Bearbeiten fehlen noch.
-  - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite): nur lesend. Regeln in
+  - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
+    findet Ladegrenze, Reserve, Modus und Leistungs-Sollwert über die Registry, rechnet aus dem Entwurf die Aufrufe
+    (`saveCalls`, die Grenzen in sicherer Reihenfolge, der Modus zuletzt, mit Sollwert auch Plan aus/an) und, was ✓ im
+    Fenster tut (`window`, Kopie der Ableitung aus `EnergyBatteryWindow.tsx`). Geprüft gegen
+    `Fixtures/battery-control.json` (160 Häuser, je 4 Entwürfe, Pläne, Leistungsstufen). `HomeSession.runBattery`
+    (`HomeAssistant/BatterySave.swift`, Port von `ha/battery.ts`) sendet nacheinander, nimmt bei einem Fehler das
+    Ausschalten des Plans zurück und sagt, wie viel hält; `recheckBattery` schaut 2 s später noch einmal. Ein Aufruf wartet
+    bis 2 Minuten (die Integration wiederholt, das Web wartet ohne Grenze). `DemoHA.refuse` lässt Aufrufe scheitern (Tests).
+    Im Fenster: Modus mit Rückfrage, „Laden bis“ und Reserve als Schieber, ✓ im Kopf; die Steuerung (Dauerhaft/Zeitplan)
+    wird mit „Manuell“ nur gezeigt, Ändern kommt als Nächstes.
+  - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite). Regeln in
     `EnergyBattery.detail` (Leistung, Kapazität, „voll um“/„reicht bis“ auf die Viertelstunde, Grenzen, Modus) und
     `Home/BatteryHistory.swift` (Phasen, Reihe aller Batterien je Minute, Demo-Tage, Texte in `BatteryText`), geprüft
     gegen `Fixtures/battery.json` (drei Zeitzonen, drei Sprachen). `BatteryHistoryStore` lädt 8 Tage (ein Tag mehr als
