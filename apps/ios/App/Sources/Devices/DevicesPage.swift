@@ -131,6 +131,7 @@ struct DevicesPage: View {
                         Text(verbatim: l.number(Double(rest))).hpText(.body).foregroundStyle(.glas(.label2))
                         RowChevron()
                     }
+                    .contentShape(Rectangle()) // else only the words take the tap, not the gap between them
                 }
                 .buttonStyle(.plain)
                 .hpPointer(.row)
