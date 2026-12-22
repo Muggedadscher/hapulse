@@ -880,11 +880,14 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
-    /// The overview's cards (German): security opens the window of its row; an open garage door becomes a notice, which
+    /// The overview's cards (German): security opens the window of its row; opening the garage door asks, wants Face ID
+    /// (a matching face of the simulator), and the open door becomes a notice, which
     /// opens the garage window again; closing it there removes the notice and leaves the window open. A bin's row opens
     /// its window. On iPhone and iPad.
     @MainActor
     func testOverviewCards() throws {
+        Self.faceID(enrolled: true)
+        defer { Self.faceID(enrolled: false) }
         let app = XCUIApplication()
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
@@ -901,7 +904,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "opening does not ask")
         confirm.tap()
         let close = app.buttons["Schließen: Garagentor"].firstMatch
-        XCTAssertTrue(waitFor { close.isEnabled }, "the door did not open")
+        XCTAssertTrue(withMatchingFace { close.isEnabled }, "the door did not open")
+        settle() // the Face ID mark fades first
         app.buttons["Schließen"].firstMatch.tap() // the window's ✕
         XCTAssertTrue(waitFor { !close.exists }, "the window stayed")
         let hint = app.buttons["hp.hint.garage-open"].firstMatch
