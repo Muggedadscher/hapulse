@@ -143,16 +143,19 @@ public struct HPListRow<Trailing: View>: View {
     let title: String
     let subtitle: String?
     let minHeight: CGFloat
+    /// Home Assistant does not reach it: the title steps back to `label2`
+    let dimmed: Bool
     let trailing: Trailing
 
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
-                minHeight: CGFloat = 44, @ViewBuilder trailing: () -> Trailing) {
+                minHeight: CGFloat = 44, dimmed: Bool = false, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
         self.symbol = symbol
         self.tone = tone
         self.minHeight = minHeight
+        self.dimmed = dimmed
         self.trailing = trailing()
     }
 
@@ -175,7 +178,7 @@ public struct HPListRow<Trailing: View>: View {
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).hpText(.body).foregroundStyle(.glas(.label))
+                Text(title).hpText(.body).foregroundStyle(dimmed ? .glas(.label2) : .glas(.label))
                 if let subtitle {
                     Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(subtitle)
                 }

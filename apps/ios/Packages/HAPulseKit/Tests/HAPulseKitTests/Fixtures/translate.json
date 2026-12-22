@@ -11,78 +11,78 @@
   },
   {
     "locale": "en",
-    "key": "devices.row.runLabel",
-    "out": "Run"
+    "key": "devices.row.pressLabel",
+    "out": "Press"
   },
   {
     "locale": "en",
-    "key": "energy.battery.historyLoading",
-    "out": "Loading history…"
+    "key": "energy.battery.hintModeManual",
+    "out": "The battery follows the times and values set in its app."
   },
   {
     "locale": "en",
-    "key": "energy.scope.week",
-    "out": "This week"
+    "key": "energy.now.uses",
+    "out": "Using"
   },
   {
     "locale": "en",
-    "key": "garage.allClosed",
-    "out": "All closed"
+    "key": "entityState.open",
+    "out": "Open"
   },
   {
     "locale": "en",
-    "key": "glas.swipe.off",
-    "out": "Off"
+    "key": "glas.style.adminOnly",
+    "out": "An administrator sets the style."
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperatures"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant refuses the setup. It needs an account with admin rights."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Feels like"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Open pool page"
   },
   {
     "locale": "en",
-    "key": "home.section.show.hero",
-    "out": "Show Hero Room"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Hide Scenes on mobile"
   },
   {
     "locale": "en",
-    "key": "music.section.hide.library",
-    "out": "Hide Library"
+    "key": "music.queue.connect.urlLabel",
+    "out": "Music Assistant URL"
   },
   {
     "locale": "en",
-    "key": "nvr.date.today",
-    "out": "Today"
+    "key": "nvr.clip.tooLarge",
+    "out": "Too large to share here – save it in Safari"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.note.unknown",
-    "out": "Not enough recordings yet for a forecast."
+    "key": "nvr.setup.title",
+    "out": "Connect Sentinel NVR"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.noWindows",
-    "out": "No times set"
+    "key": "pool.reason.target",
+    "out": "Filter time"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "scenes.time.never",
+    "out": "Never"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Accent colour"
   },
   {
     "locale": "en",
-    "key": "system.section.show.systemHero",
-    "out": "Show System Overview"
+    "key": "system.section.hide.systemHero",
+    "out": "Hide System Overview"
   },
   {
     "locale": "en",
@@ -1310,78 +1310,78 @@
   },
   {
     "locale": "de",
-    "key": "devices.row.runLabel",
-    "out": "Ausführen"
+    "key": "devices.row.pressLabel",
+    "out": "Drücken"
   },
   {
     "locale": "de",
-    "key": "energy.battery.historyLoading",
-    "out": "Verlauf wird geladen…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
   },
   {
     "locale": "de",
-    "key": "energy.scope.week",
-    "out": "Diese Woche"
+    "key": "energy.now.uses",
+    "out": "Verbraucht"
   },
   {
     "locale": "de",
-    "key": "garage.allClosed",
-    "out": "Alle geschlossen"
+    "key": "entityState.open",
+    "out": "Offen"
   },
   {
     "locale": "de",
-    "key": "glas.swipe.off",
-    "out": "Aus"
+    "key": "glas.style.adminOnly",
+    "out": "Den Stil legt ein Administrator fest."
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturen"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant lehnt die Einrichtung ab. Dafür braucht es ein Konto mit Admin-Rechten."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Gefühlt"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Poolseite öffnen"
   },
   {
     "locale": "de",
-    "key": "home.section.show.hero",
-    "out": "Hauptraum einblenden"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Szenen auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hide.library",
-    "out": "Bibliothek ausblenden"
+    "key": "music.queue.connect.urlLabel",
+    "out": "Music-Assistant-URL"
   },
   {
     "locale": "de",
-    "key": "nvr.date.today",
-    "out": "Heute"
+    "key": "nvr.clip.tooLarge",
+    "out": "Zu groß zum Teilen – in Safari speichern"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.note.unknown",
-    "out": "Noch zu wenig Aufnahmen für eine Prognose."
+    "key": "nvr.setup.title",
+    "out": "Sentinel NVR verbinden"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.noWindows",
-    "out": "Keine Zeiten festgelegt"
+    "key": "pool.reason.target",
+    "out": "Filterzeit"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "scenes.time.never",
+    "out": "Nie"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "settings.appearance.accent.label",
+    "out": "Akzentfarbe"
   },
   {
     "locale": "de",
-    "key": "system.section.show.systemHero",
-    "out": "Systemübersicht einblenden"
+    "key": "system.section.hide.systemHero",
+    "out": "Systemübersicht ausblenden"
   },
   {
     "locale": "de",
@@ -2609,78 +2609,78 @@
   },
   {
     "locale": "es",
-    "key": "devices.row.runLabel",
-    "out": "Ejecutar"
+    "key": "devices.row.pressLabel",
+    "out": "Pulsar"
   },
   {
     "locale": "es",
-    "key": "energy.battery.historyLoading",
-    "out": "Cargando historial…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batería sigue los horarios y valores de su app."
   },
   {
     "locale": "es",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.uses",
+    "out": "Consume"
   },
   {
     "locale": "es",
-    "key": "garage.allClosed",
-    "out": "Todas cerradas"
+    "key": "entityState.open",
+    "out": "Abierto"
   },
   {
     "locale": "es",
-    "key": "glas.swipe.off",
-    "out": "Apagar"
+    "key": "glas.style.adminOnly",
+    "out": "El estilo lo establece un administrador."
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant rechaza la configuración. Hace falta una cuenta con permisos de administrador."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Sensación"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Abrir página de piscina"
   },
   {
     "locale": "es",
-    "key": "home.section.show.hero",
-    "out": "Mostrar Sala destacada"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Ocultar Escenas en móvil"
   },
   {
     "locale": "es",
-    "key": "music.section.hide.library",
-    "out": "Ocultar Biblioteca"
+    "key": "music.queue.connect.urlLabel",
+    "out": "URL de Music Assistant"
   },
   {
     "locale": "es",
-    "key": "nvr.date.today",
-    "out": "Hoy"
+    "key": "nvr.clip.tooLarge",
+    "out": "Demasiado grande para compartir aquí: guárdalo en Safari"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.note.unknown",
-    "out": "Aún no hay suficientes grabaciones para una previsión."
+    "key": "nvr.setup.title",
+    "out": "Conectar Sentinel NVR"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.noWindows",
-    "out": "Sin horarios definidos"
+    "key": "pool.reason.target",
+    "out": "Tiempo de filtrado"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.appearance.accent.label",
+    "out": "Color de acento"
   },
   {
     "locale": "es",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Resumen del sistema"
+    "key": "system.section.hide.systemHero",
+    "out": "Ocultar Resumen del sistema"
   },
   {
     "locale": "es",
@@ -3908,78 +3908,78 @@
   },
   {
     "locale": "fr",
-    "key": "devices.row.runLabel",
-    "out": "Exécuter"
+    "key": "devices.row.pressLabel",
+    "out": "Appuyer"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.historyLoading",
-    "out": "Chargement de l'historique…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batterie suit les horaires et valeurs de son app."
   },
   {
     "locale": "fr",
-    "key": "energy.scope.week",
-    "out": "Cette semaine"
+    "key": "energy.now.uses",
+    "out": "Consomme"
   },
   {
     "locale": "fr",
-    "key": "garage.allClosed",
-    "out": "Toutes fermées"
+    "key": "entityState.open",
+    "out": "Ouvert"
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.off",
-    "out": "Éteindre"
+    "key": "glas.style.adminOnly",
+    "out": "Le style est défini par un administrateur."
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.helpers",
-    "out": "Températures"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant refuse la configuration. Il faut un compte avec des droits d’administrateur."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Ressenti"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Ouvrir la page piscine"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.hero",
-    "out": "Afficher Pièce principale"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Masquer Scènes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.section.hide.library",
-    "out": "Masquer Bibliothèque"
+    "key": "music.queue.connect.urlLabel",
+    "out": "URL de Music Assistant"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.today",
-    "out": "Aujourd’hui"
+    "key": "nvr.clip.tooLarge",
+    "out": "Trop volumineux pour être partagé ici – enregistrez-le dans Safari"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.note.unknown",
-    "out": "Pas encore assez d’enregistrements pour une prévision."
+    "key": "nvr.setup.title",
+    "out": "Connecter Sentinel NVR"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.noWindows",
-    "out": "Aucune plage définie"
+    "key": "pool.reason.target",
+    "out": "Durée de filtration"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "scenes.time.never",
+    "out": "Jamais"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Couleur d’accent"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.systemHero",
-    "out": "Afficher Aperçu système"
+    "key": "system.section.hide.systemHero",
+    "out": "Masquer Aperçu système"
   },
   {
     "locale": "fr",
@@ -5207,78 +5207,78 @@
   },
   {
     "locale": "it",
-    "key": "devices.row.runLabel",
-    "out": "Esegui"
+    "key": "devices.row.pressLabel",
+    "out": "Premi"
   },
   {
     "locale": "it",
-    "key": "energy.battery.historyLoading",
-    "out": "Caricamento cronologia…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batteria segue orari e valori impostati nella sua app."
   },
   {
     "locale": "it",
-    "key": "energy.scope.week",
-    "out": "Questa settimana"
+    "key": "energy.now.uses",
+    "out": "Consuma"
   },
   {
     "locale": "it",
-    "key": "garage.allClosed",
-    "out": "Tutte chiuse"
+    "key": "entityState.open",
+    "out": "Aperto"
   },
   {
     "locale": "it",
-    "key": "glas.swipe.off",
-    "out": "Spegni"
+    "key": "glas.style.adminOnly",
+    "out": "Lo stile è impostato da un amministratore."
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperature"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant rifiuta l’impostazione. Serve un account con diritti di amministratore."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Percepita"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Apri pagina piscina"
   },
   {
     "locale": "it",
-    "key": "home.section.show.hero",
-    "out": "Mostra Stanza principale"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Nascondi Scene su mobile"
   },
   {
     "locale": "it",
-    "key": "music.section.hide.library",
-    "out": "Nascondi Libreria"
+    "key": "music.queue.connect.urlLabel",
+    "out": "URL di Music Assistant"
   },
   {
     "locale": "it",
-    "key": "nvr.date.today",
-    "out": "Oggi"
+    "key": "nvr.clip.tooLarge",
+    "out": "Troppo grande per condividerlo qui: salvalo in Safari"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.note.unknown",
-    "out": "Non ci sono ancora abbastanza registrazioni per una previsione."
+    "key": "nvr.setup.title",
+    "out": "Collega Sentinel NVR"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.noWindows",
-    "out": "Nessun orario impostato"
+    "key": "pool.reason.target",
+    "out": "Tempo di filtrazione"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Codice"
+    "key": "scenes.time.never",
+    "out": "Mai"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Colore d'accento"
   },
   {
     "locale": "it",
-    "key": "system.section.show.systemHero",
-    "out": "Mostra Panoramica sistema"
+    "key": "system.section.hide.systemHero",
+    "out": "Nascondi Panoramica sistema"
   },
   {
     "locale": "it",
@@ -6506,78 +6506,78 @@
   },
   {
     "locale": "pt",
-    "key": "devices.row.runLabel",
-    "out": "Executar"
+    "key": "devices.row.pressLabel",
+    "out": "Premir"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.historyLoading",
-    "out": "A carregar o histórico…"
+    "key": "energy.battery.hintModeManual",
+    "out": "A bateria segue os horários e valores da sua app."
   },
   {
     "locale": "pt",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.uses",
+    "out": "Consome"
   },
   {
     "locale": "pt",
-    "key": "garage.allClosed",
-    "out": "Todos fechados"
+    "key": "entityState.open",
+    "out": "Aberto"
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.off",
-    "out": "Desligar"
+    "key": "glas.style.adminOnly",
+    "out": "O estilo é definido por um administrador."
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.problem.denied",
+    "out": "O Home Assistant recusa a configuração. É preciso uma conta com direitos de administrador."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Sensação"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Abrir página da piscina"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.hero",
-    "out": "Mostrar Divisão principal"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Ocultar Cenas em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.section.hide.library",
-    "out": "Ocultar Biblioteca"
+    "key": "music.queue.connect.urlLabel",
+    "out": "URL do Music Assistant"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.today",
-    "out": "Hoje"
+    "key": "nvr.clip.tooLarge",
+    "out": "Demasiado grande para partilhar aqui – guarda-o no Safari"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.note.unknown",
-    "out": "Ainda não há gravações suficientes para uma previsão."
+    "key": "nvr.setup.title",
+    "out": "Ligar o Sentinel NVR"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.noWindows",
-    "out": "Sem horários definidos"
+    "key": "pool.reason.target",
+    "out": "Tempo de filtragem"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.appearance.accent.label",
+    "out": "Cor de destaque"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Visão geral do sistema"
+    "key": "system.section.hide.systemHero",
+    "out": "Ocultar Visão geral do sistema"
   },
   {
     "locale": "pt",
@@ -7805,78 +7805,78 @@
   },
   {
     "locale": "sv",
-    "key": "devices.row.runLabel",
-    "out": "Kör"
+    "key": "devices.row.pressLabel",
+    "out": "Tryck"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.historyLoading",
-    "out": "Läser in historik…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Batteriet följer tider och värden från sin app."
   },
   {
     "locale": "sv",
-    "key": "energy.scope.week",
-    "out": "Denna vecka"
+    "key": "energy.now.uses",
+    "out": "Förbrukar"
   },
   {
     "locale": "sv",
-    "key": "garage.allClosed",
-    "out": "Alla stängda"
+    "key": "entityState.open",
+    "out": "Öppen"
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.off",
-    "out": "Av"
+    "key": "glas.style.adminOnly",
+    "out": "Stilen bestäms av en administratör."
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturer"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant nekar installationen. Den kräver ett konto med administratörsrättigheter."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Känns som"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Öppna poolsidan"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.hero",
-    "out": "Visa Huvudrum"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Dölj Scener på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.section.hide.library",
-    "out": "Dölj Bibliotek"
+    "key": "music.queue.connect.urlLabel",
+    "out": "Music Assistant-URL"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.today",
-    "out": "Idag"
+    "key": "nvr.clip.tooLarge",
+    "out": "För stort för att dela här – spara det i Safari"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.note.unknown",
-    "out": "Ännu för få inspelningar för en prognos."
+    "key": "nvr.setup.title",
+    "out": "Anslut Sentinel NVR"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.noWindows",
-    "out": "Inga tider inställda"
+    "key": "pool.reason.target",
+    "out": "Filtertid"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Kod"
+    "key": "scenes.time.never",
+    "out": "Aldrig"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "settings.appearance.accent.label",
+    "out": "Accentfärg"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.systemHero",
-    "out": "Visa Systemöversikt"
+    "key": "system.section.hide.systemHero",
+    "out": "Dölj Systemöversikt"
   },
   {
     "locale": "sv",

@@ -12,6 +12,7 @@ public struct HPDetailHeader<Trailing: View>: View {
     let subtitle: String?
     let caption: String?
     let tone: HPTone?
+    let subtitleLines: Int
     let closeLabel: String
     let onClose: () -> Void
     let trailing: Trailing
@@ -19,13 +20,15 @@ public struct HPDetailHeader<Trailing: View>: View {
     /// - Parameters:
     ///   - caption: a second line under the subtitle (a device's room under its state)
     ///   - tone: lit state colour; nil = off (`fill` / `label2`)
+    ///   - subtitleLines: lines the subtitle and the caption may take each
     ///   - trailing: the window's action, left of the close button
-    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, closeLabel: String,
-                onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
+    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, subtitleLines: Int = 1,
+                closeLabel: String, onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.icon = icon
         self.title = title
         self.subtitle = subtitle
         self.tone = tone
+        self.subtitleLines = subtitleLines
         self.closeLabel = closeLabel
         self.onClose = onClose
         self.caption = caption
@@ -75,10 +78,10 @@ public struct HPDetailHeader<Trailing: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
             if let subtitle {
-                Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(subtitle)
+                Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines).hpCounting(subtitle)
             }
             if let caption {
-                Text(caption).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+                Text(caption).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,10 +91,10 @@ public struct HPDetailHeader<Trailing: View>: View {
 }
 
 extension HPDetailHeader where Trailing == EmptyView {
-    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, closeLabel: String,
-                onClose: @escaping () -> Void) {
-        self.init(icon: icon, title: title, subtitle: subtitle, caption: caption, tone: tone, closeLabel: closeLabel,
-                  onClose: onClose) { EmptyView() }
+    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, subtitleLines: Int = 1,
+                closeLabel: String, onClose: @escaping () -> Void) {
+        self.init(icon: icon, title: title, subtitle: subtitle, caption: caption, tone: tone, subtitleLines: subtitleLines,
+                  closeLabel: closeLabel, onClose: onClose) { EmptyView() }
     }
 }
 
