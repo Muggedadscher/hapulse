@@ -52,6 +52,45 @@ public struct DeviceLook: Equatable, Sendable {
         }
     }
 
+    /// The symbol where many small sensors stand under each other (batteries, what does not answer): these say what
+    /// they watch instead of all being a gauge. `entity`: as it is now.
+    public static func symbol(_ d: DeviceModel, entity: (String) -> HAEntity?) -> String {
+        let icon = DeviceLook(d, entity: entity).icon
+        let kinds = d.entities.compactMap { r in entity(r.entityId).map { (r.domain, $0.attributes["device_class"]?.string) } }
+        switch icon {
+        case "smartphone":
+            let words = "\(d.model ?? "") \(d.name)".lowercased()
+            return words.contains("ipad") || words.contains("tablet") ? "tablet" : icon
+        case "speaker":
+            return kinds.contains { $0 == ("media_player", "tv") } ? "tv" : icon
+        case "gauge", "cpu", "plug":
+            // the sensors of one device from the most telling to the least
+            for kind in ["motion", "occupancy", "garage_door", "door", "window", "opening", "moisture"]
+                where kinds.contains(where: { $0 == ("binary_sensor", kind) }) {
+                return symbol(sensorClass: kind) ?? icon
+            }
+            let measured = Set(kinds.filter { $0.0 == "sensor" }.compactMap(\.1))
+            if icon == "plug" { return icon }
+            if measured.contains("battery"), measured.contains("power") { return "battery-charging" }
+            return measured.contains("humidity") ? "droplets" : measured.contains("temperature") ? "thermometer" : icon
+        default:
+            return icon
+        }
+    }
+
+    /// nil: nothing of its own
+    static func symbol(sensorClass: String?) -> String? {
+        switch sensorClass {
+        case "motion", "occupancy", "presence": "person-standing"
+        case "garage_door": "warehouse"
+        case "door": "door-closed"
+        // the security page's symbol for windows
+        case "window", "opening": "grid-2x2"
+        case "moisture": "droplets"
+        default: nil
+        }
+    }
+
     static func tone(_ e: HAEntity) -> Tone? {
         switch e.domain {
         case "light": return e.state == "on" ? .light : nil

@@ -160,22 +160,30 @@ import Testing
         #expect(list.suffix(2).allSatisfy { $0.charge == nil && $0.level == nil && !$0.isLow })
     }
 
-    private static func weeks(_ means: [Double], spread: Double = 2) -> [SystemPage.Week] {
-        means.map { .init(mean: $0, min: $0 - spread / 2, max: $0 + spread / 2) }
+    @Test func cardsFillTheColumns() {
+        #expect(SystemPage.order(stored: [], columns: 1) == SystemPage.cards)
+        #expect(SystemPage.order(stored: ["batteries"], columns: 3) == ["batteries"])
+        // tafel 340 with the monitor 130 below, activity and batteries beside (three), or below them (two)
+        let heights = ["system_hero": 340.0, "system_monitor": 130, "activity": 660, "batteries": 700]
+        func columns(_ n: Int) -> [String: Int] {
+            let ids = SystemPage.order(stored: [], columns: n)
+            let placed = HomeGrid.place(ids.map { (1, heights[$0]!) }, columns: n).slots.map(\.column)
+            return Dictionary(uniqueKeysWithValues: zip(ids, placed))
+        }
+        #expect(columns(3) == ["system_hero": 0, "system_monitor": 0, "activity": 1, "batteries": 2])
+        #expect(columns(2) == ["system_hero": 0, "system_monitor": 0, "activity": 0, "batteries": 1])
+        #expect(SystemPage.span("activity", stored: nil) == 1)
+        #expect(SystemPage.span("activity", stored: .object(["activity": 9])) == 4)
     }
 
-    @Test func onlyAnUnusualDropIsReported() {
-        // the week means of three real sensors
-        let fast = [86, 86, 82, 77, 77, 75, 74, 73.5, 64, 64, 61.5, 58.2, 55, 53.9, 50]
-        #expect(SystemPage.fastDrop(Self.weeks(fast)) == .init(points: 24, weeks: 8))
-        #expect(SystemPage.fastDrop(Self.weeks([50, 50, 50, 48, 45, 43, 43, 43, 43, 43])) == nil)
-        #expect(SystemPage.fastDrop(Self.weeks([33, 33, 32, 31, 31, 30, 29, 28, 28])) == nil)
-        // changed five weeks ago: only what came after counts
-        #expect(SystemPage.fastDrop(Self.weeks([20, 15, 10, 5, 100, 95, 90, 84, 80])) == .init(points: 20, weeks: 4))
-        #expect(SystemPage.fastDrop(Self.weeks([40, 30, 20, 10, 5, 100, 90, 80])) == nil)
-        // a phone goes up and down within the week
-        #expect(SystemPage.fastDrop(Self.weeks([80, 76, 72, 68, 64, 60, 56, 52, 48], spread: 70)) == nil)
-        #expect(SystemPage.fastDrop([]) == nil)
+    @Test func theStartInWords() {
+        let l = Localizer(locale: .de)
+        func text(_ d: Int, _ h: Int) -> String {
+            SystemPage.Metric(id: "sensor.last_boot", family: .system, name: "", value: .started(days: d, hours: h)).text(l)
+        }
+        #expect(text(5, 3) == "Vor 5 Tagen, 3 Std.")
+        #expect(text(1, 0) == "Vor 1 Tag, 0 Std.")
+        #expect(text(0, 7) == "Vor 7 Std.")
     }
 
     @Test func unavailableByRoomAndIntegration() {

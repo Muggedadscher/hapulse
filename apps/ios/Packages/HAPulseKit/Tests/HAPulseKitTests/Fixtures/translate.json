@@ -81,8 +81,8 @@
   },
   {
     "locale": "en",
-    "key": "system.section.hide.systemHero",
-    "out": "Hide System Overview"
+    "key": "system.monitor.group.network",
+    "out": "Network"
   },
   {
     "locale": "en",
@@ -1380,8 +1380,8 @@
   },
   {
     "locale": "de",
-    "key": "system.section.hide.systemHero",
-    "out": "Systemübersicht ausblenden"
+    "key": "system.monitor.group.network",
+    "out": "Netzwerk"
   },
   {
     "locale": "de",
@@ -2679,8 +2679,8 @@
   },
   {
     "locale": "es",
-    "key": "system.section.hide.systemHero",
-    "out": "Ocultar Resumen del sistema"
+    "key": "system.monitor.group.network",
+    "out": "Red"
   },
   {
     "locale": "es",
@@ -3978,8 +3978,8 @@
   },
   {
     "locale": "fr",
-    "key": "system.section.hide.systemHero",
-    "out": "Masquer Aperçu système"
+    "key": "system.monitor.group.network",
+    "out": "Réseau"
   },
   {
     "locale": "fr",
@@ -5277,8 +5277,8 @@
   },
   {
     "locale": "it",
-    "key": "system.section.hide.systemHero",
-    "out": "Nascondi Panoramica sistema"
+    "key": "system.monitor.group.network",
+    "out": "Rete"
   },
   {
     "locale": "it",
@@ -6576,8 +6576,8 @@
   },
   {
     "locale": "pt",
-    "key": "system.section.hide.systemHero",
-    "out": "Ocultar Visão geral do sistema"
+    "key": "system.monitor.group.network",
+    "out": "Rede"
   },
   {
     "locale": "pt",
@@ -7875,8 +7875,8 @@
   },
   {
     "locale": "sv",
-    "key": "system.section.hide.systemHero",
-    "out": "Dölj Systemöversikt"
+    "key": "system.monitor.group.network",
+    "out": "Nätverk"
   },
   {
     "locale": "sv",

@@ -17,6 +17,23 @@ public enum SystemPage {
         return editing ? ordered : ordered.filter { !hidden.contains($0) && !(compact && mobileHidden.contains($0)) }
     }
 
+    /// The order while the user has set none. The web puts the cards two and two; in the grid's columns tafel and monitor
+    /// belong under each other, so for two and three columns the cards come in the order that fills them that way.
+    public static func order(stored: [String], columns: Int) -> [String] {
+        guard stored.isEmpty else { return stored }
+        switch columns {
+        case 1: return cards
+        case 2: return ["system_hero", "batteries", "system_monitor", "activity"]
+        default: return ["system_hero", "activity", "batteries", "system_monitor"]
+        }
+    }
+
+    /// Columns a card takes (`systemSectionSpans`), one unless the user sized it.
+    public static func span(_ id: String, stored: JSONValue?) -> Int {
+        guard let own = stored?[id]?.number, own.isFinite else { return 1 }
+        return min(HomeGrid.maxColumns, max(1, Int(own)))
+    }
+
     // MARK: Tafel
 
     /// One ring of the tafel.
@@ -83,6 +100,18 @@ public enum SystemPage {
         public var value: Value
         /// for the bar, 0…100; nil for everything that is no percentage
         public var percent: Double?
+
+        /// How the row says it; "–" when nothing answers.
+        public func text(_ l: Localizer) -> String {
+            switch value {
+            case .missing: return "–"
+            case .text(let s): return s
+            case .started(let days, let hours):
+                let vars: [String: I18nArg] = ["hours": .number(Double(hours))]
+                return days > 0 ? l.t("system.monitor.startedDays", vars.merging(["count": .number(Double(days))]) { $1 })
+                    : l.t("system.monitor.startedHours", vars)
+            }
+        }
 
         public var load: Load { percent.map { $0 > 90 ? .critical : $0 > 75 ? .warning : .ok } ?? .ok }
     }
@@ -224,34 +253,6 @@ public enum SystemPage {
         let bare = full.replacingOccurrences(of: #"(?<![A-Za-z0-9_])battery(?![A-Za-z0-9_])"#, with: "", options: [.regularExpression, .caseInsensitive])
         let name = JSString.trim(bare.replacingOccurrences(of: "  ", with: " "))
         return name.isEmpty ? tail(e.entityId) : name
-    }
-
-    /// One week of a battery's long-term statistics.
-    public struct Week: Equatable, Sendable {
-        public var mean: Double
-        public var min: Double
-        public var max: Double
-        public init(mean: Double, min: Double, max: Double) { (self.mean, self.min, self.max) = (mean, min, max) }
-    }
-
-    public struct Drop: Equatable, Sendable {
-        /// percentage points
-        public var points: Int
-        public var weeks: Int
-    }
-
-    /// A battery that empties unusually fast: at least 15 points in at most eight weeks. `weeks` oldest first, without
-    /// gaps, the running one last. Counted since the battery was last changed or charged. A battery that moves more than
-    /// 15 points within a week is one that gets charged (a phone, the house battery), which says nothing.
-    public static func fastDrop(_ weeks: [Week]) -> Drop? {
-        var run: [Week] = []
-        for w in weeks.suffix(9).reversed() {
-            if w.max - w.min > 15 || (run.last.map { w.mean < $0.mean - 5 } ?? false) { break }
-            run.append(w)
-        }
-        guard run.count > 4, let now = run.first, let then = run.last else { return nil }
-        let points = Int((then.mean - now.mean).rounded())
-        return points >= 15 ? Drop(points: points, weeks: run.count - 1) : nil
     }
 
     // MARK: Unavailable
