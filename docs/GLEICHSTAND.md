@@ -31,23 +31,23 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht); „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F100 | F100 |
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F101 |
-| Übersicht: Karten Pool und Kameras | fehlt | kommen mit den Seiten Pool und Kameras | – | – |
-| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F100 |
+| Übersicht: Karte Kameras | fehlt | kommt mit der Seite Kameras | – | – |
+| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser, Garage und Pool öffnen ihr Fenster; Alarm und Medien noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F100 |
 | Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
 | Hinweise | teils | „Kamera nimmt nicht auf“ kommt mit der Kameraseite, „Heizplan fehlt“ mit dem Einrichten des Heizplans | – | F87 |
 | Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Rollläden als Karte mit kleinem Fenster und Knöpfen (F101), ohne gemeldete Stellung mit Symbol; Kamerabilder kommen mit der Kameraseite | – | F101 |
 | Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector); Rollläden grau wie im Web | F85, F101 | F101 |
-| Heizplan: Karte, Komfort/Eco, Zeiten | gleich | Uhrzeitfelder von iOS statt Ring | – | F87 |
+| Heizplan: Karte, Komfort/Eco, Zeiten | gleich | Ring und Uhrzeitfelder; am Ring lässt sich eine Zeit auch als Ganzes verschieben (nur App) | – | F102 |
 | Heizplan einrichten (Admins) | fehlt | braucht die REST-Schnittstelle und die Blueprint-Suche in der App | – | – |
 | Energie-Seite | teils | Tafel und Karten wie im Web; „Jetzt“ (3D-Haus) fehlt, im Web ist es ausgeblendet, bis es einen Netzzähler gibt | – | F92 |
-| Batterie-Fenster: Verlauf, Modus, Ladegrenze, Reserve, Steuerung, Zeitplan | gleich | Zeiten als Formular statt Ring; mit einer echten Batterie ungeprüft | F80, F87 | F97 |
+| Batterie-Fenster: Verlauf, Modus, Ladegrenze, Reserve, Steuerung, Zeitplan | gleich | Zeiten mit Ring wie im Web, die Felder heißen „Laden ab“, „Entladen ab“ und „Ruhen ab“ statt „Ab“ und „Bis“; mit einer echten Batterie ungeprüft | F80, F87 | F97 |
 | Assistent | gleich | Adresse des Dienstes aus den Admin-Einstellungen, in der App überschreibbar | F84, F86, F93 | F93 |
 | Türklingel: Fenster, Antworten, Öffnen, verpasste Klingeln, Liste | teils | es fehlen Live-Bild, Bild im Hinweis und die Aufnahme aus der Liste (mit der Kameraseite) sowie der Wand-Display-Modus | F89 | F92 |
 | Türklingel: Ton und Einstellungen | fehlt | den Gong nach den Admin-Einstellungen spielen und die Seite „Klingel“ in den Einstellungen; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | – |
 | Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt; Türen, Fenster und Schlösser ohne Verbindung stehen gelb als „Nicht erreichbar“ da | F98, F100 | F100 |
 | Sicherheit: Kameras und Ereignisse, Bearbeiten | fehlt | Kameras kommen mit der Kameraseite; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
-| Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
+| Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | eine nicht erreichbare Pumpe heißt „Nicht verfügbar“ (im Web „Aus“) und sperrt „Manuell“; ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102 | F102 |
 | Geräte | fehlt | eigene Seite folgt | – | – |
 | Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
 | Automationen | fehlt | eigene Seite folgt | – | – |

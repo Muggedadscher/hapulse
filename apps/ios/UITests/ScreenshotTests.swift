@@ -657,6 +657,20 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.battery.times.power.0"].firstMatch.waitForExistence(timeout: 5), "no first time")
         sleep(1)
         try save(app, "battery-times-de-light")
+        // a second time that charges, green on the ring, and gone again
+        reveal(add, app)
+        add.tap()
+        let way = app.segmentedControls.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.battery.times.way.'")).firstMatch
+        XCTAssertTrue(way.waitForExistence(timeout: 5), "the second time has no way")
+        reveal(way, app)
+        way.buttons["Laden"].tap()
+        for _ in 0..<4 where !any["hp.ring.to"].firstMatch.isHittable { any["hp.battery.timesPage"].firstMatch.swipeDown(velocity: .slow) }
+        settle()
+        try save(app, "battery-times-two-de-light")
+        let remove = any["hp.battery.times.remove"].firstMatch
+        reveal(remove, app)
+        remove.tap()
+        XCTAssertTrue(waitFor { !remove.exists }, "the second time stayed")
         any["hp.battery.times.done"].firstMatch.tap()
         XCTAssertTrue(waitFor { times.label.contains("1 Zeit") }, "the window took no time: \(times.label)")
         XCTAssertTrue(any["hp.battery.day"].firstMatch.exists, "no bar of the day")
@@ -868,6 +882,128 @@ final class ScreenshotTests: XCTestCase {
         let hero = any["hp.energyPage.hero"].firstMatch, battery = any["hp.energyPage.battery"].firstMatch
         XCTAssertTrue(hero.exists && battery.exists, "a card is gone")
         XCTAssertTrue(before(battery, hero), "the order did not stay")
+        app.terminate()
+    }
+
+    /// The pool page in the demo home (it runs by hand): tafel, filter time, countdown, figures, runtimes; the windows
+    /// "Filterzeit" with the schedule and its ring, "Wie lange?"; German, light and dark, the largest type. On iPhone and iPad.
+    @MainActor
+    func testPoolPage() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let state = any["hp.pool.state"].firstMatch
+        XCTAssertTrue(state.waitForExistence(timeout: 20), "no pool page")
+        for id in ["hp.pool.mode", "hp.pool.target.ring", "hp.pool.details"] {
+            XCTAssertTrue(any[id].firstMatch.waitForExistence(timeout: 10), "no \(id)")
+        }
+        settle(4)
+        try save(app, "pool-page-de-light")
+        let chart = any["hp.pool.chart"].firstMatch
+        if chart.waitForExistence(timeout: 10) {
+            reveal(chart, app)
+            settle()
+            try save(app, "pool-page-chart-de-light")
+        }
+        scrollUp(to: any["hp.pool.details"].firstMatch, app)
+
+        // the filter time's window, the schedule's page and its ring
+        any["hp.pool.details"].firstMatch.buttons.firstMatch.tap()
+        let edit = any["hp.pool.schedule.edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "Details did not open the window")
+        settle()
+        try save(app, "pool-details-de-light")
+        reveal(edit, app)
+        edit.tap()
+        let ring = any["hp.pool.times.ring"].firstMatch
+        XCTAssertTrue(ring.waitForExistence(timeout: 10), "no ring")
+        settle()
+        try save(app, "pool-times-de-light")
+        let end = any["hp.ring.to"].firstMatch
+        XCTAssertTrue(end.waitForExistence(timeout: 5), "no knob for the end")
+        let before = end.value as? String
+        end.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: ring.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)))
+        XCTAssertTrue(waitFor { (end.value as? String) != before }, "the knob did not move from \(before ?? "-")")
+        settle()
+        try save(app, "pool-times-dragged-de-light")
+        // all times gone: the ring says so, a new one can be added, both can be saved
+        let clear = any["hp.pool.times.clear"].firstMatch
+        reveal(clear, app)
+        clear.tap()
+        XCTAssertTrue(waitFor { !end.exists }, "a cleared ring keeps its knob")
+        settle()
+        try save(app, "pool-times-empty-de-light")
+        any["hp.pool.times.save"].firstMatch.tap()
+        XCTAssertTrue(waitFor { edit.exists && edit.label.contains("Keine Zeiten festgelegt") }, "the empty schedule was not saved")
+        settle()
+        try save(app, "pool-details-empty-de-light")
+        reveal(edit, app)
+        edit.tap()
+        let add = any["hp.pool.times.add"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "nothing can be added to an empty schedule")
+        reveal(add, app)
+        add.tap()
+        any["hp.pool.times.save"].firstMatch.tap()
+        XCTAssertTrue(waitFor { edit.exists && !edit.label.contains("Keine Zeiten festgelegt") }, "the new time was not saved")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        XCTAssertTrue(state.waitForExistence(timeout: 20))
+        settle(4)
+        try save(app, "pool-page-de-dark")
+        any["hp.pool.details"].firstMatch.buttons.firstMatch.tap()
+        XCTAssertTrue(edit.waitForExistence(timeout: 10))
+        reveal(edit, app)
+        edit.tap()
+        XCTAssertTrue(ring.waitForExistence(timeout: 10))
+        settle()
+        try save(app, "pool-times-de-dark")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "light",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(state.waitForExistence(timeout: 20))
+        settle(4)
+        try save(app, "pool-page-de-xxxl")
+        app.terminate()
+    }
+
+    /// A manual run in the demo home: stop, choose a length, start; then the pool chip's window, which leads to the page.
+    @MainActor
+    func testPoolManual() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let stop = any["hp.pool.stop"].firstMatch, start = any["hp.pool.start"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 20), "the demo's manual run cannot be stopped")
+        reveal(stop, app)
+        stop.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "a stopped run cannot be started again")
+        settle()
+        reveal(start, app)
+        start.tap()
+        let go = any["hp.pool.start.go"].firstMatch
+        XCTAssertTrue(go.waitForExistence(timeout: 10), "no window for the length")
+        settle()
+        try save(app, "pool-start-de-light")
+        go.tap()
+        XCTAssertTrue(stop.waitForExistence(timeout: 10), "the run did not start")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "poolchip", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let page = any["hp.pool.openPage"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 20), "no pool window")
+        settle(4)
+        try save(app, "pool-chip-de-light")
+        reveal(page, app)
+        page.tap()
+        XCTAssertTrue(any["hp.pool.details"].firstMatch.waitForExistence(timeout: 10), "the window did not lead to the page")
         app.terminate()
     }
 
@@ -1107,18 +1243,24 @@ final class ScreenshotTests: XCTestCase {
             if confirm { app.buttons["hp.heating.times.save"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { app.navigationBars.firstMatch.tap() }
             XCTAssertTrue(waitFor { !wheels.firstMatch.exists }, "the clock stayed open")
         }
-        func length(_ text: String) -> Bool { app.staticTexts[text].waitForExistence(timeout: 5) }
+        // the length in the ring's middle, hours and minutes on lines of their own
+        func length(_ hours: String?, _ minutes: String?) -> Bool {
+            let start = NSPredicate(format: "label BEGINSWITH %@", hours ?? minutes ?? "")
+            let parts = [start, NSPredicate(format: "label CONTAINS 'Komfort'")] + (minutes.map { [NSPredicate(format: "label CONTAINS %@", $0)] } ?? [])
+            return any.matching(NSCompoundPredicate(andPredicateWithSubpredicates: parts)).firstMatch.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(any["hp.heating.times.ring"].firstMatch.exists, "the times have no ring")
         try setEnd("07", "30", picture: "heating-clock-de-light")
-        XCTAssertTrue(length("5 Min."), "07:30 is before 08:00: 08:05 expected")
+        XCTAssertTrue(length(nil, "5 Min."), "07:30 is before 08:00: 08:05 expected")
         try save(app, "heating-clock-after-de-light")
         // midnight is the end of the day
         try setEnd("00", "00")
-        XCTAssertTrue(length("16 Std."), "08:00 to midnight expected")
+        XCTAssertTrue(length("16 Std.", nil), "08:00 to midnight expected")
         // ✓ while the clock shows an impossible time only closes it: nothing is saved that was not shown
         try setEnd("07", "30", confirm: true)
-        XCTAssertTrue(length("5 Min."), "the tap on ✓ went through the open clock")
+        XCTAssertTrue(length(nil, "5 Min."), "the tap on ✓ went through the open clock")
         try setEnd("22", "30")
-        XCTAssertTrue(length("14 Std. 30 Min."), "08:00 to 22:30 expected")
+        XCTAssertTrue(length("14 Std.", "30 Min."), "08:00 to 22:30 expected")
         // something to lose: a swipe down does not close the window
         app.buttons["Samstag"].firstMatch.tap()
         app.navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -1128,7 +1270,20 @@ final class ScreenshotTests: XCTestCase {
         let second = app.buttons["Zweite Zeit am Tag"].firstMatch
         reveal(second, app)
         second.tap()
+        // the ring moves the chosen time as its fields do
+        let end = any["hp.ring.to"].firstMatch
+        let ring = any["hp.heating.times.ring"].firstMatch
+        for _ in 0..<4 where !end.isHittable { any["hp.heating.times"].firstMatch.swipeDown(velocity: .slow) }
+        XCTAssertTrue(end.waitForExistence(timeout: 5), "no knob for the end")
+        settle()
         try save(app, "heating-times-two-de-light")
+        let before = end.value as? String
+        // from the evening's end a little back towards 18:00
+        end.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: ring.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35)))
+        XCTAssertTrue(waitFor { (end.value as? String) != before }, "the knob did not move from \(before ?? "-")")
+        settle()
+        try save(app, "heating-times-dragged-de-light")
         app.buttons["hp.heating.times.save"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Heizplan"].waitForExistence(timeout: 10), "saving the times did not lead back")
         XCTAssertFalse(app.staticTexts["Nicht gespeichert. Home Assistant hat die Änderung nicht übernommen."].exists)
@@ -1153,6 +1308,18 @@ final class ScreenshotTests: XCTestCase {
         reveal(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Werktags, 06:00 bis 22:00'")).firstMatch, app)
         app.buttons["hp.heating.save"].firstMatch.tap()
         XCTAssertTrue(waitFor { !any["hp.heating.window"].exists }, "the window stayed")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "room", "-hp-room", "living_room", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        reveal(any["hp.heating.open"].firstMatch, app)
+        any["hp.heating.open"].firstMatch.tap()
+        XCTAssertTrue(any["hp.heating.window"].waitForExistence(timeout: 5), "the plan's window did not open")
+        reveal(workdays, app)
+        workdays.tap()
+        XCTAssertTrue(any["hp.heating.times.ring"].waitForExistence(timeout: 5), "the times have no ring")
+        settle()
+        try save(app, "heating-times-de-dark")
         app.terminate()
     }
 

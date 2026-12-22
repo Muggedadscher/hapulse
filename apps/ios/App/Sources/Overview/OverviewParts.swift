@@ -14,7 +14,7 @@ extension HomeSession {
 /// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
 /// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
 /// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
-/// or danger also the weight. People, lights, doors, garage and locks open their window; the alarm, media and pool windows
+/// or danger also the weight. People, lights, doors, garage, locks and pool open their window; the alarm and media windows
 /// come with a later stage, until then those chips do nothing on a tap.
 struct SummaryChipsRow: View {
     @Environment(AppModel.self) private var model

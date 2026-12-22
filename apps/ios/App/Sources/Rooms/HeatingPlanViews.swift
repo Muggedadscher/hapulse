@@ -366,8 +366,8 @@ private struct SaveFailed: View {
     }
 }
 
-/// The comfort times of some days (web `HeatingTimesPage`, its ring as the clock fields of iOS): which days, from when
-/// to when, another period, none at all. The chosen days get these times, the others keep theirs. ✓ saves at once
+/// The comfort times of some days (web `HeatingTimesPage`): which days, the times on the ring and in the clock fields
+/// below it, another period, none at all. The chosen days get these times, the others keep theirs. ✓ saves at once
 /// through the save automation, which is read back; not taken over → the page stays and says so. Back discards.
 private struct HeatingTimesPage: View {
     let scheduleId: String
@@ -380,6 +380,7 @@ private struct HeatingTimesPage: View {
     @Environment(\.dismiss) private var dismiss
     @State private var days: [HeatingWeekday]
     @State private var blocks: [TimePeriod]
+    @State private var selected = 0
     /// a clock field shows a time that is not possible yet
     @State private var unsettled = false
     @State private var busy = false
@@ -399,48 +400,29 @@ private struct HeatingTimesPage: View {
     var body: some View {
         let l = model.localizer
         let text = HeatingText(l)
-        Form {
-            if failed { SaveFailed { save() } }
-            Section {
-                HStack(spacing: 4) {
-                    ForEach(HeatingWeekday.allCases, id: \.self) { d in
-                        DayChip(short: text.chip(d), long: text.day(d, .long), on: days.contains(d)) {
-                            days = HeatingWeekday.allCases.filter { $0 == d ? !days.contains(d) : days.contains($0) }
-                            failed = false
-                        }
-                    }
+        let more = HeatingPlans.addBlock(blocks)
+        PlanPage {
+            if failed { notSaved(l) }
+            VStack(spacing: 10) {
+                PlanDayChips(days: days, text: text, tone: .orange) { d in
+                    days = HeatingWeekday.allCases.filter { $0 == d ? !days.contains(d) : days.contains($0) }
+                    failed = false
+                    session.feel(.tick)
                 }
-            } header: {
-                Text(l.t("heatingPlan.times.days"))
-            } footer: {
-                if days.isEmpty { Text(l.t("heatingPlan.times.pickDays")) }
-            }
-            if blocks.isEmpty {
-                Section { Text(l.t("heatingPlan.sheet.ecoAllDay")).foregroundStyle(.secondary) }
-            }
-            ForEach(blocks.indices, id: \.self) { i in
-                Section {
-                    clock(i, .from, l.t("heatingPlan.times.comfortFrom"), l)
-                    clock(i, .to, l.t("heatingPlan.times.ecoFrom"), l)
-                    if blocks.count > 1 {
-                        Button(l.t("heatingPlan.times.remove", ["range": .text(text.range(blocks[i]))]), role: .destructive) {
-                            edit(TimePeriods.remove(blocks, i))
-                        }
-                    }
-                } footer: {
-                    Text(text.duration(blocks[i]))
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(l.t("heatingPlan.times.days"))
+                if days.isEmpty {
+                    Text(l.t("heatingPlan.times.pickDays")).hpText(.footnote).foregroundStyle(.glas(.redInk))
                 }
             }
-            Section {
-                if let more = HeatingPlans.addBlock(blocks) {
-                    Button(l.t(blocks.isEmpty ? "heatingPlan.times.addFirst" : blocks.count == 1 ? "heatingPlan.times.addSecond" : "heatingPlan.times.addMore"),
-                           systemImage: "plus") { edit(more) }
-                }
-                if !blocks.isEmpty {
-                    Button(days.isEmpty ? l.t("heatingPlan.times.clearAll") : l.t("heatingPlan.times.clear", ["days": .text(text.span(days))]),
-                           role: .destructive) { edit([]) }
-                }
-            }
+            PlanTimes(periods: Binding(get: { blocks }, set: { blocks = $0; failed = false }), selected: $selected, unsettled: $unsettled,
+                      id: "hp.heating.times",
+                      look: { _ in .init(tone: .orange, fromIcon: "lucide.sun", from: l.t("heatingPlan.times.comfortFrom"),
+                                         toIcon: "lucide.leaf", to: l.t("heatingPlan.times.ecoFrom")) },
+                      words: words(l, text), added: more,
+                      onAdd: { if let more { edit(more, select: more.firstIndex { !blocks.contains($0) } ?? 0) } },
+                      onRemove: { edit(TimePeriods.remove(blocks, $0), select: max(0, $0 - 1)) },
+                      onClear: { edit([], select: 0) }) { EmptyView() }
         }
         .disabled(busy)
         .navigationTitle(days.isEmpty ? l.t("heatingPlan.times.title") : text.days(days))
@@ -459,27 +441,29 @@ private struct HeatingTimesPage: View {
         .accessibilityIdentifier("hp.heating.times")
     }
 
-    private func edit(_ next: [TimePeriod]) {
-        blocks = next
-        failed = false
-        unsettled = false // also when the period with the open clock was removed
+    private func words(_ l: Localizer, _ text: HeatingText) -> PlanTimesWords {
+        .init(ring: l.t("heatingPlan.times.ring"), nth: { l.t("heatingPlan.times.nth", ["label": .text($0), "n": .number(Double($1))]) },
+              caption: l.t("heatingPlan.phase.comfort"), empty: l.t("heatingPlan.sheet.ecoAllDay"), hint: l.t("heatingPlan.times.hint"),
+              add: { l.t($0 == 0 ? "heatingPlan.times.addFirst" : $0 == 1 ? "heatingPlan.times.addSecond" : "heatingPlan.times.addMore") },
+              remove: { l.t("heatingPlan.times.remove", ["range": .text($0)]) },
+              clear: days.isEmpty ? l.t("heatingPlan.times.clearAll") : l.t("heatingPlan.times.clear", ["days": .text(text.span(days))]))
     }
 
-    /// One end of a period as the clock field of iOS, in steps of 5 minutes and never over its neighbours (a time
-    /// beyond them becomes the nearest possible one when the field closes).
-    private func clock(_ i: Int, _ edge: TimePeriods.Edge, _ title: String, _ l: Localizer) -> some View {
-        let time = TimePeriods.minutes(edge == .from ? blocks[i].from : blocks[i].to)
-        let name = blocks.count > 1 ? l.t("heatingPlan.times.nth", ["label": .text(title), "n": .number(Double(i + 1))]) : title
-        func moved(_ m: Int) -> [TimePeriod]? {
-            blocks.indices.contains(i) ? TimePeriods.move(blocks, i, edge, to: Double(TimePeriods.field(m, edge))) : nil
-        }
-        return LabeledContent(title) {
-            HPTimeField(minutes: time, label: name, locale: Locale(identifier: l.locale.rawValue), unsettled: $unsettled) { m in
-                moved(m).map { TimePeriods.minutes(edge == .from ? $0[i].from : $0[i].to) } ?? m
-            } commit: { m in
-                if let next = moved(m), next != blocks { edit(next) }
+    private func notSaved(_ l: Localizer) -> some View {
+        PlanCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(l.t("heatingPlan.sheet.notSaved")).hpText(.subhead).foregroundStyle(.glas(.redInk))
+                HPActionButton(l.t("heatingPlan.sheet.retry"), icon: "lucide.rotate-ccw") { save() }
             }
+            .padding(16)
         }
+    }
+
+    private func edit(_ next: [TimePeriod], select index: Int) {
+        blocks = next
+        selected = index
+        failed = false
+        unsettled = false // also when the period with the open clock was removed
     }
 
     private func save() {
@@ -499,29 +483,5 @@ private struct HeatingTimesPage: View {
                 failed = true
             }
         }
-    }
-}
-
-private struct DayChip: View {
-    let short: String
-    let long: String
-    let on: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(short).hpText(.footnote, weight: .semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundStyle(on ? HPTone.orange.glyph : AnyShapeStyle(.glas(.label)))
-                .frame(maxWidth: .infinity)
-                .frame(height: 40)
-                .background(on ? HPTone.orange.fill : AnyShapeStyle(.glas(.fill)), in: Capsule())
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .hpPointer(.tile)
-        .accessibilityLabel(long)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

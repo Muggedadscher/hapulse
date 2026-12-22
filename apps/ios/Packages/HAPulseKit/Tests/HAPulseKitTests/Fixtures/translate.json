@@ -21,68 +21,68 @@
   },
   {
     "locale": "en",
-    "key": "energy.scope.week",
-    "out": "This week"
+    "key": "energy.period.year",
+    "out": "Year"
   },
   {
     "locale": "en",
-    "key": "garage.allClosed",
-    "out": "All closed"
+    "key": "entityState.unknown",
+    "out": "Unknown"
   },
   {
     "locale": "en",
-    "key": "glas.swipe.off",
-    "out": "Off"
+    "key": "glas.style.label",
+    "out": "Style"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperatures"
+    "key": "heatingSetup.skippedTitle",
+    "out": "No heating plan"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Dew point"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Weather entity"
   },
   {
     "locale": "en",
-    "key": "home.section.show.energy",
-    "out": "Show Energy"
+    "key": "home.section.show.blinds",
+    "out": "Show Blinds"
   },
   {
     "locale": "en",
-    "key": "music.queue.transferTitle",
-    "out": "Move queue to"
+    "key": "music.queue.nowLabel",
+    "out": "Now playing"
   },
   {
     "locale": "en",
-    "key": "nvr.date.title",
-    "out": "Date and time"
+    "key": "nvr.date.prevDay",
+    "out": "Previous day"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.free",
-    "out": "Free"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.nextAction",
-    "out": "Next"
+    "key": "pool.schedule.editor.cancel",
+    "out": "Cancel"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarm code"
+    "key": "scenes.time.yesterday",
+    "out": "Yesterday"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.none",
-    "out": "No icon"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flame"
   },
   {
     "locale": "en",
-    "key": "system.section.show.batteries",
-    "out": "Show Batteries"
+    "key": "system.section.hideMobile.activity",
+    "out": "Hide Activity on mobile"
   },
   {
     "locale": "en",
@@ -1320,68 +1320,68 @@
   },
   {
     "locale": "de",
-    "key": "energy.scope.week",
-    "out": "Diese Woche"
+    "key": "energy.period.year",
+    "out": "Jahr"
   },
   {
     "locale": "de",
-    "key": "garage.allClosed",
-    "out": "Alle geschlossen"
+    "key": "entityState.unknown",
+    "out": "Unbekannt"
   },
   {
     "locale": "de",
-    "key": "glas.swipe.off",
-    "out": "Aus"
+    "key": "glas.style.label",
+    "out": "Stil"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturen"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Kein Heizplan"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Taupunkt"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Wetter-Entität"
   },
   {
     "locale": "de",
-    "key": "home.section.show.energy",
-    "out": "Energie einblenden"
+    "key": "home.section.show.blinds",
+    "out": "Rollläden einblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.transferTitle",
-    "out": "Warteschlange verschieben zu"
+    "key": "music.queue.nowLabel",
+    "out": "Läuft gerade"
   },
   {
     "locale": "de",
-    "key": "nvr.date.title",
-    "out": "Datum und Uhrzeit"
+    "key": "nvr.date.prevDay",
+    "out": "Vortag"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.free",
-    "out": "Frei"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.nextAction",
-    "out": "Nächste Aktion"
+    "key": "pool.schedule.editor.cancel",
+    "out": "Abbrechen"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarmcode"
+    "key": "scenes.time.yesterday",
+    "out": "Gestern"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Kein Symbol"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flamme"
   },
   {
     "locale": "de",
-    "key": "system.section.show.batteries",
-    "out": "Batterien einblenden"
+    "key": "system.section.hideMobile.activity",
+    "out": "Aktivität auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
@@ -2619,68 +2619,68 @@
   },
   {
     "locale": "es",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.period.year",
+    "out": "Año"
   },
   {
     "locale": "es",
-    "key": "garage.allClosed",
-    "out": "Todas cerradas"
+    "key": "entityState.unknown",
+    "out": "Desconocido"
   },
   {
     "locale": "es",
-    "key": "glas.swipe.off",
-    "out": "Apagar"
+    "key": "glas.style.label",
+    "out": "Estilo"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Sin plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Punto de rocío"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entidad meteorológica"
   },
   {
     "locale": "es",
-    "key": "home.section.show.energy",
-    "out": "Mostrar Energía"
+    "key": "home.section.show.blinds",
+    "out": "Mostrar Persianas"
   },
   {
     "locale": "es",
-    "key": "music.queue.transferTitle",
-    "out": "Mover la cola a"
+    "key": "music.queue.nowLabel",
+    "out": "Sonando ahora"
   },
   {
     "locale": "es",
-    "key": "nvr.date.title",
-    "out": "Fecha y hora"
+    "key": "nvr.date.prevDay",
+    "out": "Día anterior"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.free",
-    "out": "Libre"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.nextAction",
-    "out": "Siguiente"
+    "key": "pool.schedule.editor.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código de alarma"
+    "key": "scenes.time.yesterday",
+    "out": "Ayer"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sin icono"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Llama"
   },
   {
     "locale": "es",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterías"
+    "key": "system.section.hideMobile.activity",
+    "out": "Ocultar Actividad en móvil"
   },
   {
     "locale": "es",
@@ -3918,68 +3918,68 @@
   },
   {
     "locale": "fr",
-    "key": "energy.scope.week",
-    "out": "Cette semaine"
+    "key": "energy.period.year",
+    "out": "Année"
   },
   {
     "locale": "fr",
-    "key": "garage.allClosed",
-    "out": "Toutes fermées"
+    "key": "entityState.unknown",
+    "out": "Inconnu"
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.off",
-    "out": "Éteindre"
+    "key": "glas.style.label",
+    "out": "Style"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.helpers",
-    "out": "Températures"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Pas de planning de chauffage"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Point de rosée"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entité météo"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.energy",
-    "out": "Afficher Énergie"
+    "key": "home.section.show.blinds",
+    "out": "Afficher Volets"
   },
   {
     "locale": "fr",
-    "key": "music.queue.transferTitle",
-    "out": "Déplacer la file vers"
+    "key": "music.queue.nowLabel",
+    "out": "En cours"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.title",
-    "out": "Date et heure"
+    "key": "nvr.date.prevDay",
+    "out": "Jour précédent"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.free",
-    "out": "Libre"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.nextAction",
-    "out": "Prochaine"
+    "key": "pool.schedule.editor.cancel",
+    "out": "Annuler"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codeAria",
-    "out": "Code de l’alarme"
+    "key": "scenes.time.yesterday",
+    "out": "Hier"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Aucune icône"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flamme"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.batteries",
-    "out": "Afficher Batteries"
+    "key": "system.section.hideMobile.activity",
+    "out": "Masquer Activité sur mobile"
   },
   {
     "locale": "fr",
@@ -5217,68 +5217,68 @@
   },
   {
     "locale": "it",
-    "key": "energy.scope.week",
-    "out": "Questa settimana"
+    "key": "energy.period.year",
+    "out": "Anno"
   },
   {
     "locale": "it",
-    "key": "garage.allClosed",
-    "out": "Tutte chiuse"
+    "key": "entityState.unknown",
+    "out": "Sconosciuto"
   },
   {
     "locale": "it",
-    "key": "glas.swipe.off",
-    "out": "Spegni"
+    "key": "glas.style.label",
+    "out": "Stile"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperature"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Nessun programma riscaldamento"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Punto di rugiada"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entità meteo"
   },
   {
     "locale": "it",
-    "key": "home.section.show.energy",
-    "out": "Mostra Energia"
+    "key": "home.section.show.blinds",
+    "out": "Mostra Tapparelle"
   },
   {
     "locale": "it",
-    "key": "music.queue.transferTitle",
-    "out": "Sposta la coda su"
+    "key": "music.queue.nowLabel",
+    "out": "In riproduzione"
   },
   {
     "locale": "it",
-    "key": "nvr.date.title",
-    "out": "Data e ora"
+    "key": "nvr.date.prevDay",
+    "out": "Giorno precedente"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.free",
-    "out": "Libero"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.nextAction",
-    "out": "Prossima"
+    "key": "pool.schedule.editor.cancel",
+    "out": "Annulla"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codeAria",
-    "out": "Codice allarme"
+    "key": "scenes.time.yesterday",
+    "out": "Ieri"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Nessuna icona"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Fiamma"
   },
   {
     "locale": "it",
-    "key": "system.section.show.batteries",
-    "out": "Mostra Batterie"
+    "key": "system.section.hideMobile.activity",
+    "out": "Nascondi Attività su mobile"
   },
   {
     "locale": "it",
@@ -6516,68 +6516,68 @@
   },
   {
     "locale": "pt",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.period.year",
+    "out": "Ano"
   },
   {
     "locale": "pt",
-    "key": "garage.allClosed",
-    "out": "Todos fechados"
+    "key": "entityState.unknown",
+    "out": "Desconhecido"
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.off",
-    "out": "Desligar"
+    "key": "glas.style.label",
+    "out": "Estilo"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Sem plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Ponto de orvalho"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entidade meteorológica"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.energy",
-    "out": "Mostrar Energia"
+    "key": "home.section.show.blinds",
+    "out": "Mostrar Estores"
   },
   {
     "locale": "pt",
-    "key": "music.queue.transferTitle",
-    "out": "Mover a fila para"
+    "key": "music.queue.nowLabel",
+    "out": "A tocar agora"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.title",
-    "out": "Data e hora"
+    "key": "nvr.date.prevDay",
+    "out": "Dia anterior"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.free",
-    "out": "Livre"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.nextAction",
-    "out": "Seguinte"
+    "key": "pool.schedule.editor.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código do alarme"
+    "key": "scenes.time.yesterday",
+    "out": "Ontem"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sem ícone"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Chama"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterias"
+    "key": "system.section.hideMobile.activity",
+    "out": "Ocultar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
@@ -7815,68 +7815,68 @@
   },
   {
     "locale": "sv",
-    "key": "energy.scope.week",
-    "out": "Denna vecka"
+    "key": "energy.period.year",
+    "out": "År"
   },
   {
     "locale": "sv",
-    "key": "garage.allClosed",
-    "out": "Alla stängda"
+    "key": "entityState.unknown",
+    "out": "Okänd"
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.off",
-    "out": "Av"
+    "key": "glas.style.label",
+    "out": "Stil"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturer"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Inget värmeschema"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Daggpunkt"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Väderentitet"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.energy",
-    "out": "Visa Energi"
+    "key": "home.section.show.blinds",
+    "out": "Visa Persienner"
   },
   {
     "locale": "sv",
-    "key": "music.queue.transferTitle",
-    "out": "Flytta kön till"
+    "key": "music.queue.nowLabel",
+    "out": "Spelas nu"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.title",
-    "out": "Datum och tid"
+    "key": "nvr.date.prevDay",
+    "out": "Föregående dag"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.free",
-    "out": "Ledigt"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.nextAction",
-    "out": "Nästa"
+    "key": "pool.schedule.editor.cancel",
+    "out": "Avbryt"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codeAria",
-    "out": "Larmkod"
+    "key": "scenes.time.yesterday",
+    "out": "Igår"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Ingen ikon"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Låga"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.batteries",
-    "out": "Visa Batterier"
+    "key": "system.section.hideMobile.activity",
+    "out": "Dölj Aktivitet på mobil"
   },
   {
     "locale": "sv",

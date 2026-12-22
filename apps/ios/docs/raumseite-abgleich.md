@@ -13,7 +13,7 @@ Grundsatz: Funktionen wie im Web, Form nach iOS. Kacheln zeigen Name und Zustand
 | Wiedergabe/Pause | fehlt | im Detail |
 | Bedienung je Gerät (Klima, Luftfeuchte, Rollladen, Garage, Schloss, Medien, Sauger, Lichtfarbe) | nur Schalter und Helligkeit | im Detail |
 | Heizplan: Karte, Schalter mit Rückfrage, Komfort/Eco, Zeiten | fehlt | Karte und Fenster |
-| Heizplan: Zeiten ändern | fehlt | eigene Seite im Fenster, Uhrzeitfelder von iOS statt Ring |
+| Heizplan: Zeiten ändern | fehlt | eigene Seite im Fenster, Ring und Uhrzeitfelder von iOS |
 | Eigene Namen (`entityOverrides`) | fehlt | ja |
 | Nicht erreichbare Geräte gedämpft | fehlt | ja |
 | Wörter und Farben der Kontakte und Melder (offen, nass, erkannt …) | Wort von Home Assistant | Farbe nach Geräteklasse |
