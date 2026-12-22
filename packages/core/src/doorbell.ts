@@ -6,6 +6,12 @@
  * "Besucher" sensor (`binary_sensor`, translation key `visitor`), an `event` entity with device class `doorbell` (Ring,
  * Doorbird, ESPHome) or, as a fallback, a binary sensor or event whose name says doorbell. An admin only switches a found
  * doorbell off or gives it a door lock (GLOBAL `customization.doorbells`, `sanitizeDoorbellSettings`).
+ *
+ * Sound has one place too (Jannick 19.12.2026, "eine Klingel-Seite für alles"): per doorbell the admin sets where it
+ * sounds — the doorbell's own chime in Home Assistant (Reolink Chime: a device "via" the doorbell, its volume and
+ * visitor tone are Home Assistant entities, `DoorbellChime`), the HAPulse gong on wall displays (on/off and a volume)
+ * and the gong on the other open devices (on/off; their own volume). A device itself only says whether it is a wall
+ * display.
  */
 
 import type { HassEntity, Registries } from './types.js';
@@ -29,6 +35,24 @@ export interface DoorbellConfig {
   lockEntity: string | null;
   /** The ring window closes itself after this many seconds. */
   autoCloseSec: number;
+  /** The doorbell's own chime in Home Assistant, or null. */
+  chime: DoorbellChime | null;
+  /** HAPulse plays its gong on wall displays. */
+  wallSound: boolean;
+  /** Volume of that gong on wall displays, 0–100 (100 = as loud as the device plays it). */
+  wallVolume: number;
+  /** HAPulse plays its gong on the other open devices (phones, computers), at their own volume. */
+  otherSound: boolean;
+}
+
+/** A chime that rings with the doorbell (Reolink Chime), as Home Assistant shows it. */
+export interface DoorbellChime {
+  deviceId: string;
+  name: string;
+  /** `number.*` volume of the chime (Reolink 0–4), or null. */
+  volumeEntity: string | null;
+  /** `select.*` tone for the visitor (doorbell press); option `off` = silent. */
+  toneEntity: string;
 }
 
 /** What the admin stores per found doorbell (GLOBAL). A doorbell without an entry is on, without a lock. */
@@ -36,7 +60,31 @@ export interface DoorbellSetting {
   entityId: string;
   enabled: boolean;
   lockEntity: string | null;
+  wallSound: boolean;
+  wallVolume: number;
+  otherSound: boolean;
+  /** The chime's tone before the admin switched it off, to give it back when it is switched on again. */
+  chimeTone: string | null;
+  /** `media_player`s that play the gong when it rings (a Home Assistant automation, doorbellSpeakers.ts). */
+  speakers: string[];
+  /** Their volume for the gong, 0–100. */
+  speakerVolume: number;
 }
+
+/** A doorbell without an entry: on, without a lock, the gong everywhere at full volume. */
+export const DOORBELL_SETTING_DEFAULTS: Omit<DoorbellSetting, 'entityId'> = {
+  enabled: true,
+  lockEntity: null,
+  wallSound: true,
+  wallVolume: 100,
+  otherSound: true,
+  chimeTone: null,
+  speakers: [],
+  speakerVolume: 30,
+};
+
+/** The chime's tone when it is switched on and no earlier tone is known (Reolink's own default). */
+export const DOORBELL_CHIME_DEFAULT_TONE = 'originaltune';
 
 export const DOORBELL_AUTO_CLOSE_DEFAULT = 120;
 /** How far back a ring of an `event`/`button` entity may lie to count as "now" (state arriving late, reconnect). */
@@ -56,6 +104,17 @@ export function doorbellDomain(entityId: string): DoorbellDomain | null {
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const lockOrNull = (v: unknown): string | null => (typeof v === 'string' && v.startsWith('lock.') ? v : null);
+const volume = (v: unknown): number => {
+  const n = typeof v === 'number' ? v : Number.NaN;
+  return Number.isFinite(n) ? Math.round(Math.min(100, Math.max(0, n))) : DOORBELL_SETTING_DEFAULTS.wallVolume;
+};
+const players = (v: unknown): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.startsWith('media_player.')))] : [];
+const speakerVolume = (v: unknown): number => {
+  const n = typeof v === 'number' ? v : Number.NaN;
+  return Number.isFinite(n) ? Math.round(Math.min(100, Math.max(0, n))) : DOORBELL_SETTING_DEFAULTS.speakerVolume;
+};
+const tone = (v: unknown): string | null => (typeof v === 'string' && v !== '' && v !== 'off' ? v : null);
 
 /**
  * The stored admin choices, type-checked: a synced or imported document can carry anything. Entries without a usable
@@ -71,7 +130,17 @@ export function sanitizeDoorbellSettings(raw: unknown): DoorbellSetting[] {
     const entityId = str(r['entityId']);
     if (!doorbellDomain(entityId) || seen.has(entityId)) continue;
     seen.add(entityId);
-    out.push({ entityId, enabled: r['enabled'] !== false, lockEntity: lockOrNull(r['lockEntity']) });
+    out.push({
+      entityId,
+      enabled: r['enabled'] !== false,
+      lockEntity: lockOrNull(r['lockEntity']),
+      wallSound: r['wallSound'] !== false,
+      wallVolume: volume(r['wallVolume']),
+      otherSound: r['otherSound'] !== false,
+      chimeTone: tone(r['chimeTone']),
+      speakers: players(r['speakers']),
+      speakerVolume: speakerVolume(r['speakerVolume']),
+    });
   }
   return out;
 }
@@ -80,8 +149,8 @@ export function sanitizeDoorbellSettings(raw: unknown): DoorbellSetting[] {
 export function setDoorbellSetting(raw: unknown, entityId: string, patch: Partial<Omit<DoorbellSetting, 'entityId'>>): DoorbellSetting[] {
   const list = sanitizeDoorbellSettings(raw);
   const i = list.findIndex((d) => d.entityId === entityId);
-  const cur = i >= 0 ? list[i]! : { entityId, enabled: true, lockEntity: null };
-  const next = { ...cur, ...patch };
+  const cur = i >= 0 ? list[i]! : { entityId, ...DOORBELL_SETTING_DEFAULTS };
+  const next = sanitizeDoorbellSettings([{ ...cur, ...patch }])[0] ?? cur;
   return i >= 0 ? list.map((d, j) => (j === i ? next : d)) : [...list, next];
 }
 
@@ -180,6 +249,7 @@ export interface FoundDoorbell {
   area: string | null;
   cameraId: string | null;
   quickReplyEntity: string | null;
+  chime: DoorbellChime | null;
 }
 
 /** How sure the entity reports a doorbell press: 2 = by its kind, 1 = by its name, 0 = not a doorbell. */
@@ -230,15 +300,52 @@ export function findDoorbells(
       const byName = selects.find((x) => QUICK_REPLY_HINT.test(x.entity_id) && !QUICK_REPLY_AUTO.test(x.entity_id));
       quickReplyEntity = (byKey ?? byName)?.entity_id ?? null;
     }
+    const chime = dev && registries ? findChime(dev.id, entities, registries) : null;
     out.push({
       entityId: e.entity_id,
       name,
       area: areaId ? (areaOf.get(areaId) ?? null) : null,
       cameraId: suggestDoorbellCamera(name, cameras),
       quickReplyEntity,
+      chime,
     });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * The chime of a doorbell: a device that Home Assistant lists "via" the doorbell's device and that has a visitor tone
+ * (Reolink Chime: `select` with translation key `visitor_tone`, `number` `volume` 0–4). The first one by name; a
+ * second chime of the same doorbell is left to Home Assistant.
+ */
+function findChime(
+  doorbellDevice: string,
+  entities: readonly HassEntity[],
+  registries: Registries,
+): DoorbellChime | null {
+  const byDevice = new Map<string, Registries['entities'][number][]>();
+  for (const r of registries.entities) {
+    if (!r.device_id || r.disabled_by) continue;
+    const list = byDevice.get(r.device_id) ?? [];
+    list.push(r);
+    byDevice.set(r.device_id, list);
+  }
+  const has = new Set(entities.map((e) => e.entity_id));
+  const found: DoorbellChime[] = [];
+  for (const d of registries.devices) {
+    if (d.via_device_id !== doorbellDevice) continue;
+    const own = (byDevice.get(d.id) ?? []).filter((r) => has.has(r.entity_id));
+    const toneReg = own.find((r) => r.entity_id.startsWith('select.') && r.translation_key === 'visitor_tone');
+    if (!toneReg) continue;
+    const vol = own.find((r) => r.entity_id.startsWith('number.') && r.translation_key === 'volume');
+    found.push({
+      deviceId: d.id,
+      name: (d.name_by_user || d.name || '').trim() || toneReg.entity_id,
+      volumeEntity: vol?.entity_id ?? null,
+      toneEntity: toneReg.entity_id,
+    });
+  }
+  return found.sort((a, b) => a.name.localeCompare(b.name))[0] ?? null;
 }
 
 /** The doorbells the app uses: the found ones the admin did not switch off, with their lock. */
@@ -248,7 +355,16 @@ export function resolveDoorbells(found: readonly FoundDoorbell[], rawSettings: u
   for (const f of found) {
     const s = settings.get(f.entityId);
     if (s && !s.enabled) continue;
-    out.push({ id: f.entityId, ...f, lockEntity: s?.lockEntity ?? null, autoCloseSec: DOORBELL_AUTO_CLOSE_DEFAULT });
+    const d = s ?? { entityId: f.entityId, ...DOORBELL_SETTING_DEFAULTS };
+    out.push({
+      id: f.entityId,
+      ...f,
+      lockEntity: d.lockEntity,
+      autoCloseSec: DOORBELL_AUTO_CLOSE_DEFAULT,
+      wallSound: d.wallSound,
+      wallVolume: d.wallVolume,
+      otherSound: d.otherSound,
+    });
   }
   return out;
 }
@@ -297,4 +413,30 @@ const LOCK_FEATURE_OPEN = 1;
 export function doorbellOpenService(lock: Pick<HassEntity, 'attributes'> | undefined): 'open' | 'unlock' {
   const f = Number(lock?.attributes['supported_features'] ?? 0);
   return Number.isFinite(f) && (f & LOCK_FEATURE_OPEN) !== 0 ? 'open' : 'unlock';
+}
+
+/** The chime's visitor tone and whether it rings at all (`off`, unavailable or unknown = not ringing). */
+export function chimeTone(tone: Pick<HassEntity, 'state'> | undefined): { on: boolean; tone: string | null } {
+  const st = tone?.state ?? '';
+  if (st === '' || NOT_A_STATE.has(st) || st === 'off') return { on: false, tone: null };
+  return { on: true, tone: st };
+}
+
+/** The chime's volume entity as steps: value, lowest, highest (Reolink 0–4), or null when it has none. */
+export function chimeVolume(e: Pick<HassEntity, 'state' | 'attributes'> | undefined): { value: number; min: number; max: number } | null {
+  if (!e) return null;
+  const value = Number(e.state);
+  const min = Number(e.attributes['min'] ?? 0);
+  const max = Number(e.attributes['max'] ?? 100);
+  if (!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max) || max <= min) return null;
+  return { value: Math.min(max, Math.max(min, value)), min, max };
+}
+
+/**
+ * Gain of the HAPulse gong for a volume 0–100. Squared, so the slider's middle sounds like half as loud (a linear
+ * gain is loud almost to the end); 100 = the gong as before, 0 = silent.
+ */
+export function doorbellGongGain(volume: number): number {
+  const v = Number.isFinite(volume) ? Math.min(100, Math.max(0, volume)) / 100 : 1;
+  return v * v;
 }

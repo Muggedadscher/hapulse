@@ -9,10 +9,12 @@ struct OpenBattery: Identifiable {
     var id: String { "battery" }
 }
 
-/// The home battery's window (web `EnergyBatteryWindow` with `EnergyBatteryHistory`), read only: the charge now with what
-/// it does ("Entlädt · 1,2 kW · reicht bis ca. 8:00 Uhr"), what it did over 24 hours or 7 days with its phases, its mode
-/// and its range. The web opens it from the energy page, the app from the battery line of the energy card (the energy
-/// page is not in the app yet). Changing the mode, the limits or a plan stays in the web.
+/// The home battery's window (web `EnergyBatteryWindow` with `EnergyBatteryHistory`): the charge now with what it does
+/// ("Entlädt · 1,2 kW · reicht bis ca. 8:00 Uhr"), what it did over 24 hours or 7 days with its phases, its mode and its
+/// range. Opened from the battery card of the energy page. Everyone may set the mode, the charge limit and the reserve,
+/// as in the web; ✓ sends only what differs (`BatteryControl.saveCalls`), a new mode asks first. A call can take half a
+/// minute, so the window says that it saves and stays; a failed save keeps it open and says whether a part was saved.
+/// With the manual mode and the integration's power setpoint the steering is shown (setting it is the next step).
 struct BatteryWindow: View {
     let prefs: EnergyPrefs
     let onClose: () -> Void
@@ -20,32 +22,65 @@ struct BatteryWindow: View {
     @Environment(HomeSession.self) private var session
     @State private var history = BatteryHistoryStore()
     @State private var span: Span = .day
+    @State private var draft = BatteryControl.Draft()
+    @State private var busy = false
+    @State private var failed: Failed?
+    @State private var asking = false
+    @State private var quickBusy = false
+    /// false once the window is gone: a save that ends later must not close a window opened anew
+    @State private var shown = true
 
     enum Span: Hashable { case day, week }
+    /// A failed ✓: nothing saved, or the first calls went through and a later one failed.
+    enum Failed { case none, part }
+
+    /// What the window sets, as Home Assistant has it now (web `useBatteryNow`).
+    private struct Now {
+        let ids: BatteryControl.Ids?
+        let controls: BatteryControl.Controls
+        let steer: BatteryControl.Steer?
+        let window: BatteryControl.Window
+    }
+
+    private var now: Now {
+        let list = prefs.batteries.filter { $0.soc != nil }
+        let power = list.compactMap(\.power)
+        let ids = BatteryControl.ids(session.registries, soc: list.compactMap(\.soc), power: power.count == list.count ? power : [])
+        let all = session.entities.entities
+        let controls = BatteryControl.controls(ids, all)
+        let steer = BatteryControl.steer(ids?.setpoint, all)
+        return Now(ids: ids, controls: controls, steer: steer, window: BatteryControl.window(controls, steer, draft, quickBusy: quickBusy))
+    }
 
     var body: some View {
         let l = model.localizer
+        let state = now
         TimelineView(.everyMinute) { context in
-            let now = max(context.date, .now)
-            let detail = EnergyBattery.detail(prefs, session.entities.entities, session.registries, now: now)
+            let date = max(context.date, .now)
+            let detail = EnergyBattery.detail(prefs, session.entities.entities, session.registries, now: date)
             ScrollView {
                 VStack(spacing: 0) {
                     HPDetailHeader(icon: "lucide.battery", title: l.t("energy.battery.title"), subtitle: nil, tone: .green,
-                                   closeLabel: l.t("common.close"), onClose: onClose)
+                                   closeLabel: l.t("common.close"), onClose: close) {
+                        // without the battery's charge the window shows nothing to set (in the web it is gone)
+                        if state.window.canSet, detail != nil { saveButton(state.window, l) }
+                    }
                     if let detail {
                         VStack(alignment: .leading, spacing: 0) {
-                            BatteryHero(detail: detail, now: now)
+                            BatteryHero(detail: detail, now: date)
                             title(l.t("energy.battery.historyTitle"))
                             BatteryHistoryGroup(store: history, span: $span, nowSoc: detail.now.soc, reserve: detail.reserve,
                                                 chargeLimit: detail.chargeLimit)
-                            if let raw = detail.modeRaw {
-                                title(l.t("energy.battery.modeTitle"))
-                                mode(raw, key: detail.modeKey, l)
+                            if state.controls.mode != nil { mode(state, l) }
+                            if state.window.steering, let steer = state.steer, let shown = state.window.shownControl {
+                                title(l.t("energy.battery.controlTitle"))
+                                BatterySteeringView(steer: steer, control: shown, mismatch: mismatch(state, date),
+                                                    rivalNames: rivalNames(steer), quickBusy: quickBusy, now: date,
+                                                    onSendAgain: { if let p = steer.plan { quick(BatteryControl.planRunCall(p.entityId)) } },
+                                                    onPlanOff: { if let p = steer.plan { quick(BatteryControl.planOffCall(p.entityId)) } })
                             }
-                            if detail.chargeLimit != nil || detail.reserve != nil {
-                                title(l.t("energy.battery.rangeTitle"))
-                                range(detail, l)
-                            }
+                            range(state, detail, l)
+                            status(l)
                         }
                         .padding(.horizontal, 16)
                         .padding(.bottom, 24)
@@ -61,6 +96,15 @@ struct BatteryWindow: View {
         .background(.glas(.card))
         .presentationDetents([.large])
         .hpSheetSurface()
+        // a swipe down would drop what was set, and while ✓ runs it would not take back what is sent
+        .interactiveDismissDisabled(state.window.changed || busy)
+        .alert(l.t("energy.battery.modeConfirmTitle"), isPresented: $asking) {
+            Button(l.t("glas.sheet.cancel"), role: .cancel) {}
+            Button(l.t("energy.battery.modeConfirmAction"), role: .destructive) { run() }
+        } message: {
+            Text(l.t("energy.battery.modeConfirmText", ["mode": .text(state.window.newMode.map { BatteryModeRows.name($0, l) } ?? "")]))
+        }
+        .onDisappear { shown = false }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.battery.window")
     }
@@ -74,66 +118,167 @@ struct BatteryWindow: View {
         let connected: Bool
     }
 
+    private func close() {
+        if !busy { onClose() }
+    }
+
+    /// ✓ in the head (web `.g-sched-done`): a filled circle; it waits while the save would not do what the window shows.
+    private func saveButton(_ w: BatteryControl.Window, _ l: Localizer) -> some View {
+        Button { save() } label: {
+            HPIcon("lucide.check", size: 18, strokeWidth: 2.5)
+                .foregroundStyle(.accentPart(.onProminent))
+                .frame(width: 32, height: 32)
+                .background(.accentPart(.prominent), in: Circle())
+                .opacity(busy || w.blocked ? 0.5 : 1)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .hpPointer(.circle)
+        .disabled(busy || w.blocked)
+        .accessibilityLabel(l.t("energy.battery.save"))
+        .accessibilityIdentifier("hp.battery.save")
+    }
+
+    private func save() {
+        let w = now.window
+        guard !busy, !w.blocked else { return }
+        // only a new mode asks: a Manual save writes the mode each time
+        if w.newMode != nil { asking = true } else { run() }
+    }
+
+    private func run() {
+        let state = now
+        // the question may have stood open while Home Assistant changed
+        guard !busy, !state.window.blocked else { return }
+        let calls = state.window.calls
+        guard !calls.isEmpty else { onClose(); return }
+        busy = true
+        failed = nil
+        Task {
+            defer { busy = false }
+            do {
+                try await session.runBattery(calls, setpointId: state.steer?.setpoint.entityId)
+                // a command of the plan already on its way can land after the save: one more look a moment later
+                if state.steer != nil {
+                    session.recheckBattery(state.ids, BatteryControl.saved(state.controls, state.steer, state.window.saveDraft))
+                }
+                session.feel(.success)
+                if shown { onClose() }
+            } catch let e as HomeSession.BatterySaveError {
+                failed = e.kept > 0 ? .part : Failed.none
+            } catch {
+                failed = Failed.none
+            }
+        }
+    }
+
+    /// "Erneut senden", "Zeitplan aus": a call of its own, outside ✓.
+    private func quick(_ c: BatteryControl.Call) {
+        guard !quickBusy, !busy else { return }
+        quickBusy = true
+        Task {
+            defer { quickBusy = false }
+            try? await session.sendBatteryCall(c)
+        }
+    }
+
+    /// The plan's running time did not reach the battery, 45 s after the later change of setpoint and plan (web
+    /// `useLastingSince`).
+    private func mismatch(_ state: Now, _ date: Date) -> Bool {
+        guard BatteryControl.mismatch(state.steer, modeKey: BatteryControl.modeKey(state.controls)), let steer = state.steer else { return false }
+        let all = session.entities.entities
+        let since = max(all[steer.setpoint.entityId]?.lastUpdatedMs ?? 0, steer.plan.flatMap { all[$0.entityId]?.lastUpdatedMs } ?? 0)
+        return Int64(date.timeIntervalSince1970 * 1000) - since >= 45_000
+    }
+
+    private func rivalNames(_ steer: BatteryControl.Steer) -> [String] {
+        steer.rivals.map { id in session.entities[id]?.friendlyName.flatMap { $0.isEmpty ? nil : $0 } ?? id }
+    }
+
     private func title(_ text: String) -> some View {
         Text(text).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
             .padding(.leading, 16).padding(.trailing, 4).padding(.top, 20).padding(.bottom, 7)
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// The mode as Home Assistant has it, with what it means; changing it stays in the web.
-    private func mode(_ raw: String, key: String?, _ l: Localizer) -> some View {
-        let name = key == "auto" ? l.t("energy.battery.modeAuto") : key == "manual" ? l.t("energy.battery.modeManual") : raw
-        let hint = key == "auto" ? l.t("energy.battery.hintModeAuto") : key == "manual" ? l.t("energy.battery.hintModeManual") : nil
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: name).hpText(.body).foregroundStyle(.glas(.label))
-            if let hint { Text(verbatim: hint).hpText(.footnote).foregroundStyle(.glas(.label2)) }
+    /// The mode: its rows, what a new one does, and the plans that would switch it back.
+    @ViewBuilder private func mode(_ state: Now, _ l: Localizer) -> some View {
+        let w = state.window
+        title(l.t("energy.battery.modeTitle"))
+        BatteryModeRows(rows: w.modeRows, selected: w.shownMode, settable: w.modeSettable, disabled: busy, steers: state.steer != nil) {
+            draft.mode = $0
+            failed = nil
+            session.feel(.tap)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16).padding(.vertical, 11)
-        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("hp.battery.mode")
+        if w.newMode != nil { BatteryNote(text: l.t("energy.battery.modeChangeNote"), warn: true) }
+        if w.planStillOn, let plan = state.steer?.plan {
+            BatteryAlert(text: l.t("energy.battery.planStillOn"), action: l.t("energy.battery.planOff"), busy: quickBusy || busy,
+                         id: "hp.battery.planStillOn") { quick(BatteryControl.planOffCall(plan.entityId)) }
+        }
+        if w.rivalsAuto, let steer = state.steer {
+            let names = rivalNames(steer)
+            BatteryNote(text: l.t("energy.battery.rivalsAuto", ["count": .number(Double(names.count)), "names": .text(names.joined(separator: ", "))]),
+                        warn: true)
+        }
     }
 
-    /// "Nutzbar 8,8 kWh", the bar from the reserve to the charge limit, both values and what they mean.
-    private func range(_ d: EnergyBattery.Detail, _ l: Localizer) -> some View {
-        let words = BatteryText(l)
-        let pct = { (v: Double) in l.number(v, maxDecimals: 0) + "\u{00A0}%" }
-        let usable = d.capacity.map { ((d.chargeLimit ?? 100) - (d.reserve ?? 0)) / 100 * $0 }
-        return VStack(alignment: .leading, spacing: 7) {
-          VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(l.t("energy.battery.usable")).foregroundStyle(.glas(.label))
-                    Spacer()
-                    if let usable { Text(verbatim: words.kwh(usable) + " kWh").foregroundStyle(.glas(.label2)).monospacedDigit() }
+    /// "Nutzbar 8,8 kWh", the bar from the reserve to the charge limit, a slider each, and what they mean.
+    @ViewBuilder private func range(_ state: Now, _ d: EnergyBattery.Detail, _ l: Localizer) -> some View {
+        let c = state.controls
+        let limitValue = draft.chargeLimit ?? c.chargeLimit?.value
+        let reserveValue = draft.reserve ?? c.reserve?.value
+        if limitValue != nil || reserveValue != nil {
+            let words = BatteryText(l)
+            let pct = { (v: Double) in l.number(v, maxDecimals: 1) + "\u{00A0}%" }
+            let usable = d.capacity.map { ((limitValue ?? 100) - (reserveValue ?? 0)) / 100 * $0 }
+            title(l.t("energy.battery.rangeTitle"))
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(l.t("energy.battery.usable")).foregroundStyle(.glas(.label))
+                        Spacer()
+                        if let usable { Text(verbatim: words.kwh(usable) + " kWh").foregroundStyle(.glas(.label2)).monospacedDigit() }
+                    }
+                    .hpText(.body)
+                    BatteryRangeBar(reserve: reserveValue, chargeLimit: limitValue)
                 }
-                .hpText(.body)
-                BatteryRangeBar(reserve: d.reserve, chargeLimit: d.chargeLimit)
+                .padding(16)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("hp.battery.range")
+                if let limit = c.chargeLimit, let v = limitValue {
+                    BatteryLimitSlider(id: "hp.battery.limit", label: l.t("energy.battery.limitLabel"), value: v,
+                                       slider: limit.range.flatMap { BatteryControl.slider(.chargeLimit, $0, keep: limit.value, other: reserveValue) },
+                                       disabled: busy, format: pct) { draft.chargeLimit = $0; failed = nil }
+                }
+                if let reserve = c.reserve, let v = reserveValue {
+                    BatteryLimitSlider(id: "hp.battery.reserve", label: l.t("energy.battery.reserveLabel"), value: v,
+                                       slider: reserve.range.flatMap { BatteryControl.slider(.reserve, $0, keep: reserve.value, other: limitValue) },
+                                       disabled: busy, format: pct) { draft.reserve = $0; failed = nil }
+                }
             }
-            .padding(16)
-            if let limit = d.chargeLimit { valueRow(l.t("energy.battery.limitLabel"), pct(limit)) }
-            if let reserve = d.reserve { valueRow(l.t("energy.battery.reserveLabel"), pct(reserve)) }
-          }
-          .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-          .accessibilityElement(children: .combine)
-          .accessibilityIdentifier("hp.battery.range")
-          Text(l.t("energy.battery.rangeNote")).hpText(.footnote).foregroundStyle(.glas(.label2))
-              .padding(.horizontal, 16)
-              .accessibilityIdentifier("hp.battery.rangeNote")
+            .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            Text(l.t("energy.battery.rangeNote")).hpText(.footnote).foregroundStyle(.glas(.label2))
+                .padding(.horizontal, 16).padding(.top, 7)
+                .accessibilityIdentifier("hp.battery.rangeNote")
         }
     }
 
-    private func valueRow(_ name: String, _ value: String) -> some View {
-        HStack {
-            Text(name).foregroundStyle(.glas(.label))
-            Spacer()
-            Text(verbatim: value).foregroundStyle(.glas(.label2)).monospacedDigit()
+    /// "Wird gespeichert…", or what failed with the integration's hint and "Erneut versuchen".
+    @ViewBuilder private func status(_ l: Localizer) -> some View {
+        if busy {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text(l.t("energy.battery.saving")).hpText(.footnote).foregroundStyle(.glas(.label2))
+            }
+            .padding(.horizontal, 16).padding(.top, 14)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("hp.battery.saving")
+        } else if let failed {
+            BatteryAlert(text: l.t(failed == .part ? "energy.battery.savedPart" : "energy.battery.notSaved") + " " + l.t("energy.battery.appHint"),
+                         action: l.t("energy.battery.retry"), id: "hp.battery.failed") { save() }
+                .padding(.top, 6)
         }
-        .hpText(.body)
-        .padding(.horizontal, 16)
-        .frame(minHeight: 44)
-        .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 16) }
     }
 }
 

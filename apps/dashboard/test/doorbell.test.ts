@@ -14,10 +14,19 @@ import {
   setDoorbellSetting,
   suggestDoorbellCamera,
   DOORBELL_AUTO_CLOSE_DEFAULT,
+  chimeTone,
+  chimeVolume,
+  doorbellGongGain,
+  findDoorbellSpeakers,
+  doorbellSpeakerAutomation,
+  doorbellSpeakerAutomationId,
+  readDoorbellSpeakerAutomation,
+  DOORBELL_GONG_MEDIA_ID,
 } from '@hapulse/core';
 import type { EntityRegistryEntry, HassEntity, Registries } from '@hapulse/core';
 import { useDoorbellUi } from '../src/doorbell/doorbellStore';
 import { missedList } from '../src/doorbell/useDoorbells';
+import { doorbellGain } from '../src/doorbell/chime';
 
 const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}, last_changed = ''): HassEntity => ({
   entity_id, state, last_changed, last_updated: last_changed,
@@ -37,16 +46,91 @@ describe('admin settings', () => {
       { entityId: 'event.door', lockEntity: 'switch.door' },
     ]);
     expect(out).toEqual([
-      { entityId: 'binary_sensor.klingel_besucher', enabled: false, lockEntity: 'lock.haustuer' },
-      { entityId: 'event.door', enabled: true, lockEntity: null },
+      { entityId: 'binary_sensor.klingel_besucher', enabled: false, lockEntity: 'lock.haustuer', wallSound: true, wallVolume: 100, otherSound: true, chimeTone: null, speakers: [], speakerVolume: 30 },
+      { entityId: 'event.door', enabled: true, lockEntity: null, wallSound: true, wallVolume: 100, otherSound: true, chimeTone: null, speakers: [], speakerVolume: 30 },
     ]);
     expect(sanitizeDoorbellSettings(undefined)).toEqual([]);
     expect(sanitizeDoorbellSettings({})).toEqual([]);
   });
   it('one doorbell changed, added when new', () => {
     const one = setDoorbellSetting(undefined, 'event.door', { enabled: false });
-    expect(one).toEqual([{ entityId: 'event.door', enabled: false, lockEntity: null }]);
-    expect(setDoorbellSetting(one, 'event.door', { lockEntity: 'lock.a' })).toEqual([{ entityId: 'event.door', enabled: false, lockEntity: 'lock.a' }]);
+    expect(one).toEqual([{ entityId: 'event.door', enabled: false, lockEntity: null, wallSound: true, wallVolume: 100, otherSound: true, chimeTone: null, speakers: [], speakerVolume: 30 }]);
+    expect(setDoorbellSetting(one, 'event.door', { lockEntity: 'lock.a' })).toEqual([{ entityId: 'event.door', enabled: false, lockEntity: 'lock.a', wallSound: true, wallVolume: 100, otherSound: true, chimeTone: null, speakers: [], speakerVolume: 30 }]);
+  });
+  it('sound: volume clamped to 0–100, junk falls back, the chime tone is never "off"', () => {
+    const [a] = sanitizeDoorbellSettings([{ entityId: 'event.door', wallSound: false, wallVolume: 140, otherSound: false, chimeTone: 'hophop' }]);
+    expect(a).toMatchObject({ wallSound: false, wallVolume: 100, otherSound: false, chimeTone: 'hophop' });
+    const [b] = sanitizeDoorbellSettings([{ entityId: 'event.door', wallVolume: -3, chimeTone: 'off' }]);
+    expect(b).toMatchObject({ wallSound: true, wallVolume: 0, otherSound: true, chimeTone: null, speakers: [], speakerVolume: 30 });
+    const [c] = sanitizeDoorbellSettings([{ entityId: 'event.door', wallVolume: '50', chimeTone: 7 }]);
+    expect(c).toMatchObject({ wallVolume: 100, chimeTone: null });
+    expect(setDoorbellSetting(undefined, 'event.door', { wallVolume: 42.6 })[0]!.wallVolume).toBe(43);
+  });
+  it('speakers: only media players, no doubles, volume clamped', () => {
+    const [a] = sanitizeDoorbellSettings([{ entityId: 'event.door', speakers: ['media_player.a', 'light.x', 'media_player.a', 3, 'media_player.b'], speakerVolume: 130 }]);
+    expect(a).toMatchObject({ speakers: ['media_player.a', 'media_player.b'], speakerVolume: 100 });
+    const [b] = sanitizeDoorbellSettings([{ entityId: 'event.door', speakers: 'media_player.a', speakerVolume: 'x' }]);
+    expect(b).toMatchObject({ speakers: [], speakerVolume: 30 });
+  });
+});
+
+describe('doorbell speakers', () => {
+  const ANNOUNCE = 512 | 1048576;
+  const reg = (entity_id: string, platform: string, unique_id: string, extra: Partial<EntityRegistryEntry> = {}): EntityRegistryEntry => ({
+    entity_id, platform, unique_id, device_id: null, area_id: null, disabled_by: null, hidden_by: null, name: null, original_name: null, icon: null,
+    ...extra,
+  } as EntityRegistryEntry);
+  const registries: Registries = {
+    areas: [{ area_id: 'kueche', name: 'Küche' } as Registries['areas'][number]],
+    devices: [],
+    entities: [
+      reg('media_player.sonos_kuche', 'sonos', 'RINCON_1', { area_id: 'kueche' }),
+      reg('media_player.sonos_kuche_2', 'music_assistant', 'RINCON_1'),
+      reg('media_player.homepod', 'music_assistant', 'ap:1'),
+      reg('media_player.versteckt', 'sonos', 'RINCON_2', { hidden_by: 'user' }),
+    ],
+  };
+  const entities = [
+    ent('media_player.sonos_kuche', 'idle', { friendly_name: 'Sonos Küche', supported_features: ANNOUNCE }),
+    ent('media_player.sonos_kuche_2', 'idle', { friendly_name: 'Sonos Küche', supported_features: ANNOUNCE }),
+    ent('media_player.homepod', 'unavailable', { friendly_name: 'HomePod', supported_features: ANNOUNCE }),
+    ent('media_player.versteckt', 'idle', { supported_features: ANNOUNCE }),
+    ent('media_player.apple_tv', 'idle', { friendly_name: 'Apple TV', supported_features: 512 }),
+    ent('light.kitchen', 'on', { supported_features: ANNOUNCE }),
+  ];
+
+  it('finds speakers that can announce, the own integration before Music Assistant', () => {
+    expect(findDoorbellSpeakers(entities, registries)).toEqual([
+      { entityId: 'media_player.sonos_kuche', name: 'Sonos Küche', area: 'Küche', exactVolume: true, available: true },
+      { entityId: 'media_player.homepod', name: 'HomePod', area: null, exactVolume: true, available: false },
+    ]);
+    expect(findDoorbellSpeakers([], null)).toEqual([]);
+  });
+
+  it('writes an automation that plays the gong on all speakers at once and reads it back', () => {
+    const cfg = doorbellSpeakerAutomation({
+      doorbellEntityId: 'binary_sensor.klingel_besucher', alias: 'A', description: 'D',
+      speakers: ['media_player.sonos_kuche', 'media_player.homepod'], volume: 35,
+    });
+    expect(cfg).toMatchObject({ alias: 'A', mode: 'single', max_exceeded: 'silent', conditions: [] });
+    expect(cfg['triggers']).toEqual([{ trigger: 'state', entity_id: 'binary_sensor.klingel_besucher', from: 'off', to: 'on' }]);
+    const steps = (cfg['actions'] as { parallel: { action: string; data: Record<string, unknown>; continue_on_error: boolean }[] }[])[0]!.parallel;
+    expect(steps).toHaveLength(2);
+    expect(steps[0]).toMatchObject({
+      action: 'media_player.play_media',
+      target: { entity_id: 'media_player.sonos_kuche' },
+      data: { media_content_id: DOORBELL_GONG_MEDIA_ID, announce: true, extra: { volume: 35, announce_volume: 35 } },
+      continue_on_error: true,
+    });
+    expect(readDoorbellSpeakerAutomation(cfg)).toEqual({ speakers: ['media_player.sonos_kuche', 'media_player.homepod'], volume: 35 });
+    expect(readDoorbellSpeakerAutomation({ actions: [{ action: 'light.turn_on' }] })).toBeNull();
+    expect(readDoorbellSpeakerAutomation(null)).toBeNull();
+  });
+
+  it('an event rings on every new state, never coming back from unavailable', () => {
+    const cfg = doorbellSpeakerAutomation({ doorbellEntityId: 'event.klingeltaster', alias: '', description: '', speakers: ['media_player.a'], volume: 30 });
+    expect(cfg['triggers']).toEqual([{ trigger: 'state', entity_id: 'event.klingeltaster', not_from: ['unavailable', 'unknown'], not_to: ['unavailable', 'unknown'] }]);
+    expect(doorbellSpeakerAutomationId('event.Klingel-Taster')).toBe('hapulse_klingel_event_klingel_taster');
   });
 });
 
@@ -80,11 +164,41 @@ describe('findDoorbells', () => {
       area: 'Außen',
       cameraId: '40',
       quickReplyEntity: 'select.aussen_klingel_jajo_schnellantwort_nachricht_abspielen',
+      chime: null,
     }]);
+  });
+  it('the Reolink chime: a device via the doorbell with a visitor tone, its volume; other devices are not', () => {
+    const r: Registries = {
+      areas: registries.areas,
+      devices: [
+        ...registries.devices,
+        { id: 'chime1', area_id: null, name: 'Klinge JaJo Chime1', via_device_id: 'dev1' },
+        { id: 'other', area_id: null, name: 'Andere', via_device_id: 'dev9' },
+      ],
+      entities: [
+        ...registries.entities,
+        reg('select.kuche_klinge_jajo_chime1_besucher_klingelton', { device_id: 'chime1', translation_key: 'visitor_tone' }),
+        reg('number.kuche_klinge_jajo_chime1_lautstarke', { device_id: 'chime1', translation_key: 'volume' }),
+        reg('select.andere_besucher_klingelton', { device_id: 'other', translation_key: 'visitor_tone' }),
+      ],
+    };
+    const e = [
+      ...entities,
+      ent('select.kuche_klinge_jajo_chime1_besucher_klingelton', 'hophop'),
+      ent('number.kuche_klinge_jajo_chime1_lautstarke', '4', { min: 0, max: 4 }),
+      ent('select.andere_besucher_klingelton', 'hophop'),
+    ];
+    expect(findDoorbells(e, r, cams)[0]!.chime).toEqual({
+      deviceId: 'chime1', name: 'Klinge JaJo Chime1',
+      volumeEntity: 'number.kuche_klinge_jajo_chime1_lautstarke',
+      toneEntity: 'select.kuche_klinge_jajo_chime1_besucher_klingelton',
+    });
+    // without the tone entity in the states there is no chime to show
+    expect(findDoorbells(entities, r, cams)[0]!.chime).toBeNull();
   });
   it('without registries: by name, each entity alone, no quick reply', () => {
     const out = findDoorbells([entities[1]!, entities[4]!], null, cams);
-    expect(out).toEqual([{ entityId: 'binary_sensor.aussen_klingel_jajo_besucher', name: 'Klingel JaJo Besucher', area: null, cameraId: '40', quickReplyEntity: null }]);
+    expect(out).toEqual([{ entityId: 'binary_sensor.aussen_klingel_jajo_besucher', name: 'Klingel JaJo Besucher', area: null, cameraId: '40', quickReplyEntity: null, chime: null }]);
   });
   it('a device-class doorbell counts, disabled entities do not', () => {
     const r: Registries = { areas: [], devices: [], entities: [reg('binary_sensor.b', { device_id: null, disabled_by: 'user' })] };
@@ -237,5 +351,32 @@ describe('doorbellOpenService', () => {
     expect(doorbellOpenService(ent('lock.a', 'locked', { supported_features: 0 }))).toBe('unlock');
     expect(doorbellOpenService(ent('lock.b', 'locked'))).toBe('unlock');
     expect(doorbellOpenService(undefined)).toBe('unlock');
+  });
+});
+
+describe('sound', () => {
+  it('chime on = a real tone; off, unavailable and unknown are silent', () => {
+    expect(chimeTone({ state: 'hophop' })).toEqual({ on: true, tone: 'hophop' });
+    for (const st of ['off', 'unavailable', 'unknown', '']) expect(chimeTone({ state: st }).on).toBe(false);
+    expect(chimeTone(undefined)).toEqual({ on: false, tone: null });
+  });
+  it('chime volume in the entity\'s own steps, clamped; none without numbers', () => {
+    expect(chimeVolume(ent('number.v', '4', { min: 0, max: 4 }))).toEqual({ value: 4, min: 0, max: 4 });
+    expect(chimeVolume(ent('number.v', '9', { min: 0, max: 4 }))!.value).toBe(4);
+    expect(chimeVolume(ent('number.v', 'unavailable', { min: 0, max: 4 }))).toBeNull();
+    expect(chimeVolume(undefined)).toBeNull();
+  });
+  it('gong gain: squared, 100 = as before, 0 = silent', () => {
+    expect(doorbellGongGain(100)).toBe(1);
+    expect(doorbellGongGain(50)).toBe(0.25);
+    expect(doorbellGongGain(0)).toBe(0);
+    expect(doorbellGongGain(Number.NaN)).toBe(1);
+  });
+  it('a wall display plays at the admin\'s wall volume, others at full or not at all', () => {
+    const d = { wallSound: true, wallVolume: 50, otherSound: true };
+    expect(doorbellGain(d, true)).toBe(0.25);
+    expect(doorbellGain(d, false)).toBe(1);
+    expect(doorbellGain({ ...d, wallSound: false }, true)).toBe(0);
+    expect(doorbellGain({ ...d, otherSound: false }, false)).toBe(0);
   });
 });

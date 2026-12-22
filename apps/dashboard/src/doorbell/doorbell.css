@@ -375,3 +375,61 @@ button.doorbell-history__row {
 .doorbell-settings__foot:not(:last-child) {
   margin-bottom: 22px;
 }
+
+/* the volume rows (Settings → Klingel): small speaker, a thin line with a knob, big speaker, like iOS's Sounds */
+.settings-card__row.doorbell-volume {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.doorbell-volume__icon {
+  flex: none;
+  color: var(--text-faint);
+}
+.slider.doorbell-volume__slider {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--text-dim) var(--progress-pct, 0%),
+    var(--line) var(--progress-pct, 0%)
+  );
+}
+.slider.doorbell-volume__slider::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+}
+.slider.doorbell-volume__slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+}
+.doorbell-volume__play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text);
+  cursor: pointer;
+}
+/* "Einrichten" in the speakers' footer: a link in the text, as iOS writes it */
+.doorbell-speakers__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}

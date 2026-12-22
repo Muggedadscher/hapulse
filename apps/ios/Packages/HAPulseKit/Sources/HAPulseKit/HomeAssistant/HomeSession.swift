@@ -144,6 +144,12 @@ public final class HomeSession {
     /// (`AppController.pause`): a save in several steps or a lock must not be cut off half way.
     public private(set) var running = 0
 
+    /// Counts the battery window's saves and own calls: a look once more belongs to the save before it only.
+    var batteryGeneration = 0
+    /// A save of the battery's window is under way (`runBattery`): the app keeps the connection longer when it goes
+    /// into the background, so the undo of a broken save still reaches Home Assistant.
+    public internal(set) var batterySaving = 0
+
     /// Counts `body` as one piece of work until it ends, also between its calls.
     func working<T>(_ body: () async throws -> T) async rethrows -> T {
         running += 1
@@ -154,11 +160,12 @@ public final class HomeSession {
     /// Calls a service. A failure is shown as a notice and thrown, so a caller that waits for the result (lock code,
     /// garage question) can keep its UI open (`callService` of the web's ha/service.ts).
     /// - Parameter mayTakeLong: no answer in time is no failure (an automation answers only once its run has ended)
+    /// - Parameter timeout: how long to wait for the answer (nil = the client's own); a battery's integration retries
     @discardableResult
     public func call(_ domain: String, _ service: String, data: [String: JSONValue]? = nil,
-                     target: [String: JSONValue]? = nil, mayTakeLong: Bool = false) async throws -> JSONValue {
+                     target: [String: JSONValue]? = nil, mayTakeLong: Bool = false, timeout: Duration? = nil) async throws -> JSONValue {
         do {
-            return try await working { try await client.callService(domain, service, data: data, target: target) }
+            return try await working { try await client.callService(domain, service, data: data, target: target, timeout: timeout) }
         } catch let e as HAError where mayTakeLong && e == .timeout {
             return .null
         } catch {
@@ -183,7 +190,7 @@ public final class HomeSession {
     // MARK: pull to refresh
 
     /// Counts the finished registry fetches (loaded or refused), so `refresh` knows when its own is through.
-    private var registryFetches = 0
+    private(set) var registryFetches = 0
 
     /// The user pulls a page down. Entities, settings and notifications come by subscription and are always current;
     /// what can be stale is the connection itself and the registries (rooms, names), which are fetched only after a

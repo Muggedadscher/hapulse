@@ -1,10 +1,10 @@
 /**
  * [fork] Doorbell state of THIS device.
  *
- * `useDoorbellDevice` (persisted in localStorage, never synced or exported): whether this device shows the ring window
- * (with the chime) and up to when the rings have been seen here (`seenAt`; a fresh device starts now, so it does not
- * report the last 10 days as missed). Live picture at once and the screen kept on come from "Wand-Display"
- * (stores/deviceStore.ts), a setting of the device, not of the doorbell.
+ * `useDoorbellDevice` (persisted in localStorage, never synced or exported): up to when the rings have been seen here
+ * (`seenAt`; a fresh device starts now, so it does not report the last 10 days as missed). Every open device shows the
+ * ring window; where the gong sounds and how loud the admin sets per doorbell (Settings → Klingel). A device only says
+ * whether it is a wall display (stores/deviceStore.ts): live picture at once, screen kept on, the wall displays' gong.
  *
  * `useDoorbellUi` (memory only): the ring window that is open and the rings known this session (history + live).
  */
@@ -14,31 +14,25 @@ import { persist } from 'zustand/middleware';
 import { mergeRings } from '@hapulse/core';
 
 export interface DoorbellDeviceState {
-  /** Show the ring window (with the chime) on this device. */
-  show: boolean;
   /** Rings up to this time (epoch ms) count as seen on this device. */
   seenAt: number;
-  setShow: (show: boolean) => void;
   markSeen: (at?: number) => void;
 }
 
 export const useDoorbellDevice = create<DoorbellDeviceState>()(
   persist(
     (set, get) => ({
-      show: true,
       seenAt: Date.now(),
-      setShow: (show) => set({ show }),
       markSeen: (at) => set({ seenAt: Math.max(get().seenAt, at ?? Date.now()) }),
     }),
     {
       name: 'hapulse:doorbell-device',
-      partialize: (s) => ({ show: s.show, seenAt: s.seenAt }),
+      // an older "show" (Bei Klingeln anzeigen, until 19.12.2026) is dropped: every open device shows the ring now
+      partialize: (s) => ({ seenAt: s.seenAt }),
       merge: (persisted, current) => {
-        const p = (persisted ?? {}) as Partial<DoorbellDeviceState> & { popup?: unknown };
-        const show = typeof p.show === 'boolean' ? p.show : typeof p.popup === 'boolean' ? p.popup : current.show;
+        const p = (persisted ?? {}) as Partial<DoorbellDeviceState>;
         return {
           ...current,
-          show,
           seenAt: typeof p.seenAt === 'number' && Number.isFinite(p.seenAt) ? p.seenAt : current.seenAt,
         };
       },

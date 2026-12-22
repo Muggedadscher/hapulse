@@ -109,7 +109,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Wasser, Gas. Regeln in `Home/EnergyPage.swift` (Einstellungen beider Netz-Formate, Summen, Kosten, Zeitfenster mit
     `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
     Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
-    baut `EnergyPageWords` in der App. „Jetzt“ und die Steuerung der Batterie fehlen noch.
+    baut `EnergyPageWords` in der App. „Jetzt“ fehlt noch, die Steuerung der Batterie ist erst lesend (unten).
   - Seite Sicherheit (`Sources/Security`, Vorlage `pages/Security.tsx`, Abgleich `docs/sicherheit-abgleich.md`):
     Regeln in `Home/SecurityPage.swift` (welche Geräte, welche Karten in welcher Reihenfolge, die Tafel), die Tafel
     gegen `Fixtures/securityTafel.json` (das gerenderte `SecurityTafel` des Webs). Schlösser und Garagentore handeln
@@ -128,7 +128,20 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
     („Jetzt“), behalten beim Verschieben ihren Platz. L schreibt wie im Web „höher“ (`tallSections`), die App zeigt L wie
     M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt.
-  - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite): nur lesend. Regeln in
+  - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
+    findet Ladegrenze, Reserve, Modus und Leistungs-Sollwert über die Registry, rechnet aus dem Entwurf die Aufrufe
+    (`saveCalls`, die Grenzen in sicherer Reihenfolge, der Modus zuletzt, mit Sollwert auch Plan aus/an) und, was ✓ im
+    Fenster tut (`window`, Kopie der Ableitung aus `EnergyBatteryWindow.tsx`). Geprüft gegen
+    `Fixtures/battery-control.json` (160 zufällige Häuser mit je 4 Entwürfen, 8 feste, Pläne, Leistungsstufen). `HomeSession.runBattery`
+    (`HomeAssistant/BatterySave.swift`, Port von `ha/battery.ts`) sendet nacheinander, nimmt bei einem Fehler das
+    Ausschalten des Plans zurück und sagt, wie viel hält; `recheckBattery` schaut 2 s später noch einmal. Ein Aufruf wartet
+    wie im Web, solange die Verbindung lebt (der Ping merkt eine tote, 10 Minuten sind nur die letzte Grenze); geht die App
+    während eines Speicherns in den Hintergrund, hält `AppController.pause` die Verbindung bis 25 statt 10 s.
+    `DemoHA.refuse` lässt Aufrufe scheitern (Tests). Die Prüffälle enthalten feste Häuser für die Wege der App (Plan aus,
+    an, fremd, zu stark, keiner; ✓ ohne Steuerungs-Entwurf).
+    Im Fenster: Modus mit Rückfrage, „Laden bis“ und Reserve als Schieber, ✓ im Kopf; die Steuerung (Dauerhaft/Zeitplan)
+    wird mit „Manuell“ nur gezeigt, Ändern kommt als Nächstes.
+  - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite). Regeln in
     `EnergyBattery.detail` (Leistung, Kapazität, „voll um“/„reicht bis“ auf die Viertelstunde, Grenzen, Modus) und
     `Home/BatteryHistory.swift` (Phasen, Reihe aller Batterien je Minute, Demo-Tage, Texte in `BatteryText`), geprüft
     gegen `Fixtures/battery.json` (drei Zeitzonen, drei Sprachen). `BatteryHistoryStore` lädt 8 Tage (ein Tag mehr als

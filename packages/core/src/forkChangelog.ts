@@ -38,6 +38,63 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 96,
+    date: '2026-12-22',
+    title: { de: 'Klingel auf Lautsprechern', en: 'Doorbell on speakers' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Unter Einstellungen → Klingel wählen Admins Lautsprecher (Sonos und andere, die Durchsagen können) und eine Lautstärke. HAPulse richtet dafür eine Automation in Home Assistant ein: beim Klingeln spielt der Gong als Durchsage, auch wenn kein HAPulse offen ist, und laufende Musik geht danach weiter',
+            en: 'Under Settings → Doorbell admins pick speakers (Sonos and others that can announce) and a volume. HAPulse sets up an automation in Home Assistant for it: when someone rings, the chime plays as an announcement even when no HAPulse is open, and music carries on afterwards',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 95,
+    date: '2026-12-22',
+    title: { de: 'Kamera-Ereignisse öffnen ohne Hänger', en: 'Camera events open without a hang' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Kamera-Ereignis oder eine Kamera bleibt beim Öffnen nicht mehr gelegentlich 12 Sekunden beim Laden stehen',
+            en: 'Opening a camera event or a camera no longer sometimes stays on loading for 12 seconds',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 94,
+    date: '2026-12-22',
+    title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Admins stellen unter Einstellungen → Klingel ein, wo es klingelt: den Gong der Klingel (Reolink Chime) an oder aus, seine Lautstärke und „Anhören“, den Gong auf Wand-Displays mit Lautstärke und den Gong auf Handys und Computern',
+            en: 'Under Settings → Doorbell admins set where it rings: the doorbell’s own chime (Reolink Chime) on or off, its volume and “Play”, the chime on wall displays with a volume, and the chime on phones and computers',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Das Klingelfenster erscheint auf jedem Gerät, auf dem HAPulse offen ist; „Bei Klingeln anzeigen“ am Gerät entfällt, nur „Wand-Display“ bleibt',
+            en: 'The doorbell window appears on every device with HAPulse open; “Show when someone rings” per device is gone, only “Wall display” stays',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 93,
     date: '2026-12-22',
     title: { de: 'Assistent: Freigabe nach Serverfehler', en: 'Assistant: approval after a server error' },
