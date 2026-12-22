@@ -7,11 +7,12 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { BellRing, ChevronRight, DoorOpen, Fingerprint, House, ShieldAlert } from 'lucide-react';
-import { splitDoorSource } from '@hapulse/core';
+import { doorPersonName, splitDoorSource } from '@hapulse/core';
 import type { DoorActivityRow } from '@hapulse/core';
 import { useLocale, useT } from '../i18n/useT';
 import type { TFunction } from '../i18n/useT';
 import { cameraPath } from '../nvr/paths';
+import { usePersonNames } from './useDoor';
 
 /** A ring's recording starts a moment before the press. */
 const LEAD_MS = 5_000;
@@ -36,7 +37,13 @@ function duration(seconds: number, locale: string): string {
   return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(n);
 }
 
-function shown(row: DoorActivityRow, t: TFunction, locale: string): Shown {
+function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record<string, string>): Shown {
+  // residents are stored as `person.<id>`: show their current name
+  const row: DoorActivityRow = {
+    ...raw,
+    person: raw.person === undefined ? undefined : doorPersonName(raw.person, names),
+    openedBy: raw.openedBy ? doorPersonName(raw.openedBy, names) : raw.openedBy,
+  };
   const ic = (tone: 'accent' | 'warn' | 'grey', icon: React.ReactNode) => (
     <span className={`door-act__ic door-act__ic--${tone}`} aria-hidden="true">{icon}</span>
   );
@@ -99,6 +106,7 @@ export function DoorActivityList({ rows, cameraId, limit }: { rows: DoorActivity
   const t = useT();
   const locale = useLocale();
   const navigate = useNavigate();
+  const names = usePersonNames();
   const days = useMemo(() => {
     const list = limit ? rows.slice(0, limit) : rows;
     const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -128,7 +136,7 @@ export function DoorActivityList({ rows, cameraId, limit }: { rows: DoorActivity
           <h3 className="door-act__date">{d.key}</h3>
           <ul className="door-act__list">
             {d.rows.map((r) => {
-              const s = shown(r, t, locale);
+              const s = shown(r, t, locale, names);
               const time = timeFmt.format(r.at);
               const body = (
                 <>

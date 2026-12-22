@@ -181,6 +181,14 @@ export function doorLockout(lockout: HassEntity | undefined, until: HassEntity |
   return { locked, until: locked && Number.isFinite(at) ? at : null };
 }
 
+/**
+ * A person as the controller stores it: a resident as the Home Assistant person's id (`person.alex`, stays right when
+ * the person is renamed), a guest or an opener from HAPulse as a plain name. Shown with the person's current name.
+ */
+export function doorPersonName(value: string, names: Readonly<Record<string, string | undefined>>): string {
+  return /^person\.[a-z0-9_]+$/.test(value) ? (names[value] || value) : value;
+}
+
 /** "Zuletzt geöffnet": the name, empty after a restart. */
 export function doorLastOpened(e: HassEntity | undefined): string | null {
   const s = e?.state?.trim() ?? '';
@@ -420,6 +428,8 @@ function messageTemplate(): string {
   });
   return (
     "{% set d = trigger.event.data %}{% set a = d.art | default('') %}{% set p = d.person | default('') %}" +
+    // a resident is stored as `person.<id>`: the logbook gets the person's current name
+    "{% if p is string and p.startswith('person.') %}{% set p = state_attr(p, 'friendly_name') or p %}{% endif %}" +
     "{% set f = d.finger | default('') %}{% set n = d.fach | default('') %}{% set s = d.sekunden | default('') %}" +
     `${branches.join('')}{% else %}{{ a }}{% endif %}`
   );

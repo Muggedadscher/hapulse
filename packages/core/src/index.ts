@@ -208,6 +208,7 @@ export {
   doorBuzzLeft,
   doorLockout,
   doorLastOpened,
+  doorPersonName,
   DOOR_EVENT_KINDS,
   DOOR_LOG_TEXT,
   parseDoorLogMessage,

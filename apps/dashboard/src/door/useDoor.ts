@@ -73,3 +73,16 @@ export function useDoorSource(): string {
   );
   return doorOpenSource(person || user?.name || '');
 }
+
+/** The current names of Home Assistant's persons (`person.alex` → "Alex"): the controller stores residents by id. */
+export function usePersonNames(): Record<string, string> {
+  return useEntityStore(
+    useShallow((s) => {
+      const out: Record<string, string> = {};
+      for (const e of Object.values(s.entities)) {
+        if (e.entity_id.startsWith('person.')) out[e.entity_id] = String(e.attributes['friendly_name'] ?? '');
+      }
+      return out;
+    }),
+  );
+}

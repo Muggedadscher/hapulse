@@ -13,7 +13,7 @@ import {
   Bell, Check, ChevronRight, Cpu, DoorClosed, Fingerprint, History, Lightbulb, Lock, LockOpen, Moon, Music, Package, RotateCcw,
   Sun, SunDim,
 } from 'lucide-react';
-import { doorBuzzLeft, doorLastOpened, doorLockout, doorLockState, doorRights } from '@hapulse/core';
+import { doorBuzzLeft, doorLastOpened, doorLockout, doorLockState, doorPersonName, doorRights } from '@hapulse/core';
 import type { DoorActivityFilter, DoorController } from '@hapulse/core';
 import { doorActivityMatches } from '@hapulse/core';
 import { Card } from '../components/ui/Card';
@@ -31,7 +31,7 @@ import { useLocale, useT } from '../i18n/useT';
 import { useDoorbells } from '../doorbell/useDoorbells';
 import { DoorbellLive } from '../doorbell/DoorbellLive';
 import { nvrUsable, useNvrConfig } from '../nvr/config';
-import { useDoorController, useDoorSource, useDoorStem } from '../door/useDoor';
+import { useDoorController, useDoorSource, useDoorStem, usePersonNames } from '../door/useDoor';
 import { useDoorActivity } from '../door/useDoorActivity';
 import { DoorActivityList } from '../door/DoorActivityList';
 import {
@@ -117,7 +117,9 @@ function DoorHead({ c, stem, cameraId }: { c: DoorController; stem: string | nul
   const now = useNow(1_000, state === 'buzzing');
   const buzzLeft = doorBuzzLeft(lock, now);
   const lockoutState = doorLockout(lockout, lockoutUntil);
-  const who = doorLastOpened(lastOpened);
+  const names = usePersonNames();
+  const opener = doorLastOpened(lastOpened);
+  const who = opener === null ? null : doorPersonName(opener, names);
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
   // "Geöffnet ✓" until the buzzer stopped (or 15 s without the lock ever reporting it)
