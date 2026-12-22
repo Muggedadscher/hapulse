@@ -1,5 +1,7 @@
 # Übersicht: Abgleich Web (Glas) und App
 
+> **Maßgeblich ist jetzt [`docs/GLEICHSTAND.md`](../../../docs/GLEICHSTAND.md)** (22.12.2026): eine Zeile je Funktion, Web und App. Diese Datei bleibt als Verlauf stehen.
+
 Stand: Nachhol-Schritt 6, Web-Stand `main` 94b8f9b. Quelle im Web: `apps/dashboard/src/pages/Home.tsx`,
 `components/glas/home/*`, `components/home/*`, Regeln in `packages/core/src` (`hints.ts`, `waste.ts`).
 Grundsatz: Funktionen wie im Web, Form nach iOS.
