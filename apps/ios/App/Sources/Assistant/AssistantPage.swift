@@ -143,7 +143,7 @@ struct AssistantPage: View {
                 .padding(.horizontal, sizeClass == .compact ? 16 : 20)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
-                .frame(maxWidth: 760)
+                .frame(maxWidth: 700)
                 .frame(maxWidth: .infinity)
             }
             // the intro from the top, a conversation from its newest message
@@ -224,7 +224,7 @@ struct AssistantPage: View {
         }
         .padding(.horizontal, sizeClass == .compact ? 12 : 20)
         .padding(.bottom, 8)
-        .frame(maxWidth: 760)
+        .frame(maxWidth: 700)
         .frame(maxWidth: .infinity)
     }
 }

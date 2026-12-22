@@ -14,7 +14,7 @@ struct SettingsPage: View {
 
     var body: some View {
         let l = model.localizer
-        PageScroll {
+        PageScroll(readableWidth: 700) {
             // Apple-like: no chips here, and what iOS already settles (light/dark, transparency, language) is not
             // asked again. The app follows the system; the language is chosen in the iOS settings of the app.
             VStack(alignment: .leading, spacing: 8) {
