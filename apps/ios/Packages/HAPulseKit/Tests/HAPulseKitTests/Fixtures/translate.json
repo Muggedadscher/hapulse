@@ -36,53 +36,53 @@
   },
   {
     "locale": "en",
-    "key": "heatingSetup.action",
-    "out": "Set up"
+    "key": "heatingSetup.cools",
+    "out": "Can also cool"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Active"
+    "key": "home.chipmodals.media.title",
+    "out": "Media"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.security",
-    "out": "Hide Security"
+    "key": "home.section.hideMobile.devices",
+    "out": "Hide Devices on mobile"
   },
   {
     "locale": "en",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "music.players.title",
+    "out": "Players"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.failed",
-    "out": "The clip could not be created"
+    "key": "nvr.clip.noSpace",
+    "out": "Not enough space for the clip on the server"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.loginBusy",
-    "out": "Too many attempts — wait a moment (429)"
+    "key": "nvr.setup.modalTitle",
+    "out": "NVR connection"
   },
   {
     "locale": "en",
-    "key": "pool.manual.title",
-    "out": "Manual run"
+    "key": "pool.pump.running",
+    "out": "Running"
   },
   {
     "locale": "en",
-    "key": "scenes.hero.totalLabel",
-    "out": "Total scenes"
+    "key": "scenes.section.hideMobile.hero",
+    "out": "Hide Overview on mobile"
   },
   {
     "locale": "en",
-    "key": "security.sensor.closed",
-    "out": "Closed"
+    "key": "settings.about.tagline",
+    "out": "Made for Home Assistant — open source, self-hosted."
   },
   {
     "locale": "en",
-    "key": "system.hero.status.unknown",
-    "out": "System status unknown"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Drag the handle to sort. The eye hides a room."
   },
   {
     "locale": "en",
@@ -1336,53 +1336,53 @@
   },
   {
     "locale": "de",
-    "key": "heatingSetup.action",
-    "out": "Einrichten"
+    "key": "heatingSetup.cools",
+    "out": "Kann auch kühlen"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Aktiv"
+    "key": "home.chipmodals.media.title",
+    "out": "Medien"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.security",
-    "out": "Sicherheit ausblenden"
+    "key": "home.section.hideMobile.devices",
+    "out": "Geräte auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "music.players.title",
+    "out": "Player"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.failed",
-    "out": "Clip konnte nicht erstellt werden"
+    "key": "nvr.clip.noSpace",
+    "out": "Kein Platz für den Clip auf dem Server"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.loginBusy",
-    "out": "Zu viele Versuche — kurz warten (429)"
+    "key": "nvr.setup.modalTitle",
+    "out": "NVR-Verbindung"
   },
   {
     "locale": "de",
-    "key": "pool.manual.title",
-    "out": "Manueller Betrieb"
+    "key": "pool.pump.running",
+    "out": "Läuft"
   },
   {
     "locale": "de",
-    "key": "scenes.hero.totalLabel",
-    "out": "Szenen insgesamt"
+    "key": "scenes.section.hideMobile.hero",
+    "out": "Übersicht auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "security.sensor.closed",
-    "out": "Geschlossen"
+    "key": "settings.about.tagline",
+    "out": "Gemacht für Home Assistant — Open Source, selbst gehostet."
   },
   {
     "locale": "de",
-    "key": "system.hero.status.unknown",
-    "out": "Systemstatus unbekannt"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Zum Sortieren am Griff ziehen. Das Auge blendet einen Raum aus."
   },
   {
     "locale": "de",
@@ -2636,53 +2636,53 @@
   },
   {
     "locale": "es",
-    "key": "heatingSetup.action",
-    "out": "Configurar"
+    "key": "heatingSetup.cools",
+    "out": "También puede enfriar"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Activo"
+    "key": "home.chipmodals.media.title",
+    "out": "Multimedia"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.security",
-    "out": "Ocultar Seguridad"
+    "key": "home.section.hideMobile.devices",
+    "out": "Ocultar Dispositivos en móvil"
   },
   {
     "locale": "es",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "music.players.title",
+    "out": "Reproductores"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.failed",
-    "out": "No se pudo crear el clip"
+    "key": "nvr.clip.noSpace",
+    "out": "No hay espacio para el clip en el servidor"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.loginBusy",
-    "out": "Demasiados intentos, espera un momento (429)"
+    "key": "nvr.setup.modalTitle",
+    "out": "Conexión del NVR"
   },
   {
     "locale": "es",
-    "key": "pool.manual.title",
-    "out": "Marcha manual"
+    "key": "pool.pump.running",
+    "out": "En marcha"
   },
   {
     "locale": "es",
-    "key": "scenes.hero.totalLabel",
-    "out": "Escenas en total"
+    "key": "scenes.section.hideMobile.hero",
+    "out": "Ocultar Resumen en móvil"
   },
   {
     "locale": "es",
-    "key": "security.sensor.closed",
-    "out": "Cerrada"
+    "key": "settings.about.tagline",
+    "out": "Hecho para Home Assistant — código abierto, autoalojado."
   },
   {
     "locale": "es",
-    "key": "system.hero.status.unknown",
-    "out": "Estado del sistema desconocido"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Arrastra el tirador para ordenar. El ojo oculta una habitación."
   },
   {
     "locale": "es",
@@ -3936,53 +3936,53 @@
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.action",
-    "out": "Configurer"
+    "key": "heatingSetup.cools",
+    "out": "Peut aussi refroidir"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Actifs"
+    "key": "home.chipmodals.media.title",
+    "out": "Média"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.security",
-    "out": "Masquer Sécurité"
+    "key": "home.section.hideMobile.devices",
+    "out": "Masquer Appareils sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "music.players.title",
+    "out": "Lecteurs"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.failed",
-    "out": "Impossible de créer le clip"
+    "key": "nvr.clip.noSpace",
+    "out": "Pas assez d’espace pour le clip sur le serveur"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.loginBusy",
-    "out": "Trop de tentatives — patientez un instant (429)"
+    "key": "nvr.setup.modalTitle",
+    "out": "Connexion NVR"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.title",
-    "out": "Marche manuelle"
+    "key": "pool.pump.running",
+    "out": "En marche"
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.totalLabel",
-    "out": "Scènes au total"
+    "key": "scenes.section.hideMobile.hero",
+    "out": "Masquer Aperçu sur mobile"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.closed",
-    "out": "Fermée"
+    "key": "settings.about.tagline",
+    "out": "Conçu pour Home Assistant — open source, auto-hébergé."
   },
   {
     "locale": "fr",
-    "key": "system.hero.status.unknown",
-    "out": "État du système inconnu"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Faites glisser la poignée pour trier. L’œil masque une pièce."
   },
   {
     "locale": "fr",
@@ -5236,53 +5236,53 @@
   },
   {
     "locale": "it",
-    "key": "heatingSetup.action",
-    "out": "Imposta"
+    "key": "heatingSetup.cools",
+    "out": "Può anche raffreddare"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Attivo"
+    "key": "home.chipmodals.media.title",
+    "out": "Media"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.security",
-    "out": "Nascondi Sicurezza"
+    "key": "home.section.hideMobile.devices",
+    "out": "Nascondi Dispositivi su mobile"
   },
   {
     "locale": "it",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "music.players.title",
+    "out": "Lettori"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.failed",
-    "out": "Impossibile creare il clip"
+    "key": "nvr.clip.noSpace",
+    "out": "Spazio insufficiente per il clip sul server"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.loginBusy",
-    "out": "Troppi tentativi, attendi un momento (429)"
+    "key": "nvr.setup.modalTitle",
+    "out": "Connessione NVR"
   },
   {
     "locale": "it",
-    "key": "pool.manual.title",
-    "out": "Marcia manuale"
+    "key": "pool.pump.running",
+    "out": "In funzione"
   },
   {
     "locale": "it",
-    "key": "scenes.hero.totalLabel",
-    "out": "Scene in totale"
+    "key": "scenes.section.hideMobile.hero",
+    "out": "Nascondi Panoramica su mobile"
   },
   {
     "locale": "it",
-    "key": "security.sensor.closed",
-    "out": "Chiusa"
+    "key": "settings.about.tagline",
+    "out": "Fatto per Home Assistant — open source, self-hosted."
   },
   {
     "locale": "it",
-    "key": "system.hero.status.unknown",
-    "out": "Stato del sistema sconosciuto"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Trascina la maniglia per ordinare. L’occhio nasconde una stanza."
   },
   {
     "locale": "it",
@@ -6536,53 +6536,53 @@
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.action",
-    "out": "Configurar"
+    "key": "heatingSetup.cools",
+    "out": "Também pode arrefecer"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Ativo"
+    "key": "home.chipmodals.media.title",
+    "out": "Multimédia"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.security",
-    "out": "Ocultar Segurança"
+    "key": "home.section.hideMobile.devices",
+    "out": "Ocultar Dispositivos em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.library.type.radio",
-    "out": "Rádio"
+    "key": "music.players.title",
+    "out": "Leitores"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.failed",
-    "out": "Não foi possível criar o clip"
+    "key": "nvr.clip.noSpace",
+    "out": "Sem espaço para o clip no servidor"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.loginBusy",
-    "out": "Demasiadas tentativas — aguarda um momento (429)"
+    "key": "nvr.setup.modalTitle",
+    "out": "Ligação ao NVR"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.title",
-    "out": "Funcionamento manual"
+    "key": "pool.pump.running",
+    "out": "A funcionar"
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.totalLabel",
-    "out": "Cenas no total"
+    "key": "scenes.section.hideMobile.hero",
+    "out": "Ocultar Visão geral em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.closed",
-    "out": "Fechada"
+    "key": "settings.about.tagline",
+    "out": "Feito para o Home Assistant — código aberto, auto-alojado."
   },
   {
     "locale": "pt",
-    "key": "system.hero.status.unknown",
-    "out": "Estado do sistema desconhecido"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Arraste a pega para ordenar. O olho oculta uma divisão."
   },
   {
     "locale": "pt",
@@ -7836,53 +7836,53 @@
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.action",
-    "out": "Skapa"
+    "key": "heatingSetup.cools",
+    "out": "Kan även kyla"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Aktiv"
+    "key": "home.chipmodals.media.title",
+    "out": "Media"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.security",
-    "out": "Dölj Säkerhet"
+    "key": "home.section.hideMobile.devices",
+    "out": "Dölj Enheter på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "music.players.title",
+    "out": "Spelare"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.failed",
-    "out": "Klippet kunde inte skapas"
+    "key": "nvr.clip.noSpace",
+    "out": "Inte tillräckligt med utrymme för klippet på servern"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.loginBusy",
-    "out": "För många försök – vänta en stund (429)"
+    "key": "nvr.setup.modalTitle",
+    "out": "NVR-anslutning"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.title",
-    "out": "Manuell körning"
+    "key": "pool.pump.running",
+    "out": "Igång"
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.totalLabel",
-    "out": "Scener totalt"
+    "key": "scenes.section.hideMobile.hero",
+    "out": "Dölj Översikt på mobil"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.closed",
-    "out": "Stängd"
+    "key": "settings.about.tagline",
+    "out": "Gjord för Home Assistant — öppen källkod, självhostad."
   },
   {
     "locale": "sv",
-    "key": "system.hero.status.unknown",
-    "out": "Systemstatus okänd"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Dra i handtaget för att sortera. Ögat döljer ett rum."
   },
   {
     "locale": "sv",
