@@ -308,11 +308,16 @@ final class ScreenshotTests: XCTestCase {
                       || favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch.exists, "favourite tile missing")
         settle()
         try save(app, "favorites-de-light")
-        favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch.press(forDuration: 1.2)
-        let remove = app.buttons["Aus Favoriten"].firstMatch
-        XCTAssertTrue(remove.waitForExistence(timeout: 10), "context menu does not offer to remove")
-        remove.tap()
-        XCTAssertTrue(waitFor { !any["hp.favorites"].exists }, "empty favourites section stayed")
+        // as with adding, the tap on "Aus Favoriten" can get lost (iPad, 22.12.2026: the menu closed, the favourite
+        // stayed): then once more from the long press
+        for attempt in 0..<2 where any["hp.favorites"].exists {
+            favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch.press(forDuration: 1.2)
+            let remove = app.buttons["Aus Favoriten"].firstMatch
+            XCTAssertTrue(remove.waitForExistence(timeout: 10), "context menu does not offer to remove")
+            remove.tap()
+            if waitFor(timeout: attempt == 0 ? 4 : 10, { !any["hp.favorites"].exists }) { break }
+        }
+        XCTAssertFalse(any["hp.favorites"].exists, "empty favourites section stayed")
         app.terminate()
     }
 
