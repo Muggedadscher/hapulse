@@ -1532,6 +1532,8 @@
   "glas.blinds.closeAll": "Cerrar todo",
   "glas.nvr.menu.rooms": "Estancias",
   "glas.nvr.menu.setup": "Configuración",
+  "glas.nvr.prevEvent": "Evento anterior",
+  "glas.nvr.nextEvent": "Evento siguiente",
   "glas.nvr.unreachableApp": "Sin respuesta del NVR. Comprueba la dirección y el certificado.",
   "glas.light.onSince": "Encendida desde {time}",
   "glas.light.offSince": "Apagada desde {time}",

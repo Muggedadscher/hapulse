@@ -78,6 +78,7 @@ struct NvrEventList: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(days, id: \.day) { group in
                     Text(verbatim: NvrTime.day(group.day, l)).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label2))
+                        .id(group.day)
                         .padding(.top, 12).padding(.bottom, 4)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(group.events) { ev in

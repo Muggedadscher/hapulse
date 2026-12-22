@@ -721,6 +721,8 @@
   "glas.notifications.unread.other": "{count} ungelesen",
   "glas.nvr.menu.rooms": "Räume",
   "glas.nvr.menu.setup": "Einrichtung",
+  "glas.nvr.nextEvent": "Nächstes Ereignis",
+  "glas.nvr.prevEvent": "Vorheriges Ereignis",
   "glas.nvr.unreachableApp": "Keine Antwort vom NVR. Adresse und Zertifikat prüfen.",
   "glas.pool.restartAction": "Neu starten",
   "glas.reduceTransparency.hint": "Deckende Flächen statt Glas, auf allen Geräten (z. B. für ältere Tablets)",

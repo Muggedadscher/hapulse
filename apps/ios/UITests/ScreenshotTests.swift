@@ -1317,6 +1317,30 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "no live picture")
         XCTAssertFalse(app.buttons["hp.nvr.cam.pause"].isEnabled, "live can be paused")
         try save(app, "nvr-camera-live")
+        // the timeline runs into the past under the finger, and the recording with it
+        let line = any["hp.nvr.timeline"].firstMatch, golive = app.buttons["hp.nvr.cam.golive"]
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "no timeline")
+        XCTAssertTrue(any["hp.nvr.timeline.event"].firstMatch.waitForExistence(timeout: 15), "no event on the timeline")
+        line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.8)).press(forDuration: 0.05, thenDragTo: line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)))
+        XCTAssertTrue(waitFor(timeout: 25) { golive.exists && status.staticTexts["Wiedergabe"].exists }, "scrolling back does not play the recording")
+        try save(app, "nvr-camera-timeline")
+        let filter = app.buttons["hp.nvr.filter.person"]
+        XCTAssertTrue(filter.isSelected, "the filter hides people from the start")
+        filter.tap()
+        XCTAssertTrue(waitFor { !filter.isSelected }, "the filter does nothing")
+        filter.tap()
+        app.buttons["hp.nvr.cam.date"].tap()
+        let go = app.buttons["hp.nvr.date.go"]
+        XCTAssertTrue(go.waitForExistence(timeout: 5), "no calendar")
+        settle()
+        try save(app, "nvr-camera-date")
+        go.tap()
+        XCTAssertTrue(waitFor(timeout: 25) { !go.exists && status.staticTexts["Wiedergabe"].exists }, "the date does not play")
+        golive.tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live after the date")
+        // upright iPads show the events beside the timeline, all others behind a tab
+        let tab = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ereignisse ('")).firstMatch
+        if tab.exists { tab.tap() }
         let event = any.matching(identifier: "hp.nvr.cam.event").element(boundBy: 1)
         XCTAssertTrue(event.waitForExistence(timeout: 10), "no events")
         event.tap()
@@ -1324,8 +1348,15 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "nvr-camera-recording")
         app.buttons["hp.nvr.cam.pause"].tap()
         XCTAssertTrue(waitFor { status.staticTexts["Pausiert"].exists }, "not paused")
-        app.buttons["hp.nvr.cam.golive"].tap()
+        golive.tap()
         XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            settle()
+            try save(app, "nvr-camera-landscape")
+            XCUIDevice.shared.orientation = .portrait
+            settle()
+        }
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 10), "no way back")
         settle()

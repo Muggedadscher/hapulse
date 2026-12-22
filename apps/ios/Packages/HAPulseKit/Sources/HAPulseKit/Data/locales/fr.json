@@ -721,6 +721,8 @@
   "glas.notifications.unread.other": "{count} non lues",
   "glas.nvr.menu.rooms": "Pièces",
   "glas.nvr.menu.setup": "Configuration",
+  "glas.nvr.nextEvent": "Événement suivant",
+  "glas.nvr.prevEvent": "Événement précédent",
   "glas.nvr.unreachableApp": "Aucune réponse du NVR. Vérifie l’adresse et le certificat.",
   "glas.pool.restartAction": "Redémarrer",
   "glas.reduceTransparency.hint": "Surfaces opaques au lieu du verre, sur tous les appareils (p. ex. pour les tablettes anciennes)",

@@ -7,6 +7,9 @@ import Observation
 @MainActor @Observable public final class SentinelDayBook {
     public private(set) var days: [Double: SentinelDay] = [:]
     public private(set) var merged = SentinelMergedDays([:])
+    /// The recordings without the seams between their segments, for the timeline's band; made once per change, there are
+    /// over a thousand segments a day.
+    public private(set) var runs: [SentinelRange] = []
     /// The last load failed and none has worked since.
     public private(set) var failed = false
     /// `stats.earliest`; nil = unknown, no limit
@@ -57,6 +60,7 @@ import Observation
             if days[day] != loaded {
                 days[day] = loaded
                 merged = SentinelMergedDays(days)
+                runs = SentinelClips.runs(merged.clips)
             }
             return true
         }

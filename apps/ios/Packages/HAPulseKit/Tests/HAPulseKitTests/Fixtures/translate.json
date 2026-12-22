@@ -31,58 +31,58 @@
   },
   {
     "locale": "en",
-    "key": "glas.swipe.hint",
-    "out": "Tip: swipe a row to the left to dismiss it."
+    "key": "glas.style.label",
+    "out": "Style"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.finish",
-    "out": "Finishing"
+    "key": "heatingSetup.skippedTitle",
+    "out": "No heating plan"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Dew point"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Hourly Forecast"
   },
   {
     "locale": "en",
-    "key": "home.section.show.energy",
-    "out": "Show Energy"
+    "key": "home.section.show.climate",
+    "out": "Show Climate"
   },
   {
     "locale": "en",
-    "key": "music.queue.transferTitle",
-    "out": "Move queue to"
+    "key": "music.queue.title",
+    "out": "Queue"
   },
   {
     "locale": "en",
-    "key": "nvr.date.title",
-    "out": "Date and time"
+    "key": "nvr.date.prevMonth",
+    "out": "Previous month"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.free",
-    "out": "Free"
+    "key": "nvr.setup.userLabel",
+    "out": "Username"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.nextAction",
-    "out": "Next"
+    "key": "pool.schedule.editor.title",
+    "out": "Edit schedule"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarm code"
+    "key": "security.alarmCard.armAway",
+    "out": "Arm Away"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.none",
-    "out": "No icon"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Icon"
   },
   {
     "locale": "en",
-    "key": "system.section.show.batteries",
-    "out": "Show Batteries"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Hide System Monitor on mobile"
   },
   {
     "locale": "en",
@@ -1330,58 +1330,58 @@
   },
   {
     "locale": "de",
-    "key": "glas.swipe.hint",
-    "out": "Tipp: Zeile nach links wischen zum Verwerfen."
+    "key": "glas.style.label",
+    "out": "Stil"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.finish",
-    "out": "Abschluss"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Kein Heizplan"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Taupunkt"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Stündliche Vorhersage"
   },
   {
     "locale": "de",
-    "key": "home.section.show.energy",
-    "out": "Energie einblenden"
+    "key": "home.section.show.climate",
+    "out": "Klima einblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.transferTitle",
-    "out": "Warteschlange verschieben zu"
+    "key": "music.queue.title",
+    "out": "Warteschlange"
   },
   {
     "locale": "de",
-    "key": "nvr.date.title",
-    "out": "Datum und Uhrzeit"
+    "key": "nvr.date.prevMonth",
+    "out": "Vormonat"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.free",
-    "out": "Frei"
+    "key": "nvr.setup.userLabel",
+    "out": "Benutzername"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.nextAction",
-    "out": "Nächste Aktion"
+    "key": "pool.schedule.editor.title",
+    "out": "Zeitplan bearbeiten"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarmcode"
+    "key": "security.alarmCard.armAway",
+    "out": "Abwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Kein Symbol"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Symbol"
   },
   {
     "locale": "de",
-    "key": "system.section.show.batteries",
-    "out": "Batterien einblenden"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Systemmonitor auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
@@ -2629,58 +2629,58 @@
   },
   {
     "locale": "es",
-    "key": "glas.swipe.hint",
-    "out": "Consejo: desliza una fila hacia la izquierda para descartarla."
+    "key": "glas.style.label",
+    "out": "Estilo"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.finish",
-    "out": "Finalizar"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Sin plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Punto de rocío"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Previsión por horas"
   },
   {
     "locale": "es",
-    "key": "home.section.show.energy",
-    "out": "Mostrar Energía"
+    "key": "home.section.show.climate",
+    "out": "Mostrar Clima"
   },
   {
     "locale": "es",
-    "key": "music.queue.transferTitle",
-    "out": "Mover la cola a"
+    "key": "music.queue.title",
+    "out": "Cola"
   },
   {
     "locale": "es",
-    "key": "nvr.date.title",
-    "out": "Fecha y hora"
+    "key": "nvr.date.prevMonth",
+    "out": "Mes anterior"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.free",
-    "out": "Libre"
+    "key": "nvr.setup.userLabel",
+    "out": "Usuario"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.nextAction",
-    "out": "Siguiente"
+    "key": "pool.schedule.editor.title",
+    "out": "Editar programación"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código de alarma"
+    "key": "security.alarmCard.armAway",
+    "out": "Armar fuera"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sin icono"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Icono"
   },
   {
     "locale": "es",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterías"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Ocultar Monitor del sistema en móvil"
   },
   {
     "locale": "es",
@@ -3928,58 +3928,58 @@
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.hint",
-    "out": "Astuce : balayez une ligne vers la gauche pour l’effacer."
+    "key": "glas.style.label",
+    "out": "Style"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.finish",
-    "out": "Finalisation"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Pas de planning de chauffage"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Point de rosée"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Prévisions horaires"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.energy",
-    "out": "Afficher Énergie"
+    "key": "home.section.show.climate",
+    "out": "Afficher Climatisation"
   },
   {
     "locale": "fr",
-    "key": "music.queue.transferTitle",
-    "out": "Déplacer la file vers"
+    "key": "music.queue.title",
+    "out": "File d'attente"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.title",
-    "out": "Date et heure"
+    "key": "nvr.date.prevMonth",
+    "out": "Mois précédent"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.free",
-    "out": "Libre"
+    "key": "nvr.setup.userLabel",
+    "out": "Nom d’utilisateur"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.nextAction",
-    "out": "Prochaine"
+    "key": "pool.schedule.editor.title",
+    "out": "Modifier la programmation"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codeAria",
-    "out": "Code de l’alarme"
+    "key": "security.alarmCard.armAway",
+    "out": "Armer absent"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Aucune icône"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Icône"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.batteries",
-    "out": "Afficher Batteries"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Masquer Moniteur système sur mobile"
   },
   {
     "locale": "fr",
@@ -5227,58 +5227,58 @@
   },
   {
     "locale": "it",
-    "key": "glas.swipe.hint",
-    "out": "Suggerimento: scorri una riga verso sinistra per ignorarla."
+    "key": "glas.style.label",
+    "out": "Stile"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.finish",
-    "out": "Conclusione"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Nessun programma riscaldamento"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Punto di rugiada"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Previsioni orarie"
   },
   {
     "locale": "it",
-    "key": "home.section.show.energy",
-    "out": "Mostra Energia"
+    "key": "home.section.show.climate",
+    "out": "Mostra Clima"
   },
   {
     "locale": "it",
-    "key": "music.queue.transferTitle",
-    "out": "Sposta la coda su"
+    "key": "music.queue.title",
+    "out": "Coda"
   },
   {
     "locale": "it",
-    "key": "nvr.date.title",
-    "out": "Data e ora"
+    "key": "nvr.date.prevMonth",
+    "out": "Mese precedente"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.free",
-    "out": "Libero"
+    "key": "nvr.setup.userLabel",
+    "out": "Nome utente"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.nextAction",
-    "out": "Prossima"
+    "key": "pool.schedule.editor.title",
+    "out": "Modifica pianificazione"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codeAria",
-    "out": "Codice allarme"
+    "key": "security.alarmCard.armAway",
+    "out": "Attiva fuori casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Nessuna icona"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Icona"
   },
   {
     "locale": "it",
-    "key": "system.section.show.batteries",
-    "out": "Mostra Batterie"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Nascondi Monitor di sistema su mobile"
   },
   {
     "locale": "it",
@@ -6526,58 +6526,58 @@
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.hint",
-    "out": "Dica: deslize uma linha para a esquerda para a dispensar."
+    "key": "glas.style.label",
+    "out": "Estilo"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.finish",
-    "out": "Concluir"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Sem plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Ponto de orvalho"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Previsão horária"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.energy",
-    "out": "Mostrar Energia"
+    "key": "home.section.show.climate",
+    "out": "Mostrar Clima"
   },
   {
     "locale": "pt",
-    "key": "music.queue.transferTitle",
-    "out": "Mover a fila para"
+    "key": "music.queue.title",
+    "out": "Fila"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.title",
-    "out": "Data e hora"
+    "key": "nvr.date.prevMonth",
+    "out": "Mês anterior"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.free",
-    "out": "Livre"
+    "key": "nvr.setup.userLabel",
+    "out": "Nome de utilizador"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.nextAction",
-    "out": "Seguinte"
+    "key": "pool.schedule.editor.title",
+    "out": "Editar agendamento"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código do alarme"
+    "key": "security.alarmCard.armAway",
+    "out": "Armar ausente"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sem ícone"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Ícone"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterias"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Ocultar Monitor do sistema em dispositivos móveis"
   },
   {
     "locale": "pt",
@@ -7825,58 +7825,58 @@
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.hint",
-    "out": "Tips: svep en rad åt vänster för att avfärda den."
+    "key": "glas.style.label",
+    "out": "Stil"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.finish",
-    "out": "Avslutar"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Inget värmeschema"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Daggpunkt"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Timprognos"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.energy",
-    "out": "Visa Energi"
+    "key": "home.section.show.climate",
+    "out": "Visa Klimat"
   },
   {
     "locale": "sv",
-    "key": "music.queue.transferTitle",
-    "out": "Flytta kön till"
+    "key": "music.queue.title",
+    "out": "Kö"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.title",
-    "out": "Datum och tid"
+    "key": "nvr.date.prevMonth",
+    "out": "Föregående månad"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.free",
-    "out": "Ledigt"
+    "key": "nvr.setup.userLabel",
+    "out": "Användarnamn"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.nextAction",
-    "out": "Nästa"
+    "key": "pool.schedule.editor.title",
+    "out": "Redigera schema"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codeAria",
-    "out": "Larmkod"
+    "key": "security.alarmCard.armAway",
+    "out": "Larma Borta"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Ingen ikon"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Ikon"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.batteries",
-    "out": "Visa Batterier"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Dölj Systemövervakning på mobil"
   },
   {
     "locale": "sv",

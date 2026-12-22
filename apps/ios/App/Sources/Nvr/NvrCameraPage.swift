@@ -6,8 +6,8 @@ import SwiftUI
 
 /// A camera's page, always dark (web `CameraPage`): the picture up to the edges with the controls as glass on it, below
 /// it what is on and the events of the loaded days. It opens live, or in the recording at a moment. The picture grows
-/// out of the tile it was opened from, starts with that tile's still and is zoomed with two fingers. The timeline, the
-/// date, clips and snapshots come with their stages.
+/// out of the tile it was opened from, starts with that tile's still and is zoomed with two fingers. The timeline with
+/// its filter and date is `NvrPanel`. Clips, snapshots and full screen come with their stage.
 struct NvrCameraPage: View {
     let moment: CameraMoment
     @Environment(HomeSession.self) private var session
@@ -28,7 +28,12 @@ private struct Camera: View {
     @Environment(\.scenePhase) private var phase
     @State private var video: CameraPlayer?
     @State private var book: SentinelDayBook?
+    @State private var timeline: SentinelTimelineModel?
     @State private var camera: SentinelCamera?
+    /// classes switched off in the filter
+    @State private var off: Set<SentinelEventClass> = []
+    /// a place without a recording was asked for: the status says so for a moment
+    @State private var nothing = false
     /// what the picture starts with: the tile's still, or the recording's first frame
     @State private var poster: UIImage?
     @State private var visible = false
@@ -39,8 +44,12 @@ private struct Camera: View {
 
     var body: some View {
         Group {
-            if let video, let book {
-                layout(video, video.player, book)
+            if let video, let book, let timeline {
+                layout(video, video.player, book, timeline)
+                    .background { keys(video.player, book, timeline) }
+                    .task(id: timeline.days) { await load(timeline.days, video.player, book) }
+                    .onChange(of: off) { update(video.player, book) }
+                    .task(id: video.player.nothingThere) { await say(video.player.nothingThere) }
             } else {
                 Color.clear
             }
@@ -79,6 +88,7 @@ private struct Camera: View {
             let v = NvrAccess.player(client, camera: moment.camera)
             video = v
             book = SentinelDayBook(client: client, camera: moment.camera)
+            timeline = SentinelTimelineModel(player: v.player, at: moment.at)
             // live needs no recordings: it starts before they are loaded
             if moment.at == nil { v.player.goLive() }
         } else {
@@ -127,13 +137,74 @@ private struct Camera: View {
         }
     }
 
-    private func update(_ p: SentinelPlayer, _ book: SentinelDayBook) { p.setClips(book.merged.clips, range: book.range) }
+    private func update(_ p: SentinelPlayer, _ book: SentinelDayBook) {
+        p.setClips(book.merged.clips, range: book.range)
+        timeline?.set(events: book.merged.events.filter { !$0.hidden(off: off) }, range: book.range)
+    }
+
+    /// The days on screen and the one before, so there is always more to scroll to.
+    private func load(_ days: SentinelRange, _ p: SentinelPlayer, _ book: SentinelDayBook) async {
+        var day = days.to
+        let last = book.clock.addDays(days.from, -1)
+        while day >= last, !Task.isCancelled {
+            await book.load(day)
+            update(p, book)
+            day = book.clock.addDays(day, -1)
+        }
+    }
+
+    /// The date chip, the calendar: a day (today = live, another one from noon) or a moment.
+    private func go(to day: Double, at: Double?, _ p: SentinelPlayer, _ book: SentinelDayBook) {
+        if at == nil && day >= book.today || (at ?? 0) > Date.now.timeIntervalSince1970 * 1000 {
+            timeline?.goLive()
+            return
+        }
+        // noon by the clock, also on the days of the time change
+        let wanted = at ?? book.clock.wallMarks(from: day, to: book.clock.dayEnd(day) - 1, step: 43_200_000).last ?? day
+        Task {
+            await book.loadAround(wanted)
+            guard visible else { return }
+            update(p, book)
+            p.play(at: book.start(for: wanted) ?? wanted)
+        }
+    }
+
+    private func say(_ count: Int) async {
+        guard count > 0 else { return }
+        nothing = true
+        try? await Task.sleep(for: .seconds(3))
+        if !Task.isCancelled { nothing = false }
+    }
+
+    // MARK: keyboard
+
+    /// Shown by iPadOS while ⌘ is held; as in the web, with the 15 s of the buttons.
+    private func keys(_ p: SentinelPlayer, _ book: SentinelDayBook, _ timeline: SentinelTimelineModel) -> some View {
+        let l = model.localizer
+        func event(later: Bool) {
+            if let ev = book.neighbour(of: p.position ?? Date.now.timeIntervalSince1970 * 1000, later: later, off: off) { p.play(at: ev.playTs) }
+        }
+        return Group {
+            Button(l.t(p.paused ? "nvr.player.play" : "nvr.player.pause")) { p.togglePause() }.keyboardShortcut(.space, modifiers: []).disabled(p.live)
+            Button(l.t("nvr.player.back15")) { p.skip(-15_000) }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button(l.t("nvr.player.fwd15")) { p.skip(15_000) }.keyboardShortcut(.rightArrow, modifiers: []).disabled(p.live)
+            Button { p.skip(-60_000) } label: { Text(verbatim: "−60 s") }.keyboardShortcut(.leftArrow, modifiers: .shift)
+            Button { p.skip(60_000) } label: { Text(verbatim: "+60 s") }.keyboardShortcut(.rightArrow, modifiers: .shift).disabled(p.live)
+            Button(l.t("glas.nvr.prevEvent")) { event(later: false) }.keyboardShortcut("p", modifiers: [])
+            Button(l.t("glas.nvr.nextEvent")) { event(later: true) }.keyboardShortcut("n", modifiers: []).disabled(p.live)
+            Button(l.t("nvr.cameras.live")) { timeline.goLive() }.keyboardShortcut("l", modifiers: []).disabled(p.live)
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
 
     // MARK: layout
 
-    /// Upright the picture at the top and the events below; across, or on the iPad, beside each other.
+    /// Upright the picture at the top and the timeline below, on the iPad with the events beside it; across all of it
+    /// beside the picture.
     @ViewBuilder
-    private func layout(_ video: CameraPlayer, _ p: SentinelPlayer, _ book: SentinelDayBook) -> some View {
+    private func layout(_ video: CameraPlayer, _ p: SentinelPlayer, _ book: SentinelDayBook, _ timeline: SentinelTimelineModel) -> some View {
+        let panel = NvrPanel(client: client, camera: moment.camera, player: p, book: book, timeline: timeline, off: $off, now: now) { go(to: $0, at: $1, p, book) }
         GeometryReader { g in
             let ratio = p.picture.height > 0 ? Double(p.picture.width) / Double(p.picture.height)
                 : poster.map { $0.size.width / max(1, $0.size.height) } ?? 4 / 3
@@ -146,20 +217,30 @@ private struct Camera: View {
                         status(p, book)
                     }
                     .frame(maxWidth: .infinity)
-                    events(p, book).frame(width: 360)
+                    panel.frame(width: 360).background(.glas(.card), in: .rect(cornerRadius: 26, style: .continuous))
+                        .clipShape(.rect(cornerRadius: 26, style: .continuous))
+                        .padding(.bottom, 20)
                 }
                 .padding(.horizontal, 20)
             } else if g.size.width > g.size.height {
                 // iPhone across: only the picture
                 stage(video, p).frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea()
+            } else if g.size.width >= 700 {
+                VStack(spacing: 0) {
+                    let width = min(g.size.width - 40, g.size.height * 0.55 * ratio)
+                    stage(video, p).frame(width: width, height: width / ratio).clipShape(.rect(cornerRadius: 20, style: .continuous))
+                    status(p, book)
+                    panel.both()
+                }
+                .padding(.horizontal, 20).padding(.bottom, 20)
             } else {
                 VStack(spacing: 0) {
-                    // at most a bit more than half: the events stay in reach
+                    // at most a bit more than half: the timeline stays in reach
                     stage(video, p)
                         .frame(height: min(g.size.width / ratio, (g.size.height + top) * 0.55) + (ratio > 1.5 ? top : 0))
                         .frame(maxWidth: .infinity)
                     status(p, book).padding(.horizontal, 16)
-                    events(p, book)
+                    panel
                 }
                 .ignoresSafeArea(edges: .top)
             }
@@ -175,7 +256,7 @@ private struct Camera: View {
         let failed = book.failed && !p.live
         return HStack(spacing: 8) {
             if p.live, p.label == .live { NvrLiveDot(state: .ok) } else { Circle().fill(.glas(.label3)).frame(width: 8, height: 8).accessibilityHidden(true) }
-            Text(verbatim: failed ? l.t("nvr.error.loadFailed") : text(p, l)).lineLimit(1)
+            Text(verbatim: nothing ? l.t("nvr.player.noRecording") : failed ? l.t("nvr.error.loadFailed") : text(p, l)).lineLimit(1)
             Spacer(minLength: 0)
             if p.label == .failed {
                 Button(l.t("nvr.error.retry")) { p.retry() }.foregroundStyle(.accentPart(.accentInk)).accessibilityIdentifier("hp.nvr.cam.retry")
@@ -194,34 +275,6 @@ private struct Camera: View {
         case .failed: l.t("nvr.error.title")
         default: l.t("nvr.player.\(p.label.rawValue)")
         }
-    }
-
-    private func events(_ p: SentinelPlayer, _ book: SentinelDayBook) -> some View {
-        ScrollView {
-            NvrEventList(client: client, camera: moment.camera, events: book.merged.events, now: now) { p.play(at: $0.playTs) }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
-        }
-        .overlay(alignment: .bottomTrailing) {
-            if !p.live, p.label != .none {
-                Button { p.goLive() } label: {
-                    HStack(spacing: 8) {
-                        Circle().fill(.glas(.liveDot)).frame(width: 8, height: 8).accessibilityHidden(true)
-                        Text(model.localizer.t("nvr.cameras.live")).hpText(.subhead, weight: .semibold)
-                    }
-                    .foregroundStyle(.glas(.label))
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .hpGlass(in: Capsule(), interactive: true)
-                }
-                .buttonStyle(.plain)
-                .padding(.trailing, 16).padding(.bottom, 8)
-                .transition(.opacity)
-                .accessibilityIdentifier("hp.nvr.cam.golive")
-            }
-        }
-        .hpAnimation(HPMotion.snappy, value: p.live)
-        .sensoryFeedback(.impact(weight: .medium), trigger: p.live) { old, new in !old && new }
     }
 
     // MARK: bar
@@ -292,11 +345,13 @@ private struct NvrCameraTitle: View {
 // MARK: - Picture
 
 /// The picture with its controls: −15 s, pause, +15 s and speed in a glass capsule, the sound beside it. Two fingers
-/// zoom in, a double tap goes back to the whole picture.
+/// zoom in, a double tap goes back to the whole picture, a finger held on a recording plays it faster.
 struct NvrStage: View {
     let video: CameraPlayer
     let poster: UIImage?
     @Environment(AppModel.self) private var model
+    /// the speed to go back to when the finger lifts
+    @State private var before: Double?
 
     var body: some View {
         let p = video.player, l = model.localizer
@@ -308,6 +363,28 @@ struct NvrStage: View {
                 CameraScreenView(video.screen)
             }
         }
+        // a finger held on a recording: faster as long as it stays
+        .gesture(NvrHold { held in
+            if held, !p.live, !p.paused, p.label == .playing {
+                before = p.rate
+                p.setRate(min(8, p.rate * 4))
+            } else if !held, let rate = before {
+                before = nil
+                p.setRate(rate)
+            }
+        })
+        .overlay {
+            if before != nil {
+                Label { Text(verbatim: "\(Int(p.rate))×") } icon: { Image(systemName: "forward.fill") }
+                    .hpText(.title3, weight: .semibold).monospacedDigit().foregroundStyle(.glas(.onMedia))
+                    .padding(.horizontal, 16).frame(minHeight: 44)
+                    .hpGlass(.clear, in: Capsule())
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .hpAnimation(HPMotion.snappy, value: before != nil)
         .overlay(alignment: .top) {
             LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom).frame(height: 110).allowsHitTesting(false)
         }
@@ -364,8 +441,28 @@ struct NvrStage: View {
     }
 }
 
+/// A finger that rests on the picture (UIKit's recognizer: SwiftUI's long press ends when it is recognised, not when the
+/// finger lifts).
+private struct NvrHold: UIGestureRecognizerRepresentable {
+    let changed: (Bool) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let g = UILongPressGestureRecognizer()
+        g.minimumPressDuration = 0.35
+        return g
+    }
+
+    func handleUIGestureRecognizerAction(_ g: UILongPressGestureRecognizer, context: Context) {
+        switch g.state {
+        case .began: changed(true)
+        case .ended, .cancelled, .failed: changed(false)
+        default: break
+        }
+    }
+}
+
 /// Dimmed while it can do nothing (live: no pause, no speed).
-private struct NvrControlStyle: ButtonStyle {
+struct NvrControlStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {

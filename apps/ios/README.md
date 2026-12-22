@@ -128,7 +128,10 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     `SentinelKit` (`SentinelOverviewStore`, `SentinelTafel`, `SentinelDayBook` = Tage einer Kamera, jeder einmal, heute alle
     15 s), der Player ist `SentinelPlayer` mit `HAPulseVideo`. Bilder nur über `NvrPictures` (`client.picture`, eigene
     Sitzung ohne Platten-Cache, denn das Token steht in der Adresse). Die Kameraseite ist immer dunkel und baut den Strom ab, sobald sie
-    nicht zu sehen ist. `-hp-nvr busy|calm|offline` setzt ein gezeichnetes Sentinel ein (`DemoSentinel`), das Video kommt dann
+    nicht zu sehen ist. Die Zeitleiste (`NvrTimeline`) ist eine leere `UIScrollView` über einer Zeichnung: iOS liefert Wischen,
+    Schwung und Ränder, `SentinelTimelineModel` (SentinelKit, getestet) rechnet daraus die Zeit auf der Linie, steuert den
+    Player und gruppiert die Ereignisse; ein `CADisplayLink` läuft nur schnell, solange sich etwas bewegt. Tabs, Filter,
+    Datum und „Live“ stehen in `NvrPanel`. `-hp-nvr busy|calm|offline` setzt ein gezeichnetes Sentinel ein (`DemoSentinel`), das Video kommt dann
     aus der App selbst (`CameraPlayer.loopback`). Im Debug-Build schaltet „⋯“ zwischen „läuft zum Ziel“ und Springen um.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
