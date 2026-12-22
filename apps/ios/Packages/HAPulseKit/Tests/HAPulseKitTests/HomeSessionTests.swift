@@ -86,6 +86,8 @@ struct HomeSessionTests {
         let s = try fakeSession(ha)
         await s.start()
         try await eventuallyMainAsync("asked") { await self.registryCalls(ha) == 1 }
+        // the first fetch must be over: a refresh during the first load ends with that load, before it asks again
+        try await eventuallyMain("first fetch over") { s.registryFetches == 1 }
         await s.refresh()
         #expect(await registryCalls(ha) == 2)
         #expect(await ha.connections == 1)
