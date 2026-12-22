@@ -76,13 +76,13 @@
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Icon"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Leaf"
   },
   {
     "locale": "en",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Hide System Monitor on mobile"
+    "key": "system.section.show.activity",
+    "out": "Show Activity"
   },
   {
     "locale": "en",
@@ -1375,13 +1375,13 @@
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Symbol"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Blatt"
   },
   {
     "locale": "de",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Systemmonitor auf Mobilgeräten ausblenden"
+    "key": "system.section.show.activity",
+    "out": "Aktivität einblenden"
   },
   {
     "locale": "de",
@@ -2674,13 +2674,13 @@
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Icono"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Hoja"
   },
   {
     "locale": "es",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Ocultar Monitor del sistema en móvil"
+    "key": "system.section.show.activity",
+    "out": "Mostrar Actividad"
   },
   {
     "locale": "es",
@@ -3973,13 +3973,13 @@
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Icône"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Feuille"
   },
   {
     "locale": "fr",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Masquer Moniteur système sur mobile"
+    "key": "system.section.show.activity",
+    "out": "Afficher Activité"
   },
   {
     "locale": "fr",
@@ -5272,13 +5272,13 @@
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Icona"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Foglia"
   },
   {
     "locale": "it",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Nascondi Monitor di sistema su mobile"
+    "key": "system.section.show.activity",
+    "out": "Mostra Attività"
   },
   {
     "locale": "it",
@@ -6571,13 +6571,13 @@
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Ícone"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Folha"
   },
   {
     "locale": "pt",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Ocultar Monitor do sistema em dispositivos móveis"
+    "key": "system.section.show.activity",
+    "out": "Mostrar Atividade"
   },
   {
     "locale": "pt",
@@ -7870,13 +7870,13 @@
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Ikon"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Löv"
   },
   {
     "locale": "sv",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Dölj Systemövervakning på mobil"
+    "key": "system.section.show.activity",
+    "out": "Visa Aktivitet"
   },
   {
     "locale": "sv",

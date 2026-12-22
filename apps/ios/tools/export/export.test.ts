@@ -775,6 +775,89 @@ describe('iOS export', () => {
     });
   });
 
+  it('golden: security page tafel', async () => {
+    // the tafel's rules live in the web's component: rendered in Glas, the head, faces and figures read back from the HTML
+    const en = JSON.parse(readFileSync(join(CORE, 'locales/en.json'), 'utf8')) as Record<string, string>;
+    const states = { 'component.alarm_control_panel.entity_component._.state.armed_away': 'Armed away' };
+    vi.doMock('../../../dashboard/src/app/glas/useUiStyle', () => ({ useIsGlas: () => true }));
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => (key: string, vars?: Record<string, string | number>) => core.translate(en, en, 'en', key, vars),
+      useLocale: () => 'en',
+      useStateLabel: () => (domain: string, state: string, opts?: never) =>
+        !state ? '' : (core.lookupEntityState(states, domain, state, opts) ?? en[`entityState.${state}`] ?? core.humanizeState(state)),
+    }));
+    // Sentinel's count is the app's own (DoorbellModel); here Home Assistant's
+    vi.doMock('../../../dashboard/src/nvr/cameraSource', () => ({
+      useCameraCount: (n: number) => ({ total: n, active: n, source: 'ha' }),
+    }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { SecurityTafel } = await import('../../../dashboard/src/components/glas/tafel/SecurityTafel');
+    const plain = (x: string) => x.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+    const text = (html: string, cls: string) => {
+      const m = new RegExp(`class="${cls}"[^>]*>(.*?)</p>`).exec(html);
+      return m ? plain(m[1]!) : null;
+    };
+    const lucide = (html: string) => /class="lucide lucide-([a-z0-9-]+)/.exec(html)?.[1] ?? null;
+
+    let seed = 31;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const now = Date.parse(FIXED_NOW);
+    const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) => {
+      const name = pick([undefined, '', 'Front_Door', "Anna's", 'Élise', 'Keller']);
+      const at = new Date(now).toISOString();
+      return { entity_id, state, attributes: { ...attributes, ...(name !== undefined ? { friendly_name: name } : {}) }, last_changed: at, last_updated: at, context: { id: 'x', parent_id: null, user_id: null } };
+    };
+    const many = <T,>(max: number, make: (k: number) => T): T[] => Array.from({ length: r(max + 1) }, (_, k) => make(k));
+    const onOff = ['on', 'off', 'off', 'unavailable'];
+    const homes = [];
+    for (let i = 0; i < 300; i++) {
+      const alarm = r(4) === 0 ? undefined
+        : ent(`alarm_control_panel.a${i}`, pick(['disarmed', 'armed_home', 'armed_away', 'armed_night', 'armed_vacation', 'arming', 'pending', 'triggered', 'unavailable', 'unknown']));
+      const props = {
+        alarm,
+        people: many(4, (k) => ent(`person.p${k}`, pick(['home', 'home', 'not_home', 'work', 'unknown']))),
+        locks: many(3, (k) => ent(`lock.l${k}`, pick(['locked', 'locked', 'unlocked', 'open', 'locking', 'jammed', 'unavailable', 'unknown']))),
+        garages: many(2, (k) => ent(`cover.g${k}`, pick(['closed', 'closed', 'open', 'opening', 'closing', 'unavailable', 'unknown']), { device_class: pick(['garage', 'gate']) })),
+        doorSensors: many(3, (k) => ent(`binary_sensor.d${k}`, pick(onOff), { device_class: pick(['door', 'garage_door']) })),
+        windowSensors: many(3, (k) => ent(`binary_sensor.w${k}`, pick(onOff), { device_class: pick(['window', 'opening']) })),
+        motionSensors: many(3, (k) => ent(`binary_sensor.m${k}`, pick(onOff), { device_class: pick(['motion', 'occupancy', 'presence']) })),
+        cameras: many(3, (k) => ent(`camera.c${k}`, 'idle')),
+      };
+      const html = renderToStaticMarkup(createElement(SecurityTafel as never, props as never));
+      const head = /<div class="g-tafel__head">(.*?)<\/div><\/div>/.exec(html)?.[0] ?? '';
+      const people = /<div class="g-tafel__people">(.*?)<\/span><\/div>/.exec(html)?.[0] ?? null;
+      homes.push({
+        ...props, alarm: alarm ?? null,
+        head: {
+          tone: /class="g-tafel__badge" data-tone="([a-z]+)"/.exec(head)?.[1] ?? null, icon: lucide(head),
+          kicker: text(head, 'g-tafel__kicker'), title: text(head, 'g-tafel__title'),
+        },
+        faces: people === null ? [] : people.split('class="g-tafel__face"').slice(1).map((f) => ({
+          home: f.startsWith(' data-home=""'),
+          label: plain(/aria-label="([^"]*)"/.exec(f)?.[1] ?? ''),
+          initial: plain(/<span aria-hidden="true">([^<]*)<\/span>/.exec(f)?.[1] ?? ''),
+        })),
+        peopleText: people === null ? null : ((m) => m ? plain(m[1]!) : null)(/class="g-tafel__people-label">([^<]*)</.exec(people)),
+        figures: html.split('<div class="g-tafel__cell"').slice(1).map((c) => ({
+          id: /data-tafel="([a-z]+)"/.exec(c)?.[1] ?? null, tone: /^ data-tone="([a-z]+)"/.exec(c)?.[1] ?? null, icon: lucide(c),
+          label: plain(/class="g-tafel__label-text">([^<]*)</.exec(c)?.[1] ?? ''),
+          value: plain(/class="g-tafel__value">([^<]*)</.exec(c)?.[1] ?? ''),
+        })),
+      });
+    }
+    expect(homes.filter((h) => h.figures.length >= 4).length).toBeGreaterThan(20);
+    writeJson(join(FIX, 'securityTafel.json'), { states, homes });
+    vi.doUnmock('../../../dashboard/src/app/glas/useUiStyle');
+    vi.doUnmock('../../../dashboard/src/i18n/useT');
+    vi.doUnmock('../../../dashboard/src/nvr/cameraSource');
+    vi.resetModules();
+  });
+
   it('golden: heating plan, setpoints and room climate', async () => {
     const climate = await import('../../../dashboard/src/components/home/climateLogic');
     const heatingSave = await import('../../../dashboard/src/components/heating/heatingSave');

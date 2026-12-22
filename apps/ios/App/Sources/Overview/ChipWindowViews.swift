@@ -286,15 +286,25 @@ private struct LocksWindowBody: View {
             } else {
                 HPListGroup(separatorInset: 66) {
                     ForEach(ids, id: \.self) { id in
-                        if let e = entities[id] { row(e, l) }
+                        if let e = entities[id] { LockRow(entity: e, request: $request) }
                     }
                 }
             }
         }
         .lockRequests($request)
     }
+}
 
-    private func row(_ e: HAEntity, _ l: Localizer) -> some View {
+/// A lock's row, in the locks window and on the security page (web `LocksList` in Glas, shared since stage 5).
+struct LockRow: View {
+    let entity: HAEntity
+    @Binding var request: LockRequest?
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        let l = model.localizer
+        let e = entity
         let locked = e.state == "locked"
         let busy = Locks.busy(e.state)
         let service: Locks.Service = locked ? .unlock : .lock
@@ -364,15 +374,25 @@ private struct GarageWindowBody: View {
             } else {
                 HPListGroup(separatorInset: 66) {
                     ForEach(ids, id: \.self) { id in
-                        if let e = entities[id] { row(e, l) }
+                        if let e = entities[id] { GarageRow(entity: e, request: $request) }
                     }
                 }
             }
         }
         .doorRequests($request)
     }
+}
 
-    private func row(_ e: HAEntity, _ l: Localizer) -> some View {
+/// A garage door's row, in the garage window and on the security page (web `GarageList` in Glas).
+struct GarageRow: View {
+    let entity: HAEntity
+    @Binding var request: DoorRequest?
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        let l = model.localizer
+        let e = entity
         let status = Garage.status(e.state)
         let (soft, ink): (AnyShapeStyle, AnyShapeStyle) = switch status {
         case .closed: (AnyShapeStyle(.glas(.greenSoft)), AnyShapeStyle(.glas(.greenInk)))
@@ -432,14 +452,23 @@ private struct PeopleWindowBody: View {
                 let now = max(context.date, Date.now)
                 HPListGroup(separatorInset: 66) {
                     ForEach(ids, id: \.self) { id in
-                        if let e = entities[id] { row(e, l, now: now) }
+                        if let e = entities[id] { PersonRow(entity: e, now: now) }
                     }
                 }
             }
         }
     }
+}
 
-    private func row(_ e: HAEntity, _ l: Localizer, now: Date) -> some View {
+/// A person's row, in the people window and on the security page (web `PeopleModal`, `PeopleList`).
+struct PersonRow: View {
+    let entity: HAEntity
+    let now: Date
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let l = model.localizer
+        let e = entity
         let home = e.state == "home"
         let name = ChipWindows.name(e)
         let time = ChipWindows.relativeTime(l, since: e.lastChanged, now: now)

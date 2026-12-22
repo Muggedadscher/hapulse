@@ -55,7 +55,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 98,
     date: '2026-12-22',
     title: { de: 'Sicherheit: „Alle entriegeln“ entfällt', en: 'Security: no more “Unlock all”' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'changed',
