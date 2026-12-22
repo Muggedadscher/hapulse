@@ -1,17 +1,43 @@
 #!/bin/zsh
 # [fork] The full check of the iOS app on Jannick's Mac (instead of the hosted macOS runner, since 08.12.2026):
 # HAPulseKit tests, generated files up to date, Xcode project, then build, UI tests and screenshots on iPhone 17 Pro and
-# iPad Pro 13-inch (M5), one simulator after the other (two at once overload the MacBook), on the newest iOS 27.
+# iPad Pro 13-inch (M5) on the newest iOS 27, one simulator after the other unless --parallel.
 #
 #   apps/ios/scripts/mac-check.sh           check the working tree
 #   apps/ios/scripts/mac-check.sh --post    also report the result as commit status "Mac: iOS 27" on GitHub
 #                                           (needs a clean tree and HEAD pushed; uses the gh login of the Mac)
+#   --only testA,testB   only these UI tests (names of ScreenshotTests, e.g. testEnergyPage), for an intermediate
+#                        state such as after a test fix: minutes instead of 40. Never with --post, the status of a
+#                        commit always comes from the full run.
+#   --device iphone|ipad only this simulator (intermediate states, like --only; never with --post)
+#   --parallel           build once, then iPhone and iPad at the same time (two simulators). Measured first
+#                        (22.12.2026): in 2026 two at once once overloaded the MacBook; the summary notes the memory.
 #
 # Screenshots, accessibility dumps, logs and result bundles: apps/ios/screenshots/mac/<commit>/ (not checked in).
 # The Mac stays awake while the check runs (caffeinate); closing the lid still stops it.
 set -u
 POST=0
-[ "${1:-}" = "--post" ] && POST=1
+ONLY=""
+DEVICE=""
+PARALLEL=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --post) POST=1 ;;
+    --only) shift; ONLY=${1:-} ;;
+    --device) shift; DEVICE=${1:-} ;;
+    --parallel) PARALLEL=1 ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+if [ $POST = 1 ] && { [ -n "$ONLY" ] || [ -n "$DEVICE" ]; }; then
+  echo "--post needs the full run: no --only, no --device" >&2; exit 2
+fi
+case "$DEVICE" in ""|iphone|ipad) ;; *) echo "--device iphone or ipad" >&2; exit 2 ;; esac
+if [ $PARALLEL = 1 ] && [ -n "$DEVICE" ]; then echo "--parallel needs both devices" >&2; exit 2; fi
+# -only-testing for xcodebuild (empty: every test)
+ONLY_ARGS=()
+for t in ${(s:,:)ONLY}; do ONLY_ARGS+=("-only-testing:HAPulseUITests/ScreenshotTests/$t"); done
 
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || exit 2
 cd "$ROOT" || exit 2
@@ -97,7 +123,11 @@ print(subprocess.check_output(["xcrun", "simctl", "create", name, types[name], r
 ' "$1"
 }
 
-uitests() { # device type name, folder name
+summarize() { # folder name: the test cases of that device's log into the summary
+  grep -E "Test Case .*(passed|failed|skipped)" "$OUT/$1.log" 2>/dev/null \
+    | sed -E 's/.*ScreenshotTests (test[A-Za-z]+)\]. ([a-z]+) \(([0-9.]+) seconds\).*/  \1 \2 \3 s/' >> "$SUMMARY"
+}
+uitests() { # device type name, folder name (one after the other: build and test in one go)
   local udid
   udid=$(simulator "$1") || { echo "no simulator for $1"; return 1; }
   echo "simulator $1 $udid"
@@ -107,16 +137,67 @@ uitests() { # device type name, folder name
   rm -rf "$OUT/$2.xcresult"
   (cd apps/ios && TEST_RUNNER_SCREENSHOT_DIR="$OUT/$2" xcodebuild test -project HAPulse.xcodeproj -scheme HAPulse \
     -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build/DerivedData \
-    -resultBundlePath "$OUT/$2.xcresult" CODE_SIGNING_ALLOWED=NO)
+    -resultBundlePath "$OUT/$2.xcresult" "${ONLY_ARGS[@]}" CODE_SIGNING_ALLOWED=NO)
   local rc=$?
-  grep -E "Test Case .*(passed|failed|skipped)" "$OUT/$2.log" 2>/dev/null | sed -E 's/.*ScreenshotTests (test[A-Za-z]+)\]. ([a-z]+).*/  \1 \2/' >> "$SUMMARY"
+  summarize "$2"
   xcrun simctl shutdown "$udid" 2>/dev/null
   return $rc
 }
 
+# --parallel: build for testing once, then both simulators at the same time, each with its own result bundle and
+# its own derived data for the logs (the products come from the one build through its .xctestrun file)
+buildfortesting() {
+  (cd apps/ios && xcodebuild build-for-testing -project HAPulse.xcodeproj -scheme HAPulse \
+    -destination "generic/platform=iOS Simulator" -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO)
+}
+uitestsbuilt() { # device type name, folder name, udid
+  rm -rf "$OUT/$2.xcresult"
+  local run
+  run=$(ls apps/ios/build/DerivedData/Build/Products/*.xctestrun 2>/dev/null | head -1)
+  [ -n "$run" ] || { echo "no .xctestrun after build-for-testing"; return 1; }
+  TEST_RUNNER_SCREENSHOT_DIR="$OUT/$2" xcodebuild test-without-building -xctestrun "$run" \
+    -destination "platform=iOS Simulator,id=$3" -derivedDataPath "apps/ios/build/DerivedData-$2" \
+    -resultBundlePath "$OUT/$2.xcresult" "${ONLY_ARGS[@]}"
+}
+parallel() {
+  local phone pad
+  phone=$(simulator "iPhone 17 Pro") || { note "FAILED  no iPhone simulator"; FAILED+=(iphone); return; }
+  pad=$(simulator "iPad Pro 13-inch (M5)") || { note "FAILED  no iPad simulator"; FAILED+=(ipad); return; }
+  xcrun simctl shutdown all 2>/dev/null
+  xcrun simctl boot "$phone" 2>/dev/null; xcrun simctl boot "$pad" 2>/dev/null
+  xcrun simctl bootstatus "$phone" -b > /dev/null && xcrun simctl bootstatus "$pad" -b > /dev/null \
+    || { note "FAILED  boot"; FAILED+=(boot); return; }
+  local start=$SECONDS
+  uitestsbuilt "iPhone 17 Pro" iphone "$phone" > "$OUT/iphone.log" 2>&1 & local p1=$!
+  uitestsbuilt "iPad Pro 13-inch (M5)" ipad "$pad" > "$OUT/ipad.log" 2>&1 & local p2=$!
+  # memory while both run: the lowest free share in percent, once a minute (memory_pressure ends with it)
+  local low=100
+  while kill -0 $p1 2>/dev/null || kill -0 $p2 2>/dev/null; do
+    local free
+    free=$(memory_pressure 2>/dev/null | sed -nE 's/.*free percentage: ([0-9]+)%.*/\1/p')
+    [ -n "$free" ] && [ "$free" -lt "$low" ] && low=$free
+    sleep 15
+  done
+  wait $p1; local r1=$?
+  wait $p2; local r2=$?
+  note "        both simulators: $((SECONDS - start)) s, lowest free memory $low %"
+  for d in iphone ipad; do
+    local r=$r1; [ $d = ipad ] && r=$r2
+    if [ $r = 0 ]; then note "ok      $d"; else note "FAILED  $d, log: $OUT/$d.log"; FAILED+=("$d"); fi
+    summarize "$d"
+  done
+  xcrun simctl shutdown "$phone" 2>/dev/null; xcrun simctl shutdown "$pad" 2>/dev/null
+}
+
 if [ ${#FAILED[@]} -eq 0 ]; then
-  step iphone uitests "iPhone 17 Pro" iphone
-  step ipad uitests "iPad Pro 13-inch (M5)" ipad
+  [ -n "$ONLY" ] && note "only: $ONLY"
+  if [ $PARALLEL = 1 ]; then
+    step build buildfortesting
+    [ ${#FAILED[@]} -eq 0 ] && parallel
+  else
+    [ "$DEVICE" != ipad ] && step iphone uitests "iPhone 17 Pro" iphone
+    [ "$DEVICE" != iphone ] && step ipad uitests "iPad Pro 13-inch (M5)" ipad
+  fi
 else
   note "skipped iphone, ipad (an earlier step failed)"
 fi
