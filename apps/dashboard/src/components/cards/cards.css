@@ -210,7 +210,7 @@
 
 /* Hue slider — unlike brightness/color-temp, hue isn't a "fill from the
    left" magnitude, so this is a standalone rainbow-track input (mirrors
-   Settings' .accent-slider) rather than the track+fill+transparent-range
+   the former accent slider) rather than the track+fill+transparent-range
    layering above. */
 .light-card__hue-range {
   -webkit-appearance: none;

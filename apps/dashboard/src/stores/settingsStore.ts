@@ -59,10 +59,11 @@ interface SettingsState {
    */
   lastSeenVersion: string | null;
   /**
-   * [fork] Light/dark on THIS device only (global admin management: the admin's `mode` is the
-   * default, a device may deviate, e.g. a wall tablet). null = follow `mode`. Never synced/exported.
+   * [fork] Light/dark on THIS device — the only value that counts since 2026-12-22 (Jannick: per device, automatic by
+   * default, no default from the admin). Never synced or exported. The shared `mode` above is kept for older versions
+   * and exports; a device from before starts with what it showed (`merge`).
    */
-  modeOverride: ThemeMode | null;
+  modeOverride: ThemeMode;
   /**
    * [fork] Newest FORK release (F<n>, forkChangelog.ts) this device has seen — the What's New modal shows upstream
    * releases newer than `lastSeenVersion` AND fork releases newer than this. Device-only (never exported/synced);
@@ -86,8 +87,8 @@ interface SettingsActions {
   setLanguage(language: Locale | 'auto'): void;
   /** Record that the user has seen the notes up to the running version. */
   markVersionSeen: () => void;
-  /** [fork] Device-only light/dark override (null = follow the shared mode). */
-  setModeOverride: (mode: ThemeMode | null) => void;
+  /** [fork] Light/dark on this device. */
+  setModeOverride: (mode: ThemeMode) => void;
   /** [fork] Apply the admin-managed (GLOBAL) settings; USER/DEVICE fields and tokens stay untouched. */
   applyGlobal: (payload: GlobalSettingsPayload) => void;
   /** [fork] Apply this user's own (USER-scope) settings from `hapulse:user-settings`. */
@@ -115,7 +116,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
       sidebarCollapsed: false,
       language: 'auto',
       lastSeenVersion: CURRENT_VERSION,
-      modeOverride: null, // [fork]
+      modeOverride: 'auto', // [fork]
       lastSeenFork: CURRENT_FORK_VERSION, // [fork]
 
       setTheme(theme) {
@@ -271,7 +272,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
           lastSeenVersion,
           theme: migrated?.theme ?? current.theme,
           mode,
-          modeOverride: isThemeMode(p.modeOverride) ? p.modeOverride : null, // [fork]
+          // [fork] per device: a new one follows its system, one from before keeps the look it had
+          modeOverride: persisted == null ? current.modeOverride : isThemeMode(p.modeOverride) ? p.modeOverride : mode,
           // [fork] Nothing persisted = fresh install → nothing to catch up on; a persisted state without the field
           // predates the fork changelog → 0 (its notes show once).
           lastSeenFork: persisted == null

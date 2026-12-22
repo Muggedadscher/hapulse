@@ -31,58 +31,58 @@
   },
   {
     "locale": "en",
-    "key": "glas.style.adminOnly",
-    "out": "An administrator sets the style."
+    "key": "glas.style.glas",
+    "out": "Glass"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.problem.denied",
-    "out": "Home Assistant refuses the setup. It needs an account with admin rights."
+    "key": "heatingSetup.skippedTitle",
+    "out": "No heating plan"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Open pool page"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Hourly Forecast"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Hide Scenes on mobile"
+    "key": "home.section.show.climate",
+    "out": "Show Climate"
   },
   {
     "locale": "en",
-    "key": "music.queue.connect.urlLabel",
-    "out": "Music Assistant URL"
+    "key": "music.queue.title",
+    "out": "Queue"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.tooLarge",
-    "out": "Too large to share here – save it in Safari"
+    "key": "nvr.date.prevMonth",
+    "out": "Previous month"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.title",
-    "out": "Connect Sentinel NVR"
+    "key": "nvr.setup.userLabel",
+    "out": "Username"
   },
   {
     "locale": "en",
-    "key": "pool.reason.target",
-    "out": "Filter time"
+    "key": "pool.schedule.editor.title",
+    "out": "Edit schedule"
   },
   {
     "locale": "en",
-    "key": "scenes.time.never",
-    "out": "Never"
+    "key": "security.alarmCard.armAway",
+    "out": "Arm Away"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.accent.label",
-    "out": "Accent colour"
+    "key": "settings.account.address",
+    "out": "Address"
   },
   {
     "locale": "en",
-    "key": "system.section.hide.systemHero",
-    "out": "Hide System Overview"
+    "key": "settings.status.idle",
+    "out": "Idle"
   },
   {
     "locale": "en",
@@ -1330,58 +1330,58 @@
   },
   {
     "locale": "de",
-    "key": "glas.style.adminOnly",
-    "out": "Den Stil legt ein Administrator fest."
+    "key": "glas.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.problem.denied",
-    "out": "Home Assistant lehnt die Einrichtung ab. Dafür braucht es ein Konto mit Admin-Rechten."
+    "key": "heatingSetup.skippedTitle",
+    "out": "Kein Heizplan"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Poolseite öffnen"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Stündliche Vorhersage"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Szenen auf Mobilgeräten ausblenden"
+    "key": "home.section.show.climate",
+    "out": "Klima einblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.connect.urlLabel",
-    "out": "Music-Assistant-URL"
+    "key": "music.queue.title",
+    "out": "Warteschlange"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.tooLarge",
-    "out": "Zu groß zum Teilen – in Safari speichern"
+    "key": "nvr.date.prevMonth",
+    "out": "Vormonat"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.title",
-    "out": "Sentinel NVR verbinden"
+    "key": "nvr.setup.userLabel",
+    "out": "Benutzername"
   },
   {
     "locale": "de",
-    "key": "pool.reason.target",
-    "out": "Filterzeit"
+    "key": "pool.schedule.editor.title",
+    "out": "Zeitplan bearbeiten"
   },
   {
     "locale": "de",
-    "key": "scenes.time.never",
-    "out": "Nie"
+    "key": "security.alarmCard.armAway",
+    "out": "Abwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.accent.label",
-    "out": "Akzentfarbe"
+    "key": "settings.account.address",
+    "out": "Adresse"
   },
   {
     "locale": "de",
-    "key": "system.section.hide.systemHero",
-    "out": "Systemübersicht ausblenden"
+    "key": "settings.status.idle",
+    "out": "Inaktiv"
   },
   {
     "locale": "de",
@@ -2629,58 +2629,58 @@
   },
   {
     "locale": "es",
-    "key": "glas.style.adminOnly",
-    "out": "El estilo lo establece un administrador."
+    "key": "glas.style.glas",
+    "out": "Cristal"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.problem.denied",
-    "out": "Home Assistant rechaza la configuración. Hace falta una cuenta con permisos de administrador."
+    "key": "heatingSetup.skippedTitle",
+    "out": "Sin plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Abrir página de piscina"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Previsión por horas"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Escenas en móvil"
+    "key": "home.section.show.climate",
+    "out": "Mostrar Clima"
   },
   {
     "locale": "es",
-    "key": "music.queue.connect.urlLabel",
-    "out": "URL de Music Assistant"
+    "key": "music.queue.title",
+    "out": "Cola"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.tooLarge",
-    "out": "Demasiado grande para compartir aquí: guárdalo en Safari"
+    "key": "nvr.date.prevMonth",
+    "out": "Mes anterior"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.title",
-    "out": "Conectar Sentinel NVR"
+    "key": "nvr.setup.userLabel",
+    "out": "Usuario"
   },
   {
     "locale": "es",
-    "key": "pool.reason.target",
-    "out": "Tiempo de filtrado"
+    "key": "pool.schedule.editor.title",
+    "out": "Editar programación"
   },
   {
     "locale": "es",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "security.alarmCard.armAway",
+    "out": "Armar fuera"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.accent.label",
-    "out": "Color de acento"
+    "key": "settings.account.address",
+    "out": "Dirección"
   },
   {
     "locale": "es",
-    "key": "system.section.hide.systemHero",
-    "out": "Ocultar Resumen del sistema"
+    "key": "settings.status.idle",
+    "out": "Inactivo"
   },
   {
     "locale": "es",
@@ -3928,58 +3928,58 @@
   },
   {
     "locale": "fr",
-    "key": "glas.style.adminOnly",
-    "out": "Le style est défini par un administrateur."
+    "key": "glas.style.glas",
+    "out": "Verre"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.problem.denied",
-    "out": "Home Assistant refuse la configuration. Il faut un compte avec des droits d’administrateur."
+    "key": "heatingSetup.skippedTitle",
+    "out": "Pas de planning de chauffage"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Ouvrir la page piscine"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Prévisions horaires"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Masquer Scènes sur mobile"
+    "key": "home.section.show.climate",
+    "out": "Afficher Climatisation"
   },
   {
     "locale": "fr",
-    "key": "music.queue.connect.urlLabel",
-    "out": "URL de Music Assistant"
+    "key": "music.queue.title",
+    "out": "File d'attente"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.tooLarge",
-    "out": "Trop volumineux pour être partagé ici – enregistrez-le dans Safari"
+    "key": "nvr.date.prevMonth",
+    "out": "Mois précédent"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.title",
-    "out": "Connecter Sentinel NVR"
+    "key": "nvr.setup.userLabel",
+    "out": "Nom d’utilisateur"
   },
   {
     "locale": "fr",
-    "key": "pool.reason.target",
-    "out": "Durée de filtration"
+    "key": "pool.schedule.editor.title",
+    "out": "Modifier la programmation"
   },
   {
     "locale": "fr",
-    "key": "scenes.time.never",
-    "out": "Jamais"
+    "key": "security.alarmCard.armAway",
+    "out": "Armer absent"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.accent.label",
-    "out": "Couleur d’accent"
+    "key": "settings.account.address",
+    "out": "Adresse"
   },
   {
     "locale": "fr",
-    "key": "system.section.hide.systemHero",
-    "out": "Masquer Aperçu système"
+    "key": "settings.status.idle",
+    "out": "Inactif"
   },
   {
     "locale": "fr",
@@ -5227,58 +5227,58 @@
   },
   {
     "locale": "it",
-    "key": "glas.style.adminOnly",
-    "out": "Lo stile è impostato da un amministratore."
+    "key": "glas.style.glas",
+    "out": "Vetro"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.problem.denied",
-    "out": "Home Assistant rifiuta l’impostazione. Serve un account con diritti di amministratore."
+    "key": "heatingSetup.skippedTitle",
+    "out": "Nessun programma riscaldamento"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Apri pagina piscina"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Previsioni orarie"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Nascondi Scene su mobile"
+    "key": "home.section.show.climate",
+    "out": "Mostra Clima"
   },
   {
     "locale": "it",
-    "key": "music.queue.connect.urlLabel",
-    "out": "URL di Music Assistant"
+    "key": "music.queue.title",
+    "out": "Coda"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.tooLarge",
-    "out": "Troppo grande per condividerlo qui: salvalo in Safari"
+    "key": "nvr.date.prevMonth",
+    "out": "Mese precedente"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.title",
-    "out": "Collega Sentinel NVR"
+    "key": "nvr.setup.userLabel",
+    "out": "Nome utente"
   },
   {
     "locale": "it",
-    "key": "pool.reason.target",
-    "out": "Tempo di filtrazione"
+    "key": "pool.schedule.editor.title",
+    "out": "Modifica pianificazione"
   },
   {
     "locale": "it",
-    "key": "scenes.time.never",
-    "out": "Mai"
+    "key": "security.alarmCard.armAway",
+    "out": "Attiva fuori casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.accent.label",
-    "out": "Colore d'accento"
+    "key": "settings.account.address",
+    "out": "Indirizzo"
   },
   {
     "locale": "it",
-    "key": "system.section.hide.systemHero",
-    "out": "Nascondi Panoramica sistema"
+    "key": "settings.status.idle",
+    "out": "Inattivo"
   },
   {
     "locale": "it",
@@ -6526,58 +6526,58 @@
   },
   {
     "locale": "pt",
-    "key": "glas.style.adminOnly",
-    "out": "O estilo é definido por um administrador."
+    "key": "glas.style.glas",
+    "out": "Vidro"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.problem.denied",
-    "out": "O Home Assistant recusa a configuração. É preciso uma conta com direitos de administrador."
+    "key": "heatingSetup.skippedTitle",
+    "out": "Sem plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Abrir página da piscina"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Previsão horária"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Cenas em dispositivos móveis"
+    "key": "home.section.show.climate",
+    "out": "Mostrar Clima"
   },
   {
     "locale": "pt",
-    "key": "music.queue.connect.urlLabel",
-    "out": "URL do Music Assistant"
+    "key": "music.queue.title",
+    "out": "Fila"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.tooLarge",
-    "out": "Demasiado grande para partilhar aqui – guarda-o no Safari"
+    "key": "nvr.date.prevMonth",
+    "out": "Mês anterior"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.title",
-    "out": "Ligar o Sentinel NVR"
+    "key": "nvr.setup.userLabel",
+    "out": "Nome de utilizador"
   },
   {
     "locale": "pt",
-    "key": "pool.reason.target",
-    "out": "Tempo de filtragem"
+    "key": "pool.schedule.editor.title",
+    "out": "Editar agendamento"
   },
   {
     "locale": "pt",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "security.alarmCard.armAway",
+    "out": "Armar ausente"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.accent.label",
-    "out": "Cor de destaque"
+    "key": "settings.account.address",
+    "out": "Endereço"
   },
   {
     "locale": "pt",
-    "key": "system.section.hide.systemHero",
-    "out": "Ocultar Visão geral do sistema"
+    "key": "settings.status.idle",
+    "out": "Inativo"
   },
   {
     "locale": "pt",
@@ -7825,58 +7825,58 @@
   },
   {
     "locale": "sv",
-    "key": "glas.style.adminOnly",
-    "out": "Stilen bestäms av en administratör."
+    "key": "glas.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.problem.denied",
-    "out": "Home Assistant nekar installationen. Den kräver ett konto med administratörsrättigheter."
+    "key": "heatingSetup.skippedTitle",
+    "out": "Inget värmeschema"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Öppna poolsidan"
+    "key": "home.chipmodals.weather.hourlyForecast",
+    "out": "Timprognos"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Dölj Scener på mobil"
+    "key": "home.section.show.climate",
+    "out": "Visa Klimat"
   },
   {
     "locale": "sv",
-    "key": "music.queue.connect.urlLabel",
-    "out": "Music Assistant-URL"
+    "key": "music.queue.title",
+    "out": "Kö"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.tooLarge",
-    "out": "För stort för att dela här – spara det i Safari"
+    "key": "nvr.date.prevMonth",
+    "out": "Föregående månad"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.title",
-    "out": "Anslut Sentinel NVR"
+    "key": "nvr.setup.userLabel",
+    "out": "Användarnamn"
   },
   {
     "locale": "sv",
-    "key": "pool.reason.target",
-    "out": "Filtertid"
+    "key": "pool.schedule.editor.title",
+    "out": "Redigera schema"
   },
   {
     "locale": "sv",
-    "key": "scenes.time.never",
-    "out": "Aldrig"
+    "key": "security.alarmCard.armAway",
+    "out": "Larma Borta"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.accent.label",
-    "out": "Accentfärg"
+    "key": "settings.account.address",
+    "out": "Adress"
   },
   {
     "locale": "sv",
-    "key": "system.section.hide.systemHero",
-    "out": "Dölj Systemöversikt"
+    "key": "settings.status.idle",
+    "out": "Inaktiv"
   },
   {
     "locale": "sv",
