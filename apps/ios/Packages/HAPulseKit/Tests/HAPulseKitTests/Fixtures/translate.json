@@ -76,13 +76,13 @@
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.none",
-    "out": "No icon"
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulse"
   },
   {
     "locale": "en",
-    "key": "system.section.show.batteries",
-    "out": "Show Batteries"
+    "key": "system.section.show.systemHero",
+    "out": "Show System Overview"
   },
   {
     "locale": "en",
@@ -1375,13 +1375,13 @@
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Kein Symbol"
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Puls"
   },
   {
     "locale": "de",
-    "key": "system.section.show.batteries",
-    "out": "Batterien einblenden"
+    "key": "system.section.show.systemHero",
+    "out": "Systemübersicht einblenden"
   },
   {
     "locale": "de",
@@ -2674,13 +2674,13 @@
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sin icono"
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulso"
   },
   {
     "locale": "es",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterías"
+    "key": "system.section.show.systemHero",
+    "out": "Mostrar Resumen del sistema"
   },
   {
     "locale": "es",
@@ -3973,13 +3973,13 @@
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Aucune icône"
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulse"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.batteries",
-    "out": "Afficher Batteries"
+    "key": "system.section.show.systemHero",
+    "out": "Afficher Aperçu système"
   },
   {
     "locale": "fr",
@@ -5272,13 +5272,13 @@
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Nessuna icona"
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulse"
   },
   {
     "locale": "it",
-    "key": "system.section.show.batteries",
-    "out": "Mostra Batterie"
+    "key": "system.section.show.systemHero",
+    "out": "Mostra Panoramica sistema"
   },
   {
     "locale": "it",
@@ -6571,13 +6571,13 @@
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sem ícone"
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulso"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterias"
+    "key": "system.section.show.systemHero",
+    "out": "Mostrar Visão geral do sistema"
   },
   {
     "locale": "pt",
@@ -7870,13 +7870,13 @@
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Ingen ikon"
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Puls"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.batteries",
-    "out": "Visa Batterier"
+    "key": "system.section.show.systemHero",
+    "out": "Visa Systemöversikt"
   },
   {
     "locale": "sv",
