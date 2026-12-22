@@ -181,10 +181,12 @@ public enum Music {
         /// Music Assistant's first, then by id.
         public var members: [Member]
         public var roomId: String?
+        /// the user's own name for it (settings)
+        public var ownName: String?
 
         /// stays the same whatever plays
         public var id: String { members[0].id }
-        public var name: String { (shown.first ?? members[0]).entity.friendlyName ?? id }
+        public var name: String { ownName ?? (shown.first ?? members[0]).entity.friendlyName ?? id }
         /// hidden in the settings altogether
         public var hidden: Bool { shown.isEmpty }
         private var shown: [Member] { members.filter { !$0.hidden } }
@@ -242,7 +244,8 @@ public enum Music {
 
     /// All media players as speakers, hidden ones included. Two entities are one speaker when Music Assistant's carries
     /// the same `unique_id` as the other's: it takes over the id of the integration it plays through.
-    public static func speakers(_ entities: [String: HAEntity], _ registries: Registries?, rooms: [Room], hidden: Set<String>) -> [Speaker] {
+    public static func speakers(_ entities: [String: HAEntity], _ registries: Registries?, rooms: [Room], hidden: Set<String>,
+                                ownName: @escaping (String) -> String? = { _ in nil }) -> [Speaker] {
         var entries: [String: EntityEntry] = [:]
         for e in registries?.entities ?? [] where e.entityId.hasPrefix("media_player.") { entries[e.entityId] = e }
         let ids = entities.keys.filter { $0.hasPrefix("media_player.") }.sorted()
@@ -263,7 +266,8 @@ public enum Music {
         for (i, r) in rooms.enumerated() { for id in r.domains["media_player"] ?? [] where roomOf[id] == nil { roomOf[id] = i } }
         return groups.map { first, members in
             let sorted = members.filter { $0.id == first } + members.filter { $0.id != first }
-            return Speaker(members: sorted, roomId: sorted.lazy.compactMap { roomOf[$0.id] }.first.map { rooms[$0].id })
+            return Speaker(members: sorted, roomId: sorted.lazy.compactMap { roomOf[$0.id] }.first.map { rooms[$0].id },
+                           ownName: (sorted.filter { !$0.hidden } + sorted).lazy.compactMap { ownName($0.id) }.first)
         }.sorted { ($0.name.lowercased(), $0.id) < ($1.name.lowercased(), $1.id) }
     }
 
@@ -274,11 +278,13 @@ public enum Music {
     }
 
     /// Whom the head shows: the chosen one, else music that plays, then the television's sound, then what is paused, then
-    /// the first that answers. The web takes the first that plays, whatever it is.
-    public static func head(_ speakers: [Speaker], chosen: String?) -> Speaker? {
-        if let chosen, let s = speakers.first(where: { s in s.members.contains { $0.id == chosen } }) { return s }
+    /// the one used last, then the first that answers. The web takes the first that plays, whatever it is.
+    public static func head(_ speakers: [Speaker], chosen: String?, remembered: String? = nil) -> Speaker? {
+        func known(_ id: String?) -> Speaker? { id.flatMap { id in speakers.first { s in s.members.contains { $0.id == id } } } }
+        if let s = known(chosen) { return s }
         return speakers.first { $0.isPlaying && !$0.isTV } ?? speakers.first(where: \.isPlaying)
-            ?? speakers.first(where: \.isPaused) ?? speakers.first(where: \.available) ?? speakers.first
+            ?? speakers.first(where: \.isPaused) ?? known(remembered).flatMap { $0.available ? $0 : nil }
+            ?? speakers.first(where: \.available) ?? speakers.first
     }
 
     /// Where the library plays: the remembered player while it answers, else one that plays, else the first.

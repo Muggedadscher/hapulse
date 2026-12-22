@@ -6,7 +6,8 @@ extension HomeSession {
     public var musicAssistant: MusicAssistant.Info? { MusicAssistant.find(registries) }
 
     public func musicSpeakers() -> [Music.Speaker] {
-        Music.speakers(entities.entities, registries, rooms: rooms, hidden: Set(settings.hiddenEntities))
+        Music.speakers(entities.entities, registries, rooms: rooms, hidden: Set(settings.hiddenEntities),
+                       ownName: settings.ownName)
     }
 
     /// Carries out a call; a failure shows its notice and is thrown.
@@ -45,6 +46,16 @@ extension HomeSession {
             if e.code == "home_assistant_error" { return nil } // "no active queue"
             throw e
         }
+    }
+
+    /// The queue with up to `count` titles after the one that plays. Where that one stands is known only from the first
+    /// answer, so this asks twice. An older Home Assistant gives at least the next title.
+    public func musicUpNext(_ playerId: String, count: Int) async throws -> (queue: MusicAssistant.Queue, titles: [MusicAssistant.QueueItem])? {
+        guard let queue = try await musicQueue(playerId) else { return nil }
+        let at = queue.position ?? 0
+        guard count > 0, queue.count > at else { return (queue, []) }
+        let more = try await musicQueue(playerId, titles: count, offset: at)
+        return (queue, more?.items ?? [queue.next].compactMap(\.self))
     }
 
     private func musicAnswer(_ service: String, _ data: [String: JSONValue], _ target: [String: JSONValue]? = nil) async throws -> JSONValue? {

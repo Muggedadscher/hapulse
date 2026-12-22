@@ -192,6 +192,67 @@ import Testing
         // chosen by either of its two entities
         #expect(Music.head([Self.kitchen(ma: "idle", sonos: "idle")], chosen: "media_player.sonos_kueche") != nil)
         #expect(Music.ordered(all).map(\.id) == ["a", "c", "b", "d"].map { "media_player." + $0 })
+        // the one used last counts only while nothing plays or pauses and it answers
+        let quiet = Self.build([Self.player("e", "idle"), Self.player("f", "idle"), players[3]], [])
+        #expect(Music.head(quiet, chosen: nil, remembered: "media_player.f")?.id == "media_player.f")
+        #expect(Music.head(quiet, chosen: nil, remembered: "media_player.d")?.id == "media_player.e")
+        #expect(Music.head(all, chosen: nil, remembered: "media_player.b")?.id == "media_player.c")
+    }
+
+    @Test func ownNames() {
+        func name(_ hidden: Set<String>, _ own: [String: String]) -> String {
+            Music.speakers(["media_player.kuche": Self.player("kuche", "idle"), "media_player.sonos_kueche": Self.player("sonos_kueche", "idle")],
+                           Self.registries(Self.twice), rooms: [], hidden: hidden, ownName: { own[$0] })[0].name
+        }
+        #expect(name([], [:]) == "kuche")
+        #expect(name([], ["media_player.sonos_kueche": "Meine Küche"]) == "Meine Küche")
+        #expect(name(["media_player.kuche"], ["media_player.sonos_kueche": "B", "media_player.kuche": "A"]) == "B")
+    }
+
+    @Test func words() {
+        let l = Localizer(locale: .de)
+        let rooms = [Self.room("Wohnzimmer", ["a", "b"])]
+        func line(_ state: String, _ attrs: JSONObject = [:], id: String = "a") -> String {
+            Music.line(Self.build([Self.player(id, state, attrs)], [], rooms: rooms)[0], l)
+        }
+        let song: JSONObject = ["media_title": "Skyline", "media_artist": "3robi"]
+        #expect(line("playing", song) == "Skyline · 3robi")
+        #expect(line("playing") == "Spielt")
+        #expect(line("playing", ["source": "TV", "media_title": "TV Audio"]) == "TV")
+        #expect(line("paused", song) == "Pausiert · Skyline · 3robi")
+        #expect(line("idle", song) == "Bereit")
+        #expect(line("off") == "Aus")
+        #expect(line("unavailable") == "Nicht erreichbar")
+        #expect(line("idle", id: "z") == "Ohne Raum · Bereit")
+        func zone(_ a: (String, JSONObject), _ b: (String, JSONObject)) -> String {
+            Music.line(Music.zones(Self.build([Self.player("a", a.0, a.1), Self.player("b", b.0, b.1)], [], rooms: rooms), rooms: rooms)[0], l)
+        }
+        #expect(zone(("idle", [:]), ("playing", song)) == "Skyline")
+        #expect(zone(("playing", ["media_title": "Anders"]), ("playing", song)) == "2 spielen")
+        #expect(zone(("playing", ["source": "TV", "media_title": "TV Audio"]), ("idle", [:])) == "TV")
+        #expect(zone(("idle", [:]), ("paused", song)) == "Pausiert")
+        #expect(Music.isActive(Self.build([Self.player("a", "on")], [])[0]))
+        #expect(!Music.isActive(Self.build([Self.player("a", "idle")], [])[0]))
+    }
+
+    @Test func hiddenCards() {
+        let all = Set(Music.Section.allCases)
+        #expect(Music.sections(hidden: [], mobileHidden: ["queue"], compact: false) == all)
+        #expect(Music.sections(hidden: ["zones"], mobileHidden: ["queue"], compact: true) == all.subtracting([.zones, .queue]))
+    }
+
+    @Test func theBackdropKeepsTextReadable() {
+        func grey(_ cover: Double, dark: Bool) -> Double {
+            let a = Music.backdropOpacity(darkest: cover, lightest: cover, dark: dark)
+            return (dark ? 0.11 : 1) * (1 - a) + cover * a
+        }
+        for i in 0...10 {
+            #expect(grey(Double(i) / 10, dark: false) >= 0.7499)
+            #expect(grey(Double(i) / 10, dark: true) <= 0.3301)
+        }
+        #expect(Music.backdropOpacity(darkest: 0.6, lightest: 0.6, dark: false) == 0.34)
+        #expect(Music.backdropOpacity(darkest: 0.2, lightest: 0.3, dark: true) == 0.5)
+        #expect(Music.backdropOpacity(darkest: 0, lightest: .nan, dark: true) == 0.5)
     }
 
     @Test func theLibrarysPlayer() {
@@ -391,6 +452,26 @@ struct MusicServiceTests {
         try await s.music(.toggle(companions()[0], with: speaker(s, "bedroom_speaker")))
         try await eventuallyMain("left") { (try? companions().first?.joined) == false }
         await s.stop()
+    }
+
+    @Test func upNext() async throws {
+        let (_, s, _) = try await demo()
+        let up = try #require(try await s.musicUpNext("media_player.bedroom_speaker", count: 3))
+        #expect(up.queue.count == 14 && up.queue.position == 3)
+        #expect(up.titles.count == 3)
+        #expect(up.titles.first?.name == up.queue.next?.name)
+        #expect(up.titles.allSatisfy { $0.seconds != nil && $0.image != nil })
+        #expect(try await s.musicUpNext("media_player.kitchen_speaker", count: 3) == nil) // nothing plays there
+        await s.stop()
+    }
+
+    /// The player used last is the user's own setting, in both documents.
+    @Test func rememberedPlayer() {
+        var user: JSONObject = ["favorites": ["a"]], snap: JSONObject = ["customization": ["x": 1]]
+        SettingsWrite.apply(.init(libraryPlayerId: "media_player.a"), toUser: &user)
+        SettingsWrite.apply(.init(libraryPlayerId: "media_player.a"), toSnapshot: &snap)
+        #expect(user["libraryPlayerId"] == "media_player.a" && user["favorites"] == ["a"])
+        #expect(snap["customization"] == ["x": 1, "libraryPlayerId": "media_player.a"])
     }
 
     /// What reaches Home Assistant, word for word.

@@ -51,38 +51,38 @@
   },
   {
     "locale": "en",
-    "key": "music.section.hide.library",
-    "out": "Hide Library"
+    "key": "music.queue.connect.prompt",
+    "out": "Connect Music Assistant for the full queue"
   },
   {
     "locale": "en",
-    "key": "nvr.date.today",
-    "out": "Today"
+    "key": "nvr.clip.from",
+    "out": "From"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.note.unknown",
-    "out": "Not enough recordings yet for a forecast."
+    "key": "nvr.setup.loginDisabled",
+    "out": "Token access is switched off in the plugin (403)"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.noWindows",
-    "out": "No times set"
+    "key": "pool.mode.title",
+    "out": "Mode"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "scenes.section.generalLabel",
+    "out": "General"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "security.sensor.motion",
+    "out": "Motion"
   },
   {
     "locale": "en",
-    "key": "system.section.show.systemHero",
-    "out": "Show System Overview"
+    "key": "system.hero.status.warning",
+    "out": "System under load"
   },
   {
     "locale": "en",
@@ -1350,38 +1350,38 @@
   },
   {
     "locale": "de",
-    "key": "music.section.hide.library",
-    "out": "Bibliothek ausblenden"
+    "key": "music.queue.connect.prompt",
+    "out": "Music Assistant verbinden für die vollständige Warteschlange"
   },
   {
     "locale": "de",
-    "key": "nvr.date.today",
-    "out": "Heute"
+    "key": "nvr.clip.from",
+    "out": "Von"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.note.unknown",
-    "out": "Noch zu wenig Aufnahmen für eine Prognose."
+    "key": "nvr.setup.loginDisabled",
+    "out": "Token-Zugang ist im Plugin ausgeschaltet (403)"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.noWindows",
-    "out": "Keine Zeiten festgelegt"
+    "key": "pool.mode.title",
+    "out": "Modus"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "scenes.section.generalLabel",
+    "out": "Allgemein"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "security.sensor.motion",
+    "out": "Bewegung"
   },
   {
     "locale": "de",
-    "key": "system.section.show.systemHero",
-    "out": "Systemübersicht einblenden"
+    "key": "system.hero.status.warning",
+    "out": "System ausgelastet"
   },
   {
     "locale": "de",
@@ -2649,38 +2649,38 @@
   },
   {
     "locale": "es",
-    "key": "music.section.hide.library",
-    "out": "Ocultar Biblioteca"
+    "key": "music.queue.connect.prompt",
+    "out": "Conecta Music Assistant para ver la cola completa"
   },
   {
     "locale": "es",
-    "key": "nvr.date.today",
-    "out": "Hoy"
+    "key": "nvr.clip.from",
+    "out": "Desde"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.note.unknown",
-    "out": "Aún no hay suficientes grabaciones para una previsión."
+    "key": "nvr.setup.loginDisabled",
+    "out": "El acceso por token está desactivado en el plugin (403)"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.noWindows",
-    "out": "Sin horarios definidos"
+    "key": "pool.mode.title",
+    "out": "Modo"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "scenes.section.generalLabel",
+    "out": "General"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "security.sensor.motion",
+    "out": "Movimiento"
   },
   {
     "locale": "es",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Resumen del sistema"
+    "key": "system.hero.status.warning",
+    "out": "Sistema con carga"
   },
   {
     "locale": "es",
@@ -3948,38 +3948,38 @@
   },
   {
     "locale": "fr",
-    "key": "music.section.hide.library",
-    "out": "Masquer Bibliothèque"
+    "key": "music.queue.connect.prompt",
+    "out": "Connectez Music Assistant pour la file complète"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.today",
-    "out": "Aujourd’hui"
+    "key": "nvr.clip.from",
+    "out": "De"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.note.unknown",
-    "out": "Pas encore assez d’enregistrements pour une prévision."
+    "key": "nvr.setup.loginDisabled",
+    "out": "L’accès par jeton est désactivé dans le plugin (403)"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.noWindows",
-    "out": "Aucune plage définie"
+    "key": "pool.mode.title",
+    "out": "Mode"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "scenes.section.generalLabel",
+    "out": "Général"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "security.sensor.motion",
+    "out": "Mouvement"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.systemHero",
-    "out": "Afficher Aperçu système"
+    "key": "system.hero.status.warning",
+    "out": "Système sous charge"
   },
   {
     "locale": "fr",
@@ -5247,38 +5247,38 @@
   },
   {
     "locale": "it",
-    "key": "music.section.hide.library",
-    "out": "Nascondi Libreria"
+    "key": "music.queue.connect.prompt",
+    "out": "Collega Music Assistant per la coda completa"
   },
   {
     "locale": "it",
-    "key": "nvr.date.today",
-    "out": "Oggi"
+    "key": "nvr.clip.from",
+    "out": "Da"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.note.unknown",
-    "out": "Non ci sono ancora abbastanza registrazioni per una previsione."
+    "key": "nvr.setup.loginDisabled",
+    "out": "L’accesso con token è disattivato nel plugin (403)"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.noWindows",
-    "out": "Nessun orario impostato"
+    "key": "pool.mode.title",
+    "out": "Modalità"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Codice"
+    "key": "scenes.section.generalLabel",
+    "out": "Generale"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "security.sensor.motion",
+    "out": "Movimento"
   },
   {
     "locale": "it",
-    "key": "system.section.show.systemHero",
-    "out": "Mostra Panoramica sistema"
+    "key": "system.hero.status.warning",
+    "out": "Sistema sotto carico"
   },
   {
     "locale": "it",
@@ -6546,38 +6546,38 @@
   },
   {
     "locale": "pt",
-    "key": "music.section.hide.library",
-    "out": "Ocultar Biblioteca"
+    "key": "music.queue.connect.prompt",
+    "out": "Liga o Music Assistant para a fila completa"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.today",
-    "out": "Hoje"
+    "key": "nvr.clip.from",
+    "out": "De"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.note.unknown",
-    "out": "Ainda não há gravações suficientes para uma previsão."
+    "key": "nvr.setup.loginDisabled",
+    "out": "O acesso por token está desligado no plugin (403)"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.noWindows",
-    "out": "Sem horários definidos"
+    "key": "pool.mode.title",
+    "out": "Modo"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "scenes.section.generalLabel",
+    "out": "Geral"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "security.sensor.motion",
+    "out": "Movimento"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Visão geral do sistema"
+    "key": "system.hero.status.warning",
+    "out": "Sistema sob carga"
   },
   {
     "locale": "pt",
@@ -7845,38 +7845,38 @@
   },
   {
     "locale": "sv",
-    "key": "music.section.hide.library",
-    "out": "Dölj Bibliotek"
+    "key": "music.queue.connect.prompt",
+    "out": "Anslut Music Assistant för hela kön"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.today",
-    "out": "Idag"
+    "key": "nvr.clip.from",
+    "out": "Från"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.note.unknown",
-    "out": "Ännu för få inspelningar för en prognos."
+    "key": "nvr.setup.loginDisabled",
+    "out": "Tokenåtkomst är avstängd i insticksmodulen (403)"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.noWindows",
-    "out": "Inga tider inställda"
+    "key": "pool.mode.title",
+    "out": "Läge"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Kod"
+    "key": "scenes.section.generalLabel",
+    "out": "Allmänt"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "security.sensor.motion",
+    "out": "Rörelse"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.systemHero",
-    "out": "Visa Systemöversikt"
+    "key": "system.hero.status.warning",
+    "out": "Systemet under belastning"
   },
   {
     "locale": "sv",

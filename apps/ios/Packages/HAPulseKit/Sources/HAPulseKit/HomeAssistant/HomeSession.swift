@@ -399,15 +399,19 @@ public final class HomeSession {
         public var reduceTransparency: Bool?
         /// The time shown in the detail, for every device.
         public var historyRange: HistoryRange?
+        /// The Music Assistant player the library plays on.
+        public var libraryPlayerId: String?
 
         public init(language: String? = nil, favorites: [String]? = nil, accentHue: Double?? = nil,
-                    glassStrength: GlasStrength? = nil, reduceTransparency: Bool? = nil, historyRange: HistoryRange? = nil) {
+                    glassStrength: GlasStrength? = nil, reduceTransparency: Bool? = nil, historyRange: HistoryRange? = nil,
+                    libraryPlayerId: String? = nil) {
             self.language = language
             self.favorites = favorites
             self.accentHue = accentHue
             self.glassStrength = glassStrength
             self.reduceTransparency = reduceTransparency
             self.historyRange = historyRange
+            self.libraryPlayerId = libraryPlayerId
         }
     }
 

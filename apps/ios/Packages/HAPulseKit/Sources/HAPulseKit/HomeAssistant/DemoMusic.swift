@@ -16,11 +16,15 @@ struct DemoMusic {
 
     init(library: JSONValue) { self.library = library }
 
+    /// The web's demo has no pictures; the app draws one from the name (`MusicCover`).
+    static func cover(_ name: String?) -> JSONValue { name.map { .string("demo-cover:" + $0) } ?? .null }
+
     /// The players' last report is of the demo's start, not of its fixed day, else every title would be over.
     static func started(_ entities: [String: JSONValue]) -> [String: JSONValue] {
         entities.mapValues { e in
-            guard var o = e.object, var a = o["attributes"]?.object, a["media_position_updated_at"] != nil else { return e }
-            a["media_position_updated_at"] = .string(ISO8601.string(Date()))
+            guard var o = e.object, var a = o["attributes"]?.object, let title = a["media_title"]?.string else { return e }
+            a["entity_picture"] = cover(title)
+            if a["media_position_updated_at"] != nil { a["media_position_updated_at"] = .string(ISO8601.string(Date())) }
             o["attributes"] = .object(a)
             return .object(o)
         }
@@ -74,6 +78,10 @@ struct DemoMusic {
             if favorite, v["favorite"]?.bool != true { return false }
             guard let q = search?.lowercased(), !q.isEmpty else { return true }
             return v["name"]?.string?.lowercased().contains(q) == true
+        }.map { v in
+            guard var o = v.object else { return v }
+            o["image"] = Self.cover(o["name"]?.string)
+            return .object(o)
         }
     }
 
@@ -96,7 +104,7 @@ struct DemoMusic {
         made += 1
         return ["queue_item_id": .string("demo-\(made)"), "name": .string(name),
                 "duration": .number(seconds ?? Double(150 + (name.utf16.count * 37) % 160)),
-                "media_item": .object(["name": .string(name), "image": .null, "artists": .array([.object(["name": .string(artist ?? "Demo Library")])])])]
+                "media_item": .object(["name": .string(name), "image": Self.cover(name), "artists": .array([.object(["name": .string(artist ?? "Demo Library")])])])]
     }
 
     // MARK: changes
@@ -206,6 +214,7 @@ struct DemoMusic {
         s.attributes["media_title"] = item["name"]
         s.attributes["media_artist"] = item["media_item"]?["artists"]?.array?.first?["name"]
         s.attributes["media_album_name"] = nil
+        s.attributes["entity_picture"] = cover(item["name"]?.string)
         s.attributes["media_duration"] = item["duration"]
         set(&s, 0)
     }
