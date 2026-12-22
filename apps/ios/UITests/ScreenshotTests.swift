@@ -464,6 +464,7 @@ final class ScreenshotTests: XCTestCase {
             let any = app.descendants(matching: .any)
             let head = any["hp.energyPage.battery.head"].firstMatch
             XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
+            for _ in 0..<4 where !head.isHittable { app.swipeUp() }
             XCTAssertTrue(any["hp.energyPage.battery.now"].firstMatch.label.contains("71"), "the card says \(any["hp.energyPage.battery.now"].firstMatch.label)")
             if scheme == "light" {
                 sleep(2)

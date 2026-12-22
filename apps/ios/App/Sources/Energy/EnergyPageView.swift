@@ -11,6 +11,7 @@ struct EnergyPageView: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(AppController.self) private var app
+    @Environment(WindowNav.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     /// like the web, not kept: "Heute" when the page opens
@@ -38,6 +39,10 @@ struct EnergyPageView: View {
         }
         .sheet(item: $openBattery) { open in
             BatteryWindow(prefs: open.prefs) { openBattery = nil }
+        }
+        // a keyboard shortcut can change the page under the open sheet
+        .onChange(of: nav.selection) {
+            openBattery = nil
         }
         .task(id: Request(period: period, connected: connected)) {
             guard connected else { return }

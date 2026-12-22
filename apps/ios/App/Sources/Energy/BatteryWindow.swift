@@ -321,6 +321,9 @@ struct SocChart: View {
     let end: Int64
     let reserve: Double?
     let span: BatteryWindow.Span
+    /// The energy page's card: the whole day to the next midnight, labels at 0, 6, 12 and 18 o'clock and the rest of the
+    /// day as a track (web `EnergyBatterySocChart` without a range).
+    var wholeDay = false
     @Environment(AppModel.self) private var model
 
     private func date(_ ms: Int64) -> Date { Date(timeIntervalSince1970: Double(ms) / 1000) }
@@ -349,6 +352,12 @@ struct SocChart: View {
                 LineMark(x: .value("t", date(p.t)), y: .value("soc", max(0, min(100, p.v))))
                     .foregroundStyle(.glas(.greenInk))
                     .lineStyle(StrokeStyle(lineWidth: 2, lineJoin: .round))
+            }
+            if wholeDay, let last = points.last, last.t < end {
+                RuleMark(xStart: .value("t", date(last.t)), xEnd: .value("t", date(end)), y: .value("soc", 0))
+                    .foregroundStyle(.glas(.fill))
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .offset(y: -1.5)
             }
             if let last = points.last {
                 PointMark(x: .value("t", date(last.t)), y: .value("soc", max(0, min(100, last.v))))
@@ -393,6 +402,10 @@ struct SocChart: View {
     private func ticks() -> [Date] {
         let cal = Calendar.current
         var out: [Date] = []
+        if wholeDay {
+            let day = date(start)
+            return [0, 6, 12, 18].compactMap { cal.date(bySettingHour: $0, minute: 0, second: 0, of: day) }
+        }
         if span == .day {
             let s = date(start)
             var d = cal.date(bySettingHour: (cal.component(.hour, from: s) / 6) * 6, minute: 0, second: 0, of: s) ?? s

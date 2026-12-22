@@ -91,15 +91,18 @@ struct EnergyBatteryCard: View {
         .accessibilityIdentifier("hp.energyPage.battery.now")
     }
 
-    /// The charge from midnight to now, a point every 5 minutes, the charge now at its end.
+    /// The charge from midnight to now, a point every 5 minutes, the charge now at its end; the day to midnight.
     @ViewBuilder
     private func today(_ detail: EnergyBattery.Detail) -> some View {
         if let points = history.points {
-            let end = history.at
-            let start = Int64((Calendar.current.startOfDay(for: Date(timeIntervalSince1970: Double(end) / 1000)).timeIntervalSince1970 * 1000).rounded(.down))
-            let shown = points.enumerated().filter { $0.element.t >= start && $0.element.t < end && ($0.offset % 5 == 0) }.map(\.element)
-                + (detail.now.soc.map { [BatteryHistory.Point(t: end, v: $0)] } ?? [])
-            SocChart(points: shown, start: start, end: end, reserve: detail.reserve, span: .day)
+            let cal = Calendar.current
+            let nowMs = Int64((now.timeIntervalSince1970 * 1000).rounded(.down))
+            let midnight = cal.startOfDay(for: now)
+            let start = Int64((midnight.timeIntervalSince1970 * 1000).rounded(.down))
+            let end = Int64(((cal.date(byAdding: .day, value: 1, to: midnight) ?? now).timeIntervalSince1970 * 1000).rounded(.down))
+            let shown = points.enumerated().filter { $0.element.t >= start && $0.element.t < nowMs && $0.offset % 5 == 0 }.map(\.element)
+                + (detail.now.soc.map { [BatteryHistory.Point(t: nowMs, v: $0)] } ?? [])
+            SocChart(points: shown, start: start, end: end, reserve: detail.reserve, span: .day, wholeDay: true)
                 .accessibilityLabel(model.localizer.t("energy.battery.chartAria",
                                                       ["value": .text(EnergyPageWords(model.localizer).percent(Int((shown.last?.v ?? 0).rounded())))]))
         } else {
