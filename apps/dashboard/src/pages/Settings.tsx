@@ -5,13 +5,14 @@
  * components/settings/settingsNav.ts, the parts in components/settings/, looks in styles/glas/settings.css.
  */
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ChevronLeft } from 'lucide-react';
 import { useCanEdit } from '../ha/hooks';
 import { useSettingsLocked } from '../ha/managedHooks';
 import { useT } from '../i18n/useT';
+import { useUIStore } from '../stores/uiStore';
 import { DoorbellSettings } from '../doorbell/DoorbellSettings';
 import { AboutPage } from '../components/settings/AboutPage';
 import { AccountPage } from '../components/settings/AccountPage';
@@ -58,6 +59,9 @@ export function Settings() {
   const { pathname, state } = useLocation();
   const split = useSyncExternalStore(subscribeSplit, isSplit);
   const access = { admin: useCanEdit(), locked: useSettingsLocked() };
+  // Nothing here is edited in the edit mode of the pages: it ends, and its "Fertig" with it.
+  const setEditMode = useUIStore((s) => s.setEditMode);
+  useEffect(() => setEditMode(false), [setEditMode]);
   // A page this user may not open (yet: whether they are an admin arrives after the connection) shows the list.
   const asked = settingsPageOf(pathname);
   const page = asked && settingsPages(access).includes(asked) ? asked : null;

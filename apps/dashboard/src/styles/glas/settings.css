@@ -775,8 +775,16 @@
   text-align: left;
 }
 
-:root[data-style='glas'] .g-modes__pic--split > .g-mini:last-child {
-  clip-path: inset(0 0 0 50%);
+/* automatic: the dark overview's right half over the light one (cut by a box, not by clip-path: its bar is glass) */
+:root[data-style='glas'] .g-modes__half {
+  position: absolute;
+  inset: 0 0 0 50%;
+  overflow: hidden;
+  border-radius: 0 14px 14px 0;
+}
+
+:root[data-style='glas'] .g-modes__half > .g-mini {
+  left: -100%;
 }
 
 :root[data-style='glas'] .g-mini__hello {
@@ -829,14 +837,25 @@
   transition: background-color 200ms ease;
 }
 
+/* the glass in small: the material's fill (material.css) at the overview's own strength, without its blur — four more
+   blurred layers would cost more than 20 px of them show */
 :root[data-style='glas'] .g-mini__bar {
-  --g-surface-tint: 0;
   position: absolute;
   right: 7px;
   bottom: 7px;
   left: 7px;
   height: 20px;
   border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--g-glass-rgb) / calc(var(--g-glass-a0) + 0.4 * var(--g-glass-tint))),
+    rgb(var(--g-glass-rgb) / calc(var(--g-glass-a1) + 0.4 * var(--g-glass-tint)))
+  );
+  box-shadow: inset 0 0 0 1px var(--g-sep-strong);
+}
+
+:root[data-style='glas'] .g-mini[data-strength='opaque'] > .g-mini__bar {
+  background: var(--g-card-solid);
 }
 
 /* ---- Accent: eight dots 30 in hit areas of 44; the chosen one with a gap and a ring ---- */

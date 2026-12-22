@@ -64,7 +64,7 @@ function MiniOverview({ vars, strength }: { vars: Record<string, string>; streng
       <span className="g-mini__chips"><i /><i /></span>
       <span className="g-mini__card"><i className="g-mini__line" /><i className="g-mini__accent" /></span>
       <span className="g-mini__card g-mini__card--low"><i className="g-mini__accent" /></span>
-      <span className="g-glass g-mini__bar" />
+      <span className="g-mini__bar" />
     </span>
   );
 }
@@ -98,9 +98,10 @@ function ModeGroup() {
             data-mode={m.id}
             onClick={() => setMode(m.id)}
           >
-            <span className={`g-modes__pic${m.id === 'auto' ? ' g-modes__pic--split' : ''}`} aria-hidden="true">
+            <span className="g-modes__pic" aria-hidden="true">
               {m.id !== 'dark' && <MiniOverview vars={light} strength={strength} />}
-              {m.id !== 'light' && <MiniOverview vars={dark} strength={strength} />}
+              {m.id === 'dark' && <MiniOverview vars={dark} strength={strength} />}
+              {m.id === 'auto' && <span className="g-modes__half"><MiniOverview vars={dark} strength={strength} /></span>}
             </span>
             <span className="g-modes__name">{t(m.labelKey)}</span>
             <span className="g-modes__radio" aria-hidden="true">{i === chosen && <Check size={13} strokeWidth={3} />}</span>
