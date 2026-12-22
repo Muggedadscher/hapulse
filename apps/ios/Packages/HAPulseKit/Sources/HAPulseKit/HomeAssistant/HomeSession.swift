@@ -467,7 +467,7 @@ public final class HomeSession {
         canSaveSettings && isAdmin && (settings.customization["editingEnabled"]?.bool ?? true)
     }
 
-    /// The last admin document Home Assistant answered with (a write that fails goes back to it).
+    /// The last admin document Home Assistant sent or took (once no own write is on its way, the app shows it).
     private var remoteGlobal: JSONObject?
 
     /// Saves a change of the page layout, the admin's settings: with global management in `hapulse:global` (read
@@ -480,8 +480,8 @@ public final class HomeSession {
             log.error("layout not saved: only an admin with editing switched on, once the documents are read")
             return false
         }
-        guard !patch.isEmpty, patch.keys.allSatisfy(EnergyLayout.fields.contains) else {
-            log.error("layout not saved: unknown fields \(patch.keys.sorted())")
+        guard EnergyLayout.isValid(patch) else {
+            log.error("layout not saved: not a layout patch \(patch.keys.sorted())")
             return false
         }
         let client = self.client
@@ -501,11 +501,13 @@ public final class HomeSession {
                         throw HAError("global_document", "hapulse:global missing or malformed")
                     }
                     _ = try await client.command(["type": "frontend/set_system_data", "key": .string(Self.globalKey), "value": .object(next)])
-                    self?.remoteGlobal = next
+                    // the echo, or another admin's newer document, may have come first: never step back behind it
+                    if let self, (self.remoteGlobal?["rev"]?.number ?? -1) < (next["rev"]?.number ?? 0) { self.remoteGlobal = next }
                 } catch {
+                    // nothing is taken back while later writes are on their way: their patches build on what is shown;
+                    // once the last one is done the app shows Home Assistant's document (settleGlobal)
                     self?.log.error("saving the layout failed: \(error)")
-                    self?.notify("toast.notConnected")
-                    self?.revertGlobal()
+                    self?.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
                 }
                 self?.pending[Self.globalKey, default: 1] -= 1
                 self?.settleGlobal()
@@ -530,13 +532,6 @@ public final class HomeSession {
             }
         }
         return true
-    }
-
-    /// After a failed write: the admin document as Home Assistant has it.
-    private func revertGlobal() {
-        guard let remoteGlobal else { return }
-        globalDoc = remoteGlobal
-        recompute()
     }
 
     /// Once no own write is on its way: the document as Home Assistant last sent it (another admin's newer fields

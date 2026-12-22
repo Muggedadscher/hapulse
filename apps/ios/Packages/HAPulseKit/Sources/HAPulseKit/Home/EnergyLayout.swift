@@ -8,6 +8,23 @@ public enum EnergyLayout {
     /// The only fields the energy page's edit mode writes.
     public static let fields: Set<String> = ["energySectionOrder", "hiddenEnergySections", "mobileHiddenEnergySections",
                                              "energySectionSpans", "energySectionHeights", "tallSections"]
+    /// true for a patch of layout fields only, each of its type: lists of ids, maps of numbers (so a mistake never
+    /// writes `null` or another type into the shared document).
+    public static func isValid(_ patch: JSONObject) -> Bool {
+        guard !patch.isEmpty else { return false }
+        for (k, v) in patch {
+            switch k {
+            case "energySectionOrder", "hiddenEnergySections", "mobileHiddenEnergySections", "tallSections":
+                guard let a = v.array, a.allSatisfy({ $0.string != nil }) else { return false }
+            case "energySectionSpans", "energySectionHeights":
+                guard let o = v.object, o.values.allSatisfy({ $0.number?.isFinite == true }) else { return false }
+            default:
+                return false
+            }
+        }
+        return true
+    }
+
     /// Every card the web knows on this page (`SECTION_TOGGLE_KEYS`).
     public static let cards = ["hero", "now", "battery", "usage", "solar", "devices", "water", "gas"]
     /// Height levels of the classic "⋯" window (`MAX_HEIGHT_LEVEL`).

@@ -22,9 +22,12 @@ struct EnergyLayoutTests {
         let stored = ["hero", "now", "battery", "usage", "solar"]
         #expect(EnergyLayout.moved("battery", by: -1, shown: shown, stored: stored) == ["battery", "hero", "now", "usage", "solar"])
         #expect(EnergyLayout.moved("usage", by: -1, shown: shown, stored: stored) == ["hero", "now", "usage", "battery", "solar"])
-        // a stale id of a source no longer set up goes, like in the web
+        // an unknown id goes (the web writes only its cards); a known card not set up now ("gas") keeps its place,
+        // which the web ignores while it has no gas
         #expect(EnergyLayout.moved("solar", by: -1, shown: shown, stored: ["foo", "hero", "battery", "usage", "solar"])
                 == ["hero", "battery", "solar", "usage"])
+        #expect(EnergyLayout.moved("solar", by: -1, shown: shown, stored: ["gas", "hero", "battery", "usage", "solar"])
+                == ["gas", "hero", "battery", "solar", "usage"])
     }
 
     @Test func editModeShowsHiddenCards() throws {
@@ -138,10 +141,53 @@ struct EnergyLayoutTests {
         #expect(sc["scryptedToken"] == nil && sc["scryptedUrl"] == nil && stored["secrets"] == nil)
         #expect(await ha.userValue(HomeSession.snapshotKey) == nil)
         try await eventuallyMain("settled") { s.settings.strings("energySectionOrder") == ["usage", "hero"] && s.settings.sentinelToken == "device-secret" }
-        // only layout fields
+        // only layout fields, each of its type
+        #expect(!s.updateLayout(["energySectionOrder": .null]))
+        #expect(!s.updateLayout(["hiddenEnergySections": [1]]))
+        #expect(!s.updateLayout(["energySectionSpans": ["hero": "2"]]))
         #expect(!s.updateLayout(["scryptedToken": "x"]))
         #expect(!s.updateLayout(["energySectionOrder": ["hero"], "theme": "x"]))
         #expect(!s.updateLayout([:]))
+        await s.stop()
+    }
+
+    @Test func anotherAdminsNewerDocumentWins() async throws {
+        for echoFirst in [true, false] {
+            let ha = DemoHA(home: try DemoHome.load())
+            await ha.setSystemData(HomeSession.globalKey, SettingsWriteTests.globalDoc)
+            await ha.setSystemEchoFirst(echoFirst)
+            let s = try session(ha)
+            await s.start()
+            try await eventuallyMain("managed") { s.canEditLayout && s.managed }
+            // between our write and its result another admin writes a newer document
+            var other = try #require(SettingsWriteTests.globalDoc.object)
+            other["rev"] = 99
+            other["settings"] = .object(SettingsRules.mergeGlobal(other["settings"]?.object ?? [:],
+                                                                  ["customization": ["roomOrder": ["kitchen"], "energySectionOrder": ["gas"]]]))
+            await ha.injectAfterSystemWrite(.object(other))
+            s.updateLayout(["energySectionOrder": ["usage", "hero"]])
+            await s.flushSettings()
+            try await eventuallyMain("other admin's document") {
+                s.settings.strings("roomOrder") == ["kitchen"] && s.settings.strings("energySectionOrder") == ["gas"]
+            }
+            await s.stop()
+        }
+    }
+
+    @Test func aRefusedWriteKeepsTheNextOne() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, SettingsWriteTests.globalDoc)
+        let s = try session(ha)
+        await s.start()
+        try await eventuallyMain("managed") { s.canEditLayout && s.managed }
+        await ha.refuseNextSystemWrites(1)
+        s.updateLayout(EnergyLayout.toggled("hiddenEnergySections", "gas", in: s.settings.customization))
+        s.updateLayout(EnergyLayout.sizePatch("hero", .s, in: s.settings.customization))
+        await s.flushSettings()
+        try await eventuallyMain("settled") {
+            s.settings.strings("hiddenEnergySections").isEmpty && EnergyLayout.size("hero", in: s.settings.customization).span == 1
+        }
+        #expect(await ha.systemValue(HomeSession.globalKey)?["rev"] == 4)
         await s.stop()
     }
 
