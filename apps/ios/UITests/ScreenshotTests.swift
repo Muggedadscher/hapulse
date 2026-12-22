@@ -657,7 +657,7 @@ final class ScreenshotTests: XCTestCase {
             let any = app.descendants(matching: .any)
             XCTAssertTrue(any["hp.securityPage.security_hero"].firstMatch.waitForExistence(timeout: 20), "no tafel")
             XCTAssertTrue(any["hp.securityPage.figure.locks"].firstMatch.exists, "no locks on the tafel")
-            sleep(1)
+            settle()
             try save(app, "security-de-\(scheme)")
             if scheme == "dark" { app.terminate(); break }
             let locks = any["hp.securityPage.figure.locks"].firstMatch
@@ -667,7 +667,7 @@ final class ScreenshotTests: XCTestCase {
             unlockAll.tap()
             let confirm = app.alerts.buttons["Entriegeln"]
             XCTAssertTrue(confirm.waitForExistence(timeout: 5), "unlocking all does not ask")
-            sleep(1)
+            settle()
             try save(app, "security-unlock-ask-de-light")
             confirm.tap()
             XCTAssertTrue(waitFor { any["hp.securityPage.figure.locks"].firstMatch.label.contains("1 entriegelt") }, "the tafel does not say unlocked")
@@ -689,13 +689,13 @@ final class ScreenshotTests: XCTestCase {
             away.tap()
             XCTAssertTrue(any["hp.alarmPad"].firstMatch.waitForExistence(timeout: 5), "no code pad")
             for d in ["1", "2", "3", "4"] { any["hp.alarmPad.key.\(d)"].firstMatch.tap() }
-            sleep(1)
+            settle()
             try save(app, "security-alarm-code-de-light")
             any["hp.alarmPad.key.confirm"].firstMatch.tap()
             XCTAssertTrue(waitFor { !any["hp.alarmPad"].firstMatch.exists }, "the pad stays open")
             XCTAssertTrue(waitFor { any["hp.securityPage.alarm"].firstMatch.label.lowercased().contains("abwesend") }, "the tafel does not say armed away")
             XCTAssertFalse(any["hp.securityPage.alarm.arm_away"].firstMatch.isEnabled, "armed away is still offered")
-            sleep(1)
+            settle()
             try save(app, "security-cards-de-light")
             app.terminate()
         }
