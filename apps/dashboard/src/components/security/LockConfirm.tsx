@@ -66,10 +66,11 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
     }
   }, [busy, withCode, code, entities, service, onClose, opts]);
 
+  // [fork] unlocking is always one lock since "Alle entriegeln" is gone (F98: a door opener looks like any lock)
   const question = opts?.question ?? (
-    entities.length === 1
+    unlock || entities.length === 1
       ? t(unlock ? 'security.locks.confirmUnlockOne' : 'security.locks.confirmLockOne', { name: nameOf(entities[0]!) })
-      : t(unlock ? 'security.locks.confirmUnlockAll' : 'security.locks.confirmLockAll', { count: entities.length }));
+      : t('security.locks.confirmLockAll', { count: entities.length }));
   const label = opts?.confirm ?? (unlock ? t('security.locks.unlock') : t('security.locks.lock'));
 
   return (

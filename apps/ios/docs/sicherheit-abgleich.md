@@ -1,0 +1,27 @@
+# Sicherheit: Abgleich Web und App
+
+Stand: Sicherheit Teil 1, Web-Stand `main` c0dd78f. Quelle im Web: `apps/dashboard/src/pages/Security.tsx`,
+`components/glas/tafel/SecurityTafel.tsx`, `components/security/*`, `components/garage/GarageSectionCard.tsx`,
+`styles/glas/security.css`. Grundsatz: Funktionen wie im Web, Form nach iOS.
+
+| Im Web | In der App |
+|---|---|
+| Karten in der Reihenfolge `securitySectionOrder` (Garage nach den Schlössern, wenn nicht gespeichert), ausgeblendete und auf dem Telefon ausgeblendete weg, Breiten `securitySectionSpans` | gleich (`SecurityPage.sections`, `span`), im Raster der Übersicht |
+| Leere Seite „Keine Sicherheitsgeräte“ ohne Geräte und ohne Sentinel | gleich |
+| Tafel: Alarm mit Name und Zustand, Personen als Gesichter mit „… ist zu Hause“, Schlösser, Garagentore, Türen, Fenster, Bewegung, Kameras in Worten | gleich, Prüffälle aus dem gerenderten Web (`securityTafel.json`, 300 Häuser); Fotos der Personen wie im Web |
+| Kameras von Home Assistant (nur ohne Sentinel): Standbild alle 10 s, „Bewegung“ bei Bewegung im Raum, Tipp öffnet das Detail | gleich; das letzte Bild bleibt bis zum nächsten stehen |
+| Personen: zu Hause zuerst, Zone, wie lange her | gleich, Zeilen des Personen-Fensters |
+| Schlösser: „x von y verriegelt“, „Alle verriegeln“, Zeilen mit Verriegeln/Entriegeln | gleich; Zeilen des Schlösser-Fensters (Glas teilt sie seit Etappe 5); **dazu Face ID vor dem Entriegeln**. „Alle entriegeln“ fällt in Web und App weg (Jannick 22.12.2026: ein Türöffner sieht aus wie ein Schloss) |
+| Garagentore: „x von y geschlossen“, „Alle schließen“, „Alle öffnen“ (fragt), nur Tore, die gerade können | gleich; Zeilen des Garagen-Fensters; **dazu Face ID vor dem Öffnen** |
+| Türen, Fenster, Bewegung: Anzahl offen bzw. erkannt, offene zuerst, Raum, Zustand, wie lange her | gleich |
+| Alarmanlage: Zustand, Modi, die das Gerät kann (`supported_features`), gesperrt während Scharfschalten/Eingangsverzögerung außer „Unscharf“ | gleich (`Alarm.actions`, `isDisabled`), Prüffälle aus `alarmLogic` |
+| Ohne `code_format` sofort senden, mit Code das Tastenfeld (8 Ziffern, falscher Code → wackeln, von vorn) | gleich, als Blatt, das sich nicht wegziehen lässt; kein Face ID (der Code ist die Prüfung). Anders: ohne Antwort (Zeitüberschreitung, Verbindung weg) schließt das Feld statt „falscher Code“ zu zeigen, und ein Modus, den die Anlage inzwischen nicht mehr nehmen kann, wird nicht gesendet |
+| Ausgelöster Alarm: roter Ring um die Karte | gleich |
+| Sentinel-Kameras und Ereignisse (`NvrSecuritySection`) | **fehlt**, mit der NVR-Seite; die Tafel zählt Sentinels Kameras schon |
+| Bearbeiten (Reihenfolge, S/M/L, Ausblenden, „⋯“) | **fehlt**, eigener Schritt wie bei der Energie-Seite |
+| Kamera-Reihenfolge (`entityOrder['__security:cameras']`) | wird gelesen, Ändern nur im Web |
+
+Face ID (Jannick, 22.12.2026): vor dem Entriegeln oder Öffnen eines Schlosses, dem Öffnen eines Garagentors und der
+Haustür über die Klingel, nach der Rückfrage. Ein Gerät ohne Code hat nichts zum Fragen; dann bleibt die Rückfrage
+allein wie im Web. Die Simulator-Laufzeit iOS 27.2 hat einen Code; die UI-Tests melden darum Face ID an und
+zeigen ein passendes Gesicht (`faceID(enrolled:)`, `withMatchingFace`).

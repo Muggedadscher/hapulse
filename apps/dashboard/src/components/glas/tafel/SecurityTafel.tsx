@@ -68,7 +68,7 @@ export function SecurityTafel({
   const state = alarm?.state;
   const alarmName = alarm ? nameOf(alarm, t('security.hero.alarmFallbackName')) : t('security.hero.alarmFallbackName');
   const home = people.filter((p) => p.state === 'home');
-  const firstHome = home[0] && nameOf(home[0]);
+  const firstHome = home[0] && nameOf(home[0], ''); // [fork] without any name: "someone is home"
   const openDoors = doorSensors.filter((s) => s.state === 'on').length;
   const openWindows = windowSensors.filter((s) => s.state === 'on').length;
   const motion = motionSensors.filter((s) => s.state === 'on').length;

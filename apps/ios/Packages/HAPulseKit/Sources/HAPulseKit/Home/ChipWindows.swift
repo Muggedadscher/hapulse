@@ -100,6 +100,18 @@ extension Locks {
     public static func needsDialog(_ service: Service, _ entities: [HAEntity]) -> Bool {
         service != .lock || entities.contains(where: needsCode)
     }
+
+    /// Whether a lock still needs the call once the question and Face ID are through: not when it is already there or
+    /// on its way (a second `open` is a second impulse to the door), nor when it is gone or unreachable. A lock in
+    /// another state (jammed, the opposite) keeps the call the user asked for.
+    public static func stillNeeds(_ fresh: HAEntity?, _ service: Service) -> Bool {
+        guard let state = fresh?.state, state != "unavailable", state != "unknown" else { return false }
+        switch service {
+        case .lock: return state != "locked" && state != "locking"
+        case .unlock: return state != "unlocked" && state != "unlocking" && state != "open" && state != "opening"
+        case .open: return state != "open" && state != "opening"
+        }
+    }
 }
 
 extension ChipWindows {

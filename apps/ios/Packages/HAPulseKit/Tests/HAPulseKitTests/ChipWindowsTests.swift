@@ -87,6 +87,16 @@ import Testing
         #expect(Locks.needsDialog(.lock, [plain, digits]))
     }
 
+    @Test func stillNeedsTheCallAfterFaceID() {
+        let l = { (state: String) in Self.lock("lock.a", state) }
+        #expect(Locks.stillNeeds(l("locked"), .unlock) && Locks.stillNeeds(l("jammed"), .unlock))
+        #expect(!Locks.stillNeeds(l("unlocked"), .unlock) && !Locks.stillNeeds(l("unlocking"), .unlock) && !Locks.stillNeeds(l("open"), .unlock))
+        #expect(Locks.stillNeeds(l("locked"), .open) && Locks.stillNeeds(l("unlocked"), .open))
+        #expect(!Locks.stillNeeds(l("open"), .open) && !Locks.stillNeeds(l("opening"), .open))
+        #expect(Locks.stillNeeds(l("unlocked"), .lock) && !Locks.stillNeeds(l("locked"), .lock) && !Locks.stillNeeds(l("locking"), .lock))
+        #expect(!Locks.stillNeeds(nil, .unlock) && !Locks.stillNeeds(l("unavailable"), .lock) && !Locks.stillNeeds(l("unknown"), .open))
+    }
+
     @Test func roomName() {
         let room = Room(id: "hall", name: "Flur", icon: nil, picture: nil, entityIds: ["lock.a"], domains: [:], domainOrder: [])
         #expect(ChipWindows.roomName("lock.a", rooms: [room]) == "Flur")
