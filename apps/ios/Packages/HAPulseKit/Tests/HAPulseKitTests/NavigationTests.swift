@@ -17,7 +17,7 @@ import Testing
     }
 
     @Test func fivePagesNeedNoMore() {
-        let hidden = ["nvr", "pool", "devices", "automations", "music", "scenes", "system"]
+        let hidden = ["nvr", "pool", "devices", "automations", "music", "scenes", "assistant", "system"]
         let n = Navigation.layout(navOrder: [], hiddenNav: hidden)
         #expect(n.tabs == ["overview", "rooms", "energy", "security", "settings"])
         #expect(!n.showMore)

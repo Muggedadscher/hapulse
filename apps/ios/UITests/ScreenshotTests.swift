@@ -500,6 +500,55 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The house assistant: in the demo home without `-hp-assistant` it is not set up (as in the web); with the scripted
+    /// one an example question gets an answer, a question about the light a proposal, and "Freigeben" runs it (German,
+    /// light and dark). On iPhone and iPad.
+    @MainActor
+    func testAssistant() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "assistant", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any["hp.assistant.unavailable"].firstMatch.waitForExistence(timeout: 20), "the demo's assistant is not 'not set up'")
+        app.terminate()
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "assistant", "-hp-locale", "de", "-hp-scheme", scheme, "-hp-assistant", "on"]
+            app.launch()
+            let intro = any["hp.assistant.intro"].firstMatch
+            XCTAssertTrue(intro.waitForExistence(timeout: 20), "no intro")
+            XCTAssertTrue(app.staticTexts["Hallo Demo!"].firstMatch.waitForExistence(timeout: 10), "no greeting")
+            sleep(1)
+            try save(app, "assistant-intro-de-\(scheme)")
+            app.buttons["Wie voll ist der Akku gerade?"].firstMatch.tap()
+            let answer = any["hp.assistant.answer"].firstMatch
+            XCTAssertTrue(answer.waitForExistence(timeout: 10), "no answer")
+            XCTAssertTrue(waitFor { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "82 %")).firstMatch.exists },
+                          "the answer is not there")
+            let input = any["hp.assistant.input"].firstMatch
+            input.tap()
+            input.typeText("Mach das Licht im Wohnzimmer aus")
+            any["hp.assistant.send"].firstMatch.tap()
+            let approve = any["hp.assistant.proposal.approve"].firstMatch
+            XCTAssertTrue(approve.waitForExistence(timeout: 15), "no proposal")
+            sleep(1)
+            try save(app, "assistant-proposal-de-\(scheme)")
+            guard scheme == "light" else {
+                app.terminate()
+                break
+            }
+            approve.tap()
+            let state = any["hp.assistant.proposal.state"].firstMatch
+            XCTAssertTrue(state.waitForExistence(timeout: 10), "no state after approving")
+            XCTAssertTrue(waitFor { state.label.contains("Ausgeführt") }, "the proposal says \(state.label)")
+            sleep(1)
+            try save(app, "assistant-done-de-light")
+            // a new conversation starts with the intro again
+            any["hp.assistant.new"].firstMatch.tap()
+            XCTAssertTrue(intro.waitForExistence(timeout: 10), "a new conversation shows no intro")
+            app.terminate()
+        }
+    }
+
     /// The overview's cards (German): security opens the window of its row; an open garage door becomes a notice, which
     /// opens the garage window again; closing it there removes the notice and leaves the window open. A bin's row opens
     /// its window. On iPhone and iPad.

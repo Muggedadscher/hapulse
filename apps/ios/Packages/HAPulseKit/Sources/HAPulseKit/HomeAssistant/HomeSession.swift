@@ -204,6 +204,9 @@ public final class HomeSession {
     }
 
     public let client: HAClient
+    /// The conversation with the house assistant: lives as long as this sign-in, so an answer keeps streaming while the
+    /// person looks at another page (the web keeps it per tab).
+    public let assistantChat = AssistantChat()
     private let log = Log("session")
     private var tasks: [Task<Void, Never>] = []
     private var userTask: Task<Void, Never>?
@@ -306,6 +309,8 @@ public final class HomeSession {
     /// Ends the session for good (sign-out): the readers stop too.
     public func close() async {
         closed = true
+        // signed out or another server: a running answer stops (it carries this sign-in's token)
+        assistantChat.reset()
         await stop()
         for t in tasks { t.cancel() }
         tasks = []

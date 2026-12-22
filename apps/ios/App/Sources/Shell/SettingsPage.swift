@@ -9,6 +9,8 @@ struct SettingsPage: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
+    /// The assistant's address entered on this device (empty: the one from the admin settings).
+    @AppStorage(AssistantAddress.key) private var assistantAddress = ""
 
     var body: some View {
         let l = model.localizer
@@ -38,7 +40,35 @@ struct SettingsPage: View {
 
             connectionSection(l)
 
+            if !app.isDemo { assistantSection(l) }
+
             aboutSection(l)
+        }
+    }
+
+    // MARK: assistant
+
+    /// Where the app asks the house assistant: an admin's browser notes HAPulse's address in the admin settings; a
+    /// device can enter another one (from outside, or without global management).
+    private func assistantSection(_ l: Localizer) -> some View {
+        let noted = session.settings.hapulseURL
+        return VStack(alignment: .leading, spacing: 8) {
+            header(l.t("nav.assistant"))
+            HPListGroup {
+                HPListRow(l.t("assistant.address.label"), icon: "lucide.hash", tone: .accent) {
+                    TextField(noted.isEmpty ? "https://" : noted, text: $assistantAddress)
+                        .hpText(.subhead)
+                        .multilineTextAlignment(.trailing)
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .accessibilityLabel(l.t("assistant.address.label"))
+                        .accessibilityIdentifier("hp.settings.assistantAddress")
+                }
+            }
+            footnote(noted.isEmpty ? l.t("assistant.address.none") : l.t("assistant.address.fromAdmin", ["address": .text(noted)]))
         }
     }
 

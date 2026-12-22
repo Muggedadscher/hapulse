@@ -1479,6 +1479,140 @@ describe('iOS export', () => {
     writeText(join(FIX, 'doorbell.json'), `{"homes": [\n${homes.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"live": ${JSON.stringify(live)},\n"history": ${JSON.stringify(history)},\n"locks": ${JSON.stringify(locks)}}\n`);
   });
 
+  it('golden: assistant', async () => {
+    // dashboard assistant/sse.ts, assistant/markdown.ts, client.ts (proposals, HTTP answers, stream events) and the
+    // store's helpers; the client runs against a stubbed fetch and connection
+    vi.doMock('../../../dashboard/src/stores/connectionStore', () => ({
+      getLiveConnection: () => ({ restAuth: async () => ({ accessToken: 'tok' }) }),
+    }));
+    const { createSseParser } = await import('../../../dashboard/src/assistant/sse');
+    const { parseMarkdown } = await import('../../../dashboard/src/assistant/markdown');
+    const client = await import('../../../dashboard/src/assistant/client');
+    const store = await import('../../../dashboard/src/stores/assistantStore');
+
+    let seed = 47;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    // streams, each also cut into random chunks (the Swift parser gets the same chunks)
+    const streams = [
+      'event: text\ndata: {"text":"Hallo"}\n\n: ping\n\nevent: done\ndata: {"ok":true}\n\n',
+      'event: text\r\ndata: {"text":"a"}\r\n\r\nevent: tool\r\ndata: {"name":"get_states"}\r\n\r\n',
+      'data: eins\ndata: zwei\n\nevent: x\n\nevent: last\ndata:ohne Leerzeichen',
+      'event:text\rdata: {"text":"ä ö ü – ✓"}\r\rid: 7\nretry: 10\ndata\n\n',
+      ': nur Kommentar\n\n\n\nevent: done\ndata: {"ok":false,"subtype":"error_max_turns"}\n',
+    ];
+    const sse = streams.map((src) => {
+      const chunks: string[] = [];
+      for (let rest = src; rest.length; ) {
+        const n = 1 + r(9);
+        chunks.push(rest.slice(0, n));
+        rest = rest.slice(n);
+      }
+      const events: { event: string; data: string }[] = [];
+      const p = createSseParser((e) => events.push(e));
+      for (const c of chunks) p.push(c);
+      p.end();
+      return { chunks, events };
+    });
+
+    const md = [
+      'Hallo **Welt**, das ist *kursiv* und `code`.',
+      'Zeile eins\nZeile zwei\n\nNeuer Absatz',
+      '# Titel #\n- eins\n- zwei\n  weiter\n* drei\n\n1. a\n2) b\n10. c',
+      'sensor.akku_ladestand bleibt, <b>HTML</b> bleibt, **offen und *halb',
+      '---\nText\r\n***\r\n• Punkt\n3. drei\nnach der Liste',
+      '  ## Zwischen  \n\n\n   - eingerückt\n      tiefer\n``doppelt``  und ` leer`',
+      '**fett über\nzwei Zeilen**',
+    ].map((src) => ({ src, blocks: parseMarkdown(src) }));
+
+    const proposalInputs: unknown[] = [
+      { id: 'p1', title: 'Licht aus', kind: 'service', tool: 'call_service', call: { domain: 'light' }, before: { state: 'on' }, status: 'pending', expiresAt: '2026-06-15T10:11:00.000Z' },
+      { id: 'p2', title: 'Automation', kind: 'automation', status: 'failed', error: 'nein' },
+      { id: 'p3', title: 'x', kind: 'weird', call: [1, 2], status: 'done', before: null },
+      { id: 'p4', title: 'x', status: 'unknown' },
+      { id: 5, title: 'x', status: 'done' },
+      { title: 'x', status: 'done' },
+      'p6',
+      null,
+    ];
+    const proposals = proposalInputs.map((input) => ({ input, out: client.readProposal(input) }));
+
+    const P = (id: string, status: string) => client.readProposal({ id, title: id, status })!;
+    const merges = [
+      { local: { a: P('a', 'pending'), b: P('b', 'running'), c: P('c', 'done') }, service: [P('a', 'done')], complete: true },
+      { local: { a: P('a', 'pending'), b: P('b', 'pending') }, service: [P('z', 'pending')], complete: false },
+      { local: {}, service: [P('a', 'pending')], complete: true },
+      { local: { a: P('a', 'rejected'), b: P('b', 'pending') }, service: [P('b', 'running')], complete: true },
+    ].map((c) => ({ ...c, out: store.mergeProposals(c.local, c.service, c.complete) }));
+
+    const subtypes = ['daily_budget', 'error_max_budget_usd', 'error_max_turns', 'aborted', 'success', '', 'error_during_execution'].map(
+      (s) => ({ subtype: s, problem: store.problemOfSubtype(s) }),
+    );
+
+    const msg = (role: string, status: string, problem?: string) => ({ id: role + status, role, text: role === 'user' ? 'Frage?' : '', lookups: 0, status, ...(problem ? { problem } : {}) });
+    const lost = [
+      [msg('user', 'done'), msg('assistant', 'error', 'interrupted')],
+      [msg('user', 'done'), msg('assistant', 'error', 'offline')],
+      [msg('user', 'done'), msg('assistant', 'error', 'server')],
+      [msg('user', 'done'), msg('assistant', 'done')],
+      [msg('assistant', 'error', 'interrupted')],
+      [msg('assistant', 'done'), msg('assistant', 'error', 'interrupted')],
+    ].map((messages) => ({ messages, question: store.lostAnswer(messages as never)?.question ?? null }));
+
+    // HTTP answers that are not the expected ones → the problem (status, decide)
+    const answers: { status: number; type: string }[] = [];
+    for (const status of [200, 400, 401, 403, 404, 409, 410, 413, 429, 500, 501, 502, 503]) {
+      for (const type of ['application/json', 'text/html', 'application/json; charset=utf-8']) answers.push({ status, type });
+    }
+    const problemOf = async (fn: () => Promise<unknown>) => {
+      try {
+        await fn();
+        return null;
+      } catch (e) {
+        return e instanceof client.AssistantError ? e.problem : 'other';
+      }
+    };
+    const http: { status: number; type: string; status_: string | null; decide: string | null }[] = [];
+    for (const a of answers) {
+      vi.stubGlobal('fetch', async () => new Response(a.type.startsWith('application/json') ? '{"error":"x"}' : '<html></html>', { status: a.status, headers: { 'content-type': a.type } }));
+      const status_ = a.status === 200 && a.type.startsWith('application/json') ? null : await problemOf(() => client.fetchAssistantStatus());
+      const decide = a.status === 200 ? null : await problemOf(() => client.decideProposal('p1', 'approve'));
+      http.push({ status: a.status, type: a.type, status_, decide });
+    }
+
+    // one event of the stream → what the page gets
+    const eventInputs = [
+      { event: 'text', data: '{"text":"Hallo"}' },
+      { event: 'text', data: '{"text":5}' },
+      { event: 'tool', data: '{"name":"get_history"}' },
+      { event: 'denied', data: '{"name":"call_service"}' },
+      { event: 'denied', data: '{}' },
+      { event: 'proposal', data: JSON.stringify({ proposal: proposalInputs[0] }) },
+      { event: 'proposal', data: '{"proposal":{"id":"x"}}' },
+      { event: 'message', data: '{"text":"nein"}' },
+      { event: 'text', data: 'kein JSON' },
+      { event: 'done', data: '{"ok":true,"subtype":"success","answer":"A","costUsd":"0.25","turns":3,"sessionId":"s1"}' },
+      { event: 'done', data: JSON.stringify({ ok: 'yes', subtype: 42, answer: 7, costUsd: 'teuer', proposals: [proposalInputs[1], 'x'], error: 'e' }) },
+      { event: 'done', data: '{"ok":false,"subtype":"daily_budget","proposals":"nein"}' },
+    ];
+    const events: { input: { event: string; data: string }; out: unknown[] }[] = [];
+    for (const input of eventInputs) {
+      const end = input.event === 'done' ? '' : 'event: done\ndata: {"ok":true}\n\n';
+      const body = `event: ${input.event}\ndata: ${input.data}\n\n${end}`;
+      vi.stubGlobal('fetch', async () => new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
+      const out: unknown[] = [];
+      await client.askAssistant({ question: 'q', onEvent: (ev) => out.push(ev) });
+      // the added `done` of the frame is not part of the case
+      events.push({ input, out: input.event === 'done' ? out : out.slice(0, -1) });
+    }
+    vi.unstubAllGlobals();
+    vi.doUnmock('../../../dashboard/src/stores/connectionStore');
+
+    writeJson(join(FIX, 'assistant.json'), { sse, md, proposals, merges, subtypes, lost, http, events });
+  });
+
   it('golden: subscribe_entities', async () => {
     // The library's own reducer (home-assistant-js-websocket processEvent) behind a fake connection: the Swift
     // EntityStore must turn the same compressed messages into the same states.

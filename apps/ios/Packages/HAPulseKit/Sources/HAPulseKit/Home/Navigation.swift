@@ -16,7 +16,7 @@ public struct NavLayout: Equatable, Sendable {
 public enum Navigation {
     /// The pages in their natural order.
     public static let ids = ["overview", "rooms", "nvr", "pool", "devices", "automations", "energy", "security",
-                             "music", "scenes", "system", "settings"]
+                             "music", "scenes", "assistant", "system", "settings"]
 
     /// The stored order first, then pages it does not name; hidden pages left out. More than five visible pages:
     /// four tabs and "More".
