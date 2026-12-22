@@ -394,8 +394,8 @@ describe('Glas style', () => {
     await startAs(USER);
     const s = useSettingsStore.getState();
     expect(s.customization).toMatchObject({ uiStyle: 'glas', glassStrength: 'tinted', reduceTransparency: true });
-    expect(s.mode).toBe('dark'); // the admin's shared mode …
-    expect(s.modeOverride).toBe('light'); // … and this device's own choice, untouched
+    expect(s.mode).toBe('dark'); // stored as before …
+    expect(s.modeOverride).toBe('light'); // … but only this device's own choice counts
     const { resolveAppearance } = await import('../src/theme/glasAppearance');
     expect(resolveAppearance(s)).toMatchObject({ mode: 'light', uiStyle: 'glas', glassStrength: 'tinted', reduceTransparency: true });
     await flushUserSettingsPush();
@@ -459,14 +459,25 @@ describe('Glas style', () => {
 });
 
 describe('device light/dark', () => {
-  it('modeOverride wins over the shared mode and is never exported', async () => {
+  it('only the device chooses, automatic by default; the choice is never exported', async () => {
     const { effectiveMode } = await import('../src/stores/settingsStore');
+    expect(effectiveMode(useSettingsStore.getState())).toBe('auto');
     useSettingsStore.getState().setMode('light');
+    expect(effectiveMode(useSettingsStore.getState())).toBe('auto');
     useSettingsStore.getState().setModeOverride('dark');
     expect(effectiveMode(useSettingsStore.getState())).toBe('dark');
     expect(useSettingsStore.getState().exportSettings()).not.toContain('modeOverride');
-    useSettingsStore.getState().setModeOverride(null);
-    expect(effectiveMode(useSettingsStore.getState())).toBe('light');
+  });
+
+  it('a device from before keeps the look it showed, a new one follows its system', async () => {
+    const { effectiveMode } = await import('../src/stores/settingsStore');
+    const merge = useSettingsStore.persist.getOptions().merge!;
+    const current = useSettingsStore.getState();
+    const look = (persisted: unknown) => effectiveMode(merge(persisted, current) as typeof current);
+    expect(look(undefined)).toBe('auto');
+    expect(look({ theme: 'aurora', mode: 'dark', modeOverride: null })).toBe('dark');
+    expect(look({ theme: 'aurora', mode: 'dark', modeOverride: 'light' })).toBe('light');
+    expect(look({ theme: 'aurora', mode: 'light' })).toBe('light');
   });
 });
 

@@ -10,7 +10,6 @@ import React, { useEffect, useLayoutEffect } from 'react'; // [fork] useLayoutEf
 import { Pencil, Check } from 'lucide-react';
 import { IconButton } from './IconButton';
 import { useUIStore } from '../../stores/uiStore';
-import { useSettingsStore } from '../../stores/settingsStore';
 import { useCanEdit } from '../../ha/hooks';
 import { useT } from '../../i18n/useT';
 import { useShellStore } from '../../app/glas/shellStore'; // [fork] Glas (docs/glas/PLAN-ETAPPE-2.md K23)
@@ -28,18 +27,17 @@ export function EditToggle({ className = '', variant = 'icon' }: EditToggleProps
   const toggleEditMode = useUIStore((s) => s.toggleEditMode);
   const setEditMode = useUIStore((s) => s.setEditMode);
   const canEdit = useCanEdit();
-  const editingEnabled = useSettingsStore((s) => s.customization.editingEnabled);
 
   useEffect(() => {
-    if ((!canEdit || !editingEnabled) && editMode) setEditMode(false);
-  }, [canEdit, editingEnabled, editMode, setEditMode]);
+    if (!canEdit && editMode) setEditMode(false);
+  }, [canEdit, editMode, setEditMode]);
 
   // [fork] Glas (K23): a page that shows this toggle offers "Bearbeiten" in the header capsule and the avatar menu
   const addEditTarget = useShellStore((s) => s.addEditTarget);
-  const offers = variant === 'icon' && canEdit && editingEnabled;
+  const offers = variant === 'icon' && canEdit; // [fork] no "editing enabled" switch any more
   useLayoutEffect(() => (offers ? addEditTarget() : undefined), [offers, addEditTarget]);
 
-  if (!canEdit || !editingEnabled) return null;
+  if (!canEdit) return null;
 
   // [fork] Glas header capsule: text instead of the symbol, the state in aria-pressed
   if (variant === 'label') {

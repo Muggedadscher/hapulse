@@ -651,21 +651,7 @@
   translate: 0 -50%;
 }
 
-:root[data-style='glas'] .accent-slider {
-  height: 28px;
-  border: 0;
-  border-radius: 14px;
-}
-
 :root[data-style='glas'] .light-card__hue-range::-webkit-slider-thumb {
-  width: 24px;
-  height: 24px;
-  border: 0;
-  background: var(--g-knob);
-  box-shadow: var(--g-shadow-knob);
-}
-
-:root[data-style='glas'] .accent-slider::-webkit-slider-thumb {
   width: 24px;
   height: 24px;
   border: 0;
@@ -681,19 +667,11 @@
   box-shadow: var(--g-shadow-knob);
 }
 
-:root[data-style='glas'] .accent-slider::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  border: 0;
-  background: var(--g-knob);
-  box-shadow: var(--g-shadow-knob);
-}
-
-:root[data-style='glas'] :is(.light-card__track, .media-card__volume-wrap, .light-card__hue-range, .accent-slider, .slider) {
+:root[data-style='glas'] :is(.light-card__track, .media-card__volume-wrap, .light-card__hue-range, .slider) {
   transition: transform 200ms var(--g-spring-snappy);
 }
 
-:root[data-style='glas'] :is(.light-card__track, .media-card__volume-wrap, .light-card__hue-range, .accent-slider, .slider):active {
+:root[data-style='glas'] :is(.light-card__track, .media-card__volume-wrap, .light-card__hue-range, .slider):active {
   transform: scale(1.04);
 }
 
@@ -703,15 +681,15 @@
   outline-offset: 2px;
 }
 
-/* the visible sliders (hue, accent, the music page's) keep the classic `outline: none`; Glas gives them the ring of
+/* the visible sliders (hue, the music page's) keep the classic `outline: none`; Glas gives them the ring of
    every other control */
-:root[data-style='glas'] :is(.light-card__hue-range, .accent-slider, .slider):focus-visible {
+:root[data-style='glas'] :is(.light-card__hue-range, .slider):focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style='glas'] :is(.light-card__track, .media-card__volume-wrap, .light-card__hue-range, .accent-slider, .slider):active {
+  :root[data-style='glas'] :is(.light-card__track, .media-card__volume-wrap, .light-card__hue-range, .slider):active {
     transform: none;
   }
 }
@@ -738,8 +716,8 @@
     background: linear-gradient(to right, Highlight var(--progress-pct, 0%), GrayText var(--progress-pct, 0%));
   }
 
-  /* hue and accent show colours as their content: they keep their gradient and white knob, with an outline */
-  :root[data-style='glas'] :is(.light-card__hue-range, .accent-slider) {
+  /* hue shows colours as its content: it keeps its gradient and white knob, with an outline */
+  :root[data-style='glas'] .light-card__hue-range {
     forced-color-adjust: none;
     border: 1px solid CanvasText;
   }
