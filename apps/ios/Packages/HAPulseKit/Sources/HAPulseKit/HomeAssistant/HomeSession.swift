@@ -459,6 +459,96 @@ public final class HomeSession {
     /// Waits until every pending settings write has reached Home Assistant (tests).
     public func flushSettings() async { await writeChain?.value }
 
+    // MARK: writing the layout (edit mode)
+
+    /// Whether this user may edit the pages here (web `EditToggle`: `useCanEdit` and `editingEnabled`): an admin
+    /// whose own "editing" switch is on, once the documents are read.
+    public var canEditLayout: Bool {
+        canSaveSettings && isAdmin && (settings.customization["editingEnabled"]?.bool ?? true)
+    }
+
+    /// The last admin document Home Assistant answered with (a write that fails goes back to it).
+    private var remoteGlobal: JSONObject?
+
+    /// Saves a change of the page layout, the admin's settings: with global management in `hapulse:global` (read
+    /// fresh, only the patched fields laid over it, `rev` + 1; web `pushNow`/`writeDoc`), otherwise in the user's
+    /// full snapshot. Only the fields of `EnergyLayout.fields`; the change shows at once. false = not allowed or
+    /// nothing to save.
+    @discardableResult
+    public func updateLayout(_ patch: JSONObject) -> Bool {
+        guard canEditLayout else {
+            log.error("layout not saved: only an admin with editing switched on, once the documents are read")
+            return false
+        }
+        guard !patch.isEmpty, patch.keys.allSatisfy(EnergyLayout.fields.contains) else {
+            log.error("layout not saved: unknown fields \(patch.keys.sorted())")
+            return false
+        }
+        let client = self.client
+        let previous = writeChain
+        if var doc = globalDoc {
+            // shown at once; the write itself lays the patch over a fresh read
+            doc["settings"] = .object(SettingsRules.mergeGlobal(doc["settings"]?.object ?? [:], ["customization": .object(patch)]))
+            globalDoc = doc
+            recompute()
+            let by: JSONValue = .object(["id": .string(user?.id ?? ""), "name": .string(user?.name ?? "")])
+            pending[Self.globalKey, default: 0] += 1
+            writeChain = Task { [weak self] in
+                await previous?.value
+                do {
+                    let fresh = try await client.command(["type": "frontend/get_system_data", "key": .string(Self.globalKey)])
+                    guard let next = SettingsWrite.globalDoc(fresh["value"], patch: patch, by: by, at: Date()) else {
+                        throw HAError("global_document", "hapulse:global missing or malformed")
+                    }
+                    _ = try await client.command(["type": "frontend/set_system_data", "key": .string(Self.globalKey), "value": .object(next)])
+                    self?.remoteGlobal = next
+                } catch {
+                    self?.log.error("saving the layout failed: \(error)")
+                    self?.notify("toast.notConnected")
+                    self?.revertGlobal()
+                }
+                self?.pending[Self.globalKey, default: 1] -= 1
+                self?.settleGlobal()
+            }
+        } else {
+            var d = snapshot ?? SettingsWrite.exportable(settings.raw)
+            var c = d["customization"]?.object ?? [:]
+            for (k, v) in patch { c[k] = v }
+            d["customization"] = .object(c)
+            snapshot = d
+            recompute()
+            pending[Self.snapshotKey, default: 0] += 1
+            writeChain = Task { [weak self] in
+                await previous?.value
+                do {
+                    _ = try await client.command(["type": "frontend/set_user_data", "key": .string(Self.snapshotKey), "value": .object(d)])
+                } catch {
+                    self?.log.error("saving \(Self.snapshotKey) failed: \(error)")
+                    self?.notify("toast.notConnected")
+                }
+                self?.pending[Self.snapshotKey, default: 1] -= 1
+            }
+        }
+        return true
+    }
+
+    /// After a failed write: the admin document as Home Assistant has it.
+    private func revertGlobal() {
+        guard let remoteGlobal else { return }
+        globalDoc = remoteGlobal
+        recompute()
+    }
+
+    /// Once no own write is on its way: the document as Home Assistant last sent it (another admin's newer fields
+    /// included).
+    private func settleGlobal() {
+        guard pending[Self.globalKey, default: 0] == 0, let remoteGlobal, globalDoc != nil else { return }
+        if globalDoc != remoteGlobal {
+            globalDoc = remoteGlobal
+            recompute()
+        }
+    }
+
     /// `auth/current_user` after every connect, retried while connected: without it an admin would lose the tokens
     /// that only admins keep. Runs on its own so the status reader is never blocked.
     private func loadUser() {
@@ -541,8 +631,12 @@ public final class HomeSession {
 
     private func applyGlobal(_ value: JSONValue?) {
         if case .object(let o)? = value, SettingsRules.isValidGlobalDoc(value) {
+            remoteGlobal = o
+            // while own layout writes are on their way, an echo of an older document must not undo them
+            guard pending[Self.globalKey, default: 0] == 0 else { return }
             globalDoc = o
         } else if value == nil || value == .null {
+            remoteGlobal = nil
             globalDoc = nil
         } else {
             log.error("ignoring malformed hapulse:global document")
