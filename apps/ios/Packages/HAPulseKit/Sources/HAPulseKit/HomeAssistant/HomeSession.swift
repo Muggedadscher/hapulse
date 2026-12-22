@@ -192,12 +192,10 @@ public final class HomeSession {
     public func refresh(limit: Duration = .seconds(8)) async {
         guard wired, !closed else { return }
         let deadline = ContinuousClock.now + limit
-        var before = registryFetches
+        let before = registryFetches
         if await client.checkConnection() {
             loadUser()
             loadConfig()
-            // counted only now: a fetch that ended while the connection was checked is not this refresh's answer
-            before = registryFetches
             loadRegistries()
         }
         while registryFetches == before, !closed, ContinuousClock.now < deadline, !Task.isCancelled {
