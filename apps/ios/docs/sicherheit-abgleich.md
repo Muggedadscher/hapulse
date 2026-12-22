@@ -23,4 +23,5 @@ Stand: Sicherheit Teil 1, Web-Stand `main` c0dd78f. Quelle im Web: `apps/dashboa
 
 Face ID (Jannick, 22.12.2026): vor dem Entriegeln oder Öffnen eines Schlosses, dem Öffnen eines Garagentors und der
 Haustür über die Klingel, nach der Rückfrage. Ein Gerät ohne Code hat nichts zum Fragen; dann bleibt die Rückfrage
-allein wie im Web (auch im Simulator).
+allein wie im Web. Die Simulator-Laufzeit iOS 27.2 hat einen Code; die UI-Tests melden darum Face ID an und
+zeigen ein passendes Gesicht (`faceID(enrolled:)`, `withMatchingFace`).
