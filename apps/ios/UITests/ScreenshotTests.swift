@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Screenshots of every scene in light and dark (catalogue of the building blocks: overview, controls, tiles, detail;
@@ -1054,7 +1055,31 @@ final class ScreenshotTests: XCTestCase {
         if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
             let base = URL(fileURLWithPath: dir)
             try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-            try shot.pngRepresentation.write(to: base.appendingPathComponent("\(name).png"))
+            try Self.upright(shot.image).pngData()?.write(to: base.appendingPathComponent("\(name).png"))
+        }
+    }
+
+    /// The simulator's screenshot keeps the portrait frame buffer: in landscape the picture lay on its side. Turned
+    /// here so that landscape pictures stand upright (landscape left: the top of the screen at the device's left edge,
+    /// so a quarter turn clockwise; landscape right the other way).
+    @MainActor
+    static func upright(_ image: UIImage) -> UIImage {
+        let turn: CGFloat
+        switch XCUIDevice.shared.orientation {
+        case .landscapeLeft: turn = .pi / 2
+        case .landscapeRight: turn = -.pi / 2
+        default: return image
+        }
+        // only a picture still in portrait needs it (a later runtime may hand it over upright)
+        guard image.size.height > image.size.width else { return image }
+        let size = CGSize(width: image.size.height, height: image.size.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            let cg = context.cgContext
+            cg.translateBy(x: size.width / 2, y: size.height / 2)
+            cg.rotate(by: turn)
+            image.draw(in: CGRect(x: -image.size.width / 2, y: -image.size.height / 2, width: image.size.width, height: image.size.height))
         }
     }
 }
