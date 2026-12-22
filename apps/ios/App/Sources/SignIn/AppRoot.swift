@@ -69,6 +69,8 @@ struct ShellRoot: View {
             .sensoryFeedback(trigger: session.feedback) { _, new in
                 switch new?.kind {
                 case .tap: .impact(weight: .light)
+                case .tick: .selection
+                case .stop: .impact(flexibility: .rigid)
                 case .success: .success
                 case .failure: .error
                 case nil: nil

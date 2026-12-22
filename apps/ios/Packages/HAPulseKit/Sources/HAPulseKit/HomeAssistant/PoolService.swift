@@ -82,11 +82,11 @@ extension HomeSession {
         }
     }
 
-    // MARK: settings
+    // MARK: settings (without a feedback of their own: the steppers give it with the tap)
 
     private func setPoolNumber(_ id: String, _ value: Double) {
         guard value.isFinite, unavailable(id, "input_number", "set_value") == nil else { return }
-        send("input_number", "set_value", data: ["value": .number(value)], target: target(id), feel: .tap)
+        send("input_number", "set_value", data: ["value": .number(value)], target: target(id))
     }
 
     /// Hours a day.
@@ -98,7 +98,7 @@ extension HomeSession {
     public func setPoolFinishBy(_ minutes: Int) {
         guard unavailable(Pool.ID.finishBy, "input_datetime", "set_datetime") == nil else { return }
         let minutes = min(Pool.finishRange.upperBound, max(Pool.finishRange.lowerBound, minutes))
-        send("input_datetime", "set_datetime", data: ["time": .string(Pool.clockState(minutes))], target: target(Pool.ID.finishBy), feel: .tap)
+        send("input_datetime", "set_datetime", data: ["time": .string(Pool.clockState(minutes))], target: target(Pool.ID.finishBy))
     }
 
     /// Keeps the gap also to the other edge's value that was just sent and is not reported yet: two quick taps, one on

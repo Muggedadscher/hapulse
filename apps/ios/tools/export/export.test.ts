@@ -758,6 +758,23 @@ describe('iOS export', () => {
     vi.resetModules();
   });
 
+  it('golden: ring of the period editor', async () => {
+    const ring = await import('../../../dashboard/src/components/schedule/scheduleRingMath');
+    const days = [
+      [{ from: '00:00', to: '24:00' }],
+      [{ from: '12:00', to: '12:05' }],
+      [{ from: '06:00', to: '12:00' }, { from: '12:00', to: '12:05' }, { from: '12:05', to: '18:00' }],
+      [{ from: '00:00', to: '00:05' }, { from: '23:55', to: '24:00' }],
+      [{ from: '09:30', to: '13:15' }, { from: '16:00', to: '22:00' }],
+    ];
+    const angles = [0, 1.5, 45, 90, 179.5, 180, 180.5, 270, 359];
+    writeJson(join(FIX, 'period-ring.json'), {
+      angle: [[0, -1], [1, 0], [0, 1], [-1, 0], [3, -4], [-3, -4], [-5, 2], [0.1, 7]].map(([x, y]) => ({ x: x! + 145, y: y! + 145, angle: ring.ringPointerAngle(x! + 145, y! + 145, 145, 145) })),
+      turn: angles.flatMap((from) => angles.map((to) => ({ from, to, turn: ring.ringTurn(from, to) }))),
+      overlap: days.flatMap((periods) => periods.flatMap((_, index) => [true, false].map((clockwise) => ({ periods, index, clockwise, edge: ring.ringOverlapEdge(periods, index, clockwise) })))),
+    });
+  });
+
   it('golden: heating plan, setpoints and room climate', async () => {
     const climate = await import('../../../dashboard/src/components/home/climateLogic');
     const heatingSave = await import('../../../dashboard/src/components/heating/heatingSave');

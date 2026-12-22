@@ -129,7 +129,8 @@ public final class HomeSession {
     /// every new notice. It follows what the user does here, never an entity's state: what others or automations
     /// switch stays silent.
     public struct Feedback: Equatable, Sendable {
-        public enum Kind: Sendable { case tap, success, failure }
+        /// `tick`: a value moves on under the finger; `stop`: it can go no further.
+        public enum Kind: Sendable { case tap, tick, stop, success, failure }
         public let id: Int
         public let kind: Kind
     }
