@@ -197,6 +197,7 @@ export class ChangeDesk {
     const p = this.own(id, userId);
     p.status = 'running';
     p.decidedAt = this.now();
+    let out: Awaited<ReturnType<HaTools['call']>>;
     try {
       const snap = await this.snapshot(p.spec, p.input);
       if (snap.refuse) return await this.fail(p, snap.refuse);
@@ -205,16 +206,21 @@ export class ChangeDesk {
         return await this.fail(p, 'Das hat sich seit dem Vorschlag geändert. Bitte neu fragen, damit der Vorschlag den neuen Stand kennt.');
       }
       await this.backup(p, snap.before);
-      const out = await this.tools.call(p.tool, p.input);
-      if (!out.ok) return await this.fail(p, out.error ?? 'Home Assistant hat die Änderung abgelehnt.');
-      p.status = 'done';
-      p.result = shortResult(out.data);
-      this.tell(p, `Vorschlag „${p.title}“ wurde freigegeben und ausgeführt. Antwort von Home Assistant: ${JSON.stringify(p.result).slice(0, 1500)}`);
-      await this.record(p, 'done');
-      return viewOf(p);
+      out = await this.tools.call(p.tool, p.input);
     } catch (e) {
       return await this.fail(p, `Fehler beim Ausführen: ${(e as Error)?.message ?? e}`.slice(0, 500));
     }
+    if (!out.ok) return await this.fail(p, out.error ?? 'Home Assistant hat die Änderung abgelehnt.');
+    // Home Assistant has done it: nothing after this point may report the change as failed
+    p.status = 'done';
+    p.result = shortResult(out.data);
+    let answer = '';
+    try {
+      answer = JSON.stringify(p.result).slice(0, 1500);
+    } catch {}
+    this.tell(p, `Vorschlag „${p.title}“ wurde freigegeben und ausgeführt.${answer ? ` Antwort von Home Assistant: ${answer}` : ''}`);
+    await this.record(p, 'done');
+    return viewOf(p);
   }
 
   private own(id: string, userId: string): Proposal {
@@ -466,12 +472,17 @@ export class ChangeDesk {
       ...(event === 'proposed' ? { call: p.input } : {}),
       ...(p.error ? { error: p.error } : {}),
     };
-    this.log(`change ${event} id=${p.id} user=${p.userId} tool=${p.tool}`);
+    // the record never fails a decision: a change that ran stays done even when its log line cannot be written
+    try {
+      this.log(`change ${event} id=${p.id} user=${p.userId} tool=${p.tool}`);
+    } catch {}
     try {
       await mkdir(join(this.dataDir, 'changes'), { recursive: true, mode: 0o700 });
       await appendFile(join(this.dataDir, 'changes', 'log.jsonl'), JSON.stringify(line) + '\n', { mode: 0o600 });
     } catch (e) {
-      this.log(`change log failed: ${(e as Error)?.message ?? e}`);
+      try {
+        this.log(`change log failed: ${(e as Error)?.message ?? e}`);
+      } catch {}
     }
   }
 }

@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -176,6 +176,27 @@ describe('ChangeDesk', () => {
     expect(v).toMatchObject({ status: 'failed', error: expect.stringMatching(/geändert/) });
     expect(ha.writes()).toEqual([]);
     expect(await readdir(join(dir, 'changes'))).toEqual(['log.jsonl']);
+  });
+
+  it('keeps a change that ran as done when writing its record fails afterwards', async () => {
+    const ha = fakeHa({ 'light.kueche': { state: 'off' } });
+    const dir = await mkdtemp(join(tmpdir(), 'desk-'));
+    const clock = { t: Date.UTC(2026, 11, 3, 8) };
+    const d = new ChangeDesk(ha.tools, dir, 'Europe/Berlin', () => clock.t, (line) => {
+      if (line.startsWith('change done')) throw new Error('stdout closed');
+    });
+    const r = await d.propose(lightOn);
+    if (!r.ok) throw new Error(r.reason);
+    // the log file cannot be appended to: a folder stands in its way
+    await rm(join(dir, 'changes', 'log.jsonl'));
+    await mkdir(join(dir, 'changes', 'log.jsonl'));
+    const v = await d.approve(r.proposal.id, 'u-papa');
+    expect(v).toMatchObject({ status: 'done' });
+    expect(v.error).toBeUndefined();
+    expect(ha.writes()).toHaveLength(1);
+    expect(d.forUser('u-papa')).toMatchObject([{ status: 'done' }]);
+    expect(d.takeNews('s-1')).toEqual([expect.stringMatching(/freigegeben und ausgeführt/)]);
+    await expect(d.approve(r.proposal.id, 'u-papa')).rejects.toMatchObject({ status: 409 });
   });
 
   it('reports a refusal of Home Assistant as failed', async () => {

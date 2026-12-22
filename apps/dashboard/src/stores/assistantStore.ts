@@ -52,6 +52,9 @@ interface AssistantState {
   reset(): void;
 }
 
+/** Problems of a decision after which only the service knows whether the change ran; the card asks it before offering the buttons again. */
+const ASK_AFTER: ReadonlySet<AssistantProblem> = new Set(['decided', 'offline', 'interrupted', 'server']);
+
 /** Problems after which the service may still be answering. */
 const LOST: ReadonlySet<ChatProblem> = new Set(['interrupted', 'offline']);
 
@@ -242,8 +245,9 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
       } catch (e) {
         const problem: AssistantProblem = e instanceof AssistantError ? e.problem : 'server';
         if (problem === 'proposalExpired') setProposal({ ...before, status: 'expired' });
-        else if (problem === 'decided' || problem === 'offline' || problem === 'interrupted') {
-          // decided elsewhere, or the answer got lost on the way: the service knows how it ended
+        else if (ASK_AFTER.has(problem)) {
+          // decided elsewhere, or the answer got lost on the way (also a 5xx of a proxy, or an answer that cannot be
+          // read: the change may have run): the service knows how it ended. Same rule as the app (AssistantChat.decide).
           setProposal(before);
           try {
             get().syncProposals(await fetchAssistantStatus());

@@ -38,6 +38,26 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 93,
+    date: '2026-12-22',
+    title: { de: 'Assistent: Freigabe nach Serverfehler', en: 'Assistant: approval after a server error' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Nach einem Serverfehler beim Freigeben fragt der Chat erst beim Assistenten nach, wie die Änderung ausgegangen ist, statt „Freigeben“ wieder anzubieten',
+            en: 'After a server error while approving, the chat first asks the assistant how the change ended instead of offering “Approve” again',
+          },
+          {
+            de: 'Eine ausgeführte Änderung gilt nicht mehr als fehlgeschlagen, wenn danach nur das Protokoll nicht geschrieben werden kann',
+            en: 'A change that ran no longer counts as failed when only its log entry cannot be written afterwards',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 92,
     date: '2026-12-21',
     title: { de: 'Energiewerte immer in kWh', en: 'Energy values always in kWh' },
