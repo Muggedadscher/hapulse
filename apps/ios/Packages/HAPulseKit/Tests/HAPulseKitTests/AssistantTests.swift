@@ -145,6 +145,10 @@ import Testing
         #expect(Assistant.base(override: "hapulse.local", fromSettings: nil)?.absoluteString == "https://hapulse.local/assistant/api/")
         #expect(Assistant.base(override: nil, fromSettings: "") == nil)
         #expect(Assistant.base(override: "ftp://x", fromSettings: nil) == nil)
+        // http from the admin settings only next to an http sign-in; typed on the device always
+        #expect(Assistant.base(override: nil, fromSettings: "http://10.0.0.5", httpAllowed: false) == nil)
+        #expect(Assistant.base(override: nil, fromSettings: "https://h.example", httpAllowed: false)?.absoluteString == "https://h.example/assistant/api/")
+        #expect(Assistant.base(override: "http://10.0.0.5", fromSettings: nil, httpAllowed: false)?.absoluteString == "http://10.0.0.5/assistant/api/")
     }
 }
 
@@ -244,6 +248,16 @@ private actor FakeService: AssistantService {
         await svc.set(decide: .failure(.offline), status: Assistant.Status(userName: "X", writes: true, proposals: [p]))
         await chat.decide("p1", approve: true, via: svc)
         #expect(chat.proposals["p1"]?.status == .pending && chat.decisionProblems["p1"] == .offline)
+        // a 5xx or an unreadable answer: the change may have run, so the service's state counts
+        var running = p
+        running.status = .running
+        await svc.set(decide: .failure(.server), status: Assistant.Status(userName: "X", writes: true, proposals: [running]))
+        await chat.decide("p1", approve: true, via: svc)
+        #expect(chat.proposals["p1"]?.status == .running && chat.decisionProblems["p1"] == nil)
+        await svc.set(decide: .failure(.server), status: Assistant.Status(userName: "X", writes: true, proposals: [p]))
+        chat.syncProposals(Assistant.Status(userName: "X", writes: true, proposals: [p]))
+        await chat.decide("p1", approve: true, via: svc)
+        #expect(chat.proposals["p1"]?.status == .pending && chat.decisionProblems["p1"] == .server)
         // decided elsewhere: the service's state, no problem
         var done = p
         done.status = .done

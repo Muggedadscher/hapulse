@@ -2,10 +2,14 @@ import Foundation
 
 extension Assistant {
     /// Where the assistant service answers: the address entered on this device, else the one an admin's browser noted
-    /// in the admin settings (`customization.hapulseUrl`). Only http(s) origins; nil without one.
-    public static func base(override: String?, fromSettings: String?) -> URL? {
-        for candidate in [override, fromSettings] {
+    /// in the admin settings (`customization.hapulseUrl`). Only http(s) origins; nil without one. An `http://` address
+    /// from the admin settings counts only when Home Assistant is reached over http as well (`httpAllowed`): the token
+    /// then travels unencrypted anyway, while an https sign-in must not send it in the clear to a LAN address that, on
+    /// another network, may be someone else. An address typed on the device is the person's own choice.
+    public static func base(override: String?, fromSettings: String?, httpAllowed: Bool = true) -> URL? {
+        for (candidate, typed) in [(override, true), (fromSettings, false)] {
             let raw = (candidate ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !typed, !httpAllowed, raw.range(of: "^http://", options: [.regularExpression, .caseInsensitive]) != nil { continue }
             // another scheme is not a HAPulse address (`originOf` would read "ftp://x" as the host "ftp")
             if raw.contains("://"), raw.range(of: "^https?://", options: [.regularExpression, .caseInsensitive]) == nil { continue }
             if let origin = SettingsSecrets.originOf(raw) { return URL(string: origin + "/assistant/api/") }
@@ -17,24 +21,29 @@ extension Assistant {
 #if canImport(Darwin)
 /// The assistant service over HTTP (web `assistant/client.ts`). Every call carries a fresh Home Assistant access token;
 /// the token goes to this origin only: a redirect is not followed.
-public final class AssistantHTTP: NSObject, AssistantService, URLSessionTaskDelegate, @unchecked Sendable {
-    private let base: URL
+public final class AssistantHTTP: AssistantService, Sendable {
+    public let base: URL
     private let token: @Sendable () async throws -> String
-    private lazy var session = URLSession(configuration: {
-        let c = URLSessionConfiguration.ephemeral
-        c.requestCachePolicy = .reloadIgnoringLocalCacheData
-        c.httpShouldSetCookies = false
-        c.timeoutIntervalForRequest = 300 // an answer may think a while between two events
-        return c
-    }(), delegate: self, delegateQueue: nil)
+    private let session: URLSession
+
+    /// Refuses every redirect: the token goes to `base` only.
+    private final class NoRedirects: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest) async -> URLRequest? { nil }
+    }
 
     public init(base: URL, token: @escaping @Sendable () async throws -> String) {
         self.base = base
         self.token = token
+        let c = URLSessionConfiguration.ephemeral
+        c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        c.httpShouldSetCookies = false
+        c.timeoutIntervalForRequest = 300 // an answer may think a while between two events
+        session = URLSession(configuration: c, delegate: NoRedirects(), delegateQueue: nil)
     }
 
-    public func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                           newRequest request: URLRequest) async -> URLRequest? { nil }
+    /// Ends the session once its calls are done (a session lives until it is invalidated).
+    public func close() { session.finishTasksAndInvalidate() }
 
     private func request(_ path: String, method: String = "GET", body: JSONValue? = nil) async throws -> URLRequest {
         let auth: String
@@ -112,13 +121,13 @@ public final class AssistantHTTP: NSObject, AssistantService, URLSessionTaskDele
             }
         }
         do {
-            // bytes in pieces of whole UTF-8 characters
+            // to the parser at every line end (CR or LF: never inside a UTF-8 character), as the web hands on each chunk
             var chunk = Data()
             for try await byte in bytes {
                 chunk.append(byte)
-                if byte == 0x0A, let text = String(data: chunk, encoding: .utf8) {
+                if byte == 0x0A || byte == 0x0D {
+                    await handle(parser.push(String(decoding: chunk, as: UTF8.self)))
                     chunk.removeAll(keepingCapacity: true)
-                    await handle(parser.push(text))
                 }
             }
             if !chunk.isEmpty { await handle(parser.push(String(decoding: chunk, as: UTF8.self))) }

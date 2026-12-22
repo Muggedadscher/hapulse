@@ -188,8 +188,10 @@ public final class AssistantChat {
                 var gone = before
                 gone.status = .expired
                 proposals[id] = gone
-            case .decided, .offline, .interrupted:
-                // decided elsewhere, or the answer got lost on the way: the service knows how it ended
+            case .decided, .offline, .interrupted, .server:
+                // decided elsewhere, or the answer got lost on the way (also a 5xx of a proxy, or an answer that cannot
+                // be read: the change may have run): the service knows how it ended. The web store asks only after
+                // the first three.
                 proposals[id] = before
                 if let status = try? await service.status() { syncProposals(status) }
                 if proposals[id]?.status == .pending, problem != .decided { decisionProblems[id] = problem }

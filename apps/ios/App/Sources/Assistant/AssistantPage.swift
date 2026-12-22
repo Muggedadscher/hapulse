@@ -27,12 +27,17 @@ struct AssistantPage: View {
 
     private static let examples = ["assistant.example.battery", "assistant.example.pool", "assistant.example.windows"]
 
+    /// Where the service answers; nil without an address.
+    private var base: URL? {
+        Assistant.base(override: override, fromSettings: session.settings.hapulseURL,
+                       httpAllowed: app.address?.scheme?.lowercased() == "http")
+    }
+
     /// The service this page talks to; nil when there is none (demo home, no address).
     private var service: (any AssistantService)? {
         if app.isDemo { return model.demoAssistant ? model.demoService : nil }
-        guard let base = Assistant.base(override: override, fromSettings: session.settings.hapulseURL) else { return nil }
-        let client = session.client
-        return AssistantHTTP(base: base, token: { try await client.accessToken() })
+        guard let base else { return nil }
+        return AssistantServices.shared.http(base: base, client: session.client)
     }
 
     private var connected: Bool { if case .connected = session.status { true } else { false } }
@@ -111,7 +116,7 @@ struct AssistantPage: View {
     // MARK: views
 
     private func unavailable(_ l: Localizer) -> some View {
-        let noAddress = !app.isDemo && Assistant.base(override: override, fromSettings: session.settings.hapulseURL) == nil
+        let noAddress = !app.isDemo && base == nil
         return ContentUnavailableView {
             Label(l.t("assistant.unavailable.title"), systemImage: "bubble.left.and.text.bubble.right")
         } description: {

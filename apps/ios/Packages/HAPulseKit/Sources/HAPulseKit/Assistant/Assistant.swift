@@ -121,7 +121,7 @@ public enum Assistant {
 
         static func read(_ p: JSONObject) -> Done {
             Done(ok: p["ok"] == .bool(true), subtype: jsString(p["subtype"]), answer: p["answer"]?.string ?? "",
-                 costUsd: jsNumber(p["costUsd"]), turns: Int(jsNumber(p["turns"])), sessionId: p["sessionId"]?.string ?? "",
+                 costUsd: jsNumber(p["costUsd"]), turns: Int(exactly: jsNumber(p["turns"]).rounded(.towardZero)) ?? 0, sessionId: p["sessionId"]?.string ?? "",
                  error: p["error"]?.string, proposals: p["proposals"]?.array.map { Proposal.list(.array($0)) })
         }
     }
@@ -255,7 +255,7 @@ public enum Assistant {
     static func jsString(_ v: JSONValue?) -> String {
         switch v {
         case .string(let s)?: s
-        case .number(let n)?: n == n.rounded() && abs(n) < 1e21 ? String(Int64(n)) : String(n)
+        case .number(let n)?: n == n.rounded() && abs(n) < 1e15 ? String(Int64(n)) : String(n)
         case .bool(let b)?: b ? "true" : "false"
         default: ""
         }

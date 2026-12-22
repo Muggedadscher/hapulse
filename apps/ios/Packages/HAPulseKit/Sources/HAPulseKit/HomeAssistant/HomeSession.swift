@@ -306,6 +306,8 @@ public final class HomeSession {
     /// Ends the session for good (sign-out): the readers stop too.
     public func close() async {
         closed = true
+        // signed out or another server: a running answer stops (it carries this sign-in's token)
+        assistantChat.reset()
         await stop()
         for t in tasks { t.cancel() }
         tasks = []
