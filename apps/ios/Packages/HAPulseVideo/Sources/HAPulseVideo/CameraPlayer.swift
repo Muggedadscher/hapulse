@@ -29,6 +29,7 @@ import UIKit
         player = SentinelPlayer(parts: parts { setup, epoch in
             WebRTCPeer(setup: setup, sink: FrameSink(epoch: epoch, gate: gate, output: screen.output) { target.frame($0, $1, $2, $3) })
         }, gate: gate)
+        PeerCore.audio.page(true)
         target.player = player
         pip.player = player
         // headphones pulled out: the sound does not go on through the loudspeaker, like with any player of iOS
@@ -41,6 +42,7 @@ import UIKit
     isolated deinit {
         if let headphones { NotificationCenter.default.removeObserver(headphones) }
         player.stop()
+        PeerCore.audio.page(false)
     }
 
     /// The player is made with the parts that report to it.

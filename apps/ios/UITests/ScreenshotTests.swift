@@ -1371,11 +1371,16 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "nvr-camera-full")
         exit.tap()
         XCTAssertTrue(waitFor(timeout: 5) { !exit.exists && golive.exists }, "full screen does not end")
-        golive.tap()
-        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
-        if UIDevice.current.userInterfaceIdiom == .pad {
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        if pad {
+            // turning keeps the page and its place in the recording
             XCUIDevice.shared.orientation = .landscapeLeft
             settle()
+            XCTAssertTrue(status.staticTexts["Pausiert"].exists, "turning loses the place in the recording")
+        }
+        golive.tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
+        if pad {
             try save(app, "nvr-camera-landscape")
             XCUIDevice.shared.orientation = .portrait
             settle()

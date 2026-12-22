@@ -15,9 +15,12 @@ struct AppShell: View {
     /// sidebar, in the web's groups when the window is wider than tall, without them in portrait (the bar at the top
     /// then shows the pages, not the groups). (Hiding tabs with `defaultVisibility` does not hold in compact width: the system then builds its own
     /// English "More" list.)
-    private var compact: Bool { sizeClass == .compact }
+    /// A large iPhone across is regular too; only the camera's page turns there, and it must not be built anew.
+    private var compact: Bool { sizeClass == .compact || UIDevice.current.userInterfaceIdiom == .phone }
     /// The window is taller than wide (iPad in portrait): regular width shows the pages without groups.
     @State private var portrait = false
+    /// what the window is; `portrait` follows once no camera's page is in front
+    @State private var tall: Bool?
 
     var body: some View {
         @Bindable var nav = nav
@@ -53,10 +56,10 @@ struct AppShell: View {
         .onChange(of: nav.selection) { nav.detailID = nil }
         .onChange(of: compact, initial: true) { nav.compact = compact }
         .onChange(of: compact) { _, isCompact in
-            // keep the page when the width class changes (iPad split view, rotation)
+            // keep the page when the width class changes (iPad split view)
             if isCompact, let page = NavPage(rawValue: nav.selection) {
                 nav.open(page, compact: true, more: layout.more)
-                // and what is on top of it (the camera page of a large iPhone turned back upright)
+                // and what is on top of it
                 if nav.selection == moreTabID {
                     nav.morePath += nav.path(of: page)
                     nav.setPath([], of: page)
@@ -83,11 +86,11 @@ struct AppShell: View {
             }
         }
         .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { isPortrait in
-            // turning the iPad builds the bar anew, with new avatars: an open notifications popover would stay at the
-            // old avatar's place (half off the screen, iOS 27.2), so it closes; a tap on the avatar opens it again
-            if isPortrait != portrait, !compact { nav.notificationsOpen = false }
-            portrait = isPortrait
+            let first = tall == nil
+            tall = isPortrait
+            turned(first: first)
         }
+        .onChange(of: nav.cameraInFront) { turned() }
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
         .tabViewSidebarHeader { AppMark().environment(session) }
@@ -101,6 +104,16 @@ struct AppShell: View {
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
             NotificationsSheet()
         }
+    }
+
+    /// Turning the iPad builds the bar anew and with it the pages: a camera would start again somewhere else, so it waits
+    /// until that page (which hides the bar) is closed.
+    private func turned(first: Bool = false) {
+        guard let tall, tall != portrait, first || !nav.cameraInFront else { return }
+        // the new bar has new avatars: an open notifications popover would stay at the old avatar's place (half off the
+        // screen, iOS 27.2), so it closes; a tap on the avatar opens it again
+        if !compact { nav.notificationsOpen = false }
+        portrait = tall
     }
 
     private func pageTab(_ page: NavPage, _ l: Localizer) -> some TabContent<String> {

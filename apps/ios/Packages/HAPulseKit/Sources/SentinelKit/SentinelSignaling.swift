@@ -142,7 +142,8 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     func setRemote(_ d: SentinelDescription, _ done: @escaping @MainActor (Bool) -> Void)
     func add(_ c: SentinelCandidate)
     func stats(_ done: @escaping @MainActor (SentinelVideoStats) -> Void)
-    func setSound(_ on: Bool)
+    /// `kept` = wanted, though silent for the moment (a recording on its way to a place)
+    func setSound(_ on: Bool, kept: Bool)
     func close()
 }
 
@@ -229,7 +230,7 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     private(set) var id: String?
     private(set) var active = false
     private(set) var connected = false
-    private var sound = false
+    private var sound = (on: false, kept: false)
     private var connectTimer: SentinelTimer?
     private var optionsTimer: SentinelTimer?
     private var checkTimer: SentinelTimer?
@@ -241,6 +242,8 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     var onVideo: (() -> Void)?
     var onId: (() -> Void)?
     var onFail: ((String) -> Void)?
+    /// it had been connected and the server ended it
+    var onEnd: (() -> Void)?
 
     /// `url` = the signaling address with these parameters
     init(parts: SentinelPlayerParts, relayOnly: SentinelRelayOnly, mode: Mode, epoch: Int, url: @escaping ([(String, String)]) -> String?) {
@@ -269,8 +272,15 @@ public enum SentinelPeerEvent: Equatable, Sendable {
         s.onOpen = { [weak self] in self?.sendOptions() }
         s.onText = { [weak self] in self?.receive($0) }
         s.onClose = { [weak self] in
-            guard let self, active, !connected else { return }
-            fail("ws-closed")
+            guard let self, active else { return }
+            // the server's session ends with its socket (its time limit, a restart): the picture will not come back
+            if checkTimer != nil, let onEnd {
+                stop()
+                parts.log("session-end", ["kind": .string(mode.name)])
+                onEnd()
+            } else {
+                fail("ws-closed")
+            }
         }
         s.open()
     }
@@ -295,9 +305,9 @@ public enum SentinelPeerEvent: Equatable, Sendable {
         id = nil
     }
 
-    func setSound(_ on: Bool) {
-        sound = on
-        peer?.setSound(on)
+    func setSound(_ on: Bool, kept: Bool) {
+        sound = (on, kept)
+        peer?.setSound(on, kept: kept)
     }
 
     private func fail(_ reason: String) {
@@ -370,7 +380,7 @@ public enum SentinelPeerEvent: Equatable, Sendable {
         if turn, relayOnly.forced(parts.time.now) { setup.relayOnly = true }
         let p = parts.peer(setup, epoch)
         peer = p
-        p.setSound(sound)
+        p.setSound(sound.on, kept: sound.kept)
         p.onEvent = { [weak self] e in
             guard let self, active else { return }
             switch e {

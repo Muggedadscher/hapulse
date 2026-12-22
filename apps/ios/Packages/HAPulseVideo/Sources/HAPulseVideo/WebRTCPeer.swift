@@ -21,7 +21,7 @@ import WebRTC
     func setRemote(_ d: SentinelDescription, _ done: @escaping @MainActor (Bool) -> Void) { core.run { $0.setRemote(d, done) } }
     func add(_ c: SentinelCandidate) { core.run { $0.add(c) } }
     func stats(_ done: @escaping @MainActor (SentinelVideoStats) -> Void) { core.run { $0.stats(done) } }
-    func setSound(_ on: Bool) { core.run { $0.setSound(on) } }
+    func setSound(_ on: Bool, kept: Bool) { core.run { $0.setSound(on, kept: kept) } }
 
     func close() {
         core.run { $0.close() }
@@ -43,7 +43,7 @@ final class PeerCore: NSObject, @unchecked Sendable {
     private var pc: RTCPeerConnection?
     private var channel: RTCDataChannel?
     private var video: RTCVideoTrack?
-    private var sound = false
+    private var sound = (on: false, kept: false)
     private var closed = false
 
     init(sink: FrameSink?) { self.sink = sink }
@@ -121,15 +121,15 @@ final class PeerCore: NSObject, @unchecked Sendable {
         }
     }
 
-    func setSound(_ on: Bool) {
-        sound = on
+    func setSound(_ on: Bool, kept: Bool) {
+        sound = (on, kept)
         applySound()
     }
 
     private func applySound() {
         guard let pc, !closed else { return }
-        for t in pc.transceivers where t.mediaType == .audio { t.receiver.track?.isEnabled = sound }
-        Self.audio.want(ObjectIdentifier(self), sound)
+        for t in pc.transceivers where t.mediaType == .audio { t.receiver.track?.isEnabled = sound.on }
+        Self.audio.want(ObjectIdentifier(self), sound.on, kept: sound.kept)
     }
 
     /// The tracks may have changed (first ones, renegotiation).
@@ -150,7 +150,7 @@ final class PeerCore: NSObject, @unchecked Sendable {
         closed = true
         if let sink { video?.remove(sink) }
         video = nil
-        Self.audio.want(ObjectIdentifier(self), false)
+        Self.audio.want(ObjectIdentifier(self), false, kept: false)
         channel?.close()
         channel = nil
         pc?.delegate = nil

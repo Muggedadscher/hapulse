@@ -20,6 +20,8 @@ import Observation
 
     /// counts the places asked for that have no recording (the page says so once)
     public private(set) var nothingThere = 0
+    /// counts what the user chose (live, a place, pause, a gesture): something loaded for an earlier choice is then too late
+    @ObservationIgnored public private(set) var choices = 0
     /// jumps within the running recording run fast to their target (false = cut)
     @ObservationIgnored public var runsToTarget = true
     static let runMaxMs: Double = 3_600_000
@@ -29,7 +31,10 @@ import Observation
     /// the scrub profile ends this long after the gesture, later while the picture has not arrived (checked this often)
     static let scrubOffMs: Double = 1500, settleCheckMs: Double = 250
     static let pollMs: Double = 600
-    static let liveStallMs: Double = 8000, liveRetriesMs: [Double] = [5000, 15_000, 60_000]
+    static let liveStallMs: Double = 8000, retriesMs: [Double] = [5000, 15_000, 60_000]
+    /// a recording is rebuilt at once when its session had lived this long, else this long after that one began (the
+    /// network is not back yet when the phone is unlocked)
+    static let rebuildGapsMs: [Double] = [1000, 4000]
 
     @ObservationIgnored public let gate: SentinelFrameGate
     @ObservationIgnored private let parts: SentinelPlayerParts
@@ -41,13 +46,14 @@ import Observation
     @ObservationIgnored private var session: SentinelSession?
     /// pictures of the running stream, shown or not
     @ObservationIgnored private(set) var frames = 0
+    @ObservationIgnored private var lastFrameAt: Double = 0
     @ObservationIgnored private var epoch = 0
     @ObservationIgnored private var suspended = false
     @ObservationIgnored private var hasCamera = false
     /// where a recording goes on after the pause / after the app was in the background
     @ObservationIgnored private var pausedTs: Double?
     @ObservationIgnored private var hiddenTs: Double?
-    /// where a recording that failed for good can be tried again
+    /// where a recording that failed goes on with the next try
     @ObservationIgnored private var failedTs: Double?
 
     // live
@@ -146,7 +152,9 @@ import Observation
     // MARK: position
 
     /// Time of the picture on screen, nil while live.
-    public var position: Double? {
+    public var position: Double? { position(at: now) }
+
+    private func position(at now: Double) -> Double? {
         if recorded != nil {
             if awaitStart || rewinding || rewindTs != nil { return startMs }
             guard let pos else { return startMs }
@@ -158,10 +166,15 @@ import Observation
 
     /// Where the user wants to be: the place a jump, a run or the gesture is on its way to, else the picture's. Pause,
     /// background, another ±15 s and a rebuilt session go on from here, so nothing asked for gets lost on the way.
-    private var aim: Double? {
+    private var aim: Double? { aim(at: now) }
+
+    private func aim(at time: Double) -> Double? {
         guard recorded != nil else { return position }
-        return pendingSeek?.ts ?? runTarget ?? (scrubMoves > 0 ? pendingTarget ?? lastTarget?.ts : nil) ?? position
+        return pendingSeek?.ts ?? runTarget ?? (scrubMoves > 0 ? pendingTarget ?? lastTarget?.ts : nil) ?? position(at: time)
     }
+
+    /// The same when the pictures have stopped: from the last one seen, not from where the clock has run to since.
+    private var aimAtLastPicture: Double { aim(at: min(now, max(lastFrameAt, seekAt))) ?? startMs }
 
     private func setPosition(_ ts: Double, v: Double? = nil) { pos = (ts, now, v) }
 
@@ -171,6 +184,7 @@ import Observation
     public func frame(epoch: Int, width: Int, height: Int, shown: Bool) {
         guard epoch == self.epoch, session != nil else { return }
         frames += 1
+        lastFrameAt = now
         if picture != (width, height) { picture = (width, height) }
         if live {
             if label == .loading { label = .live }
@@ -183,6 +197,11 @@ import Observation
     // MARK: live
 
     public func goLive() {
+        choices += 1
+        showLive()
+    }
+
+    private func showLive() {
         guard hasCamera else { return }
         teardown()
         paused = false
@@ -207,6 +226,10 @@ import Observation
             guard let self, session === s else { return }
             liveFailed()
         }
+        s.onEnd = { [weak self, weak s] in
+            guard let self, session === s else { return }
+            restartLive("live-ended")
+        }
         // no track yet: the session's own connect timeout counts
         liveWatch = (-1, .infinity, now)
         s.start()
@@ -227,20 +250,23 @@ import Observation
                     liveWatch.since = now
                 }
             } else if now - liveWatch.at > Self.liveStallMs {
-                liveRestarts += 1
-                parts.log("live-stall", ["n": .number(Double(liveRestarts)), "pf": .number(Double(frames))])
-                if liveRestarts > 3 { liveFailed() } else { startLive() }
-                return
+                return restartLive("live-stall")
             }
             watchLive()
         }
+    }
+
+    private func restartLive(_ why: String) {
+        liveRestarts += 1
+        parts.log(why, ["n": .number(Double(liveRestarts)), "pf": .number(Double(frames))])
+        if liveRestarts > 3 { liveFailed() } else { startLive() }
     }
 
     private func liveFailed() {
         endSession()
         guard live else { return }
         label = .failed
-        let wait = Self.liveRetriesMs[min(liveFailures, Self.liveRetriesMs.count - 1)]
+        let wait = Self.retriesMs[min(liveFailures, Self.retriesMs.count - 1)]
         liveFailures += 1
         parts.log("live-failed", ["n": .number(Double(liveFailures))])
         retryTimer = parts.time.after(wait) { [weak self] in
@@ -312,7 +338,10 @@ import Observation
     // MARK: recorded
 
     /// Plays the recording from `ts` (event, date, ±15 s): in the running session as a jump, else in a new one.
-    public func play(at ts: Double) { play(at: ts, jump: true) }
+    public func play(at ts: Double) {
+        choices += 1
+        play(at: ts, jump: true)
+    }
 
     private func play(at ts: Double, jump: Bool) {
         guard hasCamera else { return }
@@ -348,17 +377,23 @@ import Observation
         live = false
         startMs = ts
         startedAt = now
+        lastFrameAt = now
         // not for a session rebuilt because that very jump back failed
         awaitStart = noRewindFor.map { abs($0 - ts) >= 1000 } ?? true
         noRewindFor = nil
         seekTarget = ts
         seekAt = 0
         command += 1
+        failedTs = nil
         label = .loading
         let s = begin(.recorded(ts), held: awaitStart)
         s.onFail = { [weak self, weak s] _ in
             guard let self, session === s else { return }
             relayFailed(at: aim ?? ts)
+        }
+        s.onEnd = { [weak self, weak s] in
+            guard let self, session === s else { return }
+            relayFailed(at: aimAtLastPicture)
         }
         s.onId = { [weak self, weak s] in
             guard let self, session === s else { return }
@@ -372,14 +407,22 @@ import Observation
         if session === s { schedulePoll() }
     }
 
-    /// Two more tries, then it has failed; pictures that flow reset the count.
+    /// Two more tries, then it has failed and tries again by itself now and then, like live; pictures that flow reset
+    /// the count.
     private func relayFailed(at ts: Double) {
         recoveries += 1
         parts.log("relay-recover", ["n": .number(Double(recoveries))])
-        if SentinelRelay.retry(afterFailure: recoveries) { return startRecorded(ts) }
+        let more = SentinelRelay.retry(afterFailure: recoveries)
+        let wait = more ? Self.rebuildGapsMs[recoveries - 1] - (now - startedAt)
+            : Self.retriesMs[min(recoveries - SentinelRelay.retries, Self.retriesMs.count) - 1]
+        if wait <= 0 { return startRecorded(ts) }
         endSession()
         failedTs = ts
-        label = .failed
+        label = more ? .loading : .failed
+        retryTimer = parts.time.after(wait) { [weak self] in
+            guard let self, !live, !suspended, let t = failedTs else { return }
+            startRecorded(t)
+        }
     }
 
     /// The server plays from the start while the connection is still being set up. Is the first picture later than the
@@ -435,7 +478,7 @@ import Observation
         if k.mark {
             // the server leaves the scrub profile for such a jump
             scrub = false
-            scrubBegin()
+            steer()
             pendingTarget = nil
             lastTarget = nil
         } else {
@@ -468,7 +511,8 @@ import Observation
             seekBusy = false
             guard a.ok else {
                 if rewinding, n == seeks { noRewindFor = k.ts }
-                return relayFailed(at: aim ?? k.ts)
+                // from the place itself, the clock has run on since
+                return relayFailed(at: n == seeks && scrubMoves == 0 ? pendingSeek?.ts ?? k.ts : aim ?? k.ts)
             }
             if swap != nil, n == seeks {
                 let width = a.json?["w"]?.number.flatMap { Int(exactly: $0) } ?? 0
@@ -525,7 +569,7 @@ import Observation
 
     private func run(to t: Double) {
         let at = position ?? t
-        scrubBegin()
+        steer()
         scrubMoves = 1
         if abs(t - at) > 60_000 { setScrub(true) }
         relayTarget(t)
@@ -548,15 +592,17 @@ import Observation
 
     public func togglePause() {
         if live { return }
+        choices += 1
         if paused {
             let t = pausedTs ?? now - 1000
             paused = false
             play(at: t)
             return
         }
-        guard recorded?.active == true || hiddenTs != nil else { return }
+        guard recorded?.active == true || hiddenTs != nil || failedTs != nil else { return }
         pausedTs = aim
         hiddenTs = nil
+        failedTs = nil
         gate.hold()
         teardown()
         paused = true
@@ -591,12 +637,20 @@ import Observation
         applySound()
     }
 
-    /// Recordings are silent at any other speed (the sound would be chopped).
-    private func applySound() { session?.setSound(sound && (live || (rate == 1 && !scrub && runTarget == nil))) }
+    /// Recordings are silent at any other speed (the sound would be chopped), and for the moment on the way to a place.
+    private func applySound() {
+        let kept = sound && (live || rate == 1)
+        session?.setSound(kept && (live || (!scrub && runTarget == nil)), kept: kept)
+    }
 
     // MARK: scrubbing (timeline gesture)
 
     public func scrubBegin() {
+        choices += 1
+        steer()
+    }
+
+    private func steer() {
         scrubOff?.cancel()
         scrubOff = nil
         scrubMoves = 0
@@ -766,7 +820,7 @@ import Observation
                 watch.at = now
             } else if now - watch.at > 4000, now > watch.grace {
                 s.peer?.stats { [parts] in parts.log("stall-snap", $0.json) }
-                return relayFailed(at: aim ?? startMs)
+                return relayFailed(at: aimAtLastPicture)
             }
         }
         guard session === s, !pollBusy else { return }
@@ -785,7 +839,7 @@ import Observation
         case .stale, .preSwap, .ignore: break
         case .dead:
             watch.dead += 1
-            if watch.dead >= SentinelRelay.deadPolls { relayFailed(at: aim ?? startMs) }
+            if watch.dead >= SentinelRelay.deadPolls { relayFailed(at: aimAtLastPicture) }
         case .position:
             guard let t else { return }
             watch.dead = 0
@@ -808,7 +862,7 @@ import Observation
     public func suspend() {
         guard !suspended else { return }
         suspended = true
-        if !live, recorded != nil { hiddenTs = aim }
+        if !live, recorded != nil || failedTs != nil { hiddenTs = aim }
         gate.hold()
         teardown()
     }
@@ -816,6 +870,6 @@ import Observation
     public func resume() {
         guard suspended else { return }
         suspended = false
-        if live { goLive() } else if let t = hiddenTs, !paused { play(at: t) }
+        if live { showLive() } else if let t = hiddenTs, !paused { play(at: t, jump: true) }
     }
 }

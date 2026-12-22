@@ -598,7 +598,8 @@ enum DoorbellChime {
     static func play(gain: Double = 1) {
         guard gain > 0 else { return }
         do {
-            try AVAudioSession.sharedInstance().setCategory(.ambient)
+            // a camera is being listened to: its sound goes on as it is
+            if AVAudioSession.sharedInstance().category != .playback { try AVAudioSession.sharedInstance().setCategory(.ambient) }
             try AVAudioSession.sharedInstance().setActive(true)
             if engine == nil {
                 let e = AVAudioEngine(), p = AVAudioPlayerNode()

@@ -15,10 +15,16 @@ struct NvrCameraPage: View {
 
     var body: some View {
         if let client = NvrAccess.client(session) {
-            Camera(client: client, moment: moment).id("\(client.base)|\(moment.camera)")
+            Camera(client: client, moment: moment).id(Identity(base: client.base, moment: moment))
         } else {
             PlaceholderPage(page: .nvr)
         }
+    }
+
+    /// another moment of the same camera (doorbell) is a page of its own too
+    private struct Identity: Hashable {
+        let base: String
+        let moment: CameraMoment
     }
 }
 
@@ -44,6 +50,7 @@ private struct Camera: View {
     /// what the picture starts with: the tile's still, or the recording's first frame
     @State private var poster: UIImage?
     @State private var visible = false
+    @State private var turning = UUID()
     #if DEBUG
     @State private var runs = true
     #endif
@@ -81,18 +88,16 @@ private struct Camera: View {
             video?.pip.stop()
             video?.player.suspend()
             clip?.close()
-            Orientation.allow(false)
+            Orientation.allow(false, for: turning)
         }
         .onChange(of: phase) { _, new in
             // the small window goes on without the page
-            if new == .background, video?.pip.active != true { video?.player.suspend() }
+            if new == .background, video?.pip.wanted != true { video?.player.suspend() }
             if new == .active, visible { video?.player.resume() }
-        }
-        .onChange(of: video?.pip.active) { _, on in
-            if on == false, phase == .background { video?.player.suspend() }
         }
         .onChange(of: video?.player.paused) { video?.pip.update() }
         .task { await start() }
+        .task { await firstPicture() }
         .task { await follow() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.nvr.cam")
@@ -102,7 +107,7 @@ private struct Camera: View {
 
     private func open() {
         visible = true
-        Orientation.allow(true)
+        Orientation.allow(true, for: turning)
         if video == nil {
             poster = moment.at == nil ? NvrPictures.last(moment.camera, of: client) : nil
             let v = NvrAccess.player(client, camera: moment.camera)
@@ -124,21 +129,25 @@ private struct Camera: View {
         guard let book, let video else { return }
         async let cameras = try? client.cameras()
         async let stats = try? client.stats()
-        if let at = moment.at {
-            async let still = NvrPictures.load(client.frameURL(camera: moment.camera, ts: at), client)
-            async let day = book.loadAround(at)
-            // an older server has no frame of the recording: the event's stored picture
-            var first = await still
-            if first == nil, let event = moment.event { first = await NvrPictures.load(client.eventFrameURL(camera: moment.camera, ts: event), client) }
-            if video.player.picture.width == 0 { poster = first }
-            _ = await day
+        // once: coming back to the page goes on where it was, and what was tapped while the day loads counts
+        if let at = moment.at, video.player.choices == 0 {
+            await book.loadAround(at)
             guard !Task.isCancelled else { return }
             update(video.player, book)
-            video.player.play(at: book.start(for: at) ?? at)
+            if video.player.choices == 0 { video.player.play(at: book.start(for: at) ?? at) }
         }
         camera = await cameras?.first { $0.id == moment.camera }
         book.earliest = await stats?.earliest
         if poster == nil, moment.at == nil, let camera, let thumb = camera.latestThumbId { poster = await NvrPictures.load(client.segmentThumbURL(thumb), client) }
+    }
+
+    /// The recording's first picture until the video runs, beside its loading: a slow one holds nothing up.
+    private func firstPicture() async {
+        guard let at = moment.at, let video, poster == nil else { return }
+        var first = await NvrPictures.load(client.frameURL(camera: moment.camera, ts: at), client)
+        // an older server has no frame of the recording: the event's stored picture
+        if first == nil, let event = moment.event { first = await NvrPictures.load(client.eventFrameURL(camera: moment.camera, ts: event), client) }
+        if video.player.picture.width == 0 { poster = first }
     }
 
     /// Today again every 15 s, live and during playback; not in the background or while the picture runs to a place.
@@ -184,10 +193,13 @@ private struct Camera: View {
         }
         // noon by the clock, also on the days of the time change
         let wanted = at ?? book.clock.wallMarks(from: day, to: book.clock.dayEnd(day) - 1, step: 43_200_000).last ?? day
+        let choice = p.choices
         Task {
             await book.loadAround(wanted)
             guard visible else { return }
             update(p, book)
+            // something else was tapped meanwhile
+            guard p.choices == choice else { return }
             p.play(at: book.start(for: wanted) ?? wanted)
         }
     }

@@ -116,6 +116,13 @@ final class WindowNav {
         }
     }
 
+    /// A camera's page is what is seen.
+    var cameraInFront: Bool {
+        let steps = selection == moreTabID ? morePath : path(of: NavPage(rawValue: selection) ?? .overview)
+        if case .camera? = steps.last { return true }
+        return false
+    }
+
     /// Opens a camera's page on top of what is in front (the cameras, the overview, a room, …), so back leads there
     /// again. A camera page that is open already is replaced.
     func openCamera(_ moment: CameraMoment) {

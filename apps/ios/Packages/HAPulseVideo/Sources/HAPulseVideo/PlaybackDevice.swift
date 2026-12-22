@@ -21,6 +21,9 @@ final class PlaybackDevice: NSObject, RTCAudioDevice, @unchecked Sendable {
     private var playing = false
     // on `queue`
     private var wanting: Set<ObjectIdentifier> = []
+    /// silent for a moment only: the user's music does not start in between
+    private var keeping: Set<ObjectIdentifier> = []
+    private var pages = 0
     private var way = Way.off
     private var timer: (any DispatchSourceTimer)?
     private var engine: AVAudioEngine?
@@ -38,11 +41,23 @@ final class PlaybackDevice: NSObject, RTCAudioDevice, @unchecked Sendable {
     }
 
     /// `who` = a peer connection that wants to be heard; the speaker is on as long as there is one.
-    func want(_ who: ObjectIdentifier, _ on: Bool) {
+    func want(_ who: ObjectIdentifier, _ on: Bool, kept: Bool) {
         queue.async { [self] in
             if on { wanting.insert(who) } else { wanting.remove(who) }
+            if kept { keeping.insert(who) } else { keeping.remove(who) }
             blocked = false
             update()
+            releaseSession()
+        }
+    }
+
+    /// A camera's player came or went. After the last one the app's own sounds follow the silent switch again.
+    func page(_ open: Bool) {
+        queue.async { [self] in pages += open ? 1 : -1 }
+        guard !open else { return }
+        queue.asyncAfter(deadline: .now() + 3) { [self] in
+            guard pages == 0, !sessionActive else { return }
+            try? AVAudioSession.sharedInstance().setCategory(.ambient)
         }
     }
 
@@ -70,7 +85,7 @@ final class PlaybackDevice: NSObject, RTCAudioDevice, @unchecked Sendable {
                 startDiscarding()
             }
         }
-        if way != .speaker { releaseSession() }
+        releaseSession()
     }
 
     private func stopWay() {
@@ -143,11 +158,11 @@ final class PlaybackDevice: NSObject, RTCAudioDevice, @unchecked Sendable {
 
     /// The user's music goes on, but not between two streams of the same page (jump, other camera).
     private func releaseSession() {
-        guard sessionActive, release == nil else { return }
+        guard sessionActive, release == nil, way != .speaker, keeping.isEmpty else { return }
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             release = nil
-            guard way != .speaker, sessionActive else { return }
+            guard way != .speaker, keeping.isEmpty, sessionActive else { return }
             sessionActive = false
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }

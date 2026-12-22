@@ -8,7 +8,7 @@ import Testing
     final class Peer: SentinelPeer {
         var onEvent: ((SentinelPeerEvent) -> Void)?
         let setup: SentinelPeerSetup, epoch: Int
-        var calls: [String] = [], stats = SentinelVideoStats(), sound = false, closed = false, accepts = true
+        var calls: [String] = [], stats = SentinelVideoStats(), sound = false, kept = false, closed = false, accepts = true
         init(_ s: SentinelPeerSetup, _ e: Int) { setup = s; epoch = e }
         func createLocal(offer: Bool, _ done: @escaping @MainActor (SentinelDescription?) -> Void) {
             calls.append(offer ? "offer" : "answer")
@@ -17,7 +17,7 @@ import Testing
         func setRemote(_ d: SentinelDescription, _ done: @escaping @MainActor (Bool) -> Void) { calls.append("remote \(d.type)"); done(accepts) }
         func add(_ c: SentinelCandidate) { calls.append("candidate \(c.candidate)") }
         func stats(_ done: @escaping @MainActor (SentinelVideoStats) -> Void) { done(stats) }
-        func setSound(_ on: Bool) { sound = on }
+        func setSound(_ on: Bool, kept: Bool) { (sound, self.kept) = (on, kept) }
         func close() { closed = true }
     }
 
@@ -236,8 +236,25 @@ import Testing
         l.peers[0].accepts = false
         l.say(#"{"type":"setRemoteDescription","reqId":3,"description":{"type":"offer","sdp":"again"}}"#)
         #expect(l.sockets[0].sent.last?["ok"]?.bool == false)
-        l.sockets[0].onClose?()
         #expect(l.player.label == .live && l.sockets.count == 1)
+    }
+
+    /// The server ends its session with the socket: no frozen picture under "live" until the watchdog notices.
+    @Test func aSessionTheServerEndsIsRebuiltAtOnce() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        p.goLive()
+        l.connect()
+        l.run(3000, fps: 10)
+        l.sockets[0].onClose?()
+        #expect(p.label == .loading && l.sockets.count == 2 && l.peers[0].closed)
+        // again and again without pictures in between: like any other failure
+        for _ in 0..<3 { l.connect(); l.sockets.last!.onClose?() }
+        #expect(p.label == .failed && l.sockets.count == 4)
+        l.playing(ts)
+        l.run(5000, fps: 20)
+        let n = l.sockets.count, at = p.position!
+        l.sockets.last!.onClose?()
+        #expect(l.sockets.count == n + 1 && abs(p.position! - at) < 700)
     }
 
     @Test func aRecordingStartsAtTheTimeAskedFor() {
@@ -324,15 +341,95 @@ import Testing
         let l = Lab(), p = l.player!, ts = l.now - 600_000
         l.playing(ts)
         p.play(at: ts - 60_000)
+        l.run(1000, fps: 20)
         l.answer(ok: false)
         #expect(l.sockets.count == 2 && l.sockets[1].url.contains("start=\(Int(ts - 60_000))") && l.peers[0].closed)
-        // twice more, then it has failed and waits for the button
+        // twice more, then it has failed: the button, or by itself after a while
         l.sockets[1].onClose?()
+        #expect(l.sockets.count == 2 && p.label == .loading && p.position == ts - 60_000)
+        l.run(4100)
         #expect(l.sockets.count == 3)
         l.sockets[2].onClose?()
         #expect(l.sockets.count == 3 && p.label == .failed && p.position == ts - 60_000)
         p.retry()
         #expect(l.sockets.count == 4 && p.label == .loading)
+    }
+
+    /// The network is back a few seconds after the phone was unlocked: every socket fails at once until then.
+    @Test func aRecordingComesBackWithTheNetwork() {
+        for how in ["wait", "background", "pause", "live"] {
+            let l = Lab(), p = l.player!, ts = l.now - 600_000
+            p.play(at: ts)
+            var tried = 0
+            func offline(_ ms: Double) {
+                let end = l.now + ms
+                while l.now < end {
+                    if l.sockets.count > tried { tried = l.sockets.count; l.sockets.last!.onClose?() }
+                    l.run(100)
+                }
+            }
+            offline(8000)
+            #expect(tried == 3 && p.label == .failed && p.position == ts, "\(how): \(tried)")
+            switch how {
+            case "background":
+                p.suspend()
+                l.run(100_000)
+                #expect(l.sockets.count == 3)
+                p.resume()
+            case "pause":
+                p.togglePause()
+                l.run(100_000)
+                #expect(l.sockets.count == 3 && p.label == .paused && p.position == ts)
+                p.togglePause()
+            case "live":
+                p.goLive()
+                l.connect()
+                l.run(100_000, fps: 5)
+                #expect(l.sockets.count == 4 && p.label == .live)
+                continue
+            default: l.run(3000)
+            }
+            #expect(l.sockets.count == 4 && l.sockets[3].url.contains("start=\(Int(ts))") && p.label == .loading, "\(how)")
+            l.connect()
+            l.run(3000, fps: 20)
+            #expect(p.label == .playing, "\(how)")
+        }
+    }
+
+    /// The clock runs on while nothing arrives; the new session starts where the picture stood.
+    @Test func aStallSkipsNothing() {
+        for speed in [1.0, 8] {
+            let l = Lab(), p = l.player!, ts = l.now - 3_000_000
+            l.playing(ts)
+            p.setRate(speed)
+            l.answer()
+            let t0 = l.now, at = p.position!
+            l.position = { .object(["t": .number(at + (l.now - t0) * speed), "r": .number(speed), "v": .number(speed)]) }
+            l.run(12_000, fps: 20)
+            let seen = p.position!
+            l.position = nil
+            l.run(6000)
+            #expect(l.sockets.count == 2)
+            let start = Double(l.sockets[1].url.split(separator: "start=")[1].prefix { $0.isNumber })!
+            #expect(start <= seen && start > seen - 100 * speed, "\(speed): \(start - seen)")
+        }
+    }
+
+    /// What the page loads for an earlier choice must not override a later one.
+    @Test func choicesAreCounted() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        #expect(p.choices == 0)
+        l.playing(ts)
+        #expect(p.choices == 1)
+        p.suspend()
+        p.resume()
+        #expect(p.choices == 1)
+        var n = 1
+        for act in [{ p.scrubBegin() }, { p.togglePause() }, { p.goLive() }, { p.play(at: ts) }] {
+            act()
+            #expect(p.choices > n)
+            n = p.choices
+        }
     }
 
     @Test func frozenPicturesAndALostSessionAreRebuiltWhereTheyWere() {
@@ -543,6 +640,7 @@ import Testing
             l.playing(ts)
             p.play(at: to)
             if how == "gone" {
+                l.run(500, fps: 20)
                 l.answer(ok: false)
             } else {
                 l.answer()
@@ -635,12 +733,14 @@ import Testing
         l.playing(ts)
         #expect(l.peers[0].sound)
         p.play(at: ts + 30_000)
-        #expect(!l.peers[0].sound)
+        #expect(!l.peers[0].sound && l.peers[0].kept) // the user's music does not start for that moment
         l.answer()
         let t0 = l.now
         l.position = { .object(["t": .number(ts + 30_000 + l.now - t0), "r": .number(1), "v": .number(1)]) }
         l.run(3000, fps: 20)
         #expect(l.peers[0].sound && p.sound)
+        p.setRate(2)
+        #expect(!l.peers[0].sound && !l.peers[0].kept)
     }
 
     @Test func aPlaceWithoutRecordingLeavesTheRunningPicture() {
