@@ -38,6 +38,22 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 98,
+    date: '2026-12-22',
+    title: { de: 'Sicherheit: „Alle entriegeln“ entfällt', en: 'Security: no more “Unlock all”' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Der Knopf „Alle entriegeln“ auf der Seite „Sicherheit“ ist weg, weil er auch einen Türöffner ausgelöst hätte. Einzelne Schlösser entriegelst du wie bisher in der Liste, mit Rückfrage; „Alle verriegeln“ bleibt',
+            en: 'The “Unlock all” button on the Security page is gone, because it would also have triggered a door opener. Single locks are still unlocked in the list, with a confirmation; “Lock all” stays',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 97,
     date: '2026-12-22',
     title: { de: 'Klingeln in der Kamera-Zeitleiste', en: 'Doorbell presses on the camera timeline' },

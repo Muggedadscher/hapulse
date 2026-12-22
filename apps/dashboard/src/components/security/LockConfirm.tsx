@@ -1,8 +1,8 @@
 /**
  * [fork] Confirmation (and code entry) for lock actions.
  *
- * Unlocking a door is never a single accidental tap: every unlock — one lock or
- * "unlock all" — asks first; locking asks only when the lock needs a code. The
+ * Unlocking a door is never a single accidental tap: every unlock asks first;
+ * locking asks only when the lock needs a code. The
  * dialog stays open when HA rejects the call (wrong code), the error itself is
  * shown by callService's toast.
  */

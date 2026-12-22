@@ -247,8 +247,8 @@ Sections (all reorderable, hideable, mobile-hideable, resizable and height-cappa
 4. **Camera grid (HA cameras)** [4] · `components/security/CameraGrid.tsx` · Snapshot tiles refreshed every 10 s with name and room. A red **MOTION** badge appears when a motion sensor in the same room is on. Tap opens the detail modal with the live stream. The order is configurable (`__security:cameras`). Hidden when Sentinel is the camera source [F]. *Why: see every camera plus motion at a glance.*
 5. **Sentinel NVR section [F]** [4] · `nvr/NvrSecuritySection.tsx` · See J4.
 6. **People list** [1] · `components/security/PeopleList.tsx` · "home/total" count. Rows: avatar with a home or away dot, name, Home/Away, and the relative time since the last change (refreshed every 30 s). People at home sort first. *Why: presence for security decisions.*
-7. **Locks section** [2] · `components/security/LocksSectionCard.tsx` · "locked/total". **Lock All** sends only to locks that are unlocked and able to act. **Unlock All** asks first, with the count. Then the LockRow list. *Why: lock the house in one tap.*
-8. **Lock confirm dialog [F]** · `components/security/LockConfirm.tsx` · Shows "Unlock Front door?" or "Unlock 3 locks?". A code field appears for coded locks (numeric keypad when the code format is digits). The confirm button is red for unlock. On error it stays open and clears the code. *Why: no accidental unlocks.*
+7. **Locks section** [2] · `components/security/LocksSectionCard.tsx` · "locked/total". **Lock All** sends only to locks that are unlocked and able to act. There is no Unlock All (F98: a door opener looks like any lock); unlock one by one, each asks. Then the LockRow list. *Why: lock the house in one tap.*
+8. **Lock confirm dialog [F]** · `components/security/LockConfirm.tsx` · Shows "Unlock Front door?". A code field appears for coded locks (numeric keypad when the code format is digits). The confirm button is red for unlock. On error it stays open and clears the code. *Why: no accidental unlocks.*
 9. **Garage section [F]** [2] · `components/garage/GarageSectionCard.tsx` · "closed/total". **Close All** runs at once. **Open All** asks first and sends only to doors that can act. Then the GarageRows. By default it sits after Locks. *Why: garage and gates handled with lock-level care.*
 10. **Doors section** [1] · `components/security/SensorSectionCard.tsx` + `DoorWindowList.tsx` · The header shows "N open" or "N total". Rows: icon, name, room, an Open (red dot) or Closed pill, and the relative time. Open ones sort first. *Why: which door is open, and since when.*
 11. **Windows section** [1] · Same list, but open windows show amber. *Why: ventilation and security awareness.*
@@ -531,7 +531,7 @@ Empty states with a guiding text exist for:
 4. **Edit mode**: drag reorder, eye hide, **hide on mobile only**, **column span**, **height caps with internal scroll**, nav and chip editing, admin-gated. (D)
 5. **Security posture**: Home security card rows, Security hero with gradient by alarm state, people avatars and status chips. (C12, H1)
 6. **Alarm panel with keypad**: supported-mode buttons, PIN dots, stays open on a wrong code. (H2, H3)
-7. **Safe-action confirmations**: unlock always asks, garage open always asks, Lock/Close All and Unlock/Open All with counts, code entry. (H8, I4)
+7. **Safe-action confirmations**: unlock always asks, garage open always asks, Lock/Close All and Open All with counts, code entry. (H8, I4)
 8. **Garage doors handled like locks** everywhere: chip, card, section, room, devices, status icon. (I)
 9. **Native Sentinel NVR**: overview hero, events strip, histogram, storage forecast, full camera timeline with scrubbing, speeds, PiP and deep links; Sentinel as the single camera source. (J)
 10. **NVR Home card**: live snapshots plus the latest events, jumping straight to the event. (J3)
@@ -552,7 +552,7 @@ Empty states with a guiding text exist for:
 
 - Keep the **chip strip on every page** (desktop header and mobile top). It is easy to drop when only Home is restyled.
 - Keep the **mobile-hide phone badge** and the **height-cap handle** in the edit overlays. They are small and easy to overlook.
-- Keep the **"Turn all off"** action in the Lights modal and the **"Lock All / Unlock All"** and **"Close All / Open All"** group actions.
+- Keep the **"Turn all off"** action in the Lights modal and the **"Lock All"** and **"Close All / Open All"** group actions.
 - Keep the **room status icon override** (a tile shows the open-door, leak, smoke or garage icon instead of the room icon).
 - Keep **Climate "See all"** and **Blinds "See all"**. They are the only path to the all-thermostats and all-covers grids.
 - Keep the **hero media pill** (it appears only while something is playing) and the **hero › pill**. The hero has no carousel; it auto-picks the room.
