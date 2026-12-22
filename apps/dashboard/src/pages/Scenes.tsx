@@ -192,7 +192,8 @@ export function Scenes() {
   );
 
   const roomSectionIds = areaIds.map(areaIdToSectionId);
-  const allSectionIds  = ['hero', 'activity', ...roomSectionIds];
+  // [fork] the scenes first, the activity last (Jannick 22.12.2026, web and app); a stored order wins
+  const allSectionIds  = ['hero', ...roomSectionIds, 'activity'];
   const orderedIds     = applyStoredOrder(allSectionIds, sceneSectionOrder);
   const visibleIds     = editMode
     ? orderedIds

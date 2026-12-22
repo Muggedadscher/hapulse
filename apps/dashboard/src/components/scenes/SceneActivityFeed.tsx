@@ -1,5 +1,6 @@
 import React from 'react';
-import { Clock, Sparkles } from 'lucide-react';
+import { Clock } from 'lucide-react';
+import { SceneIcon } from './SceneIcon'; // [fork]
 import { useT } from '../../i18n/useT';
 import type { TFunction } from '../../i18n/useT';
 import { Card } from '../ui/Card';
@@ -69,7 +70,7 @@ export function SceneActivityFeed({ scenes, areaMap, entityAreaMap }: SceneActiv
             return (
               <li key={entity.entity_id} className="scene-feed-row">
                 <span className="scene-feed-row__icon" aria-hidden="true">
-                  <Sparkles size={14} strokeWidth={1.75} />
+                  <SceneIcon name={name} size={14} />{/* [fork] */}
                 </span>
                 <div className="scene-feed-row__info">
                   <span className="scene-feed-row__name">{name}</span>

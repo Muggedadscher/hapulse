@@ -698,6 +698,24 @@ describe('iOS export', () => {
     writeJson(join(FIX, 'scenesPage.json'), { now: FIXED_NOW, names, activityMax: core.SCENE_ACTIVITY_MAX, cases });
   });
 
+  it('golden: scene look', () => {
+    // every keyword alone, inside a word and as its start, then real names in several languages (core `sceneLook.ts`)
+    const words = [
+      'coffee', 'kaffee', 'breakfast', 'frühstück', 'movie', 'cinema', 'kino', 'film', 'fernseh', 'tv', 'kochen', 'cooking', 'abendessen', 'mittagessen',
+      'dinner', 'cook', 'essen', 'abwesend', 'verlassen', 'leaving', 'away', 'leave', 'urlaub', 'vacation', 'homeoffice', 'study', 'focus', 'fokus', 'lesen',
+      'konzentr', 'read', 'lern', 'arbeit', 'heimkomm', 'nachhause', 'nach hause', 'welcome', 'willkommen', 'ankommen', 'arriv', 'zuhause', 'home',
+      'besprechung', 'meeting', 'konferenz', 'party', 'music', 'musik', 'feier', 'morning', 'sunrise', 'wake', 'aufwachen', 'aufstehen', 'morgen',
+      'sonnenaufgang', 'hell', 'bright', 'tag', 'night', 'sleep', 'schlaf', 'nacht', 'bed', 'bett', 'relax', 'chill', 'calm', 'entspann', 'gemütlich',
+      'sunset', 'sonnenuntergang', 'abend', 'concert', 'konzert', 'audio', 'sound', 'schlafzimmer', 'bedroom', 'arbeitszimmer', 'weihnacht', 'hello', 'feierabend',
+    ];
+    const names = [
+      ...words, ...words.map((w) => `Mein${w}`), ...words.map((w) => `Küche ${w.toUpperCase()}en`), ...words.map((w) => `Öl-${w}2`),
+      '', ' ', '_', 'living_room_movie', 'Schlafen Zimmer Jannick', 'Schlafzimmer hell', 'Schlafzimmer Nacht', 'Guten Morgen', 'Gute Nacht', 'Montag', 'Office focus',
+      'Bedroom wake', 'Good Morning', 'Weihnachten', 'Ébène', 'Fête', 'Ужин', '夜', 'Überall hell', 'TV2', 'ATV', 'STRASSE', 'İyi geceler',
+    ];
+    writeJson(join(FIX, 'sceneLook.json'), names.map((name) => ({ name, icon: core.sceneIconName(name), tones: [0, 1, 2, 3, 4].map((i) => core.sceneTone(name, i)) })));
+  });
+
   it('golden: security and activity card of the overview', async () => {
     // the rules of both cards live in the web's components: rendered in Glas, the rows read back from the HTML
     const en = JSON.parse(readFileSync(join(CORE, 'locales/en.json'), 'utf8')) as Record<string, string>;

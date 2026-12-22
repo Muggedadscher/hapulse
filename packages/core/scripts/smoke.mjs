@@ -142,6 +142,8 @@ import {
   activeSceneIds,
   sceneAreaIds,
   sceneUsage,
+  sceneIconName,
+  sceneTone,
   sceneMembers,
   glasEnergyWindow,
   glasEnergyBars,
@@ -3408,4 +3410,12 @@ console.log('\n── heating plan: set up ──');
   assertEqual(usage.today, 2, 'scenes: only today counts as used today');
   assertEqual(sceneUsage([], now).activated.length, 0, 'scenes: none');
   assertEqual(sceneAreaIds(['general', 'k', 'b', 'k', 'x'], (id) => ({ k: 'Küche', b: 'Bad' })[id]).join(' '), 'b k x general', 'scenes: rooms once, by name, general last');
+  const look = {
+    Kochen: 'cooking-pot', Schlafen: 'moon', Filmabend: 'tv', Morgenkaffee: 'coffee', Weihnachten: 'sparkles', 'Schlafzimmer hell': 'sun',
+    'Bedroom wake': 'sun', Feierabend: 'sunset', Geburtstagsfeier: 'sparkles', Feier: 'party-popper', 'Alle verlassen das Haus': 'log-out',
+    Heimkommen: 'house', Arbeitszimmer: 'sparkles', Arbeiten: 'book-open', Besprechung: 'users', Montag: 'sparkles', Hello: 'sparkles', '': 'sparkles',
+  };
+  for (const [name, icon] of Object.entries(look)) assertEqual(sceneIconName(name), icon, `scenes: symbol of "${name}"`);
+  assertEqual([0, 1, 2, 3, 4].map((i) => sceneTone('Bunt', i)).join(' '), 'yellow purple orange indigo yellow', 'scenes: sparkles by position');
+  assertEqual(sceneTone('Schlafen', 0), 'indigo', 'scenes: colour by symbol');
 }

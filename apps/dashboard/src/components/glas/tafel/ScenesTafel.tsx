@@ -9,6 +9,7 @@ import { LayoutGrid, Sparkles } from 'lucide-react';
 import { formatNumber, sceneUsage } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import { Card } from '../../ui/Card';
+import { SceneIcon } from '../../scenes/SceneIcon';
 import { useLocale, useT } from '../../../i18n/useT';
 import { TafelGrid, TafelHead, TAFEL_ICON } from './Tafel';
 import type { TFunction } from '../../../i18n/useT';
@@ -49,7 +50,7 @@ export function ScenesTafel({ scenes, roomCount }: ScenesTafelProps) {
     <Card className="scene-hero-card g-tafel">
       {lastUsed ? (
         <TafelHead
-          icon={<Sparkles size={28} strokeWidth={1.75} />}
+          icon={<SceneIcon name={sceneName(lastUsed)} size={28} />}
           tone="none"
           kicker={t('scenes.hero.lastUsed')}
           title={sceneName(lastUsed)}
