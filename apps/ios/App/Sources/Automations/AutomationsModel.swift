@@ -1,0 +1,156 @@
+import SwiftUI
+import HAPulseKit
+import HAPulseUI
+
+/// What the Automations page, its page of all runs and an automation's window show; one per window (`WindowNav`), so the
+/// window, which the frame presents, has the same runs as the page.
+@MainActor
+@Observable
+final class AutomationsModel {
+    /// nil until Home Assistant's lists are there
+    fileprivate(set) var items: [AutomationItem]?
+    fileprivate(set) var rooms: [(id: String, name: String)] = []
+    let runs = AutomationRunsStore()
+    /// counts the runs seen live
+    fileprivate(set) var live = 0
+
+    func item(_ id: String?) -> AutomationItem? { id.flatMap { id in items?.first { $0.id == id } } }
+    func room(_ item: AutomationItem) -> String? { rooms.first { $0.id == item.areaId }?.name }
+}
+
+extension View {
+    /// Keeps the automations and today's runs current while this view is on screen.
+    func automationsFeed() -> some View { modifier(AutomationsFeed()) }
+}
+
+/// What the list is made of: read on its own, so that a state somewhere in the house draws only this anew, not the page.
+private struct AutomationsSource: Equatable {
+    let entities: [String: HAEntity]?
+    let registries: Registries?
+    let names: [String: String]?
+
+    @MainActor
+    init(_ session: HomeSession) {
+        entities = session.loaded ? session.entities.entities.filter { $0.key.hasPrefix("automation.") } : nil
+        registries = session.registries
+        names = session.automationCategories
+    }
+}
+
+private struct AutomationsFeed: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: AutomationsSource(session), initial: true) { _, source in take(source) }
+            // today's runs now, after a new connection and at midnight
+            .task(id: connected) {
+                guard connected else { return }
+                while !Task.isCancelled {
+                    await nav.automations.runs.load(session)
+                    let now = Date(), day = Calendar.current.startOfDay(for: now)
+                    let next = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? now.addingTimeInterval(86400)
+                    try? await Task.sleep(for: .seconds(max(1, next.timeIntervalSince(now) + 1)))
+                }
+            }
+            // a live run has no trigger yet: Home Assistant writes its logbook every 5 s
+            .task(id: nav.automations.live) {
+                guard nav.automations.live > 0 else { return }
+                do { try await Task.sleep(for: .seconds(6)) } catch { return }
+                await nav.automations.runs.load(session)
+            }
+    }
+
+    private var connected: Bool {
+        if case .connected = session.status { true } else { false }
+    }
+
+    private func take(_ source: AutomationsSource) {
+        guard let entities = source.entities, let names = source.names else { return }
+        let data = nav.automations, locale = Locale(identifier: model.localizer.locale.rawValue)
+        let items = Automations.items(entities, source.registries, categoryNames: names)
+        if items != data.items { data.items = items }
+        data.rooms = Automations.rooms(items, source.registries, locale: locale)
+        if nav.automationWindow != nil, data.item(nav.automationWindow) == nil { nav.automationWindow = nil }
+        var fresh = false
+        for e in entities.values where data.runs.follow(e) { fresh = true }
+        if fresh { data.live += 1 }
+    }
+}
+
+/// The page's words: times, hours, triggers.
+@MainActor
+struct AutomationWords {
+    let l: Localizer
+    let session: HomeSession
+    let locale: Locale
+    let calendar = Calendar.current
+
+    init(_ l: Localizer, _ session: HomeSession) {
+        self.l = l
+        self.session = session
+        locale = Locale(identifier: l.locale.rawValue)
+    }
+
+    private var style: Date.FormatStyle { Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone) }
+
+    func time(_ d: Date) -> String { d.formatted(style.hour().minute()) }
+    func seconds(_ d: Date) -> String { d.formatted(style.hour().minute().second()) }
+
+    /// "Heute, 21:00", "Gestern, 12:51", "23. Okt.", "Nie".
+    func when(_ d: Date?) -> String {
+        guard let d else { return l.t("automations.time.never") }
+        if calendar.isDateInToday(d) { return "\(l.t("entityDetail.today")), \(time(d))" }
+        if calendar.isDateInYesterday(d) { return "\(l.t("entityDetail.yesterday")), \(time(d))" }
+        let day = style.day().month(.abbreviated)
+        return d.formatted(calendar.isDate(d, equalTo: .now, toGranularity: .year) ? day : day.year())
+    }
+
+    /// The hours on a day without a clock change, so that each has its own word.
+    private static let utc: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = .gmt
+        return c
+    }()
+    private func at(_ hour: Int) -> Date { Date(timeIntervalSinceReferenceDate: Double(hour) * 3600) }
+
+    /// "20 Uhr", "8 PM"
+    func hour(_ h: Int) -> String {
+        at(h).formatted(Date.FormatStyle(locale: locale, calendar: Self.utc, timeZone: .gmt).hour())
+    }
+
+    /// "6–7 Uhr", "6 – 7 AM"
+    func hours(_ h: Int) -> String {
+        (at(h)..<at(h + 1)).formatted(Date.IntervalFormatStyle(locale: locale, calendar: Self.utc, timeZone: .gmt).hour())
+    }
+
+    /// Under the bars: "0", "6", "12", "18" and "24 Uhr"; with a 12-hour clock "12 AM", "6 AM", "12 PM", "6 PM" and no end.
+    var marks: (at: [String], end: String) {
+        let twelve = locale.hourCycle == .oneToTwelve || locale.hourCycle == .zeroToEleven
+        return ([0, 6, 12, 18].map { twelve ? hour($0) : String($0) }, twelve ? "" : l.t("energy.chart.hourLast", ["hour": .number(24)]))
+    }
+
+    func times(_ n: Int) -> String { l.t("automations.day.times", ["count": .number(Double(n))]) }
+
+    func group(_ category: String) -> String { category == Automations.general ? l.t("automations.section.generalLabel") : category }
+
+    /// What started a run, in words; nil while Home Assistant has not said.
+    func trigger(_ t: AutomationTrigger?) -> String? {
+        switch t {
+        case nil: nil
+        case .time: l.t("automations.trigger.time")
+        case .sun: l.t("automations.trigger.sun")
+        case .system: "Home Assistant"
+        case .other: l.t("automations.trigger.other")
+        case .entity(let id): session.settings.ownName(id) ?? session.entities[id]?.friendlyName ?? id
+        }
+    }
+
+    func icon(_ t: AutomationTrigger?) -> String {
+        var entity: HAEntity?
+        if case .entity(let id) = t { entity = session.entities[id] }
+        return "lucide.\((t ?? .other).icon(entity))"
+    }
+}

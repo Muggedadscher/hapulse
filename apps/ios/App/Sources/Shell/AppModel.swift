@@ -84,8 +84,26 @@ final class WindowNav {
 
     func showDeviceWindow(_ device: DeviceModel, from source: String? = nil) {
         detailID = nil
+        automationWindow = nil
         deviceWindow = device
         deviceWindowSource = source
+    }
+
+    /// What the automations page and its window show.
+    let automations = AutomationsModel()
+    /// The automation whose window is open (automations page), beside the page or as a sheet like a device's.
+    var automationWindow: String? {
+        didSet { if automationWindow == nil { automationWindowSource = nil } }
+    }
+    private(set) var automationWindowSource: String?
+
+    /// Opens an automation's window; one that is no longer in Home Assistant (a run of today in the logbook) has none.
+    func showAutomation(_ id: String, from source: String? = nil) {
+        guard automations.item(id) != nil else { return }
+        detailID = nil
+        deviceWindow = nil
+        automationWindow = id
+        automationWindowSource = source
     }
 
     /// Opens a room's page inside the stack in front (overview, rooms, rooms behind "More"), so back leads there again.
@@ -136,6 +154,7 @@ final class WindowNav {
         notificationsOpen = false
         detailID = nil
         deviceWindow = nil
+        automationWindow = nil
         leaveChipWindow { self.open(page, compact: self.compact, more: more) }
     }
 

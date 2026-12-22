@@ -63,9 +63,9 @@ public final class HomeSession {
     /// Home Assistant's currency (`get_config`, as the web asks for the energy page's cost); nil while unknown.
     public private(set) var currency: String?
 
-    /// Home Assistant's categories of automations by id (`config/category_registry/list`), after every connect. Empty until
-    /// loaded and where Home Assistant refuses: the page then groups by name, like the web.
-    public private(set) var automationCategories: [String: String] = [:]
+    /// Home Assistant's categories of automations by id (`config/category_registry/list`), after every connect. nil
+    /// until the first answer; empty where Home Assistant refuses: the page then groups by name, like the web.
+    public private(set) var automationCategories: [String: String]?
 
     private func loadAutomationCategories() {
         categoryTask?.cancel()
@@ -79,6 +79,9 @@ public final class HomeSession {
                     return (id, name)
                 }, uniquingKeysWith: { _, last in last })
             } catch {
+                guard !Task.isCancelled else { return }
+                // what an earlier connection answered stays
+                if self?.automationCategories == nil { self?.automationCategories = [:] }
                 guard Self.retryWorthy(error) else { return }
                 self?.log.error("automation categories failed: \(error)")
             }

@@ -53,6 +53,7 @@ struct AppShell: View {
         .onChange(of: nav.selection) {
             nav.detailID = nil
             nav.deviceWindow = nil
+            nav.automationWindow = nil
         }
         .onChange(of: compact, initial: true) { nav.compact = compact }
         .onChange(of: compact) { _, isCompact in
@@ -153,9 +154,10 @@ struct DetailInspector: ViewModifier {
         // only the visible tab looks the device up; an id without a device (entity gone) presents nothing
         let device = active ? session.device(nav.detailID) : nil
         let window = active ? nav.deviceWindow : nil
+        let automation = active ? nav.automations.item(nav.automationWindow) : nil
         let compact = sizeClass == .compact
         content
-            .inspector(isPresented: Binding(get: { (device != nil || window != nil) && !compact }, set: { if !$0 { closeAll() } })) {
+            .inspector(isPresented: Binding(get: { (device != nil || window != nil || automation != nil) && !compact }, set: { if !$0 { closeAll() } })) {
                 if let device {
                     DeviceDetail(device: device)
                         // another device starts anew: a value just sent belongs to the one it was sent to
@@ -164,6 +166,10 @@ struct DetailInspector: ViewModifier {
                 } else if let window {
                     DeviceWindow(device: window)
                         .id(window.id)
+                        .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
+                } else if let automation {
+                    AutomationWindow(item: automation)
+                        .id(automation.id)
                         .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
                 }
             }
@@ -188,6 +194,16 @@ struct DetailInspector: ViewModifier {
                     .hpSheetSurface()
                     .hpZoomTarget(open.source)
             }
+            // an automation's window on the phone
+            .sheet(item: Binding(get: { compact ? automation.map { OpenAutomation(item: $0, source: nav.automationWindowSource) } : nil },
+                                 set: { if $0 == nil { nav.automationWindow = nil } })) { open in
+                AutomationWindow(item: open.item)
+                    .hpFeedback()
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                    .hpSheetSurface()
+                    .hpZoomTarget(open.source)
+            }
         // the entity went away: forget it, so it does not open again by itself when it comes back
         .onChange(of: active && nav.detailID != nil && device == nil) { _, gone in
             if gone { nav.detailID = nil }
@@ -201,9 +217,17 @@ struct DetailInspector: ViewModifier {
         var id: String { device.id }
     }
 
+    /// The same for an automation's window.
+    private struct OpenAutomation: Identifiable {
+        let item: AutomationItem
+        let source: String?
+        var id: String { item.id }
+    }
+
     private func closeAll() {
         nav.detailID = nil
         nav.deviceWindow = nil
+        nav.automationWindow = nil
     }
 
     /// The device of the open sheet and the tile it grew out of.
@@ -230,6 +254,7 @@ struct PageContent: View {
             case .rooms: RoomsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .energy: EnergyPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .automations: AutomationsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .devices: DevicesPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .security: SecurityPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)

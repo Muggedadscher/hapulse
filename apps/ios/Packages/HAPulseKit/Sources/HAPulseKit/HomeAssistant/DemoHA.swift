@@ -43,6 +43,14 @@ public actor DemoHA: HATransport {
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
         let shift = Date().timeIntervalSince(home.now)
+        // the automations too: "heute" on their page, with today's runs in the logbook
+        for (id, e) in states where id.hasPrefix("automation.") {
+            guard var o = e.object, var a = o["attributes"]?.object,
+                  let last = a["last_triggered"]?.string.flatMap(ISO8601.parse) else { continue }
+            a["last_triggered"] = .string(ISO8601.string(last.addingTimeInterval(shift)))
+            o["attributes"] = .object(a)
+            states[id] = .object(o)
+        }
         for n in home.notifications {
             guard var o = n.object, let id = o["notification_id"]?.string else { continue }
             if let at = o["created_at"]?.string.flatMap(ISO8601.parse) {
@@ -259,7 +267,8 @@ public actor DemoHA: HATransport {
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
                 if id.hasPrefix("automation."), let start = m["start_time"]?.string.flatMap(ISO8601.parse) {
                     out += DemoAutomations.runs(id, last: states[id]?["attributes"]?["last_triggered"]?.string.flatMap(ISO8601.parse),
-                                                start: start, end: m["end_time"]?.string.flatMap(ISO8601.parse) ?? now)
+                                                start: start, end: m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date())
+                    continue
                 }
                 let points = past(id, m)
                 // measured values are not in Home Assistant's logbook; the first stretch only starts with the shown time

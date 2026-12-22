@@ -152,22 +152,7 @@ struct DevicesPage: View {
     @ViewBuilder
     private func results(_ found: [DeviceModel], _ l: Localizer) -> some View {
         if found.isEmpty {
-            VStack(spacing: 6) {
-                HPIcon("lucide.search-x", size: 44, strokeWidth: 1.6).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
-                Text(l.t("devices.results.none")).hpText(.title2).foregroundStyle(.glas(.label)).padding(.top, 8)
-                Text(l.t("devices.emptyFilter")).hpText(.body).foregroundStyle(.glas(.label2))
-                Button(l.t("devices.results.reset")) { filter = DeviceSearch.Filter() }
-                    .hpText(.body, weight: .semibold)
-                    .foregroundStyle(.accentPart(.accentInk))
-                    .frame(minHeight: 44)
-                    .hpPointer(.text)
-                    .accessibilityIdentifier("hp.devices.reset")
-            }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 64)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("hp.devices.none")
+            NoResults(text: l.t("devices.emptyFilter"), page: "devices", l: l) { filter = DeviceSearch.Filter() }
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 DevicesHead(title: l.t("devices.results.title"), count: found.count, l: l)
@@ -291,18 +276,53 @@ enum DeviceColumns {
     }
 }
 
-/// A heading with its count on the right (rooms, results, the groups of a device's window).
+/// The search or the filter found nothing: a word about it and the way back.
+struct NoResults: View {
+    let text: String
+    /// the page's part of the identifiers
+    let page: String
+    let l: Localizer
+    let reset: () -> Void
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HPIcon("lucide.search-x", size: 44, strokeWidth: 1.6).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
+            Text(l.t("devices.results.none")).hpText(.title2).foregroundStyle(.glas(.label)).padding(.top, 8)
+            Text(verbatim: text).hpText(.body).foregroundStyle(.glas(.label2))
+            Button(l.t("devices.results.reset"), action: reset)
+                .hpText(.body, weight: .semibold)
+                .foregroundStyle(.accentPart(.accentInk))
+                .frame(minHeight: 44)
+                .hpPointer(.text)
+                .accessibilityIdentifier("hp.\(page).reset")
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 64)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.\(page).none")
+    }
+}
+
+/// A heading with its count or a note on the right (rooms, results, the groups of a device's window, automations).
 struct DevicesHead: View {
     let title: String
-    let count: Int
-    let l: Localizer
+    let note: String
+
+    init(title: String, note: String) {
+        self.title = title
+        self.note = note
+    }
+
+    init(title: String, count: Int, l: Localizer) {
+        self.init(title: title, note: l.number(Double(count)))
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             HPWordText(title, style: .title3).foregroundStyle(.glas(.label))
             Spacer(minLength: 8)
-            Text(verbatim: l.number(Double(count))).hpText(.subhead).foregroundStyle(.glas(.label2))
-                .hpCounting(l.number(Double(count)))
+            Text(verbatim: note).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(note)
         }
         .frame(minHeight: 36)
         .padding(.horizontal, 4)

@@ -34,7 +34,7 @@ import Testing
         }
         let s = Automations.summary(items), t = page.tafel
         // … "Automations", total, "active", n, "disabled", n, "categories", n
-        #expect(t.suffix(8) == ["Automations", "\(s.total)", "active", "\(s.active)", "disabled", "\(s.disabled + unavailable)", "categories", "\(s.categories)"])
+        #expect(t.suffix(8) == ["Automations", "\(s.total)", "active", "\(s.active)", "disabled", "\(s.disabled + unavailable)", s.categories == 1 ? "category" : "categories", "\(s.categories)"])
         if let last = s.last { #expect(t.first == "Last ran" && t.dropFirst().first == last.name) }
         #expect(Automations.recent(items, limit: 8).map(\.name) == page.recent)
     }
@@ -75,6 +75,14 @@ import Testing
         let groups = Automations.groups([item("a", "Pool"), item("b", "Licht")], locale: Locale(identifier: "de"))
         #expect(Automations.sections(groups, order: nil, hidden: ["activity"], mobileHidden: ["cat_pool"], compact: true) == ["hero", "cat_licht"])
         #expect(Automations.sections(groups, order: nil, hidden: ["activity"], mobileHidden: ["cat_pool"], compact: false) == ["hero", "cat_licht", "cat_pool"])
+    }
+
+    @Test func columnsAndBlocks() {
+        let rows = ["activity": 5, "a": 1, "b": 1, "c": 12, "d": 2]
+        #expect(Automations.columns(["activity", "a", "b", "c", "d"], into: 3) { rows[$0]! } == [["activity"], ["a", "c"], ["b", "d"]])
+        #expect(Automations.columns(["a"], into: 0) { _ in 1 } == [["a"]])
+        #expect(Automations.blocks(["activity", "hero", "a", "b"]) == [["activity"], ["hero"], ["a", "b"]])
+        #expect(Automations.blocks(["hero", "a"]) == [["hero"], ["a"]] && Automations.blocks([]).isEmpty)
     }
 
     @Test func runningAndUnavailable() {
