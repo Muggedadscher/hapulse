@@ -197,6 +197,7 @@ public actor DemoHA: HATransport {
         case "history/history_during_period":
             var out: JSONObject = [:]
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                if id == "sensor.demo_battery_soc" { out[id] = batteryPast(m); continue }
                 if id == DemoHome.doorbellEntity { out[id] = doorbellPast(); continue }
                 out[id] = .array(past(id, m).map { .object(["s": .string($0.state), "lu": .number($0.start.timeIntervalSince1970)]) })
             }
@@ -231,6 +232,20 @@ public actor DemoHA: HATransport {
             await send(["id": id, "type": "result", "success": false,
                         "error": .object(["code": "unknown_command", "message": "Not available in the demo."])])
         }
+    }
+
+    /// The demo battery's charge as the web's demo gives it (`getHistory`): a day of charging with the sun, the days
+    /// before each one cycle.
+    private func batteryPast(_ m: JSONValue) -> JSONValue {
+        guard let start = m["start_time"]?.string.flatMap(ISO8601.parse) else { return .array([]) }
+        let end = m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date()
+        let s = Int64((start.timeIntervalSince1970 * 1000).rounded()), e = Int64((end.timeIntervalSince1970 * 1000).rounded())
+        let soc = states["sensor.demo_battery_soc"]?["state"]?.string.flatMap(Double.init) ?? 71
+        let cal = Calendar.current
+        let points = BatteryHistory.localHour(s, 0, cal) < BatteryHistory.localHour(e, 0, cal)
+            ? BatteryHistory.demoDays(start: s, now: e, nowSoc: soc, calendar: cal)
+            : BatteryHistory.demoDay(start: BatteryHistory.localHour(s, 0, cal), now: e, nowSoc: soc, calendar: cal).filter { $0.t >= s }
+        return .array(points.map { .object(["s": .string(HANumber.stateText($0.v)), "lu": .number(Double($0.t) / 1000)]) })
     }
 
     /// Presses the doorbell: on, and off again 3 s later, as a Reolink reports it.

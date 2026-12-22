@@ -26,6 +26,8 @@ Energie, was bewusst anders ist als im Web:
 - **Mit den größten Schriften** zeigt die Woche nur jeden zweiten Tag unter den Balken und das Diagramm ist 180 statt
   132 hoch.
 - **Neu laden**: einmal je Stunde 90 s nach der vollen Stunde und bei neuer Verbindung, nicht beim Herunterziehen.
+- **Batterie-Fenster aus der Batteriezeile**: Ein Tipp auf die Zeile öffnet das Fenster der Batterie (Pfeil am Ende der
+  Zeile). Im Web hängt es an der Energie-Seite, die es in der App noch nicht gibt. Abgleich: `batterie-abgleich.md`.
 
 Noch nicht in der App:
 

@@ -21,11 +21,25 @@
       "m19 12-7 7-7-7"
     ]
   },
+  "lucide.arrow-down-right": {
+    "kind": "stroke",
+    "paths": [
+      "m7 7 10 10",
+      "M17 7v10H7"
+    ]
+  },
   "lucide.arrow-up": {
     "kind": "stroke",
     "paths": [
       "m5 12 7-7 7 7",
       "M12 19V5"
+    ]
+  },
+  "lucide.arrow-up-right": {
+    "kind": "stroke",
+    "paths": [
+      "M7 7h10v10",
+      "M7 17 17 7"
     ]
   },
   "lucide.baby": {

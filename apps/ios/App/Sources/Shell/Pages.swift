@@ -80,6 +80,8 @@ struct OverviewPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The bin window, opened by the waste card or a hint: the page keeps it, so it stays when the card goes.
     @State private var openBin: OpenBin?
+    /// The battery's window, opened by the energy card's battery line: the page keeps it too.
+    @State private var openBattery: OpenBattery?
     /// The energy card's statistics and its period (like the web, not kept: "Tag" when the app starts).
     @State private var energy = EnergyStore()
     @State private var energyPeriod: EnergyPeriod = .day
@@ -109,7 +111,13 @@ struct OverviewPage: View {
                 .hpZoomTarget(open.source)
         }
         // a keyboard shortcut can change the page under the open sheet
-        .onChange(of: nav.selection) { openBin = nil }
+        .sheet(item: $openBattery) { open in
+            BatteryWindow(prefs: open.prefs) { openBattery = nil }
+        }
+        .onChange(of: nav.selection) {
+            openBin = nil
+            openBattery = nil
+        }
         // the statistics once an hour (not with the minute above), anew for another period or a new connection
         .task(id: EnergyRequest(period: energyPeriod, connected: connected)) {
             guard connected else { return }
@@ -171,7 +179,7 @@ struct OverviewPage: View {
                                 case "activity": ActivityCard(items: activity)
                                 case "energy":
                                     if let shownEnergy {
-                                        EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod)
+                                        EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod) { openBattery = OpenBattery(prefs: $0) }
                                     }
                                 case "waste": WasteCard(bins: bins) { openBin = $0 }
                                 default: EmptyView()
