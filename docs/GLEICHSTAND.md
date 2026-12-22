@@ -44,7 +44,8 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Assistent | gleich | Adresse des Dienstes aus den Admin-Einstellungen, in der App überschreibbar | F84, F86, F93 | F93 |
 | Türklingel: Fenster, Antworten, Öffnen, verpasste Klingeln, Liste | teils | es fehlen Live-Bild, Bild im Hinweis und die Aufnahme aus der Liste (mit der Kameraseite) sowie der Wand-Display-Modus | F89 | F92 |
 | Türklingel: Ton und Einstellungen | fehlt | den Gong nach den Admin-Einstellungen spielen und die Seite „Klingel“ in den Einstellungen; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | – |
-| Sicherheit | fehlt | Seite in Arbeit; wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss) | F98 | – |
+| Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt | F98 | F98 |
+| Sicherheit: Kameras und Ereignisse, Bearbeiten | fehlt | Kameras kommen mit der Kameraseite; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
 | Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
 | Geräte | fehlt | eigene Seite folgt | – | – |
