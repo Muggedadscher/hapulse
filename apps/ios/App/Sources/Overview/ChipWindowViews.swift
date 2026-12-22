@@ -479,6 +479,7 @@ struct PersonRow: View {
     let entity: HAEntity
     let now: Date
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
 
     var body: some View {
         let l = model.localizer
