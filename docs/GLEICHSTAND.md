@@ -43,7 +43,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Batterie-Fenster: Verlauf, Modus, Ladegrenze, Reserve, Steuerung, Zeitplan | gleich | Zeiten als Formular statt Ring; mit einer echten Batterie ungeprüft | F80, F87 | F97 |
 | Assistent | gleich | Adresse des Dienstes aus den Admin-Einstellungen, in der App überschreibbar | F84, F86, F93 | F93 |
 | Türklingel: Fenster, Antworten, Öffnen, verpasste Klingeln, Liste | teils | es fehlen Live-Bild, Bild im Hinweis und die Aufnahme aus der Liste (mit der Kameraseite) sowie der Wand-Display-Modus | F89 | F92 |
-| Türklingel: Ton und Einstellungen | fehlt | den Gong nach den Admin-Einstellungen spielen und die Seite „Klingel“ in den Einstellungen; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | – |
+| Türklingel: Ton und Einstellungen | teils | der Gong folgt „Gong auf anderen Geräten“; Lautstärke und Schalter für Wand-Displays wirken erst mit dem Wand-Display-Modus der App; die Seite „Klingel“ in den Einstellungen fehlt; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | F98 |
 | Sicherheit | fehlt | Seite in Arbeit; wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss) | F98 | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
 | Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
