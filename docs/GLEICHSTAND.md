@@ -60,10 +60,11 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
 | Energie-Seite bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F92 |
-| Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web | – | – |
+| Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den Schalter „Bearbeiten“ in den Einstellungen gibt es im Web nicht mehr, die App beachtet einen früher ausgeschalteten noch | F99 | – |
+| Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
 | Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
 | Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |
-| Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS | – | – |
+| Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS; Hell/Dunkel wählt auch im Web jedes Gerät selbst | – | – |
 | Darstellung: nur noch der Stil Glas | gleich | die App kannte „Klassisch“ nie | F88 | F91 |
 | Darstellung: Name, Symbol, Akzentfarbe einstellen | nur Web | die App übernimmt die Werte, eingestellt werden sie im Web | – | – |
 | Raum- und Geräteverwaltung, Einstellungen für alle, Sicherung | fehlt | die App liest die Einstellungen des Admins, ändern geht nur im Web | – | – |

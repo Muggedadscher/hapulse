@@ -23,7 +23,7 @@ import {
 import type { DoorbellChime, DoorbellSetting, FoundDoorbell } from '@hapulse/core';
 import { callService } from '../ha/service';
 import { Card } from '../components/ui/Card';
-import { SectionLabel } from '../components/ui/SectionLabel';
+import { SettingsTitle } from '../components/settings/parts';
 import { useCanEdit } from '../ha/hooks';
 import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -186,7 +186,7 @@ function SoundCard({ found, many }: { found: FoundDoorbell; many: boolean }) {
   const otherLabel = t('doorbell.settings.phones');
   return (
     <>
-      <SectionLabel>{many ? t('doorbell.settings.soundOf', { name: found.name }) : t('doorbell.settings.sound')}</SectionLabel>
+      <SettingsTitle icon={<Volume2 size={18} strokeWidth={2} />}>{many ? t('doorbell.settings.soundOf', { name: found.name }) : t('doorbell.settings.sound')}</SettingsTitle>
       <Card className="settings-card">
         {found.chime && <ChimeRows chime={found.chime} setting={setting} save={save} />}
         <SettingsRow lead={<Chip tone="info"><MonitorSmartphone size={14} strokeWidth={1.75} /></Chip>} label={wallLabel}>
@@ -277,7 +277,6 @@ export function DoorbellSettings() {
 
   return (
     <section className="settings-page__section" data-doorbell-settings="">
-      <SectionLabel>{t('doorbell.settings.section')}</SectionLabel>
       <Card className="settings-card">
         {found.length === 0 && (
           <SettingsRow lead={<Chip tone="info"><BellRing size={14} strokeWidth={1.75} /></Chip>} label={t('doorbell.settings.noneFound')} />

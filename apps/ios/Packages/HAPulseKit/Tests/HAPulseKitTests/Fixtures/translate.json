@@ -36,53 +36,53 @@
   },
   {
     "locale": "en",
-    "key": "heatingPlan.todayEcoOnly",
-    "out": "Only eco today"
+    "key": "heatingSetup.contactsHint",
+    "out": "While one of them is open, the plan turns the heating off."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.lights.turnAllOff",
-    "out": "Turn all off"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Idle"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.scenes",
-    "out": "Hide Scenes"
+    "key": "home.section.hideMobile.climate",
+    "out": "Hide Climate on mobile"
   },
   {
     "locale": "en",
-    "key": "music.library.type.playlist",
-    "out": "Playlists"
+    "key": "music.players.listAria",
+    "out": "Other media players"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.expired",
-    "out": "The clip has expired"
+    "key": "nvr.clip.noRecording",
+    "out": "No recording in this range"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.hint",
-    "out": "Scrypted usually runs on port 10443 (https). Open the address once in a new tab and accept the certificate if it is self-signed — otherwise the browser blocks the requests silently. The token stays in your own Home Assistant user settings."
+    "key": "nvr.setup.loginOld",
+    "out": "This Sentinel has no sign-in exchange yet (404) — update the plugin or enter the token"
   },
   {
     "locale": "en",
-    "key": "pool.manual.stop",
-    "out": "Stop"
+    "key": "pool.pump.idle",
+    "out": "Off"
   },
   {
     "locale": "en",
-    "key": "scenes.hero.statsAria",
-    "out": "Scene statistics"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Hide Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "security.sensor.clear",
-    "out": "Clear"
+    "key": "settings.about.source",
+    "out": "Source code on GitHub"
   },
   {
     "locale": "en",
-    "key": "system.hero.status.healthy",
-    "out": "All systems healthy"
+    "key": "settings.roomsPage.shown",
+    "out": "Shown"
   },
   {
     "locale": "en",
@@ -1335,53 +1335,53 @@
   },
   {
     "locale": "de",
-    "key": "heatingPlan.todayEcoOnly",
-    "out": "Heute nur Eco"
+    "key": "heatingSetup.contactsHint",
+    "out": "Ist einer davon offen, dreht der Plan die Heizung ab."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.lights.turnAllOff",
-    "out": "Alle ausschalten"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inaktiv"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.scenes",
-    "out": "Szenen ausblenden"
+    "key": "home.section.hideMobile.climate",
+    "out": "Klima auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.library.type.playlist",
-    "out": "Playlists"
+    "key": "music.players.listAria",
+    "out": "Weitere Medienplayer"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.expired",
-    "out": "Der Clip ist abgelaufen"
+    "key": "nvr.clip.noRecording",
+    "out": "Keine Aufnahme im Zeitraum"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.hint",
-    "out": "Scrypted läuft meist auf Port 10443 (https). Öffne die Adresse einmal in einem neuen Tab und akzeptiere ein selbstsigniertes Zertifikat — sonst blockiert der Browser die Anfragen still. Das Token bleibt in deinen eigenen Home-Assistant-Benutzereinstellungen."
+    "key": "nvr.setup.loginOld",
+    "out": "Dieses Sentinel kennt den Login-Tausch noch nicht (404) — Plugin aktualisieren oder das Token eintragen"
   },
   {
     "locale": "de",
-    "key": "pool.manual.stop",
-    "out": "Stoppen"
+    "key": "pool.pump.idle",
+    "out": "Aus"
   },
   {
     "locale": "de",
-    "key": "scenes.hero.statsAria",
-    "out": "Szenenstatistik"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Aktivität auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "security.sensor.clear",
-    "out": "Frei"
+    "key": "settings.about.source",
+    "out": "Quelltext auf GitHub"
   },
   {
     "locale": "de",
-    "key": "system.hero.status.healthy",
-    "out": "Alle Systeme in Ordnung"
+    "key": "settings.roomsPage.shown",
+    "out": "Angezeigt"
   },
   {
     "locale": "de",
@@ -2634,53 +2634,53 @@
   },
   {
     "locale": "es",
-    "key": "heatingPlan.todayEcoOnly",
-    "out": "Hoy solo eco"
+    "key": "heatingSetup.contactsHint",
+    "out": "Si uno de ellos está abierto, el plan apaga la calefacción."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.lights.turnAllOff",
-    "out": "Apagar todas"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inactivo"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.scenes",
-    "out": "Ocultar Escenas"
+    "key": "home.section.hideMobile.climate",
+    "out": "Ocultar Clima en móvil"
   },
   {
     "locale": "es",
-    "key": "music.library.type.playlist",
-    "out": "Listas"
+    "key": "music.players.listAria",
+    "out": "Otros reproductores multimedia"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.expired",
-    "out": "El clip ha caducado"
+    "key": "nvr.clip.noRecording",
+    "out": "No hay grabación en este intervalo"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.hint",
-    "out": "Scrypted suele funcionar en el puerto 10443 (https). Abre la dirección una vez en una pestaña nueva y acepta el certificado si es autofirmado; de lo contrario el navegador bloquea las peticiones en silencio. El token permanece en tus propios ajustes de usuario de Home Assistant."
+    "key": "nvr.setup.loginOld",
+    "out": "Este Sentinel aún no admite el inicio de sesión (404): actualiza el plugin o introduce el token"
   },
   {
     "locale": "es",
-    "key": "pool.manual.stop",
-    "out": "Detener"
+    "key": "pool.pump.idle",
+    "out": "Apagada"
   },
   {
     "locale": "es",
-    "key": "scenes.hero.statsAria",
-    "out": "Estadísticas de escenas"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Ocultar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "security.sensor.clear",
-    "out": "Despejado"
+    "key": "settings.about.source",
+    "out": "Código fuente en GitHub"
   },
   {
     "locale": "es",
-    "key": "system.hero.status.healthy",
-    "out": "Todos los sistemas correctos"
+    "key": "settings.roomsPage.shown",
+    "out": "Visibles"
   },
   {
     "locale": "es",
@@ -3933,53 +3933,53 @@
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.todayEcoOnly",
-    "out": "Uniquement éco aujourd’hui"
+    "key": "heatingSetup.contactsHint",
+    "out": "Si l’un d’eux est ouvert, le planning coupe le chauffage."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.lights.turnAllOff",
-    "out": "Tout éteindre"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "En veille"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.scenes",
-    "out": "Masquer Scènes"
+    "key": "home.section.hideMobile.climate",
+    "out": "Masquer Climatisation sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.library.type.playlist",
-    "out": "Playlists"
+    "key": "music.players.listAria",
+    "out": "Autres lecteurs multimédias"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.expired",
-    "out": "Le clip a expiré"
+    "key": "nvr.clip.noRecording",
+    "out": "Aucun enregistrement sur cette période"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.hint",
-    "out": "Scrypted tourne généralement sur le port 10443 (https). Ouvre l’adresse une fois dans un nouvel onglet et accepte le certificat s’il est auto-signé, sinon le navigateur bloque les requêtes en silence. Le jeton reste dans tes propres réglages utilisateur Home Assistant."
+    "key": "nvr.setup.loginOld",
+    "out": "Ce Sentinel ne connaît pas encore la connexion par compte (404) — mettez le plugin à jour ou saisissez le jeton"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.stop",
-    "out": "Arrêter"
+    "key": "pool.pump.idle",
+    "out": "Arrêtée"
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.statsAria",
-    "out": "Statistiques des scènes"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Masquer Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.clear",
-    "out": "Libre"
+    "key": "settings.about.source",
+    "out": "Code source sur GitHub"
   },
   {
     "locale": "fr",
-    "key": "system.hero.status.healthy",
-    "out": "Aucune anomalie"
+    "key": "settings.roomsPage.shown",
+    "out": "Affichées"
   },
   {
     "locale": "fr",
@@ -5232,53 +5232,53 @@
   },
   {
     "locale": "it",
-    "key": "heatingPlan.todayEcoOnly",
-    "out": "Oggi solo eco"
+    "key": "heatingSetup.contactsHint",
+    "out": "Se uno di essi è aperto, il programma spegne il riscaldamento."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.lights.turnAllOff",
-    "out": "Spegni tutte"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inattivo"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.scenes",
-    "out": "Nascondi Scene"
+    "key": "home.section.hideMobile.climate",
+    "out": "Nascondi Clima su mobile"
   },
   {
     "locale": "it",
-    "key": "music.library.type.playlist",
-    "out": "Playlist"
+    "key": "music.players.listAria",
+    "out": "Altri lettori multimediali"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.expired",
-    "out": "Il clip è scaduto"
+    "key": "nvr.clip.noRecording",
+    "out": "Nessuna registrazione in questo intervallo"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.hint",
-    "out": "Scrypted di solito usa la porta 10443 (https). Apri l’indirizzo una volta in una nuova scheda e accetta il certificato se è autofirmato, altrimenti il browser blocca le richieste in silenzio. Il token resta nelle tue impostazioni utente di Home Assistant."
+    "key": "nvr.setup.loginOld",
+    "out": "Questo Sentinel non supporta ancora l’accesso con account (404): aggiorna il plugin o inserisci il token"
   },
   {
     "locale": "it",
-    "key": "pool.manual.stop",
-    "out": "Ferma"
+    "key": "pool.pump.idle",
+    "out": "Spenta"
   },
   {
     "locale": "it",
-    "key": "scenes.hero.statsAria",
-    "out": "Statistiche delle scene"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Nascondi Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "security.sensor.clear",
-    "out": "Libero"
+    "key": "settings.about.source",
+    "out": "Codice sorgente su GitHub"
   },
   {
     "locale": "it",
-    "key": "system.hero.status.healthy",
-    "out": "Tutti i sistemi in salute"
+    "key": "settings.roomsPage.shown",
+    "out": "Visibili"
   },
   {
     "locale": "it",
@@ -6531,53 +6531,53 @@
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.todayEcoOnly",
-    "out": "Hoje só eco"
+    "key": "heatingSetup.contactsHint",
+    "out": "Se um deles estiver aberto, o plano desliga o aquecimento."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.lights.turnAllOff",
-    "out": "Desligar todas"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inativo"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.scenes",
-    "out": "Ocultar Cenas"
+    "key": "home.section.hideMobile.climate",
+    "out": "Ocultar Clima em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.library.type.playlist",
-    "out": "Playlists"
+    "key": "music.players.listAria",
+    "out": "Outros leitores multimédia"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.expired",
-    "out": "O clip expirou"
+    "key": "nvr.clip.noRecording",
+    "out": "Sem gravação neste intervalo"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.hint",
-    "out": "O Scrypted costuma correr na porta 10443 (https). Abre o endereço uma vez num novo separador e aceita o certificado se for autoassinado; caso contrário o browser bloqueia os pedidos em silêncio. O token fica nas tuas próprias definições de utilizador do Home Assistant."
+    "key": "nvr.setup.loginOld",
+    "out": "Este Sentinel ainda não suporta o início de sessão (404) — atualiza o plugin ou introduz o token"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.stop",
-    "out": "Parar"
+    "key": "pool.pump.idle",
+    "out": "Desligada"
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.statsAria",
-    "out": "Estatísticas das cenas"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Ocultar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.clear",
-    "out": "Livre"
+    "key": "settings.about.source",
+    "out": "Código-fonte no GitHub"
   },
   {
     "locale": "pt",
-    "key": "system.hero.status.healthy",
-    "out": "Todos os sistemas saudáveis"
+    "key": "settings.roomsPage.shown",
+    "out": "Visíveis"
   },
   {
     "locale": "pt",
@@ -7830,53 +7830,53 @@
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.todayEcoOnly",
-    "out": "Bara eco i dag"
+    "key": "heatingSetup.contactsHint",
+    "out": "Om någon av dem är öppen stänger schemat av värmen."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.lights.turnAllOff",
-    "out": "Släck allt"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inaktiv"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.scenes",
-    "out": "Dölj Scener"
+    "key": "home.section.hideMobile.climate",
+    "out": "Dölj Klimat på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.library.type.playlist",
-    "out": "Spellistor"
+    "key": "music.players.listAria",
+    "out": "Andra mediespelare"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.expired",
-    "out": "Klippet har gått ut"
+    "key": "nvr.clip.noRecording",
+    "out": "Ingen inspelning i det här intervallet"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.hint",
-    "out": "Scrypted körs oftast på port 10443 (https). Öppna adressen en gång i en ny flik och godkänn certifikatet om det är självsignerat, annars blockerar webbläsaren anropen tyst. Token stannar i dina egna Home Assistant-användarinställningar."
+    "key": "nvr.setup.loginOld",
+    "out": "Den här Sentinel saknar inloggningsutbyte (404) – uppdatera insticksmodulen eller ange token"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.stop",
-    "out": "Stoppa"
+    "key": "pool.pump.idle",
+    "out": "Av"
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.statsAria",
-    "out": "Scenstatistik"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Dölj Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.clear",
-    "out": "Fri"
+    "key": "settings.about.source",
+    "out": "Källkod på GitHub"
   },
   {
     "locale": "sv",
-    "key": "system.hero.status.healthy",
-    "out": "Allt fungerar normalt"
+    "key": "settings.roomsPage.shown",
+    "out": "Visas"
   },
   {
     "locale": "sv",
