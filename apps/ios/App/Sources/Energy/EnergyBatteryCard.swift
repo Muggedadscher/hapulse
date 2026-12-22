@@ -103,6 +103,8 @@ struct EnergyBatteryCard: View {
             let shown = points.enumerated().filter { $0.element.t >= start && $0.element.t < nowMs && $0.offset % 5 == 0 }.map(\.element)
                 + (detail.now.soc.map { [BatteryHistory.Point(t: nowMs, v: $0)] } ?? [])
             SocChart(points: shown, start: start, end: end, reserve: detail.reserve, span: .day, wholeDay: true)
+                // the axis' labels stay readable beside a chart 96 high; larger they run into each other
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .accessibilityLabel(model.localizer.t("energy.battery.chartAria",
                                                       ["value": .text(EnergyPageWords(model.localizer).percent(Int((shown.last?.v ?? 0).rounded())))]))
         } else {

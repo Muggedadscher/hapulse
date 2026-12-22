@@ -409,6 +409,8 @@ private struct OriginChart: View {
                 .background(alignment: .bottom) { rules(top: top, average: avg, height: height) }
                 axis(step: step, top: top, average: avg, height: height, l)
             }
+            // room for the top value's label, which stands centred on the top line
+            .padding(.top, 10)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
             .accessibilityIdentifier("hp.energyPage.chart")

@@ -418,6 +418,11 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(chart.label.contains("Verbrauch nach Herkunft"), "chart says \(chart.label)")
         sleep(1)
         try save(app, "energy-page-today-de-light")
+        let usageCard = any["hp.energyPage.usage"].firstMatch
+        for _ in 0..<6 where !usageCard.isHittable || usageCard.frame.maxY > app.frame.maxY - 120 { app.swipeUp() }
+        sleep(1)
+        try save(app, "energy-page-usage-de-light")
+        for _ in 0..<6 where !any["hp.energyPage.period"].firstMatch.isHittable { app.swipeDown() }
         for (title, scope, name) in [("Woche", "Diese Woche", "energy-page-week-de-light"), ("Monat", "Dieser Monat", "energy-page-month-de-light"),
                                      ("Jahr", "Dieses Jahr", "energy-page-year-de-light")] {
             app.buttons[title].firstMatch.tap()
