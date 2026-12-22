@@ -11,7 +11,7 @@ enum SystemRoute: Hashable {
 /// values of Home Assistant's System Monitor and the batteries, in the user's order on the overview's grid; behind them
 /// all changes, all batteries and everything that does not answer. It only shows. Not like the web: a battery without a
 /// value is listed instead of left out, the figures in the rings are not repeated below, and a battery has its half year.
-/// Editing the page comes with a later stage.
+/// An admin edits the page (`Shell/PageEditing.swift`).
 struct SystemPageView: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -21,6 +21,7 @@ struct SystemPageView: View {
     @State private var trends = BatteryTrendStore()
     @State private var route: SystemRoute?
     @State private var columns = 1
+    @State private var editing = false
 
     var body: some View {
         let l = model.localizer
@@ -39,6 +40,7 @@ struct SystemPageView: View {
         .onGeometryChange(for: Int.self) { [inset = sizeClass == .compact ? 32.0 : 40.0] in
             HomeGrid.columns(Double($0.size.width) - inset)
         } action: { columns = $0 }
+        .pageEditButton($editing, available: session.loaded, scope: "hp.system")
         .systemHome($home)
         .task(id: TrendRequest(ids: batteryIds, connected: connected)) {
             guard connected else { return }
@@ -74,18 +76,18 @@ struct SystemPageView: View {
         let c = session.settings
         let compact = sizeClass == .compact
         let tafel = SystemPage.tafel(entities, registries)
-        let batteries = session.batteries(l)
+        let batteries = session.batteries(l, hiddenToo: editing)
         let metrics = SystemPage.metrics(entities, registries, l, now: now)
         func sections(monitor: Bool) -> [String] {
             SystemPage.sections(monitor: monitor, batteries: !batteries.isEmpty,
                                 order: SystemPage.order(stored: c.strings("systemSectionOrder"), columns: typeSize.isAccessibilitySize ? 1 : columns),
-                                hidden: c.strings("hiddenSystemSections"), mobileHidden: c.strings("mobileHiddenSystemSections"), compact: compact)
+                                hidden: c.strings("hiddenSystemSections"), mobileHidden: c.strings("mobileHiddenSystemSections"), compact: compact, editing: editing)
         }
-        let rows = SystemPage.monitorRows(metrics, gauges: tafel.gauges, tafelShown: sections(monitor: true).contains("system_hero"))
+        let rows = SystemPage.monitorRows(metrics, gauges: tafel.gauges, tafelShown: sections(monitor: true).contains("system_hero"), editing: editing)
         let shown = sections(monitor: !rows.isEmpty)
         return OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
             ForEach(shown, id: \.self) { id in
-                Group {
+                PageEditCard(.system, id, shown: shown, editing: editing, scope: "hp.system") {
                     switch id {
                     case "system_hero":
                         SystemTafelCard(tafel: tafel, low: batteries.filter(\.isLow).count,
@@ -98,14 +100,16 @@ struct SystemPageView: View {
                 }
                 .layoutValue(key: OverviewGrid.Span.self, value: SystemPage.span(id, stored: c.customization["systemSectionSpans"]))
             }
+            .reorderable()
         }
+        .pageReorder(.system, shown: shown, editing: editing, session: session)
     }
 }
 
 extension HomeSession {
-    /// The home's batteries, the lowest first (`SystemPage.batteries`).
-    func batteries(_ l: Localizer) -> [SystemPage.Battery] {
-        SystemPage.batteries(entities.entities, registries ?? Registries(), hidden: Set(settings.hiddenEntities),
+    /// The home's batteries, the lowest first (`SystemPage.batteries`); `hiddenToo`: with the ones the user hid (edit mode).
+    func batteries(_ l: Localizer, hiddenToo: Bool = false) -> [SystemPage.Battery] {
+        SystemPage.batteries(entities.entities, registries ?? Registries(), hidden: hiddenToo ? [] : Set(settings.hiddenEntities),
                              locale: Locale(identifier: l.locale.rawValue)) { self.settings.ownName($0) }
     }
 }

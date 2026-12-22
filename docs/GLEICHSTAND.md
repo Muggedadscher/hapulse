@@ -45,20 +45,20 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Türklingel: Fenster, Antworten, Öffnen, verpasste Klingeln, Liste | teils | es fehlen Live-Bild, Bild im Hinweis und die Aufnahme aus der Liste (mit der Kameraseite) sowie der Wand-Display-Modus | F89 | F92 |
 | Türklingel: Ton und Einstellungen | fehlt | den Gong nach den Admin-Einstellungen spielen und die Seite „Klingel“ in den Einstellungen; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | – |
 | Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt | F98 | F98 |
-| Sicherheit: Kameras und Ereignisse, Bearbeiten | fehlt | Kameras kommen mit der Kameraseite; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
+| Sicherheit: Kameras und Ereignisse | fehlt | Kameras kommen mit der Kameraseite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
 | Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
 | Geräte | teils | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht). Favorit und Ausblenden im Gerätefenster folgen | – | F98 |
 | Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
 | Automationen | fehlt | eigene Seite folgt | – | – |
 | Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
-| System | teils | Batterien und Aktivität gekürzt, alles auf Unterseiten; dazu eine Liste der ausgefallenen Geräte, Batterien ohne Meldung und je Batterie der Verlauf über ein halbes Jahr (nur App); CPU, RAM und Speicher stehen nur im Kopf. „Bearbeiten“ folgt als eigener Schritt | – | F98 |
+| System | gleich | Batterien und Aktivität gekürzt, alles auf Unterseiten; dazu eine Liste der ausgefallenen Geräte, Batterien ohne Meldung und je Batterie der Verlauf über ein halbes Jahr (nur App); CPU, RAM und Speicher stehen nur im Kopf; ohne eigene Einstellung ist eine Karte eine Spalte breit (im Web zwei) | – | F98 |
 
 ## Bearbeiten und Einstellungen
 
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
-| Energie-Seite bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F92 |
+| Seiten Energie, System und Sicherheit bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F98 |
 | Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web | – | – |
 | Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
 | Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |
@@ -74,6 +74,6 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 |---|---|---|---|---|
 | Wandtablet: Geschwindigkeit im Browser, Fully Kiosk wecken | nur Web | betrifft nur den Browser | F90, F91 | – |
 | App-Symbol für den Startbildschirm, installierbare Webseite | nur Web | die App hat ihr eigenes Symbol | – | – |
-| Karten der Energie-Seite ziehen | nur App | Bedienung von iOS 27; im Web sortieren die Pfeile | – | F97 |
+| Karten beim Bearbeiten ziehen | nur App | Bedienung von iOS 27; im Web sortieren die Pfeile | – | F97 |
 | Ziehen zum Aktualisieren, Haptik, Zoom in Raum und Detail | nur App | Gesten von iOS | – | – |
 | Widgets, Kurzbefehle, Face ID, Mitteilungen | nur App | noch nicht gebaut; Sammlung und Reihenfolge in `apps/ios/docs/nativ-besser.md` | – | – |

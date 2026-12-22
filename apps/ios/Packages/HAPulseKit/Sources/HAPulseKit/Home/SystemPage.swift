@@ -139,9 +139,12 @@ public enum SystemPage {
 
     /// The card's rows: what the tafel's rings already say is left out while the tafel is on the page. Empty = no card,
     /// also when nothing answers.
-    public static func monitorRows(_ metrics: [Metric], gauges: [Gauge], tafelShown: Bool) -> [Metric] {
+    /// While editing the card is there whenever Home Assistant has its values, as on the web: with all of them where the
+    /// rings would leave it empty, so it can be moved and hidden.
+    public static func monitorRows(_ metrics: [Metric], gauges: [Gauge], tafelShown: Bool, editing: Bool = false) -> [Metric] {
         let rows = tafelShown ? metrics.filter { m in !gauges.contains { $0.entityId == m.id } } : metrics
-        return rows.contains { $0.value != .missing } ? rows : []
+        if rows.contains(where: { $0.value != .missing }) { return rows }
+        return editing ? metrics : []
     }
 
     static func family(_ key: String) -> Metric.Family {

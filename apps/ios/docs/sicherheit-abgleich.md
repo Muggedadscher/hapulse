@@ -18,7 +18,7 @@ Stand: Sicherheit Teil 1, Web-Stand `main` c0dd78f. Quelle im Web: `apps/dashboa
 | Ohne `code_format` sofort senden, mit Code das Tastenfeld (8 Ziffern, falscher Code → wackeln, von vorn) | gleich, als Blatt, das sich nicht wegziehen lässt; kein Face ID (der Code ist die Prüfung). Anders: ohne Antwort (Zeitüberschreitung, Verbindung weg) schließt das Feld statt „falscher Code“ zu zeigen, und ein Modus, den die Anlage inzwischen nicht mehr nehmen kann, wird nicht gesendet |
 | Ausgelöster Alarm: roter Ring um die Karte | gleich |
 | Sentinel-Kameras und Ereignisse (`NvrSecuritySection`) | **fehlt**, mit der NVR-Seite; die Tafel zählt Sentinels Kameras schon |
-| Bearbeiten (Reihenfolge, S/M/L, Ausblenden, „⋯“) | **fehlt**, eigener Schritt wie bei der Energie-Seite |
+| Bearbeiten (Reihenfolge, S/M/L, Ausblenden) | gleich, dazu Karten ziehen; Schlösser, Tore und Alarm sind dabei abgeschaltet; das Fenster „⋯“ **fehlt** |
 | Kamera-Reihenfolge (`entityOrder['__security:cameras']`) | wird gelesen, Ändern nur im Web |
 
 Face ID (Jannick, 22.12.2026): vor dem Entriegeln oder Öffnen eines Schlosses, dem Öffnen eines Garagentors und der

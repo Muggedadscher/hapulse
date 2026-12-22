@@ -12,7 +12,7 @@ Vorlage: `apps/dashboard/src/pages/System.tsx`, `components/system/*`, Web-Stand
 | Batterien: alle, niedrigste zuerst, Farben ab 10, 25 und 50 % | gleiche Farben; 5 bzw. 10 niedrigste, alle auf der Unterseite |
 | Tipp auf einen Wert öffnet das Detail | gleich; bei Batterien das Fenster mit dem halben Jahr, das Gerät liegt dahinter |
 | Reihenfolge, Breite, ausgeblendet, am Telefon ausgeblendet | werden gelesen |
-| Bearbeiten | folgt als eigene Etappe (schreibt gemeinsame Einstellungen) |
+| Bearbeiten (nur Admins): Reihenfolge, S/M/L, ausblenden, am Telefon ausblenden | gleich, dazu Karten ziehen; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt wie auf der Energieseite |
 
 Was bewusst anders ist:
 
@@ -25,7 +25,8 @@ Was bewusst anders ist:
 - **Letzter Start in Worten**, IP-Adressen ganz (das Web schneidet sie auf die erste Zahl).
 - **Aktivität ohne Schalter mit Sonderzuständen** (ein Zeitplan meldet „triggered“ und stünde sonst als „Ausgeschaltet“
   da), dafür mit Symbol und „Jetzt“, „Gestern“ oder Datum.
-- **Reihenfolge ohne eigene Einstellung**: in Spalten stehen Tafel und Systemmonitor untereinander.
+- **Reihenfolge ohne eigene Einstellung**: in Spalten stehen Tafel und Systemmonitor untereinander, jede Karte ist eine
+  Spalte breit (im Web zwei). Wer die Seite bearbeitet, speichert die Reihenfolge, die er sieht, für alle.
 
 Beim Öffnen zeichnen sich die Ringe, neue Änderungen schieben sich oben ein und leuchten kurz; mit „Bewegung
 reduzieren“ steht alles sofort da.

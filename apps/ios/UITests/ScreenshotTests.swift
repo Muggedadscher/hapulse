@@ -1427,6 +1427,106 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<6 where !(element.isHittable && element.frame.minY > 100) { app.swipeDown(velocity: .slow) }
     }
 
+    /// Editing the system page (the demo user is an admin): "Bearbeiten" shows a bar on every card; a card moves one place,
+    /// another one hides and stays, faded; a tap on a card opens nothing; "Fertig" shows the new page. On the iPad also a
+    /// size. (German, light and dark)
+    @MainActor
+    func testSystemPageEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "system", "-hp-system", "on", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        try startEditing(app, scope: "hp.system", first: "system_hero", picture: "system-edit-de-dark")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "system", "-hp-system", "on", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let edit = try startEditing(app, scope: "hp.system", first: "system_hero", picture: "system-edit-de-light")
+        // a card is moved, not used: the tafel's note leads nowhere
+        any["hp.system.unavailable"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(any["hp.system.unavailable.device.dev_demo_window"].firstMatch.waitForExistence(timeout: 2), "a tap opened a page while editing")
+        if app.windows.firstMatch.frame.width > 700 {
+            let medium = any["hp.system.edit.size.activity"].firstMatch.buttons.element(boundBy: 1)
+            XCTAssertTrue(medium.waitForExistence(timeout: 5), "no sizes on the iPad")
+            let card = any["hp.activity"].firstMatch, narrow = card.frame.width
+            medium.tap()
+            XCTAssertTrue(waitFor { medium.isSelected && card.exists && card.frame.width > narrow * 1.5 }, "M is not two columns")
+        }
+        // the activity one place earlier: before the tafel on the phone and with three columns, before the batteries with two
+        let back = any["hp.system.edit.activity.back"].firstMatch
+        reveal(back, app)
+        back.tap()
+        let activity = any["hp.system.edit.activity"].firstMatch, tafel = any["hp.system.edit.system_hero"].firstMatch
+        if app.windows.firstMatch.frame.width <= 700 {
+            XCTAssertTrue(waitFor { activity.exists && tafel.exists && activity.frame.minY < tafel.frame.minY }, "the activity did not move before the tafel")
+        }
+        // the batteries hidden: still there while editing, faded, the eye pressed
+        let hide = any["hp.system.edit.batteries.hide"].firstMatch
+        reveal(hide, app)
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(any["hp.system.batteries"].firstMatch.exists, "a hidden card left edit mode")
+        settle()
+        try save(app, "system-edit-hidden-de-light")
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !tafel.exists }, "Fertig left the bars")
+        XCTAssertTrue(waitFor { !any["hp.system.batteries"].firstMatch.exists }, "the hidden card is still shown")
+        XCTAssertTrue(any["hp.activity"].firstMatch.exists && any["hp.system.tafel"].firstMatch.exists, "a card is gone")
+        settle()
+        try save(app, "system-edited-de-light")
+        app.terminate()
+    }
+
+    /// Editing the security page: as on the system page, and its cards do not act meanwhile: neither a tap on "Entriegeln"
+    /// nor on "Alle öffnen" asks. (German, light)
+    @MainActor
+    func testSecurityPageEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "security", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let edit = try startEditing(app, scope: "hp.securityPage", first: "security_hero", picture: "security-edit-de-light")
+        let unlock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Entriegeln, ")).firstMatch
+        let openAll = any["hp.securityPage.garage.openAll"].firstMatch
+        for button in [unlock, openAll] {
+            // the layer over the card takes the tap, so the button is there but not hittable: scroll by where it stands
+            for _ in 0..<8 where !button.exists || button.frame.maxY > app.frame.height - 120 { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(button.exists, "the card is gone while editing")
+            XCTAssertFalse(button.isEnabled, "\(button.label) can act while editing")
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "\(button.label) asks while editing")
+        }
+        let hide = any["hp.securityPage.edit.motion.hide"].firstMatch
+        reveal(hide, app)
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        settle()
+        try save(app, "security-edit-hidden-de-light")
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !any["hp.securityPage.edit.security_hero"].firstMatch.exists }, "Fertig left the bars")
+        for _ in 0..<8 where !openAll.isHittable { app.swipeUp() }
+        XCTAssertTrue(openAll.isEnabled, "the cards stay off after Fertig")
+        XCTAssertFalse(any["hp.securityPage.motion"].firstMatch.exists, "the hidden card is still shown")
+        app.terminate()
+    }
+
+    /// Taps "Bearbeiten" and waits for the bars; `picture` of the page then. The button, for "Fertig".
+    @MainActor @discardableResult
+    private func startEditing(_ app: XCUIApplication, scope: String, first: String, picture: String) throws -> XCUIElement {
+        let any = app.descendants(matching: .any)
+        let edit = any["\(scope).edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 20), "no Bearbeiten for the admin")
+        settle()
+        edit.tap()
+        XCTAssertTrue(any["\(scope).edit.\(first)"].firstMatch.waitForExistence(timeout: 10), "edit mode shows no bars")
+        XCTAssertFalse(any["\(scope).edit.\(first).back"].firstMatch.isEnabled, "the first card can move back")
+        settle()
+        try save(app, picture)
+        return edit
+    }
+
     /// Scrolls up until `element` can be tapped above the tab bar.
     @MainActor
     private func reveal(_ element: XCUIElement, _ app: XCUIApplication) {
