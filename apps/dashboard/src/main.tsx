@@ -39,7 +39,7 @@ function legacyTheme(value: string | undefined): { theme: ThemeName; mode: Theme
 // ---------------------------------------------------------------------------
 (function initTheme() {
   let theme: ThemeName = 'aurora';
-  let mode: ThemeMode = 'light';
+  let mode: ThemeMode = 'auto'; // [fork] a new device follows its system (light/dark is per device)
   let accentHue: number | undefined;
   let appName: string | undefined;
   let raw: string | null = null; // [fork] Glas: the style is applied before the first paint, too
