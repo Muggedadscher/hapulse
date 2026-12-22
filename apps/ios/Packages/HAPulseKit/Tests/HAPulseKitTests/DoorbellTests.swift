@@ -114,6 +114,14 @@ import Testing
         #expect(r.map(\.id) == ["event.b"] && r.first?.lockEntity == "lock.door" && r.first?.autoCloseSec == 120)
         #expect(Doorbell.resolve(found, settings: .object(["entityId": "event.b"])).count == 2)
         #expect(Doorbell.resolve(found, settings: .array([.object(["entityId": "event.b", "lockEntity": "switch.x"])])).last?.lockEntity == nil)
+
+        // the gong per kind of device (web `doorbellGain`): without an entry everywhere at full volume
+        #expect(r.first?.gongGain(wallDisplay: false) == 1 && r.first?.gongGain(wallDisplay: true) == 1)
+        let quiet = Doorbell.resolve(found, settings: .array([.object(["entityId": "event.b", "otherSound": false, "wallVolume": 50])])).last
+        #expect(quiet?.gongGain(wallDisplay: false) == 0 && quiet?.gongGain(wallDisplay: true) == 0.25)
+        let wallOff = Doorbell.resolve(found, settings: .array([.object(["entityId": "event.b", "wallSound": false, "wallVolume": "x"])])).last
+        #expect(wallOff?.wallVolume == 100 && wallOff?.gongGain(wallDisplay: true) == 0 && wallOff?.gongGain(wallDisplay: false) == 1)
+        #expect(Doorbell.settings(.array([.object(["entityId": "event.b", "wallVolume": 140.6])])).first?.wallVolume == 100)
     }
 
     /// "Öffnen": `lock.open` only where the lock opens the door itself, and it always asks, like unlocking.
