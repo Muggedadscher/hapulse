@@ -31,58 +31,58 @@
   },
   {
     "locale": "en",
-    "key": "glas.swipe.off",
-    "out": "Off"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperatures"
+    "key": "heatingSetup.title",
+    "out": "Set up heating plan"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Dew point"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "UV index"
   },
   {
     "locale": "en",
-    "key": "home.section.show.energy",
-    "out": "Show Energy"
+    "key": "home.section.show.scenes",
+    "out": "Show Scenes"
   },
   {
     "locale": "en",
-    "key": "music.queue.transferTitle",
-    "out": "Move queue to"
+    "key": "music.section.hide.zones",
+    "out": "Hide Zones"
   },
   {
     "locale": "en",
-    "key": "nvr.date.title",
-    "out": "Date and time"
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR not reachable"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.free",
-    "out": "Free"
+    "key": "nvr.storage.retention",
+    "out": "Retention"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.nextAction",
-    "out": "Next"
+    "key": "pool.schedule.turnsOff",
+    "out": "turns off"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarm code"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Arm Home"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.none",
-    "out": "No icon"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flame"
   },
   {
     "locale": "en",
-    "key": "system.section.show.batteries",
-    "out": "Show Batteries"
+    "key": "settings.value.auto",
+    "out": "Automatic"
   },
   {
     "locale": "en",
@@ -1330,58 +1330,58 @@
   },
   {
     "locale": "de",
-    "key": "glas.swipe.off",
-    "out": "Aus"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturen"
+    "key": "heatingSetup.title",
+    "out": "Heizplan einrichten"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Taupunkt"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "UV-Index"
   },
   {
     "locale": "de",
-    "key": "home.section.show.energy",
-    "out": "Energie einblenden"
+    "key": "home.section.show.scenes",
+    "out": "Szenen einblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.transferTitle",
-    "out": "Warteschlange verschieben zu"
+    "key": "music.section.hide.zones",
+    "out": "Zonen ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.date.title",
-    "out": "Datum und Uhrzeit"
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR nicht erreichbar"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.free",
-    "out": "Frei"
+    "key": "nvr.storage.retention",
+    "out": "Aufbewahrung"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.nextAction",
-    "out": "Nächste Aktion"
+    "key": "pool.schedule.turnsOff",
+    "out": "schaltet aus"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarmcode"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Anwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Kein Symbol"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flamme"
   },
   {
     "locale": "de",
-    "key": "system.section.show.batteries",
-    "out": "Batterien einblenden"
+    "key": "settings.value.auto",
+    "out": "Automatisch"
   },
   {
     "locale": "de",
@@ -2629,58 +2629,58 @@
   },
   {
     "locale": "es",
-    "key": "glas.swipe.off",
-    "out": "Apagar"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Cerradas"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.title",
+    "out": "Configurar plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Punto de rocío"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "Índice UV"
   },
   {
     "locale": "es",
-    "key": "home.section.show.energy",
-    "out": "Mostrar Energía"
+    "key": "home.section.show.scenes",
+    "out": "Mostrar Escenas"
   },
   {
     "locale": "es",
-    "key": "music.queue.transferTitle",
-    "out": "Mover la cola a"
+    "key": "music.section.hide.zones",
+    "out": "Ocultar Zonas"
   },
   {
     "locale": "es",
-    "key": "nvr.date.title",
-    "out": "Fecha y hora"
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR no accesible"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.free",
-    "out": "Libre"
+    "key": "nvr.storage.retention",
+    "out": "Retención"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.nextAction",
-    "out": "Siguiente"
+    "key": "pool.schedule.turnsOff",
+    "out": "se apaga"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código de alarma"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar en casa"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sin icono"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Llama"
   },
   {
     "locale": "es",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterías"
+    "key": "settings.value.auto",
+    "out": "Automático"
   },
   {
     "locale": "es",
@@ -3928,58 +3928,58 @@
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.off",
-    "out": "Éteindre"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Fermées"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.helpers",
-    "out": "Températures"
+    "key": "heatingSetup.title",
+    "out": "Configurer le planning de chauffage"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Point de rosée"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "Indice UV"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.energy",
-    "out": "Afficher Énergie"
+    "key": "home.section.show.scenes",
+    "out": "Afficher Scènes"
   },
   {
     "locale": "fr",
-    "key": "music.queue.transferTitle",
-    "out": "Déplacer la file vers"
+    "key": "music.section.hide.zones",
+    "out": "Masquer Zones"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.title",
-    "out": "Date et heure"
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR injoignable"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.free",
-    "out": "Libre"
+    "key": "nvr.storage.retention",
+    "out": "Rétention"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.nextAction",
-    "out": "Prochaine"
+    "key": "pool.schedule.turnsOff",
+    "out": "s’arrête"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codeAria",
-    "out": "Code de l’alarme"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armer à domicile"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Aucune icône"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flamme"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.batteries",
-    "out": "Afficher Batteries"
+    "key": "settings.value.auto",
+    "out": "Automatique"
   },
   {
     "locale": "fr",
@@ -5227,58 +5227,58 @@
   },
   {
     "locale": "it",
-    "key": "glas.swipe.off",
-    "out": "Spegni"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Chiuse"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperature"
+    "key": "heatingSetup.title",
+    "out": "Imposta programma riscaldamento"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Punto di rugiada"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "Indice UV"
   },
   {
     "locale": "it",
-    "key": "home.section.show.energy",
-    "out": "Mostra Energia"
+    "key": "home.section.show.scenes",
+    "out": "Mostra Scene"
   },
   {
     "locale": "it",
-    "key": "music.queue.transferTitle",
-    "out": "Sposta la coda su"
+    "key": "music.section.hide.zones",
+    "out": "Nascondi Zone"
   },
   {
     "locale": "it",
-    "key": "nvr.date.title",
-    "out": "Data e ora"
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR non raggiungibile"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.free",
-    "out": "Libero"
+    "key": "nvr.storage.retention",
+    "out": "Conservazione"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.nextAction",
-    "out": "Prossima"
+    "key": "pool.schedule.turnsOff",
+    "out": "si spegne"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codeAria",
-    "out": "Codice allarme"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Attiva in casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Nessuna icona"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Fiamma"
   },
   {
     "locale": "it",
-    "key": "system.section.show.batteries",
-    "out": "Mostra Batterie"
+    "key": "settings.value.auto",
+    "out": "Automatico"
   },
   {
     "locale": "it",
@@ -6526,58 +6526,58 @@
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.off",
-    "out": "Desligar"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Fechadas"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.title",
+    "out": "Configurar plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Ponto de orvalho"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "Índice UV"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.energy",
-    "out": "Mostrar Energia"
+    "key": "home.section.show.scenes",
+    "out": "Mostrar Cenas"
   },
   {
     "locale": "pt",
-    "key": "music.queue.transferTitle",
-    "out": "Mover a fila para"
+    "key": "music.section.hide.zones",
+    "out": "Ocultar Zonas"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.title",
-    "out": "Data e hora"
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR inacessível"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.free",
-    "out": "Livre"
+    "key": "nvr.storage.retention",
+    "out": "Retenção"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.nextAction",
-    "out": "Seguinte"
+    "key": "pool.schedule.turnsOff",
+    "out": "desliga"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código do alarme"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar em casa"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sem ícone"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Chama"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterias"
+    "key": "settings.value.auto",
+    "out": "Automático"
   },
   {
     "locale": "pt",
@@ -7825,58 +7825,58 @@
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.off",
-    "out": "Av"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Stängda"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturer"
+    "key": "heatingSetup.title",
+    "out": "Skapa värmeschema"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.dewPoint",
-    "out": "Daggpunkt"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "UV-index"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.energy",
-    "out": "Visa Energi"
+    "key": "home.section.show.scenes",
+    "out": "Visa Scener"
   },
   {
     "locale": "sv",
-    "key": "music.queue.transferTitle",
-    "out": "Flytta kön till"
+    "key": "music.section.hide.zones",
+    "out": "Dölj Zoner"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.title",
-    "out": "Datum och tid"
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR kan inte nås"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.free",
-    "out": "Ledigt"
+    "key": "nvr.storage.retention",
+    "out": "Lagringstid"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.nextAction",
-    "out": "Nästa"
+    "key": "pool.schedule.turnsOff",
+    "out": "slås av"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codeAria",
-    "out": "Larmkod"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Larma Hemma"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Ingen ikon"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Låga"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.batteries",
-    "out": "Visa Batterier"
+    "key": "settings.value.auto",
+    "out": "Automatiskt"
   },
   {
     "locale": "sv",

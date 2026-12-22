@@ -104,7 +104,10 @@ struct DoorbellHost: ViewModifier {
                 let state = doorbell.state
                 state.record(d.id, at: at)
                 state.open(d.id, at: at)
-                DoorbellChime.play()
+                // as loud as the admin set it for this kind of device (Settings → Klingel); the app has no wall-display
+                // mode yet, so it is one of "the other devices". Silent in screenshots and UI tests: the simulator plays
+                // through the Mac's speakers (22.12.2026)
+                if LaunchOptions.current.scene == nil { DoorbellChime.play(gain: d.gongGain(wallDisplay: false)) }
             }
         }
     }
@@ -569,7 +572,9 @@ enum DoorbellChime {
     private static var player: AVAudioPlayerNode?
     private static var buffer: AVAudioPCMBuffer?
 
-    static func play() {
+    /// `gain` 0–1 scales the whole gong; 0 plays nothing (web `playChime`).
+    static func play(gain: Double = 1) {
+        guard gain > 0 else { return }
         do {
             try AVAudioSession.sharedInstance().setCategory(.ambient)
             try AVAudioSession.sharedInstance().setActive(true)
@@ -583,6 +588,7 @@ enum DoorbellChime {
             }
             guard let engine, let player, let buffer else { return }
             if !engine.isRunning { try engine.start() }
+            player.volume = Float(min(1, gain))
             player.scheduleBuffer(buffer, at: nil, options: .interrupts)
             player.play()
         } catch {

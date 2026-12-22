@@ -2,9 +2,9 @@
    K89, K90): section titles without capitals, card titles above the surface, columns by content width, the heroes, the
    pages' empty states. The contents of the cards (lists, controls) follow per page. */
 
-/* ---- Section titles (K89): no capitals. In a room a title 20/25 600 like the card titles on the overview, in the
-   settings a group title 15/20 600 in `label2` above its list. The hairline beside them falls away. ---- */
-:root[data-style='glas'] :is(.room-page__section, .room-section__label-row, .settings-page__section) > .section-label {
+/* ---- Section titles (K89): no capitals. In a room a title 20/25 600 like the card titles on the overview (the
+   settings' group titles: settings.css). The hairline beside them falls away. ---- */
+:root[data-style='glas'] :is(.room-page__section, .room-section__label-row) > .section-label {
   letter-spacing: normal;
   text-transform: none;
 }
@@ -14,13 +14,8 @@
   font: 600 20px / 25px var(--g-font);
 }
 
-:root[data-style='glas'] .settings-page__section > .section-label {
-  color: var(--g-label-2);
-  font: 600 15px / 20px var(--g-font);
-}
-
 :root[data-style='glas']
-  :is(.room-page__section, .room-section__label-row, .settings-page__section)
+  :is(.room-page__section, .room-section__label-row)
   > .section-label
   > [aria-hidden='true'] {
   display: none;
