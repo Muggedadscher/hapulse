@@ -1320,6 +1320,107 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "device-window-landscape-de-light")
     }
 
+    /// The system page (German): the tafel with its rings, the cards, the pages behind them (all batteries, what does not
+    /// answer, all changes), a battery's window with its half year and the device behind it; then with warnings, dark, with
+    /// the largest text, the iPad also in landscape. The page only shows: nothing here is sent to Home Assistant.
+    @MainActor
+    func testSystemPage() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let page = any["hp.scene.page.system"].firstMatch
+        func start(_ demo: String = "on", _ scheme: String = "light", _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", "system", "-hp-system", demo, "-hp-locale", "de", "-hp-scheme", scheme] + more
+            app.launch()
+            XCTAssertTrue(page.waitForExistence(timeout: 20), "no system page")
+            settle()
+        }
+        func battery(_ id: String) -> XCUIElement { any["hp.system.battery.sensor.\(id)"].firstMatch }
+        func back() { app.navigationBars.buttons.firstMatch.tap() }
+        let window = any["hp.system.battery.value"].firstMatch
+
+        start()
+        XCTAssertTrue(any["hp.system.ring.cpu"].firstMatch.exists, "no ring for the processor")
+        XCTAssertFalse(any["hp.system.low"].firstMatch.exists, "a weak battery in the healthy demo")
+        try save(app, "system-de-light")
+
+        // what does not answer: the room's device opens its window
+        let out = any["hp.system.unavailable"].firstMatch
+        reveal(out, app)
+        out.tap()
+        let gone = any["hp.system.unavailable.device.dev_demo_window"].firstMatch
+        XCTAssertTrue(gone.waitForExistence(timeout: 5), "the device that is gone is not listed")
+        settle()
+        try save(app, "system-unavailable-de-light")
+        any["hp.system.unavailable.integration.demo_car"].firstMatch.tap()
+        XCTAssertTrue(any["hp.system.unavailable.entity.sensor.demo_car_range"].firstMatch.waitForExistence(timeout: 5), "no list of the integration")
+        settle()
+        try save(app, "system-integration-de-light")
+        back()
+        XCTAssertTrue(waitFor { gone.isHittable }, "no way back from the integration")
+        gone.tap()
+        XCTAssertTrue(any["hp.device.head"].firstMatch.waitForExistence(timeout: 5), "the device does not open")
+
+        // the changes
+        start()
+        let activity = any["hp.activity.head"].firstMatch.buttons.firstMatch
+        reveal(activity, app)
+        try save(app, "system-cards-de-light")
+        activity.tap()
+        XCTAssertTrue(any["hp.system.activity"].firstMatch.waitForExistence(timeout: 5), "no page of all changes")
+        settle()
+        try save(app, "system-activity-de-light")
+
+        // the batteries: a window, its device on top and back
+        start()
+        let batteries = any["hp.system.batteries.head"].firstMatch.buttons.firstMatch
+        reveal(batteries, app)
+        batteries.tap()
+        XCTAssertTrue(any["hp.system.batteriesPage"].firstMatch.waitForExistence(timeout: 5), "no page of all batteries")
+        XCTAssertTrue(any["hp.system.batteries.silent"].firstMatch.exists, "batteries without a value are not listed")
+        settle()
+        try save(app, "system-batteries-de-light")
+        reveal(battery("hallway_motion_battery"), app)
+        battery("hallway_motion_battery").tap()
+        XCTAssertTrue(any["hp.system.battery.chart"].firstMatch.waitForExistence(timeout: 10), "no half year")
+        XCTAssertTrue(any["hp.system.battery.drop"].firstMatch.exists, "the fast drop is not named")
+        settle()
+        try save(app, "system-battery-de-light")
+        let device = any["hp.system.battery.device"].firstMatch
+        reveal(device, app)
+        device.tap()
+        XCTAssertTrue(any["hp.device.head"].firstMatch.waitForExistence(timeout: 5), "the battery's device does not open")
+        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.isHittable }?.tap()
+        XCTAssertTrue(waitFor { !any["hp.device.head"].firstMatch.exists && window.exists }, "closing the device does not lead back to the battery")
+        any["hp.system.battery.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !window.exists }, "the battery's window does not close")
+
+        for (demo, scheme, more, name) in [("busy", "light", [], "warning-de-light"), ("on", "dark", [], "de-dark"),
+                                           ("on", "light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"], "de-xxxl")]
+            as [(String, String, [String], String)] {
+            start(demo, scheme, more)
+            if demo == "busy" { XCTAssertTrue(any["hp.system.low"].firstMatch.exists, "the tafel does not count the weak batteries") }
+            try save(app, "system-\(name)")
+            guard scheme == "dark" else { continue }
+            reveal(battery("hallway_motion_battery"), app)
+            try save(app, "system-cards-de-dark")
+            battery("hallway_motion_battery").tap()
+            XCTAssertTrue(any["hp.system.battery.chart"].firstMatch.waitForExistence(timeout: 10), "no half year")
+            settle()
+            try save(app, "system-battery-de-dark")
+        }
+
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        start()
+        try save(app, "system-landscape-de-light")
+        reveal(battery("hallway_motion_battery"), app)
+        battery("hallway_motion_battery").tap()
+        XCTAssertTrue(any["hp.system.battery.chart"].firstMatch.waitForExistence(timeout: 10), "no half year")
+        settle()
+        try save(app, "system-battery-landscape-de-light")
+    }
+
     /// Back up the page until `element` can be tapped below the title.
     @MainActor
     private func scrollUp(to element: XCUIElement, _ app: XCUIApplication) {

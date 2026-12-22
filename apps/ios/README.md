@@ -122,6 +122,13 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Ausgeblendetes oder Namen ändern, nicht bei jedem Zustand. Das Gerätefenster (`DeviceWindow`) hängt wie das Detail an
     `DetailInspector`: iPad Inspector, Telefon Blatt; das Detail einer Entität liegt darüber, Schließen führt zurück.
     Entriegeln und Garage öffnen laufen über `GuardedActions`. Abgleich: `docs/geraete-abgleich.md`.
+  - Seite „System“ (`Sources/System`, Vorlage `pages/System.tsx`): Tafel mit Zustand und Ringen, Aktivität, Systemmonitor,
+    Batterien; dahinter Unterseiten für alle Änderungen, alle Batterien und alles, was nicht antwortet. Nur lesend.
+    Regeln in `Home/SystemPage.swift`, der Batterie-Verlauf (Wochenmittel aus der Statistik von Home Assistant, „verliert
+    schnell“) in `Home/BatteryTrend.swift`. Das Batterie-Fenster (`BatteryTrendWindow`) hängt an `DetailInspector`, das
+    Gerät liegt darüber, Schließen führt zurück (`WindowNav.showBattery`). Die Aktivitäts-Karte teilt sich die Seite mit
+    der Übersicht. Demo: `-hp-system on` (Ausfälle, Batterien ohne Wert), `busy` (dazu Warnungen). Abgleich:
+    `docs/system-abgleich.md`.
   - Seite Sicherheit (`Sources/Security`, Vorlage `pages/Security.tsx`, Abgleich `docs/sicherheit-abgleich.md`):
     Regeln in `Home/SecurityPage.swift` (welche Geräte, welche Karten in welcher Reihenfolge, die Tafel), die Tafel
     gegen `Fixtures/securityTafel.json` (das gerenderte `SecurityTafel` des Webs). Schlösser und Garagentore handeln

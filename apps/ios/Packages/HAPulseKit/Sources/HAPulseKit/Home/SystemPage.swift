@@ -52,6 +52,13 @@ public enum SystemPage {
         /// the ring's filled part, 0…1
         public var fraction: Double { min(1, max(0, value / 100)) }
 
+        /// the ring before it draws itself
+        public var empty: Gauge {
+            var g = self
+            g.value = 0
+            return g
+        }
+
         public func text(_ l: Localizer) -> String { SystemPage.percentText(value, l) }
     }
 
@@ -206,6 +213,8 @@ public enum SystemPage {
         public var percent: Int? { charge.map { Int(min(100, max(0, ($0 + 0.5).rounded(.down)))) } }
         /// counts as weak in the tafel and in the home's health
         public var isLow: Bool { charge.map { $0 <= 20 } ?? false }
+        /// "50 %"; "–" without a value
+        public func text(_ l: Localizer) -> String { percent.map { SystemPage.percentText(Double($0), l) } ?? "–" }
         public var level: Level? { percent.map { $0 <= 10 ? .critical : $0 <= 25 ? .low : $0 <= 50 ? .medium : .ok } }
     }
 
@@ -294,12 +303,13 @@ public enum SystemPage {
         }
     }
 
-    public static func unavailable(_ entities: [String: HAEntity], _ registries: Registries, hidden: Set<String> = [],
-                                   locale: Locale = .current) -> Unavailable {
+    /// `devices`: the home's devices where the caller has them already (`Devices.build`).
+    public static func unavailable(_ entities: [String: HAEntity], _ registries: Registries, devices: [DeviceModel]? = nil,
+                                   hidden: Set<String> = [], locale: Locale = .current) -> Unavailable {
         var out = Unavailable()
         var left = Set(entities.values.lazy.filter { $0.state == "unavailable" && !hidden.contains($0.entityId) }.map(\.entityId))
         guard !left.isEmpty else { return out }
-        for d in Devices.build(registries, hidden: hidden, locale: locale, entity: { entities[$0] }) {
+        for d in devices ?? Devices.build(registries, hidden: hidden, locale: locale, entity: { entities[$0] }) {
             guard let areaId = d.areaId, let area = d.areaName else { continue }
             let down = d.entities.map(\.entityId).filter(left.contains)
             guard !down.isEmpty else { continue }

@@ -79,5 +79,13 @@ import Testing
         #expect(days.map { $0.items.map(\.id) } == [["0", "1"], ["2"], ["3"], ["4"]])
         #expect(days.map { RecentActivity.dayTitle($0.day, Localizer(locale: .de), now: now, calendar: cal) }
             == ["Heute", "Gestern", "Samstag, 19. Dezember", "Dienstag, 30. Dezember 2025"])
+        func when(_ t: String, underDay: Bool = false) throws -> String {
+            RecentActivity.when(try #require(ISO8601.parse(t)), Localizer(locale: .de), now: now, underDay: underDay, calendar: cal)
+        }
+        #expect(try when("2026-12-22T20:14:30Z") == "Jetzt")
+        #expect(try when("2026-12-22T20:09:00Z") == "21:09")
+        #expect(try when("2026-12-21T22:51:00Z") == "Gestern")
+        #expect(try when("2026-12-21T22:51:00Z", underDay: true) == "23:51")
+        #expect(try when("2026-12-19T08:00:00Z") == "19.12.")
     }
 }

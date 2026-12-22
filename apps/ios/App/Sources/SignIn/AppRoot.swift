@@ -12,7 +12,7 @@ struct AppRoot: View {
     @Environment(AppController.self) private var app
 
     /// Scenes that show the frame on the demo home (`signin` and no scene start normally).
-    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "assistant", "devices", "security"]
+    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "assistant", "devices", "security", "system"]
 
     var body: some View {
         Group {
@@ -129,6 +129,7 @@ struct ShellRoot: View {
         case "devices": nav.open(.devices, compact: sizeClass == .compact, more: session.nav.more)
         case "assistant": nav.open(.assistant, compact: sizeClass == .compact, more: session.nav.more)
         case "security": nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+        case "system": nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)
         case "sheet": nav.detailID = LaunchOptions.current.detail ?? ShellDevice.list(session).first { $0.isOn }?.id
         case "chip": nav.chipWindow = .lights
         case "notifications": nav.notificationsOpen = true

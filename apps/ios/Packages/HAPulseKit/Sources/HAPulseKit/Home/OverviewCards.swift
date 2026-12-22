@@ -100,6 +100,13 @@ public enum RecentActivity {
         public var name: String
         public var text: String
         public var at: Date
+        /// the same device changing again is another change, a row of its own
+        public var change: Change { Change(id: id, at: at) }
+    }
+
+    public struct Change: Hashable, Sendable {
+        public var id: String
+        public var at: Date
     }
 
     static let domains: Set<String> = ["light", "switch", "fan", "media_player", "lock", "climate", "cover", "alarm_control_panel",
@@ -123,6 +130,12 @@ public enum RecentActivity {
                  name: (name(e) ?? String(e.entityId.drop { $0 != "." }.dropFirst())).replacingOccurrences(of: "_", with: " "),
                  text: text(e, l, res), at: e.lastChanged)
         }
+    }
+
+    /// Belongs to a device with a camera.
+    public static func hasCamera(_ id: String, _ r: Registries) -> Bool {
+        guard let device = r.entities.first(where: { $0.entityId == id })?.deviceId else { return false }
+        return r.entities.contains { $0.deviceId == device && $0.entityId.hasPrefix("camera.") }
     }
 
     static func icon(_ e: HAEntity) -> String {
@@ -168,6 +181,17 @@ public enum RecentActivity {
             .weekday(.wide).day().month(.wide)
         if !calendar.isDate(day, equalTo: now, toGranularity: .year) { style = style.year() }
         return day.formatted(style)
+    }
+
+    /// When a change was, at the end of its row: "Jetzt" in its first minute, then the time; of an earlier day "Gestern" or
+    /// the date, where no heading says the day (the web always shows the bare time).
+    public static func when(_ at: Date, _ l: Localizer, now: Date, underDay: Bool = false, calendar: Calendar = .current) -> String {
+        if now.timeIntervalSince(at) < 60 { return l.t("energy.now.title") }
+        let today = calendar.startOfDay(for: now)
+        let style = Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue), calendar: calendar, timeZone: calendar.timeZone)
+        if underDay || at >= today { return at.formatted(style.hour().minute()) }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), at >= yesterday { return l.t("entityDetail.yesterday") }
+        return at.formatted(style.day().month(.defaultDigits))
     }
 
     static func text(_ e: HAEntity, _ l: Localizer, _ res: EntityDisplay.StateTranslations) -> String {
