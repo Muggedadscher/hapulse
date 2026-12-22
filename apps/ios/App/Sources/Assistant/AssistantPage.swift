@@ -22,6 +22,11 @@ struct AssistantPage: View {
     @ScaledMetric(relativeTo: .title) private var introBadge: CGFloat = 56
     @ScaledMetric(relativeTo: .body) private var sendSize: CGFloat = 34
 
+    private struct Answer: Equatable {
+        let id: String
+        let done: Bool
+    }
+
     enum PageState: Equatable {
         case loading
         case ready(Assistant.Status)
@@ -68,6 +73,10 @@ struct AssistantPage: View {
         // who is asking and whether the service is there; again after a reconnect or a new address
         .task(id: "\(connected)|\(app.isDemo)|\(override)|\(session.settings.hapulseURL)") { await load() }
         .task(id: lostKey) { await followLostAnswer() }
+        // the answer is there: a light tick, nothing for a failed or stopped one
+        .onChange(of: chat.messages.last { $0.role == .assistant }.map { Answer(id: $0.id, done: $0.status == .done) }) { old, new in
+            if let new, new.done, old == Answer(id: new.id, done: false), scenePhase == .active { session.feel(.tap) }
+        }
     }
 
     // MARK: states

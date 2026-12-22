@@ -74,6 +74,7 @@ struct ShellRoot: View {
                 case nil: nil
                 }
             }
+            .environment(\.hpScene, LaunchOptions.current.scene != nil)
             // the glass follows iOS only (Apple-like, Jannick 08.12.2026): clear, solid when this device asks for
             // reduced transparency or more contrast; the web's glass strength and "reduce transparency" are the web's
             .environment(\.glasStrength, GlasStrength.effective(.clear, reduceTransparency: false,

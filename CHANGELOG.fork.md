@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F101 — 2026-12-22
+
+**Rollläden in Grau** · _Blinds in grey_
+
+### Geändert / Changed
+
+- Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen  
+  _In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating_
+
 ## F100 — 2026-12-22
 
 **Türen, Fenster und Schlösser ohne Verbindung** · _Doors, windows and locks without a connection_

@@ -133,14 +133,16 @@ private struct EnergyChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var picked: Int?
     @State private var hovered: Int?
+    /// under the finger drawn over the bars
+    @State private var scrubbed: Int?
     @State private var bubbleWidth: CGFloat = 0
 
-    /// Per period: space between the bars, their widest, the radius of their top.
-    private var look: (gap: CGFloat, widest: CGFloat, radius: CGFloat) {
+    /// Per period: space between the bars, their widest, the radius of their top, how much later each bar grows.
+    private var look: (gap: CGFloat, widest: CGFloat, radius: CGFloat, delay: Double) {
         switch data.period {
-        case .day: (3, 14, 4)
-        case .week: (4, 26, 6)
-        case .month: (3, 10, 3)
+        case .day: (3, 14, 4, 0.014)
+        case .week: (4, 26, 6, 0.04)
+        case .month: (3, 10, 3, 0.009)
         }
     }
 
@@ -155,7 +157,7 @@ private struct EnergyChart: View {
         let step = Energy.axisStep(bars.map(\.total).max() ?? 0), top = 2 * step
         let average = Energy.average(bars)
         let height: CGFloat = typeSize.isAccessibilitySize ? 180 : 132
-        let lit = hovered ?? picked
+        let lit = scrubbed ?? hovered ?? picked
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 0) {
                 plot(bars, top: top, average: average, height: height, lit: lit)
@@ -173,6 +175,7 @@ private struct EnergyChart: View {
         return HStack(alignment: .bottom, spacing: look.gap) {
             ForEach(bars.indices, id: \.self) { i in
                 column(bars[i], top: top, height: height)
+                    .hpGrow(delay: Double(i) * look.delay)
                     .opacity(lit != nil && lit != i ? 0.35 : 1)
                     .frame(maxWidth: .infinity)
                     .accessibilityElement()
@@ -185,6 +188,12 @@ private struct EnergyChart: View {
         .overlay(alignment: .topLeading) { bubbleLayer(bars, top: top, height: height, lit: lit) }
         .contentShape(Rectangle())
         .onTapGesture(coordinateSpace: .local) { at in pick(at.x, bars) }
+        .hpScrub { x in
+            scrubbed = x.flatMap { index($0, bars) }
+            // the finger's value goes with it, no older pick comes back
+            picked = nil
+        }
+        .hpScrubFeedback(scrubbed)
         .onContinuousHover(coordinateSpace: .local) { phase in
             switch phase {
             case .active(let at): hovered = index(at.x, bars)

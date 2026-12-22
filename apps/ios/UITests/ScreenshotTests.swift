@@ -1156,6 +1156,63 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// A blind in its room (window, position, buttons) and the finger drawn over a detail's history and over the energy
+    /// bars, as pictures (German, light). In a scene the finger's value stays after it lifts. On iPhone and iPad.
+    @MainActor
+    func testBlindAndHistoryFinger() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "room", "-hp-room", "bedroom", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let blind = app.buttons["hp.cover.cover.bedroom_blinds"].firstMatch
+        XCTAssertTrue(blind.waitForExistence(timeout: 20), "the bedroom shows no blind")
+        reveal(blind, app)
+        XCTAssertTrue(blind.label.contains("Geschlossen"), "the blind says \(blind.label)")
+        settle()
+        try save(app, "blind-closed-de-light")
+        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Öffnen: '")).firstMatch
+        XCTAssertTrue(open.exists, "the blind has no button to open it")
+        open.tap()
+        XCTAssertTrue(waitFor { blind.label.contains("Offen") }, "the opened blind says \(blind.label)")
+        settle()
+        try save(app, "blind-open-de-light")
+        app.terminate()
+
+        for (room, id, name) in [("bedroom", "cover.bedroom_blinds", "bar"), ("living_room", "sensor.living_room_temperature", "line")] {
+            app.launchArguments = ["-hp-scene", "room", "-hp-room", room, "-hp-detail", id, "-hp-locale", "de", "-hp-scheme", "light"]
+            app.launch()
+            let history = any["hp.detail.history"].firstMatch
+            XCTAssertTrue(history.waitForExistence(timeout: 20), "\(id) shows no history")
+            settle()
+            drag(history)
+            XCTAssertTrue(any["hp.scrub.bubble"].firstMatch.waitForExistence(timeout: 5), "no value under the finger in \(id)")
+            settle()
+            try save(app, "history-finger-\(name)-de-light")
+            app.terminate()
+        }
+
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let chart = any["hp.energy.chart"].firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 20), "the overview shows no energy chart")
+        reveal(chart, app)
+        app.buttons["Woche"].firstMatch.tap()
+        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") })
+        settle()
+        drag(chart)
+        XCTAssertTrue(any["hp.energy.bubble"].firstMatch.waitForExistence(timeout: 5), "no value under the finger on the bars")
+        settle()
+        try save(app, "energy-finger-de-light")
+        app.terminate()
+    }
+
+    /// The finger sideways over a chart.
+    @MainActor
+    private func drag(_ chart: XCUIElement) {
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
+            .press(forDuration: 0.05, thenDragTo: chart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)))
+    }
+
     /// What a device's detail offers by its kind, as pictures, and that opening a garage door and unlocking ask first
     /// (German, light). On iPhone and iPad.
     @MainActor
@@ -1166,7 +1223,9 @@ final class ScreenshotTests: XCTestCase {
                                  ("bathroom", "humidifier.bathroom_dehumidifier", "Ziel")] {
             app.launchArguments = ["-hp-scene", "room", "-hp-room", room, "-hp-detail", id, "-hp-locale", "de", "-hp-scheme", "light"]
             app.launch()
-            let found = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+            // the blind's tile in the room below says "Stopp: Name", its detail "Stopp"
+            let words = id.hasPrefix("cover.") ? "label == %@" : "label CONTAINS %@"
+            let found = app.descendants(matching: .any).matching(NSPredicate(format: words, text)).firstMatch
             XCTAssertTrue(found.waitForExistence(timeout: 20), "\(text) missing in \(id)")
             settle()
             try save(app, "detail-\(id.split(separator: ".")[0])-de-light")

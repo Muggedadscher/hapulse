@@ -59,6 +59,69 @@ public struct HPPressButtonStyle: ButtonStyle {
     }
 }
 
+// MARK: - Motion that shows a state
+
+extension EnvironmentValues {
+    /// A screenshot scene: nothing moves on its own (a picture must look the same each time) and the value under a
+    /// finger stays after it lifts (the test takes its picture then).
+    @Entry public var hpScene = false
+}
+
+extension View {
+    /// A chart's bar that grows from the base line when it appears, one after the other (web `g-en-grow`).
+    /// - Parameter delay: seconds until it starts
+    public func hpGrow(delay: Double) -> some View { modifier(HPGrow(delay: delay)) }
+
+    /// A bell that swings while it rings, hung at its top.
+    public func hpSwing(_ rings: Bool) -> some View {
+        modifier(HPAmbient(active: rings, phases: [0, 14, -12, 9, -6], duration: 0.17) { view, angle in
+            AnyView(view.rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0.5, y: 0.1)))
+        })
+    }
+
+    /// A symbol that breathes calmly while something runs (the battery's bolt while it charges).
+    public func hpBreathe(_ runs: Bool) -> some View {
+        modifier(HPAmbient(active: runs, phases: [1, 0.44], duration: 0.75) { view, v in
+            AnyView(view.opacity(v).scaleEffect(0.94 + 0.06 * v))
+        })
+    }
+}
+
+private struct HPGrow: ViewModifier {
+    let delay: Double
+    @State private var grown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(x: 1, y: grown || reduceMotion ? 1 : 0, anchor: .bottom)
+            .onAppear {
+                guard !grown else { return }
+                withAnimation(reduceMotion ? nil : HPMotion.bouncy.delay(delay)) { grown = true }
+            }
+    }
+}
+
+/// Runs through `phases` again and again while `active`; still with "Reduce Motion".
+private struct HPAmbient: ViewModifier {
+    let active: Bool
+    let phases: [Double]
+    let duration: Double
+    let look: (AnyView, Double) -> AnyView
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.hpScene) private var scene
+
+    func body(content: Content) -> some View {
+        if active, !scene, !reduceMotion {
+            content.phaseAnimator(phases) { view, v in
+                look(AnyView(view), v)
+            } animation: { _ in .easeInOut(duration: duration) }
+        } else {
+            content
+        }
+    }
+}
+
 // MARK: - Values that change in place
 
 extension View {

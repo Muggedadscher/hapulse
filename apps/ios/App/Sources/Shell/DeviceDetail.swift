@@ -30,7 +30,7 @@ struct DeviceDetail: View {
                         HPDetailHeader(icon: d.icon, title: d.shortName,
                                        // the slider beside its title says the percent
                                        subtitle: switches ? [d.stateText(l, session, withLevel: !d.dimmable), when].compactMap { $0 }.joined(separator: " · ") : d.room,
-                                       caption: switches ? d.room : nil, tone: d.isOn ? d.tone : nil,
+                                       caption: switches ? d.room : nil, tone: d.symbolTone,
                                        closeLabel: l.t("common.close"), onClose: { nav.detailID = nil }) {
                             if switches {
                                 Toggle(d.name, isOn: Binding(get: { d.isOn }, set: { _ in session.toggle(d.id) }))
@@ -41,9 +41,15 @@ struct DeviceDetail: View {
                         }
                         .accessibilityIdentifier("hp.scene.sheet")
                         if !switches, !ShellDevice.runnable.contains(d.domain) {
-                            HPDetailValue(d.stateText(l, session), when: when)
-                                .padding(.horizontal, 16)
-                                .padding(.bottom, 12)
+                            Group {
+                                if let open = session.entities[d.id].flatMap(BlindLook.open) {
+                                    BlindValue(text: d.stateText(l, session), when: when, open: open)
+                                } else {
+                                    HPDetailValue(d.stateText(l, session), when: when)
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 12)
                         }
                     }
                 }
