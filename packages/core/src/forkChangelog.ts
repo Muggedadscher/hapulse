@@ -38,6 +38,51 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 94,
+    date: '2026-12-22',
+    title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Admins stellen unter Einstellungen → Klingel ein, wo es klingelt: den Gong der Klingel (Reolink Chime) an oder aus, seine Lautstärke und „Anhören“, den Gong auf Wand-Displays mit Lautstärke und den Gong auf Handys und Computern',
+            en: 'Under Settings → Doorbell admins set where it rings: the doorbell’s own chime (Reolink Chime) on or off, its volume and “Play”, the chime on wall displays with a volume, and the chime on phones and computers',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Das Klingelfenster erscheint auf jedem Gerät, auf dem HAPulse offen ist; „Bei Klingeln anzeigen“ am Gerät entfällt, nur „Wand-Display“ bleibt',
+            en: 'The doorbell window appears on every device with HAPulse open; “Show when someone rings” per device is gone, only “Wall display” stays',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 93,
+    date: '2026-12-22',
+    title: { de: 'Assistent: Freigabe nach Serverfehler', en: 'Assistant: approval after a server error' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Nach einem Serverfehler beim Freigeben fragt der Chat erst beim Assistenten nach, wie die Änderung ausgegangen ist, statt „Freigeben“ wieder anzubieten',
+            en: 'After a server error while approving, the chat first asks the assistant how the change ended instead of offering “Approve” again',
+          },
+          {
+            de: 'Eine ausgeführte Änderung gilt nicht mehr als fehlgeschlagen, wenn danach nur das Protokoll nicht geschrieben werden kann',
+            en: 'A change that ran no longer counts as failed when only its log entry cannot be written afterwards',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 92,
     date: '2026-12-21',
     title: { de: 'Energiewerte immer in kWh', en: 'Energy values always in kWh' },

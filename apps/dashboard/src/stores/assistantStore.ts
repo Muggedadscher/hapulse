@@ -52,6 +52,13 @@ interface AssistantState {
   reset(): void;
 }
 
+/** Problems of a decision after which only the service knows whether the change ran; the card asks it before offering the buttons again. */
+const ASK_AFTER: ReadonlySet<AssistantProblem> = new Set(['decided', 'offline', 'interrupted', 'server']);
+
+/** While the service still runs a change whose answer got lost, the card asks again this often, this far apart. */
+export const RUNNING_POLLS = 20;
+export const RUNNING_POLL_MS = 3000;
+
 /** Problems after which the service may still be answering. */
 const LOST: ReadonlySet<ChatProblem> = new Set(['interrupted', 'offline']);
 
@@ -153,6 +160,27 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
     }));
   };
   const setProposal = (p: AssistantProposal) => set((s) => ({ proposals: { ...s.proposals, [p.id]: p } }));
+  /**
+   * Takes the proposal states from the service after a decision whose answer got lost. While the service still runs
+   * the change (a proxy gave up waiting), it asks again for a while. False when the service told nothing about
+   * proposals (not reachable, or an older service).
+   */
+  const askService = async (id: string): Promise<boolean> => {
+    let answered = false;
+    for (let i = 0; ; i++) {
+      let status: AssistantStatus;
+      try {
+        status = await fetchAssistantStatus();
+      } catch {
+        return answered;
+      }
+      if (status.proposals === undefined || status.writes === undefined) return answered;
+      get().syncProposals(status);
+      answered = true;
+      if (get().proposals[id]?.status !== 'running' || i >= RUNNING_POLLS) return true;
+      await new Promise((resolve) => setTimeout(resolve, RUNNING_POLL_MS));
+    }
+  };
 
   return {
     ...load(),
@@ -242,12 +270,12 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
       } catch (e) {
         const problem: AssistantProblem = e instanceof AssistantError ? e.problem : 'server';
         if (problem === 'proposalExpired') setProposal({ ...before, status: 'expired' });
-        else if (problem === 'decided' || problem === 'offline' || problem === 'interrupted') {
-          // decided elsewhere, or the answer got lost on the way: the service knows how it ended
-          setProposal(before);
-          try {
-            get().syncProposals(await fetchAssistantStatus());
-          } catch {}
+        else if (ASK_AFTER.has(problem)) {
+          // decided elsewhere, or the answer got lost on the way (also a 5xx of a proxy, or an answer that cannot be
+          // read: the change may have run): the service knows how it ended. The card stays "running" meanwhile, so
+          // "Freigeben" does not flash back; only without an answer of the service it is open again as before.
+          const answered = await askService(id);
+          if (!answered && get().proposals[id]) setProposal(before);
           if (get().proposals[id]?.status === 'pending' && problem !== 'decided') {
             set((s) => ({ decisionProblems: { ...s.decisionProblems, [id]: problem } }));
           }
