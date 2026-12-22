@@ -1,5 +1,5 @@
 /**
- * [fork] Admin rows for the global management (inside Settings → Admin): activate it once
+ * [fork] Settings → Einstellungen für alle (admins): the global management. Activate it once
  * ("Meine Einstellungen für alle übernehmen", permanent), afterwards show who manages it,
  * share Sentinel / Music Assistant access, and refresh the favorites/language defaults.
  */
@@ -11,6 +11,7 @@ import { useGlobalSettingsStore } from '../../stores/globalSettingsStore';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { activateGlobalSettings, setShareSecrets, updateUserDefaults } from '../../ha/globalSettings';
 import { useT, useLocale } from '../../i18n/useT';
+import { SettingsGroup } from './parts';
 import './GlobalSettings.css';
 
 type Notice = 'exists' | 'failed' | 'defaultsDone' | null;
@@ -64,14 +65,8 @@ export function GlobalSettingsAdmin() {
 
   if (!meta.managed) {
     return (
-      <>
+      <SettingsGroup>
         <div className="settings-card__row">
-          <span className="settings-card__row-label">
-            <span className="settings-card__icon-chip" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-              <Users size={14} strokeWidth={1.75} />
-            </span>
-            {t('globalSettings.admin.label')}
-          </span>
           <p className="global-admin__text">{t('globalSettings.admin.inactiveHint')}</p>
           <div className="global-admin__actions">
             <button
@@ -115,19 +110,13 @@ export function GlobalSettingsAdmin() {
             {notice === 'failed' && <p className="global-admin__error" role="alert">{t('globalSettings.admin.failed')}</p>}
           </div>
         </Modal>
-      </>
+      </SettingsGroup>
     );
   }
 
   return (
-    <>
+    <SettingsGroup>
       <div className="settings-card__row">
-        <span className="settings-card__row-label">
-          <span className="settings-card__icon-chip" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-            <Users size={14} strokeWidth={1.75} />
-          </span>
-          {t('globalSettings.admin.label')}
-        </span>
         <p className="global-admin__meta">
           {t('globalSettings.admin.activeSince', { date: fmt(meta.activatedAt), name: meta.activatedBy?.name ?? '' })}
           <br />
@@ -177,6 +166,6 @@ export function GlobalSettingsAdmin() {
         </div>
         {noticeText && <p className={notice === 'failed' ? 'global-admin__error' : 'global-admin__ok'} role="status">{noticeText}</p>}
       </div>
-    </>
+    </SettingsGroup>
   );
 }

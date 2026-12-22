@@ -1,73 +1,169 @@
-/* [fork] Glas — the settings (plan docs/glas/PLAN-ETAPPE-5.md K94, K98, §7.17; GLAS-DESIGN §7.30): one iOS settings
-   list. Only presentation of the existing markup: the group titles are pages.css, the segments (style, strength,
-   light/dark, this device) controls.css (`g-seg--settings`), the switches and the hue slider controls.css, the fields
-   lists.css. Rows 52 (inline: 44 inside 4 above and below), the symbol monochrome `label2` in a column of 28 (its
-   colours come inline; the tokens are set on the chip itself), the label 17/22, separators 0.5 px from the text start
-   (56; 16 without a symbol), none above the first row of a list: the rule hangs on the list, not on the
-   `managed-fieldset` that splits a list into blocks (N5). Values `label2`, chevrons `label3`. Explanations below a
-   control or a label start under the label text (desktop) or at the row's inset (phones), where a control below its
-   label takes the whole row. */
+/* [fork] Glas — the settings (Jannick 2026-12-22, draft 2 "Einstellungen"; GLAS-DESIGN §7.30, §7.35): Apple's structure
+   and behaviour, HAPulse's look. A short list, every row a page: group titles like the cards' titles (20/25 600 with
+   their line symbol 18 in `label2`), cards radius 26, rows 52 with a monochrome symbol 22 in a column of 22 and 14 to
+   the text (52), the value `label2`, the chevron `label3`, separators 0.5 from the text, notes 13/18 `label2` below a
+   group. Markup pages/Settings.tsx and components/settings/. */
 
+/* ---- Frame ---- */
 :root[data-style='glas'] .settings-page {
-  --g-row-indent: 40px;
+  --g-row-indent: 0px;
+  --g-row-h: 52px;
 }
 
-@media (max-width: 480px) {
-  :root[data-style='glas'] .settings-page {
-    --g-row-indent: 0px;
-  }
+/* chips are gone here: only the capsules at the right take the pointer, the list scrolls below the row */
+:root[data-style='glas'] .app-layout:has(.g-set-split) .app-header-cluster-wrapper {
+  pointer-events: none;
 }
 
-/* ---- Groups: the title 8 above its list, inset like the rows ---- */
+:root[data-style='glas'] .app-layout:has(.g-set-split) .header-cluster {
+  pointer-events: auto;
+}
+
+/* ---- Groups ---- */
 :root[data-style='glas'] .settings-page .settings-page__section {
   gap: 8px;
 }
 
-:root[data-style='glas'] .settings-page .settings-page__section > .section-label {
-  padding: 0 16px;
+:root[data-style='glas'] .settings-page .settings-page__section > .g-set-title:not(:first-child) {
+  margin-top: 16px;
 }
 
-/* "Keine Räume gefunden …" without a list: like an explanation below a group */
-:root[data-style='glas'] .settings-page .settings-page__section > p {
-  --text-faint: var(--g-label-2);
+:root[data-style='glas'] .settings-page .settings-page__section > .card:not(:first-child, .g-set-title + .card) {
+  margin-top: 16px;
+}
+
+:root[data-style='glas'] .g-set-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--g-label);
+  font: 600 20px / 25px var(--g-font);
+}
+
+:root[data-style='glas'] .g-set-title__icon {
+  display: flex;
+  flex: none;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .settings-page :is(.g-set-foot, .doorbell-settings__foot) {
+  margin: 0;
   padding: 0 16px;
-  font: 400 15px / 20px var(--g-font);
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .g-set-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 /* ---- The lists: one surface, rows to its edges ---- */
-:root[data-style='glas'] .settings-page .card:is(.settings-card, .conn-card, .about-card, :has(> .rooms-list)) {
+:root[data-style='glas'] .settings-page .card.settings-card {
   gap: 0;
   padding: 0;
+  border-radius: 26px;
   overflow: hidden;
 }
 
-/* ---- Rows ---- */
-:root[data-style='glas'] .settings-page .card :is(.settings-card__row, .conn-card__row, .conn-card__actions, .room-row) {
+:root[data-style='glas'] .settings-page :is(.g-set-row, .card .settings-card__row) {
   position: relative;
-  min-height: 52px;
+  min-height: var(--g-row-h);
   border: 0;
 }
 
-:root[data-style='glas'] .settings-page .card .settings-card__row {
+:root[data-style='glas'] .g-set-row {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 12px 16px;
+  width: 100%;
+  padding: 4px 16px;
+  background: transparent;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+  text-align: left;
+  text-decoration: none;
 }
 
-:root[data-style='glas'] .settings-page .card :is(.settings-card__row--inline, .conn-card__row) {
-  gap: 0 12px;
-  padding: 4px 16px;
+:root[data-style='glas'] :is(a, button).g-set-row {
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-set-row__icon {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 22px;
+  margin-right: 6px;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-set-row__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:root[data-style='glas'] .g-set-row__value {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--g-label-2);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-set-row__value--long {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+:root[data-style='glas'] .g-set-row__chevron {
+  flex: none;
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] .g-set-row__check {
+  flex: none;
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .g-set-row--action {
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .g-set-row--danger {
+  color: var(--g-red-ink);
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] :is(a, button).g-set-row:hover {
+    background: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] :is(a, button).g-set-row:active {
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] :is(a, button).g-set-row:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+  border-radius: 26px;
 }
 
 /* separators: 0.5 px from the text start, never above a list's first row */
-:root[data-style='glas']
-  .settings-page
-  .card
-  :is(.settings-card__row, .conn-card__row, .conn-card__actions, .room-row, .about-card__link)::before {
+:root[data-style='glas'] .settings-page :is(.g-set-row, .card .settings-card__row)::before {
   content: '';
   position: absolute;
   top: 0;
   right: 0;
-  left: 56px;
+  left: 16px;
   height: 0.5px;
   background: var(--g-sep);
   pointer-events: none;
@@ -75,30 +171,38 @@
 
 :root[data-style='glas']
   .settings-page
-  .card
-  :is(.conn-card__actions, .room-row, .conn-card__row:not(:has(> .conn-card__row-label)))::before {
-  left: 16px;
+  :is(.g-set-row:has(> .g-set-row__icon), .settings-card__row:has(> .settings-card__row-label > .settings-card__icon-chip))::before {
+  left: 52px;
 }
 
 :root[data-style='glas']
   .settings-page
-  .card
   :is(
+    .g-set-row:first-child,
     .settings-card > .settings-card__row:first-child,
-    .settings-card > .managed-fieldset:first-child > .settings-card__row:first-child,
-    .rooms-list > .room-row:first-child
+    .settings-card > .managed-fieldset:first-child > .settings-card__row:first-child
   )::before {
   content: none;
 }
 
-/* ---- Label and symbol ---- */
-:root[data-style='glas'] .settings-page .card :is(.settings-card__row-label, .conn-card__row-label) {
-  gap: 12px;
+/* ---- Rows with a control ---- */
+:root[data-style='glas'] .settings-page .card .settings-card__row {
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+:root[data-style='glas'] .settings-page .card .settings-card__row--inline {
+  gap: 0 12px;
+  padding: 4px 16px;
+}
+
+:root[data-style='glas'] .settings-page .card .settings-card__row-label {
+  gap: 14px;
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .settings-page .card :is(.settings-card__row--inline, .conn-card__row) > :is(.settings-card__row-label, .conn-card__row-label) {
+:root[data-style='glas'] .settings-page .card .settings-card__row--inline > .settings-card__row-label {
   flex: 0 1 auto;
   min-height: 44px;
 }
@@ -116,21 +220,19 @@
   cursor: not-allowed;
 }
 
-:root[data-style='glas'] .settings-page .card :is(.settings-card__icon-chip, .conn-card__icon-chip) {
+:root[data-style='glas'] .settings-page .card .settings-card__icon-chip {
   --accent-soft: transparent;
   --accent: var(--g-label-2);
   --info-soft: transparent;
   --info: var(--g-label-2);
   --warning-soft: transparent;
   --warning: var(--g-label-2);
-  --bg-subtle: transparent;
-  --text-dim: var(--g-label-2);
-  width: 28px;
+  width: 22px;
   height: 28px;
   border-radius: 0;
 }
 
-:root[data-style='glas'] .settings-page .card :is(.settings-card__icon-chip, .conn-card__icon-chip) > svg {
+:root[data-style='glas'] .settings-page .card .settings-card__icon-chip > svg {
   width: 22px;
   height: 22px;
 }
@@ -183,7 +285,7 @@
 :root[data-style='glas']
   .settings-page
   .card
-  :is(.conn-card__actions > .btn, .global-admin__actions > .btn, .backup-row > .btn) {
+  :is(.global-admin__actions > .btn, .backup-row > .btn) {
   gap: 6px;
   min-height: 44px;
   padding: 0 16px;
@@ -198,7 +300,7 @@
   :root[data-style='glas']
     .settings-page
     .card
-    :is(.conn-card__actions > .btn, .global-admin__actions > .btn, .backup-row > .btn):hover:not(:disabled) {
+    :is(.global-admin__actions > .btn, .backup-row > .btn):hover:not(:disabled) {
     background: var(--g-fill-2);
     color: var(--g-label);
   }
@@ -207,7 +309,7 @@
 :root[data-style='glas']
   .settings-page
   .card
-  :is(.conn-card__actions > .btn, .global-admin__actions > .btn, .backup-row > .btn):focus-visible {
+  :is(.global-admin__actions > .btn, .backup-row > .btn):focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 2px;
 }
@@ -217,22 +319,6 @@
   width: 17px;
   height: 17px;
   stroke-width: 2;
-}
-
-/* Disconnect and sign out end the connection: `actDel` and white like the danger buttons of the sheets (K93); in demo
-   mode the same place connects (plain) */
-:root[data-style='glas']
-  .settings-page
-  .conn-card:has(.conn-card__badge:is(.conn-card__badge--token, .conn-card__badge--oauth))
-  .conn-card__actions
-  > .btn,
-:root[data-style='glas']
-  .settings-page
-  .conn-card:has(.conn-card__badge:is(.conn-card__badge--token, .conn-card__badge--oauth))
-  .conn-card__actions
-  > .btn:hover {
-  background: var(--g-act-del);
-  color: var(--g-on-badge);
 }
 
 :root[data-style='glas'] .settings-page .card .global-admin__actions {
@@ -247,218 +333,775 @@
   }
 }
 
-/* ---- Connection: the account like the top row of iOS settings (avatar 56, name 20/25 600, below it how and as whom
-   in `label2`), then the rows, then the action ---- */
-:root[data-style='glas'] .settings-page .conn-card__profile {
-  gap: 16px;
-  padding: 16px;
+/* ---- Title row, search ---- */
+/* the magnifier belongs to the phone; from 900 px the field always stands there */
+:root[data-style='glas'] .g-set-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
 
-:root[data-style='glas'] .settings-page .conn-card__profile .user-avatar {
+:root[data-style='glas'] .g-set-search__icon {
+  position: absolute;
+  left: 10px;
+  color: var(--g-label-2);
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-set-search__field {
+  width: 100%;
+  height: 44px;
+  padding: 0 40px 0 36px;
+  border: 0;
+  border-block: 4px solid transparent;
+  border-radius: 10px / 14px;
+  background: var(--g-fill);
+  background-clip: padding-box;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+  appearance: none;
+}
+
+:root[data-style='glas'] .g-set-search__field::placeholder {
+  color: var(--g-label-2);
+  opacity: 1;
+}
+
+:root[data-style='glas'] .g-set-search__field::-webkit-search-cancel-button {
+  display: none;
+}
+
+:root[data-style='glas'] .g-set-search__field:focus {
+  outline: 2px solid transparent;
+  box-shadow: inset 0 0 0 2px var(--g-focus);
+}
+
+:root[data-style='glas'] .g-set-search__clear {
+  position: absolute;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--g-label-2);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-set-search__clear:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -4px;
+}
+
+@media (max-width: 899px) {
+  :root[data-style='glas'] .g-set-search:not([data-open]) {
+    display: none;
+  }
+
+  :root[data-style='glas'] .g-set-search[data-open] {
+    animation: g-materialize 350ms var(--g-spring-snappy) backwards;
+  }
+}
+
+@media (min-width: 900px) {
+  :root[data-style='glas'] .g-set-find.g-hmenu__btn {
+    display: none;
+  }
+}
+
+/* ---- The head card: the user and the connection, then four ways on. Same head and figures as the other Tafeln
+   (tafel.css); here head and cells are links ---- */
+:root[data-style='glas'] .settings-page .g-set-tafel {
+  border-radius: 26px;
+}
+
+:root[data-style='glas'] .g-set-tafel__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: -8px;
+  padding: 8px;
+  border-radius: 18px;
+  color: var(--g-label);
+  text-decoration: none;
+}
+
+:root[data-style='glas'] .g-set-tafel__head .user-avatar {
+  flex: none;
   width: 56px;
   height: 56px;
   border: 0;
   background: var(--g-accent-soft);
 }
 
-:root[data-style='glas'] .settings-page .conn-card__profile .user-avatar__initial {
-  color: var(--g-label);
-  font: 600 22px / 28px var(--g-font);
+:root[data-style='glas'] .g-set-tafel__head .user-avatar__initial {
+  color: var(--g-accent-ink);
+  font: 700 24px / 30px var(--g-font);
   letter-spacing: normal;
 }
 
-:root[data-style='glas'] .settings-page .conn-card__profile-info {
-  gap: 2px;
+:root[data-style='glas'] .g-set-tafel__state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-:root[data-style='glas'] .settings-page .conn-card__profile-name {
-  color: var(--g-label);
-  font: 600 20px / 25px var(--g-font);
+:root[data-style='glas'] .g-set-tafel__state[data-tone='warn'] {
+  color: var(--g-warn-ink);
 }
 
-:root[data-style='glas'] .settings-page .conn-card__profile-meta {
-  gap: 0 6px;
+:root[data-style='glas'] .g-set-dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--g-green);
 }
 
-:root[data-style='glas'] .settings-page .conn-card__profile-meta > :is(.conn-card__badge, .conn-card__role-badge) {
-  display: block;
-  padding: 0;
+:root[data-style='glas'] .g-set-row__value > .g-set-dot {
+  margin-right: 6px;
+  translate: 0 -2px;
+}
+
+:root[data-style='glas'] .g-set-dot[data-tone='warn'] {
+  background: var(--g-yellow);
+}
+
+/* once when it (re)connects: the tone changes and the ring starts again */
+:root[data-style='glas'] .g-set-dot[data-pulse][data-tone='ok']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--g-green);
+  opacity: 0;
+  animation: g-dot-pulse 900ms ease-out 300ms;
+}
+
+@keyframes g-dot-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+:root[data-style='glas'] .g-set-tafel .g-set-tafel__grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+:root[data-style='glas'] .g-set-tafel__grid > .g-tafel__cell {
   border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-  letter-spacing: normal;
-  text-transform: none;
+  background: transparent;
+  color: var(--g-label);
+  font-family: var(--g-font);
+  text-align: left;
+  text-decoration: none;
 }
 
-:root[data-style='glas'] .settings-page .conn-card__badge:has(+ .conn-card__role-badge)::after {
-  content: '\00a0·';
+:root[data-style='glas'] .g-set-tafel__grid > :is(a, button).g-tafel__cell {
+  cursor: pointer;
 }
 
-/* the values: `label2`, shrinking before the label (a long address wraps) */
-:root[data-style='glas'] .settings-page .card :is(.conn-card__row-value, .conn-status) {
-  flex: 0 1 auto;
-  min-width: 0;
-  color: var(--g-label-2);
-  font: 400 17px / 22px var(--g-font);
-  text-align: right;
+@media (hover: hover) {
+  :root[data-style='glas'] .g-set-tafel__head:hover,
+  :root[data-style='glas'] .g-set-tafel__grid > :is(a, button).g-tafel__cell:hover {
+    background: var(--g-hover);
+  }
 }
 
-:root[data-style='glas'] .settings-page .card .conn-card__url {
-  overflow-wrap: anywhere;
+:root[data-style='glas'] .g-set-tafel__head:active,
+:root[data-style='glas'] .g-set-tafel__grid > :is(a, button).g-tafel__cell:active {
+  background: var(--g-fill);
 }
 
-/* the spaces are in the text (&nbsp;); without the classic gap the line reads "7 räume · 101 entitäten" */
-:root[data-style='glas'] .settings-page .card .conn-card__counts {
-  gap: 0;
+:root[data-style='glas'] .g-set-tafel__head:focus-visible,
+:root[data-style='glas'] .g-set-tafel__grid > .g-tafel__cell:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
 }
 
-:root[data-style='glas'] .settings-page .card .conn-card__counts > span {
-  color: inherit;
+:root[data-style='glas'] .g-set-tafel__news {
+  color: var(--g-accent-ink);
+  font-size: 17px;
 }
 
-/* the status word in `label2` (its colour comes inline; the dot keeps the state's colour) */
-:root[data-style='glas'] .settings-page .card .conn-status > span:not(.conn-status__dot) {
-  --positive: var(--g-label-2);
-  --warning: var(--g-label-2);
-  --text-dim: var(--g-label-2);
+:root[data-style='glas'] .g-set-tafel__copied {
+  font-size: 17px;
 }
 
-/* the demo note (its tint and size come inline): an explanation 13/18 without a tint */
-:root[data-style='glas'] .settings-page .card .conn-card__row:not(:has(> .conn-card__row-label)) {
-  --bg-subtle: transparent;
-  --text-dim: var(--g-label-2);
-  padding-block: 12px;
-  line-height: 18px;
+/* its long press opens the menu, not iOS' link preview or the text selection */
+:root[data-style='glas'] .g-set-tafel__version {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-:root[data-style='glas'] .settings-page .card .conn-card__actions {
-  padding: 12px 16px 16px;
+/* numbers roll up once: the digit's own text is hidden while a strip 0…9 runs to it */
+:root[data-style='glas'] .g-count {
+  display: inline-flex;
+  white-space: pre;
 }
 
-/* ---- Appearance ---- */
-/* app name: the field under the label */
-:root[data-style='glas'] .settings-page .card .settings-card__row > .settings-text-input {
-  width: calc(100% - var(--g-row-indent));
-  margin-left: var(--g-row-indent);
+:root[data-style='glas'] .g-count__digit {
+  position: relative;
+  overflow: hidden;
+  color: transparent;
 }
 
-/* app symbol: swatches 44, radius 12, `fill`; the chosen one in the accent's soft tone with a ring of 2 */
-:root[data-style='glas'] .settings-page .card .icon-swatch-row {
-  gap: 8px;
-  padding-left: var(--g-row-indent);
+:root[data-style='glas'] .g-count__digit::before {
+  content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9' / '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--g-label);
+  white-space: pre;
+  transform: translateY(calc(var(--g-digit) * -10%));
+  animation: g-count-up 700ms var(--g-spring-smooth) calc(var(--g-i) * 70ms) backwards;
 }
 
-:root[data-style='glas'] .settings-page .card .icon-swatch {
+:root[data-style='glas'] .g-set-tafel__news .g-count__digit::before {
+  color: var(--g-accent-ink);
+}
+
+@keyframes g-count-up {
+  from {
+    transform: translateY(0);
+  }
+}
+
+/* ---- Pages below 1100 px. Phone: back, the title in the bar's middle and "Fertig" are fixed glass over the page;
+   from 900 px they are the page's first row ---- */
+@media (max-width: 899px) {
+  :root[data-style='glas'] .g-set-sub__bar {
+    display: contents;
+  }
+
+  :root[data-style='glas'] .g-set-sub {
+    padding-top: 12px;
+  }
+
+  :root[data-style='glas'] .g-set-sub__title {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: 72px;
+    left: 72px;
+    z-index: 120;
+    height: 44px;
+    pointer-events: none;
+  }
+
+  :root[data-style='glas'] .g-set-sub__done {
+    right: 16px;
+    left: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  :root[data-style='glas'] .g-set-sub__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  :root[data-style='glas'] .g-set-sub__bar > .g-back,
+  :root[data-style='glas'] .g-set-sub__bar > .g-back:hover {
+    position: absolute;
+    left: 0;
+    background: var(--g-fill);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    color: var(--g-label);
+  }
+
+  :root[data-style='glas'] .g-set-sub__bar > .g-back::before {
+    content: none;
+  }
+
+  :root[data-style='glas'] .g-set-sub__bar > .g-set-sub__done,
+  :root[data-style='glas'] .g-set-sub__bar > .g-set-sub__done:hover {
+    right: 0;
+    left: auto;
+    color: var(--g-accent-ink);
+  }
+
+  :root[data-style='glas'] .g-set-sub__bar > .g-back:focus-visible {
+    outline: 2px solid var(--g-focus);
+    outline-offset: 2px;
+  }
+}
+
+:root[data-style='glas'] .g-set-sub__back {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-set-sub__bar > .g-set-sub__done {
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--g-accent-ink);
+  font: 600 17px / 22px var(--g-font);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] :is(.g-set-sub__title, .g-set-split__title) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+  letter-spacing: normal;
+  text-align: center;
+}
+
+/* ---- From 1100 px: the list stays on the left in its own scroller, the page beside it. The list starts at the
+   header row's height (the chips are gone there), the page below that row ---- */
+@media (min-width: 1100px) {
+  :root[data-style='glas'] .settings-page.g-set-split {
+    --g-row-h: 48px;
+    display: grid;
+    grid-template-columns: 380px minmax(0, 720px);
+    gap: 0 24px;
+    align-items: start;
+    max-width: none;
+  }
+
+  :root[data-style='glas'] .g-set-split__list {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    box-sizing: border-box;
+    height: 100dvh;
+    /* up into the header row, down over the page's bottom padding; the sides leave room for the cards' shadows */
+    margin: -92px -12px -72px;
+    padding: 23px 12px 32px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  /* the column scrolls: its parts keep their height */
+  :root[data-style='glas'] .g-set-split__list > * {
+    flex: none;
+  }
+
+  :root[data-style='glas'] .g-set-split__list > :is(.page__header-row, .g-set-search) {
+    margin-bottom: -12px;
+  }
+
+  :root[data-style='glas'] .g-set-split__list .g-set-tafel__grid .g-tafel__value:not(.g-set-tafel__news) {
+    font-size: 24px;
+  }
+
+  :root[data-style='glas'] .g-set-split__page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    animation: g-fade-in 200ms ease backwards;
+  }
+
+  :root[data-style='glas'] .g-set-split__page .g-set-row {
+    --g-row-h: 52px;
+    min-height: 52px;
+  }
+
+  :root[data-style='glas'] .g-set-split__title {
+    min-height: 44px;
+    margin-bottom: -12px;
+  }
+
+  :root[data-style='glas'] .g-set-split__list .g-set-row[aria-current='page'] {
+    background: var(--g-accent-soft);
+    font-weight: 600;
+  }
+
+  :root[data-style='glas'] .g-set-split__list .g-set-row[aria-current='page'] > .g-set-row__value {
+    font-weight: 400;
+  }
+
+  :root[data-style='glas'] .g-set-split__list .g-set-row[aria-current='page'] > .g-set-row__icon {
+    color: var(--g-accent-ink);
+  }
+
+  :root[data-style='glas'] .g-set-split__list .g-set-row[aria-current='page']::before,
+  :root[data-style='glas'] .g-set-split__list .g-set-row[aria-current='page'] + .g-set-row::before {
+    content: none;
+  }
+}
+
+/* ---- Darstellung: three small overviews. Each carries the Glas values of its mode (AppearancePage.tsx) ---- */
+:root[data-style='glas'] .g-modes {
+  display: flex;
+  justify-content: space-around;
+  padding: 18px 10px 16px;
+}
+
+:root[data-style='glas'] .g-modes__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 92px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--g-label);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-modes__opt:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 4px;
+}
+
+:root[data-style='glas'] .g-modes__pic {
+  position: relative;
+  display: block;
+  width: 84px;
+  height: 136px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--g-sep-strong);
+}
+
+:root[data-style='glas'] .g-modes__name {
+  font: 600 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-modes__radio {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--g-label-3);
+  border-radius: 50%;
+}
+
+:root[data-style='glas'] .g-modes__opt[aria-checked='true'] .g-modes__radio {
+  border: 0;
+  background: var(--g-accent-ink);
+  color: var(--g-card);
+}
+
+:root[data-style='glas'] .g-mini {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 9px 7px;
+  border-radius: 14px;
+  background: var(--g-bg);
+  color: var(--g-label);
+  text-align: left;
+}
+
+:root[data-style='glas'] .g-modes__pic--split > .g-mini:last-child {
+  clip-path: inset(0 0 0 50%);
+}
+
+:root[data-style='glas'] .g-mini__hello {
+  overflow: hidden;
+  font: 700 9px / 12px var(--g-font);
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-mini__chips {
+  display: flex;
+  gap: 4px;
+}
+
+:root[data-style='glas'] .g-mini__chips > i {
+  width: 26px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--g-fill-2);
+}
+
+:root[data-style='glas'] .g-mini__card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--g-card);
+}
+
+:root[data-style='glas'] .g-mini__card--low {
+  justify-content: flex-end;
+  height: 36px;
+}
+
+:root[data-style='glas'] .g-mini__line {
+  width: 40px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--g-label-3);
+}
+
+:root[data-style='glas'] .g-mini__accent {
+  width: 28px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--g-accent);
+  transition: background-color 200ms ease;
+}
+
+:root[data-style='glas'] .g-mini__bar {
+  --g-surface-tint: 0;
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  left: 7px;
+  height: 20px;
+  border-radius: 10px;
+}
+
+/* ---- Accent: eight dots 30 in hit areas of 44; the chosen one with a gap and a ring ---- */
+:root[data-style='glas'] .g-dots {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 18px;
+}
+
+:root[data-style='glas'] .g-dots__dot {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--g-dot);
+  cursor: pointer;
+  transition: scale var(--g-d-snappy) var(--g-spring-snappy);
+}
+
+:root[data-style='glas'] .g-dots__dot::after {
+  content: '';
+  position: absolute;
+  inset: -7px -5px;
+}
+
+:root[data-style='glas'] .g-dots__dot[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2.5px var(--g-card),
+    0 0 0 4.5px var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-dots__dot:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 6px;
+}
+
+:root[data-style='glas'] .g-dots__dot:active {
+  scale: 0.9;
+}
+
+/* ---- Räume: the grip lifts a row (dnd-kit moves it and the others), the eye hides it ---- */
+:root[data-style='glas'] .settings-page .g-rooms:has([data-dragging]) {
+  overflow: visible;
+}
+
+:root[data-style='glas'] .g-rooms__row {
+  padding-right: 8px;
+}
+
+:root[data-style='glas'] .g-rooms__row[data-dragging] {
+  z-index: 2;
+  border-radius: 18px;
+  background: var(--g-card);
+  box-shadow: var(--g-shadow-lift-context);
+}
+
+:root[data-style='glas'] .settings-page .g-rooms__row[data-dragging]::before,
+:root[data-style='glas'] .settings-page .g-rooms__row[data-dragging] + .g-rooms__row::before {
+  content: none;
+}
+
+:root[data-style='glas'] .g-rooms__row--hidden > :is(.g-set-row__icon, .g-set-row__label) {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-rooms__eye {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 32px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-rooms__row--hidden > .g-rooms__eye {
+  margin-right: 8px;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-rooms__eye::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-rooms__eye:hover {
+    background: var(--g-fill-2);
+  }
+}
+
+:root[data-style='glas'] .g-rooms__grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -6px 0 -2px;
+  padding: 0;
   border: 0;
   border-radius: 12px;
-  background: var(--g-fill);
-  color: var(--g-label-2);
+  background: none;
+  color: var(--g-label-3);
+  cursor: grab;
+  touch-action: none;
 }
 
-:root[data-style='glas'] .settings-page .card .icon-swatch--active {
-  background: var(--g-accent-soft);
-  box-shadow: inset 0 0 0 2px var(--g-accent);
+:root[data-style='glas'] .g-rooms__row[data-dragging] .g-rooms__grip {
+  cursor: grabbing;
 }
 
-:root[data-style='glas'] .settings-page .card .icon-swatch--none > svg {
-  width: 20px;
-  height: 20px;
-}
-
-:root[data-style='glas'] .settings-page .card .icon-swatch:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-/* language: the value with its chevron at the row's end, like an iOS pop-up row */
-:root[data-style='glas'] .settings-page .card .settings-select {
-  margin-left: auto;
-}
-
-:root[data-style='glas'] .settings-page .card .settings-select__native {
-  min-height: 44px;
-  padding: 0 24px 0 8px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--g-label-2);
-  font: 400 17px / 22px var(--g-font);
-  text-align: right;
-  text-align-last: right;
-}
-
-:root[data-style='glas'] .settings-page .card .settings-select__native:focus-visible {
+:root[data-style='glas'] :is(.g-rooms__eye, .g-rooms__grip):focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 0;
 }
 
-:root[data-style='glas'] .settings-page .card .settings-select__chevron {
-  right: 2px;
-  color: var(--g-label-3);
+/* the row whose eye was pressed arrives in its other list, its eye opening or closing */
+:root[data-style='glas'] .g-rooms__row[data-fresh] {
+  animation: g-fade-in 250ms ease backwards;
 }
 
-/* accent: the label line is always 44 high (inside the row's inset), so "Zurücksetzen" appearing on the first drag
-   does not move the slider under the finger; the slider under the label text */
-:root[data-style='glas'] .settings-page .card .accent-row {
-  gap: 8px;
+:root[data-style='glas'] .g-rooms__row[data-fresh] > .g-rooms__eye > svg {
+  animation: g-eye 450ms var(--g-spring-bouncy) backwards;
 }
 
-:root[data-style='glas'] .settings-page .card .accent-row__label {
-  min-height: 44px;
-  margin: -8px 0;
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .card .accent-row__label .settings-card__icon-chip {
-  margin-right: 4px;
-}
-
-:root[data-style='glas'] .settings-page .card .accent-preview-dot {
-  width: 16px;
-  height: 16px;
-  border: 0;
-}
-
-:root[data-style='glas'] .settings-page .card .accent-row__label > .btn {
-  display: inline-block;
-  min-height: 44px;
-  padding: 12px 4px;
-  border: 0;
-  background: transparent;
-  color: var(--g-accent-ink);
-  font: 400 17px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .card .accent-row__label > .btn:hover {
-  background: transparent;
-  color: var(--g-accent-ink);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .settings-page .card .accent-row__label > .btn:hover {
-    opacity: 0.7;
+@keyframes g-eye {
+  from {
+    transform: scaleY(0.1);
   }
 }
 
-:root[data-style='glas'] .settings-page .card .accent-row__label > .btn:focus-visible {
+/* ---- Name und Symbol: the symbols as small home-screen tiles ---- */
+:root[data-style='glas'] .g-appicons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 16px 4px;
+  padding: 18px 12px;
+}
+
+:root[data-style='glas'] .g-appicons__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--g-label-2);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-appicons__opt:focus-visible {
   outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
+  outline-offset: 0;
+}
+
+:root[data-style='glas'] .g-appicons__tile {
+  display: flex;
+  border-radius: 15px;
+  transition:
+    translate var(--g-d-bouncy) var(--g-spring-bouncy),
+    scale var(--g-d-bouncy) var(--g-spring-bouncy),
+    box-shadow 200ms ease;
+}
+
+:root[data-style='glas'] .g-appicons__none {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 15px;
+  background: var(--g-fill-solid);
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-appicons__opt[aria-checked='true'] > .g-appicons__tile {
+  box-shadow: var(--g-shadow-lift-context);
+  scale: 1.08;
+  translate: 0 -3px;
+}
+
+:root[data-style='glas'] .g-appicons__name {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px 8px;
   border-radius: 10px;
+  font: 400 13px / 18px var(--g-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-:root[data-style='glas'] .settings-page .card .accent-slider {
-  align-self: stretch;
-  width: auto;
-  margin-left: var(--g-row-indent);
+/* the chosen one also by its name, not only by the shadow */
+:root[data-style='glas'] .g-appicons__opt[aria-checked='true'] > .g-appicons__name {
+  background: var(--g-accent-soft);
+  color: var(--g-accent-ink);
+  font-weight: 600;
 }
 
-/* ---- Admin: "Entitäten bearbeiten ›" opens its window from the whole row (a navigation row): the button reads as the
-   row's value in `label2`, its chevron `label3` ---- */
+/* ---- Abmelden asks ---- */
+:root[data-style='glas'] .g-set-ask {
+  margin: 0;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+}
+
 :root[data-style='glas'] .settings-page .card .admin-entities-btn {
   gap: 6px;
   min-height: 44px;
@@ -466,125 +1109,13 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--g-label-2);
+  color: var(--g-accent-ink);
   font: 400 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .settings-page .card .admin-entities-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-:root[data-style='glas'] .settings-page .card .admin-entities-btn > svg {
-  width: 17px;
-  height: 17px;
-  color: var(--g-label-3);
-}
-
-:root[data-style='glas'] .settings-page .card .admin-entities-btn:hover {
-  background: transparent;
-  color: var(--g-label-2);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .settings-page .card .settings-card__row:has(> .admin-entities-btn:hover) {
-    background: var(--g-hover);
-  }
-}
-
-/* the row shows the ring; the transparent outline is the one forced colours paint, where the ring is gone */
 :root[data-style='glas'] .settings-page .card .admin-entities-btn:focus-visible {
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-}
-
-:root[data-style='glas'] .settings-page .card .settings-card__row:has(> .admin-entities-btn:focus-visible) {
-  box-shadow: inset 0 0 0 2px var(--g-focus);
-}
-
-:root[data-style='glas'] .settings-page .card .admin-entities-btn:active {
-  transform: none;
-}
-
-/* ---- Rooms: name 17/22, the number of entities 15/20 `label2`, the buttons round 36 in `fill` (hit area 44, the
-   areas touch); a hidden room's name `label2` struck through, its eye inverted like a hidden card ---- */
-:root[data-style='glas'] .settings-page .card .room-row {
-  gap: 12px;
-  padding: 4px 16px;
-}
-
-/* no tint, neither under the pointer nor after a tap (K108): the row is not a control, its buttons are */
-:root[data-style='glas'] .settings-page .card .room-row:hover {
-  background: transparent;
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__name {
-  min-width: 0;
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-  overflow-wrap: anywhere;
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__name--hidden {
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__count {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__controls {
-  gap: 8px;
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__controls > .icon-btn {
-  position: relative;
-  border-radius: 50%;
-  background: var(--g-fill);
-  color: var(--g-label);
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__controls > .icon-btn::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__controls > .icon-btn > svg {
-  width: 17px;
-  height: 17px;
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .settings-page .card .room-row__controls > .icon-btn:hover:not(:disabled) {
-    background: var(--g-fill-2);
-    color: var(--g-label);
-  }
-}
-
-:root[data-style='glas'] .settings-page .card .room-row:has(> .room-row__name--hidden) .room-row__controls > .icon-btn:last-child,
-:root[data-style='glas'] .settings-page .card .room-row:has(> .room-row__name--hidden) .room-row__controls > .icon-btn:last-child:hover {
-  background: var(--g-label);
-  color: var(--bg);
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__controls > .icon-btn:focus-visible {
   outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] .settings-page .card .room-row__controls > .icon-btn:active:not(:disabled) {
-  transform: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-style='glas'] .settings-page .card .room-row__controls > .icon-btn:active:not(:disabled) {
-    transform: scale(0.92);
-  }
+  outline-offset: -2px;
 }
 
 /* ---- Backup: the explanation 15/20 `label2`, the two buttons plain, messages in their ink ---- */
@@ -616,109 +1147,18 @@
   color: var(--g-green-ink);
 }
 
-/* ---- About: the app as a row with two lines below its name (version, tagline), then "Neuerungen ›" and the link to
-   the project as rows (`about-card__link--button` stays a button, N4); the head's symbol and its spacing come inline:
-   capped to the symbol column, its tint set to none on the symbol itself ---- */
-:root[data-style='glas'] .settings-page .about-card > div:first-child {
-  min-height: 52px;
-  padding: 12px 16px 0;
-}
-
-:root[data-style='glas'] .settings-page .about-card > div:first-child > span:first-child {
-  --accent-soft: transparent;
-  --accent: var(--g-label-2);
-  max-width: 28px;
-  max-height: 28px;
-}
-
-:root[data-style='glas'] .settings-page .about-card > div:first-child > span:first-child > svg {
-  width: 22px;
-  height: 22px;
-}
-
-:root[data-style='glas'] .settings-page .about-card__title {
-  color: var(--g-label);
-  font: 600 17px / 22px var(--g-font);
-  letter-spacing: normal;
-}
-
-:root[data-style='glas'] .settings-page .about-card__sub {
-  padding: 0 16px 0 56px;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .about-card__sub:not(:has(+ .about-card__sub)) {
-  padding-bottom: 12px;
-}
-
-:root[data-style='glas'] .settings-page .about-card .about-card__link {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  min-height: 52px;
-  margin: 0;
-  padding: 0 16px;
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-  text-align: left;
-  text-decoration: none;
-}
-
-:root[data-style='glas'] .settings-page .about-card .about-card__link > svg:first-child {
-  flex: none;
-  width: 28px;
-  height: 22px;
-  color: var(--g-label-2);
-}
-
-/* the external link's mark at the row's end */
-:root[data-style='glas'] .settings-page .about-card .about-card__link > svg:last-child:not(:first-child) {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-left: auto;
-  color: var(--g-label-3);
-}
-
-/* "Neuerungen" opens a window: chevron */
-:root[data-style='glas'] .settings-page .about-card .about-card__link--button::after {
-  content: '';
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin: 0 4px 0 auto;
-  border-right: 2px solid var(--g-label-3);
-  border-bottom: 2px solid var(--g-label-3);
-  transform: rotate(-45deg);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .settings-page .about-card .about-card__link:hover {
-    background: var(--g-hover);
-    text-decoration: none;
-  }
-}
-
-:root[data-style='glas'] .settings-page .about-card .about-card__link:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-  border-radius: 0;
-}
-
-/* ---- The window "Entitäten bearbeiten" (S11): the rooms as grouped lists (summary row 52 with the number `label2`
+/* ---- Geräte (upstream's window "Entitäten bearbeiten", S11): the search, then the rooms as grouped lists (summary row 52 with the number `label2`
    and the chevron `label3`), the entities as rows 52 (symbol in a circle 32 `fill`, name 17/22, the id 13/18 `label2`),
    the buttons round 36 like the device window's (the favourite on in yellow's soft tone, the eye of a hidden entity
    inverted); renaming in a field ---- */
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-group {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-group {
   border: 0;
-  border-radius: 22px;
-  background: var(--g-group);
+  border-radius: 26px;
+  background: var(--g-card);
   box-shadow: none;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-group__summary {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-group__summary {
   gap: 8px;
   min-height: 52px;
   padding: 4px 16px;
@@ -727,58 +1167,58 @@
 }
 
 @media (hover: hover) {
-  :root[data-style='glas'] .modal-body .entities-modal-content .entity-group__summary:hover {
+  :root[data-style='glas'] .settings-page .entities-modal-content .entity-group__summary:hover {
     background: var(--g-hover);
   }
 }
 
 /* under a finger the row keeps its resting look after a tap (K108) */
 @media (hover: none) {
-  :root[data-style='glas'] .modal-body .entities-modal-content .entity-group__summary:hover {
+  :root[data-style='glas'] .settings-page .entities-modal-content .entity-group__summary:hover {
     background: transparent;
   }
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-group__summary:focus-visible {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-group__summary:focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: -2px;
-  border-radius: 22px;
+  border-radius: 26px;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-group__count {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-group__count {
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-group__chevron {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-group__chevron {
   width: 18px;
   height: 18px;
   color: var(--g-label-3);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-rows {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-rows {
   border-top: 0;
   background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 16px) 0.5px;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row {
   gap: 12px;
   min-height: 52px;
   padding: 4px 16px;
   border-bottom: 0;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row + .entity-row {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row + .entity-row {
   background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 60px 0 / calc(100% - 60px) 0.5px;
 }
 
 /* no tint, neither under the pointer nor after a tap (K108): the row is not a control, its buttons are */
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row:hover {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row:hover {
   background-color: transparent;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__icon {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__icon {
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -786,30 +1226,30 @@
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__icon svg {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__icon svg {
   width: 18px;
   height: 18px;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__info {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__info {
   gap: 0;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__name {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__name {
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__name--hidden {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__name--hidden {
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__id {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__id {
   color: var(--g-label-2);
   font: 400 13px / 18px var(--g-font);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-rename-input {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-rename-input {
   height: 36px;
   min-height: 36px;
   padding: 0 10px;
@@ -820,39 +1260,39 @@
   font: 400 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-rename-input:focus {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-rename-input:focus {
   box-shadow: inset 0 0 0 2px var(--g-focus);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__controls {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls {
   gap: 8px;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__controls > .icon-btn {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn {
   position: relative;
   border-radius: 50%;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__controls > :is(.icon-btn--ghost, .icon-btn--default) {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > :is(.icon-btn--ghost, .icon-btn--default) {
   background: var(--g-fill);
   color: var(--g-label);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__controls > .icon-btn::after {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn::after {
   content: '';
   position: absolute;
   inset: -4px;
   border-radius: 50%;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__controls > .icon-btn > svg {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn > svg {
   width: 17px;
   height: 17px;
 }
 
 @media (hover: hover) {
   :root[data-style='glas']
-    .modal-body
+    .settings-page
     .entities-modal-content
     .entity-row__controls
     > :is(.icon-btn--ghost, .icon-btn--default):hover:not(:disabled) {
@@ -863,12 +1303,12 @@
 
 /* the favourite: the star is the button before the eye; on = the accent variant */
 :root[data-style='glas']
-  .modal-body
+  .settings-page
   .entities-modal-content
   .entity-row__controls
   > .icon-btn--accent:not(:first-child):nth-last-child(2),
 :root[data-style='glas']
-  .modal-body
+  .settings-page
   .entities-modal-content
   .entity-row__controls
   > .icon-btn--accent:not(:first-child):nth-last-child(2):hover {
@@ -878,9 +1318,9 @@
 }
 
 /* the eye of a hidden entity (the last button; its name is struck through) */
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row:has(.entity-row__name--hidden) .entity-row__controls > .icon-btn:last-child,
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row:has(.entity-row__name--hidden) .entity-row__controls > .icon-btn:last-child,
 :root[data-style='glas']
-  .modal-body
+  .settings-page
   .entities-modal-content
   .entity-row:has(.entity-row__name--hidden)
   .entity-row__controls
@@ -889,54 +1329,73 @@
   color: var(--bg);
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__controls > .icon-btn:focus-visible {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn:focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 2px;
 }
 
-:root[data-style='glas'] .modal-body .entities-modal-content .entity-row__controls > .icon-btn:active:not(:disabled) {
+:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn:active:not(:disabled) {
   transform: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-style='glas'] .modal-body .entities-modal-content .entity-row__controls > .icon-btn:active:not(:disabled) {
+  :root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn:active:not(:disabled) {
     transform: scale(0.92);
   }
 }
 
+/* ---- Reduced motion, forced colours ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-set-dot[data-pulse]::after,
+  :root[data-style='glas'] .g-rooms__row[data-fresh] > .g-rooms__eye > svg {
+    animation: none;
+  }
+
+  /* numbers fade in instead of rolling; the name stays, its end puts the text back */
+  :root[data-style='glas'] .g-count__digit::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+  }
+
+  :root[data-style='glas'] .g-appicons__opt[aria-checked='true'] > .g-appicons__tile,
+  :root[data-style='glas'] .g-dots__dot:active {
+    scale: none;
+    translate: none;
+  }
+}
+
 @media (forced-colors: active) {
-  :root[data-style='glas']
-    .settings-page
-    .card
-    :is(.settings-card__row, .conn-card__row, .conn-card__actions, .room-row, .about-card__link)::before {
+  :root[data-style='glas'] .settings-page :is(.g-set-row, .card .settings-card__row)::before {
     forced-color-adjust: none;
     background: GrayText;
   }
 
-  :root[data-style='glas'] :is(.settings-page .card .room-row__controls, .modal-body .entity-row__controls) > .icon-btn {
-    border: 1px solid ButtonText;
-  }
-
-  /* the rows' capsules and the symbol swatches: their fill was their only edge */
-  :root[data-style='glas']
-    .settings-page
-    .card
-    :is(.conn-card__actions > .btn, .global-admin__actions > .btn, .backup-row > .btn, .icon-swatch) {
-    border: 1px solid ButtonText;
-  }
-
-  :root[data-style='glas'] .settings-page .card .icon-swatch--active {
+  :root[data-style='glas'] .g-set-split__list .g-set-row[aria-current='page'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
 
-  /* the rename field keeps an edge like the other fields (lists.css), its ring, which forced colours drop, as an
-     outline */
-  :root[data-style='glas'] .modal-body .entities-modal-content .entity-rename-input {
+  /* colours are the content here */
+  :root[data-style='glas'] :is(.g-mini, .g-dots__dot, .g-set-dot) {
+    forced-color-adjust: none;
+  }
+
+  :root[data-style='glas'] :is(.g-dots__dot, .g-appicons__opt[aria-checked='true'], .g-modes__opt[aria-checked='true'])[aria-checked='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  /* fills that were a control's only edge */
+  :root[data-style='glas'] :is(.g-rooms__eye, .g-set-search__field, .settings-page .entity-row__controls > .icon-btn),
+  :root[data-style='glas'] .settings-page .card :is(.global-admin__actions > .btn, .backup-row > .btn) {
+    border: 1px solid ButtonText;
+  }
+
+  :root[data-style='glas'] .settings-page .entities-modal-content .entity-rename-input {
     border: 1px solid CanvasText;
   }
 
-  :root[data-style='glas'] .modal-body .entities-modal-content .entity-rename-input:focus {
+  :root[data-style='glas'] .settings-page .entities-modal-content .entity-rename-input:focus {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }

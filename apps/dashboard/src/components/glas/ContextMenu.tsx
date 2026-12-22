@@ -204,7 +204,6 @@ function Menu({ target, closing, onGone }: MenuProps) {
   const favorites = useSettingsStore(useShallow((s) => s.customization.favorites));
   const hiddenEntities = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
   const hiddenRooms = useSettingsStore(useShallow((s) => s.customization.hiddenRooms));
-  const editingEnabled = useSettingsStore((s) => s.customization.editingEnabled);
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
   const managed = useIsManaged();
   const isAdmin = useCanEdit();
@@ -229,7 +228,7 @@ function Menu({ target, closing, onGone }: MenuProps) {
 
   const id = target.entityId;
   const room = rooms.find((r) => r.entityIds.includes(id) && !hiddenRooms.includes(r.id)) ?? null;
-  const rights = contextRights({ managed, isAdmin, editingEnabled });
+  const rights = contextRights({ managed, isAdmin, editingEnabled: true }); // the web has no such switch any more, the iOS app still does
   const actions = entity
     ? contextActions({
         entityId: id,

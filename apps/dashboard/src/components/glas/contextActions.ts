@@ -79,7 +79,7 @@ export interface ContextRightsInput {
   /** An admin has activated the global management. */
   managed: boolean;
   isAdmin: boolean;
-  /** The user's own "editing enabled" switch (settings). */
+  /** The former switch "Bearbeiten" of the settings: always on in the web since 2026-12-22, the iOS app still reads it. */
   editingEnabled: boolean;
 }
 
