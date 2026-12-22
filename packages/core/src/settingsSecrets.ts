@@ -24,6 +24,20 @@ export function originOf(input: string | null | undefined): string | null {
   }
 }
 
+/**
+ * [fork] The address other clients (the iOS app's assistant page) reach this HAPulse server at: the page's own origin,
+ * but never a loopback one (a dev server on the admin's computer) and nothing but http(s).
+ */
+export function ownHapulseAddress(origin: string | null | undefined): string | null {
+  const raw = (origin ?? '').trim();
+  if (!/^https?:\/\//i.test(raw)) return null;
+  const o = originOf(raw);
+  if (!o) return null;
+  const host = new URL(o).hostname;
+  if (host === 'localhost' || host.endsWith('.localhost') || /^127\./.test(host) || host === '[::1]') return null;
+  return o;
+}
+
 /** The address without a `token` query parameter, plus that token (if any). Keeps everything else as typed. */
 export function splitUrlToken(input: string): { url: string; token: string | null } {
   const m = /[?&]token=([^&#]*)/.exec(input);

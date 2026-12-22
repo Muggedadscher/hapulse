@@ -108,6 +108,7 @@ describe('scope table', () => {
       'hintsSectionMigrated', 'tallSections', // Etappe 4: home hints placed once; Glas L sizes (E6) for everybody
       'roomTemperatureSource', // the room's temperature source, chosen by the admin for everybody
       'doorbells', // the doorbells, set up by the admin for everybody
+      'hapulseUrl', // this server's address for the iOS app, noted by an admin's browser
     ];
     const all = [...KNOWN_GLOBAL, ...scope.USER_CUSTOMIZATION_KEYS, ...scope.SECRET_CUSTOMIZATION_KEYS].sort();
     expect(Object.keys(INITIAL.customization).sort()).toEqual(all);
@@ -278,6 +279,60 @@ describe('managed, admin', () => {
     const d = ha.system.get(G.GLOBAL_KEY) as import('../src/stores/settingsScope').GlobalSettingsDoc;
     expect(d.secrets?.scryptedToken).toBe('ROTATED');
     expect(JSON.stringify(d.settings)).not.toContain('x.y');
+  });
+
+  it("notes this server's address once for the iOS app; a set one, a loopback page and non-admins leave it", async () => {
+    const at = (origin: string) => vi.stubGlobal('location', { ...globalThis.location, origin });
+    try {
+      // an admin on the real address: written once, applied locally, rev + 1
+      at('https://hapulse.example');
+      ha = fakeHA(true);
+      ha.system.set(G.GLOBAL_KEY, doc());
+      await startAs(ADMIN);
+      let d = ha.system.get(G.GLOBAL_KEY) as import('../src/stores/settingsScope').GlobalSettingsDoc;
+      expect(d.settings.customization.hapulseUrl).toBe('https://hapulse.example');
+      expect(d.rev).toBe(2);
+      expect(useSettingsStore.getState().customization.hapulseUrl).toBe('https://hapulse.example');
+      // the next start (another address) writes nothing
+      stopHASettingsSync();
+      G.stopGlobalSettings();
+      at('http://192.168.10.5:8080');
+      await startAs(ADMIN);
+      d = ha.system.get(G.GLOBAL_KEY) as import('../src/stores/settingsScope').GlobalSettingsDoc;
+      expect(d.rev).toBe(2);
+      expect(d.settings.customization.hapulseUrl).toBe('https://hapulse.example');
+      expect(ha.systemWrites).toHaveLength(1);
+
+      // a dev server on the admin's computer writes nothing
+      stopHASettingsSync();
+      G.stopGlobalSettings();
+      at('http://localhost:5173');
+      ha = fakeHA(true);
+      ha.system.set(G.GLOBAL_KEY, doc());
+      await startAs(ADMIN);
+      expect(ha.systemWrites).toHaveLength(0);
+
+      // a non-admin never writes
+      stopHASettingsSync();
+      G.stopGlobalSettings();
+      at('https://hapulse.example');
+      ha = fakeHA(false);
+      ha.system.set(G.GLOBAL_KEY, doc());
+      await startAs(USER);
+      expect(ha.systemWrites).toHaveLength(0);
+      expect(useSettingsStore.getState().customization.hapulseUrl).toBe('');
+
+      // activation notes it right away
+      stopHASettingsSync();
+      G.stopGlobalSettings();
+      ha = fakeHA(true);
+      await startAs(ADMIN);
+      expect(await G.activateGlobalSettings({ shareSecrets: false })).toBe('activated');
+      d = ha.system.get(G.GLOBAL_KEY) as import('../src/stores/settingsScope').GlobalSettingsDoc;
+      expect(d.settings.customization.hapulseUrl).toBe('https://hapulse.example');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('with sharing off an admin keeps the own device token', async () => {
