@@ -1606,6 +1606,207 @@ describe('iOS export', () => {
     writeText(join(FIX, 'energyPage.json'), `{"cases": [\n${cases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"demo": ${JSON.stringify(demo)}}\n`);
   });
 
+  it('golden: pool', async () => {
+    // the pool page: core's rules, and the cards themselves rendered over random homes. The steppers are caught as they
+    // are drawn and pressed, so what each button writes is what the web writes.
+    const de = JSON.parse(readFileSync(join(CORE, 'locales/de.json'), 'utf8')) as Record<string, string>;
+    const before = process.env.TZ;
+    const zones = ['Europe/Berlin', 'America/New_York', 'UTC', 'America/Santiago'];
+    let seed = 97;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    type Call = { domain: string; service: string; data?: unknown; target?: unknown };
+    type Stepper = { label: string; value: string; stepText: string; canDown: boolean; canUp: boolean; onDown: () => void; onUp: () => void };
+    let calls: Call[] = [];
+    let steppers: Stepper[] = [];
+    let map: Record<string, unknown> = {};
+    let failing: string | null = null;
+    vi.doMock('../../../dashboard/src/ha/service', () => ({
+      callService: async (domain: string, service: string, data?: unknown, target?: unknown) => {
+        calls.push({ domain, service, ...(data ? { data } : {}), ...(target ? { target } : {}) });
+        if (failing === `${domain}.${service}`) throw new Error('refused');
+      },
+    }));
+    vi.doMock('../../../dashboard/src/ha/hooks', () => ({ useEntity: (id: string) => map[id] }));
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => (key: string, vars?: Record<string, string | number>) => core.translate(de, de, 'de', key, vars),
+      useLocale: () => 'de',
+    }));
+    vi.doMock('../../../dashboard/src/components/pool/PoolStepper', () => ({ PoolStepper: (p: Stepper) => { steppers.push(p); return null; } }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const plan = await import('../../../dashboard/src/components/pool/poolPlan');
+    const format = await import('../../../dashboard/src/components/pool/poolFormat');
+    const { formatCountdown } = await import('../../../dashboard/src/components/pool/usePoolTimer');
+    const { POOL_ENTITIES: P, poolModeTone } = await import('../../../dashboard/src/components/pool/poolConfig');
+    const { poolDayLength, poolTimesChanged } = await import('../../../dashboard/src/components/pool/PoolTimesPage');
+    const service = await import('../../../dashboard/src/ha/pool');
+    const cards = {
+      hero: (await import('../../../dashboard/src/components/pool/PumpHeroCard')).PumpHeroCard,
+      target: (await import('../../../dashboard/src/components/pool/PoolTargetCard')).PoolTargetCard,
+      battery: (await import('../../../dashboard/src/components/pool/PoolBatteryCard')).PoolBatteryCard,
+      schedule: (await import('../../../dashboard/src/components/pool/ScheduleCard')).ScheduleCard,
+      manual: (await import('../../../dashboard/src/components/pool/ManualTimerCard')).ManualTimerCard,
+    };
+    const plain = (x: string) => x.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    const all = (html: string, tag: string, cls: string) =>
+      [...html.matchAll(new RegExp(`<${tag} class="${cls}(?: [^"]*)?"[^>]*>(.*?)</${tag}>`, 'g'))].map((m) => plain(m[1]!));
+    const one = (html: string, tag: string, cls: string) => all(html, tag, cls)[0] ?? null;
+
+    // the homes
+    const homes: unknown[] = [];
+    for (let k = 0; k < 160; k++) {
+      process.env.TZ = pick(zones);
+      const now = Date.parse(FIXED_NOW) + r(96) * 900_000 + r(900) * 1000;
+      vi.setSystemTime(now);
+      const at = (min: number) => new Date(now + min * 60_000).toISOString();
+      map = {};
+      const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) => {
+        map[entity_id] = { entity_id, state, attributes, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'x', parent_id: null, user_id: null } };
+      };
+      const range = (min: number, max: number, step: number) => (r(4) ? { min, max, step } : {});
+      ent(P.pump, pick(['on', 'on', 'off', 'unavailable', 'unknown']));
+      ent(P.mode, pick(['Automatik', 'Automatik', 'Manuell', 'Ausgeschalten', 'unavailable']),
+        r(8) ? { options: ['Ausgeschalten', 'Automatik', 'Manuell'] } : pick([{}, { options: ['Aus', 'Auto', 'Hand', 'Pause'] }]));
+      ent(P.reason, pick(['Keiner', 'Akku voll', 'Sonne', 'Tagesziel', 'Zeitplan', 'Mindestlaufzeit', 'Frost', 'unknown']));
+      ent(P.dailyTarget, pick(['8.0', '0.0', '12.0', '5.5', '0.5', '8.2', '11.9', 'unavailable']), range(0, 12, 0.5));
+      if (r(8)) ent(P.runtimeToday, pick(['5.47', '0.0', '8.0', '7.99', '12.3', '3', 'unavailable', 'unknown']));
+      if (r(8)) ent(P.finishBy, pick(['20:00:00', '10:00:00', '23:00:00', '09:00:00', '20:15:00', '23:45:00', '22:40:00', 'unknown']));
+      if (r(8)) ent(P.mustRunFrom, pick([at(90), at(-30), at(600), at(1), 'unknown', 'unavailable']));
+      ent(P.batterySoc, pick(['92', '100', '7.6', '0', 'unavailable']));
+      if (r(4)) ent(P.batteryChargeLimit, pick(['98', '100', '85', '80', 'unavailable']));
+      ent(P.surplusOn, pick(['90.0', '100.0', '50.0', '85.0', '97', 'unknown']), range(50, 100, 5));
+      ent(P.surplusOff, pick(['80.0', '85.0', '45.0', '30.0', '95.0', '78']), range(30, 95, 5));
+      if (r(8)) ent(P.surplusActive, pick(['on', 'off', 'unavailable']));
+      if (r(3)) ent(P.zeroFeedIn, pick(['on', 'off', 'unknown']));
+      if (r(8)) ent(P.solarPower, pick(['403', '1234.5', '0', 'unavailable']));
+      if (r(8)) ent(P.solarThreshold, pick(['400.0', '0.0', '800.0', '790', '20', 'unknown']), r(4) ? { min: 0, max: 800, step: 50, unit_of_measurement: 'W' } : {});
+      const timer = pick(['idle', 'active', 'active', 'paused', 'unavailable']);
+      ent(P.manualTimer, timer, { duration: pick(['2:00:00', '0:30:00', '24:00:00', '0:05:00', 'x']), ...(timer === 'active' ? { finishes_at: at(pick([0.5, 12.3, 61, 300, 1439, 1500, 3000, -3])) } : {}),
+        remaining: pick(['1:12:05', '0:00:30', '2:00:00']) });
+      if (r(8)) ent(P.siriDuration, pick(['30.0', '5.0', '1440.0', 'unknown', '32.4']));
+      const slots = pick([
+        { timeslots: ['00:00 - 12:00', '12:00 - 14:00', '14:00 - 00:00'], actions: ['off', 'on', 'off'] },
+        { timeslots: ['00:00:00 - 06:15:00', '06:15:00 - 08:00:00', '08:00:00 - 22:00:00', '22:00:00 - 00:00:00'], actions: ['off', 'on', 'off', 'on'] },
+        { timeslots: ['00:00 - 00:00'], actions: ['off'] }, { timeslots: ['00:00 - 00:00'], actions: ['on'] }, {},
+      ]) as { timeslots?: string[]; actions?: string[] };
+      ent(P.scheduleSwitch, pick(['on', 'on', 'off', 'unavailable']), {
+        ...(slots.timeslots ? { timeslots: slots.timeslots, actions: slots.actions!.map((a) => ({ service: `input_boolean.turn_${a}` })) } : {}),
+        ...(r(4) ? { next_trigger: at(pick([20, 200, 900])), ...(r(4) ? { next_slot: r(4) } : {}) } : {}), weekdays: pick([['daily'], ['workday'], ['sat', 'mon'], ['weekend', 'wed'], []]) });
+      const html: Record<string, string> = {};
+      const steps: Record<string, unknown[]> = {};
+      for (const [name, card] of Object.entries(cards)) {
+        steppers = [];
+        html[name] = renderToStaticMarkup(createElement(card as never));
+        const press = (f: () => void) => { calls = []; f(); return calls[0] ?? null; };
+        steps[name] = steppers.map((s) => ({ label: s.label, value: s.value, step: s.stepText, down: s.canDown ? press(s.onDown) : null, up: s.canUp ? press(s.onUp) : null }));
+      }
+      const perDay = /<span class="pool-schedule__perday">(.*?)<\/span>/.exec(html.schedule!)?.[1] ?? null;
+      homes.push({
+        tz: process.env.TZ, now, entities: Object.values(map),
+        hero: { status: one(html.hero!, 'span', 'pool-hero__status'), reason: one(html.hero!, 'span', 'pool-hero__reason') },
+        target: { chip: one(html.target!, 'span', 'pool-chip'), line: one(html.target!, 'span', 'pool-split__line'), hint: one(html.target!, 'p', 'pool-hint'), steps: steps.target },
+        battery: { chip: one(html.battery!, 'span', 'pool-chip'), now: one(html.battery!, 'span', 'pool-row__desc'), hints: all(html.battery!, 'p', 'pool-hint'), steps: steps.battery },
+        schedule: { next: one(html.schedule!, 'strong', 'data-font'), action: one(html.schedule!, 'span', 'pool-schedule__next-action'),
+          days: [...html.schedule!.matchAll(/class="pool-weekchip( pool-weekchip--active)?"/g)].map((m) => m[1] !== undefined),
+          windows: all(html.schedule!, 'span', 'pool-window-chip'), perDay },
+        manual: { until: one(html.manual!, 'p', 'pool-manual__until'), ring: /class="pool-gauge__primary"[^>]*><span class="data-font">([^<]*)</.exec(html.manual!)?.[1] ?? null,
+          unit: one(html.manual!, 'span', 'pool-gauge__secondary'), stop: /pool-manual__action"( disabled="")?/.exec(html.manual!)?.[1] === undefined },
+      });
+    }
+
+    // the modes' words
+    const tones = ['Ausgeschalten', 'Automatik', 'Manuell', 'Aus', 'Pause', 'Haus', 'off', 'OFF ', 'av', 'Avancerat', 'Hand', 'auto-off', 'Apagado', 'Arrêté', 'arret',
+      'Spento', 'Desligado', 'Éaus', 'aus_1', 'aus-1', 'Eco', '', 'Turn off now', 'avé'].map((o) => ({ option: o, tone: poolModeTone(o) }));
+
+    // lengths and seconds
+    const minutes = [5, 30, 45, 59, 60, 65, 90, 120, 125, 360, 725, 1435, 1440];
+    const durations = minutes.flatMap((m) => ['de', 'en', 'fr'].map((locale) => ({ m, locale, short: core.formatManualDuration(m, locale) })));
+    const seconds = [0, 1, 59, 60, 61, 599, 3599, 3600, 3661, 35_999, 36_000, 86_399, 86_400].map((s) => ({ s, ring: format.formatRingCountdown(s), clock: formatCountdown(s) }));
+    const clamps = [-5, 0, 4.4, 5, 32.4, 32.5, 1440, 1440.4, 2000].map((v) => ({ v, out: core.clampManualMinutes(v) }));
+    const lengths = [[], [['08:00', '09:30'], ['12:00', '12:45']], [['12:00', '14:00']], [['00:00', '24:00']], [['23:55', '24:00']]].flatMap((p) => ['de', 'en'].map((locale) => {
+      const periods = p.map(([from, to]) => ({ from: from!, to: to! }));
+      return { periods, locale, text: poolDayLength(periods, locale) };
+    }));
+
+    // the end of a run around midnight and the clock changes; the days of the chart
+    const instants = ['2026-03-28T22:30:00Z', '2026-03-29T00:30:00Z', '2026-03-29T12:00:00Z', '2026-10-24T21:30:00Z', '2026-10-25T00:30:00Z', '2026-10-25T23:30:00Z',
+      '2026-03-08T06:30:00Z', '2026-11-01T05:30:00Z', '2026-09-06T03:30:00Z', '2026-09-06T04:30:00Z', '2026-04-05T03:30:00Z', '2026-06-15T09:41:00Z', '2026-12-31T23:30:00Z'];
+    const until: unknown[] = [], days: unknown[] = [];
+    for (const tz of zones) {
+      process.env.TZ = tz;
+      for (const i of instants) {
+        const now = Date.parse(i);
+        for (const h of [0.1, 6, 23.5, 24, 25, 40, 72]) {
+          const end = now + h * 3_600_000;
+          until.push({ tz, now, end, ...format.formatUntil(new Date(end), new Date(now), 'de') });
+        }
+        // where today has no 00:00 (Santiago, 6 September) the web lets the days before begin at 01:00 too; the app does not
+        if (tz === 'America/Santiago' && i === '2026-09-06T04:30:00Z') continue;
+        const starts = core.poolDayStarts(now, 14);
+        const points = [...Array(40)].map(() => ({ t: starts[0]! - 7_200_000 + r(Math.max(1, Math.round((now - starts[0]!) / 1000))) * 1000, v: r(120) / 10 }));
+        // on the borders themselves
+        points.push({ t: starts[5]!, v: 13 }, { t: starts[6]! - 1, v: 14 });
+        if (r(2)) points.splice(0, points.length, ...points.filter((p) => p.t >= starts[4]!));
+        days.push({ tz, now, starts, points, bars: core.dailyRuntimeBars(points, starts) });
+      }
+    }
+
+    // schedules as they may be stored, what is saved, and when ✓ has something to save
+    const time = () => core.minutesToHHMM(r(288) * 5);
+    const schedules: unknown[] = [];
+    for (let k = 0; k < 150; k++) {
+      const n = r(6);
+      const attributes: Record<string, unknown> = {
+        ...(r(12) ? { timeslots: [...Array(n)].map(() => pick([`${time()} - ${time()}`, `${time()}:00 - ${time()}:00`, `${time()}-${time()}`, '9:00 - 10:30', 'sunrise+00:30 - 12:00', '24:00 - 25:00', 7, `${time()} - 00:00`])) } : {}),
+        ...(r(12) ? { actions: [...Array(Math.max(0, n - (r(8) ? 0 : 1)))].map(() => pick([{ service: 'input_boolean.turn_on' }, { service: 'input_boolean.turn_on' }, { service: 'input_boolean.turn_off' }, { service: 'turn_on' }, { service: 'x.return_on' }, {}, null])) } : {}),
+        ...(r(12) ? { weekdays: pick([['daily'], ['workday'], ['weekend'], ['mon', 'Wed', 'sun'], ['weekend', 'fri'], [], ['holiday'], 'daily', [1, 'tue']]) } : {}),
+        ...(r(3) ? { repeat_type: pick(['repeat', 'single', 'pause', 'x']) } : {}),
+      };
+      const model = core.parseScheduleAttributes(attributes);
+      const periods = core.poolWindowsToPeriods(model.windows);
+      let edited = [...periods];
+      if (r(2)) edited = core.addPeriod(edited, { max: core.POOL_MAX_PERIODS, first: core.POOL_FIRST_PERIOD }) ?? edited;
+      if (r(3) === 0) edited = edited.slice(1);
+      if (r(3) === 0 && edited[0]) {
+        // cut in two that touch: saved as one
+        const [from, to] = [core.periodMinutes(edited[0].from), core.periodMinutes(edited[0].to)];
+        const cut = core.periodTimeOf(Math.round((from + to) / 10) * 5);
+        if (to - from >= 20) edited = [{ from: edited[0].from, to: cut }, { from: cut, to: edited[0].to }, ...edited.slice(1)];
+      }
+      const chosen = r(3) ? model.weekdays : core.POOL_WEEKDAYS.filter(() => r(2));
+      calls = [];
+      await service.savePoolSchedule(P.scheduleSwitch, P.scheduleBoolean, { weekdays: [...chosen], windows: core.poolPeriodsToWindows(edited), repeatType: model.repeatType });
+      schedules.push({ attributes, days: model.weekdays, periods, repeats: model.repeatType, minutes: core.scheduleOnMinutes(model.windows), edited, chosen, changed: poolTimesChanged(model, chosen, edited), call: calls[0] });
+    }
+
+    // the order of a manual start, and where it stops
+    const manual: unknown[] = [];
+    for (const already of [false, true]) {
+      for (const fail of [null, 'input_number.set_value', 'input_select.select_option', 'script.turn_on']) {
+        calls = [];
+        failing = fail;
+        const ok = await service.startManualRun(P.manualDuration, P.mode, 'Manuell', already, P.manualRestartScript, 45).then(() => true, () => false);
+        manual.push({ already, fail, ok, calls });
+      }
+    }
+    failing = null;
+    const finish = [...Array(100)].map(() => r(1440)).concat([600, 1380, 570, 1410]).map((m) => ({
+      m, state: plan.clockState(m), earlier: plan.shiftFinishBy(m, -30), later: plan.shiftFinishBy(m, 30) }));
+
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+    vi.setSystemTime(new Date(FIXED_NOW));
+    for (const m of ['ha/service', 'ha/hooks', 'i18n/useT', 'components/pool/PoolStepper']) vi.doUnmock(`../../../dashboard/src/${m}`);
+    vi.resetModules();
+    const parts = { homes, tones, durations, seconds, clamps, lengths, until, days, schedules, manual, finish, ids: P };
+    writeText(join(FIX, 'pool.json'), `{${Object.entries(parts).map(([k, v]) =>
+      `"${k}": ${Array.isArray(v) ? `[\n${v.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n]` : JSON.stringify(sortKeys(v))}`).join(',\n')}}\n`);
+  });
+
   it('golden: doorbell', () => {
     // core doorbell.ts over random homes: which entity is a doorbell, its quick replies and camera; rings live and
     // from the history; missed rings; the lock's service
