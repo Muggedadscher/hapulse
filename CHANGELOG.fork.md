@@ -6,6 +6,31 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F94 — 2026-12-22
+
+**Klingel: Ton an einer Stelle** · _Doorbell: sound in one place_
+
+### Neu / Added
+
+- Admins stellen unter Einstellungen → Klingel ein, wo es klingelt: den Gong der Klingel (Reolink Chime) an oder aus, seine Lautstärke und „Anhören“, den Gong auf Wand-Displays mit Lautstärke und den Gong auf Handys und Computern  
+  _Under Settings → Doorbell admins set where it rings: the doorbell’s own chime (Reolink Chime) on or off, its volume and “Play”, the chime on wall displays with a volume, and the chime on phones and computers_
+
+### Geändert / Changed
+
+- Das Klingelfenster erscheint auf jedem Gerät, auf dem HAPulse offen ist; „Bei Klingeln anzeigen“ am Gerät entfällt, nur „Wand-Display“ bleibt  
+  _The doorbell window appears on every device with HAPulse open; “Show when someone rings” per device is gone, only “Wall display” stays_
+
+## F93 — 2026-12-22
+
+**Assistent: Freigabe nach Serverfehler** · _Assistant: approval after a server error_
+
+### Behoben / Fixed
+
+- Nach einem Serverfehler beim Freigeben fragt der Chat erst beim Assistenten nach, wie die Änderung ausgegangen ist, statt „Freigeben“ wieder anzubieten  
+  _After a server error while approving, the chat first asks the assistant how the change ended instead of offering “Approve” again_
+- Eine ausgeführte Änderung gilt nicht mehr als fehlgeschlagen, wenn danach nur das Protokoll nicht geschrieben werden kann  
+  _A change that ran no longer counts as failed when only its log entry cannot be written afterwards_
+
 ## F92 — 2026-12-21
 
 **Energiewerte immer in kWh** · _Energy values always in kWh_
