@@ -42,6 +42,8 @@ export interface DoorController {
   uptime?: string | undefined;
   ip?: string | undefined;
   restart?: string | undefined;
+  /** The device's firmware version as Home Assistant reports it, or undefined. */
+  firmware?: string | undefined;
 }
 
 const ROLE_DOMAIN: Record<DoorEntityRole, string> = {
@@ -98,6 +100,7 @@ export function findDoorControllers(registries: Registries | null): DoorControll
       uptime: role('uptime'),
       ip: role('ip'),
       restart: role('restart'),
+      firmware: dev?.sw_version?.trim() || undefined,
     });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));

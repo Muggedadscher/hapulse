@@ -23,9 +23,14 @@
 
 /* ---- head: picture, state, "Öffnen" ---- */
 .door-head__picture {
-  margin-bottom: 16px;
+  /* the picture fills the card's top edge to edge (draft 2) */
+  margin: -16px -16px 0;
   overflow: hidden;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.door-head__picture .doorbell-live__stage {
+  border-radius: 0;
 }
 
 .door-head__picture .doorbell-live__stage {
@@ -87,7 +92,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--accent);
+  color: var(--text-dim);
   font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
@@ -135,7 +140,6 @@
 }
 
 .door-row--danger {
-  justify-content: center;
   color: var(--danger);
 }
 
@@ -154,10 +158,6 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
-}
-
-.door-row--danger .door-row__text {
-  flex: 0 1 auto;
 }
 
 .door-row__label {

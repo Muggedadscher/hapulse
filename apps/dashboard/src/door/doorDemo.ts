@@ -37,7 +37,7 @@ function reg(entity_id: string, original_name: string | null, entity_category: E
 export function withDoorDemoRegistries(base: Registries): Registries {
   return {
     ...base,
-    devices: [...base.devices, { id: DEVICE, area_id: null, name: 'Garden Gate', manufacturer: 'Espressif', model: 'esp32-s3' }],
+    devices: [...base.devices, { id: DEVICE, area_id: null, name: 'Garden Gate', manufacturer: 'Espressif', model: 'esp32-s3', sw_version: '2026.12.1 (Dec 19 2026, 21:04:10)' }],
     entities: [
       ...base.entities,
       reg(E.lock, null),

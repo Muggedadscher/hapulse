@@ -3,8 +3,18 @@
 
 :root[data-style='glas'] .door-section__title {
   color: var(--g-label);
-  font-size: 20px;
-  letter-spacing: -0.01em;
+  font-size: 17px;
+}
+/* "Details ›": grey on the phone, the accent from the iPad on (draft 2) */
+:root[data-style='glas'] .door-section__more {
+  color: var(--g-label-2);
+  font-size: 15px;
+  font-weight: 400;
+}
+@media (min-width: 900px) {
+  :root[data-style='glas'] .door-section__more {
+    color: var(--accent);
+  }
 }
 :root[data-style='glas'] .door-section__icon,
 :root[data-style='glas'] .door-row__icon,
@@ -37,9 +47,6 @@
 :root[data-style='glas'] .door-act__ic--warn {
   background: var(--g-warn-soft);
   color: var(--g-warn-ink);
-}
-:root[data-style='glas'] .door-head__picture {
-  border-radius: 18px;
 }
 
 @media (hover: hover) {

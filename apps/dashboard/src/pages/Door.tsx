@@ -10,7 +10,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import {
-  BellRing, Check, ChevronRight, Cpu, DoorClosed, Fingerprint, History, LockOpen, Moon, Music, RotateCcw, Sun, SunDim,
+  BellRing, Check, ChevronRight, Cpu, DoorClosed, Fingerprint, History, Lock, LockOpen, Moon, Music, Package, RotateCcw,
+  Sun, SunDim,
 } from 'lucide-react';
 import { doorBuzzLeft, doorLastOpened, doorLockout, doorLockState, doorRights } from '@hapulse/core';
 import type { DoorActivityFilter, DoorController } from '@hapulse/core';
@@ -183,7 +184,12 @@ function DoorHead({ c, stem, cameraId }: { c: DoorController; stem: string | nul
           <DoorbellLive client={cfg.client} cameraId={cameraId} name={c.name} autoLive={wall} />
         </div>
       )}
-      <TafelHead icon={<DoorClosed size={28} strokeWidth={1.75} />} tone={tone} kicker={kicker} title={title} />
+      <TafelHead
+        icon={state === 'buzzing' ? <LockOpen size={28} strokeWidth={1.75} /> : <Lock size={28} strokeWidth={1.75} />}
+        tone={tone}
+        kicker={kicker}
+        title={title}
+      />
       {c.lockout && <TafelGrid items={[fingerCell]} kind="text" max={2} />}
       <div className="door-head__actions">
         <button
@@ -281,11 +287,12 @@ function DoorLightCard({ c }: { c: DoorController }) {
   };
   const pct = ((v - min) / (max - min)) * 100;
   const label = t('door.lightDark');
+  const valueText = `${Math.round(v)} %`;
   return (
     <section className="door-section" data-door-section="light">
       <SectionTitle icon={<Sun {...ICON} />} title={t('door.light')} />
       <Card className="door-card">
-        <Row icon={<Moon {...ICON} />} label={label} value={`${Math.round(v)} %`} />
+        <Row icon={<Moon {...ICON} />} label={label} value={valueText} />
         <div className="door-light">
           <SunDim className="door-light__icon" size={18} strokeWidth={1.75} aria-hidden="true" />
           <input
@@ -317,29 +324,19 @@ function DoorLightCard({ c }: { c: DoorController }) {
 // Admins: bell sound and technology
 // ---------------------------------------------------------------------------
 
-function formatUptime(seconds: number, locale: string): string {
-  const days = Math.floor(seconds / 86_400);
-  const hours = Math.floor((seconds % 86_400) / 3600);
-  const nf = (n: number, unit: 'day' | 'hour') => new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(n);
-  return days > 0 ? `${nf(days, 'day')}, ${nf(hours, 'hour')}` : nf(hours, 'hour');
-}
-
 function DoorAdmin({ c, stem }: { c: DoorController; stem: string | null }) {
   const t = useT();
-  const locale = useLocale();
   const navigate = useNavigate();
-  const { lock, lockout, fingers, uptime, ip, logAutomation } = useEntityStore(useShallow((s) => ({
+  const { lock, lockout, logAutomation } = useEntityStore(useShallow((s) => ({
     lock: s.entities[c.lock],
     lockout: c.lockout ? s.entities[c.lockout] : undefined,
-    fingers: c.fingerCount ? s.entities[c.fingerCount] : undefined,
-    uptime: c.uptime ? s.entities[c.uptime] : undefined,
-    ip: c.ip ? s.entities[c.ip] : undefined,
     logAutomation: stem ? findDoorLogAutomation(s.entities, stem) : undefined,
   })));
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [setup, setSetup] = useState<'idle' | 'busy' | 'done' | DoorLogSetupProblem>('idle');
   const online = !!lock && lock.state !== 'unavailable';
-  const up = uptime ? Number(uptime.state) : NaN;
+  // ESPHome reports "2026.12.1" or "2026.12.1 (build time)"; the page shows the version only
+  const firmware = c.firmware?.split(/\s+/)[0];
 
   const runSetup = async () => {
     if (!stem) return;
@@ -366,18 +363,11 @@ function DoorAdmin({ c, stem }: { c: DoorController; stem: string | null }) {
       <section className="door-section" data-door-section="tech">
         <SectionTitle icon={<Cpu {...ICON} />} title={t('door.tech')} />
         <Card className="door-card">
-          <Row
-            icon={<Cpu {...ICON} />}
-            label={t('door.tech.controller')}
-            value={online ? (ip?.state && ip.state !== 'unknown' ? ip.state : t('door.tech.connected')) : t('door.state.offline')}
-          />
+          <Row icon={<Cpu {...ICON} />} label={t('door.tech.controller')} value={online ? t('door.tech.connected') : t('door.state.offline')} />
           {c.lockout && (
             <Row icon={<Fingerprint {...ICON} />} label={t('door.tech.sensor')} value={lockout?.state === 'on' ? t('door.locked') : t('door.ready')} />
           )}
-          {fingers && Number.isFinite(Number(fingers.state)) && (
-            <Row icon={<Fingerprint {...ICON} />} label={t('door.tech.fingers')} value={new Intl.NumberFormat(locale).format(Number(fingers.state))} />
-          )}
-          {Number.isFinite(up) && <Row icon={<History {...ICON} />} label={t('door.tech.uptime')} value={formatUptime(up, locale)} />}
+          {firmware && <Row icon={<Package {...ICON} />} label={t('door.tech.firmware')} value={`ESPHome ${firmware}`} />}
           {stem && (
             <Row
               icon={<History {...ICON} />}
