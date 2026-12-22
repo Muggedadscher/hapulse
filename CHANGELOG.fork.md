@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F97 — 2026-12-22
+
+**Klingeln in der Kamera-Zeitleiste** · _Doorbell presses on the camera timeline_
+
+### Neu / Added
+
+- Jedes Klingeln ist in Sentinel ein eigenes Ereignis „Klingel“ mit Glocke und Bild. Es steht in der Zeitleiste und in der Ereignisliste der Klingelkamera ganz vorn und hat einen eigenen Filter. Die Wiedergabe beginnt 10 Sekunden vor dem Klingeln  
+  _Every doorbell press is its own Sentinel event "Doorbell" with a bell and a picture. It sits first on the doorbell camera's timeline and in its event list and has its own filter. Playback starts 10 seconds before the press_
+
 ## F96 — 2026-12-22
 
 **Klingel auf Lautsprechern** · _Doorbell on speakers_
