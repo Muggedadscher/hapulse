@@ -719,6 +719,7 @@
   "glas.notifications.none": "Inget nytt",
   "glas.notifications.unread.one": "{count} oläst",
   "glas.notifications.unread.other": "{count} olästa",
+  "glas.nvr.activeOf": "{active} av {total} aktiva",
   "glas.nvr.eventsToday.one": "{count} händelse idag",
   "glas.nvr.eventsToday.other": "{count} händelser idag",
   "glas.nvr.menu.rooms": "Rum",

@@ -58,7 +58,13 @@ public final class SentinelOverviewStore {
             let status = (error as? SentinelHTTPError)?.status ?? 0
             errorStatus = status
             // old cameras must not pose as current once the access is gone
-            if stats == nil || status == 401 || status == 403 { phase = .failed }
+            if stats == nil || status == 401 || status == 403 {
+                phase = .failed
+                cameras = []
+                recent = []
+                stats = nil
+                histogram = []
+            }
         }
     }
 
@@ -118,6 +124,17 @@ public struct SentinelTafel: Equatable, Sendable {
     }
 }
 
+/// What is wrong with the cameras, as the cards on the overview and the security page say it (web `NvrHomeCard`): the
+/// cameras without a picture, then the recordings that hang; empty = nothing.
+public enum SentinelProblems {
+    public static func parts(_ cameras: [SentinelCamera], _ l: Localizer) -> [String] {
+        [("nvr.hero.offline", SentinelCamera.RecordingState.offline), ("nvr.hero.stalled", .stalled)].compactMap { key, state in
+            let n = cameras.count { $0.recordingState == state }
+            return n == 0 ? nil : l.t(key, ["count": .number(Double(n))])
+        }
+    }
+}
+
 extension SentinelCamera {
     /// "Live", "Offline", "Aufnahme hängt"; nil while recording is off (web `GlassCameras`).
     public func stateText(_ l: Localizer) -> String? {
@@ -129,9 +146,21 @@ extension SentinelCamera {
         }
     }
 
+    /// On a small tile only what is wrong, in one word: "Offline", "Hängt".
+    public func shortProblem(_ l: Localizer) -> String? {
+        switch recordingState {
+        case .offline: l.t("nvr.cameras.offline")
+        case .stalled: l.t("glas.nvr.stalledShort")
+        case .ok, .off: nil
+        }
+    }
+
+    /// "7 heute"
+    public func eventsText(_ l: Localizer) -> String { l.t("nvr.cameras.eventsToday", ["count": .number(Double(eventsToday))]) }
+
     /// "7 heute · vor 4 min"
     public func todayText(now: Double, _ l: Localizer) -> String {
-        [l.t("nvr.cameras.eventsToday", ["count": .number(Double(eventsToday))]),
+        [eventsText(l),
          lastEventTs.flatMap { $0 > 0 ? SentinelText.relative($0, now: now, l) : nil }].compactMap(\.self).joined(separator: " · ")
     }
 }

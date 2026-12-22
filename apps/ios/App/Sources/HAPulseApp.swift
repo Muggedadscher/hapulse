@@ -21,7 +21,8 @@ struct HAPulseApp: App {
         let secrets: any DeviceSecretStore = options.scene == nil ? KeychainSecretStore() : MemorySecretStore()
         _app = State(initialValue: AppController(auth: HAAuth(store: store), secrets: secrets, transport: URLSessionHATransport(),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
-                                                                                    ringAfter: options.doorbell == "ring" ? 3 : nil) }))
+                                                                                    ringAfter: options.doorbell == "ring" ? 3 : nil,
+                                                                                    cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:]) }))
     }
 
     var body: some Scene {

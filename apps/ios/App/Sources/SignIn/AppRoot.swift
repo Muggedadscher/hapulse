@@ -1,5 +1,6 @@
 import SwiftUI
 import HAPulseKit
+import SentinelKit
 import HAPulseUI
 
 /// The real app: start → sign-in → the frame on the connected (or demo) session. The decisions live in
@@ -53,6 +54,8 @@ struct ShellRoot: View {
     @Environment(\.accessibilityReduceTransparency) private var systemReduce
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var nav = WindowNav()
+    /// Sentinel's figures, for every page of this window that shows cameras
+    @State private var sentinel = SentinelOverviewStore()
     @State private var sceneApplied = false
 
     var body: some View {
@@ -62,6 +65,7 @@ struct ShellRoot: View {
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
+            .environment(sentinel)
             // for the keyboard shortcuts (`PageCommands`)
             .focusedSceneValue(nav)
             .focusedSceneValue(session)

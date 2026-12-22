@@ -719,6 +719,7 @@
   "glas.notifications.none": "Nada de novo",
   "glas.notifications.unread.one": "{count} por ler",
   "glas.notifications.unread.other": "{count} por ler",
+  "glas.nvr.activeOf": "{active} de {total} ativas",
   "glas.nvr.eventsToday.one": "{count} evento hoje",
   "glas.nvr.eventsToday.other": "{count} eventos hoje",
   "glas.nvr.menu.rooms": "Divisões",

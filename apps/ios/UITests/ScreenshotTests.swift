@@ -1404,9 +1404,128 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "nvr-offline-de")
         app.terminate()
         start(nil, "light")
-        XCTAssertTrue(any["hp.nvr.notSetUp"].firstMatch.waitForExistence(timeout: 20), "does not say it is not set up")
+        XCTAssertTrue(any["hp.nvr.welcome"].firstMatch.waitForExistence(timeout: 20), "does not say it is not set up")
         try save(app, "nvr-not-set-up-de")
         app.terminate()
+    }
+
+    /// Cameras on the other pages: the overview's card and its notice, the security page, a ring's recording; Sentinel
+    /// set up from nothing (refused, then connected), a camera given to a room and shown there.
+    @MainActor
+    func testCameraPlaces() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ scene: String, _ look: String, _ scheme: String = "light", _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", scheme, "-hp-nvr", look] + more
+            app.launch()
+        }
+        let camera = any["hp.nvr.cam.status"].firstMatch
+        for scheme in ["light", "dark"] {
+            start("shell", "busy", scheme)
+            let card = any["hp.nvr.home"].firstMatch, hint = app.buttons["hp.hint.camera-not-recording"].firstMatch
+            XCTAssertTrue(hint.waitForExistence(timeout: 25), "no notice about the cameras that do not record")
+            XCTAssertTrue(hint.label.contains("2 Kameras") && hint.label.contains("Carport"), "wrong notice: \(hint.label)")
+            settle()
+            try save(app, "cameras-hint-de-\(scheme)")
+            let tile = card.buttons["hp.nvr.camera.1"].firstMatch
+            reveal(tile, app)
+            settle()
+            try save(app, "cameras-overview-de-\(scheme)")
+            if scheme == "light" {
+                tile.tap()
+                XCTAssertTrue(camera.waitForExistence(timeout: 10), "the overview's camera did not open")
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                XCTAssertTrue(waitFor { tile.exists && !camera.exists }, "back does not lead to the overview")
+                scrollUp(to: hint, app)
+                hint.tap()
+                XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 15), "the notice did not open the page NVR")
+            }
+            app.terminate()
+
+            start("security", "busy", scheme)
+            let small = any["hp.nvr.security"].firstMatch.buttons["hp.nvr.camera.2"].firstMatch
+            XCTAssertTrue(any["hp.securityPage.security_hero"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+            reveal(small, app)
+            settle()
+            try save(app, "cameras-security-de-\(scheme)")
+            app.terminate()
+        }
+
+        // a ring's row opens the recording from shortly before it
+        start("shell", "busy", "light", ["-hp-doorbell", "on"])
+        let missed = app.buttons["hp.hint.doorbell-missed"].firstMatch
+        XCTAssertTrue(missed.waitForExistence(timeout: 25), "no notice about the missed rings")
+        scrollUp(to: missed, app)
+        missed.tap()
+        let ring = app.buttons["hp.doorbell.history.open"].firstMatch
+        XCTAssertTrue(ring.waitForExistence(timeout: 15), "the rings lead nowhere")
+        settle()
+        try save(app, "cameras-rings-de")
+        ring.tap()
+        XCTAssertTrue(waitFor(timeout: 30) { camera.staticTexts["Wiedergabe"].exists }, "the ring's recording does not play")
+        app.terminate()
+
+        start("nvr", "setup")
+        let begin = app.buttons["hp.nvr.setup.start"].firstMatch
+        XCTAssertTrue(begin.waitForExistence(timeout: 20), "no way to set Sentinel up")
+        settle()
+        try save(app, "cameras-setup-start-de")
+        begin.tap()
+        let address = app.textFields["hp.nvr.setup.address"].firstMatch, connect = app.buttons["hp.nvr.setup.save"].firstMatch
+        XCTAssertTrue(address.waitForExistence(timeout: 10), "the window did not open")
+        XCTAssertFalse(connect.isEnabled, "an empty form can be saved")
+        address.tap()
+        address.typeText("https://192.0.2.7:10443")
+        app.buttons["Scrypted-Konto"].firstMatch.tap()
+        let user = app.textFields["hp.nvr.setup.user"].firstMatch, password = app.secureTextFields["hp.nvr.setup.password"].firstMatch
+        XCTAssertTrue(user.waitForExistence(timeout: 5), "no field for the account")
+        user.tap()
+        user.typeText("alice")
+        password.tap()
+        password.typeText("falsch")
+        let test = app.buttons["hp.nvr.setup.test"].firstMatch
+        test.tap()
+        XCTAssertTrue(waitFor { test.label.contains("Abgelehnt") }, "a wrong password is not refused: \(test.label)")
+        settle()
+        try save(app, "cameras-setup-refused-de")
+        app.buttons["Zugriffs-Token"].firstMatch.tap()
+        let token = app.secureTextFields["hp.nvr.setup.token"].firstMatch
+        XCTAssertTrue(token.waitForExistence(timeout: 5), "no field for the token")
+        token.tap()
+        token.typeText("demo")
+        test.tap()
+        XCTAssertTrue(waitFor { test.label.contains("4 Kameras") }, "the test finds no cameras: \(test.label)")
+        settle()
+        try save(app, "cameras-setup-ok-de")
+        connect.tap()
+        XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 20), "saved, but no cameras")
+
+        app.buttons["hp.nvr.menu"].firstMatch.tap()
+        app.buttons["Räume"].firstMatch.tap()
+        let suggest = app.buttons["hp.nvr.rooms.suggest"].firstMatch, assign = app.buttons["hp.nvr.rooms.save"].firstMatch
+        XCTAssertTrue(suggest.waitForExistence(timeout: 10), "the rooms did not open")
+        XCTAssertFalse(assign.isEnabled, "nothing changed, yet it can be saved")
+        suggest.tap()
+        XCTAssertTrue(waitFor { assign.isEnabled }, "no room by the camera's name")
+        any["hp.nvr.rooms.1"].firstMatch.tap()
+        let living = app.buttons["Wohnzimmer"].firstMatch
+        XCTAssertTrue(living.waitForExistence(timeout: 5), "no rooms to choose from")
+        living.tap()
+        settle()
+        try save(app, "cameras-rooms-de")
+        assign.tap()
+        XCTAssertTrue(waitFor { !suggest.exists }, "the rooms were not saved")
+        app.terminate()
+
+        for scheme in ["light", "dark"] {
+            start("room", "busy", scheme, ["-hp-room", "garage"])
+            let tile = any["hp.scene.room"].firstMatch.buttons["hp.nvr.camera.2"].firstMatch
+            XCTAssertTrue(any["hp.scene.room"].firstMatch.waitForExistence(timeout: 20), "the room did not open")
+            reveal(tile, app)
+            settle()
+            try save(app, "cameras-room-de-\(scheme)")
+            app.terminate()
+        }
     }
 
     /// The video package on a stream made inside the app: a decoded picture live, a recording, a cut and a fast run to

@@ -19,12 +19,13 @@ enum NvrPictures {
     }
 }
 
-/// A camera's still, new every 5 s: the last picture stays until the next one is decoded, so nothing flashes. Without
+/// A camera's still, new every `every` seconds: the last picture stays until the next one is decoded, so nothing flashes. Without
 /// one the newest recording's thumbnail, else a camera symbol; a failed still is tried again after 30 s (web
 /// `GlassSnapshot`).
 struct NvrStill: View {
     let client: SentinelClient
     let camera: SentinelCamera
+    var every: Double = 5
     @State private var image: UIImage?
     @State private var width: CGFloat = 0
     @Environment(\.displayScale) private var scale
@@ -57,7 +58,7 @@ struct NvrStill: View {
             } else if let id = camera.latestThumbId, let thumb = await NvrPictures.load(client.segmentThumbURL(id), client), !Task.isCancelled {
                 image = thumb
             }
-            try? await Task.sleep(for: .seconds(next == nil ? 30 : 5))
+            try? await Task.sleep(for: .seconds(next == nil ? 30 : every))
         }
     }
 }

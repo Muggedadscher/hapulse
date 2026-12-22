@@ -3,7 +3,7 @@ import HAPulseKit
 import SentinelKit
 import UIKit
 
-/// A Sentinel for screenshots and UI tests (`-hp-nvr busy|calm|offline`): answers like the plugin, with drawn pictures.
+/// A Sentinel for screenshots and UI tests (`-hp-nvr busy|calm|offline|setup`): answers like the plugin, with drawn pictures.
 struct DemoSentinel: SentinelHTTP {
     enum Look: String, Sendable {
         /// four cameras: one offline, one whose recording hangs, a day of events
@@ -12,6 +12,8 @@ struct DemoSentinel: SentinelHTTP {
         case calm
         /// no answer
         case offline
+        /// not connected yet; the window's address then has the cameras of `busy`, the password "falsch" is refused
+        case setup
     }
 
     let look: Look
@@ -20,7 +22,8 @@ struct DemoSentinel: SentinelHTTP {
 
     private var cameras: [Camera] {
         look == .calm ? [Camera(id: "1", name: "Terrasse hinten beim Gartenhaus", night: true, online: true, stalled: false)]
-            : [Camera(id: "1", name: "Einfahrt", night: false, online: true, stalled: false),
+            // the demo doorbell (`-hp-doorbell`) finds its camera by the name
+            : [Camera(id: "1", name: LaunchOptions.current.doorbell == nil ? "Einfahrt" : "Klingel Haustür", night: false, online: true, stalled: false),
                Camera(id: "2", name: "Garage", night: true, online: true, stalled: false),
                Camera(id: "3", name: "Carport", night: false, online: false, stalled: false),
                Camera(id: "4", name: "Hof", night: false, online: false, stalled: true)]
@@ -39,6 +42,9 @@ struct DemoSentinel: SentinelHTTP {
         let events = look == .calm ? [] : Self.happened
         func json(_ v: JSONValue) throws -> (status: Int, contentType: String?, body: Data) { (200, "application/json", try JSONEncoder().encode(v)) }
         switch url.lastPathComponent {
+        case "token-exchange":
+            let wrong = request.httpBody.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) }?["password"] == "falsch"
+            return wrong ? (401, nil, Data()) : try json(.object(["token": "demo"]))
         case "cameras":
             return try json(.array(cameras.map { cam in
                 let mine = events.filter { $0.1 == cam.id }

@@ -29,17 +29,21 @@ public actor DemoHA: HATransport {
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
 
-    public init(home: DemoHome, ringAfter: TimeInterval? = nil) {
+    public init(home: DemoHome, ringAfter: TimeInterval? = nil, cameraRooms: [String: String] = [:]) {
         self.ringAfter = ringAfter
         states = home.entities
         registries = home.registries
         energyPrefs = home.energyPrefs
         now = home.now
-        // the demo doorbell opens the front door: the admin's setting, as this user's stored settings (`HomeSession.snapshotKey`)
+        // the admin's settings, as this user's stored ones (`HomeSession.snapshotKey`)
+        var settings: JSONObject = [:]
+        // the demo doorbell opens the front door
         if home.entities[DemoHome.doorbellEntity] != nil {
-            userData["hapulse:settings"] = .object(["customization": .object(["doorbells": .array([.object([
-                "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])])])
+            settings["doorbells"] = .array([.object([
+                "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])
         }
+        if !cameraRooms.isEmpty { settings["nvrCameraRooms"] = .object(cameraRooms.mapValues(JSONValue.string)) }
+        if !settings.isEmpty { userData["hapulse:settings"] = .object(["customization": .object(settings)]) }
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
         let shift = Date().timeIntervalSince(home.now)

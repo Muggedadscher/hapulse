@@ -100,7 +100,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   hintsSectionMigrated: 'migration',
   tallSections: partial('nur auf der Energie-Seite; L sieht dort aus wie M'),
   navOrderV2Migrated: 'migration',
-  nvrCameraRooms: later('Kameraseite'),
+  nvrCameraRooms: 'read',
   doorbells: 'read',
   roomTemperatureSource: 'read',
   uiStyle: web('die App kennt nur Glas'),

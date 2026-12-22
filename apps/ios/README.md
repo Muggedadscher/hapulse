@@ -123,7 +123,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Entriegeln und Öffnen fragen und wollen danach Face ID (`DeviceOwner.confirm`, `NSFaceIDUsageDescription`).
     Die Zeilen teilen sich Seite und Fenster (`LockRow`, `GarageRow`, `PersonRow`). Die Alarm-Karte
     (`AlarmPanelCard`, Regeln `Home/AlarmPanel.swift`) schaltet wie das Web, mit Code über `AlarmCodePad`.
-    Sentinel und Bearbeiten fehlen noch.
+    Die Kameras von Sentinel stehen in `NvrSecuritySection` (`Nvr/NvrCards.swift`). Bearbeiten fehlt noch.
   - Seite NVR (`Sources/Nvr`, Vorlage `NvrOverviewPage` und die `CameraPage` aus `@sentinel-nvr/web`): Regeln und Laden in
     `SentinelKit` (`SentinelOverviewStore`, `SentinelTafel`, `SentinelDayBook` = Tage einer Kamera, jeder einmal, heute alle
     15 s), der Player ist `SentinelPlayer` mit `HAPulseVideo`. Bilder nur über `NvrPictures` (`client.picture`, eigene
@@ -133,8 +133,16 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Player und gruppiert die Ereignisse; ein `CADisplayLink` läuft nur schnell, solange sich etwas bewegt. Tabs, Filter,
     Datum und „Live“ stehen in `NvrPanel`. Clip: `SentinelClipMaker` (Bereich, Kante auf der Linie, Auftrag am Plugin, Datei),
     Oberfläche `NvrClip`; gesichert wird über das Teilen-Blatt von iOS. Die App ist auf dem iPhone hochkant, nur diese Seite
-    darf sich drehen (`Shell/Orientation.swift`). Bild-in-Bild (`CameraPiP`) gibt es im Simulator nicht, nur auf Geräten. `-hp-nvr busy|calm|offline` setzt ein gezeichnetes Sentinel ein (`DemoSentinel`), das Video kommt dann
+    darf sich drehen (`Shell/Orientation.swift`). Bild-in-Bild (`CameraPiP`) gibt es im Simulator nicht, nur auf Geräten. `-hp-nvr busy|calm|offline|setup` setzt ein gezeichnetes Sentinel ein (`DemoSentinel`), das Video kommt dann
     aus der App selbst (`CameraPlayer.loopback`). Im Debug-Build schaltet „⋯“ zwischen „läuft zum Ziel“ und Springen um.
+  - Kameras auf anderen Seiten (`Nvr/NvrCards.swift`, `Nvr/NvrParts.swift`): Übersicht, Raum, Sicherheit und NVR teilen sich
+    je Fenster einen `SentinelOverviewStore`; die Seite, die vorn liegt, holt die Daten (`followsSentinel`). Eine Kamera
+    öffnet sich auf der Seite, auf der man ist (`WindowNav.openCamera`), Zurück führt dorthin zurück.
+  - Sentinel einrichten und Räume zuordnen (`Nvr/NvrSetupViews.swift`, Logik `SentinelSetupForm`, `SentinelRoomDraft`,
+    geschrieben von `HomeSession.saveSentinel`/`saveCameraRooms`): die Adresse geht in das gemeinsame Dokument (ohne globale
+    Verwaltung in das eigene), das Token in den Schlüsselbund dieses Geräts, bei `shareSecrets` zusätzlich in das
+    gemeinsame. Das Token gehört zu seiner Adresse und geht an keine andere. Abmelden, eine abgelehnte und eine neue
+    Anmeldung löschen es vom Gerät. Ein Passwort geht nur an die angezeigte Adresse und wird nirgends gespeichert.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
     `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓),

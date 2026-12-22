@@ -1556,6 +1556,7 @@
   "glas.nvr.eventsToday.one": "{count} händelse idag",
   "glas.nvr.eventsToday.other": "{count} händelser idag",
   "glas.nvr.stalledShort": "Stannat",
+  "glas.nvr.activeOf": "{active} av {total} aktiva",
   "glas.light.onSince": "På sedan {time}",
   "glas.light.offSince": "Av sedan {time}",
   "hints.title": "Observera",

@@ -20,7 +20,7 @@ struct LaunchOptions {
     /// `-hp-assistant on`: the demo home gets a scripted assistant (`DemoAssistant`; the web's demo shows the assistant
     /// as not set up).
     var assistant: String?
-    /// `-hp-nvr busy|calm|offline`: a drawn Sentinel for the page "NVR" (`DemoSentinel`, debug builds only).
+    /// `-hp-nvr busy|calm|offline|setup`: a drawn Sentinel for all pages with cameras (`DemoSentinel`, debug builds only).
     var nvr: String?
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }

@@ -1,6 +1,7 @@
 import SwiftUI
 import HAPulseKit
 import HAPulseUI
+import SentinelKit
 
 extension HomeSession {
     /// The entities without the ones the user hid (`customization.hiddenEntities`), as the chips and hints count them.
@@ -90,14 +91,14 @@ struct SummaryChipsRow: View {
 /// "today"/"tomorrow" moves at midnight without an entity update.
 /// The hints of the overview, recomputed by the page's minute timeline (waste "today/tomorrow" and so on).
 enum HintsSection {
-    @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date,
+    @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date, cameras: [SentinelCamera],
                                  doorbellMissed: (rings: [Int64], entityIds: [String])? = nil) -> [Hints.Hint] {
         let locale = Locale(identifier: l.locale.rawValue)
         let visible = session.visibleEntities
         let list = visible.keys.sorted().compactMap { visible[$0] }
         let waste = Waste.bins(list, now: now, locale: locale)
-        // cameras (Sentinel) and missing heating plans (admins) come with their stages
-        return Hints.collect(list, now: now, waste: waste, doorbellMissed: doorbellMissed, locale: locale).hints
+        // missing heating plans (admins) come with their stage
+        return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count, doorbellMissed: doorbellMissed, locale: locale).hints
     }
 }
 
@@ -139,6 +140,7 @@ struct HintsCard: View {
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(DoorbellModel.self) private var doorbell
+    @Environment(SentinelOverviewStore.self) private var sentinel
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -258,7 +260,7 @@ struct HintsCard: View {
         case .lockFault: return (count("hints.lockFault"), names)
         case .windowOpen: return (count("hints.windowOpen"), places)
         case .doorOpen: return (count("hints.doorOpen"), places)
-        case .cameraNotRecording: return (count("hints.cameraNotRecording"), "")
+        case .cameraNotRecording: return (count("hints.cameraNotRecording"), Self.nameList(SentinelRooms.notRecording(sentinel.cameras).map(\.name), l))
         case .heatingMissing: return (l.t("hints.heatingMissing"), h.room?.name ?? places)
         case .doorbellMissed:
             // the web names the first doorbell by its own name (`useDoorbellNameOf`), then when it last rang

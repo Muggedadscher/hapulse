@@ -1556,6 +1556,7 @@
   "glas.nvr.eventsToday.one": "{count} événement aujourd’hui",
   "glas.nvr.eventsToday.other": "{count} événements aujourd’hui",
   "glas.nvr.stalledShort": "Bloquée",
+  "glas.nvr.activeOf": "{active} sur {total} actives",
   "glas.light.onSince": "Allumée depuis {time}",
   "glas.light.offSince": "Éteinte depuis {time}",
   "hints.title": "Alertes",

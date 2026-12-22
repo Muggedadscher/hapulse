@@ -36,6 +36,7 @@ struct SentinelOverviewTests {
         await http.set("api/stats", 401, "{}")
         await s.refresh(c)
         #expect(s.phase == .failed && s.errorStatus == 401)
+        #expect(s.cameras.isEmpty && s.recent.isEmpty && s.stats == nil && s.histogram.isEmpty)
     }
 
     @Test func anotherSentinelStartsFromNothing() async {
@@ -58,6 +59,19 @@ struct SentinelOverviewTests {
         #expect(good.parts == ["Alle Kameras online"] && good.tone == .ok && good.figures[3].value == "<1 Tag" && good.figures[3].unit == nil)
         st.storageOk = false
         #expect(SentinelTafel(cameras: [], stats: st, now: now, l).parts == [l.t("nvr.hero.storageProblem")])
+    }
+
+    @Test func wordsForSmallTilesAndNotes() {
+        let l = Localizer(locale: .de)
+        func cam(_ name: String, recording: Bool = true, online: Bool = true, stalled: Bool = false) -> SentinelCamera {
+            SentinelCamera(id: name, name: name, recording: recording, online: online, stalled: stalled, eventsToday: 7)
+        }
+        let list = [cam("a"), cam("b", online: false), cam("c", online: false, stalled: true), cam("d", recording: false, online: false)]
+        #expect(list.map { $0.shortProblem(l) } == [nil, "Offline", "Hängt", nil])
+        #expect(SentinelProblems.parts(list, l) == ["1 Kamera offline", "1 Aufnahme hängt"])
+        #expect(SentinelProblems.parts([list[0], list[3]], l).isEmpty)
+        #expect(SentinelRooms.notRecording(list).map(\.name) == ["b", "c"])
+        #expect(list[0].eventsText(l) == "7 heute")
     }
 
     @Test func dayPrefix() {

@@ -3,23 +3,22 @@ import HAPulseUI
 import SentinelKit
 import SwiftUI
 
-extension CameraMoment {
-    /// What the camera page grows out of: the camera's tile, or the event's picture.
-    var zoomID: String { event.map { "nvr.\(camera).\($0)" } ?? "nvr.\(camera)" }
-}
-
 /// The page "NVR" (web `NvrOverviewPage`, Glas): the tafel with the state of the cameras, the cameras with a still
 /// every 5 s, the latest events, the events per hour and the storage. New figures every 10 s while the page shows. A
 /// camera's tile grows into its page; an event opens the recording at its moment. Not set up, not reachable or old
-/// figures: the page says so. Assigning rooms and setting Sentinel up come with their stage.
+/// figures: the page says so. Who may set Sentinel up finds the connection and the cameras' rooms behind "⋯".
 struct NvrOverviewPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var store = SentinelOverviewStore()
-    /// Tapped "Erneut versuchen": a new round at once.
-    @State private var attempt = 0
+    @Environment(SentinelOverviewStore.self) private var store
+    @State private var sheet: Sheet?
+
+    private enum Sheet: Identifiable {
+        case setup, rooms
+        var id: Self { self }
+    }
 
     var body: some View {
         let l = model.localizer
@@ -27,6 +26,8 @@ struct NvrOverviewPage: View {
         PageScroll {
             if let client {
                 content(client, l)
+            } else if session.canSetUpSentinel {
+                welcome(l)
             } else {
                 HPCard {
                     ChipWindowEmpty(icon: "lucide.cctv", title: l.t("nvr.title"), text: l.t("globalSettings.nvr.notSetUp"))
@@ -35,10 +36,20 @@ struct NvrOverviewPage: View {
             }
         }
         .toolbar {
-            if let client, let entry = URL(string: client.entryURL) {
+            if client != nil || session.canSetUpSentinel {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Link(destination: entry) { Label(l.t("nvr.open"), systemImage: "arrow.up.forward.square") }
+                        if let entry = client.flatMap({ URL(string: $0.entryURL) }) {
+                            Link(destination: entry) { Label(l.t("nvr.open"), systemImage: "arrow.up.forward.square") }
+                        }
+                        if session.canSetUpSentinel {
+                            if client != nil, store.phase == .ready {
+                                Button(l.t("glas.nvr.menu.rooms"), systemImage: "door.left.hand.open") { sheet = .rooms }
+                                    .accessibilityIdentifier("hp.nvr.menu.rooms")
+                            }
+                            Button(l.t("glas.nvr.menu.setup"), systemImage: "gearshape") { sheet = .setup }
+                                .accessibilityIdentifier("hp.nvr.menu.setup")
+                        }
                     } label: {
                         Label(l.t("glas.headerMenu.label"), systemImage: "ellipsis")
                     }
@@ -47,16 +58,46 @@ struct NvrOverviewPage: View {
             }
         }
         .refreshable { [store] in if let client { await Task { await store.refresh(client) }.value } }
-        .task(id: Round(sentinel: client.map { $0.base + "|" + $0.token }, attempt: attempt)) {
-            if let client { await store.run(client) }
+        .followsSentinel(every: 10)
+        .sheet(item: $sheet) { which in
+            switch which {
+            case .setup:
+                NvrSetupSheet(address: session.settings.sentinelURL, token: session.settings.sentinelToken)
+            case .rooms:
+                if let client { NvrRoomsSheet(client: client, cameras: store.cameras, session: session) }
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.nvr")
     }
 
-    private struct Round: Equatable {
-        let sentinel: String?
-        let attempt: Int
+    /// Not connected yet, for those who may change that: what it brings and the way there.
+    private func welcome(_ l: Localizer) -> some View {
+        VStack(spacing: 8) {
+            HPIcon("lucide.cctv", size: 32, strokeWidth: 1.5).foregroundStyle(.glas(.label2))
+                .frame(width: 72, height: 72)
+                .background(.glas(.fill), in: Circle())
+                .padding(.bottom, 4)
+                .accessibilityHidden(true)
+            Text(l.t("nvr.setup.title")).hpText(.title3).foregroundStyle(.glas(.label)).accessibilityAddTraits(.isHeader)
+            Text(l.t("glas.nvr.setup.intro")).hpText(.subhead).foregroundStyle(.glas(.label2)).frame(maxWidth: 280)
+            prominent(l.t("glas.nvr.setup.start"), id: "hp.nvr.setup.start") { sheet = .setup }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .containerRelativeFrame(.vertical) { height, _ in height * 0.7 }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.nvr.welcome")
+    }
+
+    private func prominent(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Text(title).font(.hp(.headline)).frame(minHeight: 30).padding(.horizontal, 12) }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .tint(AccentStyle(.prominent))
+            .foregroundStyle(.accentPart(.onProminent))
+            .padding(.top, 8)
+            .accessibilityIdentifier(id)
     }
 
     @ViewBuilder
@@ -65,7 +106,7 @@ struct NvrOverviewPage: View {
         case .loading:
             LoadingCard().accessibilityLabel(l.t("nvr.loading"))
         case .failed:
-            problem(l)
+            problem(client, l)
         case .ready:
             if let stats = store.stats {
                 // "vor 4 min" runs on between two answers
@@ -84,9 +125,9 @@ struct NvrOverviewPage: View {
                             }
                             NvrTafelCard(tafel: SentinelTafel(cameras: store.cameras, stats: stats, now: now, l))
                         }
-                        NvrCamerasSection(client: client, cameras: store.cameras, now: now)
+                        cameras(client, now, l)
                         if !store.recent.isEmpty {
-                            NvrEventsSection(client: client, events: store.recent, several: store.cameras.count > 1, now: now)
+                            NvrEventsSection(client: client, events: store.recent, several: store.cameras.count > 1, now: now, place: "nvr")
                         }
                         let layout = sizeClass == .regular && !typeSize.isAccessibilitySize
                             ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 26))
@@ -100,21 +141,33 @@ struct NvrOverviewPage: View {
         }
     }
 
-    private func problem(_ l: Localizer) -> some View {
+    private func cameras(_ client: SentinelClient, _ now: Double, _ l: Localizer) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            NvrHead(icon: "lucide.cctv", title: l.t("nvr.cameras.title"))
+            if store.cameras.isEmpty {
+                Text(l.t("nvr.cameras.none")).hpText(.subhead).foregroundStyle(.glas(.label2)).padding(.leading, 4)
+            } else {
+                NvrTileGrid(client: client, cameras: store.cameras, now: now, place: "nvr",
+                            columns: sizeClass == .regular && store.cameras.count > 1 && !typeSize.isAccessibilitySize ? 2 : 1)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.nvr.cameras")
+    }
+
+    private func problem(_ client: SentinelClient, _ l: Localizer) -> some View {
         HPCard {
             VStack(spacing: 8) {
                 HPIcon("lucide.wifi-off", size: 32, strokeWidth: 1.5).foregroundStyle(.glas(.label3)).accessibilityHidden(true)
                 Text(l.t("nvr.error.title")).hpText(.headline).foregroundStyle(.glas(.label))
                 Text(SentinelText.problem(store.errorStatus ?? 0, l)).hpText(.subhead).foregroundStyle(.glas(.label2))
-                Button { attempt += 1 } label: {
-                    Text(l.t("nvr.error.retry")).font(.hp(.headline)).frame(minHeight: 30).padding(.horizontal, 12)
+                prominent(l.t("nvr.error.retry"), id: "hp.nvr.retry") { Task { await store.refresh(client) } }
+                if session.canSetUpSentinel {
+                    Button(l.t("nvr.setup.modalTitle")) { sheet = .setup }
+                        .hpText(.subhead, weight: .semibold)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("hp.nvr.error.setup")
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-                .tint(AccentStyle(.prominent))
-                .foregroundStyle(.accentPart(.onProminent))
-                .padding(.top, 8)
-                .accessibilityIdentifier("hp.nvr.retry")
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -122,20 +175,6 @@ struct NvrOverviewPage: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.nvr.error")
-    }
-}
-
-/// A section's title on this page: the bare 18-point symbol and the title, as on the other pages.
-private struct NvrHead: View {
-    let icon: String
-    let title: String
-
-    var body: some View {
-        HStack(spacing: 8) {
-            HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
-            HPWordText(title, style: .title3, lineLimit: 2).foregroundStyle(.glas(.label)).accessibilityAddTraits(.isHeader)
-        }
-        .padding(.leading, 4)
     }
 }
 
@@ -228,166 +267,6 @@ private struct NvrTafelCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hp.nvr.figure.\(f.id)")
-    }
-}
-
-// MARK: - Cameras
-
-/// Per camera a large still with a clear glass capsule on it (dot, name, state) and today's events at the bottom; one
-/// below the other on the iPhone, two in a row on the iPad. A tap opens the camera's page, which grows out of the tile.
-private struct NvrCamerasSection: View {
-    let client: SentinelClient
-    let cameras: [SentinelCamera]
-    let now: Double
-    @Environment(AppModel.self) private var model
-    @Environment(\.horizontalSizeClass) private var sizeClass
-
-    var body: some View {
-        let l = model.localizer
-        let columns = sizeClass == .regular && cameras.count > 1 ? 2 : 1
-        VStack(alignment: .leading, spacing: 10) {
-            NvrHead(icon: "lucide.cctv", title: l.t("nvr.cameras.title"))
-            if cameras.isEmpty {
-                Text(l.t("nvr.cameras.none")).hpText(.subhead).foregroundStyle(.glas(.label2)).padding(.leading, 4)
-            } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: columns), spacing: 12) {
-                    ForEach(cameras) { NvrCameraTile(client: client, camera: $0, now: now) }
-                }
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("hp.nvr.cameras")
-    }
-}
-
-struct NvrCameraTile: View {
-    let client: SentinelClient
-    let camera: SentinelCamera
-    let now: Double
-    @Environment(AppModel.self) private var model
-    @Environment(WindowNav.self) private var nav
-
-    var body: some View {
-        let l = model.localizer
-        let moment = CameraMoment(camera: camera.id)
-        let state = camera.stateText(l)
-        let today = camera.todayText(now: now, l)
-        Button { nav.openCamera(moment) } label: {
-            NvrStill(client: client, camera: camera)
-                .aspectRatio(16 / 10, contentMode: .fit)
-                .overlay(alignment: .top) { shade(0.35, height: 76, from: .top) }
-                .overlay(alignment: .bottom) { shade(0.6, height: 90, from: .bottom) }
-                .overlay(alignment: .topLeading) {
-                    HStack(spacing: 6) {
-                        if camera.recordingState != .off { NvrLiveDot(state: camera.recordingState) }
-                        Text(verbatim: state.map { "\(camera.name) · \($0)" } ?? camera.name).lineLimit(1)
-                    }
-                    .hpText(.subhead, weight: .semibold)
-                    .padding(.leading, 12).padding(.trailing, 14)
-                    .frame(minHeight: 32)
-                    .hpGlass(.clear, in: Capsule())
-                    .padding(12)
-                }
-                .overlay(alignment: .bottomLeading) {
-                    Text(verbatim: today).hpText(.subhead, weight: .semibold).monospacedDigit().hpCounting(today).lineLimit(1)
-                        .padding(.horizontal, 16).padding(.bottom, 14)
-                }
-                .foregroundStyle(.glas(.onMedia))
-                .clipShape(.rect(cornerRadius: 26, style: .continuous))
-                .contentShape(.rect(cornerRadius: 26, style: .continuous))
-        }
-        .buttonStyle(HPPressButtonStyle(scale: 0.98))
-        .hpZoomSource(moment.zoomID)
-        .accessibilityLabel([camera.name, state, today].compactMap(\.self).joined(separator: ", "))
-        .accessibilityIdentifier("hp.nvr.camera.\(camera.id)")
-    }
-
-    /// The text on the picture stays readable on any picture.
-    private func shade(_ strength: Double, height: CGFloat, from edge: VerticalEdge) -> some View {
-        LinearGradient(colors: [.black.opacity(strength), .clear], startPoint: edge == .top ? .top : .bottom, endPoint: edge == .top ? .bottom : .top)
-            .frame(height: height)
-            .allowsHitTesting(false)
-    }
-}
-
-// MARK: - Events
-
-/// The events of the last 24 hours as pictures to swipe through, newest first: time (before today with its day), what it
-/// was, and which camera. A tap opens the recording there; a long press shows the whole picture first.
-private struct NvrEventsSection: View {
-    let client: SentinelClient
-    let events: [SentinelRecentEvent]
-    let several: Bool
-    let now: Double
-    @Environment(AppModel.self) private var model
-    @Environment(\.horizontalSizeClass) private var sizeClass
-
-    var body: some View {
-        let edge: CGFloat = sizeClass == .compact ? 16 : 20
-        VStack(alignment: .leading, spacing: 10) {
-            NvrHead(icon: "lucide.zap", title: model.localizer.t("nvr.events.title"))
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 10) {
-                    ForEach(events, id: \.stripID) { NvrEventItem(client: client, event: $0, several: several, now: now) }
-                }
-                .scrollTargetLayout()
-            }
-            .contentMargins(.horizontal, edge, for: .scrollContent)
-            .scrollTargetBehavior(.viewAligned)
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
-            .padding(.horizontal, -edge)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("hp.nvr.events")
-    }
-}
-
-private extension SentinelRecentEvent {
-    var stripID: String { "\(camera)-\(ts)" }
-}
-
-private struct NvrEventItem: View {
-    let client: SentinelClient
-    let event: SentinelRecentEvent
-    let several: Bool
-    let now: Double
-    @Environment(AppModel.self) private var model
-    @Environment(WindowNav.self) private var nav
-
-    var body: some View {
-        let l = model.localizer
-        let locale = Locale(identifier: l.locale.rawValue)
-        let time = Date(timeIntervalSince1970: event.ts / 1000).formatted(Date.FormatStyle(locale: locale).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
-        let day = SentinelText.dayPrefix(event.ts, now: now, locale: locale)
-        let what = event.label(l) + (several ? " · \(event.cameraName)" : "")
-        let moment = CameraMoment(camera: event.camera, at: event.playTs, event: event.ts)
-        Button { nav.openCamera(moment) } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                NvrEventPicture(client: client, camera: event.camera, ts: event.ts)
-                    .frame(width: 150, height: 112)
-                    .clipShape(.rect(cornerRadius: 16, style: .continuous))
-                HStack(spacing: 4) {
-                    if let day { Text(verbatim: day).foregroundStyle(.glas(.label2)) }
-                    Text(verbatim: time).fontWeight(.semibold).monospacedDigit().foregroundStyle(.glas(.label))
-                }
-                .hpText(.subhead)
-                .padding(.top, 6)
-                Text(verbatim: what).hpText(.footnote).foregroundStyle(.glas(.label2))
-            }
-            .lineLimit(1)
-            .frame(width: 150, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(HPPressButtonStyle())
-        .hpZoomSource(moment.zoomID)
-        .contextMenu {
-            Button(l.t("nvr.player.play"), systemImage: "play") { nav.openCamera(moment) }
-        } preview: {
-            NvrEventPicture(client: client, camera: event.camera, ts: event.ts, large: true).frame(width: 340, height: 255)
-        }
-        .accessibilityLabel([[day, time].compactMap(\.self).joined(separator: " "), event.label(l), several ? event.cameraName : nil].compactMap(\.self).joined(separator: ", "))
-        .accessibilityIdentifier("hp.nvr.event")
     }
 }
 

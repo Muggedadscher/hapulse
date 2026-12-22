@@ -72,7 +72,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 97,
     date: '2026-12-22',
     title: { de: 'Klingeln in der Kamera-Zeitleiste', en: 'Doorbell presses on the camera timeline' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -106,7 +106,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 95,
     date: '2026-12-22',
     title: { de: 'Kamera-Ereignisse öffnen ohne Hänger', en: 'Camera events open without a hang' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -359,7 +359,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 83,
     date: '2026-11-28',
     title: { de: 'Ereignisse starten am Anfang', en: 'Events start at the beginning' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -376,7 +376,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 82,
     date: '2026-11-25',
     title: { de: 'Kamerabilder ohne Flackern', en: 'Camera pictures without flicker' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',

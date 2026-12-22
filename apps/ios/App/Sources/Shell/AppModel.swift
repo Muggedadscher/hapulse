@@ -55,6 +55,9 @@ struct CameraMoment: Hashable {
     let camera: String
     var at: Double?
     var event: Double?
+    /// where it was tapped: a camera can stand on two pages of one stack (overview and room), the page grows out of
+    /// the right one
+    var place = ""
 }
 
 /// Navigation of one window: chosen tab, pages pushed in "More", the open detail. Each window (iPad: several) has its
@@ -69,8 +72,8 @@ final class WindowNav {
     var roomsPath: [PageStep] = []
     /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
     var overviewPath: [PageStep] = []
-    /// The camera page pushed in the tab "NVR".
-    var nvrPath: [PageStep] = []
+    /// The room pages pushed on every other page that is a tab of its own (scenes, devices, …).
+    var pagePaths: [NavPage: [PageStep]] = [:]
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
     var detailID: String? {
         didSet { if detailID == nil { detailSource = nil } }
@@ -85,24 +88,45 @@ final class WindowNav {
         detailSource = source
     }
 
-    /// Opens a room's page inside the stack in front (overview, rooms, rooms behind "More"), so back leads there again.
+    /// Opens a room's page inside the stack in front, on the page that is open there, so back leads to it again. In
+    /// "More" itself, without a page, it goes onto the rooms.
     func openRoom(_ id: String) {
-        switch selection {
-        case NavPage.overview.rawValue: overviewPath = [.room(id)]
-        case moreTabID: morePath = [.page(.rooms), .room(id)]
-        default:
-            selection = NavPage.rooms.rawValue
-            roomsPath = [.room(id)]
+        if selection == moreTabID {
+            let pages = morePath.filter { if case .page = $0 { true } else { false } }
+            morePath = (pages.isEmpty ? [.page(.rooms)] : pages) + [.room(id)]
+        } else {
+            setPath([.room(id)], of: NavPage(rawValue: selection) ?? .overview)
         }
     }
 
-    /// Opens a camera's page over the page "NVR" (a tab, or behind "More"), so back leads to the cameras.
+    /// What is pushed on a page that is a tab.
+    func setPath(_ steps: [PageStep], of page: NavPage) {
+        switch page {
+        case .overview: overviewPath = steps
+        case .rooms: roomsPath = steps
+        default: pagePaths[page] = steps
+        }
+    }
+
+    func path(of page: NavPage) -> [PageStep] {
+        switch page {
+        case .overview: overviewPath
+        case .rooms: roomsPath
+        default: pagePaths[page] ?? []
+        }
+    }
+
+    /// Opens a camera's page on top of what is in front (the cameras, the overview, a room, …), so back leads there
+    /// again. A camera page that is open already is replaced.
     func openCamera(_ moment: CameraMoment) {
-        if case .page(.nvr)? = morePath.first, selection == moreTabID {
-            morePath = [.page(.nvr), .camera(moment)]
+        func onTop(_ steps: [PageStep]) -> [PageStep] {
+            steps.filter { if case .camera = $0 { false } else { true } } + [.camera(moment)]
+        }
+        if selection == moreTabID {
+            morePath = onTop(morePath)
         } else {
-            selection = NavPage.nvr.rawValue
-            nvrPath = [.camera(moment)]
+            let page = NavPage(rawValue: selection) ?? .overview
+            setPath(onTop(path(of: page)), of: page)
         }
     }
 
