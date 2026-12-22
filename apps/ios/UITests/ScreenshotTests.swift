@@ -566,9 +566,11 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
         manual.tap()
         XCTAssertTrue(waitFor { manual.isSelected }, "Manual is not chosen")
-        let control = any["hp.battery.control"].firstMatch
+        // with Manual the steering shows (editable since part 2): permanent, resting, as the demo's setpoint is 0
+        let control = any["hp.battery.how"].firstMatch
         XCTAssertTrue(control.waitForExistence(timeout: 5), "no steering with the manual mode")
-        XCTAssertTrue(control.label.contains("Ruhen"), "the steering says \(control.label)")
+        let rest = app.segmentedControls["hp.battery.command"].buttons["Ruhen"]
+        XCTAssertTrue(rest.waitForExistence(timeout: 5) && rest.isSelected, "the steering does not rest")
         let reserve = app.sliders["hp.battery.reserve"].firstMatch
         for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
         reserve.adjust(toNormalizedSliderPosition: 0.3)
@@ -590,6 +592,62 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<6 where !control.isHittable { window.swipeUp() }
         settle()
         try save(app, "battery-saved-de-light")
+        app.terminate()
+    }
+
+    /// Steering the battery (web `BatteryControlSection`, `EnergyBatteryTimesPage`): Manual, "Laden" with its power;
+    /// then "Zeitplan", a first time on the times page (discharging in the evening), ✓ there and in the window, the
+    /// question; opened again the window shows the plan Home Assistant runs. German, light.
+    @MainActor
+    func testBatterySteering() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let head = any["hp.energyPage.battery.head"].firstMatch
+        XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
+        for _ in 0..<4 where !head.isHittable { app.swipeUp() }
+        head.buttons.firstMatch.tap()
+        let window = any["hp.battery.window"].firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open")
+        let manual = any["hp.battery.mode.manual"].firstMatch
+        for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
+        manual.tap()
+        let how = any["hp.battery.how"].firstMatch
+        XCTAssertTrue(how.waitForExistence(timeout: 5), "no steering with the manual mode")
+        for _ in 0..<4 where !how.isHittable { window.swipeUp() }
+        app.segmentedControls["hp.battery.command"].buttons["Laden"].tap()
+        let power = app.sliders["hp.battery.power"].firstMatch
+        XCTAssertTrue(power.waitForExistence(timeout: 5), "no power for charging")
+        XCTAssertTrue((power.value as? String)?.contains("200") == true, "a new command starts at \(power.value ?? "-")")
+        for _ in 0..<4 where !power.isHittable { window.swipeUp() }
+        sleep(1)
+        try save(app, "battery-steer-command-de-light")
+        how.buttons["Zeitplan"].tap()
+        let times = any["hp.battery.times"].firstMatch
+        XCTAssertTrue(times.waitForExistence(timeout: 5), "no times row")
+        XCTAssertTrue(times.label.contains("Keine Zeiten"), "the times say \(times.label)")
+        times.tap()
+        let add = any["hp.battery.times.add"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "the times page did not open")
+        add.tap()
+        XCTAssertTrue(any["hp.battery.times.power.0"].firstMatch.waitForExistence(timeout: 5), "no first time")
+        sleep(1)
+        try save(app, "battery-times-de-light")
+        any["hp.battery.times.done"].firstMatch.tap()
+        XCTAssertTrue(waitFor { times.label.contains("1 Zeit") }, "the window took no time: \(times.label)")
+        XCTAssertTrue(any["hp.battery.day"].firstMatch.exists, "no bar of the day")
+        sleep(1)
+        try save(app, "battery-steer-plan-de-light")
+        for _ in 0..<8 where !any["hp.battery.save"].firstMatch.isHittable { window.swipeDown() }
+        any["hp.battery.save"].firstMatch.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "a new mode does not ask")
+        alert.buttons["Ändern"].tap()
+        XCTAssertTrue(waitFor(timeout: 20) { !window.exists }, "the window did not close after saving")
+        head.buttons.firstMatch.tap()
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open again")
+        XCTAssertTrue(waitFor { any["hp.battery.times"].firstMatch.label.contains("1 Zeit") }, "Home Assistant does not run the plan")
         app.terminate()
     }
 
