@@ -28,7 +28,7 @@ struct AlarmPanelCard: View {
                         .background(tone.soft, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(panel.friendlyName ?? l.t("security.alarmPanel.fallbackName"))
+                        Text(session.name(of: panel))
                             .hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
                         Text(EntityDisplay.label(l, session.stateTranslations, domain: "alarm_control_panel", state: state))
                             .font(.system(size: 22, weight: .bold)).foregroundStyle(.glas(.label))
@@ -51,11 +51,12 @@ struct AlarmPanelCard: View {
         }
         .overlay {
             if tone == .triggered {
-                RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.glas(.red), lineWidth: 2)
+                RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.glas(.red), lineWidth: 2)
             }
         }
         .sheet(item: $pad) { request in
-            AlarmCodePad(request: request) { pad = nil }
+            // a late answer of an earlier pad must not close a newer one; the pad shows its notices itself
+            AlarmCodePad(request: request) { if pad?.id == request.id { pad = nil } }.hpFeedback()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.securityPage.alarm_panel")
@@ -66,6 +67,8 @@ struct AlarmPanelCard: View {
         let disabled = Alarm.isDisabled(state, action)
         return Button {
             if Alarm.needsCode(panel) {
+                // a second quick tap must not replace the open pad
+                guard pad == nil else { return }
                 pad = AlarmCodeRequest(action: action, entityId: panel.entityId, name: session.name(of: panel))
             } else {
                 session.send("alarm_control_panel", action.service, target: ["entity_id": .string(panel.entityId)], feel: .success)
@@ -124,7 +127,9 @@ struct AlarmCodeRequest: Identifiable, Equatable {
 
 /// The alarm code (web `NumpadModal` in Glas): a window with the mode as its title that does not close by dragging;
 /// "Gib deinen Alarmcode ein", up to 8 digits as dots, keys 76 round, delete and confirm beside the 0, "Abbrechen"
-/// below. Home Assistant accepts → the pad closes; refuses (wrong code) or fails → the dots shake and it starts over.
+/// below. Home Assistant accepts → the pad closes; refuses (wrong code) → the dots shake and it starts over; no answer
+/// (timeout, connection gone) → the pad closes, since the alarm may have switched: its state shows what happened. A
+/// mode the panel cannot take any more (someone else switched it meanwhile) is not sent.
 struct AlarmCodePad: View {
     let request: AlarmCodeRequest
     let onClose: () -> Void
@@ -133,6 +138,7 @@ struct AlarmCodePad: View {
     @State private var digits = ""
     @State private var sending = false
     @State private var shakes = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let l = model.localizer
@@ -153,7 +159,7 @@ struct AlarmCodePad: View {
                     }
                     .frame(height: 16)
                     .modifier(Shake(amount: CGFloat(shakes)))
-                    .animation(.linear(duration: 0.4), value: shakes)
+                    .animation(reduceMotion ? nil : .linear(duration: 0.4), value: shakes)
                     .padding(.top, 18)
                     .padding(.bottom, 20)
                     .accessibilityElement()
@@ -208,7 +214,7 @@ struct AlarmCodePad: View {
         .disabled(sending)
     }
 
-    private func key<Label: View>(label: String, id: String, filled: Bool, @ViewBuilder content: () -> Label,
+    private func key<Face: View>(label: String, id: String, filled: Bool, @ViewBuilder content: () -> Face,
                                   action: @escaping () -> Void) -> some View {
         Button(action: action) {
             content()
@@ -225,9 +231,14 @@ struct AlarmCodePad: View {
 
     private func confirm() {
         guard !digits.isEmpty, !sending else { return }
+        let session = session
+        guard let state = session.entities[request.entityId]?.state, !Alarm.isDisabled(state, request.action) else {
+            session.feel(.failure)
+            onClose()
+            return
+        }
         sending = true
         let code = digits
-        let session = session
         Task { @MainActor in
             do {
                 try await session.call("alarm_control_panel", request.action.service, data: ["code": .string(code)],
@@ -235,11 +246,17 @@ struct AlarmCodePad: View {
                 session.feel(.success)
                 onClose()
             } catch {
-                // the notice says why (`HomeSession.call`); the pad starts over like the web's
+                // the notice says why (`HomeSession.call`)
                 session.feel(.failure)
+                guard HAError.refused(error) else {
+                    onClose()
+                    return
+                }
+                // refused (wrong code): start over like the web's pad
                 digits = ""
                 sending = false
                 shakes += 1
+                UIAccessibility.post(notification: .announcement, argument: model.localizer.t("security.alarmPanel.numpad.subtitle"))
             }
         }
     }
