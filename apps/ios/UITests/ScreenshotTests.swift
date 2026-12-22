@@ -493,11 +493,57 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(range.waitForExistence(timeout: 5), "no range")
             let note = any["hp.battery.rangeNote"].firstMatch
             for _ in 0..<6 where !note.isHittable { any["hp.battery.window"].firstMatch.swipeUp() }
-            XCTAssertTrue(any["hp.battery.mode"].firstMatch.label.contains("Automatisch"), "mode says \(any["hp.battery.mode"].firstMatch.label)")
+            XCTAssertTrue(any["hp.battery.mode.auto"].firstMatch.isSelected, "the automatic mode is not the one chosen")
             sleep(1)
             try save(app, "battery-range-de-light")
             app.terminate()
         }
+    }
+
+    /// Setting the battery (web `EnergyBatteryWindow`): Manual chosen, the reserve raised, ✓ asks first, "Ändern" saves
+    /// and closes; opened again it shows what Home Assistant took over, with the steering of the manual mode. German, light.
+    @MainActor
+    func testBatterySettings() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let head = any["hp.energyPage.battery.head"].firstMatch
+        XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
+        for _ in 0..<4 where !head.isHittable { app.swipeUp() }
+        head.buttons.firstMatch.tap()
+        let window = any["hp.battery.window"].firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open")
+        let manual = any["hp.battery.mode.manual"].firstMatch
+        XCTAssertTrue(manual.waitForExistence(timeout: 5), "no manual mode")
+        for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
+        manual.tap()
+        XCTAssertTrue(waitFor { manual.isSelected }, "Manual is not chosen")
+        let control = any["hp.battery.control"].firstMatch
+        XCTAssertTrue(control.waitForExistence(timeout: 5), "no steering with the manual mode")
+        XCTAssertTrue(control.label.contains("Ruhen"), "the steering says \(control.label)")
+        let reserve = app.sliders["hp.battery.reserve"].firstMatch
+        for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
+        reserve.adjust(toNormalizedSliderPosition: 0.3)
+        XCTAssertTrue(waitFor { (reserve.value as? String)?.contains("20") == true }, "the reserve says \(reserve.value ?? "-")")
+        for _ in 0..<6 where !manual.isHittable { window.swipeDown() }
+        sleep(1)
+        try save(app, "battery-edit-de-light")
+        any["hp.battery.save"].firstMatch.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "a new mode does not ask")
+        sleep(1)
+        try save(app, "battery-confirm-de-light")
+        alert.buttons["Ändern"].tap()
+        XCTAssertTrue(waitFor(timeout: 15) { !window.exists }, "the window did not close after saving")
+        head.buttons.firstMatch.tap()
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open again")
+        XCTAssertTrue(waitFor { manual.isSelected }, "Home Assistant did not take Manual over")
+        XCTAssertTrue(waitFor { (app.sliders["hp.battery.reserve"].firstMatch.value as? String)?.contains("20") == true }, "the reserve was not saved")
+        for _ in 0..<6 where !control.isHittable { window.swipeUp() }
+        sleep(1)
+        try save(app, "battery-saved-de-light")
+        app.terminate()
     }
 
     /// Editing the energy page (the demo user is an admin, the demo home not managed): "Bearbeiten" shows a bar on
