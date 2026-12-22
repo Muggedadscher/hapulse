@@ -1069,9 +1069,11 @@
   white-space: nowrap;
 }
 
-/* the chosen one also by its name, not only by the shadow */
+/* the chosen one also by its name, not only by the shadow; the name lies on the shadow, which would dim its text */
 :root[data-style='glas'] .g-appicons__opt[aria-checked='true'] > .g-appicons__name {
-  background: var(--g-accent-soft);
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(var(--g-accent-soft), var(--g-accent-soft)), var(--g-card);
   color: var(--g-accent-ink);
   font-weight: 600;
 }
