@@ -3191,17 +3191,17 @@ module.exports = function pages(h) {
             r.editingBack = [(await state(page)).customization?.editingEnabled, await page.locator('.rooms-list').count()];
             // S11: the entities window: search, a group, rename, star, eye, Esc
             await page.locator('.admin-entities-btn').click();
-            await page.waitForSelector('.entities-modal-content', { timeout: 5000 });
+            await page.waitForSelector('.g-entities', { timeout: 5000 });
             await sleep(300);
             await settleAnimations(page);
             await page.locator(`input[aria-label="${DE['settings.entities.searchAria']}"]`).fill('lamp');
             await sleep(300);
-            r.search = await ev(page, () => [...document.querySelectorAll('.entities-modal-content .entity-group__summary')].map((s) => s.textContent.trim()));
-            await page.locator('.entities-modal-content .entity-group__summary').first().click();
+            r.search = await ev(page, () => [...document.querySelectorAll('.g-entities .entity-group__summary')].map((s) => s.textContent.trim()));
+            await page.locator('.g-entities .entity-group__summary').first().click();
             await sleep(300);
-            const id = (await page.locator('.entities-modal-content .entity-group[open] .entity-row__id').first().textContent()).trim();
+            const id = (await page.locator('.g-entities .entity-group[open] .entity-row__id').first().textContent()).trim();
             // the row by its id; the new name still contains the search word, so the row stays in the list
-            const row = page.locator('.entities-modal-content .entity-row')
+            const row = page.locator('.g-entities .entity-row')
               .filter({ has: page.locator('.entity-row__id', { hasText: new RegExp(`^${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) });
             await row.locator('.entity-row__controls .icon-btn').nth(0).click();
             await sleep(150);
@@ -3218,7 +3218,7 @@ module.exports = function pages(h) {
             await page.keyboard.press('Escape');
             await sleep(500);
             await settleAnimations(page);
-            r.entitiesClosed = await page.locator('.entities-modal-content').count();
+            r.entitiesClosed = await page.locator('.g-entities').count();
             // S13: the first room one down, then its eye
             const rooms0 = await ev(page, () => [...document.querySelectorAll('.rooms-list .room-row__name')].map((e) => e.textContent.trim()));
             await page.locator('.rooms-list .room-row').first().locator('.icon-btn').nth(1).click();

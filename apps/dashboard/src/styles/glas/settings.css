@@ -6,7 +6,6 @@
 
 /* ---- Frame ---- */
 :root[data-style='glas'] .settings-page {
-  --g-row-indent: 0px;
   --g-row-h: 52px;
 }
 
@@ -17,6 +16,13 @@
 
 :root[data-style='glas'] .app-layout:has(.g-set-split) .header-cluster {
   pointer-events: auto;
+}
+
+/* a phone, and an iPad held upright, use the whole width up to the avatar's edge */
+@media (max-width: 899px) {
+  :root[data-style='glas'] .settings-page {
+    max-width: none;
+  }
 }
 
 /* ---- Groups ---- */
@@ -103,8 +109,16 @@
 
 :root[data-style='glas'] .g-set-row__label {
   flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  min-width: min-content;
+  overflow-wrap: break-word;
+}
+
+/* a search hit: the page it is on */
+:root[data-style='glas'] .g-set-row__sub {
+  display: block;
+  color: var(--g-label-2);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 :root[data-style='glas'] .g-set-row__value {
@@ -112,7 +126,6 @@
   min-width: 0;
   overflow: hidden;
   color: var(--g-label-2);
-  font-variant-numeric: tabular-nums;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -237,100 +250,39 @@
   height: 22px;
 }
 
-/* ---- Explanations ---- */
-:root[data-style='glas'] .settings-page .card .managed-row-hint {
-  margin: -6px 0 8px;
-  padding-left: var(--g-row-indent);
+/* a row that cannot act now (no connection) */
+:root[data-style='glas'] button.g-set-row:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* a text field that is its card's only row */
+:root[data-style='glas'] .g-set-field {
+  box-sizing: border-box;
+  height: 52px;
+}
+
+:root[data-style='glas'] .g-set-field::placeholder {
   color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
+  opacity: 1;
 }
 
-@media (max-width: 480px) {
-  :root[data-style='glas'] .settings-page .card .managed-row-hint {
-    margin-top: 0;
-  }
-}
-
-:root[data-style='glas'] .settings-page .card :is(.global-admin__text, .global-admin__meta, .global-admin__error, .global-admin__ok) {
-  padding-left: var(--g-row-indent);
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .card .global-admin__error {
-  color: var(--g-red-ink);
-}
-
-:root[data-style='glas'] .settings-page .card .global-admin__ok {
-  color: var(--g-green-ink);
-}
-
-/* "Vom Administrator verwaltet": the first row of its list, the lock in the symbol column */
-:root[data-style='glas'] .settings-page .card .managed-hint {
-  gap: 12px;
-  min-height: 52px;
-  padding: 12px 16px;
-  border-bottom: 0;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .card .managed-hint > svg {
-  flex: none;
-  width: 28px;
-  height: 18px;
-}
-
-/* ---- Buttons in the rows: plain capsules 44 (GLAS-DESIGN §7.29) ---- */
-:root[data-style='glas']
-  .settings-page
-  .card
-  :is(.global-admin__actions > .btn, .backup-row > .btn) {
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--g-fill);
-  color: var(--g-label);
-  font: 600 15px / 20px var(--g-font);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas']
-    .settings-page
-    .card
-    :is(.global-admin__actions > .btn, .backup-row > .btn):hover:not(:disabled) {
-    background: var(--g-fill-2);
-    color: var(--g-label);
-  }
-}
-
-:root[data-style='glas']
-  .settings-page
-  .card
-  :is(.global-admin__actions > .btn, .backup-row > .btn):focus-visible {
+:root[data-style='glas'] .g-set-field:focus {
   outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
+  border-radius: 26px;
 }
 
-:root[data-style='glas'] .settings-page .card .backup-row > .btn > svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  stroke-width: 2;
+/* what an action did, or why not */
+:root[data-style='glas'] .g-set-note {
+  margin: 0;
+  padding: 0 16px;
+  color: var(--g-green-ink);
+  font: 400 15px / 20px var(--g-font);
 }
 
-:root[data-style='glas'] .settings-page .card .global-admin__actions {
-  justify-content: flex-start;
-  gap: 8px;
-  padding-left: var(--g-row-indent);
-}
-
-@media (max-width: 480px) {
-  :root[data-style='glas'] .settings-page .card .global-admin__actions > .btn {
-    flex: 1 1 100%;
-  }
+:root[data-style='glas'] .g-set-note[data-tone='danger'] {
+  color: var(--g-red-ink);
 }
 
 /* ---- Title row, search ---- */
@@ -531,7 +483,7 @@
   outline-offset: -2px;
 }
 
-:root[data-style='glas'] .g-set-tafel__news {
+:root[data-style='glas'] .g-set-tafel .g-set-tafel__news {
   color: var(--g-accent-ink);
   font-size: 17px;
 }
@@ -1118,47 +1070,23 @@
   outline-offset: -2px;
 }
 
-/* ---- Backup: the explanation 15/20 `label2`, the two buttons plain, messages in their ink ---- */
-:root[data-style='glas'] .settings-page .card .backup-hint {
-  padding: 12px 16px 0;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .card .backup-hint + .backup-hint {
-  padding-top: 4px;
-}
-
-:root[data-style='glas'] .settings-page .card .backup-row {
-  gap: 8px;
-  padding: 12px 16px;
-}
-
-:root[data-style='glas'] .settings-page .card :is(.import-error, .backup-row ~ p[role='status']) {
-  padding: 0 16px 12px;
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .card .import-error {
-  color: var(--g-red-ink);
-}
-
-:root[data-style='glas'] .settings-page .card .backup-row ~ p[role='status'] {
-  color: var(--g-green-ink);
+/* ---- Geräte: the search above its list ---- */
+:root[data-style='glas'] .settings-page .g-entities .entities-search {
+  margin-bottom: 16px;
 }
 
 /* ---- Geräte (upstream's window "Entitäten bearbeiten", S11): the search, then the rooms as grouped lists (summary row 52 with the number `label2`
    and the chevron `label3`), the entities as rows 52 (symbol in a circle 32 `fill`, name 17/22, the id 13/18 `label2`),
    the buttons round 36 like the device window's (the favourite on in yellow's soft tone, the eye of a hidden entity
    inverted); renaming in a field ---- */
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-group {
+:root[data-style='glas'] .settings-page .g-entities .entity-group {
   border: 0;
   border-radius: 26px;
   background: var(--g-card);
   box-shadow: none;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-group__summary {
+:root[data-style='glas'] .settings-page .g-entities .entity-group__summary {
   gap: 8px;
   min-height: 52px;
   padding: 4px 16px;
@@ -1167,58 +1095,58 @@
 }
 
 @media (hover: hover) {
-  :root[data-style='glas'] .settings-page .entities-modal-content .entity-group__summary:hover {
+  :root[data-style='glas'] .settings-page .g-entities .entity-group__summary:hover {
     background: var(--g-hover);
   }
 }
 
 /* under a finger the row keeps its resting look after a tap (K108) */
 @media (hover: none) {
-  :root[data-style='glas'] .settings-page .entities-modal-content .entity-group__summary:hover {
+  :root[data-style='glas'] .settings-page .g-entities .entity-group__summary:hover {
     background: transparent;
   }
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-group__summary:focus-visible {
+:root[data-style='glas'] .settings-page .g-entities .entity-group__summary:focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: -2px;
   border-radius: 26px;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-group__count {
+:root[data-style='glas'] .settings-page .g-entities .entity-group__count {
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-group__chevron {
+:root[data-style='glas'] .settings-page .g-entities .entity-group__chevron {
   width: 18px;
   height: 18px;
   color: var(--g-label-3);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-rows {
+:root[data-style='glas'] .settings-page .g-entities .entity-rows {
   border-top: 0;
   background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 16px) 0.5px;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row {
+:root[data-style='glas'] .settings-page .g-entities .entity-row {
   gap: 12px;
   min-height: 52px;
   padding: 4px 16px;
   border-bottom: 0;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row + .entity-row {
+:root[data-style='glas'] .settings-page .g-entities .entity-row + .entity-row {
   background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 60px 0 / calc(100% - 60px) 0.5px;
 }
 
 /* no tint, neither under the pointer nor after a tap (K108): the row is not a control, its buttons are */
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row:hover {
+:root[data-style='glas'] .settings-page .g-entities .entity-row:hover {
   background-color: transparent;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__icon {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__icon {
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -1226,30 +1154,30 @@
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__icon svg {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__icon svg {
   width: 18px;
   height: 18px;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__info {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__info {
   gap: 0;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__name {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__name {
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__name--hidden {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__name--hidden {
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__id {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__id {
   color: var(--g-label-2);
   font: 400 13px / 18px var(--g-font);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-rename-input {
+:root[data-style='glas'] .settings-page .g-entities .entity-rename-input {
   height: 36px;
   min-height: 36px;
   padding: 0 10px;
@@ -1260,32 +1188,32 @@
   font: 400 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-rename-input:focus {
+:root[data-style='glas'] .settings-page .g-entities .entity-rename-input:focus {
   box-shadow: inset 0 0 0 2px var(--g-focus);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__controls {
   gap: 8px;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn {
   position: relative;
   border-radius: 50%;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > :is(.icon-btn--ghost, .icon-btn--default) {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > :is(.icon-btn--ghost, .icon-btn--default) {
   background: var(--g-fill);
   color: var(--g-label);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn::after {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn::after {
   content: '';
   position: absolute;
   inset: -4px;
   border-radius: 50%;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn > svg {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn > svg {
   width: 17px;
   height: 17px;
 }
@@ -1293,7 +1221,7 @@
 @media (hover: hover) {
   :root[data-style='glas']
     .settings-page
-    .entities-modal-content
+    .g-entities
     .entity-row__controls
     > :is(.icon-btn--ghost, .icon-btn--default):hover:not(:disabled) {
     background: var(--g-fill-2);
@@ -1304,12 +1232,12 @@
 /* the favourite: the star is the button before the eye; on = the accent variant */
 :root[data-style='glas']
   .settings-page
-  .entities-modal-content
+  .g-entities
   .entity-row__controls
   > .icon-btn--accent:not(:first-child):nth-last-child(2),
 :root[data-style='glas']
   .settings-page
-  .entities-modal-content
+  .g-entities
   .entity-row__controls
   > .icon-btn--accent:not(:first-child):nth-last-child(2):hover {
   background: var(--g-yellow-soft);
@@ -1318,10 +1246,10 @@
 }
 
 /* the eye of a hidden entity (the last button; its name is struck through) */
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row:has(.entity-row__name--hidden) .entity-row__controls > .icon-btn:last-child,
+:root[data-style='glas'] .settings-page .g-entities .entity-row:has(.entity-row__name--hidden) .entity-row__controls > .icon-btn:last-child,
 :root[data-style='glas']
   .settings-page
-  .entities-modal-content
+  .g-entities
   .entity-row:has(.entity-row__name--hidden)
   .entity-row__controls
   > .icon-btn:last-child:hover {
@@ -1329,17 +1257,17 @@
   color: var(--bg);
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn:focus-visible {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn:focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 2px;
 }
 
-:root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn:active:not(:disabled) {
+:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn:active:not(:disabled) {
   transform: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-style='glas'] .settings-page .entities-modal-content .entity-row__controls > .icon-btn:active:not(:disabled) {
+  :root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn:active:not(:disabled) {
     transform: scale(0.92);
   }
 }
@@ -1386,16 +1314,15 @@
   }
 
   /* fills that were a control's only edge */
-  :root[data-style='glas'] :is(.g-rooms__eye, .g-set-search__field, .settings-page .entity-row__controls > .icon-btn),
-  :root[data-style='glas'] .settings-page .card :is(.global-admin__actions > .btn, .backup-row > .btn) {
+  :root[data-style='glas'] :is(.g-rooms__eye, .g-set-search__field, .settings-page .entity-row__controls > .icon-btn) {
     border: 1px solid ButtonText;
   }
 
-  :root[data-style='glas'] .settings-page .entities-modal-content .entity-rename-input {
+  :root[data-style='glas'] .settings-page .g-entities .entity-rename-input {
     border: 1px solid CanvasText;
   }
 
-  :root[data-style='glas'] .settings-page .entities-modal-content .entity-rename-input:focus {
+  :root[data-style='glas'] .settings-page .g-entities .entity-rename-input:focus {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }

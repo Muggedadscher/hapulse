@@ -72,7 +72,7 @@ export function SettingsTafel({ rooms, devices, pages, selected }: SettingsTafel
   const demo = useConnectionStore((s) => s.demo || s.mode === 'demo');
   const [newsOpen, setNewsOpen] = useState(false);
 
-  const name = demo ? t('settings.connection.demoUser') : (avatar?.name ?? 'Home Assistant');
+  const name = avatar?.name ?? (demo ? t('settings.connection.demoUser') : 'Home Assistant');
   const word = statusText(status, false, t);
   const state = word.charAt(0).toLocaleLowerCase(locale) + word.slice(1); // after the name: "Schleer · verbunden"
   const fresh = newReleases();
@@ -94,7 +94,7 @@ export function SettingsTafel({ rooms, devices, pages, selected }: SettingsTafel
   return (
     <Card className="g-tafel g-set-tafel">
       <SettingsLink page="account" className="g-set-tafel__head" aria-current={selected === 'account' ? 'page' : undefined}>
-        <UserAvatar name={name} pictureUrl={avatar?.pictureUrl ?? null} initial={demo ? name.charAt(0) : (avatar?.initial ?? 'H')} interactive={false} />
+        <UserAvatar name={name} pictureUrl={avatar?.pictureUrl ?? null} initial={avatar?.initial ?? name.charAt(0)} interactive={false} />
         <span className="g-tafel__head-text">
           <span className="g-tafel__kicker">{t(admin ? 'settings.tafel.asAdmin' : 'settings.tafel.asUser')}</span>
           <span className="g-tafel__title">{name}</span>
@@ -111,7 +111,7 @@ export function SettingsTafel({ rooms, devices, pages, selected }: SettingsTafel
         <button type="button" className="g-tafel__cell" data-tafel="news" aria-haspopup="dialog" onClick={() => setNewsOpen(true)}>
           <span className="g-tafel__label"><Sparkles size={15} strokeWidth={2} aria-hidden="true" /><span className="g-tafel__label-text">{t('settings.about.whatsNew')}</span></span>
           <span className="g-tafel__value g-set-tafel__news">
-            {fresh > 0 ? <CountUp text={t('settings.tafel.newCount', { count: formatNumber(fresh, locale) })} /> : t('settings.tafel.newAll')}
+            {fresh > 0 ? <CountUp text={t('settings.tafel.newCount', { n: formatNumber(fresh, locale) })} /> : t('settings.tafel.newAll')}
           </span>
         </button>
       </div>

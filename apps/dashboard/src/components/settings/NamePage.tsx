@@ -46,17 +46,15 @@ export function NamePage() {
   return (
     <fieldset className="managed-fieldset g-set-fields" disabled={locked}>
       <SettingsGroup icon={<Type size={18} strokeWidth={2} />} title={t('settings.appearance.appName.label')}>
-        <div className="settings-card__row">
-          <input
-            type="text"
-            className="settings-text-input"
-            placeholder="HAPulse"
-            value={appName ?? ''}
-            onChange={(e) => setAppName(e.target.value)}
-            maxLength={40}
-            aria-label={t('settings.appearance.appName.label')}
-          />
-        </div>
+        <input
+          type="text"
+          className="g-set-row g-set-field"
+          placeholder="HAPulse"
+          value={appName ?? ''}
+          onChange={(e) => setAppName(e.target.value)}
+          maxLength={40}
+          aria-label={t('settings.appearance.appName.label')}
+        />
       </SettingsGroup>
       <SettingsGroup icon={<Shapes size={18} strokeWidth={2} />} title={t('settings.appearance.appIcon.label')} foot={foot}>
         <div className="g-appicons" role="radiogroup" aria-label={t('settings.appearance.appIcon.label')} {...keys.group}>

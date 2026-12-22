@@ -100,7 +100,7 @@ function EntitiesContent() {
   }
 
   return (
-    <div className="entities-modal-content">
+    <div className="g-entities">
       <div className="entities-search">
         <input
           type="search"

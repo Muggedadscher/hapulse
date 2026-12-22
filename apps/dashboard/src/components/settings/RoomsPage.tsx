@@ -59,7 +59,7 @@ export function RoomsPage() {
   };
 
   const at = (id: UniqueIdentifier, over: UniqueIdentifier | undefined) =>
-    t('settings.roomsPage.dragAt', { name: nameOf(id), pos: shown.indexOf(String(over ?? id)) + 1, count: shown.length });
+    t('settings.roomsPage.dragAt', { name: nameOf(id), pos: shown.indexOf(String(over ?? id)) + 1, total: shown.length });
   const announcements: Announcements = {
     onDragStart: ({ active }) => at(active.id, active.id),
     onDragOver: ({ active, over }) => at(active.id, over?.id),

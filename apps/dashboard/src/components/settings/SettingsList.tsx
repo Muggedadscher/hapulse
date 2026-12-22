@@ -121,12 +121,15 @@ export function SettingsList({ access, selected }: SettingsListProps) {
     }
   };
 
-  const row = (page: SettingsPageId, key: string, label: string, end?: ReactNode) => {
+  const row = (page: SettingsPageId, key: string, label: string, end?: ReactNode, sub?: string) => {
     const Icon = ICONS[page];
     return (
       <SettingsLink key={key} page={page} className="g-set-row" data-page={page} aria-current={selected === page ? 'page' : undefined}>
         <span className="g-set-row__icon" aria-hidden="true"><Icon size={22} strokeWidth={1.75} /></span>
-        <span className="g-set-row__label">{label}</span>
+        <span className="g-set-row__label">
+          {label}
+          {sub && <span className="g-set-row__sub">{sub}</span>}
+        </span>
         {end !== undefined && <span className="g-set-row__value">{end}</span>}
         <ChevronRight className="g-set-row__chevron" size={17} strokeWidth={2} aria-hidden="true" />
       </SettingsLink>
@@ -176,7 +179,7 @@ export function SettingsList({ access, selected }: SettingsListProps) {
           {hits.length > 0 ? (
             <SettingsGroup>
               {hits.map((h) =>
-                row(h.page, `${h.page}-${h.key}`, t(h.key), h.key === SETTINGS_TITLES[h.page] ? undefined : t(SETTINGS_TITLES[h.page])),
+                row(h.page, `${h.page}-${h.key}`, t(h.key), undefined, h.key === SETTINGS_TITLES[h.page] ? undefined : t(SETTINGS_TITLES[h.page])),
               )}
             </SettingsGroup>
           ) : (

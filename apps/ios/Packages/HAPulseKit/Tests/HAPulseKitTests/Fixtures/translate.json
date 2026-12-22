@@ -76,13 +76,13 @@
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.account.signOutTitle",
+    "out": "Sign out?"
   },
   {
     "locale": "en",
-    "key": "system.section.show.systemHero",
-    "out": "Show System Overview"
+    "key": "settings.section.appearance",
+    "out": "Appearance"
   },
   {
     "locale": "en",
@@ -1375,13 +1375,13 @@
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "settings.account.signOutTitle",
+    "out": "Abmelden?"
   },
   {
     "locale": "de",
-    "key": "system.section.show.systemHero",
-    "out": "Systemübersicht einblenden"
+    "key": "settings.section.appearance",
+    "out": "Darstellung"
   },
   {
     "locale": "de",
@@ -2674,13 +2674,13 @@
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.account.signOutTitle",
+    "out": "¿Cerrar sesión?"
   },
   {
     "locale": "es",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Resumen del sistema"
+    "key": "settings.section.appearance",
+    "out": "Apariencia"
   },
   {
     "locale": "es",
@@ -3973,13 +3973,13 @@
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.account.signOutTitle",
+    "out": "Se déconnecter ?"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.systemHero",
-    "out": "Afficher Aperçu système"
+    "key": "settings.section.appearance",
+    "out": "Apparence"
   },
   {
     "locale": "fr",
@@ -5272,13 +5272,13 @@
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.account.signOutTitle",
+    "out": "Uscire?"
   },
   {
     "locale": "it",
-    "key": "system.section.show.systemHero",
-    "out": "Mostra Panoramica sistema"
+    "key": "settings.section.appearance",
+    "out": "Aspetto"
   },
   {
     "locale": "it",
@@ -6571,13 +6571,13 @@
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.account.signOutTitle",
+    "out": "Terminar sessão?"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Visão geral do sistema"
+    "key": "settings.section.appearance",
+    "out": "Aparência"
   },
   {
     "locale": "pt",
@@ -7870,13 +7870,13 @@
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
+    "key": "settings.account.signOutTitle",
+    "out": "Logga ut?"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.systemHero",
-    "out": "Visa Systemöversikt"
+    "key": "settings.section.appearance",
+    "out": "Utseende"
   },
   {
     "locale": "sv",

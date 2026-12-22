@@ -29,8 +29,10 @@ import {
 } from './settingsModel.js';
 import type { CustomizationSettings, ScopedState } from './settingsModel.js';
 
+/** `editingEnabled` has no switch and no effect on the web any more (2026-12-22); it stays stored for older versions and the iOS app. */
 export const USER_CUSTOMIZATION_KEYS = ['favorites', 'libraryPlayerId', 'detailHistoryRange', 'editingEnabled'] as const;
 export const SECRET_CUSTOMIZATION_KEYS = ['scryptedToken', 'maToken'] as const;
+/** `mode` is stored and shared as before, but light/dark is `modeOverride` alone, per device (2026-12-22). */
 export const GLOBAL_TOP_KEYS = ['theme', 'mode', 'accentHue', 'appName', 'appIcon', 'appIconHidden'] as const;
 export const USER_TOP_KEYS = ['language', 'userName'] as const;
 export const DEVICE_TOP_KEYS = ['sidebarCollapsed', 'lastSeenVersion', 'modeOverride', 'lastSeenFork'] as const;

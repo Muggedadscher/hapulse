@@ -123,44 +123,38 @@ export function BackupPage() {
     e.target.value = '';
   }
 
+  const sync = showHASyncStatus ? t(haSyncConnected ? 'settings.backup.syncStatus.connected' : 'settings.backup.syncStatus.pending') : null;
   return (
-    <SettingsGroup>
-        <p className="backup-hint">
-          {t('settings.backup.hint')}
-        </p>
-        {locked && <p className="backup-hint">{t('globalSettings.backup.userOnlyHint')}</p>}
-        <div className="backup-row">
-          <button type="button" className="btn btn--secondary" onClick={handleExport}>
-            <Download size={15} strokeWidth={1.75} />
-            {t('settings.backup.exportBtn')}
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={handleImportClick}>
-            <Upload size={15} strokeWidth={1.75} />
-            {t('settings.backup.importBtn')}
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            className="file-input-hidden"
-            onChange={handleFileChange}
-            aria-label={t('settings.backup.importFileAria')}
-            tabIndex={-1}
-          />
-        </div>
-        {importError && <p className="import-error" role="alert">{importError}</p>}
-        {importSuccess && (
-          <p role="status">
-            {t('settings.backup.importSuccess')}
-          </p>
+    <>
+      <SettingsGroup
+        foot={(
+          <>
+            {t('settings.backup.hint')}
+            {locked && <> {t('globalSettings.backup.userOnlyHint')}</>}
+          </>
         )}
-        {showHASyncStatus && (
-          <p className="backup-hint g-set-sync">
-            {haSyncConnected
-              ? t('settings.backup.syncStatus.connected')
-              : t('settings.backup.syncStatus.pending')}
-          </p>
-        )}
-    </SettingsGroup>
+      >
+        <button type="button" className="g-set-row" onClick={handleExport}>
+          <span className="g-set-row__icon" aria-hidden="true"><Download size={22} strokeWidth={1.75} /></span>
+          <span className="g-set-row__label">{t('settings.backup.exportBtn')}</span>
+        </button>
+        <button type="button" className="g-set-row" onClick={handleImportClick}>
+          <span className="g-set-row__icon" aria-hidden="true"><Upload size={22} strokeWidth={1.75} /></span>
+          <span className="g-set-row__label">{t('settings.backup.importBtn')}</span>
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          className="file-input-hidden"
+          onChange={handleFileChange}
+          aria-label={t('settings.backup.importFileAria')}
+          tabIndex={-1}
+        />
+      </SettingsGroup>
+      {importError && <p className="g-set-note" data-tone="danger" role="alert">{importError}</p>}
+      {importSuccess && <p className="g-set-note" data-tone="ok" role="status">{t('settings.backup.importSuccess')}</p>}
+      {sync && <p className="g-set-foot">{sync}</p>}
+    </>
   );
 }
