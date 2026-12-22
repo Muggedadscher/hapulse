@@ -72,6 +72,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   hiddenSecuritySections: 'read',
   securitySectionSpans: 'read',
   securitySectionHeights: web('in der App ist jede Karte so hoch wie ihr Inhalt'),
+  // no switch and no effect on the web since F99; the app still reads it until its settings follow
   editingEnabled: 'read',
   systemSectionOrder: SYSTEM,
   hiddenSystemSections: SYSTEM,
@@ -127,7 +128,7 @@ export const APP_TOP: Record<
   AppUse
 > = {
   theme: web('die App kennt nur Glas'),
-  mode: web('Hell/Dunkel regelt iOS'),
+  mode: web('Vorgabe für alle bis F98, seitdem ohne Wirkung; in der App regelt iOS Hell/Dunkel'),
   accentHue: 'read',
   appName: 'read',
   appIcon: 'read',
