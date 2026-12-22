@@ -259,8 +259,9 @@ private struct SecurityPeopleCard: View {
     }
 }
 
-/// "Schlösser" (web `LocksSectionCard`): how many are locked, "Alle verriegeln" (only the locks that can lock now) and
-/// "Alle entriegeln" (the locked ones; asks with the count, then Face ID), then the rows of the locks window.
+/// "Schlösser" (web `LocksSectionCard`): how many are locked, "Alle verriegeln" (only the locks that can lock now), then
+/// the rows of the locks window (unlocking one asks, then Face ID). No "Alle entriegeln": Jannick removed it on
+/// 22.12.2026, web and app, because a door opener reports itself like any lock and would buzz the door open.
 private struct SecurityLocksCard: View {
     let locks: [HAEntity]
     @Binding var request: LockRequest?
@@ -277,11 +278,6 @@ private struct SecurityLocksCard: View {
                 }
                 .disabled(locked == locks.count)
                 .accessibilityIdentifier("hp.securityPage.locks.lockAll")
-                HPActionButton(l.t("security.locks.unlockAll"), icon: "lucide.lock-open") {
-                    request = LockRequest(service: .unlock, entities: locks.filter { $0.state == "locked" })
-                }
-                .disabled(locked == 0)
-                .accessibilityIdentifier("hp.securityPage.locks.unlockAll")
             }
             HPListGroup(separatorInset: 66) {
                 ForEach(locks, id: \.entityId) { e in LockRow(entity: e, request: $request) }

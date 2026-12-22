@@ -73,6 +73,9 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   aussieht und wo es steht, entscheiden Apples Vorgaben (Human Interface Guidelines, iOS-27-Bausteine). Was iOS selbst
   regelt, regelt die App nicht doppelt: Hell/Dunkel, Sprache, „Transparenz reduzieren“ und „Kontrast erhöhen“ kommen nur
   aus iOS, die App hat dafür keine eigenen Schalter.
+- **Nativ besser als das Web**: Jeder PR schaut auch, ob iOS es besser kann als das Web (Gesten, Systembausteine), statt das
+  Web nur nachzubauen. Was nur nativ geht (Widgets, Kurzbefehle, Live-Aktivitäten, Mitteilungen) und was davon ohne
+  bezahltes Apple-Konto geht, sammelt `docs/nativ-besser.md`. Jannick legt die Reihenfolge fest.
 - Sprache: die App erklärt die sieben Web-Sprachen in `project.yml` (`CFBundleLocalizations`); iOS bietet dann in den
   iOS-Einstellungen der App die Zeile „Sprache“ an, die App folgt `Locale.preferredLanguages`. Die Web-Sprache des
   Benutzers gilt in der App nicht. Die Einstellungen der App zeigen nur die aktuelle Sprache und öffnen die iOS-Einstellungen.

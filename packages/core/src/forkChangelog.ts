@@ -12,6 +12,8 @@
  * ADDING A RELEASE: every user-visible fork change gets an entry in the same PR — prepend a release (version + 1,
  * date = merge day) or extend the newest one if it has not been deployed yet, then regenerate CHANGELOG.fork.md
  * (see docs/SYNC.md). Items: short, sentence case, no trailing period. test/forkChangelog.test.ts checks the shape.
+ * Every release also says what it means for the native app (`app`), with a row in docs/GLEICHSTAND.md
+ * (test/appParity.test.ts).
  */
 
 import type { ChangeKind } from './changelog.js';
@@ -26,21 +28,51 @@ export interface ForkReleaseSection {
   items: ForkText[];
 }
 
+/**
+ * What a release means for the native iOS app: `same` — the app has it too, `later` — the app still lacks it or a part
+ * of it, `web` — it only concerns the web. Reason and difference are in docs/GLEICHSTAND.md, in the row that names the
+ * release.
+ */
+export type ForkAppState = 'same' | 'later' | 'web';
+
+/** The first release after the app was started (2026-11-19); from here on every release needs `app`. */
+export const FORK_APP_SINCE = 78;
+
 export interface ForkRelease {
   /** Running number, shown as "F<n>". */
   version: number;
   /** Release date, `YYYY-MM-DD`. */
   date: string;
   title: ForkText;
+  /** Required from `FORK_APP_SINCE` on. */
+  app?: ForkAppState;
   sections: ForkReleaseSection[];
 }
 
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 98,
+    date: '2026-12-22',
+    title: { de: 'Sicherheit: „Alle entriegeln“ entfällt', en: 'Security: no more “Unlock all”' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Der Knopf „Alle entriegeln“ auf der Seite „Sicherheit“ ist weg, weil er auch einen Türöffner ausgelöst hätte. Einzelne Schlösser entriegelst du wie bisher in der Liste, mit Rückfrage; „Alle verriegeln“ bleibt',
+            en: 'The “Unlock all” button on the Security page is gone, because it would also have triggered a door opener. Single locks are still unlocked in the list, with a confirmation; “Lock all” stays',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 97,
     date: '2026-12-22',
     title: { de: 'Klingeln in der Kamera-Zeitleiste', en: 'Doorbell presses on the camera timeline' },
+    app: 'later',
     sections: [
       {
         kind: 'added',
@@ -57,6 +89,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 96,
     date: '2026-12-22',
     title: { de: 'Klingel auf Lautsprechern', en: 'Doorbell on speakers' },
+    app: 'later',
     sections: [
       {
         kind: 'added',
@@ -73,6 +106,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 95,
     date: '2026-12-22',
     title: { de: 'Kamera-Ereignisse öffnen ohne Hänger', en: 'Camera events open without a hang' },
+    app: 'later',
     sections: [
       {
         kind: 'fixed',
@@ -89,6 +123,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 94,
     date: '2026-12-22',
     title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },
+    app: 'later',
     sections: [
       {
         kind: 'added',
@@ -114,6 +149,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 93,
     date: '2026-12-22',
     title: { de: 'Assistent: Freigabe nach Serverfehler', en: 'Assistant: approval after a server error' },
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -134,6 +170,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 92,
     date: '2026-12-21',
     title: { de: 'Energiewerte immer in kWh', en: 'Energy values always in kWh' },
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -150,6 +187,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 91,
     date: '2026-12-19',
     title: { de: 'Klingel weckt das Wandtablet', en: 'The doorbell wakes the wall tablet' },
+    app: 'web',
     sections: [
       {
         kind: 'added',
@@ -170,6 +208,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 90,
     date: '2026-12-19',
     title: { de: 'Flüssiger auf Wandtablets', en: 'Smoother on wall tablets' },
+    app: 'web',
     sections: [
       {
         kind: 'changed',
@@ -190,6 +229,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 89,
     date: '2026-12-19',
     title: { de: 'Türklingel', en: 'Doorbell' },
+    app: 'later',
     sections: [
       {
         kind: 'added',
@@ -222,6 +262,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 88,
     date: '2026-12-17',
     title: { de: 'Nur noch Glas', en: 'Glass only' },
+    app: 'same',
     sections: [
       {
         kind: 'changed',
@@ -242,6 +283,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 87,
     date: '2026-12-16',
     title: { de: 'Verlauf der Batterie', en: 'Battery history' },
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -258,6 +300,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 86,
     date: '2026-12-03',
     title: { de: 'Assistent schlägt Änderungen vor', en: 'Assistant proposes changes' },
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -278,6 +321,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 85,
     date: '2026-12-03',
     title: { de: 'Zustände ohne englische Wörter', en: 'States without English words' },
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -298,6 +342,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 84,
     date: '2026-12-03',
     title: { de: 'Haus-Assistent', en: 'House assistant' },
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -314,6 +359,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 83,
     date: '2026-11-28',
     title: { de: 'Ereignisse starten am Anfang', en: 'Events start at the beginning' },
+    app: 'later',
     sections: [
       {
         kind: 'fixed',
@@ -330,6 +376,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 82,
     date: '2026-11-25',
     title: { de: 'Kamerabilder ohne Flackern', en: 'Camera pictures without flicker' },
+    app: 'later',
     sections: [
       {
         kind: 'fixed',
@@ -346,6 +393,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 81,
     date: '2026-11-25',
     title: { de: 'Übersicht ohne Leerraum', en: 'Overview without empty space' },
+    app: 'same',
     sections: [
       {
         kind: 'changed',
@@ -366,6 +414,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 80,
     date: '2026-11-24',
     title: { de: 'Akku: Uhrzeit mit Tag', en: 'Battery: time with its day' },
+    app: 'same',
     sections: [
       {
         kind: 'changed',
@@ -382,6 +431,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 79,
     date: '2026-11-24',
     title: { de: 'Pool: Feinschliff am Handy', en: 'Pool: phone polish' },
+    app: 'later',
     sections: [
       {
         kind: 'fixed',
@@ -402,6 +452,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 78,
     date: '2026-11-23',
     title: { de: 'Pool: Filterzeit und Akku', en: 'Pool: filter time and battery' },
+    app: 'later',
     sections: [
       {
         kind: 'added',

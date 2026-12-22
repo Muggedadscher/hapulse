@@ -726,7 +726,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The security page in the demo home (German, light and dark): the tafel with the alarm, the people and the
-    /// protections, then the cards. "Alle entriegeln" asks, wants Face ID (a matching face of the simulator) and
+    /// protections, then the cards. There is no "Alle entriegeln" (removed 22.12.2026); a lock's "Entriegeln" asks, wants Face ID (a matching face of the simulator) and
     /// unlocks, and the tafel says so; "Alle verriegeln" locks at once; "Alle öffnen" of the garage asks and opens; the
     /// alarm's "Abwesend scharf" asks for the code and arms. On iPhone and iPad.
     @MainActor
@@ -745,11 +745,12 @@ final class ScreenshotTests: XCTestCase {
             if scheme == "dark" { app.terminate(); break }
             let locks = any["hp.securityPage.figure.locks"].firstMatch
             XCTAssertTrue(locks.label.contains("Alle verriegelt"), "the demo's lock is not locked: \(locks.label)")
-            let unlockAll = any["hp.securityPage.locks.unlockAll"].firstMatch
-            for _ in 0..<6 where !unlockAll.isHittable { app.swipeUp() }
-            unlockAll.tap()
+            XCTAssertFalse(any["hp.securityPage.locks.unlockAll"].firstMatch.exists, "there is an \"Alle entriegeln\" again")
+            let unlockOne = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Entriegeln, ")).firstMatch
+            for _ in 0..<6 where !unlockOne.isHittable { app.swipeUp() }
+            unlockOne.tap()
             let confirm = app.alerts.buttons["Entriegeln"]
-            XCTAssertTrue(confirm.waitForExistence(timeout: 5), "unlocking all does not ask")
+            XCTAssertTrue(confirm.waitForExistence(timeout: 5), "unlocking a lock does not ask")
             settle()
             try save(app, "security-unlock-ask-de-light")
             confirm.tap()
