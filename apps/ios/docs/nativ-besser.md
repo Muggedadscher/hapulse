@@ -55,10 +55,10 @@ Jannick sie bekommt. Das bezahlte Konto braucht es also für Push und fürs Vert
 | Punkt | Nutzen | Aufwand | Abhängigkeit |
 | --- | --- | --- | --- |
 | **Widgets** für Home- und Sperrbildschirm: Batterie und Ladestand, Energie heute, nächste Tonne, Sicherheit (alles zu?) | Auf einen Blick, ohne die App zu öffnen. Das Web kann das nicht. | M–L | Widget-Erweiterung. Der Zugang zu Home Assistant wird über App Group oder Keychain Sharing geteilt (beides frei). Wie oft iOS ein Widget auffrischt, entscheidet iOS. Ein Widget ist also nicht live. |
-| **Interaktive Widgets und Kontrollzentrum** (Licht, Szene, Batterie-Modus) | Schalten mit einem Tipp vom Sperrbildschirm aus | M | Braucht App Intents (nächste Zeile). Schreibzugriffe auf Home Assistant brauchen die übliche unabhängige Prüfung. **Klärung Jannick:** Schloss und Garage von dort aus nur mit Face ID oder gar nicht? |
+| **Interaktive Widgets und Kontrollzentrum** (Licht, Szene, Batterie-Modus) | Schalten mit einem Tipp vom Sperrbildschirm aus | M | Braucht App Intents (nächste Zeile). Schreibzugriffe auf Home Assistant brauchen die übliche unabhängige Prüfung. Schloss und Garage siehe „Schloss, Garage und Face ID“. |
 | **App Intents**: Kurzbefehle, Spotlight, Siri-Sätze wie „Szene Abend“ oder „Batterie auf Manuell“ | Automationen auf dem iPhone, Sprachsteuerung, Suche nach Räumen und Geräten | M | Die Fähigkeit „Siri“ ist nicht frei. Apples Seite zu App Shortcuts nennt keine nötige Fähigkeit. Ob Kurzbefehle, Spotlight und Siri-Sätze mit einem freien Account auf dem Gerät laufen, ist trotzdem **ungeprüft**. |
 | **Live-Aktivität** für Laufendes: Waschmaschine, Batterie lädt bis …, Pool filtert bis … | Fortschritt auf dem Sperrbildschirm und in der Dynamic Island | M | Ohne Push startet die App die Aktivität im Vordergrund und aktualisiert sie nur, solange sie läuft oder Hintergrundzeit bekommt. Gut geeignet ist, was eine **Endzeit** hat: die Anzeige zählt dann selbst herunter. Höchstens 8 Stunden (Apple). |
-| **Face ID** vor dem Öffnen von Schloss und Garage, statt nur einer Rückfrage | Sicherer als das Web, und schnell | S | `NSFaceIDUsageDescription`. **Klärung Jannick:** für welche Geräte? |
+| **Face ID** vor dem Öffnen von Schloss und Garage, statt nur einer Rückfrage | Sicherer als das Web, und schnell | S | `NSFaceIDUsageDescription`. Für welche Geräte: siehe „Schloss, Garage und Face ID“. |
 | **Kontextmenü mit Vorschau** (lange drücken auf eine Kachel: Verlauf, Favorit, Raum öffnen) | Schneller als das Detail-Fenster | S | Kontextmenüs gibt es schon (in 3 Dateien). Das hier ist ein Ausbau. |
 | **Wischen in Listen** (iOS 27 auch außerhalb von `List`), z. B. Hinweise wegwischen | iOS-typisch | S | – |
 | **iPad: mehrere Fenster**, z. B. Kamera oder Energie in einem eigenen Fenster neben der Übersicht | Mehr als das Web auf dem iPad | M | Tastaturkürzel gibt es schon (⌘1…, ⌘R, ⌘,). |
@@ -74,11 +74,23 @@ Jannick sie bekommt. Das bezahlte Konto braucht es also für Push und fürs Vert
 | **Verteilen** an Familie und weitere Geräte (TestFlight) | Andere im Haushalt bekommen die App, und sie läuft nicht nach 7 Tagen ab | S | bezahltes Konto |
 | Universal Links (`https://…` öffnet die App) | Links aus Mitteilungen und Nachrichten öffnen direkt die App | S | Associated Domains, nicht frei. Das eigene URL-Schema `hapulse:` geht schon heute. |
 
-## Vorschlag zur Reihenfolge (zur Entscheidung durch Jannick)
+## Reihenfolge (Jannick, 22.12.2026: „Klingt alles gut, weitermachen“)
 
 1. Ziehen zum Umsortieren (klein, sofort).
-2. Gerätetest mit dem freien Account: eine leere Widget-Erweiterung und ein App Intent auf Jannicks iPhone. Das klärt die
-   „ungeprüft“-Punkte oben, bevor größere Arbeit hineingeht.
-3. Widgets lesend (Batterie, Energie heute), danach App Intents und interaktive Widgets mit Prüfung der Schreibzugriffe.
-4. Face ID für Schloss und Garage, sobald Jannick entschieden hat, welche Geräte.
-5. Mit dem bezahlten Konto: Push-Absender, dann die Klingel-Mitteilung (nach der Web-Klingel), dann Alarm-Mitteilungen.
+2. Gerätetest auf Jannicks iPhone: eine leere Widget-Erweiterung und ein App Intent. Das klärt die „ungeprüft“-Punkte
+   oben, bevor größere Arbeit hineingeht. Jannick besorgt das bezahlte Konto (22.12.2026). Damit ist die Frage „freier
+   Account“ für den Alltag erledigt, der Test bleibt trotzdem der erste Schritt.
+3. Widgets lesend (Batterie, Energie heute).
+4. App Intents und interaktive Widgets, mit Prüfung der Schreibzugriffe.
+5. Face ID.
+6. Mit dem bezahlten Konto: Push-Absender, dann die Klingel-Mitteilung (erst nach der Web-Klingel), dann
+   Alarm-Mitteilungen.
+
+## Schloss, Garage und Face ID
+
+Dieser Stand ist aus Jannicks „Klingt alles gut“ zu den Vorschlägen abgeleitet, nicht einzeln von ihm formuliert. Weil es
+um das Öffnen geht, wird er vor dem Bau des jeweiligen Punkts noch einmal ausdrücklich bestätigt.
+
+- **Widget und Kontrollzentrum:** Schließen geht ohne Rückfrage. Öffnen geht nur mit Face ID.
+- **In der App, vor „Öffnen“:** Face ID für Schlösser, Garagentore und die Haustür über die Klingel. Für alle anderen
+  Geräte bleibt die Rückfrage wie im Web.
