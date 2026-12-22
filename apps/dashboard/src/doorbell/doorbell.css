@@ -424,3 +424,12 @@ button.doorbell-history__row {
   color: var(--text);
   cursor: pointer;
 }
+/* "Einrichten" in the speakers' footer: a link in the text, as iOS writes it */
+.doorbell-speakers__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}

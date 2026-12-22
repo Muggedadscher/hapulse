@@ -16,73 +16,73 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.nowAria",
-    "out": "Battery now"
+    "key": "energy.battery.historyLoading",
+    "out": "Loading history…"
   },
   {
     "locale": "en",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Hide Gas on mobile"
+    "key": "energy.scope.week",
+    "out": "This week"
   },
   {
     "locale": "en",
-    "key": "glas.avatar.menuLabel",
-    "out": "Account menu"
+    "key": "garage.allClosed",
+    "out": "All closed"
   },
   {
     "locale": "en",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Right now every Home Assistant user has their own settings. Apply yours to everyone — afterwards only admins change appearance, pages, rooms and connections."
+    "key": "glas.swipe.off",
+    "out": "Off"
   },
   {
     "locale": "en",
-    "key": "hints.lockFault.one",
-    "out": "Lock has a fault"
+    "key": "heatingSetup.step.helpers",
+    "out": "Temperatures"
   },
   {
     "locale": "en",
-    "key": "home.climate.roomsAria",
-    "out": "Room temperatures"
+    "key": "home.chipmodals.weather.stat.feelsLike",
+    "out": "Feels like"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.nvr",
-    "out": "Show Sentinel NVR on mobile"
+    "key": "home.section.show.hero",
+    "out": "Show Hero Room"
   },
   {
     "locale": "en",
-    "key": "music.section.show.zones",
-    "out": "Show Zones"
+    "key": "music.section.hide.library",
+    "out": "Hide Library"
   },
   {
     "locale": "en",
-    "key": "nvr.hero.storageProblem",
-    "out": "Storage unavailable — not recording"
+    "key": "nvr.error.loadFailed",
+    "out": "Loading failed"
   },
   {
     "locale": "en",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.storage.rate",
+    "out": "Recording rate"
   },
   {
     "locale": "en",
-    "key": "pool.target.title",
-    "out": "Filter time"
+    "key": "pool.schedule.off",
+    "out": "Schedule off"
   },
   {
     "locale": "en",
-    "key": "security.empty.description",
-    "out": "Add an alarm panel, cameras, door sensors, or locks in Home Assistant."
+    "key": "security.alarmCard.disarm",
+    "out": "Disarm"
   },
   {
     "locale": "en",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms must be an array."
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulse"
   },
   {
     "locale": "en",
-    "key": "waste.upcoming",
-    "out": "Upcoming collections"
+    "key": "system.section.show.systemHero",
+    "out": "Show System Overview"
   },
   {
     "locale": "en",
@@ -1315,73 +1315,73 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.nowAria",
-    "out": "Batterie jetzt"
+    "key": "energy.battery.historyLoading",
+    "out": "Verlauf wird geladen…"
   },
   {
     "locale": "de",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Gas auf Mobilgeräten ausblenden"
+    "key": "energy.scope.week",
+    "out": "Diese Woche"
   },
   {
     "locale": "de",
-    "key": "glas.avatar.menuLabel",
-    "out": "Kontomenü"
+    "key": "garage.allClosed",
+    "out": "Alle geschlossen"
   },
   {
     "locale": "de",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Noch hat jeder Home-Assistant-Benutzer eigene Einstellungen. Übernimm deine für alle – danach ändern nur noch Admins Aussehen, Seiten, Räume und Verbindungen."
+    "key": "glas.swipe.off",
+    "out": "Aus"
   },
   {
     "locale": "de",
-    "key": "hints.lockFault.one",
-    "out": "Schloss gestört"
+    "key": "heatingSetup.step.helpers",
+    "out": "Temperaturen"
   },
   {
     "locale": "de",
-    "key": "home.climate.roomsAria",
-    "out": "Raumtemperaturen"
+    "key": "home.chipmodals.weather.stat.feelsLike",
+    "out": "Gefühlt"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.nvr",
-    "out": "Sentinel NVR auf Mobilgeräten einblenden"
+    "key": "home.section.show.hero",
+    "out": "Hauptraum einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.show.zones",
-    "out": "Zonen einblenden"
+    "key": "music.section.hide.library",
+    "out": "Bibliothek ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.hero.storageProblem",
-    "out": "Speicher nicht erreichbar – keine Aufnahme"
+    "key": "nvr.error.loadFailed",
+    "out": "Fehler beim Laden"
   },
   {
     "locale": "de",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.storage.rate",
+    "out": "Aufnahmerate"
   },
   {
     "locale": "de",
-    "key": "pool.target.title",
-    "out": "Filterzeit"
+    "key": "pool.schedule.off",
+    "out": "Zeitplan aus"
   },
   {
     "locale": "de",
-    "key": "security.empty.description",
-    "out": "Füge eine Alarmzentrale, Kameras, Türsensoren oder Schlösser in Home Assistant hinzu."
+    "key": "security.alarmCard.disarm",
+    "out": "Unscharf"
   },
   {
     "locale": "de",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms muss ein Array sein."
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Puls"
   },
   {
     "locale": "de",
-    "key": "waste.upcoming",
-    "out": "Nächste Termine"
+    "key": "system.section.show.systemHero",
+    "out": "Systemübersicht einblenden"
   },
   {
     "locale": "de",
@@ -2614,73 +2614,73 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.nowAria",
-    "out": "Batería ahora"
+    "key": "energy.battery.historyLoading",
+    "out": "Cargando historial…"
   },
   {
     "locale": "es",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Ocultar Gas en móvil"
+    "key": "energy.scope.week",
+    "out": "Esta semana"
   },
   {
     "locale": "es",
-    "key": "glas.avatar.menuLabel",
-    "out": "Menú de la cuenta"
+    "key": "garage.allClosed",
+    "out": "Todas cerradas"
   },
   {
     "locale": "es",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Ahora cada usuario de Home Assistant tiene sus propios ajustes. Aplica los tuyos a todos: después solo los administradores cambian apariencia, páginas, habitaciones y conexiones."
+    "key": "glas.swipe.off",
+    "out": "Apagar"
   },
   {
     "locale": "es",
-    "key": "hints.lockFault.one",
-    "out": "Cerradura con fallo"
+    "key": "heatingSetup.step.helpers",
+    "out": "Temperaturas"
   },
   {
     "locale": "es",
-    "key": "home.climate.roomsAria",
-    "out": "Temperaturas por estancia"
+    "key": "home.chipmodals.weather.stat.feelsLike",
+    "out": "Sensación"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.nvr",
-    "out": "Mostrar Sentinel NVR en el móvil"
+    "key": "home.section.show.hero",
+    "out": "Mostrar Sala destacada"
   },
   {
     "locale": "es",
-    "key": "music.section.show.zones",
-    "out": "Mostrar Zonas"
+    "key": "music.section.hide.library",
+    "out": "Ocultar Biblioteca"
   },
   {
     "locale": "es",
-    "key": "nvr.hero.storageProblem",
-    "out": "Almacenamiento no disponible: no se graba"
+    "key": "nvr.error.loadFailed",
+    "out": "Error al cargar"
   },
   {
     "locale": "es",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.storage.rate",
+    "out": "Tasa de grabación"
   },
   {
     "locale": "es",
-    "key": "pool.target.title",
-    "out": "Tiempo de filtrado"
+    "key": "pool.schedule.off",
+    "out": "Programación desactivada"
   },
   {
     "locale": "es",
-    "key": "security.empty.description",
-    "out": "Añade un panel de alarma, cámaras, sensores de puerta o cerraduras en Home Assistant."
+    "key": "security.alarmCard.disarm",
+    "out": "Desarmar"
   },
   {
     "locale": "es",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms debe ser un array."
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulso"
   },
   {
     "locale": "es",
-    "key": "waste.upcoming",
-    "out": "Próximas recogidas"
+    "key": "system.section.show.systemHero",
+    "out": "Mostrar Resumen del sistema"
   },
   {
     "locale": "es",
@@ -3913,73 +3913,73 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.nowAria",
-    "out": "Batterie maintenant"
+    "key": "energy.battery.historyLoading",
+    "out": "Chargement de l'historique…"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Masquer Gaz sur mobile"
+    "key": "energy.scope.week",
+    "out": "Cette semaine"
   },
   {
     "locale": "fr",
-    "key": "glas.avatar.menuLabel",
-    "out": "Menu du compte"
+    "key": "garage.allClosed",
+    "out": "Toutes fermées"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Pour l'instant, chaque utilisateur de Home Assistant a ses propres réglages. Appliquez les vôtres à tous — ensuite seuls les administrateurs modifient l'apparence, les pages, les pièces et les connexions."
+    "key": "glas.swipe.off",
+    "out": "Éteindre"
   },
   {
     "locale": "fr",
-    "key": "hints.lockFault.one",
-    "out": "Serrure en défaut"
+    "key": "heatingSetup.step.helpers",
+    "out": "Températures"
   },
   {
     "locale": "fr",
-    "key": "home.climate.roomsAria",
-    "out": "Températures par pièce"
+    "key": "home.chipmodals.weather.stat.feelsLike",
+    "out": "Ressenti"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.nvr",
-    "out": "Afficher Sentinel NVR sur mobile"
+    "key": "home.section.show.hero",
+    "out": "Afficher Pièce principale"
   },
   {
     "locale": "fr",
-    "key": "music.section.show.zones",
-    "out": "Afficher Zones"
+    "key": "music.section.hide.library",
+    "out": "Masquer Bibliothèque"
   },
   {
     "locale": "fr",
-    "key": "nvr.hero.storageProblem",
-    "out": "Stockage indisponible – aucun enregistrement"
+    "key": "nvr.error.loadFailed",
+    "out": "Échec du chargement"
   },
   {
     "locale": "fr",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.storage.rate",
+    "out": "Débit d’enregistrement"
   },
   {
     "locale": "fr",
-    "key": "pool.target.title",
-    "out": "Durée de filtration"
+    "key": "pool.schedule.off",
+    "out": "Programmation désactivée"
   },
   {
     "locale": "fr",
-    "key": "security.empty.description",
-    "out": "Ajoutez une centrale d’alarme, des caméras, des capteurs d’ouverture ou des serrures dans Home Assistant."
+    "key": "security.alarmCard.disarm",
+    "out": "Désarmer"
   },
   {
     "locale": "fr",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms doit être un tableau."
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulse"
   },
   {
     "locale": "fr",
-    "key": "waste.upcoming",
-    "out": "Prochaines collectes"
+    "key": "system.section.show.systemHero",
+    "out": "Afficher Aperçu système"
   },
   {
     "locale": "fr",
@@ -5212,73 +5212,73 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.nowAria",
-    "out": "Batteria ora"
+    "key": "energy.battery.historyLoading",
+    "out": "Caricamento cronologia…"
   },
   {
     "locale": "it",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Nascondi Gas su mobile"
+    "key": "energy.scope.week",
+    "out": "Questa settimana"
   },
   {
     "locale": "it",
-    "key": "glas.avatar.menuLabel",
-    "out": "Menu account"
+    "key": "garage.allClosed",
+    "out": "Tutte chiuse"
   },
   {
     "locale": "it",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Al momento ogni utente di Home Assistant ha le proprie impostazioni. Applica le tue a tutti: poi solo gli amministratori modificano aspetto, pagine, stanze e connessioni."
+    "key": "glas.swipe.off",
+    "out": "Spegni"
   },
   {
     "locale": "it",
-    "key": "hints.lockFault.one",
-    "out": "Serratura in errore"
+    "key": "heatingSetup.step.helpers",
+    "out": "Temperature"
   },
   {
     "locale": "it",
-    "key": "home.climate.roomsAria",
-    "out": "Temperature delle stanze"
+    "key": "home.chipmodals.weather.stat.feelsLike",
+    "out": "Percepita"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.nvr",
-    "out": "Mostra Sentinel NVR su mobile"
+    "key": "home.section.show.hero",
+    "out": "Mostra Stanza principale"
   },
   {
     "locale": "it",
-    "key": "music.section.show.zones",
-    "out": "Mostra Zone"
+    "key": "music.section.hide.library",
+    "out": "Nascondi Libreria"
   },
   {
     "locale": "it",
-    "key": "nvr.hero.storageProblem",
-    "out": "Archivio non disponibile – nessuna registrazione"
+    "key": "nvr.error.loadFailed",
+    "out": "Errore di caricamento"
   },
   {
     "locale": "it",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.storage.rate",
+    "out": "Velocità di registrazione"
   },
   {
     "locale": "it",
-    "key": "pool.target.title",
-    "out": "Tempo di filtrazione"
+    "key": "pool.schedule.off",
+    "out": "Pianificazione disattivata"
   },
   {
     "locale": "it",
-    "key": "security.empty.description",
-    "out": "Aggiungi una centrale allarme, telecamere, sensori porta o serrature in Home Assistant."
+    "key": "security.alarmCard.disarm",
+    "out": "Disattiva"
   },
   {
     "locale": "it",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms deve essere un array."
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulse"
   },
   {
     "locale": "it",
-    "key": "waste.upcoming",
-    "out": "Prossime raccolte"
+    "key": "system.section.show.systemHero",
+    "out": "Mostra Panoramica sistema"
   },
   {
     "locale": "it",
@@ -6511,73 +6511,73 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.nowAria",
-    "out": "Bateria agora"
+    "key": "energy.battery.historyLoading",
+    "out": "A carregar o histórico…"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Ocultar Gás em dispositivos móveis"
+    "key": "energy.scope.week",
+    "out": "Esta semana"
   },
   {
     "locale": "pt",
-    "key": "glas.avatar.menuLabel",
-    "out": "Menu da conta"
+    "key": "garage.allClosed",
+    "out": "Todos fechados"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Neste momento cada utilizador do Home Assistant tem as suas próprias definições. Aplique as suas a todos — depois só os administradores alteram aspeto, páginas, divisões e ligações."
+    "key": "glas.swipe.off",
+    "out": "Desligar"
   },
   {
     "locale": "pt",
-    "key": "hints.lockFault.one",
-    "out": "Fechadura com falha"
+    "key": "heatingSetup.step.helpers",
+    "out": "Temperaturas"
   },
   {
     "locale": "pt",
-    "key": "home.climate.roomsAria",
-    "out": "Temperaturas das divisões"
+    "key": "home.chipmodals.weather.stat.feelsLike",
+    "out": "Sensação"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.nvr",
-    "out": "Mostrar Sentinel NVR no telemóvel"
+    "key": "home.section.show.hero",
+    "out": "Mostrar Divisão principal"
   },
   {
     "locale": "pt",
-    "key": "music.section.show.zones",
-    "out": "Mostrar Zonas"
+    "key": "music.section.hide.library",
+    "out": "Ocultar Biblioteca"
   },
   {
     "locale": "pt",
-    "key": "nvr.hero.storageProblem",
-    "out": "Armazenamento indisponível – sem gravação"
+    "key": "nvr.error.loadFailed",
+    "out": "Falha ao carregar"
   },
   {
     "locale": "pt",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.storage.rate",
+    "out": "Taxa de gravação"
   },
   {
     "locale": "pt",
-    "key": "pool.target.title",
-    "out": "Tempo de filtragem"
+    "key": "pool.schedule.off",
+    "out": "Agendamento desligado"
   },
   {
     "locale": "pt",
-    "key": "security.empty.description",
-    "out": "Adiciona um painel de alarme, câmaras, sensores de porta ou fechaduras no Home Assistant."
+    "key": "security.alarmCard.disarm",
+    "out": "Desarmar"
   },
   {
     "locale": "pt",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms deve ser um array."
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Pulso"
   },
   {
     "locale": "pt",
-    "key": "waste.upcoming",
-    "out": "Próximas recolhas"
+    "key": "system.section.show.systemHero",
+    "out": "Mostrar Visão geral do sistema"
   },
   {
     "locale": "pt",
@@ -7810,73 +7810,73 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.nowAria",
-    "out": "Batteriet nu"
+    "key": "energy.battery.historyLoading",
+    "out": "Läser in historik…"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hideMobile.gas",
-    "out": "Dölj Gas på mobil"
+    "key": "energy.scope.week",
+    "out": "Denna vecka"
   },
   {
     "locale": "sv",
-    "key": "glas.avatar.menuLabel",
-    "out": "Kontomeny"
+    "key": "garage.allClosed",
+    "out": "Alla stängda"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.admin.inactiveHint",
-    "out": "Just nu har varje Home Assistant-användare egna inställningar. Tillämpa dina för alla – därefter ändrar bara administratörer utseende, sidor, rum och anslutningar."
+    "key": "glas.swipe.off",
+    "out": "Av"
   },
   {
     "locale": "sv",
-    "key": "hints.lockFault.one",
-    "out": "Lås har fel"
+    "key": "heatingSetup.step.helpers",
+    "out": "Temperaturer"
   },
   {
     "locale": "sv",
-    "key": "home.climate.roomsAria",
-    "out": "Rumstemperaturer"
+    "key": "home.chipmodals.weather.stat.feelsLike",
+    "out": "Känns som"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.nvr",
-    "out": "Visa Sentinel NVR på mobil"
+    "key": "home.section.show.hero",
+    "out": "Visa Huvudrum"
   },
   {
     "locale": "sv",
-    "key": "music.section.show.zones",
-    "out": "Visa Zoner"
+    "key": "music.section.hide.library",
+    "out": "Dölj Bibliotek"
   },
   {
     "locale": "sv",
-    "key": "nvr.hero.storageProblem",
-    "out": "Lagring inte tillgänglig – ingen inspelning"
+    "key": "nvr.error.loadFailed",
+    "out": "Inläsningen misslyckades"
   },
   {
     "locale": "sv",
-    "key": "nvr.title",
-    "out": "NVR"
+    "key": "nvr.storage.rate",
+    "out": "Inspelningstakt"
   },
   {
     "locale": "sv",
-    "key": "pool.target.title",
-    "out": "Filtertid"
+    "key": "pool.schedule.off",
+    "out": "Schema av"
   },
   {
     "locale": "sv",
-    "key": "security.empty.description",
-    "out": "Lägg till en larmpanel, kameror, dörrsensorer eller lås i Home Assistant."
+    "key": "security.alarmCard.disarm",
+    "out": "Avlarma"
   },
   {
     "locale": "sv",
-    "key": "settings.backup.error.invalidHiddenRooms",
-    "out": "customization.hiddenRooms måste vara en array."
+    "key": "settings.appearance.appIcon.pulse",
+    "out": "Puls"
   },
   {
     "locale": "sv",
-    "key": "waste.upcoming",
-    "out": "Kommande hämtningar"
+    "key": "system.section.show.systemHero",
+    "out": "Visa Systemöversikt"
   },
   {
     "locale": "sv",
