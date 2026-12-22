@@ -109,7 +109,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Wasser, Gas. Regeln in `Home/EnergyPage.swift` (Einstellungen beider Netz-Formate, Summen, Kosten, Zeitfenster mit
     `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
     Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
-    baut `EnergyPageWords` in der App. „Jetzt“ fehlt noch, die Steuerung der Batterie ist erst lesend (unten).
+    baut `EnergyPageWords` in der App. „Jetzt“ fehlt noch.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
     `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓ statt Ziehen),
@@ -131,8 +131,10 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     während eines Speicherns in den Hintergrund, hält `AppController.pause` die Verbindung bis 25 statt 10 s.
     `DemoHA.refuse` lässt Aufrufe scheitern (Tests). Die Prüffälle enthalten feste Häuser für die Wege der App (Plan aus,
     an, fremd, zu stark, keiner; ✓ ohne Steuerungs-Entwurf).
-    Im Fenster: Modus mit Rückfrage, „Laden bis“ und Reserve als Schieber, ✓ im Kopf; die Steuerung (Dauerhaft/Zeitplan)
-    wird mit „Manuell“ nur gezeigt, Ändern kommt als Nächstes.
+    Im Fenster: Modus mit Rückfrage, „Laden bis“ und Reserve als Schieber, ✓ im Kopf. Mit „Manuell“ die Steuerung
+    (`Energy/BatterySteering.swift`): Dauerhaft (Ruhen/Laden/Entladen mit Leistung in 50-W-Stufen) oder Zeitplan; die
+    Zeiten-Seite ist ein eigenes Blatt als Formular wie beim Heizplan (Uhrzeit-Felder statt des Rings), ihr ✓ übernimmt
+    nur in den Entwurf. `DemoHA` kennt `scheduler.add`/`edit`/`run_action` (der Plan entsteht und läuft wie echt).
   - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite). Regeln in
     `EnergyBattery.detail` (Leistung, Kapazität, „voll um“/„reicht bis“ auf die Viertelstunde, Grenzen, Modus) und
     `Home/BatteryHistory.swift` (Phasen, Reihe aller Batterien je Minute, Demo-Tage, Texte in `BatteryText`), geprüft

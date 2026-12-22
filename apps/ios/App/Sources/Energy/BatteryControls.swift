@@ -79,6 +79,8 @@ struct BatteryLimitSlider: View {
     let value: Double
     let slider: BatteryControl.Slider?
     let disabled: Bool
+    /// green; orange for discharging
+    var tint = GlasStyle.glas(.greenInk)
     let format: (Double) -> String
     let onChange: (Double) -> Void
 
@@ -102,7 +104,7 @@ struct BatteryLimitSlider: View {
                        in: 0...Double(slider.stops.count - 1)) {
                     Text(label)
                 }
-                .tint(GlasStyle.glas(.greenInk))
+                .tint(tint)
                 .disabled(disabled)
                 .accessibilityValue(format(slider.stops[index]))
                 .accessibilityIdentifier(id)
@@ -171,92 +173,3 @@ struct BatteryAlert: View {
     }
 }
 
-/// The steering as Home Assistant has it (web `BatteryControlSection`), shown with the manual mode: "Dauerhaft: Laden
-/// 200 W" or "Zeitplan: 2 Zeiten · jetzt Ruhen bis 18:00", with the section's notes and checks. Changing it is the next
-/// step of the app; until then it is shown, not set.
-struct BatterySteeringView: View {
-    let steer: BatteryControl.Steer
-    let control: BatteryControl.Steering
-    let mismatch: Bool
-    let rivalNames: [String]
-    let quickBusy: Bool
-    let now: Date
-    let onSendAgain: () -> Void
-    let onPlanOff: () -> Void
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let l = model.localizer
-        let words = BatteryText(l)
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(l.t(control.periods == nil ? "energy.battery.controlCommand" : "energy.battery.controlPlan"))
-                    .foregroundStyle(.glas(.label))
-                Spacer(minLength: 8)
-                Text(verbatim: summary(l, words)).foregroundStyle(.glas(.label2)).multilineTextAlignment(.trailing)
-            }
-            .hpText(.body)
-            .padding(.horizontal, 16).padding(.vertical, 11)
-            .frame(minHeight: 44)
-            .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("hp.battery.control")
-            notes(l)
-            if mismatch {
-                BatteryAlert(text: l.t("energy.battery.mismatch"), action: l.t("energy.battery.sendAgain"), busy: quickBusy,
-                             id: "hp.battery.mismatch", onAction: onSendAgain)
-            }
-            if !rivalNames.isEmpty {
-                BatteryNote(text: l.t("energy.battery.rivals", ["count": .number(Double(rivalNames.count)),
-                                                                 "names": .text(rivalNames.joined(separator: ", "))]), warn: true)
-            }
-            if steer.setpoint.value == nil {
-                BatteryAlert(text: l.t("energy.battery.setpointUnavailable"), action: steer.plan?.on == true ? l.t("energy.battery.planOff") : nil,
-                             busy: quickBusy, id: "hp.battery.unreachable", onAction: onPlanOff)
-            }
-        }
-    }
-
-    private func summary(_ l: Localizer, _ words: BatteryText) -> String {
-        switch control {
-        case .command(let c): return Self.commandText(c, l, words)
-        case .plan(let periods):
-            let count = periods.isEmpty ? l.t("energy.battery.timesNone")
-                : l.t("energy.battery.timesCount", ["count": .number(Double(periods.count))])
-            guard !periods.isEmpty else { return count }
-            let c = Calendar.current.dateComponents([.hour, .minute], from: now)
-            let at = BatteryControl.planAt(periods, (c.hour ?? 0) * 60 + (c.minute ?? 0))
-            let until = HeatingText(l).time(at.until)
-            let text = at.setpoint == 0 ? l.t("energy.battery.planNowIdle", ["time": .text(until)])
-                : l.t(at.setpoint > 0 ? "energy.battery.planNowCharge" : "energy.battery.planNowDischarge",
-                      ["power": .text(words.power(abs(at.setpoint))), "time": .text(until)])
-            return "\(count) · \(text)"
-        }
-    }
-
-    /// "Entladen 200 W", "Laden 1,2 kW", "Ruhen" (web `batteryCommandText`).
-    static func commandText(_ c: BatteryControl.Command, _ l: Localizer, _ words: BatteryText) -> String {
-        guard c.kind != .idle else { return l.t("energy.battery.cmdIdle") }
-        let command = l.t(c.kind == .charge ? "energy.battery.cmdCharge" : "energy.battery.cmdDischarge")
-        return l.t("energy.battery.commandPower", ["command": .text(command), "power": .text(words.power(c.watts))])
-    }
-
-    @ViewBuilder private func notes(_ l: Localizer) -> some View {
-        switch control {
-        case .command(let c):
-            if c.kind == .discharge { BatteryNote(text: l.t("energy.battery.dischargeNote"), warn: true) }
-            if c.kind == .charge { BatteryNote(text: l.t("energy.battery.chargeNote")) }
-        case .plan(let periods):
-            BatteryNote(text: l.t("energy.battery.planNote"))
-            switch BatteryControl.planProblem(periods) {
-            case .empty?: BatteryNote(text: l.t("energy.battery.planEmpty"))
-            case .allDay?: BatteryNote(text: l.t("energy.battery.planAllDay"), warn: true)
-            case nil: EmptyView()
-            }
-            if steer.plan?.foreign == true { BatteryNote(text: l.t("energy.battery.planForeign"), warn: true) }
-            if BatteryControl.outOfRange(periods, steer.setpoint) { BatteryNote(text: l.t("energy.battery.planOutOfRange"), warn: true) }
-            if periods.contains(where: { $0.setpoint < 0 }) { BatteryNote(text: l.t("energy.battery.dischargeNote"), warn: true) }
-            if periods.contains(where: { $0.setpoint > 0 }) { BatteryNote(text: l.t("energy.battery.chargeNote")) }
-        }
-    }
-}
