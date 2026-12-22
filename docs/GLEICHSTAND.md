@@ -32,7 +32,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); Balken wachsen beim Laden nicht | F92 | F91 |
 | Übersicht: Karten Pool und Kameras | fehlt | kommen mit den Seiten Pool und Kameras | – | – |
-| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F87 |
+| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser, Garage und Medien öffnen ihr Fenster; Alarm und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F87 |
 | Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
 | Hinweise | teils | „Kamera nimmt nicht auf“ kommt mit der Kameraseite, „Heizplan fehlt“ mit dem Einrichten des Heizplans | – | F87 |
 | Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Kamerabilder kommen mit der Kameraseite | – | F87 |
@@ -51,7 +51,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Geräte | fehlt | eigene Seite folgt | – | – |
 | Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
 | Automationen | fehlt | eigene Seite folgt | – | – |
-| Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
+| Musik | teils | Zonen, Player, Warteschlange, Gruppen und Bibliothek wie im Web, dazu nur in der App: ein Lautsprecher, den Home Assistant doppelt kennt (Sonos und Music Assistant), steht einmal da; nicht erreichbare in einer eigenen Zeile; Musik geht im Kopf vor Fernsehton; Suche in allen Arten zugleich; die ganze Warteschlange ohne direkte Verbindung (ab Home Assistant 2026.12); wer an einem stummen Lautsprecher die Lautstärke hochzieht, hebt die Stummschaltung auf. Es fehlen: Warteschlange sortieren und Titel entfernen (direkte Verbindung zu Music Assistant), Karten ausblenden (im Web ausgeblendete bleiben weg) | – | F98 |
 | System | fehlt | eigene Seite folgt | – | – |
 
 ## Bearbeiten und Einstellungen

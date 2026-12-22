@@ -34,7 +34,8 @@ const web = (why: string): AppUse => ({ state: 'web', why });
 
 const AUTOMATIONS = later('Seite „Automationen“');
 const SCENES = later('Seite „Szenen“');
-const MUSIC = later('Seite „Musik“');
+const MUSIC_CONNECTION = later('direkte Verbindung zu Music Assistant (Warteschlange sortieren)');
+const MUSIC_UNUSED = web('auch das Web liest es nicht: die Musikseite hat eine feste Reihenfolge');
 const SYSTEM = later('Seite „System“');
 
 export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
@@ -45,9 +46,9 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   homeChips: 'read',
   entityOrder: 'read',
   favorites: 'read',
-  libraryPlayerId: MUSIC,
-  maServerUrl: MUSIC,
-  maToken: MUSIC,
+  libraryPlayerId: 'read',
+  maServerUrl: MUSIC_CONNECTION,
+  maToken: MUSIC_CONNECTION,
   weatherEntity: later('Wetter fehlt in der App noch ganz'),
   homeSectionOrder: 'read',
   hiddenSections: 'read',
@@ -65,9 +66,9 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   hiddenSceneSections: SCENES,
   sceneSectionSpans: SCENES,
   sceneSectionHeights: SCENES,
-  musicSectionOrder: MUSIC,
-  hiddenMusicSections: MUSIC,
-  musicSectionSpans: MUSIC,
+  musicSectionOrder: MUSIC_UNUSED,
+  hiddenMusicSections: 'read',
+  musicSectionSpans: MUSIC_UNUSED,
   securitySectionOrder: 'read',
   hiddenSecuritySections: 'read',
   securitySectionSpans: 'read',
@@ -84,7 +85,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   mobileHiddenSections: 'read',
   mobileHiddenAutomationSections: AUTOMATIONS,
   mobileHiddenSceneSections: SCENES,
-  mobileHiddenMusicSections: MUSIC,
+  mobileHiddenMusicSections: 'read',
   mobileHiddenSecuritySections: 'read',
   mobileHiddenSystemSections: SYSTEM,
   mobileHiddenEnergySections: 'read',

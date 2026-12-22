@@ -8,13 +8,20 @@ extension HomeSession {
         let hidden = Set(settings.hiddenEntities)
         return hidden.isEmpty ? entities.entities : entities.entities.filter { !hidden.contains($0.key) }
     }
+
+    /// What the chips count. A speaker that Home Assistant knows twice plays once, as in its window.
+    var chipCounts: ChipCounts {
+        var c = ChipCounts.count(visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
+        if c.mediaPlaying > 1 { c.mediaPlaying = musicSpeakers().count { !$0.hidden && $0.isPlaying } }
+        return c
+    }
 }
 
 /// The summary chips at the top of the overview (web `SummaryChips` in Glas, there on every page; the app shows them
 /// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
 /// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
 /// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
-/// or danger also the weight. People, lights, doors, garage and locks open their window; the alarm, media and pool windows
+/// or danger also the weight. People, lights, doors, garage, locks and media open their window; the alarm and pool windows
 /// come with a later stage, until then those chips do nothing on a tap.
 struct SummaryChipsRow: View {
     @Environment(AppModel.self) private var model
@@ -23,7 +30,7 @@ struct SummaryChipsRow: View {
 
     var body: some View {
         let l = model.localizer
-        let c = ChipCounts.count(session.visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
+        let c = session.chipCounts
         let order = session.settings.customization["entityOrder"]?[SummaryChips.orderKey]?.array?.compactMap(\.string)
         let chips = SummaryChips.visible(c, homeChips: session.settings.strings("homeChips"), order: order)
         @Bindable var nav = nav

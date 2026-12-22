@@ -15,10 +15,10 @@ extension HomeSession {
     }
 }
 
-/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage. The
-/// others (alarm, media, pool) follow.
+/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage, media.
+/// The others (alarm, pool) follow.
 extension SummaryChips.Chip {
-    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage].contains(self) }
+    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .media].contains(self) }
 
     /// The window's head: icon and title key.
     var windowHead: (icon: String, title: String) {
@@ -27,6 +27,7 @@ extension SummaryChips.Chip {
         case .locks: ("lucide.lock", "security.locks.title")
         case .garage: ("mdi.mdiGarage", "garage.title")
         case .people: ("lucide.users", "home.chipmodals.people.title")
+        case .media: ("lucide.music-2", "home.chipmodals.media.title")
         default: ("lucide.door-open", "home.chipmodals.doors.title")
         }
     }
@@ -42,7 +43,7 @@ struct ChipWindowSheet: View {
 
     var body: some View {
         let l = model.localizer
-        let c = ChipCounts.count(session.visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
+        let c = session.chipCounts
         let look = SummaryChipsRow.look(chip, c, l, session.stateTranslations)
         let (icon, titleKey) = chip.windowHead
         ScrollView {
@@ -58,6 +59,7 @@ struct ChipWindowSheet: View {
                     case .locks: LocksWindowBody()
                     case .garage: GarageWindowBody()
                     case .people: PeopleWindowBody()
+                    case .media: MediaWindowBody()
                     default: DoorsWindowBody()
                     }
                 }

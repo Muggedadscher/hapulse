@@ -110,7 +110,7 @@ struct MusicHead: View {
             Spacer(minLength: 0)
             let mode = speaker.repeats
             side(icon: mode == .one ? "lucide.repeat-1" : "lucide.repeat", on: mode != .off, enabled: can.contains(.repeats),
-                 label: l.t("music.control.repeatAria", ["mode": .text(l.t("music.repeat.\(mode.rawValue)"))]), id: "repeat") {
+                 label: l.t("music.control.repeatAria", ["mode": .text(l.t(mode == .one ? "music.repeat.single" : "music.repeat.\(mode.rawValue)"))]), id: "repeat") {
                 model.send(.nextRepeat(speaker), session)
             }
         }

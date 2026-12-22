@@ -51,38 +51,38 @@
   },
   {
     "locale": "en",
-    "key": "music.queue.connect.prompt",
-    "out": "Connect Music Assistant for the full queue"
+    "key": "music.queue.connect.hint",
+    "out": "Shows every queued track with reorder and remove. Create an API token in Music Assistant's settings and enter your server's address."
   },
   {
     "locale": "en",
-    "key": "nvr.clip.from",
-    "out": "From"
+    "key": "nvr.clip.event",
+    "out": "Event as clip"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.loginDisabled",
-    "out": "Token access is switched off in the plugin (403)"
+    "key": "nvr.setup.authToken",
+    "out": "Access token"
   },
   {
     "locale": "en",
-    "key": "pool.mode.title",
-    "out": "Mode"
+    "key": "pool.manual.start",
+    "out": "Start"
   },
   {
     "locale": "en",
-    "key": "scenes.section.generalLabel",
-    "out": "General"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Rooms"
   },
   {
     "locale": "en",
-    "key": "security.sensor.motion",
-    "out": "Motion"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Show Overview on mobile"
   },
   {
     "locale": "en",
-    "key": "system.hero.status.warning",
-    "out": "System under load"
+    "key": "system.hero.noMetrics",
+    "out": "No metrics available"
   },
   {
     "locale": "en",
@@ -1350,38 +1350,38 @@
   },
   {
     "locale": "de",
-    "key": "music.queue.connect.prompt",
-    "out": "Music Assistant verbinden für die vollständige Warteschlange"
+    "key": "music.queue.connect.hint",
+    "out": "Zeigt jeden Titel in der Warteschlange, mit Umsortieren und Entfernen. Erstelle einen API-Token in den Music-Assistant-Einstellungen und gib die Adresse deines Servers ein."
   },
   {
     "locale": "de",
-    "key": "nvr.clip.from",
-    "out": "Von"
+    "key": "nvr.clip.event",
+    "out": "Ereignis als Clip"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.loginDisabled",
-    "out": "Token-Zugang ist im Plugin ausgeschaltet (403)"
+    "key": "nvr.setup.authToken",
+    "out": "Zugriffs-Token"
   },
   {
     "locale": "de",
-    "key": "pool.mode.title",
-    "out": "Modus"
+    "key": "pool.manual.start",
+    "out": "Starten"
   },
   {
     "locale": "de",
-    "key": "scenes.section.generalLabel",
-    "out": "Allgemein"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Räume"
   },
   {
     "locale": "de",
-    "key": "security.sensor.motion",
-    "out": "Bewegung"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Übersicht auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "system.hero.status.warning",
-    "out": "System ausgelastet"
+    "key": "system.hero.noMetrics",
+    "out": "Keine Messwerte verfügbar"
   },
   {
     "locale": "de",
@@ -2649,38 +2649,38 @@
   },
   {
     "locale": "es",
-    "key": "music.queue.connect.prompt",
-    "out": "Conecta Music Assistant para ver la cola completa"
+    "key": "music.queue.connect.hint",
+    "out": "Muestra cada canción en cola, con reordenar y quitar. Crea un token de API en los ajustes de Music Assistant e introduce la dirección de tu servidor."
   },
   {
     "locale": "es",
-    "key": "nvr.clip.from",
-    "out": "Desde"
+    "key": "nvr.clip.event",
+    "out": "Evento como clip"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.loginDisabled",
-    "out": "El acceso por token está desactivado en el plugin (403)"
+    "key": "nvr.setup.authToken",
+    "out": "Token de acceso"
   },
   {
     "locale": "es",
-    "key": "pool.mode.title",
-    "out": "Modo"
+    "key": "pool.manual.start",
+    "out": "Iniciar"
   },
   {
     "locale": "es",
-    "key": "scenes.section.generalLabel",
-    "out": "General"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Estancias"
   },
   {
     "locale": "es",
-    "key": "security.sensor.motion",
-    "out": "Movimiento"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostrar Resumen en móvil"
   },
   {
     "locale": "es",
-    "key": "system.hero.status.warning",
-    "out": "Sistema con carga"
+    "key": "system.hero.noMetrics",
+    "out": "No hay métricas disponibles"
   },
   {
     "locale": "es",
@@ -3948,38 +3948,38 @@
   },
   {
     "locale": "fr",
-    "key": "music.queue.connect.prompt",
-    "out": "Connectez Music Assistant pour la file complète"
+    "key": "music.queue.connect.hint",
+    "out": "Affiche chaque titre de la file, avec réorganisation et suppression. Créez un jeton d'API dans les réglages de Music Assistant et saisissez l'adresse de votre serveur."
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.from",
-    "out": "De"
+    "key": "nvr.clip.event",
+    "out": "Événement en clip"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.loginDisabled",
-    "out": "L’accès par jeton est désactivé dans le plugin (403)"
+    "key": "nvr.setup.authToken",
+    "out": "Jeton d’accès"
   },
   {
     "locale": "fr",
-    "key": "pool.mode.title",
-    "out": "Mode"
+    "key": "pool.manual.start",
+    "out": "Démarrer"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.generalLabel",
-    "out": "Général"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Pièces"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.motion",
-    "out": "Mouvement"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Afficher Aperçu sur mobile"
   },
   {
     "locale": "fr",
-    "key": "system.hero.status.warning",
-    "out": "Système sous charge"
+    "key": "system.hero.noMetrics",
+    "out": "Aucune mesure disponible"
   },
   {
     "locale": "fr",
@@ -5247,38 +5247,38 @@
   },
   {
     "locale": "it",
-    "key": "music.queue.connect.prompt",
-    "out": "Collega Music Assistant per la coda completa"
+    "key": "music.queue.connect.hint",
+    "out": "Mostra ogni brano in coda, con riordino e rimozione. Crea un token API nelle impostazioni di Music Assistant e inserisci l'indirizzo del tuo server."
   },
   {
     "locale": "it",
-    "key": "nvr.clip.from",
-    "out": "Da"
+    "key": "nvr.clip.event",
+    "out": "Evento come clip"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.loginDisabled",
-    "out": "L’accesso con token è disattivato nel plugin (403)"
+    "key": "nvr.setup.authToken",
+    "out": "Token di accesso"
   },
   {
     "locale": "it",
-    "key": "pool.mode.title",
-    "out": "Modalità"
+    "key": "pool.manual.start",
+    "out": "Avvia"
   },
   {
     "locale": "it",
-    "key": "scenes.section.generalLabel",
-    "out": "Generale"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Stanze"
   },
   {
     "locale": "it",
-    "key": "security.sensor.motion",
-    "out": "Movimento"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostra Panoramica su mobile"
   },
   {
     "locale": "it",
-    "key": "system.hero.status.warning",
-    "out": "Sistema sotto carico"
+    "key": "system.hero.noMetrics",
+    "out": "Nessuna metrica disponibile"
   },
   {
     "locale": "it",
@@ -6546,38 +6546,38 @@
   },
   {
     "locale": "pt",
-    "key": "music.queue.connect.prompt",
-    "out": "Liga o Music Assistant para a fila completa"
+    "key": "music.queue.connect.hint",
+    "out": "Mostra cada faixa na fila, com reordenação e remoção. Cria um token de API nas definições do Music Assistant e introduz o endereço do teu servidor."
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.from",
-    "out": "De"
+    "key": "nvr.clip.event",
+    "out": "Evento como clip"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.loginDisabled",
-    "out": "O acesso por token está desligado no plugin (403)"
+    "key": "nvr.setup.authToken",
+    "out": "Token de acesso"
   },
   {
     "locale": "pt",
-    "key": "pool.mode.title",
-    "out": "Modo"
+    "key": "pool.manual.start",
+    "out": "Iniciar"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.generalLabel",
-    "out": "Geral"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Divisões"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.motion",
-    "out": "Movimento"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostrar Visão geral em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "system.hero.status.warning",
-    "out": "Sistema sob carga"
+    "key": "system.hero.noMetrics",
+    "out": "Sem métricas disponíveis"
   },
   {
     "locale": "pt",
@@ -7845,38 +7845,38 @@
   },
   {
     "locale": "sv",
-    "key": "music.queue.connect.prompt",
-    "out": "Anslut Music Assistant för hela kön"
+    "key": "music.queue.connect.hint",
+    "out": "Visar varje låt i kön, med omsortering och borttagning. Skapa en API-token i Music Assistants inställningar och ange serverns adress."
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.from",
-    "out": "Från"
+    "key": "nvr.clip.event",
+    "out": "Händelse som klipp"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.loginDisabled",
-    "out": "Tokenåtkomst är avstängd i insticksmodulen (403)"
+    "key": "nvr.setup.authToken",
+    "out": "Åtkomsttoken"
   },
   {
     "locale": "sv",
-    "key": "pool.mode.title",
-    "out": "Läge"
+    "key": "pool.manual.start",
+    "out": "Starta"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.generalLabel",
-    "out": "Allmänt"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Rum"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.motion",
-    "out": "Rörelse"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Visa Översikt på mobil"
   },
   {
     "locale": "sv",
-    "key": "system.hero.status.warning",
-    "out": "Systemet under belastning"
+    "key": "system.hero.noMetrics",
+    "out": "Ingen mätdata tillgänglig"
   },
   {
     "locale": "sv",

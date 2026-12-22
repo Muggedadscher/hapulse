@@ -1283,6 +1283,100 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The page "Musik" on the demo home: head, rooms, speakers, queue, library, "Wo soll es spielen?", the whole queue,
+    /// all albums, a search, and the window behind the chip "Medien". Nothing makes a sound: the demo only changes its
+    /// own states.
+    @MainActor
+    func testMusicPage() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
+            settle()
+            try save(app, "music-de-\(scheme)")
+            app.buttons["hp.musicPage.place"].firstMatch.tap()
+            XCTAssertTrue(any["hp.music.places.title"].firstMatch.waitForExistence(timeout: 5), "no window \"Wo soll es spielen?\"")
+            settle()
+            try save(app, "music-place-de-\(scheme)")
+            app.buttons["hp.music.places.close"].firstMatch.tap()
+            XCTAssertTrue(waitFor { !any["hp.music.places.title"].firstMatch.exists }, "the window stays open")
+            settle()
+            for (name, id) in [("speakers", "hp.musicPage.players"), ("library", "hp.musicPage.shelf.album")] {
+                for _ in 0..<8 where !any[id].firstMatch.isHittable { app.swipeUp(velocity: .slow) }
+                settle()
+                try save(app, "music-\(name)-de-\(scheme)")
+            }
+            app.terminate()
+        }
+
+        app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let play = app.buttons["hp.musicPage.play"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 20), "no play button")
+        XCTAssertEqual(play.label, "Pause", "the demo's television does not play")
+        play.tap()
+        XCTAssertTrue(waitFor { play.label == "Wiedergabe" }, "it does not pause")
+        settle()
+        try save(app, "music-paused-de-light")
+        play.tap()
+        XCTAssertTrue(waitFor { play.label == "Pause" }, "it does not go on")
+
+        let queue = app.buttons["hp.musicPage.queue.all"].firstMatch
+        for _ in 0..<8 where !queue.isHittable { app.swipeUp(velocity: .slow) }
+        queue.tap()
+        XCTAssertTrue(any["hp.music.queue.title"].firstMatch.waitForExistence(timeout: 5), "the queue does not open")
+        settle()
+        try save(app, "music-queue-de-light")
+        app.buttons["hp.music.queue.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.music.queue.title"].firstMatch.exists }, "the queue stays open")
+
+        let all = app.buttons["hp.musicPage.all.album"].firstMatch
+        for _ in 0..<10 where !all.isHittable { app.swipeUp(velocity: .slow) }
+        if all.exists {
+            all.tap()
+            XCTAssertTrue(app.buttons["Favoriten"].firstMatch.waitForExistence(timeout: 5), "all albums do not open")
+            settle()
+            try save(app, "music-albums-de-light")
+            let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "hp.music.item.")).firstMatch
+            first.press(forDuration: 1)
+            let next = app.buttons["Als Nächstes"].firstMatch
+            XCTAssertTrue(next.waitForExistence(timeout: 5), "no menu on an album")
+            settle()
+            try save(app, "music-menu-de-light")
+            next.tap()
+            XCTAssertTrue(any["hp.music.toast"].firstMatch.waitForExistence(timeout: 5), "no confirmation")
+            try save(app, "music-toast-de-light")
+        }
+        app.terminate()
+
+        app.launch()
+        let own = app.textFields["hp.musicPage.search"].firstMatch
+        let field = UIDevice.current.userInterfaceIdiom == .pad ? app.searchFields.firstMatch : own
+        XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
+        for _ in 0..<10 where !field.isHittable { app.swipeUp(velocity: .slow) }
+        field.tap()
+        field.typeText("a")
+        XCTAssertTrue(waitFor { !any["hp.musicPage.head"].firstMatch.exists }, "the search does not take the page")
+        XCTAssertTrue(any.matching(NSPredicate(format: "identifier BEGINSWITH %@", "hp.musicPage.shelf.")).firstMatch.waitForExistence(timeout: 5), "nothing found")
+        settle()
+        try save(app, "music-search-de-light")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        XCTAssertTrue(any["hp.scene.shell"].firstMatch.waitForExistence(timeout: 20), "no overview")
+        let chip = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ (läuft|laufen)")).firstMatch
+        for _ in 0..<6 where !chip.isHittable { app.scrollViews.scrollViews.firstMatch.swipeLeft(velocity: .slow) }
+        chip.tap()
+        XCTAssertTrue(app.buttons["hp.media.openPage"].firstMatch.waitForExistence(timeout: 5), "the window \"Medien\" does not open")
+        settle()
+        try save(app, "music-window-de-light")
+        app.buttons["hp.media.openPage"].firstMatch.tap()
+        XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 10), "the window does not lead to the page")
+    }
+
     @MainActor
     private func save(_ app: XCUIApplication, _ name: String) throws {
         let shot = XCUIScreen.main.screenshot()

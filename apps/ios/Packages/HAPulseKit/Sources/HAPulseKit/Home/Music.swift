@@ -39,6 +39,8 @@ public enum MusicAssistant {
         public var version: String?
         /// the artists of an album or a track (the web shows them only in the search)
         public var subtitle: String?
+        /// the album of a track (not in the web)
+        public var album: String?
         public var id: String { uri }
     }
 
@@ -52,7 +54,7 @@ public enum MusicAssistant {
     static func item(_ v: JSONValue, _ fallback: Kind) -> Item? {
         guard let uri = v["uri"]?.string, let name = v["name"]?.string else { return nil }
         return Item(type: v["media_type"]?.string ?? fallback.rawValue, uri: uri, name: name, image: filled(v["image"]),
-                    favorite: v["favorite"]?.bool == true, version: filled(v["version"]), subtitle: artists(v))
+                    favorite: v["favorite"]?.bool == true, version: filled(v["version"]), subtitle: artists(v), album: filled(v["album"]?["name"]))
     }
 
     private static func filled(_ v: JSONValue?) -> String? { v?.string.flatMap { $0.isEmpty ? nil : $0 } }

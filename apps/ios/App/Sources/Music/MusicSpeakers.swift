@@ -75,7 +75,7 @@ private struct MusicZoneTile: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
 

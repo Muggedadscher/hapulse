@@ -27,6 +27,8 @@ final class MusicModel {
     private(set) var queueOf: String?
     /// Counts what this page put into a queue: it is read again then.
     private(set) var queueChanges = 0
+    /// Counts the pulls that ask for everything anew.
+    private(set) var refreshes = 0
 
     enum Phase: Equatable { case loading, ready, failed }
 
@@ -94,6 +96,8 @@ final class MusicModel {
             if toast?.id == new.id { toast = nil }
         }
     }
+
+    func refresh() { refreshes += 1 }
 
     // MARK: queue
 
