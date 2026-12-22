@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F94 — 2026-12-22
+
+**Kamera-Ereignisse öffnen ohne Hänger** · _Camera events open without a hang_
+
+### Behoben / Fixed
+
+- Ein Kamera-Ereignis oder eine Kamera bleibt beim Öffnen nicht mehr gelegentlich 12 Sekunden beim Laden stehen  
+  _Opening a camera event or a camera no longer sometimes stays on loading for 12 seconds_
+
 ## F93 — 2026-12-22
 
 **Assistent: Freigabe nach Serverfehler** · _Assistant: approval after a server error_
