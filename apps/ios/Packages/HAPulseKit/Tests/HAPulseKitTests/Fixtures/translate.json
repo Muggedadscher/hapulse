@@ -6,78 +6,86 @@
   },
   {
     "locale": "en",
-    "key": "cards.cover.close",
-    "out": "Close"
+    "key": "cards.climate.decreaseAria",
+    "out": "Decrease temperature"
   },
   {
     "locale": "en",
-    "key": "devices.title",
-    "out": "Devices"
+    "key": "devices.row.runLabel",
+    "out": "Run"
   },
   {
     "locale": "en",
-    "key": "energy.battery.planStillOn",
-    "out": "The schedule is still on. At its next time it switches the battery back to Manual."
+    "key": "energy.battery.planNote",
+    "out": "Outside the times the battery rests. Home Assistant switches the times every day."
   },
   {
     "locale": "en",
-    "key": "energy.section.show.consumption",
-    "out": "Show Consumption"
+    "key": "energy.section.hideMobile.usage",
+    "out": "Hide Sources on mobile"
   },
   {
     "locale": "en",
-    "key": "glas.context.activate",
-    "out": "Activate"
+    "key": "glas.blinds.pickAria",
+    "out": "Choose the room for the blinds"
   },
   {
     "locale": "en",
-    "key": "globalSettings.confirm.body1",
-    "out": "Your current settings will then apply to every Home Assistant user on every device. This cannot be switched off again."
+    "key": "globalSettings.backup.adminConfirm",
+    "out": "The imported settings will apply to every user. Continue?"
   },
   {
     "locale": "en",
-    "key": "history.empty",
-    "out": "No history recorded for this range."
+    "key": "hints.tapToLock",
+    "out": "Tap to lock"
   },
   {
     "locale": "en",
-    "key": "home.devices.emptyTitle",
-    "out": "No active devices"
+    "key": "home.devices.allDevices",
+    "out": "All Devices"
   },
   {
     "locale": "en",
-    "key": "home.security.allLocked",
-    "out": "All locked"
+    "key": "home.section.showMobile.waste",
+    "out": "Show Waste collection on mobile"
   },
   {
     "locale": "en",
-    "key": "music.zones.empty",
-    "out": "No rooms with media players found."
+    "key": "music.section.showMobile.queue",
+    "out": "Show Queue on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.home.viewAll",
-    "out": "View all"
+    "key": "nvr.histogram.sub",
+    "out": "Today, all cameras"
   },
   {
     "locale": "en",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finishing sign-in…"
+    "key": "onboarding.divider",
+    "out": "Or"
   },
   {
     "locale": "en",
-    "key": "pool.times.empty",
-    "out": "Off all day"
+    "key": "pool.times.caption",
+    "out": "Run time"
   },
   {
     "locale": "en",
-    "key": "security.hero.notConfigured",
-    "out": "Not configured"
+    "key": "security.hero.doorsClosed",
+    "out": "Doors closed"
   },
   {
     "locale": "en",
-    "key": "settings.backup.importBtn",
-    "out": "Import settings"
+    "key": "settings.backup.error.readFail",
+    "out": "Could not read file."
+  },
+  {
+    "locale": "en",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "From the admin settings: 2.5. Only enter one here if the app should use another address, for example when away."
   },
   {
     "locale": "en",
@@ -273,14 +281,6 @@
       "name": 2.5
     },
     "out": "Show 2.5"
-  },
-  {
-    "locale": "en",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Toggle 2.5"
   },
   {
     "locale": "en",
@@ -1289,9 +1289,9 @@
   },
   {
     "locale": "en",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Hello {name}!"
+    "out": "From the admin settings: {address}. Only enter one here if the app should use another address, for example when away."
   },
   {
     "locale": "de",
@@ -1300,78 +1300,86 @@
   },
   {
     "locale": "de",
-    "key": "cards.cover.close",
-    "out": "Schließen"
+    "key": "cards.climate.decreaseAria",
+    "out": "Temperatur verringern"
   },
   {
     "locale": "de",
-    "key": "devices.title",
-    "out": "Geräte"
+    "key": "devices.row.runLabel",
+    "out": "Ausführen"
   },
   {
     "locale": "de",
-    "key": "energy.battery.planStillOn",
-    "out": "Der Zeitplan ist noch eingeschaltet. Zur nächsten Zeit schaltet er die Batterie wieder auf Manuell."
+    "key": "energy.battery.planNote",
+    "out": "Außerhalb der Zeiten ruht die Batterie. Home Assistant schaltet die Zeiten jeden Tag."
   },
   {
     "locale": "de",
-    "key": "energy.section.show.consumption",
-    "out": "Verbrauch einblenden"
+    "key": "energy.section.hideMobile.usage",
+    "out": "Quellen auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "glas.context.activate",
-    "out": "Aktivieren"
+    "key": "glas.blinds.pickAria",
+    "out": "Raum für die Rollläden wählen"
   },
   {
     "locale": "de",
-    "key": "globalSettings.confirm.body1",
-    "out": "Deine aktuellen Einstellungen gelten dann für alle Home-Assistant-Benutzer auf allen Geräten. Das lässt sich nicht wieder abschalten."
+    "key": "globalSettings.backup.adminConfirm",
+    "out": "Die importierten Einstellungen gelten danach für alle Benutzer. Fortfahren?"
   },
   {
     "locale": "de",
-    "key": "history.empty",
-    "out": "Für diesen Zeitraum ist kein Verlauf aufgezeichnet."
+    "key": "hints.tapToLock",
+    "out": "Tippen zum Verriegeln"
   },
   {
     "locale": "de",
-    "key": "home.devices.emptyTitle",
-    "out": "Keine aktiven Geräte"
+    "key": "home.devices.allDevices",
+    "out": "Alle Geräte"
   },
   {
     "locale": "de",
-    "key": "home.security.allLocked",
-    "out": "Alle verriegelt"
+    "key": "home.section.showMobile.waste",
+    "out": "Müllabholung auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "music.zones.empty",
-    "out": "Keine Räume mit Medienplayern gefunden."
+    "key": "music.section.showMobile.queue",
+    "out": "Warteschlange auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.home.viewAll",
-    "out": "Alle anzeigen"
+    "key": "nvr.histogram.sub",
+    "out": "Heute, alle Kameras"
   },
   {
     "locale": "de",
-    "key": "onboarding.finishingSignIn",
-    "out": "Anmeldung wird abgeschlossen…"
+    "key": "onboarding.divider",
+    "out": "Oder"
   },
   {
     "locale": "de",
-    "key": "pool.times.empty",
-    "out": "Den ganzen Tag aus"
+    "key": "pool.times.caption",
+    "out": "Laufzeit"
   },
   {
     "locale": "de",
-    "key": "security.hero.notConfigured",
-    "out": "Nicht konfiguriert"
+    "key": "security.hero.doorsClosed",
+    "out": "Türen geschlossen"
   },
   {
     "locale": "de",
-    "key": "settings.backup.importBtn",
-    "out": "Einstellungen importieren"
+    "key": "settings.backup.error.readFail",
+    "out": "Datei konnte nicht gelesen werden."
+  },
+  {
+    "locale": "de",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Aus den Admin-Einstellungen: 2,5. Hier nur eintragen, wenn die App eine andere Adresse nehmen soll, zum Beispiel von unterwegs."
   },
   {
     "locale": "de",
@@ -1567,14 +1575,6 @@
       "name": 2.5
     },
     "out": "2,5 einblenden"
-  },
-  {
-    "locale": "de",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 umschalten"
   },
   {
     "locale": "de",
@@ -2583,9 +2583,9 @@
   },
   {
     "locale": "de",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Hallo {name}!"
+    "out": "Aus den Admin-Einstellungen: {address}. Hier nur eintragen, wenn die App eine andere Adresse nehmen soll, zum Beispiel von unterwegs."
   },
   {
     "locale": "es",
@@ -2594,78 +2594,86 @@
   },
   {
     "locale": "es",
-    "key": "cards.cover.close",
-    "out": "Cerrar"
+    "key": "cards.climate.decreaseAria",
+    "out": "Bajar temperatura"
   },
   {
     "locale": "es",
-    "key": "devices.title",
-    "out": "Dispositivos"
+    "key": "devices.row.runLabel",
+    "out": "Ejecutar"
   },
   {
     "locale": "es",
-    "key": "energy.battery.planStillOn",
-    "out": "La programación sigue activa. En el próximo horario volverá a poner la batería en Manual."
+    "key": "energy.battery.planNote",
+    "out": "Fuera de los horarios la batería reposa. Home Assistant los aplica cada día."
   },
   {
     "locale": "es",
-    "key": "energy.section.show.consumption",
-    "out": "Mostrar Consumo"
+    "key": "energy.section.hideMobile.usage",
+    "out": "Ocultar Fuentes en móvil"
   },
   {
     "locale": "es",
-    "key": "glas.context.activate",
-    "out": "Activar"
+    "key": "glas.blinds.pickAria",
+    "out": "Elegir la habitación de las persianas"
   },
   {
     "locale": "es",
-    "key": "globalSettings.confirm.body1",
-    "out": "Tus ajustes actuales se aplicarán a todos los usuarios de Home Assistant en todos los dispositivos. No se puede desactivar después."
+    "key": "globalSettings.backup.adminConfirm",
+    "out": "Los ajustes importados se aplicarán a todos los usuarios. ¿Continuar?"
   },
   {
     "locale": "es",
-    "key": "history.empty",
-    "out": "No hay historial registrado para este período."
+    "key": "hints.tapToLock",
+    "out": "Toca para cerrar con llave"
   },
   {
     "locale": "es",
-    "key": "home.devices.emptyTitle",
-    "out": "Sin dispositivos activos"
+    "key": "home.devices.allDevices",
+    "out": "Todos los dispositivos"
   },
   {
     "locale": "es",
-    "key": "home.security.allLocked",
-    "out": "Todas bloqueadas"
+    "key": "home.section.showMobile.waste",
+    "out": "Mostrar Recogida de residuos en móvil"
   },
   {
     "locale": "es",
-    "key": "music.zones.empty",
-    "out": "No se encontraron estancias con reproductores multimedia."
+    "key": "music.section.showMobile.queue",
+    "out": "Mostrar Cola en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.home.viewAll",
-    "out": "Ver todo"
+    "key": "nvr.histogram.sub",
+    "out": "Hoy, todas las cámaras"
   },
   {
     "locale": "es",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finalizando inicio de sesión…"
+    "key": "onboarding.divider",
+    "out": "O"
   },
   {
     "locale": "es",
-    "key": "pool.times.empty",
-    "out": "Apagada todo el día"
+    "key": "pool.times.caption",
+    "out": "Marcha"
   },
   {
     "locale": "es",
-    "key": "security.hero.notConfigured",
-    "out": "Sin configurar"
+    "key": "security.hero.doorsClosed",
+    "out": "Puertas cerradas"
   },
   {
     "locale": "es",
-    "key": "settings.backup.importBtn",
-    "out": "Importar ajustes"
+    "key": "settings.backup.error.readFail",
+    "out": "No se pudo leer el archivo."
+  },
+  {
+    "locale": "es",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "De los ajustes de administrador: 2,5. Escribe una aquí solo si la app debe usar otra dirección, por ejemplo fuera de casa."
   },
   {
     "locale": "es",
@@ -2861,14 +2869,6 @@
       "name": 2.5
     },
     "out": "Mostrar 2,5"
-  },
-  {
-    "locale": "es",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Alternar 2,5"
   },
   {
     "locale": "es",
@@ -3877,9 +3877,9 @@
   },
   {
     "locale": "es",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "¡Hola, {name}!"
+    "out": "De los ajustes de administrador: {address}. Escribe una aquí solo si la app debe usar otra dirección, por ejemplo fuera de casa."
   },
   {
     "locale": "fr",
@@ -3888,78 +3888,86 @@
   },
   {
     "locale": "fr",
-    "key": "cards.cover.close",
-    "out": "Fermer"
+    "key": "cards.climate.decreaseAria",
+    "out": "Baisser la température"
   },
   {
     "locale": "fr",
-    "key": "devices.title",
-    "out": "Appareils"
+    "key": "devices.row.runLabel",
+    "out": "Exécuter"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.planStillOn",
-    "out": "Le planning est encore actif. Au prochain horaire, il repasse la batterie en Manuel."
+    "key": "energy.battery.planNote",
+    "out": "En dehors des horaires, la batterie est au repos. Home Assistant les applique chaque jour."
   },
   {
     "locale": "fr",
-    "key": "energy.section.show.consumption",
-    "out": "Afficher Consommation"
+    "key": "energy.section.hideMobile.usage",
+    "out": "Masquer Sources sur mobile"
   },
   {
     "locale": "fr",
-    "key": "glas.context.activate",
-    "out": "Activer"
+    "key": "glas.blinds.pickAria",
+    "out": "Choisir la pièce des volets"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.confirm.body1",
-    "out": "Vos réglages actuels s'appliqueront alors à tous les utilisateurs de Home Assistant sur tous les appareils. Impossible de désactiver ensuite."
+    "key": "globalSettings.backup.adminConfirm",
+    "out": "Les réglages importés s'appliqueront à tous les utilisateurs. Continuer ?"
   },
   {
     "locale": "fr",
-    "key": "history.empty",
-    "out": "Aucun historique enregistré pour cette période."
+    "key": "hints.tapToLock",
+    "out": "Touchez pour verrouiller"
   },
   {
     "locale": "fr",
-    "key": "home.devices.emptyTitle",
-    "out": "Aucun appareil actif"
+    "key": "home.devices.allDevices",
+    "out": "Tous les appareils"
   },
   {
     "locale": "fr",
-    "key": "home.security.allLocked",
-    "out": "Tout verrouillé"
+    "key": "home.section.showMobile.waste",
+    "out": "Afficher Collecte des déchets sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.zones.empty",
-    "out": "Aucune pièce équipée d’un lecteur multimédia."
+    "key": "music.section.showMobile.queue",
+    "out": "Afficher File d'attente sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.home.viewAll",
-    "out": "Tout voir"
+    "key": "nvr.histogram.sub",
+    "out": "Aujourd’hui, toutes les caméras"
   },
   {
     "locale": "fr",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finalisation de la connexion…"
+    "key": "onboarding.divider",
+    "out": "Ou"
   },
   {
     "locale": "fr",
-    "key": "pool.times.empty",
-    "out": "Arrêt toute la journée"
+    "key": "pool.times.caption",
+    "out": "Fonctionnement"
   },
   {
     "locale": "fr",
-    "key": "security.hero.notConfigured",
-    "out": "Non configuré"
+    "key": "security.hero.doorsClosed",
+    "out": "Portes fermées"
   },
   {
     "locale": "fr",
-    "key": "settings.backup.importBtn",
-    "out": "Importer des réglages"
+    "key": "settings.backup.error.readFail",
+    "out": "Impossible de lire le fichier."
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Depuis les réglages d’administration : 2,5. Saisis-en une ici seulement si l’app doit utiliser une autre adresse, par exemple en déplacement."
   },
   {
     "locale": "fr",
@@ -4155,14 +4163,6 @@
       "name": 2.5
     },
     "out": "Afficher 2,5"
-  },
-  {
-    "locale": "fr",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Basculer 2,5"
   },
   {
     "locale": "fr",
@@ -5171,9 +5171,9 @@
   },
   {
     "locale": "fr",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Bonjour {name} !"
+    "out": "Depuis les réglages d’administration : {address}. Saisis-en une ici seulement si l’app doit utiliser une autre adresse, par exemple en déplacement."
   },
   {
     "locale": "it",
@@ -5182,78 +5182,86 @@
   },
   {
     "locale": "it",
-    "key": "cards.cover.close",
-    "out": "Chiudi"
+    "key": "cards.climate.decreaseAria",
+    "out": "Abbassa la temperatura"
   },
   {
     "locale": "it",
-    "key": "devices.title",
-    "out": "Dispositivi"
+    "key": "devices.row.runLabel",
+    "out": "Esegui"
   },
   {
     "locale": "it",
-    "key": "energy.battery.planStillOn",
-    "out": "Il programma è ancora attivo. Al prossimo orario riporterà la batteria su Manuale."
+    "key": "energy.battery.planNote",
+    "out": "Fuori dagli orari la batteria resta a riposo. Home Assistant li applica ogni giorno."
   },
   {
     "locale": "it",
-    "key": "energy.section.show.consumption",
-    "out": "Mostra Consumo"
+    "key": "energy.section.hideMobile.usage",
+    "out": "Nascondi Fonti su mobile"
   },
   {
     "locale": "it",
-    "key": "glas.context.activate",
-    "out": "Attiva"
+    "key": "glas.blinds.pickAria",
+    "out": "Scegli la stanza delle tapparelle"
   },
   {
     "locale": "it",
-    "key": "globalSettings.confirm.body1",
-    "out": "Le tue impostazioni attuali varranno per tutti gli utenti di Home Assistant su tutti i dispositivi. Non si può più disattivare."
+    "key": "globalSettings.backup.adminConfirm",
+    "out": "Le impostazioni importate varranno per tutti gli utenti. Continuare?"
   },
   {
     "locale": "it",
-    "key": "history.empty",
-    "out": "Nessuna cronologia registrata per questo intervallo."
+    "key": "hints.tapToLock",
+    "out": "Tocca per bloccare"
   },
   {
     "locale": "it",
-    "key": "home.devices.emptyTitle",
-    "out": "Nessun dispositivo attivo"
+    "key": "home.devices.allDevices",
+    "out": "Tutti i dispositivi"
   },
   {
     "locale": "it",
-    "key": "home.security.allLocked",
-    "out": "Tutte bloccate"
+    "key": "home.section.showMobile.waste",
+    "out": "Mostra Raccolta rifiuti su mobile"
   },
   {
     "locale": "it",
-    "key": "music.zones.empty",
-    "out": "Nessuna stanza con lettori multimediali trovata."
+    "key": "music.section.showMobile.queue",
+    "out": "Mostra Coda su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.home.viewAll",
-    "out": "Vedi tutto"
+    "key": "nvr.histogram.sub",
+    "out": "Oggi, tutte le telecamere"
   },
   {
     "locale": "it",
-    "key": "onboarding.finishingSignIn",
-    "out": "Completamento accesso…"
+    "key": "onboarding.divider",
+    "out": "Oppure"
   },
   {
     "locale": "it",
-    "key": "pool.times.empty",
-    "out": "Spenta tutto il giorno"
+    "key": "pool.times.caption",
+    "out": "Funzionamento"
   },
   {
     "locale": "it",
-    "key": "security.hero.notConfigured",
-    "out": "Non configurato"
+    "key": "security.hero.doorsClosed",
+    "out": "Porte chiuse"
   },
   {
     "locale": "it",
-    "key": "settings.backup.importBtn",
-    "out": "Importa impostazioni"
+    "key": "settings.backup.error.readFail",
+    "out": "Impossibile leggere il file."
+  },
+  {
+    "locale": "it",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Dalle impostazioni di amministrazione: 2,5. Inseriscine uno qui solo se l’app deve usare un altro indirizzo, ad esempio fuori casa."
   },
   {
     "locale": "it",
@@ -5449,14 +5457,6 @@
       "name": 2.5
     },
     "out": "Mostra 2,5"
-  },
-  {
-    "locale": "it",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Attiva/disattiva 2,5"
   },
   {
     "locale": "it",
@@ -6465,9 +6465,9 @@
   },
   {
     "locale": "it",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Ciao {name}!"
+    "out": "Dalle impostazioni di amministrazione: {address}. Inseriscine uno qui solo se l’app deve usare un altro indirizzo, ad esempio fuori casa."
   },
   {
     "locale": "pt",
@@ -6476,78 +6476,86 @@
   },
   {
     "locale": "pt",
-    "key": "cards.cover.close",
-    "out": "Fechar"
+    "key": "cards.climate.decreaseAria",
+    "out": "Baixar a temperatura"
   },
   {
     "locale": "pt",
-    "key": "devices.title",
-    "out": "Dispositivos"
+    "key": "devices.row.runLabel",
+    "out": "Executar"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.planStillOn",
-    "out": "O agendamento ainda está ligado. No próximo horário volta a pôr a bateria em Manual."
+    "key": "energy.battery.planNote",
+    "out": "Fora dos horários a bateria fica em repouso. O Home Assistant aplica-os todos os dias."
   },
   {
     "locale": "pt",
-    "key": "energy.section.show.consumption",
-    "out": "Mostrar Consumo"
+    "key": "energy.section.hideMobile.usage",
+    "out": "Ocultar Fontes em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "glas.context.activate",
-    "out": "Ativar"
+    "key": "glas.blinds.pickAria",
+    "out": "Escolher a divisão das persianas"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.confirm.body1",
-    "out": "As suas definições atuais passam a valer para todos os utilizadores do Home Assistant em todos os dispositivos. Não pode ser desativado depois."
+    "key": "globalSettings.backup.adminConfirm",
+    "out": "As definições importadas passam a valer para todos os utilizadores. Continuar?"
   },
   {
     "locale": "pt",
-    "key": "history.empty",
-    "out": "Sem histórico registado para este período."
+    "key": "hints.tapToLock",
+    "out": "Toque para trancar"
   },
   {
     "locale": "pt",
-    "key": "home.devices.emptyTitle",
-    "out": "Sem dispositivos ativos"
+    "key": "home.devices.allDevices",
+    "out": "Todos os dispositivos"
   },
   {
     "locale": "pt",
-    "key": "home.security.allLocked",
-    "out": "Todas trancadas"
+    "key": "home.section.showMobile.waste",
+    "out": "Mostrar Recolha de lixo em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.zones.empty",
-    "out": "Não foram encontradas divisões com leitores multimédia."
+    "key": "music.section.showMobile.queue",
+    "out": "Mostrar Fila em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.home.viewAll",
-    "out": "Ver tudo"
+    "key": "nvr.histogram.sub",
+    "out": "Hoje, todas as câmaras"
   },
   {
     "locale": "pt",
-    "key": "onboarding.finishingSignIn",
-    "out": "A concluir o início de sessão…"
+    "key": "onboarding.divider",
+    "out": "Ou"
   },
   {
     "locale": "pt",
-    "key": "pool.times.empty",
-    "out": "Desligada todo o dia"
+    "key": "pool.times.caption",
+    "out": "Funcionamento"
   },
   {
     "locale": "pt",
-    "key": "security.hero.notConfigured",
-    "out": "Não configurado"
+    "key": "security.hero.doorsClosed",
+    "out": "Portas fechadas"
   },
   {
     "locale": "pt",
-    "key": "settings.backup.importBtn",
-    "out": "Importar definições"
+    "key": "settings.backup.error.readFail",
+    "out": "Não foi possível ler o ficheiro."
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Das definições de administrador: 2,5. Introduz um aqui só se a app tiver de usar outro endereço, por exemplo fora de casa."
   },
   {
     "locale": "pt",
@@ -6743,14 +6751,6 @@
       "name": 2.5
     },
     "out": "Mostrar 2,5"
-  },
-  {
-    "locale": "pt",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Alternar 2,5"
   },
   {
     "locale": "pt",
@@ -7759,9 +7759,9 @@
   },
   {
     "locale": "pt",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Olá, {name}!"
+    "out": "Das definições de administrador: {address}. Introduz um aqui só se a app tiver de usar outro endereço, por exemplo fora de casa."
   },
   {
     "locale": "sv",
@@ -7770,78 +7770,86 @@
   },
   {
     "locale": "sv",
-    "key": "cards.cover.close",
-    "out": "Stäng"
+    "key": "cards.climate.decreaseAria",
+    "out": "Sänk temperatur"
   },
   {
     "locale": "sv",
-    "key": "devices.title",
-    "out": "Enheter"
+    "key": "devices.row.runLabel",
+    "out": "Kör"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.planStillOn",
-    "out": "Schemat är fortfarande på. Vid nästa tid ställer det batteriet på Manuellt igen."
+    "key": "energy.battery.planNote",
+    "out": "Utanför tiderna vilar batteriet. Home Assistant styr tiderna varje dag."
   },
   {
     "locale": "sv",
-    "key": "energy.section.show.consumption",
-    "out": "Visa Förbrukning"
+    "key": "energy.section.hideMobile.usage",
+    "out": "Dölj Källor på mobil"
   },
   {
     "locale": "sv",
-    "key": "glas.context.activate",
-    "out": "Aktivera"
+    "key": "glas.blinds.pickAria",
+    "out": "Välj rum för persiennerna"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.confirm.body1",
-    "out": "Dina nuvarande inställningar gäller då för alla Home Assistant-användare på alla enheter. Det går inte att stänga av igen."
+    "key": "globalSettings.backup.adminConfirm",
+    "out": "De importerade inställningarna gäller då för alla användare. Fortsätta?"
   },
   {
     "locale": "sv",
-    "key": "history.empty",
-    "out": "Ingen historik registrerad för det här intervallet."
+    "key": "hints.tapToLock",
+    "out": "Tryck för att låsa"
   },
   {
     "locale": "sv",
-    "key": "home.devices.emptyTitle",
-    "out": "Inga aktiva enheter"
+    "key": "home.devices.allDevices",
+    "out": "Alla enheter"
   },
   {
     "locale": "sv",
-    "key": "home.security.allLocked",
-    "out": "Allt låst"
+    "key": "home.section.showMobile.waste",
+    "out": "Visa Sophämtning på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.zones.empty",
-    "out": "Inga rum med mediespelare hittades."
+    "key": "music.section.showMobile.queue",
+    "out": "Visa Kö på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.home.viewAll",
-    "out": "Visa alla"
+    "key": "nvr.histogram.sub",
+    "out": "Idag, alla kameror"
   },
   {
     "locale": "sv",
-    "key": "onboarding.finishingSignIn",
-    "out": "Slutför inloggning…"
+    "key": "onboarding.divider",
+    "out": "Eller"
   },
   {
     "locale": "sv",
-    "key": "pool.times.empty",
-    "out": "Av hela dagen"
+    "key": "pool.times.caption",
+    "out": "Körtid"
   },
   {
     "locale": "sv",
-    "key": "security.hero.notConfigured",
-    "out": "Ej konfigurerad"
+    "key": "security.hero.doorsClosed",
+    "out": "Dörrar stängda"
   },
   {
     "locale": "sv",
-    "key": "settings.backup.importBtn",
-    "out": "Importera inställningar"
+    "key": "settings.backup.error.readFail",
+    "out": "Kunde inte läsa filen."
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.address.fromAdmin",
+    "vars": {
+      "address": 2.5
+    },
+    "out": "Från admininställningarna: 2,5. Ange en här bara om appen ska använda en annan adress, till exempel när du är borta."
   },
   {
     "locale": "sv",
@@ -8037,14 +8045,6 @@
       "name": 2.5
     },
     "out": "Visa 2,5"
-  },
-  {
-    "locale": "sv",
-    "key": "devices.row.toggleAria",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Växla 2,5"
   },
   {
     "locale": "sv",
@@ -9053,8 +9053,8 @@
   },
   {
     "locale": "sv",
-    "key": "assistant.greeting",
+    "key": "assistant.address.fromAdmin",
     "vars": {},
-    "out": "Hej {name}!"
+    "out": "Från admininställningarna: {address}. Ange en här bara om appen ska använda en annan adress, till exempel när du är borta."
   }
 ]

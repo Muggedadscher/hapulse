@@ -87,6 +87,9 @@ public actor HAClient {
     public private(set) var haVersion: String?
 
     /// `baseURL` is the Home Assistant address as the user typed it (`https://ha.example:8123`).
+    /// A valid access token for a call next to the socket (the assistant service), refreshed if it expired.
+    public func accessToken() async throws -> String { try await token() }
+
     public init(baseURL: URL, transport: any HATransport, token: @escaping HATokenProvider, options: Options = Options()) throws {
         guard let ws = HAURL.websocket(baseURL) else { throw HAError("bad_url", "Not an http(s) address") }
         url = ws

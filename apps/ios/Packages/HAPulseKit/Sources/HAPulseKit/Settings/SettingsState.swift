@@ -39,6 +39,8 @@ public struct SettingsState: Equatable, Sendable {
     public var glassStrength: GlasStrength { customization["glassStrength"]?.string.flatMap(GlasStrength.init(rawValue:)) ?? .clear }
     public var reduceTransparency: Bool { customization["reduceTransparency"]?.bool ?? false }
     public var sentinelURL: String { customization["scryptedUrl"]?.string ?? "" }
+    /// The address HAPulse runs at, noted by an admin's browser (admin settings); the assistant service answers there.
+    public var hapulseURL: String { customization["hapulseUrl"]?.string ?? "" }
     public var sentinelToken: String { customization["scryptedToken"]?.string ?? "" }
 
     // MARK: applying documents

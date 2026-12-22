@@ -1,0 +1,1299 @@
+{
+  "events": [
+    {
+      "input": {
+        "data": "{\"text\":\"Hallo\"}",
+        "event": "text"
+      },
+      "out": [
+        {
+          "text": "Hallo",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "input": {
+        "data": "{\"text\":5}",
+        "event": "text"
+      },
+      "out": []
+    },
+    {
+      "input": {
+        "data": "{\"name\":\"get_history\"}",
+        "event": "tool"
+      },
+      "out": [
+        {
+          "name": "get_history",
+          "type": "tool"
+        }
+      ]
+    },
+    {
+      "input": {
+        "data": "{\"name\":\"call_service\"}",
+        "event": "denied"
+      },
+      "out": [
+        {
+          "name": "call_service",
+          "type": "denied"
+        }
+      ]
+    },
+    {
+      "input": {
+        "data": "{}",
+        "event": "denied"
+      },
+      "out": []
+    },
+    {
+      "input": {
+        "data": "{\"proposal\":{\"id\":\"p1\",\"title\":\"Licht aus\",\"kind\":\"service\",\"tool\":\"call_service\",\"call\":{\"domain\":\"light\"},\"before\":{\"state\":\"on\"},\"status\":\"pending\",\"expiresAt\":\"2026-06-15T10:11:00.000Z\"}}",
+        "event": "proposal"
+      },
+      "out": [
+        {
+          "proposal": {
+            "before": {
+              "state": "on"
+            },
+            "call": {
+              "domain": "light"
+            },
+            "expiresAt": "2026-06-15T10:11:00.000Z",
+            "id": "p1",
+            "kind": "service",
+            "status": "pending",
+            "title": "Licht aus",
+            "tool": "call_service"
+          },
+          "type": "proposal"
+        }
+      ]
+    },
+    {
+      "input": {
+        "data": "{\"proposal\":{\"id\":\"x\"}}",
+        "event": "proposal"
+      },
+      "out": []
+    },
+    {
+      "input": {
+        "data": "{\"text\":\"nein\"}",
+        "event": "message"
+      },
+      "out": []
+    },
+    {
+      "input": {
+        "data": "kein JSON",
+        "event": "text"
+      },
+      "out": []
+    },
+    {
+      "input": {
+        "data": "{\"ok\":true,\"subtype\":\"success\",\"answer\":\"A\",\"costUsd\":\"0.25\",\"turns\":3,\"sessionId\":\"s1\"}",
+        "event": "done"
+      },
+      "out": [
+        {
+          "answer": "A",
+          "costUsd": 0.25,
+          "ok": true,
+          "sessionId": "s1",
+          "subtype": "success",
+          "turns": 3,
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "input": {
+        "data": "{\"ok\":\"yes\",\"subtype\":42,\"answer\":7,\"costUsd\":\"teuer\",\"proposals\":[{\"id\":\"p2\",\"title\":\"Automation\",\"kind\":\"automation\",\"status\":\"failed\",\"error\":\"nein\"},\"x\"],\"error\":\"e\"}",
+        "event": "done"
+      },
+      "out": [
+        {
+          "answer": "",
+          "costUsd": 0,
+          "error": "e",
+          "ok": false,
+          "proposals": [
+            {
+              "before": null,
+              "call": {},
+              "error": "nein",
+              "expiresAt": "",
+              "id": "p2",
+              "kind": "automation",
+              "status": "failed",
+              "title": "Automation",
+              "tool": ""
+            }
+          ],
+          "sessionId": "",
+          "subtype": "42",
+          "turns": 0,
+          "type": "done"
+        }
+      ]
+    },
+    {
+      "input": {
+        "data": "{\"ok\":false,\"subtype\":\"daily_budget\",\"proposals\":\"nein\"}",
+        "event": "done"
+      },
+      "out": [
+        {
+          "answer": "",
+          "costUsd": 0,
+          "ok": false,
+          "sessionId": "",
+          "subtype": "daily_budget",
+          "turns": 0,
+          "type": "done"
+        }
+      ]
+    }
+  ],
+  "http": [
+    {
+      "decide": null,
+      "status": 200,
+      "status_": null,
+      "type": "application/json"
+    },
+    {
+      "decide": null,
+      "status": 200,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": null,
+      "status": 200,
+      "status_": null,
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "tooLong",
+      "status": 400,
+      "status_": "tooLong",
+      "type": "application/json"
+    },
+    {
+      "decide": "unavailable",
+      "status": 400,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "tooLong",
+      "status": 400,
+      "status_": "tooLong",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "signedOut",
+      "status": 401,
+      "status_": "signedOut",
+      "type": "application/json"
+    },
+    {
+      "decide": "unavailable",
+      "status": 401,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "signedOut",
+      "status": 401,
+      "status_": "signedOut",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "forbidden",
+      "status": 403,
+      "status_": "forbidden",
+      "type": "application/json"
+    },
+    {
+      "decide": "unavailable",
+      "status": 403,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "forbidden",
+      "status": 403,
+      "status_": "forbidden",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "proposalExpired",
+      "status": 404,
+      "status_": "expired",
+      "type": "application/json"
+    },
+    {
+      "decide": "proposalExpired",
+      "status": 404,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "proposalExpired",
+      "status": 404,
+      "status_": "expired",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "decided",
+      "status": 409,
+      "status_": "server",
+      "type": "application/json"
+    },
+    {
+      "decide": "decided",
+      "status": 409,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "decided",
+      "status": 409,
+      "status_": "server",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "proposalExpired",
+      "status": 410,
+      "status_": "server",
+      "type": "application/json"
+    },
+    {
+      "decide": "proposalExpired",
+      "status": 410,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "proposalExpired",
+      "status": 410,
+      "status_": "server",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "tooLong",
+      "status": 413,
+      "status_": "tooLong",
+      "type": "application/json"
+    },
+    {
+      "decide": "unavailable",
+      "status": 413,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "tooLong",
+      "status": 413,
+      "status_": "tooLong",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "busy",
+      "status": 429,
+      "status_": "busy",
+      "type": "application/json"
+    },
+    {
+      "decide": "unavailable",
+      "status": 429,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "busy",
+      "status": 429,
+      "status_": "busy",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "server",
+      "status": 500,
+      "status_": "server",
+      "type": "application/json"
+    },
+    {
+      "decide": "server",
+      "status": 500,
+      "status_": "server",
+      "type": "text/html"
+    },
+    {
+      "decide": "server",
+      "status": 500,
+      "status_": "server",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "server",
+      "status": 501,
+      "status_": "server",
+      "type": "application/json"
+    },
+    {
+      "decide": "unavailable",
+      "status": 501,
+      "status_": "unavailable",
+      "type": "text/html"
+    },
+    {
+      "decide": "server",
+      "status": 501,
+      "status_": "server",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "server",
+      "status": 502,
+      "status_": "server",
+      "type": "application/json"
+    },
+    {
+      "decide": "server",
+      "status": 502,
+      "status_": "server",
+      "type": "text/html"
+    },
+    {
+      "decide": "server",
+      "status": 502,
+      "status_": "server",
+      "type": "application/json; charset=utf-8"
+    },
+    {
+      "decide": "haDown",
+      "status": 503,
+      "status_": "haDown",
+      "type": "application/json"
+    },
+    {
+      "decide": "server",
+      "status": 503,
+      "status_": "server",
+      "type": "text/html"
+    },
+    {
+      "decide": "haDown",
+      "status": 503,
+      "status_": "haDown",
+      "type": "application/json; charset=utf-8"
+    }
+  ],
+  "lost": [
+    {
+      "messages": [
+        {
+          "id": "userdone",
+          "lookups": 0,
+          "role": "user",
+          "status": "done",
+          "text": "Frage?"
+        },
+        {
+          "id": "assistanterror",
+          "lookups": 0,
+          "problem": "interrupted",
+          "role": "assistant",
+          "status": "error",
+          "text": ""
+        }
+      ],
+      "question": "Frage?"
+    },
+    {
+      "messages": [
+        {
+          "id": "userdone",
+          "lookups": 0,
+          "role": "user",
+          "status": "done",
+          "text": "Frage?"
+        },
+        {
+          "id": "assistanterror",
+          "lookups": 0,
+          "problem": "offline",
+          "role": "assistant",
+          "status": "error",
+          "text": ""
+        }
+      ],
+      "question": "Frage?"
+    },
+    {
+      "messages": [
+        {
+          "id": "userdone",
+          "lookups": 0,
+          "role": "user",
+          "status": "done",
+          "text": "Frage?"
+        },
+        {
+          "id": "assistanterror",
+          "lookups": 0,
+          "problem": "server",
+          "role": "assistant",
+          "status": "error",
+          "text": ""
+        }
+      ],
+      "question": null
+    },
+    {
+      "messages": [
+        {
+          "id": "userdone",
+          "lookups": 0,
+          "role": "user",
+          "status": "done",
+          "text": "Frage?"
+        },
+        {
+          "id": "assistantdone",
+          "lookups": 0,
+          "role": "assistant",
+          "status": "done",
+          "text": ""
+        }
+      ],
+      "question": null
+    },
+    {
+      "messages": [
+        {
+          "id": "assistanterror",
+          "lookups": 0,
+          "problem": "interrupted",
+          "role": "assistant",
+          "status": "error",
+          "text": ""
+        }
+      ],
+      "question": null
+    },
+    {
+      "messages": [
+        {
+          "id": "assistantdone",
+          "lookups": 0,
+          "role": "assistant",
+          "status": "done",
+          "text": ""
+        },
+        {
+          "id": "assistanterror",
+          "lookups": 0,
+          "problem": "interrupted",
+          "role": "assistant",
+          "status": "error",
+          "text": ""
+        }
+      ],
+      "question": null
+    }
+  ],
+  "md": [
+    {
+      "blocks": [
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "Hallo "
+              },
+              {
+                "kind": "strong",
+                "text": "Welt"
+              },
+              {
+                "kind": "text",
+                "text": ", das ist "
+              },
+              {
+                "kind": "em",
+                "text": "kursiv"
+              },
+              {
+                "kind": "text",
+                "text": " und "
+              },
+              {
+                "kind": "code",
+                "text": "code"
+              },
+              {
+                "kind": "text",
+                "text": "."
+              }
+            ]
+          ]
+        }
+      ],
+      "src": "Hallo **Welt**, das ist *kursiv* und `code`."
+    },
+    {
+      "blocks": [
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "Zeile eins"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Zeile zwei"
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "Neuer Absatz"
+              }
+            ]
+          ]
+        }
+      ],
+      "src": "Zeile eins\nZeile zwei\n\nNeuer Absatz"
+    },
+    {
+      "blocks": [
+        {
+          "inline": [
+            {
+              "kind": "text",
+              "text": "Titel"
+            }
+          ],
+          "kind": "h"
+        },
+        {
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "eins"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "zwei"
+              },
+              {
+                "kind": "text",
+                "text": " "
+              },
+              {
+                "kind": "text",
+                "text": "weiter"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "drei"
+              }
+            ]
+          ],
+          "kind": "ul"
+        },
+        {
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "a"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "b"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "c"
+              }
+            ]
+          ],
+          "kind": "ol",
+          "start": 1
+        }
+      ],
+      "src": "# Titel #\n- eins\n- zwei\n  weiter\n* drei\n\n1. a\n2) b\n10. c"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "sensor.akku_ladestand bleibt, <b>HTML</b> bleibt, *"
+              },
+              {
+                "kind": "em",
+                "text": "offen und "
+              },
+              {
+                "kind": "text",
+                "text": "halb"
+              }
+            ]
+          ]
+        }
+      ],
+      "src": "sensor.akku_ladestand bleibt, <b>HTML</b> bleibt, **offen und *halb"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "Text"
+              }
+            ]
+          ]
+        },
+        {
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Punkt"
+              }
+            ]
+          ],
+          "kind": "ul"
+        },
+        {
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "drei"
+              }
+            ]
+          ],
+          "kind": "ol",
+          "start": 3
+        },
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "nach der Liste"
+              }
+            ]
+          ]
+        }
+      ],
+      "src": "---\nText\r\n***\r\n• Punkt\n3. drei\nnach der Liste"
+    },
+    {
+      "blocks": [
+        {
+          "inline": [
+            {
+              "kind": "text",
+              "text": "Zwischen"
+            }
+          ],
+          "kind": "h"
+        },
+        {
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "eingerückt"
+              },
+              {
+                "kind": "text",
+                "text": " "
+              },
+              {
+                "kind": "text",
+                "text": "tiefer"
+              }
+            ]
+          ],
+          "kind": "ul"
+        },
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "code",
+                "text": "doppelt"
+              },
+              {
+                "kind": "text",
+                "text": "  und "
+              },
+              {
+                "kind": "code",
+                "text": " leer"
+              }
+            ]
+          ]
+        }
+      ],
+      "src": "  ## Zwischen  \n\n\n   - eingerückt\n      tiefer\n``doppelt``  und ` leer`"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "**fett über"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "zwei Zeilen**"
+              }
+            ]
+          ]
+        }
+      ],
+      "src": "**fett über\nzwei Zeilen**"
+    }
+  ],
+  "merges": [
+    {
+      "complete": true,
+      "local": {
+        "a": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "a",
+          "kind": "service",
+          "status": "pending",
+          "title": "a",
+          "tool": ""
+        },
+        "b": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "b",
+          "kind": "service",
+          "status": "running",
+          "title": "b",
+          "tool": ""
+        },
+        "c": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "c",
+          "kind": "service",
+          "status": "done",
+          "title": "c",
+          "tool": ""
+        }
+      },
+      "out": {
+        "a": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "a",
+          "kind": "service",
+          "status": "done",
+          "title": "a",
+          "tool": ""
+        },
+        "b": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "b",
+          "kind": "service",
+          "status": "expired",
+          "title": "b",
+          "tool": ""
+        },
+        "c": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "c",
+          "kind": "service",
+          "status": "done",
+          "title": "c",
+          "tool": ""
+        }
+      },
+      "service": [
+        {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "a",
+          "kind": "service",
+          "status": "done",
+          "title": "a",
+          "tool": ""
+        }
+      ]
+    },
+    {
+      "complete": false,
+      "local": {
+        "a": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "a",
+          "kind": "service",
+          "status": "pending",
+          "title": "a",
+          "tool": ""
+        },
+        "b": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "b",
+          "kind": "service",
+          "status": "pending",
+          "title": "b",
+          "tool": ""
+        }
+      },
+      "out": {
+        "a": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "a",
+          "kind": "service",
+          "status": "pending",
+          "title": "a",
+          "tool": ""
+        },
+        "b": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "b",
+          "kind": "service",
+          "status": "pending",
+          "title": "b",
+          "tool": ""
+        }
+      },
+      "service": [
+        {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "z",
+          "kind": "service",
+          "status": "pending",
+          "title": "z",
+          "tool": ""
+        }
+      ]
+    },
+    {
+      "complete": true,
+      "local": {},
+      "out": {},
+      "service": [
+        {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "a",
+          "kind": "service",
+          "status": "pending",
+          "title": "a",
+          "tool": ""
+        }
+      ]
+    },
+    {
+      "complete": true,
+      "local": {
+        "a": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "a",
+          "kind": "service",
+          "status": "rejected",
+          "title": "a",
+          "tool": ""
+        },
+        "b": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "b",
+          "kind": "service",
+          "status": "pending",
+          "title": "b",
+          "tool": ""
+        }
+      },
+      "out": {
+        "a": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "a",
+          "kind": "service",
+          "status": "rejected",
+          "title": "a",
+          "tool": ""
+        },
+        "b": {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "b",
+          "kind": "service",
+          "status": "running",
+          "title": "b",
+          "tool": ""
+        }
+      },
+      "service": [
+        {
+          "before": null,
+          "call": {},
+          "expiresAt": "",
+          "id": "b",
+          "kind": "service",
+          "status": "running",
+          "title": "b",
+          "tool": ""
+        }
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "input": {
+        "before": {
+          "state": "on"
+        },
+        "call": {
+          "domain": "light"
+        },
+        "expiresAt": "2026-06-15T10:11:00.000Z",
+        "id": "p1",
+        "kind": "service",
+        "status": "pending",
+        "title": "Licht aus",
+        "tool": "call_service"
+      },
+      "out": {
+        "before": {
+          "state": "on"
+        },
+        "call": {
+          "domain": "light"
+        },
+        "expiresAt": "2026-06-15T10:11:00.000Z",
+        "id": "p1",
+        "kind": "service",
+        "status": "pending",
+        "title": "Licht aus",
+        "tool": "call_service"
+      }
+    },
+    {
+      "input": {
+        "error": "nein",
+        "id": "p2",
+        "kind": "automation",
+        "status": "failed",
+        "title": "Automation"
+      },
+      "out": {
+        "before": null,
+        "call": {},
+        "error": "nein",
+        "expiresAt": "",
+        "id": "p2",
+        "kind": "automation",
+        "status": "failed",
+        "title": "Automation",
+        "tool": ""
+      }
+    },
+    {
+      "input": {
+        "before": null,
+        "call": [
+          1,
+          2
+        ],
+        "id": "p3",
+        "kind": "weird",
+        "status": "done",
+        "title": "x"
+      },
+      "out": {
+        "before": null,
+        "call": {},
+        "expiresAt": "",
+        "id": "p3",
+        "kind": "service",
+        "status": "done",
+        "title": "x",
+        "tool": ""
+      }
+    },
+    {
+      "input": {
+        "id": "p4",
+        "status": "unknown",
+        "title": "x"
+      },
+      "out": null
+    },
+    {
+      "input": {
+        "id": 5,
+        "status": "done",
+        "title": "x"
+      },
+      "out": null
+    },
+    {
+      "input": {
+        "status": "done",
+        "title": "x"
+      },
+      "out": null
+    },
+    {
+      "input": "p6",
+      "out": null
+    },
+    {
+      "input": null,
+      "out": null
+    }
+  ],
+  "sse": [
+    {
+      "chunks": [
+        "ev",
+        "en",
+        "t: text\nd",
+        "a",
+        "ta: {\"tex",
+        "t\":\"Hallo",
+        "\"}\n\n:",
+        " pi",
+        "ng\n\n",
+        "event: ",
+        "d",
+        "one\n",
+        "data:",
+        " {\"ok\":t",
+        "rue}\n",
+        "\n"
+      ],
+      "events": [
+        {
+          "data": "{\"text\":\"Hallo\"}",
+          "event": "text"
+        },
+        {
+          "data": "{\"ok\":true}",
+          "event": "done"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        "ev",
+        "ent: te",
+        "xt\r\nd",
+        "ata: {\"te",
+        "xt\":\"a",
+        "\"}\r\n\r\nev",
+        "ent",
+        ": to",
+        "ol\r\ndata",
+        ": {\"n",
+        "ame\":\"g",
+        "et_s",
+        "tates\"",
+        "}\r\n\r\n"
+      ],
+      "events": [
+        {
+          "data": "{\"text\":\"a\"}",
+          "event": "text"
+        },
+        {
+          "data": "{\"name\":\"get_states\"}",
+          "event": "tool"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        "da",
+        "t",
+        "a: ei",
+        "ns\n",
+        "data: zwe",
+        "i\n\nevent:",
+        " x",
+        "\n\nevent:",
+        " last",
+        "\ndata:oh",
+        "n",
+        "e",
+        " Leer",
+        "ze",
+        "ichen"
+      ],
+      "events": [
+        {
+          "data": "eins\nzwei",
+          "event": "message"
+        },
+        {
+          "data": "ohne Leerzeichen",
+          "event": "last"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        "event:te",
+        "xt\rdata",
+        ": ",
+        "{\"tex",
+        "t\":\"ä ö",
+        " ü – ✓",
+        "\"}\r\rid: 7",
+        "\nret",
+        "ry: 10\n",
+        "data",
+        "\n\n"
+      ],
+      "events": [
+        {
+          "data": "{\"text\":\"ä ö ü – ✓\"}",
+          "event": "text"
+        },
+        {
+          "data": "",
+          "event": "message"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        ": nur ",
+        "K",
+        "omment",
+        "ar\n\n\n\n",
+        "even",
+        "t: do",
+        "ne\n",
+        "data:",
+        " {\"ok\":fa",
+        "l",
+        "s",
+        "e,\"subt",
+        "ype\":\"err",
+        "or_ma",
+        "x_turns\"",
+        "}\n"
+      ],
+      "events": [
+        {
+          "data": "{\"ok\":false,\"subtype\":\"error_max_turns\"}",
+          "event": "done"
+        }
+      ]
+    }
+  ],
+  "subtypes": [
+    {
+      "problem": "dailyBudget",
+      "subtype": "daily_budget"
+    },
+    {
+      "problem": "budget",
+      "subtype": "error_max_budget_usd"
+    },
+    {
+      "problem": "turns",
+      "subtype": "error_max_turns"
+    },
+    {
+      "problem": "aborted",
+      "subtype": "aborted"
+    },
+    {
+      "problem": "failed",
+      "subtype": "success"
+    },
+    {
+      "problem": "failed",
+      "subtype": ""
+    },
+    {
+      "problem": "failed",
+      "subtype": "error_during_execution"
+    }
+  ]
+}
