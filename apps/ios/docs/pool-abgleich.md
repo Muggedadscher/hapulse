@@ -13,7 +13,7 @@ Jannick am 22.12.2026 freigegeben, mit dem Zeiten-Ring und dem Zusatz „es darf
 | „Details“: Sonne & Akku (Ladestand, an ab, aus unter, Sonnenschwelle), Zeitplan mit Schalter | gleich, als Fenster |
 | Zeiten: Tage, 24-Stunden-Ring, Zeiten dazu, weg, alle löschen | gleich; Ring `HPPeriodRing` (gleiche Regeln, `Fixtures/period-ring.json`), Uhrzeiten zusätzlich im Feld von iOS. Gesendet wird nur, was sich geändert hat |
 | Leerer Zeitplan | gleich (seit F99 auch im Web ohne „Nächste Aktion“) |
-| Manueller Lauf: Dauer, Restzeit-Ring, Verlängern, Stoppen | gleich, Dauer im Fenster |
+| Manueller Lauf: Dauer wählen, Restzeit-Ring, Stoppen, Dauer für Siri und Taster | gleich, Dauer im Fenster |
 | Laufzeit und Verbrauch, Tipp öffnet den Verlauf | gleich |
 | Laufzeit pro Tag (14 Tage) | gleich; Finger oder Zeiger zeigen den Tag. **Anders:** ohne Lauf in 14 Tagen keine Karte |
 | Verwaltung nur für Admins | gleich; „Gerät neustarten“ ist eine rote Zeile mit Rückfrage statt eines roten Knopfs |
