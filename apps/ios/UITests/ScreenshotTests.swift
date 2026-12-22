@@ -672,7 +672,7 @@ final class ScreenshotTests: XCTestCase {
         // `frame` of an element that is not there fails the test at once; while the drop settles the bars may be
         // missing for a moment, so ask for them first
         XCTAssertTrue(waitFor { batteryBar.exists && heroBar.exists && before(batteryBar, heroBar) }, "the battery did not land before the tafel")
-        sleep(1)
+        settle()
         try save(app, "energy-page-drag-de-light")
         for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
         edit.tap()
