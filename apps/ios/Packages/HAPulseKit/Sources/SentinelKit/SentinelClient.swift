@@ -219,6 +219,10 @@ public struct SentinelClient: Sendable {
         (try? await request(path, method: "GET", timeout: timeout)) != nil
     }
 
+    func data(_ path: String, method: String = "GET", timeout: TimeInterval, body: Data? = nil, contentType: String? = nil) async throws -> Data {
+        try await request(path, method: method, timeout: timeout, body: body, contentType: contentType)
+    }
+
     private func request(_ path: String, method: String, timeout: TimeInterval, body: Data? = nil, contentType: String? = nil, absolute: String? = nil) async throws -> Data {
         guard let u = URL(string: absolute ?? url(path)) else { throw SentinelHTTPError(status: 0, path: path, code: nil) }
         var req = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)

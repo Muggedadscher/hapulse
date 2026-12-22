@@ -1,0 +1,465 @@
+import Foundation
+import Testing
+@testable import HAPulseKit
+@testable import SentinelKit
+
+/// The player against a pretend Sentinel: clock, socket, peer connection and relay answers are moved by hand.
+@MainActor private final class Lab: SentinelTime {
+    final class Peer: SentinelPeer {
+        var onEvent: ((SentinelPeerEvent) -> Void)?
+        let setup: SentinelPeerSetup, epoch: Int
+        var calls: [String] = [], stats = SentinelVideoStats(), sound = false, closed = false, accepts = true
+        init(_ s: SentinelPeerSetup, _ e: Int) { setup = s; epoch = e }
+        func createLocal(offer: Bool, _ done: @escaping @MainActor (SentinelDescription?) -> Void) {
+            calls.append(offer ? "offer" : "answer")
+            done(SentinelDescription(type: offer ? "offer" : "answer", sdp: "local"))
+        }
+        func setRemote(_ d: SentinelDescription, _ done: @escaping @MainActor (Bool) -> Void) { calls.append("remote \(d.type)"); done(accepts) }
+        func add(_ c: SentinelCandidate) { calls.append("candidate \(c.candidate)") }
+        func stats(_ done: @escaping @MainActor (SentinelVideoStats) -> Void) { done(stats) }
+        func setSound(_ on: Bool) { sound = on }
+        func close() { closed = true }
+    }
+
+    final class Socket: SentinelSocket {
+        var onOpen: (() -> Void)?, onText: ((String) -> Void)?, onClose: (() -> Void)?
+        let url: String
+        var sent: [JSONValue] = [], closed = false
+        init(_ u: String) { url = u }
+        func open() {}
+        func send(_ t: String) { sent.append(try! JSONDecoder().decode(JSONValue.self, from: Data(t.utf8))) }
+        func close() { closed = true }
+        var types: [String] { sent.compactMap { $0["type"]?.string } }
+    }
+
+    var now: Double = 1_790_000_000_000
+    private var timers: [(id: Int, at: Double, run: @MainActor () -> Void)] = []
+    private var ids = 0
+    var peers: [Peer] = [], sockets: [Socket] = [], logs: [String] = []
+    var asked: [(command: SentinelRelayCommand, answer: @MainActor (SentinelRelayAnswer) -> Void)] = []
+    /// what `relay-pos` answers by itself; nil = left open like the other commands
+    var position: (() -> JSONValue)?
+    var player: SentinelPlayer!
+
+    init(clips: Bool = true) {
+        let parts = SentinelPlayerParts(
+            peer: { [unowned self] in let p = Peer($0, $1); peers.append(p); return p },
+            socket: { [unowned self] in let s = Socket($0); sockets.append(s); return s },
+            relay: { [unowned self] c, done in
+                if case .position = c, let position { return done(SentinelRelayAnswer(ok: true, json: position())) }
+                asked.append((c, done))
+            },
+            time: self, userAgent: "test", screen: (402, 874, 3), log: { [unowned self] t, _ in logs.append(t) })
+        player = SentinelPlayer(parts: parts, relayOnly: SentinelRelayOnly())
+        let c = SentinelClient(origin: "https://192.0.2.7:10443", token: "t")
+        player.setCamera { c.signalingURL(camera: "33", params: $0) }
+        if clips {
+            player.setClips([SentinelClip(id: "a", startTime: now - 3_600_000, duration: 3_600_000)], range: SentinelRange(from: now - 3_600_000, to: now + 60_000))
+        }
+    }
+
+    func after(_ ms: Double, _ run: @escaping @MainActor () -> Void) -> SentinelTimer {
+        ids += 1
+        let id = ids
+        timers.append((id, now + ms, run))
+        return SentinelTimer { [weak self] in MainActor.assumeIsolated { self?.timers.removeAll { $0.id == id } } }
+    }
+
+    /// Moves the clock; `fps` = pictures arriving meanwhile.
+    func run(_ ms: Double, fps: Double = 0, width: Int = 1280) {
+        let end = now + ms
+        var next = fps > 0 ? now + 1000 / fps : .infinity
+        while true {
+            let t = timers.min { ($0.at, $0.id) < ($1.at, $1.id) }
+            let at = min(t?.at ?? .infinity, next)
+            if at > end { break }
+            now = max(now, at)
+            if next <= at {
+                frame(width)
+                next += 1000 / fps
+            } else if let t {
+                timers.removeAll { $0.id == t.id }
+                t.run()
+            }
+        }
+        now = end
+    }
+
+    @discardableResult func frame(_ width: Int = 1280, epoch: Int? = nil) -> Bool {
+        let e = epoch ?? peers.last!.epoch
+        guard let shown = player.gate.admit(epoch: e, width: width) else { return false }
+        player.frame(epoch: e, width: width, height: width * 3 / 4, shown: shown)
+        return shown
+    }
+
+    func say(_ json: String) { sockets.last!.onText?(json) }
+
+    /// Socket open, descriptions exchanged, connected, video there.
+    func connect(id: String? = "s1") {
+        let n = sockets.last!
+        n.onOpen?()
+        say(#"{"type":"createLocalDescription","reqId":1,"dtype":"offer","setup":{"configuration":{"iceServers":[{"urls":"turn:192.0.2.7","username":"u","credential":"c"}]},"audio":{"direction":"recvonly"},"video":{"direction":"recvonly"}},"trickle":true}"#)
+        say(#"{"type":"setRemoteDescription","reqId":2,"description":{"type":"answer","sdp":"remote"}}"#)
+        if let id { say(#"{"type":"sessionStarted","id":"\#(id)"}"#) }
+        peers.last!.stats.decoded = 5
+        peers.last!.onEvent?(.video)
+        peers.last!.onEvent?(.ice(.connected))
+    }
+
+    func answer(ok: Bool = true, _ json: JSONValue? = nil) { asked.removeFirst().answer(SentinelRelayAnswer(ok: ok, json: json)) }
+    var commands: [String] { asked.map(\.command.path) }
+
+    /// A recording that plays from `ts`, the first picture at the start.
+    func playing(_ ts: Double) {
+        player.play(at: ts)
+        connect()
+        let t0 = now
+        position = { [unowned self] in .object(["t": .number(ts + now - t0), "r": .number(1), "v": .number(1)]) }
+        run(700, fps: 20)
+    }
+}
+
+@MainActor struct SentinelPlayerTests {
+    @Test func liveConnectsAndShowsThePicture() {
+        let l = Lab(), p = l.player!
+        p.setSound(true)
+        p.goLive()
+        #expect(p.label == .loading && p.position == nil)
+        #expect(l.sockets[0].url.hasPrefix("wss://192.0.2.7:10443/") && l.sockets[0].url.contains("camera=33") && l.sockets[0].url.contains("compat=1"))
+        #expect(!l.sockets[0].url.contains("mode=recorded"))
+        l.connect()
+        #expect(l.sockets[0].types == ["options", "response", "response"])
+        #expect(l.sockets[0].sent[1] == .object(["type": .string("response"), "reqId": .number(1), "ok": .bool(true),
+                                                  "description": .object(["type": .string("offer"), "sdp": .string("local")])]))
+        #expect(l.peers[0].calls == ["offer", "remote answer"] && l.peers[0].sound)
+        #expect(l.peers[0].setup.iceServers == [SentinelICEServer(urls: ["turn:192.0.2.7"], username: "u", credential: "c")])
+        #expect(l.peers[0].setup.video == .recvonly && l.peers[0].setup.dataChannel == nil)
+        l.peers[0].onEvent?(.candidate(SentinelCandidate(candidate: "x", sdpMid: "0", sdpMLineIndex: 0)))
+        #expect(l.sockets[0].sent.last?["candidate"]?["sdpMid"]?.string == "0")
+        l.say(#"{"type":"addIceCandidate","candidate":{"candidate":"y","sdpMid":"1","sdpMLineIndex":1}}"#)
+        l.say(#"{"type":"keepalive"}"#)
+        #expect(l.peers[0].calls.last == "candidate y")
+        #expect(l.frame() && p.label == .live && p.picture == (1280, 960))
+        l.run(60_000, fps: 15)
+        #expect(p.label == .live && l.sockets.count == 1)
+        p.stop()
+        #expect(l.peers[0].closed && l.sockets[0].closed && p.label == .none)
+        #expect(!l.frame()) // a late picture
+        #expect(p.label == .none)
+    }
+
+    @Test func optionsAreSentAgainUntilTheServerAnswers() {
+        let l = Lab()
+        l.player.goLive()
+        l.sockets[0].onOpen?()
+        l.run(4500)
+        #expect(l.sockets[0].types == ["options", "options", "options"])
+        l.say(#"{"type":"sessionStarted","id":"x"}"#)
+        l.run(4000)
+        #expect(l.sockets[0].types.count == 3)
+    }
+
+    @Test func connectTimeoutTriesTurnOnlyThenFailsAndComesBack() {
+        let l = Lab(), p = l.player!
+        p.goLive()
+        l.sockets[0].onOpen?()
+        l.run(12_000)
+        #expect(l.sockets.count == 2 && l.sockets[0].closed && p.label == .loading)
+        l.sockets[1].onOpen?()
+        l.say(#"{"type":"createLocalDescription","reqId":1,"dtype":"offer","setup":{}}"#)
+        #expect(l.peers[0].setup.relayOnly)
+        l.run(12_000)
+        #expect(p.label == .failed && l.peers[0].closed)
+        l.run(5000)
+        #expect(p.label == .loading && l.sockets.count == 3)
+        l.sockets[2].onClose?()
+        #expect(p.label == .failed)
+        l.run(5000)
+        #expect(l.sockets.count == 3) // longer the second time
+        p.retry()
+        #expect(l.sockets.count == 4 && p.label == .loading)
+        l.connect()
+        l.frame()
+        #expect(p.label == .live)
+        l.run(20_000, fps: 10)
+        #expect(l.sockets.count == 4) // the old retry timer is gone
+    }
+
+    @Test func connectedWithoutPicturesFails() {
+        let l = Lab()
+        l.player.goLive()
+        l.connect()
+        l.peers[0].stats.decoded = 0
+        l.peers[0].stats.videoBytes = 9000
+        l.run(5000)
+        #expect(l.player.label == .failed && l.logs.contains("dec-check-fail"))
+    }
+
+    @Test func liveStallRestartsThreeTimes() {
+        let l = Lab(), p = l.player!
+        p.goLive()
+        for n in 1...4 {
+            l.connect()
+            l.run(3000, fps: 10)
+            #expect(p.label == .live && l.sockets.count == n)
+            l.run(18_000)
+        }
+        #expect(p.label == .failed || l.sockets.count == 5)
+        #expect(l.logs.filter { $0 == "live-stall" }.count == 4 && l.logs.contains("live-failed"))
+    }
+
+    @Test func aFailureInARunningSessionKeepsIt() {
+        let l = Lab()
+        l.player.goLive()
+        l.connect()
+        l.frame()
+        l.peers[0].accepts = false
+        l.say(#"{"type":"setRemoteDescription","reqId":3,"description":{"type":"offer","sdp":"again"}}"#)
+        #expect(l.sockets[0].sent.last?["ok"]?.bool == false)
+        l.sockets[0].onClose?()
+        #expect(l.player.label == .live && l.sockets.count == 1)
+    }
+
+    @Test func aRecordingStartsAtTheTimeAskedFor() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        p.play(at: ts)
+        #expect(l.sockets[0].url.contains("mode=recorded") && l.sockets[0].url.contains("start=\(Int(ts))") && p.label == .loading)
+        l.connect()
+        #expect(!l.frame() && p.position == ts) // held until the server says where it is
+        l.position = { .object(["t": .number(ts + 300), "v": .number(1)]) }
+        l.run(600)
+        #expect(p.label == .playing && l.asked.isEmpty && l.frame())
+        #expect(abs(p.position! - ts - 300) < 50)
+        l.position = nil
+        l.run(1000, fps: 20)
+        #expect(abs(p.position! - ts - 1300) < 100)
+    }
+
+    @Test func aLateFirstPictureJumpsBackToTheStart() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        p.play(at: ts)
+        l.connect()
+        l.frame()
+        l.position = { .object(["t": .number(ts + 4000), "v": .number(1)]) }
+        l.run(600)
+        #expect(l.commands == ["api/relay-seek?session=s1&start=\(Int(ts))&rate=1&srate=1&mark=1&avoid=1280"])
+        #expect(!l.frame() && p.position == ts)
+        l.answer(.object(["w": .number(1264)]))
+        #expect(!l.frame() && p.label == .loading)
+        #expect(l.frame(1264) && p.label == .playing && p.position == ts)
+        l.position = { .object(["t": .number(ts - 800), "v": .number(1)]) }
+        l.run(600, fps: 20, width: 1264)
+        #expect(p.position! < ts + 100) // the keyframe before the start
+        #expect(l.logs.contains("swap"))
+    }
+
+    @Test func aJumpKeepsThePictureUntilTheNewOne() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        #expect(p.label == .playing)
+        p.skip(-15_000)
+        #expect(l.asked.count == 1 && p.label == .loading && !l.frame())
+        #expect(abs(p.position! - (ts + 700 - 15_000)) < 300)
+        // the marked picture can be faster than the answer
+        #expect(!l.frame(1248))
+        l.answer(.object(["w": .number(1248)]))
+        #expect(p.label == .playing && l.frame(1248))
+    }
+
+    @Test func jumpsAreCoalescedTheLastWins() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        for k in 1...5 { p.play(at: ts + Double(k) * 10_000) }
+        #expect(l.asked.count == 1)
+        l.answer(.object(["w": .number(1264)]))
+        #expect(l.asked.isEmpty)
+        l.run(200, fps: 20)
+        #expect(l.commands.count == 1 && l.commands[0].contains("start=\(Int(ts + 50_000))") && l.commands[0].contains("mark=1"))
+        #expect(!l.frame(1264)) // still the picture of the first jump
+    }
+
+    @Test func aServerWithoutMarkersOpensByTime() {
+        let l = Lab(), p = l.player!
+        l.playing(l.now - 600_000)
+        p.skip(-15_000)
+        l.answer()
+        l.run(2500, fps: 20)
+        #expect(p.label == .loading && !l.frame())
+        l.run(300, fps: 20)
+        #expect(p.label == .playing && l.frame())
+    }
+
+    @Test func aJumpWithoutItsPictureOpensAfterTwelveSeconds() {
+        let l = Lab(), p = l.player!
+        l.playing(l.now - 600_000)
+        p.skip(-15_000)
+        l.answer(.object(["w": .number(1264)]))
+        l.run(11_500, fps: 20)
+        #expect(!l.frame())
+        l.run(1000, fps: 20)
+        #expect(l.frame() && p.label == .playing)
+    }
+
+    @Test func aFailedJumpBuildsANewSessionThere() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        p.play(at: ts - 60_000)
+        l.answer(ok: false)
+        #expect(l.sockets.count == 2 && l.sockets[1].url.contains("start=\(Int(ts - 60_000))") && l.peers[0].closed)
+        // twice more, then it has failed and waits for the button
+        l.sockets[1].onClose?()
+        #expect(l.sockets.count == 3)
+        l.sockets[2].onClose?()
+        #expect(l.sockets.count == 3 && p.label == .failed && p.position == ts - 60_000)
+        p.retry()
+        #expect(l.sockets.count == 4 && p.label == .loading)
+    }
+
+    @Test func frozenPicturesAndALostSessionAreRebuiltWhereTheyWere() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        l.run(10_000, fps: 20)
+        l.run(5000)
+        #expect(l.sockets.count == 2 && l.logs.contains("stall-snap"))
+        #expect(p.position! > ts + 9000)
+        l.connect(id: "s2")
+        l.position = { .object(["t": .number(-1)]) }
+        l.run(1900, fps: 20)
+        #expect(l.sockets.count == 3)
+    }
+
+    @Test func pauseEndsTheStreamAndGoesOnThere() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        let at = p.position!
+        p.togglePause()
+        #expect(p.paused && p.label == .paused && l.peers[0].closed && p.position == at)
+        l.run(60_000)
+        #expect(p.position == at && l.sockets.count == 1)
+        p.togglePause()
+        #expect(!p.paused && l.sockets.count == 2 && l.sockets[1].url.contains("start=\(Int(at.rounded()))"))
+    }
+
+    @Test func speedChangesInPlaceAndIsSilent() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        p.setSound(true)
+        #expect(l.peers[0].sound)
+        p.setRate(4)
+        #expect(l.commands == ["api/relay-speed?session=s1&rate=4"] && !l.peers[0].sound && p.label == .playing && l.frame())
+        l.position = nil
+        let at = p.position!
+        l.answer()
+        l.run(1000, fps: 20)
+        #expect(abs(p.position! - at - 4000) < 10)
+        // a new session starts at 1×: the speed is sent again
+        l.asked = []
+        p.togglePause()
+        p.togglePause()
+        l.connect(id: "s2")
+        #expect(l.commands == ["api/relay-speed?session=s2&rate=4"])
+        p.setRate(3)
+        #expect(p.rate == 4)
+    }
+
+    @Test func scrubbingSteersTheServerAndEndsAtTheTarget() {
+        let l = Lab(), p = l.player!, ts = l.now - 1_800_000
+        l.playing(ts)
+        p.scrubBegin()
+        p.scrubMove(to: ts + 5000)
+        #expect(l.commands == ["api/relay-target?session=s1&ts=\(Int(ts + 5000))"] && p.label == .playing)
+        p.scrubMove(to: ts + 20_000)
+        p.scrubMove(to: ts + 30_000)
+        #expect(p.label == .scrub && l.commands.last == "api/relay-scrub?session=s1&on=1")
+        l.answer()
+        l.answer()
+        l.run(150, fps: 20)
+        #expect(l.commands == ["api/relay-target?session=s1&ts=\(Int(ts + 30_000))"]) // the one in between is left out
+        l.answer()
+        #expect(p.position! <= ts + 30_000)
+        p.scrubEnd(at: ts + 30_100)
+        #expect(p.settling)
+        // the picture arrives and plays on: back to the normal profile
+        let t0 = l.now
+        l.position = { .object(["t": .number(ts + 30_000 + l.now - t0), "r": .number(1), "v": .number(1)]) }
+        l.run(1400, fps: 20)
+        #expect(p.settling && l.asked.isEmpty)
+        l.run(1500, fps: 20)
+        #expect(!p.settling && l.commands == ["api/relay-scrub?session=s1&on=0"] && p.label == .playing)
+    }
+
+    @Test func scrubbingEndsAPendingJump() {
+        let l = Lab(), p = l.player!, ts = l.now - 1_800_000
+        l.playing(ts)
+        p.play(at: ts + 300_000)
+        l.answer(.object(["w": .number(1264)]))
+        #expect(!l.frame())
+        p.scrubBegin()
+        p.scrubMove(to: ts + 301_000)
+        p.scrubMove(to: ts + 303_000)
+        #expect(l.frame(640) && p.label == .scrub)
+    }
+
+    @Test func lettingGoAtTheEndGoesLive() {
+        let l = Lab(), p = l.player!
+        l.playing(l.now - 600_000)
+        p.scrubBegin()
+        p.scrubMove(to: l.now - 3000)
+        p.scrubEnd(at: l.now - 3000)
+        #expect(p.live && l.sockets.count == 2 && l.peers[0].closed)
+        p.skip(15_000)
+        #expect(p.live && l.sockets.count == 2)
+        p.skip(-60_000)
+        #expect(!p.live && l.sockets.count == 3)
+    }
+
+    @Test func nothingRecordedThere() {
+        let l = Lab(clips: false)
+        l.player.play(at: l.now - 1000)
+        #expect(l.player.label == .noRecording && l.sockets.isEmpty)
+    }
+
+    @Test func theBackgroundEndsEveryStream() {
+        let l = Lab(), p = l.player!, ts = l.now - 600_000
+        l.playing(ts)
+        let at = p.position!
+        p.suspend()
+        #expect(l.peers[0].closed && p.position == at)
+        l.run(30_000)
+        #expect(l.sockets.count == 1)
+        p.resume()
+        #expect(l.sockets.count == 2 && l.sockets[1].url.contains("start=\(Int(at.rounded()))"))
+        p.goLive()
+        p.suspend()
+        #expect(p.live)
+        l.run(120_000)
+        #expect(l.sockets.count == 3)
+        p.resume()
+        #expect(l.sockets.count == 4 && p.live)
+        // paused stays paused
+        p.play(at: ts)
+        p.togglePause()
+        let n = l.sockets.count
+        p.suspend()
+        p.resume()
+        #expect(p.paused && l.sockets.count == n)
+    }
+
+    @Test func picturesOfAnOldStreamNeverCount() {
+        let l = Lab(), p = l.player!
+        l.playing(l.now - 600_000)
+        let old = l.peers[0].epoch
+        p.goLive()
+        #expect(!l.frame(1280, epoch: old) && p.label == .loading)
+    }
+
+    @Test func logLimit() {
+        var x = SentinelLogLimit()
+        #expect(x.take("a", [:], now: 0) == [:])
+        #expect(x.take("a", [:], now: 1000) == nil)
+        #expect(x.take("b", ["k": .bool(true)], now: 1000) == ["k": .bool(true), "dropped": .number(1)])
+        for i in 0..<18 { #expect(x.take("t\(i)", [:], now: 2000) != nil) }
+        #expect(x.take("z", [:], now: 2000) == nil)
+        #expect(x.take("z", [:], now: 61_500) == ["dropped": .number(1)])
+    }
+}
