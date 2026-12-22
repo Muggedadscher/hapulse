@@ -71,6 +71,12 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   Kameraseite, Kacheln, Zeitleiste und Player gehören ins Paket `@sentinel-nvr/web`, nie nur in einen der beiden.
 - **Glas ändert nur Aussehen und Bewegung.** Keine Funktion, Information oder Reihenfolge von HAPulse fällt weg
   (`docs/glas/HAPULSE-INVENTORY.md`).
+- **Verhalten und Aufbau von Apple, Aussehen von HAPulse** (22.12.2026, Einstellungs-Entwurf „wie Apple-Einstellungen,
+  kopiert dahin geklatscht“). Von Apple kommen Navigation (Unterseiten, Zurück-Wischen), Listen, Auswahl, echte
+  Schalter, Ziehen zum Sortieren, Haptik, große Schrift und VoiceOver. Das Aussehen kommt aus HAPulse:
+  Glas-Tokens, Seitenhintergrund, Kartentitel über der Karte, Kopf-Tafel, Avatar und Status-Pille. Symbole sind
+  einfarbige Linien-Symbole, Farbe hat nur ein echter Zustand. Ein nachgemaltes Apple-Bild ist kein Entwurf: keine
+  bunten, gefüllten Symbol-Quadrate, kein Apple-Grau mit weißen Karten und kein Standard-Avatar.
 - **App: Funktionen vollständig wie im Web, Form nach iOS** (08.12.). Alles aus dem Web übernehmen oder besser machen,
   nichts weglassen (20.11.). Was iOS regelt (Hell/Dunkel, Sprache, Transparenz, Kontrast), hat in der App keinen
   eigenen Schalter. Chips stehen in der App nur auf der Übersicht.
@@ -97,6 +103,10 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   zugleich). Keine Kachel in einer Kachel in einer Karte. Eine Liste ist eine Liste und kein Kachelraster.
 - [ ] Gleiche Dinge sehen überall gleich aus: Zustände (gleiche Form, deutsche Wörter), Knopf-Reihenfolge,
   Fensterköpfe (× links, Titel in der Mitte, ✓ rechts), Erklärtexte als Fußnote unter der Gruppe.
+- [ ] Neben einer vorhandenen HAPulse-Seite wirkt das Neue nicht fremd: gleicher Hintergrund, gleiche Kartentitel,
+  gleiche Symbole, gleiche Farben.
+- [ ] Listen folgen GLAS-DESIGN §7.30: Gruppentitel in Satzschreibung, Wert rechts in `label2`, Chevron für
+  Navigation und Häkchen für Auswahl. Das führende Symbol ist einfarbig (`label2`), außer es zeigt einen Zustand.
 - [ ] Einstellungen sind eine kurze Liste mit Unterseiten, jede Zeile zeigt einen Wert.
 - [ ] Ein leerer Bereich wird ausgeblendet statt mit einer großen Hinweis-Karte gezeigt.
 - [ ] Bei 390 px, auf dem iPad, bei 1440 und ≥ 1600 px ist keine Karte gequetscht oder halb leer. Lesetext ist höchstens
