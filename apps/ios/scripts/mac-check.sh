@@ -176,7 +176,7 @@ parallel() {
     local free
     free=$(memory_pressure 2>/dev/null | sed -nE 's/.*free percentage: ([0-9]+)%.*/\1/p')
     [ -n "$free" ] && [ "$free" -lt "$low" ] && low=$free
-    sleep 60
+    sleep 15
   done
   wait $p1; local r1=$?
   wait $p2; local r2=$?

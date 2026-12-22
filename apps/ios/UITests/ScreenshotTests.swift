@@ -13,16 +13,19 @@ final class ScreenshotTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// Every scene in German and English, light and dark. One start per scene and language: the light picture, then
+    /// the app switches to dark in place (`SchemeSwitch`) for the dark one, which halves the starts.
     @MainActor
     func testScenes() throws {
         for scene in scenes {
             for locale in locales {
+                let app = XCUIApplication()
+                app.launchArguments = ["-hp-scene", scene, "-hp-locale", locale, "-hp-scheme", "light"]
+                app.launch()
                 for scheme in ["light", "dark"] {
-                    let app = XCUIApplication()
-                    app.launchArguments = ["-hp-scene", scene, "-hp-locale", locale, "-hp-scheme", scheme]
-                    app.launch()
-                    // every scene marks its title with `hp.scene.<name>` once it is on screen
                     let name = "\(scene)-\(locale)-\(scheme)"
+                    if scheme == "dark" { switchScheme(to: "dark") }
+                    // every scene marks its title with `hp.scene.<name>` once it is on screen
                     let appeared = app.descendants(matching: .any)["hp.scene.\(scene)"].waitForExistence(timeout: 20)
                     if !appeared, let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
                         // what was on screen instead: the picture and the element tree go into the artefact
@@ -43,10 +46,49 @@ final class ScreenshotTests: XCTestCase {
                         try shot.pngRepresentation.write(to: base.appendingPathComponent("\(name).png"))
                         try app.debugDescription.write(to: base.appendingPathComponent("\(name).ax.txt"), atomically: true, encoding: .utf8)
                     }
-                    app.terminate()
                 }
+                app.terminate()
             }
         }
+    }
+
+    /// Switches the running app (a screenshot scene) to light or dark (`SchemeSwitch` in the app), then waits until
+    /// the screen has changed and come to rest.
+    @MainActor
+    private func switchScheme(to scheme: String) {
+        let before = Self.pixels(XCUIScreen.main.screenshot())
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName("de.schleerag.hapulse.test.scheme.\(scheme)" as CFString),
+                                             nil, nil, true)
+        let end = Date().addingTimeInterval(5)
+        while Date() < end, Self.pixels(XCUIScreen.main.screenshot()) == before {
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        settle()
+    }
+
+    /// Waits until the screen stops changing (screenshots a quarter second apart alike for half a second), at most `limit` seconds;
+    /// in place of a fixed sleep before a picture or a tap, so an animation is waited for exactly as long as it runs.
+    @MainActor
+    private func settle(_ limit: TimeInterval = 3) {
+        let end = Date().addingTimeInterval(limit)
+        var last = Self.pixels(XCUIScreen.main.screenshot())
+        var still = 0
+        repeat {
+            Thread.sleep(forTimeInterval: 0.25)
+            let now = Self.pixels(XCUIScreen.main.screenshot())
+            // alike twice in a row (half a second): a short pause in an animation or a load does not count as rest
+            still = now == last ? still + 1 : 0
+            if still >= 2 { return }
+            last = now
+        } while Date() < end
+    }
+
+    /// A screenshot's raw pixels (cheaper to compare than its PNG).
+    @MainActor
+    private static func pixels(_ shot: XCUIScreenshot) -> Data {
+        if let data = shot.image.cgImage?.dataProvider?.data { return data as Data }
+        return shot.pngRepresentation
     }
 
     /// The way through the app, German, light: sign-in page → demo home → overview with tiles; then settings → sign
@@ -149,7 +191,7 @@ final class ScreenshotTests: XCTestCase {
             app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", scheme]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["hp.scene.\(scene)"].waitForExistence(timeout: 20), "\(scene) did not appear")
-            sleep(2) // the sidebar and inspector settle after the rotation
+            settle(4) // the sidebar and inspector settle after the rotation
             try save(app, "landscape-\(scene)-de-\(scheme)")
             if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
                 try app.debugDescription.write(to: URL(fileURLWithPath: dir).appendingPathComponent("landscape-\(scene)-de-\(scheme).ax.txt"),
@@ -176,7 +218,7 @@ final class ScreenshotTests: XCTestCase {
             let notifications = app.buttons["hp.avatar.notifications"].firstMatch
             XCTAssertTrue(notifications.waitForExistence(timeout: 10), "menu item Benachrichtigungen missing")
             XCTAssertTrue(app.buttons["hp.avatar.settings"].firstMatch.exists, "menu item Einstellungen missing")
-            sleep(1) // the menu settles
+            settle() // the menu settles
             try save(app, "avatar-menu-de-\(scheme)")
             notifications.tap()
             XCTAssertTrue(any["hp.scene.notifications"].waitForExistence(timeout: 10), "notifications sheet did not open")
@@ -190,7 +232,7 @@ final class ScreenshotTests: XCTestCase {
             app.buttons["hp.notifications.dismissAll"].firstMatch.tap()
             XCTAssertTrue(any["hp.notifications.empty"].waitForExistence(timeout: 10), "empty state missing after Alle verwerfen")
             XCTAssertEqual(rows.count, 0, "rows left after Alle verwerfen")
-            sleep(1)
+            settle()
             try save(app, "notifications-empty-de-\(scheme)")
             app.buttons.matching(NSPredicate(format: "label == %@", "Schließen")).firstMatch.tap()
             XCTAssertTrue(waitFor { !any["hp.scene.notifications"].exists }, "sheet did not close")
@@ -264,7 +306,7 @@ final class ScreenshotTests: XCTestCase {
         scrollUp(to: favorites, app) // it stands above the cards, the rooms below them
         XCTAssertTrue(favorites.staticTexts["Badezimmer Spiegellicht"].waitForExistence(timeout: 5)
                       || favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch.exists, "favourite tile missing")
-        sleep(1)
+        settle()
         try save(app, "favorites-de-light")
         favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch.press(forDuration: 1.2)
         let remove = app.buttons["Aus Favoriten"].firstMatch
@@ -287,12 +329,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(hint.waitForExistence(timeout: 15), "no notice about the missed rings")
         XCTAssertTrue(hint.label.contains("2-mal geklingelt"), "wrong notice: \(hint.label)")
         scrollUp(to: hint, app)
-        sleep(1)
+        settle()
         try save(app, "doorbell-hint-de-light")
         hint.tap()
         XCTAssertTrue(any["hp.doorbell.history"].waitForExistence(timeout: 10), "the list of rings did not open")
         XCTAssertTrue(app.staticTexts["Klingel Haustür · verpasst"].firstMatch.waitForExistence(timeout: 5), "the rings are not marked missed")
-        sleep(1)
+        settle()
         try save(app, "doorbell-history-de-light")
         app.buttons["hp.doorbell.history.close"].firstMatch.tap()
         XCTAssertTrue(waitFor { !hint.exists }, "the notice stayed after the list was seen")
@@ -302,7 +344,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open")
         XCTAssertTrue(app.staticTexts["Klingel Haustür"].firstMatch.exists, "the window does not name the doorbell")
-        sleep(1)
+        settle()
         try save(app, "doorbell-ring-de")
         // a quick reply: the list, one tap plays it and says so
         let reply = app.buttons["hp.doorbell.reply"].firstMatch
@@ -310,7 +352,7 @@ final class ScreenshotTests: XCTestCase {
         reply.tap()
         let option = app.buttons["Komme gleich"].firstMatch
         XCTAssertTrue(option.waitForExistence(timeout: 5), "the quick replies did not open")
-        sleep(1)
+        settle()
         try save(app, "doorbell-replies-de")
         option.tap()
         XCTAssertTrue(any["hp.doorbell.sent"].waitForExistence(timeout: 5), "no note that the reply was played")
@@ -321,11 +363,11 @@ final class ScreenshotTests: XCTestCase {
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 5), "Öffnen did not ask")
         XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'öffnen?'")).firstMatch.exists, "the wrong question")
-        sleep(1)
+        settle()
         try save(app, "doorbell-open-ask-de")
         alert.buttons["Öffnen"].tap()
         XCTAssertTrue(waitFor { open.label.contains("Geöffnet") }, "the button did not say Geöffnet: \(open.label)")
-        sleep(1)
+        settle()
         try save(app, "doorbell-opened-de")
         app.buttons["hp.doorbell.close"].firstMatch.tap()
         XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
@@ -337,7 +379,7 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
         app.launch()
         XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open over the detail")
-        sleep(1)
+        settle()
         try save(app, "doorbell-ring-over-detail-de")
         app.buttons["hp.doorbell.close"].firstMatch.tap()
         XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
@@ -359,12 +401,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(battery.label.contains("71"), "battery line says \(battery.label)")
         let chart = any["hp.energy.chart"].firstMatch
         XCTAssertTrue(chart.label.contains("je Stunde heute"), "chart says \(chart.label)")
-        sleep(1)
+        settle()
         try save(app, "energy-day-de-light")
         for (title, words, name) in [("Woche", "letzte 7 Tage", "energy-week-de-light"), ("Monat", "letzte 30 Tage", "energy-month-de-light")] {
             app.buttons[title].firstMatch.tap()
             XCTAssertTrue(waitFor { chart.label.contains(words) }, "\(title): chart says \(chart.label)")
-            sleep(1)
+            settle()
             try save(app, name)
         }
         app.buttons["Woche"].firstMatch.tap()
@@ -373,7 +415,7 @@ final class ScreenshotTests: XCTestCase {
         let bubble = any["hp.energy.bubble"].firstMatch
         XCTAssertTrue(bubble.waitForExistence(timeout: 5), "a tapped bar shows no value")
         XCTAssertTrue(bubble.label.contains("kWh"), "bubble says \(bubble.label)")
-        sleep(1)
+        settle()
         try save(app, "energy-bubble-de-light")
         chart.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.6)).tap()
         XCTAssertTrue(waitFor { !bubble.exists }, "a second tap does not hide the value")
@@ -382,7 +424,7 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "dark"]
         app.launch()
         XCTAssertTrue(card.waitForExistence(timeout: 20))
-        sleep(2)
+        settle(4)
         try save(app, "energy-day-de-dark")
         app.terminate()
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light",
@@ -392,7 +434,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Woche"].firstMatch.tap()
         XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") })
         reveal(chart, app)
-        sleep(1)
+        settle()
         try save(app, "energy-week-de-xxxl")
         app.terminate()
     }
@@ -416,11 +458,11 @@ final class ScreenshotTests: XCTestCase {
         }
         let chart = any["hp.energyPage.chart"].firstMatch
         XCTAssertTrue(chart.label.contains("Verbrauch nach Herkunft"), "chart says \(chart.label)")
-        sleep(1)
+        settle()
         try save(app, "energy-page-today-de-light")
         let usageCard = any["hp.energyPage.usage"].firstMatch
         for _ in 0..<6 where !usageCard.isHittable || usageCard.frame.maxY > app.frame.maxY - 120 { app.swipeUp() }
-        sleep(1)
+        settle()
         try save(app, "energy-page-usage-de-light")
         for _ in 0..<6 where !any["hp.energyPage.period"].firstMatch.isHittable { app.swipeDown() }
         for (title, scope, name) in [("Woche", "Diese Woche", "energy-page-week-de-light"), ("Monat", "Dieser Monat", "energy-page-month-de-light"),
@@ -428,7 +470,7 @@ final class ScreenshotTests: XCTestCase {
             app.buttons[title].firstMatch.tap()
             XCTAssertTrue(app.staticTexts[scope].firstMatch.waitForExistence(timeout: 20), "\(title): the cards did not follow")
             XCTAssertTrue(waitFor { !any["hp.energyPage.note"].firstMatch.exists })
-            sleep(2)
+            settle(4)
             try save(app, name)
         }
         for id in ["hp.energyPage.solar", "hp.energyPage.devices", "hp.energyPage.water"] {
@@ -436,14 +478,14 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(card.waitForExistence(timeout: 10), "no \(id)")
             for _ in 0..<8 where !card.isHittable { app.swipeUp() }
         }
-        sleep(1)
+        settle()
         try save(app, "energy-page-cards-de-light")
         app.terminate()
 
         app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "dark"]
         app.launch()
         XCTAssertTrue(home.waitForExistence(timeout: 20), "the energy scene shows no page")
-        sleep(2)
+        settle(4)
         try save(app, "energy-page-today-de-dark")
         app.terminate()
         app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light",
@@ -453,7 +495,7 @@ final class ScreenshotTests: XCTestCase {
         let usage = any["hp.energyPage.usage"].firstMatch
         XCTAssertTrue(usage.waitForExistence(timeout: 10))
         for _ in 0..<6 where !usage.isHittable { app.swipeUp() }
-        sleep(1)
+        settle()
         try save(app, "energy-page-usage-de-xxxl")
         app.terminate()
     }
@@ -472,7 +514,7 @@ final class ScreenshotTests: XCTestCase {
             for _ in 0..<4 where !head.isHittable { app.swipeUp() }
             XCTAssertTrue(any["hp.energyPage.battery.now"].firstMatch.label.contains("71"), "the card says \(any["hp.energyPage.battery.now"].firstMatch.label)")
             if scheme == "light" {
-                sleep(2)
+                settle(4)
                 try save(app, "energy-page-battery-de-light")
             }
             head.buttons.firstMatch.tap()
@@ -482,19 +524,19 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(now.label.contains("Lädt"), "the window says \(now.label)")
             let phase = any["hp.battery.phase"].firstMatch
             XCTAssertTrue(phase.waitForExistence(timeout: 10), "no phases in the history")
-            sleep(1)
+            settle()
             try save(app, "battery-window-de-\(scheme)")
             guard scheme == "light" else { break }
             app.buttons["7 Tage"].firstMatch.tap()
             XCTAssertTrue(waitFor { any.matching(identifier: "hp.battery.phase").count > 3 }, "the week shows no more phases")
-            sleep(1)
+            settle()
             try save(app, "battery-week-de-light")
             let range = any["hp.battery.range"].firstMatch
             XCTAssertTrue(range.waitForExistence(timeout: 5), "no range")
             let note = any["hp.battery.rangeNote"].firstMatch
             for _ in 0..<6 where !note.isHittable { any["hp.battery.window"].firstMatch.swipeUp() }
             XCTAssertTrue(any["hp.battery.mode.auto"].firstMatch.isSelected, "the automatic mode is not the one chosen")
-            sleep(1)
+            settle()
             try save(app, "battery-range-de-light")
             app.terminate()
         }
@@ -527,12 +569,12 @@ final class ScreenshotTests: XCTestCase {
         reserve.adjust(toNormalizedSliderPosition: 0.3)
         XCTAssertTrue(waitFor { (reserve.value as? String)?.contains("20") == true }, "the reserve says \(reserve.value ?? "-")")
         for _ in 0..<6 where !manual.isHittable { window.swipeDown() }
-        sleep(1)
+        settle()
         try save(app, "battery-edit-de-light")
         any["hp.battery.save"].firstMatch.tap()
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 5), "a new mode does not ask")
-        sleep(1)
+        settle()
         try save(app, "battery-confirm-de-light")
         alert.buttons["Ändern"].tap()
         XCTAssertTrue(waitFor(timeout: 15) { !window.exists }, "the window did not close after saving")
@@ -541,7 +583,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { manual.isSelected }, "Home Assistant did not take Manual over")
         XCTAssertTrue(waitFor { (app.sliders["hp.battery.reserve"].firstMatch.value as? String)?.contains("20") == true }, "the reserve was not saved")
         for _ in 0..<6 where !control.isHittable { window.swipeUp() }
-        sleep(1)
+        settle()
         try save(app, "battery-saved-de-light")
         app.terminate()
     }
@@ -568,7 +610,7 @@ final class ScreenshotTests: XCTestCase {
             small.tap()
             XCTAssertTrue(waitFor { small.isSelected }, "S is not selected")
         }
-        sleep(1)
+        settle()
         try save(app, "energy-page-edit-de-light")
         // the battery one place later: after the consumption
         let forward = any["hp.energyPage.edit.battery.forward"].firstMatch
@@ -583,7 +625,7 @@ final class ScreenshotTests: XCTestCase {
         hide.tap()
         XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
         XCTAssertTrue(any["hp.energyPage.devices"].firstMatch.exists, "a hidden card left edit mode")
-        sleep(1)
+        settle()
         try save(app, "energy-page-edit-hidden-de-light")
         for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
         edit.tap()
@@ -592,7 +634,7 @@ final class ScreenshotTests: XCTestCase {
         let usage = any["hp.energyPage.usage"].firstMatch, battery = any["hp.energyPage.battery"].firstMatch
         XCTAssertTrue(usage.exists && battery.exists, "a card is gone")
         if !wide { XCTAssertLessThan(usage.frame.minY, battery.frame.minY, "the order did not stay") }
-        sleep(1)
+        settle()
         try save(app, "energy-page-edited-de-light")
         app.terminate()
     }
@@ -614,7 +656,7 @@ final class ScreenshotTests: XCTestCase {
             let intro = any["hp.assistant.intro"].firstMatch
             XCTAssertTrue(intro.waitForExistence(timeout: 20), "no intro")
             XCTAssertTrue(app.staticTexts["Hallo Demo!"].firstMatch.waitForExistence(timeout: 10), "no greeting")
-            sleep(1)
+            settle()
             try save(app, "assistant-intro-de-\(scheme)")
             app.buttons["Wie voll ist der Akku gerade?"].firstMatch.tap()
             let answer = any["hp.assistant.answer"].firstMatch
@@ -627,7 +669,7 @@ final class ScreenshotTests: XCTestCase {
             any["hp.assistant.send"].firstMatch.tap()
             let approve = any["hp.assistant.proposal.approve"].firstMatch
             XCTAssertTrue(approve.waitForExistence(timeout: 15), "no proposal")
-            sleep(1)
+            settle()
             try save(app, "assistant-proposal-de-\(scheme)")
             guard scheme == "light" else {
                 app.terminate()
@@ -637,7 +679,7 @@ final class ScreenshotTests: XCTestCase {
             let state = any["hp.assistant.proposal.state"].firstMatch
             XCTAssertTrue(state.waitForExistence(timeout: 10), "no state after approving")
             XCTAssertTrue(waitFor { state.label.contains("Ausgeführt") }, "the proposal says \(state.label)")
-            sleep(1)
+            settle()
             try save(app, "assistant-done-de-light")
             // a new conversation starts with the intro again
             any["hp.assistant.new"].firstMatch.tap()
@@ -673,7 +715,7 @@ final class ScreenshotTests: XCTestCase {
         let hint = app.buttons["hp.hint.garage-open"].firstMatch
         XCTAssertTrue(hint.waitForExistence(timeout: 10), "no notice about the open garage")
         scrollUp(to: hint, app)
-        sleep(1)
+        settle()
         try save(app, "overview-hint-de-light")
         hint.tap()
         XCTAssertTrue(close.waitForExistence(timeout: 10), "the notice did not open the garage window")
@@ -686,7 +728,7 @@ final class ScreenshotTests: XCTestCase {
         reveal(bin, app)
         bin.tap()
         XCTAssertTrue(app.staticTexts["Nächste Termine"].waitForExistence(timeout: 10), "the bin window did not open")
-        sleep(1)
+        settle()
         try save(app, "overview-bin-de-light")
         app.terminate()
     }
@@ -738,7 +780,7 @@ final class ScreenshotTests: XCTestCase {
             for title in ["Details", "Ausschalten", "Zu Favoriten", "Raum öffnen"] {
                 XCTAssertTrue(app.buttons[title].firstMatch.waitForExistence(timeout: 5), "\(title) missing in the light's menu")
             }
-            sleep(1)
+            settle()
             try save(app, "menu-light-de-\(scheme)")
             app.buttons["Raum öffnen"].firstMatch.tap()
             XCTAssertTrue(any["hp.scene.room"].waitForExistence(timeout: 10), "the room did not open")
@@ -793,7 +835,7 @@ final class ScreenshotTests: XCTestCase {
 
         let plan = app.switches["hp.heating.switch"].firstMatch
         reveal(any["hp.heating.open"].firstMatch, app)
-        sleep(1)
+        settle()
         try save(app, "room-heating-de-light")
         XCTAssertEqual(plan.value as? String, "1")
         let knob = plan.switches.firstMatch
@@ -808,13 +850,13 @@ final class ScreenshotTests: XCTestCase {
         // the window: eco one step down, then ✓
         any["hp.heating.open"].firstMatch.tap()
         XCTAssertTrue(any["hp.heating.window"].waitForExistence(timeout: 5), "the plan's window did not open")
-        sleep(1)
+        settle()
         try save(app, "heating-window-de-light")
         let group = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Wochenende'")).firstMatch
         reveal(group, app)
         group.tap()
         XCTAssertTrue(app.navigationBars["Wochenende"].waitForExistence(timeout: 5), "the times did not open")
-        sleep(1)
+        settle()
         try save(app, "heating-times-de-light")
         // an end before the start is not possible: the field ends on the nearest time it can be, and shows that one
         func setEnd(_ hour: String, _ minute: String, picture: String? = nil, confirm: Bool = false) throws {
@@ -869,7 +911,7 @@ final class ScreenshotTests: XCTestCase {
         reveal(more, app)
         more.tap()
         XCTAssertTrue(app.buttons["hp.heating.times.save"].firstMatch.waitForExistence(timeout: 5))
-        sleep(1)
+        settle()
         app.buttons["hp.heating.times.save"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Heizplan"].waitForExistence(timeout: 10), "saving the proposal did not lead back")
         reveal(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Werktags, 06:00 bis 22:00'")).firstMatch, app)
@@ -890,7 +932,7 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
             let found = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
             XCTAssertTrue(found.waitForExistence(timeout: 20), "\(text) missing in \(id)")
-            sleep(1)
+            settle()
             try save(app, "detail-\(id.split(separator: ".")[0])-de-light")
             app.terminate()
         }
@@ -960,10 +1002,10 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
             let page = app.descendants(matching: .any)["hp.scene.\(scene)"]
             XCTAssertTrue(page.waitForExistence(timeout: 20), "\(scene) did not appear")
-            sleep(1)
+            settle()
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)))
-            sleep(1)
+            sleep(1) // a fixed time: the page must still be there after it (no state to wait for)
             XCTAssertTrue(page.exists, "\(scene) went away")
             app.terminate()
         }
@@ -997,7 +1039,7 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
             any = app.descendants(matching: .any)
             XCTAssertTrue(any["hp.scene.\(scene)"].waitForExistence(timeout: 20), "\(scene) did not appear")
-            sleep(1)
+            settle()
             app.typeKey(".", modifierFlags: .command)
             XCTAssertTrue(waitFor { !any["hp.scene.\(scene)"].exists }, "⌘. does not close \(scene)")
             app.terminate()
@@ -1027,18 +1069,18 @@ final class ScreenshotTests: XCTestCase {
             for group in ["Zuhause", "Bereiche", "System"] {
                 XCTAssertFalse(labelled(group).exists, "group \(group) shown in portrait")
             }
-            sleep(1)
+            settle()
             try save(app, "sidebar-de-\(scheme)")
             // landscape: the grouped sidebar with the app mark
             XCUIDevice.shared.orientation = .landscapeLeft
-            sleep(2) // the bar turns into the sidebar
+            settle(4) // the bar turns into the sidebar
             let toggle = app.buttons["ToggleSideBar"].firstMatch
             if !any["hp.appmark"].waitForExistence(timeout: 5), toggle.exists { toggle.tap() }
             XCTAssertTrue(any["hp.appmark"].waitForExistence(timeout: 10), "app mark missing in the sidebar")
             for group in ["Zuhause", "Bereiche", "System"] {
                 XCTAssertTrue(labelled(group).waitForExistence(timeout: 5), "group \(group) missing in landscape")
             }
-            sleep(1)
+            settle()
             try save(app, "sidebar-landscape-de-\(scheme)")
             app.terminate()
         }
