@@ -883,6 +883,8 @@
   "hints.lockFault.other": "{count} serrature in errore",
   "hints.lockOpen.one": "Serratura sbloccata",
   "hints.lockOpen.other": "{count} serrature sbloccate",
+  "hints.lockUnreachable.one": "Serratura non raggiungibile",
+  "hints.lockUnreachable.other": "{count} serrature non raggiungibili",
   "hints.more": "+{n}",
   "hints.smoke": "Fumo o gas rilevato",
   "hints.tapToClose": "Tocca per chiudere",

@@ -1547,6 +1547,8 @@
   "hints.lockOpen.other": "{count} Schlösser entriegelt",
   "hints.lockFault.one": "Schloss gestört",
   "hints.lockFault.other": "{count} Schlösser gestört",
+  "hints.lockUnreachable.one": "Schloss nicht erreichbar",
+  "hints.lockUnreachable.other": "{count} Schlösser nicht erreichbar",
   "hints.windowOpen.one": "Fenster offen",
   "hints.windowOpen.other": "{count} Fenster offen",
   "hints.doorOpen.one": "Tür offen",

@@ -28,11 +28,11 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
-| Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht) | F81 | F87 |
+| Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht); „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F100 | F100 |
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); Balken wachsen beim Laden nicht | F92 | F91 |
 | Übersicht: Karten Pool und Kameras | fehlt | kommen mit den Seiten Pool und Kameras | – | – |
-| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F87 |
+| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F100 |
 | Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
 | Hinweise | teils | „Kamera nimmt nicht auf“ kommt mit der Kameraseite, „Heizplan fehlt“ mit dem Einrichten des Heizplans | – | F87 |
 | Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Kamerabilder kommen mit der Kameraseite | – | F87 |
@@ -44,7 +44,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Assistent | gleich | Adresse des Dienstes aus den Admin-Einstellungen, in der App überschreibbar | F84, F86, F93 | F93 |
 | Türklingel: Fenster, Antworten, Öffnen, verpasste Klingeln, Liste | teils | es fehlen Live-Bild, Bild im Hinweis und die Aufnahme aus der Liste (mit der Kameraseite) sowie der Wand-Display-Modus | F89 | F92 |
 | Türklingel: Ton und Einstellungen | fehlt | den Gong nach den Admin-Einstellungen spielen und die Seite „Klingel“ in den Einstellungen; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | – |
-| Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt | F98 | F98 |
+| Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt; Türen, Fenster und Schlösser ohne Verbindung stehen gelb als „Nicht erreichbar“ da | F98, F100 | F100 |
 | Sicherheit: Kameras und Ereignisse, Bearbeiten | fehlt | Kameras kommen mit der Kameraseite; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
 | Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |

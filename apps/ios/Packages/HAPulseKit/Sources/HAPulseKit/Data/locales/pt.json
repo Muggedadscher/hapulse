@@ -883,6 +883,8 @@
   "hints.lockFault.other": "{count} fechaduras com falha",
   "hints.lockOpen.one": "Fechadura destrancada",
   "hints.lockOpen.other": "{count} fechaduras destrancadas",
+  "hints.lockUnreachable.one": "Fechadura indisponível",
+  "hints.lockUnreachable.other": "{count} fechaduras indisponíveis",
   "hints.more": "+{n}",
   "hints.smoke": "Fumo ou gás detetado",
   "hints.tapToClose": "Toque para fechar",

@@ -51,7 +51,8 @@ public enum ChipWindows {
         return parts.count > 1 ? String(parts[1]) : e.entityId
     }
 
-    /// The door and window sensors: doors (door, garage door, opening) and windows, each with the open ones first.
+    /// The door and window sensors: doors (door, garage door, opening) and windows, each with the open ones
+    /// first, then the ones without a connection.
     public struct Openings: Equatable, Sendable {
         public var doors: [String] = []
         public var windows: [String] = []
@@ -64,12 +65,9 @@ public enum ChipWindows {
             guard e.entityId.hasPrefix("binary_sensor."), !hiddenSet.contains(e.entityId) else { return false }
             return ["door", "window", "opening", "garage_door"].contains(e.attributes["device_class"]?.string ?? "")
         }.sorted { $0.entityId < $1.entityId }
-        func openFirst(_ list: [HAEntity]) -> [String] {
-            (list.filter { $0.state == "on" } + list.filter { $0.state != "on" }).map(\.entityId)
-        }
         let doors = sensors.filter { ["door", "garage_door", "opening"].contains($0.attributes["device_class"]?.string ?? "") }
         let windows = sensors.filter { $0.attributes["device_class"]?.string == "window" }
-        return Openings(doors: openFirst(doors), windows: openFirst(windows))
+        return Openings(doors: Contacts.sorted(doors).map(\.entityId), windows: Contacts.sorted(windows).map(\.entityId))
     }
 }
 

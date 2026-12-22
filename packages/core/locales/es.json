@@ -1547,6 +1547,8 @@
   "hints.lockOpen.other": "{count} cerraduras abiertas",
   "hints.lockFault.one": "Cerradura con fallo",
   "hints.lockFault.other": "{count} cerraduras con fallo",
+  "hints.lockUnreachable.one": "Cerradura no disponible",
+  "hints.lockUnreachable.other": "{count} cerraduras no disponibles",
   "hints.windowOpen.one": "Ventana abierta",
   "hints.windowOpen.other": "{count} ventanas abiertas",
   "hints.doorOpen.one": "Puerta abierta",

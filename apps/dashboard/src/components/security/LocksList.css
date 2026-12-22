@@ -53,6 +53,8 @@
   color: var(--positive);
 }
 
+/* [fork] unreachable: amber too, Glas tells them apart */
+.locks-row__icon--unreachable,
 .locks-row__icon--unlocked {
   background: var(--warning-soft);
   color: var(--warning);
@@ -103,6 +105,7 @@
   color: var(--positive);
 }
 
+.locks-row__state--unreachable, /* [fork] */
 .locks-row__state--unlocked {
   background: var(--warning-soft);
   color: var(--warning);

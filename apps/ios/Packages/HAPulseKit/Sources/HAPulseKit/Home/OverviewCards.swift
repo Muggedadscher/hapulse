@@ -2,7 +2,7 @@ import Foundation
 
 /// The rows of the overview's security card (port of `SecurityCard.tsx` in Glas), over the entities without the hidden
 /// ones. Its counting is its own: opening sensors count as windows and garage door sensors as doors here, unlike in
-/// the hints, and a door counts as soon as it is open.
+/// the hints, and a door counts as soon as it is open or without a connection.
 public enum SecurityOverview {
     public enum Kind: String, Sendable, CaseIterable { case alarm, locks, garage, windows, doors, motion, cameras }
 
@@ -27,9 +27,8 @@ public enum SecurityOverview {
     /// nil when the home has nothing of it: no card. Cameras are Home Assistant's; Sentinel's come with the NVR page.
     public static func card(_ entities: [HAEntity], _ l: Localizer, _ res: EntityDisplay.StateTranslations,
                             name: (HAEntity) -> String? = { $0.friendlyName }) -> Card? {
-        func sensors(_ classes: Set<String>) -> (total: Int, on: Int) {
-            let list = entities.filter { $0.entityId.hasPrefix("binary_sensor.") && classes.contains($0.attributes["device_class"]?.string ?? "") }
-            return (list.count, list.filter { $0.state == "on" }.count)
+        func sensors(_ classes: Set<String>) -> [HAEntity] {
+            entities.filter { $0.entityId.hasPrefix("binary_sensor.") && classes.contains($0.attributes["device_class"]?.string ?? "") }
         }
         func count(_ key: String, _ n: Int) -> String { l.t(key, ["count": .number(Double(n))]) }
         var rows: [Row] = []
@@ -50,7 +49,7 @@ public enum SecurityOverview {
                             icon: lockTone == .open ? "lucide.lock-open" : "lucide.lock",
                             label: locks.count == 1 ? own : l.t("home.security.locksLabel"),
                             value: lock.open > 0 ? count("home.security.unlockedCount", lock.open)
-                                : lock.problem > 0 ? count("locks.problemCount", lock.problem) : l.t("home.security.allLocked")))
+                                : lock.problem > 0 ? Locks.problemText(l, lock) : l.t("home.security.allLocked")))
         }
 
         let garages = entities.filter(Garage.isGarageDoor)
@@ -64,18 +63,23 @@ public enum SecurityOverview {
         }
 
         let windows = sensors(["window", "opening"]), doors = sensors(["door", "garage_door"]), motion = sensors(["motion"])
-        func opening(_ n: (total: Int, on: Int)) -> String { n.on > 0 ? count("home.security.openCount", n.on) : l.t("home.security.allClosed") }
-        if windows.total > 0 {
-            rows.append(Row(kind: .windows, tone: windows.on > 0 ? .warn : nil, icon: "lucide.columns-2",
-                            label: l.t("home.security.windowsLabel"), value: opening(windows)))
+        func opening(_ s: Contacts.Summary) -> String {
+            Contacts.text(l, s, openKey: "home.security.openCount", calm: l.t("home.security.allClosed"))
         }
-        if doors.total > 0 {
-            rows.append(Row(kind: .doors, tone: doors.on > 0 ? .warn : nil, icon: doors.on > 0 ? "lucide.door-open" : "lucide.door-closed",
-                            label: l.t("home.security.doorsLabel"), value: opening(doors)))
+        let window = Contacts.summary(windows), door = Contacts.summary(doors)
+        let windowTone = Contacts.tone(window), doorTone = Contacts.tone(door)
+        if window.total > 0 {
+            rows.append(Row(kind: .windows, tone: windowTone == .closed ? nil : .warn, icon: "lucide.columns-2",
+                            label: l.t("home.security.windowsLabel"), value: opening(window)))
         }
-        if motion.total > 0 {
-            rows.append(Row(kind: .motion, tone: motion.on > 0 ? .info : nil, icon: "lucide.activity", label: l.t("home.security.motionLabel"),
-                            value: motion.on > 0 ? count("home.security.detectedCount", motion.on) : l.t("home.security.noMotion")))
+        if door.total > 0 {
+            rows.append(Row(kind: .doors, tone: doorTone == .closed ? nil : .warn, icon: doorTone == .open ? "lucide.door-open" : "lucide.door-closed",
+                            label: l.t("home.security.doorsLabel"), value: opening(door)))
+        }
+        let moving = motion.filter { $0.state == "on" }.count
+        if !motion.isEmpty {
+            rows.append(Row(kind: .motion, tone: moving > 0 ? .info : nil, icon: "lucide.activity", label: l.t("home.security.motionLabel"),
+                            value: moving > 0 ? count("home.security.detectedCount", moving) : l.t("home.security.noMotion")))
         }
         let cameras = entities.filter { $0.entityId.hasPrefix("camera.") }.count
         if cameras > 0 {
@@ -84,7 +88,7 @@ public enum SecurityOverview {
         }
         guard !rows.isEmpty else { return nil }
         let alert = lockTone != .locked || (garage.total > 0 && (garage.open > 0 || garage.unavailable > 0))
-            || motion.on > 0 || doors.on > 0 || windows.on > 0
+            || moving > 0 || doorTone != .closed || windowTone != .closed
         return Card(rows: rows, allNormal: !alert && !ringing)
     }
 }

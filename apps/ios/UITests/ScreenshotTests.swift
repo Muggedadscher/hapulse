@@ -788,6 +788,45 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// A window and the lock without a connection (German): nobody knows whether they are open, so chip, window, notice
+    /// and the security page say "nicht erreichbar" in amber, never closed or locked. On iPhone and iPad.
+    @MainActor
+    func testUnreachableContacts() throws {
+        let app = XCUIApplication()
+        let gone = ["-hp-unavailable", "binary_sensor.bedroom_window,lock.front_door"]
+        let any = app.descendants(matching: .any)
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "security", "-hp-locale", "de", "-hp-scheme", scheme] + gone
+            app.launch()
+            let locks = any["hp.securityPage.figure.locks"].firstMatch
+            XCTAssertTrue(locks.waitForExistence(timeout: 20), "no locks on the tafel")
+            XCTAssertTrue(waitFor { locks.label.contains("1 nicht erreichbar") }, "the tafel says: \(locks.label)")
+            settle()
+            try save(app, "security-unreachable-de-\(scheme)")
+            for _ in 0..<3 { app.swipeUp() }
+            settle()
+            try save(app, "security-unreachable-cards-de-\(scheme)")
+            app.terminate()
+        }
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"] + gone
+        app.launch()
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        let hint = app.buttons["hp.hint.lock-fault"].firstMatch
+        XCTAssertTrue(hint.waitForExistence(timeout: 10), "no notice about the lock")
+        XCTAssertTrue(hint.label.contains("Schloss nicht erreichbar"), "the notice says: \(hint.label)")
+        settle()
+        try save(app, "overview-unreachable-de-light")
+        // the doors come before the locks in the row of chips
+        let chip = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "1 nicht erreichbar")).firstMatch
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "no chip says so")
+        chip.tap()
+        let state = any.matching(NSPredicate(format: "label CONTAINS %@", "Nicht erreichbar")).firstMatch
+        XCTAssertTrue(state.waitForExistence(timeout: 10), "the window does not say so")
+        settle()
+        try save(app, "chip-doors-unreachable-de-light")
+        app.terminate()
+    }
+
     /// Editing the energy page by dragging (iOS 27 `reorderable`, the app's addition to the web's arrows): the battery
     /// held and dragged onto the tafel lands before it and stays after "Fertig". On iPhone and iPad.
     @MainActor
