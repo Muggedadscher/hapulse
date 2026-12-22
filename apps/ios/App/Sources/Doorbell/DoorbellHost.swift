@@ -289,7 +289,6 @@ struct DoorbellRingView: View {
             seen = false
         }
         .lockRequests($lockRequest)
-        .sheet(isPresented: $repliesOpen) { replies(l).hpFeedback() }
         // the window covers the app: a refused reply or opening shows its notice here
         .hpFeedback()
         // a container: the identifier would otherwise land on every child
@@ -314,6 +313,12 @@ struct DoorbellRingView: View {
                 callButton(l.t("doorbell.reply"), symbol: "text.bubble", id: "hp.doorbell.reply") {
                     touch()
                     repliesOpen = true
+                }
+                // a popover at the button on the iPad, a half sheet on the iPhone
+                .popover(isPresented: $repliesOpen, arrowEdge: .top) {
+                    replies(l)
+                        .frame(idealWidth: 360, idealHeight: CGFloat(replyOptions.count) * 52 + 150)
+                        .hpFeedback()
                 }
             }
             if open.door.lockEntity != nil {
