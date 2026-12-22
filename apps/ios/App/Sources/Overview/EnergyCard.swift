@@ -23,6 +23,7 @@ struct EnergyCard: View {
         let prefs = data.prefs
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("home.energy.title"), icon: "lucide.zap", link: l.t("home.energy.details"), action: onDetails)
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.energy.details")
             HPCard {
                 VStack(alignment: .leading, spacing: 0) {

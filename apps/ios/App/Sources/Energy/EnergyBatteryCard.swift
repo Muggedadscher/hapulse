@@ -21,6 +21,7 @@ struct EnergyBatteryCard: View {
                 HPCardHead(l.t("energy.battery.title"), icon: "lucide.battery", link: hasDetails ? l.t("energy.battery.details") : nil,
                            action: hasDetails ? onOpen : nil)
                     .padding(.leading, 4)
+                    .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("hp.energyPage.battery.head")
                 HPCard {
                     VStack(alignment: .leading, spacing: 0) {

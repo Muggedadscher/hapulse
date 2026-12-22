@@ -149,7 +149,6 @@ struct EnergyTafelCard: View {
              + Text(verbatim: " kWh").font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2)))
                 .hpText(.figure).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
-                .accessibilityIdentifier("hp.energyPage.home")
             if d.hasSolar {
                 HStack(spacing: 6) {
                     HPIcon("lucide.sun", size: 15, strokeWidth: 2).foregroundStyle(.glas(.yellowInk)).accessibilityHidden(true)
@@ -162,10 +161,10 @@ struct EnergyTafelCard: View {
             }
             if let compare = w.compare(data.change, data.period) {
                 Text(verbatim: compare).hpText(.footnote).foregroundStyle(.glas(.label2))
-                    .accessibilityIdentifier("hp.energyPage.compare")
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("hp.energyPage.home")
     }
 
     private struct Figure: Identifiable {
