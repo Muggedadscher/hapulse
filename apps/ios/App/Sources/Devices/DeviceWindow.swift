@@ -132,6 +132,7 @@ struct DeviceWindow: View {
             Button { session.setHidden(d.entities.map(\.entityId), !hidden) } label: {
                 HPListRow(l.t(hidden ? "devices.modal.showAllEntities" : "devices.modal.hideAllEntities"),
                           icon: hidden ? "lucide.eye" : "lucide.eye-off", minHeight: 48) { EmptyView() }
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .hpPointer(.row)
