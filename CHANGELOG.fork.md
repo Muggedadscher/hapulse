@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F99 — 2026-12-22
+## F100 — 2026-12-22
 
 **Eigene Gerätenamen überall** · _Your own device names everywhere_
 
@@ -14,6 +14,28 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Ein Name, den du in den Einstellungen vergeben hast, steht jetzt auch in den Fenstern der Übersicht, in Hinweisen, auf der Seite „Sicherheit“ und in Rückfragen wie „Haustür öffnen?“. Vorher stand dort der Name aus Home Assistant  
   _A name you set in the settings now also appears in the overview’s windows, in hints, on the Security page and in questions like “Open the front door?”. Before, the name from Home Assistant was shown there_
+
+## F99 — 2026-12-22
+
+**Einstellungen als kurze Liste mit Unterseiten** · _Settings as a short list with pages of their own_
+
+### Neu / Added
+
+- Oben steht, wer angemeldet ist, ob die Verbindung steht, wie viele Räume und Geräte es gibt und was neu ist. Die Suche findet jede Einstellung, „Gong“ führt zum Beispiel zur Klingel  
+  _At the top you see who is signed in, whether the connection is up, how many rooms and devices there are and what is new. The search finds every setting, “chime” for example leads to the doorbell_
+- Räume sortierst du durch Ziehen am Griff, das Auge blendet einen Raum aus  
+  _Sort rooms by dragging the handle, the eye hides a room_
+
+### Geändert / Changed
+
+- Jede Zeile führt auf eine eigene Seite: Für dich, Zuhause und für Admins die Verwaltung. Auf dem iPad im Querformat und am Computer stehen Liste und Seite nebeneinander  
+  _Every row opens a page of its own: For you, Home and, for admins, Administration. On an iPad in landscape and on a computer the list and the page stand side by side_
+- Hell, Dunkel oder Automatisch wählt jedes Gerät selbst, ein Admin gibt es nicht mehr vor. Bisherige Geräte behalten ihr Aussehen, neue beginnen mit Automatisch  
+  _Every device picks light, dark or automatic itself, an admin no longer sets it. Devices you already use keep their look, new ones start with automatic_
+- Für die Akzentfarbe gibt es acht Farben statt eines Reglers, eine früher eingestellte eigene Farbe bleibt  
+  _The accent colour has eight colours instead of a slider, a colour you set earlier stays_
+- Der Schalter „Bearbeiten“ ist weg: Admins bearbeiten jede Seite über ihren Knopf „Bearbeiten“, nur dann erscheinen ausgeblendete Geräte. Die Seite „Geräte“ hat dafür jetzt auch einen  
+  _The “Editing” switch is gone: admins edit every page with its own “Edit” button, and only then do hidden devices show. The Devices page now has one, too_
 
 ## F98 — 2026-12-22
 

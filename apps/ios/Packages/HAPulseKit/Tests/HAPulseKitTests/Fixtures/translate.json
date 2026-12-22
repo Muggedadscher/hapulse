@@ -31,58 +31,58 @@
   },
   {
     "locale": "en",
-    "key": "glas.swipe.off",
+    "key": "glas.tafel.doorsClosed",
+    "out": "Closed"
+  },
+  {
+    "locale": "en",
+    "key": "heatingSetup.title",
+    "out": "Set up heating plan"
+  },
+  {
+    "locale": "en",
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibility"
+  },
+  {
+    "locale": "en",
+    "key": "home.section.show.security",
+    "out": "Show Security"
+  },
+  {
+    "locale": "en",
+    "key": "music.section.hideMobile.library",
+    "out": "Hide Library on mobile"
+  },
+  {
+    "locale": "en",
+    "key": "nvr.error.unauthorized",
+    "out": "The NVR rejected the access token (401). Check the token and that token access is enabled in the plugin."
+  },
+  {
+    "locale": "en",
+    "key": "nvr.storage.segments",
+    "out": "Segments"
+  },
+  {
+    "locale": "en",
+    "key": "pool.schedule.turnsOn",
+    "out": "turns on"
+  },
+  {
+    "locale": "en",
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Arm Night"
+  },
+  {
+    "locale": "en",
+    "key": "settings.appearance.appIcon.heart",
+    "out": "Heart"
+  },
+  {
+    "locale": "en",
+    "key": "settings.value.off",
     "out": "Off"
-  },
-  {
-    "locale": "en",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperatures"
-  },
-  {
-    "locale": "en",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Feels like"
-  },
-  {
-    "locale": "en",
-    "key": "home.section.show.hero",
-    "out": "Show Hero Room"
-  },
-  {
-    "locale": "en",
-    "key": "music.section.hide.library",
-    "out": "Hide Library"
-  },
-  {
-    "locale": "en",
-    "key": "nvr.date.today",
-    "out": "Today"
-  },
-  {
-    "locale": "en",
-    "key": "nvr.storage.note.unknown",
-    "out": "Not enough recordings yet for a forecast."
-  },
-  {
-    "locale": "en",
-    "key": "pool.schedule.noWindows",
-    "out": "No times set"
-  },
-  {
-    "locale": "en",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
-  },
-  {
-    "locale": "en",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
-  },
-  {
-    "locale": "en",
-    "key": "system.section.show.systemHero",
-    "out": "Show System Overview"
   },
   {
     "locale": "en",
@@ -1330,58 +1330,58 @@
   },
   {
     "locale": "de",
-    "key": "glas.swipe.off",
+    "key": "glas.tafel.doorsClosed",
+    "out": "Geschlossen"
+  },
+  {
+    "locale": "de",
+    "key": "heatingSetup.title",
+    "out": "Heizplan einrichten"
+  },
+  {
+    "locale": "de",
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Sichtweite"
+  },
+  {
+    "locale": "de",
+    "key": "home.section.show.security",
+    "out": "Sicherheit einblenden"
+  },
+  {
+    "locale": "de",
+    "key": "music.section.hideMobile.library",
+    "out": "Bibliothek auf Mobilgeräten ausblenden"
+  },
+  {
+    "locale": "de",
+    "key": "nvr.error.unauthorized",
+    "out": "Der NVR hat das Zugriffs-Token abgelehnt (401). Token prüfen und „Token-Zugang“ im Plugin einschalten."
+  },
+  {
+    "locale": "de",
+    "key": "nvr.storage.segments",
+    "out": "Segmente"
+  },
+  {
+    "locale": "de",
+    "key": "pool.schedule.turnsOn",
+    "out": "schaltet ein"
+  },
+  {
+    "locale": "de",
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Nacht scharf"
+  },
+  {
+    "locale": "de",
+    "key": "settings.appearance.appIcon.heart",
+    "out": "Herz"
+  },
+  {
+    "locale": "de",
+    "key": "settings.value.off",
     "out": "Aus"
-  },
-  {
-    "locale": "de",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturen"
-  },
-  {
-    "locale": "de",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Gefühlt"
-  },
-  {
-    "locale": "de",
-    "key": "home.section.show.hero",
-    "out": "Hauptraum einblenden"
-  },
-  {
-    "locale": "de",
-    "key": "music.section.hide.library",
-    "out": "Bibliothek ausblenden"
-  },
-  {
-    "locale": "de",
-    "key": "nvr.date.today",
-    "out": "Heute"
-  },
-  {
-    "locale": "de",
-    "key": "nvr.storage.note.unknown",
-    "out": "Noch zu wenig Aufnahmen für eine Prognose."
-  },
-  {
-    "locale": "de",
-    "key": "pool.schedule.noWindows",
-    "out": "Keine Zeiten festgelegt"
-  },
-  {
-    "locale": "de",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
-  },
-  {
-    "locale": "de",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
-  },
-  {
-    "locale": "de",
-    "key": "system.section.show.systemHero",
-    "out": "Systemübersicht einblenden"
   },
   {
     "locale": "de",
@@ -2629,58 +2629,58 @@
   },
   {
     "locale": "es",
-    "key": "glas.swipe.off",
-    "out": "Apagar"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Cerradas"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.title",
+    "out": "Configurar plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Sensación"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilidad"
   },
   {
     "locale": "es",
-    "key": "home.section.show.hero",
-    "out": "Mostrar Sala destacada"
+    "key": "home.section.show.security",
+    "out": "Mostrar Seguridad"
   },
   {
     "locale": "es",
-    "key": "music.section.hide.library",
-    "out": "Ocultar Biblioteca"
+    "key": "music.section.hideMobile.library",
+    "out": "Ocultar Biblioteca en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.date.today",
-    "out": "Hoy"
+    "key": "nvr.error.unauthorized",
+    "out": "El NVR rechazó el token de acceso (401). Comprueba el token y que el acceso por token esté activado en el plugin."
   },
   {
     "locale": "es",
-    "key": "nvr.storage.note.unknown",
-    "out": "Aún no hay suficientes grabaciones para una previsión."
+    "key": "nvr.storage.segments",
+    "out": "Segmentos"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.noWindows",
-    "out": "Sin horarios definidos"
+    "key": "pool.schedule.turnsOn",
+    "out": "se enciende"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Armar noche"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.appearance.appIcon.heart",
+    "out": "Corazón"
   },
   {
     "locale": "es",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Resumen del sistema"
+    "key": "settings.value.off",
+    "out": "Desactivado"
   },
   {
     "locale": "es",
@@ -3928,58 +3928,58 @@
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.off",
-    "out": "Éteindre"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Fermées"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.helpers",
-    "out": "Températures"
+    "key": "heatingSetup.title",
+    "out": "Configurer le planning de chauffage"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Ressenti"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilité"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.hero",
-    "out": "Afficher Pièce principale"
+    "key": "home.section.show.security",
+    "out": "Afficher Sécurité"
   },
   {
     "locale": "fr",
-    "key": "music.section.hide.library",
-    "out": "Masquer Bibliothèque"
+    "key": "music.section.hideMobile.library",
+    "out": "Masquer Bibliothèque sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.today",
-    "out": "Aujourd’hui"
+    "key": "nvr.error.unauthorized",
+    "out": "Le NVR a refusé le jeton d’accès (401). Vérifie le jeton et que l’accès par jeton est activé dans le plugin."
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.note.unknown",
-    "out": "Pas encore assez d’enregistrements pour une prévision."
+    "key": "nvr.storage.segments",
+    "out": "Segments"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.noWindows",
-    "out": "Aucune plage définie"
+    "key": "pool.schedule.turnsOn",
+    "out": "s’active"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Armer nuit"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.appIcon.heart",
+    "out": "Cœur"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.systemHero",
-    "out": "Afficher Aperçu système"
+    "key": "settings.value.off",
+    "out": "Désactivé"
   },
   {
     "locale": "fr",
@@ -5227,58 +5227,58 @@
   },
   {
     "locale": "it",
-    "key": "glas.swipe.off",
-    "out": "Spegni"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Chiuse"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperature"
+    "key": "heatingSetup.title",
+    "out": "Imposta programma riscaldamento"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Percepita"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilità"
   },
   {
     "locale": "it",
-    "key": "home.section.show.hero",
-    "out": "Mostra Stanza principale"
+    "key": "home.section.show.security",
+    "out": "Mostra Sicurezza"
   },
   {
     "locale": "it",
-    "key": "music.section.hide.library",
-    "out": "Nascondi Libreria"
+    "key": "music.section.hideMobile.library",
+    "out": "Nascondi Libreria su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.date.today",
-    "out": "Oggi"
+    "key": "nvr.error.unauthorized",
+    "out": "Il NVR ha rifiutato il token di accesso (401). Controlla il token e che l’accesso con token sia attivo nel plugin."
   },
   {
     "locale": "it",
-    "key": "nvr.storage.note.unknown",
-    "out": "Non ci sono ancora abbastanza registrazioni per una previsione."
+    "key": "nvr.storage.segments",
+    "out": "Segmenti"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.noWindows",
-    "out": "Nessun orario impostato"
+    "key": "pool.schedule.turnsOn",
+    "out": "si accende"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Codice"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Attiva notte"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulse"
+    "key": "settings.appearance.appIcon.heart",
+    "out": "Cuore"
   },
   {
     "locale": "it",
-    "key": "system.section.show.systemHero",
-    "out": "Mostra Panoramica sistema"
+    "key": "settings.value.off",
+    "out": "Non attivo"
   },
   {
     "locale": "it",
@@ -6526,58 +6526,58 @@
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.off",
-    "out": "Desligar"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Fechadas"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.title",
+    "out": "Configurar plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Sensação"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilidade"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.hero",
-    "out": "Mostrar Divisão principal"
+    "key": "home.section.show.security",
+    "out": "Mostrar Segurança"
   },
   {
     "locale": "pt",
-    "key": "music.section.hide.library",
-    "out": "Ocultar Biblioteca"
+    "key": "music.section.hideMobile.library",
+    "out": "Ocultar Biblioteca em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.today",
-    "out": "Hoje"
+    "key": "nvr.error.unauthorized",
+    "out": "O NVR recusou o token de acesso (401). Verifica o token e se o acesso por token está ativo no plugin."
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.note.unknown",
-    "out": "Ainda não há gravações suficientes para uma previsão."
+    "key": "nvr.storage.segments",
+    "out": "Segmentos"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.noWindows",
-    "out": "Sem horários definidos"
+    "key": "pool.schedule.turnsOn",
+    "out": "liga"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Armar noite"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Pulso"
+    "key": "settings.appearance.appIcon.heart",
+    "out": "Coração"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.systemHero",
-    "out": "Mostrar Visão geral do sistema"
+    "key": "settings.value.off",
+    "out": "Desativado"
   },
   {
     "locale": "pt",
@@ -7825,58 +7825,58 @@
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.off",
+    "key": "glas.tafel.doorsClosed",
+    "out": "Stängda"
+  },
+  {
+    "locale": "sv",
+    "key": "heatingSetup.title",
+    "out": "Skapa värmeschema"
+  },
+  {
+    "locale": "sv",
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Sikt"
+  },
+  {
+    "locale": "sv",
+    "key": "home.section.show.security",
+    "out": "Visa Säkerhet"
+  },
+  {
+    "locale": "sv",
+    "key": "music.section.hideMobile.library",
+    "out": "Dölj Bibliotek på mobil"
+  },
+  {
+    "locale": "sv",
+    "key": "nvr.error.unauthorized",
+    "out": "NVR:n nekade åtkomsttoken (401). Kontrollera token och att tokenåtkomst är aktiverad i pluginet."
+  },
+  {
+    "locale": "sv",
+    "key": "nvr.storage.segments",
+    "out": "Segment"
+  },
+  {
+    "locale": "sv",
+    "key": "pool.schedule.turnsOn",
+    "out": "slås på"
+  },
+  {
+    "locale": "sv",
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Larma Natt"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.appearance.appIcon.heart",
+    "out": "Hjärta"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.value.off",
     "out": "Av"
-  },
-  {
-    "locale": "sv",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturer"
-  },
-  {
-    "locale": "sv",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Känns som"
-  },
-  {
-    "locale": "sv",
-    "key": "home.section.show.hero",
-    "out": "Visa Huvudrum"
-  },
-  {
-    "locale": "sv",
-    "key": "music.section.hide.library",
-    "out": "Dölj Bibliotek"
-  },
-  {
-    "locale": "sv",
-    "key": "nvr.date.today",
-    "out": "Idag"
-  },
-  {
-    "locale": "sv",
-    "key": "nvr.storage.note.unknown",
-    "out": "Ännu för få inspelningar för en prognos."
-  },
-  {
-    "locale": "sv",
-    "key": "pool.schedule.noWindows",
-    "out": "Inga tider inställda"
-  },
-  {
-    "locale": "sv",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Kod"
-  },
-  {
-    "locale": "sv",
-    "key": "settings.appearance.appIcon.pulse",
-    "out": "Puls"
-  },
-  {
-    "locale": "sv",
-    "key": "system.section.show.systemHero",
-    "out": "Visa Systemöversikt"
   },
   {
     "locale": "sv",

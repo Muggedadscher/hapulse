@@ -134,5 +134,6 @@ export interface EdgeTitleInput {
  */
 export function edgeTitle({ pathname, navLabel, roomName, h1 }: EdgeTitleInput): string {
   if (pathname.startsWith('/room/')) return roomName ?? h1 ?? '';
+  if (pathname.startsWith('/settings/')) return ''; // a settings page shows its title in the bar itself
   return navLabel ?? h1 ?? '';
 }
