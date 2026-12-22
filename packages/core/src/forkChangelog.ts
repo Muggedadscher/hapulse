@@ -38,6 +38,38 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 96,
+    date: '2026-12-22',
+    title: { de: 'Klingel auf Lautsprechern', en: 'Doorbell on speakers' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Unter Einstellungen → Klingel wählen Admins Lautsprecher (Sonos und andere, die Durchsagen können) und eine Lautstärke. HAPulse richtet dafür eine Automation in Home Assistant ein: beim Klingeln spielt der Gong als Durchsage, auch wenn kein HAPulse offen ist, und laufende Musik geht danach weiter',
+            en: 'Under Settings → Doorbell admins pick speakers (Sonos and others that can announce) and a volume. HAPulse sets up an automation in Home Assistant for it: when someone rings, the chime plays as an announcement even when no HAPulse is open, and music carries on afterwards',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 95,
+    date: '2026-12-22',
+    title: { de: 'Kamera-Ereignisse öffnen ohne Hänger', en: 'Camera events open without a hang' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Kamera-Ereignis oder eine Kamera bleibt beim Öffnen nicht mehr gelegentlich 12 Sekunden beim Laden stehen',
+            en: 'Opening a camera event or a camera no longer sometimes stays on loading for 12 seconds',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 94,
     date: '2026-12-22',
     title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },

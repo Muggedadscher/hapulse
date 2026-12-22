@@ -23,6 +23,8 @@ public actor DemoHA: HATransport {
     private var systemData: [String: JSONValue] = [:]
     private var userData: [String: JSONValue] = [:]
     public private(set) var calls: [JSONValue] = []
+    /// Service calls the demo refuses, by `domain.service` and how many times more (tests of a failed save).
+    private var refusing: [String: Int] = [:]
     /// The made-up past of the devices ends when the demo starts; what is switched after that is kept.
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
@@ -49,6 +51,9 @@ public actor DemoHA: HATransport {
             notifications[id] = .object(o)
         }
     }
+
+    /// Refuses the next `times` calls of `domain.service` as Home Assistant refuses a call it cannot carry out (tests).
+    public func refuse(_ service: String, times: Int = 1) { refusing[service, default: 0] += times }
 
     /// Adds a notification (tests).
     public func addNotification(_ id: String, _ value: JSONObject) async {
@@ -260,6 +265,13 @@ public actor DemoHA: HATransport {
         case "call_service":
             calls.append(m)
             followClock()
+            let key = "\(m["domain"]?.string ?? "").\(m["service"]?.string ?? "")"
+            if let left = refusing[key], left > 0 {
+                refusing[key] = left - 1
+                await send(["id": id, "type": "result", "success": false,
+                            "error": .object(["code": "home_assistant_error", "message": "Refused in the demo."])])
+                return
+            }
             if m["domain"]?.string == "persistent_notification" {
                 await ok(.object(["context": .object(["id": "demo"])]))
                 await notificationCall(m["service"]?.string ?? "", m["service_data"]?.object ?? [:])
