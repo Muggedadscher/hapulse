@@ -38,8 +38,7 @@ public enum HPSceneTone: String, Sendable, CaseIterable {
 
 /// A scene tile (web `.scene-tile` in Glas, overview, room and scenes page): at least 64 high, radius 22, `card`;
 /// active on `tileOn` with the lift shadow, the circle in the tone's colour and a ring around it. Circle 36 (glyph 20),
-/// name 600 15/20 `label`, optional line 13/18 `label2` ("Active", "3 devices"). A tap runs the scene; the ring then
-/// runs once around the circle and the circle pulses (web `g-scene-sweep`), not with "Reduce Motion".
+/// name 600 15/20 `label`, optional line 13/18 `label2` ("Active", "3 devices"). A tap runs the scene.
 public struct HPSceneTile: View {
     let icon: String
     let name: String
@@ -48,15 +47,6 @@ public struct HPSceneTile: View {
     let isActive: Bool
     let label: String
     let action: () -> Void
-    @State private var taps = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// What a tap plays: the ring's share drawn, the ring of a tile that does not stay active, the circle's size.
-    private struct Sweep {
-        var turn = 1.0
-        var ring = 0.0
-        var scale = 1.0
-    }
 
     public init(icon: String, name: String, subtitle: String? = nil, tone: HPSceneTone, isActive: Bool, label: String,
                 action: @escaping () -> Void) {
@@ -71,38 +61,14 @@ public struct HPSceneTile: View {
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        Button {
-            if !reduceMotion { taps += 1 }
-            action()
-        } label: {
+        Button(action: action) {
             HStack(spacing: 10) {
-                KeyframeAnimator(initialValue: Sweep(), trigger: taps) { s in
-                    ZStack {
-                        ZStack {
-                            Circle().fill(isActive ? AnyShapeStyle(.glas(tone.full)) : AnyShapeStyle(.glas(.fill)))
-                            HPIcon(icon, size: 20, strokeWidth: 2)
-                                .foregroundStyle(.glas(isActive ? tone.glyph : tone.ink))
-                        }
-                        .scaleEffect(s.scale)
-                        Circle().trim(from: 0, to: s.turn)
-                            .stroke(.glas(tone.full), style: StrokeStyle(lineWidth: 2.5, lineCap: s.turn < 1 ? .round : .butt))
-                            .rotationEffect(.degrees(-90))
-                            .frame(width: 46, height: 46)
-                            .opacity(isActive ? 1 : s.ring)
-                    }
-                } keyframes: { _ in
-                    KeyframeTrack(\.turn) {
-                        MoveKeyframe(0)
-                        LinearKeyframe(1, duration: 0.76, timingCurve: .easeInOut)
-                    }
-                    KeyframeTrack(\.ring) {
-                        MoveKeyframe(1)
-                        LinearKeyframe(1, duration: 0.76)
-                        LinearKeyframe(0, duration: 0.25)
-                    }
-                    KeyframeTrack(\.scale) {
-                        LinearKeyframe(1.12, duration: 0.2, timingCurve: .easeOut)
-                        LinearKeyframe(1, duration: 0.25, timingCurve: .easeInOut)
+                ZStack {
+                    Circle().fill(isActive ? AnyShapeStyle(.glas(tone.full)) : AnyShapeStyle(.glas(.fill)))
+                    HPIcon(icon, size: 20, strokeWidth: 2)
+                        .foregroundStyle(.glas(isActive ? tone.glyph : tone.ink))
+                    if isActive {
+                        Circle().stroke(.glas(tone.full), lineWidth: 2.5).frame(width: 46, height: 46)
                     }
                 }
                 .frame(width: 36, height: 36)
