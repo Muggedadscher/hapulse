@@ -1264,6 +1264,135 @@ describe('iOS export', () => {
     writeText(join(FIX, 'energy.json'), `{"cases": [\n${cases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"battery": [\n${battery.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"demo": ${JSON.stringify(demo)}}\n`);
   });
 
+  it('golden: energy page', () => {
+    // core energy.ts (settings, statistics ids, the dashboard with prices, gas, water, devices) and energyFlow.ts (the
+    // page's windows, comparison, flows per bucket, shares) over random settings and statistics in several time zones;
+    // the comparison's load as useEnergyCompare does it. The zone is set for this test only.
+    let seed = 41;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    const zones = ['Europe/Berlin', 'America/New_York', 'UTC', 'Asia/Kolkata', 'America/Santiago', 'Australia/Lord_Howe'];
+    const periods = ['today', 'week', 'month', 'year'] as const;
+    // clock changes, month and year ends, a leap day, the first 90 s of a period
+    const fixed: [string, string][] = [
+      ...['2026-03-29T10:20:00Z', '2026-03-29T00:30:00Z', '2026-10-25T14:05:00Z', '2026-10-25T00:30:00Z', '2026-12-31T23:30:00Z',
+        '2026-03-31T21:59:00Z', '2026-01-01T00:00:30Z', '2026-12-31T23:01:00Z', '2028-02-29T13:00:00Z', '2028-03-29T12:00:00Z',
+        '2026-05-31T22:00:45Z', '2026-06-15T09:41:00Z'].map((t) => ['Europe/Berlin', t] as [string, string]),
+      ...['2026-03-08T15:00:00Z', '2026-11-01T16:59:00Z', '2026-03-31T12:00:00Z'].map((t) => ['America/New_York', t] as [string, string]),
+      ...['2026-09-06T05:00:00Z', '2026-04-05T04:00:00Z'].map((t) => ['America/Santiago', t] as [string, string]),
+      ...['2026-10-04T03:00:00Z', '2026-04-05T01:00:00Z'].map((t) => ['Australia/Lord_Howe', t] as [string, string]),
+    ];
+    const ms = (iso: string) => new Date(iso).getTime();
+    const before = process.env.TZ;
+    const cases: unknown[] = [];
+    const ent = (entities: Record<string, unknown>, entity_id: string, state: string, attributes: Record<string, unknown>) => {
+      entities[entity_id] = { entity_id, state, attributes, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'c' } };
+    };
+    try {
+      for (let k = 0; k < 260; k++) {
+        const set = k < fixed.length * 4 ? fixed[k % fixed.length]! : null;
+        const zone = set?.[0] ?? zones[k % zones.length]!;
+        process.env.TZ = zone;
+        const now = new Date(set ? set[1] : Date.UTC(2026 + r(3), r(12), 1 + r(28), r(24), r(60), r(4) ? 0 : r(120)));
+        const period = set ? periods[Math.floor(k / fixed.length)]! : pick(periods);
+        const id = (n: string) => `sensor.${n}_${r(3)}`;
+        const entities: Record<string, unknown> = {};
+        const price = () => (r(3) ? { number_energy_price: pick([0.32, 0, 0.081, 1]) } : r(2) ? { entity_energy_price: 'sensor.price' } : {});
+        const sources: Record<string, unknown>[] = [];
+        for (let g = r(3); g > 0; g--) {
+          const from = id('grid_in'), to = id('grid_out');
+          if (r(2)) {
+            sources.push({ type: 'grid', cost_adjustment_day: 0,
+              flow_from: r(5) ? [{ stat_energy_from: from, ...(r(4) ? {} : { stat_cost: id('cost') }), ...price() },
+                ...(r(3) ? [] : [{ stat_energy_from: r(6) ? id('grid_in2') : '', ...price() }])] : [],
+              flow_to: r(3) ? [{ stat_energy_to: to, ...(r(4) ? {} : { stat_compensation: id('comp') }), ...price() }] : [] });
+          } else {
+            sources.push({ type: 'grid', stat_energy_from: r(8) ? from : '', stat_energy_to: r(3) ? to : null, ...(r(4) ? {} : { stat_cost: id('cost') }),
+              ...(r(5) ? {} : { stat_compensation: id('comp') }), ...price(),
+              ...(r(2) ? { number_energy_price_export: pick([0.08, 0, 0.1]) } : r(2) ? { entity_energy_price_export: 'sensor.price_export' } : {}) });
+          }
+        }
+        if (r(3)) sources.push({ type: 'solar', stat_energy_from: id('solar'), config_entry_solar_forecast: null });
+        if (r(2)) sources.push({ type: 'battery', stat_energy_from: id('bat_out'), stat_energy_to: id('bat_in') });
+        if (r(3) === 0) sources.push({ type: 'gas', stat_energy_from: 'sensor.gas', ...(r(3) ? {} : { stat_cost: 'sensor.gas_cost' }),
+          ...(r(2) ? { unit_of_measurement: pick(['m³', 'kWh', 'Wh', 'ft³', '']) } : {}) });
+        for (let w = r(4) === 0 ? 2 : r(3) === 0 ? 1 : 0; w > 0; w--) sources.push({ type: 'water', stat_energy_from: `sensor.water_${w}`, ...price() });
+        if (r(10) === 0) sources.push({ type: 'wind', stat_energy_from: 'sensor.wind' });
+        const devices = Array.from({ length: pick([0, 0, 1, 3, 5]) }, (_, i) => {
+          const sid = pick(['sensor.dev_a', 'sensor.dev_b', 'sensor.dev_c_d', 'switch.plug', 'nodot', 'sensor.']) + (i % 2 ? '' : `_${i}`);
+          return { stat_consumption: sid, ...(r(2) ? { name: pick(['Spüler', '  ', '', '\u00a0', 'Oven']) } : {}) };
+        });
+        const prefs = { energy_sources: sources, device_consumption: devices, ...(r(3) ? {} : { device_consumption_water: [{ stat_consumption: 'sensor.water_dev' }] }) };
+        // the entities the dashboard reads: prices, units, names
+        if (r(3)) ent(entities, 'sensor.price', pick(['0.30', '0.25 €', 'unknown', ' 1.5', 'Infinity', '1e-1']), {});
+        if (r(3)) ent(entities, 'sensor.price_export', pick(['0.07', 'x']), {});
+        if (r(2)) ent(entities, 'sensor.gas', '0', r(2) ? { unit_of_measurement: pick(['m³', 'kWh', 'MJ', '']) } : {});
+        if (r(2)) ent(entities, 'sensor.water_1', '0', r(2) ? { unit_of_measurement: pick(['L', 'm³', 'gal']) } : {});
+        for (const d of devices) if (r(2)) ent(entities, d.stat_consumption, '0', r(2) ? { friendly_name: pick(['Kühlschrank', '', 'Herd']) } : {});
+        const ids = core.energyStatisticIds(prefs as never);
+        const win = core.energyPageWindow(period, now);
+        const bucketMs = win.bucket === 'hour' ? 3600_000 : 0;
+        // statistics from the period's start to now, rows per bucket as Home Assistant forms them (some missing, some odd)
+        const rows = (from: number, to: number, bucket: string) => {
+          const out: Record<string, { start: number; end: number; change: number | null }[]> = {};
+          for (const i of ids) {
+            if (r(9) === 0) continue;
+            const list: { start: number; end: number; change: number | null }[] = [];
+            for (let t = from; t < to; ) {
+              const d = new Date(t);
+              const next = bucket === 'hour' ? t + 3600_000 : bucket === 'day' ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime()
+                : new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+              const most = /grid_out|bat_in/.test(i) ? 700 : 2500;
+              const scale = bucket === 'hour' ? 1 : bucket === 'day' ? 10 : 100;
+              if (r(8)) list.push({ start: t + (r(20) === 0 ? 1800_000 : 0) - (r(25) === 0 ? 86_400_000 * 40 : 0), end: next,
+                change: r(20) === 0 ? null : r(25) === 0 ? -(r(300) / 1000) : (r(most) * scale) / 1000 });
+              t = next;
+            }
+            out[i] = list;
+          }
+          return out;
+        };
+        void bucketMs;
+        const stats = rows(win.bounds[0]!, now.getTime(), win.bucket);
+        const dash = core.computeEnergyDashboard(prefs as never, stats, entities as never);
+        const bars = core.energyOriginBars(win, dash.series, now);
+        // the comparison's load (useEnergyCompare `load`)
+        let load: unknown = null;
+        const lagged = new Date(now.getTime() - 90_000);
+        if (core.isEnergyConfigured(prefs as never) && lagged.getTime() >= core.energyPageWindow(period, now).bounds[0]!) {
+          const { current, previous } = core.energyPageCompare(period, lagged);
+          const mid = (t: number) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+          const cur = period === 'year' ? { start: current.start, end: mid(current.end) } : current;
+          const prev = period === 'year' ? { start: previous.start, end: mid(previous.end) } : previous;
+          if (cur.end > cur.start && prev.end > prev.start) load = { current: cur, previous: prev, bucket: period === 'year' ? 'day' : 'hour' };
+        }
+        const elec = { energy_sources: sources.filter((s) => s.type === 'grid' || s.type === 'solar' || s.type === 'battery'), device_consumption: [] };
+        const values = Array.from({ length: 3 }, () => (r(5) === 0 ? 0 : r(4) === 0 ? -1 : r(1000) / 7));
+        cases.push({
+          zone, now: now.getTime(), period, prefs, entities, stats,
+          configured: core.isEnergyConfigured(prefs as never), ids, electricityIds: core.energyStatisticIds(elec as never),
+          dashboard: dash, bounds: win.bounds, bucket: win.bucket, compare: core.energyPageCompare(period, now), load,
+          bars, shares: core.energyShares(bars), percentsOf: values, percents: core.sharePercents(values),
+        });
+      }
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+    // the demo's months (Berlin): this year so far, a year end
+    process.env.TZ = 'Europe/Berlin';
+    const demoIds = ['sensor.demo_grid_consumption', 'sensor.demo_solar_production', 'sensor.demo_water', 'sensor.demo_dev_ev'];
+    const demo = [['month', '2025-12-31T23:00:00.000Z', '2026-12-16T10:41:00.000Z'], ['month', '2026-02-28T23:00:00.000Z', '2026-04-02T09:00:00.000Z']]
+      .map(([bucket, start, end]) => ({ bucket, start, end, stats: core.demoEnergyStatistics(demoIds, bucket as never, start!, end!) }));
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+    void ms;
+    writeText(join(FIX, 'energyPage.json'), `{"cases": [\n${cases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"demo": ${JSON.stringify(demo)}}\n`);
+  });
+
   it('golden: doorbell', () => {
     // core doorbell.ts over random homes: which entity is a doorbell, its quick replies and camera; rings live and
     // from the history; missed rings; the lock's service

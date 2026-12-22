@@ -110,18 +110,29 @@ public enum Energy {
         public var isStub: Bool { future || (current && !hasData) }
     }
 
-    /// What the home used, by origin (the part of the web's `allocateEnergy` the card shows).
+    /// What the home used, by origin (the part of `Allocation` the card shows).
     struct HomeUse: Equatable { var solar, battery, grid: Double }
 
-    private static func positive(_ v: Double) -> Double { v.isFinite && v > 0 ? v : 0 }
+    /// The flows of one bucket (web `EnergyAllocation`): where solar, battery and grid went; `home` is what the home used.
+    public struct Allocation: Equatable, Sendable {
+        public var solarHome = 0.0, solarBattery = 0.0, solarGrid = 0.0, batteryHome = 0.0, batteryGrid = 0.0
+        public var gridHome = 0.0, gridBattery = 0.0, home = 0.0
+    }
 
-    /// Home Assistant's order: grid import beyond what the home used went into the battery; the battery charges from
-    /// solar, the solar left over is exported, an export beyond it came from the battery, a charge beyond the solar came
-    /// from the grid; what the home used comes from solar, then the battery, then the grid.
+    static func positive(_ v: Double) -> Double { v.isFinite && v > 0 ? v : 0 }
+
     static func allocate(solar: Double, batteryOut: Double, gridIn: Double, batteryIn: Double, gridOut: Double) -> HomeUse {
+        let a = allocation(solar: solar, batteryOut: batteryOut, gridIn: gridIn, batteryIn: batteryIn, gridOut: gridOut)
+        return HomeUse(solar: a.solarHome, battery: a.batteryHome, grid: a.gridHome)
+    }
+
+    /// Home Assistant's order (web `allocateEnergy`): grid import beyond what the home used went into the battery; the
+    /// battery charges from solar, the solar left over is exported, an export beyond it came from the battery, a charge
+    /// beyond the solar came from the grid; what the home used comes from solar, then the battery, then the grid.
+    public static func allocation(solar: Double, batteryOut: Double, gridIn: Double, batteryIn: Double, gridOut: Double) -> Allocation {
         var s = positive(solar), bo = positive(batteryOut), gi = positive(gridIn), bi = positive(batteryIn), go = positive(gridOut)
         var need = max(0, gi + s + bo - go - bi)
-        let gridBattery = max(0, min(bi, gi - need))
+        var gridBattery = max(0, min(bi, gi - need))
         bi -= gridBattery
         gi -= gridBattery
         let solarBattery = min(s, bi)
@@ -130,13 +141,18 @@ public enum Energy {
         let solarGrid = min(s, go)
         go -= solarGrid
         s -= solarGrid
-        bo -= min(bo, go)
-        gi -= min(gi, bi)
+        let batteryGrid = min(bo, go)
+        bo -= batteryGrid
+        let moreFromGrid = min(gi, bi)
+        gridBattery += moreFromGrid
+        gi -= moreFromGrid
         let solarHome = min(need, s)
         need -= solarHome
         let batteryHome = min(bo, need)
         need -= batteryHome
-        return HomeUse(solar: solarHome, battery: batteryHome, grid: min(need, gi))
+        let gridHome = min(need, gi)
+        return Allocation(solarHome: solarHome, solarBattery: solarBattery, solarGrid: solarGrid, batteryHome: batteryHome,
+                          batteryGrid: batteryGrid, gridHome: gridHome, gridBattery: gridBattery, home: solarHome + batteryHome + gridHome)
     }
 
     private static func days(_ t: Date, _ n: Int, _ calendar: Calendar) -> Date { calendar.date(byAdding: .day, value: n, to: t) ?? t }

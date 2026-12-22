@@ -182,7 +182,7 @@ public actor DemoHA: HATransport {
             notificationSubs.removeAll { $0 == sub }
             await ok()
         case "get_config":
-            await ok(.object(["unit_system": .object(["temperature": "°C"])]))
+            await ok(.object(["unit_system": .object(["temperature": "°C"]), "currency": "EUR"]))
         case "energy/get_prefs":
             if energyPrefs == .null {
                 await send(["id": id, "type": "result", "success": false, "error": .object(["code": "not_found", "message": "No prefs"])])

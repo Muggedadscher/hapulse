@@ -102,8 +102,15 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     beide Formate des Netz-Eintrags), Texte in `EnergyText`. `EnergyStore` lädt einmal je Stunde (90 s nach der vollen
     Stunde, wenn Home Assistant die Stunde geschrieben hat) und hält jeden Zeitraum; beim Wechsel bleibt der alte gedimmt
     stehen, bis der neue da ist. Nicht an den Minuten-Takt der Seite hängen. Ohne Energie-Einrichtung keine Karte.
-    `DemoEnergy` erfindet die Statistik wie das Demo des Webs (gleiche Zahlen, geprüft).
-  - Batterie-Fenster (`Overview/BatteryWindow.swift`, aus der Batteriezeile der Energie-Karte): nur lesend. Regeln in
+    `DemoEnergy` erfindet die Statistik wie das Demo des Webs (gleiche Zahlen, geprüft). „Details“ führt zur Energie-Seite.
+  - Energie-Seite (`Sources/Energy`, Vorlage `pages/Energy.tsx`): Tafel mit Zeitraum (Heute/Woche/Monat/Jahr), dann die
+    Karten in der gespeicherten Reihenfolge (`energySectionOrder`, ausgeblendete und auf dem Telefon ausgeblendete weg,
+    Breiten `energySectionSpans`) im Raster der Übersicht: Batterie, Verbrauch nach Herkunft, Solar nach Ziel, Geräte,
+    Wasser, Gas. Regeln in `Home/EnergyPage.swift` (Einstellungen beider Netz-Formate, Summen, Kosten, Zeitfenster mit
+    `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
+    Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
+    baut `EnergyPageWords` in der App. Nur lesend: „Jetzt“, die Steuerung der Batterie und das Bearbeiten fehlen noch.
+  - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite): nur lesend. Regeln in
     `EnergyBattery.detail` (Leistung, Kapazität, „voll um“/„reicht bis“ auf die Viertelstunde, Grenzen, Modus) und
     `Home/BatteryHistory.swift` (Phasen, Reihe aller Batterien je Minute, Demo-Tage, Texte in `BatteryText`), geprüft
     gegen `Fixtures/battery.json` (drei Zeitzonen, drei Sprachen). `BatteryHistoryStore` lädt 8 Tage (ein Tag mehr als

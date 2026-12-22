@@ -32,7 +32,14 @@ public enum DemoEnergy {
         return dayCurve(h) * 0.1 * jitter
     }
 
-    /// `recorder/statistics_during_period` for the demo: a bucket per hour, or per local day (summed over its hours).
+    /// The first moment of the month after the one `t` is in.
+    private static func nextMonth(_ t: Date, _ calendar: Calendar) -> Date {
+        let c = calendar.dateComponents([.year, .month], from: t)
+        let first = calendar.date(from: DateComponents(year: c.year, month: c.month, day: 1, hour: 12)) ?? t
+        return calendar.startOfDay(for: calendar.date(byAdding: .month, value: 1, to: first) ?? t)
+    }
+
+    /// `recorder/statistics_during_period` for the demo: a bucket per hour, per local day or per local month (summed over its hours).
     public static func statistics(_ ids: [String], bucket: String, start: Date, end: Date, calendar: Calendar = .current) -> JSONValue {
         let s = start.timeIntervalSince1970 * 1000, e = end.timeIntervalSince1970 * 1000
         var out: JSONObject = [:]
@@ -40,13 +47,16 @@ public enum DemoEnergy {
             var rows: [JSONValue] = [], t = s
             while t < e, rows.count <= 5000 {
                 let at = Date(timeIntervalSince1970: t / 1000)
+                // a day or month bucket ends at the next local day or month, like Home Assistant's
                 let next = bucket == "day"
                     ? calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: at) ?? at).timeIntervalSince1970 * 1000
-                    : t + 3_600_000
+                    : bucket == "month" ? nextMonth(at, calendar).timeIntervalSince1970 * 1000 : t + 3_600_000
                 let to = min(next, e)
                 var change = 0.0
-                if bucket == "day" {
-                    for h in 0..<Int(min(24, (to - t) / 3_600_000).rounded()) { change += value(id, hour: h % 24, seed: t / 3_600_000 + Double(h)) }
+                if bucket == "day" || bucket == "month" {
+                    // a representative day per day; the web counts a month as 30 days of hours at most
+                    let most = bucket == "day" ? 24.0 : 24 * 30
+                    for h in 0..<Int(min(most, (to - t) / 3_600_000).rounded()) { change += value(id, hour: h % 24, seed: t / 3_600_000 + Double(h)) }
                 } else {
                     change = value(id, hour: calendar.component(.hour, from: at), seed: t / 3_600_000)
                 }
