@@ -1309,6 +1309,7 @@
   "nvr.class.motion": "Mouvement",
   "nvr.class.package": "Colis",
   "nvr.class.person": "Personne",
+  "nvr.class.ring": "Sonnette",
   "nvr.clip.busy": "Une exportation est déjà en cours – réessayez dans un instant",
   "nvr.clip.cancel": "Annuler",
   "nvr.clip.close": "Fermer",

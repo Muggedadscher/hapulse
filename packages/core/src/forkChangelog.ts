@@ -38,6 +38,22 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 97,
+    date: '2026-12-22',
+    title: { de: 'Klingeln in der Kamera-Zeitleiste', en: 'Doorbell presses on the camera timeline' },
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Jedes Klingeln ist in Sentinel ein eigenes Ereignis „Klingel“ mit Glocke und Bild. Es steht in der Zeitleiste und in der Ereignisliste der Klingelkamera ganz vorn und hat einen eigenen Filter. Die Wiedergabe beginnt 10 Sekunden vor dem Klingeln',
+            en: 'Every doorbell press is its own Sentinel event "Doorbell" with a bell and a picture. It sits first on the doorbell camera\'s timeline and in its event list and has its own filter. Playback starts 10 seconds before the press',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 96,
     date: '2026-12-22',
     title: { de: 'Klingel auf Lautsprechern', en: 'Doorbell on speakers' },
