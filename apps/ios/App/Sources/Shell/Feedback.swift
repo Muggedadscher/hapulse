@@ -54,14 +54,15 @@ private struct NoticeRow: View {
     let text: String
     let dismissLabel: String
     let dismiss: () -> Void
+    @ScaledMetric(relativeTo: .subheadline) private var badge: CGFloat = 26
 
     var body: some View {
         HStack(spacing: 6) {
             HStack(spacing: 10) {
                 Text(verbatim: "!")
-                    .font(.system(size: 15, weight: .bold))
+                    .hpText(.subhead, weight: .bold)
                     .foregroundStyle(.glas(.onBadge))
-                    .frame(width: 26, height: 26)
+                    .frame(width: min(badge, 40), height: min(badge, 40))
                     .background(.glas(.red), in: Circle())
                     .accessibilityHidden(true)
                 Text(text).hpText(.subhead).foregroundStyle(.glas(.toastText))

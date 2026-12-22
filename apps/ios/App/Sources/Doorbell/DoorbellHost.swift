@@ -213,6 +213,9 @@ struct DoorbellRingView: View {
     @State private var sent: String?
     @State private var repliesOpen = false
     @State private var lockRequest: LockRequest?
+    /// The round call buttons grow with the text size, as the phone's call screen does.
+    @ScaledMetric(relativeTo: .title2) private var callSymbol: CGFloat = 26
+    @ScaledMetric(relativeTo: .title2) private var callCircle: CGFloat = 72
     /// "Öffnen" done here: the button says "Geöffnet" until the lock has left "locked" and come back (a buzzer reports
     /// unlocked for a moment), or 15 s pass without it ever leaving "locked"
     @State private var opened: Opened?
@@ -334,10 +337,10 @@ struct DoorbellRingView: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Image(systemName: symbol)
-                    .font(.system(size: 26, weight: .medium))
-                    .frame(width: 72, height: 72)
+                    .font(.system(size: min(callSymbol, 38), weight: .medium))
+                    .frame(width: min(callCircle, 100), height: min(callCircle, 100))
                     .background(tone ?? .white.opacity(0.18), in: Circle())
-                Text(title).hpText(.subhead).multilineTextAlignment(.center).frame(maxWidth: 96)
+                Text(title).hpText(.subhead).multilineTextAlignment(.center).frame(maxWidth: max(96, min(callCircle, 100) + 24))
             }
             .foregroundStyle(.white)
             .opacity(disabled ? 0.45 : 1)
@@ -391,7 +394,9 @@ struct DoorbellRingView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(l.t("common.close")) { repliesOpen = false }
+                    // × as in every iOS 27 sheet, not a "Schließen" capsule
+                    Button(role: .close) { repliesOpen = false }
+                        .accessibilityLabel(l.t("common.close"))
                 }
             }
         }
