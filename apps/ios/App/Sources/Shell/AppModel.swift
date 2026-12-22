@@ -61,6 +61,8 @@ final class WindowNav {
     var roomsPath: [PageStep] = []
     /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
     var overviewPath: [PageStep] = []
+    /// The room pages pushed on every other page that is a tab of its own (scenes, devices, …).
+    var pagePaths: [NavPage: [PageStep]] = [:]
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
     var detailID: String? {
         didSet { if detailID == nil { detailSource = nil } }
@@ -75,17 +77,23 @@ final class WindowNav {
         detailSource = source
     }
 
-    /// Opens a room's page inside the stack in front (overview, rooms, rooms behind "More"), so back leads there again.
+    /// Opens a room's page inside the stack in front, on the page that is open there, so back leads to it again. In
+    /// "More" itself, without a page, it goes onto the rooms.
     func openRoom(_ id: String) {
-        switch selection {
-        case NavPage.overview.rawValue: overviewPath = [.room(id)]
-        case moreTabID:
-            // on the page that is open there (the scenes' heading), so back leads to it; from the list itself on "Rooms"
+        if selection == moreTabID {
             let pages = morePath.filter { if case .page = $0 { true } else { false } }
             morePath = (pages.isEmpty ? [.page(.rooms)] : pages) + [.room(id)]
-        default:
-            selection = NavPage.rooms.rawValue
-            roomsPath = [.room(id)]
+        } else {
+            setPath([.room(id)], of: NavPage(rawValue: selection) ?? .overview)
+        }
+    }
+
+    /// What is pushed on a page that is a tab.
+    func setPath(_ steps: [PageStep], of page: NavPage) {
+        switch page {
+        case .overview: overviewPath = steps
+        case .rooms: roomsPath = steps
+        default: pagePaths[page] = steps
         }
     }
 

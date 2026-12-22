@@ -13,6 +13,8 @@ struct ScenesPageView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// the page's width: the activity takes one of three columns, but both of two
     @State private var width: CGFloat = 0
+    /// a letter of a tile's name at its smallest size; grows with the text size
+    @ScaledMetric(relativeTo: .subheadline) private var letter = 6.5
 
     var body: some View {
         let l = model.localizer
@@ -39,7 +41,7 @@ struct ScenesPageView: View {
                     OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
                         ForEach(ids, id: \.self) { id in
                             let span = ScenesPage.span(id, stored: c.customization["sceneSectionSpans"], columns: columns)
-                            section(id, list, usage: usage, active: active, tileColumns: 2 * min(span, columns), now: now)
+                            section(id, list, usage: usage, active: active, span: span, columns: columns, now: now)
                                 .layoutValue(key: OverviewGrid.Span.self, value: span)
                         }
                     }
@@ -54,7 +56,8 @@ struct ScenesPageView: View {
     }
 
     @ViewBuilder
-    private func section(_ id: String, _ list: SceneList, usage: ScenesPage.Usage, active: Set<String>, tileColumns: Int, now: Date) -> some View {
+    private func section(_ id: String, _ list: SceneList, usage: ScenesPage.Usage, active: Set<String>,
+                         span: Int, columns: Int, now: Date) -> some View {
         switch id {
         case ScenesPage.hero:
             let last = usage.last.flatMap { list.item($0.entityId) }
@@ -64,9 +67,12 @@ struct ScenesPageView: View {
             ScenesActivityCard(items: usage.recent.compactMap { list.item($0.entityId) }, now: now)
         default:
             if let area = ScenesPage.areaId(section: id) {
+                let items = list.items.filter { $0.area == area }
                 ScenesRoomSection(area: area, name: list.roomName(area) ?? model.localizer.t("scenes.section.generalLabel"),
-                                  items: list.items.filter { $0.area == area }, active: active,
-                                  tileColumns: sizeClass == .regular ? tileColumns : nil)
+                                  items: items, active: active,
+                                  tileColumns: sizeClass == .regular
+                                      ? ScenesPage.tileColumns(span: span, columns: columns, width: Double(width), names: items.map(\.name), letter: Double(letter))
+                                      : nil)
             }
         }
     }
@@ -152,24 +158,27 @@ private struct ScenesTafelCard: View {
                 .padding(.horizontal, isActive ? 4 : 0)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: l.t("scenes.hero.lastUsed")).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
-                Text(verbatim: title).hpText(.title2).foregroundStyle(.glas(.label)).lineLimit(2).minimumScaleFactor(0.8)
-                    .contentTransition(.opacity)
+                HPWordText(title, style: .title2).foregroundStyle(.glas(.label)).contentTransition(.opacity)
                 if let line = when(l) {
                     Text(verbatim: line).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                         .contentTransition(.opacity)
                 }
+                // with the accessibility text sizes below the lines, so the name keeps its width
+                if isActive, typeSize.isAccessibilitySize { activePill(l).padding(.top, 6) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if isActive {
-                Text(verbatim: l.t("home.scenes.active")).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label))
-                    .lineLimit(1).fixedSize()
-                    .padding(.horizontal, 12).padding(.vertical, 5)
-                    .background(.glas(.fill), in: Capsule())
-                    .transition(.opacity)
-            }
+            if isActive, !typeSize.isAccessibilitySize { activePill(l) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hp.scenesPage.last")
+    }
+
+    private func activePill(_ l: Localizer) -> some View {
+        Text(verbatim: l.t("home.scenes.active")).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label))
+            .lineLimit(1).fixedSize()
+            .padding(.horizontal, 12).padding(.vertical, 5)
+            .background(.glas(.fill), in: Capsule())
+            .transition(.opacity)
     }
 
     /// "Küche · Vor 1h"

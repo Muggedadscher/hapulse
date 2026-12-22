@@ -65,6 +65,19 @@ import Testing
         #expect(span("activity", .object(["activity": .number(0)])) == 1)
     }
 
+    @Test func tilesSideBySide() {
+        func tiles(_ names: [String], span: Int = 1, columns: Int = 3, width: Double = 940, letter: Double = 6.5) -> Int {
+            ScenesPage.tileColumns(span: span, columns: columns, width: width, names: names, letter: letter)
+        }
+        // three columns of 300: tiles of 145 with 75 for the name
+        #expect(tiles(["Fokus", "Besprechung"]) == 2)
+        #expect(tiles(["Helles Licht", "Sonnenuntergang"]) == 1)
+        #expect(tiles(["Sonnenuntergang"], columns: 2) == 2)
+        #expect(tiles(["Sonnenuntergang"], span: 4) == 3)
+        #expect(tiles(["Fokus"], letter: 20) == 1)
+        #expect(tiles([]) == 2)
+    }
+
     @Test func namesNextToTheRoom() {
         var scene = Self.scene("schlafen_zimmer_jannick", "unknown")
         scene.attributes["friendly_name"] = .string("Schlafen Zimmer Jannick")

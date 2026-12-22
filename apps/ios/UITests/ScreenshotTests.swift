@@ -833,7 +833,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(any["hp.scene.sheet"].firstMatch.waitForExistence(timeout: 5), "the menu does not open the detail")
             app.terminate()
         }
-        // a room's heading opens the room; on the phone back leads to the scenes again
+        // a room's heading opens the room; back leads to the scenes again
         app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         let any = app.descendants(matching: .any)
@@ -841,10 +841,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(office.waitForExistence(timeout: 20), "no heading for the office")
         office.tap()
         XCTAssertTrue(any["hp.scene.room"].firstMatch.waitForExistence(timeout: 5), "the heading does not open the room")
-        if UIDevice.current.userInterfaceIdiom == .phone {
-            app.navigationBars.buttons.firstMatch.tap()
-            XCTAssertTrue(any["hp.scenesPage.last"].firstMatch.waitForExistence(timeout: 5), "back does not lead to the scenes")
-        }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(any["hp.scenesPage.last"].firstMatch.waitForExistence(timeout: 5), "back does not lead to the scenes")
         app.terminate()
     }
 

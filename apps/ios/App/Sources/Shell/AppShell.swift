@@ -57,10 +57,10 @@ struct AppShell: View {
             if isCompact, let page = NavPage(rawValue: nav.selection) {
                 nav.open(page, compact: true, more: layout.more)
             } else if !isCompact, nav.selection == moreTabID {
-                // a room on top of the rooms comes along
+                // a room on top of the page comes along
                 if case .page(let page)? = nav.morePath.first {
                     nav.selection = page.rawValue
-                    if page == .rooms { nav.roomsPath = Array(nav.morePath.dropFirst()) }
+                    nav.setPath(Array(nav.morePath.dropFirst()), of: page)
                 } else {
                     nav.selection = NavPage.overview.rawValue
                 }
@@ -120,7 +120,10 @@ struct PageStack: View {
             switch page {
             case .overview: NavigationStack(path: $nav.overviewPath) { PageContent(page: page).pageSteps() }
             case .rooms: NavigationStack(path: $nav.roomsPath) { PageContent(page: page).pageSteps() }
-            default: NavigationStack { PageContent(page: page) }
+            default:
+                NavigationStack(path: Binding(get: { nav.pagePaths[page] ?? [] }, set: { nav.pagePaths[page] = $0 })) {
+                    PageContent(page: page).pageSteps()
+                }
             }
         }
         .detailInspector(active: nav.selection == page.rawValue)

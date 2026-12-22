@@ -7,7 +7,7 @@ Stand: Web-Stand `main` 4d45578 (F98). Quelle im Web: `apps/dashboard/src/pages/
 | Im Web | In der App |
 |---|---|
 | Tafel: zuletzt genutzte Szene mit Zeit; Szenen, heute genutzt, Räume | gleich (`ScenesPage.usage`, Prüffälle `scenesPage.json`); dazu ihr Symbol in ihrer Farbe, ihr Raum und „Aktiv“. Die drei Zahlen ohne Symbole, damit sie am iPhone in eine Zeile passen |
-| Je Raum ein Abschnitt mit Symbol, Name, Anzahl; „Allgemein“ am Ende | gleich; die Überschrift öffnet den Raum. Kacheln wie auf der Übersicht, im Web auf breiten Fenstern Kacheln in einer Karte |
+| Je Raum ein Abschnitt mit Symbol, Name, Anzahl; „Allgemein“ am Ende | gleich; die Überschrift öffnet den Raum, Zurück führt wieder zu den Szenen. Kacheln wie auf der Übersicht, im Web auf breiten Fenstern Kacheln in einer Karte. Auf dem iPad zwei Kacheln je Spalte; passt ein langes Wort nicht hinein, eine (`ScenesPage.tileColumns`) |
 | Tipp löst die Szene aus | gleich (`scene.turn_on`). Der Ring läuft einmal um das Symbol, dann füllt sich die Farbe, spürbares „Erledigt“ erst nach der Antwort von Home Assistant; das Web hat den Ring nur auf der Übersicht |
 | „Aktiv“ und Zahl der Geräte nur auf der Übersicht | auch hier |
 | Langes Drücken nur auf Übersicht und Raum | auch hier: Aktivieren, Details, Favorit, Raum |
@@ -23,5 +23,7 @@ Reihenfolge der Szenen in einem Raum: im Web die von Home Assistant, in der App 
 Ein Symbol, das in Home Assistant selbst an der Szene steht, zeigen Web und App nicht: die App liefert nur ausgewählte
 Symbole mit.
 
-„Aktiv“ ist eine Schätzung (`ActiveScenes`): Home Assistant kennt keine aktive Szene. Das Demo-Haus verschiebt die Zeiten
+„Aktiv“ ist eine Schätzung (`ActiveScenes`): Home Assistant kennt keine aktive Szene, die Zeit an der Szene ist alles.
+Scheitert ein Gerät erst beim Ausführen, meldet die App den Fehler, „Aktiv“ und „heute genutzt“ können trotzdem erscheinen
+(im Web ebenso). Das Demo-Haus verschiebt die Zeiten
 der Szenen auf heute und hält nur die letzte für aktiv.
