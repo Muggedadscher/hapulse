@@ -33,6 +33,11 @@ public actor DemoHA: HATransport {
         registries = home.registries
         energyPrefs = home.energyPrefs
         now = home.now
+        // the demo doorbell opens the front door: the admin's setting, as this user's stored settings (`HomeSession.snapshotKey`)
+        if home.entities[DemoHome.doorbellEntity] != nil {
+            userData["hapulse:settings"] = .object(["customization": .object(["doorbells": .array([.object([
+                "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])])])
+        }
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
         let shift = Date().timeIntervalSince(home.now)
@@ -328,6 +333,7 @@ public actor DemoHA: HATransport {
                 state = p > 0 ? "open" : "closed"
             case ("lock", "lock"): state = "locked"
             case ("lock", "unlock"): state = "unlocked"
+            case ("lock", "open"): state = "open"
             case ("alarm_control_panel", let s) where s.hasPrefix("alarm_"):
                 state = s == "alarm_disarm" ? "disarmed" : "armed_" + s.dropFirst("alarm_arm_".count)
             case ("input_number", "set_value"), ("number", "set_value"):

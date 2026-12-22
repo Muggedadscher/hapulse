@@ -116,7 +116,9 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Türklingel (Abgleich: `docs/klingel-abgleich.md`): `DoorbellHost` liegt um die ganze Shell, hört auf jede Seite und
     öffnet das Klingel-Fenster; Regeln in `Doorbell` (Kit, Prüffälle aus dem Web), Zustand auf dem Gerät in
     `DoorbellState` („gesehen bis“ in `UserDefaults`, Screenshot-Szenen getrennt davon). Das Demo-Haus bekommt eine Klingel
-    nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs.
+    nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs; dann mit
+    zwei Schnellantworten und der Haustür als Schloss (gespeicherte Einstellungen des Demo-Servers). „Öffnen“ geht über
+    `LockRequest` (eigene Wörter, `onDone`) und fragt immer, `Locks.Service.open` nur, wo das Schloss selbst öffnet.
   - Assistent (`Sources/Assistant`, Vorlage `pages/Assistant.tsx`): Der Dienst läuft neben HAPulse unter
     `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld in den Einstellungen
     (`UserDefaults` `hp.assistantUrl`), sonst aus `customization.hapulseUrl` der Admin-Einstellungen (trägt der Browser

@@ -24,6 +24,9 @@ public struct DemoHome: Sendable {
     /// A Reolink-style doorbell for screenshots and UI tests (`-hp-doorbell`): the web's demo has none, so the plain demo
     /// stays the web's home. The press sensor (translation key `visitor`) on a device in the hallway.
     public static let doorbellEntity = "binary_sensor.demo_klingel_besucher"
+    /// its quick replies; the admin's setting gives it the front door's lock (`DemoHA`)
+    public static let doorbellReplies = "select.demo_klingel_schnellantwort"
+    public static let doorbellLock = "lock.front_door"
 
     public func withDoorbell(name: String = "Klingel Haustür") -> DemoHome {
         var home = self
@@ -33,12 +36,21 @@ public struct DemoHome: Sendable {
             "attributes": .object(["friendly_name": .string(name + " Besucher")]),
             "last_changed": at, "last_updated": at,
         ])
+        // the doorbell's quick replies, as a Reolink offers the messages recorded in its app
+        home.entities[Self.doorbellReplies] = .object([
+            "entity_id": .string(Self.doorbellReplies), "state": "off",
+            "attributes": .object(["friendly_name": .string(name + " Schnellantwort"),
+                                   "options": ["off", "Komme gleich", "Bitte vor die Tür stellen"]]),
+            "last_changed": at, "last_updated": at,
+        ])
         var r = registries.object ?? [:]
         r["devices"] = .array((r["devices"]?.array ?? []) + [.object([
             "id": "dev_doorbell", "area_id": "hallway", "name": .string(name), "manufacturer": "Reolink", "model": "Video Doorbell"])])
         r["entities"] = .array((r["entities"]?.array ?? []) + [.object([
             "entity_id": .string(Self.doorbellEntity), "device_id": "dev_doorbell", "area_id": .null, "disabled_by": .null,
-            "entity_category": .null, "hidden_by": .null, "platform": "reolink", "translation_key": "visitor"])])
+            "entity_category": .null, "hidden_by": .null, "platform": "reolink", "translation_key": "visitor"]), .object([
+            "entity_id": .string(Self.doorbellReplies), "device_id": "dev_doorbell", "area_id": .null, "disabled_by": .null,
+            "entity_category": "config", "hidden_by": .null, "platform": "reolink", "translation_key": "play_quick_reply_message"])])
         home.registries = .object(r)
         return home
     }

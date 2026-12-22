@@ -23,8 +23,8 @@ Aufwand: S = ein PR von wenigen Stunden, M = ein PR von einem Tag, L = mehrere P
 
 Vorschlag für die Reihenfolge (nach Nutzen, alles ohne Apple-Entwicklerkonto):
 
-1. **Türklingel im Vordergrund**: Klingel-Fenster, Gong, verpasste Klingeln unter „Hinweise“, Liste. Öffnen und
-   Schnellantwort mit eigener Prüfung.
+1. **Türklingel im Vordergrund**: Klingel-Fenster, Gong, verpasste Klingeln unter „Hinweise“, Liste (Teil 1, PR 214).
+   Öffnen und Schnellantwort mit eigener Prüfung (Teil 2).
 2. **Batterie-Fenster mit Verlauf** (F87 und F80).
 3. **Assistent**, sobald geklärt ist, wie die App den HAPulse-Server erreicht.
 

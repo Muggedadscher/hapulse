@@ -73,10 +73,11 @@ public enum ChipWindows {
     }
 }
 
-/// Lock controls (port of `lockLogic.ts`): unlocking always asks, locking only when a code is needed; no action while
-/// a lock moves, is jammed or cannot be reached.
+/// Lock controls (port of `lockLogic.ts`): unlocking and opening always ask, locking only when a code is needed; no
+/// action while a lock moves, is jammed or cannot be reached.
 extension Locks {
-    public enum Service: String, Sendable { case lock, unlock }
+    /// `open` is the doorbell's "Öffnen" where the lock can open the door itself (`Doorbell.openService`).
+    public enum Service: String, Sendable { case lock, unlock, open }
 
     static let busyStates: Set<String> = ["locking", "unlocking", "opening", "jammed", "unavailable", "unknown"]
 
@@ -97,7 +98,7 @@ extension Locks {
     }
 
     public static func needsDialog(_ service: Service, _ entities: [HAEntity]) -> Bool {
-        service == .unlock || entities.contains(where: needsCode)
+        service != .lock || entities.contains(where: needsCode)
     }
 }
 

@@ -193,15 +193,22 @@ public enum Doorbell {
 
     /// The service behind "Öffnen": `lock.open` where the lock can open the door itself (feature OPEN = 1), else
     /// `lock.unlock` (core `doorbellOpenService`).
-    public static func openService(_ lock: HAEntity?) -> String {
+    public static func openService(_ lock: HAEntity?) -> String { openCall(lock).rawValue }
+
+    /// `openService` as the lock service it names.
+    public static func openCall(_ lock: HAEntity?) -> Locks.Service {
+        lockOpens(lock) ? .open : .unlock
+    }
+
+    private static func lockOpens(_ lock: HAEntity?) -> Bool {
         let f: Double = switch lock?.attributes["supported_features"] {
         case .number(let n)?: n
         case .string(let s)?: s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0 : Double(s.trimmingCharacters(in: .whitespacesAndNewlines)) ?? .nan
         case .bool(let b)?: b ? 1 : 0
         default: 0
         }
-        guard f.isFinite else { return "unlock" }
+        guard f.isFinite else { return false }
         // `f & 1` in JavaScript: the number cut to 32 bits first
-        return Int64(f.rounded(.towardZero).truncatingRemainder(dividingBy: 4_294_967_296)) & 1 != 0 ? "open" : "unlock"
+        return Int64(f.rounded(.towardZero).truncatingRemainder(dividingBy: 4_294_967_296)) & 1 != 0
     }
 }
