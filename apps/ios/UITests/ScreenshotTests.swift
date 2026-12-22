@@ -519,9 +519,11 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
         manual.tap()
         XCTAssertTrue(waitFor { manual.isSelected }, "Manual is not chosen")
-        let control = any["hp.battery.control"].firstMatch
+        // with Manual the steering shows (editable since part 2): permanent, resting, as the demo's setpoint is 0
+        let control = any["hp.battery.how"].firstMatch
         XCTAssertTrue(control.waitForExistence(timeout: 5), "no steering with the manual mode")
-        XCTAssertTrue(control.label.contains("Ruhen"), "the steering says \(control.label)")
+        let rest = app.segmentedControls["hp.battery.command"].buttons["Ruhen"]
+        XCTAssertTrue(rest.waitForExistence(timeout: 5) && rest.isSelected, "the steering does not rest")
         let reserve = app.sliders["hp.battery.reserve"].firstMatch
         for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
         reserve.adjust(toNormalizedSliderPosition: 0.3)
