@@ -10,7 +10,8 @@ import HAPulseUI
 
 struct LockRequest: Equatable {
     let service: Locks.Service
-    /// one lock, or all of a card ("Alle entriegeln")
+    /// one lock, or the locks of a card that "Alle verriegeln" locks. Unlocking and opening are always one lock: there
+    /// is no "Alle entriegeln" (Jannick, 22.12.2026: a door opener looks like any lock and would buzz the door open).
     let entities: [HAEntity]
     /// The question in other words than the lock's own (the doorbell: "Öffnen", "Haustür öffnen?").
     var words: Words?
@@ -116,10 +117,11 @@ private struct LockRequests: ViewModifier {
     private func question(_ r: LockRequest, _ l: Localizer) -> String {
         if let own = r.words?.question { return own }
         let unlock = r.service != .lock
-        if r.entities.count == 1 {
+        if unlock || r.entities.count == 1 {
+            // unlocking is always one lock (see `LockRequest.entities`)
             return l.t(unlock ? "security.locks.confirmUnlockOne" : "security.locks.confirmLockOne", ["name": .text(session.name(of: r.entities[0]))])
         }
-        return l.t(unlock ? "security.locks.confirmUnlockAll" : "security.locks.confirmLockAll", ["count": .number(Double(r.entities.count))])
+        return l.t("security.locks.confirmLockAll", ["count": .number(Double(r.entities.count))])
     }
 
     private func ask(_ r: LockRequest) {

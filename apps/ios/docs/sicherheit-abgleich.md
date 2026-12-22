@@ -11,7 +11,7 @@ Stand: Sicherheit Teil 1, Web-Stand `main` c0dd78f. Quelle im Web: `apps/dashboa
 | Tafel: Alarm mit Name und Zustand, Personen als Gesichter mit „… ist zu Hause“, Schlösser, Garagentore, Türen, Fenster, Bewegung, Kameras in Worten | gleich, Prüffälle aus dem gerenderten Web (`securityTafel.json`, 300 Häuser); Fotos der Personen wie im Web |
 | Kameras von Home Assistant (nur ohne Sentinel): Standbild alle 10 s, „Bewegung“ bei Bewegung im Raum, Tipp öffnet das Detail | gleich; das letzte Bild bleibt bis zum nächsten stehen |
 | Personen: zu Hause zuerst, Zone, wie lange her | gleich, Zeilen des Personen-Fensters |
-| Schlösser: „x von y verriegelt“, „Alle verriegeln“, „Alle entriegeln“ (fragt mit Anzahl), Zeilen mit Verriegeln/Entriegeln | gleich; Zeilen des Schlösser-Fensters (Glas teilt sie seit Etappe 5); **dazu Face ID vor dem Entriegeln** |
+| Schlösser: „x von y verriegelt“, „Alle verriegeln“, Zeilen mit Verriegeln/Entriegeln | gleich; Zeilen des Schlösser-Fensters (Glas teilt sie seit Etappe 5); **dazu Face ID vor dem Entriegeln**. „Alle entriegeln“ fällt in Web und App weg (Jannick 22.12.2026: ein Türöffner sieht aus wie ein Schloss) |
 | Garagentore: „x von y geschlossen“, „Alle schließen“, „Alle öffnen“ (fragt), nur Tore, die gerade können | gleich; Zeilen des Garagen-Fensters; **dazu Face ID vor dem Öffnen** |
 | Türen, Fenster, Bewegung: Anzahl offen bzw. erkannt, offene zuerst, Raum, Zustand, wie lange her | gleich |
 | Alarmanlage: Zustand, Modi, die das Gerät kann (`supported_features`), gesperrt während Scharfschalten/Eingangsverzögerung außer „Unscharf“ | gleich (`Alarm.actions`, `isDisabled`), Prüffälle aus `alarmLogic` |
