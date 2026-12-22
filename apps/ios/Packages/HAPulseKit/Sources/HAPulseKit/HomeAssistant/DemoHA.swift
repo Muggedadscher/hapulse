@@ -13,6 +13,7 @@ public actor DemoHA: HATransport {
     private let ringAfter: TimeInterval?
     private var rang = false
     private let energyPrefs: JSONValue
+    private var music: DemoMusic
     private let now: Date
     private var box: Mailbox?
     private var entitySubs: [Int] = []
@@ -31,8 +32,9 @@ public actor DemoHA: HATransport {
 
     public init(home: DemoHome, ringAfter: TimeInterval? = nil) {
         self.ringAfter = ringAfter
-        states = home.entities
-        registries = home.registries
+        states = DemoMusic.started(home.entities)
+        registries = DemoMusic.assistant(home.registries)
+        music = DemoMusic(library: home.music)
         energyPrefs = home.energyPrefs
         now = home.now
         // the demo doorbell opens the front door: the admin's setting, as this user's stored settings (`HomeSession.snapshotKey`)
@@ -288,12 +290,25 @@ public actor DemoHA: HATransport {
             }
             // the states change before the answer, so what reads back after the answer sees them
             var changes = react(m)
+            let played = music.react(m["service"]?.string ?? "", m["domain"]?.string ?? "", targets(m), m["service_data"]?.object ?? [:], states)
+            for (id, new) in played { changes[id] = change(id, new.state, new.attributes) }
             // a schedule switched on sets its running slot at once, as the scheduler integration does
             if m["domain"]?.string == "switch", m["service"]?.string == "turn_on" {
                 for id in targets(m) where id.hasPrefix("switch.schedule_") { changes.merge(runSlot(id)) { $1 } }
             }
             var result: JSONObject = ["context": .object(["id": "demo"])]
-            if m["return_response"]?.bool == true { result["response"] = .object(schedules(targets(m))) }
+            if m["return_response"]?.bool == true {
+                if m["domain"]?.string == MusicAssistant.platform {
+                    guard let answer = music.answer(m["service"]?.string ?? "", targets(m), m["service_data"]?.object ?? [:], states) else {
+                        await send(["id": id, "type": "result", "success": false,
+                                    "error": .object(["code": "home_assistant_error", "message": "No active queue found"])])
+                        return
+                    }
+                    result["response"] = answer
+                } else {
+                    result["response"] = .object(schedules(targets(m)))
+                }
+            }
             await ok(.object(result))
             guard !changes.isEmpty else { return }
             for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changes)])]) }
@@ -381,8 +396,6 @@ public actor DemoHA: HATransport {
             switch (domain, service) {
             case ("media_player", "turn_on"): state = "idle"
             case ("media_player", "toggle"): state = old == "off" ? "idle" : "off"
-            case ("media_player", "media_play_pause"): state = old == "playing" ? "paused" : "playing"
-            case ("media_player", "volume_set"): if let v = data["volume_level"] { attrs["volume_level"] = v }
             case ("vacuum", "start"): state = "cleaning"
             case ("vacuum", "pause"): state = "paused"
             case ("vacuum", "return_to_base"): state = "docked"
@@ -435,10 +448,11 @@ public actor DemoHA: HATransport {
             plus["lc"] = at
             switched[id, default: (old, [])].changes.append(HistoryPoint(state: state, start: Date(timeIntervalSince1970: at.number ?? 0)))
         }
+        let gone = (e["attributes"]?.object ?? [:]).keys.filter { attrs[$0] == nil }.sorted()
         e["state"] = .string(state)
         e["attributes"] = .object(attrs)
         states[id] = .object(e)
-        return .object(["+": .object(plus)])
+        return .object(gone.isEmpty ? ["+": .object(plus)] : ["+": .object(plus), "-": .object(["a": .array(gone.map(JSONValue.string))])])
     }
 
     private static func climateAction(_ state: String, _ attrs: JSONObject) -> String {
