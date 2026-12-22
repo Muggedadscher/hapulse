@@ -146,7 +146,8 @@ import Testing
         // the demo's quick replies and, from its stored settings, the front door's lock
         #expect(found.first?.quickReplyEntity == DemoHome.doorbellReplies)
         #expect(Doorbell.quickReplyOptions(s.entities.entities[DemoHome.doorbellReplies]) == ["Komme gleich", "Bitte vor die Tür stellen"])
-        try await eventuallyMain("settings") { s.settings.customization["doorbells"] != nil }
+        // the defaults already hold an empty list: wait for the stored one
+        try await eventuallyMain("settings") { !(s.settings.customization["doorbells"]?.array ?? []).isEmpty }
         let doors = Doorbell.resolve(found, settings: s.settings.customization["doorbells"])
         #expect(doors.first?.lockEntity == DemoHome.doorbellLock)
         await state.loadHistory(s, doors)

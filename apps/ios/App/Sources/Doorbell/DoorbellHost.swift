@@ -286,9 +286,12 @@ struct DoorbellRingView: View {
             sent = nil
             repliesOpen = false
             opened = nil
+            seen = false
         }
         .lockRequests($lockRequest)
-        .sheet(isPresented: $repliesOpen) { replies(l) }
+        .sheet(isPresented: $repliesOpen) { replies(l).hpFeedback() }
+        // the window covers the app: a refused reply or opening shows its notice here
+        .hpFeedback()
         // a container: the identifier would otherwise land on every child
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.doorbell.ring")
@@ -349,7 +352,9 @@ struct DoorbellRingView: View {
         lockRequest = LockRequest(service: Doorbell.openCall(lock), entity: lock,
                                   words: .init(title: l.t("doorbell.openDoor"), question: l.t("doorbell.openQuestion", ["name": .text(name)]),
                                                confirm: l.t("doorbell.openDoor")),
-                                  onDone: { opened = Opened(at: Date(), left: false) })
+                                  // Home Assistant often reports the new state before the answer: a lock already out of
+                                  // "locked" has left it (the web's effect runs on both)
+                                  onDone: { opened = Opened(at: Date(), left: lockState != "locked") })
     }
 
     /// The quick replies; one tap plays it at the door (`select.select_option`) and closes the list.
