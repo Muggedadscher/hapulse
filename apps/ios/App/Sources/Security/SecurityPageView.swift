@@ -421,9 +421,12 @@ private struct SecurityCamerasCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .topTrailing) {
-                    CameraStill(url: SecurityPage.cameraURL(cam, base: base, tick: tick))
+                    // the 16:9 box comes from an empty shape, so a tile without a picture keeps it too (a bare symbol
+                    // has a size of its own and squeezed the box to a strip)
+                    Color.clear
                         .aspectRatio(16 / 9, contentMode: .fit)
                         .frame(maxWidth: .infinity)
+                        .overlay { CameraStill(url: SecurityPage.cameraURL(cam, base: base, tick: tick)) }
                         .background(.glas(.fill))
                         .clipped()
                     if moving {
