@@ -55,6 +55,8 @@ Build, UI-Tests und Bildschirmfotos laufen auf Jannicks Mac (seit 08.12.2026; de
 ```bash
 apps/ios/scripts/mac-check.sh          # Kit, Generator, xcodegen, UI-Tests iPhone 17 Pro und iPad Pro 13" (neuestes iOS 27)
 apps/ios/scripts/mac-check.sh --post   # dazu Commit-Status „Mac: iOS 27“ auf GitHub (sauberer Stand, Commit gepusht)
+apps/ios/scripts/mac-check.sh --only testEnergyPage,testDoorbell --device iphone   # Zwischenstand: nur diese Tests, ohne Status
+apps/ios/scripts/mac-check.sh --parallel   # iPhone und iPad gleichzeitig (einmal bauen), notiert den knappsten freien Speicher
 ```
 
 Ergebnis, Logs, Bildschirmfotos und Ergebnis-Bundles liegen in `apps/ios/screenshots/mac/<commit>/` (nicht im Repo),
