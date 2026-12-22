@@ -255,6 +255,9 @@ function WeatherGlance({ onClick }: WeatherGlanceProps) {
   );
 }
 
+/** [fork] The settings and their pages show no summary chips (Jannick 2026-12-22, draft "Einstellungen"). */
+const inSettings = (pathname: string) => pathname === '/settings' || pathname.startsWith('/settings/');
+
 /* =========================================================
    Right-aligned header cluster (chips + weather + bell + avatar)
    ========================================================= */
@@ -268,6 +271,7 @@ function HeaderCluster() {
   // [fork] unused detailEntityId/closeEntityDetail selectors removed (lint; the modal lives below)
   const isHome = location.pathname === '/';
   const isRoom = location.pathname.startsWith('/room/');
+  const isSettings = inSettings(location.pathname); // [fork] no chips there
 
   const [weatherOpen, setWeatherOpen] = useState(false);
 
@@ -288,7 +292,7 @@ function HeaderCluster() {
 
       {/* Summary chips — desktop header, on every route. Suppressed only on the
           home route in edit mode, where the page shows an editable chips bar. */}
-      {!(isHome && editMode) && (
+      {!(isHome && editMode) && !isSettings && (
         <SummaryChipsBar className="header-cluster__chips" />
       )}
 
@@ -773,7 +777,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         {/* Mobile-only summary chips at the top — every route except home
             (home renders its own chips bar inline). */}
-        {location.pathname !== '/' && (
+        {location.pathname !== '/' && !inSettings(location.pathname) && (
           <SummaryChipsBar className="app-chips-mobile" />
         )}
 

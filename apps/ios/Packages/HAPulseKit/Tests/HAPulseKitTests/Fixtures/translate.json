@@ -31,58 +31,58 @@
   },
   {
     "locale": "en",
-    "key": "glas.swipe.off",
-    "out": "Off"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperatures"
+    "key": "heatingSetup.title",
+    "out": "Set up heating plan"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Feels like"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibility"
   },
   {
     "locale": "en",
-    "key": "home.section.show.hero",
-    "out": "Show Hero Room"
+    "key": "home.section.show.security",
+    "out": "Show Security"
   },
   {
     "locale": "en",
-    "key": "music.queue.connect.hint",
-    "out": "Shows every queued track with reorder and remove. Create an API token in Music Assistant's settings and enter your server's address."
+    "key": "music.queue.empty",
+    "out": "Nothing queued right now."
   },
   {
     "locale": "en",
-    "key": "nvr.clip.event",
-    "out": "Event as clip"
+    "key": "nvr.clip.gaps",
+    "out": "Gaps in the recording are skipped"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.authToken",
-    "out": "Access token"
+    "key": "nvr.setup.loginFailed",
+    "out": "Sign-in refused (401) — check username and password"
   },
   {
     "locale": "en",
-    "key": "pool.manual.start",
-    "out": "Start"
+    "key": "pool.notConfigured.desc",
+    "out": "This page controls a pool pump set up in Home Assistant. None of the expected entities were found on this connection."
   },
   {
     "locale": "en",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Rooms"
+    "key": "scenes.section.hide.activity",
+    "out": "Hide Activity"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Show Overview on mobile"
+    "key": "security.sensor.open",
+    "out": "Open"
   },
   {
     "locale": "en",
-    "key": "system.hero.noMetrics",
-    "out": "No metrics available"
+    "key": "settings.roomsPage.hidden",
+    "out": "Hidden"
   },
   {
     "locale": "en",
@@ -1330,58 +1330,58 @@
   },
   {
     "locale": "de",
-    "key": "glas.swipe.off",
-    "out": "Aus"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturen"
+    "key": "heatingSetup.title",
+    "out": "Heizplan einrichten"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Gefühlt"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Sichtweite"
   },
   {
     "locale": "de",
-    "key": "home.section.show.hero",
-    "out": "Hauptraum einblenden"
+    "key": "home.section.show.security",
+    "out": "Sicherheit einblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.connect.hint",
-    "out": "Zeigt jeden Titel in der Warteschlange, mit Umsortieren und Entfernen. Erstelle einen API-Token in den Music-Assistant-Einstellungen und gib die Adresse deines Servers ein."
+    "key": "music.queue.empty",
+    "out": "Gerade nichts in der Warteschlange."
   },
   {
     "locale": "de",
-    "key": "nvr.clip.event",
-    "out": "Ereignis als Clip"
+    "key": "nvr.clip.gaps",
+    "out": "Lücken in der Aufnahme werden übersprungen"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.authToken",
-    "out": "Zugriffs-Token"
+    "key": "nvr.setup.loginFailed",
+    "out": "Anmeldung abgelehnt (401) — Benutzername und Passwort prüfen"
   },
   {
     "locale": "de",
-    "key": "pool.manual.start",
-    "out": "Starten"
+    "key": "pool.notConfigured.desc",
+    "out": "Diese Seite steuert eine in Home Assistant eingerichtete Poolpumpe. Auf dieser Verbindung wurden keine der erwarteten Entitäten gefunden."
   },
   {
     "locale": "de",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Räume"
+    "key": "scenes.section.hide.activity",
+    "out": "Aktivität ausblenden"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Übersicht auf Mobilgeräten einblenden"
+    "key": "security.sensor.open",
+    "out": "Offen"
   },
   {
     "locale": "de",
-    "key": "system.hero.noMetrics",
-    "out": "Keine Messwerte verfügbar"
+    "key": "settings.roomsPage.hidden",
+    "out": "Ausgeblendet"
   },
   {
     "locale": "de",
@@ -2629,58 +2629,58 @@
   },
   {
     "locale": "es",
-    "key": "glas.swipe.off",
-    "out": "Apagar"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Cerradas"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.title",
+    "out": "Configurar plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Sensación"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilidad"
   },
   {
     "locale": "es",
-    "key": "home.section.show.hero",
-    "out": "Mostrar Sala destacada"
+    "key": "home.section.show.security",
+    "out": "Mostrar Seguridad"
   },
   {
     "locale": "es",
-    "key": "music.queue.connect.hint",
-    "out": "Muestra cada canción en cola, con reordenar y quitar. Crea un token de API en los ajustes de Music Assistant e introduce la dirección de tu servidor."
+    "key": "music.queue.empty",
+    "out": "No hay nada en la cola ahora mismo."
   },
   {
     "locale": "es",
-    "key": "nvr.clip.event",
-    "out": "Evento como clip"
+    "key": "nvr.clip.gaps",
+    "out": "Los huecos de la grabación se omiten"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.authToken",
-    "out": "Token de acceso"
+    "key": "nvr.setup.loginFailed",
+    "out": "Inicio de sesión rechazado (401): comprueba usuario y contraseña"
   },
   {
     "locale": "es",
-    "key": "pool.manual.start",
-    "out": "Iniciar"
+    "key": "pool.notConfigured.desc",
+    "out": "Esta página controla una bomba de piscina configurada en Home Assistant. No se encontró ninguna de las entidades esperadas en esta conexión."
   },
   {
     "locale": "es",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Estancias"
+    "key": "scenes.section.hide.activity",
+    "out": "Ocultar Actividad"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostrar Resumen en móvil"
+    "key": "security.sensor.open",
+    "out": "Abierta"
   },
   {
     "locale": "es",
-    "key": "system.hero.noMetrics",
-    "out": "No hay métricas disponibles"
+    "key": "settings.roomsPage.hidden",
+    "out": "Ocultas"
   },
   {
     "locale": "es",
@@ -3928,58 +3928,58 @@
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.off",
-    "out": "Éteindre"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Fermées"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.helpers",
-    "out": "Températures"
+    "key": "heatingSetup.title",
+    "out": "Configurer le planning de chauffage"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Ressenti"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilité"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.hero",
-    "out": "Afficher Pièce principale"
+    "key": "home.section.show.security",
+    "out": "Afficher Sécurité"
   },
   {
     "locale": "fr",
-    "key": "music.queue.connect.hint",
-    "out": "Affiche chaque titre de la file, avec réorganisation et suppression. Créez un jeton d'API dans les réglages de Music Assistant et saisissez l'adresse de votre serveur."
+    "key": "music.queue.empty",
+    "out": "Rien dans la file pour le moment."
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.event",
-    "out": "Événement en clip"
+    "key": "nvr.clip.gaps",
+    "out": "Les interruptions de l’enregistrement sont ignorées"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.authToken",
-    "out": "Jeton d’accès"
+    "key": "nvr.setup.loginFailed",
+    "out": "Connexion refusée (401) — vérifiez le nom d’utilisateur et le mot de passe"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.start",
-    "out": "Démarrer"
+    "key": "pool.notConfigured.desc",
+    "out": "Cette page pilote une pompe de piscine configurée dans Home Assistant. Aucune des entités attendues n’a été trouvée sur cette connexion."
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Pièces"
+    "key": "scenes.section.hide.activity",
+    "out": "Masquer Activité"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Afficher Aperçu sur mobile"
+    "key": "security.sensor.open",
+    "out": "Ouverte"
   },
   {
     "locale": "fr",
-    "key": "system.hero.noMetrics",
-    "out": "Aucune mesure disponible"
+    "key": "settings.roomsPage.hidden",
+    "out": "Masquées"
   },
   {
     "locale": "fr",
@@ -5227,58 +5227,58 @@
   },
   {
     "locale": "it",
-    "key": "glas.swipe.off",
-    "out": "Spegni"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Chiuse"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperature"
+    "key": "heatingSetup.title",
+    "out": "Imposta programma riscaldamento"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Percepita"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilità"
   },
   {
     "locale": "it",
-    "key": "home.section.show.hero",
-    "out": "Mostra Stanza principale"
+    "key": "home.section.show.security",
+    "out": "Mostra Sicurezza"
   },
   {
     "locale": "it",
-    "key": "music.queue.connect.hint",
-    "out": "Mostra ogni brano in coda, con riordino e rimozione. Crea un token API nelle impostazioni di Music Assistant e inserisci l'indirizzo del tuo server."
+    "key": "music.queue.empty",
+    "out": "Al momento non c'è nulla in coda."
   },
   {
     "locale": "it",
-    "key": "nvr.clip.event",
-    "out": "Evento come clip"
+    "key": "nvr.clip.gaps",
+    "out": "Le interruzioni della registrazione vengono saltate"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.authToken",
-    "out": "Token di accesso"
+    "key": "nvr.setup.loginFailed",
+    "out": "Accesso rifiutato (401): controlla nome utente e password"
   },
   {
     "locale": "it",
-    "key": "pool.manual.start",
-    "out": "Avvia"
+    "key": "pool.notConfigured.desc",
+    "out": "Questa pagina controlla una pompa per piscina configurata in Home Assistant. Nessuna delle entità previste è stata trovata su questa connessione."
   },
   {
     "locale": "it",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Stanze"
+    "key": "scenes.section.hide.activity",
+    "out": "Nascondi Attività"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostra Panoramica su mobile"
+    "key": "security.sensor.open",
+    "out": "Aperta"
   },
   {
     "locale": "it",
-    "key": "system.hero.noMetrics",
-    "out": "Nessuna metrica disponibile"
+    "key": "settings.roomsPage.hidden",
+    "out": "Nascoste"
   },
   {
     "locale": "it",
@@ -6526,58 +6526,58 @@
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.off",
-    "out": "Desligar"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Fechadas"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturas"
+    "key": "heatingSetup.title",
+    "out": "Configurar plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Sensação"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Visibilidade"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.hero",
-    "out": "Mostrar Divisão principal"
+    "key": "home.section.show.security",
+    "out": "Mostrar Segurança"
   },
   {
     "locale": "pt",
-    "key": "music.queue.connect.hint",
-    "out": "Mostra cada faixa na fila, com reordenação e remoção. Cria um token de API nas definições do Music Assistant e introduz o endereço do teu servidor."
+    "key": "music.queue.empty",
+    "out": "Nada na fila neste momento."
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.event",
-    "out": "Evento como clip"
+    "key": "nvr.clip.gaps",
+    "out": "As falhas na gravação são ignoradas"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.authToken",
-    "out": "Token de acesso"
+    "key": "nvr.setup.loginFailed",
+    "out": "Início de sessão recusado (401) — verifica o utilizador e a palavra-passe"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.start",
-    "out": "Iniciar"
+    "key": "pool.notConfigured.desc",
+    "out": "Esta página controla uma bomba de piscina configurada no Home Assistant. Nenhuma das entidades esperadas foi encontrada nesta ligação."
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Divisões"
+    "key": "scenes.section.hide.activity",
+    "out": "Ocultar Atividade"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostrar Visão geral em dispositivos móveis"
+    "key": "security.sensor.open",
+    "out": "Aberta"
   },
   {
     "locale": "pt",
-    "key": "system.hero.noMetrics",
-    "out": "Sem métricas disponíveis"
+    "key": "settings.roomsPage.hidden",
+    "out": "Ocultas"
   },
   {
     "locale": "pt",
@@ -7825,58 +7825,58 @@
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.off",
-    "out": "Av"
+    "key": "glas.tafel.doorsClosed",
+    "out": "Stängda"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.helpers",
-    "out": "Temperaturer"
+    "key": "heatingSetup.title",
+    "out": "Skapa värmeschema"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.feelsLike",
-    "out": "Känns som"
+    "key": "home.chipmodals.weather.stat.visibility",
+    "out": "Sikt"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.hero",
-    "out": "Visa Huvudrum"
+    "key": "home.section.show.security",
+    "out": "Visa Säkerhet"
   },
   {
     "locale": "sv",
-    "key": "music.queue.connect.hint",
-    "out": "Visar varje låt i kön, med omsortering och borttagning. Skapa en API-token i Music Assistants inställningar och ange serverns adress."
+    "key": "music.queue.empty",
+    "out": "Inget i kön just nu."
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.event",
-    "out": "Händelse som klipp"
+    "key": "nvr.clip.gaps",
+    "out": "Luckor i inspelningen hoppas över"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.authToken",
-    "out": "Åtkomsttoken"
+    "key": "nvr.setup.loginFailed",
+    "out": "Inloggning nekad (401) – kontrollera användarnamn och lösenord"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.start",
-    "out": "Starta"
+    "key": "pool.notConfigured.desc",
+    "out": "Den här sidan styr en poolpump som konfigurerats i Home Assistant. Inga av de förväntade entiteterna hittades på den här anslutningen."
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Rum"
+    "key": "scenes.section.hide.activity",
+    "out": "Dölj Aktivitet"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Visa Översikt på mobil"
+    "key": "security.sensor.open",
+    "out": "Öppen"
   },
   {
     "locale": "sv",
-    "key": "system.hero.noMetrics",
-    "out": "Ingen mätdata tillgänglig"
+    "key": "settings.roomsPage.hidden",
+    "out": "Dolda"
   },
   {
     "locale": "sv",
