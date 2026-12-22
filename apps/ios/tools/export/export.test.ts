@@ -1128,6 +1128,174 @@ describe('iOS export', () => {
     writeText(join(FIX, 'battery.json'), `{"now": [\n${now.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"phases": [\n${phases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"combined": ${JSON.stringify(combined)},\n"demo": ${JSON.stringify(demo)},\n"parse": ${JSON.stringify(parse)}}\n`);
   });
 
+  it('golden: battery control', () => {
+    // setting and steering the battery from its window (core batteryDetails.ts E5, batteryControl.ts E5b) over random
+    // homes and drafts, and the window's derivation of what ✓ does (a copy of EnergyBatteryWindow.tsx, lines "const {
+    // mode, chargeLimit, reserve } = controls" to "canSet", kept in step by hand)
+    let seed = 53;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) =>
+      ({ entity_id, state, attributes, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'c' } });
+    type Ctl = ReturnType<Core['batteryControls']>;
+    type Steer = ReturnType<Core['batterySteer']>;
+    type Draft = Parameters<Core['batterySaveCalls']>[2];
+    const win = (controls: Ctl, steer: Steer, draft: Draft, quickBusy: boolean) => {
+      const { mode, chargeLimit, reserve } = controls;
+      const modeSettable = !!mode && mode.options.length > 0;
+      let modeRows: { raw: string; key: string | null }[] = [];
+      if (mode) {
+        modeRows = mode.options.length > 0 ? [...mode.options] : [];
+        if (!modeRows.some((o) => o.raw === mode.raw)) modeRows.push({ raw: mode.raw, key: mode.key });
+      }
+      const shownMode = draft.mode ?? mode?.raw ?? '';
+      const newMode = mode && draft.mode !== null && draft.mode !== mode.raw ? modeRows.find((o) => o.raw === draft.mode) ?? null : null;
+      const shownKey = mode ? (newMode ? newMode.key : mode.key) : null;
+      const steering = !!steer && (shownKey === 'manual' || !mode);
+      const reachable = !!steer && steer.setpoint.value !== null;
+      const controlNow = steer ? core.batteryControlNow(steer, core.batteryModeKey(controls)) : null;
+      const shownControl = steer ? core.batteryControlShown(controls, steer, draft) : null;
+      const controlChanged = draft.control !== null && controlNow !== null && !core.sameBatteryControl(draft.control, controlNow);
+      const planCut =
+        steering && reachable && !controlChanged && shownControl?.kind === 'plan' && !!steer?.plan && core.batteryPlanOutOfRange(shownControl.periods, steer.setpoint);
+      const saveControl = !reachable ? null : controlChanged ? draft.control : planCut ? shownControl : null;
+      const saveDraft = { ...draft, control: saveControl };
+      const changed = core.batteryWrites(controls, draft).length > 0 || controlChanged;
+      const calls = changed || saveControl !== null ? core.batterySaveCalls(controls, steer, saveDraft) : [];
+      const savesSteering = steering && (saveControl !== null || newMode?.key === 'manual');
+      const planProblem = savesSteering && shownControl?.kind === 'plan' ? core.batteryPlanProblem(shownControl.periods) : null;
+      const steerWaits = !!steer && !reachable && (controlChanged || newMode?.key === 'manual');
+      const blocked = !!planProblem || steerWaits || quickBusy;
+      const canSet = modeSettable || !!chargeLimit?.range || !!reserve?.range || reachable;
+      const planStillOn = !!steer?.plan?.on && !!mode && mode.key !== 'manual' && !newMode;
+      const rivalsAuto = !!steer && steer.rivals.length > 0 && !!mode && shownKey !== 'manual';
+      return { modeSettable, modeRows, shownMode, newMode, shownKey, steering, reachable, controlNow, shownControl, controlChanged,
+        planCut, saveDraft, changed, calls, planProblem, steerWaits, blocked, canSet, planStillOn, rivalsAuto };
+    };
+    const SP = 'number.b_sp';
+    const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const randomSlots = () => {
+      // a day in parts, mostly well formed
+      const cuts = [0, ...Array.from({ length: r(4) }, () => 15 * r(96)).sort((a, b) => a - b), 1440].filter((v, i, a) => i === 0 || v !== a[i - 1]);
+      const timeslots: unknown[] = [];
+      const actions: unknown[] = [];
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        const value = r(30) ? pick([0, 0, 300, -500, 800, 1000, -2.5, 2.5, '200', ' -350 ', 0.4, -0.4]) : 'x';
+        timeslots.push(r(25) ? `${hhmm(cuts[i]!)} - ${hhmm(cuts[i + 1]!)}` : pick(['06:00-07:00', '24:00 - 01:00', 7, '6:00:00 - 07:30']));
+        actions.push(r(20) ? (r(2) ? { service: 'number.set_value', data: { value } } : { service: 'number.set_value', data: null, service_data: { value } })
+          : pick([{ service: 'switch.turn_on' }, null, [1], { service: 'number.set_value', data: [] }]));
+      }
+      if (!r(15) && timeslots.length > 1) timeslots.pop();
+      return { timeslots, actions };
+    };
+    const randomPeriods = () => {
+      const n = r(5);
+      const out: { from: string; to: string; setpoint: number }[] = [];
+      for (let i = 0; i < n; i++) {
+        const a = 15 * r(96), b = Math.min(1440, a + 15 * (1 + r(24)));
+        out.push({ from: hhmm(a), to: b === 1440 ? '24:00' : hhmm(b), setpoint: pick([300, -500, 1200, -2000, -2.5, 2.5, 0.4, 800, -800]) });
+      }
+      if (n === 1 && !r(4)) return [{ from: '00:00', to: '24:00', setpoint: 400 }];
+      return out;
+    };
+    const homes: unknown[] = [];
+    for (let k = 0; k < 160; k++) {
+      const entities: Record<string, unknown> = {};
+      const regs: Record<string, unknown>[] = [];
+      const platform = r(8) ? 'aecc_battery' : 'other';
+      const device = r(10) ? 'dev' : null;
+      regs.push({ entity_id: 'sensor.b_soc', device_id: device, platform, unique_id: 'x_soc' });
+      regs.push({ entity_id: 'sensor.b_power', device_id: r(3) ? device : 'dev', platform, unique_id: 'x_power' });
+      const reg = (entity_id: string, unique_id: string) => {
+        if (!r(12)) return;
+        regs.push({ entity_id, device_id: r(15) ? 'dev' : 'other', platform: r(15) ? platform : 'x', unique_id, ...(r(20) ? {} : { disabled_by: 'user' }) });
+      };
+      reg('number.b_max', 'x_max_soc');
+      reg('number.b_min', 'x_min_soc');
+      reg('select.b_mode', 'x_work_mode');
+      reg(SP, 'x_signed_power_setpoint');
+      if (!r(3)) reg('number.b_old', 'x_power_setpoint');
+      if (!r(20)) reg('number.b_max2', 'y_max_soc');
+      const ranges = [{ min: 50, max: 100, step: 5 }, { min: 0, max: 100, step: 1 }, { min: 60, max: 100 }, { min: '50', max: 100 }, { min: 100, max: 50 },
+        {}, { min: 0, max: 100, step: 0.1 }, { min: 0, max: 100, step: null }, { min: 5, max: 50, step: 5 }, { min: 0, max: 30, step: 7 }];
+      entities['number.b_max'] = ent('number.b_max', pick(['98', '100', '90', '80', 'unavailable', '0', '85.5', ' 95 ', 'abc', '', '1e2', '0x5A']), pick(ranges));
+      entities['number.b_min'] = ent('number.b_min', pick(['10', '0', '20', '12', '95', 'x', '5.5', '30', 'unknown']), pick(ranges));
+      entities['number.b_max2'] = ent('number.b_max2', '90', { min: 0, max: 100, step: 1 });
+      const both = ['Self-Consumption (AI)', 'Custom / Manual'];
+      const options = pick<unknown>([both, both, [...both, 'Time of Use'], [], 'x', [1, 'Custom / Manual', ''], ['Custom / Manual']]);
+      if (r(10)) entities['select.b_mode'] = ent('select.b_mode', pick(['Self-Consumption (AI)', 'Custom / Manual', 'Custom / Manual', 'Time of Use', 'unavailable', '']), { options });
+      if (r(10)) {
+        entities[SP] = ent(SP, pick(['0', '200', '-350', 'unavailable', '2.5', '-2.5', '799.6', 'x', '0', '-0.3']),
+          pick([{ min: -800, max: 800, step: 1 }, { min: -800, max: 800, step: 1 }, { min: 0, max: 800 }, { min: -800, max: 0 }, { min: 0, max: 0.5 }, {},
+            { min: -1200.7, max: 1000.4 }, { min: '-800', max: 800 }]));
+      }
+      const nSched = pick([0, 0, 1, 1, 2, 3]);
+      for (let s = 0; s < nSched; s++) {
+        const id = pick(['switch.schedule_batterie', 'switch.schedule_batterie_2', 'switch.schedule_pool', 'switch.schedulex', 'switch.schedule_a']);
+        const { timeslots, actions } = randomSlots();
+        entities[id] = ent(id, pick(['on', 'on', 'on', 'off', 'triggered', 'unavailable', 'completed']), {
+          tags: pick<unknown>([['hapulse-batterie'], ['hapulse-batterie'], [], ['x', 'hapulse-batterie'], 'hapulse-batterie']),
+          weekdays: pick<unknown>([['daily'], ['daily'], ['daily'], ['daily'], days, ['mon'], 'daily', [...days.slice(1), 'mon']]),
+          entities: pick<unknown>([[SP], [SP], [SP], [SP], [SP], [SP, 'x'], ['number.other'], []]),
+          timeslots, actions,
+          ...(r(4) ? { current_slot: pick<unknown>([0, 0, 0, 0, 1, 1, 2, '1', 1.5, -1, 99, null]) } : {}),
+          friendly_name: pick(['Batterie', 'Pool', '']),
+        });
+      }
+      const registries = { areas: [], devices: [], entities: regs };
+      const soc = r(15) ? ['sensor.b_soc'] : ['sensor.b_soc', 'sensor.c_soc'];
+      const power = pick([['sensor.b_power'], [], ['sensor.b_power', 'x']]);
+      const ids = core.findBatteryDetails(registries as never, soc, power);
+      const controls = core.batteryControls(ids, entities as never);
+      const steer = core.batterySteer(ids?.setpoint ?? null, entities as never);
+      const modeKey = core.batteryModeKey(controls);
+      const drafts: unknown[] = [];
+      for (let d = 0; d < 4; d++) {
+        const optionsNow = controls.mode?.options.map((o) => o.raw) ?? [];
+        const slider = (c: typeof controls.chargeLimit) => (c?.range ? core.batterySlider('chargeLimit', c.range, c.value, null)?.stops ?? [] : []);
+        const draft = {
+          mode: pick([null, null, ...optionsNow, 'Weird', controls.mode?.raw ?? null]),
+          chargeLimit: pick([null, null, controls.chargeLimit?.value ?? null, ...slider(controls.chargeLimit).slice(0, 3), 70]),
+          reserve: pick([null, null, controls.reserve?.value ?? null, 5, 15, 95]),
+          control: pick<Draft['control']>([null, null, { kind: 'command', command: { kind: 'idle', watts: 0 } },
+            { kind: 'command', command: { kind: 'charge', watts: 200 } }, { kind: 'command', command: { kind: 'discharge', watts: 350 } },
+            { kind: 'command', command: { kind: 'discharge', watts: 2000 } }, { kind: 'command', command: { kind: 'charge', watts: 2.5 } },
+            { kind: 'plan', periods: randomPeriods() }, { kind: 'plan', periods: [] }, ...(steer?.plan ? [{ kind: 'plan' as const, periods: steer.plan.periods }] : [])]),
+        };
+        const saved = core.batterySaved(controls, steer, draft);
+        drafts.push({ draft, quickBusy: !r(10), writes: core.batteryWrites(controls, draft), calls: core.batterySaveCalls(controls, steer, draft), saved,
+          recheck: core.batteryRecheck(controls, steer, saved), window: win(controls, steer, draft, false) });
+        (drafts[drafts.length - 1] as { windowBusy: unknown }).windowBusy = win(controls, steer, draft, true).blocked;
+      }
+      const sliders: unknown[] = [];
+      for (const knob of ['chargeLimit', 'reserve'] as const) {
+        const c = controls[knob];
+        if (!c?.range) continue;
+        for (const other of [null, 20, 50, 90, 100, 0]) sliders.push({ knob, range: c.range, keep: c.value, other, slider: core.batterySlider(knob, c.range, c.value, other) });
+      }
+      homes.push({ entities, registry: regs, soc, power, ids, controls, steer, modeKey, drafts, sliders,
+        mismatch: [core.batteryPlanMismatch(steer, 'manual'), core.batteryPlanMismatch(steer, modeKey)] });
+    }
+    // plans on their own: timeslots, what runs at a minute, problems, the range
+    const plans: unknown[] = [];
+    for (let k = 0; k < 200; k++) {
+      const periods = randomPeriods();
+      const minute = r(1440);
+      const sp = { entityId: SP, value: 0, maxCharge: pick([800, 1000, 0]), maxDischarge: pick([800, 300, 0]) };
+      plans.push({ periods, minute, sp, timeslots: core.batteryPlanTimeslots(periods, SP), at: periods.length ? core.batteryPlanAt(periods, minute) : null,
+        problem: core.batteryPlanProblem(periods), outOfRange: core.batteryPlanOutOfRange(periods, sp),
+        clamp: periods.map((p) => core.clampBatterySetpoint(p.setpoint, sp)) });
+    }
+    const power = [0, 30, 49, 50, 230, 800, 1000.4, 1200, -5].map((most) => ({ most, keep: pick([null, 230, 75, 0, 5000]), stops: [] as number[], start: 0 }))
+      .map((p) => ({ ...p, stops: core.batteryPowerStops(p.most, p.keep), start: core.batteryStartPower(p.most) }));
+    const commands = [0, 0.4, 0.5, -0.5, 2.5, -2.5, 200.4, -350.6, NaN].map((v) => ({ setpoint: Number.isNaN(v) ? null : v, command: core.batteryCommandOf(v) }));
+    writeText(join(FIX, 'battery-control.json'), `{"homes": [\n${homes.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"plans": ${JSON.stringify(plans)},\n"power": ${JSON.stringify(power)},\n"commands": ${JSON.stringify(commands)}}\n`);
+  });
+
   it('golden: energy card of the overview', () => {
     // core glasEnergy.ts with energy.ts over random energy settings and statistics, in several time zones (clock change
     // on the day, half-hour zones, a zone whose clock change is at midnight); the zone is set for this test only
