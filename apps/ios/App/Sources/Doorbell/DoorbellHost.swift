@@ -394,7 +394,9 @@ struct DoorbellRingView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(l.t("common.close")) { repliesOpen = false }
+                    // × as in every iOS 27 sheet, not a "Schließen" capsule
+                    Button(role: .close) { repliesOpen = false }
+                        .accessibilityLabel(l.t("common.close"))
                 }
             }
         }

@@ -103,6 +103,9 @@ struct WasteBinSheet: View {
     let bin: Waste.Bin
     let onClose: () -> Void
     @Environment(AppModel.self) private var model
+    /// the content's height: the sheet opens just as high as its dates need (iOS fits short sheets to them), not at half
+    @State private var contentHeight: CGFloat = 0
+    @State private var detent: PresentationDetent = .medium
 
     static func headerIcon(_ icon: String?) -> String {
         if let icon, icon.hasPrefix("mdi:") {
@@ -175,9 +178,15 @@ struct WasteBinSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                guard height > 0, abs(height - contentHeight) > 1 else { return }
+                let follow = contentHeight == 0 || detent == .height(contentHeight)
+                contentHeight = height
+                if follow { detent = .height(height) }
+            }
         }
         .background(.glas(.card))
-        .presentationDetents([.medium, .large])
+        .presentationDetents(contentHeight > 0 ? [.height(contentHeight), .large] : [.medium, .large], selection: $detent)
         .hpSheetSurface()
     }
 }
