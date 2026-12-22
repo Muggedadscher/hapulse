@@ -238,7 +238,7 @@ public final class HomeSession {
     private var globalDoc: JSONObject?
 
     /// Tokens kept on this device (Keychain), with the origin of the server they belong to.
-    public struct DeviceSecrets: Equatable, Sendable {
+    public struct DeviceSecrets: Equatable, Sendable, Codable {
         public var sentinelOrigin: String?
         public var sentinelToken: String
         public var musicOrigin: String?
@@ -251,7 +251,9 @@ public final class HomeSession {
         }
     }
 
-    public var deviceSecrets = DeviceSecrets() { didSet { recompute() } }
+    public var deviceSecrets = DeviceSecrets() { didSet { if deviceSecrets != oldValue { recompute() } } }
+    /// Where they are kept (the Keychain); nil in the demo.
+    @ObservationIgnored public var secretStore: (any DeviceSecretStore)?
 
     public init(client: HAClient) {
         self.client = client
@@ -539,6 +541,137 @@ public final class HomeSession {
             }
         }
         return true
+    }
+
+    // MARK: writing the Sentinel connection
+
+    /// Whether this user may set Sentinel up here (web `useSettingsLocked`): under global management an admin, else
+    /// everybody for themselves. Not before the documents are read.
+    public var canSetUpSentinel: Bool { canSaveSettings && (!managed || isAdmin) }
+
+    /// The admin shares the tokens with everybody (`shareSecrets`): the token then belongs to the house, not to the device.
+    public var sharesTokens: Bool { globalDoc?["shareSecrets"]?.bool == true }
+
+    /// Saves the connection to Sentinel (web `NvrSetup` `save`): the address in the shared settings (without global
+    /// management in the user's own), the token on this device; when the admin shares the tokens, also in the shared
+    /// document as the web does. `address` must not hold a token. Nothing is shown before it is saved; false = not
+    /// saved, then everything stays as it was.
+    public func saveSentinel(address: String, token: String) async -> Bool {
+        guard canSetUpSentinel, let origin = SettingsSecrets.originOf(address), !token.isEmpty,
+              SettingsSecrets.splitUrlToken(address).token == nil else {
+            log.error("Sentinel not saved: not allowed or not usable")
+            return false
+        }
+        let before = deviceSecrets
+        // what is stored now, not what was read at the start: another secret must not get lost
+        var next: DeviceSecrets
+        do { next = try await secretStore?.load() ?? before } catch {
+            log.error("Sentinel not saved: the Keychain cannot be read: \(error)")
+            return false
+        }
+        let stored = next
+        next.sentinelOrigin = origin
+        next.sentinelToken = token
+        do { try await secretStore?.save(next) } catch {
+            log.error("Sentinel not saved: the Keychain refused: \(error)")
+            return false
+        }
+        let share = sharesTokens
+        if settings.sentinelURL != address || share {
+            guard await writeShared(token: share ? token : nil, { $0["scryptedUrl"] = .string(address) }) else {
+                try? await secretStore?.save(stored)
+                return false
+            }
+        }
+        deviceSecrets = next
+        return true
+    }
+
+    /// Saves which room a camera belongs to (`nvrCameraRooms`, web `NvrCameraRoomsModal`): only the cameras in
+    /// `changes`, laid over what is stored at that moment; nil = no room. false = not saved.
+    public func saveCameraRooms(_ changes: [String: String?]) async -> Bool {
+        guard canSetUpSentinel else {
+            log.error("camera rooms not saved: not allowed")
+            return false
+        }
+        if changes.isEmpty { return true }
+        return await writeShared(token: nil) { c in
+            var rooms = c["nvrCameraRooms"]?.object ?? [:]
+            for (camera, room) in changes { rooms[camera] = room.map(JSONValue.string) ?? .null }
+            c["nvrCameraRooms"] = .object(rooms)
+        }
+    }
+
+    /// One write of customization fields, in line with the others (`writeChain`), read fresh before it is written; the
+    /// app shows it once Home Assistant has it.
+    private func writeShared(token: String?, _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> Bool {
+        let previous = writeChain
+        let client = self.client
+        let shared = globalDoc != nil
+        let key = shared ? Self.globalKey : Self.snapshotKey
+        let by: JSONValue = .object(["id": .string(user?.id ?? ""), "name": .string(user?.name ?? "")])
+        // the user's own snapshot is written whole: a later change of something else has to have this one in it, so it
+        // is in there at once and goes again when the write fails
+        var own: (doc: JSONObject, patch: JSONObject, old: JSONObject)?
+        if !shared {
+            var d = snapshot ?? SettingsWrite.exportable(settings.raw)
+            let old = d["customization"]?.object ?? [:]
+            var c = old
+            change(&c)
+            let patch = c.filter { old[$0.key] != $0.value }
+            if patch.isEmpty { return true }
+            d["customization"] = .object(c)
+            own = (d, patch, old)
+            snapshot = d
+            recompute()
+        }
+        let mine = own
+        pending[key, default: 0] += 1
+        let write = Task { [weak self] () -> Bool in
+            await previous?.value
+            var saved = false
+            do {
+                if let mine {
+                    _ = try await client.command(["type": "frontend/set_user_data", "key": .string(key), "value": .object(mine.doc)])
+                } else {
+                    let fresh = try await client.command(["type": "frontend/get_system_data", "key": .string(key)])
+                    let old = fresh["value"]?["settings"]?["customization"]?.object ?? [:]
+                    var c = old
+                    change(&c)
+                    let patch = c.filter { old[$0.key] != $0.value }
+                    guard var next = SettingsWrite.globalDoc(fresh["value"], patch: patch, by: by, at: Date()) else {
+                        throw HAError("global_document", "hapulse:global missing or malformed")
+                    }
+                    var secrets = next["secrets"]?.object ?? [:]
+                    let sharesNew = token != nil && next["shareSecrets"]?.bool == true && secrets["scryptedToken"]?.string != token
+                    if sharesNew, let token {
+                        secrets["scryptedToken"] = .string(token)
+                        next["secrets"] = .object(secrets)
+                    }
+                    if !patch.isEmpty || sharesNew { // else it is stored like that already
+                        _ = try await client.command(["type": "frontend/set_system_data", "key": .string(key), "value": .object(next)])
+                        // the echo, or another admin's newer document, may have come first (as in `updateLayout`)
+                        if let self, (self.remoteGlobal?["rev"]?.number ?? -1) < (next["rev"]?.number ?? 0) { self.remoteGlobal = next }
+                    }
+                }
+                saved = true
+            } catch {
+                self?.log.error("saving \(key) failed: \(error)")
+                self?.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
+                if let self, let mine, var d = self.snapshot {
+                    var c = d["customization"]?.object ?? [:]
+                    for (k, v) in mine.patch where c[k] == v { c[k] = mine.old[k] }
+                    d["customization"] = .object(c)
+                    self.snapshot = d
+                    self.recompute()
+                }
+            }
+            self?.pending[key, default: 1] -= 1
+            self?.settleGlobal()
+            return saved
+        }
+        writeChain = Task { _ = await write.value }
+        return await write.value
     }
 
     /// Once no own write is on its way: the document as Home Assistant last sent it (another admin's newer fields

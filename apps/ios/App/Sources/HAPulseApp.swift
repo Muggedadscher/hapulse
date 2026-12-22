@@ -18,7 +18,8 @@ struct HAPulseApp: App {
         if options.scene != nil { SchemeSwitch.listen(model) }
         // screenshot scenes never read or write the real sign-in in the Keychain
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
-        _app = State(initialValue: AppController(auth: HAAuth(store: store), transport: URLSessionHATransport(),
+        let secrets: any DeviceSecretStore = options.scene == nil ? KeychainSecretStore() : MemorySecretStore()
+        _app = State(initialValue: AppController(auth: HAAuth(store: store), secrets: secrets, transport: URLSessionHATransport(),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil) }))
     }

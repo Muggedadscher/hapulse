@@ -54,6 +54,8 @@ public final class AppController {
     public private(set) var tokenTail: String?
 
     private let auth: HAAuth
+    /// this device's own tokens (Sentinel, Music Assistant)
+    private let secrets: any DeviceSecretStore
     private let transport: any HATransport
     private let clientOptions: HAClient.Options
     private let makeDemo: @MainActor () throws -> HomeSession
@@ -61,9 +63,10 @@ public final class AppController {
     private var watcher: Task<Void, Never>?
     private let log = Log("app")
 
-    public init(auth: HAAuth, transport: any HATransport, clientOptions: HAClient.Options = .init(),
+    public init(auth: HAAuth, secrets: any DeviceSecretStore = MemorySecretStore(), transport: any HATransport, clientOptions: HAClient.Options = .init(),
                 makeDemo: @escaping @MainActor () throws -> HomeSession = { try HomeSession.demo(.en) }) {
         self.auth = auth
+        self.secrets = secrets
         self.transport = transport
         self.clientOptions = clientOptions
         self.makeDemo = makeDemo
@@ -212,7 +215,14 @@ public final class AppController {
     public func signOut() async {
         await closeSession()
         problemWay = .page
-        if !isDemo, await !auth.signOut() { problem = .generic }
+        if !isDemo {
+            // the next user of this device does not inherit the cameras
+            do { try await secrets.save(nil) } catch {
+                log.error("removing the device's tokens failed: \(error)")
+                problem = .generic
+            }
+            if await !auth.signOut() { problem = .generic }
+        }
         isDemo = false
         phase = .signedOut
         log.info("signed out")
@@ -262,6 +272,9 @@ public final class AppController {
             return
         }
         let s = HomeSession(client: client)
+        s.secretStore = secrets
+        // unreadable for a moment: the session works without them, a save reads them again
+        do { s.deviceSecrets = try await secrets.load() ?? .init() } catch { log.error("reading the device's tokens failed: \(error)") }
         await closeSession()
         // a long-lived token has no refresh token
         let stored = (try? await auth.storedTokens()) ?? nil

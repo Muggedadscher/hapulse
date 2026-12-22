@@ -31,58 +31,58 @@
   },
   {
     "locale": "en",
-    "key": "glas.style.label",
-    "out": "Style"
+    "key": "glas.nvr.unreachableApp",
+    "out": "No answer from the NVR. Check the address and the certificate."
   },
   {
     "locale": "en",
-    "key": "heatingSetup.skippedTitle",
-    "out": "No heating plan"
+    "key": "heatingPlan.todayEcoOnly",
+    "out": "Only eco today"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Hourly Forecast"
+    "key": "home.chipmodals.lights.turnAllOff",
+    "out": "Turn all off"
   },
   {
     "locale": "en",
-    "key": "home.section.show.climate",
-    "out": "Show Climate"
+    "key": "home.section.hide.scenes",
+    "out": "Hide Scenes"
   },
   {
     "locale": "en",
-    "key": "music.queue.title",
-    "out": "Queue"
+    "key": "music.library.type.playlist",
+    "out": "Playlists"
   },
   {
     "locale": "en",
-    "key": "nvr.date.prevMonth",
-    "out": "Previous month"
+    "key": "nvr.clip.expired",
+    "out": "The clip has expired"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.userLabel",
-    "out": "Username"
+    "key": "nvr.setup.hint",
+    "out": "Scrypted usually runs on port 10443 (https). Open the address once in a new tab and accept the certificate if it is self-signed — otherwise the browser blocks the requests silently. The token stays in your own Home Assistant user settings."
   },
   {
     "locale": "en",
-    "key": "pool.schedule.editor.title",
-    "out": "Edit schedule"
+    "key": "pool.manual.stop",
+    "out": "Stop"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.armAway",
-    "out": "Arm Away"
+    "key": "scenes.hero.statsAria",
+    "out": "Scene statistics"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Icon"
+    "key": "security.sensor.clear",
+    "out": "Clear"
   },
   {
     "locale": "en",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Hide System Monitor on mobile"
+    "key": "system.hero.status.healthy",
+    "out": "All systems healthy"
   },
   {
     "locale": "en",
@@ -1330,58 +1330,58 @@
   },
   {
     "locale": "de",
-    "key": "glas.style.label",
-    "out": "Stil"
+    "key": "glas.nvr.unreachableApp",
+    "out": "Keine Antwort vom NVR. Adresse und Zertifikat prüfen."
   },
   {
     "locale": "de",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Kein Heizplan"
+    "key": "heatingPlan.todayEcoOnly",
+    "out": "Heute nur Eco"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Stündliche Vorhersage"
+    "key": "home.chipmodals.lights.turnAllOff",
+    "out": "Alle ausschalten"
   },
   {
     "locale": "de",
-    "key": "home.section.show.climate",
-    "out": "Klima einblenden"
+    "key": "home.section.hide.scenes",
+    "out": "Szenen ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.title",
-    "out": "Warteschlange"
+    "key": "music.library.type.playlist",
+    "out": "Playlists"
   },
   {
     "locale": "de",
-    "key": "nvr.date.prevMonth",
-    "out": "Vormonat"
+    "key": "nvr.clip.expired",
+    "out": "Der Clip ist abgelaufen"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.userLabel",
-    "out": "Benutzername"
+    "key": "nvr.setup.hint",
+    "out": "Scrypted läuft meist auf Port 10443 (https). Öffne die Adresse einmal in einem neuen Tab und akzeptiere ein selbstsigniertes Zertifikat — sonst blockiert der Browser die Anfragen still. Das Token bleibt in deinen eigenen Home-Assistant-Benutzereinstellungen."
   },
   {
     "locale": "de",
-    "key": "pool.schedule.editor.title",
-    "out": "Zeitplan bearbeiten"
+    "key": "pool.manual.stop",
+    "out": "Stoppen"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.armAway",
-    "out": "Abwesend scharf"
+    "key": "scenes.hero.statsAria",
+    "out": "Szenenstatistik"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Symbol"
+    "key": "security.sensor.clear",
+    "out": "Frei"
   },
   {
     "locale": "de",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Systemmonitor auf Mobilgeräten ausblenden"
+    "key": "system.hero.status.healthy",
+    "out": "Alle Systeme in Ordnung"
   },
   {
     "locale": "de",
@@ -2629,58 +2629,58 @@
   },
   {
     "locale": "es",
-    "key": "glas.style.label",
-    "out": "Estilo"
+    "key": "glas.nvr.unreachableApp",
+    "out": "Sin respuesta del NVR. Comprueba la dirección y el certificado."
   },
   {
     "locale": "es",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Sin plan de calefacción"
+    "key": "heatingPlan.todayEcoOnly",
+    "out": "Hoy solo eco"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsión por horas"
+    "key": "home.chipmodals.lights.turnAllOff",
+    "out": "Apagar todas"
   },
   {
     "locale": "es",
-    "key": "home.section.show.climate",
-    "out": "Mostrar Clima"
+    "key": "home.section.hide.scenes",
+    "out": "Ocultar Escenas"
   },
   {
     "locale": "es",
-    "key": "music.queue.title",
-    "out": "Cola"
+    "key": "music.library.type.playlist",
+    "out": "Listas"
   },
   {
     "locale": "es",
-    "key": "nvr.date.prevMonth",
-    "out": "Mes anterior"
+    "key": "nvr.clip.expired",
+    "out": "El clip ha caducado"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.userLabel",
-    "out": "Usuario"
+    "key": "nvr.setup.hint",
+    "out": "Scrypted suele funcionar en el puerto 10443 (https). Abre la dirección una vez en una pestaña nueva y acepta el certificado si es autofirmado; de lo contrario el navegador bloquea las peticiones en silencio. El token permanece en tus propios ajustes de usuario de Home Assistant."
   },
   {
     "locale": "es",
-    "key": "pool.schedule.editor.title",
-    "out": "Editar programación"
+    "key": "pool.manual.stop",
+    "out": "Detener"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.armAway",
-    "out": "Armar fuera"
+    "key": "scenes.hero.statsAria",
+    "out": "Estadísticas de escenas"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Icono"
+    "key": "security.sensor.clear",
+    "out": "Despejado"
   },
   {
     "locale": "es",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Ocultar Monitor del sistema en móvil"
+    "key": "system.hero.status.healthy",
+    "out": "Todos los sistemas correctos"
   },
   {
     "locale": "es",
@@ -3928,58 +3928,58 @@
   },
   {
     "locale": "fr",
-    "key": "glas.style.label",
-    "out": "Style"
+    "key": "glas.nvr.unreachableApp",
+    "out": "Aucune réponse du NVR. Vérifie l’adresse et le certificat."
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Pas de planning de chauffage"
+    "key": "heatingPlan.todayEcoOnly",
+    "out": "Uniquement éco aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Prévisions horaires"
+    "key": "home.chipmodals.lights.turnAllOff",
+    "out": "Tout éteindre"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.climate",
-    "out": "Afficher Climatisation"
+    "key": "home.section.hide.scenes",
+    "out": "Masquer Scènes"
   },
   {
     "locale": "fr",
-    "key": "music.queue.title",
-    "out": "File d'attente"
+    "key": "music.library.type.playlist",
+    "out": "Playlists"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.prevMonth",
-    "out": "Mois précédent"
+    "key": "nvr.clip.expired",
+    "out": "Le clip a expiré"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.userLabel",
-    "out": "Nom d’utilisateur"
+    "key": "nvr.setup.hint",
+    "out": "Scrypted tourne généralement sur le port 10443 (https). Ouvre l’adresse une fois dans un nouvel onglet et accepte le certificat s’il est auto-signé, sinon le navigateur bloque les requêtes en silence. Le jeton reste dans tes propres réglages utilisateur Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.editor.title",
-    "out": "Modifier la programmation"
+    "key": "pool.manual.stop",
+    "out": "Arrêter"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.armAway",
-    "out": "Armer absent"
+    "key": "scenes.hero.statsAria",
+    "out": "Statistiques des scènes"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Icône"
+    "key": "security.sensor.clear",
+    "out": "Libre"
   },
   {
     "locale": "fr",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Masquer Moniteur système sur mobile"
+    "key": "system.hero.status.healthy",
+    "out": "Aucune anomalie"
   },
   {
     "locale": "fr",
@@ -5227,58 +5227,58 @@
   },
   {
     "locale": "it",
-    "key": "glas.style.label",
-    "out": "Stile"
+    "key": "glas.nvr.unreachableApp",
+    "out": "Nessuna risposta dal NVR. Controlla l’indirizzo e il certificato."
   },
   {
     "locale": "it",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Nessun programma riscaldamento"
+    "key": "heatingPlan.todayEcoOnly",
+    "out": "Oggi solo eco"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsioni orarie"
+    "key": "home.chipmodals.lights.turnAllOff",
+    "out": "Spegni tutte"
   },
   {
     "locale": "it",
-    "key": "home.section.show.climate",
-    "out": "Mostra Clima"
+    "key": "home.section.hide.scenes",
+    "out": "Nascondi Scene"
   },
   {
     "locale": "it",
-    "key": "music.queue.title",
-    "out": "Coda"
+    "key": "music.library.type.playlist",
+    "out": "Playlist"
   },
   {
     "locale": "it",
-    "key": "nvr.date.prevMonth",
-    "out": "Mese precedente"
+    "key": "nvr.clip.expired",
+    "out": "Il clip è scaduto"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.userLabel",
-    "out": "Nome utente"
+    "key": "nvr.setup.hint",
+    "out": "Scrypted di solito usa la porta 10443 (https). Apri l’indirizzo una volta in una nuova scheda e accetta il certificato se è autofirmato, altrimenti il browser blocca le richieste in silenzio. Il token resta nelle tue impostazioni utente di Home Assistant."
   },
   {
     "locale": "it",
-    "key": "pool.schedule.editor.title",
-    "out": "Modifica pianificazione"
+    "key": "pool.manual.stop",
+    "out": "Ferma"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.armAway",
-    "out": "Attiva fuori casa"
+    "key": "scenes.hero.statsAria",
+    "out": "Statistiche delle scene"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Icona"
+    "key": "security.sensor.clear",
+    "out": "Libero"
   },
   {
     "locale": "it",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Nascondi Monitor di sistema su mobile"
+    "key": "system.hero.status.healthy",
+    "out": "Tutti i sistemi in salute"
   },
   {
     "locale": "it",
@@ -6526,58 +6526,58 @@
   },
   {
     "locale": "pt",
-    "key": "glas.style.label",
-    "out": "Estilo"
+    "key": "glas.nvr.unreachableApp",
+    "out": "Sem resposta do NVR. Verifica o endereço e o certificado."
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Sem plano de aquecimento"
+    "key": "heatingPlan.todayEcoOnly",
+    "out": "Hoje só eco"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsão horária"
+    "key": "home.chipmodals.lights.turnAllOff",
+    "out": "Desligar todas"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.climate",
-    "out": "Mostrar Clima"
+    "key": "home.section.hide.scenes",
+    "out": "Ocultar Cenas"
   },
   {
     "locale": "pt",
-    "key": "music.queue.title",
-    "out": "Fila"
+    "key": "music.library.type.playlist",
+    "out": "Playlists"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.prevMonth",
-    "out": "Mês anterior"
+    "key": "nvr.clip.expired",
+    "out": "O clip expirou"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.userLabel",
-    "out": "Nome de utilizador"
+    "key": "nvr.setup.hint",
+    "out": "O Scrypted costuma correr na porta 10443 (https). Abre o endereço uma vez num novo separador e aceita o certificado se for autoassinado; caso contrário o browser bloqueia os pedidos em silêncio. O token fica nas tuas próprias definições de utilizador do Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.editor.title",
-    "out": "Editar agendamento"
+    "key": "pool.manual.stop",
+    "out": "Parar"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.armAway",
-    "out": "Armar ausente"
+    "key": "scenes.hero.statsAria",
+    "out": "Estatísticas das cenas"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Ícone"
+    "key": "security.sensor.clear",
+    "out": "Livre"
   },
   {
     "locale": "pt",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Ocultar Monitor do sistema em dispositivos móveis"
+    "key": "system.hero.status.healthy",
+    "out": "Todos os sistemas saudáveis"
   },
   {
     "locale": "pt",
@@ -7825,58 +7825,58 @@
   },
   {
     "locale": "sv",
-    "key": "glas.style.label",
-    "out": "Stil"
+    "key": "glas.nvr.unreachableApp",
+    "out": "Inget svar från NVR:n. Kontrollera adressen och certifikatet."
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Inget värmeschema"
+    "key": "heatingPlan.todayEcoOnly",
+    "out": "Bara eco i dag"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Timprognos"
+    "key": "home.chipmodals.lights.turnAllOff",
+    "out": "Släck allt"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.climate",
-    "out": "Visa Klimat"
+    "key": "home.section.hide.scenes",
+    "out": "Dölj Scener"
   },
   {
     "locale": "sv",
-    "key": "music.queue.title",
-    "out": "Kö"
+    "key": "music.library.type.playlist",
+    "out": "Spellistor"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.prevMonth",
-    "out": "Föregående månad"
+    "key": "nvr.clip.expired",
+    "out": "Klippet har gått ut"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.userLabel",
-    "out": "Användarnamn"
+    "key": "nvr.setup.hint",
+    "out": "Scrypted körs oftast på port 10443 (https). Öppna adressen en gång i en ny flik och godkänn certifikatet om det är självsignerat, annars blockerar webbläsaren anropen tyst. Token stannar i dina egna Home Assistant-användarinställningar."
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.editor.title",
-    "out": "Redigera schema"
+    "key": "pool.manual.stop",
+    "out": "Stoppa"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.armAway",
-    "out": "Larma Borta"
+    "key": "scenes.hero.statsAria",
+    "out": "Scenstatistik"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.label",
-    "out": "Ikon"
+    "key": "security.sensor.clear",
+    "out": "Fri"
   },
   {
     "locale": "sv",
-    "key": "system.section.hideMobile.systemMonitor",
-    "out": "Dölj Systemövervakning på mobil"
+    "key": "system.hero.status.healthy",
+    "out": "Allt fungerar normalt"
   },
   {
     "locale": "sv",
