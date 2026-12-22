@@ -35,7 +35,6 @@ const web = (why: string): AppUse => ({ state: 'web', why });
 const AUTOMATIONS = later('Seite „Automationen“');
 const SCENES = later('Seite „Szenen“');
 const MUSIC = later('Seite „Musik“');
-const SECURITY = later('Seite „Sicherheit“');
 const SYSTEM = later('Seite „System“');
 
 export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
@@ -69,10 +68,10 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   musicSectionOrder: MUSIC,
   hiddenMusicSections: MUSIC,
   musicSectionSpans: MUSIC,
-  securitySectionOrder: SECURITY,
-  hiddenSecuritySections: SECURITY,
-  securitySectionSpans: SECURITY,
-  securitySectionHeights: SECURITY,
+  securitySectionOrder: 'read',
+  hiddenSecuritySections: 'read',
+  securitySectionSpans: 'read',
+  securitySectionHeights: web('in der App ist jede Karte so hoch wie ihr Inhalt'),
   editingEnabled: 'read',
   systemSectionOrder: SYSTEM,
   hiddenSystemSections: SYSTEM,
@@ -86,7 +85,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   mobileHiddenAutomationSections: AUTOMATIONS,
   mobileHiddenSceneSections: SCENES,
   mobileHiddenMusicSections: MUSIC,
-  mobileHiddenSecuritySections: SECURITY,
+  mobileHiddenSecuritySections: 'read',
   mobileHiddenSystemSections: SYSTEM,
   mobileHiddenEnergySections: 'read',
   scryptedUrl: 'read',
