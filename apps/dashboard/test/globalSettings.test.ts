@@ -284,11 +284,17 @@ describe('managed, admin', () => {
   it("notes this server's address once for the iOS app; a set one, a loopback page and non-admins leave it", async () => {
     const at = (origin: string) => vi.stubGlobal('location', { ...globalThis.location, origin });
     try {
-      // an admin on the real address: written once, applied locally, rev + 1
+      // an admin on the real address, a document from before the field: written once, applied locally, rev + 1,
+      // and no push afterwards takes it back out
       at('https://hapulse.example');
       ha = fakeHA(true);
-      ha.system.set(G.GLOBAL_KEY, doc());
+      const old = doc();
+      delete (old.settings.customization as Record<string, unknown>).hapulseUrl;
+      ha.system.set(G.GLOBAL_KEY, old);
       await startAs(ADMIN);
+      await G.flushGlobalPush();
+      await new Promise((r) => setTimeout(r, 900));
+      await G.flushGlobalPush();
       let d = ha.system.get(G.GLOBAL_KEY) as import('../src/stores/settingsScope').GlobalSettingsDoc;
       expect(d.settings.customization.hapulseUrl).toBe('https://hapulse.example');
       expect(d.rev).toBe(2);
@@ -298,10 +304,29 @@ describe('managed, admin', () => {
       G.stopGlobalSettings();
       at('http://192.168.10.5:8080');
       await startAs(ADMIN);
+      await new Promise((r) => setTimeout(r, 900));
+      await G.flushGlobalPush();
       d = ha.system.get(G.GLOBAL_KEY) as import('../src/stores/settingsScope').GlobalSettingsDoc;
       expect(d.rev).toBe(2);
       expect(d.settings.customization.hapulseUrl).toBe('https://hapulse.example');
       expect(ha.systemWrites).toHaveLength(1);
+
+      // an inside http address first, then an admin over https: https replaces it, the other way round it stays
+      stopHASettingsSync();
+      G.stopGlobalSettings();
+      at('http://192.168.10.5:8080');
+      ha = fakeHA(true);
+      ha.system.set(G.GLOBAL_KEY, doc());
+      await startAs(ADMIN);
+      await G.flushGlobalPush();
+      expect((ha.system.get(G.GLOBAL_KEY) as typeof d).settings.customization.hapulseUrl).toBe('http://192.168.10.5:8080');
+      stopHASettingsSync();
+      G.stopGlobalSettings();
+      at('https://hapulse.example');
+      await startAs(ADMIN);
+      await G.flushGlobalPush();
+      expect((ha.system.get(G.GLOBAL_KEY) as typeof d).settings.customization.hapulseUrl).toBe('https://hapulse.example');
+      expect(ha.systemWrites).toHaveLength(2);
 
       // a dev server on the admin's computer writes nothing
       stopHASettingsSync();
@@ -328,6 +353,7 @@ describe('managed, admin', () => {
       ha = fakeHA(true);
       await startAs(ADMIN);
       expect(await G.activateGlobalSettings({ shareSecrets: false })).toBe('activated');
+      await G.flushGlobalPush();
       d = ha.system.get(G.GLOBAL_KEY) as import('../src/stores/settingsScope').GlobalSettingsDoc;
       expect(d.settings.customization.hapulseUrl).toBe('https://hapulse.example');
     } finally {

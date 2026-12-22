@@ -212,31 +212,23 @@ export async function activateGlobalSettings(opts: { shareSecrets: boolean }): P
   };
   await conn.setSystemData(GLOBAL_KEY, doc);
   handleRemote(doc);
-  await recordOwnAddress();
+  recordOwnAddress();
   return 'activated';
 }
 
 /**
- * [fork] An admin's browser notes this server's address once (`customization.hapulseUrl`) so the iOS app finds the
- * assistant service: only when the document has none yet (an address set by hand, or by another admin first, stays),
- * and never a loopback dev server. A failed write is retried on the next start.
+ * [fork] An admin's browser notes this server's address (`customization.hapulseUrl`) so the iOS app finds the
+ * assistant service: only when the document has none yet, or an `http://` one and this page is `https://` (a wall
+ * tablet on the inside address came first); any other set address stays. Never a loopback dev server. It goes through the normal push (three-way merge): written straight into the
+ * document, the next applied document would see the store's empty default as a local change and take it back out.
  */
-async function recordOwnAddress(): Promise<void> {
-  if (!isAdmin() || !_doc || _doc.settings.customization.hapulseUrl) return;
+function recordOwnAddress(): void {
+  if (!isAdmin() || !_doc) return;
   const own = ownHapulseAddress(globalThis.location?.origin);
-  if (!own) return;
-  try {
-    // set meanwhile (another admin): nothing to write
-    const fresh = await _conn?.getSystemDataStrict<unknown>(GLOBAL_KEY);
-    if (!isValidGlobalDoc(fresh) || fresh.settings.customization.hapulseUrl) return;
-    const next = await writeDoc((remote) => ({
-      ...remote,
-      settings: { ...remote.settings, customization: { ...remote.settings.customization, hapulseUrl: remote.settings.customization.hapulseUrl || own } },
-    }));
-    applyDoc(next);
-  } catch (err) {
-    console.warn('[HAPulse] globalSettings: noting the own address failed:', err);
-  }
+  const cur = _doc.settings.customization.hapulseUrl ?? '';
+  if (!own || own === cur) return;
+  if (cur && !(/^http:\/\//i.test(cur) && /^https:\/\//i.test(own))) return;
+  useSettingsStore.getState().updateCustomization({ hapulseUrl: own });
 }
 
 /** Share (or stop sharing) this admin's Sentinel / Music Assistant access with everybody. */
@@ -283,7 +275,6 @@ export async function startGlobalSettings(conn: Conn, user: HAUser | null, onMod
     handleRemote(value);
     _onModeChange = onModeChange;
     useGlobalSettingsStore.getState().setLoaded(true);
-    await recordOwnAddress();
   } catch (err) {
     // Keep the last known mode (persisted meta) and the local values — never reset anything.
     console.warn('[HAPulse] globalSettings: reading hapulse:global failed, keeping the local state:', err);
@@ -296,6 +287,8 @@ export async function startGlobalSettings(conn: Conn, user: HAUser | null, onMod
     useGlobalSettingsStore.getState().setLoaded(true);
   });
   _unsubStore = useSettingsStore.subscribe(onStoreChange);
+  // after the subscription: the change goes out with the next push
+  recordOwnAddress();
 }
 
 export function stopGlobalSettings(): void {
