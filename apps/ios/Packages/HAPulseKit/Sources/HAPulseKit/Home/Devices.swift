@@ -272,6 +272,12 @@ public struct DeviceSearch: Sendable {
         public var id: String?
         public var name: String?
         public var devices: [DeviceModel]
+
+        public init(id: String?, name: String?, devices: [DeviceModel]) {
+            self.id = id
+            self.name = name
+            self.devices = devices
+        }
     }
 
     /// The devices by room, in the order they come. A room that Home Assistant no longer knows counts as none.
