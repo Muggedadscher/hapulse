@@ -1283,6 +1283,78 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The page "NVR" with a drawn Sentinel: tafel, cameras, events, chart and storage; a camera live, back, an event in
+    /// the recording and back to live; nothing happened; no answer; not set up.
+    @MainActor
+    func testNvr() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ look: String?, _ scheme: String) {
+            app.launchArguments = ["-hp-scene", "nvr", "-hp-locale", "de", "-hp-scheme", scheme] + (look.map { ["-hp-nvr", $0] } ?? [])
+            app.launch()
+        }
+        for scheme in ["light", "dark"] {
+            start("busy", scheme)
+            XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+            XCTAssertTrue(any["hp.nvr.state"].firstMatch.label.contains("1 Kamera offline"), any["hp.nvr.state"].firstMatch.label)
+            settle()
+            try save(app, "nvr-de-\(scheme)")
+            let storage = any["hp.nvr.storage"].firstMatch
+            for _ in 0..<8 where !storage.isHittable { app.swipeUp() }
+            XCTAssertTrue(any["hp.nvr.histogram"].firstMatch.exists, "no events per hour")
+            app.swipeUp()
+            settle()
+            try save(app, "nvr-end-de-\(scheme)")
+            app.terminate()
+        }
+        start("busy", "light")
+        let tile = any["hp.nvr.camera.1"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 20), "no camera tile")
+        for _ in 0..<4 where !tile.isHittable { app.swipeUp() }
+        tile.tap()
+        let status = any["hp.nvr.cam.status"].firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 10), "the camera page did not open")
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "no live picture")
+        XCTAssertFalse(app.buttons["hp.nvr.cam.pause"].isEnabled, "live can be paused")
+        try save(app, "nvr-camera-live")
+        let event = any.matching(identifier: "hp.nvr.cam.event").element(boundBy: 1)
+        XCTAssertTrue(event.waitForExistence(timeout: 10), "no events")
+        event.tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Wiedergabe"].exists }, "the event does not play")
+        try save(app, "nvr-camera-recording")
+        app.buttons["hp.nvr.cam.pause"].tap()
+        XCTAssertTrue(waitFor { status.staticTexts["Pausiert"].exists }, "not paused")
+        app.buttons["hp.nvr.cam.golive"].tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 10), "no way back")
+        settle()
+        try save(app, "nvr-back")
+        app.terminate()
+        // an event of the overview opens its recording
+        start("busy", "dark")
+        let first = any["hp.nvr.event"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 20), "no events on the overview")
+        for _ in 0..<8 where !first.isHittable { app.swipeUp() }
+        first.tap()
+        XCTAssertTrue(waitFor(timeout: 30) { status.staticTexts["Wiedergabe"].exists }, "the event of the overview does not play")
+        app.terminate()
+        start("calm", "light")
+        XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+        XCTAssertFalse(any["hp.nvr.events"].firstMatch.exists, "a strip without events")
+        settle()
+        try save(app, "nvr-calm-de")
+        app.terminate()
+        start("offline", "light")
+        XCTAssertTrue(any["hp.nvr.retry"].firstMatch.waitForExistence(timeout: 30), "no way to try again")
+        try save(app, "nvr-offline-de")
+        app.terminate()
+        start(nil, "light")
+        XCTAssertTrue(any["hp.nvr.notSetUp"].firstMatch.waitForExistence(timeout: 20), "does not say it is not set up")
+        try save(app, "nvr-not-set-up-de")
+        app.terminate()
+    }
+
     /// The video package on a stream made inside the app: a decoded picture live, a recording, a cut and a fast run to
     /// a place. No network, no sound, not the real Sentinel.
     @MainActor

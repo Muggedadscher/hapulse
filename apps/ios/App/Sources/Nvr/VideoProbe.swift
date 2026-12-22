@@ -7,7 +7,7 @@ import SwiftUI
 
 /// Probe of the video package, before the camera page is designed: live picture, a recording with jumps, scrubbing,
 /// speed and sound, and how smoothly it runs. Only in debug builds, German only, goes away with the camera page.
-/// On the page "NVR" with the house's Sentinel; as the scene `video` with a stream made inside the app.
+/// Since the camera page is there only the scene `video` shows it, with a stream made inside the app.
 struct VideoProbe: View {
     /// nil = the stream made inside the app
     let client: SentinelClient?
@@ -126,19 +126,6 @@ struct VideoProbe: View {
     private func start(_ video: CameraPlayer, _ clips: [SentinelClip]) {
         video.player.setClips(clips, range: range)
         video.player.goLive()
-    }
-}
-
-/// Until the camera page is there: the probe on the page "NVR", if the house has a Sentinel.
-struct NvrProbePage: View {
-    @Environment(HomeSession.self) private var session
-
-    var body: some View {
-        if let client = SentinelClient.from(settings: session.settings.customization) {
-            PageScroll { VideoProbe(client: client) }
-        } else {
-            PlaceholderPage(page: .nvr)
-        }
     }
 }
 

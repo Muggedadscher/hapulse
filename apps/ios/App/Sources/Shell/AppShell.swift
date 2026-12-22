@@ -61,6 +61,7 @@ struct AppShell: View {
                 if case .page(let page)? = nav.morePath.first {
                     nav.selection = page.rawValue
                     if page == .rooms { nav.roomsPath = Array(nav.morePath.dropFirst()) }
+                    if page == .nvr { nav.nvrPath = Array(nav.morePath.dropFirst()) }
                 } else {
                     nav.selection = NavPage.overview.rawValue
                 }
@@ -120,6 +121,7 @@ struct PageStack: View {
             switch page {
             case .overview: NavigationStack(path: $nav.overviewPath) { PageContent(page: page).pageSteps() }
             case .rooms: NavigationStack(path: $nav.roomsPath) { PageContent(page: page).pageSteps() }
+            case .nvr: NavigationStack(path: $nav.nvrPath) { PageContent(page: page).pageSteps() }
             default: NavigationStack { PageContent(page: page) }
             }
         }
@@ -202,9 +204,7 @@ struct PageContent: View {
             case .energy: EnergyPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .security: SecurityPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)
-            #if DEBUG
-            case .nvr: NvrProbePage().pageTitle(l.t(page.labelKey), pushed: pushed)
-            #endif
+            case .nvr: NvrOverviewPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey), pushed: pushed)
             }
         }
@@ -219,6 +219,7 @@ extension View {
             switch step {
             case .page(let page): PageContent(page: page, pushed: true)
             case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
+            case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
             }
         }
     }

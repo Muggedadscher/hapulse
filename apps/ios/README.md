@@ -124,6 +124,12 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Die Zeilen teilen sich Seite und Fenster (`LockRow`, `GarageRow`, `PersonRow`). Die Alarm-Karte
     (`AlarmPanelCard`, Regeln `Home/AlarmPanel.swift`) schaltet wie das Web, mit Code über `AlarmCodePad`.
     Sentinel und Bearbeiten fehlen noch.
+  - Seite NVR (`Sources/Nvr`, Vorlage `NvrOverviewPage` und die `CameraPage` aus `@sentinel-nvr/web`): Regeln und Laden in
+    `SentinelKit` (`SentinelOverviewStore`, `SentinelTafel`, `SentinelDayBook` = Tage einer Kamera, jeder einmal, heute alle
+    15 s), der Player ist `SentinelPlayer` mit `HAPulseVideo`. Bilder nur über `NvrPictures` (`client.picture`, eigene
+    Sitzung ohne Platten-Cache, denn das Token steht in der Adresse). Die Kameraseite ist immer dunkel und baut den Strom ab, sobald sie
+    nicht zu sehen ist. `-hp-nvr busy|calm|offline` setzt ein gezeichnetes Sentinel ein (`DemoSentinel`), das Video kommt dann
+    aus der App selbst (`CameraPlayer.loopback`). Im Debug-Build schaltet „⋯“ zwischen „läuft zum Ziel“ und Springen um.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
     `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓),

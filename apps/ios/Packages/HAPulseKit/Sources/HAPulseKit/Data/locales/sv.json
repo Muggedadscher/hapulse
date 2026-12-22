@@ -721,6 +721,7 @@
   "glas.notifications.unread.other": "{count} olästa",
   "glas.nvr.menu.rooms": "Rum",
   "glas.nvr.menu.setup": "Konfiguration",
+  "glas.nvr.unreachableApp": "Inget svar från NVR:n. Kontrollera adressen och certifikatet.",
   "glas.pool.restartAction": "Starta om",
   "glas.reduceTransparency.hint": "Täckande ytor i stället för glas, på alla enheter (t.ex. för äldre surfplattor)",
   "glas.reduceTransparency.label": "Minska genomskinlighet",

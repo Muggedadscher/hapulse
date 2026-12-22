@@ -1532,6 +1532,7 @@
   "glas.blinds.closeAll": "Fechar tudo",
   "glas.nvr.menu.rooms": "Divisões",
   "glas.nvr.menu.setup": "Configuração",
+  "glas.nvr.unreachableApp": "Sem resposta do NVR. Verifica o endereço e o certificado.",
   "glas.light.onSince": "Ligada desde {time}",
   "glas.light.offSince": "Desligada desde {time}",
   "hints.title": "Avisos",

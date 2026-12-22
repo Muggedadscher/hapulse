@@ -721,6 +721,7 @@
   "glas.notifications.unread.other": "{count} unread",
   "glas.nvr.menu.rooms": "Rooms",
   "glas.nvr.menu.setup": "Setup",
+  "glas.nvr.unreachableApp": "No answer from the NVR. Check the address and the certificate.",
   "glas.pool.restartAction": "Restart",
   "glas.reduceTransparency.hint": "Solid surfaces instead of glass, on every device (e.g. for older tablets)",
   "glas.reduceTransparency.label": "Reduce transparency",

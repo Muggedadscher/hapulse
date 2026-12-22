@@ -192,6 +192,12 @@ public struct SentinelClient: Sendable {
         try await getJSON("api/recent-events?limit=\(limit)")
     }
 
+    /// The bytes behind one of the picture addresses above; nil when there is none (yet).
+    public func picture(_ url: String, timeout: TimeInterval = 10) async -> Data? {
+        guard let d = try? await request("", method: "GET", timeout: timeout, absolute: url), !d.isEmpty else { return nil }
+        return d
+    }
+
     /// Today's events per hour of the day in `tz`.
     public func histogram(tz: String? = TimeZone.current.identifier) async throws -> SentinelHistogram {
         try await getJSON("api/events-histogram" + (tz.map { "?tz=\(SentinelURL.encodeComponent($0))" } ?? ""))

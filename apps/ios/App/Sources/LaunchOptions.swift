@@ -20,6 +20,8 @@ struct LaunchOptions {
     /// `-hp-assistant on`: the demo home gets a scripted assistant (`DemoAssistant`; the web's demo shows the assistant
     /// as not set up).
     var assistant: String?
+    /// `-hp-nvr busy|calm|offline`: a drawn Sentinel for the page "NVR" (`DemoSentinel`, debug builds only).
+    var nvr: String?
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -38,6 +40,7 @@ struct LaunchOptions {
         }
         return LaunchOptions(scene: value("-hp-scene"), locale: locale, localeGiven: value("-hp-locale").flatMap(AppLocale.init(rawValue:)) != nil,
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
-                             doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"))
+                             doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
+                             nvr: value("-hp-nvr"))
     }
 }

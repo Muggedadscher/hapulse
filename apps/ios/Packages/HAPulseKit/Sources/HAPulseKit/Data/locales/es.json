@@ -721,6 +721,7 @@
   "glas.notifications.unread.other": "{count} sin leer",
   "glas.nvr.menu.rooms": "Estancias",
   "glas.nvr.menu.setup": "Configuración",
+  "glas.nvr.unreachableApp": "Sin respuesta del NVR. Comprueba la dirección y el certificado.",
   "glas.pool.restartAction": "Reiniciar",
   "glas.reduceTransparency.hint": "Superficies opacas en lugar de cristal, en todos los dispositivos (p. ej. para tabletas antiguas)",
   "glas.reduceTransparency.label": "Reducir transparencia",

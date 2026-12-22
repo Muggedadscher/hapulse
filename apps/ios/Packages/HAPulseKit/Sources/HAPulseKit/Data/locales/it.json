@@ -721,6 +721,7 @@
   "glas.notifications.unread.other": "{count} non lette",
   "glas.nvr.menu.rooms": "Stanze",
   "glas.nvr.menu.setup": "Configurazione",
+  "glas.nvr.unreachableApp": "Nessuna risposta dal NVR. Controlla l’indirizzo e il certificato.",
   "glas.pool.restartAction": "Riavvia",
   "glas.reduceTransparency.hint": "Superfici opache invece del vetro, su tutti i dispositivi (ad es. per tablet meno recenti)",
   "glas.reduceTransparency.label": "Riduci trasparenza",

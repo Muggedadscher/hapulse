@@ -47,6 +47,14 @@ let moreTabID = "more"
 enum PageStep: Hashable {
     case page(NavPage)
     case room(String)
+    case camera(CameraMoment)
+}
+
+/// A camera, live or at a moment of its recordings (ms; `event` = the event tapped, its trigger time).
+struct CameraMoment: Hashable {
+    let camera: String
+    var at: Double?
+    var event: Double?
 }
 
 /// Navigation of one window: chosen tab, pages pushed in "More", the open detail. Each window (iPad: several) has its
@@ -61,6 +69,8 @@ final class WindowNav {
     var roomsPath: [PageStep] = []
     /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
     var overviewPath: [PageStep] = []
+    /// The camera page pushed in the tab "NVR".
+    var nvrPath: [PageStep] = []
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
     var detailID: String? {
         didSet { if detailID == nil { detailSource = nil } }
@@ -83,6 +93,16 @@ final class WindowNav {
         default:
             selection = NavPage.rooms.rawValue
             roomsPath = [.room(id)]
+        }
+    }
+
+    /// Opens a camera's page over the page "NVR" (a tab, or behind "More"), so back leads to the cameras.
+    func openCamera(_ moment: CameraMoment) {
+        if case .page(.nvr)? = morePath.first, selection == moreTabID {
+            morePath = [.page(.nvr), .camera(moment)]
+        } else {
+            selection = NavPage.nvr.rawValue
+            nvrPath = [.camera(moment)]
         }
     }
 
