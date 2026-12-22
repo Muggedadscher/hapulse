@@ -86,6 +86,21 @@ post pending "running on the Mac"
 
 step kit swift test --package-path apps/ios/Packages/HAPulseKit
 
+# The generator reads the web code and its packages (e.g. @sentinel-nvr/web): after a change to package-lock.json the
+# installed modules are stale and the generated files differ for no reason (PR 238, 22.12.2026). So `npm ci` and the
+# core build run again whenever the lock file differs from the last run's.
+deps() {
+  local stamp="$(git rev-parse --git-dir)/hp-mac-check-lock" now
+  now=$(shasum -a 256 package-lock.json | cut -d' ' -f1)
+  if [ -d node_modules ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$now" ]; then
+    print -r -- "package-lock.json unchanged, modules kept"; return 0
+  fi
+  npm ci --no-audit --no-fund || return 1
+  npm run build -w @hapulse/core || return 1
+  print -r -- "$now" > "$stamp"
+}
+step deps deps
+
 generated() {
   TZ=UTC npx vitest run --config apps/ios/tools/export/vitest.config.mts || return 1
   local changed
