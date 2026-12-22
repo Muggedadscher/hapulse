@@ -233,6 +233,95 @@ public enum EnergyBattery {
     static let profiles = [(platform: "aecc_battery", full: "_max_soc", reserve: "_min_soc")]
     private static let factors: [String: Double] = ["W": 1, "kW": 1000, "MW": 1_000_000, "GW": 1_000_000_000, "mW": 0.001]
 
+    /// What the battery's window shows (web `useBatteryNow` with `batteryStatus`): the line's charge and state, and the
+    /// power, the capacity, the times, the limits and the mode.
+    public struct Detail: Equatable, Sendable {
+        public var now: Now
+        /// W, plus = discharging; nil without a reading of every battery
+        public var power: Double?
+        /// kWh, nil unless every battery names one
+        public var capacity: Double?
+        /// "full at about" (charging) and "lasts until about" (discharging, with a reserve), ms on the quarter hour
+        public var fullAt: Int64?
+        public var until: Int64?
+        public var chargeLimit: Double?
+        public var reserve: Double?
+        /// the mode: HAPulse's name for it (`auto`, `manual`) or nil, and Home Assistant's option as it is
+        public var modeKey: String?
+        public var modeRaw: String?
+        /// The charge sensors and their capacities (when every one has one), for the history.
+        public var socIds: [String]
+        public var capacities: [Double]?
+    }
+
+    /// The modes HAPulse names, per integration (`BATTERY_PROFILES.modes`), and the mode's `unique_id` ending.
+    static let modes: [String: (end: String, names: [String: String])] = [
+        "aecc_battery": ("_work_mode", ["Self-Consumption (AI)": "auto", "Custom / Manual": "manual"]),
+    ]
+
+    /// nil without a battery whose charge is an entity.
+    public static func detail(_ prefs: EnergyPrefs, _ entities: [String: HAEntity], _ registries: Registries?,
+                              now date: Date = .now) -> Detail? {
+        let list = prefs.batteries.filter { $0.soc != nil }
+        let socs = list.compactMap { entities[$0.soc ?? ""] }
+        guard !list.isEmpty, socs.count == list.count else { return nil }
+        let powerIds = list.compactMap(\.power), everyPower = powerIds.count == list.count ? powerIds : []
+        let caps = list.map { $0.capacity ?? 0 }
+        let capacities = caps.allSatisfy { $0 > 0 } ? caps : nil
+        let soc = combined(socs.map { finite($0.state) }, capacities)
+        let powers = everyPower.map { watts(entities[$0]) }
+        let power: Double? = powers.isEmpty || powers.contains(nil) ? nil : powers.reduce(0) { $0 + ($1 ?? 0) }
+        let capacity = capacities.map { $0.reduce(0, +) }
+        let socIds = list.compactMap(\.soc)
+        let limits = limits(registries, soc: socIds, power: everyPower, entities)
+        let mode = mode(registries, soc: socIds, power: everyPower, entities)
+        var d = Detail(now: Now(soc: soc, state: nil), power: power, capacity: capacity, chargeLimit: limits.full,
+                       reserve: limits.reserve, modeKey: mode?.key, modeRaw: mode?.raw, socIds: socIds, capacities: capacities)
+        guard let soc else { return d }
+        let st = status(soc, power, capacity: capacity, now: date, full: limits.full, reserve: limits.reserve)
+        d.now.state = power != nil || st.state == .full || st.state == .reserve ? st.state : nil
+        d.fullAt = st.at
+        d.until = st.until
+        return d
+    }
+
+    /// `batteryStatus` with its times: charging to the charge limit, discharging to the reserve, rounded to the quarter
+    /// hour on the epoch and never one that has passed; nil beyond 24 h, without capacity or below 50 W.
+    static func status(_ soc: Double, _ power: Double?, capacity: Double?, now: Date, full limit: Double?,
+                       reserve: Double?) -> (state: State, at: Int64?, until: Int64?) {
+        let state = state(soc, power, full: limit, reserve: reserve)
+        let p = power ?? 0
+        let nowMs = (now.timeIntervalSince1970 * 1000).rounded(.down)
+        func time(_ points: Double) -> Int64? {
+            guard let capacity, capacity > 0, points > 0 else { return nil }
+            let hours = points / 100 * capacity / (abs(p) / 1000)
+            guard hours <= 24 else { return nil }
+            let q = ((nowMs + hours * 3_600_000) / 900_000 + 0.5).rounded(.down) * 900_000 // JS Math.round
+            return Int64(max(q, (nowMs / 900_000).rounded(.up) * 900_000))
+        }
+        switch state {
+        case .charging: return (state, time((limit ?? 100) - soc), nil)
+        case .discharging: return (state, nil, reserve.flatMap { time(soc - $0) })
+        default: return (state, nil, nil)
+        }
+    }
+
+    /// The one battery's mode (`findBatteryDetails` with `batteryDetails`): nil without the entity or a state.
+    static func mode(_ registries: Registries?, soc: [String], power: [String],
+                     _ entities: [String: HAEntity]) -> (key: String?, raw: String)? {
+        guard let registries, soc.count == 1 else { return nil }
+        func device(_ id: String) -> String? {
+            registries.entities.first { $0.entityId == id }?.deviceId.flatMap { $0.isEmpty ? nil : $0 }
+        }
+        guard let device = device(soc[0]) ?? (power.count == 1 ? device(power[0]) : nil) else { return nil }
+        let on = registries.entities.filter { $0.deviceId == device && ($0.disabledBy ?? "").isEmpty }
+        guard let platform = profiles.first(where: { p in on.contains { $0.platform == p.platform } })?.platform,
+              let profile = modes[platform] else { return nil }
+        let hits = on.filter { $0.platform == platform && $0.entityId.hasPrefix("select.") && ($0.uniqueId ?? "").hasSuffix(profile.end) }
+        guard hits.count == 1, let raw = entities[hits[0].entityId]?.state, !["unavailable", "unknown", ""].contains(raw) else { return nil }
+        return (profile.names[raw], raw)
+    }
+
     /// nil without a battery whose charge is an entity.
     public static func now(_ prefs: EnergyPrefs, _ entities: [String: HAEntity], _ registries: Registries?) -> Now? {
         let list = prefs.batteries.filter { $0.soc != nil }

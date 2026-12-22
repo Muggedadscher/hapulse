@@ -11,6 +11,15 @@ extension HomeSession {
         return EntityHistory.parseStates(res[id])
     }
 
+    /// A sensor's readings, every change (web `getHistory` with `fetchSensorHistory`).
+    public func sensorHistory(_ id: String, start: Date, end: Date) async throws -> [BatteryHistory.Point] {
+        let res = try await client.command([
+            "type": "history/history_during_period", "start_time": .string(ISO8601.string(start)), "end_time": .string(ISO8601.string(end)),
+            "entity_ids": .array([.string(id)]), "minimal_response": true, "no_attributes": true, "significant_changes_only": false,
+        ])
+        return BatteryHistory.points(res[id])
+    }
+
     /// The changes of one entity, newest first (web `fetchLogbook`).
     func logbook(_ id: String, start: Date, end: Date) async throws -> [LogbookEntry] {
         let res = try await client.command([

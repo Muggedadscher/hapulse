@@ -12,6 +12,8 @@ struct EnergyCard: View {
     let data: EnergyStore.Loaded
     let stale: Bool
     @Binding var period: EnergyPeriod
+    /// a tap on the battery line: the page opens the battery's window
+    var onBattery: (EnergyPrefs) -> Void = { _ in }
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -38,7 +40,7 @@ struct EnergyCard: View {
                     .opacity(stale ? 0.5 : 1)
                     .animation(.easeOut(duration: 0.2), value: stale)
                     if prefs.hasBattery {
-                        EnergyBatteryLine(prefs: prefs)
+                        EnergyBatteryLine(prefs: prefs) { onBattery(prefs) }
                             .padding(.top, 14)
                     }
                 }
@@ -359,13 +361,23 @@ private struct Line: Shape {
 /// entities itself, so only this line follows them.
 private struct EnergyBatteryLine: View {
     let prefs: EnergyPrefs
+    /// opens the battery's window (the web opens it from the energy page, which the app does not have yet)
+    let onOpen: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
 
     var body: some View {
         if let now = EnergyBattery.now(prefs, session.entities.entities, session.registries) {
-            let l = model.localizer
-            HStack(spacing: 10) {
+            Button(action: onOpen) { line(now) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("hp.energy.battery")
+                .accessibilityHint(model.localizer.t("energy.battery.details"))
+        }
+    }
+
+    private func line(_ now: EnergyBattery.Now) -> some View {
+        let l = model.localizer
+        return HStack(spacing: 10) {
                 ZStack {
                     Circle().stroke(.glas(.fill), lineWidth: 3)
                     Circle().trim(from: 0, to: max(0, min(100, now.soc ?? 0)) / 100)
@@ -388,12 +400,13 @@ private struct EnergyBatteryLine: View {
                 } else {
                     Text(l.t("energy.battery.unavailable")).foregroundStyle(.glas(.label2))
                 }
-            }
-            .hpText(.subhead)
-            .frame(minHeight: 48)
-            .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("hp.energy.battery")
+                HPIcon("lucide.chevron-right", size: 14, strokeWidth: 2.25).foregroundStyle(.glas(.label3))
+                    .accessibilityHidden(true)
         }
+        .hpText(.subhead)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
+        .accessibilityElement(children: .combine)
     }
 }
