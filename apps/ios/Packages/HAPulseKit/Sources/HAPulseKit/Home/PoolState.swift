@@ -73,7 +73,7 @@ public struct PoolState: Equatable, Sendable {
         public var plan: Pool.Schedule
         /// The scheduler told all of its slots and days. What is missing in the plan would be lost when it is saved.
         public var readable: Bool
-        /// The next switching, while the schedule is on; `on` nil when it is not known which way.
+        /// The next switching, while the schedule is on and holds times; `on` nil when it is not known which way.
         public var next: Next?
         public struct Next: Equatable, Sendable {
             public var at: Date
@@ -106,6 +106,8 @@ public struct PoolState: Equatable, Sendable {
     public var schedule: Schedule?
     /// Runtime and consumption, as far as they exist.
     public var figures: [Figure]
+    /// Hours the pump ran today.
+    public var runtimeToday: Double?
     public var bypass: Pool.Power?
     /// The controller's restart button: nil when there is none, false while the controller is away.
     public var canRestart: Bool?
@@ -147,19 +149,22 @@ public struct PoolState: Equatable, Sendable {
         schedule = e[Pool.ID.schedule].map { s in
             let a = s.attributes
             let power = Pool.Power(s.state)
+            let plan = Pool.Schedule(attributes: a)
             var next: Schedule.Next?
-            if power == .on, let at = a["next_trigger"]?.string.flatMap(JSDate.parse) {
+            // without times the scheduler still "switches off" at midnight: nothing to announce
+            if power == .on, !plan.periods.isEmpty, let at = a["next_trigger"]?.string.flatMap(JSDate.parse) {
                 let actions = a["actions"]?.array ?? []
                 let slot = a["next_slot"]?.number.flatMap { Int(exactly: $0) }.flatMap { actions.indices.contains($0) ? actions[$0] : nil }
                 next = Schedule.Next(at: at, on: Pool.turnsOn(slot))
             }
-            return Schedule(power: power, plan: Pool.Schedule(attributes: a), readable: Pool.Schedule.readable(a), next: next)
+            return Schedule(power: power, plan: plan, readable: Pool.Schedule.readable(a), next: next)
         }
 
         figures = [("pool.data.runtimeToday", Pool.ID.runtimeToday), ("pool.data.consumptionToday", Pool.ID.consumptionToday),
                    ("pool.data.consumptionWeek", Pool.ID.consumptionWeek), ("pool.data.consumptionMonth", Pool.ID.consumptionMonth)].compactMap { key, id in
             e[id].map { Figure(key: key, entity: $0, numeric: JSCompare.parseFloat($0.state) != nil) }
         }
+        runtimeToday = number(Pool.ID.runtimeToday)
         bypass = e[Pool.ID.bypass].map { Pool.Power($0.state) }
         // a button nobody has pressed yet is `unknown`
         canRestart = e[Pool.ID.restartButton].map { $0.state != "unavailable" }

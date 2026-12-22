@@ -66,23 +66,23 @@
   },
   {
     "locale": "en",
-    "key": "pool.schedule.noWindows",
-    "out": "No times set"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Weekdays"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "security.alarmCard.armHome",
+    "out": "Arm Home"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.none",
-    "out": "No icon"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Icon"
   },
   {
     "locale": "en",
-    "key": "system.section.show.batteries",
-    "out": "Show Batteries"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Hide System Monitor on mobile"
   },
   {
     "locale": "en",
@@ -1365,23 +1365,23 @@
   },
   {
     "locale": "de",
-    "key": "pool.schedule.noWindows",
-    "out": "Keine Zeiten festgelegt"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Wochentage"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "security.alarmCard.armHome",
+    "out": "Anwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Kein Symbol"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Symbol"
   },
   {
     "locale": "de",
-    "key": "system.section.show.batteries",
-    "out": "Batterien einblenden"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Systemmonitor auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
@@ -2664,23 +2664,23 @@
   },
   {
     "locale": "es",
-    "key": "pool.schedule.noWindows",
-    "out": "Sin horarios definidos"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Días de la semana"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "security.alarmCard.armHome",
+    "out": "Armar en casa"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sin icono"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Icono"
   },
   {
     "locale": "es",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterías"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Ocultar Monitor del sistema en móvil"
   },
   {
     "locale": "es",
@@ -3963,23 +3963,23 @@
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.noWindows",
-    "out": "Aucune plage définie"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Jours de la semaine"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Code"
+    "key": "security.alarmCard.armHome",
+    "out": "Armer à domicile"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Aucune icône"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Icône"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.batteries",
-    "out": "Afficher Batteries"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Masquer Moniteur système sur mobile"
   },
   {
     "locale": "fr",
@@ -5262,23 +5262,23 @@
   },
   {
     "locale": "it",
-    "key": "pool.schedule.noWindows",
-    "out": "Nessun orario impostato"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Giorni della settimana"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Codice"
+    "key": "security.alarmCard.armHome",
+    "out": "Attiva in casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Nessuna icona"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Icona"
   },
   {
     "locale": "it",
-    "key": "system.section.show.batteries",
-    "out": "Mostra Batterie"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Nascondi Monitor di sistema su mobile"
   },
   {
     "locale": "it",
@@ -6561,23 +6561,23 @@
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.noWindows",
-    "out": "Sem horários definidos"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Dias da semana"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Código"
+    "key": "security.alarmCard.armHome",
+    "out": "Armar em casa"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Sem ícone"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Ícone"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterias"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Ocultar Monitor do sistema em dispositivos móveis"
   },
   {
     "locale": "pt",
@@ -7860,23 +7860,23 @@
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.noWindows",
-    "out": "Inga tider inställda"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Veckodagar"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codePlaceholder",
-    "out": "Kod"
+    "key": "security.alarmCard.armHome",
+    "out": "Larma Hemma"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.none",
-    "out": "Ingen ikon"
+    "key": "settings.appearance.appIcon.label",
+    "out": "Ikon"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.batteries",
-    "out": "Visa Batterier"
+    "key": "system.section.hideMobile.systemMonitor",
+    "out": "Dölj Systemövervakning på mobil"
   },
   {
     "locale": "sv",

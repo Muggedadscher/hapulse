@@ -15,10 +15,10 @@ extension HomeSession {
     }
 }
 
-/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage. The
-/// others (alarm, media, pool) follow.
+/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage, pool.
+/// The others (alarm, media) follow.
 extension SummaryChips.Chip {
-    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage].contains(self) }
+    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .pool].contains(self) }
 
     /// The window's head: icon and title key.
     var windowHead: (icon: String, title: String) {
@@ -26,6 +26,7 @@ extension SummaryChips.Chip {
         case .lights: ("lucide.lightbulb", "home.chipmodals.lights.title")
         case .locks: ("lucide.lock", "security.locks.title")
         case .garage: ("mdi.mdiGarage", "garage.title")
+        case .pool: ("lucide.waves", "pool.title")
         case .people: ("lucide.users", "home.chipmodals.people.title")
         default: ("lucide.door-open", "home.chipmodals.doors.title")
         }
@@ -47,7 +48,7 @@ struct ChipWindowSheet: View {
         let (icon, titleKey) = chip.windowHead
         ScrollView {
             VStack(spacing: 0) {
-                HPDetailHeader(icon: icon, title: l.t(titleKey), subtitle: look.text, tone: nil,
+                HPDetailHeader(icon: icon, title: l.t(titleKey), subtitle: chip == .pool ? nil : look.text, tone: nil,
                                closeLabel: l.t("common.close"), onClose: onClose) {
                     if chip == .lights { LightsAllOffButton() }
                 }
@@ -58,6 +59,8 @@ struct ChipWindowSheet: View {
                     case .locks: LocksWindowBody()
                     case .garage: GarageWindowBody()
                     case .people: PeopleWindowBody()
+                    // the pump's state stands in the window's first card
+                    case .pool: PoolWindowBody()
                     default: DoorsWindowBody()
                     }
                 }
@@ -66,6 +69,7 @@ struct ChipWindowSheet: View {
             }
         }
         .swipeActionsContainer()
+        .environment(\.poolInWindow, true)
         .background(.glas(.card))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
