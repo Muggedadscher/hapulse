@@ -549,7 +549,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 79,
     date: '2026-11-24',
     title: { de: 'Pool: Feinschliff am Handy', en: 'Pool: phone polish' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -570,7 +570,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 78,
     date: '2026-11-23',
     title: { de: 'Pool: Filterzeit und Akku', en: 'Pool: filter time and battery' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',

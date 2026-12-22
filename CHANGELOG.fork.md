@@ -6,8 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F102 — 2026-12-22
-<<<<<<< HEAD
+## F103 — 2026-12-22
 
 **Pool: Zeitplan zeigt sich richtig** · _Pool: the schedule shows correctly_
 
@@ -18,9 +17,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 - Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an  
   _A pool schedule without times no longer announces a “Next action”_
 
-## F101 — 2026-12-22
-=======
->>>>>>> claude/feinheiten-local
+## F102 — 2026-12-22
 
 **Rollläden in Grau** · _Blinds in grey_
 

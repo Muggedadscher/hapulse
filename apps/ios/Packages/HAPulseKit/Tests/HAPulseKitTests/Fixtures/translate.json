@@ -21,68 +21,68 @@
   },
   {
     "locale": "en",
-    "key": "energy.scope.week",
-    "out": "This week"
+    "key": "energy.period.year",
+    "out": "Year"
   },
   {
     "locale": "en",
-    "key": "garage.allClosed",
-    "out": "All closed"
+    "key": "entityState.unknown",
+    "out": "Unknown"
   },
   {
     "locale": "en",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Closed"
+    "key": "glas.swipe.hint",
+    "out": "Tip: swipe a row to the left to dismiss it."
   },
   {
     "locale": "en",
-    "key": "heatingSetup.title",
-    "out": "Set up heating plan"
+    "key": "heatingSetup.step.schedule",
+    "out": "Schedule"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "UV index"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Gusts"
   },
   {
     "locale": "en",
-    "key": "home.section.show.scenes",
-    "out": "Show Scenes"
+    "key": "home.section.show.hints",
+    "out": "Show Notices"
   },
   {
     "locale": "en",
-    "key": "music.section.hide.zones",
-    "out": "Hide Zones"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Hide Now Playing"
   },
   {
     "locale": "en",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR not reachable"
+    "key": "nvr.error.loadFailed",
+    "out": "Loading failed"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.retention",
-    "out": "Retention"
+    "key": "nvr.storage.rate",
+    "out": "Recording rate"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.turnsOff",
-    "out": "turns off"
+    "key": "pool.schedule.nextAction",
+    "out": "Next"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Arm Home"
+    "key": "security.alarmCard.codeAria",
+    "out": "Alarm code"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Flame"
+    "key": "settings.account.signOutBody",
+    "out": "HAPulse forgets the sign-in on this device. Your settings are kept."
   },
   {
     "locale": "en",
-    "key": "settings.value.auto",
-    "out": "Automatic"
+    "key": "settings.tafel.asAdmin",
+    "out": "Signed in as admin"
   },
   {
     "locale": "en",
@@ -1320,68 +1320,68 @@
   },
   {
     "locale": "de",
-    "key": "energy.scope.week",
-    "out": "Diese Woche"
+    "key": "energy.period.year",
+    "out": "Jahr"
   },
   {
     "locale": "de",
-    "key": "garage.allClosed",
-    "out": "Alle geschlossen"
+    "key": "entityState.unknown",
+    "out": "Unbekannt"
   },
   {
     "locale": "de",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Geschlossen"
+    "key": "glas.swipe.hint",
+    "out": "Tipp: Zeile nach links wischen zum Verwerfen."
   },
   {
     "locale": "de",
-    "key": "heatingSetup.title",
-    "out": "Heizplan einrichten"
+    "key": "heatingSetup.step.schedule",
+    "out": "Zeitplan"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "UV-Index"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Böen"
   },
   {
     "locale": "de",
-    "key": "home.section.show.scenes",
-    "out": "Szenen einblenden"
+    "key": "home.section.show.hints",
+    "out": "Hinweise einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hide.zones",
-    "out": "Zonen ausblenden"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Wiedergabe ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR nicht erreichbar"
+    "key": "nvr.error.loadFailed",
+    "out": "Fehler beim Laden"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.retention",
-    "out": "Aufbewahrung"
+    "key": "nvr.storage.rate",
+    "out": "Aufnahmerate"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.turnsOff",
-    "out": "schaltet aus"
+    "key": "pool.schedule.nextAction",
+    "out": "Nächste Aktion"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Anwesend scharf"
+    "key": "security.alarmCard.codeAria",
+    "out": "Alarmcode"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Flamme"
+    "key": "settings.account.signOutBody",
+    "out": "HAPulse vergisst die Anmeldung auf diesem Gerät. Deine Einstellungen bleiben erhalten."
   },
   {
     "locale": "de",
-    "key": "settings.value.auto",
-    "out": "Automatisch"
+    "key": "settings.tafel.asAdmin",
+    "out": "Angemeldet als Admin"
   },
   {
     "locale": "de",
@@ -2619,68 +2619,68 @@
   },
   {
     "locale": "es",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.period.year",
+    "out": "Año"
   },
   {
     "locale": "es",
-    "key": "garage.allClosed",
-    "out": "Todas cerradas"
+    "key": "entityState.unknown",
+    "out": "Desconocido"
   },
   {
     "locale": "es",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Cerradas"
+    "key": "glas.swipe.hint",
+    "out": "Consejo: desliza una fila hacia la izquierda para descartarla."
   },
   {
     "locale": "es",
-    "key": "heatingSetup.title",
-    "out": "Configurar plan de calefacción"
+    "key": "heatingSetup.step.schedule",
+    "out": "Horario"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "Índice UV"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Rachas"
   },
   {
     "locale": "es",
-    "key": "home.section.show.scenes",
-    "out": "Mostrar Escenas"
+    "key": "home.section.show.hints",
+    "out": "Mostrar Avisos"
   },
   {
     "locale": "es",
-    "key": "music.section.hide.zones",
-    "out": "Ocultar Zonas"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Ocultar Reproduciendo"
   },
   {
     "locale": "es",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR no accesible"
+    "key": "nvr.error.loadFailed",
+    "out": "Error al cargar"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.retention",
-    "out": "Retención"
+    "key": "nvr.storage.rate",
+    "out": "Tasa de grabación"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.turnsOff",
-    "out": "se apaga"
+    "key": "pool.schedule.nextAction",
+    "out": "Siguiente"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armar en casa"
+    "key": "security.alarmCard.codeAria",
+    "out": "Código de alarma"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Llama"
+    "key": "settings.account.signOutBody",
+    "out": "HAPulse olvida el acceso en este dispositivo. Tus ajustes se conservan."
   },
   {
     "locale": "es",
-    "key": "settings.value.auto",
-    "out": "Automático"
+    "key": "settings.tafel.asAdmin",
+    "out": "Sesión de administrador"
   },
   {
     "locale": "es",
@@ -3918,68 +3918,68 @@
   },
   {
     "locale": "fr",
-    "key": "energy.scope.week",
-    "out": "Cette semaine"
+    "key": "energy.period.year",
+    "out": "Année"
   },
   {
     "locale": "fr",
-    "key": "garage.allClosed",
-    "out": "Toutes fermées"
+    "key": "entityState.unknown",
+    "out": "Inconnu"
   },
   {
     "locale": "fr",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Fermées"
+    "key": "glas.swipe.hint",
+    "out": "Astuce : balayez une ligne vers la gauche pour l’effacer."
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.title",
-    "out": "Configurer le planning de chauffage"
+    "key": "heatingSetup.step.schedule",
+    "out": "Planning"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "Indice UV"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Rafales"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.scenes",
-    "out": "Afficher Scènes"
+    "key": "home.section.show.hints",
+    "out": "Afficher Alertes"
   },
   {
     "locale": "fr",
-    "key": "music.section.hide.zones",
-    "out": "Masquer Zones"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Masquer Lecture en cours"
   },
   {
     "locale": "fr",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR injoignable"
+    "key": "nvr.error.loadFailed",
+    "out": "Échec du chargement"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.retention",
-    "out": "Rétention"
+    "key": "nvr.storage.rate",
+    "out": "Débit d’enregistrement"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.turnsOff",
-    "out": "s’arrête"
+    "key": "pool.schedule.nextAction",
+    "out": "Prochaine"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armer à domicile"
+    "key": "security.alarmCard.codeAria",
+    "out": "Code de l’alarme"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Flamme"
+    "key": "settings.account.signOutBody",
+    "out": "HAPulse oublie la connexion sur cet appareil. Vos réglages sont conservés."
   },
   {
     "locale": "fr",
-    "key": "settings.value.auto",
-    "out": "Automatique"
+    "key": "settings.tafel.asAdmin",
+    "out": "Connecté en tant qu’administrateur"
   },
   {
     "locale": "fr",
@@ -5217,68 +5217,68 @@
   },
   {
     "locale": "it",
-    "key": "energy.scope.week",
-    "out": "Questa settimana"
+    "key": "energy.period.year",
+    "out": "Anno"
   },
   {
     "locale": "it",
-    "key": "garage.allClosed",
-    "out": "Tutte chiuse"
+    "key": "entityState.unknown",
+    "out": "Sconosciuto"
   },
   {
     "locale": "it",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Chiuse"
+    "key": "glas.swipe.hint",
+    "out": "Suggerimento: scorri una riga verso sinistra per ignorarla."
   },
   {
     "locale": "it",
-    "key": "heatingSetup.title",
-    "out": "Imposta programma riscaldamento"
+    "key": "heatingSetup.step.schedule",
+    "out": "Pianificazione"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "Indice UV"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Raffiche"
   },
   {
     "locale": "it",
-    "key": "home.section.show.scenes",
-    "out": "Mostra Scene"
+    "key": "home.section.show.hints",
+    "out": "Mostra Avvisi"
   },
   {
     "locale": "it",
-    "key": "music.section.hide.zones",
-    "out": "Nascondi Zone"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Nascondi In riproduzione"
   },
   {
     "locale": "it",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR non raggiungibile"
+    "key": "nvr.error.loadFailed",
+    "out": "Errore di caricamento"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.retention",
-    "out": "Conservazione"
+    "key": "nvr.storage.rate",
+    "out": "Velocità di registrazione"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.turnsOff",
-    "out": "si spegne"
+    "key": "pool.schedule.nextAction",
+    "out": "Prossima"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Attiva in casa"
+    "key": "security.alarmCard.codeAria",
+    "out": "Codice allarme"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Fiamma"
+    "key": "settings.account.signOutBody",
+    "out": "HAPulse dimentica l’accesso su questo dispositivo. Le tue impostazioni restano."
   },
   {
     "locale": "it",
-    "key": "settings.value.auto",
-    "out": "Automatico"
+    "key": "settings.tafel.asAdmin",
+    "out": "Accesso come amministratore"
   },
   {
     "locale": "it",
@@ -6516,68 +6516,68 @@
   },
   {
     "locale": "pt",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.period.year",
+    "out": "Ano"
   },
   {
     "locale": "pt",
-    "key": "garage.allClosed",
-    "out": "Todos fechados"
+    "key": "entityState.unknown",
+    "out": "Desconhecido"
   },
   {
     "locale": "pt",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Fechadas"
+    "key": "glas.swipe.hint",
+    "out": "Dica: deslize uma linha para a esquerda para a dispensar."
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.title",
-    "out": "Configurar plano de aquecimento"
+    "key": "heatingSetup.step.schedule",
+    "out": "Horário"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "Índice UV"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Rajadas"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.scenes",
-    "out": "Mostrar Cenas"
+    "key": "home.section.show.hints",
+    "out": "Mostrar Avisos"
   },
   {
     "locale": "pt",
-    "key": "music.section.hide.zones",
-    "out": "Ocultar Zonas"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Ocultar A reproduzir"
   },
   {
     "locale": "pt",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR inacessível"
+    "key": "nvr.error.loadFailed",
+    "out": "Falha ao carregar"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.retention",
-    "out": "Retenção"
+    "key": "nvr.storage.rate",
+    "out": "Taxa de gravação"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.turnsOff",
-    "out": "desliga"
+    "key": "pool.schedule.nextAction",
+    "out": "Seguinte"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armar em casa"
+    "key": "security.alarmCard.codeAria",
+    "out": "Código do alarme"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Chama"
+    "key": "settings.account.signOutBody",
+    "out": "O HAPulse esquece o início de sessão neste dispositivo. As suas definições mantêm-se."
   },
   {
     "locale": "pt",
-    "key": "settings.value.auto",
-    "out": "Automático"
+    "key": "settings.tafel.asAdmin",
+    "out": "Sessão de administrador"
   },
   {
     "locale": "pt",
@@ -7815,68 +7815,68 @@
   },
   {
     "locale": "sv",
-    "key": "energy.scope.week",
-    "out": "Denna vecka"
+    "key": "energy.period.year",
+    "out": "År"
   },
   {
     "locale": "sv",
-    "key": "garage.allClosed",
-    "out": "Alla stängda"
+    "key": "entityState.unknown",
+    "out": "Okänd"
   },
   {
     "locale": "sv",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Stängda"
+    "key": "glas.swipe.hint",
+    "out": "Tips: svep en rad åt vänster för att avfärda den."
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.title",
-    "out": "Skapa värmeschema"
+    "key": "heatingSetup.step.schedule",
+    "out": "Schema"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "UV-index"
+    "key": "home.chipmodals.weather.stat.gusts",
+    "out": "Byar"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.scenes",
-    "out": "Visa Scener"
+    "key": "home.section.show.hints",
+    "out": "Visa Observera"
   },
   {
     "locale": "sv",
-    "key": "music.section.hide.zones",
-    "out": "Dölj Zoner"
+    "key": "music.section.hide.nowPlaying",
+    "out": "Dölj Nu spelas"
   },
   {
     "locale": "sv",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR kan inte nås"
+    "key": "nvr.error.loadFailed",
+    "out": "Inläsningen misslyckades"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.retention",
-    "out": "Lagringstid"
+    "key": "nvr.storage.rate",
+    "out": "Inspelningstakt"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.turnsOff",
-    "out": "slås av"
+    "key": "pool.schedule.nextAction",
+    "out": "Nästa"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Larma Hemma"
+    "key": "security.alarmCard.codeAria",
+    "out": "Larmkod"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Låga"
+    "key": "settings.account.signOutBody",
+    "out": "HAPulse glömmer inloggningen på den här enheten. Dina inställningar finns kvar."
   },
   {
     "locale": "sv",
-    "key": "settings.value.auto",
-    "out": "Automatiskt"
+    "key": "settings.tafel.asAdmin",
+    "out": "Inloggad som administratör"
   },
   {
     "locale": "sv",
