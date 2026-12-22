@@ -118,6 +118,12 @@ export interface CustomizationSettings {
    */
   scryptedUrl: string;
   /**
+   * [fork] Origin of this HAPulse server (e.g. `https://hapulse.example`), where the assistant service answers
+   * under `/assistant/api/`. The web itself needs none (it calls its own origin); the iOS app reads it from the
+   * admin's settings. Filled once by an admin's browser (`ha/globalSettings.ts`), never over a set one.
+   */
+  hapulseUrl: string;
+  /**
    * Sentinel NVR access token (plugin settings → "Sicherheit"). Together
    * with `scryptedUrl` this is the native NVR integration's connection; the
    * browser talks to the plugin's `/public/` endpoint directly (HAPulse has no
@@ -225,6 +231,7 @@ export const DEFAULT_CUSTOMIZATION: CustomizationSettings = {
   mobileHiddenSystemSections: [],
   mobileHiddenEnergySections: [],
   scryptedUrl: '',
+  hapulseUrl: '',
   scryptedToken: '',
   detailHistoryRange: '24h',
   poolChipMigrated: false,
