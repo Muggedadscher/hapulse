@@ -1,5 +1,7 @@
 # Türklingel: Abgleich Web und App
 
+> **Maßgeblich ist jetzt [`docs/GLEICHSTAND.md`](../../../docs/GLEICHSTAND.md)** (22.12.2026): eine Zeile je Funktion, Web und App. Diese Datei bleibt als Verlauf stehen.
+
 Stand: Klingel Teil 2, Web-Stand `main` b162566. Quelle im Web: `packages/core/src/doorbell.ts`, `hints.ts`
 (`doorbell-missed`), `apps/dashboard/src/doorbell/*`. Grundsatz: Funktionen wie im Web, Form nach iOS.
 
@@ -10,7 +12,7 @@ Stand: Klingel Teil 2, Web-Stand `main` b162566. Quelle im Web: `packages/core/s
 | Admin schaltet Klingeln ab, wählt Schloss (`customization.doorbells`) | wird gelesen (`Doorbell.resolve`), Einstellen nur im Web |
 | Fenster beim Klingeln über allem: Name, „Es klingelt · 10:08“, „3-mal geklingelt“, Bild alle 2 s, Schließen | gleich, als Blatt über allem, was gerade offen ist; ohne Sentinel eine Glocke statt Bild |
 | Fenster schließt 120 s nach dem letzten Klingeln oder Tippen; ohne Tippen bleibt es verpasst | gleich |
-| Gong (Ding-Dong E5/C5) | gleich nachgebaut (`DoorbellChime`); stumm, wenn das iPhone auf lautlos steht |
+| Gong (Ding-Dong E5/C5) | gleich nachgebaut (`DoorbellChime`); stumm, wenn das iPhone auf lautlos steht; spielt nur, wenn „Gong auf anderen Geräten“ an ist (`otherSound`, PR 234); Wand-Display-Lautstärke folgt mit dem Wand-Display-Modus |
 | „Gesehen bis“ nur auf diesem Gerät, frische Installation startet jetzt | gleich (`UserDefaults`, `hp.doorbell.seenAt`) |
 | Hinweis „Es hat 2-mal geklingelt“ mit Name und „Zuletzt …“ | gleich; links eine Glocke statt des Bildes |
 | Liste „Es hat geklingelt“: letzte 10 Tage, nach Tagen, Bild 2 s nach dem Klingeln, „verpasst“ | gleich; ein Tipp öffnet noch keine Aufnahme |

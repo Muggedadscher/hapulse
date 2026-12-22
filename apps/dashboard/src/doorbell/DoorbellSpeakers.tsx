@@ -14,7 +14,7 @@ import type { DoorbellSetting, FoundDoorbell } from '@hapulse/core';
 import { useEntityStore } from '../stores/entityStore';
 import { useT } from '../i18n/useT';
 import { Card } from '../components/ui/Card';
-import { SectionLabel } from '../components/ui/SectionLabel';
+import { SettingsTitle } from '../components/settings/parts';
 import { Chip, SettingsRow, SettingsSwitch, VolumeRow } from './DoorbellSettings';
 import { applySpeakerAutomation, readSpeakerAutomation, SpeakerSetupError } from './speakers';
 import type { SpeakerSetupProblem } from './speakers';
@@ -97,7 +97,7 @@ export function SpeakerRows({ found, many, setting, save }: {
   const label = t('doorbell.settings.speakers');
   return (
     <>
-      <SectionLabel>{many ? t('doorbell.settings.speakersOf', { name: found.name }) : label}</SectionLabel>
+      <SettingsTitle icon={<Speaker size={18} strokeWidth={2} />}>{many ? t('doorbell.settings.speakersOf', { name: found.name }) : label}</SettingsTitle>
       <Card className="settings-card" data-doorbell-speakers>
         {speakers.map((s) => {
           const checked = on.includes(s.entityId);

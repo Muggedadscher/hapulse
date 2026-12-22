@@ -71,6 +71,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   hiddenSecuritySections: 'read',
   securitySectionSpans: 'read',
   securitySectionHeights: web('in der App ist jede Karte so hoch wie ihr Inhalt'),
+  // no switch and no effect on the web since F99; the app still reads it until its settings follow
   editingEnabled: 'read',
   systemSectionOrder: 'read',
   hiddenSystemSections: 'read',
@@ -112,9 +113,9 @@ export const APP_DOORBELL: Record<keyof DoorbellSetting, AppUse> = {
   entityId: 'read',
   enabled: 'read',
   lockEntity: 'read',
-  wallSound: later('Klingel-Gong nach den Admin-Einstellungen'),
-  wallVolume: later('Klingel-Gong nach den Admin-Einstellungen'),
-  otherSound: later('Klingel-Gong nach den Admin-Einstellungen'),
+  wallSound: partial('gelesen, aber ohne Wirkung, bis die App einen Wand-Display-Modus hat'),
+  wallVolume: partial('gelesen, aber ohne Wirkung, bis die App einen Wand-Display-Modus hat'),
+  otherSound: 'read',
   chimeTone: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein'),
   speakers: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein, klingeln lässt sie Home Assistant'),
   speakerVolume: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein'),
@@ -126,7 +127,7 @@ export const APP_TOP: Record<
   AppUse
 > = {
   theme: web('die App kennt nur Glas'),
-  mode: web('Hell/Dunkel regelt iOS'),
+  mode: web('Vorgabe für alle bis F98, seitdem ohne Wirkung; in der App regelt iOS Hell/Dunkel'),
   accentHue: 'read',
   appName: 'read',
   appIcon: 'read',

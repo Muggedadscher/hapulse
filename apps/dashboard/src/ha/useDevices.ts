@@ -14,7 +14,7 @@ import { buildDeviceModels, summarizeDevices } from '@hapulse/core';
 import type { DeviceModel, DevicesSummary } from '@hapulse/core';
 import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { useEditingEnabled } from './managedHooks'; // [fork]
+import { useIsEditing } from './managedHooks'; // [fork]
 import { isHaCameraEntity, useCameraSource } from '../nvr/cameraSource'; // [fork]
 
 const EMPTY_SUMMARY: DevicesSummary = { integrations: 0, devices: 0, entities: 0, rooms: 0 };
@@ -30,18 +30,18 @@ export interface UseDevicesResult {
 export function useDevices(): UseDevicesResult {
   const registries = useEntityStore((s) => s.registries);
   const hiddenEntities = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
-  const editingEnabled = useEditingEnabled(); // [fork] admins only under global management
+  const editing = useIsEditing(); // [fork] hidden devices show in edit mode only
   const cameraSource = useCameraSource(); // [fork] HA camera entities are left out while Sentinel is the source
 
   const devices = useMemo(
     () =>
       registries
         ? buildDeviceModels(registries, useEntityStore.getState().entities, [ // [fork] + camera.* with Sentinel
-            ...(editingEnabled ? [] : hiddenEntities),
+            ...(editing ? [] : hiddenEntities),
             ...(cameraSource === 'sentinel' ? registries.entities.map((e) => e.entity_id).filter(isHaCameraEntity) : []),
           ])
         : [],
-    [registries, hiddenEntities, editingEnabled, cameraSource],
+    [registries, hiddenEntities, editing, cameraSource],
   );
 
   const summary = useMemo(() => summarizeDevices(devices), [devices]);
@@ -50,6 +50,7 @@ export function useDevices(): UseDevicesResult {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // [fork] only the registries' arrival loads: hiding a device or entering edit mode keeps the list on screen
     // Registries not loaded yet — stay at the start of the bar.
     if (registries == null) {
       setReady(false);
@@ -66,7 +67,7 @@ export function useDevices(): UseDevicesResult {
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, [registries, hiddenEntities, editingEnabled, devices.length]);
+  }, [registries]);
 
   return {
     state: ready ? 'ready' : 'loading',
