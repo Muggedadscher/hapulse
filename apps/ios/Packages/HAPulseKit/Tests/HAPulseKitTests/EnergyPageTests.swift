@@ -121,6 +121,25 @@ import Testing
         }
     }
 
+    @Test func cardsInTheUsersOrder() throws {
+        var d = EnergyDashboard(EnergySetup(.object([:])), EnergyStatistics())
+        d.hasGrid = true; d.hasSolar = true; d.hasWater = true
+        d.devices = [.init(id: "sensor.a", name: "A", consumed: 1)]
+        func run(_ order: [String]?, hidden: [String] = [], mobile: [String] = [], compact: Bool = false, battery: Bool = true) -> [String] {
+            EnergyPage.sections(d, now: false, battery: battery, order: order, hidden: hidden, mobileHidden: mobile, compact: compact)
+        }
+        #expect(run(nil) == ["hero", "battery", "usage", "solar", "devices", "water"])
+        #expect(run(nil, battery: false) == ["hero", "usage", "solar", "devices", "water"])
+        // an older stored order: "now" goes in after the tafel, the battery after "now"; stale ids dropped
+        #expect(run(["water", "hero", "gas", "usage"]) == ["water", "hero", "battery", "usage", "solar", "devices"])
+        #expect(run(["usage", "battery", "hero"]) == ["usage", "battery", "hero", "solar", "devices", "water"])
+        #expect(run(["water", "hero", "now", "usage"]) == ["water", "hero", "battery", "usage", "solar", "devices"])
+        #expect(run(nil, hidden: ["solar"], mobile: ["water"]) == ["hero", "battery", "usage", "devices", "water"])
+        #expect(run(nil, hidden: ["solar"], mobile: ["water"], compact: true) == ["hero", "battery", "usage", "devices"])
+        #expect(EnergyPage.span("hero", stored: nil) == 2 && EnergyPage.span("devices", stored: nil) == 1)
+        #expect(EnergyPage.span("devices", stored: .object(["devices": 3])) == 3 && EnergyPage.span("hero", stored: .object(["hero": 9])) == 4)
+    }
+
     @Test func demoMonthsAsTheWeb() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
@@ -137,5 +156,30 @@ import Testing
                 }
             }
         }
+    }
+}
+
+/// The energy page's store against the demo server: every period loads, with devices, water, cost and the comparison.
+@MainActor @Suite struct EnergyPageStoreTests {
+    @Test func theDemoServerAnswers() async throws {
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: DemoHA(home: try DemoHome.load()),
+                                                 token: { DemoHA.token }, options: o))
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded }
+        let store = EnergyPageStore()
+        #expect(store.phase(.week) == .loading)
+        for period in EnergyPagePeriod.allCases {
+            let wait = await store.step(s, period)
+            guard case .ready(let data, let stale) = store.phase(period) else { Issue.record("\(period) not ready"); continue }
+            #expect(!stale && data.period == period && wait > 0 && wait <= 3600 + 90, "\(period)")
+            let d = data.dashboard
+            #expect(d.hasGrid && d.hasSolar && d.hasBattery && d.hasWater && !d.hasGas, "\(period)")
+            #expect(d.homeConsumption > 0 && d.devices.count == 5 && d.cost != nil && data.bars.contains(where: \.hasData), "\(period)")
+            #expect(data.window.bounds.count - 1 == data.bars.count, "\(period)")
+        }
+        try await eventuallyMain("currency") { s.currency == "EUR" }
+        await s.stop()
     }
 }

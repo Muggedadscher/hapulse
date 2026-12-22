@@ -400,6 +400,31 @@ public enum EnergyPage {
         }
     }
 
+    /// The page's cards in the user's order (web `Energy.tsx` `availableSections`, `energyDefaultSlots`): the tafel
+    /// always, "Now" and "Battery" when their sensors are there (a newer card goes after "hero" or "now" in an older
+    /// stored order), usage with grid or solar, solar, devices, water and gas when set up. Hidden ones
+    /// (`hiddenEnergySections`) are left out, on the phone (`compact`) also `mobileHiddenEnergySections`.
+    public static func sections(_ d: EnergyDashboard, now: Bool, battery: Bool, order: [String]?, hidden: [String],
+                                mobileHidden: [String], compact: Bool) -> [String] {
+        var ids = ["hero"]
+        if now { ids.append("now") }
+        if battery { ids.append("battery") }
+        if d.hasGrid || d.hasSolar { ids.append("usage") }
+        if d.hasSolar { ids.append("solar") }
+        if !d.devices.isEmpty { ids.append("devices") }
+        if d.hasWater { ids.append("water") }
+        if d.hasGas { ids.append("gas") }
+        let stored = RoomSections.withDefaultSlot(RoomSections.withDefaultSlot(order, id: "now", anchor: "hero"), id: "battery", anchor: "now")
+        let hiddenSet = Set(hidden), mobileSet = Set(mobileHidden)
+        return RoomSections.applyStoredOrder(ids, stored).filter { ids.contains($0) && !hiddenSet.contains($0) && !(compact && mobileSet.contains($0)) }
+    }
+
+    /// A card's columns in the grid (web `getSpan`): the stored one, else two for the tafel, usage and "Now".
+    public static func span(_ id: String, stored: JSONValue?) -> Int {
+        if let own = stored?[id]?.number, own.isFinite { return min(HomeGrid.maxColumns, max(1, Int(own))) }
+        return ["hero", "usage", "now"].contains(id) ? 2 : 1
+    }
+
     /// Whole percents that add up to exactly 100 (largest remainder, the earlier among equals); all 0 for a total of 0.
     public static func percents(_ values: [Double]) -> [Int] {
         let v = values.map(Energy.positive)
