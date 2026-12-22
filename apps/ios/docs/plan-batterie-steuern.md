@@ -8,9 +8,11 @@ Stand 22.12.2026. Vorlage im Web: `apps/dashboard/src/components/energy/fork/Ene
 
 Am Gerät der Batterie gibt es `select.…_work_mode`, `number.…_charge_limit`, `number.…_discharge_limit`,
 `number.…_power_setpoint` und `number.…_battery_power`. Es gibt keinen Zeitplan mit dem Tag `hapulse-batterie`, nur
-den Pool-Zeitplan. Welches `number` die Endung `_signed_power_setpoint` hat, ist **ungeprüft** (Registry nicht gelesen).
-Die Steuerung (Sollwert) ist live also wahrscheinlich vorhanden. Darum übernimmt schon Teil 1 die Speicherlogik
-vollständig, auch wenn er die Steuerung selbst noch nicht anzeigt.
+den Pool-Zeitplan. Registry (gelesen): `number.…_power_setpoint` hat die Endung `_signed_power_setpoint` (min −800,
+max 800, Schritt 1), `number.…_battery_power` ist der alte, vorzeichenlose Sollwert (`_power_setpoint`), der Modus
+hat genau die Optionen „Self-Consumption (AI)“ und „Custom / Manual“. Die Steuerung ist live also vorhanden: schon
+Teil 1 übernimmt darum die Speicherlogik vollständig (ein Wechsel auf „Manuell“ schreibt wie im Web den Sollwert mit),
+auch wenn er die Steuerung selbst noch nicht anzeigt.
 
 ## Teil 1 (ein PR): Betriebsart, Ladegrenze, Reserve
 
@@ -42,5 +44,4 @@ App (Batterie-Fenster):
 
 ## Offen
 
-- Live-Registry der Sollwert-Entität (welche Endung).
 - Wie die App Fehler von Home Assistant zeigt (die Meldung `callService` im Web).
