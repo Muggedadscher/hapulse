@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Screenshots of every scene in light and dark (catalogue of the building blocks: overview, controls, tiles, detail;
@@ -566,9 +567,11 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
         manual.tap()
         XCTAssertTrue(waitFor { manual.isSelected }, "Manual is not chosen")
-        let control = any["hp.battery.control"].firstMatch
+        // with Manual the steering shows (editable since part 2): permanent, resting, as the demo's setpoint is 0
+        let control = any["hp.battery.how"].firstMatch
         XCTAssertTrue(control.waitForExistence(timeout: 5), "no steering with the manual mode")
-        XCTAssertTrue(control.label.contains("Ruhen"), "the steering says \(control.label)")
+        let rest = app.segmentedControls["hp.battery.command"].buttons["Ruhen"]
+        XCTAssertTrue(rest.waitForExistence(timeout: 5) && rest.isSelected, "the steering does not rest")
         let reserve = app.sliders["hp.battery.reserve"].firstMatch
         for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
         reserve.adjust(toNormalizedSliderPosition: 0.3)
@@ -590,6 +593,62 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<6 where !control.isHittable { window.swipeUp() }
         settle()
         try save(app, "battery-saved-de-light")
+        app.terminate()
+    }
+
+    /// Steering the battery (web `BatteryControlSection`, `EnergyBatteryTimesPage`): Manual, "Laden" with its power;
+    /// then "Zeitplan", a first time on the times page (discharging in the evening), ✓ there and in the window, the
+    /// question; opened again the window shows the plan Home Assistant runs. German, light.
+    @MainActor
+    func testBatterySteering() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let head = any["hp.energyPage.battery.head"].firstMatch
+        XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
+        for _ in 0..<4 where !head.isHittable { app.swipeUp() }
+        head.buttons.firstMatch.tap()
+        let window = any["hp.battery.window"].firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open")
+        let manual = any["hp.battery.mode.manual"].firstMatch
+        for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
+        manual.tap()
+        let how = any["hp.battery.how"].firstMatch
+        XCTAssertTrue(how.waitForExistence(timeout: 5), "no steering with the manual mode")
+        for _ in 0..<4 where !how.isHittable { window.swipeUp() }
+        app.segmentedControls["hp.battery.command"].buttons["Laden"].tap()
+        let power = app.sliders["hp.battery.power"].firstMatch
+        XCTAssertTrue(power.waitForExistence(timeout: 5), "no power for charging")
+        XCTAssertTrue((power.value as? String)?.contains("200") == true, "a new command starts at \(power.value ?? "-")")
+        for _ in 0..<4 where !power.isHittable { window.swipeUp() }
+        sleep(1)
+        try save(app, "battery-steer-command-de-light")
+        how.buttons["Zeitplan"].tap()
+        let times = any["hp.battery.times"].firstMatch
+        XCTAssertTrue(times.waitForExistence(timeout: 5), "no times row")
+        XCTAssertTrue(times.label.contains("Keine Zeiten"), "the times say \(times.label)")
+        times.tap()
+        let add = any["hp.battery.times.add"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "the times page did not open")
+        add.tap()
+        XCTAssertTrue(any["hp.battery.times.power.0"].firstMatch.waitForExistence(timeout: 5), "no first time")
+        sleep(1)
+        try save(app, "battery-times-de-light")
+        any["hp.battery.times.done"].firstMatch.tap()
+        XCTAssertTrue(waitFor { times.label.contains("1 Zeit") }, "the window took no time: \(times.label)")
+        XCTAssertTrue(any["hp.battery.day"].firstMatch.exists, "no bar of the day")
+        sleep(1)
+        try save(app, "battery-steer-plan-de-light")
+        for _ in 0..<8 where !any["hp.battery.save"].firstMatch.isHittable { window.swipeDown() }
+        any["hp.battery.save"].firstMatch.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "a new mode does not ask")
+        alert.buttons["Ändern"].tap()
+        XCTAssertTrue(waitFor(timeout: 20) { !window.exists }, "the window did not close after saving")
+        head.buttons.firstMatch.tap()
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open again")
+        XCTAssertTrue(waitFor { any["hp.battery.times"].firstMatch.label.contains("1 Zeit") }, "Home Assistant does not run the plan")
         app.terminate()
     }
 
@@ -1101,7 +1160,31 @@ final class ScreenshotTests: XCTestCase {
         if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
             let base = URL(fileURLWithPath: dir)
             try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-            try shot.pngRepresentation.write(to: base.appendingPathComponent("\(name).png"))
+            try Self.upright(shot.image).pngData()?.write(to: base.appendingPathComponent("\(name).png"))
+        }
+    }
+
+    /// The simulator's screenshot keeps the portrait frame buffer: in landscape the picture lay on its side. Turned
+    /// here so that landscape pictures stand upright (landscape left: the top of the screen at the device's left edge,
+    /// so a quarter turn clockwise; landscape right the other way).
+    @MainActor
+    static func upright(_ image: UIImage) -> UIImage {
+        let turn: CGFloat
+        switch XCUIDevice.shared.orientation {
+        case .landscapeLeft: turn = .pi / 2
+        case .landscapeRight: turn = -.pi / 2
+        default: return image
+        }
+        // only a picture still in portrait needs it (a later runtime may hand it over upright)
+        guard image.size.height > image.size.width else { return image }
+        let size = CGSize(width: image.size.height, height: image.size.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            let cg = context.cgContext
+            cg.translateBy(x: size.width / 2, y: size.height / 2)
+            cg.rotate(by: turn)
+            image.draw(in: CGRect(x: -image.size.width / 2, y: -image.size.height / 2, width: image.size.width, height: image.size.height))
         }
     }
 }

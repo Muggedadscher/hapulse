@@ -73,7 +73,7 @@ public struct HPSceneTile: View {
                 }
                 .frame(width: 36, height: 36)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(name).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
+                    HPWordText(name, style: .subhead, weight: .semibold, lineLimit: 2).foregroundStyle(.glas(.label))
                     if let subtitle {
                         Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(subtitle)
                     }

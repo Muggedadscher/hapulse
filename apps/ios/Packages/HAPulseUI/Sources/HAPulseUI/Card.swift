@@ -18,31 +18,52 @@ public struct HPCardHead: View {
         self.action = action
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public var body: some View {
+        // with the accessibility text sizes the link stands under the title, so the title keeps the whole width and
+        // never breaks inside a word (as Apple's list headers do)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                titleRow
+                linkButton
+            }
+        } else {
+            HStack(spacing: 8) {
+                titleRow
+                Spacer(minLength: 8)
+                linkButton
+            }
+            .frame(minHeight: 44)
+        }
+    }
+
+    private var titleRow: some View {
         HStack(spacing: 8) {
             if let icon {
                 HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2))
             }
-            Text(title)
-                .hpText(.title3)
+            HPWordText(title, style: .title3, lineLimit: 2)
                 .foregroundStyle(.glas(.label))
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if let link, let action {
-                Button(action: action) {
-                    HStack(spacing: 2) {
-                        Text(link).hpText(.subhead)
-                        if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
-                    }
-                    .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .hpPointer(.text)
-            }
         }
         .frame(minHeight: 44)
+    }
+
+    @ViewBuilder private var linkButton: some View {
+        if let link, let action {
+            Button(action: action) {
+                HStack(spacing: 2) {
+                    Text(link).hpText(.subhead)
+                    if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
+                }
+                .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hpPointer(.text)
+        }
     }
 }
 

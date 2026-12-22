@@ -50,22 +50,35 @@ extension HPText {
 struct HPTextModifier: ViewModifier {
     let weight: Font.Weight
     let tracking: CGFloat
+    /// a factor on the scaled size, for a name that must shrink a little rather than break inside a word
+    let scale: CGFloat
     @ScaledMetric var size: CGFloat
     @ScaledMetric var line: CGFloat
 
-    init(_ style: HPText, weight: Font.Weight?) {
+    init(_ style: HPText, weight: Font.Weight?, scale: CGFloat = 1) {
         let s = style.spec
         self.weight = weight ?? s.weight
         self.tracking = s.tracking
+        self.scale = scale
         _size = ScaledMetric(wrappedValue: s.size, relativeTo: style.relativeTo)
         _line = ScaledMetric(wrappedValue: s.line, relativeTo: style.relativeTo)
     }
 
     func body(content: Content) -> some View {
         content
-            .font(.system(size: size, weight: weight).monospacedDigit())
+            .font(.system(size: size * scale, weight: weight).monospacedDigit())
             .tracking(tracking)
-            .lineSpacing(max(0, line - size * 1.2))
+            .lineSpacing(max(0, (line - size * 1.2) * scale))
+    }
+}
+
+extension Font {
+    /// A Glas text style as a `Font`, for a piece of a joined `Text` (`Text + Text`), where a view modifier cannot
+    /// reach: Apple's text style it scales with, so it grows with Dynamic Type. At the default text size it has the
+    /// token's size for every style but `greetingPhone`, `weatherHero` and `keypad` (those take their system style's).
+    /// Elsewhere prefer `hpText`, which also sets tracking and line height.
+    public static func hp(_ style: HPText, weight: Font.Weight? = nil) -> Font {
+        .system(style.relativeTo, weight: weight ?? style.spec.weight)
     }
 }
 

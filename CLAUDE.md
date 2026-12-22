@@ -36,6 +36,87 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   (Stand nach Upstream-Merge: alle Tests grün. Die früher roten
   `air-vent`/`roomIcons`-Tests hat der Upstream selbst gefixt.)
 
+## Design-Regelwerk (Pflicht für alles, was man sieht: Web, App, Sentinel-Paket)
+
+Grund (Jannick, 22.12.2026): Design-Fragen wurden immer wieder neu iteriert, weil jeder Thread bei null anfing, zu früh
+gebaut und am Ende nicht verglichen hat. Dieser Abschnitt ist die Kurzfassung. Maße, Farben und Bausteine stehen in
+**`docs/GLAS-DESIGN.md`** (Entscheidungen §1.1, Do & Don't §8, Apple-Quellen §9), weitere Entscheidungen in
+`docs/GLAS-PLAN.md` §7.3, App-Regeln in `apps/ios/README.md` → „Regeln“. `docs/DESIGN.md` beschreibt den Upstream-Stil;
+bei Widerspruch gilt GLAS-DESIGN.
+
+### Ablauf: vier Schritte, keiner wird übersprungen
+
+1. **Zweck und Platz mit Jannick klären, bevor etwas gezeichnet wird.** Schriftlich und kurz: Wofür ist es? Wer nutzt
+   es (Bewohner, Admin, Wandtablet, Gäste)? Wo gehört es hin (eigene Seite, Abschnitt einer Seite, Fenster, Hinweis,
+   Einstellungen)? Was gibt es dazu schon (Fork-Features unten, Code durchsuchen)? Dieselbe Funktion steht an genau
+   einer Stelle, andere Stellen verweisen dorthin. Welche Apple-App löst es wie (App und Stelle nennen, z. B. Home →
+   Zubehör-Detail)? Häuser ohne die passenden Geräte sehen nichts davon. Gibt es mehr als eine sinnvolle Antwort:
+   Optionen mit Risiko und Empfehlung. Sagt Jannick „wie Apple“ oder „wie es richtig ist“, gilt die Empfehlung.
+2. **Entwurf mit Bildern.** Handy 390 × 844, iPad (Hoch- und Querformat), Desktop 1440 und ≥ 1600 px, hell und dunkel.
+   Dazu echte Daten: lange deutsche Namen, leer, viele Einträge, nicht erreichbar. Daneben liegt die nächste
+   vergleichbare HAPulse-Seite. Der Entwurf benutzt vorhandene Bausteine und Tokens und nennt alles Neue. Was er nicht
+   zeigt oder was ungeprüft ist, steht dabei.
+3. **Gebaut wird erst nach Jannicks OK, und zwar genau dieser Entwurf.** Passt ein vorhandener Baustein nicht genau,
+   ist das kein Grund, still abzuweichen: den Baustein angleichen oder vorher fragen.
+4. **Vor dem Zeigen alles nebeneinanderlegen:** gebaut, Entwurf, eine echte HAPulse-Seite derselben Art und das
+   Apple-Vorbild. Gleiche Größe, gleiche Daten, alle Breiten aus Schritt 2. Jede Abweichung nennt der Thread selbst und
+   zuerst, mit Grund, auch kleine (Symbol, Titelgröße, Text, Abstand, Farbe, Reihenfolge). Das Vergleichsbild kommt in
+   den PR und in die Antwort. Erst danach heißt es „fertig“.
+
+Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
+
+### Feste Entscheidungen (nicht neu verhandeln)
+
+- **Nur Glas** (17.12.2026). **HAPulse führt**, Sentinels eigene UI bleibt 1:1 gleich. Sichtbare Änderungen an
+  Kameraseite, Kacheln, Zeitleiste und Player gehören ins Paket `@sentinel-nvr/web`, nie nur in einen der beiden.
+- **Glas ändert nur Aussehen und Bewegung.** Keine Funktion, Information oder Reihenfolge von HAPulse fällt weg
+  (`docs/glas/HAPULSE-INVENTORY.md`).
+- **Verhalten und Aufbau von Apple, Aussehen von HAPulse** (22.12.2026, Einstellungs-Entwurf „wie Apple-Einstellungen,
+  kopiert dahin geklatscht“). Von Apple kommen Navigation (Unterseiten, Zurück-Wischen), Listen, Auswahl, echte
+  Schalter, Ziehen zum Sortieren, Haptik, große Schrift und VoiceOver. Das Aussehen kommt aus HAPulse:
+  Glas-Tokens, Seitenhintergrund, Kartentitel über der Karte, Kopf-Tafel, Avatar und Status-Pille. Symbole sind
+  einfarbige Linien-Symbole, Farbe hat nur ein echter Zustand. Ein nachgemaltes Apple-Bild ist kein Entwurf: keine
+  bunten, gefüllten Symbol-Quadrate, kein Apple-Grau mit weißen Karten und kein Standard-Avatar.
+- **App: Funktionen vollständig wie im Web, Form nach iOS** (08.12.). Alles aus dem Web übernehmen oder besser machen,
+  nichts weglassen (20.11.). Was iOS regelt (Hell/Dunkel, Sprache, Transparenz, Kontrast), hat in der App keinen
+  eigenen Schalter. Chips stehen in der App nur auf der Übersicht.
+- **iPad in der App** (08.12.): im Hochformat stehen die Seiten einzeln in der Leiste oben, im Querformat steht die
+  Seitenleiste mit den Gruppen Zuhause, Bereiche und System. Im Hochformat gibt es keine eingeblendete Seitenleiste. Im Web
+  gibt es die Seitenleiste ab 900 px und den Inspector ab 1100 px.
+- **Desktop sieht aus wie das Handy, nur breiter** (F46). Eine eigene Desktop-Gestalt gibt es nur mit Grund.
+- **Übersicht:** jede Karte so hoch wie ihr Inhalt (Masonry, F81). Ein gleich hohes Raster ist abgelehnt (12.10.). Leere
+  Bereiche sind ausgeblendet, im Bearbeiten-Modus sichtbar.
+- **Kopf-Tafeln** nach Entwurf A (E18), die Pool-Karte bleibt wie sie ist. Der Hauptraum hat weder Verlauf noch Raumbild
+  (E8). Die Kameraseite ist immer dunkel und randlos (E13, F49).
+- **Farbe zeigt nur Zustände:** Licht Gelb, Heizen Orange, Kühlen Blau, Pool Türkis, OK Grün, Alarm Rot. Der Akzent ist
+  für Auswahl und eine einzige Primäraktion da. Rot gibt es nur für Löschen und Ausschalten mit Folgen. Schalter sind
+  iOS-Grün. Es gilt nur die Systemschrift.
+- **Riskante Aktionen** (Öffnen, Entriegeln, Alarm) fragen im Sheet nach und gehen nie per Wischen.
+- **Nicht wieder vorschlagen:** gleich hohes Raster, Zoom-„+“ über der Vorschaubild-Zeit, Pool-Kamerakachel,
+  Animation bei Sprung oder Suchlauf.
+
+### Prüfliste vor dem Zeigen (Apple, iOS 27 und iPadOS 27; Quellen GLAS-DESIGN §9)
+
+- [ ] Das Apple-Vorbild ist benannt und liegt im Vergleich daneben.
+- [ ] Glas gibt es nur auf Leisten, Sheets und Menüs, der Inhalt ist deckend. Kein Glas auf Glas.
+- [ ] Jeder Wert hat genau eine Beschriftung. Kein doppelter Name (Gerätename vor Sensorname, Alarm in Kopf und Karte
+  zugleich). Keine Kachel in einer Kachel in einer Karte. Eine Liste ist eine Liste und kein Kachelraster.
+- [ ] Gleiche Dinge sehen überall gleich aus: Zustände (gleiche Form, deutsche Wörter), Knopf-Reihenfolge,
+  Fensterköpfe (× links, Titel in der Mitte, ✓ rechts), Erklärtexte als Fußnote unter der Gruppe.
+- [ ] Neben einer vorhandenen HAPulse-Seite wirkt das Neue nicht fremd: gleicher Hintergrund, gleiche Kartentitel,
+  gleiche Symbole, gleiche Farben.
+- [ ] Listen folgen GLAS-DESIGN §7.30: Gruppentitel in Satzschreibung, Wert rechts in `label2`, Chevron für
+  Navigation und Häkchen für Auswahl. Das führende Symbol ist einfarbig (`label2`), außer es zeigt einen Zustand.
+- [ ] Einstellungen sind eine kurze Liste mit Unterseiten, jede Zeile zeigt einen Wert.
+- [ ] Ein leerer Bereich wird ausgeblendet statt mit einer großen Hinweis-Karte gezeigt.
+- [ ] Bei 390 px, auf dem iPad, bei 1440 und ≥ 1600 px ist keine Karte gequetscht oder halb leer. Lesetext ist höchstens
+  etwa 700 px breit.
+- [ ] Kein Wort wird mitten im Wort getrennt, große Schrift wächst mit (App: Textstile, keine festen Größen). Zahlen
+  laufen über `formatNumber`, Texte sind richtig geschrieben.
+- [ ] Trefferflächen sind 44 px groß, der Kontrast ist ≥ 4,5:1, hell und dunkel geprüft.
+- [ ] Wo iOS einen Baustein hat (Liste, Segment, Regler, Menü, Blatt), wird er benutzt und nicht nachgebaut.
+- [ ] Bewegung: Federn, das Element wächst aus seinem Auslöser, bei reduzierter Bewegung wird überblendet.
+
 ## Bereits umgesetzte Fork-Features
 
 - **Sensor-Verlauf**: Ein Tap auf eine Sensor-Kachel (bzw. eine Pool-Kachel)

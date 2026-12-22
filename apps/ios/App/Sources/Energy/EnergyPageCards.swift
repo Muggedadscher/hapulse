@@ -74,19 +74,40 @@ private struct EnergyHead: View {
     let icon: String
     let title: String
     var sub: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 8) {
-            HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
-            Text(title).hpText(.title3).foregroundStyle(.glas(.label)).lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if let sub {
-                Text(verbatim: sub).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).layoutPriority(1)
+        // with the accessibility text sizes the period stands under the title, which then has the whole width
+        // (no "Energi/e", no "Verbra…")
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    titleRow
+                    if let sub { subText(sub) }
+                }
+                .padding(.vertical, 6)
+            } else {
+                HStack(spacing: 8) {
+                    titleRow
+                    Spacer(minLength: 8)
+                    if let sub { subText(sub) }
+                }
             }
         }
         .frame(minHeight: 44)
         .padding(.leading, 4)
+    }
+
+    private var titleRow: some View {
+        HStack(spacing: 8) {
+            HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
+            HPWordText(title, style: .title3, lineLimit: 2).foregroundStyle(.glas(.label))
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    private func subText(_ sub: String) -> some View {
+        Text(verbatim: sub).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1)
     }
 }
 
@@ -146,7 +167,7 @@ struct EnergyTafelCard: View {
             }
             .hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label2))
             (Text(verbatim: w.energy(d.homeConsumption)).foregroundStyle(.glas(.label))
-             + Text(verbatim: " kWh").font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2)))
+             + Text(verbatim: " kWh").font(.hp(.headline)).foregroundStyle(.glas(.label2)))
                 .hpText(.figure).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
             if d.hasSolar {
@@ -213,8 +234,8 @@ struct EnergyTafelCard: View {
             }
             .hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label2))
             (Text(verbatim: f.value).foregroundStyle(.glas(.label))
-             + Text(verbatim: f.unit.map { " " + $0 } ?? "").font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2)))
-                .font(.system(size: 28, weight: .semibold)).monospacedDigit()
+             + Text(verbatim: f.unit.map { " " + $0 } ?? "").font(.hp(.headline)).foregroundStyle(.glas(.label2)))
+                .hpText(.title1, weight: .semibold).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
         .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 8))
@@ -336,7 +357,7 @@ private struct BigShare: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(verbatim: text).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label))
-            Text(label).font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2))
+            Text(label).hpText(.headline).foregroundStyle(.glas(.label2))
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .accessibilityElement(children: .combine)
@@ -603,7 +624,7 @@ struct EnergyMeterCard: View {
             EnergySection(id: id) {
                 EnergyHead(icon: icon, title: title)
             } content: {
-                Text(verbatim: total).font(.system(size: 22, weight: .semibold)).monospacedDigit().foregroundStyle(.glas(.label))
+                Text(verbatim: total).hpText(.title2, weight: .semibold).monospacedDigit().foregroundStyle(.glas(.label))
             }
         }
     }
@@ -632,7 +653,7 @@ struct EnergyNotConfiguredCard: View {
                     .frame(width: 56, height: 56)
                     .background(.glas(.fill), in: Circle())
                     .accessibilityHidden(true)
-                Text(l.t("energy.notConfigured.title")).font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label))
+                Text(l.t("energy.notConfigured.title")).hpText(.headline).foregroundStyle(.glas(.label))
                     .multilineTextAlignment(.center)
                     .padding(.top, 12)
                 Text(l.t("energy.notConfigured.description")).hpText(.subhead).foregroundStyle(.glas(.label2))
@@ -644,7 +665,7 @@ struct EnergyNotConfiguredCard: View {
                             Text(l.t("energy.notConfigured.openSettings"))
                             HPIcon("lucide.external-link", size: 18, strokeWidth: 2).accessibilityHidden(true)
                         }
-                        .font(.system(size: 17, weight: .semibold))
+                        .hpText(.headline)
                         .foregroundStyle(.accentPart(.onProminent))
                         .padding(.horizontal, 20)
                         .frame(minHeight: 48)
