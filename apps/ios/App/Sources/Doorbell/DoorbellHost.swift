@@ -104,7 +104,8 @@ struct DoorbellHost: ViewModifier {
                 let state = doorbell.state
                 state.record(d.id, at: at)
                 state.open(d.id, at: at)
-                DoorbellChime.play()
+                // silent in screenshots and UI tests: the simulator plays through the Mac's speakers (22.12.2026)
+                if LaunchOptions.current.scene == nil { DoorbellChime.play() }
             }
         }
     }
