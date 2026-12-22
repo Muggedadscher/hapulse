@@ -12,12 +12,38 @@ extension Doorbell {
         public var quickReplyEntity: String?
         public var lockEntity: String?
         public var autoCloseSec: Int
+        /// HAPulse plays its gong on wall displays, at `wallVolume` (0–100).
+        public var wallSound = true
+        public var wallVolume = 100
+        /// HAPulse plays its gong on the other open devices (phones, computers), at their own volume.
+        public var otherSound = true
+
+        /// How loud this device plays the gong, 0 = not at all (web `doorbellGain`; core `doorbellGongGain` squares
+        /// the volume so the slider feels even).
+        public func gongGain(wallDisplay: Bool) -> Double {
+            if wallDisplay {
+                guard wallSound else { return 0 }
+                let v = Double(min(100, max(0, wallVolume))) / 100
+                return v * v
+            }
+            return otherSound ? 1 : 0
+        }
+    }
+
+    /// One stored admin choice (core `DoorbellSetting`, the fields the app uses).
+    public struct Setting: Equatable, Sendable {
+        public var entityId: String
+        public var enabled: Bool
+        public var lockEntity: String?
+        public var wallSound: Bool
+        public var wallVolume: Int
+        public var otherSound: Bool
     }
 
     /// What the admin stores per found doorbell (GLOBAL `customization.doorbells`), type-checked
     /// (core `sanitizeDoorbellSettings`): entries without a usable entity are dropped, doubled ones keep the first.
-    public static func settings(_ raw: JSONValue?) -> [(entityId: String, enabled: Bool, lockEntity: String?)] {
-        var out: [(entityId: String, enabled: Bool, lockEntity: String?)] = []
+    public static func settings(_ raw: JSONValue?) -> [Setting] {
+        var out: [Setting] = []
         var seen: Set<String> = []
         for item in raw?.array ?? [] {
             guard let o = item.object else { continue }
@@ -25,7 +51,11 @@ extension Doorbell {
             guard domain(entityId) != nil, !seen.contains(entityId) else { continue }
             seen.insert(entityId)
             let lock = o["lockEntity"]?.string.flatMap { $0.hasPrefix("lock.") ? $0 : nil }
-            out.append((entityId, o["enabled"] != .bool(false), lock))
+            // core `volume`: a number rounded into 0–100, anything else the default 100
+            let volume = o["wallVolume"]?.number.flatMap { $0.isFinite ? Int(min(100, max(0, $0)).rounded()) : nil } ?? 100
+            out.append(Setting(entityId: entityId, enabled: o["enabled"] != .bool(false), lockEntity: lock,
+                               wallSound: o["wallSound"] != .bool(false), wallVolume: volume,
+                               otherSound: o["otherSound"] != .bool(false)))
         }
         return out
     }
@@ -37,7 +67,8 @@ extension Doorbell {
             let s = settings[f.entityId]
             if s?.enabled == false { return nil }
             return Config(id: f.entityId, name: f.name, area: f.area, entityId: f.entityId, cameraId: f.cameraId,
-                          quickReplyEntity: f.quickReplyEntity, lockEntity: s?.lockEntity ?? nil, autoCloseSec: autoCloseDefault)
+                          quickReplyEntity: f.quickReplyEntity, lockEntity: s?.lockEntity ?? nil, autoCloseSec: autoCloseDefault,
+                          wallSound: s?.wallSound ?? true, wallVolume: s?.wallVolume ?? 100, otherSound: s?.otherSound ?? true)
         }
     }
 }

@@ -631,3 +631,6 @@ export {
   combinedEntityOrder,
 } from './roomSections.js';
 export type { RoomSectionKey, RoomSection, RoomSectionsInput, RoomSections } from './roomSections.js';
+// [fork] the settings' accent colours
+export { ACCENT_PRESETS, accentPresetOf } from './accentPresets.js';
+export type { AccentPreset, AccentPresetId } from './accentPresets.js';

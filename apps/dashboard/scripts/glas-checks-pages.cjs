@@ -27,7 +27,7 @@ module.exports = function pages(h) {
       path: '/pool', open: (page) => click(page, '.pool-card__link'), box: '.pool-schedule .pool-switch', capsule: '.pool-switch__track', knob: '.pool-switch__thumb',
     },
     settings: {
-      path: '/settings', box: `.admin-toggle[aria-label="${DE['glas.reduceTransparency.label']}"]`, capsule: null,
+      path: '/settings/appearance', box: `.admin-toggle[aria-label="${DE['glas.reduceTransparency.label']}"]`, capsule: null,
       knob: '.admin-toggle__thumb',
     },
     lights: {
@@ -264,7 +264,7 @@ module.exports = function pages(h) {
         const play = vis('.media-card__play-btn');
         const pool = vis('.pool-stepper__btn');
         const np = vis('.now-playing-card__play-btn');
-        const accent = vis('.accent-slider');
+        const dot = vis('.g-dots__dot');
         const music = vis('.now-playing-card__progress, .player-tile__volume, .zone-row__slider');
         return {
           fill: tok('--g-fill'), fill2: tok('--g-fill-2'), yellow: tok('--g-yellow'), blue: tok('--g-blue'),
@@ -276,13 +276,11 @@ module.exports = function pages(h) {
           play: play && { ...box(play), playing: !!play.closest('.card--active') },
           pool: box(pool),
           np: np && { ...box(np), playing: !!np.querySelector(':scope > .lucide-pause') },
-          // the thumb has no computed style of its own: read the Glas rule that applies to the slider
-          accent: accent && {
-            h: accent.getBoundingClientRect().height,
-            knob: [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules]; } catch { return []; } })
-              .filter((r) => r.selectorText && r.selectorText.endsWith('.accent-slider::-webkit-slider-thumb')
-                && accent.matches(r.selectorText.replace('::-webkit-slider-thumb', '')) && r.selectorText.includes('data-style'))
-              .map((r) => parseFloat(r.style.width))[0],
+          dots: dot && {
+            n: document.querySelectorAll('.g-dots__dot').length,
+            chosen: document.querySelectorAll('.g-dots__dot[aria-checked="true"]').length,
+            size: `${dot.offsetWidth}x${dot.offsetHeight} ${getComputedStyle(dot).borderTopLeftRadius}`,
+            hit: ['width', 'height'].map((k) => Math.round(parseFloat(getComputedStyle(dot, '::after')[k]))).join('x'),
           },
           music: music && getComputedStyle(music).backgroundImage.includes(tok('--g-label-2')) && getComputedStyle(music).backgroundImage.includes(tok('--g-fill-2')),
         };
@@ -322,14 +320,14 @@ module.exports = function pages(h) {
           }
           await close();
         }
-        // pool page stepper, music Now Playing, settings accent slider
-        for (const [name, p] of [['pool', '/pool'], ['music', '/music'], ['settings', '/settings']]) {
+        // pool page stepper, music Now Playing, the accent's dots in the settings
+        for (const [name, p] of [['pool', '/pool'], ['music', '/music'], ['settings', '/settings/appearance']]) {
           const { page, close } = await open(device, 'glas', p, { mode });
           try {
             const a = await probe(page);
             let ok;
             if (name === 'pool') ok = round44(a.pool) && a.pool.bg === a.fill;
-            else if (name === 'settings') ok = !!a.accent && Math.abs(a.accent.h - 28) < 0.6 && a.accent.knob === 24;
+            else if (name === 'settings') ok = !!a.dots && a.dots.n === 8 && a.dots.chosen === 1 && a.dots.size === '30x30 50%' && a.dots.hit === '40x44';
             else {
               await page.locator('.now-playing-card__play-btn').filter({ visible: true }).first().click();
               await sleep(400);
@@ -339,7 +337,7 @@ module.exports = function pages(h) {
               ok = npOk(a.np) && npOk(b.np) && a.np.playing !== b.np.playing && a.music === true;
               res[`${device}-${name}-after`] = b.np;
             }
-            res[`${device}-${name}`] = { ok, pool: a.pool, np: a.np, music: a.music, accent: a.accent };
+            res[`${device}-${name}`] = { ok, pool: a.pool, np: a.np, music: a.music, dots: a.dots };
           } catch (e) {
             res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 160) };
           }
@@ -358,7 +356,7 @@ module.exports = function pages(h) {
       const FIELDS = [
         ['devices', '/devices', '.devices-toolbar__search-input', '.devices-toolbar__search'],
         ['automations', '/automations', '.automations-toolbar__search-input', '.automations-toolbar__search'],
-        ['settings', '/settings', '.settings-text-input', null],
+        ['settings', '/settings/devices', '.settings-text-input', null],
         ['library', '/music', '.library-card__search-input', null],
       ];
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
@@ -404,7 +402,7 @@ module.exports = function pages(h) {
     });
 
     // ---- K89 section titles: sentence case instead of capitals (the text itself starts with a capital, no CSS case),
-    //      no hairline; room 20 in label (also in edit mode), settings 15 in label2. Glas only. ----
+    //      no hairline; 20 in label in rooms (also in edit mode) and in the settings. Glas only. ----
     await block('pagesTitles', async () => {
       const res = {};
       const read = (page) => ev(page, () => {
@@ -412,16 +410,15 @@ module.exports = function pages(h) {
         d.style.color = 'var(--g-label)';
         document.body.appendChild(d);
         const label = getComputedStyle(d).color;
-        d.style.color = 'var(--g-label-2)';
-        const label2 = getComputedStyle(d).color;
         d.remove();
         return {
-          label, label2,
-          titles: [...document.querySelectorAll('.section-label')].filter((e) => e.getClientRects().length && !e.closest('.home-page')).map((e) => {
+          label,
+          titles: [...document.querySelectorAll('.section-label, .g-set-title')].filter((e) => e.getClientRects().length && !e.closest('.home-page')).map((e) => {
+            const text = e.matches('.g-set-title') ? e : e.firstElementChild; // the settings' title carries its text itself
             const cs = getComputedStyle(e);
-            const line = e.querySelector('[aria-hidden="true"]');
-            const first = getComputedStyle(e.firstElementChild, '::first-letter').textTransform;
-            const capital = !/^[^\p{L}\p{N}]*\p{Ll}/u.test(e.firstElementChild.textContent.trim());
+            const line = e.querySelector('[aria-hidden="true"]:not(.g-set-title__icon, .g-set-title__icon *)');
+            const first = getComputedStyle(text, '::first-letter').textTransform;
+            const capital = !/^[^\p{L}\p{N}]*\p{Ll}/u.test(text.textContent.trim());
             return { size: cs.fontSize, caps: cs.textTransform, first, capital, color: cs.color, line: !!line && line.getClientRects().length > 0 };
           }),
         };
@@ -440,9 +437,8 @@ module.exports = function pages(h) {
               await page.waitForSelector('.room-section__label-row', { timeout: 3000 });
               runs.push(await read(page));
             }
-            const want = name === 'room' ? ['20px', 'label'] : ['15px', 'label2'];
-            const ok = runs.every((r) => r.titles.length > 0 && r.titles.every((t) => t.size === want[0]
-              && t.caps === 'none' && t.first === 'none' && t.capital && t.color === r[want[1]] && !t.line));
+            const ok = runs.every((r) => r.titles.length > 0 && r.titles.every((t) => t.size === '20px'
+              && t.caps === 'none' && t.first === 'none' && t.capital && t.color === r.label && !t.line));
             res[`${device}-${name}`] = { ok, n: runs.map((r) => r.titles.length), first: runs.map((r) => r.titles[0]) };
           } catch (e) {
             res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 160) };
@@ -1346,92 +1342,81 @@ module.exports = function pages(h) {
           await close();
         }
       }
-      // Settings: glass strength, light/dark and this device's light/dark are segments with manual activation (they
-      // write): the arrows only move the focus, Space, Enter and a tap choose and write. The device row exists under
-      // the admin management (its meta seeded as active).
+      // Settings: the glass strength is a segment, light/dark three overviews in a radio group, both with manual
+      // activation (they write): the arrows only move the focus, Space, Enter and a tap choose and write. Light/dark is
+      // this device's (`modeOverride`), the shared `mode` stays; the management's meta is seeded as active.
       if (segPart('settings')) {
-        const SEG = {
-          strength: DE['glas.strength.groupAria'],
-          mode: DE['settings.appearance.mode.groupAria'], device: DE['globalSettings.deviceMode.label'],
-        };
         const settingsState = (page) => ev(page, () => JSON.parse(localStorage.getItem('hapulse:settings') || '{}').state || {});
         const written = async (page) => {
           await sleep(150);
           const st = await settingsState(page);
           return { mode: st.mode, modeOverride: st.modeOverride ?? null, glassStrength: st.customization?.glassStrength ?? null };
         };
-        /** What has the focus: a segment option (`seg:<group>:<value>`) or else. */
+        /** What has the focus: the value of a segment option or an overview, or else. */
         const focused = (page) => ev(page, () => {
           const a = document.activeElement;
-          if (!a || a === document.body) return 'body';
-          const seg = a.closest('.g-seg');
-          if (seg) return `seg:${seg.getAttribute('aria-label')}:${a.dataset.value}`;
-          return a.tagName.toLowerCase() + (a.className ? '.' + String(a.className).split(' ')[0] : '');
+          return a?.dataset.value ?? a?.dataset.mode ?? a?.tagName.toLowerCase() ?? null;
         });
         for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-          const { page, close } = await open(device, 'glas', '/settings', { mode, storage: SETTINGS_MANAGED });
+          const { page, close } = await open(device, 'glas', '/settings/appearance', { mode, storage: SETTINGS_MANAGED });
           try {
-            const look = await ev(page, (groups) => Object.fromEntries(Object.entries(groups).map(([k, label]) => {
+            const look = await ev(page, (label) => {
               const el = document.querySelector(`.g-seg[aria-label="${label}"]`);
-              if (!el) return [k, null];
               const b = el.getBoundingClientRect();
               const row = el.closest('.settings-card__row').getBoundingClientRect();
               const lab = el.closest('.settings-card__row').querySelector('.settings-card__row-label').getBoundingClientRect();
-              return [k, {
-                role: el.getAttribute('role'),
-                options: [...el.querySelectorAll('.g-seg__opt')].map((o) => `${o.dataset.value}:${o.textContent.trim()}`),
-                checked: el.querySelector('.g-seg__opt[aria-checked="true"]')?.dataset.value ?? null,
-                h: Math.round(b.height), tight: el.hasAttribute('data-tight'),
-                cut: [...el.querySelectorAll('.g-seg__opt')].filter((o) => o.scrollWidth > o.clientWidth + 0.5).map((o) => o.dataset.value),
-                // beside the label (right edge of the row's padding) or, on the phone, a line of its own across the row
-                left: Math.round(b.left - row.left), right: Math.round(row.right - b.right), beside: b.top < lab.bottom,
-              }];
-            })), SEG);
-            const seg = (k) => page.locator(`.g-seg[aria-label="${SEG[k]}"]`);
-            const opt = (k, v) => seg(k).locator(`.g-seg__opt[data-value="${v}"]`);
+              const modes = [...document.querySelectorAll('.g-modes__opt')];
+              return {
+                strength: {
+                  role: el.getAttribute('role'),
+                  options: [...el.querySelectorAll('.g-seg__opt')].map((o) => `${o.dataset.value}:${o.textContent.trim()}`).join(),
+                  checked: el.querySelector('.g-seg__opt[aria-checked="true"]')?.dataset.value ?? null,
+                  h: Math.round(b.height), tight: el.hasAttribute('data-tight'),
+                  cut: [...el.querySelectorAll('.g-seg__opt')].filter((o) => o.scrollWidth > o.clientWidth + 0.5).length,
+                  // beside the label (right edge of the row's padding) or, on the phone, a line of its own across the row
+                  left: Math.round(b.left - row.left), right: Math.round(row.right - b.right), beside: b.top < lab.bottom,
+                },
+                modes: {
+                  role: modes[0].parentElement.getAttribute('role'),
+                  names: modes.map((o) => `${o.dataset.mode}:${o.querySelector('.g-modes__name').textContent}`).join(),
+                  checked: modes.filter((o) => o.getAttribute('aria-checked') === 'true').map((o) => o.dataset.mode).join(),
+                  // light and dark show one small overview, automatic both halves
+                  pictures: modes.map((o) => o.querySelectorAll('.g-mini').length).join(),
+                },
+              };
+            }, DE['glas.strength.groupAria']);
+            const strength = (v) => page.locator(`.g-seg[aria-label="${DE['glas.strength.groupAria']}"] .g-seg__opt[data-value="${v}"]`);
+            const look3 = (v) => page.locator(`.g-modes__opt[data-mode="${v}"]`);
             const step = async (key) => {
               await page.keyboard.press(key);
               await sleep(150);
               return { focus: await focused(page), ...(await written(page)) };
             };
-            // light/dark: the arrow moves the focus only, Space chooses; a tap on "Auto" writes it
+            // light/dark: the arrow moves the focus only, Space chooses; a tap on "Automatisch" writes it
             const next = mode === 'light' ? 'dark' : 'auto';
-            await opt('mode', mode).focus();
+            await look3(mode).focus();
+            const before = (await written(page)).modeOverride;
             const modeArrow = await step('ArrowRight');
             const modeSpace = await step('Space');
-            await opt('mode', 'auto').click();
+            await look3('auto').click();
             const modeTap = await written(page);
             // strength: a tap, the arrow, Enter
-            await opt('strength', 'tinted').click();
+            await strength('tinted').click();
             const strengthTap = { focus: await focused(page), ...(await written(page)) };
             const strengthArrow = await step('ArrowRight');
             const strengthEnter = await step('Enter');
-            // this device: a tap on "Dunkel", Home moves to "Vorgabe", Space chooses it (null: the admin's mode)
-            await opt('device', 'dark').click();
-            const deviceTap = await written(page);
-            const deviceHome = await step('Home');
-            const deviceSpace = await step('Space');
-            const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-            const shape = (k, vals, checked) => {
-              const l = look[k];
-              const where = device === 'desktop' ? l.right === 16 && l.beside : l.left === 16 && l.right === 16 && !l.beside;
-              return !!l && l.role === 'radiogroup' && same(l.options, vals) && l.checked === checked && l.h === 44 && !l.tight
-                && l.cut.length === 0 && where;
-            };
-            const segOf = (k, v) => `seg:${SEG[k]}:${v}`;
-            const ok = shape('strength', ['clear', 'tinted', 'opaque'].map((v) => `${v}:${DE[`glas.strength.${v}`]}`), 'clear')
-              && shape('mode', ['light', 'dark', 'auto'].map((v) => `${v}:${DE[`settings.appearance.mode.${v}`]}`), mode)
-              && shape('device', [`follow:${DE['globalSettings.deviceMode.follow']}`,
-                ...['light', 'dark', 'auto'].map((v) => `${v}:${DE[`settings.appearance.mode.${v}`]}`)], 'follow')
-              && modeArrow.focus === segOf('mode', next) && modeArrow.mode === mode
-              && modeSpace.focus === segOf('mode', next) && modeSpace.mode === next && modeTap.mode === 'auto'
-              && strengthTap.glassStrength === 'tinted' && strengthTap.focus === segOf('strength', 'tinted')
-              && strengthArrow.focus === segOf('strength', 'opaque') && strengthArrow.glassStrength === 'tinted'
-              && strengthEnter.glassStrength === 'opaque'
-              && deviceTap.modeOverride === 'dark' && deviceHome.focus === segOf('device', 'follow') && deviceHome.modeOverride === 'dark'
-              && deviceSpace.modeOverride === null;
-            res[`${device}-settings`] = { ok, look, mode: [modeArrow, modeSpace, modeTap.mode],
-              strength: [strengthTap, strengthArrow, strengthEnter.glassStrength], device: [deviceTap.modeOverride, deviceHome, deviceSpace.modeOverride] };
+            const l = look.strength;
+            const where = device === 'desktop' ? l.right === 16 && l.beside : l.left === 16 && l.right === 16 && !l.beside;
+            const ok = l.role === 'radiogroup' && l.checked === 'clear' && l.h === 44 && !l.tight && l.cut === 0 && where
+              && l.options === ['clear', 'tinted', 'opaque'].map((v) => `${v}:${DE[`glas.strength.${v}`]}`).join()
+              && look.modes.role === 'radiogroup' && look.modes.checked === mode && look.modes.pictures === '1,1,2'
+              && look.modes.names === [`light:${DE['settings.appearance.mode.light']}`, `dark:${DE['settings.appearance.mode.dark']}`,
+                `auto:${DE['settings.value.auto']}`].join()
+              && modeArrow.focus === next && modeArrow.modeOverride === before
+              && modeSpace.focus === next && modeSpace.modeOverride === next && modeTap.modeOverride === 'auto' && modeTap.mode === mode
+              && strengthTap.glassStrength === 'tinted' && strengthTap.focus === 'tinted'
+              && strengthArrow.focus === 'opaque' && strengthArrow.glassStrength === 'tinted' && strengthEnter.glassStrength === 'opaque';
+            res[`${device}-settings`] = { ok, look, before, mode: [modeArrow, modeSpace, modeTap], strength: [strengthTap, strengthArrow, strengthEnter] };
           } catch (e) {
             res[`${device}-settings`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
@@ -3121,127 +3106,129 @@ module.exports = function pages(h) {
           res[`${device}-system`] = { ok: fine && measured && likeHome, glas: g, look, likeHome,
             ...(likeHome ? {} : { act }) };
         }
-        // Settings (S1–S16): every row does what it should and leaves its setting behind: app name (S2), app symbol (S3), light/dark (S4), language (S6), accent
-        // and its reset (S8), editing (S10, the rooms follow),
-        // the entities window with search, rename, star and eye (S11), room order and eye (S13), export as a file and
-        // import up to the file dialog (S14), version line, "Neuerungen" and the project link (S15), and last the demo's
-        // way to the onboarding (S1; with a real connection "Trennen" signs out at once, there is no dialog). Under the
-        // admin management (second document): this device's light/dark (S5) and the management's rows (S12); its
-        // switch and button need a real connection and are off in the demo, like "für alle übernehmen" without the
-        // management, so its dialog is not reached here. The colour worlds (S7) are gone; the saved theme stays. S9 (locked rows) and S16 (sync with HA) need a non-admin or
-        // a real connection. Then the list's measures: rows 52, hairlines from the text (56) or the edge (16), none
-        // above a list's first row, chips without tint in `label2`, values in `label2`, swatches 44, buttons 44.
+        // Settings (since 2026-12-22 a list with a page per row): the rows and their order, the search, every page does
+        // what it should and leaves its setting behind — app name, app symbol, light/dark of this device, language,
+        // accent, Geräte with search, rename, star and eye, rooms by keyboard and eye, export as a file and import up to
+        // the file dialog, version, "Neuerungen" and the project link, and last the demo's way to the onboarding (with a
+        // real connection "Abmelden" asks in a sheet, not reached here). Under the admin management (second document):
+        // its page with who, when, the switch and the button, which need a real connection and are off in the demo. A
+        // user without admin rights (third) has no "Verwaltung". Then the list's measures: rows 52 (48 beside a page),
+        // hairlines from the text (52), none above a list's first row, symbols 22 and values in `label2`, no chips.
         if (keepPart('settings')) {
           const state = (page) => ev(page, () => JSON.parse(localStorage.getItem('hapulse:settings') || '{}').state || {});
-          const choose = async (page, group, text) => {
-            await page.locator(`:is(.g-seg, .mode-toggle)[aria-label="${group}"] button`, { hasText: text }).first().click();
-            await sleep(200);
-          };
           const visible = (page, sel) => page.locator(sel).filter({ visible: true }).count();
+          /** To a page: beside the list at once, on the phone back to the list first. */
+          const to = async (page, id) => {
+            const back = page.locator('.g-set-sub__back');
+            if (await back.count()) {
+              await back.click();
+              await page.waitForSelector('.g-set-tafel');
+              await settleAnimations(page);
+            }
+            await page.locator(id === 'account' ? '.g-set-tafel__head' : `:is(.g-set-row[data-page="${id}"], .g-set-tafel [data-tafel="${id}"])`).first().click();
+            await page.waitForSelector(`[data-settings-page="${id === 'version' ? 'about' : id}"]`, { timeout: 5000 });
+            await sleep(200);
+            await settleAnimations(page);
+          };
+          const row = (page, key) => page.locator('[data-settings-page] .g-set-row', { hasText: DE[key] });
           const steps = async (page) => {
             const r = {};
-            // S2: the app name is the browser title
+            r.list = await ev(page, () => [...document.querySelectorAll('.g-set-row[data-page]')].map((e) => e.dataset.page).join());
+            // the search: "Gong" is on the page "Klingel"; Escape gives the list back
+            if (device === 'phone') await page.locator('.g-set-find').click();
+            await page.locator('.g-set-search__field').fill(DE['doorbell.settings.chime'].slice(0, 4));
+            await sleep(200);
+            r.found = await ev(page, () => [...document.querySelectorAll('.g-set-row[data-page]')].map((e) => e.dataset.page));
+            await page.locator('.g-set-search__field').press('Escape');
+            await page.waitForSelector('.g-set-tafel');
+            // the app name is the browser title
+            await to(page, 'name');
             await page.locator(`input[aria-label="${DE['settings.appearance.appName.label']}"]`).fill('Testhaus');
             await sleep(200);
             r.name = [(await state(page)).appName, await ev(page, () => document.title)];
-            // S3: a symbol is the favicon; "Kein Symbol" hides it in the app
-            await page.locator(`.icon-swatch[aria-label="${DE['settings.appearance.appIcon.heart']}"]`).click();
+            // a symbol is the favicon; "Kein Symbol" hides it in the app
+            await page.locator('.g-appicons__opt[data-icon="heart"]').click();
             await sleep(200);
             const icon = await state(page);
             r.icon = [icon.appIcon, icon.appIconHidden, await ev(page, () => document.querySelector('link[rel="icon"]')?.getAttribute('href'))];
-            await page.locator(`.icon-swatch[aria-label="${DE['settings.appearance.appIcon.none']}"]`).click();
+            await page.locator('.g-appicons__opt[data-icon="none"]').click();
             await sleep(200);
-            r.iconNone = [(await state(page)).appIconHidden, await page.locator('.icon-swatch--active').getAttribute('aria-label')];
-            // S4: light/dark (the segment's own keys: pagesSegments)
-            await choose(page, DE['settings.appearance.mode.groupAria'], DE['settings.appearance.mode.dark']);
-            r.mode = (await state(page)).mode;
-            // S6: the language changes the page's texts, and back
-            const lang = page.locator('.settings-select__native'); // its name follows the language
-            await lang.selectOption('en');
+            r.iconNone = [(await state(page)).appIconHidden, await page.locator('.g-appicons__opt[aria-checked="true"]').getAttribute('data-icon')];
+            // light/dark of this device (its keys: pagesSegments), the accent and back to the default; no colour worlds
+            await to(page, 'appearance');
+            await page.locator('.g-modes__opt[data-mode="dark"]').click();
+            await sleep(200);
+            const st = await state(page);
+            r.mode = [st.mode, st.modeOverride, st.theme];
+            await page.locator('.g-dots__dot[data-accent="blue"]').click();
+            await sleep(200);
+            r.accent = typeof (await state(page)).accentHue;
+            await page.locator('.g-dots__dot[data-accent="orange"]').click();
+            await sleep(200);
+            r.accentReset = (await state(page)).accentHue === undefined;
+            // the language changes the page's texts, and back
+            const title = () => ev(page, () => document.querySelector('.g-set-sub__title, .g-set-split__title').textContent.trim());
+            await to(page, 'language');
+            await page.locator('[data-language="en"]').click();
             await sleep(300);
-            r.language = [(await state(page)).language, await ev(page, () => document.querySelector('.page__title').textContent.trim())];
-            await lang.selectOption('auto');
+            r.language = [(await state(page)).language, await title()];
+            await page.locator('[data-language="auto"]').click();
             await sleep(300);
-            r.languageBack = [(await state(page)).language, await ev(page, () => document.querySelector('.page__title').textContent.trim())];
-            // S7: no colour worlds (removed with Klassisch); the saved theme stays as it is
-            r.themes = [await page.locator('.theme-grid').count(), (await state(page)).theme];
-            // S8: the accent with the keys, then "Zurücksetzen"
-            const slider = page.locator(`input[aria-label="${DE['settings.appearance.accent.hueAria']}"]`);
-            await slider.focus();
-            // from the row's top: focus scrolls the page smoothly
-            const top = () => slider.evaluate((e) => e.getBoundingClientRect().top - e.closest('.accent-row').getBoundingClientRect().top);
-            const top0 = await top();
-            for (let k = 0; k < 5; k++) await page.keyboard.press('ArrowRight');
-            await sleep(200);
-            const reset = page.locator('.accent-row__label .btn');
-            r.accent = [typeof (await state(page)).accentHue, await reset.count()];
-            // Glas: "Zurücksetzen" appears without moving the slider
-            r.sliderShift = Math.round((await top()) - top0);
-            await reset.click();
-            await sleep(200);
-            r.accentReset = [(await state(page)).accentHue === undefined, await reset.count()];
-            // S10: editing off hides the rooms, on brings them back
-            const editing = page.locator(`button[aria-label="${DE['settings.admin.editingToggleAria']}"]`);
-            const before = (await state(page)).customization?.editingEnabled;
-            await editing.click();
-            await sleep(200);
-            r.editing = [before, (await state(page)).customization?.editingEnabled, await page.locator('.rooms-list').count()];
-            await editing.click();
-            await sleep(200);
-            r.editingBack = [(await state(page)).customization?.editingEnabled, await page.locator('.rooms-list').count()];
-            // S11: the entities window: search, a group, rename, star, eye, Esc
-            await page.locator('.admin-entities-btn').click();
-            await page.waitForSelector('.entities-modal-content', { timeout: 5000 });
-            await sleep(300);
-            await settleAnimations(page);
+            r.languageBack = [(await state(page)).language, await title()];
+            // Geräte: search, a group, rename, star, eye
+            await to(page, 'devices');
             await page.locator(`input[aria-label="${DE['settings.entities.searchAria']}"]`).fill('lamp');
             await sleep(300);
-            r.search = await ev(page, () => [...document.querySelectorAll('.entities-modal-content .entity-group__summary')].map((s) => s.textContent.trim()));
-            await page.locator('.entities-modal-content .entity-group__summary').first().click();
+            r.search = await ev(page, () => [...document.querySelectorAll('.g-entities .entity-group__summary')].map((s) => s.textContent.trim()));
+            await page.locator('.g-entities .entity-group__summary').first().click();
             await sleep(300);
-            const id = (await page.locator('.entities-modal-content .entity-group[open] .entity-row__id').first().textContent()).trim();
+            const id = (await page.locator('.g-entities .entity-group[open] .entity-row__id').first().textContent()).trim();
             // the row by its id; the new name still contains the search word, so the row stays in the list
-            const row = page.locator('.entities-modal-content .entity-row')
+            const entity = page.locator('.g-entities .entity-row')
               .filter({ has: page.locator('.entity-row__id', { hasText: new RegExp(`^${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) });
-            await row.locator('.entity-row__controls .icon-btn').nth(0).click();
+            await entity.locator('.entity-row__controls .icon-btn').nth(0).click();
             await sleep(150);
-            await row.locator('.entity-rename-input').fill('Testlampe');
+            await entity.locator('.entity-rename-input').fill('Testlampe');
             await page.keyboard.press('Enter');
             await sleep(200);
-            await row.locator('.entity-row__controls .icon-btn').nth(1).click();
+            await entity.locator('.entity-row__controls .icon-btn').nth(1).click();
             await sleep(150);
-            await row.locator('.entity-row__controls .icon-btn').nth(2).click();
+            await entity.locator('.entity-row__controls .icon-btn').nth(2).click();
             await sleep(200);
             const c = (await state(page)).customization || {};
             r.entity = [id, c.entityOverrides?.[id]?.name ?? null, (c.favorites || []).includes(id), (c.hiddenEntities || []).includes(id),
-              (await row.locator('.entity-row__name').textContent()).trim()];
-            await page.keyboard.press('Escape');
-            await sleep(500);
-            await settleAnimations(page);
-            r.entitiesClosed = await page.locator('.entities-modal-content').count();
-            // S13: the first room one down, then its eye
-            const rooms0 = await ev(page, () => [...document.querySelectorAll('.rooms-list .room-row__name')].map((e) => e.textContent.trim()));
-            await page.locator('.rooms-list .room-row').first().locator('.icon-btn').nth(1).click();
-            await sleep(200);
-            const rooms1 = await ev(page, () => [...document.querySelectorAll('.rooms-list .room-row__name')].map((e) => e.textContent.trim()));
-            await page.locator('.rooms-list .room-row').first().locator('.icon-btn').nth(2).click();
+              (await entity.locator('.entity-row__name').textContent()).trim()];
+            // rooms: the first one down with the keyboard, then the first one's eye
+            await to(page, 'rooms');
+            const rooms = () => ev(page, () => [...document.querySelectorAll('.g-rooms__row:not(.g-rooms__row--hidden)')].map((e) => e.dataset.room));
+            const rooms0 = await rooms();
+            await page.locator('.g-rooms__grip').first().focus();
+            for (const key of ['Space', 'ArrowDown', 'Space']) {
+              await page.keyboard.press(key);
+              await sleep(300);
+            }
+            const rooms1 = await rooms();
+            await page.locator('.g-rooms__eye').first().click();
             await sleep(200);
             const rc = (await state(page)).customization || {};
-            r.rooms = [rooms0.slice(0, 3), rooms1.slice(0, 3), (rc.roomOrder || []).slice(0, 2), rc.hiddenRooms || [],
-              await page.locator('.rooms-list .room-row__name--hidden').count()];
-            // S14: export as a file; import up to the file dialog
+            r.rooms = [rooms0.slice(0, 2), rooms1.slice(0, 2), (rc.roomOrder || []).slice(0, 2), rc.hiddenRooms || [],
+              await page.locator('.g-rooms__row--hidden').count()];
+            // export as a file; import up to the file dialog
+            await to(page, 'backup');
             const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }),
-              page.locator('.backup-row .btn', { hasText: DE['settings.backup.exportBtn'] }).click()]);
+              row(page, 'settings.backup.exportBtn').click()]);
             const file = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
             r.exported = [download.suggestedFilename(), file.appName, Object.keys(file.customization || {}).includes('roomOrder')];
             const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }),
-              page.locator('.backup-row .btn', { hasText: DE['settings.backup.importBtn'] }).click()]);
+              row(page, 'settings.backup.importBtn').click()]);
             r.importDialog = [chooser.isMultiple(), await chooser.element().getAttribute('accept')];
-            // S12 without the management: "für alle übernehmen" needs a real connection (off in the demo)
-            r.activate = await page.locator('.global-admin__actions .btn', { hasText: DE['globalSettings.admin.activateBtn'] }).isDisabled();
-            // S15: version line, "Neuerungen" (the whole history), the project link
-            r.version = await ev(page, () => document.querySelector('.about-card__sub').textContent.trim());
-            await page.locator('.about-card__link--button').click();
+            // without the management: "für alle übernehmen" needs a real connection (off in the demo)
+            await to(page, 'everyone');
+            r.activate = await row(page, 'globalSettings.admin.activateBtn').isDisabled();
+            // version, "Neuerungen" (the whole history), the project link
+            await to(page, 'version');
+            r.version = await ev(page, () => document.querySelector('[data-settings-page="about"] .g-set-row__value').textContent.trim());
+            await row(page, 'settings.about.whatsNew').click();
             await sleep(500);
             await settleAnimations(page);
             r.whatsNew = await ev(page, () => ({ title: document.querySelector('[role="dialog"] .changelog-modal, [role="dialog"].changelog-modal') ? 1 : 0,
@@ -3251,30 +3238,34 @@ module.exports = function pages(h) {
             await settleAnimations(page);
             r.whatsNewClosed = await visible(page, '[role="dialog"]');
             r.link = await ev(page, () => {
-              const a = document.querySelector('a.about-card__link');
+              const a = document.querySelector('[data-settings-page="about"] a.g-set-row');
               return [a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')];
             });
-            // S1, last: the demo's way to the onboarding
-            await page.locator('.conn-card__actions .btn').click();
+            // last: the demo's way to the onboarding
+            await to(page, 'account');
+            await row(page, 'settings.connection.connectHA').click();
             await sleep(500);
             r.connect = await ev(page, () => location.pathname);
             return r;
           };
           const managedSteps = async (page) => {
             const r = {};
-            // S5: this device's light/dark, the admin's mode stays
-            await choose(page, DE['globalSettings.deviceMode.label'], DE['settings.appearance.mode.light']);
-            const st = await state(page);
-            r.device = [st.mode, st.modeOverride];
-            // the management's hints (without the one of "Transparenz reduzieren")
-            r.hints = await ev(page, (skip) => [...document.querySelectorAll('.settings-page .managed-row-hint')].map((p) => p.textContent.trim())
-              .filter((t) => t !== skip), DE['glas.reduceTransparency.hint']);
-            // S12 under the management: who and when, the switch and the button (off without a real connection), no lock
-            r.meta = await ev(page, () => document.querySelector('.global-admin__meta')?.textContent.trim() ?? null);
+            // who and when, the switch and the button (off without a real connection), nothing locked for an admin
+            await to(page, 'everyone');
+            r.meta = await ev(page, () => document.querySelector('[data-settings-page="everyone"] .g-set-foot')?.textContent.trim() ?? null);
             const share = page.locator(`button[role="switch"][aria-label="${DE['globalSettings.admin.shareLabel']}"]`);
             r.share = [await share.getAttribute('aria-checked'), await share.isDisabled()];
-            r.defaults = await page.locator('.global-admin__actions .btn', { hasText: DE['globalSettings.admin.defaultsBtn'] }).isDisabled();
-            r.locked = [await page.locator('.managed-hint').count(), await page.locator('.settings-page fieldset:disabled').count()];
+            r.defaults = await row(page, 'globalSettings.admin.defaultsBtn').isDisabled();
+            await to(page, 'appearance');
+            r.locked = await page.locator('.settings-page fieldset:disabled').count();
+            // no admin: no "Verwaltung", the shared looks locked, light/dark still theirs; the page of a row that is gone shows the list
+            await to(page, 'rooms');
+            await ev(page, () => window.__hapulseDemo.admin(false));
+            await sleep(300);
+            r.user = [await ev(page, () => [...document.querySelectorAll('.g-set-row[data-page]')].map((e) => e.dataset.page).join()),
+              await ev(page, () => document.querySelector('[data-settings-page]')?.dataset.settingsPage ?? 'list')];
+            await to(page, 'appearance');
+            r.userLocked = [await page.locator('.settings-page fieldset:disabled').count(), await page.locator('.g-modes__opt').first().isDisabled()];
             return r;
           };
           /** Glas: the list's look (before the steps). */
@@ -3292,55 +3283,24 @@ module.exports = function pages(h) {
               return `${c.fontWeight} ${c.fontSize}/${c.lineHeight}`;
             };
             const page = document.querySelector('.settings-page');
-            const cards = [...page.querySelectorAll('.card')];
-            // the connection's profile and the about card's head are their lists' first rows (the line below them
-            // belongs to the next row)
-            const ROW = '.conn-card__profile, .about-card > div:first-child, .settings-card__row, .conn-card__row, .conn-card__actions, .room-row, .about-card__link';
-            const EDGE = '.conn-card__actions, .room-row, .conn-card__row:not(:has(> .conn-card__row-label))';
-            // every row of every card in order, its hairline (left offset or none) and its height
-            const lists = cards.map((card) => [...card.querySelectorAll(ROW)].filter((r) => r.getClientRects().length).map((r) => {
+            const lists = [...page.querySelectorAll('.settings-card')].filter((c) => c.querySelector('.g-set-row[data-page]')).map((card) => [...card.querySelectorAll('.g-set-row')].map((r) => {
               const b = getComputedStyle(r, '::before');
-              const cb = card.getBoundingClientRect();
-              const line = b.content === 'none' || b.content === 'normal' ? 'none'
-                : `${Math.round(parseFloat(b.left))} ${b.height} ${b.backgroundColor === tok('--g-sep', 'backgroundColor')}`;
-              const rb = r.getBoundingClientRect();
-              const bw = parseFloat(getComputedStyle(card).borderLeftWidth);
-              return { cls: r.className.split(' ')[0] || 'head', edge: r.matches(EDGE), line, h: Math.round(rb.height),
-                edges: [rb.left - cb.left - bw, cb.right - rb.right - bw].map(Math.round).join() };
+              return { h: Math.round(r.getBoundingClientRect().height),
+                bare: !r.previousElementSibling || r.previousElementSibling.matches('[aria-current]'), // no line at the row that is shown
+                line: b.content === 'none' || b.content === 'normal' ? 'none'
+                  : `${Math.round(parseFloat(b.left))} ${b.height} ${b.backgroundColor === tok('--g-sep', 'backgroundColor')}` };
             }));
-            const chips = [...page.querySelectorAll('.settings-card__icon-chip, .conn-card__icon-chip')];
-            const chip = (c) => {
-              const b = c.getBoundingClientRect();
-              const s = c.querySelector('svg').getBoundingClientRect();
-              return `${Math.round(b.width)}x${Math.round(b.height)} ${getComputedStyle(c).backgroundColor} ${getComputedStyle(c).color === tok('--g-label-2')} ${Math.round(s.width)}`;
-            };
-            const values = [...page.querySelectorAll('.conn-card__row-value, .conn-status')];
-            const label = page.querySelector('.settings-card__row-label');
-            const title = page.querySelector('.settings-page__section > .section-label');
-            const sw = [...page.querySelectorAll('.icon-swatch')];
-            const active = page.querySelector('.icon-swatch--active');
-            const btns = [...page.querySelectorAll('.backup-row > .btn, .conn-card__actions > .btn')];
-            const select = page.querySelector('.settings-select__native');
-            const sub = page.querySelector('.about-card__sub');
+            const each = (sel, read) => [...new Set([...page.querySelectorAll(sel)].map(read))];
+            const color = (el, name) => getComputedStyle(el).color === tok(name);
             return {
-              cards: [...new Set(cards.map((c) => {
-                const cs = getComputedStyle(c);
-                return `${cs.borderTopColor} ${cs.paddingTop} ${cs.borderTopLeftRadius}`;
-              }))],
               lists,
-              chips: [...new Set(chips.map(chip))],
-              values: [...new Set(values.map((v) => `${font(v)} ${getComputedStyle(v).color === tok('--g-label-2')}`))],
-              label: `${font(label)} ${getComputedStyle(label).color === tok('--g-label')}`,
-              title: `${font(title)} ${getComputedStyle(title).color === tok('--g-label-2')} ${getComputedStyle(title).textTransform}`,
-              swatches: [...new Set(sw.map((s) => {
-                const b = s.getBoundingClientRect();
-                return `${Math.round(b.width)}x${Math.round(b.height)} ${getComputedStyle(s).borderTopLeftRadius}`;
-              }))],
-              ring: getComputedStyle(active).boxShadow.includes('inset') && getComputedStyle(active).backgroundColor === tok('--g-accent-soft', 'backgroundColor'),
-              buttons: [...new Set(btns.map((b) => `${Math.round(b.getBoundingClientRect().height)} ${parseFloat(getComputedStyle(b).borderTopLeftRadius) >= 22} ${getComputedStyle(b).backgroundColor === tok('--g-fill', 'backgroundColor')} ${getComputedStyle(b).color === tok('--g-label')}`))],
-              select: `${font(select)} ${getComputedStyle(select).color === tok('--g-label-2')} ${getComputedStyle(select).backgroundColor}`,
-              version: `${font(sub)} ${getComputedStyle(sub).color === tok('--g-label-2')} ${getComputedStyle(sub, '::first-letter').textTransform}`,
-              chevron: getComputedStyle(page.querySelector('.about-card__link--button'), '::after').transform !== 'none',
+              radius: each('.settings-card', (c) => getComputedStyle(c).borderTopLeftRadius).join(),
+              // the row beside the list that is shown carries the accent
+              icons: each('.g-set-row[data-page]:not([aria-current]) .g-set-row__icon', (i) => `${Math.round(i.querySelector('svg').getBoundingClientRect().width)} ${color(i, '--g-label-2')}`).join(),
+              labels: each('.g-set-row[data-page]:not([aria-current]) .g-set-row__label', (l) => `${font(l)} ${color(l, '--g-label')}`).join(),
+              values: each('.g-set-row[data-page] .g-set-row__value', (v) => `${font(v)} ${color(v, '--g-label-2')}`).join(),
+              titles: each('.g-set-title', (h) => `${font(h)} ${color(h, '--g-label')} ${getComputedStyle(h).textTransform}`).join(),
+              chips: page.querySelectorAll('.settings-card__icon-chip').length,
             };
           });
           const got = {};
@@ -3369,32 +3329,27 @@ module.exports = function pages(h) {
           const g = got.glas || {};
           const ran = !g.error && !!got.glasManaged && !got.glasManaged.error;
           const m = got.glasManaged || {};
-          const fine = ran && g.name[0] === 'Testhaus' && g.name[1] === 'Testhaus'
-            && g.icon.join() === 'heart,false,/icons/heart.svg' && g.iconNone[0] === true && g.iconNone[1] === DE['settings.appearance.appIcon.none']
-            && g.mode === 'dark' && g.language.join() === 'en,Settings' && g.languageBack.join() === `auto,${DE['settings.title']}`
-            && g.themes.join() === '0,aurora'
-            && g.accent.join() === 'number,1' && g.sliderShift === 0 && g.accentReset.join() === 'true,0'
-            && g.editing[0] !== g.editing[1] && g.editing[2] === (g.editing[1] ? 1 : 0) && g.editingBack.join() === `${g.editing[0]},1`
+          const fine = ran && g.list === 'appearance,language,device,rooms,devices,doorbell,everyone,name,backup' && g.found.join() === 'doorbell'
+            && g.name.join() === 'Testhaus,Testhaus'
+            && g.icon.join() === 'heart,false,/icons/heart.svg' && g.iconNone.join() === 'true,none'
+            && g.mode.join() === `${mode},dark,aurora` && g.accent === 'number' && g.accentReset === true
+            && g.language.join() === 'en,Language' && g.languageBack.join() === `auto,${DE['settings.language.label']}`
             && g.search.length > 0 && g.entity[1] === 'Testlampe' && g.entity[2] === true && g.entity[3] === true && g.entity[4] === 'Testlampe'
-            && g.entitiesClosed === 0
-            && g.rooms[1][0] === g.rooms[0][1] && g.rooms[1][1] === g.rooms[0][0] && g.rooms[3].length === 1 && g.rooms[4] === 1
+            && g.rooms[1].join() === [...g.rooms[0]].reverse().join() && g.rooms[2].join() === g.rooms[1].join()
+            && g.rooms[3].join() === g.rooms[1][0] && g.rooms[4] === 1
             && g.exported.join() === 'hapulse-settings.json,Testhaus,true' && g.importDialog[0] === false && /json/.test(g.importDialog[1])
-            && g.activate === true && /^Version \d+\.\d+\.\d+ · F\d+$/.test(g.version)
+            && g.activate === true && /^\d+\.\d+\.\d+ · F\d+$/.test(g.version)
             && g.whatsNew.title === 1 && g.whatsNew.releases > 10 && g.whatsNewClosed === 0
-            && g.link.join() === 'https://github.com/jlnbln/HAPulse,_blank,noopener noreferrer' && g.connect === '/onboarding'
-            && m.device.join() === `${mode},light` && m.meta && m.meta.includes('Alice') && m.share.join() === 'true,true' && m.defaults === true
-            && m.locked.join() === '0,0';
-          // Glas's list: rows 52 (taller with a hint or a second line), first rows without a line, the others from the
-          // text (56) or, without a symbol column, from the edge (16)
+            && g.link.join() === 'https://github.com/Muggedadscher/hapulse,_blank,noopener noreferrer' && g.connect === '/onboarding'
+            && m.meta && m.meta.includes('Alice') && m.share.join() === 'true,true' && m.defaults === true && m.locked === 0
+            && m.user[0] === 'appearance,language,device,backup' && m.user[1] === (device === 'phone' ? 'list' : 'appearance')
+            && m.userLocked.join() === '2,false';
           const L = look || {};
-          const lines = !!look && L.lists.every((list) => list.every((r, i) => (i === 0 ? r.line === 'none' : r.line === `${r.edge ? 16 : 56} 0.5px true`)
-            && r.h >= 52 && r.edges === '0,0'));
-          const measured = !!look && L.cards.join() === 'rgba(0, 0, 0, 0) 0px 26px' && lines
-            && L.chips.length === 1 && L.chips[0] === '28x28 rgba(0, 0, 0, 0) true 22'
-            && L.values.length === 1 && L.values[0] === '400 17px/22px true' && L.label === '400 17px/22px true'
-            && L.title === '600 15px/20px true none' && L.swatches.join() === '44x44 12px' && L.ring
-            && L.buttons.join() === '44 true true true' && L.select === '400 17px/22px true rgba(0, 0, 0, 0)'
-            && L.version === '400 15px/20px true none' && L.chevron;
+          const rowH = device === 'phone' ? 52 : 48;
+          const measured = !!look && L.lists.length === 3
+            && L.lists.every((list) => list.every((r) => r.h === rowH && r.line === (r.bare ? 'none' : '52 0.5px true')))
+            && L.radius === '26px' && L.icons === '22 true' && L.labels === '400 17px/22px true' && L.values === '400 17px/22px true'
+            && L.titles === '600 20px/25px true none' && L.chips === 0;
           res[`${device}-settings`] = { ok: fine && measured, glas: g, glasManaged: m, ...(ran ? {} : { errors: [g.error, got.glasManaged && got.glasManaged.error] }),
             look: measured ? { ok: true } : look };
         }

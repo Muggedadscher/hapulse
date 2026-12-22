@@ -8,7 +8,7 @@ import { Modal } from '../../ui/Modal';
 import { EmptyState } from '../../ui/EmptyState';
 import { useWeatherEntity, useWeatherEntities } from '../../../ha/hooks';
 import { useSettingsStore } from '../../../stores/settingsStore';
-import { useEditingEnabled } from '../../../ha/managedHooks'; // [fork]
+import { useCanEdit } from '../../../ha/hooks'; // [fork]
 import { useLocale, useT, useStateLabel } from '../../../i18n/useT';
 import type { TFunction } from '../../../i18n/useT';
 import './WeatherModal.css';
@@ -220,7 +220,7 @@ export function WeatherModal({ open, onClose }: WeatherModalProps) {
   const t = useT();
   const entity = useWeatherEntity();
   const weatherEntities = useWeatherEntities();
-  const editingEnabled = useEditingEnabled(); // [fork] admins only under global management
+  const canEdit = useCanEdit(); // [fork] admins choose the weather for everybody
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
 
   return (
@@ -230,7 +230,7 @@ export function WeatherModal({ open, onClose }: WeatherModalProps) {
       title={t('home.chipmodals.weather.title')}
       icon={<Sun size={20} strokeWidth={1.75} />}
     >
-      {editingEnabled && weatherEntities.length > 0 && (
+      {canEdit && weatherEntities.length > 0 && (
         <WeatherEntityPicker
           entities={weatherEntities}
           value={entity?.entity_id ?? ''}
