@@ -163,7 +163,7 @@ private struct SecurityTafelCard: View {
                 if !tafel.kicker.isEmpty {
                     Text(verbatim: tafel.kicker).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
                 }
-                Text(verbatim: tafel.title).font(.system(size: 22, weight: .bold))
+                Text(verbatim: tafel.title).hpText(.title2)
                     .foregroundStyle(tafel.tone == .none ? AnyShapeStyle(.glas(.label)) : tafel.tone.ink)
                     .lineLimit(2).minimumScaleFactor(0.8)
             }
@@ -228,7 +228,7 @@ private struct SecurityTafelCard: View {
                 Text(f.label).lineLimit(1).foregroundStyle(.glas(.label2))
             }
             .hpText(.footnote, weight: .semibold)
-            Text(verbatim: f.value).font(.system(size: 17, weight: .semibold))
+            Text(verbatim: f.value).hpText(.headline)
                 .foregroundStyle(f.tone == .none ? AnyShapeStyle(.glas(.label)) : f.tone.ink)
                 .lineLimit(2).minimumScaleFactor(0.8)
         }

@@ -31,7 +31,7 @@ struct AlarmPanelCard: View {
                         Text(session.name(of: panel))
                             .hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
                         Text(EntityDisplay.label(l, session.stateTranslations, domain: "alarm_control_panel", state: state))
-                            .font(.system(size: 22, weight: .bold)).foregroundStyle(.glas(.label))
+                            .hpText(.title2).foregroundStyle(.glas(.label))
                             .lineLimit(2).minimumScaleFactor(0.8)
                     }
                 }
@@ -207,7 +207,8 @@ struct AlarmCodePad: View {
 
     private func digit(_ d: String) -> some View {
         key(label: d, id: d, filled: true) {
-            Text(verbatim: d).font(.system(size: 30, weight: .regular)).monospacedDigit()
+            // the keys keep their circle: the digits grow with the text size up to xxxLarge, like the phone's keypad
+            Text(verbatim: d).hpText(.keypad).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         } action: {
             if digits.count < 8 { digits += d }
         }
