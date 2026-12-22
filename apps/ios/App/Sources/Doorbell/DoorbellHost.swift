@@ -356,7 +356,7 @@ struct DoorbellRingView: View {
     private func pressOpen(_ l: Localizer) {
         guard let lock, ["locked", "unlocked", "open"].contains(lock.state), !Locks.busy(lock.state) else { return }
         touch()
-        let name = lock.friendlyName ?? lock.entityId
+        let name = session.name(of: lock)
         lockRequest = LockRequest(service: Doorbell.openCall(lock), entity: lock,
                                   words: .init(title: l.t("doorbell.openDoor"), question: l.t("doorbell.openQuestion", ["name": .text(name)]),
                                                confirm: l.t("doorbell.openDoor")),

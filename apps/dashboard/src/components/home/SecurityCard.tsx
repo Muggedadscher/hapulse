@@ -14,6 +14,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { pickAlarmPanel } from '@hapulse/core';
 import type { HassEntityMap } from '@hapulse/core';
 import { useT, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import './SecurityCard.css';
 import { useCameraCount } from '../../nvr/cameraSource'; // [fork]
 import { garageSummary, isGarageDoor } from '@hapulse/core'; // [fork]
@@ -27,6 +28,7 @@ interface SecurityCardProps {
 
 export function SecurityCard({ entities }: SecurityCardProps) {
   const navigate = useNavigate();
+  const nameOf = useEntityName(); // [fork]
   const t = useT();
   const sl = useStateLabel();
   const hiddenEntities = useSettingsStore(
@@ -187,7 +189,7 @@ export function SecurityCard({ entities }: SecurityCardProps) {
           </span>
           <span className="security-row__label">
             {locks.length === 1
-              ? (locks[0]!.attributes.friendly_name ?? t('home.security.doorFallback')).toString().replace(/_/g, ' ')
+              ? nameOf(locks[0]!, t('home.security.doorFallback')).replace(/_/g, ' ')
               : t('home.security.locksLabel')}
           </span>
           <span className={`security-row__value security-row__value--${lockColor}`}>{/* [fork] */}
@@ -205,7 +207,7 @@ export function SecurityCard({ entities }: SecurityCardProps) {
           </span>
           <span className="security-row__label">
             {garages.length === 1
-              ? String(garages[0]!.attributes.friendly_name ?? t('garage.title'))
+              ? nameOf(garages[0]!, t('garage.title'))
               : t('garage.title')}
           </span>
           <span className={`security-row__value security-row__value--${garageColor}`}>

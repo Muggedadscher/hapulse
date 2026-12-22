@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { Card } from '../ui/Card';
 import { resolveEntityPicture } from '../../lib/media';
 import type { HassEntity, Room } from '@hapulse/core';
@@ -33,10 +34,11 @@ interface CameraTileProps {
 
 function CameraTile({ entity, motionActive, roomName }: CameraTileProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const url = useConnectionStore((s) => s.url);
   const demo = useConnectionStore((s) => s.demo);
 
-  const name = (entity.attributes['friendly_name'] as string | undefined) ?? entity.entity_id;
+  const name = nameOf(entity);
 
   const picture = entity.attributes['entity_picture'] as string | undefined;
   const base = demo ? null : resolveEntityPicture(picture, url || null);

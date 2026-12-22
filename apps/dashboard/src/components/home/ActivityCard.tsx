@@ -13,6 +13,7 @@ import { isGarageDoor } from '@hapulse/core'; // [fork]
 import { GarageIcon } from '../garage/GarageIcon'; // [fork]
 import type { HassEntityMap, HassEntity } from '@hapulse/core';
 import { useT, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import type { TFunction, StateLabel } from '../../i18n/useT';
 import './ActivityCard.css';
 
@@ -90,6 +91,7 @@ function formatActivityTime(isoString: string): string {
 
 export function ActivityCard({ entities, hideSeeAll = false }: ActivityCardProps) {
   const navigate = useNavigate();
+  const nameOf = useEntityName(); // [fork]
   const t = useT();
   const sl = useStateLabel();
   const recent = Object.values(entities)
@@ -131,7 +133,7 @@ export function ActivityCard({ entities, hideSeeAll = false }: ActivityCardProps
 
       <ul className="activity-card__list card-scroll-body" aria-label={t('home.activity.listAria')}>
         {recent.map((entity) => {
-          const name = (entity.attributes.friendly_name ?? entity.entity_id.split('.')[1]!).replace(/_/g, ' ');
+          const name = nameOf(entity, entity.entity_id.split('.')[1]).replace(/_/g, ' ');
           const desc = shortActivityDescription(entity, t, sl);
           const time = formatActivityTime(entity.last_changed);
 

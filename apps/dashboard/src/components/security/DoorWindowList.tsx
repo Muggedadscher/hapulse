@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { DoorOpen, DoorClosed, Grid2x2 } from 'lucide-react';
 import type { HassEntity, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { getRoomName, relativeTime } from './roomUtils';
 import './MotionList.css'; // shares the same list row styles
 
@@ -28,6 +29,7 @@ interface DoorWindowListProps {
 
 export function DoorWindowList({ sensors, rooms }: DoorWindowListProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function DoorWindowList({ sensors, rooms }: DoorWindowListProps) {
         const isWin  = isWindowClass(sensor);
         // doors open → danger (red); windows open → warning (amber)
         const alertClass = isWin ? 'active' : 'danger';
-        const name = (sensor.attributes['friendly_name'] as string | undefined) ?? sensor.entity_id;
+        const name = nameOf(sensor);
         const roomName = getRoomName(sensor.entity_id, rooms);
         void tick;
 

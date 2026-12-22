@@ -44,7 +44,6 @@ struct ProposalCard: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(l.t("assistant.proposal.label")).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
-                        .textCase(.uppercase)
                     Text(proposal.title).hpText(.headline).foregroundStyle(.glas(.label))
                 }
             }

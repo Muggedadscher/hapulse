@@ -13,6 +13,7 @@ import type { HassEntity } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { callService } from '../../ha/service';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName';
 import { lockCodeIsNumeric, lockNeedsCode, lockNeedsDialog } from './lockLogic';
 import { shake } from '../glas/sheet/shake';
 import './LockConfirm.css';
@@ -36,12 +37,9 @@ interface Request {
   opts?: LockRequestOptions | undefined;
 }
 
-function friendlyName(e: HassEntity): string {
-  return (e.attributes['friendly_name'] as string | undefined) ?? e.entity_id;
-}
-
 function LockConfirmDialog({ request, onClose }: { request: Request; onClose: () => void }) {
   const t = useT();
+  const nameOf = useEntityName();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const codeRef = useRef<HTMLInputElement>(null);
@@ -70,7 +68,7 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
 
   const question = opts?.question ?? (
     entities.length === 1
-      ? t(unlock ? 'security.locks.confirmUnlockOne' : 'security.locks.confirmLockOne', { name: friendlyName(entities[0]!) })
+      ? t(unlock ? 'security.locks.confirmUnlockOne' : 'security.locks.confirmLockOne', { name: nameOf(entities[0]!) })
       : t(unlock ? 'security.locks.confirmUnlockAll' : 'security.locks.confirmLockAll', { count: entities.length }));
   const label = opts?.confirm ?? (unlock ? t('security.locks.unlock') : t('security.locks.lock'));
 

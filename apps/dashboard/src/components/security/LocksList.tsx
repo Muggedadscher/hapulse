@@ -8,6 +8,7 @@ import { Lock, LockOpen } from 'lucide-react';
 import type { HassEntity, Room } from '@hapulse/core';
 import { getRoomName } from './roomUtils';
 import { useT, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { useLockAction } from './LockConfirm'; // [fork]
 import { lockBusy } from './lockLogic';
 import { SwipeRow } from '../glas/SwipeRow'; // [fork] Glas: swipe to lock (docs/glas/PLAN-ETAPPE-3.md K59)
@@ -20,9 +21,10 @@ interface LockRowProps {
 
 function LockRow({ entity, roomName }: LockRowProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const sl = useStateLabel();
   const isLocked = entity.state === 'locked';
-  const name = (entity.attributes['friendly_name'] as string | undefined) ?? entity.entity_id;
+  const name = nameOf(entity);
   // [fork] unlock asks first; no action while the lock moves, is jammed or unreachable
   const { request, dialog } = useLockAction();
   const busy = lockBusy(entity.state);

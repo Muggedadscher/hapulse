@@ -7,6 +7,7 @@ import { useEntityStore } from '../../../stores/entityStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import type { HassEntity } from '@hapulse/core';
 import { useT } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName'; // [fork]
 import { useChipWindow } from '../chipLabels'; // [fork] Glas: the chip's label under the title (K97)
 import './chipmodals.css';
 
@@ -19,11 +20,9 @@ interface DoorsModalProps {
 
 function SensorRow({ sensor }: { sensor: HassEntity }) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const isOpen = sensor.state === 'on';
-  const name =
-    (sensor.attributes.friendly_name as string | undefined) ??
-    sensor.entity_id.split('.')[1] ??
-    sensor.entity_id;
+  const name = nameOf(sensor, sensor.entity_id.split('.')[1]);
 
   return (
     <div className="doors-modal__row">

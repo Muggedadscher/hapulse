@@ -13,6 +13,7 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { callService } from '../../../ha/service';
 import { applyStoredOrder } from '../../../lib/order';
 import { useT } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName'; // [fork]
 import { useChipWindow } from '../chipLabels'; // [fork] Glas: the chip's label under the title (K97)
 import { SwipeRow } from '../../glas/SwipeRow'; // [fork] Glas: swipe a light off (K59)
 import './chipmodals.css';
@@ -24,6 +25,7 @@ interface LightsModalProps {
 
 export function LightsModal({ open, onClose }: LightsModalProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const subtitle = useChipWindow('lights', open); // [fork]
   const rooms = useEntityStore((s) => s.rooms);
   const entities = useEntityStore(
@@ -121,10 +123,7 @@ export function LightsModal({ open, onClose }: LightsModalProps) {
                   const entity = entities[id];
                   if (!entity) return null;
                   const isOn = entity.state === 'on';
-                  const name =
-                    (entity.attributes.friendly_name as string | undefined) ??
-                    id.split('.')[1] ??
-                    id;
+                  const name = nameOf(entity, id.split('.')[1]);
                   const brightness = entity.attributes.brightness as number | undefined;
                   const brightnessPercent =
                     brightness != null ? Math.round((brightness / 255) * 100) : null;
