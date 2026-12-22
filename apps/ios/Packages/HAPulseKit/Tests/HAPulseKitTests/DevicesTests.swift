@@ -161,6 +161,45 @@ import Testing
         #expect(Devices.isUnavailable(d) { _ in nil })
     }
 
+    @Test func symbolAndColourByTheMainPart() {
+        func look(_ states: [(String, String, [String: JSONValue])], config: Set<String> = [], integration: String = "mqtt") -> DeviceLook {
+            let refs = states.map { id, _, _ in
+                let domain = EntityDisplay.domainOf(id)
+                return DeviceEntityRef(entityId: id, domain: domain, name: id,
+                                       category: Devices.category(domain: domain, entityCategory: config.contains(id) ? "config" : nil))
+            }
+            let controls = refs.map(\.domain).filter(Devices.controlDomains.contains)
+            let d = DeviceModel(id: "x", name: "x", integrations: [integration],
+                                primaryDomain: Devices.mostCommon(controls.isEmpty ? refs.map(\.domain) : controls), entities: refs)
+            return DeviceLook(d) { id in
+                states.first { $0.0 == id }.map { Self.entity(id, .object(["state": .string($0.1), "attributes": .object($0.2)])) }
+            }
+        }
+        // a thermostat with more number fields than thermostats, heating
+        let thermostat = look([("number.a", "1", [:]), ("number.b", "1", [:]), ("climate.a", "heat", ["hvac_action": "heating"])])
+        #expect(thermostat.icon == "thermometer" && thermostat.tone == .heat)
+        // set to heat, but warm enough: no colour
+        #expect(look([("climate.a", "heat", ["hvac_action": "idle"])]).tone == nil)
+        #expect(look([("light.a", "off", [:]), ("light.b", "on", [:])]).tone == .light)
+        #expect(look([("light.a", "unavailable", [:])]).tone == nil)
+        // the status light of a loudspeaker is a setting
+        let speaker = look([("light.led", "on", [:]), ("media_player.a", "idle", [:])], config: ["light.led"])
+        #expect(speaker.icon == "speaker" && speaker.tone == nil)
+        // a router's access switch is a setting: the plug, without a colour
+        let access = look([("switch.net", "on", [:])], config: ["switch.net"])
+        #expect(access.icon == "plug" && access.tone == nil)
+        #expect(look([("cover.a", "open", ["device_class": "garage"])]) == look([("cover.a", "opening", ["device_class": "garage"])]))
+        #expect(look([("cover.a", "open", ["device_class": "garage"])]).tone == .open)
+        #expect(look([("cover.a", "open", [:])]).tone == nil)
+        #expect(look([("lock.a", "unlocked", [:])]).tone == .open)
+        #expect(look([("sensor.a", "5", [:])]).icon == "gauge")
+        #expect(look([("sensor.a", "5", [:])], integration: "mobile_app").icon == "smartphone")
+        #expect(look([("select.a", "x", [:])]).icon == "cpu")
+        for d in DeviceLook.parts + ["switch", "sensor", "button", "x"] {
+            #expect(IconLibrary.all["lucide.\(DeviceLook.icon(d))"] != nil, "\(d)")
+        }
+    }
+
     @Test func entityNamesWithoutTheDevice() {
         #expect(Devices.rowName("Luftfilter Kindersicherung", device: "Luftfilter") == "Kindersicherung")
         #expect(Devices.rowName("luftfilter - filter", device: "Luftfilter") == "Filter")
@@ -184,5 +223,27 @@ import Testing
             #expect(h.titleKey == c["out"]?["titleKey"]?.string, "case \(i)")
             #expect(h.count.map(Double.init) == c["out"]?["titleCount"]?.number, "case \(i)")
         }
+    }
+
+    // MARK: Demo
+
+    /// The demo's air filter (`-hp-airfilter`) has the rows the UI test works with.
+    @Test func demoAirFilter() throws {
+        let home = try DemoHome.load().localized(.de).withAirFilter()
+        let r = home.registries
+        let registries = Registries(areas: r["areas"] ?? .null, devices: r["devices"] ?? .null, entities: r["entities"] ?? .null)
+        let entity: (String) -> HAEntity? = { id in home.entities[id].map { Self.entity(id, $0) } }
+        let devices = Devices.build(registries, locale: Locale(identifier: "de"), entity: entity)
+        #expect(devices.count == 27)
+        let filter = try #require(devices.first { $0.id == "dev_air_filter" })
+        #expect(filter.areaName == "Wohnzimmer")
+        #expect(Devices.groups(filter).map(\.entities.count) == [4, 2, 2, 1])
+        #expect(DeviceLook(filter, entity: entity).icon == "fan")
+        func control(_ id: String) throws -> DeviceRowControl { DeviceRowControl(try #require(entity(id))) }
+        #expect(try control("switch.demo_filter_backlight") == .toggle(on: true))
+        #expect(try control("select.demo_filter_index") == .choice(current: "PM2.5", options: ["PM2.5", "Allergene"]))
+        #expect(try control("button.demo_filter_reset") == .press)
+        guard case .number(let n) = try control("number.demo_filter_brightness") else { Issue.record("no number"); return }
+        #expect(n.stepped(from: n.value, up: true) == 75)
     }
 }

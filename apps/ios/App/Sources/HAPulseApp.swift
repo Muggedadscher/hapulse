@@ -14,12 +14,17 @@ struct HAPulseApp: App {
         let options = LaunchOptions.current
         let model = AppModel(options: options)
         _model = State(initialValue: model)
-        if options.scene != nil { SchemeSwitch.listen(model) }
+        if options.scene != nil {
+            SchemeSwitch.listen(model)
+            // a screenshot scene starts with the list, whatever an earlier test chose (`DevicesPage`)
+            UserDefaults.standard.removeObject(forKey: DevicesPage.tilesKey)
+        }
         // screenshot scenes never read or write the real sign-in in the Keychain
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
         _app = State(initialValue: AppController(auth: HAAuth(store: store), transport: URLSessionHATransport(),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
-                                                                                    ringAfter: options.doorbell == "ring" ? 3 : nil) }))
+                                                                                    ringAfter: options.doorbell == "ring" ? 3 : nil,
+                                                                                    airFilter: options.airFilter != nil) }))
     }
 
     var body: some Scene {
