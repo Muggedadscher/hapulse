@@ -669,10 +669,11 @@ final class ScreenshotTests: XCTestCase {
         batteryHead.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertFalse(any["hp.battery.window"].firstMatch.waitForExistence(timeout: 2), "a tap on the head opened the window while editing")
         // held on the head, as a person grabs a card (the card's own middle lies under the tab bar on iPhone, where a
-        // drag springs the tab open), dropped on the tafel's bar (its middle is empty on iPhone and iPad)
+        // drag springs the tab open), dropped on the tafel's upper part and held there a second, so the cards make
+        // room before the finger lifts (on iPad a drop on the tafel's bar went back, 22.12.2026)
         let from = batteryHead.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
-        let to = heroBar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        from.press(forDuration: 1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.5)
+        let to = any["hp.energyPage.hero"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        from.press(forDuration: 1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 1)
         // `frame` of an element that is not there fails the test at once; while the drop settles the bars may be
         // missing for a moment, so ask for them first
         XCTAssertTrue(waitFor { batteryBar.exists && heroBar.exists && before(batteryBar, heroBar) }, "the battery did not land before the tafel")
