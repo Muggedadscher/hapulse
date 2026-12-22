@@ -28,7 +28,7 @@
   gap: 14px;
 }
 
-/* ---- "Alle verriegeln / entriegeln", "Alle schließen / öffnen" (K93): plain 44 — fill, label, 15/20 600. The
+/* ---- "Alle verriegeln", "Alle schließen / öffnen" (K93): plain 44 — fill, label, 15/20 600. The
    confirmation of stage 3 stays. The classic line below them falls away: the rows' own separators start at the
    text. ---- */
 :root[data-style='glas'] .security-page :is(.locks-section-card__controls, .garage-section-card__controls) {

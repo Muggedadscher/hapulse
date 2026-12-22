@@ -283,7 +283,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 Upstreams Release-Notes (`packages/core/src/changelog.ts`, `CHANGELOG.md`, `version` in den `package.json`) **nie**
 für Fork-Änderungen anfassen — sie kommen per Upstream-Merge. Eigene, für Nutzer sichtbare Änderungen kommen im
 selben PR nach `packages/core/src/forkChangelog.ts` (neuer Release `F<n+1>`, Datum = Merge-Tag, DE + EN, kurz,
-ohne Schlusspunkt), dann:
+ohne Schlusspunkt; `app: 'same' | 'later' | 'web'` und die passende Zeile in `docs/GLEICHSTAND.md`), dann:
 
 ```bash
 npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs   # → CHANGELOG.fork.md

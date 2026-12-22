@@ -1694,7 +1694,7 @@ module.exports = function pages(h) {
         }
 
         // Security H: the hero by alarm state (demo control), the triggered alarm card's ring; a mode reaches the code
-        // pad (Escape leaves the state), without a code one tap switches; "unlock all" asks with the count, "lock all"
+        // pad (Escape leaves the state), without a code one tap switches; there is no "unlock all", "lock all"
         // locks; the garage's "open all" asks, "close all" closes; the camera badge, people, doors, windows and motion
         if (keepPart('security')) {
           const { page, close } = await open(device, 'glas', '/security', { mode });
@@ -1764,31 +1764,19 @@ module.exports = function pages(h) {
             const alarmOk = !!pad && pad.keys === 12 && pad.text.includes(DE['security.alarmPanel.action.armAway']) && dots === 3
               && padLeft.state === 'disarmed' && padLeft.open === 0 && direct.calls === 1 && direct.state === 'armed_home';
 
-            // locks: a second one, "unlock all" asks with the count; Escape keeps both locked, the danger button unlocks
-            // both; "lock all" locks them without a question
-            await patch('lock.back_door', { state: 'locked', attributes: { friendly_name: 'Back Door Lock' } });
+            // locks: a second one; there is no "unlock all" (a door opener looks like any lock), "lock all" locks both
+            // without a question
+            await patch('lock.front_door', { state: 'unlocked' });
+            await patch('lock.back_door', { state: 'unlocked', attributes: { friendly_name: 'Back Door Lock' } });
             await sleep(300);
             const lockStates = async () => [(await entity(page, 'lock.front_door')).state, (await entity(page, 'lock.back_door')).state].join();
-            await page.locator('.security-page .locks-section-card__ctrl-btn--unlock').click();
-            await sleep(300);
-            await settleAnimations(page);
-            const question = await ev(page, () => document.querySelector('.lock-confirm__text')?.textContent.trim());
-            await page.keyboard.press('Escape');
-            await sleep(300);
-            await settleAnimations(page);
             const l1 = await lockStates();
-            await page.locator('.security-page .locks-section-card__ctrl-btn--unlock').click();
-            await sleep(300);
-            await settleAnimations(page);
-            await page.locator('[role="dialog"] .lock-confirm__actions .btn--danger').click();
-            await sleep(500);
-            await settleAnimations(page);
-            const l2 = await lockStates();
+            const lockButtons = await page.locator('.security-page .locks-section-card__controls button').allInnerTexts();
             await page.locator('.security-page .locks-section-card__ctrl-btn--lock').click();
             await sleep(500);
-            const l3 = { states: await lockStates(), asked: await page.locator('.lock-confirm__text').count() };
-            const locksOk = question === DE['security.locks.confirmUnlockAll.other'].replace('{count}', '2')
-              && l1 === 'locked,locked' && l2 === 'unlocked,unlocked' && l3.states === 'locked,locked' && l3.asked === 0;
+            const l2 = { states: await lockStates(), asked: await page.locator('.lock-confirm__text').count() };
+            const locksOk = l1 === 'unlocked,unlocked' && lockButtons.length === 1 && lockButtons[0].trim() === DE['security.locks.lockAll']
+              && l2.states === 'locked,locked' && l2.asked === 0;
 
             // garage: "open all" asks (Escape keeps it closed), "close all" closes an open door at once
             await page.locator('.security-page .garage-section-card__ctrl-btn--open').click();
@@ -1833,7 +1821,7 @@ module.exports = function pages(h) {
               && lists.sensors.every((x) => x.rows.length >= 1 && x.rows.every((r) => !r.endsWith('|') && !r.startsWith('|')));
 
             const ok = Object.values(hero).every(Boolean) && ringOk && alarmOk && locksOk && garageOk && badgeOk && listsOk;
-            res[`${device}-security`] = { ok, hero, ring: ringOk ? 'ok' : ring, pad, dots, padLeft, direct, question, locks: [l1, l2, l3],
+            res[`${device}-security`] = { ok, hero, ring: ringOk ? 'ok' : ring, pad, dots, padLeft, direct, locks: [l1, lockButtons, l2],
               garage: [gAsked, g1, g2], badge, lists };
           } catch (e) {
             res[`${device}-security`] = { ok: false, error: String(e.message).slice(0, 200) };

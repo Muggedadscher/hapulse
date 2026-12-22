@@ -28,10 +28,15 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   eine Klasse in der Komponente setzen (`card--scroll-body`). Wächter: `apps/dashboard/test/hasCost.test.ts`. Variablen, die
   sich beim Scrollen ändern, direkt auf das Element setzen, das sie liest, nie auf `.app-main` oder `:root` (sie vererben).
 - Vor jedem Push: `npm run typecheck && npm run build && npm test -w @hapulse/core`.
+- **Web und App gleich halten (Jannick, 2026-12-22):** `docs/GLEICHSTAND.md` ist die eine Liste, was Web und App können
+  und warum etwas anders ist. Wer im Web oder in der App etwas ändert, zieht die Zeile im selben PR nach. Jede Einstellung
+  steht zusätzlich in `packages/core/src/settingsApp.ts` (was die App damit macht); fehlt sie, schlägt
+  `npm run typecheck` fehl. `apps/dashboard/test/appParity.test.ts` vergleicht Changelog, Einstellungen, Swift-Code und Liste.
 - **Changelog:** Jede für Nutzer sichtbare Fork-Änderung bekommt im selben PR einen Eintrag in
   `packages/core/src/forkChangelog.ts` (DE + EN, neuer Release `F<n+1>` mit Merge-Datum oder der neueste, solange er
   noch nicht ausgerollt ist), danach `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`
-  (`CHANGELOG.fork.md`; der Test `forkChangelog.test.ts` prüft, dass die Datei aktuell ist). Upstreams
+  (`CHANGELOG.fork.md`; der Test `forkChangelog.test.ts` prüft, dass die Datei aktuell ist). Pflichtfeld `app`:
+  `same` (die App kann es auch), `later` (fehlt dort noch) oder `web` (betrifft nur das Web), siehe voriger Punkt. Upstreams
   `changelog.ts`/`CHANGELOG.md` und die `version` in den `package.json` bleiben unberührt.
   (Stand nach Upstream-Merge: alle Tests grün. Die früher roten
   `air-vent`/`roomIcons`-Tests hat der Upstream selbst gefixt.)
@@ -201,7 +206,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   dann `settingsSync` (im verwalteten Modus nur `ha/userSettingsSync.ts`, Key
   `hapulse:user-settings`). Admin-Schreiben = Dreiwege-Diff gegen den zuletzt angewendeten
   Stand. **Neue Settings-Felder immer in der Scope-Tabelle einordnen** — der Test
-  `test/globalSettings.test.ts` schlägt sonst fehl.
+  `test/globalSettings.test.ts` schlägt sonst fehl — und in `settingsApp.ts` (App, siehe Konventionen).
 - **Kameraquelle Sentinel**: Ist Sentinel nutzbar (URL + Token), kommen alle Kameras aus
   Sentinel, HA-`camera.*` sind überall ausgeblendet (`nvr/cameraSource.ts`); Räume zeigen die
   vom Admin zugeordneten Sentinel-Kameras (`customization.nvrCameraRooms`). Details:
