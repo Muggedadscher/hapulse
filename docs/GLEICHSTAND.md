@@ -1,0 +1,78 @@
+# Gleichstand: Web und App
+
+Eine Liste für beides: was das Web kann, was die native App (`apps/ios`) davon hat und warum etwas anders ist. Web und
+App sollen so gleich wie möglich bleiben (Jannick, 22.12.2026). Diese Datei ist maßgeblich; `apps/ios/docs/web-nachtrag.md`
+und die `apps/ios/docs/*-abgleich.md` bleiben als Verlauf mit den Einzelheiten stehen.
+
+**Status:** `gleich` = die App kann dasselbe (Form nach iOS), `teils` = ein Teil fehlt noch, `fehlt` = gibt es in der App
+noch nicht, `nur Web` / `nur App` = mit Absicht nur dort.
+**Fork:** Einträge aus `forkChangelog.ts` ab F78 (die App startete am 19.11.2026 mit F77), die diese Zeile betreffen; in einer offenen
+Zeile (`teils`, `fehlt`) nur die, von denen der App noch etwas fehlt.
+**Verglichen:** Web-Stand (F-Nummer), gegen den die App zuletzt verglichen wurde; `–` = noch nie, die App hat es nicht
+oder es ist dort nicht gemeint.
+
+Pflege, immer im selben PR:
+
+1. **Neue oder geänderte Funktion im Web:** Eintrag in `forkChangelog.ts` mit `app: 'same' | 'later' | 'web'` und die
+   Zeile hier anpassen (Status, Grund, F-Nummer).
+2. **Neue Einstellung:** Eintrag in `packages/core/src/settingsApp.ts` (was die App damit macht). Fehlt er, schlägt
+   schon `npm run typecheck` fehl.
+3. **Funktion in der App nachgezogen:** Status und „Verglichen“ hier setzen, die betroffenen Fork-Einträge von `later`
+   auf `same`, gelesene Einstellungen in `settingsApp.ts` auf `read`.
+4. **Neues zuerst in der App:** Zeile mit `nur App` und dem Satz, ob das Web es bekommen soll.
+
+`apps/dashboard/test/appParity.test.ts` prüft, dass Changelog, Einstellungen, Swift-Code und diese Liste zueinander passen.
+Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bleibt der Vergleich von Hand.
+
+## Seiten
+
+| Funktion | Status | Unterschied und Grund | Fork | Verglichen |
+|---|---|---|---|---|
+| Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht) | F81 | F87 |
+| Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
+| Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); Balken wachsen beim Laden nicht | F92 | F91 |
+| Übersicht: Karten Pool und Kameras | fehlt | kommen mit den Seiten Pool und Kameras | – | – |
+| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F87 |
+| Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
+| Hinweise | teils | „Kamera nimmt nicht auf“ kommt mit der Kameraseite, „Heizplan fehlt“ mit dem Einrichten des Heizplans | – | F87 |
+| Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Kamerabilder kommen mit der Kameraseite | – | F87 |
+| Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector) | F85 | F87 |
+| Heizplan: Karte, Komfort/Eco, Zeiten | gleich | Uhrzeitfelder von iOS statt Ring | – | F87 |
+| Heizplan einrichten (Admins) | fehlt | braucht die REST-Schnittstelle und die Blueprint-Suche in der App | – | – |
+| Energie-Seite | teils | Tafel und Karten wie im Web; „Jetzt“ (3D-Haus) fehlt, im Web ist es ausgeblendet, bis es einen Netzzähler gibt | – | F92 |
+| Batterie-Fenster: Verlauf, Modus, Ladegrenze, Reserve, Steuerung, Zeitplan | gleich | Zeiten als Formular statt Ring; mit einer echten Batterie ungeprüft | F80, F87 | F97 |
+| Assistent | gleich | Adresse des Dienstes aus den Admin-Einstellungen, in der App überschreibbar | F84, F86, F93 | F93 |
+| Türklingel: Fenster, Antworten, Öffnen, verpasste Klingeln, Liste | teils | es fehlen Live-Bild, Bild im Hinweis und die Aufnahme aus der Liste (mit der Kameraseite) sowie der Wand-Display-Modus | F89 | F92 |
+| Türklingel: Ton und Einstellungen | fehlt | den Gong nach den Admin-Einstellungen spielen und die Seite „Klingel“ in den Einstellungen; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | – |
+| Sicherheit | fehlt | Seite in Arbeit; wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss) | F98 | – |
+| Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
+| Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
+| Geräte | fehlt | eigene Seite folgt | – | – |
+| Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
+| Automationen | fehlt | eigene Seite folgt | – | – |
+| Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
+| System | fehlt | eigene Seite folgt | – | – |
+
+## Bearbeiten und Einstellungen
+
+| Funktion | Status | Unterschied und Grund | Fork | Verglichen |
+|---|---|---|---|---|
+| Energie-Seite bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F92 |
+| Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web | – | – |
+| Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
+| Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |
+| Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS | – | – |
+| Darstellung: nur noch der Stil Glas | gleich | die App kannte „Klassisch“ nie | F88 | F91 |
+| Darstellung: Name, Symbol, Akzentfarbe einstellen | nur Web | die App übernimmt die Werte, eingestellt werden sie im Web | – | – |
+| Raum- und Geräteverwaltung, Einstellungen für alle, Sicherung | fehlt | die App liest die Einstellungen des Admins, ändern geht nur im Web | – | – |
+| Fenster „Was ist neu“ | fehlt | die App zeigt nur ihre Version und den Web-Stand; ob sie das Fenster bekommt, ist offen | – | – |
+
+## Mit Absicht nur auf einer Seite
+
+| Funktion | Status | Unterschied und Grund | Fork | Verglichen |
+|---|---|---|---|---|
+| Wandtablet: Geschwindigkeit im Browser, Fully Kiosk wecken | nur Web | betrifft nur den Browser | F90, F91 | – |
+| App-Symbol für den Startbildschirm, installierbare Webseite | nur Web | die App hat ihr eigenes Symbol | – | – |
+| Karten der Energie-Seite ziehen | nur App | Bedienung von iOS 27; im Web sortieren die Pfeile | – | F97 |
+| Ziehen zum Aktualisieren, Haptik, Zoom in Raum und Detail | nur App | Gesten von iOS | – | – |
+| Widgets, Kurzbefehle, Face ID, Mitteilungen | nur App | noch nicht gebaut; Sammlung und Reihenfolge in `apps/ios/docs/nativ-besser.md` | – | – |
