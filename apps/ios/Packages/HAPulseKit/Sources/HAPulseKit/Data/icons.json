@@ -28,11 +28,27 @@
       "M17 7v10H7"
     ]
   },
+  "lucide.arrow-down-to-line": {
+    "kind": "stroke",
+    "paths": [
+      "M12 17V3",
+      "m6 11 6 6 6-6",
+      "M19 21H5"
+    ]
+  },
   "lucide.arrow-up": {
     "kind": "stroke",
     "paths": [
       "m5 12 7-7 7 7",
       "M12 19V5"
+    ]
+  },
+  "lucide.arrow-up-from-line": {
+    "kind": "stroke",
+    "paths": [
+      "m18 9-6-6-6 6",
+      "M12 3v14",
+      "M5 21h14"
     ]
   },
   "lucide.arrow-up-right": {
@@ -51,6 +67,14 @@
       "M9 12h.01"
     ]
   },
+  "lucide.banknote": {
+    "kind": "stroke",
+    "paths": [
+      "M4 6H20A2 2 0 0 1 22 8V16A2 2 0 0 1 20 18H4A2 2 0 0 1 2 16V8A2 2 0 0 1 4 6Z",
+      "M10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+      "M6 12h.01M18 12h.01"
+    ]
+  },
   "lucide.bath": {
     "kind": "stroke",
     "paths": [
@@ -66,6 +90,16 @@
     "paths": [
       "M 22 14 L 22 10",
       "M4 6H16A2 2 0 0 1 18 8V16A2 2 0 0 1 16 18H4A2 2 0 0 1 2 16V8A2 2 0 0 1 4 6Z"
+    ]
+  },
+  "lucide.battery-plus": {
+    "kind": "stroke",
+    "paths": [
+      "M10 9v6",
+      "M12.543 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3.605",
+      "M22 14v-4",
+      "M7 12h6",
+      "M7.606 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.606"
     ]
   },
   "lucide.bed": {
@@ -335,6 +369,14 @@
       "M11 12A1 1 0 1 0 13 12A1 1 0 1 0 11 12Z",
       "M18 12A1 1 0 1 0 20 12A1 1 0 1 0 18 12Z",
       "M4 12A1 1 0 1 0 6 12A1 1 0 1 0 4 12Z"
+    ]
+  },
+  "lucide.euro": {
+    "kind": "stroke",
+    "paths": [
+      "M4 10h12",
+      "M4 14h9",
+      "M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"
     ]
   },
   "lucide.external-link": {

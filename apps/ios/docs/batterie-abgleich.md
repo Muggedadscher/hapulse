@@ -13,8 +13,9 @@ Web-Stand: `main` b9de3b3 (`EnergyBatteryWindow.tsx`, `EnergyBatteryHistory.tsx`
 
 Bewusst anders:
 
-- **Geöffnet aus der Batteriezeile der Energie-Karte.** Im Web hängt das Fenster an der Energie-Seite; die gibt es in der
-  App noch nicht. Die Zeile hat dafür einen Pfeil am Ende.
+- ~~Geöffnet aus der Batteriezeile der Energie-Karte~~: seit der Energie-Seite (Teil 1) öffnet es wie im Web „Details“
+  an der Batterie-Karte der Seite, die Batteriezeile der Übersicht zeigt nur noch an (ohne Pfeil). „Details“ steht wie im
+  Web nur da, wo es Modus, Ladegrenze oder Reserve gibt.
 - **Diagramm mit Swift Charts**: die Linie wird nicht wie im Web vereinfacht (Toleranz 1,5 px), die Punkte sind die
   gleichen (jeder 5. bzw. 20. je Minute). Achsen-Beschriftung über Swift Charts, Stunden und Wochentage wie im Web.
 - **Uhrzeit „8:00 AM“** mit normalem Leerzeichen, wie Node es in den Prüffällen schreibt. Ob Safari dort ein schmales

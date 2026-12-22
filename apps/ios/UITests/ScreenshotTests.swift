@@ -397,19 +397,79 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
-    /// The battery's window from the energy card's battery line: the charge now, its history over 24 hours and 7 days
+    /// The energy page (German): the tafel with the period, the battery, consumption by origin, solar by destination,
+    /// devices and water; each period; the overview card's "Details" leads here. Light, dark and the largest text.
+    @MainActor
+    func testEnergyPage() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let details = any["hp.energy.details"].firstMatch
+        XCTAssertTrue(details.waitForExistence(timeout: 20), "no Details on the energy card")
+        details.buttons.firstMatch.tap()
+        let home = any["hp.energyPage.home"].firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 20), "Details did not open the energy page")
+        XCTAssertTrue(home.label.contains("kWh"), "the tafel says \(home.label)")
+        for id in ["hp.energyPage.battery", "hp.energyPage.usage", "hp.energyPage.figure.cost"] {
+            XCTAssertTrue(any[id].firstMatch.waitForExistence(timeout: 10), "no \(id)")
+        }
+        let chart = any["hp.energyPage.chart"].firstMatch
+        XCTAssertTrue(chart.label.contains("Verbrauch nach Herkunft"), "chart says \(chart.label)")
+        sleep(1)
+        try save(app, "energy-page-today-de-light")
+        for (title, scope, name) in [("Woche", "Diese Woche", "energy-page-week-de-light"), ("Monat", "Dieser Monat", "energy-page-month-de-light"),
+                                     ("Jahr", "Dieses Jahr", "energy-page-year-de-light")] {
+            app.buttons[title].firstMatch.tap()
+            XCTAssertTrue(app.staticTexts[scope].firstMatch.waitForExistence(timeout: 20), "\(title): the cards did not follow")
+            XCTAssertTrue(waitFor { !any["hp.energyPage.note"].firstMatch.exists })
+            sleep(2)
+            try save(app, name)
+        }
+        for id in ["hp.energyPage.solar", "hp.energyPage.devices", "hp.energyPage.water"] {
+            let card = any[id].firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 10), "no \(id)")
+            for _ in 0..<8 where !card.isHittable { app.swipeUp() }
+        }
+        sleep(1)
+        try save(app, "energy-page-cards-de-light")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        XCTAssertTrue(home.waitForExistence(timeout: 20), "the energy scene shows no page")
+        sleep(2)
+        try save(app, "energy-page-today-de-dark")
+        app.terminate()
+        app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", "light",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(home.waitForExistence(timeout: 20))
+        let usage = any["hp.energyPage.usage"].firstMatch
+        XCTAssertTrue(usage.waitForExistence(timeout: 10))
+        for _ in 0..<6 where !usage.isHittable { app.swipeUp() }
+        sleep(1)
+        try save(app, "energy-page-usage-de-xxxl")
+        app.terminate()
+    }
+
+    /// The battery's window from the energy page's battery card: the charge now, its history over 24 hours and 7 days
     /// with the phases, the mode and the range.
     @MainActor
     func testBatteryWindow() throws {
         let app = XCUIApplication()
         for scheme in ["light", "dark"] {
-            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launchArguments = ["-hp-scene", "energy", "-hp-locale", "de", "-hp-scheme", scheme]
             app.launch()
             let any = app.descendants(matching: .any)
-            let battery = any["hp.energy.battery"].firstMatch
-            XCTAssertTrue(battery.waitForExistence(timeout: 20), "no battery line")
-            for _ in 0..<4 where !battery.isHittable { app.swipeUp() }
-            battery.tap()
+            let head = any["hp.energyPage.battery.head"].firstMatch
+            XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
+            XCTAssertTrue(any["hp.energyPage.battery.now"].firstMatch.label.contains("71"), "the card says \(any["hp.energyPage.battery.now"].firstMatch.label)")
+            if scheme == "light" {
+                sleep(2)
+                try save(app, "energy-page-battery-de-light")
+            }
+            head.buttons.firstMatch.tap()
             let now = any["hp.battery.now"].firstMatch
             XCTAssertTrue(now.waitForExistence(timeout: 10), "the battery's window did not open")
             XCTAssertTrue(now.label.contains("71"), "the window says \(now.label)")

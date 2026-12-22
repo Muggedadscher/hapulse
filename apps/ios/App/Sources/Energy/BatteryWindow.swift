@@ -315,7 +315,7 @@ private struct PhaseRow: View {
 
 /// The charge as a line over the span (web `SocChart`): rules at 0, 50 and 100 % with their values on the right, the
 /// reserve dashed, the area under the line, a dot at the last reading; the hours (24 h) or weekdays (7 days) below.
-private struct SocChart: View {
+struct SocChart: View {
     let points: [BatteryHistory.Point]
     let start: Int64
     let end: Int64

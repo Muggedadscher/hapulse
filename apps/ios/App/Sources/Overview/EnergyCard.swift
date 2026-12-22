@@ -7,13 +7,13 @@ import HAPulseUI
 /// in the middle, the solar the home used itself on top) with the axis on the right and the dashed average, hours still
 /// to come as stubs; below it the battery right now. A tap on a bar shows its value above the chart, a second tap hides
 /// it. Data from `EnergyStore`; while another period loads, the last one stays dimmed. Not set up in Home Assistant: no
-/// card (the web shows its setup prompt). No "Details" link: the energy page is not in the app yet.
+/// card (the web shows its setup prompt). "Details" leads to the energy page.
 struct EnergyCard: View {
     let data: EnergyStore.Loaded
     let stale: Bool
     @Binding var period: EnergyPeriod
-    /// a tap on the battery line: the page opens the battery's window
-    var onBattery: (EnergyPrefs) -> Void = { _ in }
+    /// "Details": the page opens the energy page
+    var onDetails: () -> Void = {}
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -22,7 +22,8 @@ struct EnergyCard: View {
         let words = EnergyText(l)
         let prefs = data.prefs
         VStack(alignment: .leading, spacing: 6) {
-            HPCardHead(l.t("home.energy.title"), icon: "lucide.zap")
+            HPCardHead(l.t("home.energy.title"), icon: "lucide.zap", link: l.t("home.energy.details"), action: onDetails)
+                .accessibilityIdentifier("hp.energy.details")
             HPCard {
                 VStack(alignment: .leading, spacing: 0) {
                     HPSegment(EnergyPeriod.allCases.map { HPSegmentOption($0, title: l.t(Self.periodKey[$0]!)) },
@@ -40,7 +41,7 @@ struct EnergyCard: View {
                     .opacity(stale ? 0.5 : 1)
                     .animation(.easeOut(duration: 0.2), value: stale)
                     if prefs.hasBattery {
-                        EnergyBatteryLine(prefs: prefs) { onBattery(prefs) }
+                        EnergyBatteryLine(prefs: prefs)
                             .padding(.top, 14)
                     }
                 }
@@ -361,17 +362,14 @@ private struct Line: Shape {
 /// entities itself, so only this line follows them.
 private struct EnergyBatteryLine: View {
     let prefs: EnergyPrefs
-    /// opens the battery's window (the web opens it from the energy page, which the app does not have yet)
-    let onOpen: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
 
     var body: some View {
+        // only shown, as in the web: the battery's window opens from the energy page
         if let now = EnergyBattery.now(prefs, session.entities.entities, session.registries) {
-            Button(action: onOpen) { line(now) }
-                .buttonStyle(.plain)
+            line(now)
                 .accessibilityIdentifier("hp.energy.battery")
-                .accessibilityHint(model.localizer.t("energy.battery.details"))
         }
     }
 
@@ -400,8 +398,6 @@ private struct EnergyBatteryLine: View {
                 } else {
                     Text(l.t("energy.battery.unavailable")).foregroundStyle(.glas(.label2))
                 }
-                HPIcon("lucide.chevron-right", size: 14, strokeWidth: 2.25).foregroundStyle(.glas(.label3))
-                    .accessibilityHidden(true)
         }
         .hpText(.subhead)
         .frame(minHeight: 48)

@@ -1,0 +1,92 @@
+import SwiftUI
+import HAPulseKit
+import HAPulseUI
+
+/// The energy page (web `pages/Energy.tsx`, Glas): the tafel with the period, then the cards in the user's order
+/// (`energySectionOrder`, hidden ones left out) on the overview's grid: battery, consumption by origin, solar by
+/// destination, devices, water, gas. Read-only for now: the web's "Now" card, the battery's controls and the edit mode
+/// come later. While another period loads, the last one stays dimmed; not set up in Home Assistant, the page says so.
+/// The statistics come again every hour (the web loads them once a visit).
+struct EnergyPageView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(AppController.self) private var app
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// like the web, not kept: "Heute" when the page opens
+    @State private var period: EnergyPagePeriod = .today
+    @State private var store = EnergyPageStore()
+    /// The battery's window, opened by the battery card: the page keeps it, so it stays when the card goes.
+    @State private var openBattery: OpenBattery?
+
+    var body: some View {
+        let l = model.localizer
+        TimelineView(.everyMinute) { context in
+            let now = max(context.date, Date.now)
+            PageScroll {
+                switch store.phase(period, now: now) {
+                case .loading:
+                    note(l.t("energy.loading"))
+                case .failed:
+                    note(l.t("energy.error"))
+                case .notConfigured:
+                    EnergyNotConfiguredCard(address: app.address)
+                case .ready(let data, let stale):
+                    cards(data, stale: stale, now: now)
+                }
+            }
+        }
+        .sheet(item: $openBattery) { open in
+            BatteryWindow(prefs: open.prefs) { openBattery = nil }
+        }
+        .task(id: Request(period: period, connected: connected)) {
+            guard connected else { return }
+            await store.run(session, period)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.energyPage")
+    }
+
+    private var connected: Bool {
+        if case .connected = session.status { true } else { false }
+    }
+
+    private struct Request: Equatable {
+        let period: EnergyPagePeriod
+        let connected: Bool
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).hpText(.subhead).foregroundStyle(.glas(.label2))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("hp.energyPage.note")
+    }
+
+    private func cards(_ data: EnergyPageStore.Loaded, stale: Bool, now: Date) -> some View {
+        let c = session.settings
+        let battery = data.setup.hasBattery && EnergyBattery.now(data.prefs, session.entities.entities, session.registries) != nil
+        let ids = EnergyPage.sections(data.dashboard, now: false, battery: battery, order: c.strings("energySectionOrder"),
+                                      hidden: c.strings("hiddenEnergySections"), mobileHidden: c.strings("mobileHiddenEnergySections"),
+                                      compact: sizeClass == .compact)
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+            ForEach(ids, id: \.self) { id in
+                Group {
+                    switch id {
+                    case "hero": EnergyTafelCard(data: data, stale: stale, period: $period, currency: session.currency)
+                    case "battery": EnergyBatteryCard(prefs: data.prefs, now: now) { openBattery = OpenBattery(prefs: data.prefs) }
+                    case "usage": EnergyUsageCard(data: data)
+                    case "solar": EnergySolarCard(data: data)
+                    case "devices": EnergyDevicesCard(dashboard: data.dashboard)
+                    case "water": EnergyMeterCard(kind: .water, dashboard: data.dashboard)
+                    case "gas": EnergyMeterCard(kind: .gas, dashboard: data.dashboard)
+                    default: EmptyView()
+                    }
+                }
+                // every card at .5 while another period loads; the tafel dims its figures, its segment stays
+                .opacity(stale && id != "hero" ? 0.5 : 1)
+                .animation(.easeOut(duration: 0.2), value: stale)
+                .layoutValue(key: OverviewGrid.Span.self, value: EnergyPage.span(id, stored: c.customization["energySectionSpans"]))
+            }
+        }
+    }
+}

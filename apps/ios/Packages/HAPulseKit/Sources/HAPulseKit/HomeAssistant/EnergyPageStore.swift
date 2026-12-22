@@ -2,11 +2,13 @@ import Foundation
 import Observation
 
 extension HomeSession {
-    /// Home Assistant's energy settings as the energy page reads them; nil when nobody has set them up there.
-    func energySetup() async throws -> EnergySetup? {
+    /// Home Assistant's energy settings as the energy page reads them, and as the battery's parts read them; nil when
+    /// nobody has set them up there.
+    func energySetup() async throws -> (setup: EnergySetup, prefs: EnergyPrefs)? {
         do {
-            let setup = EnergySetup(try await client.command(["type": "energy/get_prefs"]))
-            return setup.isConfigured ? setup : nil
+            let raw = try await client.command(["type": "energy/get_prefs"])
+            let setup = EnergySetup(raw)
+            return setup.isConfigured ? (setup, EnergyPrefs(raw)) : nil
         } catch let e as HAError where e.code == "not_found" || e.code == "unknown_command" {
             return nil
         }
@@ -22,6 +24,8 @@ public final class EnergyPageStore {
     public struct Loaded: Equatable, Sendable {
         public var window: EnergyPage.Window
         public var setup: EnergySetup
+        /// The same settings for the battery card and its window.
+        public var prefs: EnergyPrefs
         public var dashboard: EnergyDashboard
         public var bars: [EnergyPage.Bar]
         public var shares: EnergyPage.Shares
@@ -91,7 +95,7 @@ public final class EnergyPageStore {
     }
 
     private static func load(_ session: HomeSession, _ period: EnergyPagePeriod, _ now: Date, _ calendar: Calendar) async throws -> Loaded? {
-        guard let setup = try await session.energySetup() else { return nil }
+        guard let (setup, prefs) = try await session.energySetup() else { return nil }
         let window = EnergyPage.window(period, now: now, calendar: calendar)
         let ids = setup.statisticIds
         let stats = ids.isEmpty ? EnergyStatistics() : try await session.statistics(ids, bucket: window.bucket, window.bounds[0]..<now)
@@ -109,6 +113,6 @@ public final class EnergyPageStore {
                                        EnergyDashboard(electricity, prev, entities: entities).homeConsumption)
             }
         }
-        return Loaded(window: window, setup: setup, dashboard: dashboard, bars: bars, shares: EnergyPage.shares(bars.map(\.flows)), change: change)
+        return Loaded(window: window, setup: setup, prefs: prefs, dashboard: dashboard, bars: bars, shares: EnergyPage.shares(bars.map(\.flows)), change: change)
     }
 }
