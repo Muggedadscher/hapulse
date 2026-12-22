@@ -152,6 +152,8 @@ struct SentinelSaveTests {
         try await eventuallyMain("address") { s.settings.sentinelURL == a }
         #expect(s.settings.sentinelToken == "newtok", "token now: '\(s.settings.sentinelToken)'")
         #expect(await store.stored == .init(sentinelOrigin: old, sentinelToken: "oldtok", spare: .init(origin: a, token: "newtok")))
+        // the address may have come before the pause; saving again needs the new connection
+        try await eventuallyMainAsync("connected again") { if case .connected = await s.client.status { true } else { false } }
         #expect(await s.saveSentinel(address: a, token: "newtok"))
         #expect(await store.stored == .init(sentinelOrigin: a, sentinelToken: "newtok"))
         await s.stop()
