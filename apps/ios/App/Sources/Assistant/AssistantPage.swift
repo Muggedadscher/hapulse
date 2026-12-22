@@ -65,7 +65,6 @@ struct AssistantPage: View {
         // who is asking and whether the service is there; again after a reconnect or a new address
         .task(id: "\(connected)|\(app.isDemo)|\(override)|\(session.settings.hapulseURL)") { await load() }
         .task(id: lostKey) { await followLostAnswer() }
-        .accessibilityIdentifier("hp.scene.page.assistant")
     }
 
     // MARK: states
@@ -111,6 +110,8 @@ struct AssistantPage: View {
         guard isReady, !chat.running, let service, !q.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         chat.send(q, via: service)
         if text == nil { draft = "" }
+        // the keyboard goes down so the answer has the room
+        inputFocused = false
     }
 
     // MARK: views
@@ -142,7 +143,8 @@ struct AssistantPage: View {
                 .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
             }
-            .defaultScrollAnchor(.bottom)
+            // the intro from the top, a conversation from its newest message
+            .defaultScrollAnchor(chat.messages.isEmpty ? .top : .bottom)
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: chat.messages.last) { _, last in
                 if let last { proxy.scrollTo(last.id, anchor: .bottom) }
@@ -189,7 +191,7 @@ struct AssistantPage: View {
                 .accessibilityIdentifier("hp.assistant.problem")
             case .ready: EmptyView()
             }
-            HStack(alignment: .bottom, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
                 TextField(l.t("assistant.placeholder"), text: $draft, axis: .vertical)
                     .lineLimit(1...6)
                     .hpText(.body)
