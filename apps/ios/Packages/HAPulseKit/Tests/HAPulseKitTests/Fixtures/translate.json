@@ -690,46 +690,6 @@
   },
   {
     "locale": "en",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 0
-    },
-    "out": "Other trigger"
-  },
-  {
-    "locale": "en",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1
-    },
-    "out": "Other trigger"
-  },
-  {
-    "locale": "en",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 2
-    },
-    "out": "Other trigger"
-  },
-  {
-    "locale": "en",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 5
-    },
-    "out": "Other trigger"
-  },
-  {
-    "locale": "en",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Other trigger"
-  },
-  {
-    "locale": "en",
     "key": "common.time.daysAgo",
     "vars": {
       "count": 0
@@ -1287,6 +1247,46 @@
       "count": 1000000
     },
     "out": "1000000 unavailable"
+  },
+  {
+    "locale": "en",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 0
+    },
+    "out": "{account}, 0 new notifications. Open menu"
+  },
+  {
+    "locale": "en",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1
+    },
+    "out": "{account}, 1 new notification. Open menu"
+  },
+  {
+    "locale": "en",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 2
+    },
+    "out": "{account}, 2 new notifications. Open menu"
+  },
+  {
+    "locale": "en",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 5
+    },
+    "out": "{account}, 5 new notifications. Open menu"
+  },
+  {
+    "locale": "en",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "{account}, 1000000 new notifications. Open menu"
   },
   {
     "locale": "en",
@@ -1990,46 +1990,6 @@
   },
   {
     "locale": "de",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 0
-    },
-    "out": "Anderer Auslöser"
-  },
-  {
-    "locale": "de",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1
-    },
-    "out": "Anderer Auslöser"
-  },
-  {
-    "locale": "de",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 2
-    },
-    "out": "Anderer Auslöser"
-  },
-  {
-    "locale": "de",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 5
-    },
-    "out": "Anderer Auslöser"
-  },
-  {
-    "locale": "de",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Anderer Auslöser"
-  },
-  {
-    "locale": "de",
     "key": "common.time.daysAgo",
     "vars": {
       "count": 0
@@ -2587,6 +2547,46 @@
       "count": 1000000
     },
     "out": "1000000 nicht erreichbar"
+  },
+  {
+    "locale": "de",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 0
+    },
+    "out": "{account}, 0 neue Benachrichtigungen. Menü öffnen"
+  },
+  {
+    "locale": "de",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1
+    },
+    "out": "{account}, 1 neue Benachrichtigung. Menü öffnen"
+  },
+  {
+    "locale": "de",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 2
+    },
+    "out": "{account}, 2 neue Benachrichtigungen. Menü öffnen"
+  },
+  {
+    "locale": "de",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 5
+    },
+    "out": "{account}, 5 neue Benachrichtigungen. Menü öffnen"
+  },
+  {
+    "locale": "de",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "{account}, 1000000 neue Benachrichtigungen. Menü öffnen"
   },
   {
     "locale": "de",
@@ -3290,46 +3290,6 @@
   },
   {
     "locale": "es",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 0
-    },
-    "out": "Otro desencadenante"
-  },
-  {
-    "locale": "es",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1
-    },
-    "out": "Otro desencadenante"
-  },
-  {
-    "locale": "es",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 2
-    },
-    "out": "Otro desencadenante"
-  },
-  {
-    "locale": "es",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 5
-    },
-    "out": "Otro desencadenante"
-  },
-  {
-    "locale": "es",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Otro desencadenante"
-  },
-  {
-    "locale": "es",
     "key": "common.time.daysAgo",
     "vars": {
       "count": 0
@@ -3887,6 +3847,46 @@
       "count": 1000000
     },
     "out": "1000000 no disponibles"
+  },
+  {
+    "locale": "es",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 0
+    },
+    "out": "{account}, 0 notificaciones nuevas. Abrir menú"
+  },
+  {
+    "locale": "es",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1
+    },
+    "out": "{account}, 1 notificación nueva. Abrir menú"
+  },
+  {
+    "locale": "es",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 2
+    },
+    "out": "{account}, 2 notificaciones nuevas. Abrir menú"
+  },
+  {
+    "locale": "es",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 5
+    },
+    "out": "{account}, 5 notificaciones nuevas. Abrir menú"
+  },
+  {
+    "locale": "es",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "{account}, 1000000 notificaciones nuevas. Abrir menú"
   },
   {
     "locale": "es",
@@ -4590,46 +4590,6 @@
   },
   {
     "locale": "fr",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 0
-    },
-    "out": "Autre déclencheur"
-  },
-  {
-    "locale": "fr",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1
-    },
-    "out": "Autre déclencheur"
-  },
-  {
-    "locale": "fr",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 2
-    },
-    "out": "Autre déclencheur"
-  },
-  {
-    "locale": "fr",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 5
-    },
-    "out": "Autre déclencheur"
-  },
-  {
-    "locale": "fr",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Autre déclencheur"
-  },
-  {
-    "locale": "fr",
     "key": "common.time.daysAgo",
     "vars": {
       "count": 0
@@ -5187,6 +5147,46 @@
       "count": 1000000
     },
     "out": "1000000 indisponibles"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 0
+    },
+    "out": "{account}, 0 nouvelle notification. Ouvrir le menu"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1
+    },
+    "out": "{account}, 1 nouvelle notification. Ouvrir le menu"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 2
+    },
+    "out": "{account}, 2 nouvelles notifications. Ouvrir le menu"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 5
+    },
+    "out": "{account}, 5 nouvelles notifications. Ouvrir le menu"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "{account}, 1000000 nouvelles notifications. Ouvrir le menu"
   },
   {
     "locale": "fr",
@@ -5890,46 +5890,6 @@
   },
   {
     "locale": "it",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 0
-    },
-    "out": "Altra attivazione"
-  },
-  {
-    "locale": "it",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1
-    },
-    "out": "Altra attivazione"
-  },
-  {
-    "locale": "it",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 2
-    },
-    "out": "Altra attivazione"
-  },
-  {
-    "locale": "it",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 5
-    },
-    "out": "Altra attivazione"
-  },
-  {
-    "locale": "it",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Altra attivazione"
-  },
-  {
-    "locale": "it",
     "key": "common.time.daysAgo",
     "vars": {
       "count": 0
@@ -6487,6 +6447,46 @@
       "count": 1000000
     },
     "out": "1000000 non disponibili"
+  },
+  {
+    "locale": "it",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 0
+    },
+    "out": "{account}, 0 nuove notifiche. Apri menu"
+  },
+  {
+    "locale": "it",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1
+    },
+    "out": "{account}, 1 nuova notifica. Apri menu"
+  },
+  {
+    "locale": "it",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 2
+    },
+    "out": "{account}, 2 nuove notifiche. Apri menu"
+  },
+  {
+    "locale": "it",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 5
+    },
+    "out": "{account}, 5 nuove notifiche. Apri menu"
+  },
+  {
+    "locale": "it",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "{account}, 1000000 nuove notifiche. Apri menu"
   },
   {
     "locale": "it",
@@ -7190,46 +7190,6 @@
   },
   {
     "locale": "pt",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 0
-    },
-    "out": "Outro acionador"
-  },
-  {
-    "locale": "pt",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1
-    },
-    "out": "Outro acionador"
-  },
-  {
-    "locale": "pt",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 2
-    },
-    "out": "Outro acionador"
-  },
-  {
-    "locale": "pt",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 5
-    },
-    "out": "Outro acionador"
-  },
-  {
-    "locale": "pt",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Outro acionador"
-  },
-  {
-    "locale": "pt",
     "key": "common.time.daysAgo",
     "vars": {
       "count": 0
@@ -7787,6 +7747,46 @@
       "count": 1000000
     },
     "out": "1000000 indisponíveis"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 0
+    },
+    "out": "{account}, 0 notificação nova. Abrir menu"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1
+    },
+    "out": "{account}, 1 notificação nova. Abrir menu"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 2
+    },
+    "out": "{account}, 2 notificações novas. Abrir menu"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 5
+    },
+    "out": "{account}, 5 notificações novas. Abrir menu"
+  },
+  {
+    "locale": "pt",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "{account}, 1000000 notificações novas. Abrir menu"
   },
   {
     "locale": "pt",
@@ -8490,46 +8490,6 @@
   },
   {
     "locale": "sv",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 0
-    },
-    "out": "Annan utlösare"
-  },
-  {
-    "locale": "sv",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1
-    },
-    "out": "Annan utlösare"
-  },
-  {
-    "locale": "sv",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 2
-    },
-    "out": "Annan utlösare"
-  },
-  {
-    "locale": "sv",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 5
-    },
-    "out": "Annan utlösare"
-  },
-  {
-    "locale": "sv",
-    "key": "automations.trigger",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Annan utlösare"
-  },
-  {
-    "locale": "sv",
     "key": "common.time.daysAgo",
     "vars": {
       "count": 0
@@ -9087,6 +9047,46 @@
       "count": 1000000
     },
     "out": "1000000 otillgängliga"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 0
+    },
+    "out": "{account}, 0 nya aviseringar. Öppna menyn"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1
+    },
+    "out": "{account}, 1 ny avisering. Öppna menyn"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 2
+    },
+    "out": "{account}, 2 nya aviseringar. Öppna menyn"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 5
+    },
+    "out": "{account}, 5 nya aviseringar. Öppna menyn"
+  },
+  {
+    "locale": "sv",
+    "key": "glas.avatar.labelUnread",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "{account}, 1000000 nya aviseringar. Öppna menyn"
   },
   {
     "locale": "sv",

@@ -121,15 +121,23 @@ struct AutomationWords {
         at(h).formatted(Date.FormatStyle(locale: locale, calendar: Self.utc, timeZone: .gmt).hour())
     }
 
-    /// "6–7 Uhr", "6 – 7 AM"
+    private var twelveHours: Bool { locale.hourCycle == .oneToTwelve || locale.hourCycle == .zeroToEleven }
+
+    /// "6–7 Uhr", "6 – 7 AM". By hand with a 24-hour clock: the system writes "06–07 Uhr", and midnight as another day.
     func hours(_ h: Int) -> String {
-        (at(h)..<at(h + 1)).formatted(Date.IntervalFormatStyle(locale: locale, calendar: Self.utc, timeZone: .gmt).hour())
+        guard twelveHours else {
+            let end = l.t("energy.chart.hourLast", ["hour": .number(Double(h + 1))])
+            // "6–7 Uhr", but "6:00–7:00"
+            return end.contains(":") ? "\(h):00–\(end)" : "\(h)–\(end)"
+        }
+        guard h < 23 else { return "\(hour(h)) – \(hour(0))" }
+        return (at(h)..<at(h + 1)).formatted(Date.IntervalFormatStyle(locale: locale, calendar: Self.utc, timeZone: .gmt).hour())
     }
 
     /// Under the bars: "0", "6", "12", "18" and "24 Uhr"; with a 12-hour clock "12 AM", "6 AM", "12 PM", "6 PM" and no end.
     var marks: (at: [String], end: String) {
-        let twelve = locale.hourCycle == .oneToTwelve || locale.hourCycle == .zeroToEleven
-        return ([0, 6, 12, 18].map { twelve ? hour($0) : String($0) }, twelve ? "" : l.t("energy.chart.hourLast", ["hour": .number(24)]))
+        ([0, 6, 12, 18].map { twelveHours ? hour($0) : String($0) },
+         twelveHours ? "" : l.t("energy.chart.hourLast", ["hour": .number(24)]))
     }
 
     func times(_ n: Int) -> String { l.t("automations.day.times", ["count": .number(Double(n))]) }
@@ -143,7 +151,7 @@ struct AutomationWords {
         case .time: l.t("automations.trigger.time")
         case .sun: l.t("automations.trigger.sun")
         case .system: "Home Assistant"
-        case .other: l.t("automations.trigger.other")
+        case .other: l.t("automations.trigger.unknown")
         case .entity(let id): session.settings.ownName(id) ?? session.entities[id]?.friendlyName ?? id
         }
     }

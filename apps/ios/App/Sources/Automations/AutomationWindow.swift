@@ -150,11 +150,12 @@ struct AutomationWindow: View {
             }
             .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .padding(16)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("hp.automation.allRuns")
         }
         .background(.glas(.bg))
         .navigationTitle(words.l.t("automations.window.runs"))
         .toolbarTitleDisplayMode(.inline)
         .toolbarVisibility(.visible, for: .navigationBar)
-        .accessibilityIdentifier("hp.automation.allRuns")
     }
 }

@@ -906,7 +906,7 @@
   "automations.window.runs": "Ausgeführt",
   "automations.trigger.time": "Uhrzeit",
   "automations.trigger.sun": "Sonne",
-  "automations.trigger.other": "Anderer Auslöser",
+  "automations.trigger.unknown": "Anderer Auslöser",
   "scenes.time.never": "Nie",
   "scenes.time.justNow": "Gerade eben",
   "scenes.time.minutesAgo.one": "vor {count}min",

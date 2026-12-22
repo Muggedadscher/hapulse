@@ -906,7 +906,7 @@
   "automations.window.runs": "Esecuzioni",
   "automations.trigger.time": "Orario",
   "automations.trigger.sun": "Sole",
-  "automations.trigger.other": "Altra attivazione",
+  "automations.trigger.unknown": "Altra attivazione",
   "scenes.time.never": "Mai",
   "scenes.time.justNow": "Proprio ora",
   "scenes.time.minutesAgo.one": "{count}min fa",

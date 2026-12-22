@@ -906,7 +906,7 @@
   "automations.window.runs": "Runs",
   "automations.trigger.time": "Time",
   "automations.trigger.sun": "Sun",
-  "automations.trigger.other": "Other trigger",
+  "automations.trigger.unknown": "Other trigger",
   "scenes.time.never": "Never",
   "scenes.time.justNow": "Just now",
   "scenes.time.minutesAgo.one": "{count}m ago",

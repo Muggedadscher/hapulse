@@ -906,7 +906,7 @@
   "automations.window.runs": "Körningar",
   "automations.trigger.time": "Tid",
   "automations.trigger.sun": "Sol",
-  "automations.trigger.other": "Annan utlösare",
+  "automations.trigger.unknown": "Annan utlösare",
   "scenes.time.never": "Aldrig",
   "scenes.time.justNow": "Just nu",
   "scenes.time.minutesAgo.one": "{count}m sedan",

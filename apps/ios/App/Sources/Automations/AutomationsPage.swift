@@ -31,7 +31,9 @@ struct AutomationsPage: View {
             ToolbarItem(placement: .topBarTrailing) { filterButton(l) }
         }
         .navigationDestination(isPresented: $showsAll) {
-            AutomationActivityPage().pageTitle(l.t("automations.activity.title"), pushed: true)
+            AutomationActivityPage()
+                .pageTitle(l.t("automations.activity.title"), pushed: true)
+                .hpPageToolbar()
         }
         .hpRefreshable()
     }
@@ -465,9 +467,10 @@ struct AutomationActivityPage: View {
                     }
                 }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("hp.automations.all")
         }
         .automationsFeed()
-        .accessibilityIdentifier("hp.automations.all")
         .hpRefreshable()
     }
 }

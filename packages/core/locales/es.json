@@ -906,7 +906,7 @@
   "automations.window.runs": "Ejecuciones",
   "automations.trigger.time": "Hora",
   "automations.trigger.sun": "Sol",
-  "automations.trigger.other": "Otro desencadenante",
+  "automations.trigger.unknown": "Otro desencadenante",
   "scenes.time.never": "Nunca",
   "scenes.time.justNow": "Ahora mismo",
   "scenes.time.minutesAgo.one": "hace {count}min",
