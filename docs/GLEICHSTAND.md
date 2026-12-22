@@ -28,23 +28,23 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
-| Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht); „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F100 | F100 |
+| Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht); „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F101 | F101 |
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
-| Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F101 |
+| Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F102 |
 | Übersicht: Karten Pool und Kameras | fehlt | kommen mit den Seiten Pool und Kameras | – | – |
-| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F100 |
+| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F101 |
 | Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
 | Hinweise | teils | „Kamera nimmt nicht auf“ kommt mit der Kameraseite, „Heizplan fehlt“ mit dem Einrichten des Heizplans | – | F87 |
-| Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Rollläden als Karte mit kleinem Fenster und Knöpfen (F101), ohne gemeldete Stellung mit Symbol; Kamerabilder kommen mit der Kameraseite | – | F101 |
-| Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector); Rollläden grau wie im Web | F85, F101 | F101 |
+| Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Rollläden als Karte mit kleinem Fenster und Knöpfen (F102), ohne gemeldete Stellung mit Symbol; Kamerabilder kommen mit der Kameraseite | – | F102 |
+| Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector); Rollläden grau wie im Web | F85, F102 | F102 |
 | Heizplan: Karte, Komfort/Eco, Zeiten | gleich | Uhrzeitfelder von iOS statt Ring | – | F87 |
 | Heizplan einrichten (Admins) | fehlt | braucht die REST-Schnittstelle und die Blueprint-Suche in der App | – | – |
 | Energie-Seite | teils | Tafel und Karten wie im Web; „Jetzt“ (3D-Haus) fehlt, im Web ist es ausgeblendet, bis es einen Netzzähler gibt | – | F92 |
 | Batterie-Fenster: Verlauf, Modus, Ladegrenze, Reserve, Steuerung, Zeitplan | gleich | Zeiten als Formular statt Ring; mit einer echten Batterie ungeprüft | F80, F87 | F97 |
 | Assistent | gleich | Adresse des Dienstes aus den Admin-Einstellungen, in der App überschreibbar | F84, F86, F93 | F93 |
 | Türklingel: Fenster, Antworten, Öffnen, verpasste Klingeln, Liste | teils | es fehlen Live-Bild, Bild im Hinweis und die Aufnahme aus der Liste (mit der Kameraseite) sowie der Wand-Display-Modus | F89 | F92 |
-| Türklingel: Ton und Einstellungen | fehlt | den Gong nach den Admin-Einstellungen spielen und die Seite „Klingel“ in den Einstellungen; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | – |
-| Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt; Türen, Fenster und Schlösser ohne Verbindung stehen gelb als „Nicht erreichbar“ da | F98, F100 | F100 |
+| Türklingel: Ton und Einstellungen | teils | der Gong folgt „Gong auf anderen Geräten“; Lautstärke und Schalter für Wand-Displays wirken erst mit dem Wand-Display-Modus der App; die Seite „Klingel“ in den Einstellungen fehlt; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | F98 |
+| Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt; Türen, Fenster und Schlösser ohne Verbindung stehen gelb als „Nicht erreichbar“ da | F98, F101 | F101 |
 | Sicherheit: Kameras und Ereignisse, Bearbeiten | fehlt | Kameras kommen mit der Kameraseite; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
 | Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
@@ -59,13 +59,14 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
 | Energie-Seite bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F92 |
-| Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web | – | – |
+| Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den Schalter „Bearbeiten“ in den Einstellungen gibt es im Web nicht mehr, die App beachtet einen früher ausgeschalteten noch | F99 | – |
+| Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
 | Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
 | Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |
-| Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS | – | – |
+| Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS; Hell/Dunkel wählt auch im Web jedes Gerät selbst | – | – |
 | Darstellung: nur noch der Stil Glas | gleich | die App kannte „Klassisch“ nie | F88 | F91 |
 | Darstellung: Name, Symbol, Akzentfarbe einstellen | nur Web | die App übernimmt die Werte, eingestellt werden sie im Web | – | – |
-| Eigene Gerätenamen anzeigen | gleich | gelten in Kacheln, Fenstern, Hinweisen und Rückfragen; vergeben werden sie im Web | F99 | F99 |
+| Eigene Gerätenamen anzeigen | gleich | gelten in Kacheln, Fenstern, Hinweisen und Rückfragen; vergeben werden sie im Web | F100 | F100 |
 | Raum- und Geräteverwaltung, Einstellungen für alle, Sicherung | fehlt | die App liest die Einstellungen des Admins, ändern geht nur im Web | – | – |
 | Fenster „Was ist neu“ | fehlt | die App zeigt nur ihre Version und den Web-Stand; ob sie das Fenster bekommt, ist offen | – | – |
 
@@ -77,6 +78,6 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | App-Symbol für den Startbildschirm, installierbare Webseite | nur Web | die App hat ihr eigenes Symbol | – | – |
 | Karten der Energie-Seite ziehen | nur App | Bedienung von iOS 27; im Web sortieren die Pfeile | – | F97 |
 | Ziehen zum Aktualisieren, Haptik, Zoom in Raum und Detail | nur App | Gesten von iOS | – | – |
-| Finger über Verläufe und Balken: Wert und Zeit wandern mit | nur App | Geste von iOS; im Web zeigen die Balken den Wert beim Zeigen und Antippen, die Verläufe nicht | – | F101 |
-| Ladering füllt sich, Glocke schwingt, Kamerabilder der Klingel blenden über, Tick bei fertiger Antwort des Assistenten | nur App | Feinheiten für die App; ob das Web sie bekommt, ist offen | – | F101 |
+| Finger über Verläufe und Balken: Wert und Zeit wandern mit | nur App | Geste von iOS; im Web zeigen die Balken den Wert beim Zeigen und Antippen, die Verläufe nicht | – | F102 |
+| Ladering füllt sich, Glocke schwingt, Kamerabilder der Klingel blenden über, Tick bei fertiger Antwort des Assistenten | nur App | Feinheiten für die App; ob das Web sie bekommt, ist offen | – | F102 |
 | Widgets, Kurzbefehle, Face ID, Mitteilungen | nur App | noch nicht gebaut; Sammlung und Reihenfolge in `apps/ios/docs/nativ-besser.md` | – | – |

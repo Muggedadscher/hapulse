@@ -205,13 +205,19 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
 - **Einstellungen für alle (globale Verwaltung)**: Ein HA-Admin übernimmt seine Einstellungen
   einmalig für alle HA-User (dauerhaft, kein Ausschalter). Ablage HA `frontend/system_data`
   `hapulse:global` (alle lesen, nur Admins schreiben); Scope-Tabelle `stores/settingsScope.ts`
-  (GLOBAL / USER: Favoriten, Sprache, Lautsprecher, Verlaufsbereich, Bearbeiten-Schalter /
-  DEVICE: Seitenleiste eingeklappt, „Was ist neu“, Hell/Dunkel-Override / SECRET: NVR-/MA-Token,
+  (GLOBAL / USER: Favoriten, Sprache, Lautsprecher, Verlaufsbereich /
+  DEVICE: Seitenleiste eingeklappt, „Was ist neu“, Hell/Dunkel / SECRET: NVR-/MA-Token,
   optional vom Admin geteilt). Start-Reihenfolge in `wireConnection`: erst `ha/globalSettings.ts`,
   dann `settingsSync` (im verwalteten Modus nur `ha/userSettingsSync.ts`, Key
   `hapulse:user-settings`). Admin-Schreiben = Dreiwege-Diff gegen den zuletzt angewendeten
   Stand. **Neue Settings-Felder immer in der Scope-Tabelle einordnen** — der Test
   `test/globalSettings.test.ts` schlägt sonst fehl — und in `settingsApp.ts` (App, siehe Konventionen).
+- **Einstellungen als Liste mit Unterseiten** (F99, Entwurf Fassung 2): `/settings` ist eine kurze Liste mit Tafel und Suche,
+  jede Zeile eine Seite `/settings/<seite>` (`components/settings/*Page.tsx`), ab 900 px zweispaltig. Neue Einstellungen
+  in `settingsNav.ts` eintragen, sonst findet die Suche sie nicht (Test `test/settingsNav.test.ts`). Es gibt keinen Schalter
+  „Bearbeiten“ mehr (`editingEnabled` bleibt nur im Datenmodell, im Web ohne Wirkung), und Hell/Dunkel wählt jedes Gerät
+  selbst (Standard Automatisch). Aussehen: GLAS-DESIGN §7.35.
+
 - **Kameraquelle Sentinel**: Ist Sentinel nutzbar (URL + Token), kommen alle Kameras aus
   Sentinel, HA-`camera.*` sind überall ausgeblendet (`nvr/cameraSource.ts`); Räume zeigen die
   vom Admin zugeordneten Sentinel-Kameras (`customization.nvrCameraRooms`). Details:
@@ -261,7 +267,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   **nur Aussehen und Bewegung, gleiche Komponenten, Funktionen und Seiten**. Felder `customization.uiStyle`
   (`classic`/`glas`), `glassStrength` (klar/getönt/deckend) und `reduceTransparency`, alle GLOBAL: der Admin stellt den Stil
   für alle ein, pro Gerät gibt es nur Hell/Dunkel. Zeilen unter Einstellungen → Darstellung
-  (`components/settings/StyleSettings.tsx`). `applyAppearance` (`theme/glasAppearance.ts`, umhüllt `applyTheme`, auch im
+  (seit F99 `components/settings/AppearancePage.tsx`). `applyAppearance` (`theme/glasAppearance.ts`, umhüllt `applyTheme`, auch im
   First Paint in `main.tsx`) schreibt in Glas die 24 HAPulse-Tokens mit Glas-Werten und alle `--g-*`-Variablen inline auf
   `:root` und setzt `data-style="glas"`; die Werte kommen DOM-frei aus `packages/core/src/glasTokens.ts` (Farben,
   `glasAccent`, Federn; Kontrast aller Text-Paare in `smoke.mjs`). `--accent` ist in Glas die lesbare Akzent-Ink,
