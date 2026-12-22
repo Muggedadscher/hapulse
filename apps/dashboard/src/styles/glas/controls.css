@@ -128,6 +128,11 @@
   cursor: default;
 }
 
+/* [fork] One locked option of a segment that stays usable (the pool's "Manuell" while the pump does not answer) */
+:root[data-style='glas'] .g-seg:not([aria-disabled='true']) .g-seg__opt:disabled {
+  opacity: 0.45;
+}
+
 /* Grid | list of the music zones (K92): symbols, each option 44 wide; hit area 44, visible track 32, lens 28 like the
    energy period. */
 :root[data-style='glas'] .g-seg--view {

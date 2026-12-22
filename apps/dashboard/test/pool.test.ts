@@ -8,6 +8,7 @@ vi.mock('../src/ha/service', () => ({
   }),
 }));
 const { startManualRun } = await import('../src/ha/pool');
+const { isPumpReachable } = await import('../src/components/pool/poolConfig');
 
 describe('startManualRun', () => {
   it('writes the duration BEFORE switching the mode to Manuell', async () => {
@@ -25,5 +26,13 @@ describe('startManualRun', () => {
     calls.length = 0;
     await expect(startManualRun('input_number.d', 'input_select.m', 'Manuell', false, 'script.restart', 999)).rejects.toThrow();
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe('isPumpReachable', () => {
+  it('only a pump that says on or off answers', () => {
+    expect(['on', 'off'].map((state) => isPumpReachable({ state }))).toEqual([true, true]);
+    expect(['unavailable', 'unknown', ''].map((state) => isPumpReachable({ state }))).toEqual([false, false, false]);
+    expect(isPumpReachable(undefined)).toBe(false);
   });
 });

@@ -43,6 +43,8 @@ export interface SegmentOption<V extends string> {
   icon?: React.ReactNode;
   /** Data attributes for the option's button, e.g. the hook a classic button of the same choice carries. */
   data?: Record<`data-${string}`, string>;
+  /** This option cannot be chosen right now (the pool's "Manuell" while the pump does not answer); the keys skip it. */
+  disabled?: boolean;
 }
 
 interface SegmentProps<V extends string> {
@@ -76,7 +78,9 @@ export function Segment<V extends string>({
   const n = options.length;
   const found = options.findIndex((o) => o.value === value);
   const index = Math.max(0, found);
-  const stop = cursor !== null && cursor < n ? cursor : index;
+  const wanted = cursor !== null && cursor < n ? cursor : index;
+  // a locked option takes no focus: the first free one is the tab stop then
+  const stop = options[wanted]?.disabled ? Math.max(0, options.findIndex((o) => !o.disabled)) : wanted;
   const labels = options.map((o) => (o.icon ? '' : o.label)).join('\n');
 
   // tight when a label does not fit (see above); data-tight is set here only, never by the render
@@ -113,12 +117,14 @@ export function Segment<V extends string>({
     if (disabled) return;
     const from = activation === 'manual' ? stop : found;
     let i: number | null = null;
+    let step = 1; // the way to go on past a locked option
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = from < 0 ? 0 : (from + 1) % n;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = from < 0 ? n - 1 : (from - 1 + n) % n;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { i = from < 0 ? n - 1 : (from - 1 + n) % n; step = -1; }
     else if (e.key === 'Home') i = 0;
-    else if (e.key === 'End') i = n - 1;
+    else if (e.key === 'End') { i = n - 1; step = -1; }
+    for (let k = 0; i !== null && k < n && options[i]?.disabled; k++) i = (i + step + n) % n;
     const next = i === null ? undefined : options[i];
-    if (i === null || !next) return;
+    if (i === null || !next || next.disabled) return;
     e.preventDefault();
     if (activation === 'manual') setCursor(i);
     else if (next.value !== value) onChange(next.value);
@@ -157,7 +163,7 @@ export function Segment<V extends string>({
           aria-label={o.icon ? (o.aria ?? o.label) : o.aria}
           title={o.icon ? o.label : undefined}
           tabIndex={i === stop ? 0 : -1}
-          disabled={disabled || undefined}
+          disabled={disabled || o.disabled || undefined}
           className={o.icon ? 'g-seg__opt g-seg__opt--icon' : 'g-seg__opt'}
           {...o.data}
           data-value={o.value}

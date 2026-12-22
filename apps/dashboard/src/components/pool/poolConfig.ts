@@ -82,6 +82,15 @@ export const POOL_TARGET_ENTITIES: string[] = [POOL_ENTITIES.dailyTarget, POOL_E
 /** The pool chip window shows the battery's charge when these exist. */
 export const POOL_BATTERY_ENTITIES: string[] = [POOL_ENTITIES.batterySoc, POOL_ENTITIES.surplusOn, POOL_ENTITIES.surplusOff];
 
+/**
+ * The pump answers: its switch says on or off. Else (`unavailable`, `unknown`: the controller is offline or without
+ * power, as in winter) nothing would run, although Home Assistant still takes the mode and starts the timer. Mode,
+ * target and schedule live in Home Assistant and stay usable. Same rule as the app (`PoolState.reachable`).
+ */
+export function isPumpReachable(pump: { state: string } | undefined): boolean {
+  return pump?.state === 'on' || pump?.state === 'off';
+}
+
 export type PoolModeTone = 'off' | 'auto' | 'manual' | 'neutral';
 
 /**

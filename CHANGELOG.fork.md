@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F100 — 2026-12-22
+
+**Pool: nicht erreichbare Pumpe** · _Pool: pump that cannot be reached_
+
+### Behoben / Fixed
+
+- Antwortet die Poolpumpe nicht, steht dort „Nicht verfügbar“ statt „Aus“, mit dem Grund darunter  
+  _When the pool pump does not respond, it says “Unavailable” instead of “Off”, with the reason below_
+- „Manuell“ und die Schalter der Verwaltung sind so lange gesperrt; Modus, Filterzeit und Zeitplan gehen weiter  
+  _“Manual” and the admin switches are locked until it is back; mode, filter time and schedule keep working_
+
 ## F99 — 2026-12-22
 
 **Pool: Zeitplan zeigt sich richtig** · _Pool: the schedule shows correctly_

@@ -52,6 +52,27 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 100,
+    date: '2026-12-22',
+    title: { de: 'Pool: nicht erreichbare Pumpe', en: 'Pool: pump that cannot be reached' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Antwortet die Poolpumpe nicht, steht dort „Nicht verfügbar“ statt „Aus“, mit dem Grund darunter',
+            en: 'When the pool pump does not respond, it says “Unavailable” instead of “Off”, with the reason below',
+          },
+          {
+            de: '„Manuell“ und die Schalter der Verwaltung sind so lange gesperrt; Modus, Filterzeit und Zeitplan gehen weiter',
+            en: '“Manual” and the admin switches are locked until it is back; mode, filter time and schedule keep working',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 99,
     date: '2026-12-22',
     title: { de: 'Pool: Zeitplan zeigt sich richtig', en: 'Pool: the schedule shows correctly' },

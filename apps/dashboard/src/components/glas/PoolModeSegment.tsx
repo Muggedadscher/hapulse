@@ -24,16 +24,18 @@ interface PoolModeSegmentProps {
   label: string;
   /** "Manuell" was chosen: ask for the run length. */
   onManual: () => void;
+  /** The pump does not answer: "Manuell" is locked, the callers say why below. */
+  manualLocked?: boolean;
 }
 
-export function PoolModeSegment({ options, value, label, onManual }: PoolModeSegmentProps) {
+export function PoolModeSegment({ options, value, label, onManual, manualLocked = false }: PoolModeSegmentProps) {
   const choose = (option: string) => {
     if (poolModeTone(option) === 'manual') onManual();
     else void setPoolMode(POOL_ENTITIES.mode, option).catch(() => { /* toast shown */ });
   };
   return (
     <Segment
-      options={options.map((o) => ({ value: o, label: o }))}
+      options={options.map((o) => ({ value: o, label: o, disabled: manualLocked && poolModeTone(o) === 'manual' }))}
       value={value !== undefined && options.includes(value) ? value : null}
       onChange={choose}
       onReselect={(option) => {

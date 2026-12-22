@@ -174,7 +174,7 @@ async function baseUrl(pos) {
  *  state (e.g. `modeOverride`), `storage` further localStorage entries (e.g. the global management's meta). */
 function seedScript({ demo, mode, style, strength, reduce, customization: extra, state, storage }) {
   const customization = { ...(style === 'glas' ? { uiStyle: 'glas', glassStrength: strength, reduceTransparency: reduce } : {}), ...extra };
-  const settings = { state: { theme: 'aurora', mode, lastSeenVersion: '99.0.0', lastSeenFork: 99, ...state, customization }, version: 0 };
+  const settings = { state: { theme: 'aurora', mode, lastSeenVersion: '99.0.0', lastSeenFork: 9999, ...state, customization }, version: 0 };
   const more = Object.entries(storage || {})
     .map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(typeof v === 'string' ? v : JSON.stringify(v))});`).join('\n');
   return `(() => {

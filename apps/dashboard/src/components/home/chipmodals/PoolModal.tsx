@@ -7,7 +7,7 @@
  */
 
 import React, { useCallback, useState } from 'react';
-import { Waves, ArrowRight, Clock, Timer, Hourglass, BatteryCharging } from 'lucide-react';
+import { Waves, ArrowRight, Clock, Timer, Hourglass, BatteryCharging, WifiOff } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { Modal } from '../../ui/Modal';
 import { formatEntityState, formatNumber } from '@hapulse/core';
@@ -15,7 +15,7 @@ import { useEntity } from '../../../ha/hooks';
 import { useLocale, useT } from '../../../i18n/useT';
 import { useChipWindow } from '../chipLabels';
 import { setPoolMode } from '../../../ha/pool';
-import { POOL_BATTERY_ENTITIES, POOL_ENTITIES, POOL_TARGET_ENTITIES, poolModeTone } from '../../pool/poolConfig';
+import { POOL_BATTERY_ENTITIES, POOL_ENTITIES, POOL_TARGET_ENTITIES, isPumpReachable, poolModeTone } from '../../pool/poolConfig';
 import { useShallow } from 'zustand/react/shallow';
 import { useEntityStore } from '../../../stores/entityStore';
 import { usePoolTimer, formatCountdown } from '../../pool/usePoolTimer';
@@ -56,6 +56,7 @@ export function PoolModal({ open, onClose }: PoolModalProps) {
   const timer = usePoolTimer(timerEntity);
 
   const running = pump?.state === 'on';
+  const reachable = isPumpReachable(pump);
   const options = (mode?.attributes['options'] as string[] | undefined) ?? [];
   const activeOption = mode?.state;
 
@@ -82,19 +83,19 @@ export function PoolModal({ open, onClose }: PoolModalProps) {
       open={open}
       onClose={onClose}
       title={t('pool.title')}
-      subtitle={subtitle}
+      subtitle={reachable ? subtitle : undefined} // the chip's "Pumpe aus" would contradict the state below
       icon={<Waves size={20} strokeWidth={1.75} />}
       footer={footer}
     >
       <div className="pool-modal">
         <div className={`pool-modal__status${running ? ' pool-modal__status--running' : ''}`}>
           <span className="pool-modal__status-icon" aria-hidden="true">
-            <Waves size={22} strokeWidth={1.75} />
+            {reachable ? <Waves size={22} strokeWidth={1.75} /> : <WifiOff size={22} strokeWidth={1.75} />}
           </span>
           <div className="pool-modal__status-text">
             <span className="pool-modal__status-label">{t('pool.pump.title')}</span>
             <span className="pool-modal__status-value">
-              {running ? t('pool.pump.running') : t('pool.pump.idle')}
+              {!reachable ? t('entityState.unavailable') : running ? t('pool.pump.running') : t('pool.pump.idle')}
             </span>
           </div>
         </div>
@@ -105,6 +106,7 @@ export function PoolModal({ open, onClose }: PoolModalProps) {
             value={activeOption}
             label={t('pool.mode.title')}
             onManual={() => { onClose(); setManualOpen(true); }}
+            manualLocked={!reachable}
           />
         )}
 
@@ -118,6 +120,7 @@ export function PoolModal({ open, onClose }: PoolModalProps) {
                   type="button"
                   className={`pool-modal__mode-btn pool-modal__mode-btn--${poolModeTone(opt)}${isActive ? ' pool-modal__mode-btn--active' : ''}`}
                   aria-pressed={isActive}
+                  disabled={!reachable && poolModeTone(opt) === 'manual'}
                   onClick={() => {
                     if (poolModeTone(opt) === 'manual') { onClose(); setManualOpen(true); return; }
                     if (!isActive) void setPoolMode(POOL_ENTITIES.mode, opt).catch(() => { /* toast shown */ });
@@ -129,6 +132,8 @@ export function PoolModal({ open, onClose }: PoolModalProps) {
             })}
           </div>
         )}
+
+        {!reachable && <p className="pool-hint">{t('pool.pump.unreachable')}</p>}
 
         <div className="pool-modal__glances">
           {showTarget && (

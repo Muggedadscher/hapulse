@@ -1154,8 +1154,37 @@ module.exports = function pages(h) {
               await reopen();
               const six = { segments: await page.locator(`${ROOT[where]} .g-seg--pool`).count(), buttons: await page.locator(BUTTONS[where]).count() };
 
+              // the pump does not answer (F100): the state says so, "Manuell" is locked and skipped by the arrows, the
+              // other modes still write; a run that is on keeps its mode
+              const away = {};
+              {
+                await setMode(page, 'Ausgeschalten', ['Ausgeschalten', 'Automatik', 'Manuell']);
+                await ev(page, () => window.__hapulseDemo.patch('switch.esppoolpumpe_poolpumpe', { state: 'unavailable' }));
+                await sleep(300);
+                await reopen();
+                await clear(page);
+                away.text = await ev(page, (sel) => document.querySelector(sel)?.textContent, where === 'page' ? '.pool-hero__status' : '.pool-modal__status-value');
+                away.hint = await ev(page, (sel) => document.querySelector(`${sel} .pool-hint`)?.textContent, where === 'page' ? '.pool-hero' : '.pool-modal');
+                away.locked = await seg.evaluate((el) => [...el.querySelectorAll('.g-seg__opt')].filter((o) => o.disabled).map((o) => o.dataset.value));
+                await opt('Ausgeschalten').focus();
+                await page.keyboard.press('ArrowRight');
+                await page.keyboard.press('ArrowRight');
+                away.focus = (await state()).focus; // past "Manuell" to the first one
+                away.none = (await calls(page)).length;
+                if (where === 'page') {
+                  away.start = await ev(page, () => document.querySelector('.pool-manual__idle .pool-manual__action')?.disabled ?? 'timer runs');
+                  away.admin = await ev(page, () => document.querySelector('.pool-admin__row input').disabled);
+                }
+                await opt('Automatik').click();
+                await sleep(200);
+                away.auto = (await calls(page)).length;
+              }
+              const awayOk = away.text === DE['entityState.unavailable'] && away.hint === DE['pool.pump.unreachable']
+                && JSON.stringify(away.locked) === '["Manuell"]' && away.focus === 'Ausgeschalten' && away.none === 0 && away.auto === 1
+                && (where === 'sheet' || (away.start !== false && away.admin === true));
+
               const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-              const ok = same(look.options, ['Ausgeschalten', 'Automatik', 'Manuell']) && look.checked === 'Manuell' && look.cut.length === 0
+              const ok = awayOk && same(look.options, ['Ausgeschalten', 'Automatik', 'Manuell']) && look.checked === 'Manuell' && look.cut.length === 0
                 && (device === 'desktop' ? !look.tight : where === 'sheet' || look.tight)
                 && same(tap, AUTO_CALL)
                 && arrow.calls === 0 && arrow.checked === 'Ausgeschalten' && arrow.focus === 'Automatik'
@@ -1163,7 +1192,7 @@ module.exports = function pages(h) {
                 && manual.length === 3 && manual.every((m) => m.asked === 1 && m.sheetClosed !== false && m.checked === m.mode)
                 && after.calls === 0 && after.checked === 'Manuell'
                 && six.segments === 0 && six.buttons === 6;
-              res[`${device}-${where}`] = { ok, look, tap, arrow, space, manual, after, six };
+              res[`${device}-${where}`] = { ok, look, tap, arrow, space, manual, after, six, away };
             } catch (e) {
               res[`${device}-${where}`] = { ok: false, error: String(e.message).slice(0, 200) };
             }
