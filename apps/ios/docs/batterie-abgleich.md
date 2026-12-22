@@ -1,5 +1,7 @@
 # Batterie-Fenster: Abgleich mit dem Web
 
+> **Maßgeblich ist jetzt [`docs/GLEICHSTAND.md`](../../../docs/GLEICHSTAND.md)** (22.12.2026): eine Zeile je Funktion, Web und App. Diese Datei bleibt als Verlauf stehen.
+
 Web-Stand: `main` b9de3b3 (`EnergyBatteryWindow.tsx`, `EnergyBatteryHistory.tsx`, `EnergyBatteryParts.tsx`,
 `EnergyBatterySocChart.tsx`, Regeln `batteryHistory.ts`, `energyFlow.ts`, `batteryDetails.ts`). Nachtrag-Liste: F87 und F80.
 

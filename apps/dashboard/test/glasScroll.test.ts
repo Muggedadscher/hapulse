@@ -216,5 +216,7 @@ describe('route helpers', () => {
     expect(edgeTitle({ pathname: '/room/gone', navLabel: null, roomName: null, h1: null })).toBe('');
     expect(edgeTitle({ pathname: '/scenes', navLabel: 'Szenen', roomName: null, h1: 'Szenen' })).toBe('Szenen');
     expect(edgeTitle({ pathname: '/unknown', navLabel: null, roomName: null, h1: 'Seite' })).toBe('Seite');
+    expect(edgeTitle({ pathname: '/settings', navLabel: 'Einstellungen', roomName: null, h1: 'Einstellungen' })).toBe('Einstellungen');
+    expect(edgeTitle({ pathname: '/settings/rooms', navLabel: 'Einstellungen', roomName: null, h1: 'Räume' })).toBe(''); // has its own title row
   });
 });

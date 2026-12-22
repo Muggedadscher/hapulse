@@ -1,5 +1,7 @@
 # Raumseite: Abgleich Web (Glas) und App
 
+> **Maßgeblich ist jetzt [`docs/GLEICHSTAND.md`](../../../docs/GLEICHSTAND.md)** (22.12.2026): eine Zeile je Funktion, Web und App. Diese Datei bleibt als Verlauf stehen.
+
 Stand: Nachhol-Schritt 4, Web-Stand `main` 837ad2f. Quelle im Web: `apps/dashboard/src/pages/Room.tsx`,
 `components/home/HeroRoomCard.tsx`, `components/cards/*`, `components/heating/*`.
 Grundsatz: Funktionen wie im Web, Form nach iOS. Kacheln zeigen Name und Zustand, bedient wird im Detail.

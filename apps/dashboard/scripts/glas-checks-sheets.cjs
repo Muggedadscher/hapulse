@@ -64,12 +64,11 @@ module.exports = function sheets(h) {
     // the schedule sits in the filter time's "Details" window since #169: its editor is a window on that window
     'win-schedule': { path: '/pool', act: seq(sel('.pool-target .pool-card__link'),
       sel(`.pool-details .pool-card .btn:has-text("${DE['pool.schedule.edit']}")`)) },
-    'win-whatsnew': { path: '/settings', act: sel('.about-card__link--button') },
+    'win-whatsnew': { path: '/settings', act: sel('.g-set-tafel [data-tafel="news"]') },
     'win-device': { path: '/devices', act: sel('.device-card') },
     'win-unlock': { act: seq(chip('locks'), sel('.modal-body .locks-row__btn--unlock')) },
     'win-unlock-security': { path: '/security', act: sel('.locks-row__btn--unlock') },
     'win-garage-open': { act: seq(chip('garage'), sel('.modal-body .garage-row__btn--open')) },
-    'win-entities': { path: '/settings', act: sel(`button:has-text("${DE['settings.admin.editEntitiesBtn']}")`) },
     // the windows of the NVR overview's head, from its "⋯" menu (plan E7 N2)
     'win-nvr-setup': { path: '/nvr', ...NVR, act: nvrHead('glas.nvr.menu.setup') },
     'win-nvr-rooms': { path: '/nvr', ...NVR, act: nvrHead('glas.nvr.menu.rooms') },
@@ -413,13 +412,13 @@ module.exports = function sheets(h) {
           && res[k].after.focusOnChip);
     });
 
-    // 5b. Windows whose content changes while they open (K50): the entities list (a loader first) and a detail (its
+    // 5b. Windows whose content changes while they open (K50): "What's new" (long) and a detail (its
     //     history loads after the first render). The movement starts at the trigger and comes to rest; how high the
     //     window ends up is reported (during the opening the detent may still follow the content, K50). At rest the
     //     window's ResizeObserver stays quiet (U11).
     await block('sheetsGrow', async () => {
       const res = {};
-      const cases = [['entities', 'win-entities', `button:has-text("${DE['settings.admin.editEntitiesBtn']}")`],
+      const cases = [['whatsnew', 'win-whatsnew', '.g-set-tafel [data-tafel="news"]'],
         ['detail', 'win-detail', '.sensor-tile']];
       for (const [key, name, trigger] of cases) {
         const sc = scenes[name];
@@ -561,7 +560,7 @@ module.exports = function sheets(h) {
     //     at most 200 ms (K65).
     await block('sheetsFieldsMotion', async () => {
       const res = { fields: {} };
-      for (const name of ['win-weather', 'win-entities', 'win-nvr-setup', 'win-nvr-rooms']) {
+      for (const name of ['win-weather', 'win-nvr-setup', 'win-nvr-rooms']) {
         const sc = scenes[name];
         const w = await open('phone', 'glas', sc.path, sc);
         await openWin(w.page, name);
@@ -714,26 +713,18 @@ module.exports = function sheets(h) {
 
     // 18. The ghost shows the window as it was (plan §13.1): every text that showed in a scroll area sits at the same place
     //     in the ghost, measured right after the ghost decides (a mutation observer runs before its microtask and queues
-    //     the measurement behind it; the closing animation still stands at its start). The entity list and "What's new"
-    //     are big enough to be copied in part (only what shows, plus a margin), lights and the detail are copied whole.
+    //     the measurement behind it; the closing animation still stands at its start). "What's new"
+    //     is big enough to be copied in part (only what shows, plus a margin), lights and the detail are copied whole.
     //     `margins` puts above what shows what an empty box of the same size would move (review finding 9): a margin
     //     that passes through its parent, and an inline-block that sets the height of its line by its baseline.
     await block('sheetsGhostCopy', async () => {
       const res = {};
       const SHIFTERS = '<div><p style="margin:30px 0">Rand</p></div>'
         + '<div><span style="display:inline-block;font-size:12px;line-height:40px">Grundlinie</span><span style="font-size:30px">y</span></div>';
-      // the entity groups are closed <details> (not rendered); `entitiesOpen` opens the biggest one and scrolls down
-      for (const [key, name, openGroup, shifters] of [['entities', 'win-entities'], ['entitiesOpen', 'win-entities', true],
-        ['margins', 'win-entities', true, SHIFTERS], ['whatsnew', 'win-whatsnew'], ['lights', 'win-lights'], ['detail', 'win-detail']]) {
+      for (const [key, name, shifters] of [['margins', 'win-whatsnew', SHIFTERS], ['whatsnew', 'win-whatsnew'], ['lights', 'win-lights'], ['detail', 'win-detail']]) {
         const sc = scenes[name];
         const w = await open('phone', 'glas', sc.path, sc);
         await openWin(w.page, name);
-        const openNodes = !openGroup ? 0 : await ev(w.page, () => {
-          const groups = [...__s.panel().querySelectorAll('details')];
-          groups.sort((a, b) => b.getElementsByTagName('*').length - a.getElementsByTagName('*').length);
-          groups[0].open = true;
-          return groups[0].getElementsByTagName('*').length;
-        });
         await sleep(300);
         const before = await ev(w.page, (html) => {
           const panel = __s.panel();
@@ -787,13 +778,11 @@ module.exports = function sheets(h) {
         const missing = orig.list.filter((o) => !ghost.list.some((g) => g.t === o.t && Math.abs(g.x - o.x) <= 0.5
           && Math.abs(g.y - o.y) <= 0.5 && Math.abs(g.w - o.w) <= 0.5 && Math.abs(g.h - o.h) <= 0.5));
         res[key] = { scrolled: before.scrolled, texts: orig.list.length, missing: missing.length, sample: missing.slice(0, 3),
-          nodes: orig.nodes, openNodes, ghostNodes: ghost.nodes };
+          nodes: orig.nodes, ghostNodes: ghost.nodes };
       }
       out.sheetsGhostCopy = res;
       out.sheetsGhostCopyOk = Object.values(res).every((r) => r.ghost !== null && r.texts > 0 && r.missing === 0)
-        // closed groups keep only their summary; of the open, scrolled group only what shows (plus a margin)
-        && res.entities.ghostNodes < res.entities.nodes / 4
-        && res.entitiesOpen.scrolled > 0 && res.entitiesOpen.ghostNodes < res.entitiesOpen.openNodes / 2
+        // of a long list only what shows (plus a margin)
         && res.margins.ghostNodes < res.margins.nodes && res.whatsnew.scrolled > 0 && res.whatsnew.ghostNodes < res.whatsnew.nodes
         && res.lights.scrolled > 0 && res.lights.ghostNodes === res.lights.nodes;
     });
@@ -876,7 +865,7 @@ module.exports = function sheets(h) {
       const dropped = {};
       const runs = [[['glas', 1], ['glas', 4]], [['glas', 4]], [['glas', 4]]];
       for (const [style, rate] of runs.flat()) {
-        for (const [key, name] of [['lights', 'win-lights'], ['entities', 'win-entities'], ['detail', 'win-detail']]) {
+        for (const [key, name] of [['lights', 'win-lights'], ['whatsnew', 'win-whatsnew'], ['detail', 'win-detail']]) {
           const sc = scenes[name];
           const w = await open('phone', style, sc.path, sc);
           const cdp = await w.page.context().newCDPSession(w.page);
@@ -936,7 +925,7 @@ module.exports = function sheets(h) {
       }
       const median = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
       res.budget = {};
-      for (const key of ['lights', 'entities', 'detail']) {
+      for (const key of ['lights', 'whatsnew', 'detail']) {
         const runs4 = dropped[`${key}@4x`] || [];
         res.budget[key] = { glas: median(runs4), runs: runs4, ok: runs4.length === 3 };
       }

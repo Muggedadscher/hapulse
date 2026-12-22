@@ -1,5 +1,7 @@
 # Web-Nachtrag: was im Web seit dem Start der App dazugekommen ist
 
+> **Maßgeblich ist jetzt [`docs/GLEICHSTAND.md`](../../../docs/GLEICHSTAND.md)** (22.12.2026): eine Zeile je Funktion, Web und App. Diese Datei bleibt als Verlauf stehen.
+
 Stand: 21.12.2026, Web `main` 2c839bc (Fork-Stände F78 bis F91), App nach Nachhol-Schritt 6 und Energie-Karte.
 Die App ist am 19.11.2026 gestartet (F77). Hier steht nur, was **seitdem** im Web dazukam. Was schon vorher im Web war
 und der App noch fehlt (Pool-, NVR-, Geräte- und Energie-Seite, Darstellungs-Einstellungen, Klima-/Rollladen-Karten …),
