@@ -213,7 +213,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   Stand. **Neue Settings-Felder immer in der Scope-Tabelle einordnen** — der Test
   `test/globalSettings.test.ts` schlägt sonst fehl — und in `settingsApp.ts` (App, siehe Konventionen).
 - **Einstellungen als Liste mit Unterseiten** (F99, Entwurf Fassung 2): `/settings` ist eine kurze Liste mit Tafel und Suche,
-  jede Zeile eine Seite `/settings/<seite>` (`components/settings/*Page.tsx`), ab 900 px zweispaltig. Neue Einstellungen
+  jede Zeile eine Seite `/settings/<seite>` (`components/settings/*Page.tsx`), ab 1100 px zweispaltig. Neue Einstellungen
   in `settingsNav.ts` eintragen, sonst findet die Suche sie nicht (Test `test/settingsNav.test.ts`). Es gibt keinen Schalter
   „Bearbeiten“ mehr (`editingEnabled` bleibt nur im Datenmodell, im Web ohne Wirkung), und Hell/Dunkel wählt jedes Gerät
   selbst (Standard Automatisch). Aussehen: GLAS-DESIGN §7.35.
