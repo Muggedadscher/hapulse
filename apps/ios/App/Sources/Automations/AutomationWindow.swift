@@ -16,7 +16,7 @@ struct AutomationWindow: View {
     private static let few = 5
 
     var body: some View {
-        let words = AutomationWords(model.localizer, session), l = words.l
+        let words = AutomationWords(model.localizer, session, day: nav.automations.runs.day), l = words.l
         let store = nav.automations.runs
         let runs = (store.runs ?? []).filter { $0.id == item.id }
         NavigationStack {
@@ -32,7 +32,8 @@ struct AutomationWindow: View {
                                 Text(l.t(item.state == .unavailable ? "entityState.unavailable" : "automations.window.active")).hpText(.body)
                                     .foregroundStyle(.glas(item.state == .unavailable ? .label2 : .label))
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .accessibilityHidden(true)
+                                    // the switch says "on" itself, but not why it cannot be used
+                                    .accessibilityHidden(item.state != .unavailable)
                                 AutomationSwitch(item: item).padding(.trailing, -6)
                             }
                             .padding(.horizontal, 16)
@@ -52,6 +53,8 @@ struct AutomationWindow: View {
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsAll) { all(runs, words) }
         }
+        // the next day starts without a choice
+        .onChange(of: store.day) { hour = nil }
     }
 
     private func day(_ runs: [AutomationRun], _ words: AutomationWords) -> some View {
@@ -75,31 +78,7 @@ struct AutomationWindow: View {
             VStack(alignment: .leading, spacing: 4) {
                 DevicesHead(title: words.l.t("automations.window.triggers"), note: "")
                 HPListGroup(separatorInset: 60) {
-                    ForEach(found, id: \.trigger) { t in
-                        HStack(spacing: 12) {
-                            HPIcon(words.icon(t.trigger), size: 18, strokeWidth: 2)
-                                .foregroundStyle(.glas(.label2))
-                                .frame(width: 32, height: 32)
-                                .background(.glas(.fill), in: Circle())
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(verbatim: words.trigger(t.trigger) ?? "").hpText(.body).foregroundStyle(.glas(.label))
-                                Capsule().fill(.glas(.fill)).frame(height: 6)
-                                    .overlay(alignment: .leading) {
-                                        GeometryReader { g in
-                                            Capsule().fill(.glas(.chartNetz)).frame(width: g.size.width * CGFloat(t.count) / CGFloat(most))
-                                        }
-                                    }
-                                    .accessibilityHidden(true)
-                            }
-                            Text(verbatim: words.times(t.count)).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2))
-                                .hpCounting(words.times(t.count))
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .frame(minHeight: 60)
-                        .accessibilityElement(children: .combine)
-                    }
+                    ForEach(found, id: \.trigger) { TriggerRow(trigger: $0.trigger, count: $0.count, most: most, words: words) }
                 }
             }
             .accessibilityElement(children: .contain)
@@ -121,7 +100,7 @@ struct AutomationWindow: View {
                 if runs.isEmpty {
                     HPListRow(words.when(item.lastRun))
                 } else {
-                    ForEach(Array(runs.prefix(Self.few).enumerated()), id: \.offset) { row($0.element, words) }
+                    ForEach(Array(runs.prefix(Self.few).enumerated()), id: \.offset) { RunLine(run: $0.element, words: words) }
                 }
             }
             if failed {
@@ -132,18 +111,12 @@ struct AutomationWindow: View {
         .accessibilityIdentifier("hp.automation.runs")
     }
 
-    private func row(_ r: AutomationRun, _ words: AutomationWords) -> some View {
-        HPListRow(words.trigger(r.trigger) ?? words.l.t("automations.window.runs")) {
-            Text(verbatim: words.seconds(r.when)).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2))
-        }
-    }
-
     /// All runs of the day.
     private func all(_ runs: [AutomationRun], _ words: AutomationWords) -> some View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(Array(runs.enumerated()), id: \.offset) { i, r in
-                    row(r, words).overlay(alignment: .top) {
+                    RunLine(run: r, words: words).overlay(alignment: .top) {
                         if i > 0 { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 16).accessibilityHidden(true) }
                     }
                 }
@@ -157,5 +130,52 @@ struct AutomationWindow: View {
         .navigationTitle(words.l.t("automations.window.runs"))
         .toolbarTitleDisplayMode(.inline)
         .toolbarVisibility(.visible, for: .navigationBar)
+    }
+}
+
+/// What started runs today: its symbol and name, a bar against the most frequent one, how often. (A view of its own, like
+/// `RunLine`: the name comes from the entities, whose states change all the time.)
+private struct TriggerRow: View {
+    let trigger: AutomationTrigger
+    let count: Int
+    let most: Int
+    let words: AutomationWords
+
+    var body: some View {
+        HStack(spacing: 12) {
+            HPIcon(words.icon(trigger), size: 18, strokeWidth: 2)
+                .foregroundStyle(.glas(.label2))
+                .frame(width: 32, height: 32)
+                .background(.glas(.fill), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: words.trigger(trigger) ?? "").hpText(.body).foregroundStyle(.glas(.label))
+                Capsule().fill(.glas(.fill)).frame(height: 6)
+                    .overlay(alignment: .leading) {
+                        GeometryReader { g in
+                            Capsule().fill(.glas(.chartNetz)).frame(width: g.size.width * CGFloat(count) / CGFloat(most))
+                        }
+                    }
+                    .accessibilityHidden(true)
+            }
+            Text(verbatim: words.times(count)).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2))
+                .hpCounting(words.times(count))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(minHeight: 60)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One run: what started it and when, to the second.
+private struct RunLine: View {
+    let run: AutomationRun
+    let words: AutomationWords
+
+    var body: some View {
+        HPListRow(words.trigger(run.trigger) ?? words.l.t("automations.window.runs")) {
+            Text(verbatim: words.seconds(run.when)).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2))
+        }
     }
 }

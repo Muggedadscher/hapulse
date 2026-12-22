@@ -43,7 +43,7 @@ struct AutomationsPage: View {
     @ViewBuilder
     private func content(_ l: Localizer) -> some View {
         if let items = nav.automations.items {
-            let words = AutomationWords(l, session)
+            let words = AutomationWords(l, session, day: nav.automations.runs.day)
             let today = Dictionary(grouping: nav.automations.runs.runs ?? [], by: \.id)
             if filter.isEmpty {
                 page(items, today, words)
@@ -112,7 +112,7 @@ struct AutomationsPage: View {
             HPListGroup(separatorInset: 60) {
                 ForEach(recent) { a in
                     let run = today[a.id]?.first
-                    AutomationRunRow(id: a.id, name: a.name, trigger: run?.trigger, sub: words.trigger(run?.trigger),
+                    AutomationRunRow(id: a.id, name: a.name, trigger: run?.trigger,
                                      time: run == nil ? words.when(a.lastRun) : a.lastRun.map(words.time) ?? "", words: words)
                 }
             }
@@ -151,7 +151,8 @@ struct AutomationsPage: View {
 
     private func filterMenu(_ l: Localizer) -> some View {
         let data = nav.automations
-        let groups = Automations.groups(data.items ?? [], locale: Locale(identifier: l.locale.rawValue))
+        let words = AutomationWords(l, session, day: nil)
+        let groups = Automations.groups(data.items ?? [], locale: words.locale)
         return Menu {
             Picker(selection: $filter.room) {
                 Text(l.t("automations.toolbar.allRooms")).tag(String?.none)
@@ -162,7 +163,7 @@ struct AutomationsPage: View {
             .pickerStyle(.menu)
             Picker(selection: $filter.category) {
                 Text(l.t("automations.toolbar.allCategories")).tag(String?.none)
-                ForEach(groups) { Text(verbatim: AutomationWords(l, session).group($0.category)).tag(Optional($0.category)) }
+                ForEach(groups) { Text(verbatim: words.group($0.category)).tag(Optional($0.category)) }
             } label: {
                 Label(l.t("automations.toolbar.category"), systemImage: "tag")
             }
@@ -184,9 +185,10 @@ private struct AutomationsTafelCard: View {
     let wide: Bool
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
 
     var body: some View {
-        let words = AutomationWords(model.localizer, session)
+        let words = AutomationWords(model.localizer, session, day: nav.automations.runs.day)
         HPCard {
             VStack(alignment: .leading, spacing: 14) {
                 if wide {
@@ -275,7 +277,7 @@ struct AutomationDay: View {
     @State private var hour: Int?
 
     var body: some View {
-        let words = AutomationWords(model.localizer, session), l = words.l
+        let words = AutomationWords(model.localizer, session, day: nav.automations.runs.day), l = words.l
         let store = nav.automations.runs, runs = store.runs ?? []
         let hours = AutomationRuns.hours(runs, calendar: words.calendar)
         let (left, right) = head(runs, hours, words, failed: store.failed && store.runs == nil, loaded: store.runs != nil)
@@ -330,6 +332,8 @@ private struct AutomationGroupView: View {
             HPListGroup {
                 ForEach(group.items) { AutomationRow(item: $0, runs: today[$0.id] ?? [], words: words) }
             }
+            // what just ran moves to the top, visibly
+            .hpAnimation(HPMotion.snappy, value: group.items.map(\.id))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.automations.section.\(group.id)")
@@ -412,12 +416,13 @@ struct AutomationSwitch: View {
     }
 }
 
-/// A run in a list: the symbol of what started it, the automation, a second line, the time. A tap opens the automation.
+/// A run in a list: the symbol of what started it, the automation, how often and what started it, the time. A tap opens the
+/// automation. (What started it is read here: its name comes from the entities, whose states change all the time.)
 struct AutomationRunRow: View {
     let id: String
     let name: String
     let trigger: AutomationTrigger?
-    let sub: String?
+    var count = 1
     let time: String
     let words: AutomationWords
     var place = "activity"
@@ -425,8 +430,9 @@ struct AutomationRunRow: View {
 
     var body: some View {
         let zoomID = "\(place).\(id)"
+        let sub = [count > 1 ? words.times(count) : nil, words.trigger(trigger)].compactMap { $0 }.joined(separator: " · ")
         Button { nav.showAutomation(id, from: zoomID) } label: {
-            HPListRow(name, subtitle: sub, icon: words.icon(trigger), minHeight: 60) {
+            HPListRow(name, subtitle: sub.isEmpty ? nil : sub, icon: words.icon(trigger), minHeight: 60) {
                 Text(verbatim: time).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2)).hpCounting(time)
             }
             .contentShape(Rectangle())
@@ -447,7 +453,7 @@ struct AutomationActivityPage: View {
     @Environment(WindowNav.self) private var nav
 
     var body: some View {
-        let words = AutomationWords(model.localizer, session)
+        let words = AutomationWords(model.localizer, session, day: nav.automations.runs.day)
         let hours = AutomationRuns.byHour(nav.automations.runs.runs ?? [], calendar: words.calendar)
         PageScroll(readableWidth: 700) {
             HPCard { AutomationDay() }
@@ -458,10 +464,8 @@ struct AutomationActivityPage: View {
                         DevicesHead(title: words.hour(h.hour), note: words.times(h.count))
                         HPListGroup(separatorInset: 60) {
                             ForEach(h.rows) { row in
-                                let parts = [row.count > 1 ? words.times(row.count) : nil, words.trigger(row.trigger)].compactMap { $0 }
                                 AutomationRunRow(id: row.id, name: nav.automations.item(row.id)?.name ?? row.id, trigger: row.trigger,
-                                                 sub: parts.isEmpty ? nil : parts.joined(separator: " · "), time: words.time(row.last),
-                                                 words: words, place: "hour\(h.hour)")
+                                                 count: row.count, time: words.time(row.last), words: words, place: "hour\(h.hour)")
                             }
                         }
                     }

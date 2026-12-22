@@ -11,11 +11,20 @@ final class AutomationsModel {
     fileprivate(set) var items: [AutomationItem]?
     fileprivate(set) var rooms: [(id: String, name: String)] = []
     let runs = AutomationRunsStore()
-    /// counts the runs seen live
-    fileprivate(set) var live = 0
+    @ObservationIgnored private var reload: Task<Void, Never>?
 
     func item(_ id: String?) -> AutomationItem? { id.flatMap { id in items?.first { $0.id == id } } }
     func room(_ item: AutomationItem) -> String? { rooms.first { $0.id == item.areaId }?.name }
+
+    /// A live run has no trigger yet: Home Assistant writes its logbook every 5 s. One wait for all that run meanwhile.
+    fileprivate func reloadSoon(_ session: HomeSession) {
+        guard reload == nil else { return }
+        reload = Task {
+            try? await Task.sleep(for: .seconds(6))
+            reload = nil
+            await runs.load(session)
+        }
+    }
 }
 
 extension View {
@@ -45,26 +54,28 @@ private struct AutomationsFeed: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: AutomationsSource(session), initial: true) { _, source in take(source) }
-            // today's runs now, after a new connection and at midnight
-            .task(id: connected) {
-                guard connected else { return }
+            // today's runs now, after a new connection, when the page is pulled down and at midnight; after a failure
+            // again in 30 s
+            .task(id: fetches) {
+                guard fetches != nil else { return }
                 while !Task.isCancelled {
                     await nav.automations.runs.load(session)
+                    if nav.automations.runs.failed {
+                        try? await Task.sleep(for: .seconds(30))
+                        continue
+                    }
                     let now = Date(), day = Calendar.current.startOfDay(for: now)
                     let next = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? now.addingTimeInterval(86400)
                     try? await Task.sleep(for: .seconds(max(1, next.timeIntervalSince(now) + 1)))
                 }
             }
-            // a live run has no trigger yet: Home Assistant writes its logbook every 5 s
-            .task(id: nav.automations.live) {
-                guard nav.automations.live > 0 else { return }
-                do { try await Task.sleep(for: .seconds(6)) } catch { return }
-                await nav.automations.runs.load(session)
-            }
     }
 
-    private var connected: Bool {
-        if case .connected = session.status { true } else { false }
+    /// How often this connection's lists were read; nil while there is nothing to ask for (the runs are asked for by the
+    /// automations' ids).
+    private var fetches: Int? {
+        guard case .connected = session.status, session.loaded, session.registryFetches > 0 else { return nil }
+        return session.registryFetches
     }
 
     private func take(_ source: AutomationsSource) {
@@ -76,7 +87,7 @@ private struct AutomationsFeed: ViewModifier {
         if nav.automationWindow != nil, data.item(nav.automationWindow) == nil { nav.automationWindow = nil }
         var fresh = false
         for e in entities.values where data.runs.follow(e) { fresh = true }
-        if fresh { data.live += 1 }
+        if fresh { data.reloadSoon(session) }
     }
 }
 
@@ -87,10 +98,13 @@ struct AutomationWords {
     let session: HomeSession
     let locale: Locale
     let calendar = Calendar.current
+    /// The day shown: with the next one a row's "Heute" becomes "Gestern", though the row itself did not change.
+    let day: Date?
 
-    init(_ l: Localizer, _ session: HomeSession) {
+    init(_ l: Localizer, _ session: HomeSession, day: Date?) {
         self.l = l
         self.session = session
+        self.day = day
         locale = Locale(identifier: l.locale.rawValue)
     }
 
@@ -116,9 +130,10 @@ struct AutomationWords {
     }()
     private func at(_ hour: Int) -> Date { Date(timeIntervalSinceReferenceDate: Double(hour) * 3600) }
 
-    /// "20 Uhr", "8 PM"
+    /// "20 Uhr", "20:00", "8 PM"
     func hour(_ h: Int) -> String {
-        at(h).formatted(Date.FormatStyle(locale: locale, calendar: Self.utc, timeZone: .gmt).hour())
+        guard twelveHours else { return l.t("energy.chart.hourLast", ["hour": .number(Double(h))]) }
+        return at(h).formatted(Date.FormatStyle(locale: locale, calendar: Self.utc, timeZone: .gmt).hour())
     }
 
     private var twelveHours: Bool { locale.hourCycle == .oneToTwelve || locale.hourCycle == .zeroToEleven }
@@ -126,7 +141,7 @@ struct AutomationWords {
     /// "6–7 Uhr", "6 – 7 AM". By hand with a 24-hour clock: the system writes "06–07 Uhr", and midnight as another day.
     func hours(_ h: Int) -> String {
         guard twelveHours else {
-            let end = l.t("energy.chart.hourLast", ["hour": .number(Double(h + 1))])
+            let end = hour(h + 1)
             // "6–7 Uhr", but "6:00–7:00"
             return end.contains(":") ? "\(h):00–\(end)" : "\(h)–\(end)"
         }

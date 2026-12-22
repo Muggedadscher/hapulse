@@ -114,7 +114,8 @@ public struct HPListGroup<Content: View>: View {
     public var body: some View {
         VStack(spacing: 0) {
             Group(subviews: content) { rows in
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                // by the row itself, not its place: in a list that sorts anew a switch stays with its device
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     VStack(spacing: 0) {
                         if index > 0 {
                             Rectangle()

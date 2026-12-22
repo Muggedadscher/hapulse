@@ -1388,11 +1388,12 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "automations-menu-de-light")
         category.tap()
-        let security = app.buttons["Sicherheit"].firstMatch
-        XCTAssertTrue(security.waitForExistence(timeout: 5), "no category to choose")
-        security.tap()
+        // ("Sicherheit" is a page too, in the iPad's bar)
+        let comfort = app.buttons["Komfort"].firstMatch
+        XCTAssertTrue(comfort.waitForExistence(timeout: 5), "no category to choose")
+        comfort.tap()
         XCTAssertTrue(any["hp.automations.results"].firstMatch.waitForExistence(timeout: 5), "the filter shows no results")
-        XCTAssertTrue(row("security_motion").exists && !row("morning_coffee").exists, "the filter shows the wrong category")
+        XCTAssertTrue(row("comfort_temperature").exists && !row("morning_coffee").exists, "the filter shows the wrong category")
         settle()
         try save(app, "automations-filter-de-light")
         start()
