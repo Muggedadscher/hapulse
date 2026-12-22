@@ -63,6 +63,28 @@ public final class HomeSession {
     /// Home Assistant's currency (`get_config`, as the web asks for the energy page's cost); nil while unknown.
     public private(set) var currency: String?
 
+    /// Home Assistant's categories of automations by id (`config/category_registry/list`), after every connect. Empty until
+    /// loaded and where Home Assistant refuses: the page then groups by name, like the web.
+    public private(set) var automationCategories: [String: String] = [:]
+
+    private func loadAutomationCategories() {
+        categoryTask?.cancel()
+        categoryTask = Task { [weak self] in
+            guard let client = self?.client else { return }
+            do {
+                let r = try await client.command(["type": "config/category_registry/list", "scope": "automation"])
+                guard !Task.isCancelled else { return }
+                self?.automationCategories = Dictionary((r.array ?? []).compactMap { c in
+                    guard let id = c["category_id"]?.string, let name = c["name"]?.string else { return nil }
+                    return (id, name)
+                }, uniquingKeysWith: { _, last in last })
+            } catch {
+                guard Self.retryWorthy(error) else { return }
+                self?.log.error("automation categories failed: \(error)")
+            }
+        }
+    }
+
     private func loadConfig() {
         configTask?.cancel()
         configTask = Task { [weak self] in
@@ -204,6 +226,7 @@ public final class HomeSession {
             loadUser()
             loadConfig()
             loadRegistries()
+            loadAutomationCategories()
         }
         while registryFetches == before, !closed, ContinuousClock.now < deadline, !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(50))
@@ -219,6 +242,7 @@ public final class HomeSession {
     private var userTask: Task<Void, Never>?
     private var registryTask: Task<Void, Never>?
     private var configTask: Task<Void, Never>?
+    private var categoryTask: Task<Void, Never>?
     private var wired = false
     /// set by `close()`: a `.connected` still buffered in the status stream starts nothing any more
     private var closed = false
@@ -291,10 +315,12 @@ public final class HomeSession {
                         self.loadUser()
                         self.loadConfig()
                         self.loadRegistries()
+                        self.loadAutomationCategories()
                     } else {
                         self.userTask?.cancel()
                         self.configTask?.cancel()
                         self.registryTask?.cancel()
+                        self.categoryTask?.cancel()
                     }
                 }
             })
@@ -310,6 +336,8 @@ public final class HomeSession {
         configTask = nil
         registryTask?.cancel()
         registryTask = nil
+        categoryTask?.cancel()
+        categoryTask = nil
         await client.stop()
     }
 

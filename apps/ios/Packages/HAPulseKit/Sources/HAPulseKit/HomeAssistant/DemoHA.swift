@@ -184,6 +184,9 @@ public actor DemoHA: HATransport {
             await ok(registries["devices"] ?? .array([]))
         case "config/entity_registry/list":
             await ok(registries["entities"] ?? .array([]))
+        case "config/category_registry/list":
+            // the demo home's automations carry their group as an attribute
+            await ok(.array([]))
         case "frontend/subscribe_system_data", "frontend/subscribe_user_data":
             let scope = m["type"]?.string == "frontend/subscribe_system_data" ? "system" : "user"
             let key = m["key"]?.string ?? ""
@@ -254,6 +257,10 @@ public actor DemoHA: HATransport {
         case "logbook/get_events":
             var out: [JSONValue] = []
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                if id.hasPrefix("automation."), let start = m["start_time"]?.string.flatMap(ISO8601.parse) {
+                    out += DemoAutomations.runs(id, last: states[id]?["attributes"]?["last_triggered"]?.string.flatMap(ISO8601.parse),
+                                                start: start, end: m["end_time"]?.string.flatMap(ISO8601.parse) ?? now)
+                }
                 let points = past(id, m)
                 // measured values are not in Home Assistant's logbook; the first stretch only starts with the shown time
                 guard !EntityHistory.isNumeric(points) else { continue }

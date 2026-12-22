@@ -2115,6 +2115,110 @@ describe('iOS export', () => {
     }
     writeJson(join(FIX, 'context.json'), { actions, rights });
   });
+
+  it('golden: automations page', async () => {
+    const texts = (lang: string) => JSON.parse(readFileSync(join(CORE, `locales/${lang}.json`), 'utf8')) as Record<string, string>;
+    const en = texts('en');
+    vi.doMock('../../../dashboard/src/ha/service', () => ({ callService: () => Promise.resolve() }));
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => (key: string, vars?: Record<string, string | number>) => core.translate(en, en, 'en' as never, key, vars), useLocale: () => 'en',
+    }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { automationCategory } = await import('../../../dashboard/src/ha/automationCategories');
+    const { applyStoredOrder } = await import('../../../dashboard/src/lib/order');
+    const { AutomationCategoryCard } = await import('../../../dashboard/src/components/automation/AutomationCategoryCard');
+    const { AutomationActivityFeed } = await import('../../../dashboard/src/components/automation/AutomationActivityFeed');
+    const { AutomationsTafel } = await import('../../../dashboard/src/components/glas/tafel/AutomationsTafel');
+
+    let seed = 77;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const plain = (x: string) => x.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const names = (html: string, cls: string) => [...html.matchAll(new RegExp(`class="${cls}">(.*?)</span>`, 'g'))].map((m) => plain(m[1]!));
+
+    type E = { entity_id: string; state: string; attributes: Record<string, unknown> };
+    const page = (list: E[], registries: { areas: { area_id: string; name: string }[]; devices: { id: string; area_id: string | null }[]; entities: Record<string, unknown>[] },
+      categoryNames: Record<string, string>, order: string[], hidden: string[], filters: { text: string; room: string; category: string }[]) => {
+      // Automations.tsx keeps these inside the page: the lines repeat it
+      const entries = new Map(registries.entities.map((e) => [e.entity_id as string, e as { area_id?: string | null; device_id?: string | null }]));
+      const category = (e: E) => automationCategory(e as never, entries.get(e.entity_id) as never, categoryNames);
+      const deviceArea = new Map(registries.devices.map((d) => [d.id, d.area_id ?? null]));
+      const area = (id: string) => {
+        const e = entries.get(id);
+        return e ? (e.area_id ?? (e.device_id ? (deviceArea.get(e.device_id) ?? null) : null)) : null;
+      };
+      const groups = (lang: string) => {
+        const used = new Set<string>();
+        return [...new Set(list.map(category))].sort((a, b) => a.localeCompare(b, lang)).map((c) => {
+          const base = `cat_${c.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '')}`;
+          let id = base;
+          for (let n = 2; used.has(id); n++) id = `${base}_${n}`;
+          used.add(id);
+          const html = renderToStaticMarkup(createElement(AutomationCategoryCard, { category: c, automations: list.filter((e) => category(e) === c) as never }));
+          return { id, category: c, names: names(html, 'auto-cat-row__name'), count: /auto-cat-card__count"[^>]*>(.*?)<\/span>/.exec(html)![1] };
+        });
+      };
+      const tafel = renderToStaticMarkup(createElement(AutomationsTafel, { automations: list as never, categories: groups('en').map((g) => g.category) }));
+      const ids = ['hero', 'activity', ...groups('en').map((g) => g.id)];
+      const areaName = new Map(registries.areas.map((a) => [a.area_id, a.name]));
+      return {
+        groups: { en: groups('en'), de: groups('de') },
+        tafel: plain(tafel.replace(/<\/(div|span|dt|dd|p|h2)>/g, '|')).split('|').map((x) => x.trim()).filter(Boolean),
+        recent: names(renderToStaticMarkup(createElement(AutomationActivityFeed, { automations: list as never })), 'auto-feed-row__name'),
+        sections: applyStoredOrder(ids, order).filter((id) => !hidden.includes(id)),
+        rooms: [...new Set(list.map((e) => area(e.entity_id)).filter((a): a is string => !!a))]
+          .map((id) => ({ id, name: areaName.get(id) ?? id })).sort((x, y) => x.name.localeCompare(y.name, 'en')),
+        filters: filters.map((f) => ({
+          ...f,
+          ids: list.filter((a) => {
+            if (f.category && category(a) !== f.category) return false;
+            if (f.room && area(a.entity_id) !== f.room) return false;
+            const q = f.text.trim().toLowerCase();
+            const name = (a.attributes.friendly_name as string | undefined) ?? a.entity_id;
+            return !q || `${name} ${a.entity_id} ${category(a)}`.toLowerCase().includes(q);
+          }).map((a) => a.entity_id).sort(),
+        })),
+      };
+    };
+
+    const homes = Array.from({ length: 60 }, () => {
+      const areas = [{ area_id: 'a1', name: 'Küche' }, { area_id: 'a2', name: 'Ärger' }, { area_id: 'a3', name: 'Bad' }];
+      const devices = [{ id: 'd1', area_id: 'a1' }, { id: 'd2', area_id: null }];
+      const categoryNames = { c1: 'Heizung Zeitplan', c2: ' Licht ', c3: pick(['Heizung alt', 'Öl', '  ']), c4: 'Heizung (alt)', c5: '🌙', c6: '⭐️' };
+      const list: E[] = Array.from({ length: 1 + r(14) }, (_, i) => ({
+        entity_id: `automation.${pick(['pool', 'licht_flur', 'x', 'auto_light', 'heizung'])}_${i}`,
+        state: pick(['on', 'on', 'on', 'off', 'unavailable']),
+        attributes: {
+          // every time once: the web leaves equal ones in the order Home Assistant sent them
+          last_triggered: r(4) ? new Date(Date.parse(FIXED_NOW) - (r(4000) * 20 + i) * 60000).toISOString().replace('Z', pick(['Z', '123+00:00'])) : pick([null, undefined]),
+          ...(r(6) ? { friendly_name: `${pick(['Pool', 'Älter', 'zett', 'Bad'])} ${i}` } : {}),
+          ...(r(8) ? {} : { category: 'Security' }),
+        },
+      }));
+      const entities = list.filter(() => r(6)).map((e) => ({
+        entity_id: e.entity_id, area_id: pick([null, null, 'a1', 'a2', 'a3', 'gone']), device_id: pick([null, 'd1', 'd2']),
+        categories: pick([{}, undefined, { automation: 'c1' }, { automation: 'c2' }, { automation: 'c3' }, { automation: 'c4' }, { automation: 'c5' }, { automation: 'c6' }, { automation: 'nope' }, { script: 'c1' }]),
+      }));
+      const order = pick([[], ['cat_licht', 'hero'], ['cat_pool', 'activity', 'gone', 'hero']]);
+      const hidden = pick([[], ['activity'], ['cat_licht', 'hero']]);
+      const filters = Array.from({ length: 8 }, () => ({
+        text: pick(['', '', ' POOL ', 'licht', 'heizung', 'älter', 'automation.x', 'nichts']), room: pick(['', '', 'a1', 'a3']), category: pick(['', '', 'Licht', 'Pool', 'Heizung Zeitplan']),
+      }));
+      const registries = { areas, devices, entities };
+      return { entities: list, registries, categoryNames, order, hidden, ...page(list, registries, categoryNames, order, hidden, filters) };
+    });
+    expect(homes.filter((h) => h.groups.en.some((g) => /_2$/.test(g.id))).length).toBeGreaterThan(3);
+    expect(homes.flatMap((h) => h.filters).filter((f) => f.ids.length && (f.text.trim() || f.room || f.category)).length).toBeGreaterThan(60);
+    const demoList = Object.values(core.DEMO_ENTITIES).filter((e) => e.entity_id.startsWith('automation.')) as unknown as E[];
+    const demo = page(demoList, core.DEMO_REGISTRIES as never, {}, [], [], []);
+    writeJson(join(FIX, 'automations.json'), { homes, demo });
+    for (const m of ['ha/service', 'i18n/useT']) vi.doUnmock(`../../../dashboard/src/${m}`);
+    vi.resetModules();
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------
