@@ -20,6 +20,8 @@ packages:
     path: Packages/HAPulseKit
   HAPulseUI:
     path: Packages/HAPulseUI
+  HAPulseVideo:
+    path: Packages/HAPulseVideo
 targets:
   HAPulse:
     type: application
@@ -32,6 +34,7 @@ targets:
       - package: HAPulseKit
         product: SentinelKit
       - package: HAPulseUI
+      - package: HAPulseVideo
     info:
       path: App/Info.plist
       properties:

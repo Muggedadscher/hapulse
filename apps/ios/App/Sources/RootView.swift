@@ -19,6 +19,9 @@ struct RootView: View {
             case "controls": ControlsScene(l: localizer)
             case "tiles": TilesScene(l: localizer)
             case "detail": DetailScene(l: localizer)
+            #if DEBUG
+            case "video": VideoProbeScene()
+            #endif
             default: AppRoot(localizer: localizer, scene: options.scene)
             }
         }

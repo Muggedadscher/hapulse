@@ -41,7 +41,7 @@ import Testing
     var position: (() -> JSONValue)?
     var player: SentinelPlayer!
 
-    init(clips: Bool = true) {
+    init(clips: Bool = true, runs: Bool = false) {
         let parts = SentinelPlayerParts(
             peer: { [unowned self] in let p = Peer($0, $1); peers.append(p); return p },
             socket: { [unowned self] in let s = Socket($0); sockets.append(s); return s },
@@ -51,6 +51,7 @@ import Testing
             },
             time: self, userAgent: "test", screen: (402, 874, 3), log: { [unowned self] t, _ in logs.append(t) })
         player = SentinelPlayer(parts: parts, relayOnly: SentinelRelayOnly())
+        player.runsToTarget = runs
         let c = SentinelClient(origin: "https://192.0.2.7:10443", token: "t")
         player.setCamera { c.signalingURL(camera: "33", params: $0) }
         if clips {
@@ -398,6 +399,58 @@ import Testing
         p.scrubMove(to: ts + 301_000)
         p.scrubMove(to: ts + 303_000)
         #expect(l.frame(640) && p.label == .scrub)
+    }
+
+    @Test func aJumpRunsFastToItsTarget() {
+        let l = Lab(runs: true), p = l.player!, ts = l.now - 1_800_000
+        l.playing(ts)
+        let at = p.position!
+        p.skip(15_000)
+        #expect(l.commands == ["api/relay-target?session=s1&ts=\(Int((at + 15_000).rounded()))"] && p.label == .scrub && l.frame())
+        l.answer()
+        p.skip(15_000) // from the target, not from the picture on its way
+        l.run(200, fps: 20)
+        #expect(l.commands == ["api/relay-target?session=s1&ts=\(Int((at + 30_000).rounded()))"])
+        l.answer()
+        let t0 = l.now
+        l.position = { .object(["t": .number(at + 30_000 + l.now - t0), "r": .number(1), "v": .number(1)]) }
+        l.run(3000, fps: 20)
+        #expect(l.commands == ["api/relay-scrub?session=s1&on=0"] && p.label == .playing && !p.settling)
+        l.answer()
+        // the same place again later
+        l.run(5000, fps: 20)
+        p.play(at: at + 30_000)
+        #expect(l.commands == ["api/relay-target?session=s1&ts=\(Int((at + 30_000).rounded()))"])
+        l.answer()
+        // more than a minute: the profile for scrubbing
+        p.play(at: at + 300_000)
+        l.run(200, fps: 20)
+        #expect(l.commands.contains("api/relay-scrub?session=s1&on=1"))
+    }
+
+    @Test func aFarJumpIsStillCut() {
+        let l = Lab(runs: true), p = l.player!
+        p.setClips([SentinelClip(id: "a", startTime: l.now - 36_000_000, duration: 36_000_000)], range: SentinelRange(from: l.now - 36_000_000, to: l.now + 60_000))
+        l.playing(l.now - 600_000)
+        p.play(at: l.now - 20_000_000)
+        #expect(l.commands.count == 1 && l.commands[0].contains("relay-seek") && !l.frame())
+        // while that one is on its way the next one is cut too
+        p.skip(15_000)
+        #expect(!l.commands.contains { $0.contains("relay-target") })
+    }
+
+    @Test func aGestureEndsTheRun() {
+        let l = Lab(runs: true), p = l.player!, ts = l.now - 1_800_000
+        l.playing(ts)
+        p.play(at: ts + 600_000)
+        p.scrubBegin()
+        #expect(!p.settling)
+        p.scrubMove(to: ts + 100_000)
+        p.scrubEnd(at: ts + 100_000)
+        l.answer()
+        l.answer()
+        l.run(200, fps: 20)
+        #expect(l.commands.last == "api/relay-target?session=s1&ts=\(Int(ts + 100_000))")
     }
 
     @Test func lettingGoAtTheEndGoesLive() {

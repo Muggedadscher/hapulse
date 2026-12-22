@@ -18,6 +18,9 @@ import Observation
     /// size of the pictures of the running stream (0 = none yet)
     public private(set) var picture: (width: Int, height: Int) = (0, 0)
 
+    /// jumps within the running recording run fast to their target (false = cut)
+    @ObservationIgnored public var runsToTarget = true
+    static let runMaxMs: Double = 3_600_000
     public static let speeds: [Double] = [1, 2, 4, 8]
     /// a relay seek at most this often, a scrub target at most this often and at least this far from the last one
     static let seekFloorMs: Double = 150, targetFloorMs: Double = 120, targetStepMs: Double = 250
@@ -82,6 +85,8 @@ import Observation
     @ObservationIgnored private var targetBusy = false
     @ObservationIgnored private var pendingTarget: Double?
     @ObservationIgnored private var lastTarget: (ts: Double, at: Double)?
+    /// where the video is running to (`run`), nil = not
+    @ObservationIgnored private var runTarget: Double?
     @ObservationIgnored private var poll: (t: Double, at: Double, r: Double?, command: Int, prev: SentinelSettle.Sample.Poll?)?
     @ObservationIgnored private var pollBusy = false
     @ObservationIgnored private var watch = (last: -1, at: 0.0, grace: 0.0, dead: 0)
@@ -281,6 +286,7 @@ import Observation
         targetBusy = false
         pendingTarget = nil
         lastTarget = nil
+        runTarget = nil
         poll = nil
         pollBusy = false
     }
@@ -314,6 +320,7 @@ import Observation
         }
         hiddenTs = nil
         if let s = recorded, s.active {
+            if jump, runs(to: t) { return run(to: t) }
             let seek = Seek(ts: t, rate: rate, srate: 1, mark: jump)
             if s.id == nil { pendingSeek = seek } else { relaySeek(seek) }
             return
@@ -414,9 +421,8 @@ import Observation
         if k.mark {
             // the server leaves the scrub profile for such a jump
             scrub = false
-            scrubMoves = 0
-            scrubOff?.cancel()
-            scrubOff = nil
+            scrubBegin()
+            lastTarget = nil
         } else {
             capTimer?.cancel()
             capTimer = nil
@@ -492,9 +498,29 @@ import Observation
         if label == .loading, recorded?.active == true { label = .playing }
     }
 
-    /// ±N seconds.
+    // The video runs fast to the place instead of cutting to it (Jannick, 22.12.2026), with the same steering as the
+    // timeline gesture. The server covers the way in about 0.4 s × ln(way / 1.5 s), at most 50 minutes a second.
+
+    /// Only a longer way, or a stream that is not playing yet, is cut.
+    private func runs(to t: Double) -> Bool {
+        guard runsToTarget, recorded?.id != nil, !awaitStart, !rewinding, swap == nil, !seekBusy, frames > 0, let at = runTarget ?? position else { return false }
+        return abs(t - at) <= Self.runMaxMs
+    }
+
+    private func run(to t: Double) {
+        let at = position ?? t
+        scrubBegin()
+        scrubMoves = 1
+        if abs(t - at) > 60_000 { setScrub(true) }
+        relayTarget(t)
+        runTarget = t
+        label = .scrub
+        scrubIdle()
+    }
+
+    /// ±N seconds; while the video still runs to a place, from there.
     public func skip(_ ms: Double) {
-        switch SentinelSkip.target(live: live, current: position, by: ms, now: now) {
+        switch SentinelSkip.target(live: live, current: runTarget ?? position, by: ms, now: now) {
         case .live: goLive()
         case .to(let t): play(at: t)
         case .none: break
@@ -557,6 +583,7 @@ import Observation
         scrubOff?.cancel()
         scrubOff = nil
         scrubMoves = 0
+        runTarget = nil
     }
 
     /// True until the picture has arrived after a gesture: so long the timeline stays where the finger left it.
@@ -682,6 +709,8 @@ import Observation
                 scrubOff = nil
                 setScrub(false, force: steered)
                 scrubMoves = 0
+                lastTarget = nil
+                runTarget = nil
             }
         }
         check(after: Self.scrubOffMs)

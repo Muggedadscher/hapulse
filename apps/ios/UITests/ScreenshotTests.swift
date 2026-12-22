@@ -1194,6 +1194,43 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The video package on a stream made inside the app: a decoded picture live, a recording, a cut and a fast run to
+    /// a place. No network, no sound, not the real Sentinel.
+    @MainActor
+    func testVideo() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "video", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        let label = app.staticTexts["hp.probe.label"]
+        XCTAssertTrue(label.waitForExistence(timeout: 20), "no probe")
+        func wait(_ text: String, _ seconds: TimeInterval) {
+            let there = expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: label)
+            XCTAssertEqual(XCTWaiter().wait(for: [there], timeout: seconds), .completed, "expected \(text), is \(label.label)")
+        }
+        wait("live", 25)
+        try save(app, "video-live")
+        app.buttons["Aufnahme"].tap()
+        wait("playing", 25)
+        app.buttons["läuft hin"].tap()
+        // a cut arrives with a picture of another width, its marker
+        let measure = app.staticTexts["hp.probe.measure"]
+        let width = measure.label.components(separatedBy: " ").last ?? ""
+        app.buttons["−15 s"].tap()
+        let cut = expectation(for: NSPredicate(format: "NOT (label ENDSWITH %@)", width), evaluatedWith: measure)
+        XCTAssertEqual(XCTWaiter().wait(for: [cut], timeout: 10), .completed, "the cut never showed its picture: \(measure.label)")
+        wait("playing", 5)
+        try save(app, "video-recording")
+        app.buttons["springt"].tap()
+        app.buttons["−5 min"].tap()
+        wait("scrub", 3)
+        wait("playing", 15)
+        app.buttons["Pause"].tap()
+        wait("paused", 3)
+        app.buttons["Weiter"].tap()
+        wait("playing", 25)
+        app.terminate()
+    }
+
     @MainActor
     private func save(_ app: XCUIApplication, _ name: String) throws {
         let shot = XCUIScreen.main.screenshot()

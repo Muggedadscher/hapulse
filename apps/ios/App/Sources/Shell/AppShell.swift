@@ -201,6 +201,9 @@ struct PageContent: View {
             case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .energy: EnergyPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            #if DEBUG
+            case .nvr: NvrProbePage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            #endif
             default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey), pushed: pushed)
             }
         }
