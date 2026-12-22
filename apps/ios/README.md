@@ -111,7 +111,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Wasser, Gas. Regeln in `Home/EnergyPage.swift` (Einstellungen beider Netz-Formate, Summen, Kosten, Zeitfenster mit
     `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
     Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
-    baut `EnergyPageWords` in der App. „Jetzt“ fehlt noch, die Steuerung der Batterie ist erst lesend (unten).
+    baut `EnergyPageWords` in der App. „Jetzt“ fehlt noch.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
     `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓),
@@ -136,8 +136,10 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     während eines Speicherns in den Hintergrund, hält `AppController.pause` die Verbindung bis 25 statt 10 s.
     `DemoHA.refuse` lässt Aufrufe scheitern (Tests). Die Prüffälle enthalten feste Häuser für die Wege der App (Plan aus,
     an, fremd, zu stark, keiner; ✓ ohne Steuerungs-Entwurf).
-    Im Fenster: Modus mit Rückfrage, „Laden bis“ und Reserve als Schieber, ✓ im Kopf; die Steuerung (Dauerhaft/Zeitplan)
-    wird mit „Manuell“ nur gezeigt, Ändern kommt als Nächstes.
+    Im Fenster: Modus mit Rückfrage, „Laden bis“ und Reserve als Schieber, ✓ im Kopf. Mit „Manuell“ die Steuerung
+    (`Energy/BatterySteering.swift`): Dauerhaft (Ruhen/Laden/Entladen mit Leistung in 50-W-Stufen) oder Zeitplan; die
+    Zeiten-Seite ist ein eigenes Blatt als Formular wie beim Heizplan (Uhrzeit-Felder statt des Rings), ihr ✓ übernimmt
+    nur in den Entwurf. `DemoHA` kennt `scheduler.add`/`edit`/`run_action` (der Plan entsteht und läuft wie echt).
   - Batterie-Fenster (`Energy/BatteryWindow.swift`, „Details“ der Batterie-Karte auf der Energie-Seite). Regeln in
     `EnergyBattery.detail` (Leistung, Kapazität, „voll um“/„reicht bis“ auf die Viertelstunde, Grenzen, Modus) und
     `Home/BatteryHistory.swift` (Phasen, Reihe aller Batterien je Minute, Demo-Tage, Texte in `BatteryText`), geprüft
@@ -220,8 +222,18 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Prüffälle bleiben englisch. Zustandswörter liefert `DemoHA` wie ein echtes Home Assistant über
     `frontend/get_translations`. Zeigt eine neue Seite weitere Namen, `shownNames` in `DemoHomeTests` erweitern, der
     Test nennt dann die fehlenden. Ein Name mit Raumnamen beginnt mit ihm („Schlafzimmer Deckenlicht“).
-  - Lange Wörter auf Kacheln trennt `TileName` an Silben (`Hyphenation`, weiche Trennstriche aus der Silbentrennung
-    von iOS); `Text` allein bricht sie an beliebiger Stelle.
+  - Namen und Überschriften brechen nur zwischen Wörtern (`HPWordText`, wie Apple Home): passt das längste Wort nicht
+    in die Breite, wird der Text auf 90 bzw. 80 % gesetzt statt im Wort getrennt; `Text` allein bricht an beliebiger
+    Stelle. Gilt für Kachel-, Szenen- und Raumnamen (`TileName`, `HPSceneTile`, `HPRoomCard`, `HPRoomHead`) und die
+    Kartenköpfe (`HPCardHead`, Energie-Seite), die bei Bedienhilfe-Schrift den Link bzw. Zeitraum unter den Titel
+    stellen. `Hyphenation` im Kit ist seitdem ungenutzt.
+  - Schriftgrößen nie fest (`.font(.system(size:))`): Textstile (`hpText`, in verbundenen `Text` `Font.hp(_:)`),
+    Symbole in festen Kreisen mit `@ScaledMetric` und Obergrenze, damit sie bei Bedienhilfe-Schrift nicht sprengen.
+  - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`role: .confirm`) in einer
+    `NavigationStack`-Leiste (Heizplan, Batterie). Rot (`.destructive`) nur für Löschen, Verwerfen und Ausschalten mit
+    Folgen, nicht für eine Moduswahl.
+  - iPad: die Raumseite stellt ihre Abschnitte in die Spalten der Übersicht (`OverviewGrid`), jeder so breit wie seine
+    Kacheln (`HPTileGrid(columns:)`); Einstellungen und Assistent bleiben in Lesebreite (700 pt, `PageScroll(readableWidth:)`).
 - iPad: im Hochformat stehen die Seiten selbst in der Leiste oben (Übersicht, Räume, …), im Querformat die Seitenleiste
   mit den Gruppen „Zuhause“, „Bereiche“, „System“ (`AppShell`, Hoch-/Querformat über `onGeometryChange`).
 - Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.

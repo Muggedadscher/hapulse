@@ -149,6 +149,7 @@ import Testing
                                       maxDischarge: sp?["maxDischarge"]?.number ?? 0)
             #expect(B.outOfRange(periods, setpoint) == p["outOfRange"]?.bool, "plan \(i): out of range")
             #expect(JSONValue.array(periods.map { .number(B.clamp($0.setpoint, setpoint)) }) == p["clamp"], "plan \(i): clamp")
+            #expect(B.addPeriod(periods, setpoint: -350).map(Self.json) ?? .null == p["add"], "plan \(i): add")
         }
     }
 
@@ -222,6 +223,40 @@ struct BatterySaveTests {
                                    "number.set_value \(setpoint)"])
         try await eventuallyMain("saved") { s.entities[mode]?.state == "Custom / Manual" && s.entities[reserve]?.state == "20" }
         #expect(s.running == 0)
+        await s.stop()
+    }
+
+    /// A daily plan saved from the window: the demo's scheduler adds it, it runs, and the window reads it back; edited,
+    /// it keeps its schedule; back to a permanent command, the plan is switched off first.
+    @Test func aPlanIsAddedEditedAndSwitchedOff() async throws {
+        let (ha, s) = try await connected()
+        let ids = B.ids(s.registries, soc: ["sensor.demo_battery_soc"], power: [])
+        let periods = [B.PlanPeriod(from: "06:00", to: "08:00", setpoint: 300), B.PlanPeriod(from: "18:00", to: "22:00", setpoint: -500)]
+        var controls = B.controls(ids, s.entities.entities), steer = B.steer(ids?.setpoint, s.entities.entities)
+        var w = B.window(controls, steer, B.Draft(mode: "Custom / Manual", control: .plan(periods)))
+        #expect(w.calls.map(\.part) == [.reserve, .chargeLimit, .mode, .planAdd] && !w.blocked)
+        try await s.runBattery(w.calls, setpointId: setpoint)
+        let plan = try #require(B.planState(s.entities.entities, setpoint))
+        #expect(plan.on && !plan.foreign && plan.periods == periods)
+
+        // later times, the same schedule
+        controls = B.controls(ids, s.entities.entities)
+        steer = B.steer(ids?.setpoint, s.entities.entities)
+        let later = [B.PlanPeriod(from: "17:00", to: "21:00", setpoint: -400)]
+        w = B.window(controls, steer, B.Draft(control: .plan(later)))
+        #expect(w.calls.map(\.part) == [.reserve, .chargeLimit, .mode, .planEdit])
+        try await s.runBattery(w.calls, setpointId: setpoint)
+        try await eventuallyMain("edited") { B.planState(s.entities.entities, setpoint)?.periods == later }
+        #expect(B.planState(s.entities.entities, setpoint)?.entityId == plan.entityId)
+
+        // a permanent command: the plan off, then the setpoint
+        controls = B.controls(ids, s.entities.entities)
+        steer = B.steer(ids?.setpoint, s.entities.entities)
+        w = B.window(controls, steer, B.Draft(control: .command(.init(kind: .charge, watts: 250))))
+        #expect(w.calls.map(\.part) == [.planOff, .reserve, .chargeLimit, .mode, .command])
+        try await s.runBattery(w.calls, setpointId: setpoint)
+        try await eventuallyMain("command") { s.entities[setpoint]?.state == "250" && B.planState(s.entities.entities, setpoint)?.on == false }
+        #expect(await sent(ha).filter { $0.hasPrefix("scheduler.") } == ["scheduler.add ", "scheduler.edit "])
         await s.stop()
     }
 

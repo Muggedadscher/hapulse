@@ -43,7 +43,8 @@ struct EnergyPageView: View {
             }
         }
         .sheet(item: $openBattery) { open in
-            BatteryWindow(prefs: open.prefs) { openBattery = nil }
+            // the window steers the battery: a refused command shows its notice over the sheet
+            BatteryWindow(prefs: open.prefs) { openBattery = nil }.hpFeedback()
         }
         .toolbar {
             if session.canEditLayout, case .ready = store.phase(period, now: .now) {

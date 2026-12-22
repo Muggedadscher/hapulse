@@ -68,7 +68,7 @@ struct EnergyBatteryCard: View {
                 if let soc = detail.now.soc {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(verbatim: l.number(soc, maxDecimals: 0)).hpText(.figure).foregroundStyle(.glas(.label))
-                        Text(verbatim: "%").font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2))
+                        Text(verbatim: "%").hpText(.headline).foregroundStyle(.glas(.label2))
                     }
                     .monospacedDigit()
                     if let state = detail.now.state {

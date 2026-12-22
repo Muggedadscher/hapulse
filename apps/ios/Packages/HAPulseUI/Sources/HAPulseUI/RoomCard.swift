@@ -50,7 +50,7 @@ public struct HPRoomCard: View {
         let circle = Self.circleColors(tone)
         Button(action: action) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(name).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(1)
+                HPWordText(name, style: .headline, lineLimit: 2).foregroundStyle(.glas(.label))
                 Spacer(minLength: 0)
                 HStack(spacing: 8) {
                     ZStack {
@@ -127,7 +127,7 @@ public struct HPRoomHead: View {
                     .background(colors.0, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 4) {
-                        Text(name).hpText(.title3).foregroundStyle(.glas(.label)).lineLimit(1)
+                        HPWordText(name, style: .title3, lineLimit: stacked ? 2 : 1).foregroundStyle(.glas(.label))
                         HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.5).foregroundStyle(.glas(.label3))
                     }
                     if let status {
