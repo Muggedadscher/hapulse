@@ -3,10 +3,11 @@ import HAPulseKit
 import HAPulseUI
 
 /// The overview's "Security" (web `SecurityCard` in Glas, phone): a row per kind of device the home has, calm rows grey,
-/// only a deviation in colour; "All sensors normal" below while nothing deviates. The web's rows open nothing and the
-/// card links to the security page; that page is not in the app yet, so a row opens the window of its chip.
+/// only a deviation in colour; "All sensors normal" below while nothing deviates. "Details" opens the security page
+/// like the web; the web's rows open nothing, the app's open the window of their chip (locks, garage, doors).
 struct SecurityCard: View {
     let card: SecurityOverview.Card
+    let onDetails: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -30,7 +31,9 @@ struct SecurityCard: View {
     var body: some View {
         let l = model.localizer
         VStack(alignment: .leading, spacing: 6) {
-            HPCardHead(l.t("home.security.title"), icon: "lucide.shield")
+            HPCardHead(l.t("home.security.title"), icon: "lucide.shield", link: l.t("home.security.details"), action: onDetails)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("hp.security.details")
             HPListGroup(separatorInset: 56) {
                 ForEach(card.rows) { row in
                     if let chip = Self.window(row.kind) {

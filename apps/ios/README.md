@@ -122,6 +122,14 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Ausgeblendetes oder Namen ändern, nicht bei jedem Zustand. Das Gerätefenster (`DeviceWindow`) hängt wie das Detail an
     `DetailInspector`: iPad Inspector, Telefon Blatt; das Detail einer Entität liegt darüber, Schließen führt zurück.
     Entriegeln und Garage öffnen laufen über `GuardedActions`. Abgleich: `docs/geraete-abgleich.md`.
+  - Seite Sicherheit (`Sources/Security`, Vorlage `pages/Security.tsx`, Abgleich `docs/sicherheit-abgleich.md`):
+    Regeln in `Home/SecurityPage.swift` (welche Geräte, welche Karten in welcher Reihenfolge, die Tafel), die Tafel
+    gegen `Fixtures/securityTafel.json` (das gerenderte `SecurityTafel` des Webs). Schlösser und Garagentore handeln
+    über `lockRequests`/`doorRequests` (`Shell/GuardedActions.swift`), jetzt auch für mehrere auf einmal („Alle …“);
+    Entriegeln und Öffnen fragen und wollen danach Face ID (`DeviceOwner.confirm`, `NSFaceIDUsageDescription`).
+    Die Zeilen teilen sich Seite und Fenster (`LockRow`, `GarageRow`, `PersonRow`). Die Alarm-Karte
+    (`AlarmPanelCard`, Regeln `Home/AlarmPanel.swift`) schaltet wie das Web, mit Code über `AlarmCodePad`.
+    Sentinel und Bearbeiten fehlen noch.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
     `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓),

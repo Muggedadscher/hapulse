@@ -76,13 +76,13 @@
   },
   {
     "locale": "en",
-    "key": "settings.appearance.accent.hueAria",
-    "out": "Accent hue"
+    "key": "settings.appearance.accent.label",
+    "out": "Accent colour"
   },
   {
     "locale": "en",
-    "key": "system.section.hide.batteries",
-    "out": "Hide Batteries"
+    "key": "system.section.hide.systemHero",
+    "out": "Hide System Overview"
   },
   {
     "locale": "en",
@@ -1375,13 +1375,13 @@
   },
   {
     "locale": "de",
-    "key": "settings.appearance.accent.hueAria",
-    "out": "Akzent-Farbton"
+    "key": "settings.appearance.accent.label",
+    "out": "Akzentfarbe"
   },
   {
     "locale": "de",
-    "key": "system.section.hide.batteries",
-    "out": "Batterien ausblenden"
+    "key": "system.section.hide.systemHero",
+    "out": "Systemübersicht ausblenden"
   },
   {
     "locale": "de",
@@ -2674,13 +2674,13 @@
   },
   {
     "locale": "es",
-    "key": "settings.appearance.accent.hueAria",
-    "out": "Tono del acento"
+    "key": "settings.appearance.accent.label",
+    "out": "Color de acento"
   },
   {
     "locale": "es",
-    "key": "system.section.hide.batteries",
-    "out": "Ocultar Baterías"
+    "key": "system.section.hide.systemHero",
+    "out": "Ocultar Resumen del sistema"
   },
   {
     "locale": "es",
@@ -3973,13 +3973,13 @@
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.accent.hueAria",
-    "out": "Teinte d’accent"
+    "key": "settings.appearance.accent.label",
+    "out": "Couleur d’accent"
   },
   {
     "locale": "fr",
-    "key": "system.section.hide.batteries",
-    "out": "Masquer Batteries"
+    "key": "system.section.hide.systemHero",
+    "out": "Masquer Aperçu système"
   },
   {
     "locale": "fr",
@@ -5272,13 +5272,13 @@
   },
   {
     "locale": "it",
-    "key": "settings.appearance.accent.hueAria",
-    "out": "Tonalità d'accento"
+    "key": "settings.appearance.accent.label",
+    "out": "Colore d'accento"
   },
   {
     "locale": "it",
-    "key": "system.section.hide.batteries",
-    "out": "Nascondi Batterie"
+    "key": "system.section.hide.systemHero",
+    "out": "Nascondi Panoramica sistema"
   },
   {
     "locale": "it",
@@ -6571,13 +6571,13 @@
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.accent.hueAria",
-    "out": "Matiz de destaque"
+    "key": "settings.appearance.accent.label",
+    "out": "Cor de destaque"
   },
   {
     "locale": "pt",
-    "key": "system.section.hide.batteries",
-    "out": "Ocultar Baterias"
+    "key": "system.section.hide.systemHero",
+    "out": "Ocultar Visão geral do sistema"
   },
   {
     "locale": "pt",
@@ -7870,13 +7870,13 @@
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.accent.hueAria",
-    "out": "Accentnyans"
+    "key": "settings.appearance.accent.label",
+    "out": "Accentfärg"
   },
   {
     "locale": "sv",
-    "key": "system.section.hide.batteries",
-    "out": "Dölj Batterier"
+    "key": "system.section.hide.systemHero",
+    "out": "Dölj Systemöversikt"
   },
   {
     "locale": "sv",
