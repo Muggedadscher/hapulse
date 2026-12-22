@@ -551,6 +551,51 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The security page in the demo home (German, light and dark): the tafel with the alarm, the people and the
+    /// protections, then the cards. "Alle entriegeln" asks, unlocks (the simulator has no code, so Face ID does not
+    /// ask) and the tafel says so; "Alle verriegeln" locks at once; "Alle öffnen" of the garage asks and opens. On
+    /// iPhone and iPad.
+    @MainActor
+    func testSecurityPage() throws {
+        let app = XCUIApplication()
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "security", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            XCTAssertTrue(any["hp.securityPage.security_hero"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+            XCTAssertTrue(any["hp.securityPage.figure.locks"].firstMatch.exists, "no locks on the tafel")
+            sleep(1)
+            try save(app, "security-de-\(scheme)")
+            if scheme == "dark" { app.terminate(); break }
+            let locks = any["hp.securityPage.figure.locks"].firstMatch
+            XCTAssertTrue(locks.label.contains("Alle verriegelt"), "the demo's lock is not locked: \(locks.label)")
+            let unlockAll = any["hp.securityPage.locks.unlockAll"].firstMatch
+            for _ in 0..<6 where !unlockAll.isHittable { app.swipeUp() }
+            unlockAll.tap()
+            let confirm = app.alerts.buttons["Entriegeln"]
+            XCTAssertTrue(confirm.waitForExistence(timeout: 5), "unlocking all does not ask")
+            sleep(1)
+            try save(app, "security-unlock-ask-de-light")
+            confirm.tap()
+            XCTAssertTrue(waitFor { any["hp.securityPage.figure.locks"].firstMatch.label.contains("1 entriegelt") }, "the tafel does not say unlocked")
+            let lockAll = any["hp.securityPage.locks.lockAll"].firstMatch
+            XCTAssertTrue(waitFor { lockAll.isEnabled }, "lock all is not enabled")
+            lockAll.tap()
+            XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1), "locking without a code asks")
+            XCTAssertTrue(waitFor { any["hp.securityPage.figure.locks"].firstMatch.label.contains("Alle verriegelt") }, "locking all did not lock")
+            let openAll = any["hp.securityPage.garage.openAll"].firstMatch
+            for _ in 0..<6 where !openAll.isHittable { app.swipeUp() }
+            openAll.tap()
+            let open = app.alerts.buttons["Öffnen"]
+            XCTAssertTrue(open.waitForExistence(timeout: 5), "opening all does not ask")
+            open.tap()
+            XCTAssertTrue(waitFor { any["hp.securityPage.figure.garage"].firstMatch.label.contains("1 Tor offen") }, "the garage did not open")
+            sleep(1)
+            try save(app, "security-cards-de-light")
+            app.terminate()
+        }
+    }
+
     /// The house assistant: in the demo home without `-hp-assistant` it is not set up (as in the web); with the scripted
     /// one an example question gets an answer, a question about the light a proposal, and "Freigeben" runs it (German,
     /// light and dark). On iPhone and iPad.

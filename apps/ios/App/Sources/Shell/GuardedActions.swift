@@ -1,14 +1,17 @@
 import SwiftUI
+import LocalAuthentication
 import HAPulseKit
 import HAPulseUI
 
-/// What locks and garage doors are asked to do, the same from their windows and from the detail: unlocking and opening
-/// always ask first, a wrong code or a refusal asks again. No answer (connection lost, too slow) does not: the call may
-/// have been carried out, the state shows it.
+/// What locks and garage doors are asked to do, the same from their windows, the security page and the detail:
+/// unlocking and opening always ask first, a wrong code or a refusal asks again. No answer (connection lost, too slow)
+/// does not: the call may have been carried out, the state shows it. Unlocking, opening a lock and opening a garage
+/// door then want Face ID (or the device's code) as well (Jannick, 22.12.2026); locking and closing do not.
 
 struct LockRequest: Equatable {
     let service: Locks.Service
-    let entity: HAEntity
+    /// one lock, or all of a card ("Alle entriegeln")
+    let entities: [HAEntity]
     /// The question in other words than the lock's own (the doorbell: "Öffnen", "Haustür öffnen?").
     var words: Words?
     /// After Home Assistant took the call (the doorbell's button then says "Geöffnet").
@@ -22,11 +25,15 @@ struct LockRequest: Equatable {
         let confirm: String
     }
 
-    init(service: Locks.Service, entity: HAEntity, words: Words? = nil, onDone: (@MainActor () -> Void)? = nil) {
+    init(service: Locks.Service, entities: [HAEntity], words: Words? = nil, onDone: (@MainActor () -> Void)? = nil) {
         self.service = service
-        self.entity = entity
+        self.entities = entities
         self.words = words
         self.onDone = onDone
+    }
+
+    init(service: Locks.Service, entity: HAEntity, words: Words? = nil, onDone: (@MainActor () -> Void)? = nil) {
+        self.init(service: service, entities: [entity], words: words, onDone: onDone)
     }
 
     static func == (a: LockRequest, b: LockRequest) -> Bool { a.id == b.id }
@@ -35,7 +42,30 @@ struct LockRequest: Equatable {
 struct DoorRequest: Equatable {
     enum Action: String { case open = "open_cover", close = "close_cover", stop = "stop_cover" }
     let action: Action
-    let entity: HAEntity
+    /// one door, or all of a card ("Alle öffnen"); only the ones that can act get the call
+    let entities: [HAEntity]
+    private let id = UUID()
+
+    init(action: Action, entities: [HAEntity]) {
+        self.action = action
+        self.entities = entities
+    }
+
+    init(action: Action, entity: HAEntity) { self.init(action: action, entities: [entity]) }
+
+    static func == (a: DoorRequest, b: DoorRequest) -> Bool { a.id == b.id }
+}
+
+/// Face ID (or the device's code) before a door opens. A device without a code has nothing to ask with: the question
+/// before it stays the only check, as in the web (also the simulator).
+enum DeviceOwner {
+    @MainActor
+    static func confirm(_ reason: String) async -> Bool {
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return true }
+        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+    }
 }
 
 extension View {
@@ -61,23 +91,32 @@ private struct LockRequests: ViewModifier {
             .onChange(of: request) { _, new in
                 guard let new else { return }
                 request = nil
-                if Locks.needsDialog(new.service, [new.entity]) { ask(new) } else { run(new, code: "") }
+                guard !new.entities.isEmpty else { return }
+                if new.service == .open || Locks.needsDialog(new.service, new.entities) { ask(new) } else { run(new, code: "") }
             }
             .alert(pending.map { $0.words?.title ?? l.t($0.service != .lock ? "security.locks.unlock" : "security.locks.lock") } ?? "",
                    isPresented: $asking, presenting: pending) { r in
-                if Locks.needsCode(r.entity) {
+                if r.entities.contains(where: Locks.needsCode) {
                     SecureField(l.t("security.locks.codePlaceholder"), text: $code)
-                        .keyboardType(Locks.codeIsNumeric(r.entity) ? .numberPad : .default)
+                        .keyboardType(r.entities.filter(Locks.needsCode).allSatisfy(Locks.codeIsNumeric) ? .numberPad : .default)
                 }
                 Button(l.t("security.locks.cancel"), role: .cancel) {}
                 // opening asks and looks like unlocking (web `LockConfirm`)
                 Button(r.words?.confirm ?? l.t(r.service != .lock ? "security.locks.unlock" : "security.locks.lock"),
                        role: r.service != .lock ? .destructive : nil) { run(r, code: code) }
-                    .disabled(Locks.needsCode(r.entity) && code.isEmpty)
+                    .disabled(r.entities.contains(where: Locks.needsCode) && code.isEmpty)
             } message: { r in
-                Text(r.words?.question ?? l.t(r.service != .lock ? "security.locks.confirmUnlockOne" : "security.locks.confirmLockOne",
-                                              ["name": .text(session.name(of: r.entity))]))
+                Text(question(r, l))
             }
+    }
+
+    private func question(_ r: LockRequest, _ l: Localizer) -> String {
+        if let own = r.words?.question { return own }
+        let unlock = r.service != .lock
+        if r.entities.count == 1 {
+            return l.t(unlock ? "security.locks.confirmUnlockOne" : "security.locks.confirmLockOne", ["name": .text(session.name(of: r.entities[0]))])
+        }
+        return l.t(unlock ? "security.locks.confirmUnlockAll" : "security.locks.confirmLockAll", ["count": .number(Double(r.entities.count))])
     }
 
     private func ask(_ r: LockRequest) {
@@ -86,23 +125,40 @@ private struct LockRequests: ViewModifier {
         asking = true
     }
 
-    /// Sends the call; refused (wrong code, Home Assistant error) → the question again with an empty field.
+    /// Sends the call to every lock (the code to those that need one); a lock that is refused (wrong code, Home
+    /// Assistant error) → the question again with an empty field. Unlocking and opening want Face ID first.
     private func run(_ r: LockRequest, code: String) {
         let session = session
-        let data: [String: JSONValue]? = Locks.needsCode(r.entity) ? ["code": .string(code)] : nil
+        let reason = question(r, model.localizer)
         Task { @MainActor in
-            // a refusal shows its notice (`HomeSession.call`)
-            do {
-                try await session.call("lock", r.service.rawValue, data: data, target: ["entity_id": .string(r.entity.entityId)])
+            if r.service != .lock, !(await DeviceOwner.confirm(reason)) {
+                session.feel(.failure)
+                return
+            }
+            // every lock at once like the web (`Promise.allSettled`); a refusal shows its notice (`HomeSession.call`)
+            let results = await withTaskGroup(of: Error?.self) { group in
+                for e in r.entities {
+                    let data: [String: JSONValue]? = Locks.needsCode(e) ? ["code": .string(code)] : nil
+                    group.addTask { @MainActor in
+                        do {
+                            try await session.call("lock", r.service.rawValue, data: data, target: ["entity_id": .string(e.entityId)])
+                            return nil
+                        } catch { return error }
+                    }
+                }
+                var out: [Error?] = []
+                for await result in group { out.append(result) }
+                return out
+            }
+            let errors = results.compactMap { $0 }
+            if errors.isEmpty {
                 session.feel(.success)
                 r.onDone?()
-            } catch {
+            } else if errors.contains(where: HAError.refused), r.service == .open || Locks.needsDialog(r.service, r.entities) {
                 // a quick refusal can land while the alert still closes; wait for that first. A question that is
                 // open by then is for another lock and stays
-                if HAError.refused(error), Locks.needsDialog(r.service, [r.entity]) {
-                    try? await Task.sleep(for: .milliseconds(400))
-                    if !asking { ask(r) }
-                }
+                try? await Task.sleep(for: .milliseconds(400))
+                if !asking { ask(r) }
             }
         }
     }
@@ -112,8 +168,8 @@ private struct DoorRequests: ViewModifier {
     @Binding var request: DoorRequest?
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    /// The door to open; kept while the alert closes.
-    @State private var pending: HAEntity?
+    /// The doors to open; kept while the alert closes.
+    @State private var pending: [HAEntity]?
     @State private var asking = false
 
     func body(content: Content) -> some View {
@@ -122,38 +178,71 @@ private struct DoorRequests: ViewModifier {
             .onChange(of: request) { _, new in
                 guard let new else { return }
                 request = nil
-                if new.action == .open { ask(new.entity) } else { send(new) }
+                switch new.action {
+                case .stop: send(new)
+                case .open, .close:
+                    // only the doors that can act right now (web `garageTargets`)
+                    let targets = Garage.targets(new.entities, new.action == .open ? .open : .close)
+                    guard !targets.isEmpty else { return }
+                    if new.action == .open { ask(targets) } else { send(DoorRequest(action: .close, entities: targets)) }
+                }
             }
-            .alert(l.t("garage.open"), isPresented: $asking, presenting: pending) { door in
+            .alert(l.t("garage.open"), isPresented: $asking, presenting: pending) { doors in
                 Button(l.t("garage.cancel"), role: .cancel) {}
-                Button(l.t("garage.open"), role: .destructive) { send(DoorRequest(action: .open, entity: door)) }
-            } message: { door in
-                Text(l.t("garage.confirmOpenOne", ["name": .text(session.name(of: door))]))
+                Button(l.t("garage.open"), role: .destructive) { send(DoorRequest(action: .open, entities: doors)) }
+            } message: { doors in
+                Text(question(doors, l))
             }
     }
 
-    private func ask(_ door: HAEntity) {
-        pending = door
+    private func question(_ doors: [HAEntity], _ l: Localizer) -> String {
+        doors.count == 1 ? l.t("garage.confirmOpenOne", ["name": .text(session.name(of: doors[0]))])
+            : l.t("garage.confirmOpenAll", ["count": .number(Double(doors.count))])
+    }
+
+    private func ask(_ doors: [HAEntity]) {
+        pending = doors
         asking = true
     }
 
-    /// Sends a cover service to one door; a refused opening asks again once the alert has closed.
+    /// Sends a cover service to the doors; opening wants Face ID first, and a refused opening asks again once the
+    /// alert has closed.
     private func send(_ r: DoorRequest) {
         let session = session
-        // the question may have stood open for a while: a door that moves by now must not get another impulse
-        if r.action == .open, let now = session.entities[r.entity.entityId], !Garage.canAct(now, .open) {
-            session.feel(.failure)
-            return
-        }
+        let reason = question(r.entities, model.localizer)
         Task { @MainActor in
-            do {
-                try await session.call("cover", r.action.rawValue, target: ["entity_id": .string(r.entity.entityId)])
-                session.feel(.success)
-            } catch {
-                if r.action == .open, HAError.refused(error) {
-                    try? await Task.sleep(for: .milliseconds(400))
-                    if !asking { ask(r.entity) }
+            var doors = r.entities
+            if r.action == .open {
+                guard await DeviceOwner.confirm(reason) else {
+                    session.feel(.failure)
+                    return
                 }
+                // the question may have stood open for a while: a door that moves by now must not get another impulse
+                doors = doors.filter { session.entities[$0.entityId].map { Garage.canAct($0, .open) } ?? false }
+                guard !doors.isEmpty else {
+                    session.feel(.failure)
+                    return
+                }
+            }
+            let results = await withTaskGroup(of: Error?.self) { group in
+                for door in doors {
+                    group.addTask { @MainActor in
+                        do {
+                            try await session.call("cover", r.action.rawValue, target: ["entity_id": .string(door.entityId)])
+                            return nil
+                        } catch { return error }
+                    }
+                }
+                var out: [Error?] = []
+                for await result in group { out.append(result) }
+                return out
+            }
+            let errors = results.compactMap { $0 }
+            if errors.isEmpty {
+                session.feel(.success)
+            } else if r.action == .open, errors.contains(where: HAError.refused) {
+                try? await Task.sleep(for: .milliseconds(400))
+                if !asking { ask(doors) }
             }
         }
     }

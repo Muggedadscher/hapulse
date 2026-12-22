@@ -169,7 +169,12 @@ struct OverviewPage: View {
                                 case "hints": HintsCard(hints: hints) { openBin = $0 }
                                 case "scenes": ScenesCard(scenes: scenes)
                                 case "devices": FavoritesSection(devices: favorites)
-                                case "security": if let security { SecurityCard(card: security) }
+                                case "security":
+                                    if let security {
+                                        SecurityCard(card: security) {
+                                            nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+                                        }
+                                    }
                                 case "activity": ActivityCard(items: activity)
                                 case "energy":
                                     if let shownEnergy {
