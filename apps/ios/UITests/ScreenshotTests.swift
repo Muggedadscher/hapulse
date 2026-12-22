@@ -569,11 +569,16 @@ final class ScreenshotTests: XCTestCase {
             a.frame.minY < b.frame.minY - 1 || abs(a.frame.minY - b.frame.minY) <= 1 && a.frame.minX < b.frame.minX
         }
         XCTAssertTrue(before(heroBar, batteryBar), "the demo's order changed")
-        // held on the card, dropped on the tafel's bar (its middle is empty on iPhone and iPad)
-        let from = any["hp.energyPage.battery"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // held on the card's head (its middle; the card's own middle lies under the tab bar on iPhone, where a drag
+        // springs the tab open), dropped on the tafel's bar (its middle is empty on iPhone and iPad)
+        let batteryHead = any["hp.energyPage.battery.head"].firstMatch
+        XCTAssertTrue(batteryHead.isHittable, "the battery's head is not on screen")
+        let from = batteryHead.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
         let to = heroBar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         from.press(forDuration: 1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.5)
-        XCTAssertTrue(waitFor { before(batteryBar, heroBar) }, "the battery did not land before the tafel")
+        // `frame` of an element that is not there fails the test at once; while the drop settles the bars may be
+        // missing for a moment, so ask for them first
+        XCTAssertTrue(waitFor { batteryBar.exists && heroBar.exists && before(batteryBar, heroBar) }, "the battery did not land before the tafel")
         sleep(1)
         try save(app, "energy-page-drag-de-light")
         for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
