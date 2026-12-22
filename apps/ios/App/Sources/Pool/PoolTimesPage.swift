@@ -46,6 +46,8 @@ struct PoolTimesPage: View {
                              tone: { _ in .teal }, fromIcon: "lucide.power", toIcon: "lucide.power-off", words: words(l, text, plan)) { session.feel($0) }
                     .accessibilityLabel(l.t("pool.times.ring"))
                     .accessibilityIdentifier("hp.pool.times.ring")
+                    // the open clock of the time before goes with its field
+                    .onChange(of: selected) { unsettled = false }
                     .padding(.vertical, 4)
                 if periods.count > 1 {
                     Text(text.perDay(periods)).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(text.perDay(periods))
@@ -193,14 +195,14 @@ struct PoolTimesPage: View {
     }
 
     private func save() {
-        guard !busy, draft.valid else { return }
+        guard !busy, !unsettled, draft.valid else { return }
         busy = true
         failed = false
         Task {
             do {
                 // sends nothing when nothing was touched: what stands in Home Assistant stays
                 try await session.savePoolSchedule(draft)
-                busy = false
+                // stays busy while the page closes: a second tap must not send again
                 if draft.changed { session.feel(.success) }
                 dismiss()
             } catch {

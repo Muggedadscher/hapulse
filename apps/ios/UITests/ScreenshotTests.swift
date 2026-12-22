@@ -856,7 +856,7 @@ final class ScreenshotTests: XCTestCase {
         scrollUp(to: any["hp.pool.details"].firstMatch, app)
 
         // the filter time's window, the schedule's page and its ring
-        any["hp.pool.details"].firstMatch.tap()
+        any["hp.pool.details"].firstMatch.buttons.firstMatch.tap()
         let edit = any["hp.pool.schedule.edit"].firstMatch
         XCTAssertTrue(edit.waitForExistence(timeout: 10), "Details did not open the window")
         settle()
@@ -883,7 +883,7 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "pool-times-empty-de-light")
         any["hp.pool.times.save"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Keine Zeiten festgelegt"].firstMatch.waitForExistence(timeout: 10), "the empty schedule was not saved")
+        XCTAssertTrue(waitFor { edit.exists && edit.label.contains("Keine Zeiten festgelegt") }, "the empty schedule was not saved")
         settle()
         try save(app, "pool-details-empty-de-light")
         reveal(edit, app)
@@ -893,7 +893,7 @@ final class ScreenshotTests: XCTestCase {
         reveal(add, app)
         add.tap()
         any["hp.pool.times.save"].firstMatch.tap()
-        XCTAssertTrue(waitFor { edit.exists && !app.staticTexts["Keine Zeiten festgelegt"].firstMatch.exists }, "the new time was not saved")
+        XCTAssertTrue(waitFor { edit.exists && !edit.label.contains("Keine Zeiten festgelegt") }, "the new time was not saved")
         app.terminate()
 
         app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "dark"]
@@ -901,7 +901,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(state.waitForExistence(timeout: 20))
         settle(4)
         try save(app, "pool-page-de-dark")
-        any["hp.pool.details"].firstMatch.tap()
+        any["hp.pool.details"].firstMatch.buttons.firstMatch.tap()
         XCTAssertTrue(edit.waitForExistence(timeout: 10))
         reveal(edit, app)
         edit.tap()

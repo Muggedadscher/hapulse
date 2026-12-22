@@ -142,16 +142,17 @@ public struct HPPeriodRing: View {
             .scaleEffect(held ? 1.14 : 1)
             .hpAnimation(HPMotion.snappy, value: held)
             .hpPointer(.circle)
-            // turned around the middle, so that it runs along the ring; the symbol stays upright
-            .rotationEffect(.degrees(-angle))
-            .offset(y: -RingSize.radius * k)
-            .rotationEffect(.degrees(angle))
-            .animation(follows, value: p)
+            // before the turning, so that VoiceOver's frame goes along with the knob
             .accessibilityElement()
             .accessibilityLabel(edge == .from ? words.from(selected) : words.to(selected))
             .accessibilityValue(words.time(edge == .from ? p.from : p.to))
             .accessibilityAdjustableAction { step(edge, $0 == .increment ? 1 : -1) }
             .accessibilityIdentifier("hp.ring.\(edge.rawValue)")
+            // turned around the middle, so that it runs along the ring; the symbol stays upright
+            .rotationEffect(.degrees(-angle))
+            .offset(y: -RingSize.radius * k)
+            .rotationEffect(.degrees(angle))
+            .animation(follows, value: p)
     }
 
     @ViewBuilder

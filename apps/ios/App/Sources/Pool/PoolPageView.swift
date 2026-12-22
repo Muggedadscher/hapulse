@@ -253,7 +253,8 @@ struct PoolManualCard: View {
                 Text(text.runsUntil(end, now: .now)).hpText(.body).foregroundStyle(.glas(.label2))
             }
             PoolWideButton(title: l.t("pool.manual.stop"), icon: "lucide.square") { session.stopPoolManual() }
-                .disabled(pool.mode.option(.auto) == nil)
+                // a timer started past the mode has no mode to go back from
+                .disabled(pool.mode.option(.auto) == nil || pool.mode.tone != .manual)
                 .accessibilityIdentifier("hp.pool.stop")
         }
         .frame(maxWidth: .infinity)
@@ -383,11 +384,11 @@ struct PoolAdminCard: View {
         }
     }
 
-    private func row(_ icon: String, _ title: String, _ power: Pool.Power, _ id: String, _ set: @escaping (Bool) -> Void) -> some View {
+    private func row(_ icon: String, _ title: String, _ power: Pool.Power, _ id: String, _ set: @escaping @MainActor (Bool) -> Void) -> some View {
         let reachable = power != .unreachable
         return HStack(spacing: 12) {
             HPIcon(icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(reachable ? .label2 : .label3))
-            Toggle(title, isOn: Binding(get: { power == .on }, set: set))
+            Toggle(title, isOn: Binding(get: { power == .on }, set: { set($0) }))
                 .hpSwitch()
                 .hpText(.body)
                 .foregroundStyle(.glas(reachable ? .label : .label3))

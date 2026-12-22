@@ -277,9 +277,9 @@ struct PoolModePicker: View {
                 }
             }
         }
-        .onChange(of: pool.mode.current) { release() }
-        // closed without a start: back to the mode that holds
-        .onChange(of: choosing) { _, now in if !now { release() } }
+        .onChange(of: pool.mode.current) { _, now in if now == chosen { release() } }
+        // closed without a start: back to the mode that holds. A started run may still be on its way, so not at once
+        .onChange(of: choosing) { _, now in if !now, chosen != nil { release(after: .milliseconds(600)) } }
         .accessibilityIdentifier("hp.pool.mode")
     }
 
@@ -296,22 +296,20 @@ struct PoolModePicker: View {
             if pool.canStartManual { return onManual() }
             // the segment of iOS cannot lock one option: it goes back, the note below says why
             session.feel(.stop)
-            hold = Task {
-                try? await Task.sleep(for: .milliseconds(350))
-                if !Task.isCancelled { chosen = nil }
-            }
+            release(after: .milliseconds(350))
         } else {
             session.setPoolMode(option)
-            hold = Task {
-                try? await Task.sleep(for: .seconds(PendingSetpoint.hold))
-                if !Task.isCancelled { chosen = nil }
-            }
+            release(after: .seconds(PendingSetpoint.hold))
         }
     }
 
-    private func release() {
+    private func release(after time: Duration? = nil) {
         hold?.cancel()
-        chosen = nil
+        guard let time else { return chosen = nil }
+        hold = Task {
+            try? await Task.sleep(for: time)
+            if !Task.isCancelled { chosen = nil }
+        }
     }
 }
 
@@ -338,7 +336,7 @@ struct PoolTafel: View {
                                 .foregroundStyle(pool.pump == .on ? HPTone.teal.ink : AnyShapeStyle(.glas(.label)))
                                 .hpCounting(text.pump(pool.pump))
                             if let reason = pool.reason {
-                                Text(l.t("pool.reason.label", ["reason": .text(text.reason(reason))]))
+                                Text(text.reason(reason))
                                     .hpText(.footnote).foregroundStyle(.glas(.label2))
                             }
                         }
