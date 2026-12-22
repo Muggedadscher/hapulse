@@ -304,6 +304,29 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Klingel Haustür"].firstMatch.exists, "the window does not name the doorbell")
         sleep(1)
         try save(app, "doorbell-ring-de")
+        // a quick reply: the list, one tap plays it and says so
+        let reply = app.buttons["hp.doorbell.reply"].firstMatch
+        XCTAssertTrue(reply.exists, "no Antworten although the doorbell has quick replies")
+        reply.tap()
+        let option = app.buttons["Komme gleich"].firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5), "the quick replies did not open")
+        sleep(1)
+        try save(app, "doorbell-replies-de")
+        option.tap()
+        XCTAssertTrue(any["hp.doorbell.sent"].waitForExistence(timeout: 5), "no note that the reply was played")
+        // Öffnen asks first; only the answer opens
+        let open = app.buttons["hp.doorbell.open"].firstMatch
+        XCTAssertTrue(open.exists && open.isEnabled, "no usable Öffnen although the doorbell has a lock")
+        open.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Öffnen did not ask")
+        XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'öffnen?'")).firstMatch.exists, "the wrong question")
+        sleep(1)
+        try save(app, "doorbell-open-ask-de")
+        alert.buttons["Öffnen"].tap()
+        XCTAssertTrue(waitFor { open.label.contains("Geöffnet") }, "the button did not say Geöffnet: \(open.label)")
+        sleep(1)
+        try save(app, "doorbell-opened-de")
         app.buttons["hp.doorbell.close"].firstMatch.tap()
         XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
         // closing saw the ring and everything before it

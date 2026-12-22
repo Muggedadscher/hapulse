@@ -87,6 +87,7 @@ struct DoorbellHost: ViewModifier {
                 guard let open else { return presenter.hide() }
                 presenter.show(DoorbellRingView(open: open, client: client)
                     .environment(model)
+                    .environment(session)
                     .environment(doorbell)
                     .environment(\.hpLanguage, model.localizer.locale.rawValue))
             }
@@ -205,8 +206,21 @@ struct DoorbellRingView: View {
     let client: SentinelClient?
     @Environment(AppModel.self) private var model
     @Environment(DoorbellModel.self) private var doorbell
+    @Environment(HomeSession.self) private var session
     @State private var touched: Date?
     @State private var seen = false
+    /// the quick reply Home Assistant took, shown as "Abgespielt: …"
+    @State private var sent: String?
+    @State private var repliesOpen = false
+    @State private var lockRequest: LockRequest?
+    /// "Öffnen" done here: the button says "Geöffnet" until the lock has left "locked" and come back (a buzzer reports
+    /// unlocked for a moment), or 15 s pass without it ever leaving "locked"
+    @State private var opened: Opened?
+
+    struct Opened: Equatable {
+        let at: Date
+        var left: Bool
+    }
 
     var body: some View {
         let l = model.localizer
@@ -228,23 +242,13 @@ struct DoorbellRingView: View {
                 .frame(maxWidth: 720)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            Spacer(minLength: 0)
-            Button {
-                close()
-            } label: {
-                VStack(spacing: 8) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 26, weight: .medium))
-                        .frame(width: 72, height: 72)
-                        .background(.white.opacity(0.18), in: Circle())
-                    Text(l.t("doorbell.close")).hpText(.subhead)
-                }
-                .foregroundStyle(.white)
+            if let sent {
+                Text(l.t("doorbell.replySent", ["text": .text(sent)])).hpText(.subhead).foregroundStyle(.white.opacity(0.85))
+                    .accessibilityIdentifier("hp.doorbell.sent")
             }
-            .buttonStyle(.plain)
-            .hpPointer(.row)
-            .accessibilityIdentifier("hp.doorbell.close")
-            .padding(.bottom, 24)
+            Spacer(minLength: 0)
+            buttons(l)
+                .padding(.bottom, 24)
         }
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -262,9 +266,150 @@ struct DoorbellRingView: View {
             if seen, !ring.test { doorbell.state.markSeen(ring.lastAt) }
             doorbell.state.close()
         }
+        // "Geöffnet" ends when the lock has left "locked" and come back, or after 15 s without it leaving
+        .onChange(of: lockState) { _, state in
+            guard var o = opened else { return }
+            if state != "locked" {
+                if !o.left { o.left = true; opened = o }
+            } else if o.left {
+                opened = nil
+            }
+        }
+        .task(id: opened) {
+            guard let o = opened, !o.left else { return }
+            try? await Task.sleep(for: .seconds(max(0, o.at.addingTimeInterval(15).timeIntervalSinceNow)))
+            guard !Task.isCancelled, opened == o else { return }
+            opened = nil
+        }
+        // a new ring of another door or a new window starts without a sent message and not opened
+        .onChange(of: "\(open.ring.doorbellId)|\(open.ring.at)") {
+            sent = nil
+            repliesOpen = false
+            opened = nil
+            seen = false
+        }
+        .lockRequests($lockRequest)
+        // the window covers the app: a refused reply or opening shows its notice here
+        .hpFeedback()
         // a container: the identifier would otherwise land on every child
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.doorbell.ring")
+    }
+
+    private var lock: HAEntity? { open.door.lockEntity.flatMap { session.entities[$0] } }
+    private var lockState: String { lock?.state ?? "unavailable" }
+    private var replyOptions: [String] {
+        Doorbell.quickReplyOptions(open.door.quickReplyEntity.flatMap { session.entities[$0] })
+    }
+
+    /// Antworten (with quick replies), Öffnen (with a lock), Schließen: like a call.
+    private func buttons(_ l: Localizer) -> some View {
+        let moving = ["locking", "unlocking", "opening"].contains(lockState)
+        let usable = lock != nil && ["locked", "unlocked", "open"].contains(lockState)
+        let lockLabel = opened != nil ? l.t("doorbell.opened") : moving ? l.t("doorbell.lockBusy")
+            : !usable ? l.t("doorbell.lockUnavailable") : l.t("doorbell.openDoor")
+        return HStack(alignment: .top, spacing: 28) {
+            if !replyOptions.isEmpty {
+                callButton(l.t("doorbell.reply"), symbol: "text.bubble", id: "hp.doorbell.reply") {
+                    touch()
+                    repliesOpen = true
+                }
+                // a popover at the button on the iPad, a half sheet on the iPhone
+                .popover(isPresented: $repliesOpen, arrowEdge: .top) {
+                    replies(l)
+                        .frame(idealWidth: 360, idealHeight: CGFloat(replyOptions.count) * 52 + 150)
+                        .hpFeedback()
+                }
+            }
+            if open.door.lockEntity != nil {
+                callButton(lockLabel, symbol: opened != nil ? "checkmark" : "lock.open", tone: .green, id: "hp.doorbell.open",
+                           disabled: opened == nil && (!usable || Locks.busy(lockState))) { pressOpen(l) }
+            }
+            callButton(l.t("doorbell.close"), symbol: "xmark", id: "hp.doorbell.close") { close() }
+        }
+    }
+
+    private func callButton(_ title: String, symbol: String, tone: Color? = nil, id: String, disabled: Bool = false,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.system(size: 26, weight: .medium))
+                    .frame(width: 72, height: 72)
+                    .background(tone ?? .white.opacity(0.18), in: Circle())
+                Text(title).hpText(.subhead).multilineTextAlignment(.center).frame(maxWidth: 96)
+            }
+            .foregroundStyle(.white)
+            .opacity(disabled ? 0.45 : 1)
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .hpPointer(.row)
+        .accessibilityIdentifier(id)
+    }
+
+    /// "Öffnen" always asks first ("Haustür öffnen?"); `lock.open` where the lock opens the door itself, else
+    /// `lock.unlock`. Locking stays on the security page: the ring window only opens.
+    private func pressOpen(_ l: Localizer) {
+        guard let lock, ["locked", "unlocked", "open"].contains(lock.state), !Locks.busy(lock.state) else { return }
+        touch()
+        let name = lock.friendlyName ?? lock.entityId
+        lockRequest = LockRequest(service: Doorbell.openCall(lock), entity: lock,
+                                  words: .init(title: l.t("doorbell.openDoor"), question: l.t("doorbell.openQuestion", ["name": .text(name)]),
+                                               confirm: l.t("doorbell.openDoor")),
+                                  // Home Assistant often reports the new state before the answer: a lock already out of
+                                  // "locked" has left it (the web's effect runs on both)
+                                  onDone: { opened = Opened(at: Date(), left: lockState != "locked") })
+    }
+
+    /// The quick replies; one tap plays it at the door (`select.select_option`) and closes the list.
+    private func replies(_ l: Localizer) -> some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(replyOptions, id: \.self) { option in
+                        Button {
+                            send(option)
+                            repliesOpen = false
+                        } label: {
+                            HStack {
+                                Text(verbatim: option).foregroundStyle(Color.primary)
+                                Spacer()
+                                if sent == option {
+                                    Image(systemName: "checkmark").foregroundStyle(.tint)
+                                        .accessibilityLabel(l.t("doorbell.replyPlayed"))
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("hp.doorbell.replyOption")
+                    }
+                } footer: {
+                    Text(l.t("doorbell.replyHint"))
+                }
+            }
+            .navigationTitle(l.t("doorbell.reply"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(l.t("common.close")) { repliesOpen = false }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        // dark like the ring window: its environment does not reach the sheet's own window
+        .preferredColorScheme(.dark)
+    }
+
+    private func send(_ option: String) {
+        guard let id = open.door.quickReplyEntity else { return }
+        touch()
+        Task { @MainActor in
+            // a refusal shows its notice (`HomeSession.call`)
+            if (try? await session.call("select", "select_option", data: ["option": .string(option)],
+                                         target: ["entity_id": .string(id)])) != nil {
+                sent = option
+            }
+        }
     }
 
     @ViewBuilder
