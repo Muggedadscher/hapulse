@@ -183,7 +183,7 @@ public final class HomeSession {
     // MARK: pull to refresh
 
     /// Counts the finished registry fetches (loaded or refused), so `refresh` knows when its own is through.
-    private var registryFetches = 0
+    private(set) var registryFetches = 0
 
     /// The user pulls a page down. Entities, settings and notifications come by subscription and are always current;
     /// what can be stale is the connection itself and the registries (rooms, names), which are fetched only after a
