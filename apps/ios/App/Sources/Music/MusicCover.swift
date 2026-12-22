@@ -37,9 +37,8 @@ final class MusicArt: Sendable {
             return true
         }
         guard drawn else { return (0, 1) } // unknown: the careful end on both sides
-        let greys = (0..<n * n).map { i in
-            (0.2126 * Double(bytes[i * 4]) + 0.7152 * Double(bytes[i * 4 + 1]) + 0.0722 * Double(bytes[i * 4 + 2])) / 255
-        }
+        func part(_ pixel: Int, _ channel: Int, _ weight: Double) -> Double { weight * Double(bytes[pixel * 4 + channel]) / 255 }
+        let greys: [Double] = (0..<n * n).map { i in part(i, 0, 0.2126) + part(i, 1, 0.7152) + part(i, 2, 0.0722) }
         return (greys.min() ?? 0, greys.max() ?? 1)
     }
 }
@@ -183,6 +182,7 @@ struct MusicBars: View {
 }
 
 /// The demo home has no covers (nor has the web's demo): drawn from the title, always the same for the same name.
+@MainActor
 enum DemoArt {
     static let scheme = "demo-cover:"
 

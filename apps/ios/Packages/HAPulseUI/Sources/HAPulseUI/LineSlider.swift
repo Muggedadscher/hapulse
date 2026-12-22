@@ -9,6 +9,7 @@ public struct HPLineSlider: View {
     let label: String
     let valueText: (Double) -> String
     let onEditing: (Bool) -> Void
+    let onCancel: () -> Void
     let onCommit: (Double) -> Void
     /// the value the drag started from
     @State private var start: Double?
@@ -18,13 +19,16 @@ public struct HPLineSlider: View {
     ///   - value: 0…1
     ///   - valueText: what VoiceOver reads for a value, e.g. "30 %"
     ///   - onEditing: the finger is on the line, or no longer
+    ///   - onCancel: the drag ended without a value to send
     public init(value: Binding<Double>, step: Double = 0.05, label: String, valueText: @escaping (Double) -> String,
-                onEditing: @escaping (Bool) -> Void = { _ in }, onCommit: @escaping (Double) -> Void) {
+                onEditing: @escaping (Bool) -> Void = { _ in }, onCancel: @escaping () -> Void = {},
+                onCommit: @escaping (Double) -> Void) {
         self._value = value
         self.step = step
         self.label = label
         self.valueText = valueText
         self.onEditing = onEditing
+        self.onCancel = onCancel
         self.onCommit = onCommit
     }
 
@@ -41,17 +45,20 @@ public struct HPLineSlider: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .hpHorizontalPan { v in
-                guard enabled else { return }
+                guard enabled || start != nil else { return }
                 let from = start ?? value
                 if start == nil {
                     start = from
                     onEditing(true)
                 }
-                value = clamped(from + v.translation / width)
+                // taken away or switched off meanwhile: back to where it was, and nothing is sent
+                let dropped = v.cancelled || !enabled
+                let new = dropped ? from : clamped(from + v.translation / width)
+                value = new
                 if v.phase == .ended {
                     start = nil
                     onEditing(false)
-                    onCommit(value)
+                    if dropped { onCancel() } else { onCommit(new) }
                 }
             }
         }

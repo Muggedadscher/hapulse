@@ -14,6 +14,9 @@ public struct MusicCall: Equatable, Sendable {
         self.entityId = entityId
     }
 
+    /// volume or mute: a newer one replaces what an older one still had to send
+    public var isSound: Bool { service == "volume_set" || service == "volume_mute" }
+
     // MARK: the player
 
     public static func playPause(_ s: Music.Speaker) -> MusicCall { MusicCall(s.isPlaying ? "media_pause" : "media_play", s.lead.id) }
@@ -36,8 +39,15 @@ public struct MusicCall: Equatable, Sendable {
     public static func toggleMute(_ s: Music.Speaker) -> MusicCall { mute(s, !s.muted) }
     private static func mute(_ s: Music.Speaker, _ on: Bool) -> MusicCall { MusicCall("volume_mute", s.lead.id, ["is_volume_muted": .bool(on)]) }
 
-    /// The same volume for all that play in the room, as in the web.
-    public static func volume(_ z: Music.Zone, _ volume: Double) -> [MusicCall] { z.audible.compactMap { Self.volume($0, volume) } }
+    /// A new volume for the room: every speaker keeps its place among the others, quieter ones stay quieter (as Apple's
+    /// AirPlay does). The web sets all to the same, which can make a quiet one suddenly loud.
+    public static func volume(_ z: Music.Zone, _ volume: Double) -> [MusicCall] {
+        guard volume.isFinite else { return [] }
+        let to = min(1, max(0, volume)), from = z.level
+        return z.sounding.compactMap { s in
+            Self.volume(s, to <= from ? (from > 0 ? s.level * to / from : 0) : s.level + (1 - s.level) * (to - from) / (1 - from))
+        }
+    }
     public static func toggleMute(_ z: Music.Zone) -> [MusicCall] { z.mutable.map { mute($0, !z.muted) } }
 
     /// What moving a volume line does: the new volume, and a muted speaker sounds again (as on an iPhone), after the
@@ -46,7 +56,21 @@ public struct MusicCall: Equatable, Sendable {
         guard let set = Self.volume(s, volume) else { return [] }
         return s.muted && s.canMute && volume > 0 ? [set, mute(s, false)] : [set]
     }
-    public static func turn(_ z: Music.Zone, to volume: Double) -> [MusicCall] { z.audible.flatMap { turn($0, to: volume) } }
+    /// The room sounds again when all of it was muted; a single muted speaker stays muted and is left alone.
+    public static func turn(_ z: Music.Zone, to volume: Double) -> [MusicCall] {
+        let set = Self.volume(z, volume)
+        return z.muted && volume > 0 ? set + z.mutable.map { mute($0, false) } : set
+    }
+
+    /// The calls of one tap as one row per player: the players do not wait for each other, and what one refuses ends only
+    /// its own row (no unmuting when the volume before it failed).
+    public static func rows(_ calls: [MusicCall]) -> [[MusicCall]] {
+        var rows: [[MusicCall]] = []
+        for call in calls {
+            if let i = rows.firstIndex(where: { $0[0].entityId == call.entityId }) { rows[i].append(call) } else { rows.append([call]) }
+        }
+        return rows
+    }
 
     // MARK: groups and queue
 
@@ -56,10 +80,10 @@ public struct MusicCall: Equatable, Sendable {
             : MusicCall("join", Music.leader(leader), ["group_members": .array([.string(companion.entityId)])])
     }
 
-    /// Moves the queue and goes on playing there; nil when one of the two is not Music Assistant's or both are the same.
+    /// Moves the queue, which goes on there as it was here, playing or paused (the web always plays); nil when one of the two is not Music Assistant's or both are the same.
     public static func move(_ from: Music.Speaker, to: Music.Speaker) -> MusicCall? {
         guard let a = from.assistant, let b = to.assistant, a.id != b.id else { return nil }
-        return MusicCall("transfer_queue", b.id, ["source_player": .string(a.id), "auto_play": true], domain: MusicAssistant.platform)
+        return MusicCall("transfer_queue", b.id, ["source_player": .string(a.id), "auto_play": .bool(from.isPlaying)], domain: MusicAssistant.platform)
     }
 
     public static func play(_ item: MusicAssistant.Item, on s: Music.Speaker, _ how: MusicAssistant.Enqueue = .play) -> MusicCall? {

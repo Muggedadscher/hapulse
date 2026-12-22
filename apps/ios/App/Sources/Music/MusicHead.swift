@@ -16,7 +16,7 @@ struct MusicHead: View {
     @Environment(HomeSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var big: Bool { speaker.title != nil && !speaker.isTV && (speaker.isPlaying || speaker.isPaused || speaker.lead.entity.state == "buffering") }
+    private var big: Bool { speaker.title != nil && !speaker.isTV && (speaker.isPlaying || speaker.isPaused || speaker.isLoading) }
 
     var body: some View {
         Group {
@@ -83,7 +83,7 @@ struct MusicHead: View {
             .accessibilityIdentifier("hp.musicPage.title")
             MusicTime(speaker: speaker, model: model).id(speaker.id)
             transport.padding(.top, 8).padding(.bottom, 14)
-            if speaker.canVolume { MusicSpeakerVolume(speaker: speaker, model: model, id: "hp.musicPage.volume").id(speaker.id) }
+            if speaker.canVolume { MusicSpeakerVolume(speaker: speaker, model: model, id: "hp.musicPage.volume", holds: true) }
             buttons.padding(.top, 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,24 +94,24 @@ struct MusicHead: View {
         let can = speaker.lead.features
         return HStack(spacing: 0) {
             side(icon: "lucide.shuffle", on: speaker.shuffle, enabled: can.contains(.shuffle), label: l.t("music.control.shuffle"), id: "shuffle") {
-                model.send(.toggleShuffle(speaker), session)
+                act(.toggleShuffle(speaker))
             }
             .accessibilityAddTraits(speaker.shuffle ? .isSelected : [])
             Spacer(minLength: 0)
             skip("backward.end.fill", enabled: can.contains(.previous), label: l.t("music.control.previous"), id: "previous") {
-                model.send(.previous(speaker), session)
+                act(.previous(speaker))
             }
             Spacer(minLength: 0)
             MusicBigPlay(speaker: speaker, model: model, size: 68)
             Spacer(minLength: 0)
             skip("forward.end.fill", enabled: can.contains(.next), label: l.t("music.control.next"), id: "next") {
-                model.send(.next(speaker), session)
+                act(.next(speaker))
             }
             Spacer(minLength: 0)
             let mode = speaker.repeats
             side(icon: mode == .one ? "lucide.repeat-1" : "lucide.repeat", on: mode != .off, enabled: can.contains(.repeats),
                  label: l.t("music.control.repeatAria", ["mode": .text(l.t(mode == .one ? "music.repeat.single" : "music.repeat.\(mode.rawValue)"))]), id: "repeat") {
-                model.send(.nextRepeat(speaker), session)
+                act(.nextRepeat(speaker))
             }
         }
     }
@@ -169,10 +169,16 @@ struct MusicHead: View {
                 .accessibilityIdentifier("hp.musicPage.title")
                 if speaker.available { MusicBigPlay(speaker: speaker, model: model, size: 52) }
             }
-            if speaker.canVolume { MusicSpeakerVolume(speaker: speaker, model: model, id: "hp.musicPage.volume").id(speaker.id) }
+            if speaker.canVolume { MusicSpeakerVolume(speaker: speaker, model: model, id: "hp.musicPage.volume", holds: true) }
             buttons
         }
         .padding(16)
+    }
+
+    /// What is used here stays here: the head keeps its speaker from the first tap on.
+    private func act(_ call: MusicCall) {
+        model.hold(speaker)
+        model.send(call, session)
     }
 
     // MARK: speaker and source
@@ -189,7 +195,10 @@ struct MusicHead: View {
     private var place: some View {
         let l = app.localizer
         let with = Music.companions(speaker, look.all).filter(\.joined).count
-        return Button(action: openPlaces) {
+        return Button {
+            model.hold(speaker)
+            openPlaces()
+        } label: {
             HStack(spacing: 7) {
                 HPIcon(MusicLook.deviceIcon(speaker), size: 17, strokeWidth: 1.75)
                 Text(verbatim: with > 0 ? "\(speaker.name) + \(l.number(Double(with), maxDecimals: 0))" : speaker.name)
@@ -212,7 +221,8 @@ struct MusicHead: View {
         return Menu {
             ForEach(speaker.sources, id: \.name) { source in
                 Button {
-                    model.send(.select(source), session)
+                    // choosing what plays would start it anew
+                    if source.name != playing { act(.select(source)) }
                 } label: {
                     if source.name == playing {
                         Label(source.name, systemImage: "checkmark")
@@ -258,6 +268,7 @@ private struct MusicBigPlay: View {
 
     var body: some View {
         Button {
+            model.hold(speaker)
             model.send(.playPause(speaker), session)
         } label: {
             Image(systemName: speaker.isPlaying ? "pause.fill" : "play.fill")
@@ -284,6 +295,8 @@ private struct MusicTime: View {
     /// where the finger holds it, 0…1
     @State private var held: Double?
     @State private var dragging = false
+    /// the title the drag began with
+    @State private var draggedTitle: String?
     @State private var release: Task<Void, Never>?
 
     var body: some View {
@@ -310,7 +323,17 @@ private struct MusicTime: View {
         return VStack(spacing: 0) {
             HPLineSlider(value: Binding(get: { position / length }, set: { held = $0 }), step: min(1, 10 / length), label: l.t("music.control.position"),
                          valueText: { l.t("music.control.positionOf", ["position": .text(Music.time($0 * length)), "length": .text(Music.time(length))]) },
-                         onEditing: { dragging = $0 }) { v in
+                         onEditing: { on in
+                             dragging = on
+                             if on { draggedTitle = speaker.title }
+                         }, onCancel: { held = nil }) { v in
+                // another title began under the finger: its place is not meant
+                guard draggedTitle == nil || draggedTitle == speaker.title else {
+                    (held, draggedTitle) = (nil, nil)
+                    return
+                }
+                draggedTitle = nil
+                model.hold(speaker)
                 model.send([.seek(speaker, to: v * length)], session, feel: false)
                 release?.cancel()
                 release = Task {

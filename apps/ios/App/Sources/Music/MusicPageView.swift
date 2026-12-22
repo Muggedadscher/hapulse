@@ -51,7 +51,7 @@ struct MusicPageView: View {
 
     var body: some View {
         let l = app.localizer
-        let look = MusicLook(session, chosen: model.chosen, base: home.isDemo ? nil : home.address)
+        let look = MusicLook(session, model, base: home.isDemo ? nil : home.address)
         let shown = Music.sections(hidden: session.settings.strings("hiddenMusicSections"),
                                    mobileHidden: session.settings.strings("mobileHiddenMusicSections"), compact: sizeClass == .compact)
         let info = session.musicAssistant
@@ -108,7 +108,7 @@ struct MusicPageView: View {
 
     @ViewBuilder private func sheet(_ window: Window) -> some View {
         // read here, not handed over: the window follows what changes while it is open
-        let look = MusicLook(session, chosen: model.chosen, base: home.isDemo ? nil : home.address)
+        let look = MusicLook(session, model, base: home.isDemo ? nil : home.address)
         let close = { self.window = nil }
         switch window {
         case .places: MusicPlaceSheet(look: look, model: model, onClose: close)

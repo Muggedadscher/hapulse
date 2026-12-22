@@ -146,7 +146,7 @@ struct MusicVolumeLine: View {
             }
             HPLineSlider(value: Binding(get: { held ?? volume }, set: { held = $0 }), label: label,
                          valueText: { "\(l.number(($0 * 100).rounded(), maxDecimals: 0)) %" },
-                         onEditing: { dragging = $0 }) { v in
+                         onEditing: { dragging = $0 }, onCancel: { held = nil }) { v in
                 onChange(v)
                 release?.cancel()
                 release = Task {
@@ -179,17 +179,26 @@ struct MusicSpeakerVolume: View {
     let speaker: Music.Speaker
     let model: MusicModel
     let id: String
+    /// in the head: the speaker stays there from now on
+    var holds = false
     @Environment(AppModel.self) private var app
     @Environment(HomeSession.self) private var session
 
     var body: some View {
         let l = app.localizer
         MusicVolumeLine(volume: speaker.volume, muted: speaker.muted,
-                        onMute: speaker.canMute ? { model.send(.toggleMute(speaker), session) } : nil,
+                        onMute: speaker.canMute ? { act([.toggleMute(speaker)]) } : nil,
                         label: "\(l.t("music.control.volume")), \(speaker.name)",
                         muteLabel: "\(l.t(speaker.muted ? "music.control.unmute" : "music.control.mute")), \(speaker.name)", id: id) {
-            model.send(MusicCall.turn(speaker, to: $0), session, feel: false)
+            act(MusicCall.turn(speaker, to: $0), feel: false)
         }
+        // a line belongs to its speaker: where another one takes the place, a drag or a held value must not go over
+        .id(speaker.id)
+    }
+
+    private func act(_ calls: [MusicCall], feel: Bool = true) {
+        if holds { model.hold(speaker) }
+        model.send(calls, session, feel: feel)
     }
 }
 

@@ -206,6 +206,8 @@ public enum Music {
         public var available: Bool { lead.available }
         public var isPlaying: Bool { lead.entity.state == "playing" }
         public var isPaused: Bool { lead.entity.state == "paused" }
+        /// between two titles, or before the first sound
+        public var isLoading: Bool { lead.entity.state == "buffering" }
         public var isTV: Bool { lead.isTV }
 
         public var title: String? { text("media_title") }
@@ -285,7 +287,7 @@ public enum Music {
     public static func head(_ speakers: [Speaker], chosen: String?, remembered: String? = nil) -> Speaker? {
         func known(_ id: String?) -> Speaker? { id.flatMap { id in speakers.first { s in s.members.contains { $0.id == id } } } }
         if let s = known(chosen) { return s }
-        return speakers.first { $0.isPlaying && !$0.isTV } ?? speakers.first(where: \.isPlaying)
+        return speakers.first { ($0.isPlaying || $0.isLoading) && !$0.isTV } ?? speakers.first(where: \.isPlaying)
             ?? speakers.first(where: \.isPaused) ?? known(remembered).flatMap { $0.available ? $0 : nil }
             ?? speakers.first(where: \.available) ?? speakers.first
     }
@@ -312,7 +314,11 @@ public enum Music {
         /// the audible ones that can be muted
         public var mutable: [Speaker] { audible.filter(\.canMute) }
         public var muted: Bool { !mutable.isEmpty && mutable.allSatisfy(\.muted) }
-        public var volume: Double { muted || audible.isEmpty ? 0 : audible.reduce(0) { $0 + $1.level } / Double(audible.count) }
+        /// the audible ones that sound; all of them while the whole room is muted
+        public var sounding: [Speaker] { muted ? audible : audible.filter { !$0.muted } }
+        /// their average as reported, also while muted
+        var level: Double { sounding.isEmpty ? 0 : sounding.reduce(0) { $0 + $1.level } / Double(sounding.count) }
+        public var volume: Double { muted ? 0 : level }
         /// the title when all that play and name one play the same; nil: say how many play
         public var title: String? {
             let titles = Set(playing.compactMap(\.title))

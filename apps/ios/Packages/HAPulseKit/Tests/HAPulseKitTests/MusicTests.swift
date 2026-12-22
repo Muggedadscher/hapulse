@@ -188,6 +188,8 @@ import Testing
         #expect(Music.head(Self.build([players[0], players[1]], []), chosen: nil)?.id == "media_player.a")
         #expect(Music.head(Self.build([players[3], players[1]], []), chosen: nil)?.id == "media_player.b")
         #expect(Music.head(Self.build([players[3], Self.player("e", "idle")], []), chosen: nil)?.id == "media_player.e")
+        // between two titles it stays in the head
+        #expect(Music.head(Self.build([Self.player("a", "paused"), Self.player("b", "buffering")], []), chosen: nil)?.id == "media_player.b")
         #expect(Music.head([], chosen: nil) == nil)
         // chosen by either of its two entities
         #expect(Music.head([Self.kitchen(ma: "idle", sonos: "idle")], chosen: "media_player.sonos_kueche") != nil)
@@ -283,9 +285,14 @@ import Testing
         #expect(zones[0].title == nil)
         #expect(zones[1].playing.count == 1) // counted once, not twice
         #expect(zones[1].title == "Skyline")
-        // one volume for the room: one call per speaker
+        // one volume for the room: one call per speaker, the quiet one stays the quieter one (0.2 and 0.6, together 0.4)
         #expect(MusicCall.volume(zones[1], 0.3) == [MusicCall("volume_set", "media_player.kuche", ["volume_level": 0.3])])
+        func levels(_ v: Double) -> [Double] { MusicCall.volume(zones[0], v).map { (($0.data["volume_level"]?.number ?? -1) * 1000).rounded() / 1000 } }
         #expect(MusicCall.volume(zones[0], 0.3).map(\.entityId) == ["media_player.plex", "media_player.tv"])
+        #expect(levels(0.3) == [0.15, 0.45])
+        #expect(levels(0.4) == [0.2, 0.6])
+        #expect(levels(0.7) == [0.6, 0.8])
+        #expect(levels(1) == [1, 1] && levels(0) == [0, 0] && levels(.nan) == [])
     }
 
     @Test func aMutedRoom() {
@@ -296,10 +303,14 @@ import Testing
             return Music.zones(Self.build(players, [], rooms: rooms), rooms: rooms)[0]
         }
         #expect(zone(true, true).muted && zone(true, true).volume == 0)
-        #expect(!zone(true, false).muted && abs(zone(true, false).volume - 0.4) < 1e-9)
+        // the muted one of two does not count and is left alone
+        #expect(!zone(true, false).muted && abs(zone(true, false).volume - 0.2) < 1e-9)
         #expect(MusicCall.toggleMute(zone(true, false)).map(\.data) == [["is_volume_muted": true], ["is_volume_muted": true]])
         #expect(MusicCall.toggleMute(zone(true, true)).map(\.data) == [["is_volume_muted": false], ["is_volume_muted": false]])
-        #expect(MusicCall.turn(zone(true, false), to: 0.1).map(\.service) == ["volume_set", "volume_set", "volume_mute"])
+        #expect(MusicCall.turn(zone(true, false), to: 0.1).map(\.entityId) == ["media_player.plex"])
+        #expect(MusicCall.turn(zone(true, true), to: 0.1).map(\.service) == ["volume_set", "volume_set", "volume_mute", "volume_mute"])
+        #expect(MusicCall.rows(MusicCall.turn(zone(true, true), to: 0.1)).map { $0.map(\.service) } == [["volume_set", "volume_mute"], ["volume_set", "volume_mute"]])
+        #expect(MusicCall.rows([]).isEmpty)
         #expect(MusicCall.turn(zone(true, true), to: 0).map(\.service) == ["volume_set", "volume_set"])
         #expect(MusicCall.turn(zone(true, true).speakers[0], to: 0.1).last?.data == ["is_volume_muted": false])
         #expect(MusicCall.turn(zone(true, true, features: 0).speakers[0], to: .nan).isEmpty)
@@ -363,6 +374,8 @@ import Testing
         let bad = Self.build([Self.player("bad", "idle")], Self.twice)[0]
         #expect(MusicCall.move(s, to: bad) == MusicCall("transfer_queue", "media_player.bad",
             ["source_player": "media_player.kuche", "auto_play": true], domain: "music_assistant"))
+        // paused music moves paused
+        #expect(MusicCall.move(Self.build([Self.player("kuche", "paused")], Self.twice)[0], to: bad)?.data["auto_play"] == false)
         #expect(MusicCall.move(s, to: s) == nil)
     }
 
@@ -436,6 +449,8 @@ struct MusicServiceTests {
         try await s.music(.next(speaker(s, "bedroom_speaker")))
         try await eventuallyMain("title") { (try? speaker(s, "bedroom_speaker").title) == "Morning Coffee" }
         // moved to the kitchen: it plays there and not here
+        try await s.music(.playPause(speaker(s, "bedroom_speaker")))
+        try await eventuallyMain("plays") { (try? speaker(s, "bedroom_speaker").isPlaying) == true }
         try await s.music(try #require(MusicCall.move(speaker(s, "bedroom_speaker"), to: speaker(s, "kitchen_speaker"))))
         try await eventuallyMain("moved") { (try? speaker(s, "kitchen_speaker").isPlaying) == true }
         #expect(try speaker(s, "kitchen_speaker").title == "Morning Coffee")

@@ -432,7 +432,7 @@ struct MusicAllView: View {
 
     var body: some View {
         let l = app.localizer
-        let look = MusicLook(session, chosen: model.chosen, base: home.isDemo ? nil : home.address)
+        let look = MusicLook(session, model, base: home.isDemo ? nil : home.address)
         PageScroll {
             if page.found == nil {
                 HStack(spacing: 8) {

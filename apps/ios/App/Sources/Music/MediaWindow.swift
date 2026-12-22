@@ -13,7 +13,7 @@ struct MediaWindowBody: View {
 
     var body: some View {
         let l = app.localizer
-        let look = MusicLook(session, chosen: nil, base: home.isDemo ? nil : home.address)
+        let look = MusicLook(session, model, base: home.isDemo ? nil : home.address)
         let active = Music.ordered(look.shown.filter(Music.isActive))
         let idle = look.shown.filter { !Music.isActive($0) && $0.available }
         VStack(alignment: .leading, spacing: 18) {
