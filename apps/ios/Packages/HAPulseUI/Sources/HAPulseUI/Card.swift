@@ -3,7 +3,15 @@ import SwiftUI
 /// The title row above a card (web `.g-card-head`): at least 44 high, title 600 20/25 `label`, optional icon 18
 /// `label2` and a trailing link 15/20 `label2`, with a chevron when it leads somewhere;
 /// without one it acts here and has the accent of a button.
+extension EnvironmentValues {
+    /// A page in edit mode (cards are moved, not used): the link in a card head ("Details") is hidden and nothing
+    /// to tap, like the web (`.overview-grid__cell--editing .en-bat__more { visibility: hidden }`), so the whole head
+    /// grabs the card.
+    @Entry public var hpCardLinksOff: Bool = false
+}
+
 public struct HPCardHead: View {
+    @Environment(\.hpCardLinksOff) private var linksOff
     let title: String
     let icon: String?
     let link: String?
@@ -29,20 +37,27 @@ public struct HPCardHead: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             if let link, let action {
-                Button(action: action) {
-                    HStack(spacing: 2) {
-                        Text(link).hpText(.subhead)
-                        if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
-                    }
-                    .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                if linksOff {
+                    // keeps its place (the head does not jump), but is neither seen nor a button
+                    linkLabel(link).hidden().accessibilityHidden(true)
+                } else {
+                    Button(action: action) { linkLabel(link) }
+                        .buttonStyle(.plain)
+                        .hpPointer(.text)
                 }
-                .buttonStyle(.plain)
-                .hpPointer(.text)
             }
         }
         .frame(minHeight: 44)
+    }
+
+    private func linkLabel(_ link: String) -> some View {
+        HStack(spacing: 2) {
+            Text(link).hpText(.subhead)
+            if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
+        }
+        .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 

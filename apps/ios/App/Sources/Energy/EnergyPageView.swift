@@ -147,7 +147,12 @@ struct EnergyPageView: View {
                               },
                               onToggleHidden: { session.updateLayout(EnergyLayout.toggled("hiddenEnergySections", id, in: session.settings.customization)) },
                               onToggleMobileHidden: { session.updateLayout(EnergyLayout.toggled("mobileHiddenEnergySections", id, in: session.settings.customization)) })
+                // a card in edit mode is moved, not used (as on the Home Screen): its head's link is off, and a
+                // clear layer over head and card takes every touch, so a press anywhere on it lifts it and nothing
+                // opens (VoiceOver still reads the card; it moves cards with the bar's arrows)
                 card()
+                    .environment(\.hpCardLinksOff, true)
+                    .overlay { Color.clear.contentShape(Rectangle()).accessibilityHidden(true) }
                     .opacity(hidden ? 0.4 : 1)
             }
         } else {
