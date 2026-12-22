@@ -1,5 +1,6 @@
 import UIKit
 import XCTest
+import notify
 
 /// Screenshots of every scene in light and dark (catalogue of the building blocks: overview, controls, tiles, detail;
 /// the sign-in page; the frame on the demo home: overview, rooms, a room, settings, detail sheet, the lights window of the chips,
@@ -260,6 +261,25 @@ final class ScreenshotTests: XCTestCase {
         return condition()
     }
 
+    /// Face ID of the simulator, as its menu Features → Face ID does (the BiometricKit notifications the simulator
+    /// listens to; the test runner lives in the same simulator). The iOS 27.2 runtime has a device code, so unlocking
+    /// and opening ask for Face ID or that code; enrolled, a matching face answers.
+    private static func faceID(enrolled: Bool) {
+        var token: Int32 = 0
+        notify_register_check("com.apple.BiometricKit.enrollmentChanged", &token)
+        notify_set_state(token, enrolled ? 1 : 0)
+        notify_post("com.apple.BiometricKit.enrollmentChanged")
+    }
+
+    /// Waits until `done`, showing a matching face each time (a face shown while nothing asks does nothing).
+    @MainActor
+    private func withMatchingFace(_ done: () -> Bool) -> Bool {
+        waitFor(timeout: 15) {
+            notify_post("com.apple.BiometricKit_Sim.pearl.match")
+            return done()
+        }
+    }
+
     /// The "More" page on the phone with its foot "Version … · F…" (German, light and dark). Skipped on the iPad
     /// (all pages in the sidebar, no "More").
     @MainActor
@@ -326,6 +346,8 @@ final class ScreenshotTests: XCTestCase {
     /// then a ring with its window.
     @MainActor
     func testDoorbell() throws {
+        Self.faceID(enrolled: true)
+        defer { Self.faceID(enrolled: false) }
         let app = XCUIApplication()
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on"]
         app.launch()
@@ -372,7 +394,7 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "doorbell-open-ask-de")
         alert.buttons["Öffnen"].tap()
-        XCTAssertTrue(waitFor { open.label.contains("Geöffnet") }, "the button did not say Geöffnet: \(open.label)")
+        XCTAssertTrue(withMatchingFace { open.label.contains("Geöffnet") }, "the button did not say Geöffnet: \(open.label)")
         settle()
         try save(app, "doorbell-opened-de")
         app.buttons["hp.doorbell.close"].firstMatch.tap()
@@ -704,11 +726,13 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The security page in the demo home (German, light and dark): the tafel with the alarm, the people and the
-    /// protections, then the cards. "Alle entriegeln" asks, unlocks (the simulator has no code, so Face ID does not
-    /// ask) and the tafel says so; "Alle verriegeln" locks at once; "Alle öffnen" of the garage asks and opens; the
+    /// protections, then the cards. "Alle entriegeln" asks, wants Face ID (a matching face of the simulator) and
+    /// unlocks, and the tafel says so; "Alle verriegeln" locks at once; "Alle öffnen" of the garage asks and opens; the
     /// alarm's "Abwesend scharf" asks for the code and arms. On iPhone and iPad.
     @MainActor
     func testSecurityPage() throws {
+        Self.faceID(enrolled: true)
+        defer { Self.faceID(enrolled: false) }
         let app = XCUIApplication()
         for scheme in ["light", "dark"] {
             app.launchArguments = ["-hp-scene", "security", "-hp-locale", "de", "-hp-scheme", scheme]
@@ -729,7 +753,7 @@ final class ScreenshotTests: XCTestCase {
             settle()
             try save(app, "security-unlock-ask-de-light")
             confirm.tap()
-            XCTAssertTrue(waitFor { any["hp.securityPage.figure.locks"].firstMatch.label.contains("1 entriegelt") }, "the tafel does not say unlocked")
+            XCTAssertTrue(withMatchingFace { any["hp.securityPage.figure.locks"].firstMatch.label.contains("1 entriegelt") }, "the tafel does not say unlocked")
             let lockAll = any["hp.securityPage.locks.lockAll"].firstMatch
             XCTAssertTrue(waitFor { lockAll.isEnabled }, "lock all is not enabled")
             lockAll.tap()
@@ -741,7 +765,7 @@ final class ScreenshotTests: XCTestCase {
             let open = app.alerts.buttons["Öffnen"]
             XCTAssertTrue(open.waitForExistence(timeout: 5), "opening all does not ask")
             open.tap()
-            XCTAssertTrue(waitFor { any["hp.securityPage.figure.garage"].firstMatch.label.contains("1 Tor offen") }, "the garage did not open")
+            XCTAssertTrue(withMatchingFace { any["hp.securityPage.figure.garage"].firstMatch.label.contains("1 Tor offen") }, "the garage did not open")
             // the alarm: the demo's panel wants a number code → the pad, "1234", confirm → armed away
             let away = any["hp.securityPage.alarm.arm_away"].firstMatch
             for _ in 0..<6 where !away.isHittable { app.swipeUp() }
