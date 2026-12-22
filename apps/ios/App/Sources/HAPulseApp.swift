@@ -14,6 +14,7 @@ struct HAPulseApp: App {
         let options = LaunchOptions.current
         let model = AppModel(options: options)
         _model = State(initialValue: model)
+        if options.scene != nil { SchemeSwitch.listen(model) }
         // screenshot scenes never read or write the real sign-in in the Keychain
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
         _app = State(initialValue: AppController(auth: HAAuth(store: store), transport: URLSessionHATransport(),
