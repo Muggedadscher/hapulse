@@ -150,20 +150,21 @@ public actor HAClient {
     // MARK: commands
 
     /// Sends a command (`type` plus fields, without `id`) and returns its `result`.
-    public func command(_ message: [String: JSONValue]) async throws -> JSONValue {
+    /// - Parameter timeout: how long to wait for the answer; nil = `options.commandTimeout`
+    public func command(_ message: [String: JSONValue], timeout: Duration? = nil) async throws -> JSONValue {
         guard let socket, case .connected = status else { throw HAError.notConnected }
-        return try await send(message, on: socket)
+        return try await send(message, on: socket, timeout: timeout)
     }
 
     public func callService(
         _ domain: String, _ service: String, data: [String: JSONValue]? = nil,
-        target: [String: JSONValue]? = nil, returnResponse: Bool = false
+        target: [String: JSONValue]? = nil, returnResponse: Bool = false, timeout: Duration? = nil
     ) async throws -> JSONValue {
         var m: [String: JSONValue] = ["type": "call_service", "domain": .string(domain), "service": .string(service)]
         if let data { m["service_data"] = .object(data) }
         if let target { m["target"] = .object(target) }
         if returnResponse { m["return_response"] = true }
-        return try await command(m)
+        return try await command(m, timeout: timeout)
     }
 
     /// Subscribes (`subscribe_entities`, `subscribe_events`, `frontend/subscribe_user_data` …); the handler gets each

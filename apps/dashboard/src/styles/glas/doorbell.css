@@ -119,3 +119,31 @@
   height: 30px;
   margin-right: 12px;
 }
+
+/* volume rows: the iOS line in Glas colours (label2 on fill2) and the switch's white knob */
+:root[data-style='glas'] .slider.doorbell-volume__slider {
+  background: linear-gradient(
+    to right,
+    var(--g-label-2) var(--progress-pct, 0%),
+    var(--g-fill-2) var(--progress-pct, 0%)
+  );
+}
+:root[data-style='glas'] .slider.doorbell-volume__slider::-webkit-slider-thumb {
+  border: 0;
+  background: var(--g-knob);
+  box-shadow: var(--g-shadow-knob);
+}
+:root[data-style='glas'] .slider.doorbell-volume__slider::-moz-range-thumb {
+  border: 0;
+  background: var(--g-knob);
+  box-shadow: var(--g-shadow-knob);
+}
+:root[data-style='glas'] .doorbell-volume__play {
+  background: var(--g-fill-2);
+  color: var(--g-label);
+}
+@media (hover: hover) {
+  :root[data-style='glas'] .doorbell-volume__play:hover {
+    background: var(--g-fill-1);
+  }
+}

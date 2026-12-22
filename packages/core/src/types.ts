@@ -113,6 +113,8 @@ export interface DeviceRegistryEntry {
   manufacturer?: string | null;
   model?: string | null;
   config_entries?: string[];
+  /** [fork] The device this one reaches Home Assistant through (a Reolink Chime "via" its doorbell, doorbell.ts). */
+  via_device_id?: string | null;
 }
 
 export interface EntityRegistryEntry {

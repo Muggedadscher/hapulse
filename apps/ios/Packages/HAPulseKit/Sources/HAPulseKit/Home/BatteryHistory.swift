@@ -273,7 +273,8 @@ public struct BatteryText: Sendable {
         l.t("energy.battery.stored", ["stored": .text(kwh(soc / 100 * capacity)), "capacity": .text(kwh(capacity))])
     }
 
-    public func kwh(_ v: Double) -> String { l.number(v, maxDecimals: 1) }
+    /// kWh as the battery's window writes them (web `kwh`: one or two decimals, "3,64").
+    public func kwh(_ v: Double) -> String { l.number(v, maxDecimals: 2, minDecimals: 1) }
 
     private func pct(_ v: Double) -> String { l.number(v, maxDecimals: 0) + " %" }
 
