@@ -56,14 +56,17 @@ struct DoorRequest: Equatable {
     static func == (a: DoorRequest, b: DoorRequest) -> Bool { a.id == b.id }
 }
 
-/// Face ID (or the device's code) before a door opens. A device without a code has nothing to ask with: the question
-/// before it stays the only check, as in the web (also the simulator).
+/// Face ID (or the device's code) before a door opens. Only a device without a code has nothing to ask with: then the
+/// question before it stays the only check, as in the web (also the simulator). Any other reason not to ask (locked
+/// out, no biometry and no code to fall back on) refuses.
 enum DeviceOwner {
     @MainActor
     static func confirm(_ reason: String) async -> Bool {
         let context = LAContext()
         var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return true }
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            return (error as? LAError)?.code == .passcodeNotSet
+        }
         return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
     }
 }
@@ -92,7 +95,7 @@ private struct LockRequests: ViewModifier {
                 guard let new else { return }
                 request = nil
                 guard !new.entities.isEmpty else { return }
-                if new.service == .open || Locks.needsDialog(new.service, new.entities) { ask(new) } else { run(new, code: "") }
+                if Locks.needsDialog(new.service, new.entities) { ask(new) } else { run(new, code: "") }
             }
             .alert(pending.map { $0.words?.title ?? l.t($0.service != .lock ? "security.locks.unlock" : "security.locks.lock") } ?? "",
                    isPresented: $asking, presenting: pending) { r in
@@ -125,8 +128,9 @@ private struct LockRequests: ViewModifier {
         asking = true
     }
 
-    /// Sends the call to every lock (the code to those that need one); a lock that is refused (wrong code, Home
-    /// Assistant error) → the question again with an empty field. Unlocking and opening want Face ID first.
+    /// Sends the call to every lock (the code to those that need one); the locks that are refused (wrong code, Home
+    /// Assistant error) → the question again for them alone, with an empty field. Unlocking and opening want Face ID
+    /// first; after it only the locks that still need the call get it (the question may have stood open a while).
     private func run(_ r: LockRequest, code: String) {
         let session = session
         let reason = question(r, model.localizer)
@@ -135,30 +139,40 @@ private struct LockRequests: ViewModifier {
                 session.feel(.failure)
                 return
             }
+            let locks = r.entities.filter { Locks.stillNeeds(session.entities[$0.entityId], r.service) }
+            guard !locks.isEmpty else {
+                // all there already (the doorbell's door counts as done)
+                session.feel(.success)
+                r.onDone?()
+                return
+            }
             // every lock at once like the web (`Promise.allSettled`); a refusal shows its notice (`HomeSession.call`)
-            let results = await withTaskGroup(of: Error?.self) { group in
-                for e in r.entities {
+            let failed = await withTaskGroup(of: (HAEntity, Error?).self) { group in
+                for e in locks {
                     let data: [String: JSONValue]? = Locks.needsCode(e) ? ["code": .string(code)] : nil
                     group.addTask { @MainActor in
                         do {
                             try await session.call("lock", r.service.rawValue, data: data, target: ["entity_id": .string(e.entityId)])
-                            return nil
-                        } catch { return error }
+                            return (e, nil)
+                        } catch { return (e, error) }
                     }
                 }
-                var out: [Error?] = []
-                for await result in group { out.append(result) }
+                var out: [(HAEntity, Error)] = []
+                for await (e, error) in group { if let error { out.append((e, error)) } }
                 return out
             }
-            let errors = results.compactMap { $0 }
-            if errors.isEmpty {
+            if failed.isEmpty {
                 session.feel(.success)
                 r.onDone?()
-            } else if errors.contains(where: HAError.refused), r.service == .open || Locks.needsDialog(r.service, r.entities) {
+                return
+            }
+            session.feel(.failure)
+            let refused = failed.filter { HAError.refused($0.1) }.map(\.0)
+            if !refused.isEmpty, Locks.needsDialog(r.service, refused) {
                 // a quick refusal can land while the alert still closes; wait for that first. A question that is
                 // open by then is for another lock and stays
                 try? await Task.sleep(for: .milliseconds(400))
-                if !asking { ask(r) }
+                if !asking { ask(LockRequest(service: r.service, entities: refused, words: r.words, onDone: r.onDone)) }
             }
         }
     }
@@ -224,25 +238,29 @@ private struct DoorRequests: ViewModifier {
                     return
                 }
             }
-            let results = await withTaskGroup(of: Error?.self) { group in
+            let failed = await withTaskGroup(of: (HAEntity, Error?).self) { group in
                 for door in doors {
                     group.addTask { @MainActor in
                         do {
                             try await session.call("cover", r.action.rawValue, target: ["entity_id": .string(door.entityId)])
-                            return nil
-                        } catch { return error }
+                            return (door, nil)
+                        } catch { return (door, error) }
                     }
                 }
-                var out: [Error?] = []
-                for await result in group { out.append(result) }
+                var out: [(HAEntity, Error)] = []
+                for await (door, error) in group { if let error { out.append((door, error)) } }
                 return out
             }
-            let errors = results.compactMap { $0 }
-            if errors.isEmpty {
+            if failed.isEmpty {
                 session.feel(.success)
-            } else if r.action == .open, errors.contains(where: HAError.refused) {
+                return
+            }
+            session.feel(.failure)
+            // only the refused doors are asked about again: the others have their impulse already
+            let refused = failed.filter { HAError.refused($0.1) }.map(\.0)
+            if r.action == .open, !refused.isEmpty {
                 try? await Task.sleep(for: .milliseconds(400))
-                if !asking { ask(doors) }
+                if !asking { ask(refused) }
             }
         }
     }
