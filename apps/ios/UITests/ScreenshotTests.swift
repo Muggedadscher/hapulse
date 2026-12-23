@@ -1249,6 +1249,7 @@ final class ScreenshotTests: XCTestCase {
         settle()
 
         // one room
+        let unfiltered = filter.frame
         filter.tap()
         let room = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Raum'")).firstMatch
         XCTAssertTrue(room.waitForExistence(timeout: 5), "no filter by room")
@@ -1260,6 +1261,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(device("dev_kt_switch").exists && !device("dev_air_filter").exists, "the filter shows the wrong room")
         settle()
         try save(app, "devices-filter-de-light")
+        // the filled button stands where the plain one stood and takes taps up to its edge
+        XCTAssertEqual(filter.frame.midX, unfiltered.midX, accuracy: 2, "the filter button jumps when a filter is on")
+        filter.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 18, dy: 0)).tap()
+        XCTAssertTrue(room.waitForExistence(timeout: 5), "the filled filter button takes no tap at its edge")
 
         // without a room
         start()

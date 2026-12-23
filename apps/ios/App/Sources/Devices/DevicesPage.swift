@@ -567,6 +567,9 @@ private struct FilledFilterFace: View {
         }
         .frame(width: 44, height: 44)
         .contentShape(Circle())
+        // the bar adds 10 on both sides of a face without its glass: without this the button and the avatar beside it
+        // jump to the left as soon as a filter is on
+        .padding(.horizontal, -10)
     }
 
     private func line(_ width: CGFloat) -> some View {
