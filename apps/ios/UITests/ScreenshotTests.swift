@@ -1806,8 +1806,8 @@ final class ScreenshotTests: XCTestCase {
     func testNvr() throws {
         let app = XCUIApplication()
         let any = app.descendants(matching: .any)
-        func start(_ look: String?, _ scheme: String) {
-            app.launchArguments = ["-hp-scene", "nvr", "-hp-locale", "de", "-hp-scheme", scheme] + (look.map { ["-hp-nvr", $0] } ?? [])
+        func start(_ look: String?, _ scheme: String?) {
+            app.launchArguments = ["-hp-scene", "nvr", "-hp-locale", "de"] + (scheme.map { ["-hp-scheme", $0] } ?? []) + (look.map { ["-hp-nvr", $0] } ?? [])
             app.launch()
         }
         for scheme in ["light", "dark"] {
@@ -1824,7 +1824,10 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "nvr-end-de-\(scheme)")
             app.terminate()
         }
-        start("busy", "light")
+        // as on a real device: the system's own light, not one fixed by the app, which would keep the status bar black
+        // over the camera page
+        XCUIDevice.shared.appearance = .light
+        start("busy", nil)
         let tile = any["hp.nvr.camera.1"].firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 20), "no camera tile")
         for _ in 0..<4 where !tile.isHittable { app.swipeUp() }
@@ -1890,7 +1893,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor(timeout: 5) { !exit.exists && golive.exists }, "full screen does not end")
         let pad = UIDevice.current.userInterfaceIdiom == .pad
         if pad {
-            // turning keeps the page and its place in the recording
+            // turning keeps the page and its place in the recording; the clip left it playing
+            XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Wiedergabe"].exists }, "the clip does not play")
+            app.buttons["hp.nvr.cam.pause"].tap()
+            XCTAssertTrue(waitFor { status.staticTexts["Pausiert"].exists }, "not paused after the clip")
             XCUIDevice.shared.orientation = .landscapeLeft
             settle()
             XCTAssertTrue(status.staticTexts["Pausiert"].exists, "turning loses the place in the recording")

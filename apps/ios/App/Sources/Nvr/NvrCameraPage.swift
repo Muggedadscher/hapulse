@@ -438,6 +438,7 @@ private struct NvrDarkWindow: UIViewControllerRepresentable {
             before = (window.overrideUserInterfaceStyle, window.rootViewController?.overrideUserInterfaceStyle ?? .unspecified)
             window.overrideUserInterfaceStyle = .dark
             window.rootViewController?.overrideUserInterfaceStyle = .dark
+            window.rootViewController?.setNeedsStatusBarAppearanceUpdate()
         }
 
         override func viewWillDisappear(_ animated: Bool) {
@@ -449,6 +450,7 @@ private struct NvrDarkWindow: UIViewControllerRepresentable {
             guard let window else { return }
             window.overrideUserInterfaceStyle = before.window
             window.rootViewController?.overrideUserInterfaceStyle = before.root
+            window.rootViewController?.setNeedsStatusBarAppearanceUpdate()
             self.window = nil
         }
     }
