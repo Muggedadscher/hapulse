@@ -281,6 +281,18 @@ final class ScreenshotTests: XCTestCase {
         return waitFor(timeout: 15, done)
     }
 
+    /// Asks (`ask` taps the action and its confirmation) and answers with a matching face until `done`, at most three
+    /// times. The simulated Face ID still refuses now and then with -1000 and no question (5802cf0: 3 of 10 runs of
+    /// testOverviewCards), the app then simply stays as it was, so asking again is what a person would do.
+    @MainActor
+    private func askWithMatchingFace(_ ask: () -> Void, _ done: () -> Bool) -> Bool {
+        for _ in 0..<3 {
+            ask()
+            if withMatchingFace(done) { return true }
+        }
+        return false
+    }
+
     /// Outside the main actor: a handler made inside the test class would inherit its isolation, and Swift stops the
     /// runner when it then runs on the timer's queue.
     private nonisolated static func matchingFaces() -> DispatchSourceTimer {
@@ -1228,12 +1240,15 @@ final class ScreenshotTests: XCTestCase {
         garage.tap()
         let open = app.buttons["Öffnen: Garagentor"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 10), "the garage window did not open from the security card")
-        open.tap()
         let confirm = app.alerts.buttons["Öffnen"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "opening does not ask")
-        confirm.tap()
         let close = app.buttons["Schließen: Garagentor"].firstMatch
-        XCTAssertTrue(withMatchingFace { close.isEnabled }, "the door did not open")
+        var asked = false
+        XCTAssertTrue(askWithMatchingFace({
+            guard open.isEnabled else { return } // a late answer opened it after all
+            open.tap()
+            if confirm.waitForExistence(timeout: 5) { asked = true; confirm.tap() }
+        }, { close.isEnabled }), "the door did not open")
+        XCTAssertTrue(asked, "opening does not ask")
         settle() // the Face ID mark fades first
         app.buttons["Schließen"].firstMatch.tap() // the window's ✕
         XCTAssertTrue(waitFor { !close.exists }, "the window stayed")
