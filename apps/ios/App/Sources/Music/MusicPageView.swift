@@ -11,7 +11,9 @@ struct MusicPageView: View {
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var model = MusicModel()
-    @State private var size = CGSize.zero
+    @State private var width: CGFloat = 0
+    /// of the window: the keyboard shrinks the page, that is no turn
+    @State private var portrait = false
     @State private var window: Window?
     @State private var all: MusicAllPage?
     @State private var scroll = ScrollPosition()
@@ -26,7 +28,7 @@ struct MusicPageView: View {
 
     private var layout: Layout {
         if sizeClass == .compact { return .column }
-        return size.width >= 1000 && size.width > size.height ? .side : size.width >= 700 ? .portrait : .column
+        return width >= 1000 && !portrait ? .side : width >= 700 ? .portrait : .column
     }
 
     /// What the queue is read for: another player, title or order, or something this page put into it.
@@ -82,7 +84,8 @@ struct MusicPageView: View {
         .scrollPosition($scroll)
         .scrollDismissesKeyboard(.immediately)
         .onChange(of: searching) { scroll.scrollTo(edge: .top) }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .background { WindowPortraitReader { portrait = $0 } }
         .accessibilityIdentifier("hp.scene.music")
         // as `hpRefreshable`, and the queue and the library anew
         .refreshable { [session, model] in
@@ -168,7 +171,7 @@ struct MusicPageView: View {
                 if shown.contains(.nowPlaying) || queue {
                     VStack(alignment: .leading, spacing: 20) {
                         // beside the cover the controls need their room
-                        if shown.contains(.nowPlaying) { head(look, wide: size.width >= 1000) }
+                        if shown.contains(.nowPlaying) { head(look, wide: width >= 1000) }
                         if queue { upNext(look, 4) }
                     }
                     .frame(maxWidth: .infinity)
