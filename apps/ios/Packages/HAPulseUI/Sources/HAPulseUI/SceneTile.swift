@@ -163,10 +163,11 @@ public struct HPSceneTile: View {
                             .foregroundStyle(.glas(filled ? .label : .label2)).lineLimit(1).hpCounting(line)
                     }
                 }
-                Spacer(minLength: 0)
+                // no spacer: the gap before it would take 10 points from the name
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.leading, 14)
-            .padding(.trailing, 10)
+            .padding(.trailing, 8)
             .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
             .background(filled ? AnyShapeStyle(.glas(.tileOn)) : AnyShapeStyle(.glas(.card)), in: shape)
             .hpShadow(filled ? .tileLift : nil)

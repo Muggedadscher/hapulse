@@ -96,12 +96,12 @@ public enum HomeGrid {
     public static let gap = 20.0
     static let maxColumns = 4
     /// Narrower, the energy figures and the security rows no longer fit on their line.
-    static let minColumnWidth = 290.0
+    public static let minColumnWidth = 290.0
 
-    /// How many columns fit into `width`.
-    public static func columns(_ width: Double) -> Int {
+    /// How many columns of at least `narrowest` fit into `width`.
+    public static func columns(_ width: Double, narrowest: Double = minColumnWidth) -> Int {
         guard width.isFinite else { return 1 }
-        return min(maxColumns, max(1, Int((width + gap) / (minColumnWidth + gap))))
+        return min(maxColumns, max(1, Int((width + gap) / (narrowest + gap))))
     }
 
     /// Columns a section takes (the web's `homeSectionSpans`, set in its edit mode). Hints, scenes and favourites are

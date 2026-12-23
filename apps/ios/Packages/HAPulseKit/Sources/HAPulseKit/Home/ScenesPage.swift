@@ -93,18 +93,21 @@ public enum ScenesPage {
         }
     }
 
+    /// A column holds two tiles with their names at full size: two columns on an iPad in portrait, three in landscape.
+    public static let minColumnWidth = 330.0
+
     /// How many tiles stand side by side in a room's section on the iPad: two per column of the page, half as many when
     /// the longest word of a name would not fit into the tile and break in the middle.
     /// - Parameters:
     ///   - width: the page's width
-    ///   - letter: the width of a letter of the name at its smallest size (`HPWordText` shrinks to 80 %)
+    ///   - letter: the width of a letter of the name at 90 %, so names side by side look alike
     public static func tileColumns(span: Int, columns: Int, width: Double, names: [String], letter: Double) -> Int {
         let span = max(1, min(span, columns))
         let column = (width - HomeGrid.gap * Double(columns - 1)) / Double(columns)
         let section = column * Double(span) + HomeGrid.gap * Double(span - 1)
         let wide = 2 * span
         // the tile without its padding, circle and spaces (`HPSceneTile`)
-        let room = (section - 10 * Double(wide - 1)) / Double(wide) - 70
+        let room = (section - 10 * Double(wide - 1)) / Double(wide) - 68
         let word = names.flatMap { $0.split(whereSeparator: \.isWhitespace) }.map(\.count).max() ?? 0
         return Double(word) * letter <= room ? wide : span
     }

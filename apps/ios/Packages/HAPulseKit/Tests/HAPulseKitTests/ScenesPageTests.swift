@@ -66,11 +66,15 @@ import Testing
     }
 
     @Test func tilesSideBySide() {
-        func tiles(_ names: [String], span: Int = 1, columns: Int = 3, width: Double = 940, letter: Double = 6.5) -> Int {
+        func tiles(_ names: [String], span: Int = 1, columns: Int = 3, width: Double = 940, letter: Double = 7.3) -> Int {
             ScenesPage.tileColumns(span: span, columns: columns, width: width, names: names, letter: letter)
         }
-        // three columns of 300: tiles of 145 with 75 for the name
-        #expect(tiles(["Fokus", "Besprechung"]) == 2)
+        // two columns on an iPad in portrait, three in landscape beside the sidebar
+        #expect([704, 992, 1056, 1336].map { HomeGrid.columns($0, narrowest: ScenesPage.minColumnWidth) } == [2, 2, 3, 3])
+        #expect(tiles(["Morgenkaffee", "Heimkommen"], width: 1056) == 2)
+        // three columns of 300: tiles of 145 with 77 for the name
+        #expect(tiles(["Fokus", "Schlafen"]) == 2)
+        #expect(tiles(["Fokus", "Besprechung"]) == 1)
         #expect(tiles(["Helles Licht", "Sonnenuntergang"]) == 1)
         #expect(tiles(["Sonnenuntergang"], columns: 2) == 2)
         #expect(tiles(["Sonnenuntergang"], span: 4) == 3)

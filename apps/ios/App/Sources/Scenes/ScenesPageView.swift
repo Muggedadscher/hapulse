@@ -13,8 +13,8 @@ struct ScenesPageView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// the page's width: the activity takes one of three columns, but both of two
     @State private var width: CGFloat = 0
-    /// a letter of a tile's name at its smallest size; grows with the text size
-    @ScaledMetric(relativeTo: .subheadline) private var letter = 6.5
+    /// a letter of a tile's name at 90 %; grows with the text size
+    @ScaledMetric(relativeTo: .subheadline) private var letter = 7.3
 
     var body: some View {
         let l = model.localizer
@@ -37,8 +37,8 @@ struct ScenesPageView: View {
                         + (list.items.count > 1 && !usage.activated.isEmpty ? [ScenesPage.activity] : [])
                     let ids = ScenesPage.sections(sections, order: c.strings("sceneSectionOrder"), hidden: c.strings("hiddenSceneSections"),
                                                   mobileHidden: c.strings("mobileHiddenSceneSections"), editing: false, compact: sizeClass == .compact)
-                    let columns = HomeGrid.columns(Double(width))
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+                    let columns = HomeGrid.columns(Double(width), narrowest: ScenesPage.minColumnWidth)
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, narrowest: ScenesPage.minColumnWidth) {
                         ForEach(ids, id: \.self) { id in
                             let span = ScenesPage.span(id, stored: c.customization["sceneSectionSpans"], columns: columns)
                             section(id, list, usage: usage, active: active, span: span, columns: columns, now: now)
@@ -153,22 +153,28 @@ private struct ScenesTafelCard: View {
     private var head: some View {
         let l = model.localizer
         let title = last?.name ?? l.t("scenes.time.never")
+        // room and time on one line, with the accessibility text sizes on two
+        let parts = when(l)
+        let lines = typeSize.isAccessibilitySize || parts.isEmpty ? parts : [parts.joined(separator: " · ")]
         return HStack(spacing: 14) {
             HPSceneCircle(icon: last?.icon ?? "lucide.sparkles", tone: last?.tone ?? .yellow, isActive: isActive, size: 56, glyph: 24, ring: 64)
                 // the ring needs its place beside the circle
                 .padding(.horizontal, isActive ? 4 : 0)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: l.t("scenes.hero.lastUsed")).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
-                HPWordText(title, style: .title2).foregroundStyle(.glas(.label)).contentTransition(.opacity)
-                if let line = when(l) {
-                    Text(verbatim: line).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                        .contentTransition(.opacity)
+                // the pill stands beside the name only: room and time keep the whole line ("Wohnzimmer · Gerade eben")
+                HStack(spacing: 8) {
+                    HPWordText(title, style: .title2).foregroundStyle(.glas(.label)).contentTransition(.opacity)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if isActive, !typeSize.isAccessibilitySize { activePill(l) }
+                }
+                ForEach(lines.indices, id: \.self) { i in
+                    Text(verbatim: lines[i]).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).contentTransition(.opacity)
                 }
                 // with the accessibility text sizes below the lines, so the name keeps its width
                 if isActive, typeSize.isAccessibilitySize { activePill(l).padding(.top, 6) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if isActive, !typeSize.isAccessibilitySize { activePill(l) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hp.scenesPage.last")
@@ -182,10 +188,10 @@ private struct ScenesTafelCard: View {
             .transition(.opacity)
     }
 
-    /// "Küche · Vor 1h"
-    private func when(_ l: Localizer) -> String? {
-        guard let last, let at = ScenesPage.activatedAt(last.scene) else { return nil }
-        return [last.room, ScenesPage.timeText(l, at, now: now)].compactMap { $0 }.joined(separator: " · ")
+    /// The room and the time: "Küche", "Vor 1h"
+    private func when(_ l: Localizer) -> [String] {
+        guard let last, let at = ScenesPage.activatedAt(last.scene) else { return [] }
+        return [last.room, ScenesPage.timeText(l, at, now: now)].compactMap { $0 }
     }
 
     private struct Figure: Identifiable {
@@ -307,7 +313,8 @@ private struct ScenesActivityCard: View {
             ScenesHead(icon: "lucide.clock", title: l.t("scenes.activity.title"))
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
-            HPListGroup(separatorInset: 60) {
+            // beside the tiles: in the dark `group` is lighter than they are
+            HPListGroup(separatorInset: 60, surface: .card) {
                 ForEach(items) { row($0, l) }
             }
         }
@@ -341,7 +348,7 @@ private struct ScenesActivityCard: View {
         }
         .buttonStyle(.plain)
         .hpPointer(.row)
-        .hpMenuRow()
+        .hpMenuRow(on: .card)
         .hpZoomSource(source)
         .entityMenu(item.id, source: source)
         .accessibilityIdentifier("hp.scenesPage.activity.\(item.id)")
