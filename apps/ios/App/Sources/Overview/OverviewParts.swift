@@ -35,6 +35,7 @@ struct SummaryChipsRow: View {
                     HPStatusChip(icon: look.icon, text: look.text, state: look.state,
                                  action: chip.hasWindow ? { nav.chipWindow = chip } : nil)
                         .modifier(LightsChipMenu(on: chip == .lights && c.lightsOn > 0))
+                        .accessibilityIdentifier("hp.chip.\(chip.rawValue)")
                 }
             }
         }

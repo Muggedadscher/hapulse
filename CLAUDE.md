@@ -47,6 +47,11 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   (`CHANGELOG.fork.md`; der Test `forkChangelog.test.ts` prüft, dass die Datei aktuell ist). Pflichtfeld `app`:
   `same` (die App kann es auch), `later` (fehlt dort noch) oder `web` (betrifft nur das Web), siehe voriger Punkt. Upstreams
   `changelog.ts`/`CHANGELOG.md` und die `version` in den `package.json` bleiben unberührt.
+  **Reihenfolge bei F-Nummern:** Ein App-PR (`apps/ios`) braucht nach jedem neuen Stand einen vollen Mac-Lauf (rund
+  25 Minuten), ein Web-PR nicht. Vor dem Merge eines Web-PRs mit neuer F-Nummer deshalb beim Thread, der die
+  Mac-Prüfungen führt, nachfragen, ob ein App-PR kurz vor dem Merge steht. Hat einer seinen Mac-Lauf schon grün und
+  wartet nur noch auf das Bild-OK, wird er zuerst gemergt, und der Web-PR zählt danach hoch. Dringende Fehlerkorrekturen
+  im Web dürfen trotzdem sofort.
   (Stand nach Upstream-Merge: alle Tests grün. Die früher roten
   `air-vent`/`roomIcons`-Tests hat der Upstream selbst gefixt.)
 

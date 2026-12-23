@@ -94,6 +94,15 @@ import Testing
         #expect(de.figure(12.345) == "12,3" && de.figure(123.4) == "123" && en.figure(0) == "0.0")
         #expect(de.when(day[9], .day) == "09–10 Uhr" && de.when(day[10], .day) == "10–11 Uhr (läuft noch)")
         #expect(en.when(day[9], .day) == "9–10\u{202F}AM" && en.when(day[11], .day) == "11\u{202F}AM – 12\u{202F}PM")
+        // the energy page's bars, a year's bar is its month
+        func bar(_ from: String, _ to: String, current: Bool = false) -> EnergyPage.Bar {
+            EnergyPage.Bar(flows: Energy.Allocation(), start: ISO8601.parse(from)!, end: ISO8601.parse(to)!, produced: 0, hasData: true, future: false,
+                           current: current)
+        }
+        #expect(de.when(bar("2026-12-16T08:00:00Z", "2026-12-16T09:00:00Z"), .today) == "09–10 Uhr")
+        #expect(de.when(bar("2026-12-11T23:00:00Z", "2026-12-12T23:00:00Z"), .month).hasSuffix("12. Dez."))
+        #expect(de.when(bar("2026-12-15T23:00:00Z", "2026-12-16T23:00:00Z", current: true), .week) == "Heute (läuft noch)")
+        #expect(de.when(bar("2026-02-28T23:00:00Z", "2026-03-31T22:00:00Z"), .year) == "März 2026")
         #expect(de.when(week[6], .week) == "Heute (läuft noch)" && de.when(week[2], .week).hasSuffix("12. Dez."))
     }
 }

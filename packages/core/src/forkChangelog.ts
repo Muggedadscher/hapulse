@@ -52,6 +52,44 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 105,
+    date: '2026-12-23',
+    title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen',
+            en: 'In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 104,
+    date: '2026-12-23',
+    title: { de: 'Einstellungen: Liste nicht mehr abgeschnitten', en: 'Settings: list no longer cut off' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'In breiten Fenstern bleibt die Liste links stehen, wenn du die Seite daneben scrollst; vorher war sie unten mitten in einer Karte abgeschnitten',
+            en: 'In wide windows the list on the left stays in place while you scroll the page beside it; before, it was cut off at the bottom in the middle of a card',
+          },
+          {
+            de: 'Titel und Suchfeld der Liste bleiben dabei lesbar',
+            en: 'The title and the search field of the list stay readable',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 103,
     date: '2026-12-23',
     title: { de: 'Pool: nicht erreichbare Pumpe', en: 'Pool: pump that cannot be reached' },

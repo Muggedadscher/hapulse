@@ -171,26 +171,22 @@ import Testing
     }
 
     @Test func thePageAsTheWebsCards() throws {
-        var unreachable = 0, held = 0
+        var unreachable = 0
         for (i, h) in try #require(g["homes"]?.array).enumerated() {
             let entities = Dictionary(uniqueKeysWithValues: (h["entities"]?.array ?? []).map(SecurityTests.entity).map { ($0.entityId, $0) })
             let p = try #require(PoolState(entities)), t = PoolText(de, calendar: Self.calendar(h["tz"])), now = Self.date(h["now"])
 
-            // the pump: the web says "Aus" also for one it cannot reach
-            if p.reachable { #expect(Self.s(t.pump(p.pump)) == h["hero"]?["status"], "home \(i)") } else {
+            #expect(Self.s(t.pump(p.pump)) == h["hero"]?["status"], "home \(i)")
+            if !p.reachable {
                 unreachable += 1
-                #expect(t.pump(p.pump) == "Nicht verfügbar" && h["hero"]?["status"] == "Aus" && !p.canStartManual, "home \(i)")
+                #expect(!p.canStartManual, "home \(i)")
             }
             #expect(Self.s(p.reason.map(t.reason)) == h["hero"]?["reason"], "home \(i)")
 
             let target = try #require(p.target)
             #expect(Self.s(t.status(target.status(now))) == h["target"]?["chip"], "home \(i)")
             let line = Self.s(p.targetLine(now).map(t.line))
-            if !p.reachable, line != h["target"]?["line"] {
-                // no promise of a start for a pump that cannot start
-                held += 1
-                #expect(line == .null && h["target"]?["line"]?.string?.hasPrefix("Startet spätestens") == true, "home \(i)")
-            } else { #expect(line == h["target"]?["line"], "home \(i)") }
+            #expect(line == h["target"]?["line"], "home \(i)") // none for a pump that cannot start
             #expect(Self.s(t.note(p)) == h["target"]?["hint"], "home \(i)")
             var steps = [Self.step("Ziel pro Tag", t.hours(target.hours), t.hours(target.range.step),
                                    Self.call(Pool.ID.dailyTarget, target.next(up: false)), Self.call(Pool.ID.dailyTarget, target.next(up: true)))]
@@ -229,7 +225,7 @@ import Testing
             #expect(Self.s(p.timer.finishesAt.map { t.runsUntil($0, now: now) }) == h["manual"]?["until"], "home \(i)")
             if ring != nil { #expect((p.mode.option(.auto) != nil) == h["manual"]?["stop"]?.bool, "home \(i)") }
         }
-        #expect(unreachable > 10 && held > 0)
+        #expect(unreachable > 10)
     }
 
     @Test func partsWithoutTheirEntitiesAreLeftOut() throws {

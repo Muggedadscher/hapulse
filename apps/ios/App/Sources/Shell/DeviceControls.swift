@@ -352,8 +352,10 @@ private struct LightControls: View {
     }
 }
 
-private struct CoverControls: View {
+struct CoverControls: View {
     let entity: HAEntity
+    /// where several blinds stand on a page: VoiceOver says which one the button moves
+    var name: String?
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @State private var request: DoorRequest?
@@ -364,13 +366,14 @@ private struct CoverControls: View {
             DoorButtons(door: entity, request: $request).doorRequests($request)
         } else {
             HPActionRow {
-                HPActionButton(l.t("cards.cover.open"), icon: "lucide.chevron-up") { run("open_cover") }
-                HPActionButton(l.t("cards.cover.stop"), icon: "lucide.square", iconSize: 13) { run("stop_cover") }
-                HPActionButton(l.t("cards.cover.close"), icon: "lucide.chevron-down") { run("close_cover") }
+                HPActionButton(l.t("cards.cover.open"), icon: "lucide.chevron-up", label: label(l.t("cards.cover.open"))) { run("open_cover") }
+                HPActionButton(l.t("cards.cover.stop"), icon: "lucide.square", iconSize: 13, label: label(l.t("cards.cover.stop"))) { run("stop_cover") }
+                HPActionButton(l.t("cards.cover.close"), icon: "lucide.chevron-down", label: label(l.t("cards.cover.close"))) { run("close_cover") }
             }
         }
     }
 
+    private func label(_ word: String) -> String? { name.map { "\(word): \($0)" } }
     private func run(_ service: String) { session.run(entity.entityId, "cover", service, feel: .tap) }
 }
 

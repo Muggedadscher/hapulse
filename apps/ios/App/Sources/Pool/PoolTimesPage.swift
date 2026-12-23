@@ -216,10 +216,11 @@ struct PoolTimesPage: View {
     }
 }
 
-/// The days of a plan as round chips, the chosen ones in the accent.
+/// The days of a plan as round chips, the chosen ones in the accent or in the plan's own colour (heating).
 struct PlanDayChips: View {
     let days: [HeatingWeekday]
     let text: HeatingText
+    var tone: HPTone = .accent
     let toggle: (HeatingWeekday) -> Void
 
     var body: some View {
@@ -230,9 +231,9 @@ struct PlanDayChips: View {
                     Text(text.chip(day)).hpText(.footnote, weight: .semibold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .foregroundStyle(on ? AnyShapeStyle(.accentPart(.onProminent)) : AnyShapeStyle(.glas(.label)))
+                        .foregroundStyle(on ? tone.glyph : AnyShapeStyle(.glas(.label)))
                         .frame(width: 42, height: 42)
-                        .background(on ? AnyShapeStyle(.accentPart(.accent)) : AnyShapeStyle(.glas(.fill)), in: Circle())
+                        .background(on ? tone.fill : AnyShapeStyle(.glas(.fill)), in: Circle())
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }

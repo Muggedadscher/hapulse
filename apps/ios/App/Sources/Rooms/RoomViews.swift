@@ -246,11 +246,15 @@ struct RoomPage: View {
         .hpPageToolbar()
     }
 
-    /// Columns a section takes on the iPad: one per tile (a climate tile, the heating plan and a camera need two), at most the
-    /// page's.
+    /// Columns a section takes on the iPad: one per tile (a climate or blind tile, the heating plan and a camera need two), at
+    /// most the page's.
     private static func span(_ section: RoomSection, plan: Bool, columns: Int) -> Int {
         let tiles = max(1, section.ids.count)
-        let wanted = section.key == .climate ? max(2, tiles * 2) : section.key == .nvrCameras ? min(4, tiles * 2) : tiles
+        let wanted = switch section.key {
+        case .climate, .cover: max(2, tiles * 2)
+        case .nvrCameras: min(4, tiles * 2)
+        default: tiles
+        }
         return min(columns, wanted)
     }
 
@@ -270,6 +274,12 @@ struct RoomPage: View {
             } else if section.key == .nvrCameras {
                 if let client = NvrAccess.client(session) {
                     NvrRoomCameras(client: client, ids: section.ids, columns: sizeClass == .regular ? min(2, section.ids.count) : 1)
+                }
+            } else if section.key == .cover {
+                LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
+                    ForEach(section.ids, id: \.self) { id in
+                        if let e = session.entities[id] { CoverTile(entity: e, roomName: room.name) }
+                    }
                 }
             } else if section.key == .scene {
                 // scene tiles like the overview's, name only (web room page)
@@ -296,10 +306,13 @@ struct RoomPage: View {
         }
     }
 
+    /// The columns of the wide tiles (climate, blinds).
+    private static let wide = [GridItem(.adaptive(minimum: 320), spacing: 10)]
+
     @ViewBuilder
     private func climateTiles(_ ids: [String], room: Room) -> some View {
         if !ids.isEmpty {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10)], alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
                 ForEach(ids, id: \.self) { id in
                     if let e = session.entities[id] { ClimateTile(entity: e, roomName: room.name) }
                 }
@@ -355,7 +368,7 @@ struct EntityRoomTile: View {
         case .accent: return .soft(.blue)
         case nil: break
         }
-        return d.isOn ? .lit(d.tone) : .neutral
+        return d.symbolTone.map { .lit($0) } ?? .neutral
     }
 
     private func act(_ d: ShellDevice) {

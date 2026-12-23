@@ -21,68 +21,68 @@
   },
   {
     "locale": "en",
-    "key": "energy.now.uses",
-    "out": "Using"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "en",
-    "key": "entityState.open",
-    "out": "Open"
+    "key": "entityState.jammed",
+    "out": "Jammed"
   },
   {
     "locale": "en",
-    "key": "glas.nvr.setup.refused",
-    "out": "Refused"
+    "key": "glas.nvr.setup.loginFailed",
+    "out": "Sign-in refused. Check username and password."
   },
   {
     "locale": "en",
-    "key": "heatingPlan.times.ring",
-    "out": "Comfort times of the day"
+    "key": "heatingPlan.times.ecoFrom",
+    "out": "Eco from"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.lights.emptyTitle",
-    "out": "No lights found"
+    "key": "home.chipmodals.doors.title",
+    "out": "Doors & windows"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.hero",
-    "out": "Hide Hero Room"
+    "key": "home.section.hide.climate",
+    "out": "Hide Climate"
   },
   {
     "locale": "en",
-    "key": "music.library.searchPlaceholder",
-    "out": "Search your music…"
+    "key": "music.library.playerAria",
+    "out": "Play on"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.download",
-    "out": "Download clip"
+    "key": "nvr.clip.cancel",
+    "out": "Cancel"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.title",
-    "out": "Settings"
+    "key": "nvr.settings.style.hint",
+    "out": "Glass only changes the look and the motion; every function stays."
   },
   {
     "locale": "en",
-    "key": "pool.manual.siriDesc",
-    "out": "Duration for a start via Siri or button"
+    "key": "pool.manual.leftHours",
+    "out": "h left"
   },
   {
     "locale": "en",
-    "key": "rooms.empty",
-    "out": "No rooms — set areas in Home Assistant"
+    "key": "roomTemp.listAria",
+    "out": "Source of the room temperature"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.doors",
-    "out": "Show Doors on mobile"
+    "key": "security.section.show.windows",
+    "out": "Show Windows"
   },
   {
     "locale": "en",
-    "key": "settings.language.groupAria",
-    "out": "Language"
+    "key": "settings.group.adminFoot",
+    "out": "Only admins see this section."
   },
   {
     "locale": "en",
@@ -1320,68 +1320,68 @@
   },
   {
     "locale": "de",
-    "key": "energy.now.uses",
-    "out": "Verbraucht"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "de",
-    "key": "entityState.open",
-    "out": "Offen"
+    "key": "entityState.jammed",
+    "out": "Verklemmt"
   },
   {
     "locale": "de",
-    "key": "glas.nvr.setup.refused",
-    "out": "Abgelehnt"
+    "key": "glas.nvr.setup.loginFailed",
+    "out": "Anmeldung abgelehnt. Benutzername und Passwort prüfen."
   },
   {
     "locale": "de",
-    "key": "heatingPlan.times.ring",
-    "out": "Komfortzeiten am Tag"
+    "key": "heatingPlan.times.ecoFrom",
+    "out": "Eco ab"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.lights.emptyTitle",
-    "out": "Keine Lichter gefunden"
+    "key": "home.chipmodals.doors.title",
+    "out": "Türen & Fenster"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.hero",
-    "out": "Hauptraum ausblenden"
+    "key": "home.section.hide.climate",
+    "out": "Klima ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.library.searchPlaceholder",
-    "out": "Musik suchen…"
+    "key": "music.library.playerAria",
+    "out": "Abspielen auf"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.download",
-    "out": "Clip herunterladen"
+    "key": "nvr.clip.cancel",
+    "out": "Abbrechen"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.title",
-    "out": "Einstellungen"
+    "key": "nvr.settings.style.hint",
+    "out": "Glas ändert nur Aussehen und Bewegung, alle Funktionen bleiben."
   },
   {
     "locale": "de",
-    "key": "pool.manual.siriDesc",
-    "out": "Dauer für einen Start per Siri oder Taster"
+    "key": "pool.manual.leftHours",
+    "out": "Std. übrig"
   },
   {
     "locale": "de",
-    "key": "rooms.empty",
-    "out": "Keine Räume — Bereiche in Home Assistant festlegen"
+    "key": "roomTemp.listAria",
+    "out": "Quelle der Raumtemperatur"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.doors",
-    "out": "Türen auf Mobilgeräten einblenden"
+    "key": "security.section.show.windows",
+    "out": "Fenster einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.language.groupAria",
-    "out": "Sprache"
+    "key": "settings.group.adminFoot",
+    "out": "Nur Admins sehen diesen Bereich."
   },
   {
     "locale": "de",
@@ -2619,68 +2619,68 @@
   },
   {
     "locale": "es",
-    "key": "energy.now.uses",
-    "out": "Consume"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "es",
-    "key": "entityState.open",
-    "out": "Abierto"
+    "key": "entityState.jammed",
+    "out": "Atascado"
   },
   {
     "locale": "es",
-    "key": "glas.nvr.setup.refused",
-    "out": "Rechazado"
+    "key": "glas.nvr.setup.loginFailed",
+    "out": "Inicio de sesión rechazado. Comprueba el usuario y la contraseña."
   },
   {
     "locale": "es",
-    "key": "heatingPlan.times.ring",
-    "out": "Horas de confort del día"
+    "key": "heatingPlan.times.ecoFrom",
+    "out": "Eco desde"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.lights.emptyTitle",
-    "out": "No se encontraron luces"
+    "key": "home.chipmodals.doors.title",
+    "out": "Puertas y ventanas"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.hero",
-    "out": "Ocultar Sala destacada"
+    "key": "home.section.hide.climate",
+    "out": "Ocultar Clima"
   },
   {
     "locale": "es",
-    "key": "music.library.searchPlaceholder",
-    "out": "Buscar música…"
+    "key": "music.library.playerAria",
+    "out": "Reproducir en"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.download",
-    "out": "Descargar clip"
+    "key": "nvr.clip.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.title",
-    "out": "Ajustes"
+    "key": "nvr.settings.style.hint",
+    "out": "Cristal solo cambia el aspecto y el movimiento; todas las funciones se mantienen."
   },
   {
     "locale": "es",
-    "key": "pool.manual.siriDesc",
-    "out": "Duración para un inicio con Siri o botón"
+    "key": "pool.manual.leftHours",
+    "out": "h restantes"
   },
   {
     "locale": "es",
-    "key": "rooms.empty",
-    "out": "Sin estancias — define áreas en Home Assistant"
+    "key": "roomTemp.listAria",
+    "out": "Fuente de la temperatura de la habitación"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.doors",
-    "out": "Mostrar Puertas en móvil"
+    "key": "security.section.show.windows",
+    "out": "Mostrar Ventanas"
   },
   {
     "locale": "es",
-    "key": "settings.language.groupAria",
-    "out": "Idioma"
+    "key": "settings.group.adminFoot",
+    "out": "Solo los administradores ven esta sección."
   },
   {
     "locale": "es",
@@ -3918,68 +3918,68 @@
   },
   {
     "locale": "fr",
-    "key": "energy.now.uses",
-    "out": "Consomme"
+    "key": "energy.now.solar",
+    "out": "Solaire"
   },
   {
     "locale": "fr",
-    "key": "entityState.open",
-    "out": "Ouvert"
+    "key": "entityState.jammed",
+    "out": "Bloqué"
   },
   {
     "locale": "fr",
-    "key": "glas.nvr.setup.refused",
-    "out": "Refusé"
+    "key": "glas.nvr.setup.loginFailed",
+    "out": "Connexion refusée. Vérifie le nom d’utilisateur et le mot de passe."
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.times.ring",
-    "out": "Heures de confort de la journée"
+    "key": "heatingPlan.times.ecoFrom",
+    "out": "Éco à partir de"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.lights.emptyTitle",
-    "out": "Aucune lumière trouvée"
+    "key": "home.chipmodals.doors.title",
+    "out": "Portes et fenêtres"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.hero",
-    "out": "Masquer Pièce principale"
+    "key": "home.section.hide.climate",
+    "out": "Masquer Climatisation"
   },
   {
     "locale": "fr",
-    "key": "music.library.searchPlaceholder",
-    "out": "Rechercher de la musique…"
+    "key": "music.library.playerAria",
+    "out": "Lire sur"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.download",
-    "out": "Télécharger le clip"
+    "key": "nvr.clip.cancel",
+    "out": "Annuler"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.title",
-    "out": "Réglages"
+    "key": "nvr.settings.style.hint",
+    "out": "Verre ne change que l’apparence et les animations ; toutes les fonctions restent."
   },
   {
     "locale": "fr",
-    "key": "pool.manual.siriDesc",
-    "out": "Durée pour un démarrage via Siri ou bouton"
+    "key": "pool.manual.leftHours",
+    "out": "h restantes"
   },
   {
     "locale": "fr",
-    "key": "rooms.empty",
-    "out": "Aucune pièce — définissez des zones dans Home Assistant"
+    "key": "roomTemp.listAria",
+    "out": "Source de la température de la pièce"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.doors",
-    "out": "Afficher Portes sur mobile"
+    "key": "security.section.show.windows",
+    "out": "Afficher Fenêtres"
   },
   {
     "locale": "fr",
-    "key": "settings.language.groupAria",
-    "out": "Langue"
+    "key": "settings.group.adminFoot",
+    "out": "Seuls les administrateurs voient cette section."
   },
   {
     "locale": "fr",
@@ -5217,68 +5217,68 @@
   },
   {
     "locale": "it",
-    "key": "energy.now.uses",
-    "out": "Consuma"
+    "key": "energy.now.solar",
+    "out": "Solare"
   },
   {
     "locale": "it",
-    "key": "entityState.open",
-    "out": "Aperto"
+    "key": "entityState.jammed",
+    "out": "Inceppato"
   },
   {
     "locale": "it",
-    "key": "glas.nvr.setup.refused",
-    "out": "Rifiutato"
+    "key": "glas.nvr.setup.loginFailed",
+    "out": "Accesso rifiutato. Controlla nome utente e password."
   },
   {
     "locale": "it",
-    "key": "heatingPlan.times.ring",
-    "out": "Orari comfort del giorno"
+    "key": "heatingPlan.times.ecoFrom",
+    "out": "Eco dalle"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.lights.emptyTitle",
-    "out": "Nessuna luce trovata"
+    "key": "home.chipmodals.doors.title",
+    "out": "Porte e finestre"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.hero",
-    "out": "Nascondi Stanza principale"
+    "key": "home.section.hide.climate",
+    "out": "Nascondi Clima"
   },
   {
     "locale": "it",
-    "key": "music.library.searchPlaceholder",
-    "out": "Cerca musica…"
+    "key": "music.library.playerAria",
+    "out": "Riproduci su"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.download",
-    "out": "Scarica clip"
+    "key": "nvr.clip.cancel",
+    "out": "Annulla"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.title",
-    "out": "Impostazioni"
+    "key": "nvr.settings.style.hint",
+    "out": "Vetro cambia solo l'aspetto e le animazioni; tutte le funzioni restano."
   },
   {
     "locale": "it",
-    "key": "pool.manual.siriDesc",
-    "out": "Durata per un avvio con Siri o pulsante"
+    "key": "pool.manual.leftHours",
+    "out": "h rimanenti"
   },
   {
     "locale": "it",
-    "key": "rooms.empty",
-    "out": "Nessuna stanza — imposta le aree in Home Assistant"
+    "key": "roomTemp.listAria",
+    "out": "Fonte della temperatura della stanza"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.doors",
-    "out": "Mostra Porte su mobile"
+    "key": "security.section.show.windows",
+    "out": "Mostra Finestre"
   },
   {
     "locale": "it",
-    "key": "settings.language.groupAria",
-    "out": "Lingua"
+    "key": "settings.group.adminFoot",
+    "out": "Solo gli amministratori vedono questa sezione."
   },
   {
     "locale": "it",
@@ -6516,68 +6516,68 @@
   },
   {
     "locale": "pt",
-    "key": "energy.now.uses",
-    "out": "Consome"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "pt",
-    "key": "entityState.open",
-    "out": "Aberto"
+    "key": "entityState.jammed",
+    "out": "Encravado"
   },
   {
     "locale": "pt",
-    "key": "glas.nvr.setup.refused",
-    "out": "Recusado"
+    "key": "glas.nvr.setup.loginFailed",
+    "out": "Início de sessão recusado. Verifica o utilizador e a palavra-passe."
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.times.ring",
-    "out": "Horas de conforto do dia"
+    "key": "heatingPlan.times.ecoFrom",
+    "out": "Eco a partir das"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.lights.emptyTitle",
-    "out": "Nenhuma luz encontrada"
+    "key": "home.chipmodals.doors.title",
+    "out": "Portas e janelas"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.hero",
-    "out": "Ocultar Divisão principal"
+    "key": "home.section.hide.climate",
+    "out": "Ocultar Clima"
   },
   {
     "locale": "pt",
-    "key": "music.library.searchPlaceholder",
-    "out": "Procurar música…"
+    "key": "music.library.playerAria",
+    "out": "Reproduzir em"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.download",
-    "out": "Transferir clip"
+    "key": "nvr.clip.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.title",
-    "out": "Definições"
+    "key": "nvr.settings.style.hint",
+    "out": "Vidro muda apenas a aparência e o movimento; todas as funções se mantêm."
   },
   {
     "locale": "pt",
-    "key": "pool.manual.siriDesc",
-    "out": "Duração para um início via Siri ou botão"
+    "key": "pool.manual.leftHours",
+    "out": "h restantes"
   },
   {
     "locale": "pt",
-    "key": "rooms.empty",
-    "out": "Sem divisões — define áreas no Home Assistant"
+    "key": "roomTemp.listAria",
+    "out": "Fonte da temperatura da divisão"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.doors",
-    "out": "Mostrar Portas em dispositivos móveis"
+    "key": "security.section.show.windows",
+    "out": "Mostrar Janelas"
   },
   {
     "locale": "pt",
-    "key": "settings.language.groupAria",
-    "out": "Idioma"
+    "key": "settings.group.adminFoot",
+    "out": "Só os administradores veem esta secção."
   },
   {
     "locale": "pt",
@@ -7815,68 +7815,68 @@
   },
   {
     "locale": "sv",
-    "key": "energy.now.uses",
-    "out": "Förbrukar"
+    "key": "energy.now.solar",
+    "out": "Sol"
   },
   {
     "locale": "sv",
-    "key": "entityState.open",
-    "out": "Öppen"
+    "key": "entityState.jammed",
+    "out": "Fastnat"
   },
   {
     "locale": "sv",
-    "key": "glas.nvr.setup.refused",
-    "out": "Nekad"
+    "key": "glas.nvr.setup.loginFailed",
+    "out": "Inloggning nekad. Kontrollera användarnamn och lösenord."
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.times.ring",
-    "out": "Komforttider under dagen"
+    "key": "heatingPlan.times.ecoFrom",
+    "out": "Eco från"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.lights.emptyTitle",
-    "out": "Ingen belysning hittades"
+    "key": "home.chipmodals.doors.title",
+    "out": "Dörrar och fönster"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.hero",
-    "out": "Dölj Huvudrum"
+    "key": "home.section.hide.climate",
+    "out": "Dölj Klimat"
   },
   {
     "locale": "sv",
-    "key": "music.library.searchPlaceholder",
-    "out": "Sök musik…"
+    "key": "music.library.playerAria",
+    "out": "Spela på"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.download",
-    "out": "Ladda ner klipp"
+    "key": "nvr.clip.cancel",
+    "out": "Avbryt"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.title",
-    "out": "Inställningar"
+    "key": "nvr.settings.style.hint",
+    "out": "Glas ändrar bara utseende och rörelse; alla funktioner finns kvar."
   },
   {
     "locale": "sv",
-    "key": "pool.manual.siriDesc",
-    "out": "Körtid för start via Siri eller knapp"
+    "key": "pool.manual.leftHours",
+    "out": "tim kvar"
   },
   {
     "locale": "sv",
-    "key": "rooms.empty",
-    "out": "Inga rum — ställ in områden i Home Assistant"
+    "key": "roomTemp.listAria",
+    "out": "Källa för rumstemperaturen"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.doors",
-    "out": "Visa Dörrar på mobil"
+    "key": "security.section.show.windows",
+    "out": "Visa Fönster"
   },
   {
     "locale": "sv",
-    "key": "settings.language.groupAria",
-    "out": "Språk"
+    "key": "settings.group.adminFoot",
+    "out": "Bara administratörer ser det här avsnittet."
   },
   {
     "locale": "sv",
