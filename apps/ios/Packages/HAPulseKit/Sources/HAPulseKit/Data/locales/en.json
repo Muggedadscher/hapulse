@@ -459,6 +459,8 @@
   "door.tech.restart": "Restart controller",
   "door.tech.restartAction": "Restart",
   "door.tech.restartQuestion": "Restart the controller? For about 20 seconds the door then opens neither here nor with a finger.",
+  "door.thenBiometry": "Then {method} asks.",
+  "door.thenCode": "iOS then asks for your passcode.",
   "door.title": "Front door",
   "doorbell.close": "Close",
   "doorbell.hintLast": "Last {time}",

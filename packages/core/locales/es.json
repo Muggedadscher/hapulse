@@ -2186,6 +2186,8 @@
   "door.none.desc": "Esta página muestra un controlador de puerta ESPHome en cuanto Home Assistant lo conoce.",
   "door.none.title": "No se encontró ningún controlador de puerta",
   "door.offlineNote": "El sensor de huella y el botón del timbre siguen funcionando en la puerta mientras el controlador tenga corriente.",
+  "door.thenBiometry": "Después se pide {method}.",
+  "door.thenCode": "Después iOS pide tu código.",
   "door.openQuestion": "¿Abrir {name}? El abrepuertas funciona entonces unos 4 segundos.",
   "door.openQuestionContact": "¿Abrir {name}? El abrepuertas funciona hasta que se abra la puerta, como máximo 10 segundos.",
   "door.openedAt": "Abierta · {time}",

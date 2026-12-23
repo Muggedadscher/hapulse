@@ -2186,6 +2186,8 @@
   "door.none.desc": "Cette page affiche un contrôleur de porte ESPHome dès que Home Assistant le connaît.",
   "door.none.title": "Aucun contrôleur de porte trouvé",
   "door.offlineNote": "Le capteur d’empreinte et le bouton de sonnette continuent de fonctionner à la porte tant que le contrôleur est alimenté.",
+  "door.thenBiometry": "{method} est demandé ensuite.",
+  "door.thenCode": "iOS demande ensuite ton code.",
   "door.openQuestion": "Ouvrir {name} ? La gâche reste alors active environ 4 secondes.",
   "door.openQuestionContact": "Ouvrir {name} ? La gâche reste active jusqu’à l’ouverture de la porte, 10 secondes au plus.",
   "door.openedAt": "Ouverte · {time}",

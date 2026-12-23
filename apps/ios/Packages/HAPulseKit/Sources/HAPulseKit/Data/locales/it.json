@@ -459,6 +459,8 @@
   "door.tech.restart": "Riavvia controller",
   "door.tech.restartAction": "Riavvia",
   "door.tech.restartQuestion": "Riavviare il controller? Per circa 20 secondi la porta non si aprirà né qui né con il dito.",
+  "door.thenBiometry": "Poi viene chiesto {method}.",
+  "door.thenCode": "Poi iOS chiede il tuo codice.",
   "door.title": "Porta d’ingresso",
   "doorbell.close": "Chiudi",
   "doorbell.hintLast": "Ultimo {time}",

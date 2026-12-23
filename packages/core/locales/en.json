@@ -2186,6 +2186,8 @@
   "door.none.desc": "This page shows an ESPHome door controller as soon as Home Assistant knows it.",
   "door.none.title": "No door controller found",
   "door.offlineNote": "The fingerprint sensor and the bell button keep working at the door as long as the controller has power.",
+  "door.thenBiometry": "Then {method} asks.",
+  "door.thenCode": "iOS then asks for your passcode.",
   "door.openQuestion": "Open {name}? The buzzer then runs for about 4 seconds.",
   "door.openQuestionContact": "Open {name}? The buzzer runs until the door opens, 10 seconds at most.",
   "door.openedAt": "Opened · {time}",

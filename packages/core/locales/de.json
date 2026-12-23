@@ -2186,6 +2186,8 @@
   "door.none.desc": "Die Seite zeigt einen Türcontroller mit ESPHome, sobald Home Assistant ihn kennt.",
   "door.none.title": "Kein Türcontroller gefunden",
   "door.offlineNote": "Fingersensor und Klingelknopf arbeiten an der Tür weiter, solange der Controller Strom hat.",
+  "door.thenBiometry": "Danach fragt {method}.",
+  "door.thenCode": "Danach fragt iOS nach deinem Code.",
   "door.openQuestion": "{name} öffnen? Der Summer läuft dann etwa 4 Sekunden.",
   "door.openQuestionContact": "{name} öffnen? Der Summer läuft, bis die Tür aufgeht, höchstens 10 Sekunden.",
   "door.openedAt": "Geöffnet · {time}",

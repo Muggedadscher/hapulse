@@ -459,6 +459,8 @@
   "door.tech.restart": "Starta om kontrollern",
   "door.tech.restartAction": "Starta om",
   "door.tech.restartQuestion": "Starta om kontrollern? I ungefär 20 sekunder går dörren då varken att öppna här eller med fingret.",
+  "door.thenBiometry": "Sedan frågar {method}.",
+  "door.thenCode": "Sedan frågar iOS efter din kod.",
   "door.title": "Ytterdörr",
   "doorbell.close": "Stäng",
   "doorbell.hintLast": "Senast {time}",

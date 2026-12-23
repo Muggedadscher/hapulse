@@ -2186,6 +2186,8 @@
   "door.none.desc": "Sidan visar en dörrkontroller med ESPHome så snart Home Assistant känner till den.",
   "door.none.title": "Ingen dörrkontroller hittades",
   "door.offlineNote": "Fingeravtrycksläsaren och ringknappen fortsätter att fungera vid dörren så länge kontrollern har ström.",
+  "door.thenBiometry": "Sedan frågar {method}.",
+  "door.thenCode": "Sedan frågar iOS efter din kod.",
   "door.openQuestion": "Öppna {name}? Dörröppnaren surrar då i ungefär 4 sekunder.",
   "door.openQuestionContact": "Öppna {name}? Dörröppnaren surrar tills dörren öppnas, i högst 10 sekunder.",
   "door.openedAt": "Öppnad · {time}",

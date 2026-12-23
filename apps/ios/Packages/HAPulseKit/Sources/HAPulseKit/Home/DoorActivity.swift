@@ -33,7 +33,7 @@ extension Door {
             }
         }
 
-        var opened: Bool { self == .erkannt || self == .geoeffnet || self == .openedUnknown }
+        public var opened: Bool { self == .erkannt || self == .geoeffnet || self == .openedUnknown }
         var wrong: Bool { self == .unbekannt || self == .ohneName || self == .gesperrt }
         /// management (enrolled, deleted) and "lock released" stay in Home Assistant's logbook
         var shown: Bool { self != .angelernt && self != .geloescht && self != .sperreAufgehoben }

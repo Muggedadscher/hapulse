@@ -459,6 +459,8 @@
   "door.tech.restart": "Reiniciar controlador",
   "door.tech.restartAction": "Reiniciar",
   "door.tech.restartQuestion": "¿Reiniciar el controlador? Durante unos 20 segundos la puerta no se abrirá ni aquí ni con el dedo.",
+  "door.thenBiometry": "Después se pide {method}.",
+  "door.thenCode": "Después iOS pide tu código.",
   "door.title": "Puerta principal",
   "doorbell.close": "Cerrar",
   "doorbell.hintLast": "Última {time}",

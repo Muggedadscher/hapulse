@@ -2186,6 +2186,8 @@
   "door.none.desc": "Esta página mostra um controlador de porta ESPHome assim que o Home Assistant o conhece.",
   "door.none.title": "Nenhum controlador de porta encontrado",
   "door.offlineNote": "O sensor de impressão digital e o botão da campainha continuam a funcionar na porta enquanto o controlador tiver corrente.",
+  "door.thenBiometry": "Depois é pedido o {method}.",
+  "door.thenCode": "Depois o iOS pede o teu código.",
   "door.openQuestion": "Abrir {name}? O trinco fica então ativo cerca de 4 segundos.",
   "door.openQuestionContact": "Abrir {name}? O trinco fica ativo até a porta abrir, no máximo 10 segundos.",
   "door.openedAt": "Aberta · {time}",

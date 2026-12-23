@@ -2186,6 +2186,8 @@
   "door.none.desc": "Questa pagina mostra un controller della porta ESPHome appena Home Assistant lo conosce.",
   "door.none.title": "Nessun controller della porta trovato",
   "door.offlineNote": "Il sensore di impronte e il pulsante del campanello continuano a funzionare alla porta finché il controller è alimentato.",
+  "door.thenBiometry": "Poi viene chiesto {method}.",
+  "door.thenCode": "Poi iOS chiede il tuo codice.",
   "door.openQuestion": "Aprire {name}? L’apriporta resta attivo per circa 4 secondi.",
   "door.openQuestionContact": "Aprire {name}? L’apriporta resta attivo finché la porta si apre, al massimo 10 secondi.",
   "door.openedAt": "Aperta · {time}",

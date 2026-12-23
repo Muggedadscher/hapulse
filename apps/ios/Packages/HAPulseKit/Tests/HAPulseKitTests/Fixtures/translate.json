@@ -21,78 +21,78 @@
   },
   {
     "locale": "en",
-    "key": "doorbell.settings.phones",
-    "out": "Phones and computers"
+    "key": "doorbell.settings.noneFound",
+    "out": "No doorbell found"
   },
   {
     "locale": "en",
-    "key": "energy.battery.sendAgain",
-    "out": "Send again"
+    "key": "energy.battery.saving",
+    "out": "Saving… This can take a moment."
   },
   {
     "locale": "en",
-    "key": "energy.section.showMobile.battery",
-    "out": "Show Battery on mobile"
+    "key": "energy.section.show.water",
+    "out": "Show Water"
   },
   {
     "locale": "en",
-    "key": "glas.context.turnOff",
-    "out": "Turn off"
+    "key": "glas.context.run",
+    "out": "Run"
   },
   {
     "locale": "en",
-    "key": "globalSettings.admin.defaultsLabel",
-    "out": "Starting favorites and language"
+    "key": "globalSettings.admin.defaultsHint",
+    "out": "For users who have not opened HAPulse yet."
   },
   {
     "locale": "en",
-    "key": "hints.garageFault.one",
-    "out": "Garage door not reachable"
+    "key": "hints.empty",
+    "out": "Nothing is out of the ordinary right now."
   },
   {
     "locale": "en",
-    "key": "home.climate.emptyDescription",
-    "out": "No climate devices were found. You can hide this section via the home page edit mode."
+    "key": "home.chipmodals.weather.today",
+    "out": "Today"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.climate",
-    "out": "Show Climate on mobile"
+    "key": "home.section.showMobile.blinds",
+    "out": "Show Blinds on mobile"
   },
   {
     "locale": "en",
-    "key": "music.section.hideMobile.zones",
-    "out": "Hide Zones on mobile"
+    "key": "music.section.hideMobile.queue",
+    "out": "Hide Queue on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.events.title",
-    "out": "Events"
+    "key": "nvr.events.running",
+    "out": "running"
   },
   {
     "locale": "en",
-    "key": "nvr.tab.events",
-    "out": "Events"
+    "key": "nvr.storage.title",
+    "out": "Storage & retention"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.turnsOn",
-    "out": "turns on"
+    "key": "pool.schedule.turnsOff",
+    "out": "turns off"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Arm Night"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Arm Home"
   },
   {
     "locale": "en",
-    "key": "settings.admin.editEntitiesBtn",
-    "out": "Edit Entities"
+    "key": "settings.account.signOutTitle",
+    "out": "Sign out?"
   },
   {
     "locale": "en",
-    "key": "settings.tafel.newAll",
-    "out": "View"
+    "key": "settings.tafel.asUser",
+    "out": "Signed in"
   },
   {
     "locale": "en",
@@ -1330,78 +1330,78 @@
   },
   {
     "locale": "de",
-    "key": "doorbell.settings.phones",
-    "out": "Handys und Computer"
+    "key": "doorbell.settings.noneFound",
+    "out": "Keine Klingel gefunden"
   },
   {
     "locale": "de",
-    "key": "energy.battery.sendAgain",
-    "out": "Erneut senden"
+    "key": "energy.battery.saving",
+    "out": "Wird gespeichert… Das kann etwas dauern."
   },
   {
     "locale": "de",
-    "key": "energy.section.showMobile.battery",
-    "out": "Batterie auf Mobilgeräten einblenden"
+    "key": "energy.section.show.water",
+    "out": "Wasser einblenden"
   },
   {
     "locale": "de",
-    "key": "glas.context.turnOff",
-    "out": "Ausschalten"
+    "key": "glas.context.run",
+    "out": "Ausführen"
   },
   {
     "locale": "de",
-    "key": "globalSettings.admin.defaultsLabel",
-    "out": "Vorgabe für Favoriten und Sprache"
+    "key": "globalSettings.admin.defaultsHint",
+    "out": "Gilt für Benutzer, die HAPulse noch nicht geöffnet haben."
   },
   {
     "locale": "de",
-    "key": "hints.garageFault.one",
-    "out": "Garagentor nicht erreichbar"
+    "key": "hints.empty",
+    "out": "Gerade weicht nichts ab."
   },
   {
     "locale": "de",
-    "key": "home.climate.emptyDescription",
-    "out": "Es wurden keine Klimageräte gefunden. Du kannst diesen Bereich über den Bearbeitungsmodus der Startseite ausblenden."
+    "key": "home.chipmodals.weather.today",
+    "out": "Heute"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.climate",
-    "out": "Klima auf Mobilgeräten einblenden"
+    "key": "home.section.showMobile.blinds",
+    "out": "Rollläden auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hideMobile.zones",
-    "out": "Zonen auf Mobilgeräten ausblenden"
+    "key": "music.section.hideMobile.queue",
+    "out": "Warteschlange auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.events.title",
-    "out": "Ereignisse"
+    "key": "nvr.events.running",
+    "out": "läuft"
   },
   {
     "locale": "de",
-    "key": "nvr.tab.events",
-    "out": "Ereignisse"
+    "key": "nvr.storage.title",
+    "out": "Speicher & Aufbewahrung"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.turnsOn",
-    "out": "schaltet ein"
+    "key": "pool.schedule.turnsOff",
+    "out": "schaltet aus"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Nacht scharf"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Anwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.admin.editEntitiesBtn",
-    "out": "Entitäten bearbeiten"
+    "key": "settings.account.signOutTitle",
+    "out": "Abmelden?"
   },
   {
     "locale": "de",
-    "key": "settings.tafel.newAll",
-    "out": "Ansehen"
+    "key": "settings.tafel.asUser",
+    "out": "Angemeldet"
   },
   {
     "locale": "de",
@@ -2639,78 +2639,78 @@
   },
   {
     "locale": "es",
-    "key": "doorbell.settings.phones",
-    "out": "Móviles y ordenadores"
+    "key": "doorbell.settings.noneFound",
+    "out": "No se encontró ningún timbre"
   },
   {
     "locale": "es",
-    "key": "energy.battery.sendAgain",
-    "out": "Enviar de nuevo"
+    "key": "energy.battery.saving",
+    "out": "Guardando… Puede tardar un poco."
   },
   {
     "locale": "es",
-    "key": "energy.section.showMobile.battery",
-    "out": "Mostrar Batería en móvil"
+    "key": "energy.section.show.water",
+    "out": "Mostrar Agua"
   },
   {
     "locale": "es",
-    "key": "glas.context.turnOff",
-    "out": "Apagar"
+    "key": "glas.context.run",
+    "out": "Ejecutar"
   },
   {
     "locale": "es",
-    "key": "globalSettings.admin.defaultsLabel",
-    "out": "Favoritos e idioma iniciales"
+    "key": "globalSettings.admin.defaultsHint",
+    "out": "Para usuarios que aún no han abierto HAPulse."
   },
   {
     "locale": "es",
-    "key": "hints.garageFault.one",
-    "out": "Puerta de garaje no disponible"
+    "key": "hints.empty",
+    "out": "Ahora mismo no hay nada fuera de lo normal."
   },
   {
     "locale": "es",
-    "key": "home.climate.emptyDescription",
-    "out": "No se encontraron dispositivos de clima. Puedes ocultar esta sección desde el modo edición de la página de inicio."
+    "key": "home.chipmodals.weather.today",
+    "out": "Hoy"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.climate",
-    "out": "Mostrar Clima en móvil"
+    "key": "home.section.showMobile.blinds",
+    "out": "Mostrar Persianas en móvil"
   },
   {
     "locale": "es",
-    "key": "music.section.hideMobile.zones",
-    "out": "Ocultar Zonas en móvil"
+    "key": "music.section.hideMobile.queue",
+    "out": "Ocultar Cola en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.events.title",
-    "out": "Eventos"
+    "key": "nvr.events.running",
+    "out": "en curso"
   },
   {
     "locale": "es",
-    "key": "nvr.tab.events",
-    "out": "Eventos"
+    "key": "nvr.storage.title",
+    "out": "Almacenamiento y retención"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.turnsOn",
-    "out": "se enciende"
+    "key": "pool.schedule.turnsOff",
+    "out": "se apaga"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Armar noche"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar en casa"
   },
   {
     "locale": "es",
-    "key": "settings.admin.editEntitiesBtn",
-    "out": "Editar entidades"
+    "key": "settings.account.signOutTitle",
+    "out": "¿Cerrar sesión?"
   },
   {
     "locale": "es",
-    "key": "settings.tafel.newAll",
-    "out": "Ver"
+    "key": "settings.tafel.asUser",
+    "out": "Sesión iniciada"
   },
   {
     "locale": "es",
@@ -3948,78 +3948,78 @@
   },
   {
     "locale": "fr",
-    "key": "doorbell.settings.phones",
-    "out": "Téléphones et ordinateurs"
+    "key": "doorbell.settings.noneFound",
+    "out": "Aucune sonnette trouvée"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.sendAgain",
-    "out": "Renvoyer"
+    "key": "energy.battery.saving",
+    "out": "Enregistrement… Cela peut prendre un moment."
   },
   {
     "locale": "fr",
-    "key": "energy.section.showMobile.battery",
-    "out": "Afficher Batterie sur mobile"
+    "key": "energy.section.show.water",
+    "out": "Afficher Eau"
   },
   {
     "locale": "fr",
-    "key": "glas.context.turnOff",
-    "out": "Éteindre"
+    "key": "glas.context.run",
+    "out": "Exécuter"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.admin.defaultsLabel",
-    "out": "Favoris et langue de départ"
+    "key": "globalSettings.admin.defaultsHint",
+    "out": "Pour les utilisateurs qui n'ont pas encore ouvert HAPulse."
   },
   {
     "locale": "fr",
-    "key": "hints.garageFault.one",
-    "out": "Porte de garage injoignable"
+    "key": "hints.empty",
+    "out": "Rien d'inhabituel pour le moment."
   },
   {
     "locale": "fr",
-    "key": "home.climate.emptyDescription",
-    "out": "Aucun appareil de climatisation n’a été trouvé. Vous pouvez masquer cette section depuis le mode édition de la page d’accueil."
+    "key": "home.chipmodals.weather.today",
+    "out": "Aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.climate",
-    "out": "Afficher Climatisation sur mobile"
+    "key": "home.section.showMobile.blinds",
+    "out": "Afficher Volets sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.section.hideMobile.zones",
-    "out": "Masquer Zones sur mobile"
+    "key": "music.section.hideMobile.queue",
+    "out": "Masquer File d'attente sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.events.title",
-    "out": "Événements"
+    "key": "nvr.events.running",
+    "out": "en cours"
   },
   {
     "locale": "fr",
-    "key": "nvr.tab.events",
-    "out": "Événements"
+    "key": "nvr.storage.title",
+    "out": "Stockage et rétention"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.turnsOn",
-    "out": "s’active"
+    "key": "pool.schedule.turnsOff",
+    "out": "s’arrête"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Armer nuit"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armer à domicile"
   },
   {
     "locale": "fr",
-    "key": "settings.admin.editEntitiesBtn",
-    "out": "Modifier les entités"
+    "key": "settings.account.signOutTitle",
+    "out": "Se déconnecter ?"
   },
   {
     "locale": "fr",
-    "key": "settings.tafel.newAll",
-    "out": "Voir"
+    "key": "settings.tafel.asUser",
+    "out": "Connecté"
   },
   {
     "locale": "fr",
@@ -5257,78 +5257,78 @@
   },
   {
     "locale": "it",
-    "key": "doorbell.settings.phones",
-    "out": "Telefoni e computer"
+    "key": "doorbell.settings.noneFound",
+    "out": "Nessun campanello trovato"
   },
   {
     "locale": "it",
-    "key": "energy.battery.sendAgain",
-    "out": "Invia di nuovo"
+    "key": "energy.battery.saving",
+    "out": "Salvataggio… Può richiedere un po’ di tempo."
   },
   {
     "locale": "it",
-    "key": "energy.section.showMobile.battery",
-    "out": "Mostra Batteria su mobile"
+    "key": "energy.section.show.water",
+    "out": "Mostra Acqua"
   },
   {
     "locale": "it",
-    "key": "glas.context.turnOff",
-    "out": "Spegni"
+    "key": "glas.context.run",
+    "out": "Esegui"
   },
   {
     "locale": "it",
-    "key": "globalSettings.admin.defaultsLabel",
-    "out": "Preferiti e lingua iniziali"
+    "key": "globalSettings.admin.defaultsHint",
+    "out": "Per gli utenti che non hanno ancora aperto HAPulse."
   },
   {
     "locale": "it",
-    "key": "hints.garageFault.one",
-    "out": "Porta del garage non raggiungibile"
+    "key": "hints.empty",
+    "out": "Al momento non c’è nulla fuori dal normale."
   },
   {
     "locale": "it",
-    "key": "home.climate.emptyDescription",
-    "out": "Nessun dispositivo clima trovato. Puoi nascondere questa sezione dalla modalità modifica della pagina iniziale."
+    "key": "home.chipmodals.weather.today",
+    "out": "Oggi"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.climate",
-    "out": "Mostra Clima su mobile"
+    "key": "home.section.showMobile.blinds",
+    "out": "Mostra Tapparelle su mobile"
   },
   {
     "locale": "it",
-    "key": "music.section.hideMobile.zones",
-    "out": "Nascondi Zone su mobile"
+    "key": "music.section.hideMobile.queue",
+    "out": "Nascondi Coda su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.events.title",
-    "out": "Eventi"
+    "key": "nvr.events.running",
+    "out": "in corso"
   },
   {
     "locale": "it",
-    "key": "nvr.tab.events",
-    "out": "Eventi"
+    "key": "nvr.storage.title",
+    "out": "Spazio e conservazione"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.turnsOn",
-    "out": "si accende"
+    "key": "pool.schedule.turnsOff",
+    "out": "si spegne"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Attiva notte"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Attiva in casa"
   },
   {
     "locale": "it",
-    "key": "settings.admin.editEntitiesBtn",
-    "out": "Modifica entità"
+    "key": "settings.account.signOutTitle",
+    "out": "Uscire?"
   },
   {
     "locale": "it",
-    "key": "settings.tafel.newAll",
-    "out": "Mostra"
+    "key": "settings.tafel.asUser",
+    "out": "Accesso effettuato"
   },
   {
     "locale": "it",
@@ -6566,78 +6566,78 @@
   },
   {
     "locale": "pt",
-    "key": "doorbell.settings.phones",
-    "out": "Telemóveis e computadores"
+    "key": "doorbell.settings.noneFound",
+    "out": "Nenhuma campainha encontrada"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.sendAgain",
-    "out": "Enviar novamente"
+    "key": "energy.battery.saving",
+    "out": "A guardar… Pode demorar um pouco."
   },
   {
     "locale": "pt",
-    "key": "energy.section.showMobile.battery",
-    "out": "Mostrar Bateria no telemóvel"
+    "key": "energy.section.show.water",
+    "out": "Mostrar Água"
   },
   {
     "locale": "pt",
-    "key": "glas.context.turnOff",
-    "out": "Desligar"
+    "key": "glas.context.run",
+    "out": "Executar"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.admin.defaultsLabel",
-    "out": "Favoritos e idioma iniciais"
+    "key": "globalSettings.admin.defaultsHint",
+    "out": "Para utilizadores que ainda não abriram o HAPulse."
   },
   {
     "locale": "pt",
-    "key": "hints.garageFault.one",
-    "out": "Portão da garagem indisponível"
+    "key": "hints.empty",
+    "out": "De momento não há nada fora do normal."
   },
   {
     "locale": "pt",
-    "key": "home.climate.emptyDescription",
-    "out": "Não foram encontrados dispositivos de clima. Podes ocultar esta secção através do modo de edição da página inicial."
+    "key": "home.chipmodals.weather.today",
+    "out": "Hoje"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.climate",
-    "out": "Mostrar Clima em dispositivos móveis"
+    "key": "home.section.showMobile.blinds",
+    "out": "Mostrar Estores em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.section.hideMobile.zones",
-    "out": "Ocultar Zonas em dispositivos móveis"
+    "key": "music.section.hideMobile.queue",
+    "out": "Ocultar Fila em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.events.title",
-    "out": "Eventos"
+    "key": "nvr.events.running",
+    "out": "a decorrer"
   },
   {
     "locale": "pt",
-    "key": "nvr.tab.events",
-    "out": "Eventos"
+    "key": "nvr.storage.title",
+    "out": "Armazenamento e retenção"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.turnsOn",
-    "out": "liga"
+    "key": "pool.schedule.turnsOff",
+    "out": "desliga"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Armar noite"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar em casa"
   },
   {
     "locale": "pt",
-    "key": "settings.admin.editEntitiesBtn",
-    "out": "Editar entidades"
+    "key": "settings.account.signOutTitle",
+    "out": "Terminar sessão?"
   },
   {
     "locale": "pt",
-    "key": "settings.tafel.newAll",
-    "out": "Ver"
+    "key": "settings.tafel.asUser",
+    "out": "Sessão iniciada"
   },
   {
     "locale": "pt",
@@ -7875,78 +7875,78 @@
   },
   {
     "locale": "sv",
-    "key": "doorbell.settings.phones",
-    "out": "Telefoner och datorer"
+    "key": "doorbell.settings.noneFound",
+    "out": "Ingen dörrklocka hittades"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.sendAgain",
-    "out": "Skicka igen"
+    "key": "energy.battery.saving",
+    "out": "Sparar… Det kan ta en stund."
   },
   {
     "locale": "sv",
-    "key": "energy.section.showMobile.battery",
-    "out": "Visa Batteri på mobil"
+    "key": "energy.section.show.water",
+    "out": "Visa Vatten"
   },
   {
     "locale": "sv",
-    "key": "glas.context.turnOff",
-    "out": "Stäng av"
+    "key": "glas.context.run",
+    "out": "Kör"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.admin.defaultsLabel",
-    "out": "Startfavoriter och språk"
+    "key": "globalSettings.admin.defaultsHint",
+    "out": "För användare som inte har öppnat HAPulse än."
   },
   {
     "locale": "sv",
-    "key": "hints.garageFault.one",
-    "out": "Garageport inte nåbar"
+    "key": "hints.empty",
+    "out": "Just nu är allt som vanligt."
   },
   {
     "locale": "sv",
-    "key": "home.climate.emptyDescription",
-    "out": "Inga klimatenheter hittades. Du kan dölja den här sektionen via redigeringsläget på hemsidan."
+    "key": "home.chipmodals.weather.today",
+    "out": "Idag"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.climate",
-    "out": "Visa Klimat på mobil"
+    "key": "home.section.showMobile.blinds",
+    "out": "Visa Persienner på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.section.hideMobile.zones",
-    "out": "Dölj Zoner på mobil"
+    "key": "music.section.hideMobile.queue",
+    "out": "Dölj Kö på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.events.title",
-    "out": "Händelser"
+    "key": "nvr.events.running",
+    "out": "pågår"
   },
   {
     "locale": "sv",
-    "key": "nvr.tab.events",
-    "out": "Händelser"
+    "key": "nvr.storage.title",
+    "out": "Lagring och lagringstid"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.turnsOn",
-    "out": "slås på"
+    "key": "pool.schedule.turnsOff",
+    "out": "slås av"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Larma Natt"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Larma Hemma"
   },
   {
     "locale": "sv",
-    "key": "settings.admin.editEntitiesBtn",
-    "out": "Redigera entiteter"
+    "key": "settings.account.signOutTitle",
+    "out": "Logga ut?"
   },
   {
     "locale": "sv",
-    "key": "settings.tafel.newAll",
-    "out": "Visa"
+    "key": "settings.tafel.asUser",
+    "out": "Inloggad"
   },
   {
     "locale": "sv",

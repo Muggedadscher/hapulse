@@ -459,6 +459,8 @@
   "door.tech.restart": "Controller neu starten",
   "door.tech.restartAction": "Neu starten",
   "door.tech.restartQuestion": "Controller neu starten? Etwa 20 Sekunden lang lässt sich die Tür dann weder hier noch mit dem Finger öffnen.",
+  "door.thenBiometry": "Danach fragt {method}.",
+  "door.thenCode": "Danach fragt iOS nach deinem Code.",
   "door.title": "Haustür",
   "doorbell.close": "Schließen",
   "doorbell.hintLast": "Zuletzt {time}",
