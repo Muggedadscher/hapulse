@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 105,
+    date: '2026-12-23',
+    title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen',
+            en: 'In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 104,
     date: '2026-12-23',
     title: { de: 'Einstellungen: Liste nicht mehr abgeschnitten', en: 'Settings: list no longer cut off' },

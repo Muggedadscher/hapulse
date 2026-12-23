@@ -21,68 +21,68 @@
   },
   {
     "locale": "en",
-    "key": "energy.now.uses",
-    "out": "Using"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "en",
-    "key": "entityState.open",
-    "out": "Open"
+    "key": "entityState.jammed",
+    "out": "Jammed"
   },
   {
     "locale": "en",
-    "key": "glas.style.glas",
-    "out": "Glass"
+    "key": "glas.strength.opaque",
+    "out": "Opaque"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.skippedTitle",
-    "out": "No heating plan"
+    "key": "heatingSetup.problem.saver",
+    "out": "Home Assistant is missing the automation “Heizplan speichern”. Without it a plan cannot be saved."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Weather entity"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Daily Forecast"
   },
   {
     "locale": "en",
-    "key": "home.section.show.blinds",
-    "out": "Show Blinds"
+    "key": "home.section.hideMobile.security",
+    "out": "Hide Security on mobile"
   },
   {
     "locale": "en",
-    "key": "music.queue.nowLabel",
-    "out": "Now playing"
+    "key": "music.queue.empty",
+    "out": "Nothing queued right now."
   },
   {
     "locale": "en",
-    "key": "nvr.date.prevDay",
-    "out": "Previous day"
+    "key": "nvr.date.go",
+    "out": "Show"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Access token"
   },
   {
     "locale": "en",
-    "key": "pool.reason.target",
-    "out": "Filter time"
+    "key": "pool.reason.minRun",
+    "out": "Minimum runtime"
   },
   {
     "locale": "en",
-    "key": "scenes.time.never",
-    "out": "Never"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Show Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.accent.orange",
-    "out": "Orange"
+    "key": "settings.accent.custom",
+    "out": "Custom colour"
   },
   {
     "locale": "en",
-    "key": "settings.section.connection",
-    "out": "Connection"
+    "key": "settings.search.none",
+    "out": "Nothing found"
   },
   {
     "locale": "en",
@@ -1320,68 +1320,68 @@
   },
   {
     "locale": "de",
-    "key": "energy.now.uses",
-    "out": "Verbraucht"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "de",
-    "key": "entityState.open",
-    "out": "Offen"
+    "key": "entityState.jammed",
+    "out": "Verklemmt"
   },
   {
     "locale": "de",
-    "key": "glas.style.glas",
-    "out": "Glas"
+    "key": "glas.strength.opaque",
+    "out": "Deckend"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Kein Heizplan"
+    "key": "heatingSetup.problem.saver",
+    "out": "In Home Assistant fehlt die Automation „Heizplan speichern“. Ohne sie lässt sich ein Plan nicht speichern."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Wetter-Entität"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Tagesvorhersage"
   },
   {
     "locale": "de",
-    "key": "home.section.show.blinds",
-    "out": "Rollläden einblenden"
+    "key": "home.section.hideMobile.security",
+    "out": "Sicherheit auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.nowLabel",
-    "out": "Läuft gerade"
+    "key": "music.queue.empty",
+    "out": "Gerade nichts in der Warteschlange."
   },
   {
     "locale": "de",
-    "key": "nvr.date.prevDay",
-    "out": "Vortag"
+    "key": "nvr.date.go",
+    "out": "Anzeigen"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Zugriffs-Token"
   },
   {
     "locale": "de",
-    "key": "pool.reason.target",
-    "out": "Filterzeit"
+    "key": "pool.reason.minRun",
+    "out": "Mindestlaufzeit"
   },
   {
     "locale": "de",
-    "key": "scenes.time.never",
-    "out": "Nie"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Aktivität auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.accent.orange",
-    "out": "Orange"
+    "key": "settings.accent.custom",
+    "out": "Eigene Farbe"
   },
   {
     "locale": "de",
-    "key": "settings.section.connection",
-    "out": "Verbindung"
+    "key": "settings.search.none",
+    "out": "Nichts gefunden"
   },
   {
     "locale": "de",
@@ -2619,68 +2619,68 @@
   },
   {
     "locale": "es",
-    "key": "energy.now.uses",
-    "out": "Consume"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "es",
-    "key": "entityState.open",
-    "out": "Abierto"
+    "key": "entityState.jammed",
+    "out": "Atascado"
   },
   {
     "locale": "es",
-    "key": "glas.style.glas",
-    "out": "Cristal"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Sin plan de calefacción"
+    "key": "heatingSetup.problem.saver",
+    "out": "En Home Assistant falta la automatización «Heizplan speichern». Sin ella no se puede guardar un plan."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Entidad meteorológica"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsión diaria"
   },
   {
     "locale": "es",
-    "key": "home.section.show.blinds",
-    "out": "Mostrar Persianas"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Seguridad en móvil"
   },
   {
     "locale": "es",
-    "key": "music.queue.nowLabel",
-    "out": "Sonando ahora"
+    "key": "music.queue.empty",
+    "out": "No hay nada en la cola ahora mismo."
   },
   {
     "locale": "es",
-    "key": "nvr.date.prevDay",
-    "out": "Día anterior"
+    "key": "nvr.date.go",
+    "out": "Mostrar"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token de acceso"
   },
   {
     "locale": "es",
-    "key": "pool.reason.target",
-    "out": "Tiempo de filtrado"
+    "key": "pool.reason.minRun",
+    "out": "Tiempo mínimo"
   },
   {
     "locale": "es",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Mostrar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.accent.orange",
-    "out": "Naranja"
+    "key": "settings.accent.custom",
+    "out": "Color propio"
   },
   {
     "locale": "es",
-    "key": "settings.section.connection",
-    "out": "Conexión"
+    "key": "settings.search.none",
+    "out": "No se ha encontrado nada"
   },
   {
     "locale": "es",
@@ -3918,68 +3918,68 @@
   },
   {
     "locale": "fr",
-    "key": "energy.now.uses",
-    "out": "Consomme"
+    "key": "energy.now.solar",
+    "out": "Solaire"
   },
   {
     "locale": "fr",
-    "key": "entityState.open",
-    "out": "Ouvert"
+    "key": "entityState.jammed",
+    "out": "Bloqué"
   },
   {
     "locale": "fr",
-    "key": "glas.style.glas",
-    "out": "Verre"
+    "key": "glas.strength.opaque",
+    "out": "Opaque"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Pas de planning de chauffage"
+    "key": "heatingSetup.problem.saver",
+    "out": "Il manque dans Home Assistant l’automatisation « Heizplan speichern ». Sans elle, un planning ne peut pas être enregistré."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Entité météo"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Prévisions journalières"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.blinds",
-    "out": "Afficher Volets"
+    "key": "home.section.hideMobile.security",
+    "out": "Masquer Sécurité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.queue.nowLabel",
-    "out": "En cours"
+    "key": "music.queue.empty",
+    "out": "Rien dans la file pour le moment."
   },
   {
     "locale": "fr",
-    "key": "nvr.date.prevDay",
-    "out": "Jour précédent"
+    "key": "nvr.date.go",
+    "out": "Afficher"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Jeton d’accès"
   },
   {
     "locale": "fr",
-    "key": "pool.reason.target",
-    "out": "Durée de filtration"
+    "key": "pool.reason.minRun",
+    "out": "Durée minimale"
   },
   {
     "locale": "fr",
-    "key": "scenes.time.never",
-    "out": "Jamais"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Afficher Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.orange",
-    "out": "Orange"
+    "key": "settings.accent.custom",
+    "out": "Couleur personnalisée"
   },
   {
     "locale": "fr",
-    "key": "settings.section.connection",
-    "out": "Connexion"
+    "key": "settings.search.none",
+    "out": "Aucun résultat"
   },
   {
     "locale": "fr",
@@ -5217,68 +5217,68 @@
   },
   {
     "locale": "it",
-    "key": "energy.now.uses",
-    "out": "Consuma"
+    "key": "energy.now.solar",
+    "out": "Solare"
   },
   {
     "locale": "it",
-    "key": "entityState.open",
-    "out": "Aperto"
+    "key": "entityState.jammed",
+    "out": "Inceppato"
   },
   {
     "locale": "it",
-    "key": "glas.style.glas",
-    "out": "Vetro"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Nessun programma riscaldamento"
+    "key": "heatingSetup.problem.saver",
+    "out": "In Home Assistant manca l’automazione “Heizplan speichern”. Senza di essa non si può salvare un programma."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Entità meteo"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsioni giornaliere"
   },
   {
     "locale": "it",
-    "key": "home.section.show.blinds",
-    "out": "Mostra Tapparelle"
+    "key": "home.section.hideMobile.security",
+    "out": "Nascondi Sicurezza su mobile"
   },
   {
     "locale": "it",
-    "key": "music.queue.nowLabel",
-    "out": "In riproduzione"
+    "key": "music.queue.empty",
+    "out": "Al momento non c'è nulla in coda."
   },
   {
     "locale": "it",
-    "key": "nvr.date.prevDay",
-    "out": "Giorno precedente"
+    "key": "nvr.date.go",
+    "out": "Mostra"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token di accesso"
   },
   {
     "locale": "it",
-    "key": "pool.reason.target",
-    "out": "Tempo di filtrazione"
+    "key": "pool.reason.minRun",
+    "out": "Durata minima"
   },
   {
     "locale": "it",
-    "key": "scenes.time.never",
-    "out": "Mai"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Mostra Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.accent.orange",
-    "out": "Arancione"
+    "key": "settings.accent.custom",
+    "out": "Colore personale"
   },
   {
     "locale": "it",
-    "key": "settings.section.connection",
-    "out": "Connessione"
+    "key": "settings.search.none",
+    "out": "Nessun risultato"
   },
   {
     "locale": "it",
@@ -6516,68 +6516,68 @@
   },
   {
     "locale": "pt",
-    "key": "energy.now.uses",
-    "out": "Consome"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "pt",
-    "key": "entityState.open",
-    "out": "Aberto"
+    "key": "entityState.jammed",
+    "out": "Encravado"
   },
   {
     "locale": "pt",
-    "key": "glas.style.glas",
-    "out": "Vidro"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Sem plano de aquecimento"
+    "key": "heatingSetup.problem.saver",
+    "out": "No Home Assistant falta a automação “Heizplan speichern”. Sem ela não é possível guardar um plano."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Entidade meteorológica"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsão diária"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.blinds",
-    "out": "Mostrar Estores"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Segurança em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.queue.nowLabel",
-    "out": "A tocar agora"
+    "key": "music.queue.empty",
+    "out": "Nada na fila neste momento."
   },
   {
     "locale": "pt",
-    "key": "nvr.date.prevDay",
-    "out": "Dia anterior"
+    "key": "nvr.date.go",
+    "out": "Mostrar"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token de acesso"
   },
   {
     "locale": "pt",
-    "key": "pool.reason.target",
-    "out": "Tempo de filtragem"
+    "key": "pool.reason.minRun",
+    "out": "Tempo mínimo"
   },
   {
     "locale": "pt",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Mostrar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.orange",
-    "out": "Laranja"
+    "key": "settings.accent.custom",
+    "out": "Cor personalizada"
   },
   {
     "locale": "pt",
-    "key": "settings.section.connection",
-    "out": "Ligação"
+    "key": "settings.search.none",
+    "out": "Nada encontrado"
   },
   {
     "locale": "pt",
@@ -7815,68 +7815,68 @@
   },
   {
     "locale": "sv",
-    "key": "energy.now.uses",
-    "out": "Förbrukar"
+    "key": "energy.now.solar",
+    "out": "Sol"
   },
   {
     "locale": "sv",
-    "key": "entityState.open",
-    "out": "Öppen"
+    "key": "entityState.jammed",
+    "out": "Fastnat"
   },
   {
     "locale": "sv",
-    "key": "glas.style.glas",
-    "out": "Glas"
+    "key": "glas.strength.opaque",
+    "out": "Täckande"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.skippedTitle",
-    "out": "Inget värmeschema"
+    "key": "heatingSetup.problem.saver",
+    "out": "I Home Assistant saknas automationen ”Heizplan speichern”. Utan den går det inte att spara ett schema."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Väderentitet"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Dagsprognos"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.blinds",
-    "out": "Visa Persienner"
+    "key": "home.section.hideMobile.security",
+    "out": "Dölj Säkerhet på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.queue.nowLabel",
-    "out": "Spelas nu"
+    "key": "music.queue.empty",
+    "out": "Inget i kön just nu."
   },
   {
     "locale": "sv",
-    "key": "nvr.date.prevDay",
-    "out": "Föregående dag"
+    "key": "nvr.date.go",
+    "out": "Visa"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Åtkomsttoken"
   },
   {
     "locale": "sv",
-    "key": "pool.reason.target",
-    "out": "Filtertid"
+    "key": "pool.reason.minRun",
+    "out": "Minsta gångtid"
   },
   {
     "locale": "sv",
-    "key": "scenes.time.never",
-    "out": "Aldrig"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Visa Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.orange",
-    "out": "Orange"
+    "key": "settings.accent.custom",
+    "out": "Egen färg"
   },
   {
     "locale": "sv",
-    "key": "settings.section.connection",
-    "out": "Anslutning"
+    "key": "settings.search.none",
+    "out": "Inget hittades"
   },
   {
     "locale": "sv",
