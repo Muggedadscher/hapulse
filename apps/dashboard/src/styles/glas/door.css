@@ -1,0 +1,506 @@
+/* [fork] The front door (draft 3, 2026-12-23): its row on "Sicherheit" (door/DoorRow.tsx) and its page below
+   (pages/Door.tsx). The lists are the settings' (settings.css, GLAS-DESIGN §7.30), the head is a Tafel (tafel.css, §7.34)
+   with the door camera's picture; here stands only what the door adds. */
+
+/* lists, no controls: no tint of the whole card under the pointer (the classic `.card:hover`; pages.css, K108) */
+:root[data-style='glas'] :is(.security-page .g-door-one, .g-door-page .g-door-hero, .g-door-page .settings-card, .g-door-w .settings-card).card:hover {
+  background: var(--bg-card);
+}
+
+/* ---- Row on "Sicherheit" ---- */
+:root[data-style='glas'] .security-page .overview-grid__cell[data-section='door'] {
+  align-self: start;
+}
+
+:root[data-style='glas'] .security-page .g-door-one.card {
+  padding: 0;
+  overflow: hidden;
+}
+
+:root[data-style='glas'] .security-page .g-door-one .locks-list {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-style='glas'] .security-page .g-door-one .locks-row {
+  position: relative;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  padding-right: 14px;
+}
+
+:root[data-style='glas'] .g-door-one .locks-row__state {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the way to the page is the whole row; "Öffnen" lies above it */
+:root[data-style='glas'] .g-door-one__go {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-door-one__go:hover {
+    background: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] .g-door-one__go:active {
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-door-one__go:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+}
+
+:root[data-style='glas'] .g-door-one .locks-row > :not(.g-door-one__go) {
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-door-one .locks-row > .locks-row__actions {
+  position: relative;
+  pointer-events: auto;
+}
+
+:root[data-style='glas'] .g-door-one__chev {
+  grid-row: 1 / span 2;
+  grid-column: 4;
+  margin-left: -4px;
+  color: var(--g-label-3);
+}
+
+/* ---- Page ---- */
+:root[data-style='glas'] .settings-page.g-door-page {
+  gap: 24px;
+  max-width: none;
+  container: door / inline-size;
+}
+
+:root[data-style='glas'] .g-door-page .card.g-tafel.g-door-hero {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 26px;
+}
+
+:root[data-style='glas'] .g-door-hero__pic {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--g-fill);
+}
+
+/* the ring window's picture (doorbell/DoorbellLive.tsx), filling the card's edge */
+:root[data-style='glas'] .g-door-hero__pic :is(.doorbell-live, .doorbell-live__stage) {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+:root[data-style='glas'] .g-door-hero__pic .nvr-stage__video {
+  object-fit: cover;
+}
+
+:root[data-style='glas'] .g-door-hero__pic .doorbell-live__tap:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -4px;
+}
+
+:root[data-style='glas'] .g-door-hero__pic :is(.doorbell-live__pill, .doorbell-live__label) {
+  top: 12px;
+  left: 12px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font: 600 13px / 18px var(--g-font);
+  transform: none;
+}
+
+:root[data-style='glas'] .g-door-hero__pic .doorbell-live__play {
+  height: 44px;
+  padding: 0 20px;
+  font: 600 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .g-door-hero__pic .doorbell-live__play > svg {
+  width: 18px;
+  height: 18px;
+}
+
+:root[data-style='glas'] .g-door-hero__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  container: g-tafel / inline-size;
+}
+
+:root[data-style='glas'] .g-door-hero__head {
+  position: relative;
+}
+
+/* the buzzer's countdown around the head's symbol */
+:root[data-style='glas'] .g-door-ring {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 64px;
+  height: 64px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 3;
+  translate: 0 -50%;
+}
+
+:root[data-style='glas'] .g-door-ring > circle {
+  stroke: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-door-ring > circle + circle {
+  stroke: var(--g-red-ink);
+  transition: stroke-dasharray 1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-door-ring > circle + circle {
+    transition: none;
+  }
+}
+
+:root[data-style='glas'] .g-door-hero__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+:root[data-style='glas'] .g-door-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 24px;
+  font: 600 17px / 22px var(--g-font);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-door-btn--main {
+  background: var(--g-prominent);
+  color: var(--g-on-prominent);
+}
+
+:root[data-style='glas'] .g-door-btn--plain {
+  background: var(--g-fill);
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .g-door-btn[aria-disabled] {
+  cursor: default;
+}
+
+:root[data-style='glas'] .g-door-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:root[data-style='glas'] .g-door-btn:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+:root[data-style='glas'] .g-door-ok {
+  color: var(--g-green-ink);
+}
+
+:root[data-style='glas'] .g-door-hero__note {
+  margin: 0;
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+/* ---- Groups below the head ---- */
+:root[data-style='glas'] .g-door-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px 20px;
+}
+
+:root[data-style='glas'] .g-door-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-door-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 25px;
+}
+
+:root[data-style='glas'] .settings-page.g-door-page .settings-page__section > .g-door-title + .card.settings-card {
+  margin-top: 0;
+}
+
+:root[data-style='glas'] .g-door-more {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: -10px 4px -10px auto;
+  padding: 0 0 0 12px;
+  border: 0;
+  background: none;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-door-more:focus-visible {
+  outline: 2px solid var(--g-focus);
+  border-radius: 10px;
+}
+
+:root[data-style='glas'] .g-set-row .g-door-warn {
+  color: var(--g-warn-ink);
+}
+
+:root[data-style='glas'] .g-set-row .g-door-do {
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .g-door-page .card .settings-card__row.g-door-slide {
+  padding: 0 16px 14px;
+}
+
+:root[data-style='glas'] .settings-page.g-door-page .card .settings-card__row.g-door-slide::before {
+  content: none;
+}
+
+:root[data-style='glas'] .g-door-none {
+  margin: 0;
+  padding: 22px 16px;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  text-align: center;
+}
+
+/* ---- Activity ---- */
+:root[data-style='glas'] .g-door-act__day {
+  margin: 0;
+  padding: 12px 16px 2px;
+  color: var(--g-label-2);
+  font: 600 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .g-door-act__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-style='glas'] .g-door-act__list > li {
+  position: relative;
+}
+
+:root[data-style='glas'] .g-door-act__list > li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 64px;
+  height: 0.5px;
+  background: var(--g-sep);
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-door-act__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 7px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+  text-align: left;
+}
+
+:root[data-style='glas'] .g-door-act__row--go {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-door-act__row--go:hover {
+    background: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] .g-door-act__row--go:active {
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-door-act__row--go:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+  border-radius: 26px;
+}
+
+:root[data-style='glas'] .g-door-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--g-fill);
+  color: var(--g-label-2);
+  font: 600 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-door-ic[data-kind='ring'] {
+  background: var(--g-accent-soft);
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .g-door-ic[data-kind='warn'] {
+  background: var(--g-warn-soft);
+  color: var(--g-warn-ink);
+}
+
+:root[data-style='glas'] .g-door-act__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-door-act__title {
+  overflow-wrap: break-word;
+}
+
+:root[data-style='glas'] .g-door-act__sub {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .g-door-act__tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--g-fill);
+  color: var(--g-label-2);
+  font: 600 12px / 16px var(--g-font);
+  vertical-align: 1px;
+}
+
+:root[data-style='glas'] .doorbell-thumb.g-door-act__pic {
+  width: 56px;
+  height: 42px;
+}
+
+:root[data-style='glas'] .g-door-act__time {
+  flex: none;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .g-door-act__chev {
+  flex: none;
+  margin: 0 -4px 0 -6px;
+  color: var(--g-label-3);
+}
+
+/* ---- Windows ("Alle", "Technik"): the settings' lists in a sheet ---- */
+:root[data-style='glas'] .g-door-w {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:root[data-style='glas'] .g-door-w .card.settings-card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+:root[data-style='glas'] .g-door-w .g-set-row {
+  position: relative;
+  min-height: 52px;
+  border: 0;
+}
+
+:root[data-style='glas'] .g-door-w .g-set-row + .g-set-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 52px;
+  height: 0.5px;
+  background: var(--g-sep);
+}
+
+:root[data-style='glas'] .g-door-w .g-set-foot {
+  margin: 0;
+  padding: 0 16px;
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+/* ---- Wide: picture beside the state, the groups in two columns ---- */
+@container door (min-width: 700px) {
+  :root[data-style='glas'] .g-door-page .card.g-tafel.g-door-hero:not(.g-door-hero--nocam) {
+    flex-direction: row;
+  }
+
+  :root[data-style='glas'] .g-door-hero__pic {
+    flex: none;
+    width: 46%;
+    max-width: 480px;
+  }
+
+  :root[data-style='glas'] .g-door-hero__body {
+    flex: 1;
+    justify-content: center;
+    padding: 20px 24px;
+  }
+
+  :root[data-style='glas'] .g-door-hero__actions {
+    flex-direction: row;
+  }
+
+  :root[data-style='glas'] .g-door-hero__actions > .g-door-btn {
+    max-width: 320px;
+  }
+
+  :root[data-style='glas'] .g-door-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
