@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 106,
+    date: '2026-12-23',
+    title: { de: 'Aktivität der Rollläden besser lesbar', en: 'Blinds: activity easier to read' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'In der Aktivität eines Rollladens ist der Punkt für „Geschlossen“ jetzt hell. Vorher war er kaum von „Offen“ zu unterscheiden',
+            en: 'In a blind’s activity the dot for “Closed” is now pale. Before, it could hardly be told from “Open”',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 105,
     date: '2026-12-23',
     title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },

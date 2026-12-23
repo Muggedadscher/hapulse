@@ -26,6 +26,8 @@ struct LaunchOptions {
 
     /// `-hp-unavailable binary_sensor.bedroom_window,lock.front_door`: these devices of the demo home have no connection.
     var unavailable: [String] = []
+    /// `-hp-managed on`: an admin manages the demo home's settings for everybody (star in a device's detail).
+    var managed = false
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -46,6 +48,7 @@ struct LaunchOptions {
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
                              doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
                              airFilter: value("-hp-airfilter"),
-                             unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [])
+                             unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
+                             managed: value("-hp-managed") != nil)
     }
 }

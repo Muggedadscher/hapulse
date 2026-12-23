@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F106 — 2026-12-23
+
+**Aktivität der Rollläden besser lesbar** · _Blinds: activity easier to read_
+
+### Behoben / Fixed
+
+- In der Aktivität eines Rollladens ist der Punkt für „Geschlossen“ jetzt hell. Vorher war er kaum von „Offen“ zu unterscheiden  
+  _In a blind’s activity the dot for “Closed” is now pale. Before, it could hardly be told from “Open”_
+
 ## F105 — 2026-12-23
 
 **Rollläden in Grau** · _Blinds in grey_

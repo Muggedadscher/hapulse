@@ -23,6 +23,8 @@ final class ScreenshotTests: XCTestCase {
             for locale in locales {
                 let app = XCUIApplication()
                 app.launchArguments = ["-hp-scene", scene, "-hp-locale", locale, "-hp-scheme", "light"]
+                // with the star of a home whose settings the admin manages, as the real one
+                if scene == "sheet" { app.launchArguments += ["-hp-managed", "on"] }
                 app.launch()
                 for scheme in ["light", "dark"] {
                     let name = "\(scene)-\(locale)-\(scheme)"
@@ -190,7 +192,7 @@ final class ScreenshotTests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         for (scene, scheme) in [("shell", "light"), ("sheet", "light"), ("sheet", "dark")] {
             let app = XCUIApplication()
-            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", scheme] + (scene == "sheet" ? ["-hp-managed", "on"] : [])
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["hp.scene.\(scene)"].waitForExistence(timeout: 20), "\(scene) did not appear")
             settle(4) // the sidebar and inspector settle after the rotation
@@ -1155,25 +1157,35 @@ final class ScreenshotTests: XCTestCase {
     @MainActor
     func testDetailSwitchAndLightsOff() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launchArguments = ["-hp-scene", "sheet", "-hp-managed", "on", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         var any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.scene.sheet"].waitForExistence(timeout: 20), "detail did not appear")
         let toggle = app.switches["hp.detail.switch"].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "switch missing in the head")
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "switch missing beside the state")
+        // the star right in the head (the admin manages the settings): in, and out again
+        let star = app.buttons["hp.detail.favorite"].firstMatch
+        XCTAssertTrue(star.waitForExistence(timeout: 5), "no star in the head")
+        XCTAssertEqual(star.label, "Zu Favoriten hinzufügen")
+        star.tap()
+        XCTAssertTrue(waitFor { star.label == "Aus Favoriten entfernen" }, "not a favourite")
+        settle()
+        try save(app, "detail-favorite-de-light")
+        star.tap()
+        XCTAssertTrue(waitFor { star.label == "Zu Favoriten hinzufügen" }, "still a favourite")
         XCTAssertEqual(toggle.value as? String, "1")
         // the switch itself: its element may be wider than the control
         let control = toggle.switches.firstMatch
         (control.exists ? control : toggle).tap()
         XCTAssertTrue(waitFor { toggle.value as? String == "0" }, "the switch did not turn the light off")
-        XCTAssertTrue(any.matching(NSPredicate(format: "label CONTAINS 'Aus ·'")).firstMatch.waitForExistence(timeout: 5), "the head does not say Aus")
+        XCTAssertTrue(waitFor { any["hp.detail.state"].firstMatch.label.hasPrefix("Aus") }, "the state does not say Aus")
         app.terminate()
 
         app.launchArguments = ["-hp-scene", "chip", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         any = app.descendants(matching: .any)
         let off = app.buttons["hp.lights.allOff"].firstMatch
-        XCTAssertTrue(off.waitForExistence(timeout: 20), "Alle ausschalten missing in the head")
+        XCTAssertTrue(off.waitForExistence(timeout: 20), "Alle ausschalten missing under the head")
         off.tap()
         XCTAssertTrue(waitFor { !off.exists }, "Alle ausschalten stayed although no light is on")
         try save(app, "chip-alloff-de-light")

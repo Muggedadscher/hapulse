@@ -96,12 +96,7 @@ struct DeviceWindow: View {
             Button { editing = true } label: { Label(l.t("glas.edit.label"), systemImage: "slider.horizontal.3") }
                 .accessibilityIdentifier("hp.device.editmode")
         } label: {
-            HPIcon("lucide.ellipsis", size: 18, strokeWidth: 2.25)
-                .foregroundStyle(.glas(.label2))
-                .frame(width: 32, height: 32)
-                .background(.glas(.fill), in: Circle())
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
+            HPHeadSymbol("lucide.ellipsis")
         }
         .buttonStyle(.plain)
         .hpPointer(.circle)
@@ -109,15 +104,10 @@ struct DeviceWindow: View {
         .accessibilityIdentifier("hp.device.more")
     }
 
-    /// The check mark of iOS for "Fertig", in the close button's place.
+    /// The check mark of iOS for "Fertig", right; the × is gone while editing.
     private func doneButton(_ l: Localizer, _ done: @escaping () -> Void) -> some View {
         Button(action: done) {
-            HPIcon("lucide.check", size: 18, strokeWidth: 2.5)
-                .foregroundStyle(.accentPart(.onProminent))
-                .frame(width: 32, height: 32)
-                .background(.accentPart(.prominent), in: Circle())
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
+            HPHeadSymbol("lucide.check", prominent: true)
         }
         .buttonStyle(.plain)
         .hpPointer(.circle)

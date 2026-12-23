@@ -36,7 +36,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
 | Hinweise | teils | „Kamera nimmt nicht auf“ kommt mit der Kameraseite, „Heizplan fehlt“ mit dem Einrichten des Heizplans | – | F87 |
 | Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Rollläden als Karte mit kleinem Fenster und Knöpfen (F105), ohne gemeldete Stellung mit Symbol; Kamerabilder kommen mit der Kameraseite | – | F105 |
-| Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector); Rollläden grau wie im Web | F85, F105 | F105 |
+| Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector, auch dort × links; im Web auf breiten Bildschirmen rechts), der Schalter steht neben dem Zustand; Stern wie im Web nur bei Einstellungen für alle; Rollläden grau wie im Web | F85, F105, F106 | F106 |
 | Heizplan: Karte, Komfort/Eco, Zeiten | gleich | Ring und Uhrzeitfelder; am Ring lässt sich eine Zeit auch als Ganzes verschieben (nur App) | – | F105 |
 | Heizplan einrichten (Admins) | fehlt | braucht die REST-Schnittstelle und die Blueprint-Suche in der App | – | – |
 | Energie-Seite | teils | Tafel und Karten wie im Web; „Jetzt“ (3D-Haus) fehlt, im Web ist es ausgeblendet, bis es einen Netzzähler gibt | – | F92 |

@@ -54,6 +54,22 @@ struct SettingsWriteTests {
         await s.stop()
     }
 
+    /// The demo with an admin's settings for everybody (`-hp-managed`): everybody keeps favourites of their own.
+    @Test func theManagedDemoKeepsOwnFavourites() async throws {
+        let ha = DemoHA(home: try DemoHome.load(), managed: true)
+        let s = try session(ha)
+        await s.start()
+        try await eventuallyMain("managed") { s.managed && s.canSaveSettings }
+        s.toggleFavorite("light.a")
+        await s.flushSettings()
+        #expect(s.settings.favorites == ["light.a"])
+        #expect(await ha.userValue("hapulse:user-settings")?["favorites"] == ["light.a"])
+        s.toggleFavorite("light.a")
+        await s.flushSettings()
+        #expect(s.settings.favorites == [])
+        await s.stop()
+    }
+
     @Test func aUserWithoutSnapshotGetsOneWithoutTokens() async throws {
         let ha = DemoHA(home: try DemoHome.load())
         let s = try session(ha)

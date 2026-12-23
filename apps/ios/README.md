@@ -213,8 +213,11 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Verbindung endet. Speichern in mehreren Schritten gehört darum in `HomeSession.working`. Automationen antworten
     erst nach ihrem Lauf: solche Aufrufe mit `mayTakeLong`.
   - Räume: iPhone Liste, iPad Raster aus Raumkarten. „Mehr“ in den Gruppen der Seitenleiste.
-  - Fensterkopf (`HPDetailHeader`): Symbol, Name und Zustand linksbündig, rechts die Aktion des Fensters (Schalter,
-    „Alle ausschalten“) und ×. Ein Gerät nennt seinen Namen und seine Prozentzahl nur einmal.
+  - Fensterkopf (`HPDetailHeader`): × links, Titel und Untertitel in der Mitte, rechts höchstens ein runder Knopf
+    (`HPHeadSymbol`: Stern, „⋯“ oder ✓). Die Symbol-Kachel steht nur bei Geräten und Tonnen davor. Breite Aktionen
+    („Alle ausschalten“) stehen als Knopf unter dem Kopf, der Schalter eines Geräts neben seinem Zustand. Den Stern gibt es
+    wie im Web nur, wenn der Admin die Einstellungen für alle verwaltet (Demo: `-hp-managed on`). Ein Gerät nennt seinen
+    Namen und seine Prozentzahl nur einmal.
   - Aktivität: Balken mit Uhrzeiten und die letzten Wechsel darunter (`ActivityList`); echte Verläufe folgen mit der
     Detail-Etappe, bis dahin nur im Demo-Haus.
 - Gefühl (Paket 4 des Apple-Abgleichs):
