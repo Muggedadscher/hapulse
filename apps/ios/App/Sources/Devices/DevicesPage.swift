@@ -60,7 +60,7 @@ struct DevicesPage: View {
             if filter.hasChoice {
                 // the bar draws a menu's button style as plain glass, only with an orange symbol: the filled button
                 // brings its own surface instead, like the avatar beside it
-                ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterLabel(title: l.t("devices.toolbar.filterAria")) } }
+                ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterFace() } }
                     .sharedBackgroundVisibility(.hidden)
             } else {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -254,6 +254,7 @@ struct DevicesPage: View {
         }
         // in the text's colour like the back button, the menu's symbols too: colour only says that a filter is on
         .tint(GlasStyle.glas(.label))
+        .accessibilityLabel(Text(verbatim: l.t("devices.toolbar.filterAria")))
         .accessibilityIdentifier("hp.devices.filter")
     }
 
@@ -551,18 +552,24 @@ private struct DeviceTile: View {
     }
 }
 
-/// The filter button while a filter is on: the bar's round button of 44, filled with the accent.
-private struct FilledFilterLabel: View {
-    let title: String
-    @ScaledMetric(relativeTo: .body) private var symbol: CGFloat = 19
-
+/// The filter button while a filter is on: the bar's round button of 44, filled with the accent. Its symbol is drawn from
+/// shapes with the measures of `line.3.horizontal.decrease` in the bar: of a label with a system image the bar takes only
+/// the image, in its own colour, and drops the surface behind it.
+private struct FilledFilterFace: View {
     var body: some View {
-        Label(title, systemImage: "line.3.horizontal.decrease")
-            .labelStyle(.iconOnly)
-            .font(.system(size: min(symbol, 24), weight: .medium))
-            .foregroundStyle(.accentPart(.onProminent))
-            .frame(width: 44, height: 44)
-            .background(.accentPart(.prominent), in: Circle())
-            .contentShape(Circle())
+        ZStack {
+            Circle().fill(.accentPart(.prominent))
+            VStack(spacing: 3.6) {
+                line(21.7)
+                line(17.3)
+                line(12.7)
+            }
+        }
+        .frame(width: 44, height: 44)
+        .contentShape(Circle())
+    }
+
+    private func line(_ width: CGFloat) -> some View {
+        Capsule().fill(.accentPart(.onProminent)).frame(width: width, height: 1.9)
     }
 }
