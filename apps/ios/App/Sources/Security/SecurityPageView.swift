@@ -55,7 +55,8 @@ struct SecurityPageView: View {
         switch id {
         case "security_hero":
             SecurityTafelCard(tafel: SecurityPage.tafel(lists, cameraCount: sentinel ? doorbell.cameras.count : lists.cameras.count,
-                                                        model.localizer, session.stateTranslations),
+                                                        model.localizer, session.stateTranslations,
+                                                        name: { session.settings.ownName($0.entityId) ?? $0.friendlyName }),
                               people: lists.people, base: app.isDemo ? nil : app.address)
         case "alarm_panel": if let alarm = lists.alarm { AlarmPanelCard(panel: alarm) }
         case "cameras": SecurityCamerasCard(cameras: lists.cameras, motion: lists.motion, base: app.isDemo ? nil : app.address)

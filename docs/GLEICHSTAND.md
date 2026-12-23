@@ -66,6 +66,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS; Hell/Dunkel wählt auch im Web jedes Gerät selbst | – | – |
 | Darstellung: nur noch der Stil Glas | gleich | die App kannte „Klassisch“ nie | F88 | F91 |
 | Darstellung: Name, Symbol, Akzentfarbe einstellen | nur Web | die App übernimmt die Werte, eingestellt werden sie im Web | – | – |
+| Eigene Gerätenamen anzeigen | gleich | gelten in Kacheln, Fenstern, Hinweisen und Rückfragen; vergeben werden sie im Web | F100 | F100 |
 | Raum- und Geräteverwaltung, Einstellungen für alle, Sicherung | fehlt | die App liest die Einstellungen des Admins, ändern geht nur im Web | – | – |
 | Fenster „Was ist neu“ | fehlt | die App zeigt nur ihre Version und den Web-Stand; ob sie das Fenster bekommt, ist offen | – | – |
 

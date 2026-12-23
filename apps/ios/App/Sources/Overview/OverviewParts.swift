@@ -241,7 +241,7 @@ struct HintsCard: View {
         for room in session.rooms {
             for id in room.entityIds { roomOf[id] = room.name }
         }
-        func name(_ id: String) -> String { session.entities[id]?.friendlyName ?? String(id.split(separator: ".").last ?? Substring(id)) }
+        func name(_ id: String) -> String { session.settings.ownName(id) ?? session.entities[id]?.friendlyName ?? String(id.split(separator: ".").last ?? Substring(id)) }
         let places = Self.nameList(h.entityIds.map { roomOf[$0] ?? name($0) }, l)
         let names = Self.nameList(h.entityIds.map(name), l)
         func count(_ key: String) -> String { l.t(key, ["count": .number(Double(h.count))]) }
@@ -363,14 +363,16 @@ struct SceneTileCell: View {
 
     var body: some View {
         let l = model.localizer
-        let shown = name ?? SceneLook.name(scene)
+        // the icon and its colour follow the scene, not the name the user gave it
+        let look = name ?? SceneLook.name(scene)
+        let shown = name ?? session.settings.ownName(scene.entityId) ?? look
         let zoomID = "scene.\(scene.entityId)"
         let members = ActiveScenes.members(scene).count
         let subtitle: String? = !showsSubtitle ? nil
             : isActive ? l.t("home.scenes.active")
             : members > 0 ? l.t("home.scenes.members", ["count": .number(Double(members))]) : nil
-        HPSceneTile(icon: "lucide.\(SceneLook.icon(shown))", name: shown, subtitle: subtitle,
-                    tone: HPSceneTone(rawValue: SceneLook.tone(shown, index: index)) ?? .yellow, isActive: isActive,
+        HPSceneTile(icon: "lucide.\(SceneLook.icon(look))", name: shown, subtitle: subtitle,
+                    tone: HPSceneTone(rawValue: SceneLook.tone(look, index: index)) ?? .yellow, isActive: isActive,
                     // the room page words it as the web's room page does
                     label: l.t(showsSubtitle ? "home.scenes.activateAria" : "room.scene.activate", ["name": .text(shown)])) {
             session.run(scene.entityId, "scene", "turn_on", feel: .success)

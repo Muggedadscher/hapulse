@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Activity, UserCheck } from 'lucide-react';
 import type { HassEntity, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { getRoomName, relativeTime } from './roomUtils';
 import './MotionList.css';
 
@@ -20,6 +21,7 @@ interface MotionListProps {
 
 export function MotionList({ sensors, rooms }: MotionListProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export function MotionList({ sensors, rooms }: MotionListProps) {
     <div className="motion-list">
       {sorted.map((sensor) => {
         const isActive = sensor.state === 'on';
-        const name = (sensor.attributes['friendly_name'] as string | undefined) ?? sensor.entity_id;
+        const name = nameOf(sensor);
         const roomName = getRoomName(sensor.entity_id, rooms);
         void tick;
 

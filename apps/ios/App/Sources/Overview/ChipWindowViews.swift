@@ -186,11 +186,13 @@ private struct LightRow: View {
     var body: some View {
         let l = model.localizer
         let isOn = entity.state == "on"
-        let name = ChipWindows.name(entity)
+        let own = session.settings.ownName(entity.entityId)
+        let name = own ?? ChipWindows.name(entity)
         let state: String? = isOn
             ? ChipWindows.brightnessPercent(entity).map { "\($0) %" } // like the tiles
             : l.t("home.chipmodals.lights.offState")
-        let short = room.map { RoomSections.stripRoomName(name, $0) } ?? name
+        // an own name stays as the user wrote it
+        let short = own ?? room.map { RoomSections.stripRoomName(name, $0) } ?? name
         HPListRow(short, subtitle: state, icon: "lucide.lightbulb", tone: isOn ? .yellow : nil, minHeight: 56) {
             Toggle(l.t("home.chipmodals.lights.toggleAria", ["name": .text(name)]),
                    isOn: Binding(get: { isOn }, set: { _ in toggle(isOn) }))
@@ -247,7 +249,7 @@ private struct DoorsWindowBody: View {
                 ForEach(ids, id: \.self) { id in
                     if let e = entities[id] {
                         let isOpen = e.state == "on"
-                        HPListRow(ChipWindows.name(e), minHeight: 54) {
+                        HPListRow(session.settings.ownName(id) ?? ChipWindows.name(e), minHeight: 54) {
                             HPStatusPill(l.t(isOpen ? "home.chipmodals.doors.open" : "home.chipmodals.doors.closed"),
                                          kind: isOpen ? .danger : .quiet)
                         }
@@ -275,7 +277,7 @@ private struct LocksWindowBody: View {
         let l = model.localizer
         let entities = session.entities.entities
         let ids = ChipWindows.locks(entities, hidden: session.settings.hiddenEntities,
-                                    locale: Locale(identifier: l.locale.rawValue))
+                                    locale: Locale(identifier: l.locale.rawValue), ownName: session.settings.ownName)
         VStack(alignment: .leading, spacing: 10) {
             if ids.isEmpty {
                 ChipWindowEmpty(icon: "lucide.lock", title: l.t("locks.emptyTitle"), text: l.t("locks.emptyDescription"))
@@ -363,7 +365,7 @@ private struct GarageWindowBody: View {
         let l = model.localizer
         let entities = session.entities.entities
         let ids = ChipWindows.garages(entities, hidden: session.settings.hiddenEntities,
-                                      locale: Locale(identifier: l.locale.rawValue))
+                                      locale: Locale(identifier: l.locale.rawValue), ownName: session.settings.ownName)
         VStack(alignment: .leading, spacing: 10) {
             if ids.isEmpty {
                 ChipWindowEmpty(icon: "mdi.mdiGarage", title: l.t("garage.emptyTitle"), text: l.t("garage.emptyDescription"))
@@ -461,12 +463,13 @@ struct PersonRow: View {
     let entity: HAEntity
     let now: Date
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
 
     var body: some View {
         let l = model.localizer
         let e = entity
         let home = e.state == "home"
-        let name = ChipWindows.name(e)
+        let name = session.settings.ownName(e.entityId) ?? ChipWindows.name(e)
         let time = ChipWindows.relativeTime(l, since: e.lastChanged, now: now)
         return HStack(spacing: 12) {
             Text(ChipWindows.initial(name)).hpText(.headline)
