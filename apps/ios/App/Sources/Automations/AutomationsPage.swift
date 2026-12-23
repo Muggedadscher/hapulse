@@ -30,13 +30,11 @@ struct AutomationsPage: View {
                     prompt: l.t("automations.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
-            if editing {
-                // all cards are shown then, there is nothing to choose
-            } else if filter.hasChoice {
+            if filter.hasChoice {
                 // the filled button brings its own surface (see `FilledFilterFace`)
                 ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterFace() } }
                     .sharedBackgroundVisibility(.hidden)
-            } else {
+            } else if !editing { // every card is shown then, there is nothing to choose
                 ToolbarItem(placement: .topBarTrailing) {
                     filterMenu(l) {
                         Label(l.t("automations.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease").foregroundStyle(.glas(.label))
