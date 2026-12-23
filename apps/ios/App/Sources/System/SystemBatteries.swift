@@ -197,7 +197,7 @@ private struct BatteryRow: View {
                 .accessibilityHidden(true)
                 layout {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: battery.name).hpText(.body).foregroundStyle(.glas(.label))
+                        HPWordText(battery.name, style: .body, lineLimit: 4, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
                         if let drop {
                             Text(verbatim: drop.text(l)).hpText(.footnote).foregroundStyle(.glas(.orangeInk))
                         } else if let room = battery.room {

@@ -17,10 +17,10 @@ extension View {
     func roomMenu(_ room: Room, open: @escaping () -> Void) -> some View { modifier(RoomMenu(room: room, open: open)) }
 
     /// A row of a list group as iOS lifts it with its menu: on the group's surface with round corners (the row itself
-    /// has none).
-    func hpMenuRow() -> some View {
+    /// has none). `surface`: the group's, where it is not `group`.
+    func hpMenuRow(on surface: GlasColor = .group) -> some View {
         contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .background(.glas(.group))
+            .background(.glas(surface))
     }
 }
 

@@ -48,7 +48,7 @@ struct RecentActivityList: View {
         let changes = items.map(\.change)
         VStack(spacing: 0) {
             ForEach(items, id: \.change) { item in
-                RecentActivityRow(item: item, now: now, underDay: underDay, glows: fresh.contains(item.change))
+                RecentActivityRow(item: item, now: now, underDay: underDay, glows: fresh.contains(item.change), surface: surface)
                     .overlay(alignment: .top) {
                         if item.id != items.first?.id {
                             Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 60).accessibilityHidden(true)
@@ -79,6 +79,7 @@ private struct RecentActivityRow: View {
     let now: Date
     let underDay: Bool
     let glows: Bool
+    let surface: GlasColor
     @Environment(AppModel.self) private var model
     @Environment(WindowNav.self) private var nav
 
@@ -96,7 +97,7 @@ private struct RecentActivityRow: View {
         }
         .buttonStyle(.plain)
         .hpPointer(.row)
-        .hpMenuRow()
+        .hpMenuRow(on: surface)
         .hpZoomSource(source)
         .entityMenu(item.id, source: source)
         .accessibilityIdentifier("hp.activity.\(item.id)")

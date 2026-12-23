@@ -166,6 +166,7 @@ private struct SystemTafelCard: View {
     var body: some View {
         let l = model.localizer
         let (icon, soft, ink) = tafel.level.look
+        let large = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 12) {
@@ -177,7 +178,7 @@ private struct SystemTafelCard: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: version).hpText(.footnote).foregroundStyle(.glas(.label2))
-                        HPWordText(l.t(tafel.titleKey), style: .title2)
+                        HPWordText(l.t(tafel.titleKey), style: .title2, lineLimit: large ? 4 : 2, smallest: large ? 0.5 : 0.8)
                             .foregroundStyle(tafel.level == .unknown ? AnyShapeStyle(.glas(.label)) : ink)
                     }
                 }
@@ -197,6 +198,8 @@ private struct SystemTafelCard: View {
                      id: "hp.system.unavailable") { open(.unavailable) }
             }
         }
+        // each line at its full height: else the head gives way to the lines below when both wrap at the largest text sizes
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -376,7 +379,7 @@ private struct ActivityPage: View {
             PageScroll(readableWidth: 700) {
                 ForEach(RecentActivity.days(ActivityCard.items(session, l, limit: 50)), id: \.day) { day in
                     VStack(alignment: .leading, spacing: 4) {
-                        DevicesHead(title: RecentActivity.dayTitle(day.day, l, now: now), count: day.items.count, l: l)
+                        DevicesHead(title: RecentActivity.dayTitle(day.day, l, now: now), l: l)
                         RecentActivityList(items: day.items, now: now, underDay: true, surface: .card)
                     }
                 }

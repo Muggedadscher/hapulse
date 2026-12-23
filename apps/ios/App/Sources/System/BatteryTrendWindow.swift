@@ -45,7 +45,7 @@ struct BatteryTrendWindow: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(.glas(.bg))
+        .background(.glas(.sheetSolid))
         .systemHome($home)
         .task(id: connected) {
             guard connected else { return }
