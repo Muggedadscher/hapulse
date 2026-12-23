@@ -12,6 +12,9 @@ struct PoolStartWindow: View {
     /// nil until the user chooses: the length Home Assistant holds
     @State private var chosen: Int?
     @State private var starting: Task<Void, Never>?
+    /// the window is as high as what stands in it
+    @State private var height: CGFloat = 0
+    @State private var detent: PresentationDetent = .medium
 
     var body: some View {
         let l = model.localizer
@@ -30,7 +33,7 @@ struct PoolStartWindow: View {
                                 HPCapsuleStepper(value: Binding(get: { Double(minutes) }, set: { choose(Int($0)) }), step: Double(Pool.manualStep),
                                                  range: Double(Pool.manualRange.lowerBound)...Double(Pool.manualRange.upperBound),
                                                  label: l.t("pool.times.caption"), decreaseLabel: l.t("pool.times.caption"), increaseLabel: l.t("pool.times.caption")) {
-                                    text.duration(Int($0))
+                                    text.length(Int($0))
                                 }
                                 .accessibilityIdentifier("hp.pool.start.length")
                             }
@@ -46,9 +49,15 @@ struct PoolStartWindow: View {
                 .padding(.top, 10)
                 .padding(.bottom, 24)
             }
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top } action: { _, new in
+                guard new > 0, abs(new - height) > 1 else { return }
+                let follow = height == 0 || detent == .height(height)
+                height = new
+                if follow { detent = .height(new) }
+            }
             .navigationTitle(l.t("pool.manual.durationTitle"))
             .navigationBarTitleDisplayMode(.inline)
-            .background(.glas(.card))
+            .background(.glas(.sheetSolid))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close, action: onClose)
@@ -60,7 +69,7 @@ struct PoolStartWindow: View {
             .accessibilityIdentifier("hp.pool.startWindow")
         }
         .environment(\.poolInWindow, true)
-        .presentationDetents([.medium, .large])
+        .presentationDetents(height > 0 ? [.height(height), .large] : [.medium, .large], selection: $detent)
         .hpSheetSurface()
         .onDisappear { starting?.cancel() }
     }

@@ -61,6 +61,9 @@ struct PoolTimesPage: View {
                                 clock(.to, "lucide.power-off", l.t("pool.times.to"), l)
                             }
                             .padding(16)
+                            .overlay {
+                                if !typeSize.isAccessibilitySize { Rectangle().fill(.glas(.sep)).frame(width: 0.5).padding(.vertical, 6) }
+                            }
                         }
                         PoolNote(l.t("pool.times.hint"))
                     }
@@ -71,7 +74,7 @@ struct PoolTimesPage: View {
             .padding(.vertical, 10)
         }
         .disabled(busy)
-        .background(.glas(.card))
+        .background(.glas(.sheetSolid))
         .navigationTitle(l.t("pool.schedule.editor.title"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(busy)

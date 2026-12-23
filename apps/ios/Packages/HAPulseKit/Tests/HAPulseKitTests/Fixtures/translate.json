@@ -11,78 +11,78 @@
   },
   {
     "locale": "en",
-    "key": "devices.row.runLabel",
-    "out": "Run"
+    "key": "devices.row.pressLabel",
+    "out": "Press"
   },
   {
     "locale": "en",
-    "key": "energy.battery.historyLoading",
-    "out": "Loading history…"
+    "key": "energy.battery.hintModeManual",
+    "out": "The battery follows the times and values set in its app."
   },
   {
     "locale": "en",
-    "key": "energy.period.year",
-    "out": "Year"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "en",
-    "key": "entityState.unknown",
-    "out": "Unknown"
+    "key": "entityState.jammed",
+    "out": "Jammed"
   },
   {
     "locale": "en",
-    "key": "glas.swipe.hint",
-    "out": "Tip: swipe a row to the left to dismiss it."
+    "key": "glas.strength.opaque",
+    "out": "Opaque"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.schedule",
-    "out": "Schedule"
+    "key": "heatingSetup.problem.saver",
+    "out": "Home Assistant is missing the automation “Heizplan speichern”. Without it a plan cannot be saved."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Gusts"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Daily Forecast"
   },
   {
     "locale": "en",
-    "key": "home.section.show.hints",
-    "out": "Show Notices"
+    "key": "home.section.hideMobile.security",
+    "out": "Hide Security on mobile"
   },
   {
     "locale": "en",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Hide Now Playing"
+    "key": "music.queue.empty",
+    "out": "Nothing queued right now."
   },
   {
     "locale": "en",
-    "key": "nvr.error.loadFailed",
-    "out": "Loading failed"
+    "key": "nvr.date.go",
+    "out": "Show"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.rate",
-    "out": "Recording rate"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Access token"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.nextAction",
-    "out": "Next"
+    "key": "pool.reason.minRun",
+    "out": "Minimum runtime"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarm code"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Show Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.account.signOutBody",
-    "out": "HAPulse forgets the sign-in on this device. Your settings are kept."
+    "key": "settings.accent.custom",
+    "out": "Custom colour"
   },
   {
     "locale": "en",
-    "key": "settings.tafel.asAdmin",
-    "out": "Signed in as admin"
+    "key": "settings.search.none",
+    "out": "Nothing found"
   },
   {
     "locale": "en",
@@ -1310,78 +1310,78 @@
   },
   {
     "locale": "de",
-    "key": "devices.row.runLabel",
-    "out": "Ausführen"
+    "key": "devices.row.pressLabel",
+    "out": "Drücken"
   },
   {
     "locale": "de",
-    "key": "energy.battery.historyLoading",
-    "out": "Verlauf wird geladen…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
   },
   {
     "locale": "de",
-    "key": "energy.period.year",
-    "out": "Jahr"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "de",
-    "key": "entityState.unknown",
-    "out": "Unbekannt"
+    "key": "entityState.jammed",
+    "out": "Verklemmt"
   },
   {
     "locale": "de",
-    "key": "glas.swipe.hint",
-    "out": "Tipp: Zeile nach links wischen zum Verwerfen."
+    "key": "glas.strength.opaque",
+    "out": "Deckend"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.schedule",
-    "out": "Zeitplan"
+    "key": "heatingSetup.problem.saver",
+    "out": "In Home Assistant fehlt die Automation „Heizplan speichern“. Ohne sie lässt sich ein Plan nicht speichern."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Böen"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Tagesvorhersage"
   },
   {
     "locale": "de",
-    "key": "home.section.show.hints",
-    "out": "Hinweise einblenden"
+    "key": "home.section.hideMobile.security",
+    "out": "Sicherheit auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Wiedergabe ausblenden"
+    "key": "music.queue.empty",
+    "out": "Gerade nichts in der Warteschlange."
   },
   {
     "locale": "de",
-    "key": "nvr.error.loadFailed",
-    "out": "Fehler beim Laden"
+    "key": "nvr.date.go",
+    "out": "Anzeigen"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.rate",
-    "out": "Aufnahmerate"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Zugriffs-Token"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.nextAction",
-    "out": "Nächste Aktion"
+    "key": "pool.reason.minRun",
+    "out": "Mindestlaufzeit"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarmcode"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Aktivität auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.account.signOutBody",
-    "out": "HAPulse vergisst die Anmeldung auf diesem Gerät. Deine Einstellungen bleiben erhalten."
+    "key": "settings.accent.custom",
+    "out": "Eigene Farbe"
   },
   {
     "locale": "de",
-    "key": "settings.tafel.asAdmin",
-    "out": "Angemeldet als Admin"
+    "key": "settings.search.none",
+    "out": "Nichts gefunden"
   },
   {
     "locale": "de",
@@ -2609,78 +2609,78 @@
   },
   {
     "locale": "es",
-    "key": "devices.row.runLabel",
-    "out": "Ejecutar"
+    "key": "devices.row.pressLabel",
+    "out": "Pulsar"
   },
   {
     "locale": "es",
-    "key": "energy.battery.historyLoading",
-    "out": "Cargando historial…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batería sigue los horarios y valores de su app."
   },
   {
     "locale": "es",
-    "key": "energy.period.year",
-    "out": "Año"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "es",
-    "key": "entityState.unknown",
-    "out": "Desconocido"
+    "key": "entityState.jammed",
+    "out": "Atascado"
   },
   {
     "locale": "es",
-    "key": "glas.swipe.hint",
-    "out": "Consejo: desliza una fila hacia la izquierda para descartarla."
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.schedule",
-    "out": "Horario"
+    "key": "heatingSetup.problem.saver",
+    "out": "En Home Assistant falta la automatización «Heizplan speichern». Sin ella no se puede guardar un plan."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Rachas"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsión diaria"
   },
   {
     "locale": "es",
-    "key": "home.section.show.hints",
-    "out": "Mostrar Avisos"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Seguridad en móvil"
   },
   {
     "locale": "es",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Ocultar Reproduciendo"
+    "key": "music.queue.empty",
+    "out": "No hay nada en la cola ahora mismo."
   },
   {
     "locale": "es",
-    "key": "nvr.error.loadFailed",
-    "out": "Error al cargar"
+    "key": "nvr.date.go",
+    "out": "Mostrar"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.rate",
-    "out": "Tasa de grabación"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token de acceso"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.nextAction",
-    "out": "Siguiente"
+    "key": "pool.reason.minRun",
+    "out": "Tiempo mínimo"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código de alarma"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Mostrar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.account.signOutBody",
-    "out": "HAPulse olvida el acceso en este dispositivo. Tus ajustes se conservan."
+    "key": "settings.accent.custom",
+    "out": "Color propio"
   },
   {
     "locale": "es",
-    "key": "settings.tafel.asAdmin",
-    "out": "Sesión de administrador"
+    "key": "settings.search.none",
+    "out": "No se ha encontrado nada"
   },
   {
     "locale": "es",
@@ -3908,78 +3908,78 @@
   },
   {
     "locale": "fr",
-    "key": "devices.row.runLabel",
-    "out": "Exécuter"
+    "key": "devices.row.pressLabel",
+    "out": "Appuyer"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.historyLoading",
-    "out": "Chargement de l'historique…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batterie suit les horaires et valeurs de son app."
   },
   {
     "locale": "fr",
-    "key": "energy.period.year",
-    "out": "Année"
+    "key": "energy.now.solar",
+    "out": "Solaire"
   },
   {
     "locale": "fr",
-    "key": "entityState.unknown",
-    "out": "Inconnu"
+    "key": "entityState.jammed",
+    "out": "Bloqué"
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.hint",
-    "out": "Astuce : balayez une ligne vers la gauche pour l’effacer."
+    "key": "glas.strength.opaque",
+    "out": "Opaque"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.schedule",
-    "out": "Planning"
+    "key": "heatingSetup.problem.saver",
+    "out": "Il manque dans Home Assistant l’automatisation « Heizplan speichern ». Sans elle, un planning ne peut pas être enregistré."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Rafales"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Prévisions journalières"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.hints",
-    "out": "Afficher Alertes"
+    "key": "home.section.hideMobile.security",
+    "out": "Masquer Sécurité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Masquer Lecture en cours"
+    "key": "music.queue.empty",
+    "out": "Rien dans la file pour le moment."
   },
   {
     "locale": "fr",
-    "key": "nvr.error.loadFailed",
-    "out": "Échec du chargement"
+    "key": "nvr.date.go",
+    "out": "Afficher"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.rate",
-    "out": "Débit d’enregistrement"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Jeton d’accès"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.nextAction",
-    "out": "Prochaine"
+    "key": "pool.reason.minRun",
+    "out": "Durée minimale"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codeAria",
-    "out": "Code de l’alarme"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Afficher Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.account.signOutBody",
-    "out": "HAPulse oublie la connexion sur cet appareil. Vos réglages sont conservés."
+    "key": "settings.accent.custom",
+    "out": "Couleur personnalisée"
   },
   {
     "locale": "fr",
-    "key": "settings.tafel.asAdmin",
-    "out": "Connecté en tant qu’administrateur"
+    "key": "settings.search.none",
+    "out": "Aucun résultat"
   },
   {
     "locale": "fr",
@@ -5207,78 +5207,78 @@
   },
   {
     "locale": "it",
-    "key": "devices.row.runLabel",
-    "out": "Esegui"
+    "key": "devices.row.pressLabel",
+    "out": "Premi"
   },
   {
     "locale": "it",
-    "key": "energy.battery.historyLoading",
-    "out": "Caricamento cronologia…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batteria segue orari e valori impostati nella sua app."
   },
   {
     "locale": "it",
-    "key": "energy.period.year",
-    "out": "Anno"
+    "key": "energy.now.solar",
+    "out": "Solare"
   },
   {
     "locale": "it",
-    "key": "entityState.unknown",
-    "out": "Sconosciuto"
+    "key": "entityState.jammed",
+    "out": "Inceppato"
   },
   {
     "locale": "it",
-    "key": "glas.swipe.hint",
-    "out": "Suggerimento: scorri una riga verso sinistra per ignorarla."
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.schedule",
-    "out": "Pianificazione"
+    "key": "heatingSetup.problem.saver",
+    "out": "In Home Assistant manca l’automazione “Heizplan speichern”. Senza di essa non si può salvare un programma."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Raffiche"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsioni giornaliere"
   },
   {
     "locale": "it",
-    "key": "home.section.show.hints",
-    "out": "Mostra Avvisi"
+    "key": "home.section.hideMobile.security",
+    "out": "Nascondi Sicurezza su mobile"
   },
   {
     "locale": "it",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Nascondi In riproduzione"
+    "key": "music.queue.empty",
+    "out": "Al momento non c'è nulla in coda."
   },
   {
     "locale": "it",
-    "key": "nvr.error.loadFailed",
-    "out": "Errore di caricamento"
+    "key": "nvr.date.go",
+    "out": "Mostra"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.rate",
-    "out": "Velocità di registrazione"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token di accesso"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.nextAction",
-    "out": "Prossima"
+    "key": "pool.reason.minRun",
+    "out": "Durata minima"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codeAria",
-    "out": "Codice allarme"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Mostra Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.account.signOutBody",
-    "out": "HAPulse dimentica l’accesso su questo dispositivo. Le tue impostazioni restano."
+    "key": "settings.accent.custom",
+    "out": "Colore personale"
   },
   {
     "locale": "it",
-    "key": "settings.tafel.asAdmin",
-    "out": "Accesso come amministratore"
+    "key": "settings.search.none",
+    "out": "Nessun risultato"
   },
   {
     "locale": "it",
@@ -6506,78 +6506,78 @@
   },
   {
     "locale": "pt",
-    "key": "devices.row.runLabel",
-    "out": "Executar"
+    "key": "devices.row.pressLabel",
+    "out": "Premir"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.historyLoading",
-    "out": "A carregar o histórico…"
+    "key": "energy.battery.hintModeManual",
+    "out": "A bateria segue os horários e valores da sua app."
   },
   {
     "locale": "pt",
-    "key": "energy.period.year",
-    "out": "Ano"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "pt",
-    "key": "entityState.unknown",
-    "out": "Desconhecido"
+    "key": "entityState.jammed",
+    "out": "Encravado"
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.hint",
-    "out": "Dica: deslize uma linha para a esquerda para a dispensar."
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.schedule",
-    "out": "Horário"
+    "key": "heatingSetup.problem.saver",
+    "out": "No Home Assistant falta a automação “Heizplan speichern”. Sem ela não é possível guardar um plano."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Rajadas"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsão diária"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.hints",
-    "out": "Mostrar Avisos"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Segurança em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Ocultar A reproduzir"
+    "key": "music.queue.empty",
+    "out": "Nada na fila neste momento."
   },
   {
     "locale": "pt",
-    "key": "nvr.error.loadFailed",
-    "out": "Falha ao carregar"
+    "key": "nvr.date.go",
+    "out": "Mostrar"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.rate",
-    "out": "Taxa de gravação"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token de acesso"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.nextAction",
-    "out": "Seguinte"
+    "key": "pool.reason.minRun",
+    "out": "Tempo mínimo"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código do alarme"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Mostrar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.account.signOutBody",
-    "out": "O HAPulse esquece o início de sessão neste dispositivo. As suas definições mantêm-se."
+    "key": "settings.accent.custom",
+    "out": "Cor personalizada"
   },
   {
     "locale": "pt",
-    "key": "settings.tafel.asAdmin",
-    "out": "Sessão de administrador"
+    "key": "settings.search.none",
+    "out": "Nada encontrado"
   },
   {
     "locale": "pt",
@@ -7805,78 +7805,78 @@
   },
   {
     "locale": "sv",
-    "key": "devices.row.runLabel",
-    "out": "Kör"
+    "key": "devices.row.pressLabel",
+    "out": "Tryck"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.historyLoading",
-    "out": "Läser in historik…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Batteriet följer tider och värden från sin app."
   },
   {
     "locale": "sv",
-    "key": "energy.period.year",
-    "out": "År"
+    "key": "energy.now.solar",
+    "out": "Sol"
   },
   {
     "locale": "sv",
-    "key": "entityState.unknown",
-    "out": "Okänd"
+    "key": "entityState.jammed",
+    "out": "Fastnat"
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.hint",
-    "out": "Tips: svep en rad åt vänster för att avfärda den."
+    "key": "glas.strength.opaque",
+    "out": "Täckande"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.schedule",
-    "out": "Schema"
+    "key": "heatingSetup.problem.saver",
+    "out": "I Home Assistant saknas automationen ”Heizplan speichern”. Utan den går det inte att spara ett schema."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.gusts",
-    "out": "Byar"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Dagsprognos"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.hints",
-    "out": "Visa Observera"
+    "key": "home.section.hideMobile.security",
+    "out": "Dölj Säkerhet på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.section.hide.nowPlaying",
-    "out": "Dölj Nu spelas"
+    "key": "music.queue.empty",
+    "out": "Inget i kön just nu."
   },
   {
     "locale": "sv",
-    "key": "nvr.error.loadFailed",
-    "out": "Inläsningen misslyckades"
+    "key": "nvr.date.go",
+    "out": "Visa"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.rate",
-    "out": "Inspelningstakt"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Åtkomsttoken"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.nextAction",
-    "out": "Nästa"
+    "key": "pool.reason.minRun",
+    "out": "Minsta gångtid"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codeAria",
-    "out": "Larmkod"
+    "key": "scenes.section.showMobile.activity",
+    "out": "Visa Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.account.signOutBody",
-    "out": "HAPulse glömmer inloggningen på den här enheten. Dina inställningar finns kvar."
+    "key": "settings.accent.custom",
+    "out": "Egen färg"
   },
   {
     "locale": "sv",
-    "key": "settings.tafel.asAdmin",
-    "out": "Inloggad som administratör"
+    "key": "settings.search.none",
+    "out": "Inget hittades"
   },
   {
     "locale": "sv",

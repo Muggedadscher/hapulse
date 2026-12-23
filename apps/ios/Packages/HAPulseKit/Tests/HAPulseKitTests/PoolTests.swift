@@ -37,6 +37,13 @@ import Testing
         }
     }
 
+    /// The web shows the words of the helper, the app its own in every language.
+    @Test func modesInTheAppsLanguage() {
+        let options = ["Ausgeschalten", "Automatik", "Manuell", "Winter"]
+        #expect(options.map(PoolText(de).mode) == ["Aus", "Automatik", "Manuell", "Winter"])
+        #expect(options.map(PoolText(Localizer(locale: .en)).mode) == ["Off", "Automatic", "Manual", "Winter"])
+    }
+
     @Test func lengthsAsTheWeb() throws {
         for c in try #require(g["durations"]?.array) {
             let t = PoolText(Localizer(locale: AppLocale(rawValue: c["locale"]?.string ?? "")!))

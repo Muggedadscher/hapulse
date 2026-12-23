@@ -6,7 +6,16 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F103 — 2026-12-22
+## F103 — 2026-12-23
+
+**Rollläden in Grau** · _Blinds in grey_
+
+### Geändert / Changed
+
+- Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen  
+  _In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating_
+
+## F102 — 2026-12-23
 
 **Pool: Zeitplan zeigt sich richtig** · _Pool: the schedule shows correctly_
 
@@ -16,15 +25,6 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
   _The pool schedule no longer shows as off during the minute in which it switches_
 - Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an  
   _A pool schedule without times no longer announces a “Next action”_
-
-## F102 — 2026-12-22
-
-**Rollläden in Grau** · _Blinds in grey_
-
-### Geändert / Changed
-
-- Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen  
-  _In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating_
 
 ## F101 — 2026-12-22
 

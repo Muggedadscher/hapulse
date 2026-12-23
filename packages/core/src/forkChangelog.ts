@@ -53,7 +53,24 @@ export interface ForkRelease {
 export const FORK_RELEASES: ForkRelease[] = [
   {
     version: 103,
-    date: '2026-12-22',
+    date: '2026-12-23',
+    title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen',
+            en: 'In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 102,
+    date: '2026-12-23',
     title: { de: 'Pool: Zeitplan zeigt sich richtig', en: 'Pool: the schedule shows correctly' },
     app: 'same',
     sections: [
@@ -67,23 +84,6 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an',
             en: 'A pool schedule without times no longer announces a “Next action”',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    version: 102,
-    date: '2026-12-22',
-    title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },
-    app: 'same',
-    sections: [
-      {
-        kind: 'changed',
-        items: [
-          {
-            de: 'Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen',
-            en: 'In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating',
           },
         ],
       },

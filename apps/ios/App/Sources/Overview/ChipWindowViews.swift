@@ -70,7 +70,8 @@ struct ChipWindowSheet: View {
         }
         .swipeActionsContainer()
         .environment(\.poolInWindow, true)
-        .background(.glas(.card))
+        // the pool's groups are cards on the ground of a window, as in the web
+        .background(.glas(chip == .pool ? .sheetSolid : .card))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
     }
