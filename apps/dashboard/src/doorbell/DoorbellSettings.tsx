@@ -3,7 +3,7 @@
  * für alles"). The doorbells HAPulse found in Home Assistant (core `findDoorbells`; nothing to fill in), each with a
  * switch (on for everybody) and its door lock, then per doorbell "Hier klingelt es": the doorbell's own chime (its volume
  * and visitor tone are Home Assistant entities, written straight there), the HAPulse gong on wall displays (on/off and a
- * volume) and on phones and computers (on/off). Stored GLOBAL in `customization.doorbells`. "Probeklingeln" opens the
+ * volume), on phones and computers (on/off) and on speakers (a Home Assistant automation, DoorbellSpeakers.tsx). Stored GLOBAL in `customization.doorbells`. "Probeklingeln" opens the
  * window here only, nothing in Home Assistant. Every open device shows the ring window; a device itself only says
  * whether it is a wall display (components/settings/DeviceSettings.tsx).
  */
@@ -23,7 +23,7 @@ import {
 import type { DoorbellChime, DoorbellSetting, FoundDoorbell } from '@hapulse/core';
 import { callService } from '../ha/service';
 import { Card } from '../components/ui/Card';
-import { SectionLabel } from '../components/ui/SectionLabel';
+import { SettingsTitle } from '../components/settings/parts';
 import { useCanEdit } from '../ha/hooks';
 import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -33,6 +33,7 @@ import { useDoorbellUi } from './doorbellStore';
 import { useDoorbells, useFoundDoorbells } from './useDoorbells';
 import { doorbellGain, playChime, unlockChime } from './chime';
 import { useDeviceStore } from '../stores/deviceStore';
+import { SpeakerRows } from './DoorbellSpeakers';
 import './doorbell.css';
 
 export function SettingsSwitch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -77,7 +78,7 @@ export function Chip({ tone, children }: { tone: 'accent' | 'info' | 'positive';
 }
 
 /** The admin's stored choice for one doorbell, with the defaults where none is stored yet. */
-function useDoorbellSetting(entityId: string): [DoorbellSetting, (patch: Partial<Omit<DoorbellSetting, 'entityId'>>) => void] {
+export function useDoorbellSetting(entityId: string): [DoorbellSetting, (patch: Partial<Omit<DoorbellSetting, 'entityId'>>) => void] {
   const raw = useSettingsStore((s) => s.customization.doorbells);
   const update = useSettingsStore((s) => s.updateCustomization);
   const setting = sanitizeDoorbellSettings(raw).find((s) => s.entityId === entityId) ?? { entityId, ...DOORBELL_SETTING_DEFAULTS };
@@ -85,7 +86,7 @@ function useDoorbellSetting(entityId: string): [DoorbellSetting, (patch: Partial
 }
 
 /** A volume like iOS's: small speaker, slider, big speaker. Sends on release (keyboard: on key up). */
-function VolumeRow({ value, min, max, step, label, onCommit, extra }: {
+export function VolumeRow({ value, min, max, step, label, onCommit, extra }: {
   value: number;
   min: number;
   max: number;
@@ -185,7 +186,7 @@ function SoundCard({ found, many }: { found: FoundDoorbell; many: boolean }) {
   const otherLabel = t('doorbell.settings.phones');
   return (
     <>
-      <SectionLabel>{many ? t('doorbell.settings.soundOf', { name: found.name }) : t('doorbell.settings.sound')}</SectionLabel>
+      <SettingsTitle icon={<Volume2 size={18} strokeWidth={2} />}>{many ? t('doorbell.settings.soundOf', { name: found.name }) : t('doorbell.settings.sound')}</SettingsTitle>
       <Card className="settings-card">
         {found.chime && <ChimeRows chime={found.chime} setting={setting} save={save} />}
         <SettingsRow lead={<Chip tone="info"><MonitorSmartphone size={14} strokeWidth={1.75} /></Chip>} label={wallLabel}>
@@ -210,6 +211,7 @@ function SoundCard({ found, many }: { found: FoundDoorbell; many: boolean }) {
         </SettingsRow>
       </Card>
       <p className="doorbell-settings__foot">{t('doorbell.settings.soundHint')}</p>
+      <SpeakerRows found={found} many={many} setting={setting} save={save} />
     </>
   );
 }
@@ -275,7 +277,6 @@ export function DoorbellSettings() {
 
   return (
     <section className="settings-page__section" data-doorbell-settings="">
-      <SectionLabel>{t('doorbell.settings.section')}</SectionLabel>
       <Card className="settings-card">
         {found.length === 0 && (
           <SettingsRow lead={<Chip tone="info"><BellRing size={14} strokeWidth={1.75} /></Chip>} label={t('doorbell.settings.noneFound')} />

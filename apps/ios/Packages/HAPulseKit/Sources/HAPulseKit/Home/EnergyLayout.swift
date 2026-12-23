@@ -60,6 +60,32 @@ public enum EnergyLayout {
         return full
     }
 
+    /// The stored order after `id` was dragged in the app to just before `before` (nil: to the end) of the shown
+    /// cards, built from the web's single moves (`moved`), so a drag ends where the same number of ‹ › would; nil when
+    /// nothing moves.
+    public static func dragged(_ id: String, before: String?, shown: [String], stored: [String]?) -> [String]? {
+        guard var at = shown.firstIndex(of: id) else { return nil }
+        var rest = shown
+        rest.remove(at: at)
+        let to: Int
+        if let before {
+            guard let i = rest.firstIndex(of: before) else { return nil }
+            to = i
+        } else {
+            to = rest.count
+        }
+        guard to != at else { return nil }
+        let dir = to < at ? -1 : 1
+        var shown = shown, stored = stored
+        while at != to {
+            guard let next = moved(id, by: dir, shown: shown, stored: stored) else { return nil }
+            shown.swapAt(at, at + dir)
+            at += dir
+            stored = next
+        }
+        return stored
+    }
+
     // MARK: hiding
 
     /// `hiddenEnergySections` or `mobileHiddenEnergySections` with `id` switched (web `handleToggleHidden`,

@@ -22,6 +22,7 @@ const E = {
   uptime: 'sensor.garden_gate_laufzeit',
   ip: 'sensor.garden_gate_ip_adresse',
   restart: 'button.garden_gate_neustart',
+  health: 'sensor.garden_gate_zustand',
 } as const;
 
 const LOG_AUTOMATION = 'automation.garden_gate_verlauf_fur_hapulse';
@@ -51,6 +52,7 @@ export function withDoorDemoRegistries(base: Registries): Registries {
       reg(E.uptime, DOOR_ENTITY_NAMES.uptime, 'diagnostic'),
       reg(E.ip, DOOR_ENTITY_NAMES.ip, 'diagnostic'),
       reg(E.restart, DOOR_ENTITY_NAMES.restart, 'diagnostic'),
+      reg(E.health, DOOR_ENTITY_NAMES.health, 'diagnostic'),
     ],
   };
 }
@@ -75,6 +77,7 @@ export function withDoorDemoEntities(base: HassEntityMap): HassEntityMap {
     [E.uptime]: ent(E.uptime, String(3 * 86_400 + 4 * 3600), { friendly_name: 'Garden Gate Laufzeit', unit_of_measurement: 's', device_class: 'duration', state_class: 'total_increasing' }),
     [E.ip]: ent(E.ip, '192.0.2.40', { friendly_name: 'Garden Gate IP-Adresse' }),
     [E.restart]: ent(E.restart, 'unknown', { friendly_name: 'Garden Gate Neustart', device_class: 'restart' }),
+    [E.health]: ent(E.health, 'in_ordnung', { friendly_name: 'Garden Gate Zustand' }),
     [LOG_AUTOMATION]: ent(LOG_AUTOMATION, 'on', { friendly_name: 'Garden Gate: Verlauf für HAPulse', id: doorLogAutomationId(DOOR_DEMO_STEM) }),
   };
 }
@@ -88,10 +91,14 @@ function line(kind: keyof typeof DOOR_LOG_TEXT, p = '', f = '', s = ''): string 
     .replace('{s}', s);
 }
 
+/** Openings from this session's demo page, newest first. */
+const demoOpenings: RawLogbookRow[] = [];
+
 /** The demo's activity: logbook lines of the last days (seconds, like Home Assistant) and rings (ms). */
 export function doorDemoActivity(now = Date.now()): { lockRows: RawLogbookRow[]; rings: number[] } {
   const ago = (min: number) => (now - min * 60_000) / 1000;
   const lockRows: RawLogbookRow[] = [
+    ...demoOpenings,
     { when: ago(42), message: line('erkannt', 'Bob', 'Right index') },
     { when: ago(52), message: line('geoeffnet', 'Alice (HAPulse)') },
     { when: ago(180), message: line('erkannt', 'Alice', 'Right thumb') },
@@ -119,6 +126,7 @@ export function applyDoorDemo(action: string, data: Record<string, unknown>): vo
     });
   };
   if (action === 'tuer_oeffnen') {
+    demoOpenings.unshift({ when: Date.now() / 1000, message: line('geoeffnet', String(data['quelle'] ?? 'Home Assistant')) });
     patch(E.lastOpened, String(data['quelle'] ?? 'Home Assistant'));
     patch(E.lock, 'unlocked');
     setTimeout(() => patch(E.lock, 'locked'), 4_000);

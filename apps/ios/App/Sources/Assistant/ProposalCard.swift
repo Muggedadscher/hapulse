@@ -39,12 +39,11 @@ struct ProposalCard: View {
         let l = model.localizer
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: icon.0).font(.system(size: 18, weight: .medium))
+                Image(systemName: icon.0).font(.system(.body, weight: .medium))
                     .foregroundStyle(icon.1)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(l.t("assistant.proposal.label")).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
-                        .textCase(.uppercase)
                     Text(proposal.title).hpText(.headline).foregroundStyle(.glas(.label))
                 }
             }

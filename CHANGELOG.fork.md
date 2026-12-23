@@ -6,20 +6,121 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F96 — 2026-12-22
+## F105 — 2026-12-23
 
-**Seite Haustür** · _Front door page_
+**Rollläden in Grau** · _Blinds in grey_
+
+### Geändert / Changed
+
+- Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen  
+  _In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating_
+
+## F104 — 2026-12-23
+
+**Einstellungen: Liste nicht mehr abgeschnitten** · _Settings: list no longer cut off_
+
+### Behoben / Fixed
+
+- In breiten Fenstern bleibt die Liste links stehen, wenn du die Seite daneben scrollst; vorher war sie unten mitten in einer Karte abgeschnitten  
+  _In wide windows the list on the left stays in place while you scroll the page beside it; before, it was cut off at the bottom in the middle of a card_
+- Titel und Suchfeld der Liste bleiben dabei lesbar  
+  _The title and the search field of the list stay readable_
+
+## F103 — 2026-12-23
+
+**Pool: nicht erreichbare Pumpe** · _Pool: pump that cannot be reached_
+
+### Geändert / Changed
+
+- Der Pool-Modus heißt überall „Aus“, „Automatik“ und „Manuell“, in der Sprache der Oberfläche statt im Wortlaut aus Home Assistant  
+  _The pool mode reads “Off”, “Automatic” and “Manual” everywhere, in the interface language instead of the wording from Home Assistant_
+
+### Behoben / Fixed
+
+- Antwortet die Poolpumpe nicht, steht dort „Nicht verfügbar“ statt „Aus“, mit dem Grund darunter  
+  _When the pool pump does not respond, it says “Unavailable” instead of “Off”, with the reason below_
+- „Manuell“ und die Schalter der Verwaltung sind so lange gesperrt; Modus, Filterzeit und Zeitplan gehen weiter  
+  _“Manual” and the admin switches are locked until it is back; mode, filter time and schedule keep working_
+
+## F102 — 2026-12-23
+
+**Pool: Zeitplan zeigt sich richtig** · _Pool: the schedule shows correctly_
+
+### Behoben / Fixed
+
+- Der Pool-Zeitplan erscheint in der Minute, in der er schaltet, nicht mehr als ausgeschaltet  
+  _The pool schedule no longer shows as off during the minute in which it switches_
+- Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an  
+  _A pool schedule without times no longer announces a “Next action”_
+
+## F101 — 2026-12-22
+
+**Türen, Fenster und Schlösser ohne Verbindung** · _Doors, windows and locks without a connection_
+
+### Behoben / Fixed
+
+- Eine Tür oder ein Fenster ohne Verbindung galt als geschlossen. Jetzt steht dort gelb „Nicht erreichbar“, in der Übersicht, im Fenster „Türen & Fenster“, auf der Seite „Sicherheit“ und im Raum  
+  _A door or window without a connection counted as closed. It now says “Not reachable” in amber, in the overview, the “Doors & windows” window, on the Security page and in the room_
+- Ein Schloss ohne Verbindung heißt „Nicht erreichbar“ statt „Störung“. „Störung“ steht nur noch da, wenn ein Schloss klemmt  
+  _A lock without a connection says “Not reachable” instead of “Fault”. “Fault” now only appears when a lock is jammed_
+
+## F100 — 2026-12-22
+
+**Eigene Gerätenamen überall** · _Your own device names everywhere_
+
+### Behoben / Fixed
+
+- Ein Name, den du in den Einstellungen vergeben hast, steht jetzt auch in den Fenstern der Übersicht, in Hinweisen, auf der Seite „Sicherheit“ und in Rückfragen wie „Haustür öffnen?“. Vorher stand dort der Name aus Home Assistant  
+  _A name you set in the settings now also appears in the overview’s windows, in hints, on the Security page and in questions like “Open the front door?”. Before, the name from Home Assistant was shown there_
+
+## F99 — 2026-12-22
+
+**Einstellungen als kurze Liste mit Unterseiten** · _Settings as a short list with pages of their own_
 
 ### Neu / Added
 
-- Wo Home Assistant einen Türcontroller mit ESPHome kennt, gibt es im Menü die Seite „Haustür“: Bild der Klingel, Zustand und „Öffnen“ mit Rückfrage, der Name steht danach bei „Zuletzt geöffnet“  
-  _Where Home Assistant knows an ESPHome door controller, the menu has a “Front door” page: the doorbell picture, the state and “Open” with a confirmation; your name then shows under “Last opened”_
-- Aktivität der letzten 10 Tage: Klingeln, Öffnen mit Finger oder in HAPulse, falsche Finger und Sperren, nach Tagen gruppiert; ein Klingeln öffnet die Aufnahme  
-  _Activity of the last 10 days: rings, openings by finger or in HAPulse, wrong fingers and lockouts, grouped by day; a ring opens the recording_
-- Helligkeit des Lichts an der Tür, eine gesperrte Fingersperre aufheben, für Admins Klingelton und Technik mit Neustart  
-  _The brightness of the light at the door, lifting a finger lockout, and for admins the ringtone and technical details with a restart_
-- Hinweise auf der Übersicht, wenn der Türcontroller nicht erreichbar oder der Fingersensor gesperrt ist; das kurze Summen beim Öffnen gilt nicht als offenes Schloss  
-  _Hints on the overview when the door controller is not reachable or the fingerprint sensor is locked; the short buzz when opening no longer counts as an unlocked lock_
+- Oben steht, wer angemeldet ist, ob die Verbindung steht, wie viele Räume und Geräte es gibt und was neu ist. Die Suche findet jede Einstellung, „Gong“ führt zum Beispiel zur Klingel  
+  _At the top you see who is signed in, whether the connection is up, how many rooms and devices there are and what is new. The search finds every setting, “chime” for example leads to the doorbell_
+- Räume sortierst du durch Ziehen am Griff, das Auge blendet einen Raum aus  
+  _Sort rooms by dragging the handle, the eye hides a room_
+
+### Geändert / Changed
+
+- Jede Zeile führt auf eine eigene Seite: Für dich, Zuhause und für Admins die Verwaltung. Auf dem iPad im Querformat und am Computer stehen Liste und Seite nebeneinander  
+  _Every row opens a page of its own: For you, Home and, for admins, Administration. On an iPad in landscape and on a computer the list and the page stand side by side_
+- Hell, Dunkel oder Automatisch wählt jedes Gerät selbst, ein Admin gibt es nicht mehr vor. Bisherige Geräte behalten ihr Aussehen, neue beginnen mit Automatisch  
+  _Every device picks light, dark or automatic itself, an admin no longer sets it. Devices you already use keep their look, new ones start with automatic_
+- Für die Akzentfarbe gibt es acht Farben statt eines Reglers, eine früher eingestellte eigene Farbe bleibt  
+  _The accent colour has eight colours instead of a slider, a colour you set earlier stays_
+- Der Schalter „Bearbeiten“ ist weg: Admins bearbeiten jede Seite über ihren Knopf „Bearbeiten“, nur dann erscheinen ausgeblendete Geräte. Die Seite „Geräte“ hat dafür jetzt auch einen  
+  _The “Editing” switch is gone: admins edit every page with its own “Edit” button, and only then do hidden devices show. The Devices page now has one, too_
+
+## F98 — 2026-12-22
+
+**Sicherheit: „Alle entriegeln“ entfällt** · _Security: no more “Unlock all”_
+
+### Geändert / Changed
+
+- Der Knopf „Alle entriegeln“ auf der Seite „Sicherheit“ ist weg, weil er auch einen Türöffner ausgelöst hätte. Einzelne Schlösser entriegelst du wie bisher in der Liste, mit Rückfrage; „Alle verriegeln“ bleibt  
+  _The “Unlock all” button on the Security page is gone, because it would also have triggered a door opener. Single locks are still unlocked in the list, with a confirmation; “Lock all” stays_
+
+## F97 — 2026-12-22
+
+**Klingeln in der Kamera-Zeitleiste** · _Doorbell presses on the camera timeline_
+
+### Neu / Added
+
+- Jedes Klingeln ist in Sentinel ein eigenes Ereignis „Klingel“ mit Glocke und Bild. Es steht in der Zeitleiste und in der Ereignisliste der Klingelkamera ganz vorn und hat einen eigenen Filter. Die Wiedergabe beginnt 10 Sekunden vor dem Klingeln  
+  _Every doorbell press is its own Sentinel event "Doorbell" with a bell and a picture. It sits first on the doorbell camera's timeline and in its event list and has its own filter. Playback starts 10 seconds before the press_
+
+## F96 — 2026-12-22
+
+**Klingel auf Lautsprechern** · _Doorbell on speakers_
+
+### Neu / Added
+
+- Unter Einstellungen → Klingel wählen Admins Lautsprecher (Sonos und andere, die Durchsagen können) und eine Lautstärke. HAPulse richtet dafür eine Automation in Home Assistant ein: beim Klingeln spielt der Gong als Durchsage, auch wenn kein HAPulse offen ist, und laufende Musik geht danach weiter  
+  _Under Settings → Doorbell admins pick speakers (Sonos and others that can announce) and a volume. HAPulse sets up an automation in Home Assistant for it: when someone rings, the chime plays as an announcement even when no HAPulse is open, and music carries on afterwards_
 
 ## F95 — 2026-12-22
 

@@ -75,6 +75,19 @@ final class WindowNav {
         detailSource = source
     }
 
+    /// The device whose window is open (devices page), beside the page or as a sheet like the detail. The detail of one of
+    /// its entities opens on top of it; closing that leads back to the window.
+    var deviceWindow: DeviceModel? {
+        didSet { if deviceWindow == nil { deviceWindowSource = nil } }
+    }
+    private(set) var deviceWindowSource: String?
+
+    func showDeviceWindow(_ device: DeviceModel, from source: String? = nil) {
+        detailID = nil
+        deviceWindow = device
+        deviceWindowSource = source
+    }
+
     /// Opens a room's page inside the stack in front (overview, rooms, rooms behind "More"), so back leads there again.
     func openRoom(_ id: String) {
         switch selection {
@@ -122,6 +135,7 @@ final class WindowNav {
     func go(to page: NavPage, more: [NavPage]) {
         notificationsOpen = false
         detailID = nil
+        deviceWindow = nil
         leaveChipWindow { self.open(page, compact: self.compact, more: more) }
     }
 
@@ -144,8 +158,9 @@ final class WindowNav {
 @MainActor
 @Observable
 final class AppModel {
-    /// Fixed by a start option (screenshots, tests), else nil: the system's light or dark.
-    let scheme: ColorScheme?
+    /// Fixed by a start option (screenshots, tests), else nil: the system's light or dark. A screenshot scene's test
+    /// switches it in the running app (`SchemeSwitch`).
+    var scheme: ColorScheme?
     let localizer: Localizer
     /// The admin's accent hue (web setting `accentHue`, set in the web); nil = the default iOS orange.
     var accentHue: Double? {

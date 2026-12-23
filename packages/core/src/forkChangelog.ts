@@ -12,6 +12,8 @@
  * ADDING A RELEASE: every user-visible fork change gets an entry in the same PR — prepend a release (version + 1,
  * date = merge day) or extend the newest one if it has not been deployed yet, then regenerate CHANGELOG.fork.md
  * (see docs/SYNC.md). Items: short, sentence case, no trailing period. test/forkChangelog.test.ts checks the shape.
+ * Every release also says what it means for the native app (`app`), with a row in docs/GLEICHSTAND.md
+ * (test/appParity.test.ts).
  */
 
 import type { ChangeKind } from './changelog.js';
@@ -26,40 +28,244 @@ export interface ForkReleaseSection {
   items: ForkText[];
 }
 
+/**
+ * What a release means for the native iOS app: `same` — the app has it too, `later` — the app still lacks it or a part
+ * of it, `web` — it only concerns the web. Reason and difference are in docs/GLEICHSTAND.md, in the row that names the
+ * release.
+ */
+export type ForkAppState = 'same' | 'later' | 'web';
+
+/** The first release after the app was started (2026-11-19); from here on every release needs `app`. */
+export const FORK_APP_SINCE = 78;
+
 export interface ForkRelease {
   /** Running number, shown as "F<n>". */
   version: number;
   /** Release date, `YYYY-MM-DD`. */
   date: string;
   title: ForkText;
+  /** Required from `FORK_APP_SINCE` on. */
+  app?: ForkAppState;
   sections: ForkReleaseSection[];
 }
 
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 96,
+    version: 105,
+    date: '2026-12-23',
+    title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen',
+            en: 'In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 104,
+    date: '2026-12-23',
+    title: { de: 'Einstellungen: Liste nicht mehr abgeschnitten', en: 'Settings: list no longer cut off' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'In breiten Fenstern bleibt die Liste links stehen, wenn du die Seite daneben scrollst; vorher war sie unten mitten in einer Karte abgeschnitten',
+            en: 'In wide windows the list on the left stays in place while you scroll the page beside it; before, it was cut off at the bottom in the middle of a card',
+          },
+          {
+            de: 'Titel und Suchfeld der Liste bleiben dabei lesbar',
+            en: 'The title and the search field of the list stay readable',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 103,
+    date: '2026-12-23',
+    title: { de: 'Pool: nicht erreichbare Pumpe', en: 'Pool: pump that cannot be reached' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Antwortet die Poolpumpe nicht, steht dort „Nicht verfügbar“ statt „Aus“, mit dem Grund darunter',
+            en: 'When the pool pump does not respond, it says “Unavailable” instead of “Off”, with the reason below',
+          },
+          {
+            de: '„Manuell“ und die Schalter der Verwaltung sind so lange gesperrt; Modus, Filterzeit und Zeitplan gehen weiter',
+            en: '“Manual” and the admin switches are locked until it is back; mode, filter time and schedule keep working',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Der Pool-Modus heißt überall „Aus“, „Automatik“ und „Manuell“, in der Sprache der Oberfläche statt im Wortlaut aus Home Assistant',
+            en: 'The pool mode reads “Off”, “Automatic” and “Manual” everywhere, in the interface language instead of the wording from Home Assistant',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 102,
+    date: '2026-12-23',
+    title: { de: 'Pool: Zeitplan zeigt sich richtig', en: 'Pool: the schedule shows correctly' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Der Pool-Zeitplan erscheint in der Minute, in der er schaltet, nicht mehr als ausgeschaltet',
+            en: 'The pool schedule no longer shows as off during the minute in which it switches',
+          },
+          {
+            de: 'Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an',
+            en: 'A pool schedule without times no longer announces a “Next action”',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 101,
     date: '2026-12-22',
-    title: { de: 'Seite Haustür', en: 'Front door page' },
+    title: { de: 'Türen, Fenster und Schlösser ohne Verbindung', en: 'Doors, windows and locks without a connection' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine Tür oder ein Fenster ohne Verbindung galt als geschlossen. Jetzt steht dort gelb „Nicht erreichbar“, in der Übersicht, im Fenster „Türen & Fenster“, auf der Seite „Sicherheit“ und im Raum',
+            en: 'A door or window without a connection counted as closed. It now says “Not reachable” in amber, in the overview, the “Doors & windows” window, on the Security page and in the room',
+          },
+          {
+            de: 'Ein Schloss ohne Verbindung heißt „Nicht erreichbar“ statt „Störung“. „Störung“ steht nur noch da, wenn ein Schloss klemmt',
+            en: 'A lock without a connection says “Not reachable” instead of “Fault”. “Fault” now only appears when a lock is jammed',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 100,
+    date: '2026-12-22',
+    title: { de: 'Eigene Gerätenamen überall', en: 'Your own device names everywhere' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Name, den du in den Einstellungen vergeben hast, steht jetzt auch in den Fenstern der Übersicht, in Hinweisen, auf der Seite „Sicherheit“ und in Rückfragen wie „Haustür öffnen?“. Vorher stand dort der Name aus Home Assistant',
+            en: 'A name you set in the settings now also appears in the overview’s windows, in hints, on the Security page and in questions like “Open the front door?”. Before, the name from Home Assistant was shown there',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 99,
+    date: '2026-12-22',
+    title: { de: 'Einstellungen als kurze Liste mit Unterseiten', en: 'Settings as a short list with pages of their own' },
+    app: 'later',
     sections: [
       {
         kind: 'added',
         items: [
           {
-            de: 'Wo Home Assistant einen Türcontroller mit ESPHome kennt, gibt es im Menü die Seite „Haustür“: Bild der Klingel, Zustand und „Öffnen“ mit Rückfrage, der Name steht danach bei „Zuletzt geöffnet“',
-            en: 'Where Home Assistant knows an ESPHome door controller, the menu has a “Front door” page: the doorbell picture, the state and “Open” with a confirmation; your name then shows under “Last opened”',
+            de: 'Oben steht, wer angemeldet ist, ob die Verbindung steht, wie viele Räume und Geräte es gibt und was neu ist. Die Suche findet jede Einstellung, „Gong“ führt zum Beispiel zur Klingel',
+            en: 'At the top you see who is signed in, whether the connection is up, how many rooms and devices there are and what is new. The search finds every setting, “chime” for example leads to the doorbell',
           },
           {
-            de: 'Aktivität der letzten 10 Tage: Klingeln, Öffnen mit Finger oder in HAPulse, falsche Finger und Sperren, nach Tagen gruppiert; ein Klingeln öffnet die Aufnahme',
-            en: 'Activity of the last 10 days: rings, openings by finger or in HAPulse, wrong fingers and lockouts, grouped by day; a ring opens the recording',
+            de: 'Räume sortierst du durch Ziehen am Griff, das Auge blendet einen Raum aus',
+            en: 'Sort rooms by dragging the handle, the eye hides a room',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Jede Zeile führt auf eine eigene Seite: Für dich, Zuhause und für Admins die Verwaltung. Auf dem iPad im Querformat und am Computer stehen Liste und Seite nebeneinander',
+            en: 'Every row opens a page of its own: For you, Home and, for admins, Administration. On an iPad in landscape and on a computer the list and the page stand side by side',
           },
           {
-            de: 'Helligkeit des Lichts an der Tür, eine gesperrte Fingersperre aufheben, für Admins Klingelton und Technik mit Neustart',
-            en: 'The brightness of the light at the door, lifting a finger lockout, and for admins the ringtone and technical details with a restart',
+            de: 'Hell, Dunkel oder Automatisch wählt jedes Gerät selbst, ein Admin gibt es nicht mehr vor. Bisherige Geräte behalten ihr Aussehen, neue beginnen mit Automatisch',
+            en: 'Every device picks light, dark or automatic itself, an admin no longer sets it. Devices you already use keep their look, new ones start with automatic',
           },
           {
-            de: 'Hinweise auf der Übersicht, wenn der Türcontroller nicht erreichbar oder der Fingersensor gesperrt ist; das kurze Summen beim Öffnen gilt nicht als offenes Schloss',
-            en: 'Hints on the overview when the door controller is not reachable or the fingerprint sensor is locked; the short buzz when opening no longer counts as an unlocked lock',
+            de: 'Für die Akzentfarbe gibt es acht Farben statt eines Reglers, eine früher eingestellte eigene Farbe bleibt',
+            en: 'The accent colour has eight colours instead of a slider, a colour you set earlier stays',
+          },
+          {
+            de: 'Der Schalter „Bearbeiten“ ist weg: Admins bearbeiten jede Seite über ihren Knopf „Bearbeiten“, nur dann erscheinen ausgeblendete Geräte. Die Seite „Geräte“ hat dafür jetzt auch einen',
+            en: 'The “Editing” switch is gone: admins edit every page with its own “Edit” button, and only then do hidden devices show. The Devices page now has one, too',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 98,
+    date: '2026-12-22',
+    title: { de: 'Sicherheit: „Alle entriegeln“ entfällt', en: 'Security: no more “Unlock all”' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Der Knopf „Alle entriegeln“ auf der Seite „Sicherheit“ ist weg, weil er auch einen Türöffner ausgelöst hätte. Einzelne Schlösser entriegelst du wie bisher in der Liste, mit Rückfrage; „Alle verriegeln“ bleibt',
+            en: 'The “Unlock all” button on the Security page is gone, because it would also have triggered a door opener. Single locks are still unlocked in the list, with a confirmation; “Lock all” stays',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 97,
+    date: '2026-12-22',
+    title: { de: 'Klingeln in der Kamera-Zeitleiste', en: 'Doorbell presses on the camera timeline' },
+    app: 'later',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Jedes Klingeln ist in Sentinel ein eigenes Ereignis „Klingel“ mit Glocke und Bild. Es steht in der Zeitleiste und in der Ereignisliste der Klingelkamera ganz vorn und hat einen eigenen Filter. Die Wiedergabe beginnt 10 Sekunden vor dem Klingeln',
+            en: 'Every doorbell press is its own Sentinel event "Doorbell" with a bell and a picture. It sits first on the doorbell camera\'s timeline and in its event list and has its own filter. Playback starts 10 seconds before the press',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 96,
+    date: '2026-12-22',
+    title: { de: 'Klingel auf Lautsprechern', en: 'Doorbell on speakers' },
+    app: 'later',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Unter Einstellungen → Klingel wählen Admins Lautsprecher (Sonos und andere, die Durchsagen können) und eine Lautstärke. HAPulse richtet dafür eine Automation in Home Assistant ein: beim Klingeln spielt der Gong als Durchsage, auch wenn kein HAPulse offen ist, und laufende Musik geht danach weiter',
+            en: 'Under Settings → Doorbell admins pick speakers (Sonos and others that can announce) and a volume. HAPulse sets up an automation in Home Assistant for it: when someone rings, the chime plays as an announcement even when no HAPulse is open, and music carries on afterwards',
           },
         ],
       },
@@ -69,6 +275,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 95,
     date: '2026-12-22',
     title: { de: 'Kamera-Ereignisse öffnen ohne Hänger', en: 'Camera events open without a hang' },
+    app: 'later',
     sections: [
       {
         kind: 'fixed',
@@ -85,6 +292,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 94,
     date: '2026-12-22',
     title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },
+    app: 'later',
     sections: [
       {
         kind: 'added',
@@ -110,6 +318,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 93,
     date: '2026-12-22',
     title: { de: 'Assistent: Freigabe nach Serverfehler', en: 'Assistant: approval after a server error' },
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -130,6 +339,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 92,
     date: '2026-12-21',
     title: { de: 'Energiewerte immer in kWh', en: 'Energy values always in kWh' },
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -146,6 +356,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 91,
     date: '2026-12-19',
     title: { de: 'Klingel weckt das Wandtablet', en: 'The doorbell wakes the wall tablet' },
+    app: 'web',
     sections: [
       {
         kind: 'added',
@@ -166,6 +377,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 90,
     date: '2026-12-19',
     title: { de: 'Flüssiger auf Wandtablets', en: 'Smoother on wall tablets' },
+    app: 'web',
     sections: [
       {
         kind: 'changed',
@@ -186,6 +398,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 89,
     date: '2026-12-19',
     title: { de: 'Türklingel', en: 'Doorbell' },
+    app: 'later',
     sections: [
       {
         kind: 'added',
@@ -218,6 +431,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 88,
     date: '2026-12-17',
     title: { de: 'Nur noch Glas', en: 'Glass only' },
+    app: 'same',
     sections: [
       {
         kind: 'changed',
@@ -238,6 +452,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 87,
     date: '2026-12-16',
     title: { de: 'Verlauf der Batterie', en: 'Battery history' },
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -254,6 +469,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 86,
     date: '2026-12-03',
     title: { de: 'Assistent schlägt Änderungen vor', en: 'Assistant proposes changes' },
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -274,6 +490,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 85,
     date: '2026-12-03',
     title: { de: 'Zustände ohne englische Wörter', en: 'States without English words' },
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -294,6 +511,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 84,
     date: '2026-12-03',
     title: { de: 'Haus-Assistent', en: 'House assistant' },
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -310,6 +528,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 83,
     date: '2026-11-28',
     title: { de: 'Ereignisse starten am Anfang', en: 'Events start at the beginning' },
+    app: 'later',
     sections: [
       {
         kind: 'fixed',
@@ -326,6 +545,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 82,
     date: '2026-11-25',
     title: { de: 'Kamerabilder ohne Flackern', en: 'Camera pictures without flicker' },
+    app: 'later',
     sections: [
       {
         kind: 'fixed',
@@ -342,6 +562,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 81,
     date: '2026-11-25',
     title: { de: 'Übersicht ohne Leerraum', en: 'Overview without empty space' },
+    app: 'same',
     sections: [
       {
         kind: 'changed',
@@ -362,6 +583,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 80,
     date: '2026-11-24',
     title: { de: 'Akku: Uhrzeit mit Tag', en: 'Battery: time with its day' },
+    app: 'same',
     sections: [
       {
         kind: 'changed',
@@ -378,6 +600,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 79,
     date: '2026-11-24',
     title: { de: 'Pool: Feinschliff am Handy', en: 'Pool: phone polish' },
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -398,6 +621,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 78,
     date: '2026-11-23',
     title: { de: 'Pool: Filterzeit und Akku', en: 'Pool: filter time and battery' },
+    app: 'same',
     sections: [
       {
         kind: 'added',

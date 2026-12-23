@@ -74,19 +74,40 @@ private struct EnergyHead: View {
     let icon: String
     let title: String
     var sub: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 8) {
-            HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
-            Text(title).hpText(.title3).foregroundStyle(.glas(.label)).lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if let sub {
-                Text(verbatim: sub).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).layoutPriority(1)
+        // with the accessibility text sizes the period stands under the title, which then has the whole width
+        // (no "Energi/e", no "Verbra…")
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    titleRow
+                    if let sub { subText(sub) }
+                }
+                .padding(.vertical, 6)
+            } else {
+                HStack(spacing: 8) {
+                    titleRow
+                    Spacer(minLength: 8)
+                    if let sub { subText(sub) }
+                }
             }
         }
         .frame(minHeight: 44)
         .padding(.leading, 4)
+    }
+
+    private var titleRow: some View {
+        HStack(spacing: 8) {
+            HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
+            HPWordText(title, style: .title3, lineLimit: 2).foregroundStyle(.glas(.label))
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    private func subText(_ sub: String) -> some View {
+        Text(verbatim: sub).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1)
     }
 }
 
@@ -146,7 +167,7 @@ struct EnergyTafelCard: View {
             }
             .hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label2))
             (Text(verbatim: w.energy(d.homeConsumption)).foregroundStyle(.glas(.label))
-             + Text(verbatim: " kWh").font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2)))
+             + Text(verbatim: " kWh").font(.hp(.headline)).foregroundStyle(.glas(.label2)))
                 .hpText(.figure).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
             if d.hasSolar {
@@ -213,8 +234,8 @@ struct EnergyTafelCard: View {
             }
             .hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label2))
             (Text(verbatim: f.value).foregroundStyle(.glas(.label))
-             + Text(verbatim: f.unit.map { " " + $0 } ?? "").font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2)))
-                .font(.system(size: 28, weight: .semibold)).monospacedDigit()
+             + Text(verbatim: f.unit.map { " " + $0 } ?? "").font(.hp(.headline)).foregroundStyle(.glas(.label2)))
+                .hpText(.title1, weight: .semibold).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
         .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 8))
@@ -336,7 +357,7 @@ private struct BigShare: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(verbatim: text).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label))
-            Text(label).font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label2))
+            Text(label).hpText(.headline).foregroundStyle(.glas(.label2))
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .accessibilityElement(children: .combine)
@@ -384,11 +405,27 @@ private struct OriginChart: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private let axisWidth: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var scaledAxis: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var scaledLine: CGFloat = 14
+    private var axisWidth: CGFloat { min(scaledAxis, ChartAxis.widest) }
 
-    /// Per count of columns: space between them, their widest, the radius of their top.
-    private var look: (gap: CGFloat, widest: CGFloat, radius: CGFloat) {
-        bars.count <= 12 ? (4, 26, 6) : bars.count <= 25 ? (3, 14, 4) : (3, 10, 3)
+    /// Per count of columns: space between them, their widest, the radius of their top, how much later each one grows.
+    private var look: (gap: CGFloat, widest: CGFloat, radius: CGFloat, delay: Double) {
+        bars.count <= 12 ? (4, 26, 6, 0.04) : bars.count <= 25 ? (3, 14, 4, 0.014) : (3, 10, 3, 0.009)
+    }
+    /// under the finger drawn over the columns
+    @State private var scrubbed: Int?
+    @State private var plotWidth: CGFloat = 0
+
+    private func centre(_ i: Int) -> CGFloat {
+        let step = (plotWidth + look.gap) / CGFloat(bars.count)
+        return (CGFloat(i) + 0.5) * step - look.gap / 2
+    }
+
+    private func index(_ x: CGFloat) -> Int? {
+        guard plotWidth > 0, !bars.isEmpty else { return nil }
+        let i = min(bars.count - 1, max(0, Int(x / ((plotWidth + look.gap) / CGFloat(bars.count)))))
+        return bars[i].bar.future || !bars[i].bar.hasData ? nil : i
     }
 
     var body: some View {
@@ -402,11 +439,29 @@ private struct OriginChart: View {
             HStack(alignment: .top, spacing: 0) {
                 HStack(alignment: .bottom, spacing: look.gap) {
                     ForEach(bars.indices, id: \.self) { i in
-                        column(bars[i], top: top, height: height).frame(maxWidth: .infinity)
+                        column(bars[i], top: top, height: height)
+                            .hpGrow(delay: Double(i) * look.delay)
+                            .opacity(scrubbed != nil && scrubbed != i ? 0.35 : 1)
+                            .frame(maxWidth: .infinity)
                     }
                 }
                 .frame(height: height, alignment: .bottom)
                 .background(alignment: .bottom) { rules(top: top, average: avg, height: height) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plotWidth = $0 }
+                .overlay(alignment: .topLeading) {
+                    if let i = scrubbed, bars.indices.contains(i) {
+                        HPScrubPlace(x: centre(i), width: plotWidth) {
+                            HPScrubBubble(when: EnergyText(l).when(bars[i].bar, period), value: w.energy(bars[i].total) + " kWh")
+                        }
+                        .offset(y: -22)
+                    }
+                }
+                .contentShape(Rectangle())
+                .hpScrub { x in scrubbed = x.flatMap(index) }
+                .hpScrubFeedback(scrubbed)
+                .animation(.spring(duration: 0.35), value: scrubbed)
+                // a new period grows its columns anew
+                .id(period)
                 axis(step: step, top: top, average: avg, height: height, l)
             }
             // room for the top value's label, which stands centred on the top line
@@ -479,7 +534,7 @@ private struct OriginChart: View {
         return ZStack(alignment: .bottomTrailing) {
             ForEach(ticks.indices, id: \.self) { k in
                 let v = ticks[k]
-                let hidden = average.map { abs(v - $0) < 0.1 * top } ?? false
+                let hidden = ChartAxis.touches(v, average, top: top, height: height, line: scaledLine)
                 Text(verbatim: l.number(v, maxDecimals: 2) + (k == 2 ? " kWh" : ""))
                     .fixedSize()
                     .opacity(hidden ? 0 : 1)
@@ -495,6 +550,7 @@ private struct OriginChart: View {
         .hpText(.caption1)
         .foregroundStyle(.glas(.label2))
         .monospacedDigit()
+        .dynamicTypeSize(...ChartAxis.largest)
         .frame(width: axisWidth, height: height, alignment: .bottomTrailing)
     }
 
@@ -603,7 +659,7 @@ struct EnergyMeterCard: View {
             EnergySection(id: id) {
                 EnergyHead(icon: icon, title: title)
             } content: {
-                Text(verbatim: total).font(.system(size: 22, weight: .semibold)).monospacedDigit().foregroundStyle(.glas(.label))
+                Text(verbatim: total).hpText(.title2, weight: .semibold).monospacedDigit().foregroundStyle(.glas(.label))
             }
         }
     }
@@ -632,7 +688,7 @@ struct EnergyNotConfiguredCard: View {
                     .frame(width: 56, height: 56)
                     .background(.glas(.fill), in: Circle())
                     .accessibilityHidden(true)
-                Text(l.t("energy.notConfigured.title")).font(.system(size: 17, weight: .semibold)).foregroundStyle(.glas(.label))
+                Text(l.t("energy.notConfigured.title")).hpText(.headline).foregroundStyle(.glas(.label))
                     .multilineTextAlignment(.center)
                     .padding(.top, 12)
                 Text(l.t("energy.notConfigured.description")).hpText(.subhead).foregroundStyle(.glas(.label2))
@@ -644,7 +700,7 @@ struct EnergyNotConfiguredCard: View {
                             Text(l.t("energy.notConfigured.openSettings"))
                             HPIcon("lucide.external-link", size: 18, strokeWidth: 2).accessibilityHidden(true)
                         }
-                        .font(.system(size: 17, weight: .semibold))
+                        .hpText(.headline)
                         .foregroundStyle(.accentPart(.onProminent))
                         .padding(.horizontal, 20)
                         .frame(minHeight: 48)

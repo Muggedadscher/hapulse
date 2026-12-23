@@ -204,8 +204,10 @@ export {
   DOOR_SOURCE_MAX_BYTES,
   doorOpenSource,
   doorLockState,
-  DOOR_BUZZ_MAX_S,
+  DOOR_BUZZ_S,
   doorBuzzLeft,
+  doorHealth,
+  doorNewestOpening,
   doorLockout,
   doorLastOpened,
   doorPersonName,
@@ -228,6 +230,7 @@ export type {
   DoorController,
   DoorEntityRole,
   DoorLockState,
+  DoorHealth,
   DoorLockout,
   DoorEventKind,
   DoorLogEvent,
@@ -237,6 +240,15 @@ export type {
   RawLogbookRow,
   DoorRights,
 } from './doorController.js';
+export {
+  DOORBELL_GONG_FILE,
+  DOORBELL_GONG_MEDIA_ID,
+  doorbellSpeakerAutomation,
+  doorbellSpeakerAutomationId,
+  findDoorbellSpeakers,
+  readDoorbellSpeakerAutomation,
+} from './doorbellSpeakers.js'; // [fork] doorbell gong on speakers
+export type { DoorbellSpeaker, DoorbellSpeakerAutomationInput } from './doorbellSpeakers.js';
 
 // [fork] Pool pump — schedule model + timeslot conversion (DOM-free)
 export {
@@ -340,8 +352,11 @@ export {
 export type { GlasMode, GlasStrength, UiStyle, GlasColorKey, Rgba, GlasAccent, GlasInput, ContrastPair } from './glasTokens.js';
 
 // [fork] Lock summary shared by the chip, the security cards and the home hints
-export { lockSummary, lockTone, lockIsOpen, lockHasProblem } from './locks.js';
+export { lockSummary, lockTone, lockIsOpen, lockHasProblem, lockUnreachable } from './locks.js';
 export type { LockSummary, LockTone } from './locks.js';
+// [fork] Door and window contacts: open, closed or without a connection
+export { contactStatus, contactSummary, contactTone, sortContacts } from './contacts.js';
+export type { ContactStatus, ContactSummary } from './contacts.js';
 
 // [fork] Home hints, active scenes, Glas energy chart and card sizes (docs/glas/PLAN-ETAPPE-4.md)
 export { collectHints, DOOR_OPEN_MINUTES } from './hints.js';
@@ -660,3 +675,6 @@ export {
   combinedEntityOrder,
 } from './roomSections.js';
 export type { RoomSectionKey, RoomSection, RoomSectionsInput, RoomSections } from './roomSections.js';
+// [fork] the settings' accent colours
+export { ACCENT_PRESETS, accentPresetOf } from './accentPresets.js';
+export type { AccentPreset, AccentPresetId } from './accentPresets.js';

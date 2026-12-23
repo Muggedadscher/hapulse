@@ -12,6 +12,8 @@ import { EmptyState } from '../../ui/EmptyState';
 import { useEntityStore } from '../../../stores/entityStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { useT } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName';
+import type { EntityNamer } from '../../../lib/entityName';
 import { useChipWindow } from '../chipLabels';
 import { LocksList } from '../../security/LocksList';
 
@@ -22,12 +24,12 @@ interface LocksModalProps {
 
 const isOpen = (e: HassEntity) => e.state !== 'locked';
 
-const byOpenThenName = (a: HassEntity, b: HassEntity) =>
-  Number(isOpen(b)) - Number(isOpen(a)) ||
-  String(a.attributes['friendly_name'] ?? a.entity_id).localeCompare(String(b.attributes['friendly_name'] ?? b.entity_id));
+const byOpenThenName = (nameOf: EntityNamer) => (a: HassEntity, b: HassEntity) =>
+  Number(isOpen(b)) - Number(isOpen(a)) || nameOf(a).localeCompare(nameOf(b));
 
 export function LocksModal({ open, onClose }: LocksModalProps) {
   const t = useT();
+  const nameOf = useEntityName();
   const subtitle = useChipWindow('locks', open);
   const hiddenEntities = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
   const rooms = useEntityStore((s) => s.rooms);
@@ -46,7 +48,7 @@ export function LocksModal({ open, onClose }: LocksModalProps) {
           description={t('locks.emptyDescription')}
         />
       ) : (
-        <LocksList locks={[...locks].sort(byOpenThenName)} rooms={rooms} />
+        <LocksList locks={[...locks].sort(byOpenThenName(nameOf))} rooms={rooms} />
       )}
     </Modal>
   );

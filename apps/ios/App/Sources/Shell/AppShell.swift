@@ -50,7 +50,10 @@ struct AppShell: View {
             }
         }
         // another page closes the detail, as navigating does in the web
-        .onChange(of: nav.selection) { nav.detailID = nil }
+        .onChange(of: nav.selection) {
+            nav.detailID = nil
+            nav.deviceWindow = nil
+        }
         .onChange(of: compact, initial: true) { nav.compact = compact }
         .onChange(of: compact) { _, isCompact in
             // keep the page when the width class changes (iPad split view, rotation)
@@ -149,20 +152,25 @@ struct DetailInspector: ViewModifier {
     func body(content: Content) -> some View {
         // only the visible tab looks the device up; an id without a device (entity gone) presents nothing
         let device = active ? session.device(nav.detailID) : nil
+        let window = active ? nav.deviceWindow : nil
         let compact = sizeClass == .compact
         content
-            .inspector(isPresented: Binding(get: { device != nil && !compact }, set: { if !$0 { nav.detailID = nil } })) {
+            .inspector(isPresented: Binding(get: { (device != nil || window != nil) && !compact }, set: { if !$0 { closeAll() } })) {
                 if let device {
                     DeviceDetail(device: device)
                         // another device starts anew: a value just sent belongs to the one it was sent to
                         .id(device.id)
+                        .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
+                } else if let window {
+                    DeviceWindow(device: window)
+                        .id(window.id)
                         .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
                 }
             }
             // on the phone a sheet of its own, not the inspector's: only this one grows out of its tile (the
             // inspector ignored the zoom, iOS 27.2). It lies over the window and shows the notices itself
             // (`item`: the sheet keeps its content and its tile while it closes)
-            .sheet(item: Binding(get: { compact ? device.map { OpenDetail(device: $0, source: nav.detailSource) } : nil },
+            .sheet(item: Binding(get: { compact && window == nil ? device.map { OpenDetail(device: $0, source: nav.detailSource) } : nil },
                                  set: { if $0 == nil { nav.detailID = nil } })) { open in
                 DeviceDetail(device: open.device)
                     .hpFeedback()
@@ -170,10 +178,32 @@ struct DetailInspector: ViewModifier {
                     .hpSheetSurface()
                     .hpZoomTarget(open.source)
             }
+            // a device's window on the phone; it presents the detail of its entities itself, on top
+            .sheet(item: Binding(get: { compact ? window.map { OpenWindow(device: $0, source: nav.deviceWindowSource) } : nil },
+                                 set: { if $0 == nil { closeAll() } })) { open in
+                DeviceWindow(device: open.device, presentsDetail: true)
+                    .hpFeedback()
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                    .hpSheetSurface()
+                    .hpZoomTarget(open.source)
+            }
         // the entity went away: forget it, so it does not open again by itself when it comes back
         .onChange(of: active && nav.detailID != nil && device == nil) { _, gone in
             if gone { nav.detailID = nil }
         }
+    }
+
+    /// The same for a device's window.
+    private struct OpenWindow: Identifiable {
+        let device: DeviceModel
+        let source: String?
+        var id: String { device.id }
+    }
+
+    private func closeAll() {
+        nav.detailID = nil
+        nav.deviceWindow = nil
     }
 
     /// The device of the open sheet and the tile it grew out of.
@@ -200,7 +230,10 @@ struct PageContent: View {
             case .rooms: RoomsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .energy: EnergyPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .devices: DevicesPage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .security: SecurityPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .pool: PoolPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey), pushed: pushed)
             }
         }

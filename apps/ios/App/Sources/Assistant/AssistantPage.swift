@@ -18,6 +18,14 @@ struct AssistantPage: View {
     /// The service still writes the answer whose stream broke off.
     @State private var stillWriting = false
     @FocusState private var inputFocused: Bool
+    /// The intro badge and the send button grow with the text size, like the text beside them.
+    @ScaledMetric(relativeTo: .title) private var introBadge: CGFloat = 56
+    @ScaledMetric(relativeTo: .body) private var sendSize: CGFloat = 34
+
+    private struct Answer: Equatable {
+        let id: String
+        let done: Bool
+    }
 
     enum PageState: Equatable {
         case loading
@@ -65,6 +73,10 @@ struct AssistantPage: View {
         // who is asking and whether the service is there; again after a reconnect or a new address
         .task(id: "\(connected)|\(app.isDemo)|\(override)|\(session.settings.hapulseURL)") { await load() }
         .task(id: lostKey) { await followLostAnswer() }
+        // the answer is there: a light tick, nothing for a failed or stopped one
+        .onChange(of: chat.messages.last { $0.role == .assistant }.map { Answer(id: $0.id, done: $0.status == .done) }) { old, new in
+            if let new, new.done, old == Answer(id: new.id, done: false), scenePhase == .active { session.feel(.tap) }
+        }
     }
 
     // MARK: states
@@ -140,7 +152,7 @@ struct AssistantPage: View {
                 .padding(.horizontal, sizeClass == .compact ? 16 : 20)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
-                .frame(maxWidth: 760)
+                .frame(maxWidth: 700)
                 .frame(maxWidth: .infinity)
             }
             // the intro from the top, a conversation from its newest message
@@ -156,9 +168,9 @@ struct AssistantPage: View {
     private func intro(_ l: Localizer) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Image(systemName: "bubble.left.and.text.bubble.right")
-                .font(.system(size: 28, weight: .light))
+                .font(.system(.title, weight: .light))
                 .foregroundStyle(.accentPart(.accent))
-                .frame(width: 56, height: 56)
+                .frame(width: min(introBadge, 84), height: min(introBadge, 84))
                 .background(.accentPart(.accentSoft), in: Circle())
                 .accessibilityHidden(true)
             Text(page.greeting(l)).hpText(.title2).foregroundStyle(.glas(.label))
@@ -204,8 +216,8 @@ struct AssistantPage: View {
                 Button {
                     submit()
                 } label: {
-                    Image(systemName: "arrow.up").font(.system(size: 17, weight: .bold))
-                        .frame(width: 34, height: 34)
+                    Image(systemName: "arrow.up").font(.system(.body, weight: .bold))
+                        .frame(width: min(sendSize, 50), height: min(sendSize, 50))
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)
@@ -221,7 +233,7 @@ struct AssistantPage: View {
         }
         .padding(.horizontal, sizeClass == .compact ? 12 : 20)
         .padding(.bottom, 8)
-        .frame(maxWidth: 760)
+        .frame(maxWidth: 700)
         .frame(maxWidth: .infinity)
     }
 }

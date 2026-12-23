@@ -25,8 +25,8 @@ const System      = lazy(() => import('../pages/System').then((m) => ({ default:
 const Energy      = lazy(() => import('../pages/Energy').then((m) => ({ default: m.Energy })));
 const Devices     = lazy(() => import('../pages/Devices').then((m) => ({ default: m.Devices })));
 const Nvr         = lazy(() => import('../pages/Nvr').then((m) => ({ default: m.Nvr }))); // [fork]
+const Door        = lazy(() => import('../pages/Door').then((m) => ({ default: m.Door }))); // [fork]
 const Pool        = lazy(() => import('../pages/Pool').then((m) => ({ default: m.Pool }))); // [fork]
-const Door        = lazy(() => import('../pages/Door').then((m) => ({ default: m.Door }))); // [fork] Türcontroller
 const Assistant   = lazy(() => import('../pages/Assistant').then((m) => ({ default: m.Assistant }))); // [fork]
 
 /**
@@ -90,11 +90,11 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
                     <Route path="/room/:areaId" element={<Room />} />
                     <Route path="/music" element={<Music />} />
                     <Route path="/security" element={<Security />} />
+                    <Route path="/security/door" element={<Door />} /> {/* [fork] the front door, a page below Security */}
                     <Route path="/nvr/*" element={<Nvr />} /> {/* [fork] overview + /nvr/:cameraId */}
                     <Route path="/pool" element={<Pool />} /> {/* [fork] */}
-                    <Route path="/door" element={<Door />} /> {/* [fork] Türcontroller */}
                     <Route path="/assistant" element={<Assistant />} /> {/* [fork] Haus-Assistent */}
-                    <Route path="/settings" element={<Settings />} />
+                    <Route path="/settings/*" element={<Settings />} /> {/* [fork] a page of its own per row */}
                     <Route path="/devices" element={<Devices />} />
                     <Route path="/automations" element={<Automations />} />
                     <Route path="/energy" element={<Energy />} />

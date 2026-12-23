@@ -3,10 +3,11 @@ import HAPulseKit
 import HAPulseUI
 
 /// The overview's "Security" (web `SecurityCard` in Glas, phone): a row per kind of device the home has, calm rows grey,
-/// only a deviation in colour; "All sensors normal" below while nothing deviates. The web's rows open nothing and the
-/// card links to the security page; that page is not in the app yet, so a row opens the window of its chip.
+/// only a deviation in colour; "All sensors normal" below while nothing deviates. "Details" opens the security page
+/// like the web; the web's rows open nothing, the app's open the window of their chip (locks, garage, doors).
 struct SecurityCard: View {
     let card: SecurityOverview.Card
+    let onDetails: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -30,7 +31,9 @@ struct SecurityCard: View {
     var body: some View {
         let l = model.localizer
         VStack(alignment: .leading, spacing: 6) {
-            HPCardHead(l.t("home.security.title"), icon: "lucide.shield")
+            HPCardHead(l.t("home.security.title"), icon: "lucide.shield", link: l.t("home.security.details"), action: onDetails)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("hp.security.details")
             HPListGroup(separatorInset: 56) {
                 ForEach(card.rows) { row in
                     if let chip = Self.window(row.kind) {
@@ -61,22 +64,27 @@ struct SecurityCard: View {
         case .info: .blueInk
         case nil: nil
         }
-        // with the accessibility text sizes the value stands under the label
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+        let label = Text(verbatim: row.label).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(1)
+        let value = Text(verbatim: row.value).hpText(.body, weight: row.tone == .alarm || row.tone == .warn ? .semibold : nil)
+            .monospacedDigit()
+            .foregroundStyle(.glas(ink ?? .label2)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+            .hpCounting(row.value)
+        let stacked = VStack(alignment: .leading, spacing: 0) { label; value }
+            .frame(maxWidth: .infinity, alignment: .leading)
         return HStack(spacing: 0) {
             HPIcon(row.icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(ink ?? .label2))
                 .frame(width: 24, alignment: .leading)
                 .padding(.trailing, 16)
                 .accessibilityHidden(true)
-            layout {
-                Text(verbatim: row.label).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(1)
-                    .minimumScaleFactor(0.8) // a narrow column on the iPad: the name whole, a little smaller
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(verbatim: row.value).hpText(.body, weight: row.tone == .alarm || row.tone == .warn ? .semibold : nil)
-                    .monospacedDigit()
-                    .foregroundStyle(.glas(ink ?? .label2)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                    .layoutPriority(1)
-                    .hpCounting(row.value)
+            // the value stands under the label with the accessibility text sizes, and where both do not fit into one
+            // line (a lock's own name beside "1 nicht erreichbar" in a narrow column on the iPad)
+            if typeSize.isAccessibilitySize {
+                stacked
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { label; Spacer(minLength: 0); value }
+                    stacked
+                }
             }
             if opens {
                 HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.25).foregroundStyle(.glas(.label3))

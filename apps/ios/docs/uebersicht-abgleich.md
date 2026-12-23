@@ -1,5 +1,7 @@
 # Übersicht: Abgleich Web (Glas) und App
 
+> **Maßgeblich ist jetzt [`docs/GLEICHSTAND.md`](../../../docs/GLEICHSTAND.md)** (22.12.2026): eine Zeile je Funktion, Web und App. Diese Datei bleibt als Verlauf stehen.
+
 Stand: Nachhol-Schritt 6, Web-Stand `main` 94b8f9b. Quelle im Web: `apps/dashboard/src/pages/Home.tsx`,
 `components/glas/home/*`, `components/home/*`, Regeln in `packages/core/src` (`hints.ts`, `waste.ts`).
 Grundsatz: Funktionen wie im Web, Form nach iOS.
@@ -33,7 +35,7 @@ Noch nicht in der App:
 
 - **Klima**, **Rollläden** und **aktivster Raum** als eigene Karten. Klima und Rollläden bedient man
   bis dahin auf der Raumseite und im Detail.
-- **Alarm bedienen, Pool, Medien** aus den Chips: neue Schreibzugriffe, sie kommen mit eigener Prüfung bzw. mit ihren
+- **Alarm bedienen, Medien** aus den Chips: neue Schreibzugriffe, sie kommen mit eigener Prüfung bzw. mit ihren
   Seiten.
 - **Kameras (Sentinel)** und der Hinweis „Kamera nimmt nicht auf“: mit der NVR-Seite. Die Zeile „Kameras“ zählt deshalb
   nur Kameras aus Home Assistant.

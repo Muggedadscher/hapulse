@@ -141,6 +141,11 @@ public enum BatteryControl {
         /// the first and last stop the slider may take now (the reserve stays below the charge limit)
         public var first: Int
         public var last: Int
+        public init(stops: [Double], first: Int, last: Int) {
+            self.stops = stops
+            self.first = first
+            self.last = last
+        }
     }
 
     /// `batterySlider`: the grid of the range plus `keep`; only stops below the charge limit (`other`, for the reserve)
@@ -307,6 +312,24 @@ public enum BatteryControl {
 
     public static let maxPeriods = 6
     public static let firstPeriod = TimePeriod(from: "18:00", to: "22:00")
+
+    /// The periods with one more (`addBatteryPeriod`: the largest gap, the first in the evening), the new one with
+    /// `setpoint`; nil when no more fit.
+    public static func addPeriod(_ periods: [PlanPeriod], setpoint: Double) -> [PlanPeriod]? {
+        guard let next = TimePeriods.add(periods.map { TimePeriod(from: $0.from, to: $0.to) }, max: maxPeriods, first: firstPeriod)
+        else { return nil }
+        var pool = periods
+        return next.map { t in
+            if let i = pool.firstIndex(where: { $0.from == t.from && $0.to == t.to }) { return pool.remove(at: i) }
+            return PlanPeriod(from: t.from, to: t.to, setpoint: setpoint)
+        }
+    }
+
+    /// The periods with one edge of one moved (`TimePeriods.move`), each keeping its setpoint.
+    public static func movePeriod(_ periods: [PlanPeriod], _ index: Int, _ edge: TimePeriods.Edge, to minutes: Double) -> [PlanPeriod] {
+        let moved = TimePeriods.move(periods.map { TimePeriod(from: $0.from, to: $0.to) }, index, edge, to: minutes)
+        return zip(periods, moved).map { PlanPeriod(from: $1.from, to: $1.to, setpoint: $0.setpoint) }
+    }
 
     /// HAPulse's battery plan in Home Assistant.
     public struct PlanState: Equatable, Sendable {

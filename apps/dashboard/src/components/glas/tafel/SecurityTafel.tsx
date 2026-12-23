@@ -12,15 +12,17 @@ import {
   Activity, Camera, DoorOpen, Grid2x2, Lock, LockOpen, Shield, ShieldAlert, ShieldCheck, ShieldOff,
 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import { formatNumber, garageSummary } from '@hapulse/core';
-import type { HassEntity } from '@hapulse/core';
+import { contactSummary, contactTone, formatNumber, garageSummary } from '@hapulse/core';
+import type { ContactSummary, HassEntity } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { useConnectionStore } from '../../../stores/connectionStore';
 import { useLocale, useStateLabel, useT } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName';
 import { useCameraCount } from '../../../nvr/cameraSource';
 import { GarageSummaryIcon } from '../../garage/GarageIcon';
 import { summaryTone } from '../../garage/garageText';
-import { lockSummary, lockTone } from '../../security/lockLogic';
+import { lockSummary, lockSummaryText, lockTone } from '../../security/lockLogic';
+import { contactSummaryText } from '../../security/contactText';
 import { TafelGrid, TafelHead, TAFEL_ICON } from './Tafel';
 import type { TafelFigure, TafelTone } from './Tafel';
 
@@ -54,6 +56,7 @@ export function SecurityTafel({
   alarm, people, locks, garages = [], doorSensors, windowSensors, motionSensors, cameras,
 }: SecurityTafelProps) {
   const t = useT();
+  const nameOf = useEntityName();
   const sl = useStateLabel();
   const locale = useLocale();
   const url = useConnectionStore(useShallow((s) => s.url));
@@ -64,11 +67,13 @@ export function SecurityTafel({
   const lState = lockTone(lockSum);
 
   const state = alarm?.state;
-  const alarmName = (alarm?.attributes['friendly_name'] as string | undefined) ?? t('security.hero.alarmFallbackName');
+  const alarmName = alarm ? nameOf(alarm, t('security.hero.alarmFallbackName')) : t('security.hero.alarmFallbackName');
   const home = people.filter((p) => p.state === 'home');
-  const firstHome = home[0]?.attributes['friendly_name'] as string | undefined;
-  const openDoors = doorSensors.filter((s) => s.state === 'on').length;
-  const openWindows = windowSensors.filter((s) => s.state === 'on').length;
+  const firstHome = home[0] && nameOf(home[0], ''); // [fork] without any name: "someone is home"
+  const doors = contactSummary(doorSensors);
+  const windows = contactSummary(windowSensors);
+  const contactText = (s: ContactSummary, calm: string) =>
+    contactSummaryText(t, s, (count) => t('security.hero.openCount', { count }), calm);
   const motion = motionSensors.filter((s) => s.state === 'on').length;
   const icon = (I: typeof Lock) => <I size={TAFEL_ICON} strokeWidth={2} />;
 
@@ -81,7 +86,7 @@ export function SecurityTafel({
       tone: lState === 'locked' ? 'none' : lState === 'open' ? 'danger' : 'warn',
       value:
         lState === 'open' ? t('security.hero.unlockedCount', { count: lockSum.open }) :
-        lState === 'problem' ? t('locks.problemCount', { count: lockSum.problem }) : t('security.hero.allLocked'),
+        lockSummaryText(t, lockSum, t('security.hero.allLocked')),
     });
   }
   if (garage.total > 0) {
@@ -98,15 +103,15 @@ export function SecurityTafel({
   if (doorSensors.length > 0) {
     items.push({
       key: 'doors', icon: icon(DoorOpen), label: t('home.security.doorsLabel'),
-      tone: openDoors > 0 ? 'warn' : 'none',
-      value: openDoors > 0 ? t('security.hero.openCount', { count: openDoors }) : t('glas.tafel.doorsClosed'),
+      tone: contactTone(doors) === 'closed' ? 'none' : 'warn',
+      value: contactText(doors, t('glas.tafel.doorsClosed')),
     });
   }
   if (windowSensors.length > 0) {
     items.push({
       key: 'windows', icon: icon(Grid2x2), label: t('home.security.windowsLabel'),
-      tone: openWindows > 0 ? 'warn' : 'none',
-      value: openWindows > 0 ? t('security.hero.openCount', { count: openWindows }) : t('glas.tafel.windowsClosed'),
+      tone: contactTone(windows) === 'closed' ? 'none' : 'warn',
+      value: contactText(windows, t('glas.tafel.windowsClosed')),
     });
   }
   if (motionSensors.length > 0) {
@@ -135,7 +140,7 @@ export function SecurityTafel({
         <div className="g-tafel__people">
           <span className="g-tafel__faces">
             {people.map((p) => {
-              const name = (p.attributes['friendly_name'] as string | undefined) ?? p.entity_id;
+              const name = nameOf(p);
               const pic = p.attributes['entity_picture'] as string | undefined;
               const isHome = p.state === 'home';
               const label = isHome ? t('security.hero.personHomeTitle', { name }) : t('security.hero.personAwayTitle', { name });

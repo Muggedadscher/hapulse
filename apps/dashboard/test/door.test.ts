@@ -1,5 +1,5 @@
 // [fork] Front-door controller (page "Haustür"): core's rules (doorController.ts, the two hints) and the demo controller.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEMO_ENTITIES,
   DEMO_REGISTRIES,
@@ -9,10 +9,12 @@ import {
   buildDoorActivity,
   collectHints,
   doorBuzzLeft,
+  doorHealth,
   doorLockState,
   doorLockout,
   doorLogAutomation,
   doorLogAutomationId,
+  doorNewestOpening,
   doorOpenSource,
   doorRights,
   doorServiceStem,
@@ -21,8 +23,14 @@ import {
   parseDoorLogMessage,
   splitDoorSource,
 } from '@hapulse/core';
-import type { HassEntity } from '@hapulse/core';
+import type { EntityRegistryEntry, HassEntity } from '@hapulse/core';
+import { openDoorLock } from '../src/door/doorActions';
+import { callService } from '../src/ha/service';
+import { useConnectionStore } from '../src/stores/connectionStore';
+import { useEntityStore } from '../src/stores/entityStore';
 import { DOOR_DEMO_STEM, doorDemoActivity, withDoorDemoEntities, withDoorDemoRegistries } from '../src/door/doorDemo';
+
+vi.mock('../src/ha/service', () => ({ callService: vi.fn(async () => {}) }));
 
 const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}, last_changed = ''): HassEntity => ({
   entity_id, state, last_changed, last_updated: last_changed,
@@ -31,7 +39,7 @@ const ent = (entity_id: string, state: string, attributes: Record<string, unknow
 });
 
 describe('findDoorControllers', () => {
-  it('finds none in a house without a controller (the menu entry stays hidden)', () => {
+  it('finds none in a house without a controller (no row on "Sicherheit")', () => {
     expect(findDoorControllers(DEMO_REGISTRIES)).toEqual([]);
     expect(findDoorControllers(null)).toEqual([]);
   });
@@ -48,6 +56,7 @@ describe('findDoorControllers', () => {
       brightness: 'number.garden_gate_helligkeit',
       button: 'event.garden_gate_klingeltaster',
       restart: 'button.garden_gate_neustart',
+      health: 'sensor.garden_gate_zustand',
     });
     const entities = withDoorDemoEntities(DEMO_ENTITIES);
     for (const id of [c!.lock, c!.enroll, c!.lastOpened, c!.lockout, c!.brightness]) expect(entities[id!]).toBeDefined();
@@ -77,11 +86,12 @@ describe('doorServiceStem', () => {
 });
 
 describe('doorOpenSource', () => {
-  it('names the person and the app, within the firmware\'s 32 bytes', () => {
+  it('names the person and the app, within the firmware\'s 64 bytes', () => {
     expect(doorOpenSource('Georg')).toBe('Georg (HAPulse)');
-    const long = doorOpenSource('Großmutter Müller-Lüdenscheidt');
+    const long = doorOpenSource('Großmutter Müller-Lüdenscheidt '.repeat(3));
     expect(new TextEncoder().encode(long).length).toBeLessThanOrEqual(DOOR_SOURCE_MAX_BYTES);
     expect(long.endsWith(' (HAPulse)')).toBe(true);
+    expect(doorOpenSource('Großmutter Müller-Lüdenscheidt')).toBe('Großmutter Müller-Lüdenscheidt (HAPulse)');
     expect(doorOpenSource('  ')).toBe('HAPulse');
   });
   it('splits back into name and app', () => {
@@ -99,11 +109,16 @@ describe('state', () => {
     expect(doorLockState(undefined)).toBe('offline');
     expect(doorLockState(ent('lock.x', 'jammed'))).toBe('unknown');
   });
-  it('counts the buzzer down from its last change, at most 10 s', () => {
+  it('counts the buzzer down from its last change, 4 s (longer with a door contact: 0)', () => {
     const at = Date.parse('2026-12-22T10:00:00Z');
     const lock = ent('lock.x', 'unlocked', {}, new Date(at).toISOString());
-    expect(doorBuzzLeft(lock, at + 3_000)).toBe(7);
+    expect(doorBuzzLeft(lock, at + 3_000)).toBe(1);
     expect(doorBuzzLeft(lock, at + 60_000)).toBe(0);
+  });
+  it('reads what the controller found wrong with itself', () => {
+    expect(doorHealth(ent('sensor.z', 'in_ordnung')).ok).toBe(true);
+    expect(doorHealth(undefined).ok).toBe(true); // firmware without "Zustand"
+    expect(doorHealth(ent('sensor.z', 'sensor_antwortet_nicht, taster_haengt'))).toEqual({ ok: false, sensor: true, button: true, buzzer: false });
   });
   it('reads the lockout with its end', () => {
     const until = '2026-12-22T10:05:00Z';
@@ -162,6 +177,47 @@ describe('activity', () => {
     const { lockRows, rings } = doorDemoActivity();
     const rows = groupDoorActivity(buildDoorActivity({ lockRows, rings }).items);
     expect(rows.length).toBeGreaterThan(4);
+  });
+});
+
+describe('newest opening', () => {
+  it('skips rings and wrong fingers', () => {
+    const at = Date.parse('2026-12-22T10:00:00Z');
+    expect(doorNewestOpening([{ at, kind: 'ring' }, { at: at - 1, kind: 'unbekannt' }, { at: at - 2, kind: 'erkannt', person: 'Georg' }])?.person).toBe('Georg');
+    expect(doorNewestOpening([{ at, kind: 'ring' }])).toBeNull();
+  });
+});
+
+describe('openDoorLock', () => {
+  const before = { connection: useConnectionStore.getState(), entity: useEntityStore.getState() };
+  afterEach(() => {
+    useConnectionStore.setState(before.connection, true);
+    useEntityStore.setState(before.entity, true);
+    vi.mocked(callService).mockClear();
+  });
+
+  it('leaves every other lock alone: a HomeKey lock, also one over ESPHome', () => {
+    const homekey = (platform: string): EntityRegistryEntry => ({
+      entity_id: 'lock.homekey_front_door', area_id: null, device_id: 'dev_homekey', entity_category: null, hidden_by: null, disabled_by: null,
+      original_name: 'Lock', icon: null, platform,
+    });
+    for (const platform of ['mqtt', 'esphome']) {
+      const registries = { ...DEMO_REGISTRIES, entities: [...DEMO_REGISTRIES.entities, homekey(platform)] };
+      expect(findDoorControllers(registries)).toEqual([]);
+      useEntityStore.setState({ registries });
+      expect(openDoorLock('lock.homekey_front_door')).toBeNull();
+    }
+    // beside a door controller too
+    useEntityStore.setState({ registries: withDoorDemoRegistries({ ...DEMO_REGISTRIES, entities: [...DEMO_REGISTRIES.entities, homekey('mqtt')] }) });
+    expect(openDoorLock('lock.homekey_front_door')).toBeNull();
+    expect(callService).not.toHaveBeenCalled();
+  });
+
+  it('opens the controller with its own action and the opener\'s name', async () => {
+    useConnectionStore.setState({ demo: true, currentUser: { id: 'u', name: 'Georg', is_admin: false, is_owner: false } as never });
+    useEntityStore.setState({ registries: withDoorDemoRegistries(DEMO_REGISTRIES), entities: {} });
+    await openDoorLock('lock.garden_gate');
+    expect(callService).toHaveBeenCalledWith('esphome', `${DOOR_DEMO_STEM}_tuer_oeffnen`, { quelle: 'Georg (HAPulse)' });
   });
 });
 

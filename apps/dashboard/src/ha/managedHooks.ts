@@ -4,7 +4,8 @@
 
 import { useConnectionStore } from '../stores/connectionStore';
 import { useGlobalSettingsStore } from '../stores/globalSettingsStore';
-import { useSettingsStore } from '../stores/settingsStore';
+import { useUIStore } from '../stores/uiStore';
+import { useCanEdit } from './hooks';
 
 /** An admin has activated the global management (known before connect, persisted). */
 export function useIsManaged(): boolean {
@@ -23,11 +24,12 @@ export function useSettingsLocked(): boolean {
 }
 
 /**
- * The effective "editing enabled" switch. Under global management only admins get it —
- * for everybody else it is off, so they never see the entities an admin has hidden.
+ * An admin has the page in edit mode: only then do hidden entities show (dimmed) and can be renamed, hidden or brought
+ * back. The former switch "Bearbeiten" in the settings is gone (Jannick, 2026-12-22); its field `editingEnabled` stays
+ * in the model for older versions and the iOS app, the web no longer reads it.
  */
-export function useEditingEnabled(): boolean {
-  const editingEnabled = useSettingsStore((s) => s.customization.editingEnabled);
-  const locked = useSettingsLocked();
-  return editingEnabled && !locked;
+export function useIsEditing(): boolean {
+  const canEdit = useCanEdit();
+  const editMode = useUIStore((s) => s.editMode);
+  return canEdit && editMode;
 }

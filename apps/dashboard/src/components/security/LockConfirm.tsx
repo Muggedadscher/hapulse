@@ -1,8 +1,8 @@
 /**
  * [fork] Confirmation (and code entry) for lock actions.
  *
- * Unlocking a door is never a single accidental tap: every unlock — one lock or
- * "unlock all" — asks first; locking asks only when the lock needs a code. The
+ * Unlocking a door is never a single accidental tap: every unlock asks first;
+ * locking asks only when the lock needs a code. The
  * dialog stays open when HA rejects the call (wrong code), the error itself is
  * shown by callService's toast.
  */
@@ -12,7 +12,9 @@ import { Lock, LockOpen } from 'lucide-react';
 import type { HassEntity } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { callService } from '../../ha/service';
+import { openDoorLock } from '../../door/doorActions'; // [fork]
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName';
 import { lockCodeIsNumeric, lockNeedsCode, lockNeedsDialog } from './lockLogic';
 import { shake } from '../glas/sheet/shake';
 import './LockConfirm.css';
@@ -28,8 +30,6 @@ export interface LockRequestOptions {
   question?: string;
   confirm?: string;
   onDone?: () => void;
-  /** [fork] Runs instead of the lock action once confirmed (the door controller's own "tuer_oeffnen", door/doorActions.ts). */
-  perform?: () => Promise<unknown>;
 }
 
 interface Request {
@@ -38,12 +38,9 @@ interface Request {
   opts?: LockRequestOptions | undefined;
 }
 
-function friendlyName(e: HassEntity): string {
-  return (e.attributes['friendly_name'] as string | undefined) ?? e.entity_id;
-}
-
 function LockConfirmDialog({ request, onClose }: { request: Request; onClose: () => void }) {
   const t = useT();
+  const nameOf = useEntityName();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const codeRef = useRef<HTMLInputElement>(null);
@@ -55,13 +52,13 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
   const confirm = useCallback(async () => {
     if (busy || (withCode && !code)) return;
     setBusy(true);
-    const results = opts?.perform
-      ? await Promise.allSettled([opts.perform()])
-      : await Promise.allSettled(
-        entities.map((e) =>
-          callService('lock', service, lockNeedsCode(e) ? { code } : {}, { entity_id: e.entity_id }),
-        ),
-      );
+    const results = await Promise.allSettled(
+      entities.map((e) =>
+        // [fork] the front-door controller's opener opens with its own action, so the activity knows who (door/doorActions.ts)
+        (unlock && !lockNeedsCode(e) ? openDoorLock(e.entity_id) : null)
+          ?? callService('lock', service, lockNeedsCode(e) ? { code } : {}, { entity_id: e.entity_id }),
+      ),
+    );
     setBusy(false);
     if (results.every((r) => r.status === 'fulfilled')) {
       onClose();
@@ -70,12 +67,13 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
       setCode('');
       shake(codeRef.current); // Glas only: a wrong code shakes the field (docs/glas/PLAN-ETAPPE-3.md K56)
     }
-  }, [busy, withCode, code, entities, service, onClose, opts]);
+  }, [busy, withCode, code, entities, service, unlock, onClose, opts]);
 
+  // [fork] unlocking is always one lock since "Alle entriegeln" is gone (F98: a door opener looks like any lock)
   const question = opts?.question ?? (
-    entities.length === 1
-      ? t(unlock ? 'security.locks.confirmUnlockOne' : 'security.locks.confirmLockOne', { name: friendlyName(entities[0]!) })
-      : t(unlock ? 'security.locks.confirmUnlockAll' : 'security.locks.confirmLockAll', { count: entities.length }));
+    unlock || entities.length === 1
+      ? t(unlock ? 'security.locks.confirmUnlockOne' : 'security.locks.confirmLockOne', { name: nameOf(entities[0]!) })
+      : t('security.locks.confirmLockAll', { count: entities.length }));
   const label = opts?.confirm ?? (unlock ? t('security.locks.unlock') : t('security.locks.lock'));
 
   return (

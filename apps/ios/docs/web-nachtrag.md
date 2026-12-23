@@ -1,5 +1,7 @@
 # Web-Nachtrag: was im Web seit dem Start der App dazugekommen ist
 
+> **Maßgeblich ist jetzt [`docs/GLEICHSTAND.md`](../../../docs/GLEICHSTAND.md)** (22.12.2026): eine Zeile je Funktion, Web und App. Diese Datei bleibt als Verlauf stehen.
+
 Stand: 21.12.2026, Web `main` 2c839bc (Fork-Stände F78 bis F91), App nach Nachhol-Schritt 6 und Energie-Karte.
 Die App ist am 19.11.2026 gestartet (F77). Hier steht nur, was **seitdem** im Web dazukam. Was schon vorher im Web war
 und der App noch fehlt (Pool-, NVR-, Geräte- und Energie-Seite, Darstellungs-Einstellungen, Klima-/Rollladen-Karten …),
@@ -14,7 +16,7 @@ Aufwand: S = ein PR von wenigen Stunden, M = ein PR von einem Tag, L = mehrere P
 | F87 | **Verlauf der Batterie** im Fenster „Details“: Ladezustand 24 h / 7 Tage, wann geladen, entladen, geruht | vorhanden (PR 215, nur lesend); seit der Energie-Seite öffnet es wie im Web „Details“ der Batterie-Karte dort | – |
 | F80 | **Akku: Uhrzeit mit Tag** („reicht bis morgen ca. 8:00 Uhr“) | vorhanden (PR 215, im Batterie-Fenster und auf der Batterie-Karte der Energie-Seite) | – |
 | F84, F86 | **Seite „Assistent“**: Fragen zum Haus, Antworten live; Änderungen nur als Vorschlag mit „Freigeben“ | vorhanden (PR 218) | **L.** Der Dienst läuft unter `/assistant/api/` auf dem HAPulse-Server, nicht bei Home Assistant. Die Adresse notiert der Browser eines Admins in den Admin-Einstellungen (`hapulseUrl`, nur mit globaler Verwaltung), in der App lässt sie sich überschreiben. Erreichbarkeit von außen ungeprüft. „Freigeben“ löst Änderungen aus: unabhängig geprüft |
-| F78, F79 | **Pool**: Karten „Filterzeit“ und „Sonne & Akku“, Grund der Automatik | fehlt mit der Pool-Seite | **L**, mit der Pool-Etappe; Ziel und „Fertig bis“ sind Schreibzugriffe |
+| F78, F79 | **Pool**: Karten „Filterzeit“ und „Sonne & Akku“, Grund der Automatik | **erledigt** mit der Pool-Seite (`pool-abgleich.md`) | – |
 | F82, F83 | **Kameras**: Standbilder ohne Flackern, Ereignisse starten am Anfang | fehlt mit der NVR-Seite | mit der NVR-Etappe (der Sentinel-Client ist da); in der App gleich so bauen |
 | F85 | **Zustände in der eigenen Sprache**, auch solange die Wörter von Home Assistant laden; Licht „16 %“ | vorhanden: F85 kam aus dem App-PR 179, die App hat eigene Wörter für Alarm, Schloss und Rollladen (`entityState.*`) | – |
 | F81 | **Übersicht ohne Leerraum**, leere Bereiche ausgeblendet | vorhanden (Karten so hoch wie ihr Inhalt, leere Bereiche weg) | – |

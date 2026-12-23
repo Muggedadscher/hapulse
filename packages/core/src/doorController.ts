@@ -22,6 +22,7 @@ export const DOOR_ENTITY_NAMES = {
   uptime: 'Laufzeit',
   ip: 'IP-Adresse',
   restart: 'Neustart',
+  health: 'Zustand',
 } as const;
 
 export type DoorEntityRole = keyof typeof DOOR_ENTITY_NAMES;
@@ -42,6 +43,8 @@ export interface DoorController {
   uptime?: string | undefined;
   ip?: string | undefined;
   restart?: string | undefined;
+  /** "Zustand": what the controller found wrong with itself (`doorHealth`). */
+  health?: string | undefined;
   /** The device's firmware version as Home Assistant reports it, or undefined. */
   firmware?: string | undefined;
 }
@@ -57,6 +60,7 @@ const ROLE_DOMAIN: Record<DoorEntityRole, string> = {
   uptime: 'sensor',
   ip: 'sensor',
   restart: 'button',
+  health: 'sensor',
 };
 
 function domainOf(entityId: string): string {
@@ -100,6 +104,7 @@ export function findDoorControllers(registries: Registries | null): DoorControll
       uptime: role('uptime'),
       ip: role('ip'),
       restart: role('restart'),
+      health: role('health'),
       firmware: dev?.sw_version?.trim() || undefined,
     });
   }
@@ -133,10 +138,10 @@ export function doorServiceStem(controller: Pick<DoorController, 'name'>, esphom
   return stems.find((s) => s === guess) ?? null;
 }
 
-/** The firmware takes at most 32 bytes for `quelle` (UTF-8, an umlaut counts twice). */
-export const DOOR_SOURCE_MAX_BYTES = 32;
+/** The firmware takes at most 64 bytes for `quelle` (UTF-8, an umlaut counts twice). */
+export const DOOR_SOURCE_MAX_BYTES = 64;
 
-/** "Georg (HAPulse)" for "Zuletzt geöffnet" and the activity; a long name is shortened to fit 32 bytes. */
+/** "Georg (HAPulse)" for "Zuletzt geöffnet" and the activity; a long name is shortened to fit. */
 export function doorOpenSource(name: string, app = 'HAPulse'): string {
   const tail = ` (${app})`;
   const room = DOOR_SOURCE_MAX_BYTES - new TextEncoder().encode(tail).length;
@@ -158,15 +163,39 @@ export function doorLockState(lock: HassEntity | undefined): DoorLockState {
   return 'unknown';
 }
 
-/** The firmware buzzes at most 10 s (docs/02-firmware.md "Summer"). */
-export const DOOR_BUZZ_MAX_S = 10;
+/**
+ * How long the firmware buzzes without a door contact (docs/02-firmware.md "Summer"). With a contact it buzzes until the
+ * door opens, 10 s at most; Home Assistant is not told whether there is one, so the page counts from the fixed time.
+ */
+export const DOOR_BUZZ_S = 4;
 
-/** Seconds the buzzer still runs at most (counted from the lock's last change), 0 when it is not buzzing. */
+/** Seconds the buzzer still runs (from the lock's last change), 0 when it is not buzzing or longer than usual. */
 export function doorBuzzLeft(lock: HassEntity | undefined, now: number): number {
   if (doorLockState(lock) !== 'buzzing' || !lock) return 0;
   const since = Date.parse(lock.last_changed);
-  if (!Number.isFinite(since)) return DOOR_BUZZ_MAX_S;
-  return Math.max(0, Math.ceil(DOOR_BUZZ_MAX_S - (now - since) / 1000));
+  if (!Number.isFinite(since)) return 0;
+  // a browser clock behind Home Assistant's never shows more than the whole time
+  return Math.min(DOOR_BUZZ_S, Math.max(0, Math.ceil(DOOR_BUZZ_S - (now - since) / 1000)));
+}
+
+/** What the controller can find wrong with itself ("Zustand", docs/02-firmware.md). */
+export interface DoorHealth {
+  ok: boolean;
+  /** the finger sensor does not answer */
+  sensor: boolean;
+  /** the bell button is pressed for more than 30 s */
+  button: boolean;
+  /** the guard had to cut the buzzer's relay */
+  buzzer: boolean;
+}
+
+/** "Zustand" → what is wrong; an older firmware without it, or a state HAPulse does not know, counts as in order. */
+export function doorHealth(e: HassEntity | undefined): DoorHealth {
+  const found = new Set((e?.state ?? '').split(',').map((x) => x.trim()));
+  const sensor = found.has('sensor_antwortet_nicht');
+  const button = found.has('taster_haengt');
+  const buzzer = found.has('summer_abgeschaltet');
+  return { ok: !sensor && !button && !buzzer, sensor, button, buzzer };
 }
 
 export interface DoorLockout {
@@ -283,6 +312,11 @@ export interface DoorActivityItem {
   finger?: string | undefined;
   slot?: number | undefined;
   seconds?: number | undefined;
+}
+
+/** The newest opening among the activity's rows (newest first), for "Zuletzt geöffnet". */
+export function doorNewestOpening<T extends DoorActivityItem>(rows: readonly T[]): T | null {
+  return rows.find((x) => doorActivityMatches(x, 'opened')) ?? null;
 }
 
 /** Which rows the page shows: management (enrolled, deleted) and "lock released" stay in Home Assistant's logbook. */

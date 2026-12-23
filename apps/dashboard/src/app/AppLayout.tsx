@@ -35,7 +35,6 @@ import {
   ChevronRight,
   MoreHorizontal,
   Bot, // [fork] Haus-Assistent
-  DoorClosed, // [fork] Türcontroller
 } from 'lucide-react';
 import { PulseLogo } from '../components/ui/PulseLogo';
 import { IconButton } from '../components/ui/IconButton';
@@ -71,8 +70,6 @@ import { GlasMoreFoot, GlasMoreValue } from '../components/glas/MoreValue'; // [
 import { glasLinkClick } from './glas/glasNavigate'; // [fork] Glas: page changes as view transitions (K107)
 import { DoorbellWatcher } from '../doorbell/DoorbellWatcher'; // [fork] doorbell
 import { WallDisplay } from './WallDisplay'; // [fork]
-import { useDoorControllers } from '../door/useDoor'; // [fork] Türcontroller
-import { withDefaultSlot } from '../lib/defaultSlot'; // [fork]
 import './AppLayout.css';
 
 /* =========================================================
@@ -87,7 +84,6 @@ type NavId =
   | 'automations'
   | 'energy'
   | 'security'
-  | 'door' // [fork] Türcontroller (pages/Door.tsx)
   | 'nvr'
   | 'pool'
   | 'music'
@@ -122,7 +118,6 @@ const NAV_CONFIG: NavConfigItem[] = [
   { id: 'automations', icon: <Workflow   size={20} strokeWidth={1.75} />, labelKey: 'nav.automations', to: '/automations' },
   { id: 'energy',      icon: <Activity   size={20} strokeWidth={1.75} />, labelKey: 'nav.energy',      to: '/energy' },
   { id: 'security',    icon: <ShieldCheck size={20} strokeWidth={1.75} />, labelKey: 'nav.security',   to: '/security' },
-  { id: 'door',        icon: <DoorClosed size={20} strokeWidth={1.75} />, labelKey: 'nav.door',        to: '/door' }, // [fork] only where a door controller exists
   { id: 'music',       icon: <Music      size={20} strokeWidth={1.75} />, labelKey: 'nav.music',       to: '/music' },
   { id: 'scenes',      icon: <Sparkles   size={20} strokeWidth={1.75} />, labelKey: 'nav.scenes',      to: '/scenes' },
   { id: 'assistant',   icon: <Bot        size={20} strokeWidth={1.75} />, labelKey: 'nav.assistant',   to: '/assistant' }, // [fork] Haus-Assistent
@@ -260,6 +255,10 @@ function WeatherGlance({ onClick }: WeatherGlanceProps) {
   );
 }
 
+/** [fork] The settings and their pages show no summary chips (Jannick 2026-12-22, draft "Einstellungen"), nor does the
+ *  front door, a page of its own below "Sicherheit" (Jannick 2026-12-23, draft 3 "Haustür"). */
+const inSettings = (pathname: string) => pathname === '/security/door' || pathname === '/settings' || pathname.startsWith('/settings/');
+
 /* =========================================================
    Right-aligned header cluster (chips + weather + bell + avatar)
    ========================================================= */
@@ -273,6 +272,7 @@ function HeaderCluster() {
   // [fork] unused detailEntityId/closeEntityDetail selectors removed (lint; the modal lives below)
   const isHome = location.pathname === '/';
   const isRoom = location.pathname.startsWith('/room/');
+  const isSettings = inSettings(location.pathname); // [fork] no chips there
 
   const [weatherOpen, setWeatherOpen] = useState(false);
 
@@ -293,7 +293,7 @@ function HeaderCluster() {
 
       {/* Summary chips — desktop header, on every route. Suppressed only on the
           home route in edit mode, where the page shows an editable chips bar. */}
-      {!(isHome && editMode) && (
+      {!(isHome && editMode) && !isSettings && (
         <SummaryChipsBar className="header-cluster__chips" />
       )}
 
@@ -369,11 +369,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   /* ---- Derived nav order ---- */
   // All IDs in user-stored order (new IDs appended after stored ones)
-  // [fork] the door page only where Home Assistant has a door controller; a new id after "Sicherheit" (lib/defaultSlot.ts)
-  const hasDoor = useDoorControllers().length > 0;
-  const orderedIds = applyStoredOrder(ALL_NAV_IDS, withDefaultSlot(navOrder, 'door', 'security')).filter(
-    (id) => id !== 'door' || hasDoor,
-  );
+  const orderedIds = applyStoredOrder(ALL_NAV_IDS, navOrder);
 
   /* ---- Rooms popover state ---- */
   const isRoomsActive = location.pathname.startsWith('/room');
@@ -782,7 +778,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         {/* Mobile-only summary chips at the top — every route except home
             (home renders its own chips bar inline). */}
-        {location.pathname !== '/' && (
+        {location.pathname !== '/' && !inSettings(location.pathname) && (
           <SummaryChipsBar className="app-chips-mobile" />
         )}
 

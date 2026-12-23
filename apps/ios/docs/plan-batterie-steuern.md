@@ -37,6 +37,9 @@ App (Batterie-Fenster):
 
 ## Teil 2 (ein PR): Steuerung mit Sollwert und Zeitplan
 
+Stand: gebaut. Die Zeiten-Seite ist ein Formular wie die Heizplan-Zeiten (Uhrzeit-Felder, je Zeit Richtung und
+Leistung), der Ring des Webs fehlt wie dort.
+
 - Abschnitt „Steuerung“ (`EnergyBatteryControl.tsx`): Ruhen, Laden, Entladen mit Leistung (`batteryPowerStops`) oder
   Zeitplan. Die Zeiten-Seite (`EnergyBatteryTimesPage.tsx`) nutzt `TimePeriods` aus dem Heizplan.
 - „Erneut senden“, „Plan aus“, Hinweis bei Abweichung (`batteryPlanMismatch`, mit Wartezeit wie `useLastingSince`).

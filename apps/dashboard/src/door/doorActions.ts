@@ -1,16 +1,64 @@
 /**
- * [fork] What the door page sends: open with a name, lift the finger lockout, set the light, restart the controller,
- * and set up the activity automation (admins). In the demo the demo controller answers (doorDemo.ts).
+ * [fork] What HAPulse sends to the front-door controller: open with a name, lift the finger lockout, set the light,
+ * restart the controller, and set up the activity automation (admins). In the demo the demo controller answers
+ * (doorDemo.ts).
  */
 
-import { doorbellOpenService, doorLogAutomation, doorLogAutomationId } from '@hapulse/core';
-import type { DoorController, HassEntity } from '@hapulse/core';
+import { doorbellOpenService, doorLogAutomation, doorLogAutomationId, doorOpenSource, doorServiceStem, findDoorControllers } from '@hapulse/core';
+import type { DoorController, HAConnection, HassEntity } from '@hapulse/core';
 import { callService } from '../ha/service';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
-import { applyDoorDemo, applyDoorDemoEntity } from './doorDemo';
+import { linkedPersonName } from '../components/home/greeting';
+import { applyDoorDemo, applyDoorDemoEntity, DOOR_DEMO_STEM } from './doorDemo';
 
-const isDemo = () => useConnectionStore.getState().demo;
+/** ESPHome's action names, read once per connection (a reconnect after an ESPHome restart reads them again). */
+const actionNames = new WeakMap<HAConnection, Promise<string[]>>();
+
+function esphomeActions(conn: HAConnection): Promise<string[]> {
+  let p = actionNames.get(conn);
+  if (!p) {
+    p = conn.fetchServiceNames('esphome').catch((err: unknown) => {
+      console.warn('[HAPulse] door: get_services failed:', err);
+      actionNames.delete(conn);
+      return [];
+    });
+    actionNames.set(conn, p);
+  }
+  return p;
+}
+
+/**
+ * The node name of the controller's actions (`esphome.<stem>_tuer_oeffnen`), null when Home Assistant lists no such
+ * actions (the door then opens with the lock, the controller's own actions are left out).
+ */
+export async function doorStemOf(controller: DoorController): Promise<string | null> {
+  if (isDemo()) return DOOR_DEMO_STEM;
+  const conn = getLiveConnection();
+  return conn ? doorServiceStem(controller, await esphomeActions(conn)) : null;
+}
+
+/** The name this account opens with: the person linked to it, else the account's name, plus "(HAPulse)". */
+export function doorSourceNow(): string {
+  const user = useConnectionStore.getState().currentUser;
+  const person = user ? linkedPersonName(Object.values(useEntityStore.getState().entities), user.id) : undefined;
+  return doorOpenSource(person || user?.name || '');
+}
+
+/**
+ * Every "Öffnen" and "Entriegeln" of one lock comes by here (LockConfirm): when the lock is a door controller's opener,
+ * the door opens through the controller's own action, so the activity says who. null = any other lock, nothing sent;
+ * the caller goes on with Home Assistant's lock action as always.
+ */
+export function openDoorLock(lockId: string): Promise<void> | null {
+  const controller = findDoorControllers(useEntityStore.getState().registries).find((c) => c.lock === lockId);
+  if (!controller) return null;
+  return doorStemOf(controller).then((stem) => openDoor(controller, stem, doorSourceNow()));
+}
+
+function isDemo(): boolean {
+  return useConnectionStore.getState().demo;
+}
 
 async function action(stem: string, name: string, data: Record<string, unknown> = {}): Promise<void> {
   await callService('esphome', `${stem}_${name}`, data);

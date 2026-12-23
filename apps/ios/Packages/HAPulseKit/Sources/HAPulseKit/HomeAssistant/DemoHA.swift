@@ -50,6 +50,11 @@ public actor DemoHA: HATransport {
             }
             notifications[id] = .object(o)
         }
+        // the pool's manual run as well: it ends as long after the start as after the demo's clock
+        if let e = states[Pool.ID.manualTimer]?.object, let end = e["attributes"]?["finishes_at"]?.string.flatMap(ISO8601.parse) {
+            states[Pool.ID.manualTimer] = Self.with(e, ["finishes_at": .string(ISO8601.string(end.addingTimeInterval(shift)))])
+        }
+        if let e = states[Pool.ID.mustRunFrom]?.object { states[Pool.ID.mustRunFrom] = Self.with(e, state: Self.mustRunFrom(states, Date())) }
     }
 
     /// Refuses the next `times` calls of `domain.service` as Home Assistant refuses a call it cannot carry out (tests).
@@ -248,6 +253,7 @@ public actor DemoHA: HATransport {
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
                 if id == "sensor.demo_battery_soc" { out[id] = batteryPast(m); continue }
                 if id == DemoHome.doorbellEntity { out[id] = doorbellPast(); continue }
+                if id == Pool.ID.runtimeToday { out[id] = runtimePast(m); continue }
                 out[id] = .array(past(id, m).map { .object(["s": .string($0.state), "lu": .number($0.start.timeIntervalSince1970)]) })
             }
             await ok(.object(out))
@@ -277,8 +283,21 @@ public actor DemoHA: HATransport {
                 await notificationCall(m["service"]?.string ?? "", m["service_data"]?.object ?? [:])
                 return
             }
+            if m["domain"]?.string == "scheduler" {
+                let (added, changed) = scheduler(m)
+                await ok(.object(["context": .object(["id": "demo"])]))
+                for sub in entitySubs {
+                    if !added.isEmpty { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["a": .object(added)])]) }
+                    if !changed.isEmpty { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changed)])]) }
+                }
+                return
+            }
             // the states change before the answer, so what reads back after the answer sees them
-            let changes = react(m)
+            var changes = react(m)
+            // a schedule switched on sets its running slot at once, as the scheduler integration does
+            if m["domain"]?.string == "switch", m["service"]?.string == "turn_on" {
+                for id in targets(m) where id.hasPrefix("switch.schedule_") { changes.merge(runSlot(id)) { $1 } }
+            }
             var result: JSONObject = ["context": .object(["id": "demo"])]
             if m["return_response"]?.bool == true { result["response"] = .object(schedules(targets(m))) }
             await ok(.object(result))
@@ -378,6 +397,15 @@ public actor DemoHA: HATransport {
             case ("humidifier", "set_humidity"): if let h = data["humidity"] { attrs["humidity"] = h }
             case ("humidifier", "set_mode"): if let mode = data["mode"] { attrs["mode"] = mode }
             case ("automation", "trigger"): attrs["last_triggered"] = .string(ISO8601.string(Date()))
+            // a script has run by the time it answers, a button only keeps when it was pressed
+            case ("script", _): attrs["last_triggered"] = .string(ISO8601.string(Date()))
+            case ("button", "press"): state = ISO8601.string(Date())
+            case ("input_datetime", "set_datetime"):
+                guard let t = data["time"]?.string, let minutes = Pool.clockMinutes(t) else { continue }
+                state = t
+                attrs["hour"] = .number(Double(minutes / 60))
+                attrs["minute"] = .number(Double(minutes % 60))
+                attrs["timestamp"] = .number(Double(minutes * 60))
             case (_, "turn_on"): state = "on"
             case (_, "turn_off"): state = "off"
             case (_, "toggle"): state = old == "on" ? "off" : "on"
@@ -409,6 +437,11 @@ public actor DemoHA: HATransport {
             if domain == "humidifier" { attrs["action"] = .string(Self.humidifierAction(state, attrs)) }
             changes[id] = change(id, state, attrs)
         }
+        for id in targets(m) {
+            // choosing the mode it already has starts nothing
+            guard let plus = changes[id]?["+"], id != Pool.ID.mode || plus["lc"] != nil else { continue }
+            changes.merge(pool(after: id)) { $1 }
+        }
         return changes
     }
 
@@ -439,6 +472,183 @@ public actor DemoHA: HATransport {
     private static func humidifierAction(_ state: String, _ attrs: JSONObject) -> String {
         guard state == "on" else { return "off" }
         return (attrs["current_humidity"]?.number ?? 0) > (attrs["humidity"]?.number ?? 0) ? "drying" : "idle"
+    }
+}
+
+// MARK: scheduler (the battery's plan)
+
+extension DemoHA {
+    /// `scheduler.add`, `scheduler.edit` and `scheduler.run_action` as the scheduler integration answers them: a new
+    /// schedule is a `switch.schedule_…` that runs at once, with its slots as `HH:MM:SS - HH:MM:SS` and the actions
+    /// with `data`; running sets the slot of now. Returns the added entities (compressed) and the changes.
+    fileprivate func scheduler(_ m: JSONValue) -> (added: JSONObject, changed: JSONObject) {
+        let data = m["service_data"]?.object ?? [:]
+        switch m["service"]?.string ?? "" {
+        case "add":
+            var n = 1
+            while states["switch.schedule_demo_\(n)"] != nil { n += 1 }
+            let id = "switch.schedule_demo_\(n)"
+            var attrs = Self.slotAttributes(data["timeslots"])
+            attrs["tags"] = data["tags"] ?? .array([])
+            attrs["weekdays"] = data["weekdays"] ?? .array(["daily"])
+            attrs["friendly_name"] = data["name"] ?? .string(id)
+            let at = ISO8601.string(Date())
+            states[id] = .object(["entity_id": .string(id), "state": "on", "attributes": .object(attrs),
+                                  "last_changed": .string(at), "last_updated": .string(at), "context": .object(["id": "demo"])])
+            var changed: JSONObject = [:]
+            changed.merge(runSlot(id)) { $1 }
+            return ([id: compressed(states[id] ?? .null)], changed)
+        case "edit":
+            guard let id = data["entity_id"]?.string, let e = states[id]?.object else { return ([:], [:]) }
+            var attrs = e["attributes"]?.object ?? [:]
+            attrs.merge(Self.slotAttributes(data["timeslots"])) { $1 }
+            if let w = data["weekdays"] { attrs["weekdays"] = w }
+            var changed: JSONObject = [id: change(id, e["state"]?.string ?? "off", attrs)]
+            if e["state"]?.string == "on" { changed.merge(runSlot(id)) { $1 } }
+            return ([:], changed)
+        case "run_action":
+            guard let id = data["entity_id"]?.string else { return ([:], [:]) }
+            return ([:], runSlot(id))
+        default:
+            return ([:], [:])
+        }
+    }
+
+    /// The attributes of the slots the app sends (`BatteryControl.Timeslot`).
+    private static func slotAttributes(_ v: JSONValue?) -> JSONObject {
+        var slots: [JSONValue] = [], actions: [JSONValue] = [], targets: [String] = []
+        for t in v?.array ?? [] {
+            let start = t["start"]?.string ?? "00:00", stop = t["stop"]?.string ?? "00:00"
+            slots.append(.string("\(start):00 - \(stop):00"))
+            let a = t["actions"]?.array?.first
+            let target = a?["entity_id"]?.string ?? ""
+            if !targets.contains(target) { targets.append(target) }
+            actions.append(.object(["service": a?["service"] ?? "number.set_value", "entity_id": .string(target),
+                                    "data": a?["service_data"] ?? .object([:])]))
+        }
+        return ["timeslots": .array(slots), "actions": .array(actions), "entities": .array(targets.map(JSONValue.string))]
+    }
+
+    /// The schedule's slot of now: `current_slot` and its action carried out.
+    fileprivate func runSlot(_ id: String) -> JSONObject {
+        guard let e = states[id]?.object, e["state"]?.string == "on" else { return [:] }
+        var attrs = e["attributes"]?.object ?? [:]
+        let slots = attrs["timeslots"]?.array ?? [], actions = attrs["actions"]?.array ?? []
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        let minute = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        guard let i = slots.indices.first(where: { k in
+            guard let r = BatteryControl.slot(slots[k]) else { return false }
+            return r.start <= minute && minute < r.stop
+        }) else { return [:] }
+        attrs["current_slot"] = .number(Double(i))
+        var out: JSONObject = [id: change(id, "on", attrs)]
+        // the pool's schedule switches a helper
+        if i < actions.count, let target = actions[i]["entity_id"]?.string, let on = Pool.turnsOn(actions[i]),
+           let e = states[target]?.object, target.hasPrefix("input_boolean.") {
+            out[target] = change(target, on ? "on" : "off", e["attributes"]?.object ?? [:])
+        }
+        if i < actions.count, let target = actions[i]["entity_id"]?.string, let value = BatteryControl.slotValue(actions[i]),
+           let sp = states[target]?.object {
+            out[target] = change(target, HANumber.stateText(value), sp["attributes"]?.object ?? [:])
+        }
+        return out
+    }
+}
+
+// MARK: pool
+
+extension DemoHA {
+    /// An entity with another state or some other attributes, not reported as a change.
+    private static func with(_ e: JSONObject, state: String? = nil, _ attributes: JSONObject = [:]) -> JSONValue {
+        var e = e
+        if let state { e["state"] = .string(state) }
+        e["attributes"] = .object((e["attributes"]?.object ?? [:]).merging(attributes) { $1 })
+        return .object(e)
+    }
+
+    private static func number(_ states: [String: JSONValue], _ id: String) -> Double {
+        states[id]?["state"]?.string.flatMap(Double.init) ?? 0
+    }
+
+    /// Home Assistant's template: "finished by" less the missing hours; `unknown` an hour after it.
+    private static func mustRunFrom(_ states: [String: JSONValue], _ now: Date, calendar: Calendar = .current) -> String {
+        guard let minutes = Pool.clockMinutes(states[Pool.ID.finishBy]?["state"]?.string),
+              let end = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: now) else { return "unavailable" }
+        if now > end.addingTimeInterval(3600) { return "unknown" }
+        return ISO8601.string(end.addingTimeInterval(-3600 * max(0, number(states, Pool.ID.dailyTarget) - number(states, Pool.ID.runtimeToday))))
+    }
+
+    /// What the pool's automations do once `id` has changed, much shortened: the manual mode starts the timer and the
+    /// pump, automatic runs it while the sun gives enough, off stops it.
+    private func pool(after id: String) -> JSONObject {
+        var out: JSONObject = [:]
+        func set(_ id: String, _ state: String, _ attributes: JSONObject = [:]) {
+            guard let e = states[id]?.object else { return }
+            out[id] = change(id, state, (e["attributes"]?.object ?? [:]).merging(attributes) { $1 })
+        }
+        func run(_ on: Bool, _ reason: String = "Keiner") {
+            // a pump that cannot be reached stays so
+            if let s = states[Pool.ID.pump]?["state"]?.string, Pool.Power(s) != .unreachable { set(Pool.ID.pump, on ? "on" : "off") }
+            set(Pool.ID.reason, on ? reason : "Keiner")
+        }
+        func manual() {
+            let minutes = Pool.clampManual(Self.number(states, Pool.ID.manualDuration))
+            let length = String(format: "%d:%02d:00", minutes / 60, minutes % 60)
+            set(Pool.ID.manualTimer, "active", ["duration": .string(length), "remaining": .string(length),
+                                                "finishes_at": .string(ISO8601.string(Date().addingTimeInterval(Double(minutes) * 60)))])
+            run(true)
+        }
+        func automatic() {
+            let sun = Self.number(states, Pool.ID.solarPower) >= Self.number(states, Pool.ID.solarThreshold)
+            run(sun, "Sonne")
+        }
+        let tone = Pool.ModeTone(states[Pool.ID.mode]?["state"]?.string ?? "")
+        switch id {
+        case Pool.ID.manualRestart: manual()
+        case Pool.ID.mode where tone == .manual: manual()
+        case Pool.ID.mode:
+            set(Pool.ID.manualTimer, "idle", ["finishes_at": .null])
+            if tone == .auto { automatic() } else { run(false) }
+        case Pool.ID.solarThreshold where tone == .auto: automatic()
+        case Pool.ID.dailyTarget, Pool.ID.finishBy: set(Pool.ID.mustRunFrom, Self.mustRunFrom(states, Date()))
+        default: break
+        }
+        return out
+    }
+
+    /// Today's runtime counter over the past days: each day it starts at 0, rises from ten o'clock on to that day's
+    /// hours, and today ends at the counter's state.
+    private func runtimePast(_ m: JSONValue) -> JSONValue {
+        guard let start = m["start_time"]?.string.flatMap(ISO8601.parse) else { return .array([]) }
+        let end = m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date()
+        let cal = Calendar.current
+        let today = Self.number(states, Pool.ID.runtimeToday)
+        var rows: [(t: Date, v: Double)] = []
+        var day = cal.startOfDay(for: start)
+        while day <= end {
+            guard let next = cal.date(byAdding: .day, value: 1, to: day) else { break }
+            let last = next > end
+            // the same hours for the same date, whenever it is asked for
+            var rand = EntityHistory.SeededRandom(Self.dayName(day, cal))
+            let hours = last ? today : (3 + rand.next() * 6)
+            rows.append((day, 0))
+            let from = last ? day : cal.date(bySettingHour: 10, minute: 0, second: 0, of: day) ?? day
+            let span = last ? end.timeIntervalSince(day) : hours * 3600
+            for k in 1...24 {
+                rows.append((from.addingTimeInterval(span * Double(k) / 24), Pool.round(hours * Double(k) / 24 * 100) / 100))
+            }
+            day = next
+        }
+        // the first row is the state at the start, as Home Assistant answers
+        let before = rows.last { $0.t <= start }.map { [(t: start, v: $0.v)] } ?? []
+        return .array((before + rows.filter { $0.t > start && $0.t <= end }).map {
+            .object(["s": .string(HANumber.stateText($0.v)), "lu": .number($0.t.timeIntervalSince1970)])
+        })
+    }
+
+    private static func dayName(_ d: Date, _ cal: Calendar) -> String {
+        let c = cal.dateComponents([.year, .month, .day], from: d)
+        return "pool \(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
     }
 }
 

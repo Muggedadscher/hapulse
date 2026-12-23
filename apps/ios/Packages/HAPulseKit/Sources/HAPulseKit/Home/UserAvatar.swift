@@ -29,7 +29,8 @@ public struct UserAvatar: Equatable, Sendable {
         name.first.map { String($0).uppercased() } ?? "?"
     }
 
-    static func pictureURL(_ pic: String?, base: URL?) -> URL? {
+    /// `resolveEntityPicture`: an absolute picture as it is, a path on the Home Assistant address; nil without either.
+    public static func pictureURL(_ pic: String?, base: URL?) -> URL? {
         guard let pic, !pic.isEmpty else { return nil }
         if pic.hasPrefix("http://") || pic.hasPrefix("https://") { return URL(string: pic) }
         guard let base else { return nil }

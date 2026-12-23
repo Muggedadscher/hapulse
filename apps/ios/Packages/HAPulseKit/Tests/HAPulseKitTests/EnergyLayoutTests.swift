@@ -30,6 +30,26 @@ struct EnergyLayoutTests {
                 == ["gas", "hero", "battery", "solar", "usage"])
     }
 
+    @Test func draggingIsTheWebsMovesInARow() {
+        let shown = ["hero", "battery", "usage", "solar", "devices"]
+        let stored = ["hero", "now", "battery", "usage", "solar", "devices"]
+        // before a later card, before an earlier one, to the end
+        let late = EnergyLayout.dragged("battery", before: "devices", shown: shown, stored: stored)
+        var arrows = EnergyLayout.moved("battery", by: 1, shown: shown, stored: stored)
+        arrows = EnergyLayout.moved("battery", by: 1, shown: ["hero", "usage", "battery", "solar", "devices"], stored: arrows)
+        #expect(late == arrows)
+        #expect(late == ["hero", "now", "usage", "solar", "battery", "devices"])
+        #expect(EnergyLayout.dragged("solar", before: "hero", shown: shown, stored: stored)
+                == ["solar", "hero", "now", "battery", "usage", "devices"])
+        #expect(EnergyLayout.dragged("hero", before: nil, shown: shown, stored: nil)
+                == ["battery", "usage", "solar", "devices", "hero"])
+        // where it already is, unknown cards: nothing
+        #expect(EnergyLayout.dragged("usage", before: "solar", shown: shown, stored: stored) == nil)
+        #expect(EnergyLayout.dragged("devices", before: nil, shown: shown, stored: stored) == nil)
+        #expect(EnergyLayout.dragged("gas", before: "hero", shown: shown, stored: stored) == nil)
+        #expect(EnergyLayout.dragged("usage", before: "gas", shown: shown, stored: stored) == nil)
+    }
+
     @Test func editModeShowsHiddenCards() throws {
         let d = try #require(Self.dashboard())
         let order = ["usage", "hero"]

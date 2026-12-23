@@ -1,9 +1,18 @@
 import SwiftUI
+import HAPulseKit
 
 /// The title row above a card (web `.g-card-head`): at least 44 high, title 600 20/25 `label`, optional icon 18
 /// `label2` and a trailing link 15/20 `label2`, with a chevron when it leads somewhere;
 /// without one it acts here and has the accent of a button.
+extension EnvironmentValues {
+    /// A page in edit mode (cards are moved, not used): the link in a card head ("Details") is hidden and nothing
+    /// to tap, like the web (`.overview-grid__cell--editing .en-bat__more { visibility: hidden }`), so the whole head
+    /// grabs the card.
+    @Entry public var hpCardLinksOff: Bool = false
+}
+
 public struct HPCardHead: View {
+    @Environment(\.hpCardLinksOff) private var linksOff
     let title: String
     let icon: String?
     let link: String?
@@ -18,31 +27,59 @@ public struct HPCardHead: View {
         self.action = action
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public var body: some View {
+        // with the accessibility text sizes the link stands under the title, so the title keeps the whole width and
+        // never breaks inside a word (as Apple's list headers do)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                titleRow
+                linkButton
+            }
+        } else {
+            HStack(spacing: 8) {
+                titleRow
+                Spacer(minLength: 8)
+                linkButton
+            }
+            .frame(minHeight: 44)
+        }
+    }
+
+    private var titleRow: some View {
         HStack(spacing: 8) {
             if let icon {
                 HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2))
             }
-            Text(title)
-                .hpText(.title3)
+            HPWordText(title, style: .title3, lineLimit: 2)
                 .foregroundStyle(.glas(.label))
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if let link, let action {
-                Button(action: action) {
-                    HStack(spacing: 2) {
-                        Text(link).hpText(.subhead)
-                        if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
-                    }
-                    .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .hpPointer(.text)
-            }
         }
         .frame(minHeight: 44)
+    }
+
+    @ViewBuilder private var linkButton: some View {
+        if let link, let action {
+            if linksOff {
+                // keeps its place (the head does not jump), but is neither seen nor a button
+                linkLabel(link).hidden().accessibilityHidden(true)
+            } else {
+                Button(action: action) { linkLabel(link) }
+                    .buttonStyle(.plain)
+                    .hpPointer(.text)
+            }
+        }
+    }
+
+    private func linkLabel(_ link: String) -> some View {
+        HStack(spacing: 2) {
+            Text(link).hpText(.subhead)
+            if chevron { HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2) }
+        }
+        .foregroundStyle(chevron ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.accentPart(.accentInk)))
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 
@@ -68,10 +105,13 @@ public struct HPSection<Content: View>: View {
 /// `sep` between rows that starts at `separatorInset` (16 without, 60 with a leading circle) and none after the last.
 public struct HPListGroup<Content: View>: View {
     let separatorInset: CGFloat
+    /// `card` beside cards on a page: in the dark `group` is lighter than they are
+    let surface: GlasColor
     let content: Content
 
-    public init(separatorInset: CGFloat = 16, @ViewBuilder content: () -> Content) {
+    public init(separatorInset: CGFloat = 16, surface: GlasColor = .group, @ViewBuilder content: () -> Content) {
         self.separatorInset = separatorInset
+        self.surface = surface
         self.content = content()
     }
 
@@ -92,7 +132,7 @@ public struct HPListGroup<Content: View>: View {
                 }
             }
         }
-        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
@@ -107,16 +147,19 @@ public struct HPListRow<Trailing: View>: View {
     let title: String
     let subtitle: String?
     let minHeight: CGFloat
+    /// Home Assistant does not reach it: the title steps back to `label2`
+    let dimmed: Bool
     let trailing: Trailing
 
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
-                minHeight: CGFloat = 44, @ViewBuilder trailing: () -> Trailing) {
+                minHeight: CGFloat = 44, dimmed: Bool = false, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
         self.symbol = symbol
         self.tone = tone
         self.minHeight = minHeight
+        self.dimmed = dimmed
         self.trailing = trailing()
     }
 
@@ -139,7 +182,7 @@ public struct HPListRow<Trailing: View>: View {
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).hpText(.body).foregroundStyle(.glas(.label))
+                Text(title).hpText(.body).foregroundStyle(dimmed ? .glas(.label2) : .glas(.label))
                 if let subtitle {
                     Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(subtitle)
                 }

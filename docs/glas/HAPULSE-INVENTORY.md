@@ -17,7 +17,7 @@ These apply on every page. A redesign that drops one of them loses behaviour eve
 3. **Tap vs long press.** Tapping a read-only card opens the detail modal. On a card where tapping is the action (light, switch, button, scene), a 550 ms long press opens it instead (`components/cards/EntityCard.tsx`, `lib/useLongPress.ts`).
 4. **Danger actions need confirmation.** Unlocking, opening a garage door or gate, alarm codes and restarting the pool device all ask first. Locking and closing run at once.
 5. **Locale-aware numbers [F].** All shown numbers go through `formatNumber` / `formatEntityState`, so German users see "5,5" (`packages/core/src/numberFormat.ts`).
-6. **Pages are customizable** through edit mode: reorder, hide, hide on mobile only, column span and height cap. Only HA admins can edit (`useCanEdit`), and only while Settings → Admin → Editing is on.
+6. **Pages are customizable** through edit mode: reorder, hide, hide on mobile only, column span and height cap. Only HA admins can edit (`useCanEdit`), through the page's own button (the switch in Settings is gone since F99).
 7. **Features appear only with data.** Pool, waste, NVR, garage, locks, alarm, energy and Music Assistant parts show up only when their entities or config exist. Without them the user sees either nothing or a helpful empty state.
 8. **Seven languages** (de, en, es, fr, it, pt, sv) are in `packages/core/locales/*.json`. Plurals and ARIA labels are translated too.
 
@@ -247,8 +247,8 @@ Sections (all reorderable, hideable, mobile-hideable, resizable and height-cappa
 4. **Camera grid (HA cameras)** [4] · `components/security/CameraGrid.tsx` · Snapshot tiles refreshed every 10 s with name and room. A red **MOTION** badge appears when a motion sensor in the same room is on. Tap opens the detail modal with the live stream. The order is configurable (`__security:cameras`). Hidden when Sentinel is the camera source [F]. *Why: see every camera plus motion at a glance.*
 5. **Sentinel NVR section [F]** [4] · `nvr/NvrSecuritySection.tsx` · See J4.
 6. **People list** [1] · `components/security/PeopleList.tsx` · "home/total" count. Rows: avatar with a home or away dot, name, Home/Away, and the relative time since the last change (refreshed every 30 s). People at home sort first. *Why: presence for security decisions.*
-7. **Locks section** [2] · `components/security/LocksSectionCard.tsx` · "locked/total". **Lock All** sends only to locks that are unlocked and able to act. **Unlock All** asks first, with the count. Then the LockRow list. *Why: lock the house in one tap.*
-8. **Lock confirm dialog [F]** · `components/security/LockConfirm.tsx` · Shows "Unlock Front door?" or "Unlock 3 locks?". A code field appears for coded locks (numeric keypad when the code format is digits). The confirm button is red for unlock. On error it stays open and clears the code. *Why: no accidental unlocks.*
+7. **Locks section** [2] · `components/security/LocksSectionCard.tsx` · "locked/total". **Lock All** sends only to locks that are unlocked and able to act. There is no Unlock All (F98: a door opener looks like any lock); unlock one by one, each asks. Then the LockRow list. *Why: lock the house in one tap.*
+8. **Lock confirm dialog [F]** · `components/security/LockConfirm.tsx` · Shows "Unlock Front door?". A code field appears for coded locks (numeric keypad when the code format is digits). The confirm button is red for unlock. On error it stays open and clears the code. *Why: no accidental unlocks.*
 9. **Garage section [F]** [2] · `components/garage/GarageSectionCard.tsx` · "closed/total". **Close All** runs at once. **Open All** asks first and sends only to doors that can act. Then the GarageRows. By default it sits after Locks. *Why: garage and gates handled with lock-level care.*
 10. **Doors section** [1] · `components/security/SensorSectionCard.tsx` + `DoorWindowList.tsx` · The header shows "N open" or "N total". Rows: icon, name, room, an Open (red dot) or Closed pill, and the relative time. Open ones sort first. *Why: which door is open, and since when.*
 11. **Windows section** [1] · Same list, but open windows show amber. *Why: ventilation and security awareness.*
@@ -434,16 +434,18 @@ Sections (all reorderable, hideable, mobile-hideable, resizable and height-cappa
 
 ## S. Settings page (`pages/Settings.tsx`, `components/settings/*`)
 
+Since F99 a short list with a page per row and a search (GLAS-DESIGN §7.35); the functions below stay, 5 and 10 changed.
+
 1. **Connection card** · The user's avatar and name, a badge (demo home, HA account or token), a role (owner or user), a status dot with text (connected, reconnecting, disconnected, error, idle), the URL, the token masked as "••••1234", and data counts (N rooms · M entities). **Sign out / Disconnect**, or **Connect your Home Assistant** in demo mode. *Why: connection transparency and logout.*
 2. **App name** · A text field; the name appears in the sidebar wordmark and the browser title. *Why: personal branding.*
 3. **App icon picker [F incl. PWA]** · Swatches: none, pulse, home, sparkles, lightning, star, heart, flame, leaf. The choice also sets the favicon, iOS touch icon and web manifest (V3). *Why: a branded home-screen app.*
 4. **Appearance mode** · Light / Dark / Auto (follows the OS). *Why: comfort.*
-5. **Per-device light/dark override [F]** · `components/settings/DeviceModeRow.tsx` · Under global management: follow the global mode, or force light or dark on *this* device (for example a wall tablet). *Why: different devices have different needs.*
+5. **Light/dark per device [F]** · `AppearancePage.tsx` · Every device chooses for itself, Automatic by default; the admin no longer sets it for everyone (F99). *Why: different devices have different needs.*
 6. **Language** · A select: Auto plus seven languages shown in their own names (USER scope). *Why: a multilingual household.*
 7. **Theme identity swatches** · `ThemeSwatch.tsx` · Aurora (neutral with orange), Sunset (amber), Ocean (blue) and Forest (green). Each swatch is a mini preview in the mode currently shown. *Why: a look the user likes.*
 8. **Accent colour** · A hue slider, a live preview and "reset" to the theme default. *Why: fine personalisation.*
 9. **Managed hint and read-only fieldsets [F]** · `ManagedHint.tsx` · "Managed by your administrator"; shared settings are disabled for non-admins. *Why: clear expectations.*
-10. **Admin: Editing toggle** · Turns edit mode on or off for this install. Admin only. *Why: protects the layout from accidental edits.*
+10. **Admin: Editing toggle** · Removed (user decision 2026-12-22, F99): each page has its own Edit button, hidden devices show only in edit mode.
 11. **Admin: Edit entities modal** · `EditEntitiesModal` + `EntityRow.tsx` · Search; entities grouped by room plus "Uncategorised". Per row: **inline rename** (pencil, input, ✓ / ×), **favorite star** and **hide eye**. *Why: central entity cleanup.*
 12. **Admin: Settings for everyone (global management) [F]** · `GlobalSettingsAdmin.tsx` · While inactive: a hint and an "Apply my settings for everyone" button. It opens a confirmation dialog explaining that this is permanent, with an option to share the Sentinel and Music Assistant tokens. While active: "Active since … by …", "Last change … by …", a **share access** toggle and **Refresh defaults** (favorites and language for users). Write errors are shown. *Why: a household-wide consistent dashboard managed by one admin.*
 13. **Rooms order and visibility** · `RoomRow.tsx` · Up / down arrows and a hide eye per room; this order drives the rooms menu, quick access and the lights modal grouping. Editors only. *Why: rooms in a sensible order.*
@@ -531,7 +533,7 @@ Empty states with a guiding text exist for:
 4. **Edit mode**: drag reorder, eye hide, **hide on mobile only**, **column span**, **height caps with internal scroll**, nav and chip editing, admin-gated. (D)
 5. **Security posture**: Home security card rows, Security hero with gradient by alarm state, people avatars and status chips. (C12, H1)
 6. **Alarm panel with keypad**: supported-mode buttons, PIN dots, stays open on a wrong code. (H2, H3)
-7. **Safe-action confirmations**: unlock always asks, garage open always asks, Lock/Close All and Unlock/Open All with counts, code entry. (H8, I4)
+7. **Safe-action confirmations**: unlock always asks, garage open always asks, Lock/Close All and Open All with counts, code entry. (H8, I4)
 8. **Garage doors handled like locks** everywhere: chip, card, section, room, devices, status icon. (I)
 9. **Native Sentinel NVR**: overview hero, events strip, histogram, storage forecast, full camera timeline with scrubbing, speeds, PiP and deep links; Sentinel as the single camera source. (J)
 10. **NVR Home card**: live snapshots plus the latest events, jumping straight to the event. (J3)
@@ -552,7 +554,7 @@ Empty states with a guiding text exist for:
 
 - Keep the **chip strip on every page** (desktop header and mobile top). It is easy to drop when only Home is restyled.
 - Keep the **mobile-hide phone badge** and the **height-cap handle** in the edit overlays. They are small and easy to overlook.
-- Keep the **"Turn all off"** action in the Lights modal and the **"Lock All / Unlock All"** and **"Close All / Open All"** group actions.
+- Keep the **"Turn all off"** action in the Lights modal and the **"Lock All"** and **"Close All / Open All"** group actions.
 - Keep the **room status icon override** (a tile shows the open-door, leak, smoke or garage icon instead of the room icon).
 - Keep **Climate "See all"** and **Blinds "See all"**. They are the only path to the all-thermostats and all-covers grids.
 - Keep the **hero media pill** (it appears only while something is playing) and the **hero › pill**. The hero has no carousel; it auto-picks the room.

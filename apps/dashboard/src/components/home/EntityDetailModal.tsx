@@ -29,12 +29,13 @@ import { useUIStore } from '../../stores/uiStore';
 import { domainOf, formatEntityState, formatNumber, isNumericHistory } from '@hapulse/core'; // [fork] formatNumber
 import type { HassEntity, HistoryPoint, LogbookEntry } from '@hapulse/core';
 import { useT, useLocale, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import './EntityDetailModal.css';
 import { FavoriteToggle } from './FavoriteToggle'; // [fork]
 import { useIsManaged } from '../../ha/managedHooks'; // [fork]
 import { useCameraSource } from '../../nvr/cameraSource'; // [fork]
 import { NvrCameraHint } from '../../nvr/components/NvrCameraHint'; // [fork]
-import { GlasDetailState, GlasDetailTile, glasChartTone } from '../glas/detail/GlasDetailHead'; // [fork]
+import { GlasDetailState, GlasDetailTile, glasBarTone, glasChartTone } from '../glas/detail/GlasDetailHead'; // [fork]
 import { LightBrightnessControl } from '../glas/detail/LightBrightnessControl'; // [fork]
 import { Segment } from '../glas/Segment'; // [fork]
 
@@ -208,12 +209,13 @@ function dayLabel(when: number, locale: string, t: ReturnType<typeof useT>): str
   return dateStr;
 }
 
-function ActivityList({ entries, locale, sl, domain, deviceClass, t }: {
+function ActivityList({ entries, locale, sl, domain, deviceClass, tone, t }: {
   entries: LogbookEntry[];
   locale: string;
   sl: ReturnType<typeof useStateLabel>;
   domain: string;
   deviceClass: string | undefined;
+  tone: string | undefined; // [fork] Glas: the colour of an active dot
   t: ReturnType<typeof useT>;
 }) {
   const timeFmt = useMemo(
@@ -229,7 +231,7 @@ function ActivityList({ entries, locale, sl, domain, deviceClass, t }: {
     else groups.push({ label, rows: [entry] });
   }
   return (
-    <div className="entity-detail__activity">
+    <div className="entity-detail__activity" data-g-tone={tone /* [fork] */}>
       {groups.map((g) => (
         <div key={g.label}>
           <div className="entity-detail__activity-day">{g.label}</div>
@@ -429,7 +431,7 @@ export function EntityDetailModal({ entityId, onClose }: EntityDetailModalProps)
                eases back to full opacity when the new one arrives. */
             <div
               className={`entity-detail__history-view${historyLoading ? ' entity-detail__history-view--loading' : ''}`}
-              data-g-tone={numeric ? glasChartTone(deviceClass) : undefined} // [fork] Glas: the chart's colour
+              data-g-tone={numeric ? glasChartTone(deviceClass) : glasBarTone(entity)} // [fork] Glas: the chart's colour
             >
               {numeric ? (
                 <ValueChart points={history} start={windowStart} end={windowEnd} unit={unit} locale={locale} /> // [fork] locale
@@ -475,6 +477,7 @@ export function EntityDetailModal({ entityId, onClose }: EntityDetailModalProps)
               sl={sl}
               domain={domain}
               deviceClass={deviceClass}
+              tone={glasBarTone(entity)} // [fork]
               t={t}
             />
           )}
@@ -529,9 +532,10 @@ export function EntityDetailModal({ entityId, onClose }: EntityDetailModalProps)
 function MemberRow({ entityId, onOpen }: { entityId: string; onOpen: () => void }) {
   const locale = useLocale();
   const sl = useStateLabel();
+  const nameOf = useEntityName(); // [fork]
   const entity = useEntity(entityId);
   if (!entity) return null;
-  const name = (entity.attributes.friendly_name as string | undefined) ?? entityId;
+  const name = nameOf(entity);
   return (
     <button type="button" className="entity-detail__member-row" onClick={onOpen}>
       <span className="entity-detail__member-icon" aria-hidden="true">

@@ -65,6 +65,10 @@ export interface DoorbellSetting {
   otherSound: boolean;
   /** The chime's tone before the admin switched it off, to give it back when it is switched on again. */
   chimeTone: string | null;
+  /** `media_player`s that play the gong when it rings (a Home Assistant automation, doorbellSpeakers.ts). */
+  speakers: string[];
+  /** Their volume for the gong, 0–100. */
+  speakerVolume: number;
 }
 
 /** A doorbell without an entry: on, without a lock, the gong everywhere at full volume. */
@@ -75,6 +79,8 @@ export const DOORBELL_SETTING_DEFAULTS: Omit<DoorbellSetting, 'entityId'> = {
   wallVolume: 100,
   otherSound: true,
   chimeTone: null,
+  speakers: [],
+  speakerVolume: 30,
 };
 
 /** The chime's tone when it is switched on and no earlier tone is known (Reolink's own default). */
@@ -102,6 +108,12 @@ const volume = (v: unknown): number => {
   const n = typeof v === 'number' ? v : Number.NaN;
   return Number.isFinite(n) ? Math.round(Math.min(100, Math.max(0, n))) : DOORBELL_SETTING_DEFAULTS.wallVolume;
 };
+const players = (v: unknown): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.startsWith('media_player.')))] : [];
+const speakerVolume = (v: unknown): number => {
+  const n = typeof v === 'number' ? v : Number.NaN;
+  return Number.isFinite(n) ? Math.round(Math.min(100, Math.max(0, n))) : DOORBELL_SETTING_DEFAULTS.speakerVolume;
+};
 const tone = (v: unknown): string | null => (typeof v === 'string' && v !== '' && v !== 'off' ? v : null);
 
 /**
@@ -126,6 +138,8 @@ export function sanitizeDoorbellSettings(raw: unknown): DoorbellSetting[] {
       wallVolume: volume(r['wallVolume']),
       otherSound: r['otherSound'] !== false,
       chimeTone: tone(r['chimeTone']),
+      speakers: players(r['speakers']),
+      speakerVolume: speakerVolume(r['speakerVolume']),
     });
   }
   return out;

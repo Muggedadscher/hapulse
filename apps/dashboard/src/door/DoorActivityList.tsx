@@ -1,33 +1,33 @@
 /**
- * [fork] The door's activity as rows grouped by day (plan: like draft 1 — a person's initials, a coloured circle per
- * kind for rings, wrong fingers and the lockout; a deliberate difference from the overview's activity, which has no
- * colour). A ring with a camera opens the recording there.
+ * [fork] The door's activity as rows grouped by day (draft 3): a person's initial, a coloured circle per kind for rings,
+ * wrong fingers and the lockout (a deliberate difference from the overview's activity, which has no colour). A ring with
+ * a camera shows the visitor and opens the recording there.
  */
 
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import { BellRing, ChevronRight, DoorOpen, Fingerprint, House, ShieldAlert } from 'lucide-react';
+import { Bell, ChevronRight, DoorOpen, Fingerprint, House, ShieldAlert } from 'lucide-react';
 import { doorPersonName, splitDoorSource } from '@hapulse/core';
-import type { DoorActivityRow } from '@hapulse/core';
+import type { DoorActivityRow, DoorbellConfig } from '@hapulse/core';
 import { useLocale, useT } from '../i18n/useT';
 import type { TFunction } from '../i18n/useT';
 import { cameraPath } from '../nvr/paths';
+import { RingThumb } from '../doorbell/RingThumb';
 import { usePersonNames } from './useDoor';
 
 /** A ring's recording starts a moment before the press. */
 const LEAD_MS = 5_000;
 
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const a = parts[0]?.[0] ?? '';
-  const b = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
-  return (a + b).toUpperCase() || '?';
+/** One letter, like the people on "Sicherheit" and the avatar. */
+function initial(name: string): string {
+  return Array.from(name.trim())[0]?.toUpperCase() ?? '?';
 }
 
 interface Shown {
   lead: React.ReactNode;
   title: string;
   sub: string;
+  guest?: boolean;
 }
 
 /** "30 Sekunden", "2 Minuten" in the UI language */
@@ -44,15 +44,15 @@ function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record
     person: raw.person === undefined ? undefined : doorPersonName(raw.person, names),
     openedBy: raw.openedBy ? doorPersonName(raw.openedBy, names) : raw.openedBy,
   };
-  const ic = (tone: 'accent' | 'warn' | 'grey', icon: React.ReactNode) => (
-    <span className={`door-act__ic door-act__ic--${tone}`} aria-hidden="true">{icon}</span>
+  const ic = (kind: 'ring' | 'warn' | 'grey', icon: React.ReactNode) => (
+    <span className="g-door-ic" data-kind={kind} aria-hidden="true">{icon}</span>
   );
-  const p = { size: 16, strokeWidth: 1.75 };
-  const avatar = (name: string) => <span className="door-act__av" aria-hidden="true">{initials(name)}</span>;
+  const p = { size: 17, strokeWidth: 2 };
+  const avatar = (name: string) => <span className="g-door-ic" aria-hidden="true">{initial(name)}</span>;
   switch (row.kind) {
     case 'ring':
       return {
-        lead: ic('accent', <BellRing {...p} />),
+        lead: ic('ring', <Bell {...p} />),
         title: t('door.act.ring'),
         sub: row.openedBy === null || row.openedBy === undefined
           ? t('door.act.ringNotOpened')
@@ -71,7 +71,7 @@ function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record
     case 'geoeffnet': {
       const { name, via } = splitDoorSource(row.person ?? '');
       if (!name) {
-        return { lead: ic('grey', <House {...p} />), title: via ?? t('door.act.opened'), sub: t('door.act.openedIn', { app: via ?? '' }) };
+        return { lead: ic('grey', <House {...p} />), title: t('door.act.opened'), sub: via ? t('door.act.openedIn', { app: via }) : t('door.act.openedUnknown') };
       }
       return { lead: avatar(name), title: name, sub: via ? t('door.act.openedIn', { app: via }) : t('door.act.opened') };
     }
@@ -83,14 +83,14 @@ function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record
       return {
         lead: ic('warn', <Fingerprint {...p} />),
         title: t('door.act.wrongFinger'),
-        sub: (row.count ?? 1) > 1
+        sub: (row.count ?? 1) > 1 || row.kind === 'unbekannt'
           ? t('door.act.tries', { count: row.count ?? 1 })
-          : row.kind === 'gesperrt' ? t('door.act.duringLockout') : row.kind === 'ohne_name' ? t('door.act.noName') : t('door.act.unknownFinger'),
+          : row.kind === 'gesperrt' ? t('door.act.duringLockout') : t('door.act.noName'),
       };
     case 'abgelaufen':
-      return { lead: avatar(row.person ?? ''), title: row.person ?? '', sub: t('door.act.expired') };
+      return { lead: avatar(row.person ?? ''), title: row.person ?? '', sub: t('door.act.expired'), guest: true };
     case 'ohne_uhrzeit':
-      return { lead: avatar(row.person ?? ''), title: row.person ?? '', sub: t('door.act.noClock') };
+      return { lead: avatar(row.person ?? ''), title: row.person ?? '', sub: t('door.act.noClock'), guest: true };
     case 'sperre':
       return {
         lead: ic('warn', <ShieldAlert {...p} />),
@@ -102,7 +102,12 @@ function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record
   }
 }
 
-export function DoorActivityList({ rows, cameraId, limit }: { rows: DoorActivityRow[]; cameraId: string | null; limit?: number }) {
+export function DoorActivityList({ rows, doorbell, cameraId, limit }: {
+  rows: DoorActivityRow[];
+  doorbell: DoorbellConfig | undefined;
+  cameraId: string | null;
+  limit?: number;
+}) {
   const t = useT();
   const locale = useLocale();
   const navigate = useNavigate();
@@ -130,39 +135,43 @@ export function DoorActivityList({ rows, cameraId, limit }: { rows: DoorActivity
   const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
 
   return (
-    <div className="door-act">
+    <div className="g-door-act">
       {days.map((d) => (
-        <section key={d.key} className="door-act__day">
-          <h3 className="door-act__date">{d.key}</h3>
-          <ul className="door-act__list">
+        <section key={d.key}>
+          <h3 className="g-door-act__day">{d.key}</h3>
+          <ul className="g-door-act__list" role="list">
             {d.rows.map((r) => {
               const s = shown(r, t, locale, names);
               const time = timeFmt.format(r.at);
+              const picture = r.kind === 'ring' && cameraId !== null;
               const body = (
                 <>
                   {s.lead}
-                  <span className="door-act__text">
-                    <span className="door-act__title">{s.title}</span>
-                    {s.sub && <span className="door-act__sub">{s.sub}</span>}
+                  <span className="g-door-act__text">
+                    <span className="g-door-act__title">
+                      {s.title}
+                      {s.guest && <span className="g-door-act__tag">{t('door.act.guest')}</span>}
+                    </span>
+                    {s.sub && <span className="g-door-act__sub">{s.sub}</span>}
                   </span>
-                  <span className="door-act__time">{time}</span>
+                  {picture && <RingThumb doorbell={doorbell} at={r.at} width={160} className="g-door-act__pic" />}
+                  <span className="g-door-act__time">{time}</span>
                 </>
               );
-              const ring = r.kind === 'ring' && cameraId;
               return (
                 <li key={`${r.kind}-${r.at}`} data-door-act={r.kind}>
-                  {ring ? (
+                  {picture ? (
                     <button
                       type="button"
-                      className="door-act__row door-act__row--go"
-                      aria-label={t('door.act.ringAria', { time })}
+                      className="g-door-act__row g-door-act__row--go"
+                      aria-label={`${t('door.act.ringAria', { time })}. ${s.sub}`}
                       onClick={() => void navigate(cameraPath(cameraId, r.at - LEAD_MS))}
                     >
                       {body}
-                      <ChevronRight className="door-act__chev" size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <ChevronRight className="g-door-act__chev" size={16} strokeWidth={2} aria-hidden="true" />
                     </button>
                   ) : (
-                    <div className="door-act__row">{body}</div>
+                    <div className="g-door-act__row">{body}</div>
                   )}
                 </li>
               );

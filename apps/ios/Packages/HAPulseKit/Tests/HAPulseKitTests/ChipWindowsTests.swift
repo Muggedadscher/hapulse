@@ -66,6 +66,9 @@ import Testing
         // Swedish puts Ä after Z
         let sv = ChipWindows.locks(entities, hidden: ["lock.e"], locale: Locale(identifier: "sv"))
         #expect(sv == ["lock.d", "lock.b", "lock.a", "lock.c"])
+        // sorted by the user's own names where there are some
+        let own = ChipWindows.locks(entities, hidden: ["lock.e"], locale: Locale(identifier: "de")) { $0 == "lock.a" ? "Aussen" : nil }
+        #expect(own == ["lock.d", "lock.b", "lock.a", "lock.c"])
     }
 
     @Test func rules() {
@@ -82,6 +85,16 @@ import Testing
         #expect(Locks.needsDialog(.unlock, [plain]))
         #expect(!Locks.needsDialog(.lock, [plain]))
         #expect(Locks.needsDialog(.lock, [plain, digits]))
+    }
+
+    @Test func stillNeedsTheCallAfterFaceID() {
+        let l = { (state: String) in Self.lock("lock.a", state) }
+        #expect(Locks.stillNeeds(l("locked"), .unlock) && Locks.stillNeeds(l("jammed"), .unlock))
+        #expect(!Locks.stillNeeds(l("unlocked"), .unlock) && !Locks.stillNeeds(l("unlocking"), .unlock) && !Locks.stillNeeds(l("open"), .unlock))
+        #expect(Locks.stillNeeds(l("locked"), .open) && Locks.stillNeeds(l("unlocked"), .open))
+        #expect(!Locks.stillNeeds(l("open"), .open) && !Locks.stillNeeds(l("opening"), .open))
+        #expect(Locks.stillNeeds(l("unlocked"), .lock) && !Locks.stillNeeds(l("locked"), .lock) && !Locks.stillNeeds(l("locking"), .lock))
+        #expect(!Locks.stillNeeds(nil, .unlock) && !Locks.stillNeeds(l("unavailable"), .lock) && !Locks.stillNeeds(l("unknown"), .open))
     }
 
     @Test func roomName() {
