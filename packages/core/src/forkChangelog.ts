@@ -52,8 +52,8 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 102,
-    date: '2026-12-22',
+    version: 103,
+    date: '2026-12-23',
     title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },
     app: 'same',
     sections: [
@@ -63,6 +63,27 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen',
             en: 'In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 102,
+    date: '2026-12-23',
+    title: { de: 'Pool: Zeitplan zeigt sich richtig', en: 'Pool: the schedule shows correctly' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Der Pool-Zeitplan erscheint in der Minute, in der er schaltet, nicht mehr als ausgeschaltet',
+            en: 'The pool schedule no longer shows as off during the minute in which it switches',
+          },
+          {
+            de: 'Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an',
+            en: 'A pool schedule without times no longer announces a “Next action”',
           },
         ],
       },
@@ -528,7 +549,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 79,
     date: '2026-11-24',
     title: { de: 'Pool: Feinschliff am Handy', en: 'Pool: phone polish' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -549,7 +570,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 78,
     date: '2026-11-23',
     title: { de: 'Pool: Filterzeit und Akku', en: 'Pool: filter time and battery' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',

@@ -872,6 +872,164 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The pool page in the demo home (it runs by hand): tafel, filter time, countdown, figures, runtimes; the windows
+    /// "Filterzeit" with the schedule and its ring, "Wie lange?"; German, light and dark, the largest type. On iPhone and iPad.
+    @MainActor
+    func testPoolPage() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let state = any["hp.pool.state"].firstMatch
+        XCTAssertTrue(state.waitForExistence(timeout: 20), "no pool page")
+        for id in ["hp.pool.mode", "hp.pool.target.ring", "hp.pool.details"] {
+            XCTAssertTrue(any[id].firstMatch.waitForExistence(timeout: 10), "no \(id)")
+        }
+        settle(4)
+        try save(app, "pool-page-de-light")
+        let chart = any["hp.pool.chart"].firstMatch
+        if chart.waitForExistence(timeout: 10) {
+            reveal(chart, app)
+            settle()
+            try save(app, "pool-page-chart-de-light")
+        }
+        scrollUp(to: any["hp.pool.details"].firstMatch, app)
+
+        // the filter time's window, the schedule's page and its ring
+        any["hp.pool.details"].firstMatch.buttons.firstMatch.tap()
+        let edit = any["hp.pool.schedule.edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "Details did not open the window")
+        settle()
+        try save(app, "pool-details-de-light")
+        reveal(edit, app)
+        edit.tap()
+        let ring = any["hp.pool.times.ring"].firstMatch
+        XCTAssertTrue(ring.waitForExistence(timeout: 10), "no ring")
+        settle()
+        try save(app, "pool-times-de-light")
+        let end = any["hp.ring.to"].firstMatch
+        XCTAssertTrue(end.waitForExistence(timeout: 5), "no knob for the end")
+        let before = end.value as? String
+        end.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: ring.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)))
+        XCTAssertTrue(waitFor { (end.value as? String) != before }, "the knob did not move from \(before ?? "-")")
+        settle()
+        try save(app, "pool-times-dragged-de-light")
+        // all times gone: the ring says so, a new one can be added, both can be saved
+        let clear = any["hp.pool.times.clear"].firstMatch
+        reveal(clear, app)
+        clear.tap()
+        XCTAssertTrue(waitFor { !end.exists }, "a cleared ring keeps its knob")
+        settle()
+        try save(app, "pool-times-empty-de-light")
+        any["hp.pool.times.save"].firstMatch.tap()
+        XCTAssertTrue(waitFor { edit.exists && edit.label.contains("Keine Zeiten festgelegt") }, "the empty schedule was not saved")
+        settle()
+        try save(app, "pool-details-empty-de-light")
+        reveal(edit, app)
+        edit.tap()
+        let add = any["hp.pool.times.add"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "nothing can be added to an empty schedule")
+        reveal(add, app)
+        add.tap()
+        any["hp.pool.times.save"].firstMatch.tap()
+        XCTAssertTrue(waitFor { edit.exists && !edit.label.contains("Keine Zeiten festgelegt") }, "the new time was not saved")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        XCTAssertTrue(state.waitForExistence(timeout: 20))
+        settle(4)
+        try save(app, "pool-page-de-dark")
+        any["hp.pool.details"].firstMatch.buttons.firstMatch.tap()
+        XCTAssertTrue(edit.waitForExistence(timeout: 10))
+        reveal(edit, app)
+        edit.tap()
+        XCTAssertTrue(ring.waitForExistence(timeout: 10))
+        settle()
+        try save(app, "pool-times-de-dark")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "light",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(state.waitForExistence(timeout: 20))
+        settle(4)
+        try save(app, "pool-page-de-xxxl")
+        app.terminate()
+    }
+
+    /// A manual run in the demo home: stop, choose a length, start; then the pool chip's window, which leads to the page.
+    @MainActor
+    func testPoolManual() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let stop = any["hp.pool.stop"].firstMatch, start = any["hp.pool.start"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 20), "the demo's manual run cannot be stopped")
+        reveal(stop, app)
+        stop.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "a stopped run cannot be started again")
+        settle()
+        reveal(start, app)
+        start.tap()
+        let go = any["hp.pool.start.go"].firstMatch
+        XCTAssertTrue(go.waitForExistence(timeout: 10), "no window for the length")
+        settle()
+        try save(app, "pool-start-de-light")
+        go.tap()
+        XCTAssertTrue(stop.waitForExistence(timeout: 10), "the run did not start")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "poolchip", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let page = any["hp.pool.openPage"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 20), "no pool window")
+        settle(4)
+        try save(app, "pool-chip-de-light")
+        reveal(page, app)
+        page.tap()
+        XCTAssertTrue(any["hp.pool.details"].firstMatch.waitForExistence(timeout: 10), "the window did not lead to the page")
+        app.terminate()
+    }
+
+    /// The pump's controller off the mains, as over the winter: the page says "Nicht verfügbar", a manual run cannot be
+    /// started and the note says why; the page in English too. On iPhone and iPad.
+    @MainActor
+    func testPoolUnreachable() throws {
+        let app = XCUIApplication()
+        let gone = ["-hp-unavailable", "switch.esppoolpumpe_poolpumpe,switch.esppoolpumpe_schalter_uberbrucken,button.poolpumpe_esppoolpumpe_geraeteneustart"]
+        let any = app.descendants(matching: .any)
+        let state = any["hp.pool.state"].firstMatch
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", scheme] + gone
+            app.launch()
+            XCTAssertTrue(state.waitForExistence(timeout: 20), "no pool page")
+            XCTAssertTrue(waitFor { state.label.contains("Nicht verfügbar") }, "the head card says: \(state.label)")
+            app.buttons["Aus"].firstMatch.tap()
+            let start = any["hp.pool.start"].firstMatch
+            XCTAssertTrue(start.waitForExistence(timeout: 10), "the demo's manual run did not end")
+            XCTAssertFalse(start.isEnabled, "a pump without a connection can be started")
+            settle()
+            try save(app, "pool-unreachable-de-\(scheme)")
+            if scheme == "light" {
+                app.swipeUp()
+                app.swipeUp()
+                settle()
+                try save(app, "pool-unreachable-end-de-light")
+            }
+            app.terminate()
+        }
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "en", "-hp-scheme", "light"]
+        app.launch()
+        XCTAssertTrue(state.waitForExistence(timeout: 20), "no pool page in English")
+        XCTAssertTrue(app.buttons["Automatic"].firstMatch.waitForExistence(timeout: 5), "the modes are not in English")
+        settle(4)
+        try save(app, "pool-page-en-light")
+        app.terminate()
+    }
+
     /// The house assistant: in the demo home without `-hp-assistant` it is not set up (as in the web); with the scripted
     /// one an example question gets an answer, a question about the light a proposal, and "Freigeben" runs it (German,
     /// light and dark). On iPhone and iPad.

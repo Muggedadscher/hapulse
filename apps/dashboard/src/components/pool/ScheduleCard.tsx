@@ -29,7 +29,8 @@ export function ScheduleCard() {
   // A fresh draft every time the page opens (PoolTimesPage takes its start once)
   const [opened, setOpened] = useState(0);
 
-  const enabled = scheduleSwitch?.state === 'on';
+  // The scheduler reports `triggered` for the minute after each switching: it is still on
+  const enabled = scheduleSwitch?.state === 'on' || scheduleSwitch?.state === 'triggered';
   const model = useMemo(
     () => parseScheduleAttributes(scheduleSwitch?.attributes ?? {}),
     [scheduleSwitch?.attributes],
@@ -41,7 +42,8 @@ export function ScheduleCard() {
   // Next action, derived from the scheduler entity's own next_trigger/next_slot.
   const nextAction = useMemo(() => {
     const attrs = scheduleSwitch?.attributes;
-    if (!attrs || !enabled) return null;
+    // Without times the scheduler still "switches off" at midnight: nothing to announce
+    if (!attrs || !enabled || model.windows.length === 0) return null;
     const nextTrigger = attrs['next_trigger'] as string | undefined;
     const nextSlot = attrs['next_slot'] as number | undefined;
     const actions = attrs['actions'] as { service?: string }[] | undefined;
@@ -50,7 +52,7 @@ export function ScheduleCard() {
     const service = typeof nextSlot === 'number' ? actions?.[nextSlot]?.service : undefined;
     const turnsOn = typeof service === 'string' ? /turn_on$/.test(service) : null;
     return { time, turnsOn };
-  }, [scheduleSwitch?.attributes, enabled, locale]);
+  }, [scheduleSwitch?.attributes, enabled, model, locale]);
 
   // Glas: the row's fixed label names the switch, the switch shows the state
   const switchLabel = t('pool.schedule.on');
