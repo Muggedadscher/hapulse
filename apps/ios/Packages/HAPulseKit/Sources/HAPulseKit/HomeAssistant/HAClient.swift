@@ -60,6 +60,8 @@ public actor HAClient {
         var haId: Int?
     }
 
+    /// The address as the user typed it, for the few calls that only Home Assistant's REST API offers.
+    public nonisolated let baseURL: URL
     private let url: URL
     private let transport: any HATransport
     private let token: HATokenProvider
@@ -92,6 +94,7 @@ public actor HAClient {
     /// `baseURL` is the Home Assistant address as the user typed it (`https://ha.example:8123`).
     public init(baseURL: URL, transport: any HATransport, token: @escaping HATokenProvider, options: Options = Options()) throws {
         guard let ws = HAURL.websocket(baseURL) else { throw HAError("bad_url", "Not an http(s) address") }
+        self.baseURL = baseURL
         url = ws
         self.transport = transport
         self.token = token
