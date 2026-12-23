@@ -6,6 +6,22 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F103 — 2026-12-23
+
+**Pool: nicht erreichbare Pumpe** · _Pool: pump that cannot be reached_
+
+### Geändert / Changed
+
+- Der Pool-Modus heißt überall „Aus“, „Automatik“ und „Manuell“, in der Sprache der Oberfläche statt im Wortlaut aus Home Assistant  
+  _The pool mode reads “Off”, “Automatic” and “Manual” everywhere, in the interface language instead of the wording from Home Assistant_
+
+### Behoben / Fixed
+
+- Antwortet die Poolpumpe nicht, steht dort „Nicht verfügbar“ statt „Aus“, mit dem Grund darunter  
+  _When the pool pump does not respond, it says “Unavailable” instead of “Off”, with the reason below_
+- „Manuell“ und die Schalter der Verwaltung sind so lange gesperrt; Modus, Filterzeit und Zeitplan gehen weiter  
+  _“Manual” and the admin switches are locked until it is back; mode, filter time and schedule keep working_
+
 ## F102 — 2026-12-23
 
 **Pool: Zeitplan zeigt sich richtig** · _Pool: the schedule shows correctly_
