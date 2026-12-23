@@ -8,7 +8,7 @@ import SentinelKit
 /// widths `securitySectionSpans`) on the overview's grid: cameras, people, locks, garage doors, doors, windows,
 /// motion, and the alarm card with its modes (`AlarmPanelCard`). Locks and garage doors act like in their windows
 /// (`lockRequests`, `doorRequests`), with "all" buttons; unlocking and opening ask and then want Face ID. With Sentinel
-/// its cameras and events stand in place of Home Assistant's. Editing the page comes later.
+/// its cameras and events stand in place of Home Assistant's. An admin edits the page (`Shell/PageEditing.swift`).
 struct SecurityPageView: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -19,12 +19,13 @@ struct SecurityPageView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var lockRequest: LockRequest?
     @State private var doorRequest: DoorRequest?
+    @State private var editing = false
 
     var body: some View {
         let l = model.localizer
         let c = session.settings
         let client = NvrAccess.client(session), sentinel = client != nil
-        let lists = SecurityPage.lists(session.entities.entities, hidden: c.hiddenEntities, editing: false, sentinel: sentinel,
+        let lists = SecurityPage.lists(session.entities.entities, hidden: c.hiddenEntities, editing: editing, sentinel: sentinel,
                                        cameraOrder: c.customization["entityOrder"]?["__security:cameras"]?.array?.compactMap(\.string))
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let now = max(context.date, Date.now)
@@ -33,23 +34,33 @@ struct SecurityPageView: View {
                     ChipWindowEmpty(icon: "lucide.shield", title: l.t("security.empty.title"), text: l.t("security.empty.description"))
                         .accessibilityIdentifier("hp.securityPage.empty")
                 } else {
-                    let ids = SecurityPage.sections(lists, editing: false, nvr: sentinel, alarmCard: true, nvrCard: true,
+                    let ids = SecurityPage.sections(lists, editing: editing, nvr: sentinel, alarmCard: true, nvrCard: true,
                                                     order: c.strings("securitySectionOrder"), hidden: c.strings("hiddenSecuritySections"),
                                                     mobileHidden: c.strings("mobileHiddenSecuritySections"), compact: sizeClass == .compact)
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
+                                 spans: ids.map { SecurityPage.span($0, stored: c.customization["securitySectionSpans"]) }) {
                         ForEach(ids, id: \.self) { id in
-                            card(id, lists, client: client, now: now)
-                                .layoutValue(key: OverviewGrid.Span.self, value: SecurityPage.span(id, stored: c.customization["securitySectionSpans"]))
+                            PageEditCard(.security, id, shown: ids, editing: editing, scope: "hp.securityPage", acts: true) {
+                                card(id, lists, client: client, now: now)
+                            }
                         }
+                        .reorderable()
                     }
+                    .pageReorder(.security, shown: ids, editing: editing, session: session)
                 }
             }
         }
+        .pageEditButton($editing, available: session.loaded && !SecurityPage.isEmpty(lists, nvr: sentinel), scope: "hp.securityPage")
         .followsSentinel(every: 10)
         .lockRequests($lockRequest)
         .doorRequests($doorRequest)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.securityPage")
+    }
+
+    /// The cards are switched off in edit mode; should one ask all the same, nothing comes of it.
+    private func unlessEditing<T>(_ request: Binding<T?>) -> Binding<T?> {
+        Binding { request.wrappedValue } set: { if !editing { request.wrappedValue = $0 } }
     }
 
     @ViewBuilder
@@ -69,8 +80,8 @@ struct SecurityPageView: View {
                 }
             }
         case "people": SecurityPeopleCard(people: lists.people, now: now)
-        case "locks": SecurityLocksCard(locks: lists.locks, request: $lockRequest)
-        case "garage": SecurityGarageCard(garages: lists.garages, request: $doorRequest)
+        case "locks": SecurityLocksCard(locks: lists.locks, request: unlessEditing($lockRequest))
+        case "garage": SecurityGarageCard(garages: lists.garages, request: unlessEditing($doorRequest))
         case "doors": SecuritySensorCard(kind: .doors, sensors: lists.doors, now: now)
         case "windows": SecuritySensorCard(kind: .windows, sensors: lists.windows, now: now)
         case "motion": SecuritySensorCard(kind: .motion, sensors: lists.motion, now: now)

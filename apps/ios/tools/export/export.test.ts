@@ -2885,6 +2885,104 @@ describe('iOS export', () => {
       'components/garage/GarageConfirm', 'i18n/useT']) vi.doUnmock(`../../../dashboard/src/${m}`);
     vi.resetModules();
   });
+
+  it('golden: system page', async () => {
+    const read = (path: string) => JSON.parse(readFileSync(join(CORE, 'locales', path), 'utf8')) as Record<string, string>;
+    const texts = (l: string) => core.withCase(read(`${l}.json`), read(`case/${l}.json`)) as Record<string, string>;
+    const en = texts('en');
+    const dicts: Record<string, Record<string, string>> = { en, de: texts('de') };
+    let lang = 'en';
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => (key: string, vars?: Record<string, string | number>) => core.translate(dicts[lang]!, en, lang as never, key, vars),
+      useLocale: () => lang,
+    }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { SystemTafel } = await import('../../../dashboard/src/components/glas/tafel/SystemTafel');
+    const { SystemMonitorCard } = await import('../../../dashboard/src/components/system/SystemMonitorCard');
+    const { BatteriesCard } = await import('../../../dashboard/src/components/system/BatteriesCard');
+    const { applyStoredOrder } = await import('../../../dashboard/src/lib/order');
+
+    let seed = 97;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const plain = (x: string) =>
+      x.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    const all = (html: string, cls: string) => [...html.matchAll(new RegExp(`class="${cls}(?: [^"]*)?"[^>]*>([^<]*)<`, 'g'))].map((m) => plain(m[1]!));
+
+    const metrics: [string, string[], string | undefined][] = [
+      ['processor_use', ['1', '12.5', '75', '75.4', '76', '90', '91'], '%'], ['processor_temperature', ['47.31', '9.96', '-3'], '°C'],
+      ['memory_use_percent', ['45.7', '80', '81', '90.5'], '%'], ['memory_free', ['3215.6', '0', '512'], 'MiB'],
+      ['disk_use_percent', ['31', '80', '80.2', '99.6'], '%'], ['disk_free', ['26.6', '99.96', '120.4', '1023'], 'GiB'],
+      ['disk_use', ['999.6', '1.2'], 'GB'], ['network_out', ['1234.56', '0.25'], 'MiB'], ['throughput_network_in', ['1.44', '88.8'], 'MB/s'],
+      ['ipv4_address', ['192.0.2.7'], undefined], ['last_boot', ['2026-06-10T06:12:00+00:00', '2026-06-15T04:00:00+00:00', '2026-06-15T09:30:00+00:00'], undefined],
+      ['load_1m', ['0.42', '12'], undefined], ['swap_use_percent', ['0', '100.4'], '%'], ['cpu_pressure_some', ['1.05'], '%'], ['fan_speed', ['1200'], 'rpm'],
+    ];
+    const homes = Array.from({ length: 90 }, () => {
+      const entities: Record<string, unknown> = {};
+      const registry: Record<string, unknown>[] = [];
+      const devices = [{ id: 'monitor', name: 'System_Monitor', name_by_user: pick([null, null, 'Server']) }];
+      const at = new Date(FIXED_NOW).toISOString();
+      const add = (entity_id: string, state: string, attributes: Record<string, unknown>) => {
+        entities[entity_id] = { entity_id, state, attributes, last_changed: at, last_updated: at };
+      };
+      for (const [key, values, unit] of metrics) {
+        if (r(3) === 0) continue;
+        const id = `sensor.${pick(['server', 'system_monitor'])}_${key}`;
+        const full = pick([`System Monitor ${key}`, `System_Monitor ${key} x`, `Server ${key}`, 'System Monitor', key]);
+        add(id, r(9) === 0 ? pick(['unavailable', 'unknown']) : pick(values), { ...(r(9) ? { friendly_name: full } : {}), ...(unit ? { unit_of_measurement: unit } : {}) });
+        registry.push({ entity_id: id, platform: 'systemmonitor', device_id: 'monitor', ...pick([{ translation_key: key }, { translation_key: null, unique_id: key }]) });
+      }
+      for (let i = r(7); i > 0; i--) {
+        add(`sensor.akku_${i}`, pick(['5', '10', '10.5', '20', '20.4', '25', '26', '50', '50.6', '99.5', '104', 'unknown', 'unavailable']),
+          { device_class: 'battery', ...(r(6) ? { friendly_name: pick(['Hallway Motion Battery', 'Battery', 'battery_level x', 'Akku Tür', 'My batteryless thing']) } : {}) });
+      }
+      const hidden = ['sensor.akku_1', 'sensor.akku_3'].filter(() => r(4) === 0);
+      const registries = { areas: [], devices, entities: registry };
+
+      // System.tsx works these out inside the page: these lines repeat it
+      const list = Object.values(entities) as { entity_id: string; state: string; attributes: Record<string, unknown> }[];
+      const index = core.indexSystemMonitor(registries as never);
+      // by id, as the app sorts within a group (the page: Home Assistant's order)
+      const own = list.filter((e) => index.ids.has(e.entity_id)).sort((a, b) => (a.entity_id < b.entity_id ? -1 : 1));
+      const batteries = list.filter((e) => e.attributes.device_class === 'battery' && !hidden.includes(e.entity_id) && !isNaN(parseFloat(e.state)))
+        .sort((a, b) => parseFloat(a.state) - parseFloat(b.state));
+      const low = batteries.filter((e) => parseFloat(e.state) <= 20).length;
+      const nameOf = core.systemMetricNamer(registries as never);
+      const show = (l: string) => {
+        lang = l;
+        const tafel = renderToStaticMarkup(createElement(SystemTafel, {
+          systemMonitorEntities: own as never, systemMonitorIndex: index, lowBatteryCount: 0, unavailableCount: 0 }));
+        const monitor = renderToStaticMarkup(createElement(SystemMonitorCard, { entities: own as never, index, nameOf: nameOf as never }));
+        return {
+          rings: plain(tafel.replace(/<\/(?:span|div|text)>/g, '|')).split('|').map((x) => x.trim()).filter(Boolean),
+          names: all(monitor, 'sys-metric-tile__name'), values: all(monitor, 'sys-metric-tile__value'),
+          bars: [...monitor.matchAll(/sys-metric-bar__fill--(ok|warn|critical)" style="width:([\d.]+)%"/g)].map((m) => ({ tone: m[1], width: Number(m[2]) })),
+        };
+      };
+      const html = renderToStaticMarkup(createElement(BatteriesCard, { batteries: batteries as never }));
+      const ids = ['system_hero', 'activity', ...(own.some((e) => e.state !== 'unavailable') ? ['system_monitor'] : []), ...(batteries.length ? ['batteries'] : [])];
+      const order = pick([null, [], ['batteries', 'system_hero'], ['gone', 'activity', 'system_monitor', 'activity']]);
+      const hiddenCards = pick([[], [], ['activity'], ['system_hero', 'batteries']]);
+      return {
+        entities, registries, hidden, health: /data-health="(\w+)"/.exec(renderToStaticMarkup(createElement(SystemTafel, {
+          systemMonitorEntities: own as never, systemMonitorIndex: index, lowBatteryCount: 0, unavailableCount: 0 })))![1],
+        en: show('en'), de: show('de'), low,
+        batteries: { ids: batteries.map((e) => e.entity_id), names: all(html, 'bat-row__name'), percents: all(html, 'bat-row__pct').map((x) => parseInt(x, 10)),
+          tones: [...html.matchAll(/bat-row__bar-fill--(\w+)/g)].map((m) => m[1]) },
+        order, hiddenCards, cards: applyStoredOrder(ids, order as never).filter((id) => !hiddenCards.includes(id)), editing: applyStoredOrder(ids, order as never),
+      };
+    });
+    expect(new Set(homes.map((h) => h.health))).toEqual(new Set(['healthy', 'warning', 'critical', 'unknown']));
+    expect(homes.flatMap((h) => h.batteries.names).length).toBeGreaterThan(150);
+    expect(homes.flatMap((h) => h.de.values).length).toBeGreaterThan(700);
+    writeJson(join(FIX, 'system.json'), { homes });
+    vi.doUnmock('../../../dashboard/src/i18n/useT');
+    vi.resetModules();
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------

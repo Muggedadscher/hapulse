@@ -3,7 +3,8 @@ import HAPulseKit
 
 /// The title row above a card (web `.g-card-head`): at least 44 high, title 600 20/25 `label`, optional icon 18
 /// `label2` and a trailing link 15/20 `label2`, with a chevron when it leads somewhere;
-/// without one it acts here and has the accent of a button.
+/// without one it acts here and has the accent of a button. With an action and no link the title itself leads there,
+/// with a chevron behind it (a card that shows the first rows of a longer list).
 extension EnvironmentValues {
     /// A page in edit mode (cards are moved, not used): the link in a card head ("Details") is hidden and nothing
     /// to tap, like the web (`.overview-grid__cell--editing .en-bat__more { visibility: hidden }`), so the whole head
@@ -56,7 +57,18 @@ public struct HPCardHead: View {
         }
     }
 
-    private var titleRow: some View {
+    @ViewBuilder private var titleRow: some View {
+        // with the links off no button rather than a disabled one: that would grey the title
+        if link == nil, let action, !linksOff {
+            Button(action: action) { titleText(chevron: true).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .hpPointer(.text)
+        } else {
+            titleText(chevron: link == nil && action != nil)
+        }
+    }
+
+    private func titleText(chevron: Bool) -> some View {
         HStack(spacing: 8) {
             if let icon {
                 HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(iconInk))
@@ -64,6 +76,11 @@ public struct HPCardHead: View {
             HPWordText(title, style: .title3, lineLimit: 2)
                 .foregroundStyle(.glas(.label))
                 .accessibilityAddTraits(.isHeader)
+            if chevron {
+                HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.5).foregroundStyle(.glas(.label3))
+                    .padding(.leading, -4)
+                    .accessibilityHidden(true)
+            }
         }
         .frame(minHeight: 44)
     }

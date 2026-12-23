@@ -717,6 +717,9 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(small.waitForExistence(timeout: 5), "no sizes on the iPad")
             small.tap()
             XCTAssertTrue(waitFor { small.isSelected }, "S is not selected")
+            // the consumption is two columns wide by default, the tafel one now
+            let usage = any["hp.energyPage.edit.usage"].firstMatch
+            XCTAssertTrue(waitFor { usage.exists && usage.frame.width > heroBar.frame.width * 1.5 }, "the sizes do not reach the grid")
         }
         settle()
         try save(app, "energy-page-edit-de-light")
@@ -1787,6 +1790,112 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "device-window-landscape-de-light")
     }
 
+    /// The system page (German): the tafel with its rings, the cards, the pages behind them (all batteries, what does not
+    /// answer, all changes), a battery's window with its half year and the device behind it; then with warnings, dark, with
+    /// the largest text, the iPad also in landscape. The page only shows: nothing here is sent to Home Assistant.
+    @MainActor
+    func testSystemPage() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let page = any["hp.scene.page.system"].firstMatch
+        func start(_ demo: String = "on", _ scheme: String = "light", _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", "system", "-hp-system", demo, "-hp-locale", "de", "-hp-scheme", scheme] + more
+            app.launch()
+            XCTAssertTrue(page.waitForExistence(timeout: 20), "no system page")
+            settle()
+        }
+        func battery(_ id: String) -> XCUIElement { any["hp.system.battery.sensor.\(id)"].firstMatch }
+        func back() { app.navigationBars.buttons.firstMatch.tap() }
+        let window = any["hp.system.battery.value"].firstMatch
+
+        start()
+        XCTAssertTrue(any["hp.system.ring.cpu"].firstMatch.exists, "no ring for the processor")
+        XCTAssertFalse(any["hp.system.low"].firstMatch.exists, "a weak battery in the healthy demo")
+        try save(app, "system-de-light")
+
+        // what does not answer: the room's device opens its window
+        let out = any["hp.system.unavailable"].firstMatch
+        reveal(out, app)
+        out.tap()
+        let gone = any["hp.system.unavailable.device.dev_demo_window"].firstMatch
+        XCTAssertTrue(gone.waitForExistence(timeout: 5), "the device that is gone is not listed")
+        settle()
+        try save(app, "system-unavailable-de-light")
+        any["hp.system.unavailable.integration.demo_car"].firstMatch.tap()
+        XCTAssertTrue(any["hp.system.unavailable.entity.sensor.demo_car_range"].firstMatch.waitForExistence(timeout: 5), "no list of the integration")
+        settle()
+        try save(app, "system-integration-de-light")
+        back()
+        XCTAssertTrue(waitFor { gone.isHittable }, "no way back from the integration")
+        gone.tap()
+        XCTAssertTrue(any["hp.device.head"].firstMatch.waitForExistence(timeout: 5), "the device does not open")
+
+        // the changes
+        start()
+        let activity = any["hp.activity.head"].firstMatch.buttons.firstMatch
+        reveal(activity, app)
+        activity.tap()
+        XCTAssertTrue(any["hp.system.activity"].firstMatch.waitForExistence(timeout: 5), "no page of all changes")
+        settle()
+        try save(app, "system-activity-de-light")
+
+        // the batteries: a window, its device on top and back
+        start()
+        let batteries = any["hp.system.batteries.head"].firstMatch.buttons.firstMatch
+        reveal(batteries, app)
+        reveal(battery("hallway_motion_battery"), app)
+        try save(app, "system-cards-de-light")
+        batteries.tap()
+        XCTAssertTrue(any["hp.system.batteriesPage"].firstMatch.waitForExistence(timeout: 5), "no page of all batteries")
+        XCTAssertTrue(any["hp.system.batteries.silent"].firstMatch.exists, "batteries without a value are not listed")
+        settle()
+        try save(app, "system-batteries-de-light")
+        reveal(battery("hallway_motion_battery"), app)
+        battery("hallway_motion_battery").tap()
+        XCTAssertTrue(any["hp.system.battery.chart"].firstMatch.waitForExistence(timeout: 10), "no half year")
+        XCTAssertTrue(any["hp.system.battery.drop"].firstMatch.exists, "the fast drop is not named")
+        settle()
+        try save(app, "system-battery-de-light")
+        let device = any["hp.system.battery.device"].firstMatch
+        reveal(device, app)
+        device.tap()
+        XCTAssertTrue(any["hp.device.head"].firstMatch.waitForExistence(timeout: 5), "the battery's device does not open")
+        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.isHittable }?.tap()
+        XCTAssertTrue(waitFor { !any["hp.device.head"].firstMatch.exists && window.exists }, "closing the device does not lead back to the battery")
+        any["hp.system.battery.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !window.exists }, "the battery's window does not close")
+
+        for (demo, scheme, more, name) in [("busy", "light", [], "warning-de-light"), ("on", "dark", [], "de-dark"),
+                                           ("on", "light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"], "de-xxxl")]
+            as [(String, String, [String], String)] {
+            start(demo, scheme, more)
+            if demo == "busy" { XCTAssertTrue(any["hp.system.low"].firstMatch.exists, "the tafel does not count the weak batteries") }
+            try save(app, "system-\(name)")
+            if name == "de-xxxl" {
+                reveal(battery("hallway_motion_battery"), app, swipes: 16)
+                try save(app, "system-cards-de-xxxl")
+            }
+            guard scheme == "dark" else { continue }
+            reveal(battery("hallway_motion_battery"), app)
+            try save(app, "system-cards-de-dark")
+            battery("hallway_motion_battery").tap()
+            XCTAssertTrue(any["hp.system.battery.chart"].firstMatch.waitForExistence(timeout: 10), "no half year")
+            settle()
+            try save(app, "system-battery-de-dark")
+        }
+
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        start()
+        try save(app, "system-landscape-de-light")
+        reveal(battery("hallway_motion_battery"), app)
+        battery("hallway_motion_battery").tap()
+        XCTAssertTrue(any["hp.system.battery.chart"].firstMatch.waitForExistence(timeout: 10), "no half year")
+        settle()
+        try save(app, "system-battery-landscape-de-light")
+    }
+
     /// The automations page (German): the tafel with a chosen hour, the lists by category, search and filter, all runs of
     /// the day, an automation's window with its switch. Light, dark, the largest text and the iPad in landscape. Only the
     /// demo home: nothing is switched anywhere. (No counts of runs: the demo home's day is as long as the clock says.)
@@ -1932,6 +2041,131 @@ final class ScreenshotTests: XCTestCase {
     @MainActor
     private func scrollUp(to element: XCUIElement, _ app: XCUIApplication) {
         for _ in 0..<6 where !(element.isHittable && element.frame.minY > 100) { app.swipeDown(velocity: .slow) }
+    }
+
+    /// Editing the system page (the demo user is an admin): "Bearbeiten" shows a bar on every card; a card moves one place,
+    /// another one hides and stays, faded; a tap on a card opens nothing; "Fertig" shows the new page. On the iPad also a
+    /// size. (German, light and dark)
+    @MainActor
+    func testSystemPageEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "system", "-hp-system", "on", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        try startEditing(app, scope: "hp.system", first: "system_hero", picture: "system-edit-de-dark")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "system", "-hp-system", "on", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let edit = try startEditing(app, scope: "hp.system", first: "system_hero", picture: "system-edit-de-light")
+        // a card is moved, not used: the tafel's note leads nowhere
+        any["hp.system.unavailable"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(any["hp.system.unavailable.device.dev_demo_window"].firstMatch.waitForExistence(timeout: 2), "a tap opened a page while editing")
+        if app.windows.firstMatch.frame.width > 700 {
+            let medium = any["hp.system.edit.size.activity"].firstMatch.buttons.element(boundBy: 1)
+            XCTAssertTrue(medium.waitForExistence(timeout: 5), "no sizes on the iPad")
+            let card = any["hp.activity"].firstMatch, narrow = card.frame.width
+            medium.tap()
+            XCTAssertTrue(waitFor { medium.isSelected && card.exists && card.frame.width > narrow * 1.5 }, "M is not two columns")
+        }
+        // the activity one place earlier: before the tafel on the phone and with three columns, before the batteries with two
+        let back = any["hp.system.edit.activity.back"].firstMatch
+        reveal(back, app)
+        back.tap()
+        let activity = any["hp.system.edit.activity"].firstMatch, tafel = any["hp.system.edit.system_hero"].firstMatch
+        if app.windows.firstMatch.frame.width <= 700 {
+            XCTAssertTrue(waitFor { activity.exists && tafel.exists && activity.frame.minY < tafel.frame.minY }, "the activity did not move before the tafel")
+        }
+        // the batteries hidden: still there while editing, faded, the eye pressed
+        let hide = any["hp.system.edit.batteries.hide"].firstMatch
+        reveal(hide, app)
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(any["hp.system.batteries"].firstMatch.exists, "a hidden card left edit mode")
+        settle()
+        try save(app, "system-edit-hidden-de-light")
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !tafel.exists }, "Fertig left the bars")
+        XCTAssertTrue(waitFor { !any["hp.system.batteries"].firstMatch.exists }, "the hidden card is still shown")
+        XCTAssertTrue(any["hp.activity"].firstMatch.exists && any["hp.system.tafel"].firstMatch.exists, "a card is gone")
+        settle()
+        try save(app, "system-edited-de-light")
+        app.terminate()
+    }
+
+    /// Editing the security page: as on the system page, and its cards do not act meanwhile: neither a tap on "Entriegeln"
+    /// nor on "Alle öffnen" asks. (German, light)
+    @MainActor
+    func testSecurityPageEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "security", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let edit = try startEditing(app, scope: "hp.securityPage", first: "security_hero", picture: "security-edit-de-light")
+        if app.windows.firstMatch.frame.width > 700 {
+            let tafel = any["hp.securityPage.edit.security_hero"].firstMatch, people = any["hp.securityPage.edit.people"].firstMatch
+            XCTAssertTrue(tafel.frame.width > people.frame.width * 1.5, "the sizes do not reach the grid")
+        }
+        let unlock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Entriegeln, ")).firstMatch
+        let openAll = any["hp.securityPage.garage.openAll"].firstMatch
+        for button in [unlock, openAll] {
+            // the layer over the card takes the tap, so the button is there but not hittable: scroll by where it stands
+            for _ in 0..<8 where !button.exists || button.frame.maxY > app.frame.height - 120 { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(button.exists, "the card is gone while editing")
+            XCTAssertFalse(button.isEnabled, "\(button.label) can act while editing")
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "\(button.label) asks while editing")
+        }
+        // nor what acts without asking: locking, closing, the alarm (it would do so for VoiceOver, too)
+        for id in ["locks.lockAll", "garage.closeAll", "alarm.arm_away"] {
+            XCTAssertFalse(any["hp.securityPage.\(id)"].firstMatch.isEnabled, "\(id) can act while editing")
+        }
+        let hide = any["hp.securityPage.edit.motion.hide"].firstMatch
+        reveal(hide, app)
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        settle()
+        try save(app, "security-edit-hidden-de-light")
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !any["hp.securityPage.edit.security_hero"].firstMatch.exists }, "Fertig left the bars")
+        for _ in 0..<8 where !openAll.isHittable { app.swipeUp() }
+        XCTAssertTrue(openAll.isEnabled, "the cards stay off after Fertig")
+        XCTAssertFalse(any["hp.securityPage.motion"].firstMatch.exists, "the hidden card is still shown")
+        app.terminate()
+
+        // with Sentinel its card has a bar like the others, and its cameras do not open
+        app.launchArguments += ["-hp-nvr", "busy"]
+        app.launch()
+        try startEditing(app, scope: "hp.securityPage", first: "security_hero", picture: "security-edit-sentinel-top-de-light")
+        let hideCameras = any["hp.securityPage.edit.nvr.hide"].firstMatch
+        reveal(hideCameras, app)
+        for _ in 0..<4 where hideCameras.frame.minY > app.frame.height * 0.45 { app.swipeUp(velocity: .slow) }
+        let cameras = any["hp.nvr.security"].firstMatch
+        XCTAssertTrue(cameras.exists, "no card of Sentinel while editing")
+        settle()
+        try save(app, "security-edit-sentinel-de-light")
+        // a camera's picture below the bar and the card's title
+        hideCameras.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -60, dy: 130)).tap()
+        settle()
+        XCTAssertTrue(hideCameras.exists, "a tap on a camera leaves the page while editing")
+        app.terminate()
+    }
+
+    /// Taps "Bearbeiten" and waits for the bars; `picture` of the page then. The button, for "Fertig".
+    @MainActor @discardableResult
+    private func startEditing(_ app: XCUIApplication, scope: String, first: String, picture: String) throws -> XCUIElement {
+        let any = app.descendants(matching: .any)
+        let edit = any["\(scope).edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 20), "no Bearbeiten for the admin")
+        settle()
+        edit.tap()
+        XCTAssertTrue(any["\(scope).edit.\(first)"].firstMatch.waitForExistence(timeout: 10), "edit mode shows no bars")
+        XCTAssertFalse(any["\(scope).edit.\(first).back"].firstMatch.isEnabled, "the first card can move back")
+        settle()
+        try save(app, picture)
+        return edit
     }
 
     /// Scrolls up until `element` can be tapped above the tab bar.

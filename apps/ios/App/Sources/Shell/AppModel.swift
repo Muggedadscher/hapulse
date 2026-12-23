@@ -86,6 +86,8 @@ final class WindowNav {
     func showDetail(_ id: String, from source: String? = nil) {
         detailID = id
         detailSource = source
+        // chosen on the page beside a battery's window: closing the detail must not bring that back
+        if deviceWindow == nil { batteryWindow = nil }
     }
 
     /// The device whose window is open (devices page), beside the page or as a sheet like the detail. The detail of one of
@@ -97,9 +99,46 @@ final class WindowNav {
 
     func showDeviceWindow(_ device: DeviceModel, from source: String? = nil) {
         detailID = nil
+        batteryWindow = nil
         automationWindow = nil
         deviceWindow = device
         deviceWindowSource = source
+    }
+
+    /// The open window's device as it is now among `devices` (all of the home); with the device gone the window closes.
+    /// One an admin just hid stays open, so hiding can be taken back.
+    func followDevice(in devices: [DeviceModel], _ session: HomeSession, locale: Locale) {
+        guard let open = deviceWindow else { return }
+        var now = devices.first { $0.id == open.id }
+        if now == nil, session.canEditLayout, let registries = session.registries {
+            let entities = session.entities.entities
+            now = Devices.device(open.id, registries, hidden: session.sentinelsCameras, locale: locale) { entities[$0] }
+        }
+        guard now != open else { return }
+        // with its device gone the detail on top closes too, else it would open again as a sheet of its own
+        if now == nil { detailID = nil }
+        deviceWindow = now
+    }
+
+    /// The battery whose half year is open (system page): its sensor. Its device's window (`deviceWindow`) opens on top;
+    /// closing that leads back.
+    var batteryWindow: String? {
+        didSet { if batteryWindow == nil { batteryWindowSource = nil } }
+    }
+    private(set) var batteryWindowSource: String?
+
+    func showBattery(_ id: String, from source: String? = nil) {
+        closeWindows()
+        batteryWindow = id
+        batteryWindowSource = source
+    }
+
+    /// Closes the detail and what lies under it.
+    func closeWindows() {
+        detailID = nil
+        deviceWindow = nil
+        batteryWindow = nil
+        automationWindow = nil
     }
 
     /// What the automations page and its window show.
@@ -113,8 +152,7 @@ final class WindowNav {
     /// Opens an automation's window; one that is no longer in Home Assistant (a run of today in the logbook) has none.
     func showAutomation(_ id: String, from source: String? = nil) {
         guard automations.item(id) != nil else { return }
-        detailID = nil
-        deviceWindow = nil
+        closeWindows()
         automationWindow = id
         automationWindowSource = source
     }
@@ -207,9 +245,7 @@ final class WindowNav {
     /// A keyboard shortcut chose a page: what lies over the window closes, then the page opens.
     func go(to page: NavPage, more: [NavPage]) {
         notificationsOpen = false
-        detailID = nil
-        deviceWindow = nil
-        automationWindow = nil
+        closeWindows()
         leaveChipWindow { self.open(page, compact: self.compact, more: more) }
     }
 

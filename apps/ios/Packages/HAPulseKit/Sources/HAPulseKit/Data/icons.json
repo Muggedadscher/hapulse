@@ -119,6 +119,15 @@
       "M4 6H16A2 2 0 0 1 18 8V16A2 2 0 0 1 16 18H4A2 2 0 0 1 2 16V8A2 2 0 0 1 4 6Z"
     ]
   },
+  "lucide.battery-medium": {
+    "kind": "stroke",
+    "paths": [
+      "M10 14v-4",
+      "M22 14v-4",
+      "M6 14v-4",
+      "M4 6H16A2 2 0 0 1 18 8V16A2 2 0 0 1 16 18H4A2 2 0 0 1 2 16V8A2 2 0 0 1 4 6Z"
+    ]
+  },
   "lucide.battery-plus": {
     "kind": "stroke",
     "paths": [
@@ -357,6 +366,14 @@
     "paths": [
       "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z",
       "M12 6v6l4 2"
+    ]
+  },
+  "lucide.cloud-off": {
+    "kind": "stroke",
+    "paths": [
+      "M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057",
+      "M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78",
+      "m2 2 20 20"
     ]
   },
   "lucide.cloud-sun": {
@@ -780,6 +797,15 @@
       "m15 5 4 4"
     ]
   },
+  "lucide.person-standing": {
+    "kind": "stroke",
+    "paths": [
+      "M11 5A1 1 0 1 0 13 5A1 1 0 1 0 11 5Z",
+      "m9 20 3-6 3 6",
+      "m6 8 6 2 6-2",
+      "M12 10v4"
+    ]
+  },
   "lucide.play": {
     "kind": "stroke",
     "paths": [
@@ -993,6 +1019,13 @@
       "M22 22H2",
       "m16 6-4 4-4-4",
       "M16 18a4 4 0 0 0-8 0"
+    ]
+  },
+  "lucide.tablet": {
+    "kind": "stroke",
+    "paths": [
+      "M6 2H18A2 2 0 0 1 20 4V20A2 2 0 0 1 18 22H6A2 2 0 0 1 4 20V4A2 2 0 0 1 6 2Z",
+      "M12 18L12.01 18"
     ]
   },
   "lucide.tag": {

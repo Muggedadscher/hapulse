@@ -184,7 +184,10 @@ struct OverviewPage: View {
                                             nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
                                         }
                                     }
-                                case "activity": ActivityCard(items: activity)
+                                case "activity":
+                                    ActivityCard(items: activity, now: now, link: l.t("home.activity.details")) {
+                                        nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)
+                                    }
                                 case "energy":
                                     if let shownEnergy {
                                         EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod) {
