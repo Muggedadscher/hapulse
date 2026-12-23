@@ -27,7 +27,9 @@ export type HintKind =
   | 'camera-not-recording'
   | 'heating-missing'
   | 'waste-soon'
-  | 'doorbell-missed';
+  | 'doorbell-missed'
+  | 'door-controller-offline'
+  | 'door-finger-lockout';
 
 export type HintSeverity = 'critical' | 'warning' | 'info';
 
@@ -63,6 +65,11 @@ export interface HintOptions {
   heatingMissing?: readonly { areaId: string; name: string; thermostats: readonly string[] }[] | undefined;
   /** Doorbell rings nobody looked at on this device (`missedRings`, newest first) and the doorbell entities. */
   doorbellMissed?: { rings: readonly number[]; entityIds: readonly string[] } | undefined;
+  /**
+   * Front-door controllers (doorController.ts): their lock buzzes (unlocked a few seconds) on every opening, which is
+   * no open lock; unavailable = "Türcontroller nicht erreichbar", the finger lockout = "Fingersensor gesperrt".
+   */
+  doorControllers?: readonly { lock: string; lockout?: string | undefined }[] | undefined;
 }
 
 export interface HintResult {
@@ -85,6 +92,7 @@ const SEVERITY_RANK: Record<HintSeverity, number> = { critical: 0, warning: 1, i
 const KIND_ORDER: readonly HintKind[] = [
   'alarm-triggered', 'leak', 'smoke', 'garage-open', 'lock-open',
   'garage-fault', 'lock-fault', 'window-open', 'door-open', 'alarm-pending', 'camera-not-recording',
+  'door-controller-offline', 'door-finger-lockout',
   'doorbell-missed', 'heating-missing', 'waste-soon',
 ];
 
@@ -103,6 +111,8 @@ const SEVERITY: Record<HintKind, HintSeverity> = {
   'heating-missing': 'info',
   'waste-soon': 'info',
   'doorbell-missed': 'info',
+  'door-controller-offline': 'warning',
+  'door-finger-lockout': 'warning',
 };
 
 function deviceClass(e: HassEntity): string | undefined {
@@ -131,8 +141,19 @@ export function collectHints(entities: readonly HassEntity[], opts: HintOptions)
     else found.set(kind, [id]);
   };
   let recheckAt: number | null = null;
+  const doorLocks = new Set((opts.doorControllers ?? []).map((d) => d.lock));
+  const doorLockouts = new Set((opts.doorControllers ?? []).flatMap((d) => (d.lockout ? [d.lockout] : [])));
 
   for (const e of visible) {
+    if (doorLocks.has(e.entity_id)) {
+      // a door controller: unlocked = the buzzer runs for a few seconds, no open lock
+      if (e.state === 'unavailable') add('door-controller-offline', e.entity_id);
+      continue;
+    }
+    if (doorLockouts.has(e.entity_id)) {
+      if (e.state === 'on') add('door-finger-lockout', e.entity_id);
+      continue;
+    }
     if (binarySensorOn(e, LEAK_CLASSES)) add('leak', e.entity_id);
     else if (binarySensorOn(e, SMOKE_CLASSES)) add('smoke', e.entity_id);
     else if (binarySensorOn(e, WINDOW_CLASSES)) add('window-open', e.entity_id);

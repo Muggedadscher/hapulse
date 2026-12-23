@@ -16,73 +16,78 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.hintModeAuto",
-    "out": "The battery decides itself when to charge and discharge."
+    "key": "doorbell.replyPlayed",
+    "out": "Played"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "The solar power goes to the grid."
+    "key": "energy.battery.rangeTitle",
+    "out": "Charge range"
   },
   {
     "locale": "en",
-    "key": "entityState.disarming",
-    "out": "Disarming"
+    "key": "energy.section.show.consumption",
+    "out": "Show Consumption"
   },
   {
     "locale": "en",
-    "key": "glas.nvr.setup.intro",
-    "out": "Cameras, events, recordings and live video then show up here."
+    "key": "glas.context.activate",
+    "out": "Activate"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.times.days",
-    "out": "Days"
+    "key": "glas.tafel.garageClosed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.doors.open",
-    "out": "Open"
+    "key": "heatingSetup.unskip",
+    "out": "Set up anyway"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.blinds",
-    "out": "Hide Blinds"
+    "key": "home.chipmodals.weather.stat.humidity",
+    "out": "Humidity"
   },
   {
     "locale": "en",
-    "key": "music.library.playNow",
-    "out": "Play now"
+    "key": "home.section.show.nvr",
+    "out": "Show Sentinel NVR"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.busy",
-    "out": "An export is already running – try again shortly"
+    "key": "music.section.hide.otherPlayers",
+    "out": "Hide Players"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Interface style"
+    "key": "nvr.error.retry",
+    "out": "Retry"
   },
   {
     "locale": "en",
-    "key": "pool.manual.idle",
-    "out": "No timer running"
+    "key": "nvr.storage.recordings",
+    "out": "Recordings"
   },
   {
     "locale": "en",
-    "key": "roomTemp.label",
-    "out": "Room temperature"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Weekdays"
   },
   {
     "locale": "en",
-    "key": "security.section.show.securityHero",
-    "out": "Show Overview"
+    "key": "security.alarmCard.armHome",
+    "out": "Arm Home"
   },
   {
     "locale": "en",
-    "key": "settings.group.admin",
-    "out": "Administration"
+    "key": "settings.accent.purple",
+    "out": "Purple"
+  },
+  {
+    "locale": "en",
+    "key": "settings.status.demo",
+    "out": "Demo mode"
   },
   {
     "locale": "en",
@@ -849,6 +854,46 @@
   },
   {
     "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 attempt"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 attempts"
+  },
+  {
+    "locale": "en",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -1249,46 +1294,6 @@
   },
   {
     "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1315,73 +1320,78 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.hintModeAuto",
-    "out": "Die Batterie entscheidet selbst, wann sie lädt und entlädt."
+    "key": "doorbell.replyPlayed",
+    "out": "Abgespielt"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "Der Solarstrom geht ins Netz."
+    "key": "energy.battery.rangeTitle",
+    "out": "Ladebereich"
   },
   {
     "locale": "de",
-    "key": "entityState.disarming",
-    "out": "Wird unscharf geschaltet"
+    "key": "energy.section.show.consumption",
+    "out": "Verbrauch einblenden"
   },
   {
     "locale": "de",
-    "key": "glas.nvr.setup.intro",
-    "out": "Kameras, Ereignisse, Aufnahmen und Livebild erscheinen danach hier."
+    "key": "glas.context.activate",
+    "out": "Aktivieren"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.times.days",
-    "out": "Tage"
+    "key": "glas.tafel.garageClosed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.doors.open",
-    "out": "Offen"
+    "key": "heatingSetup.unskip",
+    "out": "Doch einrichten"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.blinds",
-    "out": "Rollläden ausblenden"
+    "key": "home.chipmodals.weather.stat.humidity",
+    "out": "Luftfeuchtigkeit"
   },
   {
     "locale": "de",
-    "key": "music.library.playNow",
-    "out": "Jetzt abspielen"
+    "key": "home.section.show.nvr",
+    "out": "Sentinel NVR einblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.busy",
-    "out": "Es läuft schon ein Export – bitte gleich noch einmal"
+    "key": "music.section.hide.otherPlayers",
+    "out": "Player ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Stil der Oberfläche"
+    "key": "nvr.error.retry",
+    "out": "Erneut versuchen"
   },
   {
     "locale": "de",
-    "key": "pool.manual.idle",
-    "out": "Kein Timer aktiv"
+    "key": "nvr.storage.recordings",
+    "out": "Aufnahmen"
   },
   {
     "locale": "de",
-    "key": "roomTemp.label",
-    "out": "Raumtemperatur"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Wochentage"
   },
   {
     "locale": "de",
-    "key": "security.section.show.securityHero",
-    "out": "Übersicht einblenden"
+    "key": "security.alarmCard.armHome",
+    "out": "Anwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.group.admin",
-    "out": "Verwaltung"
+    "key": "settings.accent.purple",
+    "out": "Lila"
+  },
+  {
+    "locale": "de",
+    "key": "settings.status.demo",
+    "out": "Demomodus"
   },
   {
     "locale": "de",
@@ -2148,6 +2158,46 @@
   },
   {
     "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Versuch"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Versuche"
+  },
+  {
+    "locale": "de",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -2548,46 +2598,6 @@
   },
   {
     "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Benachrichtigung"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2614,73 +2624,78 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batería decide sola cuándo carga y descarga."
+    "key": "doorbell.replyPlayed",
+    "out": "Reproducido"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "La energía solar va a la red."
+    "key": "energy.battery.rangeTitle",
+    "out": "Rango de carga"
   },
   {
     "locale": "es",
-    "key": "entityState.disarming",
-    "out": "Desarmando"
+    "key": "energy.section.show.consumption",
+    "out": "Mostrar Consumo"
   },
   {
     "locale": "es",
-    "key": "glas.nvr.setup.intro",
-    "out": "Las cámaras, los eventos, las grabaciones y el vídeo en vivo aparecerán después aquí."
+    "key": "glas.context.activate",
+    "out": "Activar"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.times.days",
-    "out": "Días"
+    "key": "glas.tafel.garageClosed",
+    "out": "Cerradas"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.doors.open",
-    "out": "Abierta"
+    "key": "heatingSetup.unskip",
+    "out": "Configurar igualmente"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.blinds",
-    "out": "Ocultar Persianas"
+    "key": "home.chipmodals.weather.stat.humidity",
+    "out": "Humedad"
   },
   {
     "locale": "es",
-    "key": "music.library.playNow",
-    "out": "Reproducir ahora"
+    "key": "home.section.show.nvr",
+    "out": "Mostrar Sentinel NVR"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.busy",
-    "out": "Ya hay una exportación en curso; inténtalo de nuevo en un momento"
+    "key": "music.section.hide.otherPlayers",
+    "out": "Ocultar Reproductores"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Estilo de la interfaz"
+    "key": "nvr.error.retry",
+    "out": "Reintentar"
   },
   {
     "locale": "es",
-    "key": "pool.manual.idle",
-    "out": "Sin temporizador activo"
+    "key": "nvr.storage.recordings",
+    "out": "Grabaciones"
   },
   {
     "locale": "es",
-    "key": "roomTemp.label",
-    "out": "Temperatura de la habitación"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Días de la semana"
   },
   {
     "locale": "es",
-    "key": "security.section.show.securityHero",
-    "out": "Mostrar Resumen"
+    "key": "security.alarmCard.armHome",
+    "out": "Armar en casa"
   },
   {
     "locale": "es",
-    "key": "settings.group.admin",
-    "out": "Administración"
+    "key": "settings.accent.purple",
+    "out": "Morado"
+  },
+  {
+    "locale": "es",
+    "key": "settings.status.demo",
+    "out": "Modo demo"
   },
   {
     "locale": "es",
@@ -3447,6 +3462,46 @@
   },
   {
     "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 intento"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 intentos"
+  },
+  {
+    "locale": "es",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -3847,46 +3902,6 @@
   },
   {
     "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificación"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificaciones"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3913,73 +3928,78 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batterie décide elle-même quand charger et décharger."
+    "key": "doorbell.replyPlayed",
+    "out": "Diffusé"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "L'électricité solaire part sur le réseau."
+    "key": "energy.battery.rangeTitle",
+    "out": "Plage de charge"
   },
   {
     "locale": "fr",
-    "key": "entityState.disarming",
-    "out": "Désactivation"
+    "key": "energy.section.show.consumption",
+    "out": "Afficher Consommation"
   },
   {
     "locale": "fr",
-    "key": "glas.nvr.setup.intro",
-    "out": "Les caméras, les événements, les enregistrements et la vidéo en direct s’affichent ensuite ici."
+    "key": "glas.context.activate",
+    "out": "Activer"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.times.days",
-    "out": "Jours"
+    "key": "glas.tafel.garageClosed",
+    "out": "Fermées"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.doors.open",
-    "out": "Ouverte"
+    "key": "heatingSetup.unskip",
+    "out": "Configurer quand même"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.blinds",
-    "out": "Masquer Volets"
+    "key": "home.chipmodals.weather.stat.humidity",
+    "out": "Humidité"
   },
   {
     "locale": "fr",
-    "key": "music.library.playNow",
-    "out": "Lire maintenant"
+    "key": "home.section.show.nvr",
+    "out": "Afficher Sentinel NVR"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.busy",
-    "out": "Une exportation est déjà en cours – réessayez dans un instant"
+    "key": "music.section.hide.otherPlayers",
+    "out": "Masquer Lecteurs"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Style de l’interface"
+    "key": "nvr.error.retry",
+    "out": "Réessayer"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.idle",
-    "out": "Aucune minuterie active"
+    "key": "nvr.storage.recordings",
+    "out": "Enregistrements"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.label",
-    "out": "Température de la pièce"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Jours de la semaine"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.securityHero",
-    "out": "Afficher Aperçu"
+    "key": "security.alarmCard.armHome",
+    "out": "Armer à domicile"
   },
   {
     "locale": "fr",
-    "key": "settings.group.admin",
-    "out": "Administration"
+    "key": "settings.accent.purple",
+    "out": "Violet"
+  },
+  {
+    "locale": "fr",
+    "key": "settings.status.demo",
+    "out": "Mode démo"
   },
   {
     "locale": "fr",
@@ -4746,6 +4766,46 @@
   },
   {
     "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 essais"
+  },
+  {
+    "locale": "fr",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -5146,46 +5206,6 @@
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5212,73 +5232,78 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batteria decide da sola quando caricare e scaricare."
+    "key": "doorbell.replyPlayed",
+    "out": "Riprodotto"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "L'energia solare va in rete."
+    "key": "energy.battery.rangeTitle",
+    "out": "Intervallo di carica"
   },
   {
     "locale": "it",
-    "key": "entityState.disarming",
-    "out": "Disinserimento"
+    "key": "energy.section.show.consumption",
+    "out": "Mostra Consumo"
   },
   {
     "locale": "it",
-    "key": "glas.nvr.setup.intro",
-    "out": "Telecamere, eventi, registrazioni e video live compaiono poi qui."
+    "key": "glas.context.activate",
+    "out": "Attiva"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.times.days",
-    "out": "Giorni"
+    "key": "glas.tafel.garageClosed",
+    "out": "Chiuse"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.doors.open",
-    "out": "Aperta"
+    "key": "heatingSetup.unskip",
+    "out": "Imposta comunque"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.blinds",
-    "out": "Nascondi Tapparelle"
+    "key": "home.chipmodals.weather.stat.humidity",
+    "out": "Umidità"
   },
   {
     "locale": "it",
-    "key": "music.library.playNow",
-    "out": "Riproduci ora"
+    "key": "home.section.show.nvr",
+    "out": "Mostra Sentinel NVR"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.busy",
-    "out": "È già in corso un’esportazione, riprova tra poco"
+    "key": "music.section.hide.otherPlayers",
+    "out": "Nascondi Lettori"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Stile dell'interfaccia"
+    "key": "nvr.error.retry",
+    "out": "Riprova"
   },
   {
     "locale": "it",
-    "key": "pool.manual.idle",
-    "out": "Nessun timer attivo"
+    "key": "nvr.storage.recordings",
+    "out": "Registrazioni"
   },
   {
     "locale": "it",
-    "key": "roomTemp.label",
-    "out": "Temperatura della stanza"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Giorni della settimana"
   },
   {
     "locale": "it",
-    "key": "security.section.show.securityHero",
-    "out": "Mostra Panoramica"
+    "key": "security.alarmCard.armHome",
+    "out": "Attiva in casa"
   },
   {
     "locale": "it",
-    "key": "settings.group.admin",
-    "out": "Amministrazione"
+    "key": "settings.accent.purple",
+    "out": "Viola"
+  },
+  {
+    "locale": "it",
+    "key": "settings.status.demo",
+    "out": "Modalità demo"
   },
   {
     "locale": "it",
@@ -6045,6 +6070,46 @@
   },
   {
     "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativo"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativi"
+  },
+  {
+    "locale": "it",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -6445,46 +6510,6 @@
   },
   {
     "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notifica"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifiche"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6511,73 +6536,78 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.hintModeAuto",
-    "out": "A bateria decide sozinha quando carrega e descarrega."
+    "key": "doorbell.replyPlayed",
+    "out": "Reproduzido"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "A energia solar vai para a rede."
+    "key": "energy.battery.rangeTitle",
+    "out": "Intervalo de carga"
   },
   {
     "locale": "pt",
-    "key": "entityState.disarming",
-    "out": "A desarmar"
+    "key": "energy.section.show.consumption",
+    "out": "Mostrar Consumo"
   },
   {
     "locale": "pt",
-    "key": "glas.nvr.setup.intro",
-    "out": "As câmaras, os eventos, as gravações e o vídeo ao vivo aparecem depois aqui."
+    "key": "glas.context.activate",
+    "out": "Ativar"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.times.days",
-    "out": "Dias"
+    "key": "glas.tafel.garageClosed",
+    "out": "Fechados"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.doors.open",
-    "out": "Aberta"
+    "key": "heatingSetup.unskip",
+    "out": "Configurar mesmo assim"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.blinds",
-    "out": "Ocultar Estores"
+    "key": "home.chipmodals.weather.stat.humidity",
+    "out": "Humidade"
   },
   {
     "locale": "pt",
-    "key": "music.library.playNow",
-    "out": "Reproduzir agora"
+    "key": "home.section.show.nvr",
+    "out": "Mostrar Sentinel NVR"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.busy",
-    "out": "Já está a decorrer uma exportação – tenta de novo daqui a pouco"
+    "key": "music.section.hide.otherPlayers",
+    "out": "Ocultar Leitores"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Estilo da interface"
+    "key": "nvr.error.retry",
+    "out": "Tentar novamente"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.idle",
-    "out": "Sem temporizador ativo"
+    "key": "nvr.storage.recordings",
+    "out": "Gravações"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.label",
-    "out": "Temperatura da divisão"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Dias da semana"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.securityHero",
-    "out": "Mostrar Visão geral"
+    "key": "security.alarmCard.armHome",
+    "out": "Armar em casa"
   },
   {
     "locale": "pt",
-    "key": "settings.group.admin",
-    "out": "Administração"
+    "key": "settings.accent.purple",
+    "out": "Roxo"
+  },
+  {
+    "locale": "pt",
+    "key": "settings.status.demo",
+    "out": "Modo de demonstração"
   },
   {
     "locale": "pt",
@@ -7344,6 +7374,46 @@
   },
   {
     "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativas"
+  },
+  {
+    "locale": "pt",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -7744,46 +7814,6 @@
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificações"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7810,73 +7840,78 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.hintModeAuto",
-    "out": "Batteriet bestämmer själv när det laddar och laddar ur."
+    "key": "doorbell.replyPlayed",
+    "out": "Uppspelat"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "Solelen går ut på elnätet."
+    "key": "energy.battery.rangeTitle",
+    "out": "Laddintervall"
   },
   {
     "locale": "sv",
-    "key": "entityState.disarming",
-    "out": "Larmar av"
+    "key": "energy.section.show.consumption",
+    "out": "Visa Förbrukning"
   },
   {
     "locale": "sv",
-    "key": "glas.nvr.setup.intro",
-    "out": "Kameror, händelser, inspelningar och livevideo visas sedan här."
+    "key": "glas.context.activate",
+    "out": "Aktivera"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.times.days",
-    "out": "Dagar"
+    "key": "glas.tafel.garageClosed",
+    "out": "Stängda"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.doors.open",
-    "out": "Öppen"
+    "key": "heatingSetup.unskip",
+    "out": "Skapa ändå"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.blinds",
-    "out": "Dölj Persienner"
+    "key": "home.chipmodals.weather.stat.humidity",
+    "out": "Luftfuktighet"
   },
   {
     "locale": "sv",
-    "key": "music.library.playNow",
-    "out": "Spela nu"
+    "key": "home.section.show.nvr",
+    "out": "Visa Sentinel NVR"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.busy",
-    "out": "En export pågår redan – försök igen om en stund"
+    "key": "music.section.hide.otherPlayers",
+    "out": "Dölj Spelare"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Gränssnittets stil"
+    "key": "nvr.error.retry",
+    "out": "Försök igen"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.idle",
-    "out": "Ingen timer aktiv"
+    "key": "nvr.storage.recordings",
+    "out": "Inspelningar"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.label",
-    "out": "Rumstemperatur"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Veckodagar"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.securityHero",
-    "out": "Visa Översikt"
+    "key": "security.alarmCard.armHome",
+    "out": "Larma Hemma"
   },
   {
     "locale": "sv",
-    "key": "settings.group.admin",
-    "out": "Administration"
+    "key": "settings.accent.purple",
+    "out": "Lila"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.status.demo",
+    "out": "Demoläge"
   },
   {
     "locale": "sv",
@@ -8643,6 +8678,46 @@
   },
   {
     "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 försök"
+  },
+  {
+    "locale": "sv",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -9040,46 +9115,6 @@
       "count": 1000000
     },
     "out": "1000000 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 avisering"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 aviseringar"
   },
   {
     "locale": "sv",
