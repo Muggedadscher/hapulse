@@ -41,48 +41,48 @@
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.media.title",
-    "out": "Media"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Idle"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.devices",
-    "out": "Hide Devices on mobile"
+    "key": "home.section.hideMobile.climate",
+    "out": "Hide Climate on mobile"
   },
   {
     "locale": "en",
-    "key": "music.players.title",
-    "out": "Players"
+    "key": "music.players.listAria",
+    "out": "Other media players"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.noSpace",
-    "out": "Not enough space for the clip on the server"
+    "key": "nvr.clip.noRecording",
+    "out": "No recording in this range"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.modalTitle",
-    "out": "NVR connection"
+    "key": "nvr.setup.loginOld",
+    "out": "This Sentinel has no sign-in exchange yet (404) — update the plugin or enter the token"
   },
   {
     "locale": "en",
-    "key": "pool.pump.running",
-    "out": "Running"
+    "key": "pool.pump.idle",
+    "out": "Off"
   },
   {
     "locale": "en",
-    "key": "scenes.section.hideMobile.hero",
-    "out": "Hide Overview on mobile"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Hide Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.about.tagline",
-    "out": "Made for Home Assistant — open source, self-hosted."
+    "key": "settings.about.source",
+    "out": "Source code on GitHub"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Drag the handle to sort. The eye hides a room."
+    "key": "settings.roomsPage.shown",
+    "out": "Shown"
   },
   {
     "locale": "en",
@@ -1341,48 +1341,48 @@
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.media.title",
-    "out": "Medien"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inaktiv"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.devices",
-    "out": "Geräte auf Mobilgeräten ausblenden"
+    "key": "home.section.hideMobile.climate",
+    "out": "Klima auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.players.title",
-    "out": "Player"
+    "key": "music.players.listAria",
+    "out": "Weitere Medienplayer"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.noSpace",
-    "out": "Kein Platz für den Clip auf dem Server"
+    "key": "nvr.clip.noRecording",
+    "out": "Keine Aufnahme im Zeitraum"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.modalTitle",
-    "out": "NVR-Verbindung"
+    "key": "nvr.setup.loginOld",
+    "out": "Dieses Sentinel kennt den Login-Tausch noch nicht (404) — Plugin aktualisieren oder das Token eintragen"
   },
   {
     "locale": "de",
-    "key": "pool.pump.running",
-    "out": "Läuft"
+    "key": "pool.pump.idle",
+    "out": "Aus"
   },
   {
     "locale": "de",
-    "key": "scenes.section.hideMobile.hero",
-    "out": "Übersicht auf Mobilgeräten ausblenden"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Aktivität auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "settings.about.tagline",
-    "out": "Gemacht für Home Assistant — Open Source, selbst gehostet."
+    "key": "settings.about.source",
+    "out": "Quelltext auf GitHub"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Zum Sortieren am Griff ziehen. Das Auge blendet einen Raum aus."
+    "key": "settings.roomsPage.shown",
+    "out": "Angezeigt"
   },
   {
     "locale": "de",
@@ -2641,48 +2641,48 @@
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.media.title",
-    "out": "Multimedia"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inactivo"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.devices",
-    "out": "Ocultar Dispositivos en móvil"
+    "key": "home.section.hideMobile.climate",
+    "out": "Ocultar Clima en móvil"
   },
   {
     "locale": "es",
-    "key": "music.players.title",
-    "out": "Reproductores"
+    "key": "music.players.listAria",
+    "out": "Otros reproductores multimedia"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.noSpace",
-    "out": "No hay espacio para el clip en el servidor"
+    "key": "nvr.clip.noRecording",
+    "out": "No hay grabación en este intervalo"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.modalTitle",
-    "out": "Conexión del NVR"
+    "key": "nvr.setup.loginOld",
+    "out": "Este Sentinel aún no admite el inicio de sesión (404): actualiza el plugin o introduce el token"
   },
   {
     "locale": "es",
-    "key": "pool.pump.running",
-    "out": "En marcha"
+    "key": "pool.pump.idle",
+    "out": "Apagada"
   },
   {
     "locale": "es",
-    "key": "scenes.section.hideMobile.hero",
-    "out": "Ocultar Resumen en móvil"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Ocultar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.about.tagline",
-    "out": "Hecho para Home Assistant — código abierto, autoalojado."
+    "key": "settings.about.source",
+    "out": "Código fuente en GitHub"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Arrastra el tirador para ordenar. El ojo oculta una habitación."
+    "key": "settings.roomsPage.shown",
+    "out": "Visibles"
   },
   {
     "locale": "es",
@@ -3941,48 +3941,48 @@
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.media.title",
-    "out": "Média"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "En veille"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.devices",
-    "out": "Masquer Appareils sur mobile"
+    "key": "home.section.hideMobile.climate",
+    "out": "Masquer Climatisation sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.players.title",
-    "out": "Lecteurs"
+    "key": "music.players.listAria",
+    "out": "Autres lecteurs multimédias"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.noSpace",
-    "out": "Pas assez d’espace pour le clip sur le serveur"
+    "key": "nvr.clip.noRecording",
+    "out": "Aucun enregistrement sur cette période"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.modalTitle",
-    "out": "Connexion NVR"
+    "key": "nvr.setup.loginOld",
+    "out": "Ce Sentinel ne connaît pas encore la connexion par compte (404) — mettez le plugin à jour ou saisissez le jeton"
   },
   {
     "locale": "fr",
-    "key": "pool.pump.running",
-    "out": "En marche"
+    "key": "pool.pump.idle",
+    "out": "Arrêtée"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hideMobile.hero",
-    "out": "Masquer Aperçu sur mobile"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Masquer Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.about.tagline",
-    "out": "Conçu pour Home Assistant — open source, auto-hébergé."
+    "key": "settings.about.source",
+    "out": "Code source sur GitHub"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Faites glisser la poignée pour trier. L’œil masque une pièce."
+    "key": "settings.roomsPage.shown",
+    "out": "Affichées"
   },
   {
     "locale": "fr",
@@ -5241,48 +5241,48 @@
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.media.title",
-    "out": "Media"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inattivo"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.devices",
-    "out": "Nascondi Dispositivi su mobile"
+    "key": "home.section.hideMobile.climate",
+    "out": "Nascondi Clima su mobile"
   },
   {
     "locale": "it",
-    "key": "music.players.title",
-    "out": "Lettori"
+    "key": "music.players.listAria",
+    "out": "Altri lettori multimediali"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.noSpace",
-    "out": "Spazio insufficiente per il clip sul server"
+    "key": "nvr.clip.noRecording",
+    "out": "Nessuna registrazione in questo intervallo"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.modalTitle",
-    "out": "Connessione NVR"
+    "key": "nvr.setup.loginOld",
+    "out": "Questo Sentinel non supporta ancora l’accesso con account (404): aggiorna il plugin o inserisci il token"
   },
   {
     "locale": "it",
-    "key": "pool.pump.running",
-    "out": "In funzione"
+    "key": "pool.pump.idle",
+    "out": "Spenta"
   },
   {
     "locale": "it",
-    "key": "scenes.section.hideMobile.hero",
-    "out": "Nascondi Panoramica su mobile"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Nascondi Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.about.tagline",
-    "out": "Fatto per Home Assistant — open source, self-hosted."
+    "key": "settings.about.source",
+    "out": "Codice sorgente su GitHub"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Trascina la maniglia per ordinare. L’occhio nasconde una stanza."
+    "key": "settings.roomsPage.shown",
+    "out": "Visibili"
   },
   {
     "locale": "it",
@@ -6541,48 +6541,48 @@
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.media.title",
-    "out": "Multimédia"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inativo"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.devices",
-    "out": "Ocultar Dispositivos em dispositivos móveis"
+    "key": "home.section.hideMobile.climate",
+    "out": "Ocultar Clima em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.players.title",
-    "out": "Leitores"
+    "key": "music.players.listAria",
+    "out": "Outros leitores multimédia"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.noSpace",
-    "out": "Sem espaço para o clip no servidor"
+    "key": "nvr.clip.noRecording",
+    "out": "Sem gravação neste intervalo"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.modalTitle",
-    "out": "Ligação ao NVR"
+    "key": "nvr.setup.loginOld",
+    "out": "Este Sentinel ainda não suporta o início de sessão (404) — atualiza o plugin ou introduz o token"
   },
   {
     "locale": "pt",
-    "key": "pool.pump.running",
-    "out": "A funcionar"
+    "key": "pool.pump.idle",
+    "out": "Desligada"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hideMobile.hero",
-    "out": "Ocultar Visão geral em dispositivos móveis"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Ocultar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.about.tagline",
-    "out": "Feito para o Home Assistant — código aberto, auto-alojado."
+    "key": "settings.about.source",
+    "out": "Código-fonte no GitHub"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Arraste a pega para ordenar. O olho oculta uma divisão."
+    "key": "settings.roomsPage.shown",
+    "out": "Visíveis"
   },
   {
     "locale": "pt",
@@ -7841,48 +7841,48 @@
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.media.title",
-    "out": "Media"
+    "key": "home.chipmodals.media.idleLabel",
+    "out": "Inaktiv"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.devices",
-    "out": "Dölj Enheter på mobil"
+    "key": "home.section.hideMobile.climate",
+    "out": "Dölj Klimat på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.players.title",
-    "out": "Spelare"
+    "key": "music.players.listAria",
+    "out": "Andra mediespelare"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.noSpace",
-    "out": "Inte tillräckligt med utrymme för klippet på servern"
+    "key": "nvr.clip.noRecording",
+    "out": "Ingen inspelning i det här intervallet"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.modalTitle",
-    "out": "NVR-anslutning"
+    "key": "nvr.setup.loginOld",
+    "out": "Den här Sentinel saknar inloggningsutbyte (404) – uppdatera insticksmodulen eller ange token"
   },
   {
     "locale": "sv",
-    "key": "pool.pump.running",
-    "out": "Igång"
+    "key": "pool.pump.idle",
+    "out": "Av"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hideMobile.hero",
-    "out": "Dölj Översikt på mobil"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Dölj Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.about.tagline",
-    "out": "Gjord för Home Assistant — öppen källkod, självhostad."
+    "key": "settings.about.source",
+    "out": "Källkod på GitHub"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Dra i handtaget för att sortera. Ögat döljer ett rum."
+    "key": "settings.roomsPage.shown",
+    "out": "Visas"
   },
   {
     "locale": "sv",

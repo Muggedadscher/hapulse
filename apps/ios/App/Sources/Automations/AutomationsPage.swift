@@ -28,7 +28,17 @@ struct AutomationsPage: View {
                     prompt: l.t("automations.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { filterButton(l) }
+            if filter.hasChoice {
+                // the filled button brings its own surface (see `FilledFilterFace`)
+                ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterFace() } }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    filterMenu(l) {
+                        Label(l.t("automations.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease").foregroundStyle(.glas(.label))
+                    }
+                }
+            }
         }
         .navigationDestination(isPresented: $showsAll) {
             AutomationActivityPage()
@@ -109,7 +119,7 @@ struct AutomationsPage: View {
         VStack(alignment: .leading, spacing: 0) {
             HPCardHead(words.l.t("automations.activity.title"), link: words.l.t("automations.activity.all")) { showsAll = true }
                 .padding(.horizontal, 4)
-            HPListGroup(separatorInset: 60) {
+            HPListGroup(separatorInset: 60, surface: .card) {
                 ForEach(recent) { a in
                     let run = today[a.id]?.first
                     AutomationRunRow(id: a.id, name: a.name, trigger: run?.trigger,
@@ -137,41 +147,22 @@ struct AutomationsPage: View {
 
     // MARK: Filter
 
-    /// Room and category. With a choice made the button is filled with the accent.
-    @ViewBuilder
-    private func filterButton(_ l: Localizer) -> some View {
-        if filter.hasChoice {
-            filterMenu(l)
-                .buttonStyle(.glassProminent)
-                .tint(AccentStyle(.prominent))
-        } else {
-            filterMenu(l)
-        }
-    }
-
-    private func filterMenu(_ l: Localizer) -> some View {
+    /// Room and category. With a choice made the button is filled with the accent (as on the devices page).
+    private func filterMenu<Face: View>(_ l: Localizer, @ViewBuilder face: () -> Face) -> some View {
         let data = nav.automations
         let words = AutomationWords(l, session, day: nil)
         let groups = Automations.groups(data.items ?? [], locale: words.locale)
         return Menu {
-            Picker(selection: $filter.room) {
-                Text(l.t("automations.toolbar.allRooms")).tag(String?.none)
-                ForEach(data.rooms, id: \.id) { Text(verbatim: $0.name).tag(Optional($0.id)) }
-            } label: {
-                Label(l.t("devices.toolbar.room"), systemImage: "door.left.hand.open")
-            }
-            .pickerStyle(.menu)
-            Picker(selection: $filter.category) {
-                Text(l.t("automations.toolbar.allCategories")).tag(String?.none)
-                ForEach(groups) { Text(verbatim: words.group($0.category)).tag(Optional($0.category)) }
-            } label: {
-                Label(l.t("automations.toolbar.category"), systemImage: "tag")
-            }
-            .pickerStyle(.menu)
+            FilterChoice(title: l.t("devices.toolbar.room"), none: l.t("automations.toolbar.allRooms"), symbol: "door.left.hand.open",
+                         options: data.rooms.map { ($0.id, $0.name) }, selection: $filter.room)
+            FilterChoice(title: l.t("automations.toolbar.category"), none: l.t("automations.toolbar.allCategories"), symbol: "tag",
+                         options: groups.map { ($0.category, words.group($0.category)) }, selection: $filter.category)
         } label: {
-            Label(l.t("automations.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease")
-                .foregroundStyle(filter.hasChoice ? AnyShapeStyle(.accentPart(.onProminent)) : AnyShapeStyle(.glas(.label)))
+            face()
         }
+        // in the text's colour like the back button: colour only says that a filter is on
+        .tint(GlasStyle.glas(.label))
+        .accessibilityLabel(Text(verbatim: l.t("automations.toolbar.filterAria")))
         .accessibilityIdentifier("hp.automations.filter")
     }
 }
@@ -183,6 +174,7 @@ private struct AutomationsTafelCard: View {
     let summary: Automations.Summary
     /// head and hours side by side, all four counts in one row (iPad)
     let wide: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -233,7 +225,8 @@ private struct AutomationsTafelCard: View {
                      ("active", "lucide.circle-check", l.t("automations.hero.statActive"), summary.active),
                      ("disabled", "lucide.circle-x", l.t("automations.hero.statDisabled"), summary.disabled),
                      ("categories", "lucide.tag", category.prefix(1).uppercased() + category.dropFirst(), summary.categories)]
-        let perRow = wide ? 4 : 2
+        // with the accessibility text sizes one per row, else the words are cut off
+        let perRow = wide ? 4 : typeSize.isAccessibilitySize ? 1 : 2
         return VStack(spacing: 0) {
             ForEach(Array(stride(from: 0, to: items.count, by: perRow)), id: \.self) { start in
                 HStack(spacing: 0) {
@@ -245,7 +238,7 @@ private struct AutomationsTafelCard: View {
                             .accessibilityIdentifier("hp.automations.figure.\(items[i].0)")
                     }
                 }
-                .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
+                .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 12) }
             }
         }
         .padding(.leading, -12)
@@ -329,7 +322,7 @@ private struct AutomationGroupView: View {
             : l.t("automations.category.countAria", ["active": .number(Double(active)), "total": .number(Double(total))])
         VStack(alignment: .leading, spacing: 4) {
             DevicesHead(title: words.group(group.category), note: note)
-            HPListGroup {
+            HPListGroup(surface: .card) {
                 ForEach(group.items) { AutomationRow(item: $0, runs: today[$0.id] ?? [], words: words) }
             }
             // what just ran moves to the top, visibly
@@ -356,7 +349,8 @@ private struct AutomationRow: View {
         HStack(spacing: 8) {
             Button { nav.showAutomation(item.id, from: zoomID) } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: Automations.shortName(item.name, in: item.category)).hpText(.body)
+                    HPWordText(Automations.shortName(item.name, in: item.category), style: .body, lineLimit: 4,
+                               smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8)
                         .foregroundStyle(item.state == .on ? .glas(.label) : .glas(.label2))
                     sub(l)
                 }
@@ -462,7 +456,7 @@ struct AutomationActivityPage: View {
                 ForEach(hours) { h in
                     VStack(alignment: .leading, spacing: 4) {
                         DevicesHead(title: words.hour(h.hour), note: words.times(h.count))
-                        HPListGroup(separatorInset: 60) {
+                        HPListGroup(separatorInset: 60, surface: .card) {
                             ForEach(h.rows) { row in
                                 AutomationRunRow(id: row.id, name: nav.automations.item(row.id)?.name ?? row.id, trigger: row.trigger,
                                                  count: row.count, time: words.time(row.last), words: words, place: "hour\(h.hour)")

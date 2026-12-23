@@ -1556,6 +1556,8 @@
   "hints.lockOpen.other": "{count} locks unlocked",
   "hints.lockFault.one": "Lock has a fault",
   "hints.lockFault.other": "{count} locks have a fault",
+  "hints.lockUnreachable.one": "Lock not reachable",
+  "hints.lockUnreachable.other": "{count} locks not reachable",
   "hints.windowOpen.one": "Window open",
   "hints.windowOpen.other": "{count} windows open",
   "hints.doorOpen.one": "Door open",

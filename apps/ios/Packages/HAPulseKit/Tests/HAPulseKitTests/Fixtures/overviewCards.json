@@ -1080,7 +1080,7 @@
             "icon": "lock",
             "label": "Door",
             "tone": "warn",
-            "value": "1 fault"
+            "value": "1 unavailable"
           },
           {
             "icon": "warehouse",
@@ -1609,7 +1609,7 @@
             "icon": "lock",
             "label": "Anna's thing",
             "tone": "warn",
-            "value": "1 fault"
+            "value": "1 unavailable"
           }
         ]
       }
@@ -2255,7 +2255,7 @@
             "icon": "lock",
             "label": "Locks",
             "tone": "warn",
-            "value": "2 faults"
+            "value": "2 unavailable"
           },
           {
             "icon": "warehouse",
@@ -3035,7 +3035,7 @@
             "icon": "lock",
             "label": "Keller",
             "tone": "warn",
-            "value": "1 fault"
+            "value": "1 unavailable"
           },
           {
             "icon": "warehouse",
@@ -3733,14 +3733,14 @@
         }
       ],
       "security": {
-        "allNormal": true,
-        "calm": true,
+        "allNormal": false,
+        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -4236,14 +4236,14 @@
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -7369,8 +7369,8 @@
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "door-closed",
@@ -8781,8 +8781,8 @@
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "door-closed",
@@ -9268,8 +9268,8 @@
         }
       ],
       "security": {
-        "allNormal": true,
-        "calm": true,
+        "allNormal": false,
+        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -9280,8 +9280,8 @@
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -9681,8 +9681,8 @@
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -9982,8 +9982,8 @@
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -11630,7 +11630,7 @@
             "icon": "lock",
             "label": "Door",
             "tone": "warn",
-            "value": "1 fault"
+            "value": "1 unavailable"
           }
         ]
       }
@@ -12413,20 +12413,20 @@
         }
       ],
       "security": {
-        "allNormal": true,
-        "calm": true,
+        "allNormal": false,
+        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "2 unavailable"
           },
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -14181,14 +14181,14 @@
         }
       ],
       "security": {
-        "allNormal": true,
-        "calm": true,
+        "allNormal": false,
+        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -14981,8 +14981,8 @@
         }
       ],
       "security": {
-        "allNormal": true,
-        "calm": true,
+        "allNormal": false,
+        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -14999,8 +14999,8 @@
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "2 unavailable"
           },
           {
             "icon": "camera",
@@ -17608,14 +17608,14 @@
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -18187,8 +18187,8 @@
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -19616,14 +19616,14 @@
         }
       ],
       "security": {
-        "allNormal": true,
-        "calm": true,
+        "allNormal": false,
+        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -20626,8 +20626,8 @@
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -20895,8 +20895,8 @@
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -21316,8 +21316,8 @@
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -23387,7 +23387,7 @@
             "icon": "lock",
             "label": "Keller",
             "tone": "warn",
-            "value": "1 fault"
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -23852,7 +23852,7 @@
             "icon": "lock",
             "label": "Front Door",
             "tone": "warn",
-            "value": "1 fault"
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -24645,8 +24645,8 @@
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -26554,14 +26554,14 @@
         }
       ],
       "security": {
-        "allNormal": true,
-        "calm": true,
+        "allNormal": false,
+        "calm": false,
         "rows": [
           {
             "icon": "door-closed",
             "label": "Doors",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -26787,14 +26787,14 @@
         }
       ],
       "security": {
-        "allNormal": true,
-        "calm": true,
+        "allNormal": false,
+        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -29986,8 +29986,8 @@
           {
             "icon": "columns-2",
             "label": "Windows",
-            "tone": null,
-            "value": "All closed"
+            "tone": "warn",
+            "value": "1 unavailable"
           }
         ]
       }
@@ -30480,7 +30480,7 @@
             "icon": "lock",
             "label": "Door",
             "tone": "warn",
-            "value": "1 fault"
+            "value": "1 unavailable"
           },
           {
             "icon": "camera",
@@ -32053,7 +32053,7 @@
             "icon": "lock",
             "label": "Anna's thing",
             "tone": "warn",
-            "value": "1 fault"
+            "value": "1 unavailable"
           }
         ]
       }

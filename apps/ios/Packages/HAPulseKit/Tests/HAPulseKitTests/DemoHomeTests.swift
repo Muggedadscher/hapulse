@@ -79,6 +79,13 @@ import Testing
         }
     }
 
+    @Test func devicesLoseTheirConnection() {
+        let gone = Self.home.unavailable(["lock.front_door", "lock.not_there"])
+        #expect(Self.entities(gone)["lock.front_door"]?.state == "unavailable")
+        #expect(gone.entities.count == Self.home.entities.count)
+        #expect(Self.entities(gone)["binary_sensor.front_door"]?.state == Self.entities(Self.home)["binary_sensor.front_door"]?.state)
+    }
+
     @Test @MainActor func theSessionSpeaksTheLanguage() async throws {
         let session = try HomeSession.demo(.de)
         await session.start()

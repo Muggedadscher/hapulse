@@ -98,7 +98,7 @@ public enum SecurityPage {
 
     // MARK: lists in the cards
 
-    /// The ones that are on (open, motion) first, otherwise as they come (`DoorWindowList`, `MotionList`).
+    /// The ones that are on first, otherwise as they come (`MotionList`); doors and windows go by `Contacts.sorted`.
     public static func onFirst(_ sensors: [HAEntity]) -> [HAEntity] {
         sensors.filter { $0.state == "on" } + sensors.filter { $0.state != "on" }
     }
@@ -110,10 +110,13 @@ public enum SecurityPage {
 
     public static func isWindow(_ e: HAEntity) -> Bool { windowClasses.contains(e.attributes["device_class"]?.string ?? "") }
 
-    /// A sensor card's head: how many are open (motion: detected), else how many there are (`SensorSectionCard`).
+    /// A sensor card's head: how many are open (motion: detected), else how many doors or windows have no connection,
+    /// else how many there are (`SensorSectionCard`).
     public static func sensorCount(_ l: Localizer, _ sensors: [HAEntity], motion: Bool) -> String {
         let on = sensors.filter { $0.state == "on" }.count
         if on > 0 { return l.t(motion ? "security.sensorSection.detected" : "security.sensorSection.open", ["count": .number(Double(on))]) }
+        let gone = motion ? 0 : Contacts.summary(sensors).unavailable
+        if gone > 0 { return Contacts.unavailableText(l, gone) }
         return l.t("security.sensorSection.total", ["count": .number(Double(sensors.count))])
     }
 
@@ -165,6 +168,7 @@ public enum SecurityPage {
         public var figures: [Figure]
     }
 
+    /// `name`: what an entity is called (the user's own name first).
     /// `cameraCount`: Sentinel's cameras when it is set up, else Home Assistant's (`useCameraCount`).
     public static func tafel(_ lists: Lists, cameraCount: Int, _ l: Localizer, _ res: EntityDisplay.StateTranslations,
                              name: (HAEntity) -> String? = { $0.friendlyName }) -> Tafel {
@@ -174,11 +178,11 @@ public enum SecurityPage {
         let armed = state?.hasPrefix("armed_") ?? false
         let icon = state == nil || state == "disarmed" ? "lucide.shield-off" : ringing ? "lucide.shield-alert"
             : armed ? "lucide.shield-check" : "lucide.shield"
-        let kicker = lists.alarm?.friendlyName ?? l.t("security.hero.alarmFallbackName")
+        let kicker = lists.alarm.flatMap(name) ?? l.t("security.hero.alarmFallbackName")
         let title = state.map { EntityDisplay.label(l, res, domain: "alarm_control_panel", state: $0) } ?? l.t("security.hero.notConfigured")
 
         let faces = lists.people.map { p in
-            let n = p.friendlyName ?? p.entityId
+            let n = name(p) ?? p.entityId
             let home = p.state == "home"
             return Face(id: p.entityId, name: n, initial: n.isEmpty ? "?" : ChipWindows.initial(n), home: home,
                         label: l.t(home ? "security.hero.personHomeTitle" : "security.hero.personAwayTitle", ["name": .text(n)]))
@@ -187,7 +191,7 @@ public enum SecurityPage {
         var peopleText: String?
         if !home.isEmpty {
             if home.count != 1 { peopleText = count("security.hero.peopleHome", home.count) }
-            else if let first = home[0].friendlyName, !first.isEmpty {
+            else if let first = name(home[0]), !first.isEmpty {
                 peopleText = l.t("security.hero.personIsHome", ["name": .text(first)])
             } else { peopleText = l.t("security.hero.someoneIsHome") }
         }
@@ -197,7 +201,7 @@ public enum SecurityPage {
             let s = Locks.summary(lists.locks), t = Locks.tone(s)
             figures.append(Figure(id: "locks", icon: t == .open ? "lucide.lock-open" : "lucide.lock", label: l.t("home.security.locksLabel"),
                                   value: t == .open ? count("security.hero.unlockedCount", s.open)
-                                      : t == .problem ? count("locks.problemCount", s.problem) : l.t("security.hero.allLocked"),
+                                      : t == .problem ? Locks.problemText(l, s) : l.t("security.hero.allLocked"),
                                   tone: t == .locked ? .none : t == .open ? .danger : .warn))
         }
         let garage = Garage.summary(lists.garages)
@@ -211,14 +215,16 @@ public enum SecurityPage {
         }
         func on(_ l: [HAEntity]) -> Int { l.filter { $0.state == "on" }.count }
         if !lists.doors.isEmpty {
-            let n = on(lists.doors)
+            let s = Contacts.summary(lists.doors)
             figures.append(Figure(id: "doors", icon: "lucide.door-open", label: l.t("home.security.doorsLabel"),
-                                  value: n > 0 ? count("security.hero.openCount", n) : l.t("glas.tafel.doorsClosed"), tone: n > 0 ? .warn : .none))
+                                  value: Contacts.text(l, s, openKey: "security.hero.openCount", calm: l.t("glas.tafel.doorsClosed")),
+                                  tone: Contacts.tone(s) == .closed ? .none : .warn))
         }
         if !lists.windows.isEmpty {
-            let n = on(lists.windows)
+            let s = Contacts.summary(lists.windows)
             figures.append(Figure(id: "windows", icon: "lucide.grid-2x2", label: l.t("home.security.windowsLabel"),
-                                  value: n > 0 ? count("security.hero.openCount", n) : l.t("glas.tafel.windowsClosed"), tone: n > 0 ? .warn : .none))
+                                  value: Contacts.text(l, s, openKey: "security.hero.openCount", calm: l.t("glas.tafel.windowsClosed")),
+                                  tone: Contacts.tone(s) == .closed ? .none : .warn))
         }
         if !lists.motion.isEmpty {
             let n = on(lists.motion)

@@ -13,6 +13,7 @@ import { currentHumidity, humidifierTone } from '@hapulse/core';
 import type { HassEntity, HassEntityMap, Room } from '@hapulse/core';
 import { useLocale, useStateLabel, useT } from '../../i18n/useT';
 import { useUIStore } from '../../stores/uiStore';
+import type { EntityNamer } from '../../lib/entityName';
 
 export interface RoomHumidifier {
   entity: HassEntity;
@@ -21,7 +22,7 @@ export interface RoomHumidifier {
 }
 
 /** The rooms' humidifier entities, in room order. */
-export function roomHumidifiers(rooms: readonly Room[], entities: HassEntityMap): RoomHumidifier[] {
+export function roomHumidifiers(rooms: readonly Room[], entities: HassEntityMap, nameOf: EntityNamer): RoomHumidifier[] {
   const seen = new Set<string>();
   const out: RoomHumidifier[] = [];
   for (const room of rooms) {
@@ -30,8 +31,7 @@ export function roomHumidifiers(rooms: readonly Room[], entities: HassEntityMap)
       .filter((e): e is HassEntity => !!e && !seen.has(e.entity_id));
     for (const entity of found) {
       seen.add(entity.entity_id);
-      const own = (entity.attributes.friendly_name as string | undefined) ?? entity.entity_id;
-      out.push({ entity, name: found.length === 1 ? room.name : own });
+      out.push({ entity, name: found.length === 1 ? room.name : nameOf(entity) });
     }
   }
   return out;

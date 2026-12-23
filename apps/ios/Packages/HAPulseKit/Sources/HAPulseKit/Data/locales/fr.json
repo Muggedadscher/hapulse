@@ -903,6 +903,8 @@
   "hints.lockFault.other": "{count} serrures en défaut",
   "hints.lockOpen.one": "Serrure déverrouillée",
   "hints.lockOpen.other": "{count} serrures déverrouillées",
+  "hints.lockUnreachable.one": "Serrure injoignable",
+  "hints.lockUnreachable.other": "{count} serrures injoignables",
   "hints.more": "+{n}",
   "hints.smoke": "Fumée ou gaz détecté",
   "hints.tapToClose": "Touchez pour fermer",

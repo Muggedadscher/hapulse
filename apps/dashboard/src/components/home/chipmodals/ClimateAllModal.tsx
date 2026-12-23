@@ -6,6 +6,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { ClimateCard } from '../../cards/ClimateCard';
 import { useEntityStore } from '../../../stores/entityStore';
 import { useT, useLocale } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName'; // [fork]
 import './all-modal.css';
 import { useRooms } from '../../../ha/hooks'; // [fork]
 import { useHeatingPlanAreas } from '../../heating/useHeatingPlan'; // [fork] the room's heating plan under its thermostat
@@ -19,6 +20,7 @@ interface ClimateAllModalProps {
 
 export function ClimateAllModal({ open, onClose }: ClimateAllModalProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const locale = useLocale();
   const planAreas = useHeatingPlanAreas(); // [fork]
   const rooms = useRooms(); // [fork]
@@ -32,9 +34,7 @@ export function ClimateAllModal({ open, onClose }: ClimateAllModalProps) {
       Object.values(s.entities)
         .filter((e) => e.entity_id.startsWith('climate.'))
         .sort((a, b) => {
-          const na = (a.attributes.friendly_name as string | undefined) ?? a.entity_id;
-          const nb = (b.attributes.friendly_name as string | undefined) ?? b.entity_id;
-          return na.localeCompare(nb, locale);
+          return nameOf(a).localeCompare(nameOf(b), locale); // [fork]
         })
     )
   );
@@ -46,14 +46,10 @@ export function ClimateAllModal({ open, onClose }: ClimateAllModalProps) {
       return Object.values(s.entities)
         .filter((e) => ids.has(e.entity_id))
         .sort((a, b) => {
-          const na = (a.attributes.friendly_name as string | undefined) ?? a.entity_id;
-          const nb = (b.attributes.friendly_name as string | undefined) ?? b.entity_id;
-          return na.localeCompare(nb, locale);
+          return nameOf(a).localeCompare(nameOf(b), locale); // [fork]
         });
     })
   );
-  const nameOf = (e: { entity_id: string; attributes: Record<string, unknown> }) =>
-    (e.attributes['friendly_name'] as string | undefined) ?? e.entity_id; // [fork]
 
   return (
     <Modal
@@ -71,10 +67,7 @@ export function ClimateAllModal({ open, onClose }: ClimateAllModalProps) {
       ) : (
         <div className="all-modal__grid">
           {climateEntities.map((entity) => {
-            const name =
-              (entity.attributes.friendly_name as string | undefined) ??
-              entity.entity_id.split('.')[1]?.replace(/_/g, ' ') ??
-              entity.entity_id;
+            const name = nameOf(entity, entity.entity_id.split('.')[1]?.replace(/_/g, ' '));
             const room = rooms.find((r) => r.id === planAreas.get(entity.entity_id)); // [fork]
             return (
               <ClimateCard key={entity.entity_id} entity={entity} name={name}>{/* [fork] with the room's heating plan */}

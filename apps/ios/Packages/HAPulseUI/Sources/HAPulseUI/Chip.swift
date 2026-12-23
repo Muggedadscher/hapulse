@@ -106,6 +106,8 @@ public enum HPPillKind: Sendable, Hashable {
     case active
     /// `redSoft` / `redInk`, 600.
     case danger
+    /// Without a connection: `warnSoft` / `warnInk`, 600, no dot (the state is not known).
+    case unavailable
 }
 
 /// A small status pill: 26 high, 13/18 text, a 7 dot.
@@ -121,11 +123,11 @@ public struct HPStatusPill: View {
     public var body: some View {
         let (bg, fg, dot): (AnyShapeStyle, AnyShapeStyle, AnyShapeStyle) = switch kind {
         case .quiet: (AnyShapeStyle(.glas(.fill)), AnyShapeStyle(.glas(.label2)), AnyShapeStyle(.glas(.green)))
-        case .active: (AnyShapeStyle(.glas(.warnSoft)), AnyShapeStyle(.glas(.warnInk)), AnyShapeStyle(.glas(.warnInk)))
+        case .active, .unavailable: (AnyShapeStyle(.glas(.warnSoft)), AnyShapeStyle(.glas(.warnInk)), AnyShapeStyle(.glas(.warnInk)))
         case .danger: (AnyShapeStyle(.glas(.redSoft)), AnyShapeStyle(.glas(.redInk)), AnyShapeStyle(.glas(.redInk)))
         }
         HStack(spacing: 5) {
-            Circle().fill(dot).frame(width: 7, height: 7).accessibilityHidden(true)
+            if kind != .unavailable { Circle().fill(dot).frame(width: 7, height: 7).accessibilityHidden(true) }
             Text(text).hpText(.footnote, weight: kind == .quiet ? nil : .semibold).lineLimit(1)
         }
         .foregroundStyle(fg)

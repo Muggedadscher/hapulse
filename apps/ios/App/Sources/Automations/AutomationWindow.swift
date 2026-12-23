@@ -140,6 +140,7 @@ private struct TriggerRow: View {
     let count: Int
     let most: Int
     let words: AutomationWords
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 12) {
@@ -149,7 +150,7 @@ private struct TriggerRow: View {
                 .background(.glas(.fill), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: words.trigger(trigger) ?? "").hpText(.body).foregroundStyle(.glas(.label))
+                HPWordText(words.trigger(trigger) ?? "", style: .body, lineLimit: 4, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
                 Capsule().fill(.glas(.fill)).frame(height: 6)
                     .overlay(alignment: .leading) {
                         GeometryReader { g in

@@ -903,6 +903,8 @@
   "hints.lockFault.other": "{count} lås har fel",
   "hints.lockOpen.one": "Lås olåst",
   "hints.lockOpen.other": "{count} lås olåsta",
+  "hints.lockUnreachable.one": "Lås inte nåbart",
+  "hints.lockUnreachable.other": "{count} lås inte nåbara",
   "hints.more": "+{n}",
   "hints.smoke": "Rök eller gas upptäckt",
   "hints.tapToClose": "Tryck för att stänga",

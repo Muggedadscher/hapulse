@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Activity, UserCheck } from 'lucide-react';
 import type { HassEntity, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { getRoomName, relativeTime } from './roomUtils';
 import { Card } from '../ui/Card';
 import './MotionGrid.css';
@@ -28,8 +29,9 @@ interface MotionTileProps {
 
 function MotionTile({ entity, roomName, tick }: MotionTileProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const isActive = entity.state === 'on';
-  const name = (entity.attributes['friendly_name'] as string | undefined) ?? entity.entity_id;
+  const name = nameOf(entity);
   const lastChanged = entity.last_changed;
   // tick is used to trigger re-render for relative time update
   void tick;
