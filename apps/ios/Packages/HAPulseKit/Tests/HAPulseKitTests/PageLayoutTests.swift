@@ -22,7 +22,7 @@ struct PageLayoutTests {
         }
         let de = Localizer(locale: .de)
         #expect(PageLayout.security.cards.map { de.t(PageLayout.security.nameKey($0)) }
-                == ["Übersicht", "Alarmzentrale", "Kameras", "Sentinel NVR", "Personen", "Schlösser", "Garagentore", "Türen", "Fenster", "Bewegung"])
+                == ["Übersicht", "Haustür", "Alarmzentrale", "Kameras", "Sentinel NVR", "Personen", "Schlösser", "Garagentore", "Türen", "Fenster", "Bewegung"])
         #expect(PageLayout.system.cards.map { de.t(PageLayout.system.hideKey($0)) }
                 == ["Systemübersicht ausblenden", "Aktivität ausblenden", "Systemmonitor ausblenden", "Batterien ausblenden"])
         #expect(de.t(PageLayout.energy.hideKey("usage")) == "Verbrauch ausblenden")
@@ -44,18 +44,22 @@ struct PageLayoutTests {
         #expect(Set(PageLayout.all.map(\.page)).count == PageLayout.all.count)
     }
 
-    @Test func sentinelsCardKeepsItsPlace() {
-        // the app does not draw it: nothing stored yet, the first change writes it where the web has it
+    @Test func cardsTheAppDoesNotDrawKeepTheirPlace() {
+        // Sentinel's card and the front door: nothing stored yet, the first change writes them where the web has them
         let shown = ["security_hero", "alarm_panel", "people", "locks", "garage", "doors"]
         #expect(PageLayout.security.moved("doors", by: -1, shown: shown, stored: [])
-                == ["security_hero", "alarm_panel", "nvr", "people", "locks", "doors", "garage"])
+                == ["security_hero", "door", "alarm_panel", "nvr", "people", "locks", "doors", "garage"])
         #expect(PageLayout.security.dragged("doors", before: "people", shown: shown, stored: nil)
-                == ["security_hero", "alarm_panel", "nvr", "doors", "people", "locks", "garage"])
+                == ["security_hero", "door", "alarm_panel", "nvr", "doors", "people", "locks", "garage"])
         // stored: where it is; an older order without the garage has it after the locks
         #expect(PageLayout.security.moved("people", by: 1, shown: shown,
                                           stored: ["nvr", "security_hero", "alarm_panel", "people", "locks", "doors"])
                 == ["nvr", "security_hero", "alarm_panel", "locks", "people", "garage", "doors"])
-        // an order that never had it stays without it, as the web leaves it
+        // the front door where the user put it, not back at its default place after the head
+        #expect(PageLayout.security.moved("people", by: 1, shown: shown,
+                                          stored: ["security_hero", "alarm_panel", "people", "locks", "door", "garage", "doors"])
+                == ["security_hero", "alarm_panel", "locks", "people", "door", "garage", "doors"])
+        // an order that never had them stays without them, as the web leaves it
         #expect(PageLayout.security.moved("people", by: 1, shown: shown, stored: shown)
                 == ["security_hero", "alarm_panel", "locks", "people", "garage", "doors"])
     }

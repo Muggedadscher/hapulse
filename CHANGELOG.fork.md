@@ -6,6 +6,21 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F107 — 2026-12-23
+
+**Haustür: eigene Seite unter „Sicherheit“** · _Front door: a page of its own in “Security”_
+
+### Neu / Added
+
+- Kennt Home Assistant einen Türcontroller mit ESPHome, steht die Haustür auf „Sicherheit“ direkt unter dem Überblick, mit „Öffnen“. Ein Tipp auf die Zeile öffnet ihre Seite  
+  _When Home Assistant knows a door controller running ESPHome, the front door is right below the overview in “Security”, with “Open”. Tapping the row opens its page_
+- Die Seite zeigt das Bild der Klingel, ob verriegelt ist, wer zuletzt geöffnet und wann es geklingelt hat  
+  _The page shows the doorbell picture, whether the door is locked, who opened it last and when the bell rang_
+- Dort stellst du auch ein, wie hell Namensschild und Klingelknopf bei Dunkelheit leuchten. Admins sehen dazu den Zustand der Technik und starten den Controller neu  
+  _It also sets how bright the name plate and the bell button are in the dark. Admins also see the state of the hardware and restart the controller_
+- Ohne Türcontroller ändert sich nichts  
+  _Without a door controller nothing changes_
+
 ## F106 — 2026-12-23
 
 **Automationen: „heute ausgeführt“ zählt richtig** · _Automations: “ran today” counts correctly_

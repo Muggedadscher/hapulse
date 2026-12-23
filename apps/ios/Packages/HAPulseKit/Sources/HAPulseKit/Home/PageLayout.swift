@@ -54,8 +54,8 @@ public struct PageLayout: Sendable {
     public static let security = PageLayout(
         page: "security", order: "securitySectionOrder", hidden: "hiddenSecuritySections", mobileHidden: "mobileHiddenSecuritySections",
         spans: "securitySectionSpans", heights: "securitySectionHeights",
-        slots: [("garage", "locks")],
-        cards: SecurityPage.sectionIds, undrawn: ["nvr"],
+        slots: [("garage", "locks"), ("door", "security_hero")],
+        cards: SecurityPage.sectionIds, undrawn: ["nvr", "door"],
         span: { SecurityPage.span($0, stored: $1) },
         nameKey: { id in
             switch id {
@@ -64,6 +64,7 @@ public struct PageLayout: Sendable {
             case "cameras": "home.security.camerasLabel"
             case "nvr": "glas.edit.card.nvr"
             case "garage": "garage.title"
+            case "door": "door.title"
             case "people", "locks": "security.\(id).title"
             default: "security.section.label.\(id)"
             }

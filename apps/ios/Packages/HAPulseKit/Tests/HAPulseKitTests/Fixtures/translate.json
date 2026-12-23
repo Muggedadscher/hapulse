@@ -16,73 +16,78 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.hintModeAuto",
-    "out": "The battery decides itself when to charge and discharge."
+    "key": "doorbell.replyPlayed",
+    "out": "Played"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "The solar power goes to the grid."
+    "key": "energy.battery.rangeTitle",
+    "out": "Charge range"
   },
   {
     "locale": "en",
-    "key": "entityState.disarming",
-    "out": "Disarming"
+    "key": "energy.section.show.consumption",
+    "out": "Show Consumption"
   },
   {
     "locale": "en",
-    "key": "glas.strength.label",
-    "out": "Glass strength"
+    "key": "glas.context.activate",
+    "out": "Activate"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.problem.offline",
-    "out": "No connection to Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Apply to everyone"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Open pool page"
+    "key": "history.error",
+    "out": "Could not load history."
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Hide Scenes on mobile"
+    "key": "home.devices.listAria",
+    "out": "Active favorite devices"
   },
   {
     "locale": "en",
-    "key": "music.queue.connect.urlLabel",
-    "out": "Music Assistant URL"
+    "key": "home.security.allNormal",
+    "out": "All sensors are normal"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.tooLarge",
-    "out": "Too large to share here – save it in Safari"
+    "key": "music.zones.gridView",
+    "out": "Grid view"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.title",
-    "out": "Connect Sentinel NVR"
+    "key": "nvr.home.viewAll",
+    "out": "View all"
   },
   {
     "locale": "en",
-    "key": "pool.reason.battery",
-    "out": "Battery full"
+    "key": "onboarding.finishingSignIn",
+    "out": "Finishing sign-in…"
   },
   {
     "locale": "en",
-    "key": "scenes.section.show.hero",
-    "out": "Show Overview"
+    "key": "pool.times.addSecond",
+    "out": "Second run of the day"
   },
   {
     "locale": "en",
-    "key": "settings.accent.blue",
-    "out": "Blue"
+    "key": "security.hero.allLocked",
+    "out": "All locked"
   },
   {
     "locale": "en",
-    "key": "settings.search.label",
-    "out": "Search settings"
+    "key": "settings.appearance.appName.label",
+    "out": "App name"
+  },
+  {
+    "locale": "en",
+    "key": "system.batteries.low",
+    "out": "Low"
   },
   {
     "locale": "en",
@@ -849,6 +854,46 @@
   },
   {
     "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 attempt"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 attempts"
+  },
+  {
+    "locale": "en",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -1249,46 +1294,6 @@
   },
   {
     "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1315,73 +1320,78 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.hintModeAuto",
-    "out": "Die Batterie entscheidet selbst, wann sie lädt und entlädt."
+    "key": "doorbell.replyPlayed",
+    "out": "Abgespielt"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "Der Solarstrom geht ins Netz."
+    "key": "energy.battery.rangeTitle",
+    "out": "Ladebereich"
   },
   {
     "locale": "de",
-    "key": "entityState.disarming",
-    "out": "Wird unscharf geschaltet"
+    "key": "energy.section.show.consumption",
+    "out": "Verbrauch einblenden"
   },
   {
     "locale": "de",
-    "key": "glas.strength.label",
-    "out": "Glas-Stärke"
+    "key": "glas.context.activate",
+    "out": "Aktivieren"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.problem.offline",
-    "out": "Keine Verbindung zu Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Für alle übernehmen"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Poolseite öffnen"
+    "key": "history.error",
+    "out": "Verlauf konnte nicht geladen werden."
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Szenen auf Mobilgeräten ausblenden"
+    "key": "home.devices.listAria",
+    "out": "Aktive Lieblingsgeräte"
   },
   {
     "locale": "de",
-    "key": "music.queue.connect.urlLabel",
-    "out": "Music-Assistant-URL"
+    "key": "home.security.allNormal",
+    "out": "Alle Sensoren normal"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.tooLarge",
-    "out": "Zu groß zum Teilen – in Safari speichern"
+    "key": "music.zones.gridView",
+    "out": "Rasteransicht"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.title",
-    "out": "Sentinel NVR verbinden"
+    "key": "nvr.home.viewAll",
+    "out": "Alle anzeigen"
   },
   {
     "locale": "de",
-    "key": "pool.reason.battery",
-    "out": "Akku voll"
+    "key": "onboarding.finishingSignIn",
+    "out": "Anmeldung wird abgeschlossen…"
   },
   {
     "locale": "de",
-    "key": "scenes.section.show.hero",
-    "out": "Übersicht einblenden"
+    "key": "pool.times.addSecond",
+    "out": "Zweite Laufzeit am Tag"
   },
   {
     "locale": "de",
-    "key": "settings.accent.blue",
-    "out": "Blau"
+    "key": "security.hero.allLocked",
+    "out": "Alle verriegelt"
   },
   {
     "locale": "de",
-    "key": "settings.search.label",
-    "out": "Einstellungen durchsuchen"
+    "key": "settings.appearance.appName.label",
+    "out": "App-Name"
+  },
+  {
+    "locale": "de",
+    "key": "system.batteries.low",
+    "out": "Schwach"
   },
   {
     "locale": "de",
@@ -2148,6 +2158,46 @@
   },
   {
     "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Versuch"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Versuche"
+  },
+  {
+    "locale": "de",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -2548,46 +2598,6 @@
   },
   {
     "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Benachrichtigung"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2614,73 +2624,78 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batería decide sola cuándo carga y descarga."
+    "key": "doorbell.replyPlayed",
+    "out": "Reproducido"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "La energía solar va a la red."
+    "key": "energy.battery.rangeTitle",
+    "out": "Rango de carga"
   },
   {
     "locale": "es",
-    "key": "entityState.disarming",
-    "out": "Desarmando"
+    "key": "energy.section.show.consumption",
+    "out": "Mostrar Consumo"
   },
   {
     "locale": "es",
-    "key": "glas.strength.label",
-    "out": "Intensidad del cristal"
+    "key": "glas.context.activate",
+    "out": "Activar"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.problem.offline",
-    "out": "Sin conexión con Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Aplicar a todos"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Abrir página de piscina"
+    "key": "history.error",
+    "out": "No se pudo cargar el historial."
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Escenas en móvil"
+    "key": "home.devices.listAria",
+    "out": "Dispositivos favoritos activos"
   },
   {
     "locale": "es",
-    "key": "music.queue.connect.urlLabel",
-    "out": "URL de Music Assistant"
+    "key": "home.security.allNormal",
+    "out": "Todos los sensores normales"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.tooLarge",
-    "out": "Demasiado grande para compartir aquí: guárdalo en Safari"
+    "key": "music.zones.gridView",
+    "out": "Vista de cuadrícula"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.title",
-    "out": "Conectar Sentinel NVR"
+    "key": "nvr.home.viewAll",
+    "out": "Ver todo"
   },
   {
     "locale": "es",
-    "key": "pool.reason.battery",
-    "out": "Batería llena"
+    "key": "onboarding.finishingSignIn",
+    "out": "Finalizando inicio de sesión…"
   },
   {
     "locale": "es",
-    "key": "scenes.section.show.hero",
-    "out": "Mostrar Resumen"
+    "key": "pool.times.addSecond",
+    "out": "Segunda marcha del día"
   },
   {
     "locale": "es",
-    "key": "settings.accent.blue",
-    "out": "Azul"
+    "key": "security.hero.allLocked",
+    "out": "Todas bloqueadas"
   },
   {
     "locale": "es",
-    "key": "settings.search.label",
-    "out": "Buscar en los ajustes"
+    "key": "settings.appearance.appName.label",
+    "out": "Nombre de la app"
+  },
+  {
+    "locale": "es",
+    "key": "system.batteries.low",
+    "out": "Baja"
   },
   {
     "locale": "es",
@@ -3447,6 +3462,46 @@
   },
   {
     "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 intento"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 intentos"
+  },
+  {
+    "locale": "es",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -3847,46 +3902,6 @@
   },
   {
     "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificación"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificaciones"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3913,73 +3928,78 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batterie décide elle-même quand charger et décharger."
+    "key": "doorbell.replyPlayed",
+    "out": "Diffusé"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "L'électricité solaire part sur le réseau."
+    "key": "energy.battery.rangeTitle",
+    "out": "Plage de charge"
   },
   {
     "locale": "fr",
-    "key": "entityState.disarming",
-    "out": "Désactivation"
+    "key": "energy.section.show.consumption",
+    "out": "Afficher Consommation"
   },
   {
     "locale": "fr",
-    "key": "glas.strength.label",
-    "out": "Intensité du verre"
+    "key": "glas.context.activate",
+    "out": "Activer"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.problem.offline",
-    "out": "Pas de connexion à Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Appliquer à tous"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Ouvrir la page piscine"
+    "key": "history.error",
+    "out": "Impossible de charger l'historique."
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Masquer Scènes sur mobile"
+    "key": "home.devices.listAria",
+    "out": "Appareils favoris actifs"
   },
   {
     "locale": "fr",
-    "key": "music.queue.connect.urlLabel",
-    "out": "URL de Music Assistant"
+    "key": "home.security.allNormal",
+    "out": "Tous les capteurs sont normaux"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.tooLarge",
-    "out": "Trop volumineux pour être partagé ici – enregistrez-le dans Safari"
+    "key": "music.zones.gridView",
+    "out": "Affichage en grille"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.title",
-    "out": "Connecter Sentinel NVR"
+    "key": "nvr.home.viewAll",
+    "out": "Tout voir"
   },
   {
     "locale": "fr",
-    "key": "pool.reason.battery",
-    "out": "Batterie pleine"
+    "key": "onboarding.finishingSignIn",
+    "out": "Finalisation de la connexion…"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.show.hero",
-    "out": "Afficher Aperçu"
+    "key": "pool.times.addSecond",
+    "out": "Deuxième plage de la journée"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.blue",
-    "out": "Bleu"
+    "key": "security.hero.allLocked",
+    "out": "Tout verrouillé"
   },
   {
     "locale": "fr",
-    "key": "settings.search.label",
-    "out": "Rechercher dans les réglages"
+    "key": "settings.appearance.appName.label",
+    "out": "Nom de l'application"
+  },
+  {
+    "locale": "fr",
+    "key": "system.batteries.low",
+    "out": "Faible"
   },
   {
     "locale": "fr",
@@ -4746,6 +4766,46 @@
   },
   {
     "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 essais"
+  },
+  {
+    "locale": "fr",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -5146,46 +5206,6 @@
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5212,73 +5232,78 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batteria decide da sola quando caricare e scaricare."
+    "key": "doorbell.replyPlayed",
+    "out": "Riprodotto"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "L'energia solare va in rete."
+    "key": "energy.battery.rangeTitle",
+    "out": "Intervallo di carica"
   },
   {
     "locale": "it",
-    "key": "entityState.disarming",
-    "out": "Disinserimento"
+    "key": "energy.section.show.consumption",
+    "out": "Mostra Consumo"
   },
   {
     "locale": "it",
-    "key": "glas.strength.label",
-    "out": "Intensità del vetro"
+    "key": "glas.context.activate",
+    "out": "Attiva"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.problem.offline",
-    "out": "Nessuna connessione a Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Applica a tutti"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Apri pagina piscina"
+    "key": "history.error",
+    "out": "Impossibile caricare la cronologia."
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Nascondi Scene su mobile"
+    "key": "home.devices.listAria",
+    "out": "Dispositivi preferiti attivi"
   },
   {
     "locale": "it",
-    "key": "music.queue.connect.urlLabel",
-    "out": "URL di Music Assistant"
+    "key": "home.security.allNormal",
+    "out": "Tutti i sensori normali"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.tooLarge",
-    "out": "Troppo grande per condividerlo qui: salvalo in Safari"
+    "key": "music.zones.gridView",
+    "out": "Vista griglia"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.title",
-    "out": "Collega Sentinel NVR"
+    "key": "nvr.home.viewAll",
+    "out": "Vedi tutto"
   },
   {
     "locale": "it",
-    "key": "pool.reason.battery",
-    "out": "Batteria piena"
+    "key": "onboarding.finishingSignIn",
+    "out": "Completamento accesso…"
   },
   {
     "locale": "it",
-    "key": "scenes.section.show.hero",
-    "out": "Mostra Panoramica"
+    "key": "pool.times.addSecond",
+    "out": "Seconda fascia del giorno"
   },
   {
     "locale": "it",
-    "key": "settings.accent.blue",
-    "out": "Blu"
+    "key": "security.hero.allLocked",
+    "out": "Tutte bloccate"
   },
   {
     "locale": "it",
-    "key": "settings.search.label",
-    "out": "Cerca nelle impostazioni"
+    "key": "settings.appearance.appName.label",
+    "out": "Nome dell'app"
+  },
+  {
+    "locale": "it",
+    "key": "system.batteries.low",
+    "out": "Scarica"
   },
   {
     "locale": "it",
@@ -6045,6 +6070,46 @@
   },
   {
     "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativo"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativi"
+  },
+  {
+    "locale": "it",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -6445,46 +6510,6 @@
   },
   {
     "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notifica"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifiche"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6511,73 +6536,78 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.hintModeAuto",
-    "out": "A bateria decide sozinha quando carrega e descarrega."
+    "key": "doorbell.replyPlayed",
+    "out": "Reproduzido"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "A energia solar vai para a rede."
+    "key": "energy.battery.rangeTitle",
+    "out": "Intervalo de carga"
   },
   {
     "locale": "pt",
-    "key": "entityState.disarming",
-    "out": "A desarmar"
+    "key": "energy.section.show.consumption",
+    "out": "Mostrar Consumo"
   },
   {
     "locale": "pt",
-    "key": "glas.strength.label",
-    "out": "Intensidade do vidro"
+    "key": "glas.context.activate",
+    "out": "Ativar"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.problem.offline",
-    "out": "Sem ligação ao Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Aplicar a todos"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Abrir página da piscina"
+    "key": "history.error",
+    "out": "Não foi possível carregar o histórico."
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Cenas em dispositivos móveis"
+    "key": "home.devices.listAria",
+    "out": "Dispositivos favoritos ativos"
   },
   {
     "locale": "pt",
-    "key": "music.queue.connect.urlLabel",
-    "out": "URL do Music Assistant"
+    "key": "home.security.allNormal",
+    "out": "Todos os sensores normais"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.tooLarge",
-    "out": "Demasiado grande para partilhar aqui – guarda-o no Safari"
+    "key": "music.zones.gridView",
+    "out": "Vista de grelha"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.title",
-    "out": "Ligar o Sentinel NVR"
+    "key": "nvr.home.viewAll",
+    "out": "Ver tudo"
   },
   {
     "locale": "pt",
-    "key": "pool.reason.battery",
-    "out": "Bateria cheia"
+    "key": "onboarding.finishingSignIn",
+    "out": "A concluir o início de sessão…"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.show.hero",
-    "out": "Mostrar Visão geral"
+    "key": "pool.times.addSecond",
+    "out": "Segundo período do dia"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.blue",
-    "out": "Azul"
+    "key": "security.hero.allLocked",
+    "out": "Todas trancadas"
   },
   {
     "locale": "pt",
-    "key": "settings.search.label",
-    "out": "Procurar nas definições"
+    "key": "settings.appearance.appName.label",
+    "out": "Nome da app"
+  },
+  {
+    "locale": "pt",
+    "key": "system.batteries.low",
+    "out": "Fraca"
   },
   {
     "locale": "pt",
@@ -7344,6 +7374,46 @@
   },
   {
     "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativas"
+  },
+  {
+    "locale": "pt",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -7744,46 +7814,6 @@
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificações"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7810,73 +7840,78 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.hintModeAuto",
-    "out": "Batteriet bestämmer själv när det laddar och laddar ur."
+    "key": "doorbell.replyPlayed",
+    "out": "Uppspelat"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "Solelen går ut på elnätet."
+    "key": "energy.battery.rangeTitle",
+    "out": "Laddintervall"
   },
   {
     "locale": "sv",
-    "key": "entityState.disarming",
-    "out": "Larmar av"
+    "key": "energy.section.show.consumption",
+    "out": "Visa Förbrukning"
   },
   {
     "locale": "sv",
-    "key": "glas.strength.label",
-    "out": "Glasets styrka"
+    "key": "glas.context.activate",
+    "out": "Aktivera"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.problem.offline",
-    "out": "Ingen anslutning till Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Tillämpa för alla"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Öppna poolsidan"
+    "key": "history.error",
+    "out": "Det gick inte att läsa in historiken."
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Dölj Scener på mobil"
+    "key": "home.devices.listAria",
+    "out": "Aktiva favoritenheter"
   },
   {
     "locale": "sv",
-    "key": "music.queue.connect.urlLabel",
-    "out": "Music Assistant-URL"
+    "key": "home.security.allNormal",
+    "out": "Alla sensorer är normala"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.tooLarge",
-    "out": "För stort för att dela här – spara det i Safari"
+    "key": "music.zones.gridView",
+    "out": "Rutnätsvy"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.title",
-    "out": "Anslut Sentinel NVR"
+    "key": "nvr.home.viewAll",
+    "out": "Visa alla"
   },
   {
     "locale": "sv",
-    "key": "pool.reason.battery",
-    "out": "Batteriet fullt"
+    "key": "onboarding.finishingSignIn",
+    "out": "Slutför inloggning…"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.show.hero",
-    "out": "Visa Översikt"
+    "key": "pool.times.addSecond",
+    "out": "Andra körtiden på dagen"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.blue",
-    "out": "Blå"
+    "key": "security.hero.allLocked",
+    "out": "Allt låst"
   },
   {
     "locale": "sv",
-    "key": "settings.search.label",
-    "out": "Sök i inställningarna"
+    "key": "settings.appearance.appName.label",
+    "out": "Appnamn"
+  },
+  {
+    "locale": "sv",
+    "key": "system.batteries.low",
+    "out": "Svagt"
   },
   {
     "locale": "sv",
@@ -8643,6 +8678,46 @@
   },
   {
     "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 försök"
+  },
+  {
+    "locale": "sv",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -9040,46 +9115,6 @@
       "count": 1000000
     },
     "out": "1000000 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 avisering"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 aviseringar"
   },
   {
     "locale": "sv",
