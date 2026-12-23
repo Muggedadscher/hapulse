@@ -15,6 +15,11 @@
 #
 # Screenshots, accessibility dumps, logs and result bundles: apps/ios/screenshots/mac/<commit>/ (not checked in).
 # The Mac stays awake while the check runs (caffeinate); closing the lid still stops it.
+#
+# Disk: the check needs room for DerivedData, result bundles, screenshots and the simulators, whose data grows with
+# every boot (mostly the iOS wallpaper store, about 15 GB a day on 23.12.2026). It refuses to start below
+# MIN_FREE_GB (20 GB for --parallel, 15 GB otherwise), warns below WARN_FREE_GB (30 GB), and stops the simulators
+# when the free space falls below STOP_FREE_GB (3 GB) during the run. Each can be set in the environment.
 set -u
 POST=0
 ONLY=""
@@ -50,6 +55,21 @@ SUMMARY="$OUT/summary.txt"
 CONTEXT="Mac: iOS 27"
 
 note() { print -r -- "$*" | tee -a "$SUMMARY"; }
+
+# free GB on the data volume (the repo, ~/Library/Developer and the swap all live there)
+freegb() { df -k /System/Volumes/Data | awk 'NR == 2 { print int($4 / 1048576) }'; }
+simsize() { # the data of the two test simulators, in GB
+  du -sk ~/Library/Developer/CoreSimulator/Devices 2>/dev/null | awk '{ print int($1 / 1048576) }'
+}
+WARN_FREE_GB=${WARN_FREE_GB:-30}
+STOP_FREE_GB=${STOP_FREE_GB:-3}
+if [ $PARALLEL = 1 ]; then MIN_FREE_GB=${MIN_FREE_GB:-20}; else MIN_FREE_GB=${MIN_FREE_GB:-15}; fi
+FREE=$(freegb)
+if [ "$FREE" -lt "$MIN_FREE_GB" ]; then
+  note "FAILED  disk: $FREE GB free, needs $MIN_FREE_GB GB (simulators hold $(simsize) GB; xcrun simctl erase frees them)"
+  exit 3
+fi
+[ "$FREE" -lt "$WARN_FREE_GB" ] && note "warning disk: $FREE GB free, simulators hold $(simsize) GB"
 
 caffeinate -i -w $$ &
 
@@ -186,16 +206,24 @@ parallel() {
   uitestsbuilt "iPhone 17 Pro" iphone "$phone" > "$OUT/iphone.log" 2>&1 & local p1=$!
   uitestsbuilt "iPad Pro 13-inch (M5)" ipad "$pad" > "$OUT/ipad.log" 2>&1 & local p2=$!
   # memory while both run: the lowest free share in percent, once a minute (memory_pressure ends with it)
-  local low=100
+  local low=100 lowdisk=$(freegb)
   while kill -0 $p1 2>/dev/null || kill -0 $p2 2>/dev/null; do
-    local free
+    local free disk
     free=$(memory_pressure 2>/dev/null | sed -nE 's/.*free percentage: ([0-9]+)%.*/\1/p')
     [ -n "$free" ] && [ "$free" -lt "$low" ] && low=$free
+    disk=$(freegb)
+    [ "$disk" -lt "$lowdisk" ] && lowdisk=$disk
+    if [ "$disk" -lt "$STOP_FREE_GB" ]; then
+      note "FAILED  disk: only $disk GB free, stopping both simulators"
+      xcrun simctl shutdown "$phone" 2>/dev/null; xcrun simctl shutdown "$pad" 2>/dev/null
+      FAILED+=(disk)
+      break
+    fi
     sleep 15
   done
   wait $p1; local r1=$?
   wait $p2; local r2=$?
-  note "        both simulators: $((SECONDS - start)) s, lowest free memory $low %"
+  note "        both simulators: $((SECONDS - start)) s, lowest free memory $low %, lowest free disk $lowdisk GB"
   for d in iphone ipad; do
     local r=$r1; [ $d = ipad ] && r=$r2
     if [ $r = 0 ]; then note "ok      $d"; else note "FAILED  $d, log: $OUT/$d.log"; FAILED+=("$d"); fi
