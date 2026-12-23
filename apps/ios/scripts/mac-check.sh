@@ -61,6 +61,29 @@ CONTEXT="Mac: iOS 27"
 
 note() { print -r -- "$*" | tee -a "$SUMMARY"; }
 
+# the udid of the newest-iOS simulator with this name (created if missing); the run and --erase-sims use it
+simulator() { # device type name
+  xcrun simctl list -j | python3 -c '
+import json, re, subprocess, sys
+name = sys.argv[1]
+data = json.load(sys.stdin)
+def version(rid):
+    m = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", rid)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+found = [(version(rid), d["udid"]) for rid, ds in data["devices"].items() if version(rid)
+         for d in ds if d["name"] == name and d.get("isAvailable", True)]
+if found:
+    print(max(found)[1]); sys.exit(0)
+general = [r for r in data["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)
+           and re.fullmatch(r".*SimRuntime\.iOS-\d+-\d+", r["identifier"])]
+if not general:
+    sys.exit("no iOS runtime")
+runtime = max(general, key=lambda r: version(r["identifier"]))["identifier"]
+types = {t["name"]: t["identifier"] for t in data["devicetypes"]}
+print(subprocess.check_output(["xcrun", "simctl", "create", name, types[name], runtime], text=True).strip())
+' "$1"
+}
+
 # free GB on the data volume (the repo, ~/Library/Developer and the swap all live there)
 freegb() { df -k /System/Volumes/Data | awk 'NR == 2 { print int($4 / 1048576) }'; }
 simsize() { # the data of the two test simulators, in GB
@@ -71,17 +94,12 @@ STOP_FREE_GB=${STOP_FREE_GB:-3}
 if [ $PARALLEL = 1 ]; then MIN_FREE_GB=${MIN_FREE_GB:-20}; else MIN_FREE_GB=${MIN_FREE_GB:-15}; fi
 FREE=$(freegb)
 TEST_SIMS=("iPhone 17 Pro" "iPad Pro 13-inch (M5)")
-erasesims() { # shutdown and erase the test simulators (only these names), then wait up to 3 min for the space
-  local names udid before=$FREE
-  names=$(print -l -- "${TEST_SIMS[@]}")
-  for udid in $(xcrun simctl list -j devices | NAMES="$names" python3 -c '
-import json, os, sys
-names = set(os.environ["NAMES"].splitlines())
-for ds in json.load(sys.stdin)["devices"].values():
-    for d in ds:
-        if d["name"] in names: print(d["udid"])'); do
+erasesims() { # shutdown and erase exactly the two simulators the run uses, then wait up to 3 min for the space
+  local name udid before=$FREE
+  for name in "${TEST_SIMS[@]}"; do
+    udid=$(simulator "$name") || { note "warning disk: no simulator $name"; continue; }
     xcrun simctl shutdown "$udid" 2>/dev/null
-    xcrun simctl erase "$udid" || { note "warning disk: could not erase simulator $udid"; continue; }
+    xcrun simctl erase "$udid" || note "warning disk: could not erase $name ($udid)"
   done
   # APFS hands the space back over a minute or two
   local waited=0
@@ -166,27 +184,6 @@ step xcodegen zsh -c 'cd apps/ios && xcodegen generate'
 
 # a simulator of the type on the newest iOS runtime that has one (reused); created once on the newest general iOS
 # runtime if there is none (Xcode adds device-specific runtimes such as "iOS-27-2-iPhone19-4" too)
-simulator() { # device type name
-  xcrun simctl list -j | python3 -c '
-import json, re, subprocess, sys
-name = sys.argv[1]
-data = json.load(sys.stdin)
-def version(rid):
-    m = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", rid)
-    return (int(m.group(1)), int(m.group(2))) if m else None
-found = [(version(rid), d["udid"]) for rid, ds in data["devices"].items() if version(rid)
-         for d in ds if d["name"] == name and d.get("isAvailable", True)]
-if found:
-    print(max(found)[1]); sys.exit(0)
-general = [r for r in data["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)
-           and re.fullmatch(r".*SimRuntime\.iOS-\d+-\d+", r["identifier"])]
-if not general:
-    sys.exit("no iOS runtime")
-runtime = max(general, key=lambda r: version(r["identifier"]))["identifier"]
-types = {t["name"]: t["identifier"] for t in data["devicetypes"]}
-print(subprocess.check_output(["xcrun", "simctl", "create", name, types[name], runtime], text=True).strip())
-' "$1"
-}
 
 summarize() { # folder name: the test cases of that device's log into the summary
   grep -E "Test Case .*(passed|failed|skipped)" "$OUT/$1.log" 2>/dev/null \
