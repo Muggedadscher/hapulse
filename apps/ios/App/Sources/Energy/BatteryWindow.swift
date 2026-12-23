@@ -111,7 +111,8 @@ struct BatteryWindow: View {
                     }
                     // without the battery's charge the window shows nothing to set (in the web it is gone)
                     if state.window.canSet, detail != nil {
-                        ToolbarItem(placement: .confirmationAction) { saveButton(state.window, l) }
+                        ToolbarItem(placement: .topBarTrailing) { saveButton(state.window, l) }
+                            .sharedBackgroundVisibility(.hidden)
                     }
                 }
             }

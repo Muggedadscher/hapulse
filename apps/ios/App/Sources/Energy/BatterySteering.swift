@@ -292,12 +292,13 @@ struct BatteryTimesPage: View {
                         .tint(.primary)
                         .accessibilityIdentifier("hp.battery.times.cancel")
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     SheetConfirmButton { onDone(periods) }
                         .disabled(unsettled)
                         .accessibilityLabel(l.t("energy.battery.timesDone"))
                         .accessibilityIdentifier("hp.battery.times.done")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .interactiveDismissDisabled(periods != start)

@@ -317,7 +317,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     stellen. Im Gerätefenster geht es bei Bedienhilfe-Schrift bis 50 % (`smallest`). `Hyphenation` im Kit ist seitdem ungenutzt.
   - Schriftgrößen nie fest (`.font(.system(size:))`): Textstile (`hpText`, in verbundenen `Text` `Font.hp(_:)`),
     Symbole in festen Kreisen mit `@ScaledMetric` und Obergrenze, damit sie bei Bedienhilfe-Schrift nicht sprengen.
-  - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`role: .confirm`) in einer
+  - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`SheetConfirmButton`, nicht `role: .confirm`: dessen Haken ist im Dunkeln blass) in einer
     `NavigationStack`-Leiste (Heizplan, Batterie). Rot (`.destructive`) nur für Löschen, Verwerfen und Ausschalten mit
     Folgen, nicht für eine Moduswahl.
   - iPad: die Raumseite stellt ihre Abschnitte in die Spalten der Übersicht (`OverviewGrid`), jeder so breit wie seine

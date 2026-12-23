@@ -251,11 +251,12 @@ private struct HeatingPlanWindow: View {
                         .tint(.primary)
                         .accessibilityLabel(l.t("common.close"))
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     SheetConfirmButton { save() }.disabled(busy)
                         .accessibilityLabel(l.t("heatingPlan.save"))
                         .accessibilityIdentifier("hp.heating.save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("hp.heating.window")
@@ -431,11 +432,12 @@ private struct HeatingTimesPage: View {
         .onChange(of: edited || busy, initial: true) { _, now in held = now }
         .onDisappear { held = false }
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
+            ToolbarItem(placement: .topBarTrailing) {
                 SheetConfirmButton { save() }.disabled(busy || unsettled || store.week == nil || days.isEmpty)
                     .accessibilityLabel(l.t("heatingPlan.save"))
                     .accessibilityIdentifier("hp.heating.times.save")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.heating.times")

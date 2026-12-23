@@ -103,12 +103,13 @@ struct NvrSetupSheet: View {
                         .tint(.primary)
                         .accessibilityLabel(l.t("common.close"))
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { save() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    SheetConfirmButton { save() }
                         .disabled(!form.complete || form.busy)
                         .accessibilityLabel(l.t("nvr.setup.save"))
                         .accessibilityIdentifier("hp.nvr.setup.save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .onChange(of: [form.address, form.token, form.user, form.password, form.mode.rawValue]) { notSaved = false }
@@ -242,12 +243,13 @@ struct NvrRoomsSheet: View {
                         .tint(.primary)
                         .accessibilityLabel(l.t("common.close"))
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { save() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    SheetConfirmButton { save() }
                         .disabled(draft.changes.isEmpty || saving)
                         .accessibilityLabel(l.t("cameraSource.rooms.save"))
                         .accessibilityIdentifier("hp.nvr.rooms.save")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .interactiveDismissDisabled(!draft.changes.isEmpty || saving)

@@ -60,7 +60,7 @@ struct DeviceDetail: View {
                                 }
                             }
                             .padding(.horizontal, 16)
-                            .padding(.bottom, 12)
+                            .padding(.bottom, 24)
                         }
                     }
                 }
