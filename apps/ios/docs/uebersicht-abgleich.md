@@ -35,7 +35,7 @@ Noch nicht in der App:
 
 - **Klima**, **Rollläden** und **aktivster Raum** als eigene Karten. Klima und Rollläden bedient man
   bis dahin auf der Raumseite und im Detail.
-- **Alarm bedienen, Pool, Medien** aus den Chips: neue Schreibzugriffe, sie kommen mit eigener Prüfung bzw. mit ihren
+- **Alarm bedienen, Medien** aus den Chips: neue Schreibzugriffe, sie kommen mit eigener Prüfung bzw. mit ihren
   Seiten.
 - **Kameras (Sentinel)** und der Hinweis „Kamera nimmt nicht auf“: mit der NVR-Seite. Die Zeile „Kameras“ zählt deshalb
   nur Kameras aus Home Assistant.
