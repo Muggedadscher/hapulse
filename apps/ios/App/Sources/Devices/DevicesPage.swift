@@ -125,7 +125,7 @@ struct DevicesPage: View {
             ForEach(rooms) { section($0, l) }
         }
         if rest > 0 {
-            HPListGroup(separatorInset: 60) {
+            HPListGroup(separatorInset: 60, surface: .card) {
                 Button { showsUnassigned = true } label: {
                     HPListRow(l.t("devices.card.unassigned"), icon: "lucide.inbox", minHeight: 52) {
                         Text(verbatim: l.number(Double(rest))).hpText(.body).foregroundStyle(.glas(.label2))
@@ -203,28 +203,19 @@ struct DevicesPage: View {
                 .buttonStyle(.glassProminent)
                 .tint(AccentStyle(.prominent))
         } else {
-            filterMenu(l)
+            // in the text's colour like the back button, its menu's symbols too: colour only says that a filter is on
+            filterMenu(l).tint(.glas(.label))
         }
     }
 
     private func filterMenu(_ l: Localizer) -> some View {
         Menu {
             if !unassigned {
-                Picker(selection: $filter.room) {
-                    Text(l.t("devices.toolbar.allRooms")).tag(String?.none)
-                    ForEach(all?.rooms ?? []) { Text(verbatim: $0.label).tag(Optional($0.id)) }
-                } label: {
-                    Label(l.t("devices.toolbar.room"), systemImage: "door.left.hand.open")
-                }
-                .pickerStyle(.menu)
+                choice(l.t("devices.toolbar.room"), none: l.t("devices.toolbar.allRooms"), symbol: "door.left.hand.open",
+                       options: all?.rooms ?? [], selection: $filter.room)
             }
-            Picker(selection: $filter.integration) {
-                Text(l.t("devices.toolbar.allIntegrations")).tag(String?.none)
-                ForEach(all?.integrations ?? []) { Text(verbatim: $0.label).tag(Optional($0.id)) }
-            } label: {
-                Label(l.t("devices.toolbar.integration"), systemImage: "square.stack.3d.up")
-            }
-            .pickerStyle(.menu)
+            choice(l.t("devices.toolbar.integration"), none: l.t("devices.toolbar.allIntegrations"), symbol: "square.stack.3d.up",
+                   options: all?.integrations ?? [], selection: $filter.integration)
             Picker(l.t("devices.toolbar.viewModeAria"), selection: $tiles) {
                 Label(l.t("devices.toolbar.list"), systemImage: "list.bullet").tag(false)
                 Label(l.t("devices.toolbar.tiles"), systemImage: "square.grid.2x2").tag(true)
@@ -236,6 +227,23 @@ struct DevicesPage: View {
                 .foregroundStyle(filter.hasChoice ? AnyShapeStyle(.accentPart(.onProminent)) : AnyShapeStyle(.glas(.label)))
         }
         .accessibilityIdentifier("hp.devices.filter")
+    }
+
+    /// A filter in the menu, with what is chosen under its name.
+    private func choice(_ title: String, none: String, symbol: String, options: [DeviceSearch.Option],
+                        selection: Binding<String?>) -> some View {
+        Menu {
+            Picker(title, selection: selection) {
+                Text(none).tag(String?.none)
+                ForEach(options) { Text(verbatim: $0.label).tag(Optional($0.id)) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            Text(title)
+            Text(verbatim: options.first { $0.id == selection.wrappedValue }?.label ?? none)
+            Image(systemName: symbol)
+        }
     }
 }
 
@@ -326,6 +334,7 @@ private struct DevicesTafelCard: View {
     let summary: DevicesSummary
     /// all four in one row (iPad)
     let wide: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
 
@@ -370,7 +379,8 @@ private struct DevicesTafelCard: View {
     private func figures(_ l: Localizer) -> some View {
         let items = [("integrations", "lucide.boxes", summary.integrations), ("devices", "lucide.cpu", summary.devices),
                      ("entities", "lucide.layout-grid", summary.entities), ("rooms", "lucide.door-open", summary.rooms)]
-        let perRow = wide ? 4 : 2
+        // with the accessibility text sizes one per row, else "Integrationen" is cut off
+        let perRow = wide ? 4 : typeSize.isAccessibilitySize ? 1 : 2
         return VStack(spacing: 0) {
             ForEach(Array(stride(from: 0, to: items.count, by: perRow)), id: \.self) { start in
                 HStack(spacing: 0) {
@@ -383,7 +393,7 @@ private struct DevicesTafelCard: View {
                     }
                 }
                 .overlay(alignment: .top) {
-                    if start > 0 { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
+                    if start > 0 { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 12) }
                 }
             }
         }
@@ -469,7 +479,7 @@ private struct DeviceRow: View {
                 .overlay(alignment: .top) {
                     if !first { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 60).accessibilityHidden(true) }
                 }
-                .background(.glas(.group))
+                .background(.glas(.card)) // like the tafel and the tiles (`group` is lighter in the dark)
                 .clipShape(shape)
                 .contentShape(Rectangle())
         }
