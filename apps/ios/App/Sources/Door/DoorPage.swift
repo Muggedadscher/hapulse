@@ -42,6 +42,7 @@ struct DoorPage: View {
         .onChange(of: nav.selection) { window = nil }
         .sheet(item: $window, onDismiss: { Task { await session.closeEnroll() } }) { w in
             DoorWindowView(window: w, camera: camera) { window = nil }
+                .hpZoomTarget(w.zoomID)
                 .hpFeedback()
         }
         .accessibilityElement(children: .contain)
@@ -231,7 +232,7 @@ private struct DoorHero: View {
             HPIcon(door.icon, size: 28, strokeWidth: 1.75)
                 .hpSymbolFade(door.icon)
                 .foregroundStyle(.glas(door.ink))
-                .frame(width: 56, height: 56)
+                .frame(width: 60, height: 60)
                 .background(.glas(door.soft), in: Circle())
                 .overlay {
                     if door.view == .buzzing {

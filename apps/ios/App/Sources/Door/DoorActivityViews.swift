@@ -84,7 +84,7 @@ struct DoorActivityList: View {
                 if surface != .card { dismiss() }
                 nav.openCamera(CameraMoment(camera: camera.id, at: a.at - 10_000, place: "door"))
             } label: {
-                body(r, guest: guest, time: t.time(a.date), l) {
+                row(r, guest: guest, time: t.time(a.date), l) {
                     RingThumb(client: camera.client, camera: camera.id, at: at)
                     chevron
                 }
@@ -94,7 +94,7 @@ struct DoorActivityList: View {
             .accessibilityLabel(Text(verbatim: "\(l.t("door.act.ringAria", ["time": .text(t.time(a.date))])). \(r.sub)"))
             .accessibilityIdentifier("hp.door.ring")
         } else {
-            body(r, guest: guest || r.guest, time: t.time(a.date), l) { EmptyView() }
+            row(r, guest: guest || r.guest, time: t.time(a.date), l) { EmptyView() }
                 .accessibilityElement(children: .combine)
         }
     }
@@ -102,7 +102,7 @@ struct DoorActivityList: View {
     private var chevron: some View { HPIcon("lucide.chevron-right", size: 17, strokeWidth: 2).foregroundStyle(.glas(.label3)) }
 
     /// - Parameter extra: the picture and the chevron of a ring, the time stands between them
-    private func body<Extra: View>(_ r: DoorText.Row, guest: Bool, time: String, _ l: Localizer, @ViewBuilder extra: () -> Extra) -> some View {
+    private func row<Extra: View>(_ r: DoorText.Row, guest: Bool, time: String, _ l: Localizer, @ViewBuilder extra: () -> Extra) -> some View {
         HStack(spacing: 12) {
             DoorLead(r.lead)
             VStack(alignment: .leading, spacing: 0) {
