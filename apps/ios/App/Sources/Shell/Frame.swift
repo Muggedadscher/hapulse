@@ -190,7 +190,7 @@ struct NotificationsSheet: View {
             }
         }
         .swipeActionsContainer()
-        .background(.glas(.card))
+        .background(.glas(.sheetSolid))
         .frame(idealWidth: popover ? 420 : nil, idealHeight: popover ? 560 : nil)
         .presentationDetents([.medium, .large])
         .hpSheetSurface()

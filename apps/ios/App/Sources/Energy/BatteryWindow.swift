@@ -117,7 +117,7 @@ struct BatteryWindow: View {
             }
             .navigationTitle(l.t("energy.battery.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .background(.glas(.card))
+            .background(.glas(.sheetSolid))
         }
         .presentationDetents([.large])
         .hpSheetSurface()

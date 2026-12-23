@@ -185,7 +185,7 @@ struct WasteBinSheet: View {
                 if follow { detent = .height(height) }
             }
         }
-        .background(.glas(.card))
+        .background(.glas(.sheetSolid))
         .presentationDetents(contentHeight > 0 ? [.height(contentHeight), .large] : [.medium, .large], selection: $detent)
         .hpSheetSurface()
     }
