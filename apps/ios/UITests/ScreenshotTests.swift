@@ -1825,6 +1825,7 @@ final class ScreenshotTests: XCTestCase {
             let figure = any["hp.automations.figure.\(id)"].firstMatch
             XCTAssertTrue(figure.label.contains(n), "the tafel says \(figure.label)")
         }
+        XCTAssertTrue(app.navigationBars.staticTexts["Automationen"].firstMatch.exists, "the bar's buttons leave no room for the title")
         settle()
         try save(app, "automations-de-light")
         let day = any["hp.automations.day"].firstMatch
@@ -2050,11 +2051,11 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
         }
         start("dark")
-        try startEditing(app, scope: "hp.automations", first: "hero", picture: "automations-edit-de-dark")
+        try startEditing(app, scope: "hp.automations", menu: "hp.automations.filter", first: "hero", picture: "automations-edit-de-dark")
         app.terminate()
 
         start("light")
-        let edit = try startEditing(app, scope: "hp.automations", first: "hero", picture: "automations-edit-de-light")
+        let edit = try startEditing(app, scope: "hp.automations", menu: "hp.automations.filter", first: "hero", picture: "automations-edit-de-light")
         XCTAssertFalse(app.buttons["hp.automations.filter"].firstMatch.exists, "the filter stays while editing")
         let tafel = any["hp.automations.tafel"].firstMatch, activity = any["hp.automations.activity"].firstMatch
         if app.windows.firstMatch.frame.width > 700 {
@@ -2108,7 +2109,7 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "automations-edited-de-light")
 
         // a search shows its hits, also hidden cards', and is not edited
-        edit.tap()
+        tapEdit(app, edit, menu: "hp.automations.filter")
         XCTAssertTrue(any["hp.automations.edit.hero"].firstMatch.waitForExistence(timeout: 5), "edit mode does not start again")
         for _ in 0..<4 where !app.searchFields.firstMatch.isHittable { app.swipeDown() }
         app.searchFields.firstMatch.tap()
@@ -2120,14 +2121,28 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Taps "Bearbeiten": in the bar, or on the phone in the menu of the button `menu`, where a page has it there.
+    @MainActor
+    private func tapEdit(_ app: XCUIApplication, _ edit: XCUIElement, menu: String?) {
+        var button = edit
+        if let menu, app.windows.firstMatch.frame.width <= 700 {
+            let opener = app.buttons[menu].firstMatch
+            XCTAssertTrue(opener.waitForExistence(timeout: 20), "no menu with Bearbeiten")
+            settle()
+            opener.tap()
+            button = app.buttons.matching(NSPredicate(format: "label == 'Bearbeiten'")).firstMatch
+        }
+        XCTAssertTrue(button.waitForExistence(timeout: 20), "no Bearbeiten for the admin")
+        settle()
+        button.tap()
+    }
+
     /// Taps "Bearbeiten" and waits for the bars; `picture` of the page then. The button, for "Fertig".
     @MainActor @discardableResult
-    private func startEditing(_ app: XCUIApplication, scope: String, first: String, picture: String) throws -> XCUIElement {
+    private func startEditing(_ app: XCUIApplication, scope: String, menu: String? = nil, first: String, picture: String) throws -> XCUIElement {
         let any = app.descendants(matching: .any)
         let edit = any["\(scope).edit"].firstMatch
-        XCTAssertTrue(edit.waitForExistence(timeout: 20), "no Bearbeiten for the admin")
-        settle()
-        edit.tap()
+        tapEdit(app, edit, menu: menu)
         XCTAssertTrue(any["\(scope).edit.\(first)"].firstMatch.waitForExistence(timeout: 10), "edit mode shows no bars")
         XCTAssertFalse(any["\(scope).edit.\(first).back"].firstMatch.isEnabled, "the first card can move back")
         settle()

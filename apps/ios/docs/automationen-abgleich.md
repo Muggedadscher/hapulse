@@ -35,6 +35,7 @@ Was bewusst anders ist:
   deaktiviert).
 - **Karten so hoch wie ihr Inhalt.** Die Breite aus dem Web gilt; ohne eigene Einstellung geht die Tafel über die ganze
   Breite und „Letzte Aktivität“ ist eine Spalte breit (im Web je zwei). Im Hochformat stehen höchstens zwei Spalten.
+- **„Bearbeiten“ steht auf dem iPhone im Menü des Filterknopfs.** Als eigener Knopf verdrängt es den Titel der Seite.
 - **Bearbeiten erst mit den Kategorien von Home Assistant.** Fehlen sie, gruppiert die Seite nach dem Namen, und eine
   gespeicherte Reihenfolge würde die der Kategorien ersetzen. Wer sucht oder filtert, beendet das Bearbeiten.
 - **Kein „Jetzt ausführen“** (das Web hat es auch nicht): Home Assistant überspringt dabei die Bedingungen.
