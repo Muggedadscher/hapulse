@@ -29,6 +29,7 @@ Was bewusst anders ist:
   Automationen, die heute liefen, jede einmal (F106).
 - **Uhrzeit und Datum** statt „vor 60 T“.
 - **Auslöser statt Kategorie** in „Letzte Aktivität“; mit Kategorien aus Home Assistant zeigt das Web dort keine.
+- **Läufe von gestern** nennen Tag und Uhrzeit in der zweiten Zeile, damit der Name in einer schmalen Spalte ganz bleibt.
 - **Kein Symbol vor den Zeilen** der Kategorien, es wäre in jeder Zeile dasselbe.
 - **Name ohne die Kategorie davor** in der eigenen Gruppe, wenn sie mit Strich oder Doppelpunkt abgetrennt ist.
 - **„Nicht verfügbar“** mit gesperrtem Schalter für eine Automation, die Home Assistant nicht laden konnte (Web: zählt als

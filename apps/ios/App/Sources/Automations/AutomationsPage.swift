@@ -136,7 +136,7 @@ struct AutomationsPage: View {
                 ForEach(recent) { a in
                     let run = today[a.id]?.first
                     AutomationRunRow(id: a.id, name: a.name, trigger: run?.trigger,
-                                     time: run == nil ? words.when(a.lastRun) : a.lastRun.map(words.time) ?? "", words: words)
+                                     time: run == nil ? words.when(a.lastRun) : a.lastRun.map(words.time) ?? "", namesDay: run == nil, words: words)
                 }
             }
         }
@@ -447,6 +447,8 @@ struct AutomationRunRow: View {
     let trigger: AutomationTrigger?
     var count = 1
     let time: String
+    /// `time` names its day too ("Gestern, 23:56").
+    var namesDay = false
     let words: AutomationWords
     var place = "activity"
     /// The page is being edited.
@@ -455,8 +457,9 @@ struct AutomationRunRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // with the accessibility text sizes the time goes first in the second line, so the name keeps the whole width
-        let below = typeSize.isAccessibilitySize
+        // a time with its day, and every time at the accessibility text sizes, goes first in the second line: beside the
+        // name it leaves a long word like "Bewegungsmeldung" too little room in a narrow column
+        let below = namesDay || typeSize.isAccessibilitySize
         let zoomID = "\(place).\(id)"
         let sub = [below ? time : nil, count > 1 ? words.times(count) : nil, words.trigger(trigger)].compactMap { $0 }.joined(separator: " · ")
         Button { if !inert { nav.showAutomation(id, from: zoomID) } } label: {
