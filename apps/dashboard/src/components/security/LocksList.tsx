@@ -10,7 +10,7 @@ import { getRoomName } from './roomUtils';
 import { useT, useStateLabel } from '../../i18n/useT';
 import { useEntityName } from '../../lib/entityName'; // [fork]
 import { useLockAction } from './LockConfirm'; // [fork]
-import { lockBusy } from './lockLogic';
+import { lockBusy, lockUnreachable } from './lockLogic';
 import { SwipeRow } from '../glas/SwipeRow'; // [fork] Glas: swipe to lock (docs/glas/PLAN-ETAPPE-3.md K59)
 import './LocksList.css';
 
@@ -28,19 +28,22 @@ function LockRow({ entity, roomName }: LockRowProps) {
   // [fork] unlock asks first; no action while the lock moves, is jammed or unreachable
   const { request, dialog } = useLockAction();
   const busy = lockBusy(entity.state);
+  // [fork] without a connection: amber with the closed lock, nobody knows whether it is open
+  const unreachable = lockUnreachable(entity.state);
+  const look = isLocked ? 'locked' : unreachable ? 'unreachable' : 'unlocked';
 
   return (
     <SwipeRow label={t('security.locks.lock')} tone="ok" width={112} disabled={isLocked || busy} onAction={() => request('lock', [entity])}>{/* [fork] Glas only */}
     <div className="locks-row">
-      <span className={`locks-row__icon ${isLocked ? 'locks-row__icon--locked' : 'locks-row__icon--unlocked'}`}>
-        {isLocked ? <Lock size={18} strokeWidth={1.75} /> : <LockOpen size={18} strokeWidth={1.75} />}
+      <span className={`locks-row__icon locks-row__icon--${look}`}>
+        {isLocked || unreachable ? <Lock size={18} strokeWidth={1.75} /> : <LockOpen size={18} strokeWidth={1.75} />}
       </span>
       <div className="locks-row__name-col">
         <span className="locks-row__name">{name}</span>
         {roomName && <span className="locks-row__room">{roomName}</span>}
       </div>
-      <span className={`locks-row__state ${isLocked ? 'locks-row__state--locked' : 'locks-row__state--unlocked'}`}>
-        {sl('lock', entity.state)}
+      <span className={`locks-row__state locks-row__state--${look}`}>
+        {unreachable ? t('energy.battery.unavailable') : sl('lock', entity.state)}
       </span>
       <div className="locks-row__actions">
         <button

@@ -1530,6 +1530,8 @@
   "hints.lockOpen.other": "{count} fechaduras destrancadas",
   "hints.lockFault.one": "Fechadura com falha",
   "hints.lockFault.other": "{count} fechaduras com falha",
+  "hints.lockUnreachable.one": "Fechadura indisponível",
+  "hints.lockUnreachable.other": "{count} fechaduras indisponíveis",
   "hints.windowOpen.one": "Janela aberta",
   "hints.windowOpen.other": "{count} janelas abertas",
   "hints.doorOpen.one": "Porta aberta",

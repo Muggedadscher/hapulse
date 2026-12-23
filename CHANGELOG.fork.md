@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F101 — 2026-12-22
+
+**Türen, Fenster und Schlösser ohne Verbindung** · _Doors, windows and locks without a connection_
+
+### Behoben / Fixed
+
+- Eine Tür oder ein Fenster ohne Verbindung galt als geschlossen. Jetzt steht dort gelb „Nicht erreichbar“, in der Übersicht, im Fenster „Türen & Fenster“, auf der Seite „Sicherheit“ und im Raum  
+  _A door or window without a connection counted as closed. It now says “Not reachable” in amber, in the overview, the “Doors & windows” window, on the Security page and in the room_
+- Ein Schloss ohne Verbindung heißt „Nicht erreichbar“ statt „Störung“. „Störung“ steht nur noch da, wenn ein Schloss klemmt  
+  _A lock without a connection says “Not reachable” instead of “Fault”. “Fault” now only appears when a lock is jammed_
+
 ## F100 — 2026-12-22
 
 **Eigene Gerätenamen überall** · _Your own device names everywhere_

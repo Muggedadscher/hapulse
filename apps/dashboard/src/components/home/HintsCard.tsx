@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router';
 import {
   Bell, BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorOpen, Lock, LockOpen, ShieldAlert, Cctv, Trash2,
 } from 'lucide-react';
+import { lockUnreachable } from '@hapulse/core';
 import type { Hint, WasteBin } from '@hapulse/core';
 import { Card } from '../ui/Card';
 import { GarageSummaryIcon } from '../garage/GarageIcon';
@@ -133,7 +134,11 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
       case 'lock-open':
         return { title: t('hints.lockOpen', { count: h.count }), sub: t('hints.tapToLock') };
       case 'lock-fault':
-        return { title: t('hints.lockFault', { count: h.count }), sub: names };
+        // [fork] a fault only when one is jammed
+        return {
+          title: t(h.entityIds.every((id) => lockUnreachable(entities[id]?.state ?? 'unknown')) ? 'hints.lockUnreachable' : 'hints.lockFault', { count: h.count }),
+          sub: names,
+        };
       case 'window-open':
         return { title: t('hints.windowOpen', { count: h.count }), sub: places };
       case 'door-open':

@@ -3,6 +3,7 @@ import { useT } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import { DoorWindowList } from './DoorWindowList';
 import { MotionList } from './MotionList';
+import { contactSummary } from '@hapulse/core'; // [fork]
 import type { HassEntity, Room } from '@hapulse/core';
 import './SensorSectionCard.css';
 
@@ -24,10 +25,13 @@ export function SensorSectionCard({
   alertCount,
 }: SensorSectionCardProps) {
   const t = useT();
+  // [fork] doors and windows without a connection are named, never counted as closed
+  const unavailable = type === 'motion' ? 0 : contactSummary(sensors).unavailable;
   const chipClass =
     type === 'motion'
       ? alertCount > 0 ? 'sensor-section-card__icon-chip--warn' : 'sensor-section-card__icon-chip--muted'
-      : alertCount > 0 ? 'sensor-section-card__icon-chip--danger' : 'sensor-section-card__icon-chip--ok';
+      : alertCount > 0 ? 'sensor-section-card__icon-chip--danger'
+      : unavailable > 0 ? 'sensor-section-card__icon-chip--warn' : 'sensor-section-card__icon-chip--ok'; // [fork]
 
   return (
     <Card className="sensor-section-card">
@@ -35,11 +39,12 @@ export function SensorSectionCard({
         <div className="sensor-section-card__title-row">
           <span className={`sensor-section-card__icon-chip ${chipClass}`}>{icon}</span>
           <span className="sensor-section-card__title">{title}</span>
-          <span className="sensor-section-card__count">
+          <span className={`sensor-section-card__count${alertCount === 0 && unavailable > 0 ? ' sensor-section-card__count--warn' : ''}`}>{/* [fork] */}
             {alertCount > 0
               ? type === 'motion'
                 ? t('security.sensorSection.detected', { count: alertCount })
                 : t('security.sensorSection.open', { count: alertCount })
+              : unavailable > 0 ? t('garage.unavailableCount', { count: unavailable }) // [fork]
               : t('security.sensorSection.total', { count: sensors.length })}
           </span>
         </div>

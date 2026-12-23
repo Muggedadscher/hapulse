@@ -41,48 +41,48 @@
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibility"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "UV index"
   },
   {
     "locale": "en",
-    "key": "home.section.show.security",
-    "out": "Show Security"
+    "key": "home.section.show.scenes",
+    "out": "Show Scenes"
   },
   {
     "locale": "en",
-    "key": "music.section.hideMobile.library",
-    "out": "Hide Library on mobile"
+    "key": "music.section.hide.zones",
+    "out": "Hide Zones"
   },
   {
     "locale": "en",
-    "key": "nvr.error.unauthorized",
-    "out": "The NVR rejected the access token (401). Check the token and that token access is enabled in the plugin."
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR not reachable"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.segments",
-    "out": "Segments"
+    "key": "nvr.storage.retention",
+    "out": "Retention"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.turnsOn",
-    "out": "turns on"
+    "key": "pool.schedule.turnsOff",
+    "out": "turns off"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Arm Night"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Arm Home"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.heart",
-    "out": "Heart"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flame"
   },
   {
     "locale": "en",
-    "key": "settings.value.off",
-    "out": "Off"
+    "key": "settings.value.auto",
+    "out": "Automatic"
   },
   {
     "locale": "en",
@@ -1340,48 +1340,48 @@
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Sichtweite"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "UV-Index"
   },
   {
     "locale": "de",
-    "key": "home.section.show.security",
-    "out": "Sicherheit einblenden"
+    "key": "home.section.show.scenes",
+    "out": "Szenen einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hideMobile.library",
-    "out": "Bibliothek auf Mobilgeräten ausblenden"
+    "key": "music.section.hide.zones",
+    "out": "Zonen ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.error.unauthorized",
-    "out": "Der NVR hat das Zugriffs-Token abgelehnt (401). Token prüfen und „Token-Zugang“ im Plugin einschalten."
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR nicht erreichbar"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.segments",
-    "out": "Segmente"
+    "key": "nvr.storage.retention",
+    "out": "Aufbewahrung"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.turnsOn",
-    "out": "schaltet ein"
+    "key": "pool.schedule.turnsOff",
+    "out": "schaltet aus"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Nacht scharf"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Anwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.heart",
-    "out": "Herz"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flamme"
   },
   {
     "locale": "de",
-    "key": "settings.value.off",
-    "out": "Aus"
+    "key": "settings.value.auto",
+    "out": "Automatisch"
   },
   {
     "locale": "de",
@@ -2639,48 +2639,48 @@
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilidad"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "Índice UV"
   },
   {
     "locale": "es",
-    "key": "home.section.show.security",
-    "out": "Mostrar Seguridad"
+    "key": "home.section.show.scenes",
+    "out": "Mostrar Escenas"
   },
   {
     "locale": "es",
-    "key": "music.section.hideMobile.library",
-    "out": "Ocultar Biblioteca en móvil"
+    "key": "music.section.hide.zones",
+    "out": "Ocultar Zonas"
   },
   {
     "locale": "es",
-    "key": "nvr.error.unauthorized",
-    "out": "El NVR rechazó el token de acceso (401). Comprueba el token y que el acceso por token esté activado en el plugin."
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR no accesible"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.segments",
-    "out": "Segmentos"
+    "key": "nvr.storage.retention",
+    "out": "Retención"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.turnsOn",
-    "out": "se enciende"
+    "key": "pool.schedule.turnsOff",
+    "out": "se apaga"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Armar noche"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar en casa"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.heart",
-    "out": "Corazón"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Llama"
   },
   {
     "locale": "es",
-    "key": "settings.value.off",
-    "out": "Desactivado"
+    "key": "settings.value.auto",
+    "out": "Automático"
   },
   {
     "locale": "es",
@@ -3938,48 +3938,48 @@
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilité"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "Indice UV"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.security",
-    "out": "Afficher Sécurité"
+    "key": "home.section.show.scenes",
+    "out": "Afficher Scènes"
   },
   {
     "locale": "fr",
-    "key": "music.section.hideMobile.library",
-    "out": "Masquer Bibliothèque sur mobile"
+    "key": "music.section.hide.zones",
+    "out": "Masquer Zones"
   },
   {
     "locale": "fr",
-    "key": "nvr.error.unauthorized",
-    "out": "Le NVR a refusé le jeton d’accès (401). Vérifie le jeton et que l’accès par jeton est activé dans le plugin."
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR injoignable"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.segments",
-    "out": "Segments"
+    "key": "nvr.storage.retention",
+    "out": "Rétention"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.turnsOn",
-    "out": "s’active"
+    "key": "pool.schedule.turnsOff",
+    "out": "s’arrête"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Armer nuit"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armer à domicile"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.heart",
-    "out": "Cœur"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flamme"
   },
   {
     "locale": "fr",
-    "key": "settings.value.off",
-    "out": "Désactivé"
+    "key": "settings.value.auto",
+    "out": "Automatique"
   },
   {
     "locale": "fr",
@@ -5237,48 +5237,48 @@
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilità"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "Indice UV"
   },
   {
     "locale": "it",
-    "key": "home.section.show.security",
-    "out": "Mostra Sicurezza"
+    "key": "home.section.show.scenes",
+    "out": "Mostra Scene"
   },
   {
     "locale": "it",
-    "key": "music.section.hideMobile.library",
-    "out": "Nascondi Libreria su mobile"
+    "key": "music.section.hide.zones",
+    "out": "Nascondi Zone"
   },
   {
     "locale": "it",
-    "key": "nvr.error.unauthorized",
-    "out": "Il NVR ha rifiutato il token di accesso (401). Controlla il token e che l’accesso con token sia attivo nel plugin."
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR non raggiungibile"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.segments",
-    "out": "Segmenti"
+    "key": "nvr.storage.retention",
+    "out": "Conservazione"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.turnsOn",
-    "out": "si accende"
+    "key": "pool.schedule.turnsOff",
+    "out": "si spegne"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Attiva notte"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Attiva in casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.heart",
-    "out": "Cuore"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Fiamma"
   },
   {
     "locale": "it",
-    "key": "settings.value.off",
-    "out": "Non attivo"
+    "key": "settings.value.auto",
+    "out": "Automatico"
   },
   {
     "locale": "it",
@@ -6536,48 +6536,48 @@
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilidade"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "Índice UV"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.security",
-    "out": "Mostrar Segurança"
+    "key": "home.section.show.scenes",
+    "out": "Mostrar Cenas"
   },
   {
     "locale": "pt",
-    "key": "music.section.hideMobile.library",
-    "out": "Ocultar Biblioteca em dispositivos móveis"
+    "key": "music.section.hide.zones",
+    "out": "Ocultar Zonas"
   },
   {
     "locale": "pt",
-    "key": "nvr.error.unauthorized",
-    "out": "O NVR recusou o token de acesso (401). Verifica o token e se o acesso por token está ativo no plugin."
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR inacessível"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.segments",
-    "out": "Segmentos"
+    "key": "nvr.storage.retention",
+    "out": "Retenção"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.turnsOn",
-    "out": "liga"
+    "key": "pool.schedule.turnsOff",
+    "out": "desliga"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Armar noite"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar em casa"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.heart",
-    "out": "Coração"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Chama"
   },
   {
     "locale": "pt",
-    "key": "settings.value.off",
-    "out": "Desativado"
+    "key": "settings.value.auto",
+    "out": "Automático"
   },
   {
     "locale": "pt",
@@ -7835,48 +7835,48 @@
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Sikt"
+    "key": "home.chipmodals.weather.stat.uvIndex",
+    "out": "UV-index"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.security",
-    "out": "Visa Säkerhet"
+    "key": "home.section.show.scenes",
+    "out": "Visa Scener"
   },
   {
     "locale": "sv",
-    "key": "music.section.hideMobile.library",
-    "out": "Dölj Bibliotek på mobil"
+    "key": "music.section.hide.zones",
+    "out": "Dölj Zoner"
   },
   {
     "locale": "sv",
-    "key": "nvr.error.unauthorized",
-    "out": "NVR:n nekade åtkomsttoken (401). Kontrollera token och att tokenåtkomst är aktiverad i pluginet."
+    "key": "nvr.error.title",
+    "out": "Sentinel NVR kan inte nås"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.segments",
-    "out": "Segment"
+    "key": "nvr.storage.retention",
+    "out": "Lagringstid"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.turnsOn",
-    "out": "slås på"
+    "key": "pool.schedule.turnsOff",
+    "out": "slås av"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.action.armNight",
-    "out": "Larma Natt"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Larma Hemma"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.heart",
-    "out": "Hjärta"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Låga"
   },
   {
     "locale": "sv",
-    "key": "settings.value.off",
-    "out": "Av"
+    "key": "settings.value.auto",
+    "out": "Automatiskt"
   },
   {
     "locale": "sv",

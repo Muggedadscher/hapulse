@@ -5,7 +5,9 @@ import { Modal } from '../../ui/Modal';
 import { EmptyState } from '../../ui/EmptyState';
 import { useEntityStore } from '../../../stores/entityStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
+import { contactStatus, contactSummary, contactTone, sortContacts } from '@hapulse/core'; // [fork]
 import type { HassEntity } from '@hapulse/core';
+import { contactSummaryText } from '../../security/contactText'; // [fork]
 import { useT } from '../../../i18n/useT';
 import { useEntityName } from '../../../lib/entityName'; // [fork]
 import { useChipWindow } from '../chipLabels'; // [fork] Glas: the chip's label under the title (K97)
@@ -21,7 +23,8 @@ interface DoorsModalProps {
 function SensorRow({ sensor }: { sensor: HassEntity }) {
   const t = useT();
   const nameOf = useEntityName(); // [fork]
-  const isOpen = sensor.state === 'on';
+  const status = contactStatus(sensor.state); // [fork] without a connection: not "closed"
+  const isOpen = status === 'open';
   const name = nameOf(sensor, sensor.entity_id.split('.')[1]);
 
   return (
@@ -30,11 +33,11 @@ function SensorRow({ sensor }: { sensor: HassEntity }) {
       <span
         className={[
           'doors-modal__pill',
-          isOpen ? 'doors-modal__pill--open' : 'doors-modal__pill--closed',
+          `doors-modal__pill--${status}`, // [fork]
         ].join(' ')}
       >
         {isOpen && <span className="doors-modal__dot" aria-hidden="true" />}
-        {isOpen ? t('home.chipmodals.doors.open') : t('home.chipmodals.doors.closed')}
+        {status === 'unavailable' ? t('energy.battery.unavailable') /* [fork] */ : isOpen ? t('home.chipmodals.doors.open') : t('home.chipmodals.doors.closed')}
       </span>
     </div>
   );
@@ -43,12 +46,13 @@ function SensorRow({ sensor }: { sensor: HassEntity }) {
 interface SectionProps {
   icon: React.ReactNode;
   label: string;
-  openCount: number;
-  total: number;
   sensors: HassEntity[];
 }
 
-function Section({ icon, label, openCount, total, sensors }: SectionProps) {
+function Section({ icon, label, sensors }: SectionProps) {
+  const t = useT();
+  const sum = contactSummary(sensors); // [fork]
+  const tone = contactTone(sum);
   return (
     <div className="doors-modal__group">
       <div className="doors-modal__group-header">
@@ -57,12 +61,12 @@ function Section({ icon, label, openCount, total, sensors }: SectionProps) {
         <span
           className={[
             'doors-modal__group-count',
-            openCount > 0 ? 'doors-modal__group-count--alert' : '',
+            tone === 'open' ? 'doors-modal__group-count--alert' : tone === 'unavailable' ? 'doors-modal__group-count--warn' : '', // [fork]
           ]
             .filter(Boolean)
             .join(' ')}
         >
-          {openCount}/{total}
+          {/* [fork] */ contactSummaryText(t, sum, (count) => t('home.summaryChips.openCount', { count }), `0/${sum.total}`)}
         </span>
       </div>
       <div className="doors-modal__list">
@@ -98,16 +102,9 @@ export function DoorsModal({ open, onClose }: DoorsModalProps) {
     )
   );
 
-  const byOpen = (a: HassEntity, b: HassEntity) =>
-    (a.state === 'on' ? 0 : 1) - (b.state === 'on' ? 0 : 1);
-
-  const doors = [...sensors]
-    .filter((e) => DOOR_CLASSES.has((e.attributes.device_class as string) ?? ''))
-    .sort(byOpen);
-
-  const windows = [...sensors]
-    .filter((e) => (e.attributes.device_class as string | undefined) === 'window')
-    .sort(byOpen);
+  // [fork] open first, then without a connection, then closed
+  const doors = sortContacts(sensors.filter((e) => DOOR_CLASSES.has((e.attributes.device_class as string) ?? '')));
+  const windows = sortContacts(sensors.filter((e) => (e.attributes.device_class as string | undefined) === 'window'));
 
   return (
     <Modal
@@ -129,8 +126,6 @@ export function DoorsModal({ open, onClose }: DoorsModalProps) {
             <Section
               icon={<DoorOpen size={14} strokeWidth={1.75} />}
               label={t('home.chipmodals.doors.doorsLabel')}
-              openCount={doors.filter((e) => e.state === 'on').length}
-              total={doors.length}
               sensors={doors}
             />
           )}
@@ -138,8 +133,6 @@ export function DoorsModal({ open, onClose }: DoorsModalProps) {
             <Section
               icon={<Grid2x2 size={14} strokeWidth={1.75} />}
               label={t('home.chipmodals.doors.windowsLabel')}
-              openCount={windows.filter((e) => e.state === 'on').length}
-              total={windows.length}
               sensors={windows}
             />
           )}
