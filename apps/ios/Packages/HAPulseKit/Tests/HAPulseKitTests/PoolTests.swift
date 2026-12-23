@@ -176,10 +176,10 @@ import Testing
             let entities = Dictionary(uniqueKeysWithValues: (h["entities"]?.array ?? []).map(SecurityTests.entity).map { ($0.entityId, $0) })
             let p = try #require(PoolState(entities)), t = PoolText(de, calendar: Self.calendar(h["tz"])), now = Self.date(h["now"])
 
-            // the pump: the web says "Aus" also for one it cannot reach
-            if p.reachable { #expect(Self.s(t.pump(p.pump)) == h["hero"]?["status"], "home \(i)") } else {
+            #expect(Self.s(t.pump(p.pump)) == h["hero"]?["status"], "home \(i)")
+            if !p.reachable {
                 unreachable += 1
-                #expect(t.pump(p.pump) == "Nicht verfügbar" && h["hero"]?["status"] == "Aus" && !p.canStartManual, "home \(i)")
+                #expect(!p.canStartManual, "home \(i)")
             }
             #expect(Self.s(p.reason.map(t.reason)) == h["hero"]?["reason"], "home \(i)")
 
