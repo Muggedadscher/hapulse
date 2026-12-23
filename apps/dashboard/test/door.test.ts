@@ -83,6 +83,10 @@ describe('doorServiceStem', () => {
     expect(doorServiceStem({ name: 'Keller' }, two)).toBeNull();
     expect(doorServiceStem({ name: 'Haustür' }, ['haustuer_tuer_oeffnen'])).toBeNull();
   });
+  it('never takes the other door\'s actions while one door\'s are missing', () => {
+    expect(doorServiceStem({ name: 'Nebentür' }, services, 2)).toBeNull();
+    expect(doorServiceStem({ name: 'Haustür' }, services, 2)).toBe('haustuer');
+  });
 });
 
 describe('doorOpenSource', () => {
@@ -137,6 +141,9 @@ describe('activity', () => {
     expect(parseDoorLogMessage(fill('ohne_name', { n: '12' }))).toEqual({ kind: 'ohne_name', slot: 12 });
     expect(parseDoorLogMessage(fill('sperre', { s: '60' }))).toEqual({ kind: 'sperre', seconds: 60 });
     expect(parseDoorLogMessage(fill('geoeffnet', { p: 'Alice (HAPulse)' }))).toEqual({ kind: 'geoeffnet', person: 'Alice (HAPulse)' });
+    expect(parseDoorLogMessage(fill('gesperrt', { p: 'Alex' }))).toEqual({ kind: 'gesperrt', person: 'Alex' });
+    // an unknown finger in the lockout has no person; Home Assistant trims the template's result
+    expect(parseDoorLogMessage(fill('gesperrt', {}).trim())).toEqual({ kind: 'gesperrt' });
     expect(parseDoorLogMessage('changed to locked')).toBeNull();
   });
 
@@ -149,7 +156,7 @@ describe('activity', () => {
         { when: s(10 * 60_000), message: 'unbekannter Finger' },
         { when: s(10.5 * 60_000), message: 'unbekannter Finger' },
         { when: s(11 * 60_000), message: 'Finger während der Sperre: Alex' },
-        { when: s(20 * 60_000), state: 'unlocked' },
+        { when: s(60_500), state: 'unlocked' },
         { when: s(30 * 60_000), message: 'Sperre aufgehoben' },
       ],
       rings: [now - 2 * 60_000, now - 40 * 60_000],
@@ -171,6 +178,33 @@ describe('activity', () => {
     });
     expect(fromAutomation).toBe(false);
     expect(items.map((i) => i.kind)).toEqual(['geoeffnet', 'opened-unknown']);
+  });
+
+  it('no opening when "Zuletzt geöffnet" only comes back with its old name (Home Assistant restarted)', () => {
+    const { items } = buildDoorActivity({
+      lockRows: [{ when: 900, state: 'unlocked' }, { when: 904, state: 'locked' }, { when: 5000, state: 'unavailable' }, { when: 5010, state: 'locked' }],
+      lastOpenedRows: [{ when: 900, state: 'Georg' }, { when: 5000, state: 'unavailable' }, { when: 5010, state: 'Georg' }],
+      rings: [],
+    });
+    expect(items).toEqual([{ at: 900_000, kind: 'geoeffnet', person: 'Georg' }]);
+  });
+
+  it('names a second opening by the same person, which changes nothing in "Zuletzt geöffnet"', () => {
+    const { items } = buildDoorActivity({
+      lockRows: [{ when: 900, state: 'unlocked' }, { when: 2000, state: 'unlocked' }, { when: 4000, state: 'unlocked' }],
+      lastOpenedRows: [{ when: 900, state: 'Georg' }, { when: 3000, state: 'unknown' }],
+      rings: [],
+    });
+    expect(items.map((i) => i.person ?? i.kind)).toEqual(['opened-unknown', 'Georg', 'Georg']);
+  });
+
+  it('keeps openings from before the automation and while it is switched off', () => {
+    const { items } = buildDoorActivity({
+      lockRows: [{ when: 50, state: 'unlocked' }, { when: 100, state: 'unlocked' }, { when: 101, message: 'geöffnet von Georg' }, { when: 9000, state: 'unlocked' }],
+      lastOpenedRows: [{ when: 50, state: 'Ruth' }, { when: 100, state: 'Georg' }, { when: 9000, state: 'Anna' }],
+      rings: [],
+    });
+    expect(items.map((i) => i.person)).toEqual(['Anna', 'Georg', 'Ruth']);
   });
 
   it('the demo has a page full of rows', () => {

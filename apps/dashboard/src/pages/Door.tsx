@@ -43,7 +43,7 @@ import { DoorActivityList } from '../door/DoorActivityList';
 import { DOOR_PATH, leaveDoorPage } from '../door/doorNav';
 import { doorStateKey, doorWhen } from '../door/doorText';
 import {
-  DoorLogSetupError, findDoorLogAutomation, resetLockout, restartDoorController, setDoorBrightness, setUpDoorLog,
+  DoorLogSetupError, findDoorLogAutomation, resetLockout, restartDoorController, setDoorBrightness, setUpDoorLog, switchOnDoorLog,
 } from '../door/doorActions';
 import type { DoorLogSetupProblem } from '../door/doorActions';
 import './Page.css';
@@ -218,14 +218,17 @@ function DoorHero({ c, stem, cameraId, activity }: {
 // Activity
 // ---------------------------------------------------------------------------
 
-function DoorActivityGroup({ c, activity, doorbell, cameraId }: {
+function DoorActivityGroup({ c, stem, activity, doorbell, cameraId }: {
   c: DoorController;
+  stem: string | null;
   activity: DoorActivity;
   doorbell: DoorbellConfig | undefined;
   cameraId: string | null;
 }) {
   const t = useT();
   const { rows, fromAutomation, loaded } = activity;
+  // names and wrong fingers come only while the automation is on; without its name (`stem`) the lines tell
+  const named = useEntityStore((s) => (stem ? findDoorLogAutomation(s.entities, stem)?.state === 'on' : fromAutomation));
   const [all, setAll] = useState(false);
   const [filter, setFilter] = useState<DoorActivityFilter>('all');
   const shown = rows.filter((r) => doorActivityMatches(r, filter));
@@ -245,7 +248,7 @@ function DoorActivityGroup({ c, activity, doorbell, cameraId }: {
           ? <p className="g-door-none">{loaded ? t('door.activityEmpty') : t('door.loading')}</p>
           : <DoorActivityList rows={rows} doorbell={doorbell} cameraId={cameraId} limit={ACTIVITY_ROWS} />}
       </Card>
-      {!fromAutomation && loaded && <p className="g-set-foot">{t('door.activityOnlyOpenings')}</p>}
+      {!named && loaded && <p className="g-set-foot">{t('door.activityOnlyOpenings')}</p>}
       <Modal open={all} onClose={() => setAll(false)} title={t('door.activity')} subtitle={c.name} icon={<History size={18} strokeWidth={1.75} />}>
         <div className="g-door-w">
           <Segment<DoorActivityFilter>
@@ -363,7 +366,8 @@ function DoorTech({ c, stem, open, onClose }: { c: DoorController; stem: string 
   const [setup, setSetup] = useState<'idle' | 'busy' | 'done' | DoorLogSetupProblem>('idle');
   const online = doorLockState(lock) !== 'offline';
   const found = doorHealth(health);
-  const logOn = !!logAutomation || setup === 'done';
+  // switched off or broken ("unavailable") it writes nothing: offered again
+  const logOn = logAutomation ? logAutomation.state === 'on' : setup === 'done';
   // ESPHome reports "2026.12.1" or "2026.12.1 (build time)"; the window shows the version only
   const firmware = c.firmware?.split(/\s+/)[0];
 
@@ -371,7 +375,8 @@ function DoorTech({ c, stem, open, onClose }: { c: DoorController; stem: string 
     if (!stem || setup === 'busy') return;
     setSetup('busy');
     try {
-      await setUpDoorLog(c, stem);
+      if (logAutomation?.state === 'off') await switchOnDoorLog(logAutomation);
+      else await setUpDoorLog(c, stem);
       setSetup('done');
     } catch (err) {
       setSetup(err instanceof DoorLogSetupError ? err.problem : 'invalid');
@@ -463,14 +468,14 @@ function DoorBody({ c }: { c: DoorController }) {
   const doorbell = doorbells.find((d) => d.lockEntity === c.lock) ?? (doorbells.length === 1 ? doorbells[0] : undefined);
   const cfg = useNvrConfig();
   const cameraId = doorbell?.cameraId && nvrUsable(cfg) ? doorbell.cameraId : null;
-  const activity = useDoorActivity(c, doorbell?.id ?? null);
+  const activity = useDoorActivity(c, stem, doorbell?.id ?? null);
   return (
     <>
       <DoorHero c={c} stem={stem} cameraId={cameraId} activity={activity} />
       <div className="g-door-cols">
         {rights.activity && (
           <div className="g-door-col">
-            <DoorActivityGroup c={c} activity={activity} doorbell={doorbell} cameraId={cameraId} />
+            <DoorActivityGroup c={c} stem={stem} activity={activity} doorbell={doorbell} cameraId={cameraId} />
           </div>
         )}
         <div className="g-door-col">

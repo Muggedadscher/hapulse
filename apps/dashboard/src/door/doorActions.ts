@@ -12,8 +12,14 @@ import { useEntityStore } from '../stores/entityStore';
 import { linkedPersonName } from '../components/home/greeting';
 import { applyDoorDemo, applyDoorDemoEntity, DOOR_DEMO_STEM } from './doorDemo';
 
-/** ESPHome's action names, read once per connection (a reconnect after an ESPHome restart reads them again). */
-const actionNames = new WeakMap<HAConnection, Promise<string[]>>();
+/**
+ * ESPHome's action names, read once and again after every reconnect (the connection object stays the same) and while the
+ * controller's actions are missing (Home Assistant still starting).
+ */
+let actionNames = new WeakMap<HAConnection, Promise<string[]>>();
+useConnectionStore.subscribe((s, before) => {
+  if (s.status !== before.status && s.status !== 'connected') actionNames = new WeakMap();
+});
 
 function esphomeActions(conn: HAConnection): Promise<string[]> {
   let p = actionNames.get(conn);
@@ -35,7 +41,11 @@ function esphomeActions(conn: HAConnection): Promise<string[]> {
 export async function doorStemOf(controller: DoorController): Promise<string | null> {
   if (isDemo()) return DOOR_DEMO_STEM;
   const conn = getLiveConnection();
-  return conn ? doorServiceStem(controller, await esphomeActions(conn)) : null;
+  if (!conn) return null;
+  const names = await esphomeActions(conn);
+  const stem = doorServiceStem(controller, names, findDoorControllers(useEntityStore.getState().registries).length);
+  if (!stem) actionNames.delete(conn);
+  return stem;
 }
 
 /** The name this account opens with: the person linked to it, else the account's name, plus "(HAPulse)". */
@@ -90,6 +100,11 @@ export async function setDoorBrightness(entityId: string, value: number): Promis
 
 export function restartDoorController(buttonId: string): Promise<void> {
   return callService('button', 'press', {}, { entity_id: buttonId });
+}
+
+/** The activity automation, switched off in Home Assistant. */
+export function switchOnDoorLog(automation: HassEntity): Promise<void> {
+  return callService('automation', 'turn_on', {}, { entity_id: automation.entity_id });
 }
 
 /** The automation entity that writes the activity (`attributes.id` = its config id), if Home Assistant has it. */

@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { findDoorControllers } from '@hapulse/core';
+import { doorLockState, findDoorControllers } from '@hapulse/core';
 import type { DoorController } from '@hapulse/core';
 import { useEntityStore } from '../stores/entityStore';
 import { useConnectionStore } from '../stores/connectionStore';
@@ -31,6 +31,8 @@ export function useDoorController(): DoorController | null {
 export function useDoorStem(controller: DoorController | null): string | null {
   const demo = useConnectionStore((s) => s.demo);
   const status = useConnectionStore((s) => s.status);
+  // the controller back online: Home Assistant may list its actions only now
+  const online = useEntityStore((s) => !!controller && doorLockState(s.entities[controller.lock]) !== 'offline');
   const [stem, setStem] = useState<string | null>(null);
   useEffect(() => {
     if (demo || status !== 'connected' || !controller) return;
@@ -41,7 +43,7 @@ export function useDoorStem(controller: DoorController | null): string | null {
     return () => {
       alive = false;
     };
-  }, [demo, status, controller]);
+  }, [demo, status, controller, online]);
   if (!controller) return null;
   return demo ? DOOR_DEMO_STEM : stem;
 }

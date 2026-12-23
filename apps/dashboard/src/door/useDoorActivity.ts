@@ -1,8 +1,7 @@
 /**
- * [fork] The door page's activity: the lines the activity automation writes into the lock's logbook, the rings, and —
- * until that automation exists — the changes of "Zuletzt geöffnet" (core `buildDoorActivity`, `groupDoorActivity`).
- * Read again a moment after the lock, "Zuletzt geöffnet" or the lockout change (Home Assistant writes the logbook line
- * after the event).
+ * [fork] The door page's activity: the lines the activity automation writes into the lock's logbook, the rings, and the
+ * openings without such a line (core `buildDoorActivity`, `groupDoorActivity`). Read again after the lock, "Zuletzt
+ * geöffnet", the lockout or the automation change (a wrong finger changes only the automation's last run).
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -11,11 +10,12 @@ import type { DoorActivityRow, DoorController, RawLogbookRow } from '@hapulse/co
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
 import { useDoorbellUi } from '../doorbell/doorbellStore';
+import { findDoorLogAutomation } from './doorActions';
 import { doorDemoActivity } from './doorDemo';
 
 const EMPTY: number[] = [];
-/** Home Assistant writes the logbook line a moment after the state change. */
-const SETTLE_MS = 1_500;
+/** Home Assistant's recorder writes every 5 s: a first look soon, a second one that has everything. */
+const READ_AGAIN_MS = [1_500, 7_000];
 
 export interface DoorActivity {
   rows: DoorActivityRow[];
@@ -24,14 +24,15 @@ export interface DoorActivity {
   loaded: boolean;
 }
 
-export function useDoorActivity(controller: DoorController | null, doorbellId: string | null): DoorActivity {
+export function useDoorActivity(controller: DoorController | null, stem: string | null, doorbellId: string | null): DoorActivity {
   const demo = useConnectionStore((s) => s.demo);
   const status = useConnectionStore((s) => s.status);
-  // what makes a new line: the lock, "Zuletzt geöffnet", the lockout, the button
+  // what makes a new line: the lock, "Zuletzt geöffnet", the lockout, the button, the automation
   const tick = useEntityStore((s) => {
     if (!controller) return '';
     const at = (id: string | undefined) => (id ? (s.entities[id]?.last_updated ?? '') : '');
-    return [at(controller.lock), at(controller.lastOpened), at(controller.lockout), at(controller.button)].join('|');
+    return [at(controller.lock), at(controller.lastOpened), at(controller.lockout), at(controller.button),
+      stem ? (findDoorLogAutomation(s.entities, stem)?.last_updated ?? '') : ''].join('|');
   });
   const doorbellRings = useDoorbellUi((s) => (doorbellId ? (s.rings[doorbellId] ?? EMPTY) : EMPTY));
   const [lockRows, setLockRows] = useState<RawLogbookRow[]>([]);
@@ -50,7 +51,7 @@ export function useDoorActivity(controller: DoorController | null, doorbellId: s
     const conn = getLiveConnection();
     if (!conn) return;
     let alive = true;
-    const timer = setTimeout(() => {
+    const read = () => {
       const end = new Date();
       const start = new Date(end.getTime() - DOOR_ACTIVITY_DAYS * 86_400_000);
       void Promise.all([
@@ -69,12 +70,13 @@ export function useDoorActivity(controller: DoorController | null, doorbellId: s
         console.warn('[HAPulse] door: activity failed:', err);
         if (alive) setLoaded(true);
       });
-    }, loaded ? SETTLE_MS : 0);
+    };
+    const timers = (loaded ? READ_AGAIN_MS : [0]).map((ms) => setTimeout(read, ms));
     return () => {
       alive = false;
-      clearTimeout(timer);
+      timers.forEach(clearTimeout);
     };
-    // `loaded` only picks the delay, it must not read again
+    // `loaded` only picks the delays, it must not read again
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller, demo, status, tick, doorbellId]);
 

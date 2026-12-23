@@ -123,17 +123,24 @@ export function nodeNameGuess(name: string): string {
 
 /**
  * The node name in the controller's action names (`esphome.<stem>_tuer_oeffnen`): from the ESPHome actions Home
- * Assistant lists, the stems that have both `tuer_oeffnen` and `finger_liste`. One stem → that one; several → the one
- * that matches the device's name; none → null (the page then opens with the lock and has no controller actions).
+ * Assistant lists, the stems that have both `tuer_oeffnen` and `finger_liste`. One stem and one controller → that one;
+ * else the one that matches the device's name (the actions of a second door may be missing for a moment, and its button
+ * must never open the first); none → null (the page then opens with the lock and has no controller actions).
  */
-export function doorServiceStem(controller: Pick<DoorController, 'name'>, esphomeServices: readonly string[]): string | null {
+export function doorServiceStem(
+  controller: Pick<DoorController, 'name'>,
+  esphomeServices: readonly string[],
+  /** how many door controllers this Home Assistant has */
+  controllers = 1,
+): string | null {
   const names = new Set(esphomeServices);
   const stems = esphomeServices
     .filter((s) => s.endsWith('_tuer_oeffnen'))
     .map((s) => s.slice(0, -'_tuer_oeffnen'.length))
     .filter((stem) => stem && names.has(`${stem}_finger_liste`))
     .sort();
-  if (stems.length <= 1) return stems[0] ?? null;
+  if (stems.length === 0) return null;
+  if (stems.length === 1 && controllers <= 1) return stems[0]!;
   const guess = nodeNameGuess(controller.name);
   return stems.find((s) => s === guess) ?? null;
 }
@@ -269,10 +276,11 @@ function escapeRe(s: string): string {
 const LOG_PATTERNS: { kind: DoorEventKind; re: RegExp; keys: string[] }[] = DOOR_EVENT_KINDS.map((kind) => {
   const text = DOOR_LOG_TEXT[kind];
   const keys: string[] = [];
-  // " · {f}" is optional: a finger without a label
+  // " · {f}" is optional (a finger without a label), so is the person after a colon (an unknown finger in the lockout)
   const src = text
-    .split(/(\s·\s\{f\}|\{[pfns]\})/)
+    .split(/(\s·\s\{f\}|:\s\{p\}|\{[pfns]\})/)
     .map((part) => {
+      if (part === ': {p}') { keys.push('p'); return ':(?: (.+?))?'; }
       if (part === ' · {f}') { keys.push('f'); return '(?: · (.+))?'; }
       const m = /^\{([pfns])\}$/.exec(part);
       if (m) { keys.push(m[1]!); return m[1] === 'n' || m[1] === 's' ? '(\\d+)' : '(.+?)'; }
@@ -324,11 +332,13 @@ const SHOWN: ReadonlySet<DoorActivityItem['kind']> = new Set([
   'ring', 'opened-unknown', 'erkannt', 'geoeffnet', 'unbekannt', 'ohne_name', 'gesperrt', 'abgelaufen', 'ohne_uhrzeit', 'sperre',
 ]);
 
+const OPENED: ReadonlySet<DoorActivityItem['kind']> = new Set(['erkannt', 'geoeffnet', 'opened-unknown']);
+
 export type DoorActivityFilter = 'all' | 'opened' | 'rings';
 
 export function doorActivityMatches(item: DoorActivityItem, filter: DoorActivityFilter): boolean {
   if (filter === 'rings') return item.kind === 'ring';
-  if (filter === 'opened') return item.kind === 'erkannt' || item.kind === 'geoeffnet' || item.kind === 'opened-unknown';
+  if (filter === 'opened') return OPENED.has(item.kind);
   return true;
 }
 
@@ -339,10 +349,13 @@ export interface RawLogbookRow {
   state?: unknown;
 }
 
+/** The lock, "Zuletzt geöffnet" and the automation's line of one opening are at most this far apart. */
+const SAME_OPENING_MS = 5_000;
+
 /**
- * The activity, newest first: the automation's logbook lines on the lock, the rings (epoch ms) and — only while
- * there are no automation lines at all — the changes of "Zuletzt geöffnet" as openings by that name, and
- * unlocks of the lock as openings without a name.
+ * The activity, newest first: the automation's logbook lines on the lock, the rings (epoch ms), and every unlock of the
+ * lock that has no such line (automation missing, switched off or set up later), named by "Zuletzt geöffnet". A change
+ * of "Zuletzt geöffnet" alone is no opening: the sensor also comes back with its old name after a lost connection.
  */
 export function buildDoorActivity(input: {
   lockRows: readonly RawLogbookRow[];
@@ -359,20 +372,18 @@ export function buildDoorActivity(input: {
     fromAutomation = true;
     items.push({ at: r.when * 1000, ...ev });
   }
-  if (!fromAutomation) {
-    for (const r of input.lastOpenedRows ?? []) {
-      if (typeof r.when !== 'number' || typeof r.state !== 'string') continue;
-      const who = r.state.trim();
-      if (!who || who === 'unknown' || who === 'unavailable') continue;
-      items.push({ at: r.when * 1000, kind: 'geoeffnet', person: who });
-    }
-    for (const r of input.lockRows) {
-      if (typeof r.when !== 'number' || r.state !== 'unlocked') continue;
-      const at = r.when * 1000;
-      // the same opening as a "Zuletzt geöffnet" change a moment earlier or later
-      if (items.some((x) => x.kind === 'geoeffnet' && Math.abs(x.at - at) < 5_000)) continue;
-      items.push({ at, kind: 'opened-unknown' });
-    }
+  const logged = items.filter((x) => OPENED.has(x.kind)).map((x) => x.at);
+  const names = (input.lastOpenedRows ?? [])
+    .flatMap((r) => (typeof r.when === 'number' && typeof r.state === 'string' ? [{ at: r.when * 1000, who: r.state.trim() }] : []))
+    .sort((x, y) => x.at - y.at);
+  for (const r of input.lockRows) {
+    if (typeof r.when !== 'number' || r.state !== 'unlocked') continue;
+    const at = r.when * 1000;
+    if (logged.some((x) => Math.abs(x - at) <= SAME_OPENING_MS)) continue;
+    // the change that came with this opening, else the last one before it (the same person twice in a row is no change)
+    const who = (names.find((n) => Math.abs(n.at - at) <= SAME_OPENING_MS) ?? names.filter((n) => n.at < at).pop())?.who;
+    if (!who || who === 'unknown' || who === 'unavailable') items.push({ at, kind: 'opened-unknown' });
+    else items.push({ at, kind: 'geoeffnet', person: who });
   }
   for (const at of input.rings) items.push({ at, kind: 'ring' });
   const since = input.since ?? -Infinity;
@@ -399,7 +410,6 @@ export interface DoorActivityRow extends DoorActivityItem {
 }
 
 const WRONG: ReadonlySet<DoorActivityItem['kind']> = new Set(['unbekannt', 'ohne_name', 'gesperrt']);
-const OPENED: ReadonlySet<DoorActivityItem['kind']> = new Set(['erkannt', 'geoeffnet', 'opened-unknown']);
 /** Wrong fingers this close together are one row ("Falscher Finger · 3 Versuche"). */
 export const DOOR_WRONG_MERGE_MS = 2 * 60_000;
 /** An opening this soon after a ring answers it ("Von Georg geöffnet"). */
