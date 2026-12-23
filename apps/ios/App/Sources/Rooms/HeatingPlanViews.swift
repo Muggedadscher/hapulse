@@ -252,7 +252,7 @@ private struct HeatingPlanWindow: View {
                         .accessibilityLabel(l.t("common.close"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { save() }.disabled(busy)
+                    SheetConfirmButton { save() }.disabled(busy)
                         .accessibilityLabel(l.t("heatingPlan.save"))
                         .accessibilityIdentifier("hp.heating.save")
                 }
@@ -432,7 +432,7 @@ private struct HeatingTimesPage: View {
         .onDisappear { held = false }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(role: .confirm) { save() }.disabled(busy || unsettled || store.week == nil || days.isEmpty)
+                SheetConfirmButton { save() }.disabled(busy || unsettled || store.week == nil || days.isEmpty)
                     .accessibilityLabel(l.t("heatingPlan.save"))
                     .accessibilityIdentifier("hp.heating.times.save")
             }

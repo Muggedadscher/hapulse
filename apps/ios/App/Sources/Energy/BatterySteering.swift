@@ -209,7 +209,7 @@ struct BatteryDayBar: View {
                         Capsule().fill(.glas(.fill))
                         ForEach(periods, id: \.self) { p in
                             let from = TimePeriods.minutes(p.from), to = TimePeriods.minutes(p.to)
-                            Rectangle().fill(p.setpoint > 0 ? GlasStyle.glas(.chartBattery) : GlasStyle.glas(.orangeInk))
+                            Rectangle().fill(p.setpoint > 0 ? GlasStyle.glas(.chartBattery) : GlasStyle.glas(.orange))
                                 .frame(width: max(1, x(to) - x(from)))
                                 .offset(x: x(from))
                         }
@@ -289,10 +289,11 @@ struct BatteryTimesPage: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .cancel) { onCancel() }
+                        .tint(.primary)
                         .accessibilityIdentifier("hp.battery.times.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { onDone(periods) }
+                    SheetConfirmButton { onDone(periods) }
                         .disabled(unsettled)
                         .accessibilityLabel(l.t("energy.battery.timesDone"))
                         .accessibilityIdentifier("hp.battery.times.done")

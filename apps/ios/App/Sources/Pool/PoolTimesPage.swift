@@ -82,7 +82,7 @@ struct PoolTimesPage: View {
         .onDisappear { held = false }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(role: .confirm) { save() }
+                SheetConfirmButton { save() }
                     .disabled(busy || unsettled || !draft.valid)
                     .accessibilityLabel(l.t("pool.schedule.editor.save"))
                     .accessibilityIdentifier("hp.pool.times.save")

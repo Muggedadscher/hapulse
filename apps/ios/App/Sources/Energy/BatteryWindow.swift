@@ -176,7 +176,7 @@ struct BatteryWindow: View {
 
     /// ✓ in the bar (web `.g-sched-done`); it waits while the save would not do what the window shows.
     private func saveButton(_ w: BatteryControl.Window, _ l: Localizer) -> some View {
-        Button(role: .confirm) { save() }
+        SheetConfirmButton { save() }
         .disabled(busy || w.blocked)
         .accessibilityLabel(l.t("energy.battery.save"))
         .accessibilityIdentifier("hp.battery.save")
