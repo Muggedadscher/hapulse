@@ -1690,6 +1690,147 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "device-window-landscape-de-light")
     }
 
+    /// The automations page (German): the tafel with a chosen hour, the lists by category, search and filter, all runs of
+    /// the day, an automation's window with its switch. Light, dark, the largest text and the iPad in landscape. Only the
+    /// demo home: nothing is switched anywhere. (No counts of runs: the demo home's day is as long as the clock says.)
+    @MainActor
+    func testAutomationsPage() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let page = any["hp.scene.page.automations"].firstMatch
+        func start(_ scheme: String = "light", _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", "automations", "-hp-locale", "de", "-hp-scheme", scheme] + more
+            app.launch()
+            XCTAssertTrue(page.waitForExistence(timeout: 20), "no automations page")
+        }
+        func row(_ id: String) -> XCUIElement { app.buttons["hp.automations.open.automation.\(id)"].firstMatch }
+        func toggle(_ element: XCUIElement) {
+            let inner = element.switches.firstMatch
+            (inner.exists ? inner : element).tap()
+        }
+        let head = any["hp.automation.head"].firstMatch
+
+        // the head: 15 automations, 13 on, 2 off, 5 categories; an hour chosen and let go
+        start()
+        for (id, n) in [("total", "15"), ("active", "13"), ("disabled", "2"), ("categories", "5")] {
+            let figure = any["hp.automations.figure.\(id)"].firstMatch
+            XCTAssertTrue(figure.label.contains(n), "the tafel says \(figure.label)")
+        }
+        settle()
+        try save(app, "automations-de-light")
+        let day = any["hp.automations.day"].firstMatch
+        XCTAssertTrue(waitFor { (day.value as? String)?.contains("ausgeführt") == true }, "no runs of today: \(String(describing: day.value))")
+        // the hour before: the running one may have no runs yet
+        let hour = CGFloat(max(Calendar.current.component(.hour, from: .now) - 1, 0))
+        let bar = day.coordinate(withNormalizedOffset: CGVector(dx: (hour + 0.5) / 24, dy: 0.4))
+        bar.tap()
+        XCTAssertTrue(waitFor { (day.value as? String)?.contains("Uhr") == true }, "a tap chooses no hour: \(String(describing: day.value))")
+        settle()
+        try save(app, "automations-hour-de-light")
+        bar.tap()
+        XCTAssertTrue(waitFor { (day.value as? String)?.hasPrefix("Heute") == true }, "a second tap does not let the hour go")
+
+        // a switch in its row, and back
+        reveal(row("security_alarm"), app)
+        settle()
+        try save(app, "automations-groups-de-light")
+        let alarm = app.switches["hp.automations.switch.automation.security_alarm"].firstMatch
+        XCTAssertEqual(alarm.value as? String, "0")
+        toggle(alarm)
+        XCTAssertTrue(waitFor { alarm.value as? String == "1" }, "the switch does not switch on")
+        toggle(alarm)
+        XCTAssertTrue(waitFor { alarm.value as? String == "0" }, "the switch does not switch off")
+
+        // all runs of the day
+        start()
+        let all = any["hp.automations.activity"].firstMatch.buttons.matching(NSPredicate(format: "label CONTAINS 'Alle'")).firstMatch
+        reveal(all, app)
+        all.tap()
+        XCTAssertTrue(any["hp.automations.all"].firstMatch.waitForExistence(timeout: 5), "no page of all runs")
+        settle()
+        try save(app, "automations-all-de-light")
+
+        // one category, then a search with and without hits
+        start()
+        let filter = app.buttons["hp.automations.filter"].firstMatch
+        let unfiltered = filter.frame
+        filter.tap()
+        let category = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch
+        XCTAssertTrue(category.waitForExistence(timeout: 5), "no filter by category")
+        settle()
+        try save(app, "automations-menu-de-light")
+        category.tap()
+        // ("Sicherheit" is a page too, in the iPad's bar)
+        let comfort = app.buttons["Komfort"].firstMatch
+        XCTAssertTrue(comfort.waitForExistence(timeout: 5), "no category to choose")
+        comfort.tap()
+        XCTAssertTrue(any["hp.automations.results"].firstMatch.waitForExistence(timeout: 5), "the filter shows no results")
+        XCTAssertTrue(row("comfort_temperature").exists && !row("morning_coffee").exists, "the filter shows the wrong category")
+        settle()
+        try save(app, "automations-filter-de-light")
+        XCTAssertEqual(filter.frame.midX, unfiltered.midX, accuracy: 2, "the filter button jumps when a filter is on")
+        start()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field")
+        field.tap()
+        field.typeText("security_mot")
+        XCTAssertTrue(waitFor { row("security_motion").exists && !row("morning_coffee").exists }, "the search does not find an entity id")
+        field.typeText("x")
+        XCTAssertTrue(any["hp.automations.none"].firstMatch.waitForExistence(timeout: 5), "no word about no hits")
+        settle()
+        try save(app, "automations-nohits-de-light")
+        app.buttons["hp.automations.reset"].firstMatch.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "resetting does not lead back to the page")
+
+        // an automation's window: its switch acts, the row follows
+        start()
+        reveal(row("security_motion"), app)
+        row("security_motion").tap()
+        XCTAssertTrue(head.waitForExistence(timeout: 5), "no window")
+        settle()
+        try save(app, "automation-window-de-light")
+        // the window's switch is the last one with this identifier: the row's lies behind it or beside it
+        func switches() -> [XCUIElement] {
+            app.switches.matching(identifier: "hp.automations.switch.automation.security_motion").allElementsBoundByIndex
+        }
+        let shown = switches().last { $0.isHittable }
+        XCTAssertEqual(shown?.value as? String, "1")
+        shown.map(toggle)
+        XCTAssertTrue(waitFor { switches().last { $0.isHittable }?.value as? String == "0" }, "the window's switch does not switch")
+        switches().last { $0.isHittable }.map(toggle)
+        XCTAssertTrue(waitFor { switches().last { $0.isHittable }?.value as? String == "1" }, "the window's switch does not switch back")
+        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.isHittable }?.tap()
+        XCTAssertTrue(waitFor { !head.exists }, "the window does not close")
+
+        for (scheme, more, name) in [("dark", [], "dark"),
+                                     ("light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"], "xxxl")] as [(String, [String], String)] {
+            start(scheme, more)
+            settle()
+            try save(app, "automations-de-\(name)")
+            // the card keeps the page's margin (16, iPad 20): a line that may not wrap pushes it to the screen's edge (0)
+            XCTAssertGreaterThan(any["hp.automations.tafel"].firstMatch.frame.minX, 15, "the page runs to the screen's edge")
+            for _ in 0..<14 where !(row("security_motion").exists && row("security_motion").isHittable) { app.swipeUp(velocity: .slow) }
+            settle()
+            try save(app, "automations-groups-de-\(name)")
+            row("security_motion").tap()
+            XCTAssertTrue(head.waitForExistence(timeout: 5), "no window")
+            settle()
+            try save(app, "automation-window-de-\(name)")
+        }
+
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        start()
+        settle()
+        try save(app, "automations-landscape-de-light")
+        reveal(row("security_motion"), app)
+        row("security_motion").tap()
+        XCTAssertTrue(head.waitForExistence(timeout: 5))
+        settle()
+        try save(app, "automation-window-landscape-de-light")
+    }
+
     /// Back up the page until `element` can be tapped below the title.
     @MainActor
     private func scrollUp(to element: XCUIElement, _ app: XCUIApplication) {
@@ -1904,11 +2045,21 @@ final class ScreenshotTests: XCTestCase {
         golive.tap()
         XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
         if pad {
+            // the camera has the whole window: no sidebar beside it, and it is back once the page is left
+            let mark = any["hp.appmark"].firstMatch
+            XCTAssertTrue(waitFor { !mark.exists || mark.frame.maxX <= 0 }, "the sidebar stays beside the camera")
+            settle()
             try save(app, "nvr-camera-landscape")
+        }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        if pad {
+            XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 10), "no way back in landscape")
+            XCTAssertTrue(any["hp.appmark"].firstMatch.waitForExistence(timeout: 10), "the sidebar does not come back")
+            settle()
+            try save(app, "nvr-back-landscape")
             XCUIDevice.shared.orientation = .portrait
             settle()
         }
-        app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 10), "no way back")
         settle()
         try save(app, "nvr-back")

@@ -189,22 +189,7 @@ struct DevicesPage: View {
     @ViewBuilder
     private func results(_ found: [DeviceModel], _ l: Localizer) -> some View {
         if found.isEmpty {
-            VStack(spacing: 6) {
-                HPIcon("lucide.search-x", size: 44, strokeWidth: 1.6).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
-                Text(l.t("devices.results.none")).hpText(.title2).foregroundStyle(.glas(.label)).padding(.top, 8)
-                Text(l.t("devices.emptyFilter")).hpText(.body).foregroundStyle(.glas(.label2))
-                Button(l.t("devices.results.reset")) { filter = DeviceSearch.Filter() }
-                    .hpText(.body, weight: .semibold)
-                    .foregroundStyle(.accentPart(.accentInk))
-                    .frame(minHeight: 44)
-                    .hpPointer(.text)
-                    .accessibilityIdentifier("hp.devices.reset")
-            }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 64)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("hp.devices.none")
+            NoResults(text: l.t("devices.emptyFilter"), page: "devices", l: l) { filter = DeviceSearch.Filter() }
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 DevicesHead(title: l.t("devices.results.title"), count: found.count, l: l)
@@ -235,11 +220,11 @@ struct DevicesPage: View {
     private func filterMenu<Face: View>(_ l: Localizer, @ViewBuilder face: () -> Face) -> some View {
         Menu {
             if !unassigned {
-                choice(l.t("devices.toolbar.room"), none: l.t("devices.toolbar.allRooms"), symbol: "door.left.hand.open",
-                       options: all?.rooms ?? [], selection: $filter.room)
+                FilterChoice(title: l.t("devices.toolbar.room"), none: l.t("devices.toolbar.allRooms"), symbol: "door.left.hand.open",
+                             options: (all?.rooms ?? []).map { ($0.id, $0.label) }, selection: $filter.room)
             }
-            choice(l.t("devices.toolbar.integration"), none: l.t("devices.toolbar.allIntegrations"), symbol: "square.stack.3d.up",
-                   options: all?.integrations ?? [], selection: $filter.integration)
+            FilterChoice(title: l.t("devices.toolbar.integration"), none: l.t("devices.toolbar.allIntegrations"), symbol: "square.stack.3d.up",
+                         options: (all?.integrations ?? []).map { ($0.id, $0.label) }, selection: $filter.integration)
             Picker(l.t("devices.toolbar.viewModeAria"), selection: $tiles) {
                 Label(l.t("devices.toolbar.list"), systemImage: "list.bullet").tag(false)
                 Label(l.t("devices.toolbar.tiles"), systemImage: "square.grid.2x2").tag(true)
@@ -256,23 +241,6 @@ struct DevicesPage: View {
         .tint(GlasStyle.glas(.label))
         .accessibilityLabel(Text(verbatim: l.t("devices.toolbar.filterAria")))
         .accessibilityIdentifier("hp.devices.filter")
-    }
-
-    /// A filter in the menu, with what is chosen under its name.
-    private func choice(_ title: String, none: String, symbol: String, options: [DeviceSearch.Option],
-                        selection: Binding<String?>) -> some View {
-        Menu {
-            Picker(title, selection: selection) {
-                Text(none).tag(String?.none)
-                ForEach(options) { Text(verbatim: $0.label).tag(Optional($0.id)) }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
-        } label: {
-            Text(title)
-            Text(verbatim: options.first { $0.id == selection.wrappedValue }?.label ?? none)
-            Image(systemName: symbol)
-        }
     }
 }
 
@@ -336,18 +304,71 @@ enum DeviceColumns {
     }
 }
 
-/// A heading with its count on the right (rooms, results, the groups of a device's window).
-struct DevicesHead: View {
-    let title: String
-    let count: Int
+/// The search or the filter found nothing: a word about it and the way back.
+struct NoResults: View {
+    let text: String
+    /// the page's part of the identifiers
+    let page: String
     let l: Localizer
+    let reset: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            HPWordText(title, style: .title3).foregroundStyle(.glas(.label))
-            Spacer(minLength: 8)
-            Text(verbatim: l.number(Double(count))).hpText(.subhead).foregroundStyle(.glas(.label2))
-                .hpCounting(l.number(Double(count)))
+        VStack(spacing: 6) {
+            HPIcon("lucide.search-x", size: 44, strokeWidth: 1.6).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
+            Text(l.t("devices.results.none")).hpText(.title2).foregroundStyle(.glas(.label)).padding(.top, 8)
+            Text(verbatim: text).hpText(.body).foregroundStyle(.glas(.label2))
+            Button(l.t("devices.results.reset"), action: reset)
+                .hpText(.body, weight: .semibold)
+                .foregroundStyle(.accentPart(.accentInk))
+                .frame(minHeight: 44)
+                .hpPointer(.text)
+                .accessibilityIdentifier("hp.\(page).reset")
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 64)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.\(page).none")
+    }
+}
+
+/// A heading with its count or a note on the right (rooms, results, the groups of a device's window, automations).
+struct DevicesHead: View {
+    let title: String
+    let note: String
+
+    init(title: String, note: String) {
+        self.title = title
+        self.note = note
+    }
+
+    init(title: String, count: Int, l: Localizer) {
+        self.init(title: title, note: l.number(Double(count)))
+    }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var name: some View {
+        HPWordText(title, style: .title3, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
+    }
+
+    private var noteText: some View {
+        Text(verbatim: note).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(note)
+    }
+
+    var body: some View {
+        // the note stands under the title where the two do not fit side by side without breaking a word (large text)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                name
+                Spacer(minLength: 8)
+                noteText.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                name
+                if !note.isEmpty { noteText }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minHeight: 36)
         .padding(.horizontal, 4)
@@ -555,7 +576,7 @@ private struct DeviceTile: View {
 /// The filter button while a filter is on: the bar's round button of 44, filled with the accent. Its symbol is drawn from
 /// shapes with the measures of `line.3.horizontal.decrease` in the bar: of a label with a system image the bar takes only
 /// the image, in its own colour, and drops the surface behind it.
-private struct FilledFilterFace: View {
+struct FilledFilterFace: View {
     var body: some View {
         ZStack {
             Circle().fill(.accentPart(.prominent))
@@ -574,5 +595,30 @@ private struct FilledFilterFace: View {
 
     private func line(_ width: CGFloat) -> some View {
         Capsule().fill(.accentPart(.onProminent)).frame(width: width, height: 1.9)
+    }
+}
+
+/// A filter in a page's filter menu, with what is chosen under its name.
+struct FilterChoice: View {
+    let title: String
+    /// the entry that lifts the filter
+    let none: String
+    let symbol: String
+    let options: [(id: String, label: String)]
+    @Binding var selection: String?
+
+    var body: some View {
+        Menu {
+            Picker(title, selection: $selection) {
+                Text(none).tag(String?.none)
+                ForEach(options, id: \.id) { Text(verbatim: $0.label).tag(Optional($0.id)) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            Text(title)
+            Text(verbatim: options.first { $0.id == selection }?.label ?? none)
+            Image(systemName: symbol)
+        }
     }
 }

@@ -11,7 +11,11 @@ import Testing
         let ha = DemoHA(home: home)
         let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token }))
         await s.start()
-        try await eventuallyMain("connected") { s.doorController != nil && s.entities[DemoDoor.ID.lock] != nil && s.user != nil && s.settings.customization["doorContacts"] != nil || scene == .bare && s.doorController != nil && s.entities[DemoDoor.ID.lock] != nil && s.user != nil }
+        // the shared settings (which contact, who may save) come a moment after the entities
+        try await eventuallyMain("connected") {
+            guard let c = s.doorController else { return false }
+            return s.entities[DemoDoor.ID.lock] != nil && s.user != nil && s.canSaveSettings && (scene == .bare || s.doorContact(c) != nil)
+        }
         return (s, ha)
     }
 
@@ -30,7 +34,7 @@ import Testing
         #expect(s.door.justOpened(now: .now))
         // the buzzer runs until the door opens, then the contact tells
         try await eventuallyMain("open") { s.doorController.flatMap { s.doorContact($0) }?.state == "on" }
-        #expect(s.entities[DemoDoor.ID.lock]?.state == "locked")
+        try await eventuallyMain("locked again") { s.entities[DemoDoor.ID.lock]?.state == "locked" }
         // locking it is a lock's own call, and another lock keeps Home Assistant's actions
         try await s.callLock(.unlock, try #require(s.entities["lock.front_door"]))
         #expect(await Self.services(ha).last == "lock.unlock")

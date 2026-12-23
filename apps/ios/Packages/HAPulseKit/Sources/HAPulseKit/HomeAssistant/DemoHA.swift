@@ -50,6 +50,14 @@ public actor DemoHA: HATransport {
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
         let shift = Date().timeIntervalSince(home.now)
+        // the automations too: "heute" on their page, with today's runs in the logbook
+        for (id, e) in states where id.hasPrefix("automation.") {
+            guard var o = e.object, var a = o["attributes"]?.object,
+                  let last = a["last_triggered"]?.string.flatMap(ISO8601.parse) else { continue }
+            a["last_triggered"] = .string(ISO8601.string(last.addingTimeInterval(shift)))
+            o["attributes"] = .object(a)
+            states[id] = .object(o)
+        }
         for n in home.notifications {
             guard var o = n.object, let id = o["notification_id"]?.string else { continue }
             if let at = o["created_at"]?.string.flatMap(ISO8601.parse) {
@@ -196,6 +204,9 @@ public actor DemoHA: HATransport {
             await ok(registries["devices"] ?? .array([]))
         case "config/entity_registry/list":
             await ok(registries["entities"] ?? .array([]))
+        case "config/category_registry/list":
+            // the demo home's automations carry their group as an attribute
+            await ok(.array([]))
         case "frontend/subscribe_system_data", "frontend/subscribe_user_data":
             let scope = m["type"]?.string == "frontend/subscribe_system_data" ? "system" : "user"
             let key = m["key"]?.string ?? ""
@@ -271,6 +282,11 @@ public actor DemoHA: HATransport {
             var out: [JSONValue] = []
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
                 if let rows = doorLogbook(id) { out += rows; continue }
+                if id.hasPrefix("automation."), let start = m["start_time"]?.string.flatMap(ISO8601.parse) {
+                    out += DemoAutomations.runs(id, last: states[id]?["attributes"]?["last_triggered"]?.string.flatMap(ISO8601.parse),
+                                                start: start, end: m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date())
+                    continue
+                }
                 let points = past(id, m)
                 // measured values are not in Home Assistant's logbook; the first stretch only starts with the shown time
                 guard !EntityHistory.isNumeric(points) else { continue }
