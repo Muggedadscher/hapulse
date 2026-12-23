@@ -1,6 +1,7 @@
 import SwiftUI
 import HAPulseKit
 import HAPulseUI
+import SentinelKit
 
 /// The overview's "Security" (web `SecurityCard` in Glas, phone): a row per kind of device the home has, calm rows grey,
 /// only a deviation in colour; "All sensors normal" below while nothing deviates. "Details" opens the security page
@@ -12,9 +13,11 @@ struct SecurityCard: View {
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    @MainActor static func card(_ session: HomeSession, _ l: Localizer) -> SecurityOverview.Card? {
+    /// `cameras`: Sentinel's while it is set up, else nil and Home Assistant's count.
+    @MainActor static func card(_ session: HomeSession, _ l: Localizer, cameras: [SentinelCamera]?) -> SecurityOverview.Card? {
         let visible = session.visibleEntities
-        return SecurityOverview.card(visible.keys.sorted().compactMap { visible[$0] }, l, session.stateTranslations) {
+        return SecurityOverview.card(visible.keys.sorted().compactMap { visible[$0] }, l, session.stateTranslations,
+                                     sentinel: cameras.map { ($0.count, SentinelRooms.activeCount($0)) }) {
             session.settings.ownName($0.entityId) ?? $0.friendlyName
         }
     }

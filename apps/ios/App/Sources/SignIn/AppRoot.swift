@@ -1,5 +1,6 @@
 import SwiftUI
 import HAPulseKit
+import SentinelKit
 import HAPulseUI
 
 /// The real app: start → sign-in → the frame on the connected (or demo) session. The decisions live in
@@ -12,7 +13,7 @@ struct AppRoot: View {
     @Environment(AppController.self) private var app
 
     /// Scenes that show the frame on the demo home (`signin` and no scene start normally).
-    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "assistant", "devices", "security"]
+    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "assistant", "devices", "automations", "security", "nvr", "scenes"]
 
     var body: some View {
         Group {
@@ -53,6 +54,8 @@ struct ShellRoot: View {
     @Environment(\.accessibilityReduceTransparency) private var systemReduce
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var nav = WindowNav()
+    /// Sentinel's figures, for every page of this window that shows cameras
+    @State private var sentinel = SentinelOverviewStore()
     @State private var sceneApplied = false
 
     var body: some View {
@@ -62,6 +65,7 @@ struct ShellRoot: View {
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)
+            .environment(sentinel)
             // for the keyboard shortcuts (`PageCommands`)
             .focusedSceneValue(nav)
             .focusedSceneValue(session)
@@ -131,8 +135,11 @@ struct ShellRoot: View {
         case "energy": nav.open(.energy, compact: sizeClass == .compact, more: session.nav.more)
         case "pool": nav.open(.pool, compact: sizeClass == .compact, more: session.nav.more)
         case "devices": nav.open(.devices, compact: sizeClass == .compact, more: session.nav.more)
+        case "automations": nav.open(.automations, compact: sizeClass == .compact, more: session.nav.more)
         case "assistant": nav.open(.assistant, compact: sizeClass == .compact, more: session.nav.more)
         case "security": nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+        case "scenes": nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
+        case "nvr": nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
         case "sheet": nav.detailID = LaunchOptions.current.detail ?? ShellDevice.list(session).first { $0.isOn }?.id
         case "chip": nav.chipWindow = .lights
         case "poolchip": nav.chipWindow = .pool

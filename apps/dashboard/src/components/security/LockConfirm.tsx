@@ -12,6 +12,7 @@ import { Lock, LockOpen } from 'lucide-react';
 import type { HassEntity } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { callService } from '../../ha/service';
+import { openDoorLock } from '../../door/doorActions'; // [fork]
 import { useT } from '../../i18n/useT';
 import { useEntityName } from '../../lib/entityName';
 import { lockCodeIsNumeric, lockNeedsCode, lockNeedsDialog } from './lockLogic';
@@ -53,7 +54,9 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
     setBusy(true);
     const results = await Promise.allSettled(
       entities.map((e) =>
-        callService('lock', service, lockNeedsCode(e) ? { code } : {}, { entity_id: e.entity_id }),
+        // [fork] the front-door controller's opener opens with its own action, so the activity knows who (door/doorActions.ts)
+        (unlock && !lockNeedsCode(e) ? openDoorLock(e.entity_id) : null)
+          ?? callService('lock', service, lockNeedsCode(e) ? { code } : {}, { entity_id: e.entity_id }),
       ),
     );
     setBusy(false);
@@ -64,7 +67,7 @@ function LockConfirmDialog({ request, onClose }: { request: Request; onClose: ()
       setCode('');
       shake(codeRef.current); // Glas only: a wrong code shakes the field (docs/glas/PLAN-ETAPPE-3.md K56)
     }
-  }, [busy, withCode, code, entities, service, onClose, opts]);
+  }, [busy, withCode, code, entities, service, unlock, onClose, opts]);
 
   // [fork] unlocking is always one lock since "Alle entriegeln" is gone (F98: a door opener looks like any lock)
   const question = opts?.question ?? (

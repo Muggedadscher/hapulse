@@ -4,6 +4,7 @@
     "entry": "https://h:10443/p/endpoint/@local/sentinel-nvr/public/",
     "evframe": "https://h:10443/p/endpoint/@local/sentinel-nvr/public/api/evframe?camera=33&ts=17&token=t%2Fk%20n",
     "evthumb": "https://h:10443/p/endpoint/@local/sentinel-nvr/public/api/evthumb?camera=33&ts=1781516460124&token=t%2Fk%20n",
+    "exportFile": "https://h:10443/p/endpoint/@local/sentinel-nvr/public/api/export-file?id=a%2Fb&token=t%2Fk%20n",
     "signaling": "wss://h:10443/p/endpoint/@local/sentinel-nvr/public/?token=t%2Fk+n&camera=33&signaling=1",
     "signalingParams": "wss://h:10443/p/endpoint/@local/sentinel-nvr/public/?token=t%2Fk+n&camera=3+3&signaling=1&compat=1&noaudio=a%26b",
     "snapshot": "https://h:10443/p/endpoint/@local/sentinel-nvr/public/api/snapshot?camera=33&token=t%2Fk%20n",
