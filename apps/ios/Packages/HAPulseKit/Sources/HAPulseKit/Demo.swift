@@ -129,6 +129,11 @@ public struct DemoHome: Sendable {
             guard let state = home.entities[id]?["state"]?.string else { continue }
             set(id, state, id == "media_player.living_room_tv" ? ["device_class": "tv"] : [:], changed: Double(i * i) * 11 + 2)
         }
+        for (id, name) in [("processor_temperature", "Prozessortemperatur"), ("memory_free", "Freier Arbeitsspeicher"), ("disk_free", "Freier Speicher"),
+                           ("network_throughput_in_eth0", "Empfang eth0"), ("network_throughput_out_eth0", "Senden eth0"), ("last_boot", "Letzter Start")] {
+            guard let state = home.entities["sensor.\(id)"]?["state"]?.string else { continue }
+            set("sensor.\(id)", state, ["friendly_name": .string(name)], changed: 7400)
+        }
         set("sensor.last_boot", ISO8601.string(clock.addingTimeInterval(-(5 * 24 + 3.5) * 3600)), changed: 7400)
         if busy {
             set("sensor.processor_use", "82", changed: 1)

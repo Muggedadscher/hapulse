@@ -1734,7 +1734,6 @@ final class ScreenshotTests: XCTestCase {
         start()
         let activity = any["hp.activity.head"].firstMatch.buttons.firstMatch
         reveal(activity, app)
-        try save(app, "system-cards-de-light")
         activity.tap()
         XCTAssertTrue(any["hp.system.activity"].firstMatch.waitForExistence(timeout: 5), "no page of all changes")
         settle()
@@ -1744,6 +1743,8 @@ final class ScreenshotTests: XCTestCase {
         start()
         let batteries = any["hp.system.batteries.head"].firstMatch.buttons.firstMatch
         reveal(batteries, app)
+        reveal(battery("hallway_motion_battery"), app)
+        try save(app, "system-cards-de-light")
         batteries.tap()
         XCTAssertTrue(any["hp.system.batteriesPage"].firstMatch.waitForExistence(timeout: 5), "no page of all batteries")
         XCTAssertTrue(any["hp.system.batteries.silent"].firstMatch.exists, "batteries without a value are not listed")
@@ -1770,6 +1771,10 @@ final class ScreenshotTests: XCTestCase {
             start(demo, scheme, more)
             if demo == "busy" { XCTAssertTrue(any["hp.system.low"].firstMatch.exists, "the tafel does not count the weak batteries") }
             try save(app, "system-\(name)")
+            if name == "de-xxxl" {
+                reveal(battery("hallway_motion_battery"), app, swipes: 16)
+                try save(app, "system-cards-de-xxxl")
+            }
             guard scheme == "dark" else { continue }
             reveal(battery("hallway_motion_battery"), app)
             try save(app, "system-cards-de-dark")

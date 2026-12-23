@@ -329,18 +329,21 @@ enum DeviceColumns {
 /// A heading with its count on the right (rooms, results, the groups of a device's window).
 struct DevicesHead: View {
     let title: String
-    let count: Int
+    /// nil = no number beside the title
+    var count: Int?
     let l: Localizer
     /// The count in words where the number alone does not say of what ("13 Geräte").
     var text: String?
 
     var body: some View {
-        let number = text ?? l.number(Double(count))
+        let number = text ?? count.map { l.number(Double($0)) }
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             HPWordText(title, style: .title3).foregroundStyle(.glas(.label))
             Spacer(minLength: 8)
-            Text(verbatim: number).hpText(.subhead).foregroundStyle(.glas(.label2))
-                .hpCounting(number)
+            if let number {
+                Text(verbatim: number).hpText(.subhead).foregroundStyle(.glas(.label2))
+                    .hpCounting(number)
+            }
         }
         .frame(minHeight: 36)
         .padding(.horizontal, 4)

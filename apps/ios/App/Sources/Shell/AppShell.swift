@@ -196,7 +196,8 @@ struct DetailInspector: ViewModifier {
                                  set: { if $0 == nil { nav.closeWindows() } })) { open in
                 BatteryTrendWindow(id: open.id, presentsDevice: true)
                     .hpFeedback()
-                    .presentationDetents([.medium, .large])
+                    // a little more than the half: with it the way to the device is in sight
+                    .presentationDetents([.fraction(0.64), .large])
                     .presentationDragIndicator(.visible)
                     .hpSheetSurface()
                     .hpZoomTarget(open.source)
