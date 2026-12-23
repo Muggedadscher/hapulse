@@ -13,7 +13,7 @@ import { clampManualMinutes } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { useEntity } from '../../ha/hooks';
 import { useT } from '../../i18n/useT';
-import { POOL_ENTITIES, poolModeTone } from './poolConfig';
+import { POOL_ENTITIES, isPumpReachable, poolModeTone } from './poolConfig';
 import { startManualRun } from '../../ha/pool';
 import { PoolDurationPicker } from './PoolDurationPicker';
 
@@ -26,6 +26,8 @@ export function PumpManualModal({ open, onClose }: PumpManualModalProps) {
   const t = useT();
   const mode = useEntity(POOL_ENTITIES.mode);
   const manualDur = useEntity(POOL_ENTITIES.manualDuration);
+  // the pump can drop out while the window is open
+  const reachable = isPumpReachable(useEntity(POOL_ENTITIES.pump));
 
   const options = (mode?.attributes['options'] as string[] | undefined) ?? [];
   const manualOption = options.find((o) => poolModeTone(o) === 'manual');
@@ -42,7 +44,7 @@ export function PumpManualModal({ open, onClose }: PumpManualModalProps) {
 
   const [starting, setStarting] = useState(false);
   const start = () => {
-    if (!manualOption || starting) return;
+    if (!manualOption || !reachable || starting) return;
     setStarting(true);
     // sequential (duration before the mode switch); already in Manuell → restart the timer with the new duration.
     // A failed call keeps the dialog open (callService shows the error).
@@ -65,7 +67,7 @@ export function PumpManualModal({ open, onClose }: PumpManualModalProps) {
           type="button"
           className="btn btn--primary pool-manual__action"
           onClick={start}
-          disabled={!manualOption || starting}
+          disabled={!manualOption || !reachable || starting}
         >
           <Play size={16} strokeWidth={2} />
           {t('pool.manual.start')}
@@ -73,6 +75,7 @@ export function PumpManualModal({ open, onClose }: PumpManualModalProps) {
       }
     >
       <PoolDurationPicker minutes={minutes} onChange={setMinutes} label={t('pool.manual.durationTitle')} />
+      {!reachable && <p className="pool-hint">{t('pool.manual.unreachable')}</p>}
     </Modal>
   );
 }

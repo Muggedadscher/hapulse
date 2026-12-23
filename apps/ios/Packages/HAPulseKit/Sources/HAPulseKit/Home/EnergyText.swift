@@ -37,6 +37,16 @@ public struct EnergyText: Sendable {
         return bar.current ? l.t("glas.energy.running", ["when": .text(text)]) : text
     }
 
+    /// The same for a bar of the energy page; a year's bar is its month ("März 2026").
+    public func when(_ bar: EnergyPage.Bar, _ period: EnergyPagePeriod) -> String {
+        let text = switch period {
+        case .today: hours(bar.start, bar.end)
+        case .week, .month: bar.current ? l.t("glas.energy.today") : bar.start.formatted(style.weekday(.abbreviated).day().month(.abbreviated))
+        case .year: bar.start.formatted(style.month(.wide).year())
+        }
+        return bar.current ? l.t("glas.energy.running", ["when": .text(text)]) : text
+    }
+
     private var twelveHours: Bool { locale.hourCycle == .oneToTwelve || locale.hourCycle == .zeroToEleven }
 
     /// "09–10 Uhr", "9–10 AM", "11 AM – 12 PM" (iOS's interval style leaves the "Uhr" out).

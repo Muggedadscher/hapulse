@@ -15,7 +15,7 @@ import { Card } from '../ui/Card';
 import { useEntity } from '../../ha/hooks';
 import { useLocale, useT } from '../../i18n/useT';
 import { setPoolNumber, setPoolTime } from '../../ha/pool';
-import { POOL_ENTITIES, poolModeTone } from './poolConfig';
+import { POOL_ENTITIES, isPumpReachable, poolModeTone } from './poolConfig';
 import { PoolGauge } from './PoolGauge';
 import { PoolStepper } from './PoolStepper';
 import {
@@ -65,11 +65,12 @@ export function PoolTargetCard({ details }: PoolTargetCardProps) {
   const chip = status.kind === 'none' ? t('pool.target.none')
     : reached ? t('pool.target.reached')
       : t('pool.target.rest', { duration: formatManualDuration(restMinutes(status.restH), locale) });
-  // only Automatik acts on the target: the other modes get the note at the foot instead of a start time
+  // only Automatik acts on the target: the other modes get the note at the foot instead of a start time;
+  // a pump that does not answer starts at no time
   const auto = mode ? poolModeTone(mode.state) === 'auto' : true;
   const running = pump?.state === 'on';
   const line = !auto ? null
-    : status.kind === 'startsBy' ? t('pool.target.startsBy', { time: clock(status.at) })
+    : status.kind === 'startsBy' ? (!isPumpReachable(pump) ? null : t('pool.target.startsBy', { time: clock(status.at) }))
       : status.kind === 'runningNow' ? (running ? t('pool.target.runningNow') : null)
         : status.kind === 'missed' ? t('pool.target.missed')
           : null;

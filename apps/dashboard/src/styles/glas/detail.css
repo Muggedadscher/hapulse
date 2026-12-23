@@ -522,8 +522,14 @@
   background: var(--g-fill);
 }
 
+/* a blind: open is no state to colour, yellow means light */
+:root[data-style='glas'] .entity-detail__history-view[data-g-tone='grey'] {
+  --g-bar: var(--g-label-2);
+  --g-bar-text: var(--g-card);
+}
+
 :root[data-style='glas'] .entity-detail__timeline-seg--active {
-  background: var(--g-yellow);
+  background: var(--g-bar, var(--g-yellow));
 }
 
 :root[data-style='glas'] .entity-detail__timeline-seg--neutral {
@@ -545,7 +551,7 @@
 }
 
 :root[data-style='glas'] .entity-detail__timeline-seg--active .entity-detail__timeline-label {
-  color: var(--g-glyph-dark);
+  color: var(--g-bar-text, var(--g-glyph-dark));
 }
 
 :root[data-style='glas'] .entity-detail__timeline-seg--neutral .entity-detail__timeline-label {
@@ -592,6 +598,10 @@
 
 :root[data-style='glas'] .entity-detail__activity-dot--active {
   background: var(--g-yellow);
+}
+
+:root[data-style='glas'] .entity-detail__activity[data-g-tone='grey'] .entity-detail__activity-dot--active {
+  background: var(--g-label-2);
 }
 
 :root[data-style='glas'] .entity-detail__activity-dot--neutral {

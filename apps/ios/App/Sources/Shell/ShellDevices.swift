@@ -66,6 +66,9 @@ struct ShellDevice: Identifiable, Hashable {
     /// Switched by the app; not while Home Assistant does not reach the device (a tap then opens the detail).
     var canSwitch: Bool { EntityDisplay.isToggleable(domain) && reachable }
 
+    /// The colour of its symbol: none while it is off, and never one for a blind.
+    var symbolTone: HPTone? { isOn && tone != .neutral ? tone : nil }
+
     var reachable: Bool { state != "unavailable" && state != "unknown" }
 
     /// One entity as a tile shows it: icon and tone by domain, whether it is on, a light's brightness.
@@ -88,6 +91,8 @@ struct ShellDevice: Identifiable, Hashable {
         case "light": (id.contains("lamp") || id.contains("nightstand") || id.contains("desk") ? "lucide.lamp" : "lucide.lightbulb", .yellow)
         case "climate": ("lucide.\(EntityDisplay.icon(e))", .orange)
         case "humidifier": ("lucide.\(EntityDisplay.icon(e))", .blue)
+        // a blind's colour would say heating (orange, as the accent): open is no state to warn of
+        case "cover" where !Garage.isGarageDoor(e): ("lucide.\(EntityDisplay.icon(e))", .neutral)
         default: ("lucide.\(EntityDisplay.icon(e))", .accent)
         }
         let modes = e.attributes["supported_color_modes"]?.array?.compactMap(\.string) ?? []

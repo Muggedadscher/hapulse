@@ -2,13 +2,13 @@
  * [fork] The entity detail's head in Glas (docs/GLAS-DESIGN.md §7.20, §7.21, plan docs/glas/PLAN-ETAPPE-4.md K79).
  * Name, room, state tile and star sit in the window's head (EntityDetailModal hands the tile and the FavoriteToggle to
  * Modal → SheetHeader as `lead` and `trailing`): the tile lights up in the device's colour while a light, switch, fan,
- * player or vacuum is on (the devices card's colours), other entities keep the soft accent of the classic chip. The
- * content starts with the state line: the state large ("An · 80 %"), when it last changed on the right. A value chart
+ * player or vacuum is on (the devices card's colours), a blind is always grey, other entities keep the soft accent of the
+ * classic chip. The content starts with the state line: the state large ("An · 80 %"), when it last changed on the right. A value chart
  * takes the colour of what it measures (temperature orange, humidity blue). Looks in styles/glas/detail.css.
  */
 
 import React from 'react';
-import { domainOf, formatNumber, lightPercent } from '@hapulse/core';
+import { domainOf, formatNumber, isGarageDoor, lightPercent } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import { DomainIcon } from '../../settings/DomainIcon';
 import { relativeTime } from '../../security/roomUtils';
@@ -36,7 +36,7 @@ function isOn(entity: HassEntity): boolean {
 export function GlasDetailTile({ entity }: { entity: HassEntity }) {
   const tone = TONE[domainOf(entity.entity_id)];
   const gone = entity.state === 'unavailable' || entity.state === 'unknown';
-  const look = gone ? 'gone' : tone === undefined ? 'soft' : isOn(entity) ? 'lit' : 'off';
+  const look = gone ? 'gone' : glasBarTone(entity) ? 'off' : tone === undefined ? 'soft' : isOn(entity) ? 'lit' : 'off';
   return (
     <span className="g-detail-tile" data-tone={tone} data-look={look}>
       <DomainIcon entity={entity} size={20} />
@@ -57,6 +57,11 @@ export function GlasDetailState({ entity, stateLabel }: { entity: HassEntity; st
       <span className="g-detail-state__when">{relativeTime(t, entity.last_changed)}</span>
     </div>
   );
+}
+
+/** The on/off bar and the activity's dots: a blind is grey (yellow means light, open is no state to warn of). */
+export function glasBarTone(entity: HassEntity): 'grey' | undefined {
+  return entity.entity_id.startsWith('cover.') && !isGarageDoor(entity) ? 'grey' : undefined;
 }
 
 /** The colour of a value chart: what it measures, else the accent (undefined). */
