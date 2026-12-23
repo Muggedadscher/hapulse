@@ -17,7 +17,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { applyStoredOrder } from '../lib/order';
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
-import { roomIconName, resolveEntityAreaId, buildDeviceAreaMap } from '@hapulse/core';
+import { roomIconName, resolveEntityAreaId, buildDeviceAreaMap, sceneAreaIds } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import './Page.css';
 import './Scenes.css';
@@ -184,18 +184,16 @@ export function Scenes() {
   }
 
   // Unique area IDs with scenes — named rooms first (alphabetical), general last
-  const areaIds = useMemo(() => {
-    const ids = [...new Set(scenes.map(getSceneAreaId))];
-    return ids.sort((a, b) => {
-      if (a === 'general') return 1;
-      if (b === 'general') return -1;
-      return (areaMap[a]?.name ?? a).localeCompare(areaMap[b]?.name ?? b);
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scenes, areaMap]);
+  const areaIds = useMemo(
+    // [fork] shared with the app (core `scenesPage.ts`)
+    () => sceneAreaIds(scenes.map(getSceneAreaId), (id) => areaMap[id]?.name),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scenes, areaMap]
+  );
 
   const roomSectionIds = areaIds.map(areaIdToSectionId);
-  const allSectionIds  = ['hero', 'activity', ...roomSectionIds];
+  // [fork] the scenes first, the activity last (Jannick 22.12.2026, web and app); a stored order wins
+  const allSectionIds  = ['hero', ...roomSectionIds, 'activity'];
   const orderedIds     = applyStoredOrder(allSectionIds, sceneSectionOrder);
   const visibleIds     = editMode
     ? orderedIds

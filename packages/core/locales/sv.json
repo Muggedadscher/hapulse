@@ -949,6 +949,8 @@
   "scenes.hero.roomLabel.other": "rum",
   "scenes.room.countAria.one": "{count} scen",
   "scenes.room.countAria.other": "{count} scener",
+  "scenes.empty.title": "Inga scener ännu",
+  "scenes.empty.description": "Scener skapar du i Home Assistant. Sedan visas de här rum för rum.",
   "scenes.room.activateAria": "Aktivera scen: {name}",
   "settings.entities.renameAria": "Byt namn på {name}",
   "settings.entities.confirmRename": "Bekräfta namnbyte",

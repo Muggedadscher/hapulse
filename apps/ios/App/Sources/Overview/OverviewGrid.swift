@@ -8,6 +8,8 @@ struct OverviewGrid: Layout {
     /// The cards' columns in their order, for a grid whose `ForEach` is `reorderable()`: there a card's `layoutValue` does
     /// not reach the grid (iOS 27.2: every card one column wide). nil: each card brings its `Span`.
     var spans: [Int]?
+    /// The narrowest column; a page whose cards need more room has fewer columns.
+    var narrowest = HomeGrid.minColumnWidth
 
     struct Span: LayoutValueKey { static let defaultValue = 1 }
 
@@ -25,7 +27,7 @@ struct OverviewGrid: Layout {
     func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache() }
 
     private func arrange(_ width: CGFloat, _ subviews: Subviews, _ cache: inout Cache) {
-        let columns = singleColumn ? 1 : HomeGrid.columns(width)
+        let columns = singleColumn ? 1 : HomeGrid.columns(width, narrowest: narrowest)
         let spans = subviews.enumerated().map { i, card in
             // while a card is dragged there can be more views than cards: one column then
             min(columns, max(1, self.spans.map { $0.indices.contains(i) ? $0[i] : 1 } ?? card[Span.self]))

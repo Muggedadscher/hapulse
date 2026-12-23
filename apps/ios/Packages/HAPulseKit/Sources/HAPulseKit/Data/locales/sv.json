@@ -1787,6 +1787,8 @@
   "scenes.activity.title": "Senaste aktivitet",
   "scenes.activity.usedToday.one": "{count} använd idag",
   "scenes.activity.usedToday.other": "{count} använda idag",
+  "scenes.empty.description": "Scener skapar du i Home Assistant. Sedan visas de här rum för rum.",
+  "scenes.empty.title": "Inga scener ännu",
   "scenes.hero.lastUsed": "Senast använd",
   "scenes.hero.lastUsedAria": "Senast använd: {name}",
   "scenes.hero.roomLabel.one": "rum",
