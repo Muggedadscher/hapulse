@@ -15,19 +15,21 @@ import { Modal } from '../ui/Modal';
 import { useEntity } from '../../ha/hooks';
 import { useT } from '../../i18n/useT';
 import { setSwitch, pressButton } from '../../ha/pool';
-import { POOL_ENTITIES } from './poolConfig';
+import { POOL_ENTITIES, isPumpReachable } from './poolConfig';
 
 function AdminToggle({ entityId, label }: { entityId: string; label: string }) {
   const entity = useEntity(entityId);
   if (!entity) return null;
   const on = entity.state === 'on';
+  const reachable = isPumpReachable(entity); // both switches sit on the pump's controller
   return (
-    <label className="pool-admin__row">
+    <label className={`pool-admin__row${reachable ? '' : ' pool-admin__row--off'}`}>
       <span className="pool-admin__row-label">{label}</span>
       <span className="pool-switch">
         <input
           type="checkbox"
           checked={on}
+          disabled={!reachable}
           onChange={(e) => void setSwitch(entityId, e.target.checked)}
           aria-label={label}
         />
@@ -61,7 +63,7 @@ export function PoolAdminCard() {
       </div>
 
       {restart && (
-        <button type="button" className="btn btn--danger pool-admin__restart" onClick={handleRestart}>
+        <button type="button" className="btn btn--danger pool-admin__restart" onClick={handleRestart} disabled={restart.state === 'unavailable'}>
           <RotateCcw size={16} strokeWidth={1.75} />
           {t('pool.admin.restart')}
         </button>
