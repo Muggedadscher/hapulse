@@ -52,8 +52,8 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 100,
-    date: '2026-12-22',
+    version: 103,
+    date: '2026-12-23',
     title: { de: 'Pool: nicht erreichbare Pumpe', en: 'Pool: pump that cannot be reached' },
     app: 'same',
     sections: [
@@ -70,11 +70,20 @@ export const FORK_RELEASES: ForkRelease[] = [
           },
         ],
       },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Der Pool-Modus heißt überall „Aus“, „Automatik“ und „Manuell“, in der Sprache der Oberfläche statt im Wortlaut aus Home Assistant',
+            en: 'The pool mode reads “Off”, “Automatic” and “Manual” everywhere, in the interface language instead of the wording from Home Assistant',
+          },
+        ],
+      },
     ],
   },
   {
-    version: 99,
-    date: '2026-12-22',
+    version: 102,
+    date: '2026-12-23',
     title: { de: 'Pool: Zeitplan zeigt sich richtig', en: 'Pool: the schedule shows correctly' },
     app: 'same',
     sections: [
@@ -88,6 +97,86 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an',
             en: 'A pool schedule without times no longer announces a “Next action”',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 101,
+    date: '2026-12-22',
+    title: { de: 'Türen, Fenster und Schlösser ohne Verbindung', en: 'Doors, windows and locks without a connection' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine Tür oder ein Fenster ohne Verbindung galt als geschlossen. Jetzt steht dort gelb „Nicht erreichbar“, in der Übersicht, im Fenster „Türen & Fenster“, auf der Seite „Sicherheit“ und im Raum',
+            en: 'A door or window without a connection counted as closed. It now says “Not reachable” in amber, in the overview, the “Doors & windows” window, on the Security page and in the room',
+          },
+          {
+            de: 'Ein Schloss ohne Verbindung heißt „Nicht erreichbar“ statt „Störung“. „Störung“ steht nur noch da, wenn ein Schloss klemmt',
+            en: 'A lock without a connection says “Not reachable” instead of “Fault”. “Fault” now only appears when a lock is jammed',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 100,
+    date: '2026-12-22',
+    title: { de: 'Eigene Gerätenamen überall', en: 'Your own device names everywhere' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Name, den du in den Einstellungen vergeben hast, steht jetzt auch in den Fenstern der Übersicht, in Hinweisen, auf der Seite „Sicherheit“ und in Rückfragen wie „Haustür öffnen?“. Vorher stand dort der Name aus Home Assistant',
+            en: 'A name you set in the settings now also appears in the overview’s windows, in hints, on the Security page and in questions like “Open the front door?”. Before, the name from Home Assistant was shown there',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 99,
+    date: '2026-12-22',
+    title: { de: 'Einstellungen als kurze Liste mit Unterseiten', en: 'Settings as a short list with pages of their own' },
+    app: 'later',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Oben steht, wer angemeldet ist, ob die Verbindung steht, wie viele Räume und Geräte es gibt und was neu ist. Die Suche findet jede Einstellung, „Gong“ führt zum Beispiel zur Klingel',
+            en: 'At the top you see who is signed in, whether the connection is up, how many rooms and devices there are and what is new. The search finds every setting, “chime” for example leads to the doorbell',
+          },
+          {
+            de: 'Räume sortierst du durch Ziehen am Griff, das Auge blendet einen Raum aus',
+            en: 'Sort rooms by dragging the handle, the eye hides a room',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Jede Zeile führt auf eine eigene Seite: Für dich, Zuhause und für Admins die Verwaltung. Auf dem iPad im Querformat und am Computer stehen Liste und Seite nebeneinander',
+            en: 'Every row opens a page of its own: For you, Home and, for admins, Administration. On an iPad in landscape and on a computer the list and the page stand side by side',
+          },
+          {
+            de: 'Hell, Dunkel oder Automatisch wählt jedes Gerät selbst, ein Admin gibt es nicht mehr vor. Bisherige Geräte behalten ihr Aussehen, neue beginnen mit Automatisch',
+            en: 'Every device picks light, dark or automatic itself, an admin no longer sets it. Devices you already use keep their look, new ones start with automatic',
+          },
+          {
+            de: 'Für die Akzentfarbe gibt es acht Farben statt eines Reglers, eine früher eingestellte eigene Farbe bleibt',
+            en: 'The accent colour has eight colours instead of a slider, a colour you set earlier stays',
+          },
+          {
+            de: 'Der Schalter „Bearbeiten“ ist weg: Admins bearbeiten jede Seite über ihren Knopf „Bearbeiten“, nur dann erscheinen ausgeblendete Geräte. Die Seite „Geräte“ hat dafür jetzt auch einen',
+            en: 'The “Editing” switch is gone: admins edit every page with its own “Edit” button, and only then do hidden devices show. The Devices page now has one, too',
           },
         ],
       },

@@ -92,7 +92,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
                     <Route path="/nvr/*" element={<Nvr />} /> {/* [fork] overview + /nvr/:cameraId */}
                     <Route path="/pool" element={<Pool />} /> {/* [fork] */}
                     <Route path="/assistant" element={<Assistant />} /> {/* [fork] Haus-Assistent */}
-                    <Route path="/settings" element={<Settings />} />
+                    <Route path="/settings/*" element={<Settings />} /> {/* [fork] a page of its own per row */}
                     <Route path="/devices" element={<Devices />} />
                     <Route path="/automations" element={<Automations />} />
                     <Route path="/energy" element={<Energy />} />

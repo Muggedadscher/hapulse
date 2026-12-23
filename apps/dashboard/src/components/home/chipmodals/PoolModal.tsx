@@ -15,7 +15,7 @@ import { useEntity } from '../../../ha/hooks';
 import { useLocale, useT } from '../../../i18n/useT';
 import { useChipWindow } from '../chipLabels';
 import { setPoolMode } from '../../../ha/pool';
-import { POOL_BATTERY_ENTITIES, POOL_ENTITIES, POOL_TARGET_ENTITIES, isPumpReachable, poolModeTone } from '../../pool/poolConfig';
+import { POOL_BATTERY_ENTITIES, POOL_ENTITIES, POOL_TARGET_ENTITIES, isPumpReachable, poolModeLabel, poolModeTone } from '../../pool/poolConfig';
 import { useShallow } from 'zustand/react/shallow';
 import { useEntityStore } from '../../../stores/entityStore';
 import { usePoolTimer, formatCountdown } from '../../pool/usePoolTimer';
@@ -126,7 +126,7 @@ export function PoolModal({ open, onClose }: PoolModalProps) {
                     if (!isActive) void setPoolMode(POOL_ENTITIES.mode, opt).catch(() => { /* toast shown */ });
                   }}
                 >
-                  {opt}
+                  {poolModeLabel(opt, t)}
                 </button>
               );
             })}

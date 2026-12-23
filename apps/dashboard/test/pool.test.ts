@@ -8,7 +8,7 @@ vi.mock('../src/ha/service', () => ({
   }),
 }));
 const { startManualRun } = await import('../src/ha/pool');
-const { isPumpReachable } = await import('../src/components/pool/poolConfig');
+const { isPumpReachable, poolModeLabel } = await import('../src/components/pool/poolConfig');
 
 describe('startManualRun', () => {
   it('writes the duration BEFORE switching the mode to Manuell', async () => {
@@ -34,5 +34,13 @@ describe('isPumpReachable', () => {
     expect(['on', 'off'].map((state) => isPumpReachable({ state }))).toEqual([true, true]);
     expect(['unavailable', 'unknown', ''].map((state) => isPumpReachable({ state }))).toEqual([false, false, false]);
     expect(isPumpReachable(undefined)).toBe(false);
+  });
+});
+
+describe('poolModeLabel', () => {
+  it('names the three modes in the UI language and keeps any other option as it is', () => {
+    const t = ((key: string) => key) as Parameters<typeof poolModeLabel>[1];
+    expect(['Ausgeschalten', 'Automatik', 'Manuell', 'Urlaub'].map((o) => poolModeLabel(o, t)))
+      .toEqual(['pool.pump.idle', 'pool.mode.auto', 'pool.mode.manual', 'Urlaub']);
   });
 });

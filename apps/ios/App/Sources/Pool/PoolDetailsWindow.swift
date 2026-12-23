@@ -32,7 +32,7 @@ struct PoolDetailsWindow: View {
             }
             .navigationTitle(l.t("pool.target.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .background(.glas(.card))
+            .background(.glas(.sheetSolid))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close, action: onClose)

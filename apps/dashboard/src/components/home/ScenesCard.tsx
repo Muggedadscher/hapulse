@@ -17,6 +17,7 @@ import { SceneRing } from '../glas/home/SceneRing'; // [fork]
 import { callService } from '../../ha/service';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import './ScenesCard.css';
 
 interface ScenesCardProps {
@@ -38,6 +39,7 @@ function sceneIcon(name: string): React.ReactNode {
 }
 
 export function ScenesCard({ entities }: ScenesCardProps) {
+  const nameOf = useEntityName(); // [fork]
   const navigate = useNavigate();
   const t = useT();
   const favorites = useSettingsStore(useShallow((s) => s.customization.favorites));
@@ -79,7 +81,8 @@ export function ScenesCard({ entities }: ScenesCardProps) {
       {scenes.length > 0 ? (
         <div className={`card-scroll-body ${scrollable ? 'scenes-card__scroll-track' : 'scenes-card__grid'}`}>
           {scenes.map((scene, i) => {
-            const name = (scene.attributes.friendly_name ?? scene.entity_id.split('.')[1]!).replace(/_/g, ' ');
+            const haName = (scene.attributes.friendly_name ?? scene.entity_id.split('.')[1]!).replace(/_/g, ' '); // [fork] picks the icon
+            const name = nameOf(scene, haName); // [fork]
             const isActive = active.has(scene.entity_id); // [fork]
             const members = sceneMembers(scene).length; // [fork]
             const subId = `${uid}-${i}`; // [fork]
@@ -92,12 +95,12 @@ export function ScenesCard({ entities }: ScenesCardProps) {
                 aria-label={t('home.scenes.activateAria', { name })}
                 aria-describedby={isActive || members > 0 ? subId : undefined /* [fork] */}
                 data-active={isActive || undefined /* [fork] */}
-                data-tone={glasSceneTone(sceneIcon(name), i) /* [fork] */}
+                data-tone={glasSceneTone(sceneIcon(haName), i) /* [fork] */}
                 data-swept={tap?.id === scene.entity_id ? (tap.n % 2 ? 'a' : 'b') : undefined /* [fork] */}
                 type="button"
               >
                 <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-                  {sceneIcon(name)}
+                  {sceneIcon(haName) /* [fork] */}
                   {isActive && <SceneRing />}{/* [fork] */}
                 </span>
                 <span className="scene-tile__name">{name}</span>

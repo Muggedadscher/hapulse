@@ -30,12 +30,13 @@ export function lockNeedsDialog(service: 'lock' | 'unlock', entities: HassEntity
 }
 
 /** The summary rule itself lives in core (`locks.ts`) so the home hints count locks like the chip. */
-export { lockSummary, lockTone } from '@hapulse/core';
+export { lockSummary, lockTone, lockUnreachable } from '@hapulse/core';
 export type { LockSummary, LockTone } from '@hapulse/core';
 
 /** Status text; `allLocked` lets each place keep its own wording for the calm case. */
 export function lockSummaryText(t: TFunction, s: LockSummary, allLocked: string): string {
   if (s.open > 0) return t('home.security.unlockedCount', { count: s.open });
+  if (s.problem > 0 && s.unreachable === s.problem) return t('garage.unavailableCount', { count: s.problem });
   if (s.problem > 0) return t('locks.problemCount', { count: s.problem });
   return allLocked;
 }

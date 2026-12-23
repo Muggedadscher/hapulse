@@ -2,8 +2,7 @@
  * [fork] PumpHeroCard — the Pool page hero.
  *
  * Shows whether the pump is running right now, a segmented control for the
- * operating mode (off / automatic / manual, straight from the input_select's
- * own options), and today's runtime as a glance stat.
+ * operating mode (the input_select's options, named in the UI language), and today's runtime as a glance stat.
  */
 
 import React, { useState } from 'react';
@@ -14,7 +13,7 @@ import { useEntity } from '../../ha/hooks';
 import { useLocale, useT } from '../../i18n/useT';
 import type { TKey } from '../../i18n/useT';
 import { setPoolMode } from '../../ha/pool';
-import { POOL_ENTITIES, isPumpReachable, poolModeTone } from './poolConfig';
+import { POOL_ENTITIES, isPumpReachable, poolModeLabel, poolModeTone } from './poolConfig';
 import { PumpManualModal } from './PumpManualModal';
 import { poolReason } from './poolPlan';
 import type { PoolReasonKey } from './poolPlan';
@@ -100,7 +99,7 @@ export function PumpHeroCard() {
                 }}
               >
                 <ModeIcon option={opt} />
-                <span className="pool-mode__label">{opt}</span>
+                <span className="pool-mode__label">{poolModeLabel(opt, t)}</span>
               </button>
             );
           })}

@@ -1155,6 +1155,26 @@ Innenabstand 16, Abstand der Teile 16.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.
 - **Kontrast erzwungen:** Abweichungen in `Highlight`, Ringe in Systemfarben, der Kreis mit Rand.
 
+### 7.35 Einstellungen (kurze Liste, jede Zeile eine Seite)
+
+User-Entscheid 2026-12-22 (Entwurf Fassung 2 mit „Feinheiten“): Aufbau und Verhalten wie Apples Einstellungen, Aussehen
+von HAPulse. Code `pages/Settings.tsx`, `components/settings/` (Baum und Suche rein in `settingsNav.ts`), CSS
+`styles/glas/settings.css`.
+
+- **Startseite:** oben die Tafel „Dein Zuhause“ (Avatar, Verbindung, Kennzahlen; die Zahlen zählen beim ersten Öffnen
+  hoch), darunter die Gruppen als Listen nach §7.30: Zeile min. 52, Linien-Symbol 22 in `label2`, Text ab 52, Wert rechts
+  in `label2`, Chevron `label3`. Gruppentitel wie Kartentitel (20/25 600 mit Symbol 18).
+- **Navigation:** jede Zeile öffnet eine eigene Adresse (`/settings/<seite>`), Zurück stellt die Scroll-Lage wieder her.
+  Ab 1100 px (wie der Inspector) steht die Liste links und die Seite rechts, die Liste scrollt für sich. Darunter, also
+  auch auf dem iPad im Hochformat, zeigt HAPulse immer nur eins von beiden.
+- **Suche:** Handy Knopf neben dem Avatar, ab 900 px ein Feld über der Liste. Ein Treffer nennt darunter seine Seite.
+- **Darstellung:** drei kleine Übersichten (Hell, Dunkel, Automatisch) zur Auswahl, Akzent als Farbpunkte, Glas-Stärke als
+  Segment. Die Vorschau springt sofort um. Ihre Tab-Leiste ist gemalt (Verlauf des Materials ohne `backdrop-filter`),
+  damit die Seite bei höchstens drei Glasflächen bleibt.
+- **Hell/Dunkel gilt nur für das Gerät** (Standard Automatisch, keine Vorgabe des Admins). Einen Schalter „Bearbeiten“
+  gibt es nicht: Bearbeitet wird über den Knopf der Seite, die Einstellungen beenden den Bearbeiten-Modus.
+- **Erklärtexte** stehen als Fußnote 13/18 `label2` unter der Gruppe, gesperrte Bereiche tragen den Hinweis des Admins.
+
 ---
 
 ## 8. Do & Don’t

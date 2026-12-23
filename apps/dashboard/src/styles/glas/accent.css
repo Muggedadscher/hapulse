@@ -35,7 +35,7 @@
 :root[data-style='glas'] .app-sidebar__header,
 :root[data-style='glas'] .dash-boot__mark,
 :root[data-style='glas'] .onboarding__header > span:first-child,
-:root[data-style='glas'] .icon-swatch > span {
+:root[data-style='glas'] .g-appicons__tile {
   --accent: var(--g-prominent);
   --on-accent: var(--g-on-prominent);
 }

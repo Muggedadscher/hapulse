@@ -3,6 +3,7 @@ import { Users } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { Card } from '../ui/Card';
 import type { HassEntity } from '@hapulse/core';
 import { relativeTime } from './roomUtils';
@@ -16,8 +17,9 @@ interface PersonRowProps {
 
 function PersonRow({ person, url, tick }: PersonRowProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   void tick;
-  const name = (person.attributes['friendly_name'] as string | undefined) ?? person.entity_id;
+  const name = nameOf(person);
   const pic = person.attributes['entity_picture'] as string | undefined;
   const isHome = person.state === 'home';
   const avatarUrl = pic && url ? `${url}${pic}` : null;

@@ -79,6 +79,8 @@ const SCENES = {
   scenes: { path: '/scenes' },
   system: { path: '/system' },
   settings: { path: '/settings' },
+  ...Object.fromEntries(['account', 'appearance', 'language', 'device', 'rooms', 'devices', 'doorbell', 'everyone', 'name', 'backup',
+    'about'].map((id) => [`settings-${id}`, { path: `/settings/${id}` }])),
   nvr: { path: '/nvr' },
   onboarding: { path: '/onboarding', demo: false },
   chip: { path: '/', click: '.summary-chip' },
@@ -599,7 +601,7 @@ async function stage1Checks(browser, url, out) {
       'light.office_desk', 'switch.coffee_machine', 'switch.office_desk'] };
     for (const [mode, reduce] of [['light', false], ['dark', true]]) {
       const ctx = await newContext(browser, 'desktop', { demo: true, mode, style: 'glas', strength: 'clear', reduce, customization });
-      for (const p of ['/', '/room/living_room', '/automations', '/pool', '/settings']) {
+      for (const p of ['/', '/room/living_room', '/automations', '/pool', '/settings/appearance']) {
         const { page } = await openPage(ctx, url + p);
         await settleAnimations(page); // the knob's background transition runs on real time
         const r = await page.evaluate((sels) => Object.fromEntries(Object.entries(sels).map(([k, s]) => {
@@ -659,10 +661,10 @@ async function stage1Checks(browser, url, out) {
 const FRAME_ROUTES = ['/', '/room/living_room', '/room/nope', '/security', '/pool', '/energy', '/music', '/devices',
   '/automations', '/scenes', '/system', '/settings', '/nvr'];
 /** Where a route shows "Bearbeiten" and the chips (frameRoutes): no edit on the fixed pages, nor on the phone for a room
- * that does not exist; no chips on the phone's start page (they are in its summary). */
+ * that does not exist; no chips in the settings, nor on the phone's start page (they are in its summary). */
 const FRAME_EXPECT = (device, p) => ({
-  edit: !['/pool', '/devices', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
-  chips: !(device === 'phone' && p === '/'),
+  edit: !['/pool', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
+  chips: p !== '/settings' && !(device === 'phone' && p === '/'),
 });
 
 /** Helpers in every document of the frame checks (`window.__g`). Runs in the page. */
@@ -1148,7 +1150,7 @@ async function frameChecks(browser, url, out) {
       } else await page.locator('.g-edit-capsule').click();
       await until(page, (ph) => !!document.querySelector(ph ? '.g-done' : '.g-edit-capsule[aria-pressed="true"]'), phone);
       const rows = [];
-      for (const p of FRAME_ROUTES) {
+      for (const p of FRAME_ROUTES.filter((r) => r !== '/settings')) {
         const shown = (await ev(page, () => location.pathname)) === p ? 'same' : await navigate(page, p);
         const early = await ev(page, () => ['.g-avatar__btn', '.g-back', '.g-done', '.app-header-cluster-wrapper']
           .map((s) => document.querySelector(s)).filter(Boolean).flatMap((el) => __g.badAncestors(el)));
@@ -1168,11 +1170,21 @@ async function frameChecks(browser, url, out) {
       // "Fertig" ends edit mode
       await page.locator(phone ? '.g-done' : '.g-edit-capsule').click();
       const ended = await until(page, () => !document.querySelector('.g-done, .g-edit-capsule[aria-pressed="true"]'));
-      res[device] = { bad: rows.filter((x) => !x.ok), routes: rows.length, ended };
+      // the settings have nothing to edit that way: going there ends edit mode, too
+      await navigate(page, '/');
+      await settleAnimations(page);
+      if (phone) {
+        await tap(page, '.g-avatar__btn');
+        await page.locator(`.g-avatar-menu__item:has-text("${DE['glas.avatar.edit']}")`).click();
+      } else await page.locator('.g-edit-capsule').click();
+      const again = await until(page, () => !!document.querySelector('.g-done, .g-edit-capsule[aria-pressed="true"]'));
+      await navigate(page, '/settings');
+      const settingsEnd = again && await until(page, () => !document.querySelector('.g-done, .g-edit-capsule[aria-pressed="true"]'));
+      res[device] = { bad: rows.filter((x) => !x.ok), routes: rows.length, ended, settingsEnd };
       await close();
     }
     out.editEverywhere = res;
-    out.editEverywhereOk = Object.values(res).every((x) => x.bad.length === 0 && x.routes === FRAME_ROUTES.length && x.ended);
+    out.editEverywhereOk = Object.values(res).every((x) => x.bad.length === 0 && x.routes === FRAME_ROUTES.length - 1 && x.ended && x.settingsEnd);
   });
 
   // 10. Opaque (strength "Deckend"; the same as "Transparenz reduzieren"/more contrast): no backdrop-filter anywhere,

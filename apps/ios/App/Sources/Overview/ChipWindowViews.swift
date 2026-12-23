@@ -48,7 +48,7 @@ struct ChipWindowSheet: View {
         let (icon, titleKey) = chip.windowHead
         ScrollView {
             VStack(spacing: 0) {
-                HPDetailHeader(icon: icon, title: l.t(titleKey), subtitle: chip == .pool ? nil : look.text, tone: nil,
+                HPDetailHeader(icon: icon, title: l.t(titleKey), subtitle: chip == .pool ? nil : subtitle(c, look.text, l), tone: nil,
                                closeLabel: l.t("common.close"), onClose: onClose) {
                     if chip == .lights { LightsAllOffButton() }
                 }
@@ -70,9 +70,16 @@ struct ChipWindowSheet: View {
         }
         .swipeActionsContainer()
         .environment(\.poolInWindow, true)
-        .background(.glas(.card))
+        // the pool's groups are cards on the ground of a window, as in the web
+        .background(.glas(chip == .pool ? .sheetSolid : .card))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
+    }
+
+    /// The chip has room for the open doors only, the window also names the ones without a connection.
+    private func subtitle(_ c: ChipCounts, _ label: String, _ l: Localizer) -> String {
+        guard chip == .doors, c.openDoorWindow > 0, c.unreachableDoorWindow > 0 else { return label }
+        return "\(label), \(Contacts.unavailableText(l, c.unreachableDoorWindow))"
     }
 }
 
@@ -190,11 +197,13 @@ private struct LightRow: View {
     var body: some View {
         let l = model.localizer
         let isOn = entity.state == "on"
-        let name = ChipWindows.name(entity)
+        let own = session.settings.ownName(entity.entityId)
+        let name = own ?? ChipWindows.name(entity)
         let state: String? = isOn
             ? ChipWindows.brightnessPercent(entity).map { "\($0) %" } // like the tiles
             : l.t("home.chipmodals.lights.offState")
-        let short = room.map { RoomSections.stripRoomName(name, $0) } ?? name
+        // an own name stays as the user wrote it
+        let short = own ?? room.map { RoomSections.stripRoomName(name, $0) } ?? name
         HPListRow(short, subtitle: state, icon: "lucide.lightbulb", tone: isOn ? .yellow : nil, minHeight: 56) {
             Toggle(l.t("home.chipmodals.lights.toggleAria", ["name": .text(name)]),
                    isOn: Binding(get: { isOn }, set: { _ in toggle(isOn) }))
@@ -219,7 +228,8 @@ private struct LightRow: View {
     }
 }
 
-/// Doors (door, garage door, opening) and windows, open ones first, each with "open"/"closed" and the open count.
+/// Doors (door, garage door, opening) and windows, open ones first, then the ones without a connection, each with its
+/// state; a group's count: "1 open", "1 not reachable", else 0 of how many.
 private struct DoorsWindowBody: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -240,20 +250,25 @@ private struct DoorsWindowBody: View {
     }
 
     private func group(_ title: String, _ ids: [String], _ entities: [String: HAEntity], _ l: Localizer) -> some View {
-        let open = ids.filter { entities[$0]?.state == "on" }.count
+        let sum = Contacts.summary(ids.compactMap { entities[$0] })
+        let tone = Contacts.tone(sum)
+        let calm = "\(l.number(0, maxDecimals: 0))/\(l.number(Double(ids.count), maxDecimals: 0))"
         return VStack(alignment: .leading, spacing: 8) {
             ChipWindowGroupTitle(title) {
-                Text(verbatim: "\(l.number(Double(open), maxDecimals: 0))/\(l.number(Double(ids.count), maxDecimals: 0))")
-                    .hpText(.subhead, weight: open > 0 ? .semibold : nil)
-                    .foregroundStyle(open > 0 ? AnyShapeStyle(.glas(.redInk)) : AnyShapeStyle(.glas(.label2)))
+                Text(verbatim: Contacts.text(l, sum, openKey: "home.summaryChips.openCount", calm: calm))
+                    .hpText(.subhead, weight: tone == .closed ? nil : .semibold)
+                    .foregroundStyle(.glas(tone == .open ? .redInk : tone == .unavailable ? .warnInk : .label2))
             }
             HPListGroup {
                 ForEach(ids, id: \.self) { id in
                     if let e = entities[id] {
-                        let isOpen = e.state == "on"
-                        HPListRow(ChipWindows.name(e), minHeight: 54) {
-                            HPStatusPill(l.t(isOpen ? "home.chipmodals.doors.open" : "home.chipmodals.doors.closed"),
-                                         kind: isOpen ? .danger : .quiet)
+                        let (key, kind): (String, HPPillKind) = switch Contacts.status(e.state) {
+                        case .open: ("home.chipmodals.doors.open", .danger)
+                        case .unavailable: ("energy.battery.unavailable", .unavailable)
+                        case .closed: ("home.chipmodals.doors.closed", .quiet)
+                        }
+                        HPListRow(session.settings.ownName(id) ?? ChipWindows.name(e), minHeight: 54) {
+                            HPStatusPill(l.t(key), kind: kind)
                         }
                         .hpMenuRow()
                         .entityMenu(id)
@@ -265,7 +280,7 @@ private struct DoorsWindowBody: View {
 }
 
 /// Every visible lock, the ones not locked first (web `LocksModal` with `LocksList` in Glas): circle (locked green,
-/// otherwise red), name, room, state under the name, one button: "Unlock" while locked, else "Lock", disabled while
+/// without a connection amber, otherwise red), name, room, state under the name, one button: "Unlock" while locked, else "Lock", disabled while
 /// the lock moves, is jammed or unreachable. Unlocking always asks; locking asks only for a code. A lock that can be
 /// locked swipes to "Lock". The question is a system alert: it closes on confirm, and a refused call
 /// (wrong code) opens it again with an empty field (the web keeps its dialog open and shows a toast). Names sort in
@@ -279,7 +294,7 @@ private struct LocksWindowBody: View {
         let l = model.localizer
         let entities = session.entities.entities
         let ids = ChipWindows.locks(entities, hidden: session.settings.hiddenEntities,
-                                    locale: Locale(identifier: l.locale.rawValue))
+                                    locale: Locale(identifier: l.locale.rawValue), ownName: session.settings.ownName)
         VStack(alignment: .leading, spacing: 10) {
             if ids.isEmpty {
                 ChipWindowEmpty(icon: "lucide.lock", title: l.t("locks.emptyTitle"), text: l.t("locks.emptyDescription"))
@@ -310,13 +325,17 @@ struct LockRow: View {
         let service: Locks.Service = locked ? .unlock : .lock
         let name = session.name(of: e)
         let room = ChipWindows.roomName(e.entityId, rooms: session.rooms)
-        let state = EntityDisplay.label(l, session.stateTranslations, domain: "lock", state: e.state)
-        let tone: HPTone = locked ? .green : .red
+        // without a connection nobody knows whether it is open: amber, the closed lock
+        let gone = Locks.unreachable(e.state)
+        let state = gone ? l.t("energy.battery.unavailable")
+            : EntityDisplay.label(l, session.stateTranslations, domain: "lock", state: e.state)
+        let ink: GlasColor = locked ? .greenInk : gone ? .warnInk : .redInk
+        let soft: GlasColor = locked ? .greenSoft : gone ? .warnSoft : .redSoft
         return HStack(spacing: 12) {
-            HPIcon(locked ? "lucide.lock" : "lucide.lock-open", size: 18, strokeWidth: 1.75)
-                .foregroundStyle(tone.ink)
+            HPIcon(locked || gone ? "lucide.lock" : "lucide.lock-open", size: 18, strokeWidth: 1.75)
+                .foregroundStyle(.glas(ink))
                 .frame(width: 40, height: 40)
-                .background(tone.soft, in: Circle())
+                .background(.glas(soft), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(name).hpText(.body, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(2)
@@ -324,7 +343,7 @@ struct LockRow: View {
                     Text(room).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
                 }
                 Text(state).hpText(.footnote, weight: locked ? nil : .semibold)
-                    .foregroundStyle(locked ? AnyShapeStyle(.glas(.label2)) : AnyShapeStyle(.glas(.redInk)))
+                    .foregroundStyle(.glas(locked ? .label2 : ink))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -367,7 +386,7 @@ private struct GarageWindowBody: View {
         let l = model.localizer
         let entities = session.entities.entities
         let ids = ChipWindows.garages(entities, hidden: session.settings.hiddenEntities,
-                                      locale: Locale(identifier: l.locale.rawValue))
+                                      locale: Locale(identifier: l.locale.rawValue), ownName: session.settings.ownName)
         VStack(alignment: .leading, spacing: 10) {
             if ids.isEmpty {
                 ChipWindowEmpty(icon: "mdi.mdiGarage", title: l.t("garage.emptyTitle"), text: l.t("garage.emptyDescription"))
@@ -465,12 +484,13 @@ struct PersonRow: View {
     let entity: HAEntity
     let now: Date
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
 
     var body: some View {
         let l = model.localizer
         let e = entity
         let home = e.state == "home"
-        let name = ChipWindows.name(e)
+        let name = session.settings.ownName(e.entityId) ?? ChipWindows.name(e)
         let time = ChipWindows.relativeTime(l, since: e.lastChanged, now: now)
         return HStack(spacing: 12) {
             Text(ChipWindows.initial(name)).hpText(.headline)

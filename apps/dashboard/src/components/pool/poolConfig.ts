@@ -11,7 +11,7 @@
  */
 
 import type { PoolWeekday } from '@hapulse/core';
-import type { TKey } from '../../i18n/useT';
+import type { TFunction, TKey } from '../../i18n/useT';
 
 /** Weekday → i18n key, shared by the schedule card and its editor. */
 export const POOL_WEEKDAY_KEYS: Record<PoolWeekday, TKey> = {
@@ -96,8 +96,8 @@ export type PoolModeTone = 'off' | 'auto' | 'manual' | 'neutral';
 /**
  * Classify an input_select mode option into a semantic tone, so the segmented
  * control can show the right icon/colour without hard-coding the German option
- * strings. Falls back to `neutral` for anything unrecognised — the option label
- * still comes straight from Home Assistant.
+ * strings. Falls back to `neutral` for anything unrecognised — its label comes
+ * straight from Home Assistant (`poolModeLabel`).
  *
  * Auto/manual are matched first (more specific), then "off": the short off
  * tokens (`aus`/`off`/`av`) are word-boundary-anchored so a label that merely
@@ -109,4 +109,17 @@ export function poolModeTone(option: string): PoolModeTone {
   if (/(manu|hand)/.test(o)) return 'manual';
   if (/\b(aus|off|av)\b|ausgeschal|apagad|arret|arrêt|spent|deslig/.test(o)) return 'off';
   return 'neutral';
+}
+
+/**
+ * The mode's name in the UI language, for display only — Home Assistant always gets the option itself. An option that
+ * is none of the three known modes keeps its own wording. Same rule as the app (`PoolText.mode`).
+ */
+export function poolModeLabel(option: string, t: TFunction): string {
+  switch (poolModeTone(option)) {
+    case 'off': return t('pool.pump.idle');
+    case 'auto': return t('pool.mode.auto');
+    case 'manual': return t('pool.mode.manual');
+    default: return option;
+  }
 }
