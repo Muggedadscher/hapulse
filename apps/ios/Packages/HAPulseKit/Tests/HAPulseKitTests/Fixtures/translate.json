@@ -11,78 +11,78 @@
   },
   {
     "locale": "en",
-    "key": "devices.row.runLabel",
-    "out": "Run"
+    "key": "devices.row.pressLabel",
+    "out": "Press"
   },
   {
     "locale": "en",
-    "key": "energy.battery.historyLoading",
-    "out": "Loading history…"
+    "key": "energy.battery.hintModeManual",
+    "out": "The battery follows the times and values set in its app."
   },
   {
     "locale": "en",
-    "key": "energy.scope.week",
-    "out": "This week"
+    "key": "energy.now.uses",
+    "out": "Using"
   },
   {
     "locale": "en",
-    "key": "garage.allClosed",
-    "out": "All closed"
+    "key": "entityState.open",
+    "out": "Open"
   },
   {
     "locale": "en",
-    "key": "glas.nvr.unreachableApp",
-    "out": "No answer from the NVR. Check the address and the certificate."
+    "key": "glas.nvr.setup.refused",
+    "out": "Refused"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.contactsHint",
-    "out": "While one of them is open, the plan turns the heating off."
+    "key": "heatingPlan.times.ring",
+    "out": "Comfort times of the day"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.media.footerLink",
-    "out": "Open music page"
+    "key": "home.chipmodals.lights.emptyTitle",
+    "out": "No lights found"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.blinds",
-    "out": "Hide Blinds on mobile"
+    "key": "home.section.hide.hero",
+    "out": "Hide Hero Room"
   },
   {
     "locale": "en",
-    "key": "music.players.empty",
-    "out": "No other players"
+    "key": "music.library.searchPlaceholder",
+    "out": "Search your music…"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.loading",
-    "out": "Loading …"
+    "key": "nvr.clip.download",
+    "out": "Download clip"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.loginHint",
-    "out": "Sign in with your Scrypted account; HAPulse fetches the access token itself. The password is not stored."
+    "key": "nvr.settings.title",
+    "out": "Settings"
   },
   {
     "locale": "en",
-    "key": "pool.notConfigured.title",
-    "out": "No pool found"
+    "key": "pool.manual.siriDesc",
+    "out": "Duration for a start via Siri or button"
   },
   {
     "locale": "en",
-    "key": "scenes.section.hide.hero",
-    "out": "Hide Overview"
+    "key": "rooms.empty",
+    "out": "No rooms — set areas in Home Assistant"
   },
   {
     "locale": "en",
-    "key": "security.title",
-    "out": "Security"
+    "key": "security.section.showMobile.doors",
+    "out": "Show Doors on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.hiddenFoot",
-    "out": "Hidden rooms do not appear anywhere in HAPulse."
+    "key": "settings.language.groupAria",
+    "out": "Language"
   },
   {
     "locale": "en",
@@ -1310,78 +1310,78 @@
   },
   {
     "locale": "de",
-    "key": "devices.row.runLabel",
-    "out": "Ausführen"
+    "key": "devices.row.pressLabel",
+    "out": "Drücken"
   },
   {
     "locale": "de",
-    "key": "energy.battery.historyLoading",
-    "out": "Verlauf wird geladen…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
   },
   {
     "locale": "de",
-    "key": "energy.scope.week",
-    "out": "Diese Woche"
+    "key": "energy.now.uses",
+    "out": "Verbraucht"
   },
   {
     "locale": "de",
-    "key": "garage.allClosed",
-    "out": "Alle geschlossen"
+    "key": "entityState.open",
+    "out": "Offen"
   },
   {
     "locale": "de",
-    "key": "glas.nvr.unreachableApp",
-    "out": "Keine Antwort vom NVR. Adresse und Zertifikat prüfen."
+    "key": "glas.nvr.setup.refused",
+    "out": "Abgelehnt"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.contactsHint",
-    "out": "Ist einer davon offen, dreht der Plan die Heizung ab."
+    "key": "heatingPlan.times.ring",
+    "out": "Komfortzeiten am Tag"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.media.footerLink",
-    "out": "Musikseite öffnen"
+    "key": "home.chipmodals.lights.emptyTitle",
+    "out": "Keine Lichter gefunden"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.blinds",
-    "out": "Rollläden auf Mobilgeräten ausblenden"
+    "key": "home.section.hide.hero",
+    "out": "Hauptraum ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.players.empty",
-    "out": "Keine weiteren Player"
+    "key": "music.library.searchPlaceholder",
+    "out": "Musik suchen…"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.loading",
-    "out": "Wird geladen …"
+    "key": "nvr.clip.download",
+    "out": "Clip herunterladen"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.loginHint",
-    "out": "Mit deinem Scrypted-Konto anmelden; HAPulse holt sich das Zugriffs-Token selbst. Das Passwort wird nicht gespeichert."
+    "key": "nvr.settings.title",
+    "out": "Einstellungen"
   },
   {
     "locale": "de",
-    "key": "pool.notConfigured.title",
-    "out": "Kein Pool gefunden"
+    "key": "pool.manual.siriDesc",
+    "out": "Dauer für einen Start per Siri oder Taster"
   },
   {
     "locale": "de",
-    "key": "scenes.section.hide.hero",
-    "out": "Übersicht ausblenden"
+    "key": "rooms.empty",
+    "out": "Keine Räume — Bereiche in Home Assistant festlegen"
   },
   {
     "locale": "de",
-    "key": "security.title",
-    "out": "Sicherheit"
+    "key": "security.section.showMobile.doors",
+    "out": "Türen auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.hiddenFoot",
-    "out": "Ausgeblendete Räume erscheinen nirgends in HAPulse."
+    "key": "settings.language.groupAria",
+    "out": "Sprache"
   },
   {
     "locale": "de",
@@ -2609,78 +2609,78 @@
   },
   {
     "locale": "es",
-    "key": "devices.row.runLabel",
-    "out": "Ejecutar"
+    "key": "devices.row.pressLabel",
+    "out": "Pulsar"
   },
   {
     "locale": "es",
-    "key": "energy.battery.historyLoading",
-    "out": "Cargando historial…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batería sigue los horarios y valores de su app."
   },
   {
     "locale": "es",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.uses",
+    "out": "Consume"
   },
   {
     "locale": "es",
-    "key": "garage.allClosed",
-    "out": "Todas cerradas"
+    "key": "entityState.open",
+    "out": "Abierto"
   },
   {
     "locale": "es",
-    "key": "glas.nvr.unreachableApp",
-    "out": "Sin respuesta del NVR. Comprueba la dirección y el certificado."
+    "key": "glas.nvr.setup.refused",
+    "out": "Rechazado"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.contactsHint",
-    "out": "Si uno de ellos está abierto, el plan apaga la calefacción."
+    "key": "heatingPlan.times.ring",
+    "out": "Horas de confort del día"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.media.footerLink",
-    "out": "Abrir página de música"
+    "key": "home.chipmodals.lights.emptyTitle",
+    "out": "No se encontraron luces"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.blinds",
-    "out": "Ocultar Persianas en móvil"
+    "key": "home.section.hide.hero",
+    "out": "Ocultar Sala destacada"
   },
   {
     "locale": "es",
-    "key": "music.players.empty",
-    "out": "No hay otros reproductores"
+    "key": "music.library.searchPlaceholder",
+    "out": "Buscar música…"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.loading",
-    "out": "Cargando …"
+    "key": "nvr.clip.download",
+    "out": "Descargar clip"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.loginHint",
-    "out": "Inicia sesión con tu cuenta de Scrypted; HAPulse obtiene el token por sí mismo. La contraseña no se guarda."
+    "key": "nvr.settings.title",
+    "out": "Ajustes"
   },
   {
     "locale": "es",
-    "key": "pool.notConfigured.title",
-    "out": "No se encontró piscina"
+    "key": "pool.manual.siriDesc",
+    "out": "Duración para un inicio con Siri o botón"
   },
   {
     "locale": "es",
-    "key": "scenes.section.hide.hero",
-    "out": "Ocultar Resumen"
+    "key": "rooms.empty",
+    "out": "Sin estancias — define áreas en Home Assistant"
   },
   {
     "locale": "es",
-    "key": "security.title",
-    "out": "Seguridad"
+    "key": "security.section.showMobile.doors",
+    "out": "Mostrar Puertas en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.hiddenFoot",
-    "out": "Las habitaciones ocultas no aparecen en ningún sitio de HAPulse."
+    "key": "settings.language.groupAria",
+    "out": "Idioma"
   },
   {
     "locale": "es",
@@ -3908,78 +3908,78 @@
   },
   {
     "locale": "fr",
-    "key": "devices.row.runLabel",
-    "out": "Exécuter"
+    "key": "devices.row.pressLabel",
+    "out": "Appuyer"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.historyLoading",
-    "out": "Chargement de l'historique…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batterie suit les horaires et valeurs de son app."
   },
   {
     "locale": "fr",
-    "key": "energy.scope.week",
-    "out": "Cette semaine"
+    "key": "energy.now.uses",
+    "out": "Consomme"
   },
   {
     "locale": "fr",
-    "key": "garage.allClosed",
-    "out": "Toutes fermées"
+    "key": "entityState.open",
+    "out": "Ouvert"
   },
   {
     "locale": "fr",
-    "key": "glas.nvr.unreachableApp",
-    "out": "Aucune réponse du NVR. Vérifie l’adresse et le certificat."
+    "key": "glas.nvr.setup.refused",
+    "out": "Refusé"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.contactsHint",
-    "out": "Si l’un d’eux est ouvert, le planning coupe le chauffage."
+    "key": "heatingPlan.times.ring",
+    "out": "Heures de confort de la journée"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.media.footerLink",
-    "out": "Ouvrir la page musique"
+    "key": "home.chipmodals.lights.emptyTitle",
+    "out": "Aucune lumière trouvée"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.blinds",
-    "out": "Masquer Volets sur mobile"
+    "key": "home.section.hide.hero",
+    "out": "Masquer Pièce principale"
   },
   {
     "locale": "fr",
-    "key": "music.players.empty",
-    "out": "Aucun autre lecteur"
+    "key": "music.library.searchPlaceholder",
+    "out": "Rechercher de la musique…"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.loading",
-    "out": "Chargement …"
+    "key": "nvr.clip.download",
+    "out": "Télécharger le clip"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.loginHint",
-    "out": "Connectez-vous avec votre compte Scrypted ; HAPulse récupère le jeton lui-même. Le mot de passe n’est pas enregistré."
+    "key": "nvr.settings.title",
+    "out": "Réglages"
   },
   {
     "locale": "fr",
-    "key": "pool.notConfigured.title",
-    "out": "Aucune piscine trouvée"
+    "key": "pool.manual.siriDesc",
+    "out": "Durée pour un démarrage via Siri ou bouton"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hide.hero",
-    "out": "Masquer Aperçu"
+    "key": "rooms.empty",
+    "out": "Aucune pièce — définissez des zones dans Home Assistant"
   },
   {
     "locale": "fr",
-    "key": "security.title",
-    "out": "Sécurité"
+    "key": "security.section.showMobile.doors",
+    "out": "Afficher Portes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.hiddenFoot",
-    "out": "Les pièces masquées n’apparaissent nulle part dans HAPulse."
+    "key": "settings.language.groupAria",
+    "out": "Langue"
   },
   {
     "locale": "fr",
@@ -5207,78 +5207,78 @@
   },
   {
     "locale": "it",
-    "key": "devices.row.runLabel",
-    "out": "Esegui"
+    "key": "devices.row.pressLabel",
+    "out": "Premi"
   },
   {
     "locale": "it",
-    "key": "energy.battery.historyLoading",
-    "out": "Caricamento cronologia…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batteria segue orari e valori impostati nella sua app."
   },
   {
     "locale": "it",
-    "key": "energy.scope.week",
-    "out": "Questa settimana"
+    "key": "energy.now.uses",
+    "out": "Consuma"
   },
   {
     "locale": "it",
-    "key": "garage.allClosed",
-    "out": "Tutte chiuse"
+    "key": "entityState.open",
+    "out": "Aperto"
   },
   {
     "locale": "it",
-    "key": "glas.nvr.unreachableApp",
-    "out": "Nessuna risposta dal NVR. Controlla l’indirizzo e il certificato."
+    "key": "glas.nvr.setup.refused",
+    "out": "Rifiutato"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.contactsHint",
-    "out": "Se uno di essi è aperto, il programma spegne il riscaldamento."
+    "key": "heatingPlan.times.ring",
+    "out": "Orari comfort del giorno"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.media.footerLink",
-    "out": "Apri la pagina musica"
+    "key": "home.chipmodals.lights.emptyTitle",
+    "out": "Nessuna luce trovata"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.blinds",
-    "out": "Nascondi Tapparelle su mobile"
+    "key": "home.section.hide.hero",
+    "out": "Nascondi Stanza principale"
   },
   {
     "locale": "it",
-    "key": "music.players.empty",
-    "out": "Nessun altro lettore"
+    "key": "music.library.searchPlaceholder",
+    "out": "Cerca musica…"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.loading",
-    "out": "Caricamento …"
+    "key": "nvr.clip.download",
+    "out": "Scarica clip"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.loginHint",
-    "out": "Accedi con il tuo account Scrypted; HAPulse recupera il token da solo. La password non viene salvata."
+    "key": "nvr.settings.title",
+    "out": "Impostazioni"
   },
   {
     "locale": "it",
-    "key": "pool.notConfigured.title",
-    "out": "Nessuna piscina trovata"
+    "key": "pool.manual.siriDesc",
+    "out": "Durata per un avvio con Siri o pulsante"
   },
   {
     "locale": "it",
-    "key": "scenes.section.hide.hero",
-    "out": "Nascondi Panoramica"
+    "key": "rooms.empty",
+    "out": "Nessuna stanza — imposta le aree in Home Assistant"
   },
   {
     "locale": "it",
-    "key": "security.title",
-    "out": "Sicurezza"
+    "key": "security.section.showMobile.doors",
+    "out": "Mostra Porte su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.hiddenFoot",
-    "out": "Le stanze nascoste non compaiono da nessuna parte in HAPulse."
+    "key": "settings.language.groupAria",
+    "out": "Lingua"
   },
   {
     "locale": "it",
@@ -6506,78 +6506,78 @@
   },
   {
     "locale": "pt",
-    "key": "devices.row.runLabel",
-    "out": "Executar"
+    "key": "devices.row.pressLabel",
+    "out": "Premir"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.historyLoading",
-    "out": "A carregar o histórico…"
+    "key": "energy.battery.hintModeManual",
+    "out": "A bateria segue os horários e valores da sua app."
   },
   {
     "locale": "pt",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.uses",
+    "out": "Consome"
   },
   {
     "locale": "pt",
-    "key": "garage.allClosed",
-    "out": "Todos fechados"
+    "key": "entityState.open",
+    "out": "Aberto"
   },
   {
     "locale": "pt",
-    "key": "glas.nvr.unreachableApp",
-    "out": "Sem resposta do NVR. Verifica o endereço e o certificado."
+    "key": "glas.nvr.setup.refused",
+    "out": "Recusado"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.contactsHint",
-    "out": "Se um deles estiver aberto, o plano desliga o aquecimento."
+    "key": "heatingPlan.times.ring",
+    "out": "Horas de conforto do dia"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.media.footerLink",
-    "out": "Abrir a página de música"
+    "key": "home.chipmodals.lights.emptyTitle",
+    "out": "Nenhuma luz encontrada"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.blinds",
-    "out": "Ocultar Estores em dispositivos móveis"
+    "key": "home.section.hide.hero",
+    "out": "Ocultar Divisão principal"
   },
   {
     "locale": "pt",
-    "key": "music.players.empty",
-    "out": "Sem outros leitores"
+    "key": "music.library.searchPlaceholder",
+    "out": "Procurar música…"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.loading",
-    "out": "A carregar …"
+    "key": "nvr.clip.download",
+    "out": "Transferir clip"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.loginHint",
-    "out": "Inicia sessão com a tua conta Scrypted; o HAPulse obtém o token sozinho. A palavra-passe não é guardada."
+    "key": "nvr.settings.title",
+    "out": "Definições"
   },
   {
     "locale": "pt",
-    "key": "pool.notConfigured.title",
-    "out": "Nenhuma piscina encontrada"
+    "key": "pool.manual.siriDesc",
+    "out": "Duração para um início via Siri ou botão"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hide.hero",
-    "out": "Ocultar Visão geral"
+    "key": "rooms.empty",
+    "out": "Sem divisões — define áreas no Home Assistant"
   },
   {
     "locale": "pt",
-    "key": "security.title",
-    "out": "Segurança"
+    "key": "security.section.showMobile.doors",
+    "out": "Mostrar Portas em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.hiddenFoot",
-    "out": "As divisões ocultas não aparecem em nenhum lugar do HAPulse."
+    "key": "settings.language.groupAria",
+    "out": "Idioma"
   },
   {
     "locale": "pt",
@@ -7805,78 +7805,78 @@
   },
   {
     "locale": "sv",
-    "key": "devices.row.runLabel",
-    "out": "Kör"
+    "key": "devices.row.pressLabel",
+    "out": "Tryck"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.historyLoading",
-    "out": "Läser in historik…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Batteriet följer tider och värden från sin app."
   },
   {
     "locale": "sv",
-    "key": "energy.scope.week",
-    "out": "Denna vecka"
+    "key": "energy.now.uses",
+    "out": "Förbrukar"
   },
   {
     "locale": "sv",
-    "key": "garage.allClosed",
-    "out": "Alla stängda"
+    "key": "entityState.open",
+    "out": "Öppen"
   },
   {
     "locale": "sv",
-    "key": "glas.nvr.unreachableApp",
-    "out": "Inget svar från NVR:n. Kontrollera adressen och certifikatet."
+    "key": "glas.nvr.setup.refused",
+    "out": "Nekad"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.contactsHint",
-    "out": "Om någon av dem är öppen stänger schemat av värmen."
+    "key": "heatingPlan.times.ring",
+    "out": "Komforttider under dagen"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.media.footerLink",
-    "out": "Öppna musiksidan"
+    "key": "home.chipmodals.lights.emptyTitle",
+    "out": "Ingen belysning hittades"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.blinds",
-    "out": "Dölj Persienner på mobil"
+    "key": "home.section.hide.hero",
+    "out": "Dölj Huvudrum"
   },
   {
     "locale": "sv",
-    "key": "music.players.empty",
-    "out": "Inga andra spelare"
+    "key": "music.library.searchPlaceholder",
+    "out": "Sök musik…"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.loading",
-    "out": "Läser in …"
+    "key": "nvr.clip.download",
+    "out": "Ladda ner klipp"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.loginHint",
-    "out": "Logga in med ditt Scrypted-konto; HAPulse hämtar åtkomsttoken själv. Lösenordet sparas inte."
+    "key": "nvr.settings.title",
+    "out": "Inställningar"
   },
   {
     "locale": "sv",
-    "key": "pool.notConfigured.title",
-    "out": "Ingen pool hittades"
+    "key": "pool.manual.siriDesc",
+    "out": "Körtid för start via Siri eller knapp"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hide.hero",
-    "out": "Dölj Översikt"
+    "key": "rooms.empty",
+    "out": "Inga rum — ställ in områden i Home Assistant"
   },
   {
     "locale": "sv",
-    "key": "security.title",
-    "out": "Säkerhet"
+    "key": "security.section.showMobile.doors",
+    "out": "Visa Dörrar på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.hiddenFoot",
-    "out": "Dolda rum visas inte någonstans i HAPulse."
+    "key": "settings.language.groupAria",
+    "out": "Språk"
   },
   {
     "locale": "sv",

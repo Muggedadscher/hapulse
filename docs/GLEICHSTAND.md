@@ -32,8 +32,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); Balken wachsen beim Laden nicht | F92 | F91 |
 | Übersicht: Karte Kameras (Sentinel) | gleich | auf dem iPad endet die Bilderreihe am Rand der Karte | – | F97 |
-| Übersicht: Karte Pool | fehlt | kommt mit der Seite Pool | – | – |
-| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F101 |
+| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser, Garage und Pool öffnen ihr Fenster; Alarm und Medien noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F101 |
 | Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
 | Hinweise | teils | „Heizplan fehlt“ kommt mit dem Einrichten des Heizplans | – | F87 |
 | Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web und die zugeordneten Kameras; Bearbeiten und das Einrichten des Heizplans fehlen | – | F97 |
@@ -48,8 +47,8 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt; Türen, Fenster und Schlösser ohne Verbindung stehen gelb als „Nicht erreichbar“ da | F98, F101 | F101 |
 | Sicherheit: Kameras und Ereignisse, Bearbeiten | teils | Kameras auf dem iPhone zu zweit nebeneinander statt untereinander (sonst liegen Schlösser und Türen weit unten); auf der Tafel und der Karte der Übersicht „2 von 4 aktiv“ statt „2 aktiv“; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | gleich | Übersicht, Livebild, Aufnahme ab einem Ereignis, Pause, ±15 s, Tempo, Ton, Zeitleiste mit Spulen, Datum, Filter, Ereignisliste, Clip, Schnappschuss, Bild-in-Bild, Vollbild, Einrichtung und Raumzuordnung sind da. Bewusst anders: Bei einem Sprung läuft das Video schnell bis zum Ziel (über eine Stunde Abstand springt es), Bild und Zeitleiste zoomen mit zwei Fingern (keine Knöpfe „+“ und „−“), „Live“ ist ein eigener Knopf, ein gehaltener Finger auf der Aufnahme spielt schneller, die Pfeiltasten springen 15 statt 10 s, Clip und Schnappschuss gehen über das Teilen-Blatt von iOS, das iPhone zeigt quer nur das Bild, die Einrichtung ist ein eigenes Fenster mit dem Testergebnis in der Zeile, die Raumzuordnung zeigt Kamerabilder, Zurück führt dorthin, wo man herkam, Zertifikate müssen gültig sein, Abmelden löscht das Sentinel-Token vom Gerät | F82, F83, F95, F97 | – |
-| Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
-| Geräte | fehlt | eigene Seite folgt | – | – |
+| Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102, F103 | F103 |
+| Geräte | teils | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht). Favorit und Ausblenden im Gerätefenster folgen | – | F98 |
 | Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
 | Automationen | fehlt | eigene Seite folgt | – | – |
 | Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |

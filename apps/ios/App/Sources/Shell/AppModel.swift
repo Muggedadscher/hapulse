@@ -88,6 +88,19 @@ final class WindowNav {
         detailSource = source
     }
 
+    /// The device whose window is open (devices page), beside the page or as a sheet like the detail. The detail of one of
+    /// its entities opens on top of it; closing that leads back to the window.
+    var deviceWindow: DeviceModel? {
+        didSet { if deviceWindow == nil { deviceWindowSource = nil } }
+    }
+    private(set) var deviceWindowSource: String?
+
+    func showDeviceWindow(_ device: DeviceModel, from source: String? = nil) {
+        detailID = nil
+        deviceWindow = device
+        deviceWindowSource = source
+    }
+
     /// Opens a room's page inside the stack in front, on the page that is open there, so back leads to it again. In
     /// "More" itself, without a page, it goes onto the rooms.
     func openRoom(_ id: String) {
@@ -173,6 +186,7 @@ final class WindowNav {
     func go(to page: NavPage, more: [NavPage]) {
         notificationsOpen = false
         detailID = nil
+        deviceWindow = nil
         leaveChipWindow { self.open(page, compact: self.compact, more: more) }
     }
 

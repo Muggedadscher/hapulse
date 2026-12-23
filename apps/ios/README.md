@@ -41,7 +41,7 @@ cd apps/ios && xcodegen generate
 open HAPulse.xcodeproj
 ```
 
-Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel; ein Start je Szene und Sprache, dunkel schaltet der Test in der laufenden App um: Darwin-Mitteilung an `SchemeSwitch`, nur bei `-hp-scene`), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testSignInForms` (Adresse tippen, fehlende Angaben, Token-Blatt), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.), `testRoomClimateAndHeatingPlan` (Sollwert, Heizplan: Rückfrage, Fenster, Zeiten speichern), `testDetailControls` (Bedienung je Geräteart, Rückfrage bei Garage und Schloss), `testDetailHistory` (Verlauf, Zeitraum, eigene Änderung sofort in der Aktivität).
+Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel; ein Start je Szene und Sprache, dunkel schaltet der Test in der laufenden App um: Darwin-Mitteilung an `SchemeSwitch`, nur bei `-hp-scene`), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testSignInForms` (Adresse tippen, fehlende Angaben, Token-Blatt), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.), `testRoomClimateAndHeatingPlan` (Sollwert, Heizplan: Rückfrage, Fenster, Zeiten speichern), `testDetailControls` (Bedienung je Geräteart, Rückfrage bei Garage und Schloss), `testPoolPage` (Seite, Details, Zeiten am Ring ziehen, löschen, neu anlegen; hell, dunkel, größte Schrift), `testPoolManual` (Lauf stoppen und starten, Fenster des Chips), `testPoolUnreachable` (Pumpe ohne Verbindung, hell und dunkel; die Seite auf Englisch), `testDetailHistory` (Verlauf, Zeitraum, eigene Änderung sofort in der Aktivität), `testDevicesPage` (Seite „Geräte“: Liste, Kacheln, Suche, Filter, Unterseite, Gerätefenster mit Bedienung; mit `-hp-airfilter on`, einem Demo-Luftfilter mit Schaltern, Auswahl und Zahl).
 
 Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tiles|detail|signin|shell|rooms|room|settings|sheet|chip|notifications|more`, `-hp-locale de`, `-hp-scheme dark`, `-hp-accent 210`; in der Szene `room` auch `-hp-room living_room` (Bereichs-Id des Demo-Hauses) und `-hp-detail climate.living_room` (öffnet das Detail, auch in `sheet`); `-hp-unavailable binary_sensor.bedroom_window,lock.front_door` nimmt Geräten des Demo-Hauses die Verbindung.
 
@@ -116,6 +116,13 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
     Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
     baut `EnergyPageWords` in der App. „Jetzt“ fehlt noch.
+  - Seite „Geräte“ (`Sources/Devices`, Vorlage `pages/Devices.tsx` und `DeviceDetailsModal`): Tafel mit Zustand und vier
+    Zahlen, je Raum eine Liste, Geräte ohne Raum auf einer Unterseite; Suche, Filter und Ansicht (Liste/Kacheln) oben.
+    Regeln in `Home/Devices.swift` (Aufbau der Geräte, Suche, Bedienung je Zeile) und `Home/SystemHealth.swift` gegen
+    Prüffälle aus dem Web, Symbol und Farbe in `Home/DeviceLook.swift`. Die Liste entsteht neu, wenn sich Register,
+    Ausgeblendetes oder Namen ändern, nicht bei jedem Zustand. Das Gerätefenster (`DeviceWindow`) hängt wie das Detail an
+    `DetailInspector`: iPad Inspector, Telefon Blatt; das Detail einer Entität liegt darüber, Schließen führt zurück.
+    Entriegeln und Garage öffnen laufen über `GuardedActions`. Abgleich: `docs/geraete-abgleich.md`.
   - Seite Sicherheit (`Sources/Security`, Vorlage `pages/Security.tsx`, Abgleich `docs/sicherheit-abgleich.md`):
     Regeln in `Home/SecurityPage.swift` (welche Geräte, welche Karten in welcher Reihenfolge, die Tafel), die Tafel
     gegen `Fixtures/securityTafel.json` (das gerenderte `SecurityTafel` des Webs). Schlösser und Garagentore handeln
@@ -144,6 +151,11 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Verwaltung in das eigene), das Token in den Schlüsselbund dieses Geräts, bei `shareSecrets` zusätzlich in das
     gemeinsame. Das Token gehört zu seiner Adresse und geht an keine andere. Abmelden, eine abgelehnte und eine neue
     Anmeldung löschen es vom Gerät. Ein Passwort geht nur an die angezeigte Adresse und wird nirgends gespeichert.
+  - Seite Pool (`Sources/Pool`, Vorlage `pages/Pool.tsx`, Abgleich `docs/pool-abgleich.md`): Regeln in `Home/Pool*.swift`
+    gegen Prüffälle aus dem Web, Aufrufe in `HomeAssistant/PoolService.swift`. Dieselben Karten zeigt das Fenster des
+    Chips (`PoolWindowBody`). Die Pumpe selbst schaltet die App nie, nur Modus, Dauer, Ziele und Zeitplan.
+  - Zeiten auf einem 24-Stunden-Ring: `HPPeriodRing` (`HAPulseUI`), Regeln in `Home/PeriodRing.swift`; Ton je Zeit und
+    Symbole gibt der Aufrufer an. Heizplan und Akku-Zeitplan sollen ihn übernehmen.
   - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
     eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
     `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓),
@@ -258,7 +270,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     in die Breite, wird der Text auf 90 bzw. 80 % gesetzt statt im Wort getrennt; `Text` allein bricht an beliebiger
     Stelle. Gilt für Kachel-, Szenen- und Raumnamen (`TileName`, `HPSceneTile`, `HPRoomCard`, `HPRoomHead`) und die
     Kartenköpfe (`HPCardHead`, Energie-Seite), die bei Bedienhilfe-Schrift den Link bzw. Zeitraum unter den Titel
-    stellen. `Hyphenation` im Kit ist seitdem ungenutzt.
+    stellen. Im Gerätefenster geht es bei Bedienhilfe-Schrift bis 50 % (`smallest`). `Hyphenation` im Kit ist seitdem ungenutzt.
   - Schriftgrößen nie fest (`.font(.system(size:))`): Textstile (`hpText`, in verbundenen `Text` `Font.hp(_:)`),
     Symbole in festen Kreisen mit `@ScaledMetric` und Obergrenze, damit sie bei Bedienhilfe-Schrift nicht sprengen.
   - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`role: .confirm`) in einer

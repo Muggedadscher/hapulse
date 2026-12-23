@@ -1,4 +1,5 @@
 import SwiftUI
+import HAPulseKit
 
 /// The title row above a card (web `.g-card-head`): at least 44 high, title 600 20/25 `label`, optional icon 18
 /// `label2` and a trailing link 15/20 `label2`, with a chevron when it leads somewhere;
@@ -113,10 +114,13 @@ public struct HPSection<Content: View>: View {
 /// `sep` between rows that starts at `separatorInset` (16 without, 60 with a leading circle) and none after the last.
 public struct HPListGroup<Content: View>: View {
     let separatorInset: CGFloat
+    /// `card` beside cards on a page: in the dark `group` is lighter than they are
+    let surface: GlasColor
     let content: Content
 
-    public init(separatorInset: CGFloat = 16, @ViewBuilder content: () -> Content) {
+    public init(separatorInset: CGFloat = 16, surface: GlasColor = .group, @ViewBuilder content: () -> Content) {
         self.separatorInset = separatorInset
+        self.surface = surface
         self.content = content()
     }
 
@@ -137,7 +141,7 @@ public struct HPListGroup<Content: View>: View {
                 }
             }
         }
-        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
@@ -152,16 +156,19 @@ public struct HPListRow<Trailing: View>: View {
     let title: String
     let subtitle: String?
     let minHeight: CGFloat
+    /// Home Assistant does not reach it: the title steps back to `label2`
+    let dimmed: Bool
     let trailing: Trailing
 
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
-                minHeight: CGFloat = 44, @ViewBuilder trailing: () -> Trailing) {
+                minHeight: CGFloat = 44, dimmed: Bool = false, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
         self.symbol = symbol
         self.tone = tone
         self.minHeight = minHeight
+        self.dimmed = dimmed
         self.trailing = trailing()
     }
 
@@ -184,7 +191,7 @@ public struct HPListRow<Trailing: View>: View {
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).hpText(.body).foregroundStyle(.glas(.label))
+                Text(title).hpText(.body).foregroundStyle(dimmed ? .glas(.label2) : .glas(.label))
                 if let subtitle {
                     Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(subtitle)
                 }

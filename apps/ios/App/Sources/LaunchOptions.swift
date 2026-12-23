@@ -22,6 +22,9 @@ struct LaunchOptions {
     var assistant: String?
     /// `-hp-nvr busy|calm|offline|setup`: a drawn Sentinel for all pages with cameras (`DemoSentinel`, debug builds only).
     var nvr: String?
+    /// `-hp-airfilter on`: the demo home gets an air filter with switches, choices and numbers (the web's demo has no
+    /// device with these), for the devices page's window.
+    var airFilter: String?
 
     /// `-hp-unavailable binary_sensor.bedroom_window,lock.front_door`: these devices of the demo home have no connection.
     var unavailable: [String] = []
@@ -45,6 +48,7 @@ struct LaunchOptions {
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
                              doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
                              nvr: value("-hp-nvr"),
+                             airFilter: value("-hp-airfilter"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [])
     }
 }
