@@ -596,7 +596,15 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(rest.waitForExistence(timeout: 5) && rest.isSelected, "the steering does not rest")
         let reserve = app.sliders["hp.battery.reserve"].firstMatch
         for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
-        reserve.adjust(toNormalizedSliderPosition: 0.3)
+        // a drag lands a stop off now and then while the Mac is busy (two simulators at once): nudge until it says 20
+        var position: CGFloat = 0.3
+        reserve.adjust(toNormalizedSliderPosition: position)
+        for _ in 0..<20 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            guard let said = (reserve.value as? String).flatMap({ Int($0.filter(\.isNumber)) }), said != 20 else { break }
+            position += said < 20 ? 0.01 : -0.01
+            reserve.adjust(toNormalizedSliderPosition: position)
+        }
         XCTAssertTrue(waitFor { (reserve.value as? String)?.contains("20") == true }, "the reserve says \(reserve.value ?? "-")")
         for _ in 0..<6 where !manual.isHittable { window.swipeDown() }
         settle()
