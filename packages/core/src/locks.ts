@@ -18,18 +18,23 @@ export interface LockSummary {
   open: number;
   /** jammed, unavailable or unknown */
   problem: number;
+  /** of these the ones without a connection (unavailable, unknown), the rest is jammed */
+  unreachable: number;
 }
 
 export function lockSummary(locks: readonly HassEntity[]): LockSummary {
   let locked = 0;
   let open = 0;
   let problem = 0;
+  let unreachable = 0;
   for (const l of locks) {
     if (l.state === 'locked') locked++;
-    else if (PROBLEM.has(l.state)) problem++;
-    else open++;
+    else if (PROBLEM.has(l.state)) {
+      problem++;
+      if (lockUnreachable(l.state)) unreachable++;
+    } else open++;
   }
-  return { total: locks.length, locked, open, problem };
+  return { total: locks.length, locked, open, problem, unreachable };
 }
 
 /** Shared tone so the chip, the home security card and the hero never disagree (like garageText.ts):
@@ -40,6 +45,11 @@ export function lockTone(s: LockSummary): LockTone {
   if (s.open > 0) return 'open';
   if (s.problem > 0) return 'problem';
   return 'locked';
+}
+
+/** Whether a lock has no connection: nobody knows whether it is locked. */
+export function lockUnreachable(state: string): boolean {
+  return state === 'unavailable' || state === 'unknown';
 }
 
 /** Whether a lock is still open (unlocked, open or moving) — the entities behind `LockSummary.open`. */

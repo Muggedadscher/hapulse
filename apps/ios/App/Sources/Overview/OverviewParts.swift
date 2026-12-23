@@ -53,8 +53,9 @@ struct SummaryChipsRow: View {
             return ("lucide.lightbulb", c.lightsOn > 0 ? count("home.summaryChips.lightsCount", c.lightsOn) : l.t("home.summaryChips.allOff"),
                     c.lightsOn > 0 ? .active(.yellow) : .normal)
         case .doors:
-            return ("lucide.door-open", c.openDoorWindow > 0 ? count("home.summaryChips.openCount", c.openDoorWindow) : l.t("home.summaryChips.doorsClosed"),
-                    c.openDoorWindow > 0 ? .alert : .normal)
+            let s = Contacts.Summary(open: c.openDoorWindow, unavailable: c.unreachableDoorWindow)
+            return ("lucide.door-open", Contacts.text(l, s, openKey: "home.summaryChips.openCount", calm: l.t("home.summaryChips.doorsClosed")),
+                    Contacts.tone(s) == .closed ? .normal : .alert)
         case .alarm:
             let state = c.alarm?.state ?? ""
             let text = state.isEmpty ? l.t("home.summaryChips.unknown") : EntityDisplay.label(l, res, domain: "alarm_control_panel", state: state)
@@ -79,7 +80,7 @@ struct SummaryChipsRow: View {
         case .locks:
             let s = c.locks
             if s.open > 0 { return ("lucide.lock-open", count("home.security.unlockedCount", s.open), .danger) }
-            if s.problem > 0 { return ("lucide.lock", count("locks.problemCount", s.problem), .alert) }
+            if s.problem > 0 { return ("lucide.lock", Locks.problemText(l, s), .alert) }
             return ("lucide.lock", l.t("home.summaryChips.locksAllLocked"), .normal)
         }
     }
@@ -255,7 +256,9 @@ struct HintsCard: View {
         case .garageOpen: return (count("hints.garageOpen"), l.t("hints.tapToClose"))
         case .garageFault: return (count("hints.garageFault"), names)
         case .lockOpen: return (count("hints.lockOpen"), l.t("hints.tapToLock"))
-        case .lockFault: return (count("hints.lockFault"), names)
+        case .lockFault: // a fault only when one is jammed
+            let gone = h.entityIds.allSatisfy { Locks.unreachable(session.entities[$0]?.state ?? "unknown") }
+            return (count(gone ? "hints.lockUnreachable" : "hints.lockFault"), names)
         case .windowOpen: return (count("hints.windowOpen"), places)
         case .doorOpen: return (count("hints.doorOpen"), places)
         case .cameraNotRecording: return (count("hints.cameraNotRecording"), "")

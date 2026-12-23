@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 101,
+    version: 102,
     date: '2026-12-23',
     title: { de: 'Pool: Zeitplan zeigt sich richtig', en: 'Pool: the schedule shows correctly' },
     app: 'same',
@@ -67,6 +67,27 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an',
             en: 'A pool schedule without times no longer announces a “Next action”',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 101,
+    date: '2026-12-22',
+    title: { de: 'Türen, Fenster und Schlösser ohne Verbindung', en: 'Doors, windows and locks without a connection' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine Tür oder ein Fenster ohne Verbindung galt als geschlossen. Jetzt steht dort gelb „Nicht erreichbar“, in der Übersicht, im Fenster „Türen & Fenster“, auf der Seite „Sicherheit“ und im Raum',
+            en: 'A door or window without a connection counted as closed. It now says “Not reachable” in amber, in the overview, the “Doors & windows” window, on the Security page and in the room',
+          },
+          {
+            de: 'Ein Schloss ohne Verbindung heißt „Nicht erreichbar“ statt „Störung“. „Störung“ steht nur noch da, wenn ein Schloss klemmt',
+            en: 'A lock without a connection says “Not reachable” instead of “Fault”. “Fault” now only appears when a lock is jammed',
           },
         ],
       },

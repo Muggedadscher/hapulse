@@ -119,8 +119,8 @@ export function SummaryChips({
       id: 'doors',
       icon: <DoorOpen size={16} strokeWidth={1.75} />,
       label: labels.doors, // [fork]
-      active: openDoorWindow > 0,
-      alert: openDoorWindow > 0,
+      active: openDoorWindow > 0 || counts.unreachableDoorWindow > 0, // [fork] amber when one is open or not reachable
+      alert: openDoorWindow > 0 || counts.unreachableDoorWindow > 0, // [fork]
     },
     {
       id: 'alarm',

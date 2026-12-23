@@ -104,6 +104,8 @@ public enum Locks {
         public var open = 0
         /// jammed, unavailable or unknown
         public var problem = 0
+        /// of these the ones without a connection (unavailable, unknown), the rest is jammed
+        public var unreachable = 0
     }
 
     /// One open lock → open (red); otherwise one stuck or unreachable lock → problem (amber); all locked → calm.
@@ -113,12 +115,19 @@ public enum Locks {
         var s = Summary(total: locks.count)
         for l in locks {
             if l.state == "locked" { s.locked += 1 } else if problemStates.contains(l.state) { s.problem += 1 } else { s.open += 1 }
+            if unreachable(l.state) { s.unreachable += 1 }
         }
         return s
     }
 
     public static func tone(_ s: Summary) -> Tone { s.open > 0 ? .open : s.problem > 0 ? .problem : .locked }
     public static func isOpen(_ state: String) -> Bool { state != "locked" && !problemStates.contains(state) }
+    /// No connection: nobody knows whether it is locked.
+    public static func unreachable(_ state: String) -> Bool { state == "unavailable" || state == "unknown" }
+    /// "1 nicht erreichbar" while nothing is jammed, else "1 Störung" (`lockSummaryText`).
+    public static func problemText(_ l: Localizer, _ s: Summary) -> String {
+        l.t(s.unreachable == s.problem ? "garage.unavailableCount" : "locks.problemCount", ["count": .number(Double(s.problem))])
+    }
     public static func hasProblem(_ state: String) -> Bool { problemStates.contains(state) }
 }
 
