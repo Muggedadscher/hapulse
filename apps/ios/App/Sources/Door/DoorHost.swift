@@ -22,18 +22,18 @@ struct DoorHost: ViewModifier {
                 guard c != nil, connected, Door.lockState(lock) != .offline, session.door.enrolling == nil else { return }
                 await session.loadDoorFingers()
             }
-            .onChange(of: Said(state: state, percent: percent)) { _, said in
-                guard let new = session.door.follow(said.state, percent: said.percent) else { return }
-                switch new.step {
+            .onChange(of: Said(state: state, percent: percent)) { _, said in session.door.follow(said.state, percent: said.percent) }
+            .onChange(of: session.door.enrolling?.state.step) { _, step in
+                switch step {
                 case .done: session.feel(.success)
                 case .failed: session.feel(.failure)
-                case .start: break
+                case nil, .start: break
                 case .touch, .lift, .again: session.feel(.tick)
                 }
             }
             .task(id: session.door.enrolling?.since) {
                 while !Task.isCancelled, let e = session.door.enrolling, !e.state.ended {
-                    session.door.checkEnrollTime(now: .now)
+                    await session.settleEnroll()
                     try? await Task.sleep(for: .seconds(1))
                 }
             }
@@ -70,6 +70,9 @@ struct DoorView {
 
     var offline: Bool { view == .offline }
 
+    /// Only a door that is locked can be opened (also one that stands open: its lock does not know).
+    var canOpen: Bool { Door.lockState(lock) == .locked }
+
     var icon: String {
         switch view {
         case .buzzing: "lucide.lock-open"
@@ -99,7 +102,7 @@ struct DoorView {
 
     /// "Öffnen" asks first, how long the buzzer runs depends on the door contact.
     func openRequest(_ l: Localizer) -> LockRequest? {
-        guard let lock, !offline, view != .buzzing else { return nil }
+        guard let lock, canOpen else { return nil }
         let key = Door.buzzTime(contact) == Door.buzzContactSeconds ? "door.openQuestionContact" : "door.openQuestion"
         return LockRequest(service: Doorbell.openCall(lock), entity: lock,
                            words: .init(title: l.t("doorbell.openDoor"), question: l.t(key, ["name": .text(name)]), confirm: l.t("doorbell.openDoor"),
@@ -191,8 +194,8 @@ struct DoorRowCard: View {
         }
         .buttonStyle(HPPressButtonStyle())
         .fixedSize()
-        .disabled(v.offline || opened)
-        .opacity(v.offline ? 0.4 : 1)
+        .disabled(!v.canOpen || opened)
+        .opacity(v.canOpen || opened || v.view == .buzzing ? 1 : 0.4)
         .accessibilityLabel(Text(verbatim: "\(l.t(opened ? "doorbell.opened" : "doorbell.openDoor")), \(v.name)"))
         .accessibilityIdentifier("hp.securityPage.door.open")
     }

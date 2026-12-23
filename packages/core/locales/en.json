@@ -2080,6 +2080,7 @@
   "door.activityEmpty": "Nothing in the last 10 days.",
   "door.activityFoot": "The last 10 days.",
   "door.activityOnlyOpenings": "Showing rings and openings. Wrong fingers and lockouts join them once an admin sets up the activity with names under “Technical”.",
+  "door.activityUnreadable": "The activity can’t be loaded right now.",
   "door.admin": "Management",
   "door.adminFoot": "Only admins see this section.",
   "door.all": "All",

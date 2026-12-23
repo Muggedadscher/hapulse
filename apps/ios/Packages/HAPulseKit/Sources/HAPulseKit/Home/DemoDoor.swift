@@ -207,7 +207,8 @@ extension DemoHome {
                                     "original_name": role.map { .string($0.rawValue) } ?? .null]))
         }
         let locked = scene == .locked
-        add(ID.lock, nil, "locked", ["supported_features": 0], minutes: 42)
+        // ESPHome's lock with an `open_action`
+        add(ID.lock, nil, "locked", ["supported_features": 1], minutes: 42)
         add(ID.enroll, .enroll, "bereit")
         add(ID.progress, .enrollProgress, "0", ["unit_of_measurement": "%"])
         add(ID.lastOpened, .lastOpened, "Bob", minutes: 42)

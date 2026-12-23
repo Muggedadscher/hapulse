@@ -16,83 +16,83 @@
   },
   {
     "locale": "en",
-    "key": "door.fingerWith.middle_left",
-    "out": "the left middle finger"
+    "key": "door.fingerWith.little_right",
+    "out": "the right little finger"
   },
   {
     "locale": "en",
-    "key": "doorbell.openDoor",
-    "out": "Open"
+    "key": "doorbell.lockUnavailable",
+    "out": "Not ready"
   },
   {
     "locale": "en",
-    "key": "energy.battery.planOutOfRange",
-    "out": "A time asks for more power than the integration allows. Saving reduces it."
+    "key": "energy.battery.planOff",
+    "out": "Switch schedule off"
   },
   {
     "locale": "en",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Hide Solar on mobile"
+    "key": "energy.section.hideMobile.now",
+    "out": "Hide Now on mobile"
   },
   {
     "locale": "en",
-    "key": "glas.blinds.openAll",
-    "out": "Open all"
+    "key": "glas.blinds.closeAll",
+    "out": "Close all"
   },
   {
     "locale": "en",
-    "key": "glas.swipe.hint",
-    "out": "Tip: swipe a row to the left to dismiss it."
+    "key": "glas.swipe.dismiss",
+    "out": "Dismiss"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.schedule",
-    "out": "Schedule"
+    "key": "heatingSetup.step.prepare",
+    "out": "Preparing"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Hourly Forecast"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Weather entity"
   },
   {
     "locale": "en",
-    "key": "home.section.show.climate",
-    "out": "Show Climate"
+    "key": "home.section.show.blinds",
+    "out": "Show Blinds"
   },
   {
     "locale": "en",
-    "key": "music.queue.title",
-    "out": "Queue"
+    "key": "music.queue.nowLabel",
+    "out": "Now playing"
   },
   {
     "locale": "en",
-    "key": "nvr.date.prevMonth",
-    "out": "Previous month"
+    "key": "nvr.date.prevDay",
+    "out": "Previous day"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.userLabel",
-    "out": "Username"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.edit",
-    "out": "Edit"
+    "key": "pool.reason.target",
+    "out": "Filter time"
   },
   {
     "locale": "en",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Never"
   },
   {
     "locale": "en",
-    "key": "settings.accent.custom",
-    "out": "Custom colour"
+    "key": "settings.accent.blue",
+    "out": "Blue"
   },
   {
     "locale": "en",
-    "key": "settings.search.none",
-    "out": "Nothing found"
+    "key": "settings.search.label",
+    "out": "Search settings"
   },
   {
     "locale": "en",
@@ -1326,83 +1326,83 @@
   },
   {
     "locale": "de",
-    "key": "door.fingerWith.middle_left",
-    "out": "dem linken Mittelfinger"
+    "key": "door.fingerWith.little_right",
+    "out": "dem rechten kleinen Finger"
   },
   {
     "locale": "de",
-    "key": "doorbell.openDoor",
-    "out": "Öffnen"
+    "key": "doorbell.lockUnavailable",
+    "out": "Nicht bereit"
   },
   {
     "locale": "de",
-    "key": "energy.battery.planOutOfRange",
-    "out": "Eine Zeit verlangt mehr Leistung, als die Integration zulässt. Speichern kürzt sie."
+    "key": "energy.battery.planOff",
+    "out": "Zeitplan aus"
   },
   {
     "locale": "de",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Solar auf Mobilgeräten ausblenden"
+    "key": "energy.section.hideMobile.now",
+    "out": "Jetzt auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "glas.blinds.openAll",
-    "out": "Alle öffnen"
+    "key": "glas.blinds.closeAll",
+    "out": "Alle schließen"
   },
   {
     "locale": "de",
-    "key": "glas.swipe.hint",
-    "out": "Tipp: Zeile nach links wischen zum Verwerfen."
+    "key": "glas.swipe.dismiss",
+    "out": "Verwerfen"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.schedule",
-    "out": "Zeitplan"
+    "key": "heatingSetup.step.prepare",
+    "out": "Vorbereiten"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Stündliche Vorhersage"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Wetter-Entität"
   },
   {
     "locale": "de",
-    "key": "home.section.show.climate",
-    "out": "Klima einblenden"
+    "key": "home.section.show.blinds",
+    "out": "Rollläden einblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.title",
-    "out": "Warteschlange"
+    "key": "music.queue.nowLabel",
+    "out": "Läuft gerade"
   },
   {
     "locale": "de",
-    "key": "nvr.date.prevMonth",
-    "out": "Vormonat"
+    "key": "nvr.date.prevDay",
+    "out": "Vortag"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.userLabel",
-    "out": "Benutzername"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.edit",
-    "out": "Bearbeiten"
+    "key": "pool.reason.target",
+    "out": "Filterzeit"
   },
   {
     "locale": "de",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Nie"
   },
   {
     "locale": "de",
-    "key": "settings.accent.custom",
-    "out": "Eigene Farbe"
+    "key": "settings.accent.blue",
+    "out": "Blau"
   },
   {
     "locale": "de",
-    "key": "settings.search.none",
-    "out": "Nichts gefunden"
+    "key": "settings.search.label",
+    "out": "Einstellungen durchsuchen"
   },
   {
     "locale": "de",
@@ -2636,83 +2636,83 @@
   },
   {
     "locale": "es",
-    "key": "door.fingerWith.middle_left",
-    "out": "el corazón izquierdo"
+    "key": "door.fingerWith.little_right",
+    "out": "el meñique derecho"
   },
   {
     "locale": "es",
-    "key": "doorbell.openDoor",
-    "out": "Abrir"
+    "key": "doorbell.lockUnavailable",
+    "out": "No disponible"
   },
   {
     "locale": "es",
-    "key": "energy.battery.planOutOfRange",
-    "out": "Un horario pide más potencia de la que permite la integración. Guardar la reduce."
+    "key": "energy.battery.planOff",
+    "out": "Desactivar programación"
   },
   {
     "locale": "es",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Ocultar Solar en móvil"
+    "key": "energy.section.hideMobile.now",
+    "out": "Ocultar Ahora en móvil"
   },
   {
     "locale": "es",
-    "key": "glas.blinds.openAll",
-    "out": "Abrir todo"
+    "key": "glas.blinds.closeAll",
+    "out": "Cerrar todo"
   },
   {
     "locale": "es",
-    "key": "glas.swipe.hint",
-    "out": "Consejo: desliza una fila hacia la izquierda para descartarla."
+    "key": "glas.swipe.dismiss",
+    "out": "Descartar"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.schedule",
-    "out": "Horario"
+    "key": "heatingSetup.step.prepare",
+    "out": "Preparar"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsión por horas"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entidad meteorológica"
   },
   {
     "locale": "es",
-    "key": "home.section.show.climate",
-    "out": "Mostrar Clima"
+    "key": "home.section.show.blinds",
+    "out": "Mostrar Persianas"
   },
   {
     "locale": "es",
-    "key": "music.queue.title",
-    "out": "Cola"
+    "key": "music.queue.nowLabel",
+    "out": "Sonando ahora"
   },
   {
     "locale": "es",
-    "key": "nvr.date.prevMonth",
-    "out": "Mes anterior"
+    "key": "nvr.date.prevDay",
+    "out": "Día anterior"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.userLabel",
-    "out": "Usuario"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.edit",
-    "out": "Editar"
+    "key": "pool.reason.target",
+    "out": "Tiempo de filtrado"
   },
   {
     "locale": "es",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "es",
-    "key": "settings.accent.custom",
-    "out": "Color propio"
+    "key": "settings.accent.blue",
+    "out": "Azul"
   },
   {
     "locale": "es",
-    "key": "settings.search.none",
-    "out": "No se ha encontrado nada"
+    "key": "settings.search.label",
+    "out": "Buscar en los ajustes"
   },
   {
     "locale": "es",
@@ -3946,83 +3946,83 @@
   },
   {
     "locale": "fr",
-    "key": "door.fingerWith.middle_left",
-    "out": "le majeur gauche"
+    "key": "door.fingerWith.little_right",
+    "out": "l’auriculaire droit"
   },
   {
     "locale": "fr",
-    "key": "doorbell.openDoor",
-    "out": "Ouvrir"
+    "key": "doorbell.lockUnavailable",
+    "out": "Pas prête"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.planOutOfRange",
-    "out": "Un horaire demande plus de puissance que l’intégration ne le permet. L’enregistrement la réduit."
+    "key": "energy.battery.planOff",
+    "out": "Désactiver le planning"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Masquer Solaire sur mobile"
+    "key": "energy.section.hideMobile.now",
+    "out": "Masquer Maintenant sur mobile"
   },
   {
     "locale": "fr",
-    "key": "glas.blinds.openAll",
-    "out": "Tout ouvrir"
+    "key": "glas.blinds.closeAll",
+    "out": "Tout fermer"
   },
   {
     "locale": "fr",
-    "key": "glas.swipe.hint",
-    "out": "Astuce : balayez une ligne vers la gauche pour l’effacer."
+    "key": "glas.swipe.dismiss",
+    "out": "Effacer"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.schedule",
-    "out": "Planning"
+    "key": "heatingSetup.step.prepare",
+    "out": "Préparation"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Prévisions horaires"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entité météo"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.climate",
-    "out": "Afficher Climatisation"
+    "key": "home.section.show.blinds",
+    "out": "Afficher Volets"
   },
   {
     "locale": "fr",
-    "key": "music.queue.title",
-    "out": "File d'attente"
+    "key": "music.queue.nowLabel",
+    "out": "En cours"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.prevMonth",
-    "out": "Mois précédent"
+    "key": "nvr.date.prevDay",
+    "out": "Jour précédent"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.userLabel",
-    "out": "Nom d’utilisateur"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.edit",
-    "out": "Modifier"
+    "key": "pool.reason.target",
+    "out": "Durée de filtration"
   },
   {
     "locale": "fr",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Jamais"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.custom",
-    "out": "Couleur personnalisée"
+    "key": "settings.accent.blue",
+    "out": "Bleu"
   },
   {
     "locale": "fr",
-    "key": "settings.search.none",
-    "out": "Aucun résultat"
+    "key": "settings.search.label",
+    "out": "Rechercher dans les réglages"
   },
   {
     "locale": "fr",
@@ -5256,83 +5256,83 @@
   },
   {
     "locale": "it",
-    "key": "door.fingerWith.middle_left",
-    "out": "il medio sinistro"
+    "key": "door.fingerWith.little_right",
+    "out": "il mignolo destro"
   },
   {
     "locale": "it",
-    "key": "doorbell.openDoor",
-    "out": "Apri"
+    "key": "doorbell.lockUnavailable",
+    "out": "Non pronta"
   },
   {
     "locale": "it",
-    "key": "energy.battery.planOutOfRange",
-    "out": "Un orario chiede più potenza di quanta ne consenta l’integrazione. Salvando viene ridotta."
+    "key": "energy.battery.planOff",
+    "out": "Disattiva programma"
   },
   {
     "locale": "it",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Nascondi Solare su mobile"
+    "key": "energy.section.hideMobile.now",
+    "out": "Nascondi Adesso su mobile"
   },
   {
     "locale": "it",
-    "key": "glas.blinds.openAll",
-    "out": "Apri tutto"
+    "key": "glas.blinds.closeAll",
+    "out": "Chiudi tutto"
   },
   {
     "locale": "it",
-    "key": "glas.swipe.hint",
-    "out": "Suggerimento: scorri una riga verso sinistra per ignorarla."
+    "key": "glas.swipe.dismiss",
+    "out": "Ignora"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.schedule",
-    "out": "Pianificazione"
+    "key": "heatingSetup.step.prepare",
+    "out": "Preparazione"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsioni orarie"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entità meteo"
   },
   {
     "locale": "it",
-    "key": "home.section.show.climate",
-    "out": "Mostra Clima"
+    "key": "home.section.show.blinds",
+    "out": "Mostra Tapparelle"
   },
   {
     "locale": "it",
-    "key": "music.queue.title",
-    "out": "Coda"
+    "key": "music.queue.nowLabel",
+    "out": "In riproduzione"
   },
   {
     "locale": "it",
-    "key": "nvr.date.prevMonth",
-    "out": "Mese precedente"
+    "key": "nvr.date.prevDay",
+    "out": "Giorno precedente"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.userLabel",
-    "out": "Nome utente"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.edit",
-    "out": "Modifica"
+    "key": "pool.reason.target",
+    "out": "Tempo di filtrazione"
   },
   {
     "locale": "it",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Mai"
   },
   {
     "locale": "it",
-    "key": "settings.accent.custom",
-    "out": "Colore personale"
+    "key": "settings.accent.blue",
+    "out": "Blu"
   },
   {
     "locale": "it",
-    "key": "settings.search.none",
-    "out": "Nessun risultato"
+    "key": "settings.search.label",
+    "out": "Cerca nelle impostazioni"
   },
   {
     "locale": "it",
@@ -6566,83 +6566,83 @@
   },
   {
     "locale": "pt",
-    "key": "door.fingerWith.middle_left",
-    "out": "o médio esquerdo"
+    "key": "door.fingerWith.little_right",
+    "out": "o mindinho direito"
   },
   {
     "locale": "pt",
-    "key": "doorbell.openDoor",
-    "out": "Abrir"
+    "key": "doorbell.lockUnavailable",
+    "out": "Não disponível"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.planOutOfRange",
-    "out": "Um horário pede mais potência do que a integração permite. Guardar reduz o valor."
+    "key": "energy.battery.planOff",
+    "out": "Desligar agendamento"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Ocultar Solar em dispositivos móveis"
+    "key": "energy.section.hideMobile.now",
+    "out": "Ocultar Agora no telemóvel"
   },
   {
     "locale": "pt",
-    "key": "glas.blinds.openAll",
-    "out": "Abrir tudo"
+    "key": "glas.blinds.closeAll",
+    "out": "Fechar tudo"
   },
   {
     "locale": "pt",
-    "key": "glas.swipe.hint",
-    "out": "Dica: deslize uma linha para a esquerda para a dispensar."
+    "key": "glas.swipe.dismiss",
+    "out": "Dispensar"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.schedule",
-    "out": "Horário"
+    "key": "heatingSetup.step.prepare",
+    "out": "Preparar"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Previsão horária"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entidade meteorológica"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.climate",
-    "out": "Mostrar Clima"
+    "key": "home.section.show.blinds",
+    "out": "Mostrar Estores"
   },
   {
     "locale": "pt",
-    "key": "music.queue.title",
-    "out": "Fila"
+    "key": "music.queue.nowLabel",
+    "out": "A tocar agora"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.prevMonth",
-    "out": "Mês anterior"
+    "key": "nvr.date.prevDay",
+    "out": "Dia anterior"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.userLabel",
-    "out": "Nome de utilizador"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.edit",
-    "out": "Editar"
+    "key": "pool.reason.target",
+    "out": "Tempo de filtragem"
   },
   {
     "locale": "pt",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.custom",
-    "out": "Cor personalizada"
+    "key": "settings.accent.blue",
+    "out": "Azul"
   },
   {
     "locale": "pt",
-    "key": "settings.search.none",
-    "out": "Nada encontrado"
+    "key": "settings.search.label",
+    "out": "Procurar nas definições"
   },
   {
     "locale": "pt",
@@ -7876,83 +7876,83 @@
   },
   {
     "locale": "sv",
-    "key": "door.fingerWith.middle_left",
-    "out": "vänstra långfingret"
+    "key": "door.fingerWith.little_right",
+    "out": "högra lillfingret"
   },
   {
     "locale": "sv",
-    "key": "doorbell.openDoor",
-    "out": "Öppna"
+    "key": "doorbell.lockUnavailable",
+    "out": "Inte redo"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.planOutOfRange",
-    "out": "En tid begär mer effekt än integrationen tillåter. Att spara sänker den."
+    "key": "energy.battery.planOff",
+    "out": "Stäng av schemat"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hideMobile.solar",
-    "out": "Dölj Sol på mobil"
+    "key": "energy.section.hideMobile.now",
+    "out": "Dölj Just nu på mobil"
   },
   {
     "locale": "sv",
-    "key": "glas.blinds.openAll",
-    "out": "Öppna alla"
+    "key": "glas.blinds.closeAll",
+    "out": "Stäng alla"
   },
   {
     "locale": "sv",
-    "key": "glas.swipe.hint",
-    "out": "Tips: svep en rad åt vänster för att avfärda den."
+    "key": "glas.swipe.dismiss",
+    "out": "Avfärda"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.schedule",
-    "out": "Schema"
+    "key": "heatingSetup.step.prepare",
+    "out": "Förbereder"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.hourlyForecast",
-    "out": "Timprognos"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Väderentitet"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.climate",
-    "out": "Visa Klimat"
+    "key": "home.section.show.blinds",
+    "out": "Visa Persienner"
   },
   {
     "locale": "sv",
-    "key": "music.queue.title",
-    "out": "Kö"
+    "key": "music.queue.nowLabel",
+    "out": "Spelas nu"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.prevMonth",
-    "out": "Föregående månad"
+    "key": "nvr.date.prevDay",
+    "out": "Föregående dag"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.userLabel",
-    "out": "Användarnamn"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.edit",
-    "out": "Redigera"
+    "key": "pool.reason.target",
+    "out": "Filtertid"
   },
   {
     "locale": "sv",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Aldrig"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.custom",
-    "out": "Egen färg"
+    "key": "settings.accent.blue",
+    "out": "Blå"
   },
   {
     "locale": "sv",
-    "key": "settings.search.none",
-    "out": "Inget hittades"
+    "key": "settings.search.label",
+    "out": "Sök i inställningarna"
   },
   {
     "locale": "sv",

@@ -2080,6 +2080,7 @@
   "door.activityEmpty": "Nada en los últimos 10 días.",
   "door.activityFoot": "Los últimos 10 días.",
   "door.activityOnlyOpenings": "Se muestran timbres y aperturas. Los dedos incorrectos y los bloqueos aparecen cuando un administrador configura la actividad con nombres en «Técnica».",
+  "door.activityUnreadable": "La actividad no se puede cargar en este momento.",
   "door.admin": "Administración",
   "door.adminFoot": "Solo los administradores ven esta sección.",
   "door.all": "Todo",

@@ -134,10 +134,95 @@ import Testing
         await s.startEnroll(person: "person.bob", finger: "x", until: 0, now: since)
         s.door.checkEnrollTime(now: since.addingTimeInterval(64))
         #expect(s.door.enrolling?.state.ended == false)
-        s.door.checkEnrollTime(now: since.addingTimeInterval(66))
-        #expect(s.door.enrolling?.state.reason == .timeout)
+        #expect(s.door.enrolling?.unsure == nil)
+        // the list has no such finger: the time is over
+        await s.settleEnroll(now: since.addingTimeInterval(66))
+        #expect(s.door.enrolling?.state.reason == .timeout && s.door.enrolling?.over == true)
         _ = ha
         await s.stop()
+    }
+
+    /// The phone was locked on the way to the door: the end went by unseen, the controller's list tells.
+    @Test func anUnseenEndIsReadFromTheList() async throws {
+        let (s, _) = try await Self.start(pace: 0.02)
+        await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)
+        s.door.follow("auflegen", percent: 0)
+        try await eventuallyMain("stored") { s.entities[DemoDoor.ID.count]?.state == "8" }
+        s.door.follow("bereit", percent: 0)
+        #expect(s.door.enrolling?.state.ended == false)
+        await s.settleEnroll()
+        #expect(s.door.enrolling?.state.step == .done)
+        // not even the first step was seen
+        await s.startEnroll(person: "person.bob", finger: "Kleiner Finger rechts", until: 0)
+        try await eventuallyMain("stored") { s.entities[DemoDoor.ID.count]?.state == "9" }
+        await s.settleEnroll(now: .now.addingTimeInterval(2))
+        #expect(s.door.enrolling?.state.step == .start)
+        await s.settleEnroll(now: .now.addingTimeInterval(6))
+        #expect(s.door.enrolling?.state.step == .done)
+        await s.stop()
+    }
+
+    @Test func anUnseenEndNobodyCanTellIsNoFailureOfTheSensor() async throws {
+        let (s, ha) = try await Self.start(pace: 0.02)
+        await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)
+        s.door.follow("auflegen", percent: 0)
+        s.door.follow("bereit", percent: 0)
+        await ha.refuse("esphome.garden_gate_finger_liste", times: 2)
+        await s.settleEnroll()
+        #expect(s.door.enrolling?.state.ended == false)
+        await s.settleEnroll(now: .now.addingTimeInterval(11))
+        #expect(s.door.enrolling?.state.reason == .offline)
+        await s.stop()
+    }
+
+    /// Off and on again (another app, a dead spot), then the window closes: the sensor must not go on waiting.
+    @Test func callsOffAfterAReconnect() async throws {
+        let (s, ha) = try await Self.start(.waiting, pace: 0.1)
+        await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)
+        await s.client.stop()
+        try await eventuallyMain("offline") { s.door.stem == nil }
+        let closing = Task { await s.closeEnroll() }
+        try await eventuallyMain("closed") { s.door.enrolling == nil }
+        await s.client.start()
+        await closing.value
+        #expect(await Self.services(ha).last { $0 != "esphome.garden_gate_finger_liste" } == "esphome.garden_gate_anlernen_abbrechen")
+        await s.stop()
+    }
+
+    /// The controller was gone for a moment: that end is only a guess, so it is called off too, also before a retry.
+    @Test func callsOffAnEndItOnlyGuessed() async throws {
+        let (s, ha) = try await Self.start(.waiting, pace: 0.1)
+        await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)
+        s.door.follow("auflegen", percent: 0)
+        s.door.follow("unavailable", percent: nil)
+        #expect(s.door.enrolling?.state.reason == .offline)
+        await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)
+        #expect(await Self.services(ha) == ["finger_anlernen", "anlernen_abbrechen", "finger_anlernen"].map { "esphome.garden_gate_\($0)" })
+        #expect(s.door.enrolling?.state.ended == false)
+        await s.stop()
+    }
+
+    @Test func opensOnlyALockedDoorOnce() async throws {
+        let (s, ha) = try await Self.start(pace: 1)
+        let lock = try #require(s.entities[DemoDoor.ID.lock])
+        #expect(Doorbell.openCall(lock) == .open)
+        try await s.callLock(.open, lock)
+        try await eventuallyMain("buzzing") { s.entities[DemoDoor.ID.lock]?.state == "unlocked" }
+        try await s.callLock(.open, lock)
+        #expect(await Self.services(ha) == ["esphome.garden_gate_tuer_oeffnen"])
+        await s.stop()
+        let (gone, other) = try await Self.start(.offline)
+        await #expect(throws: HAError.notConnected) { try await gone.callLock(.open, try #require(gone.entities[DemoDoor.ID.lock])) }
+        #expect(await Self.services(other).isEmpty && !gone.door.justOpened(now: .now))
+        await gone.stop()
+    }
+
+    @Test func openedEndsWhenNothingBuzzes() {
+        let store = DoorStore(), t = Date()
+        store.opened(now: t)
+        #expect(store.justOpened(now: t.addingTimeInterval(2)) && !store.justOpened(now: t.addingTimeInterval(4)))
+        store.opened(buzzing: true, now: t)
+        #expect(store.justOpened(now: t.addingTimeInterval(4)) && !store.justOpened(now: t.addingTimeInterval(16)))
     }
 
     @Test func activity() async throws {

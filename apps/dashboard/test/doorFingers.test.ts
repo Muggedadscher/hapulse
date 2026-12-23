@@ -135,7 +135,7 @@ describe('enrolling', () => {
   it('says why it failed', () => {
     const why = (s: string | undefined) => run([['auflegen', 0], [s, 0], ['bereit', 0]]).reason;
     expect(['passt_nicht', 'lesefehler', 'abgebrochen', 'zeit_abgelaufen', 'fehlgeschlagen', 'unavailable', undefined, 'bereit'].map(why))
-      .toEqual(['mismatch', 'unclear', 'cancelled', 'timeout', 'failed', 'offline', 'offline', 'failed']);
+      .toEqual(['mismatch', 'unclear', 'cancelled', 'timeout', 'failed', 'offline', 'offline', 'unseen']);
   });
   it('counts 60 s down', () => {
     expect([doorEnrollLeft(0, 19_000), doorEnrollLeft(0, 90_000), doorEnrollLeft(5_000, 0)]).toEqual([41, 0, 60]);

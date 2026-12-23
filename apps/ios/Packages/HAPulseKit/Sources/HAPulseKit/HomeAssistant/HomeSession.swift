@@ -260,7 +260,7 @@ public final class HomeSession {
     private var categoryTask: Task<Void, Never>?
     private var wired = false
     /// set by `close()`: a `.connected` still buffered in the status stream starts nothing any more
-    private var closed = false
+    private(set) var closed = false
 
     /// Everything the subscriptions deliver goes through ONE stream, drained by one task on the main actor: events
     /// arrive in the order Home Assistant sent them (separate tasks per event could swap two entity updates).

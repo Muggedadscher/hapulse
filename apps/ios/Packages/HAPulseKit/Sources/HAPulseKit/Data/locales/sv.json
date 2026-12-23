@@ -315,6 +315,7 @@
   "door.activityEmpty": "Inget de senaste 10 dagarna.",
   "door.activityFoot": "De senaste 10 dagarna.",
   "door.activityOnlyOpenings": "Här syns ringningar och öppningar. Fel fingrar och spärrar tillkommer när en administratör har ställt in aktivitet med namn under ”Teknik”.",
+  "door.activityUnreadable": "Aktiviteten kan inte läsas in just nu.",
   "door.admin": "Hantering",
   "door.adminFoot": "Bara administratörer ser det här avsnittet.",
   "door.all": "Alla",

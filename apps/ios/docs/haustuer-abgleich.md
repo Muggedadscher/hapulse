@@ -28,6 +28,15 @@ Abweichungen vom Entwurf, mit Grund:
 - „Zuletzt benutzt“ je Finger ist nicht gebaut.
 - Belegte Fächer ohne Namen im Sensor zeigt die App nicht an.
 
+Beim Öffnen und Anlernen (unabhängig geprüft am 23.12.2026, Funde behoben):
+
+- Geöffnet wird nur ein Schloss, das gerade „verriegelt“ meldet. Läuft der Summer schon, geht kein zweiter Aufruf hinaus; ist
+  der Controller nicht erreichbar, sagt die App das und schickt auch später nichts nach.
+- Schließt das Fenster beim Anlernen, bricht die App auch am Sensor ab, nach einem Verbindungsabbruch sobald sie wieder
+  verbunden ist. Wer das iPhone sperrt und zur Tür geht, kann weiter anlernen; danach liest die App aus der Liste des
+  Controllers, ob der Finger gespeichert ist.
+- Wird die App während des Anlernens ganz beendet, wartet der Sensor noch höchstens 60 Sekunden (Grenze der Firmware).
+
 Ungeprüft: Alles lief nur im Demo-Haus. Der Controller ist noch nicht bespielt, der Türkontakt nicht gekauft und die
 Klingelkamera nicht in Home Assistant. Öffnen, Anlernen, Löschen, Sperre und die Aktivität müssen an der echten Tür
 geprüft werden.

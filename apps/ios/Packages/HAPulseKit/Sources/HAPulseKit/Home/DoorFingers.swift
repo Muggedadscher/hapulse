@@ -208,8 +208,8 @@ extension Door {
 
     public struct Enroll: Equatable, Sendable {
         public enum Step: String, Sendable { case start, touch, lift, again, done, failed }
-        /// The firmware's reasons, or the controller lost its connection.
-        public enum Reason: String, Sendable { case mismatch, unclear, cancelled, timeout, failed, offline }
+        /// The firmware's reasons; the controller lost its connection; it ended while nobody was looking (`unseen`).
+        public enum Reason: String, Sendable { case mismatch, unclear, cancelled, timeout, failed, offline, unseen }
 
         public var step = Step.start
         public var reason: Reason?
@@ -248,8 +248,10 @@ extension Door {
             case "lesefehler": return Enroll(.failed, .unclear, progress)
             case "abgebrochen": return Enroll(.failed, .cancelled, progress)
             case "zeit_abgelaufen": return Enroll(.failed, .timeout, progress)
-            // "bereit" without an end in between: the end came and went while the connection was lost
-            case "fehlgeschlagen", "bereit": return Enroll(.failed, .failed, progress)
+            case "fehlgeschlagen": return Enroll(.failed, .failed, progress)
+            // "bereit" without an end in between: the end came and went while the connection was lost. Whether the
+            // finger was stored is in the controller's list (`HomeSession.settleEnroll`)
+            case "bereit": return Enroll(.failed, .unseen, progress)
             case nil, "unavailable": return Enroll(.failed, .offline, progress)
             default: return self
             }

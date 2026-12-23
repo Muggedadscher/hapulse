@@ -432,6 +432,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["hp.door.hero"].firstMatch.waitForExistence(timeout: 10), "the door's page did not open")
     }
 
+    /// A row whose words are read as one ("Bob, Finger · …").
+    @MainActor
+    private func doorText(_ app: XCUIApplication, _ start: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+    }
+
     /// The front door: its row on "Sicherheit", the page with picture and activity, "Öffnen" with its question and
     /// Face ID, the buzzer until the contact opens; light and dark, then the largest text.
     @MainActor
@@ -449,7 +455,7 @@ final class ScreenshotTests: XCTestCase {
         openDoorPage(app)
         XCTAssertTrue(any["hp.door.state"].firstMatch.label.contains("Verriegelt"), "wrong state: \(any["hp.door.state"].firstMatch.label)")
         XCTAssertTrue(any["hp.door.activity"].firstMatch.waitForExistence(timeout: 10), "no activity")
-        XCTAssertTrue(app.staticTexts["Bob"].firstMatch.waitForExistence(timeout: 10), "nobody in the activity")
+        XCTAssertTrue(doorText(app, "Bob").waitForExistence(timeout: 10), "nobody in the activity")
         settle()
         try save(app, "door-de-light")
         // Öffnen asks, "Abbrechen" opens nothing
@@ -496,8 +502,9 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.door.activityWindow"].firstMatch.waitForExistence(timeout: 10), "all of the activity did not open")
         settle()
         try save(app, "door-activity-de-dark")
+        XCTAssertTrue(doorText(app, "Falscher Finger").exists, "no wrong finger among all of it")
         app.buttons["Geklingelt"].firstMatch.tap()
-        XCTAssertTrue(waitFor { !app.staticTexts["Falscher Finger"].firstMatch.exists }, "the filter shows more than rings")
+        XCTAssertTrue(waitFor { !doorText(app, "Falscher Finger").exists }, "the filter shows more than rings")
         app.terminate()
 
         app = launchDoor(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
@@ -577,7 +584,7 @@ final class ScreenshotTests: XCTestCase {
         let save = app.buttons["hp.door.save"].firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 5), "nothing to keep the new name with")
         save.tap()
-        XCTAssertTrue(app.staticTexts["Daumen rechts neu"].firstMatch.waitForExistence(timeout: 10), "the finger kept its old name")
+        XCTAssertTrue(doorText(app, "Daumen rechts neu").waitForExistence(timeout: 10), "the finger kept its old name")
         any["hp.door.addFinger"].firstMatch.tap()
         XCTAssertTrue(any["hp.door.choose.middle"].firstMatch.waitForExistence(timeout: 5), "no choice of fingers")
         XCTAssertFalse(any["hp.door.choose.index"].firstMatch.isEnabled, "an enrolled finger can be chosen again")
@@ -668,7 +675,7 @@ final class ScreenshotTests: XCTestCase {
         any["hp.door.enroll.more"].firstMatch.tap()
         XCTAssertTrue(any["hp.door.choose.index"].firstMatch.waitForExistence(timeout: 10), "no choice for a second finger")
         XCTAssertTrue(waitFor { !any["hp.door.choose.index"].firstMatch.isEnabled }, "the first finger is offered again")
-        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars["Finger hinzufügen"].buttons.element(boundBy: 0).tap()
         XCTAssertTrue(any["hp.door.guest.delete"].firstMatch.waitForExistence(timeout: 10), "back does not lead to the guest")
         reveal(any["hp.door.guest.delete"].firstMatch, app)
         any["hp.door.guest.delete"].firstMatch.tap()

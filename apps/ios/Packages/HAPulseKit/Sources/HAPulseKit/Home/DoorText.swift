@@ -216,7 +216,7 @@ public struct DoorText: Sendable {
             case .unclear: "unclear"
             case .cancelled: "cancelled"
             case .offline: "offline"
-            default: "error"
+            default: "error" // `unseen` never stands here: the list decides
             }
             return (l.t("door.enroll.failed"), l.t("door.enroll.\(key)"))
         }

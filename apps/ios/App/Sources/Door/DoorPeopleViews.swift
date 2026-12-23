@@ -98,6 +98,8 @@ struct DoorGuestsCard: View {
                             .hpZoomSource(DoorWindow.addGuest.zoomID)
                             .accessibilityIdentifier("hp.door.addGuest")
                     }
+                    // the list is older than the last change or question
+                    if session.door.listFailed { DoorListNote() }
                     PoolNote((guests.isEmpty ? l.t("door.guest.empty") + " " : "")
                         + l.t("door.guest.slots", ["used": .number(Double(list.used)), "slots": .number(Double(list.slots))]))
                 }
@@ -663,6 +665,12 @@ private struct DoorEnd: Equatable {
     var forever: Bool
     var day: Date
 
+    /// The days to choose from: today to ten years on (the controller's number ends in 2038).
+    static var days: ClosedRange<Date> {
+        let today = Calendar.current.startOfDay(for: .now)
+        return today...(Calendar.current.date(byAdding: .year, value: 10, to: today) ?? today)
+    }
+
     init(_ until: Double?, now: Date) {
         forever = until == nil
         // an end that is over: a week from today is offered
@@ -727,7 +735,7 @@ private struct DoorGuestView: View {
                 DoorGroup(title: l.t("door.guest.may"), foot: l.t("door.guest.termFoot")) {
                     if !end.forever {
                         PoolLine(title: l.t("door.guest.untilLabel")) {
-                            DatePicker(l.t("door.guest.untilLabel"), selection: $end.day, in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date)
+                            DatePicker(l.t("door.guest.untilLabel"), selection: $end.day, in: DoorEnd.days, displayedComponents: .date)
                                 .labelsHidden()
                                 .environment(\.locale, Locale(identifier: l.locale.rawValue))
                                 .accessibilityIdentifier("hp.door.guest.day")
@@ -843,7 +851,7 @@ private struct DoorNewGuestView: View {
             .accessibilityIdentifier("hp.door.term.\(t.rawValue)")
             if t == .date {
                 DatePicker(l.t("door.guest.term.date"), selection: Binding(get: { day }, set: { day = $0; choose(.date) }),
-                           in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date)
+                           in: DoorEnd.days, displayedComponents: .date)
                     .labelsHidden()
                     .environment(\.locale, Locale(identifier: l.locale.rawValue))
                     .accessibilityIdentifier("hp.door.guest.day")

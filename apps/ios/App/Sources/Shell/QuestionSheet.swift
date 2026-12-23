@@ -15,6 +15,8 @@ struct QuestionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var height: CGFloat = 0
+    /// one answer per question: a second tap while the sheet closes does nothing
+    @State private var answered = false
     /// read once: every read asks the system
     @State private var method: DeviceOwner.Method?
 
@@ -32,6 +34,8 @@ struct QuestionSheet: View {
                     layout {
                         button(l.t("security.locks.cancel"), ink: AnyShapeStyle(.glas(.label)), fill: AnyShapeStyle(.glas(.fill)), "cancel") { dismiss() }
                         button(confirm, ink: HPTone.red.glyph, fill: HPTone.red.fill, "confirm") {
+                            guard !answered else { return }
+                            answered = true
                             dismiss()
                             onConfirm()
                         }

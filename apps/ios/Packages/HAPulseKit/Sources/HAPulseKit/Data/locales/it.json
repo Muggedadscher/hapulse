@@ -315,6 +315,7 @@
   "door.activityEmpty": "Niente negli ultimi 10 giorni.",
   "door.activityFoot": "Gli ultimi 10 giorni.",
   "door.activityOnlyOpenings": "Sono mostrati squilli e aperture. Dita sbagliate e blocchi si aggiungono quando un amministratore configura l’attività con i nomi in «Tecnica».",
+  "door.activityUnreadable": "Al momento non è possibile caricare l’attività.",
   "door.admin": "Gestione",
   "door.adminFoot": "Solo gli amministratori vedono questa sezione.",
   "door.all": "Tutto",

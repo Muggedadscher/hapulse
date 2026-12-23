@@ -2080,6 +2080,7 @@
   "door.activityEmpty": "In den letzten 10 Tagen war nichts.",
   "door.activityFoot": "Die letzten 10 Tage.",
   "door.activityOnlyOpenings": "Zu sehen sind Klingeln und Öffnungen. Falsche Finger und Sperren kommen dazu, sobald ein Admin unter „Technik“ die Aktivität mit Namen einrichtet.",
+  "door.activityUnreadable": "Die Aktivität lässt sich gerade nicht laden.",
   "door.admin": "Verwaltung",
   "door.adminFoot": "Nur Admins sehen diesen Bereich.",
   "door.all": "Alle",

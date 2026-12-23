@@ -43,6 +43,8 @@ struct DoorPage: View {
         .sheet(item: $window, onDismiss: { Task { await session.closeEnroll() } }) { w in
             DoorWindowView(window: w, camera: camera) { window = nil }
                 .hpZoomTarget(w.zoomID)
+                // also when the page is taken away under it
+                .onDisappear { Task { await session.closeEnroll() } }
                 .hpFeedback()
         }
         .accessibilityElement(children: .contain)
@@ -320,7 +322,7 @@ private struct DoorHero: View {
                     DoorButton(title: l.t("doorbell.opened"), icon: "lucide.check", look: .done) {}.disabled(true)
                 } else {
                     DoorButton(title: l.t("doorbell.openDoor"), icon: "lucide.lock-open") { request = door.openRequest(l) }
-                        .disabled(door.offline)
+                        .disabled(!door.canOpen)
                 }
             }
             .accessibilityIdentifier("hp.door.open")

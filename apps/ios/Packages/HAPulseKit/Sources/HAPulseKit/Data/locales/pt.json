@@ -315,6 +315,7 @@
   "door.activityEmpty": "Nada nos últimos 10 dias.",
   "door.activityFoot": "Os últimos 10 dias.",
   "door.activityOnlyOpenings": "São mostrados toques e aberturas. Dedos errados e bloqueios aparecem quando um administrador configura a atividade com nomes em «Técnica».",
+  "door.activityUnreadable": "De momento não é possível carregar a atividade.",
   "door.admin": "Gestão",
   "door.adminFoot": "Só os administradores veem esta secção.",
   "door.all": "Tudo",

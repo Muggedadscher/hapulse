@@ -20,12 +20,12 @@ struct DoorActivityCard: View {
             HPCardHead(l.t("door.activity"), icon: "lucide.history", link: all.isEmpty ? nil : l.t("door.all"), action: onAll)
             if all.isEmpty {
                 HPCard {
-                    Text(l.t(session.door.activityLoaded ? "door.activityEmpty" : "door.loading")).hpText(.subhead).foregroundStyle(.glas(.label2))
+                    Text(l.t(session.door.activityNote)).hpText(.subhead).foregroundStyle(.glas(.label2))
                 }
             } else {
                 DoorActivityList(rows: Array(all.prefix(Self.rows)), camera: camera, surface: .card)
             }
-            if session.door.activityLoaded, !named { PoolNote(l.t("door.activityOnlyOpenings")) }
+            if session.door.activityLoaded, !session.door.activityFailed, !named { PoolNote(l.t("door.activityOnlyOpenings")) }
         }
         .hpZoomSource(DoorWindow.activity.zoomID)
         .accessibilityElement(children: .contain)
@@ -168,7 +168,7 @@ struct DoorActivityWindow: View {
                     VStack(alignment: .leading, spacing: 6) {
                         if rows.isEmpty {
                             PoolCard {
-                                Text(l.t("door.activityEmpty")).hpText(.subhead).foregroundStyle(.glas(.label2)).padding(16)
+                                Text(l.t(session.door.activity.isEmpty ? session.door.activityNote : "door.activityEmpty")).hpText(.subhead).foregroundStyle(.glas(.label2)).padding(16)
                             }
                             .environment(\.poolInWindow, true)
                         } else {

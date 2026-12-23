@@ -2080,6 +2080,7 @@
   "door.activityEmpty": "Rien ces 10 derniers jours.",
   "door.activityFoot": "Les 10 derniers jours.",
   "door.activityOnlyOpenings": "Coups de sonnette et ouvertures sont affichés. Les mauvais doigts et les blocages s’ajoutent dès qu’un administrateur configure l’activité avec les noms sous « Technique ».",
+  "door.activityUnreadable": "L’activité ne peut pas être chargée pour le moment.",
   "door.admin": "Gestion",
   "door.adminFoot": "Seuls les administrateurs voient cette section.",
   "door.all": "Tout",

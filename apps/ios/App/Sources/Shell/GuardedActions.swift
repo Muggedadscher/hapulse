@@ -175,6 +175,12 @@ private struct LockRequests: ViewModifier {
                 return
             }
             let locks = r.entities.filter { Locks.stillNeeds(session.entities[$0.entityId], r.service) }
+            // gone while the question stood open: nothing is sent, and nothing was opened
+            if locks.isEmpty, r.entities.contains(where: { !Locks.reachable(session.entities[$0.entityId]) }) {
+                session.feel(.failure)
+                session.notify("toast.notConnected")
+                return
+            }
             guard !locks.isEmpty else {
                 // all there already (the doorbell's door counts as done)
                 session.feel(.success)

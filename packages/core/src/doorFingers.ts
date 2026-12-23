@@ -256,8 +256,8 @@ export function doorGuestUntil(term: DoorGuestTerm, now: number, date: number): 
 export const DOOR_ENROLL_S = 60;
 
 export type DoorEnrollStep = 'start' | 'touch' | 'lift' | 'again' | 'done' | 'failed';
-/** Why it failed: the firmware's reasons, or the controller lost its connection. */
-export type DoorEnrollReason = 'mismatch' | 'unclear' | 'cancelled' | 'timeout' | 'failed' | 'offline';
+/** Why it failed: the firmware's reasons; the controller lost its connection; it ended while nobody was looking. */
+export type DoorEnrollReason = 'mismatch' | 'unclear' | 'cancelled' | 'timeout' | 'failed' | 'offline' | 'unseen';
 
 export interface DoorEnroll {
   step: DoorEnrollStep;
@@ -286,9 +286,10 @@ export function doorEnrollNext(prev: DoorEnroll, state: string | undefined, perc
   if (prev.step === 'start') return prev;
   if (state === 'fertig') return { step: 'done', progress: 1 };
   if (state !== undefined && ENDED[state]) return { step: 'failed', reason: ENDED[state], progress: prev.progress };
-  // "bereit" without an end in between: the end came and went while the connection was lost
+  // "bereit" without an end in between: the end came and went while the connection was lost. Whether the finger was
+  // stored is in the controller's list, not here
   if (state === undefined || state === 'unavailable') return { step: 'failed', reason: 'offline', progress: prev.progress };
-  return state === 'bereit' ? { step: 'failed', reason: 'failed', progress: prev.progress } : prev;
+  return state === 'bereit' ? { step: 'failed', reason: 'unseen', progress: prev.progress } : prev;
 }
 
 /** Seconds left of the enrolment. */
