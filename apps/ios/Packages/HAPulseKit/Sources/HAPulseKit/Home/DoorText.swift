@@ -45,6 +45,9 @@ public struct DoorText: Sendable {
 
     // MARK: fingers
 
+    /// "Heute, 08:46": when the still picture was taken.
+    public func picture(_ date: Date, now: Date) -> String { "\(day(date, now: now)), \(time(date))" }
+
     /// A stored label in the app's language; a name somebody wrote stays.
     public func finger(_ label: String) -> String {
         Door.fingerKey(label).map { l.t("door.fingerName.\($0)") } ?? label

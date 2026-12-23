@@ -5,8 +5,8 @@ import SentinelKit
 
 /// The security page (web `pages/Security.tsx` in Glas, rules in `Home/SecurityPage.swift`): the tafel with the alarm,
 /// the people and the protections, then the cards in the user's order (`securitySectionOrder`, hidden ones left out,
-/// widths `securitySectionSpans`) on the overview's grid: cameras, people, locks, garage doors, doors, windows,
-/// motion, and the alarm card with its modes (`AlarmPanelCard`). Locks and garage doors act like in their windows
+/// widths `securitySectionSpans`) on the overview's grid: cameras, people, the front door, locks, garage doors, doors,
+/// windows, motion, and the alarm card with its modes (`AlarmPanelCard`). Locks and garage doors act like in their windows
 /// (`lockRequests`, `doorRequests`), with "all" buttons; unlocking and opening ask and then want Face ID. With Sentinel
 /// its cameras and events stand in place of Home Assistant's. Editing the page comes later.
 struct SecurityPageView: View {
@@ -25,7 +25,8 @@ struct SecurityPageView: View {
         let c = session.settings
         let client = NvrAccess.client(session), sentinel = client != nil
         let lists = SecurityPage.lists(session.entities.entities, hidden: c.hiddenEntities, editing: false, sentinel: sentinel,
-                                       cameraOrder: c.customization["entityOrder"]?["__security:cameras"]?.array?.compactMap(\.string))
+                                       cameraOrder: c.customization["entityOrder"]?["__security:cameras"]?.array?.compactMap(\.string),
+                                       door: session.doorController?.lock)
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let now = max(context.date, Date.now)
             PageScroll {
@@ -69,7 +70,9 @@ struct SecurityPageView: View {
                 }
             }
         case "people": SecurityPeopleCard(people: lists.people, now: now)
-        case "locks": SecurityLocksCard(locks: lists.locks, request: $lockRequest)
+        // the front door with its own page; its lock does not stand among the others then
+        case "door": if let door = session.doorController { DoorRowCard(door: door, request: $lockRequest) }
+        case "locks": SecurityLocksCard(locks: lists.listedLocks, request: $lockRequest)
         case "garage": SecurityGarageCard(garages: lists.garages, request: $doorRequest)
         case "doors": SecuritySensorCard(kind: .doors, sensors: lists.doors, now: now)
         case "windows": SecuritySensorCard(kind: .windows, sensors: lists.windows, now: now)

@@ -48,6 +48,8 @@ enum PageStep: Hashable {
     case page(NavPage)
     case room(String)
     case camera(CameraMoment)
+    /// the front door's page, under "Sicherheit"
+    case door
 }
 
 /// A camera, live or at a moment of its recordings (ms; `event` = the event tapped, its trigger time).
@@ -147,6 +149,17 @@ final class WindowNav {
         } else {
             let page = NavPage(rawValue: selection) ?? .overview
             setPath(onTop(path(of: page)), of: page)
+        }
+    }
+
+    /// Opens the front door's page on top of what is in front (the security page, the overview's hint), so back leads
+    /// there again.
+    func openDoor() {
+        if selection == moreTabID {
+            morePath = morePath.filter { $0 != .door } + [.door]
+        } else {
+            let page = NavPage(rawValue: selection) ?? .overview
+            setPath(path(of: page).filter { $0 != .door } + [.door], of: page)
         }
     }
 

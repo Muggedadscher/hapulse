@@ -277,6 +277,7 @@ extension View {
             case .page(let page): PageContent(page: page, pushed: true)
             case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
             case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
+            case .door: DoorPage()
             }
         }
     }
