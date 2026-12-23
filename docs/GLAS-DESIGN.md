@@ -1165,7 +1165,9 @@ von HAPulse. Code `pages/Settings.tsx`, `components/settings/` (Baum und Suche r
   hoch), darunter die Gruppen als Listen nach §7.30: Zeile min. 52, Linien-Symbol 22 in `label2`, Text ab 52, Wert rechts
   in `label2`, Chevron `label3`. Gruppentitel wie Kartentitel (20/25 600 mit Symbol 18).
 - **Navigation:** jede Zeile öffnet eine eigene Adresse (`/settings/<seite>`), Zurück stellt die Scroll-Lage wieder her.
-  Ab 900 px steht die Liste links und die Seite rechts, die Liste scrollt für sich.
+  Ab 1100 px (wie der Inspector) steht die Liste links und die Seite rechts. Die Liste füllt das Fenster von oben bis
+  unten, bleibt beim Scrollen der Seite stehen und scrollt für sich; ihr Titel liegt über der Scroll-Kante. Darunter,
+  also auch auf dem iPad im Hochformat, zeigt HAPulse immer nur eins von beiden.
 - **Suche:** Handy Knopf neben dem Avatar, ab 900 px ein Feld über der Liste. Ein Treffer nennt darunter seine Seite.
 - **Darstellung:** drei kleine Übersichten (Hell, Dunkel, Automatisch) zur Auswahl, Akzent als Farbpunkte, Glas-Stärke als
   Segment. Die Vorschau springt sofort um. Ihre Tab-Leiste ist gemalt (Verlauf des Materials ohne `backdrop-filter`),

@@ -7,6 +7,7 @@
 
 import type { HassEntity, HassEntityMap } from './types.js';
 import { pickAlarmPanel } from './alarm.js';
+import { contactSummary } from './contacts.js';
 import { garageSummary, isGarageDoor } from './garage.js';
 import type { GarageSummary } from './garage.js';
 import { lockSummary } from './locks.js';
@@ -25,6 +26,8 @@ export interface ChipCounts {
   lightsOn: number;
   /** Open door, window, opening and garage door sensors (`binary_sensor.*`). */
   openDoorWindow: number;
+  /** The same sensors without a connection: nobody knows whether they are open. */
+  unreachableDoorWindow: number;
   /** The panel the chip shows: the most severe one (`pickAlarmPanel`), undefined without one. */
   alarm: HassEntity | undefined;
   mediaPlaying: number;
@@ -39,15 +42,14 @@ const OPENING_CLASSES = new Set(['door', 'window', 'opening', 'garage_door']);
 /** Counts over the map the chips get — the caller leaves out hidden entities first. */
 export function chipCounts(entities: HassEntityMap, opts: ChipCountOptions): ChipCounts {
   const all = Object.values(entities);
+  const contacts = contactSummary(
+    all.filter((e) => e.entity_id.startsWith('binary_sensor.') && OPENING_CLASSES.has(e.attributes.device_class as string)),
+  );
   return {
     peopleHome: all.filter((e) => e.entity_id.startsWith('person.') && e.state === 'home'),
     lightsOn: all.filter((e) => e.entity_id.startsWith('light.') && e.state === 'on').length,
-    openDoorWindow: all.filter(
-      (e) =>
-        e.entity_id.startsWith('binary_sensor.') &&
-        OPENING_CLASSES.has(e.attributes.device_class as string) &&
-        e.state === 'on',
-    ).length,
+    openDoorWindow: contacts.open,
+    unreachableDoorWindow: contacts.unavailable,
     alarm: pickAlarmPanel(all),
     mediaPlaying: all.filter((e) => e.entity_id.startsWith('media_player.') && e.state === 'playing').length,
     pool: {

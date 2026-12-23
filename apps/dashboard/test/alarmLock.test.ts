@@ -68,7 +68,7 @@ describe('lock summary (chip, home card, hero)', () => {
   const t = ((k: string, p?: Record<string, unknown>) => (p ? `${k}:${String(p['count'])}` : k)) as never;
   it('open beats problem beats locked; moving states count as open', () => {
     const s = lockSummary([lock('locked'), lock('unlocking'), lock('jammed')]);
-    expect(s).toEqual({ total: 3, locked: 1, open: 1, problem: 1 });
+    expect(s).toEqual({ total: 3, locked: 1, open: 1, problem: 1, unreachable: 0 });
     expect(lockTone(s)).toBe('open');
     expect(lockSummaryText(t, s, 'ALL')).toBe('home.security.unlockedCount:1');
   });
@@ -76,8 +76,10 @@ describe('lock summary (chip, home card, hero)', () => {
     for (const st of ['jammed', 'unavailable', 'unknown']) {
       const s = lockSummary([lock('locked'), lock(st)]);
       expect(lockTone(s)).toBe('problem');
-      expect(lockSummaryText(t, s, 'ALL')).toBe('locks.problemCount:1');
+      expect(lockSummaryText(t, s, 'ALL')).toBe(st === 'jammed' ? 'locks.problemCount:1' : 'garage.unavailableCount:1');
     }
+    // a jammed one next to an unreachable one: both are faults
+    expect(lockSummaryText(t, lockSummary([lock('jammed'), lock('unavailable')]), 'ALL')).toBe('locks.problemCount:2');
   });
   it('all locked is calm; open/unlocked/opening/locking count as open', () => {
     expect(lockTone(lockSummary([lock('locked'), lock('locked')]))).toBe('locked');

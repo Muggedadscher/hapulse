@@ -12,6 +12,7 @@ import { domainOf, isToggleable } from '@hapulse/core';
 import type { HassEntityMap, HassEntity, Room } from '@hapulse/core';
 import { callService } from '../../ha/service';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import './DevicesCard.css';
 import { useKeptOffStore } from '../../stores/keptOffStore'; // [fork]
 import { GlasDeviceItem } from '../glas/home/GlasDeviceItem'; // [fork]
@@ -66,6 +67,7 @@ function findRoomName(entityId: string, rooms: Room[]): string | undefined {
 
 export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
   const navigate = useNavigate();
+  const nameOf = useEntityName(); // [fork]
   const t = useT();
   const keptOff = useKeptOffStore((s) => s.ids); // [fork]
 
@@ -129,7 +131,7 @@ export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
         >
           {activeDevices.map((entity) => {
             const chip = deviceIconChip(entity);
-            const name = (entity.attributes.friendly_name ?? entity.entity_id.split('.')[1]!).replace(/_/g, ' ');
+            const name = nameOf(entity, entity.entity_id.split('.')[1]).replace(/_/g, ' ');
             const roomName = findRoomName(entity.entity_id, rooms);
             const domain = domainOf(entity.entity_id);
             const toggleable = isToggleable(domain);

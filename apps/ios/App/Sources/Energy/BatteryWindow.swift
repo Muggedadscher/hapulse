@@ -337,28 +337,25 @@ private struct BatteryHero: View {
     let detail: EnergyBattery.Detail
     let now: Date
     @Environment(AppModel.self) private var model
+    /// false until the window is up: the number counts up with the ring
+    @State private var filled = false
 
     var body: some View {
         let l = model.localizer
         let words = BatteryText(l)
         let nowMs = Int64((now.timeIntervalSince1970 * 1000).rounded(.down))
         HStack(spacing: 16) {
-            ZStack {
-                Circle().stroke(.glas(.fill), lineWidth: 8)
-                Circle().trim(from: 0, to: max(0, min(100, detail.now.soc ?? 0)) / 100)
-                    .stroke(.glas(.chartBattery), style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                HPIcon("lucide.zap", size: 28, strokeWidth: 2).foregroundStyle(.glas(.greenInk))
-            }
-            .padding(4)
-            .frame(width: 76, height: 76)
-            .accessibilityHidden(true)
+            HPChargeRing(charge: detail.now.soc ?? 0, charging: detail.now.state == .charging, size: 76, lineWidth: 8, symbol: 28)
             VStack(alignment: .leading, spacing: 0) {
                 if let soc = detail.now.soc {
-                    (Text(verbatim: l.number(soc, maxDecimals: 0)).font(.hp(.figure))
+                    let shown = filled ? soc : 0
+                    (Text(verbatim: l.number(shown, maxDecimals: 0)).font(.hp(.figure))
                         .foregroundStyle(.glas(.label))
                      + Text(verbatim: "\u{00A0}%").font(.hp(.headline)).foregroundStyle(.glas(.label2)))
                         .monospacedDigit()
+                        .contentTransition(.numericText(value: shown))
+                        .hpAnimation(.easeOut(duration: 1.1), value: shown)
+                        .onAppear { filled = true }
                     if let state = detail.now.state {
                         let moving = (state == .charging || state == .discharging) && detail.power != nil
                         let rest = [moving ? detail.power.map(words.power) : nil, words.fullAt(detail.fullAt, now: nowMs),
@@ -581,6 +578,10 @@ struct SocChart: View {
                 }
                 .font(.caption).foregroundStyle(.glas(.label2))
             }
+        }
+        .hpChartScrub(points.map { HPHistoryPoint(time: date($0.t), value: max(0, min(100, $0.v))) }, ink: AnyShapeStyle(.glas(.greenInk))) { p in
+            let time = Date.FormatStyle.dateTime.hour().minute().locale(locale)
+            return (when: p.time.formatted(span == .day ? time : time.weekday(.abbreviated)), value: pct(p.value.rounded()))
         }
         .frame(height: 96 + 22)
         .accessibilityElement(children: .ignore)

@@ -239,11 +239,11 @@ struct RoomPage: View {
         .hpPageToolbar()
     }
 
-    /// Columns a section takes on the iPad: one per tile (a climate tile and the heating plan need two), at most the
+    /// Columns a section takes on the iPad: one per tile (a climate or blind tile and the heating plan need two), at most the
     /// page's.
     private static func span(_ section: RoomSection, plan: Bool, columns: Int) -> Int {
         let tiles = max(1, section.ids.count)
-        let wanted = section.key == .climate ? max(2, tiles * 2) : tiles
+        let wanted = section.key == .climate || section.key == .cover ? max(2, tiles * 2) : tiles
         return min(columns, wanted)
     }
 
@@ -255,12 +255,17 @@ struct RoomPage: View {
         VStack(alignment: .leading, spacing: 6) {
             head(section, l.t(key), l)
             if section.key == .climate {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10)], alignment: .leading, spacing: 10) {
+                // the thermostats, their heating plan, then the humidifiers (web room page)
+                let split = RoomSections.climateOrder(section.ids, hasPlan: plan != nil)
+                climateTiles(split.before, room: room)
+                if let plan { HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading).padding(.top, split.before.isEmpty ? 0 : 4) }
+                if !split.after.isEmpty { climateTiles(split.after, room: room).padding(.top, 4) }
+            } else if section.key == .cover {
+                LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
                     ForEach(section.ids, id: \.self) { id in
-                        if let e = session.entities[id] { ClimateTile(entity: e, roomName: room.name) }
+                        if let e = session.entities[id] { CoverTile(entity: e, roomName: room.name) }
                     }
                 }
-                if let plan { HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading).padding(.top, section.ids.isEmpty ? 0 : 4) }
             } else if section.key == .scene {
                 // scene tiles like the overview's, name only (web room page)
                 let scenes = section.ids.compactMap { session.entities[$0] }
@@ -281,6 +286,20 @@ struct RoomPage: View {
                             EntityRoomTile(entity: e, roomName: room.name)
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /// The columns of the wide tiles (climate, blinds).
+    private static let wide = [GridItem(.adaptive(minimum: 320), spacing: 10)]
+
+    @ViewBuilder
+    private func climateTiles(_ ids: [String], room: Room) -> some View {
+        if !ids.isEmpty {
+            LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
+                ForEach(ids, id: \.self) { id in
+                    if let e = session.entities[id] { ClimateTile(entity: e, roomName: room.name) }
                 }
             }
         }
@@ -334,7 +353,7 @@ struct EntityRoomTile: View {
         case .accent: return .soft(.blue)
         case nil: break
         }
-        return d.isOn ? .lit(d.tone) : .neutral
+        return d.symbolTone.map { .lit($0) } ?? .neutral
     }
 
     private func act(_ d: ShellDevice) {

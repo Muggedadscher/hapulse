@@ -54,16 +54,7 @@ struct EnergyBatteryCard: View {
         let words = BatteryText(l)
         let nowMs = Int64((now.timeIntervalSince1970 * 1000).rounded(.down))
         return HStack(spacing: 14) {
-            ZStack {
-                Circle().stroke(.glas(.fill), lineWidth: 7)
-                Circle().trim(from: 0, to: max(0, min(100, detail.now.soc ?? 0)) / 100)
-                    .stroke(.glas(.chartBattery), style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                HPIcon("lucide.zap", size: 24, strokeWidth: 2).foregroundStyle(.glas(.greenInk))
-            }
-            .padding(3.5)
-            .frame(width: 64, height: 64)
-            .accessibilityHidden(true)
+            HPChargeRing(charge: detail.now.soc ?? 0, charging: detail.now.state == .charging, size: 64, lineWidth: 7, symbol: 24)
             VStack(alignment: .leading, spacing: 0) {
                 if let soc = detail.now.soc {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {

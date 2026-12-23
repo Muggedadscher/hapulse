@@ -52,6 +52,133 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 105,
+    date: '2026-12-23',
+    title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen',
+            en: 'In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 104,
+    date: '2026-12-23',
+    title: { de: 'Einstellungen: Liste nicht mehr abgeschnitten', en: 'Settings: list no longer cut off' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'In breiten Fenstern bleibt die Liste links stehen, wenn du die Seite daneben scrollst; vorher war sie unten mitten in einer Karte abgeschnitten',
+            en: 'In wide windows the list on the left stays in place while you scroll the page beside it; before, it was cut off at the bottom in the middle of a card',
+          },
+          {
+            de: 'Titel und Suchfeld der Liste bleiben dabei lesbar',
+            en: 'The title and the search field of the list stay readable',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 103,
+    date: '2026-12-23',
+    title: { de: 'Pool: nicht erreichbare Pumpe', en: 'Pool: pump that cannot be reached' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Antwortet die Poolpumpe nicht, steht dort „Nicht verfügbar“ statt „Aus“, mit dem Grund darunter',
+            en: 'When the pool pump does not respond, it says “Unavailable” instead of “Off”, with the reason below',
+          },
+          {
+            de: '„Manuell“ und die Schalter der Verwaltung sind so lange gesperrt; Modus, Filterzeit und Zeitplan gehen weiter',
+            en: '“Manual” and the admin switches are locked until it is back; mode, filter time and schedule keep working',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Der Pool-Modus heißt überall „Aus“, „Automatik“ und „Manuell“, in der Sprache der Oberfläche statt im Wortlaut aus Home Assistant',
+            en: 'The pool mode reads “Off”, “Automatic” and “Manual” everywhere, in the interface language instead of the wording from Home Assistant',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 102,
+    date: '2026-12-23',
+    title: { de: 'Pool: Zeitplan zeigt sich richtig', en: 'Pool: the schedule shows correctly' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Der Pool-Zeitplan erscheint in der Minute, in der er schaltet, nicht mehr als ausgeschaltet',
+            en: 'The pool schedule no longer shows as off during the minute in which it switches',
+          },
+          {
+            de: 'Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an',
+            en: 'A pool schedule without times no longer announces a “Next action”',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 101,
+    date: '2026-12-22',
+    title: { de: 'Türen, Fenster und Schlösser ohne Verbindung', en: 'Doors, windows and locks without a connection' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine Tür oder ein Fenster ohne Verbindung galt als geschlossen. Jetzt steht dort gelb „Nicht erreichbar“, in der Übersicht, im Fenster „Türen & Fenster“, auf der Seite „Sicherheit“ und im Raum',
+            en: 'A door or window without a connection counted as closed. It now says “Not reachable” in amber, in the overview, the “Doors & windows” window, on the Security page and in the room',
+          },
+          {
+            de: 'Ein Schloss ohne Verbindung heißt „Nicht erreichbar“ statt „Störung“. „Störung“ steht nur noch da, wenn ein Schloss klemmt',
+            en: 'A lock without a connection says “Not reachable” instead of “Fault”. “Fault” now only appears when a lock is jammed',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 100,
+    date: '2026-12-22',
+    title: { de: 'Eigene Gerätenamen überall', en: 'Your own device names everywhere' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Name, den du in den Einstellungen vergeben hast, steht jetzt auch in den Fenstern der Übersicht, in Hinweisen, auf der Seite „Sicherheit“ und in Rückfragen wie „Haustür öffnen?“. Vorher stand dort der Name aus Home Assistant',
+            en: 'A name you set in the settings now also appears in the overview’s windows, in hints, on the Security page and in questions like “Open the front door?”. Before, the name from Home Assistant was shown there',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 99,
     date: '2026-12-22',
     title: { de: 'Einstellungen als kurze Liste mit Unterseiten', en: 'Settings as a short list with pages of their own' },
@@ -473,7 +600,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 79,
     date: '2026-11-24',
     title: { de: 'Pool: Feinschliff am Handy', en: 'Pool: phone polish' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -494,7 +621,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 78,
     date: '2026-11-23',
     title: { de: 'Pool: Filterzeit und Akku', en: 'Pool: filter time and battery' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',

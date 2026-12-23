@@ -9,6 +9,8 @@ public struct ChipCounts: Equatable, Sendable {
     public var lightsOn = 0
     /// open door, window, opening and garage door sensors (`binary_sensor.*`)
     public var openDoorWindow = 0
+    /// the same sensors without a connection: nobody knows whether they are open
+    public var unreachableDoorWindow = 0
     /// the most severe alarm panel
     public var alarm: HAEntity?
     public var mediaPlaying = 0
@@ -25,10 +27,11 @@ public struct ChipCounts: Equatable, Sendable {
         var c = ChipCounts()
         c.peopleHome = all.filter { $0.entityId.hasPrefix("person.") && $0.state == "home" }.sorted { $0.entityId < $1.entityId }
         c.lightsOn = all.filter { $0.entityId.hasPrefix("light.") && $0.state == "on" }.count
-        c.openDoorWindow = all.filter {
-            $0.entityId.hasPrefix("binary_sensor.") && $0.state == "on"
-                && openingClasses.contains($0.attributes["device_class"]?.string ?? "")
-        }.count
+        let contacts = Contacts.summary(all.filter {
+            $0.entityId.hasPrefix("binary_sensor.") && openingClasses.contains($0.attributes["device_class"]?.string ?? "")
+        })
+        c.openDoorWindow = contacts.open
+        c.unreachableDoorWindow = contacts.unavailable
         c.alarm = Alarm.pickPanel(all)
         c.mediaPlaying = all.filter { $0.entityId.hasPrefix("media_player.") && $0.state == "playing" }.count
         c.poolPresent = poolRequired.allSatisfy { entities[$0] != nil }

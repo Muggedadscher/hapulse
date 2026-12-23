@@ -1,7 +1,7 @@
 import React from 'react';
 import { Lock, LockOpen } from 'lucide-react';
 import { useLockAction } from './LockConfirm'; // [fork]
-import { lockBusy } from './lockLogic';
+import { lockBusy, lockSummary } from './lockLogic';
 import { useT } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import { LocksList } from './LocksList';
@@ -17,6 +17,7 @@ export function LocksSectionCard({ locks, rooms }: LocksSectionCardProps) {
   const t = useT();
   const lockedCount = locks.filter((l) => l.state === 'locked').length;
   const allLocked = lockedCount === locks.length;
+  const anyOpen = lockSummary(locks).open > 0; // [fork]
 
   // [fork] only locks that can act right now are sent. No "unlock all" (Jannick, 2026-12-22): a door opener looks like
   // any other lock in Home Assistant and would open the door; unlock one by one in the rows, each asks.
@@ -29,7 +30,7 @@ export function LocksSectionCard({ locks, rooms }: LocksSectionCardProps) {
       <div className="locks-section-card__header">
         <div className="locks-section-card__title-row">
           <span className={`locks-section-card__icon-chip${allLocked ? ' locks-section-card__icon-chip--locked' : ' locks-section-card__icon-chip--unlocked'}`}>
-            {allLocked
+            {!anyOpen // [fork] a lock without a connection is not open
               ? <Lock size={16} strokeWidth={1.75} />
               : <LockOpen size={16} strokeWidth={1.75} />}
           </span>

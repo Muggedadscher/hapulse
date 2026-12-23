@@ -4,7 +4,7 @@
 // The checks run in real time and change the demo like the overview checks (glas-checks-home.cjs). Blocks so far:
 // pagesSwitches (K91), pagesControls (K93), pagesFields (K94), pagesTitles, pagesCardTitles and pagesFrame (K89, K90,
 // K85), pagesEdit (K96), pagesSegments (K92), pagesKeep and pagesEmpty (§3.1), pagesMenus (K97: chip windows, More and
-// rooms menus, "Klima alle" / "Rollläden alle"). Service calls the demo does not apply (the pool's mode, threshold,
+// rooms menus, "Klima alle" / "Rollläden alle"), pagesSettingsSplit (GLAS-DESIGN §7.35). Service calls the demo does not apply (the pool's mode, threshold,
 // schedule, restart) are read from the demo's call log (`__hapulseDemo.calls()`), the statistics requests of the
 // energy from its counter (`__hapulseDemo.energyLoads()`).
 
@@ -1052,8 +1052,8 @@ module.exports = function pages(h) {
 
     // ---- K92: the segments with the lens. The pool's mode, on the page and in the chip's window: "Automatik" sends one
     //      select_option call; manual activation (the arrows only move the focus, Space chooses); "Manuell" asks for the
-    //      run length on every tap, also when it is the mode, and sends nothing; long labels turn the segment tight on
-    //      the phone and are never cut; six options are buttons instead. ----
+    //      run length on every tap, also when it is the mode, and sends nothing; the labels are in the UI language
+    //      and never cut; six options are buttons instead. ----
     await block('pagesSegments', async () => {
       const res = {};
       // parts: pool, energy, music, devices, settings (`--only pagesSegments:settings`)
@@ -1089,6 +1089,7 @@ module.exports = function pages(h) {
                 options: [...el.querySelectorAll('.g-seg__opt')].map((o) => o.dataset.value),
                 checked: el.querySelector('.g-seg__opt[aria-checked="true"]')?.dataset.value ?? null,
                 focus: document.activeElement?.closest('.g-seg') === el ? document.activeElement.dataset.value : null,
+                labels: [...el.querySelectorAll('.g-seg__opt')].map((o) => o.textContent.trim()),
                 tight: el.hasAttribute('data-tight'),
                 cut: [...el.querySelectorAll('.g-seg__opt')].filter((o) => o.scrollWidth > o.clientWidth + 0.5).map((o) => o.dataset.value),
               }));
@@ -1150,16 +1151,46 @@ module.exports = function pages(h) {
               await reopen();
               const six = { segments: await page.locator(`${ROOT[where]} .g-seg--pool`).count(), buttons: await page.locator(BUTTONS[where]).count() };
 
+              // the pump does not answer (F103): the state says so, "Manuell" is locked and skipped by the arrows, the
+              // other modes still write; a run that is on keeps its mode
+              const away = {};
+              {
+                await setMode(page, 'Ausgeschalten', ['Ausgeschalten', 'Automatik', 'Manuell']);
+                await ev(page, () => window.__hapulseDemo.patch('switch.esppoolpumpe_poolpumpe', { state: 'unavailable' }));
+                await sleep(300);
+                await reopen();
+                await clear(page);
+                away.text = await ev(page, (sel) => document.querySelector(sel)?.textContent, where === 'page' ? '.pool-hero__status' : '.pool-modal__status-value');
+                away.hint = await ev(page, (sel) => document.querySelector(`${sel} .pool-hint`)?.textContent, where === 'page' ? '.pool-hero' : '.pool-modal');
+                away.locked = await seg.evaluate((el) => [...el.querySelectorAll('.g-seg__opt')].filter((o) => o.disabled).map((o) => o.dataset.value));
+                await opt('Ausgeschalten').focus();
+                await page.keyboard.press('ArrowRight');
+                await page.keyboard.press('ArrowRight');
+                away.focus = (await state()).focus; // past "Manuell" to the first one
+                away.none = (await calls(page)).length;
+                if (where === 'page') {
+                  away.start = await ev(page, () => document.querySelector('.pool-manual__idle .pool-manual__action')?.disabled ?? 'timer runs');
+                  away.admin = await ev(page, () => document.querySelector('.pool-admin__row input').disabled);
+                }
+                await opt('Automatik').click();
+                await sleep(200);
+                away.auto = (await calls(page)).length;
+              }
+              const awayOk = away.text === DE['entityState.unavailable'] && away.hint === DE['pool.pump.unreachable']
+                && JSON.stringify(away.locked) === '["Manuell"]' && away.focus === 'Ausgeschalten' && away.none === 0 && away.auto === 1
+                && (where === 'sheet' || (away.start !== false && away.admin === true));
+
               const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-              const ok = same(look.options, ['Ausgeschalten', 'Automatik', 'Manuell']) && look.checked === 'Manuell' && look.cut.length === 0
-                && (device === 'desktop' ? !look.tight : where === 'sheet' || look.tight)
+              const ok = awayOk && same(look.options, ['Ausgeschalten', 'Automatik', 'Manuell']) && look.checked === 'Manuell' && look.cut.length === 0
+                // named in the UI language (F103); the short names fit without the tight size
+                && same(look.labels, [DE['pool.pump.idle'], DE['pool.mode.auto'], DE['pool.mode.manual']]) && !look.tight
                 && same(tap, AUTO_CALL)
                 && arrow.calls === 0 && arrow.checked === 'Ausgeschalten' && arrow.focus === 'Automatik'
                 && space.length === 1 && space[0].data.option === 'Automatik' && space[0].target.entity_id === MODE
                 && manual.length === 3 && manual.every((m) => m.asked === 1 && m.sheetClosed !== false && m.checked === m.mode)
                 && after.calls === 0 && after.checked === 'Manuell'
                 && six.segments === 0 && six.buttons === 6;
-              res[`${device}-${where}`] = { ok, look, tap, arrow, space, manual, after, six };
+              res[`${device}-${where}`] = { ok, look, tap, arrow, space, manual, after, six, away };
             } catch (e) {
               res[`${device}-${where}`] = { ok: false, error: String(e.message).slice(0, 200) };
             }
@@ -4214,6 +4245,40 @@ module.exports = function pages(h) {
 
       out.pagesMenus = res;
       out.pagesMenusOk = Object.keys(res).length > 0 && Object.values(res).every((r) => r.ok);
+    });
+
+    // ---- pagesSettingsSplit: from 1100 px the settings' list fills the window from edge to edge wherever the page
+    //      beside it is scrolled to, scrolls for itself to its last row, and its title lies over the scroll edge ----
+    await block('pagesSettingsSplit', async () => {
+      const res = {};
+      for (const [width, height] of [[1510, 730], [1180, 820], [1100, 600]]) {
+        const { page, close } = await open('desktop', 'glas', '/settings', { viewport: { width, height } });
+        try {
+          const look = (share) => ev(page, async (at) => {
+            const doc = document.scrollingElement;
+            doc.scrollTo({ top: (doc.scrollHeight - innerHeight) * at, behavior: 'instant' });
+            await new Promise((r) => setTimeout(r, 100));
+            const list = document.querySelector('.g-set-split__list');
+            const { top, bottom } = list.getBoundingClientRect();
+            return { y: Math.round(scrollY), top: Math.round(top), bottom: Math.round(bottom),
+              over: Number(getComputedStyle(list).zIndex) > Number(getComputedStyle(document.querySelector('.g-edge')).zIndex) };
+          }, share);
+          const at = [await look(0), await look(0.5), await look(1)];
+          const last = await ev(page, () => {
+            const list = document.querySelector('.g-set-split__list');
+            list.scrollTo({ top: list.scrollHeight, behavior: 'instant' });
+            return Math.round([...list.querySelectorAll('.g-set-row')].at(-1).getBoundingClientRect().bottom);
+          });
+          res[`${width}x${height}`] = {
+            ok: at[2].y > 0 && at.every((a) => a.top === 0 && a.bottom === height && a.over) && last > 0 && last <= height, at, last,
+          };
+        } catch (e) {
+          res[`${width}x${height}`] = { ok: false, error: String(e.message).slice(0, 160) };
+        }
+        await close();
+      }
+      out.pagesSettingsSplit = res;
+      out.pagesSettingsSplitOk = Object.values(res).every((r) => r.ok);
     });
 
     out.pagesPageErrors = pageErrors;

@@ -138,6 +138,9 @@ import {
   // [fork] Etappe 4: hints, locks, active scenes, Glas energy chart, card sizes
   collectHints,
   lockSummary,
+  contactSummary,
+  contactTone,
+  sortContacts,
   lockTone,
   activeSceneIds,
   sceneMembers,
@@ -2095,9 +2098,18 @@ console.log('\n── hints, active scenes, glas energy, sizes ──');
 
   // locks (moved to core; the dashboard re-exports them)
   const ls = lockSummary([ent('lock.a', 'locked'), ent('lock.b', 'unlocked'), ent('lock.c', 'jammed'), ent('lock.d', 'locking')]);
-  assertEqual(JSON.stringify(ls), JSON.stringify({ total: 4, locked: 1, open: 2, problem: 1 }), 'lockSummary counts (locking = open)');
+  assertEqual(JSON.stringify(ls), JSON.stringify({ total: 4, locked: 1, open: 2, problem: 1, unreachable: 0 }), 'lockSummary counts (locking = open)');
   assertEqual(lockTone(ls), 'open', 'lockTone: an open lock wins');
   assertEqual(lockTone(lockSummary([ent('lock.a', 'locked'), ent('lock.c', 'unavailable')])), 'problem', 'lockTone: unreachable → problem');
+
+  assertEqual(lockSummary([ent('lock.a', 'jammed'), ent('lock.b', 'unavailable'), ent('lock.c', 'unknown')]).unreachable, 2, 'lockSummary: unreachable ones apart from the jammed');
+
+  // door and window contacts: one without a connection never counts as closed
+  const contacts = [ent('binary_sensor.a', 'off'), ent('binary_sensor.b', 'unavailable'), ent('binary_sensor.c', 'on'), ent('binary_sensor.d', 'unknown')];
+  assertEqual(JSON.stringify(contactSummary(contacts)), JSON.stringify({ total: 4, open: 1, unavailable: 2 }), 'contactSummary counts');
+  assertEqual(contactTone({ open: 1, unavailable: 2 }), 'open', 'contactTone: an open one wins');
+  assertEqual(contactTone({ open: 0, unavailable: 1 }), 'unavailable', 'contactTone: without a connection → not closed');
+  assertEqual(sortContacts(contacts).map((e) => e.entity_id.slice(-1)).join(''), 'cbda', 'sortContacts: open, without a connection, closed');
 
   // hints: nothing deviates → no hints
   let r = collectHints([ent('lock.a', 'locked'), ent('binary_sensor.w', 'off', { device_class: 'window' })], { now: T0 });
@@ -2380,11 +2392,12 @@ console.log('\n── chip counts ──');
   assertEqual(c.peopleHome.map((e) => e.entity_id).join(','), 'person.a,person.c', 'chips: people at home, in order');
   assertEqual(c.lightsOn, 2, 'chips: lights on (light.* only)');
   assertEqual(c.openDoorWindow, 3, 'chips: open doors, windows and garage door sensors; motion and no class do not count');
+  assertEqual(chipCounts(map(ent('binary_sensor.w', 'unavailable', { device_class: 'window' }), ent('binary_sensor.m', 'unavailable', { device_class: 'motion' })), POOL).unreachableDoorWindow, 1, 'chips: windows without a connection, no motion sensors');
   assertEqual(c.alarm?.entity_id, 'alarm_control_panel.b', 'chips: the most severe alarm panel');
   assertEqual(c.mediaPlaying, 1, 'chips: media playing (paused does not count)');
   assertEqual(JSON.stringify(c.pool), JSON.stringify({ present: true, running: true }), 'chips: pool present and running');
   assertEqual(JSON.stringify(c.garages), JSON.stringify({ total: 2, closed: 1, open: 1, unavailable: 0, allClosed: false }), 'chips: garage doors and gates, no blinds');
-  assertEqual(JSON.stringify(c.locks), JSON.stringify({ total: 3, locked: 1, open: 1, problem: 1 }), 'chips: locks');
+  assertEqual(JSON.stringify(c.locks), JSON.stringify({ total: 3, locked: 1, open: 1, problem: 1, unreachable: 0 }), 'chips: locks');
 
   const none = chipCounts({}, POOL);
   assertEqual(

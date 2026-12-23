@@ -12,6 +12,7 @@ public struct HPDetailHeader<Trailing: View>: View {
     let subtitle: String?
     let caption: String?
     let tone: HPTone?
+    let subtitleLines: Int
     let closeLabel: String
     let onClose: () -> Void
     let trailing: Trailing
@@ -19,13 +20,15 @@ public struct HPDetailHeader<Trailing: View>: View {
     /// - Parameters:
     ///   - caption: a second line under the subtitle (a device's room under its state)
     ///   - tone: lit state colour; nil = off (`fill` / `label2`)
+    ///   - subtitleLines: lines the subtitle and the caption may take each
     ///   - trailing: the window's action, left of the close button
-    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, closeLabel: String,
-                onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
+    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, subtitleLines: Int = 1,
+                closeLabel: String, onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.icon = icon
         self.title = title
         self.subtitle = subtitle
         self.tone = tone
+        self.subtitleLines = subtitleLines
         self.closeLabel = closeLabel
         self.onClose = onClose
         self.caption = caption
@@ -75,10 +78,10 @@ public struct HPDetailHeader<Trailing: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
             if let subtitle {
-                Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(subtitle)
+                Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines).hpCounting(subtitle)
             }
             if let caption {
-                Text(caption).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
+                Text(caption).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,10 +91,10 @@ public struct HPDetailHeader<Trailing: View>: View {
 }
 
 extension HPDetailHeader where Trailing == EmptyView {
-    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, closeLabel: String,
-                onClose: @escaping () -> Void) {
-        self.init(icon: icon, title: title, subtitle: subtitle, caption: caption, tone: tone, closeLabel: closeLabel,
-                  onClose: onClose) { EmptyView() }
+    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, subtitleLines: Int = 1,
+                closeLabel: String, onClose: @escaping () -> Void) {
+        self.init(icon: icon, title: title, subtitle: subtitle, caption: caption, tone: tone, subtitleLines: subtitleLines,
+                  closeLabel: closeLabel, onClose: onClose) { EmptyView() }
     }
 }
 
@@ -215,6 +218,9 @@ public struct HPHistoryChart: View {
                 .chartYAxis(.hidden)
                 .chartXScale(domain: time)
                 .chartXAxis(.hidden)
+                .hpChartScrub(points, ink: tone.ink) { p in
+                    (HPTimeTicks.moment(p.time, days: time.upperBound.timeIntervalSince(time.lowerBound) > 25 * 3600, locale: locale), valueText(p.value))
+                }
                 .frame(height: height)
                 HPTimeTicks(time: time, locale: locale)
             }
@@ -323,9 +329,40 @@ public struct HPOnOffBar: View {
         return end.timeIntervalSince(start)
     }
 
+    /// The stretch under the finger and where it is.
+    @State private var picked: (segment: HPOnOffSegment, x: CGFloat)?
+    @State private var width: CGFloat = 0
+
+    /// The stretch at `x`, with its words; nil without a word for it.
+    private func pick(_ x: CGFloat) -> (segment: HPOnOffSegment, x: CGFloat)? {
+        guard width > 0, span > 0, let start = segments.first?.start else { return nil }
+        let at = min(max(0, x), width)
+        let date = start.addingTimeInterval(at / width * span)
+        guard let s = segments.last(where: { $0.start <= date }), s.label != nil || s.state == .on else { return nil }
+        return (s, at)
+    }
+
     public var body: some View {
         VStack(spacing: 4) {
             bar
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                .overlay(alignment: .topLeading) {
+                    if let picked {
+                        let days = span > 25 * 3600, s = picked.segment
+                        ZStack(alignment: .topLeading) {
+                            Rectangle().fill(.glas(.label)).frame(width: 2, height: 36).offset(x: min(picked.x, width - 2))
+                            HPScrubPlace(x: picked.x, width: width) {
+                                HPScrubBubble(when: HPTimeTicks.moment(s.start, days: days, locale: locale) + " – "
+                                                  + HPTimeTicks.moment(s.end, days: days, locale: locale),
+                                              value: s.label ?? onLabel)
+                            }
+                            .offset(y: -46)
+                        }
+                    }
+                }
+                .contentShape(Rectangle())
+                .hpScrub { x in picked = x.flatMap(pick) }
+                .hpScrubFeedback(picked?.segment)
             if let start = segments.first?.start, let end = segments.last?.end, end > start {
                 HPTimeTicks(time: start...end, locale: locale)
             }

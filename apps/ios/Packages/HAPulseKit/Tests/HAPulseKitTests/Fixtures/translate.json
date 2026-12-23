@@ -11,78 +11,78 @@
   },
   {
     "locale": "en",
-    "key": "devices.row.runLabel",
-    "out": "Run"
+    "key": "devices.row.pressLabel",
+    "out": "Press"
   },
   {
     "locale": "en",
-    "key": "energy.battery.historyLoading",
-    "out": "Loading history…"
+    "key": "energy.battery.hintModeManual",
+    "out": "The battery follows the times and values set in its app."
   },
   {
     "locale": "en",
-    "key": "energy.scope.week",
-    "out": "This week"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "en",
-    "key": "garage.allClosed",
-    "out": "All closed"
+    "key": "entityState.jammed",
+    "out": "Jammed"
   },
   {
     "locale": "en",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Closed"
+    "key": "glas.strength.opaque",
+    "out": "Opaque"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.title",
-    "out": "Set up heating plan"
+    "key": "heatingSetup.problem.saver",
+    "out": "Home Assistant is missing the automation “Heizplan speichern”. Without it a plan cannot be saved."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibility"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Daily Forecast"
   },
   {
     "locale": "en",
-    "key": "home.section.show.security",
-    "out": "Show Security"
+    "key": "home.section.hideMobile.security",
+    "out": "Hide Security on mobile"
   },
   {
     "locale": "en",
-    "key": "music.queue.empty",
-    "out": "Nothing queued right now."
+    "key": "music.place.moveHint",
+    "out": "The track and the queue carry on there, the music stops here."
   },
   {
     "locale": "en",
-    "key": "nvr.clip.gaps",
-    "out": "Gaps in the recording are skipped"
+    "key": "nvr.class.ring",
+    "out": "Doorbell"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.loginFailed",
-    "out": "Sign-in refused (401) — check username and password"
+    "key": "nvr.settings.style.glas",
+    "out": "Glass"
   },
   {
     "locale": "en",
-    "key": "pool.notConfigured.desc",
-    "out": "This page controls a pool pump set up in Home Assistant. None of the expected entities were found on this connection."
+    "key": "pool.manual.durationTitle",
+    "out": "Choose duration"
   },
   {
     "locale": "en",
-    "key": "scenes.section.hide.activity",
-    "out": "Hide Activity"
+    "key": "roomTemp.gone",
+    "out": "Source no longer in this room, automatic"
   },
   {
     "locale": "en",
-    "key": "security.sensor.open",
-    "out": "Open"
+    "key": "security.section.show.people",
+    "out": "Show People"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.hidden",
-    "out": "Hidden"
+    "key": "settings.foot.mineAdmin",
+    "out": "Applies to all your devices. Only admins can change it."
   },
   {
     "locale": "en",
@@ -1310,78 +1310,78 @@
   },
   {
     "locale": "de",
-    "key": "devices.row.runLabel",
-    "out": "Ausführen"
+    "key": "devices.row.pressLabel",
+    "out": "Drücken"
   },
   {
     "locale": "de",
-    "key": "energy.battery.historyLoading",
-    "out": "Verlauf wird geladen…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
   },
   {
     "locale": "de",
-    "key": "energy.scope.week",
-    "out": "Diese Woche"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "de",
-    "key": "garage.allClosed",
-    "out": "Alle geschlossen"
+    "key": "entityState.jammed",
+    "out": "Verklemmt"
   },
   {
     "locale": "de",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Geschlossen"
+    "key": "glas.strength.opaque",
+    "out": "Deckend"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.title",
-    "out": "Heizplan einrichten"
+    "key": "heatingSetup.problem.saver",
+    "out": "In Home Assistant fehlt die Automation „Heizplan speichern“. Ohne sie lässt sich ein Plan nicht speichern."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Sichtweite"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Tagesvorhersage"
   },
   {
     "locale": "de",
-    "key": "home.section.show.security",
-    "out": "Sicherheit einblenden"
+    "key": "home.section.hideMobile.security",
+    "out": "Sicherheit auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.empty",
-    "out": "Gerade nichts in der Warteschlange."
+    "key": "music.place.moveHint",
+    "out": "Titel und Warteschlange laufen dort weiter, hier hört die Musik auf."
   },
   {
     "locale": "de",
-    "key": "nvr.clip.gaps",
-    "out": "Lücken in der Aufnahme werden übersprungen"
+    "key": "nvr.class.ring",
+    "out": "Klingel"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.loginFailed",
-    "out": "Anmeldung abgelehnt (401) — Benutzername und Passwort prüfen"
+    "key": "nvr.settings.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "de",
-    "key": "pool.notConfigured.desc",
-    "out": "Diese Seite steuert eine in Home Assistant eingerichtete Poolpumpe. Auf dieser Verbindung wurden keine der erwarteten Entitäten gefunden."
+    "key": "pool.manual.durationTitle",
+    "out": "Laufzeit wählen"
   },
   {
     "locale": "de",
-    "key": "scenes.section.hide.activity",
-    "out": "Aktivität ausblenden"
+    "key": "roomTemp.gone",
+    "out": "Quelle nicht mehr im Raum, automatisch"
   },
   {
     "locale": "de",
-    "key": "security.sensor.open",
-    "out": "Offen"
+    "key": "security.section.show.people",
+    "out": "Personen einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.hidden",
-    "out": "Ausgeblendet"
+    "key": "settings.foot.mineAdmin",
+    "out": "Gilt auf allen deinen Geräten. Nur Admins können es ändern."
   },
   {
     "locale": "de",
@@ -2609,78 +2609,78 @@
   },
   {
     "locale": "es",
-    "key": "devices.row.runLabel",
-    "out": "Ejecutar"
+    "key": "devices.row.pressLabel",
+    "out": "Pulsar"
   },
   {
     "locale": "es",
-    "key": "energy.battery.historyLoading",
-    "out": "Cargando historial…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batería sigue los horarios y valores de su app."
   },
   {
     "locale": "es",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "es",
-    "key": "garage.allClosed",
-    "out": "Todas cerradas"
+    "key": "entityState.jammed",
+    "out": "Atascado"
   },
   {
     "locale": "es",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Cerradas"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.title",
-    "out": "Configurar plan de calefacción"
+    "key": "heatingSetup.problem.saver",
+    "out": "En Home Assistant falta la automatización «Heizplan speichern». Sin ella no se puede guardar un plan."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilidad"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsión diaria"
   },
   {
     "locale": "es",
-    "key": "home.section.show.security",
-    "out": "Mostrar Seguridad"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Seguridad en móvil"
   },
   {
     "locale": "es",
-    "key": "music.queue.empty",
-    "out": "No hay nada en la cola ahora mismo."
+    "key": "music.place.moveHint",
+    "out": "La canción y la cola siguen allí, aquí se detiene la música."
   },
   {
     "locale": "es",
-    "key": "nvr.clip.gaps",
-    "out": "Los huecos de la grabación se omiten"
+    "key": "nvr.class.ring",
+    "out": "Timbre"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.loginFailed",
-    "out": "Inicio de sesión rechazado (401): comprueba usuario y contraseña"
+    "key": "nvr.settings.style.glas",
+    "out": "Cristal"
   },
   {
     "locale": "es",
-    "key": "pool.notConfigured.desc",
-    "out": "Esta página controla una bomba de piscina configurada en Home Assistant. No se encontró ninguna de las entidades esperadas en esta conexión."
+    "key": "pool.manual.durationTitle",
+    "out": "Elegir duración"
   },
   {
     "locale": "es",
-    "key": "scenes.section.hide.activity",
-    "out": "Ocultar Actividad"
+    "key": "roomTemp.gone",
+    "out": "La fuente ya no está en la habitación, automático"
   },
   {
     "locale": "es",
-    "key": "security.sensor.open",
-    "out": "Abierta"
+    "key": "security.section.show.people",
+    "out": "Mostrar Personas"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.hidden",
-    "out": "Ocultas"
+    "key": "settings.foot.mineAdmin",
+    "out": "Se aplica a todos tus dispositivos. Solo los administradores pueden cambiarlo."
   },
   {
     "locale": "es",
@@ -3908,78 +3908,78 @@
   },
   {
     "locale": "fr",
-    "key": "devices.row.runLabel",
-    "out": "Exécuter"
+    "key": "devices.row.pressLabel",
+    "out": "Appuyer"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.historyLoading",
-    "out": "Chargement de l'historique…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batterie suit les horaires et valeurs de son app."
   },
   {
     "locale": "fr",
-    "key": "energy.scope.week",
-    "out": "Cette semaine"
+    "key": "energy.now.solar",
+    "out": "Solaire"
   },
   {
     "locale": "fr",
-    "key": "garage.allClosed",
-    "out": "Toutes fermées"
+    "key": "entityState.jammed",
+    "out": "Bloqué"
   },
   {
     "locale": "fr",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Fermées"
+    "key": "glas.strength.opaque",
+    "out": "Opaque"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.title",
-    "out": "Configurer le planning de chauffage"
+    "key": "heatingSetup.problem.saver",
+    "out": "Il manque dans Home Assistant l’automatisation « Heizplan speichern ». Sans elle, un planning ne peut pas être enregistré."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilité"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Prévisions journalières"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.security",
-    "out": "Afficher Sécurité"
+    "key": "home.section.hideMobile.security",
+    "out": "Masquer Sécurité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.queue.empty",
-    "out": "Rien dans la file pour le moment."
+    "key": "music.place.moveHint",
+    "out": "Le titre et la file continuent là-bas, la musique s'arrête ici."
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.gaps",
-    "out": "Les interruptions de l’enregistrement sont ignorées"
+    "key": "nvr.class.ring",
+    "out": "Sonnette"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.loginFailed",
-    "out": "Connexion refusée (401) — vérifiez le nom d’utilisateur et le mot de passe"
+    "key": "nvr.settings.style.glas",
+    "out": "Verre"
   },
   {
     "locale": "fr",
-    "key": "pool.notConfigured.desc",
-    "out": "Cette page pilote une pompe de piscine configurée dans Home Assistant. Aucune des entités attendues n’a été trouvée sur cette connexion."
+    "key": "pool.manual.durationTitle",
+    "out": "Choisir la durée"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hide.activity",
-    "out": "Masquer Activité"
+    "key": "roomTemp.gone",
+    "out": "La source n’est plus dans la pièce, automatique"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.open",
-    "out": "Ouverte"
+    "key": "security.section.show.people",
+    "out": "Afficher Personnes"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.hidden",
-    "out": "Masquées"
+    "key": "settings.foot.mineAdmin",
+    "out": "S’applique à tous vos appareils. Seuls les administrateurs peuvent le modifier."
   },
   {
     "locale": "fr",
@@ -5207,78 +5207,78 @@
   },
   {
     "locale": "it",
-    "key": "devices.row.runLabel",
-    "out": "Esegui"
+    "key": "devices.row.pressLabel",
+    "out": "Premi"
   },
   {
     "locale": "it",
-    "key": "energy.battery.historyLoading",
-    "out": "Caricamento cronologia…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batteria segue orari e valori impostati nella sua app."
   },
   {
     "locale": "it",
-    "key": "energy.scope.week",
-    "out": "Questa settimana"
+    "key": "energy.now.solar",
+    "out": "Solare"
   },
   {
     "locale": "it",
-    "key": "garage.allClosed",
-    "out": "Tutte chiuse"
+    "key": "entityState.jammed",
+    "out": "Inceppato"
   },
   {
     "locale": "it",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Chiuse"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.title",
-    "out": "Imposta programma riscaldamento"
+    "key": "heatingSetup.problem.saver",
+    "out": "In Home Assistant manca l’automazione “Heizplan speichern”. Senza di essa non si può salvare un programma."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilità"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsioni giornaliere"
   },
   {
     "locale": "it",
-    "key": "home.section.show.security",
-    "out": "Mostra Sicurezza"
+    "key": "home.section.hideMobile.security",
+    "out": "Nascondi Sicurezza su mobile"
   },
   {
     "locale": "it",
-    "key": "music.queue.empty",
-    "out": "Al momento non c'è nulla in coda."
+    "key": "music.place.moveHint",
+    "out": "Il brano e la coda proseguono lì, qui la musica si ferma."
   },
   {
     "locale": "it",
-    "key": "nvr.clip.gaps",
-    "out": "Le interruzioni della registrazione vengono saltate"
+    "key": "nvr.class.ring",
+    "out": "Campanello"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.loginFailed",
-    "out": "Accesso rifiutato (401): controlla nome utente e password"
+    "key": "nvr.settings.style.glas",
+    "out": "Vetro"
   },
   {
     "locale": "it",
-    "key": "pool.notConfigured.desc",
-    "out": "Questa pagina controlla una pompa per piscina configurata in Home Assistant. Nessuna delle entità previste è stata trovata su questa connessione."
+    "key": "pool.manual.durationTitle",
+    "out": "Scegli la durata"
   },
   {
     "locale": "it",
-    "key": "scenes.section.hide.activity",
-    "out": "Nascondi Attività"
+    "key": "roomTemp.gone",
+    "out": "La fonte non è più nella stanza, automatica"
   },
   {
     "locale": "it",
-    "key": "security.sensor.open",
-    "out": "Aperta"
+    "key": "security.section.show.people",
+    "out": "Mostra Persone"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.hidden",
-    "out": "Nascoste"
+    "key": "settings.foot.mineAdmin",
+    "out": "Vale per tutti i tuoi dispositivi. Solo gli amministratori possono modificarlo."
   },
   {
     "locale": "it",
@@ -6506,78 +6506,78 @@
   },
   {
     "locale": "pt",
-    "key": "devices.row.runLabel",
-    "out": "Executar"
+    "key": "devices.row.pressLabel",
+    "out": "Premir"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.historyLoading",
-    "out": "A carregar o histórico…"
+    "key": "energy.battery.hintModeManual",
+    "out": "A bateria segue os horários e valores da sua app."
   },
   {
     "locale": "pt",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "pt",
-    "key": "garage.allClosed",
-    "out": "Todos fechados"
+    "key": "entityState.jammed",
+    "out": "Encravado"
   },
   {
     "locale": "pt",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Fechadas"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.title",
-    "out": "Configurar plano de aquecimento"
+    "key": "heatingSetup.problem.saver",
+    "out": "No Home Assistant falta a automação “Heizplan speichern”. Sem ela não é possível guardar um plano."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilidade"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsão diária"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.security",
-    "out": "Mostrar Segurança"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Segurança em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.queue.empty",
-    "out": "Nada na fila neste momento."
+    "key": "music.place.moveHint",
+    "out": "A faixa e a fila continuam lá, aqui a música para."
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.gaps",
-    "out": "As falhas na gravação são ignoradas"
+    "key": "nvr.class.ring",
+    "out": "Campainha"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.loginFailed",
-    "out": "Início de sessão recusado (401) — verifica o utilizador e a palavra-passe"
+    "key": "nvr.settings.style.glas",
+    "out": "Vidro"
   },
   {
     "locale": "pt",
-    "key": "pool.notConfigured.desc",
-    "out": "Esta página controla uma bomba de piscina configurada no Home Assistant. Nenhuma das entidades esperadas foi encontrada nesta ligação."
+    "key": "pool.manual.durationTitle",
+    "out": "Escolher duração"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hide.activity",
-    "out": "Ocultar Atividade"
+    "key": "roomTemp.gone",
+    "out": "A fonte já não está na divisão, automático"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.open",
-    "out": "Aberta"
+    "key": "security.section.show.people",
+    "out": "Mostrar Pessoas"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.hidden",
-    "out": "Ocultas"
+    "key": "settings.foot.mineAdmin",
+    "out": "Aplica-se a todos os seus dispositivos. Só os administradores podem alterar."
   },
   {
     "locale": "pt",
@@ -7805,78 +7805,78 @@
   },
   {
     "locale": "sv",
-    "key": "devices.row.runLabel",
-    "out": "Kör"
+    "key": "devices.row.pressLabel",
+    "out": "Tryck"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.historyLoading",
-    "out": "Läser in historik…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Batteriet följer tider och värden från sin app."
   },
   {
     "locale": "sv",
-    "key": "energy.scope.week",
-    "out": "Denna vecka"
+    "key": "energy.now.solar",
+    "out": "Sol"
   },
   {
     "locale": "sv",
-    "key": "garage.allClosed",
-    "out": "Alla stängda"
+    "key": "entityState.jammed",
+    "out": "Fastnat"
   },
   {
     "locale": "sv",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Stängda"
+    "key": "glas.strength.opaque",
+    "out": "Täckande"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.title",
-    "out": "Skapa värmeschema"
+    "key": "heatingSetup.problem.saver",
+    "out": "I Home Assistant saknas automationen ”Heizplan speichern”. Utan den går det inte att spara ett schema."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Sikt"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Dagsprognos"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.security",
-    "out": "Visa Säkerhet"
+    "key": "home.section.hideMobile.security",
+    "out": "Dölj Säkerhet på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.queue.empty",
-    "out": "Inget i kön just nu."
+    "key": "music.place.moveHint",
+    "out": "Låten och kön fortsätter där, här slutar musiken."
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.gaps",
-    "out": "Luckor i inspelningen hoppas över"
+    "key": "nvr.class.ring",
+    "out": "Dörrklocka"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.loginFailed",
-    "out": "Inloggning nekad (401) – kontrollera användarnamn och lösenord"
+    "key": "nvr.settings.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "sv",
-    "key": "pool.notConfigured.desc",
-    "out": "Den här sidan styr en poolpump som konfigurerats i Home Assistant. Inga av de förväntade entiteterna hittades på den här anslutningen."
+    "key": "pool.manual.durationTitle",
+    "out": "Välj körtid"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hide.activity",
-    "out": "Dölj Aktivitet"
+    "key": "roomTemp.gone",
+    "out": "Källan finns inte längre i rummet, automatisk"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.open",
-    "out": "Öppen"
+    "key": "security.section.show.people",
+    "out": "Visa Personer"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.hidden",
-    "out": "Dolda"
+    "key": "settings.foot.mineAdmin",
+    "out": "Gäller alla dina enheter. Bara administratörer kan ändra det."
   },
   {
     "locale": "sv",

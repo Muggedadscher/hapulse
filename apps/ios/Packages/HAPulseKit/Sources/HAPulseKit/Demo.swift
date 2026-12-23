@@ -58,6 +58,51 @@ public struct DemoHome: Sendable {
         return home
     }
 
+    /// An air filter in the living room with every kind of row a device's window has: switches, choices, numbers,
+    /// sensors (`-hp-airfilter`, screenshots and UI tests).
+    public func withAirFilter() -> DemoHome {
+        var home = self
+        let at = JSONValue.string(ISO8601.string(now))
+        let device = "Luftfilter"
+        var entries: [JSONValue] = []
+        func add(_ id: String, _ name: String, _ state: String, _ attributes: JSONObject = [:], category: String? = nil) {
+            var a = attributes
+            a["friendly_name"] = .string(name.isEmpty ? device : "\(device) \(name)")
+            home.entities[id] = .object(["entity_id": .string(id), "state": .string(state), "attributes": .object(a),
+                                         "last_changed": at, "last_updated": at])
+            entries.append(.object(["entity_id": .string(id), "device_id": "dev_air_filter", "area_id": .null, "disabled_by": .null,
+                                    "entity_category": category.map(JSONValue.string) ?? .null, "hidden_by": .null, "platform": "demo_filter"]))
+        }
+        add("fan.demo_filter", "", "on")
+        add("switch.demo_filter_backlight", "Hintergrundbeleuchtung", "on")
+        add("select.demo_filter_index", "Bevorzugter Index", "PM2.5", ["options": ["PM2.5", "Allergene"]])
+        add("button.demo_filter_reset", "Filter zurücksetzen", "unknown")
+        add("sensor.demo_filter_pm25", "PM2.5", "4", ["unit_of_measurement": "µg/m³", "device_class": "pm25"])
+        add("sensor.demo_filter_left", "Verbleibende Zeit", "unavailable")
+        add("number.demo_filter_brightness", "Helligkeit der Anzeige", "50",
+            ["min": 0, "max": 100, "step": 25, "unit_of_measurement": "%"], category: "config")
+        add("switch.demo_filter_lock", "Kindersicherung", "off", category: "config")
+        add("sensor.demo_filter_rssi", "RSSI", "-41", ["unit_of_measurement": "dBm"], category: "diagnostic")
+        var r = registries.object ?? [:]
+        r["devices"] = .array((r["devices"]?.array ?? []) + [.object([
+            "id": "dev_air_filter", "area_id": "living_room", "name": .string(device), "manufacturer": "Demo", "model": "Air 400"])])
+        r["entities"] = .array((r["entities"]?.array ?? []) + entries)
+        home.registries = .object(r)
+        return home
+    }
+
+    /// The same home with these entities without a connection, for screenshots and UI tests (`-hp-unavailable`): the
+    /// web's demo has none. Unknown ids do nothing.
+    public func unavailable(_ ids: [String]) -> DemoHome {
+        var home = self
+        for id in ids {
+            guard var o = home.entities[id]?.object else { continue }
+            o["state"] = "unavailable"
+            home.entities[id] = .object(o)
+        }
+        return home
+    }
+
     /// The words of the demo home in one language (`packages/core/locales/demo/<locale>.json`).
     struct Words: Decodable {
         /// by the web demo's own text: names of rooms, devices, scenes and bins, the notifications' texts
