@@ -209,6 +209,93 @@ import Testing
         #expect(Devices.rowName("Akku", device: "") == "Akku")
     }
 
+    // MARK: Hiding
+
+    @Test func hidingLikeTheWeb() {
+        #expect(Devices.hiding(["b", "c", "b"], true, in: ["a", "b"]) == ["a", "b", "c"])
+        #expect(Devices.hiding(["a", "c"], false, in: ["a", "b", "c"]) == ["b"])
+        #expect(Devices.hiding([], true, in: ["a"]) == ["a"])
+    }
+
+    /// Editing a device's window: with its hidden entities, and the page leaves the device out once all are hidden.
+    @Test func aDeviceWithItsHiddenEntities() throws {
+        let home = try DemoHome.load().localized(.de).withAirFilter()
+        let r = home.registries
+        let registries = Registries(areas: r["areas"] ?? .null, devices: r["devices"] ?? .null, entities: r["entities"] ?? .null)
+        let entity: (String) -> HAEntity? = { id in home.entities[id].map { Self.entity(id, $0) } }
+        let all = Devices.build(registries, entity: entity)
+        for d in all { #expect(Devices.device(d.id, registries, entity: entity) == d) }
+        #expect(Devices.device("gone", registries, entity: entity) == nil)
+
+        let filter = try #require(all.first { $0.id == "dev_air_filter" })
+        let ids = filter.entities.map(\.entityId)
+        #expect(!Devices.isHidden(filter, []) && !Devices.isHidden(filter, Array(ids.dropLast())) && Devices.isHidden(filter, ["x"] + ids))
+        #expect(!Devices.build(registries, hidden: Set(ids), entity: entity).contains { $0.id == filter.id })
+        #expect(Devices.build(registries, hidden: Set(ids.dropLast()), entity: entity).first { $0.id == filter.id }?.entities.count == 1)
+    }
+
+    /// Hiding is written over the list Home Assistant holds at that moment, and only by an admin.
+    @MainActor @Test func hidingKeepsWhatAnotherAdminHid() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, SettingsWriteTests.globalDoc)
+        let s = try SettingsWriteTests().session(ha)
+        await s.start()
+        try await eventuallyMain("managed") { s.canEditLayout && s.managed }
+        #expect(!s.setHidden([], true))
+        #expect(s.setHidden(["sensor.a", "sensor.b"], true))
+        #expect(s.running == 1) // going into the background waits for it (`AppController.pause`)
+        #expect(Set(s.settings.hiddenEntities).isSuperset(of: ["sensor.a", "sensor.b"])) // at once
+        await s.flushSettings()
+        #expect(s.running == 0)
+        func stored() async throws -> [String] {
+            let v = await ha.systemValue(HomeSession.globalKey)
+            return try #require(v?["settings"]?["customization"]?["hiddenEntities"]?.array).compactMap(\.string)
+        }
+        #expect(try await Set(stored()).isSuperset(of: ["sensor.a", "sensor.b"]))
+
+        // between this app's two writes another admin's document lands, with one more hidden
+        var other = try #require(await ha.systemValue(HomeSession.globalKey)?.object)
+        other["rev"] = 99
+        other["settings"] = .object(SettingsRules.mergeGlobal(other["settings"]?.object ?? [:],
+                                                              ["customization": ["hiddenEntities": ["sensor.b", "sensor.other"]]]))
+        await ha.injectAfterSystemWrite(.object(other))
+        s.setHidden(["sensor.a"], false)
+        s.setHidden(["sensor.c"], true)
+        #expect(!s.settings.hiddenEntities.contains("sensor.other"))
+        await s.flushSettings()
+        #expect(try await stored() == ["sensor.b", "sensor.other", "sensor.c"])
+        try await eventuallyMain("settled") { s.settings.hiddenEntities == ["sensor.b", "sensor.other", "sensor.c"] }
+        await s.stop()
+    }
+
+    @MainActor @Test func hidingWithoutManagementAndWithoutRights() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setUserData(HomeSession.snapshotKey, .object([
+            "theme": "ocean", "mode": "dark", "language": "auto",
+            "customization": .object(["favorites": ["light.a"], "hiddenEntities": ["sensor.x"], "futureField": 7]),
+        ]))
+        let s = try SettingsWriteTests().session(ha)
+        await s.start()
+        try await eventuallyMain("ready") { s.canEditLayout && !s.managed }
+        s.setHidden(["sensor.a"], true)
+        s.toggleFavorite("sensor.a")
+        await s.flushSettings()
+        let c = try #require(await ha.userValue(HomeSession.snapshotKey)?["customization"]?.object)
+        #expect(c["hiddenEntities"] == ["sensor.x", "sensor.a"] && c["favorites"] == ["light.a", "sensor.a"] && c["futureField"] == 7)
+        await s.stop()
+
+        let ha2 = DemoHA(home: try DemoHome.load())
+        await ha2.setAdmin(false)
+        let s2 = try SettingsWriteTests().session(ha2)
+        await s2.start()
+        try await eventuallyMain("ready") { s2.canSaveSettings && s2.user != nil }
+        #expect(!s2.setHidden(["sensor.a"], true))
+        await s2.flushSettings()
+        #expect(s2.settings.hiddenEntities.isEmpty)
+        #expect(await ha2.userValue(HomeSession.snapshotKey) == nil)
+        await s2.stop()
+    }
+
     // MARK: Health
 
     @Test func healthLikeTheWeb() throws {

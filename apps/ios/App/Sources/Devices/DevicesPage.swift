@@ -10,7 +10,7 @@ import SentinelKit
 /// Heimbach two thirds, mostly network devices); the search on this page finds them too.
 struct DevicesPage: View {
     /// Only the devices without a room (the page behind "Nicht zugewiesen").
-    var unassigned = false
+    private let unassigned: Bool
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -21,9 +21,18 @@ struct DevicesPage: View {
     @State private var filter = DeviceSearch.Filter()
     @State private var size = CGSize.zero
     @State private var showsUnassigned = false
+    /// An admin looks at the hidden devices too, dimmed (the web's edit mode of the page), to show them again.
+    @State private var showsHidden: Bool
+    /// There are devices all of whose entities are hidden.
+    @State private var hasHidden = false
     /// This device's choice, like the web's (kept in its browser): tiles instead of the list.
     @AppStorage(DevicesPage.tilesKey) private var tiles = false
     static let tilesKey = "hp.devices.tiles"
+
+    init(unassigned: Bool = false, showsHidden: Bool = false) {
+        self.unassigned = unassigned
+        _showsHidden = State(initialValue: showsHidden)
+    }
 
     var body: some View {
         let l = model.localizer
@@ -31,10 +40,16 @@ struct DevicesPage: View {
             content(l)
                 // list and tiles, page and results: one fades into the other
                 .hpAnimation(HPMotion.snappy, value: tiles)
+                .hpAnimation(HPMotion.snappy, value: showsHidden)
                 .hpAnimation(HPMotion.snappy, value: filter.isEmpty)
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .modifier(DevicesSourceWatch { load($0, l) })
+        .onChange(of: showsHidden) { load(DevicesSource(session), l) }
+        .onChange(of: session.canEditLayout) { _, allowed in
+            if !allowed { showsHidden = false }
+            load(DevicesSource(session), l)
+        }
         // (the page below the subpage hears of a change there too: only one of the two answers)
         .sensoryFeedback(.selection, trigger: unassigned ? false : tiles)
         // on the phone always there, under the title; on the iPad in the bar's row
@@ -56,7 +71,7 @@ struct DevicesPage: View {
             }
         }
         .navigationDestination(isPresented: $showsUnassigned) {
-            DevicesPage(unassigned: true)
+            DevicesPage(unassigned: true, showsHidden: showsHidden)
                 .pageTitle(l.t("devices.card.unassigned"), pushed: true)
                 .hpPageToolbar()
         }
@@ -68,7 +83,15 @@ struct DevicesPage: View {
         let locale = Locale(identifier: l.locale.rawValue)
         let entities = session.entities.entities
         var devices = Devices.build(registries, hidden: source.hidden, locale: locale) { entities[$0] }
-        nav.followDevice(in: devices)
+        let stored = session.settings.hiddenEntities
+        if session.canEditLayout, !stored.isEmpty {
+            let every = Devices.build(registries, hidden: session.sentinelsCameras, locale: locale) { entities[$0] }
+            hasHidden = every.contains { Devices.isHidden($0, stored) && (!unassigned || $0.areaName == nil) }
+            if showsHidden { devices = every }
+        } else {
+            hasHidden = false
+        }
+        nav.followDevice(in: devices, session, locale: locale)
         if unassigned { devices = devices.filter { $0.areaName == nil } }
         all = DeviceSearch(devices, l, locale: locale)
     }
@@ -213,6 +236,9 @@ struct DevicesPage: View {
             }
             .pickerStyle(.inline)
             .labelsHidden()
+            if hasHidden || showsHidden {
+                Toggle(isOn: $showsHidden) { Label(l.t("devices.toolbar.showHidden"), systemImage: "eye") }
+            }
         } label: {
             face()
         }
@@ -265,12 +291,12 @@ struct DevicesSource: Equatable {
 extension HomeSession {
     /// What the app shows nowhere: the user's hidden entities, and with Sentinel, whose cameras then are the home's, all
     /// of Home Assistant's (web `cameraSource.ts`).
-    var hiddenEverywhere: Set<String> {
-        var hidden = Set(settings.hiddenEntities)
-        if SentinelClient.from(settings: settings.customization) != nil {
-            for id in entities.entities.keys where id.hasPrefix("camera.") { hidden.insert(id) }
-        }
-        return hidden
+    var hiddenEverywhere: Set<String> { sentinelsCameras.union(settings.hiddenEntities) }
+
+    /// Home Assistant's cameras while Sentinel is the source: not even editing shows them.
+    var sentinelsCameras: Set<String> {
+        guard SentinelClient.from(settings: settings.customization) != nil else { return [] }
+        return Set(entities.entities.keys.filter { $0.hasPrefix("camera.") })
     }
 }
 
@@ -457,6 +483,8 @@ struct DeviceFace {
     let icon: String
     let tone: HPTone?
     let unavailable: Bool
+    /// all its entities are hidden: only there on request (`showsHidden`), stepped back
+    let hidden: Bool
 
     init(_ d: DeviceModel, _ session: HomeSession) {
         let entity: (String) -> HAEntity? = { session.entities[$0] }
@@ -464,11 +492,13 @@ struct DeviceFace {
         icon = "lucide.\(look.icon)"
         tone = look.tone?.hpTone
         unavailable = Devices.isUnavailable(d, entity: entity)
+        hidden = Devices.isHidden(d, session.settings.hiddenEntities)
     }
 
-    /// "5 Entitäten", or that nothing of the device answers.
+    /// "5 Entitäten", that nothing of the device answers, or that it is hidden.
     func count(_ d: DeviceModel, _ l: Localizer) -> String {
-        unavailable ? l.t("entityState.unavailable") : l.t("devices.card.entityCount", ["count": .number(Double(d.entities.count))])
+        if hidden { return l.t("settings.roomsPage.hidden") }
+        return unavailable ? l.t("entityState.unavailable") : l.t("devices.card.entityCount", ["count": .number(Double(d.entities.count))])
     }
 }
 
@@ -491,12 +521,13 @@ private struct DeviceRow: View {
         let line = [withRoom ? device.areaName : nil, Devices.integrationLabel(device.integration, l), face.count(device, l)]
         Button { nav.showDeviceWindow(device, from: zoomID) } label: {
             HPListRow(device.name, subtitle: line.compactMap { $0 }.joined(separator: " · "), icon: face.icon, tone: face.tone,
-                      minHeight: 52, dimmed: face.unavailable) { RowChevron() }
+                      minHeight: 52, dimmed: face.unavailable || face.hidden) { RowChevron() }
                 .background { if selected { Rectangle().fill(.glas(.fill)) } }
                 .lazyGroupRow(first: first, last: last, separatorInset: 60)
         }
         .buttonStyle(.plain)
         .hpPointer(.row)
+        .opacity(face.hidden ? 0.5 : 1)
         .hpZoomSource(zoomID)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("hp.devices.device.\(device.id)")
@@ -514,9 +545,10 @@ private struct DeviceTile: View {
         let face = DeviceFace(device, session)
         let zoomID = "device.\(device.id)"
         HPRoomTile(icon: face.icon, name: device.name, state: face.count(device, model.localizer),
-                   chip: face.tone.map(HPChipTone.lit) ?? .neutral, dimmed: face.unavailable) {
+                   chip: face.tone.map(HPChipTone.lit) ?? .neutral, dimmed: face.unavailable || face.hidden) {
             nav.showDeviceWindow(device, from: zoomID)
         }
+        .opacity(face.hidden ? 0.5 : 1)
         .hpZoomSource(zoomID)
         .accessibilityIdentifier("hp.devices.device.\(device.id)")
     }
@@ -537,6 +569,9 @@ private struct FilledFilterFace: View {
         }
         .frame(width: 44, height: 44)
         .contentShape(Circle())
+        // the bar adds 10 on both sides of a face without its glass: without this the button and the avatar beside it
+        // jump to the left as soon as a filter is on
+        .padding(.horizontal, -10)
     }
 
     private func line(_ width: CGFloat) -> some View {

@@ -2,8 +2,8 @@ import Foundation
 
 /// What the menu on a long press (or a right click) offers for an entity: the web's `contextActions.ts`, the same
 /// actions in the same order. Locks, garage doors, covers, climate and media get no state action: their own controls
-/// lead into the confirmations that guard them. The web's last one, "hide", is missing: it belongs to the admin's
-/// settings (`hapulse:global`), which the app only reads so far.
+/// lead into the confirmations that guard them. The web's last one, "hide", is missing here: an admin
+/// hides in the device's window (`DeviceWindow`).
 public enum ContextAction: String, Sendable, CaseIterable {
     case activate, details, turnOn, turnOff, run, press, favoriteAdd, favoriteRemove, room
 

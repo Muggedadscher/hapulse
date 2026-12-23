@@ -92,9 +92,14 @@ final class WindowNav {
     }
 
     /// The open window's device as it is now among `devices` (all of the home); with the device gone the window closes.
-    func followDevice(in devices: [DeviceModel]) {
+    /// One an admin just hid stays open, so hiding can be taken back.
+    func followDevice(in devices: [DeviceModel], _ session: HomeSession, locale: Locale) {
         guard let open = deviceWindow else { return }
-        let now = devices.first { $0.id == open.id }
+        var now = devices.first { $0.id == open.id }
+        if now == nil, session.canEditLayout, let registries = session.registries {
+            let entities = session.entities.entities
+            now = Devices.device(open.id, registries, hidden: session.sentinelsCameras, locale: locale) { entities[$0] }
+        }
         guard now != open else { return }
         // with its device gone the detail on top closes too, else it would open again as a sheet of its own
         if now == nil { detailID = nil }
