@@ -244,7 +244,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     in die Breite, wird der Text auf 90 bzw. 80 % gesetzt statt im Wort getrennt; `Text` allein bricht an beliebiger
     Stelle. Gilt für Kachel-, Szenen- und Raumnamen (`TileName`, `HPSceneTile`, `HPRoomCard`, `HPRoomHead`) und die
     Kartenköpfe (`HPCardHead`, Energie-Seite), die bei Bedienhilfe-Schrift den Link bzw. Zeitraum unter den Titel
-    stellen. `Hyphenation` im Kit ist seitdem ungenutzt.
+    stellen. Im Gerätefenster geht es bei Bedienhilfe-Schrift bis 50 % (`smallest`). `Hyphenation` im Kit ist seitdem ungenutzt.
   - Schriftgrößen nie fest (`.font(.system(size:))`): Textstile (`hpText`, in verbundenen `Text` `Font.hp(_:)`),
     Symbole in festen Kreisen mit `@ScaledMetric` und Obergrenze, damit sie bei Bedienhilfe-Schrift nicht sprengen.
   - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`role: .confirm`) in einer
