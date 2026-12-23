@@ -597,8 +597,11 @@
     color: var(--g-label);
   }
 
-  /* ---- Content beside the panel ---- */
+  /* ---- Content beside the panel. It cuts sideways overflow with `clip`: `hidden` (AppLayout.css) makes it a scroll
+     container that never scrolls, and a sticky part inside sticks to that instead of the window, so not at all (the
+     settings' list left the screen with the page and ended in the middle of a card) ---- */
   :root[data-style='glas'] .app-content {
+    overflow-x: clip;
     margin-left: calc(12px + var(--g-sidebar-w));
     transition: margin-left 0.55s var(--g-spring-snappy);
   }

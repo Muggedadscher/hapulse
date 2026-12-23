@@ -4,7 +4,7 @@
 // The checks run in real time and change the demo like the overview checks (glas-checks-home.cjs). Blocks so far:
 // pagesSwitches (K91), pagesControls (K93), pagesFields (K94), pagesTitles, pagesCardTitles and pagesFrame (K89, K90,
 // K85), pagesEdit (K96), pagesSegments (K92), pagesKeep and pagesEmpty (§3.1), pagesMenus (K97: chip windows, More and
-// rooms menus, "Klima alle" / "Rollläden alle"). Service calls the demo does not apply (the pool's mode, threshold,
+// rooms menus, "Klima alle" / "Rollläden alle"), pagesSettingsSplit (GLAS-DESIGN §7.35). Service calls the demo does not apply (the pool's mode, threshold,
 // schedule, restart) are read from the demo's call log (`__hapulseDemo.calls()`), the statistics requests of the
 // energy from its counter (`__hapulseDemo.energyLoads()`).
 
@@ -4245,6 +4245,40 @@ module.exports = function pages(h) {
 
       out.pagesMenus = res;
       out.pagesMenusOk = Object.keys(res).length > 0 && Object.values(res).every((r) => r.ok);
+    });
+
+    // ---- pagesSettingsSplit: from 1100 px the settings' list fills the window from edge to edge wherever the page
+    //      beside it is scrolled to, scrolls for itself to its last row, and its title lies over the scroll edge ----
+    await block('pagesSettingsSplit', async () => {
+      const res = {};
+      for (const [width, height] of [[1510, 730], [1180, 820], [1100, 600]]) {
+        const { page, close } = await open('desktop', 'glas', '/settings', { viewport: { width, height } });
+        try {
+          const look = (share) => ev(page, async (at) => {
+            const doc = document.scrollingElement;
+            doc.scrollTo({ top: (doc.scrollHeight - innerHeight) * at, behavior: 'instant' });
+            await new Promise((r) => setTimeout(r, 100));
+            const list = document.querySelector('.g-set-split__list');
+            const { top, bottom } = list.getBoundingClientRect();
+            return { y: Math.round(scrollY), top: Math.round(top), bottom: Math.round(bottom),
+              over: Number(getComputedStyle(list).zIndex) > Number(getComputedStyle(document.querySelector('.g-edge')).zIndex) };
+          }, share);
+          const at = [await look(0), await look(0.5), await look(1)];
+          const last = await ev(page, () => {
+            const list = document.querySelector('.g-set-split__list');
+            list.scrollTo({ top: list.scrollHeight, behavior: 'instant' });
+            return Math.round([...list.querySelectorAll('.g-set-row')].at(-1).getBoundingClientRect().bottom);
+          });
+          res[`${width}x${height}`] = {
+            ok: at[2].y > 0 && at.every((a) => a.top === 0 && a.bottom === height && a.over) && last > 0 && last <= height, at, last,
+          };
+        } catch (e) {
+          res[`${width}x${height}`] = { ok: false, error: String(e.message).slice(0, 160) };
+        }
+        await close();
+      }
+      out.pagesSettingsSplit = res;
+      out.pagesSettingsSplitOk = Object.values(res).every((r) => r.ok);
     });
 
     out.pagesPageErrors = pageErrors;
