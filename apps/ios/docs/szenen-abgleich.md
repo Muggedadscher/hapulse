@@ -7,7 +7,7 @@ Stand: Web-Stand `main` cb77695 (F105). Quelle im Web: `apps/dashboard/src/pages
 | Im Web | In der App |
 |---|---|
 | Tafel: zuletzt genutzte Szene mit Zeit; Szenen, heute genutzt, Räume | gleich (`ScenesPage.usage`, Prüffälle `scenesPage.json`); dazu ihr Symbol in ihrer Farbe, ihr Raum und „Aktiv“. Die drei Zahlen ohne Symbole, damit sie am iPhone in eine Zeile passen |
-| Je Raum ein Abschnitt mit Symbol, Name, Anzahl; „Allgemein“ am Ende | gleich; die Überschrift öffnet den Raum, Zurück führt wieder zu den Szenen. Kacheln wie auf der Übersicht, im Web auf breiten Fenstern Kacheln in einer Karte. Auf dem iPad zwei Kacheln je Spalte; passt ein langes Wort nicht hinein, eine (`ScenesPage.tileColumns`) |
+| Je Raum ein Abschnitt mit Symbol, Name, Anzahl; „Allgemein“ am Ende | gleich; die Überschrift öffnet den Raum, Zurück führt wieder zu den Szenen. Kacheln wie auf der Übersicht, im Web auf breiten Fenstern Kacheln in einer Karte. Auf dem iPad hochkant zwei Spalten, quer drei (`ScenesPage.minColumnWidth`), je Spalte zwei Kacheln; passt ein langes Wort nicht hinein, eine (`ScenesPage.tileColumns`) |
 | Tipp löst die Szene aus | gleich (`scene.turn_on`). Der Ring läuft einmal um das Symbol, dann füllt sich die Farbe, spürbares „Erledigt“ erst nach der Antwort von Home Assistant; das Web hat den Ring nur auf der Übersicht |
 | „Aktiv“ und Zahl der Geräte nur auf der Übersicht | auch hier |
 | Langes Drücken nur auf Übersicht und Raum | auch hier: Aktivieren, Details, Favorit, Raum |

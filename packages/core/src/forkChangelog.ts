@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 107,
+    version: 108,
     date: '2026-12-23',
     title: { de: 'Szenen: passende Symbole und Räume zuerst', en: 'Scenes: fitting symbols, rooms first' },
     app: 'same',
@@ -80,6 +80,35 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: '„Heute genutzt“ über der letzten Aktivität zählt nur noch die Szenen von heute. Eine nicht erreichbare Szene gilt nicht mehr als genutzt',
             en: '“Used today” above the recent activity counts only today’s scenes. An unavailable scene no longer counts as used',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 107,
+    date: '2026-12-23',
+    title: { de: 'Haustür: eigene Seite unter „Sicherheit“', en: 'Front door: a page of its own in “Security”' },
+    app: 'later',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Kennt Home Assistant einen Türcontroller mit ESPHome, steht die Haustür auf „Sicherheit“ direkt unter dem Überblick, mit „Öffnen“. Ein Tipp auf die Zeile öffnet ihre Seite',
+            en: 'When Home Assistant knows a door controller running ESPHome, the front door is right below the overview in “Security”, with “Open”. Tapping the row opens its page',
+          },
+          {
+            de: 'Die Seite zeigt das Bild der Klingel, ob verriegelt ist, wer zuletzt geöffnet und wann es geklingelt hat',
+            en: 'The page shows the doorbell picture, whether the door is locked, who opened it last and when the bell rang',
+          },
+          {
+            de: 'Dort stellst du auch ein, wie hell Namensschild und Klingelknopf bei Dunkelheit leuchten. Admins sehen dazu den Zustand der Technik und starten den Controller neu',
+            en: 'It also sets how bright the name plate and the bell button are in the dark. Admins also see the state of the hardware and restart the controller',
+          },
+          {
+            de: 'Ohne Türcontroller ändert sich nichts',
+            en: 'Without a door controller nothing changes',
           },
         ],
       },

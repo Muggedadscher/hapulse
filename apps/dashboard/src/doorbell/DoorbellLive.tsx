@@ -13,7 +13,7 @@ import { Play, Volume2, VolumeX } from 'lucide-react';
 import { PlayerController } from '@sentinel-nvr/web/player';
 import type { PlayerState } from '@sentinel-nvr/web/player';
 import type { SentinelClient } from '@sentinel-nvr/web/api';
-import { useT } from '../i18n/useT';
+import { useLocale, useT } from '../i18n/useT';
 import type { TKey } from '../i18n/useT';
 
 /** Build id from vite.config.ts (`define`); undefined outside a vite build (vitest). */
@@ -22,13 +22,17 @@ const TELEMETRY_BRAND = `hapulse-doorbell-${typeof __HAPULSE_BUILD__ !== 'undefi
 const STILL_MS = 2000;
 const STILL_W = 960;
 
-export function DoorbellLive({ client, cameraId, name, autoLive }: {
+export function DoorbellLive({ client, cameraId, name, autoLive, stamp = false }: {
   client: SentinelClient;
   cameraId: string;
   name: string;
   autoLive: boolean;
+  /** the still says when it was taken ("Heute, 08:46"; the page "Haustür") */
+  stamp?: boolean;
 }) {
   const t = useT();
+  const locale = useLocale();
+  const [stillAt, setStillAt] = useState<number | null>(null);
   const [live, setLive] = useState(autoLive);
   const [still, setStill] = useState(() => client.snapshotUrl(cameraId, Date.now(), STILL_W));
   const [ps, setPs] = useState<PlayerState | null>(null);
@@ -88,7 +92,12 @@ export function DoorbellLive({ client, cameraId, name, autoLive }: {
         </div>
       ) : (
         <button type="button" className="nvr-stage doorbell-live__stage doorbell-live__tap" onClick={() => setLive(true)} data-doorbell-live="tap">
-          <img className="nvr-stage__video" src={still} crossOrigin="anonymous" alt={name} />
+          <img className="nvr-stage__video" src={still} crossOrigin="anonymous" alt={name} onLoad={() => setStillAt(Date.now())} />
+          {stamp && stillAt !== null && (
+            <span className="doorbell-live__pill doorbell-live__pill--still">
+              {t('door.act.today')}, {new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(stillAt)}
+            </span>
+          )}
           <span className="doorbell-live__play">
             <Play size={22} strokeWidth={1.75} />
             {t('doorbell.watchLive')}
