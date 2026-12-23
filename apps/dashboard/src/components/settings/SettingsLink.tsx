@@ -49,8 +49,23 @@ export function SettingsLink({ page, onClick, ...rest }: SettingsLinkProps) {
   );
 }
 
+const FROM_PAGE = 'settingsFrom';
+
+/** From a page outside the settings straight to one of theirs (the front door's "Klingelton"): back returns there. */
+export function openSettingsFrom(navigate: NavigateFunction, page: SettingsPageId, from: string): void {
+  const state = { [FROM_PAGE]: from, y: window.scrollY };
+  const go = (path: string) => navigate(path, { state });
+  if (!glasNavigate(go, settingsPath(page), 'page')) void go(settingsPath(page));
+}
+
 /** From a page back to the list: the step back when the list led here, else the list in the page's place. */
 export function backToSettings(navigate: NavigateFunction, state: unknown): void {
+  if (state && typeof state === 'object' && FROM_PAGE in state) {
+    const { [FROM_PAGE]: from, y } = state as { [FROM_PAGE]: string; y?: number };
+    const back = () => navigate(-1);
+    if (!glasNavigate(back, from, 'page', { scrollY: y ?? 0 })) void back();
+    return;
+  }
   const fromList = !!state && typeof state === 'object' && FROM_LIST in state;
   const go = () => (fromList ? navigate(-1) : navigate(SETTINGS_PATH, { replace: true }));
   if (!glasNavigate(go, SETTINGS_PATH, 'page', { scrollY: listY ?? 0 })) void go();
