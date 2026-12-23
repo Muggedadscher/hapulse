@@ -7,8 +7,8 @@ import Testing
 @Suite struct DemoHomeTests {
     static let home = try! DemoHome.load()
 
-    /// What the pages built so far show: what has a room (without automations and the helpers of the heating plan),
-    /// the cameras, the alarm system, the weather, the rooms, the notifications.
+    /// What the pages built so far show: what has a room (without the helpers of the heating plan),
+    /// the automations with their groups, the cameras, the alarm system, the weather, the rooms, the notifications.
     static func shownNames(_ home: DemoHome) -> Set<String> {
         var names = Set<String>()
         var roomOfDevice: [String: String] = [:]
@@ -19,10 +19,12 @@ import Testing
             guard let id = e["entity_id"]?.string else { continue }
             let domain = Rooms.domainOf(id)
             let inRoom = e["area_id"]?.string != nil || e["device_id"]?.string.flatMap { roomOfDevice[$0] } != nil
-            guard inRoom || ["camera", "alarm_control_panel", "weather"].contains(domain),
-                  !["automation", "schedule", "input_number"].contains(domain),
+            guard inRoom || ["camera", "alarm_control_panel", "weather", "automation"].contains(domain),
+                  // a schedule's name is shown where it started an automation
+                  domain != "input_number",
                   let name = home.entities[id]?["attributes"]?["friendly_name"]?.string else { continue }
             names.insert(name)
+            if domain == "automation", let group = home.entities[id]?["attributes"]?["category"]?.string { names.insert(group) }
         }
         for a in home.registries["areas"]?.array ?? [] { if let n = a["name"]?.string { names.insert(n) } }
         for n in home.notifications { for k in ["title", "message"] { if let t = n[k]?.string { names.insert(t) } } }

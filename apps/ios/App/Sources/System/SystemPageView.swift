@@ -379,7 +379,7 @@ private struct ActivityPage: View {
             PageScroll(readableWidth: 700) {
                 ForEach(RecentActivity.days(ActivityCard.items(session, l, limit: 50)), id: \.day) { day in
                     VStack(alignment: .leading, spacing: 4) {
-                        DevicesHead(title: RecentActivity.dayTitle(day.day, l, now: now), l: l)
+                        DevicesHead(title: RecentActivity.dayTitle(day.day, l, now: now), note: "")
                         RecentActivityList(items: day.items, now: now, underDay: true, surface: .card)
                     }
                 }
