@@ -143,6 +143,10 @@ import {
   sortContacts,
   lockTone,
   activeSceneIds,
+  sceneAreaIds,
+  sceneUsage,
+  sceneIconName,
+  sceneTone,
   sceneMembers,
   glasEnergyWindow,
   glasEnergyBars,
@@ -3407,4 +3411,24 @@ console.log('\n── heating plan: set up ──');
   const set = applyDemoService(done.entities, 'input_number', 'set_value', { value: 21 }, { entity_id: setup.comfort });
   assertEqual(set[setup.comfort].state, '21.0', 'demo setup: set_value works on the new helpers');
   assertEqual(findHeatingSetupRooms({ registries: demoReg, entities: done.entities, plans: findHeatingPlans(demoReg), covered: new Set() }).length, 0, 'demo setup: no room left without a plan');
+}
+
+// ── [fork] scenes page: the head's numbers, the activity list, the rooms (scenesPage.ts) ──
+{
+  const now = new Date(2026, 11, 22, 12, 0, 0).getTime(); // local noon: today is the viewer's day
+  const sc = (id, state) => ({ entity_id: `scene.${id}`, state, attributes: {} });
+  const at = (h) => new Date(now - h * 3_600_000).toISOString();
+  const usage = sceneUsage([sc('old', at(30)), sc('never', 'unknown'), sc('gone', 'unavailable'), sc('now', at(0)), sc('early', at(11))], now);
+  assertEqual(usage.activated.map((e) => e.entity_id).join(' '), 'scene.now scene.early scene.old', 'scenes: last first, never and unavailable are no use');
+  assertEqual(usage.today, 2, 'scenes: only today counts as used today');
+  assertEqual(sceneUsage([], now).activated.length, 0, 'scenes: none');
+  assertEqual(sceneAreaIds(['general', 'k', 'b', 'k', 'x'], (id) => ({ k: 'Küche', b: 'Bad' })[id]).join(' '), 'b k x general', 'scenes: rooms once, by name, general last');
+  const look = {
+    Kochen: 'cooking-pot', Schlafen: 'moon', Filmabend: 'tv', Morgenkaffee: 'coffee', Weihnachten: 'sparkles', 'Schlafzimmer hell': 'sun',
+    'Bedroom wake': 'sun', Feierabend: 'sunset', Geburtstagsfeier: 'sparkles', Feier: 'party-popper', 'Alle verlassen das Haus': 'log-out',
+    Heimkommen: 'house', Arbeitszimmer: 'sparkles', Arbeiten: 'book-open', Besprechung: 'users', Montag: 'sparkles', Hello: 'sparkles', '': 'sparkles',
+  };
+  for (const [name, icon] of Object.entries(look)) assertEqual(sceneIconName(name), icon, `scenes: symbol of "${name}"`);
+  assertEqual([0, 1, 2, 3, 4].map((i) => sceneTone('Bunt', i)).join(' '), 'yellow purple orange indigo yellow', 'scenes: sparkles by position');
+  assertEqual(sceneTone('Schlafen', 0), 'indigo', 'scenes: colour by symbol');
 }

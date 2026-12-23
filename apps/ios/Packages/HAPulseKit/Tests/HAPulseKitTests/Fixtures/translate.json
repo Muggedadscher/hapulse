@@ -76,18 +76,18 @@
   },
   {
     "locale": "en",
-    "key": "scenes.section.show.activity",
-    "out": "Show Activity"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Hide Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "security.sensor.open",
-    "out": "Open"
+    "key": "security.sensor.closed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.hidden",
-    "out": "Hidden"
+    "key": "settings.rooms.empty",
+    "out": "No rooms found — add areas in Home Assistant to organise entities."
   },
   {
     "locale": "en",
@@ -1381,18 +1381,18 @@
   },
   {
     "locale": "de",
-    "key": "scenes.section.show.activity",
-    "out": "Aktivität einblenden"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Aktivität auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "security.sensor.open",
-    "out": "Offen"
+    "key": "security.sensor.closed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.hidden",
-    "out": "Ausgeblendet"
+    "key": "settings.rooms.empty",
+    "out": "Keine Räume gefunden — füge Bereiche in Home Assistant hinzu, um Entitäten zu organisieren."
   },
   {
     "locale": "de",
@@ -2686,18 +2686,18 @@
   },
   {
     "locale": "es",
-    "key": "scenes.section.show.activity",
-    "out": "Mostrar Actividad"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Ocultar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "security.sensor.open",
-    "out": "Abierta"
+    "key": "security.sensor.closed",
+    "out": "Cerrada"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.hidden",
-    "out": "Ocultas"
+    "key": "settings.rooms.empty",
+    "out": "No se encontraron estancias — añade áreas en Home Assistant para organizar las entidades."
   },
   {
     "locale": "es",
@@ -3991,18 +3991,18 @@
   },
   {
     "locale": "fr",
-    "key": "scenes.section.show.activity",
-    "out": "Afficher Activité"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Masquer Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.open",
-    "out": "Ouverte"
+    "key": "security.sensor.closed",
+    "out": "Fermée"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.hidden",
-    "out": "Masquées"
+    "key": "settings.rooms.empty",
+    "out": "Aucune pièce trouvée — ajoutez des zones dans Home Assistant pour organiser vos entités."
   },
   {
     "locale": "fr",
@@ -5296,18 +5296,18 @@
   },
   {
     "locale": "it",
-    "key": "scenes.section.show.activity",
-    "out": "Mostra Attività"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Nascondi Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "security.sensor.open",
-    "out": "Aperta"
+    "key": "security.sensor.closed",
+    "out": "Chiusa"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.hidden",
-    "out": "Nascoste"
+    "key": "settings.rooms.empty",
+    "out": "Nessuna stanza trovata — aggiungi delle aree in Home Assistant per organizzare le entità."
   },
   {
     "locale": "it",
@@ -6601,18 +6601,18 @@
   },
   {
     "locale": "pt",
-    "key": "scenes.section.show.activity",
-    "out": "Mostrar Atividade"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Ocultar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.open",
-    "out": "Aberta"
+    "key": "security.sensor.closed",
+    "out": "Fechada"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.hidden",
-    "out": "Ocultas"
+    "key": "settings.rooms.empty",
+    "out": "Nenhuma divisão encontrada — adiciona áreas no Home Assistant para organizares as entidades."
   },
   {
     "locale": "pt",
@@ -7906,18 +7906,18 @@
   },
   {
     "locale": "sv",
-    "key": "scenes.section.show.activity",
-    "out": "Visa Aktivitet"
+    "key": "scenes.section.hideMobile.activity",
+    "out": "Dölj Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.open",
-    "out": "Öppen"
+    "key": "security.sensor.closed",
+    "out": "Stängd"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.hidden",
-    "out": "Dolda"
+    "key": "settings.rooms.empty",
+    "out": "Inga rum hittades — lägg till områden i Home Assistant för att organisera entiteter."
   },
   {
     "locale": "sv",
