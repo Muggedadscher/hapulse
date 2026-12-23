@@ -31,6 +31,17 @@ public struct PoolText: Sendable {
         minutes < 60 ? "\(minutes) min" : "\(l.number(Double(minutes) / 60)) h"
     }
 
+    /// The mode in the app's language, not the words of the helper in Home Assistant ("Ausgeschalten"); an option the
+    /// app does not know keeps its own name.
+    public func mode(_ option: String) -> String {
+        switch Pool.ModeTone(option) {
+        case .off: l.t("pool.pump.idle")
+        case .auto: l.t("pool.mode.auto")
+        case .manual: l.t("pool.mode.manual")
+        case .neutral: option
+        }
+    }
+
     /// "1 Std. 5 Min.": exact.
     public func length(_ minutes: Int) -> String { plan.duration(TimePeriod(from: "00:00", to: TimePeriods.time(minutes))) }
 

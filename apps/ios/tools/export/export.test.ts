@@ -2333,6 +2333,173 @@ describe('iOS export', () => {
     }
     writeJson(join(FIX, 'context.json'), { actions, rights });
   });
+
+  it('golden: devices page', async () => {
+    const texts = (lang: string) => JSON.parse(readFileSync(join(CORE, `locales/${lang}.json`), 'utf8')) as Record<string, string>;
+    const en = texts('en');
+    const translator = (lang: string) => {
+      const own = texts(lang);
+      return ((key: string, vars?: Record<string, string | number>) => core.translate(own, en, lang as never, key, vars)) as never;
+    };
+    // the hook and the row read the app's stores and texts; they get the case at hand instead
+    let state: Record<string, unknown> = {};
+    const useStore = Object.assign((sel: (s: unknown) => unknown) => sel(state), { getState: () => state });
+    vi.doMock('../../../dashboard/src/stores/entityStore', () => ({ useEntityStore: useStore }));
+    vi.doMock('../../../dashboard/src/stores/settingsStore', () => ({ useSettingsStore: useStore }));
+    vi.doMock('../../../dashboard/src/ha/service', () => ({ callService: () => Promise.resolve() }));
+    vi.doMock('../../../dashboard/src/components/security/LockConfirm', () => ({ useLockAction: () => ({ request: () => {}, dialog: null }) }));
+    vi.doMock('../../../dashboard/src/components/garage/GarageConfirm', () => ({ useGarageAction: () => ({ request: () => {}, stop: () => {}, dialog: null }) }));
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => translator('en'), useLocale: () => 'en', useStateLabel: () => (_domain: string, s: string) => `<${s}>`,
+    }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { integrationLabel } = await import('../../../dashboard/src/components/devices/deviceMeta');
+    const { DeviceEntityRow } = await import('../../../dashboard/src/components/devices/DeviceEntityRow');
+    const { useSystemHealth } = await import('../../../dashboard/src/ha/useSystemHealth');
+
+    let seed = 41;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const plain = (x: string) =>
+      x.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+    type Homes = { registries: never; entities: never };
+    // Devices.tsx keeps its filter inside the page: these lines repeat it
+    const filter = (devices: ReturnType<typeof core.buildDeviceModels>, lang: string, f: { text: string; room: string; integration: string }) => {
+      const t = translator(lang);
+      const q = f.text.trim().toLowerCase();
+      return devices.filter((d) => {
+        if (f.room && d.areaId !== f.room) return false;
+        if (f.integration && !d.integrations.includes(f.integration)) return false;
+        const hay = [d.name, d.areaName ?? '', d.manufacturer ?? '', d.model ?? '', ...d.integrations.map((i) => integrationLabel(t, i)),
+          ...d.entities.map((e) => e.name), ...d.entities.map((e) => e.entity_id)].join(' ').toLowerCase();
+        return !q || hay.includes(q);
+      }).map((d) => d.id);
+    };
+    const page = (home: Homes, hidden: string[], filters: { text: string; room: string; integration: string }[]) => {
+      const devices = core.buildDeviceModels(home.registries, home.entities, hidden);
+      const options = (lang: string) =>
+        [...new Set(devices.flatMap((d) => d.integrations))]
+          .map((id) => ({ id, label: integrationLabel(translator(lang), id) }))
+          .sort((a, b) => a.label.localeCompare(b.label, lang));
+      const rooms = new Map<string, string>();
+      for (const d of devices) if (d.areaId && d.areaName) rooms.set(d.areaId, d.areaName);
+      return {
+        hidden, devices, summary: core.summarizeDevices(devices),
+        rooms: [...rooms].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label)),
+        integrations: { en: options('en'), de: options('de') },
+        filters: filters.map((f) => ({ ...f, en: filter(devices, 'en', f), de: filter(devices, 'de', f) })),
+      };
+    };
+
+    // homes with every rule of buildDeviceModels: missing and empty fields, equal counts, hidden, disabled, no state
+    const platforms = ['hue', 'mqtt', 'zwave_js', 'homeassistant', 'tuya_local', 'manual_alarm', '', null, undefined];
+    const domains = ['light', 'switch', 'sensor', 'binary_sensor', 'number', 'select', 'button', 'climate', 'update', 'camera', 'event'];
+    const homes = Array.from({ length: 40 }, () => {
+      const areas = [['a1', 'Küche'], ['a2', 'bad'], ['a3', 'Ärger'], ['a4', 'Zimmer 10'], ['a5', 'Zimmer 9']]
+        .filter(() => r(5) > 0).map(([area_id, name]) => ({ area_id, name }));
+      const area = () => pick(['a1', 'a2', 'a3', 'a4', 'a5', '', null, null, undefined]);
+      const devices = Array.from({ length: 2 + r(9) }, (_, i) => ({
+        id: `d${i}`, area_id: area(), name: pick(['Lampe', 'lampe', 'Öl', 'Sensor 10', 'Sensor 9', null, undefined]) ?? null,
+        name_by_user: pick([null, null, undefined, 'Meine Lampe', '']), manufacturer: pick([null, undefined, 'Signify', 'Aqara']),
+        model: pick([null, 'LCT001', 'T1']),
+      }));
+      const entities: Record<string, unknown> = {};
+      const registry = Array.from({ length: r(40) }, (_, i) => {
+        const entity_id = `${pick(domains)}.thing_${i}_ab`;
+        if (r(8) > 0) entities[entity_id] = { entity_id, state: 'on', attributes: r(3) ? { friendly_name: pick(['Lampe Licht', 'Akku', '']) } : {} };
+        return {
+          entity_id, device_id: pick([...devices.map((d) => d.id), ...devices.map((d) => d.id), 'gone', null, '']), area_id: area(),
+          disabled_by: r(12) ? null : 'user', hidden_by: r(9) ? null : 'user', entity_category: pick([null, null, undefined, 'diagnostic', 'config']),
+          platform: pick(platforms), original_name: pick([null, undefined, 'Original', '']),
+        };
+      });
+      const registries = { areas, devices, entities: registry };
+      const hidden = registry.filter(() => r(10) === 0).map((e) => e.entity_id);
+      const filters = Array.from({ length: 12 }, () => ({
+        text: pick(['', '', '  ', 'LAMPE', ' öl ', 'thing_1', 'signify', 'z-wave', 'Alarm', 'küche', 'nichts']),
+        room: pick(['', '', 'a1', 'a2', 'a3']), integration: pick(['', '', 'hue', 'mqtt', 'tuya_local']),
+      }));
+      return { registries, entities, ...page({ registries, entities } as never, hidden, filters) };
+    });
+    expect(homes.filter((h) => h.devices.length > 3).length).toBeGreaterThan(15);
+    expect(homes.flatMap((h) => h.filters).filter((f) => f.en.length && (f.text.trim() || f.room || f.integration)).length).toBeGreaterThan(60);
+    const demo = page({ registries: core.DEMO_REGISTRIES, entities: core.DEMO_ENTITIES } as never, [],
+      ['', 'hue', 'living', 'temperature', 'sensor.'].map((text) => ({ text, room: '', integration: '' })));
+    const labels = ['hue', 'tplink', 'nest', 'zwave_js', 'zha', 'cast', 'generic', 'manual_alarm', 'roborock', 'systemmonitor', 'person',
+      'met', 'sun', 'mqtt', 'spotify', 'homeassistant', 'tuya_local', 'hacs', 'x_2_y', 'über_éa', '', null]
+      .map((id) => ({ id, en: integrationLabel(translator('en'), id), de: integrationLabel(translator('de'), id) }));
+
+    // the rows of the device's window, read back from the HTML
+    const row = (entity: { entity_id: string; state: string; attributes: Record<string, unknown> }) => {
+      const html = renderToStaticMarkup(createElement(DeviceEntityRow, { entity: entity as never, name: 'X' }));
+      const text = (cls: string) => {
+        const m = new RegExp(`class="${cls}[^"]*"[^>]*>(.*?)</(?:span|button)>`).exec(html);
+        return m ? plain(m[1]!) : null;
+      };
+      const toggle = /role="switch" aria-checked="(true|false)" aria-label="([^"]*)"/.exec(html);
+      return {
+        entity,
+        toggle: toggle ? { on: toggle[1] === 'true', label: toggle[2] } : null,
+        buttons: [...html.matchAll(/<button type="button" class="device-icon-btn" aria-label="([^"]*)"( disabled="")?/g)]
+          .map((m) => ({ label: m[1], enabled: !m[2] })),
+        stepper: text('device-stepper__value'), action: text('device-row-action'), text: text('device-entity-row__value'),
+        options: html.includes('<select') ? [...html.matchAll(/<option[^>]*>([^<]*)</g)].map((m) => plain(m[1]!)) : null,
+      };
+    };
+    const rowCases: [string, string[], Record<string, unknown>[]][] = [
+      ...['light', 'switch', 'fan', 'input_boolean', 'humidifier', 'siren'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['on', 'off', 'unavailable'], [{}]]),
+      ['lock', ['locked', 'unlocked', 'locking', 'jammed', 'unavailable'], [{}]],
+      ['climate', ['heat', 'off', 'unavailable'], [{ temperature: 21.5 }, { temperature: 21 }, { temperature: null }, {}]],
+      ...['number', 'input_number'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['5', '1234.5678', '-3.25', 'unknown', ''],
+        [{}, { unit_of_measurement: '%' }, { unit_of_measurement: '', step: '0.1' }]]),
+      ['cover', ['open', 'closed', 'opening', 'unavailable'], [{}, { device_class: 'garage' }, { device_class: 'garage', supported_features: 11 }, { device_class: 'gate', supported_features: 3 }]],
+      ['media_player', ['playing', 'paused', 'off'], [{}]], ['vacuum', ['cleaning', 'docked'], [{}]],
+      ...['select', 'input_select'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['a', 'unknown'], [{ options: ['a', 'b'] }, {}]]),
+      ...['button', 'input_button', 'scene', 'script', 'event', 'update'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['unknown', 'off'], [{}]]),
+      ['sensor', ['21.55', 'unavailable', 'idle'], [{}, { unit_of_measurement: '°C' }]],
+    ];
+    const rows = rowCases.flatMap(([d, states, attrs]) => states.flatMap((s) => attrs.map((attributes) => row({ entity_id: `${d}.x`, state: s, attributes }))));
+
+    // the home's health
+    const Health = () => createElement('i', null, JSON.stringify(useSystemHealth()));
+    const health = Array.from({ length: 300 }, () => {
+      const entities: Record<string, unknown> = {};
+      const registry: Record<string, unknown>[] = [];
+      const add = (entity_id: string, s: string, attributes: Record<string, unknown>, reg?: Record<string, unknown>) => {
+        entities[entity_id] = { entity_id, state: s, attributes };
+        if (reg) registry.push({ entity_id, ...reg });
+      };
+      const value = () => pick(['12.5', '40', '75', '76', '80', '81', '90', '91', 'unknown', 'unavailable']);
+      const own = { platform: 'systemmonitor' };
+      const calm = r(3) === 0;
+      const v = () => (calm ? '12' : value());
+      if (r(3)) add('sensor.auslastung', v(), {}, { ...own, translation_key: 'processor_use' });
+      if (r(3)) add('sensor.speicher', v(), {}, { ...own, translation_key: null, unique_id: 'memory_use_percent' });
+      if (r(3)) add('sensor.platte_media', v(), {}, { ...own, translation_key: 'disk_use_percent' });
+      if (r(3)) add('sensor.platte', v(), {}, { ...own, translation_key: 'disk_use_percent' });
+      if (r(4) === 0) add('sensor.nice_processor_use', v(), {}, own);
+      if (r(4) === 0) add('sensor.system_processor_use', v(), {}, own);
+      if (r(4) === 0) add('sensor.other_memory_use_percent', '99', {}, { platform: 'other' });
+      if (r(3) === 0) add('sensor.akku', pick(['20', '20.5', '5', 'unknown']), { device_class: 'battery' });
+      if (r(4) === 0) add('binary_sensor.akku', pick(['5', 'on']), { device_class: 'battery' });
+      if (r(3) === 0) add('light.weg', 'unavailable', {});
+      const hiddenEntities = ['sensor.akku', 'light.weg', 'sensor.platte'].filter(() => r(5) === 0);
+      state = { entities, registries: { areas: [], devices: [], entities: registry }, customization: { hiddenEntities } };
+      const out = JSON.parse(plain(renderToStaticMarkup(createElement(Health)))) as Record<string, unknown>;
+      return { entities, registry, hidden: hiddenEntities, out };
+    });
+    expect(new Set(health.map((h) => h.out.titleKey)).size).toBe(6);
+
+    writeJson(join(FIX, 'devices.json'), { homes, demo, labels, rows, health });
+    for (const m of ['stores/entityStore', 'stores/settingsStore', 'ha/service', 'components/security/LockConfirm',
+      'components/garage/GarageConfirm', 'i18n/useT']) vi.doUnmock(`../../../dashboard/src/${m}`);
+    vi.resetModules();
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -11,78 +11,78 @@
   },
   {
     "locale": "en",
-    "key": "devices.row.runLabel",
-    "out": "Run"
+    "key": "devices.row.pressLabel",
+    "out": "Press"
   },
   {
     "locale": "en",
-    "key": "energy.battery.historyLoading",
-    "out": "Loading history…"
+    "key": "energy.battery.hintModeManual",
+    "out": "The battery follows the times and values set in its app."
   },
   {
     "locale": "en",
-    "key": "energy.scope.week",
-    "out": "This week"
+    "key": "energy.now.uses",
+    "out": "Using"
   },
   {
     "locale": "en",
-    "key": "garage.allClosed",
-    "out": "All closed"
+    "key": "entityState.open",
+    "out": "Open"
   },
   {
     "locale": "en",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Closed"
+    "key": "glas.style.glas",
+    "out": "Glass"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.title",
-    "out": "Set up heating plan"
+    "key": "heatingSetup.skippedTitle",
+    "out": "No heating plan"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "UV index"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Weather entity"
   },
   {
     "locale": "en",
-    "key": "home.section.show.scenes",
-    "out": "Show Scenes"
+    "key": "home.section.show.blinds",
+    "out": "Show Blinds"
   },
   {
     "locale": "en",
-    "key": "music.section.hide.zones",
-    "out": "Hide Zones"
+    "key": "music.queue.nowLabel",
+    "out": "Now playing"
   },
   {
     "locale": "en",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR not reachable"
+    "key": "nvr.date.prevDay",
+    "out": "Previous day"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.retention",
-    "out": "Retention"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.on",
-    "out": "Schedule on"
+    "key": "pool.reason.target",
+    "out": "Filter time"
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarm"
+    "key": "scenes.time.never",
+    "out": "Never"
   },
   {
     "locale": "en",
-    "key": "settings.admin.entitiesLabel",
-    "out": "Entities"
+    "key": "settings.accent.orange",
+    "out": "Orange"
   },
   {
     "locale": "en",
-    "key": "settings.tafel.version",
-    "out": "Version"
+    "key": "settings.section.connection",
+    "out": "Connection"
   },
   {
     "locale": "en",
@@ -1310,78 +1310,78 @@
   },
   {
     "locale": "de",
-    "key": "devices.row.runLabel",
-    "out": "Ausführen"
+    "key": "devices.row.pressLabel",
+    "out": "Drücken"
   },
   {
     "locale": "de",
-    "key": "energy.battery.historyLoading",
-    "out": "Verlauf wird geladen…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
   },
   {
     "locale": "de",
-    "key": "energy.scope.week",
-    "out": "Diese Woche"
+    "key": "energy.now.uses",
+    "out": "Verbraucht"
   },
   {
     "locale": "de",
-    "key": "garage.allClosed",
-    "out": "Alle geschlossen"
+    "key": "entityState.open",
+    "out": "Offen"
   },
   {
     "locale": "de",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Geschlossen"
+    "key": "glas.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.title",
-    "out": "Heizplan einrichten"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Kein Heizplan"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "UV-Index"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Wetter-Entität"
   },
   {
     "locale": "de",
-    "key": "home.section.show.scenes",
-    "out": "Szenen einblenden"
+    "key": "home.section.show.blinds",
+    "out": "Rollläden einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hide.zones",
-    "out": "Zonen ausblenden"
+    "key": "music.queue.nowLabel",
+    "out": "Läuft gerade"
   },
   {
     "locale": "de",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR nicht erreichbar"
+    "key": "nvr.date.prevDay",
+    "out": "Vortag"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.retention",
-    "out": "Aufbewahrung"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.on",
-    "out": "Zeitplan aktiv"
+    "key": "pool.reason.target",
+    "out": "Filterzeit"
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarm"
+    "key": "scenes.time.never",
+    "out": "Nie"
   },
   {
     "locale": "de",
-    "key": "settings.admin.entitiesLabel",
-    "out": "Entitäten"
+    "key": "settings.accent.orange",
+    "out": "Orange"
   },
   {
     "locale": "de",
-    "key": "settings.tafel.version",
-    "out": "Version"
+    "key": "settings.section.connection",
+    "out": "Verbindung"
   },
   {
     "locale": "de",
@@ -2609,78 +2609,78 @@
   },
   {
     "locale": "es",
-    "key": "devices.row.runLabel",
-    "out": "Ejecutar"
+    "key": "devices.row.pressLabel",
+    "out": "Pulsar"
   },
   {
     "locale": "es",
-    "key": "energy.battery.historyLoading",
-    "out": "Cargando historial…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batería sigue los horarios y valores de su app."
   },
   {
     "locale": "es",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.uses",
+    "out": "Consume"
   },
   {
     "locale": "es",
-    "key": "garage.allClosed",
-    "out": "Todas cerradas"
+    "key": "entityState.open",
+    "out": "Abierto"
   },
   {
     "locale": "es",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Cerradas"
+    "key": "glas.style.glas",
+    "out": "Cristal"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.title",
-    "out": "Configurar plan de calefacción"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Sin plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "Índice UV"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entidad meteorológica"
   },
   {
     "locale": "es",
-    "key": "home.section.show.scenes",
-    "out": "Mostrar Escenas"
+    "key": "home.section.show.blinds",
+    "out": "Mostrar Persianas"
   },
   {
     "locale": "es",
-    "key": "music.section.hide.zones",
-    "out": "Ocultar Zonas"
+    "key": "music.queue.nowLabel",
+    "out": "Sonando ahora"
   },
   {
     "locale": "es",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR no accesible"
+    "key": "nvr.date.prevDay",
+    "out": "Día anterior"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.retention",
-    "out": "Retención"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.on",
-    "out": "Programación activa"
+    "key": "pool.reason.target",
+    "out": "Tiempo de filtrado"
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarma"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "es",
-    "key": "settings.admin.entitiesLabel",
-    "out": "Entidades"
+    "key": "settings.accent.orange",
+    "out": "Naranja"
   },
   {
     "locale": "es",
-    "key": "settings.tafel.version",
-    "out": "Versión"
+    "key": "settings.section.connection",
+    "out": "Conexión"
   },
   {
     "locale": "es",
@@ -3908,78 +3908,78 @@
   },
   {
     "locale": "fr",
-    "key": "devices.row.runLabel",
-    "out": "Exécuter"
+    "key": "devices.row.pressLabel",
+    "out": "Appuyer"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.historyLoading",
-    "out": "Chargement de l'historique…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batterie suit les horaires et valeurs de son app."
   },
   {
     "locale": "fr",
-    "key": "energy.scope.week",
-    "out": "Cette semaine"
+    "key": "energy.now.uses",
+    "out": "Consomme"
   },
   {
     "locale": "fr",
-    "key": "garage.allClosed",
-    "out": "Toutes fermées"
+    "key": "entityState.open",
+    "out": "Ouvert"
   },
   {
     "locale": "fr",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Fermées"
+    "key": "glas.style.glas",
+    "out": "Verre"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.title",
-    "out": "Configurer le planning de chauffage"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Pas de planning de chauffage"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "Indice UV"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entité météo"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.scenes",
-    "out": "Afficher Scènes"
+    "key": "home.section.show.blinds",
+    "out": "Afficher Volets"
   },
   {
     "locale": "fr",
-    "key": "music.section.hide.zones",
-    "out": "Masquer Zones"
+    "key": "music.queue.nowLabel",
+    "out": "En cours"
   },
   {
     "locale": "fr",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR injoignable"
+    "key": "nvr.date.prevDay",
+    "out": "Jour précédent"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.retention",
-    "out": "Rétention"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.on",
-    "out": "Programmation active"
+    "key": "pool.reason.target",
+    "out": "Durée de filtration"
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarme"
+    "key": "scenes.time.never",
+    "out": "Jamais"
   },
   {
     "locale": "fr",
-    "key": "settings.admin.entitiesLabel",
-    "out": "Entités"
+    "key": "settings.accent.orange",
+    "out": "Orange"
   },
   {
     "locale": "fr",
-    "key": "settings.tafel.version",
-    "out": "Version"
+    "key": "settings.section.connection",
+    "out": "Connexion"
   },
   {
     "locale": "fr",
@@ -5207,78 +5207,78 @@
   },
   {
     "locale": "it",
-    "key": "devices.row.runLabel",
-    "out": "Esegui"
+    "key": "devices.row.pressLabel",
+    "out": "Premi"
   },
   {
     "locale": "it",
-    "key": "energy.battery.historyLoading",
-    "out": "Caricamento cronologia…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batteria segue orari e valori impostati nella sua app."
   },
   {
     "locale": "it",
-    "key": "energy.scope.week",
-    "out": "Questa settimana"
+    "key": "energy.now.uses",
+    "out": "Consuma"
   },
   {
     "locale": "it",
-    "key": "garage.allClosed",
-    "out": "Tutte chiuse"
+    "key": "entityState.open",
+    "out": "Aperto"
   },
   {
     "locale": "it",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Chiuse"
+    "key": "glas.style.glas",
+    "out": "Vetro"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.title",
-    "out": "Imposta programma riscaldamento"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Nessun programma riscaldamento"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "Indice UV"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entità meteo"
   },
   {
     "locale": "it",
-    "key": "home.section.show.scenes",
-    "out": "Mostra Scene"
+    "key": "home.section.show.blinds",
+    "out": "Mostra Tapparelle"
   },
   {
     "locale": "it",
-    "key": "music.section.hide.zones",
-    "out": "Nascondi Zone"
+    "key": "music.queue.nowLabel",
+    "out": "In riproduzione"
   },
   {
     "locale": "it",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR non raggiungibile"
+    "key": "nvr.date.prevDay",
+    "out": "Giorno precedente"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.retention",
-    "out": "Conservazione"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.on",
-    "out": "Pianificazione attiva"
+    "key": "pool.reason.target",
+    "out": "Tempo di filtrazione"
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Allarme"
+    "key": "scenes.time.never",
+    "out": "Mai"
   },
   {
     "locale": "it",
-    "key": "settings.admin.entitiesLabel",
-    "out": "Entità"
+    "key": "settings.accent.orange",
+    "out": "Arancione"
   },
   {
     "locale": "it",
-    "key": "settings.tafel.version",
-    "out": "Versione"
+    "key": "settings.section.connection",
+    "out": "Connessione"
   },
   {
     "locale": "it",
@@ -6506,78 +6506,78 @@
   },
   {
     "locale": "pt",
-    "key": "devices.row.runLabel",
-    "out": "Executar"
+    "key": "devices.row.pressLabel",
+    "out": "Premir"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.historyLoading",
-    "out": "A carregar o histórico…"
+    "key": "energy.battery.hintModeManual",
+    "out": "A bateria segue os horários e valores da sua app."
   },
   {
     "locale": "pt",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.uses",
+    "out": "Consome"
   },
   {
     "locale": "pt",
-    "key": "garage.allClosed",
-    "out": "Todos fechados"
+    "key": "entityState.open",
+    "out": "Aberto"
   },
   {
     "locale": "pt",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Fechadas"
+    "key": "glas.style.glas",
+    "out": "Vidro"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.title",
-    "out": "Configurar plano de aquecimento"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Sem plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "Índice UV"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Entidade meteorológica"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.scenes",
-    "out": "Mostrar Cenas"
+    "key": "home.section.show.blinds",
+    "out": "Mostrar Estores"
   },
   {
     "locale": "pt",
-    "key": "music.section.hide.zones",
-    "out": "Ocultar Zonas"
+    "key": "music.queue.nowLabel",
+    "out": "A tocar agora"
   },
   {
     "locale": "pt",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR inacessível"
+    "key": "nvr.date.prevDay",
+    "out": "Dia anterior"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.retention",
-    "out": "Retenção"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.on",
-    "out": "Agendamento ativo"
+    "key": "pool.reason.target",
+    "out": "Tempo de filtragem"
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Alarme"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "pt",
-    "key": "settings.admin.entitiesLabel",
-    "out": "Entidades"
+    "key": "settings.accent.orange",
+    "out": "Laranja"
   },
   {
     "locale": "pt",
-    "key": "settings.tafel.version",
-    "out": "Versão"
+    "key": "settings.section.connection",
+    "out": "Ligação"
   },
   {
     "locale": "pt",
@@ -7805,78 +7805,78 @@
   },
   {
     "locale": "sv",
-    "key": "devices.row.runLabel",
-    "out": "Kör"
+    "key": "devices.row.pressLabel",
+    "out": "Tryck"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.historyLoading",
-    "out": "Läser in historik…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Batteriet följer tider och värden från sin app."
   },
   {
     "locale": "sv",
-    "key": "energy.scope.week",
-    "out": "Denna vecka"
+    "key": "energy.now.uses",
+    "out": "Förbrukar"
   },
   {
     "locale": "sv",
-    "key": "garage.allClosed",
-    "out": "Alla stängda"
+    "key": "entityState.open",
+    "out": "Öppen"
   },
   {
     "locale": "sv",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Stängda"
+    "key": "glas.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.title",
-    "out": "Skapa värmeschema"
+    "key": "heatingSetup.skippedTitle",
+    "out": "Inget värmeschema"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.uvIndex",
-    "out": "UV-index"
+    "key": "home.chipmodals.weather.entityLabel",
+    "out": "Väderentitet"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.scenes",
-    "out": "Visa Scener"
+    "key": "home.section.show.blinds",
+    "out": "Visa Persienner"
   },
   {
     "locale": "sv",
-    "key": "music.section.hide.zones",
-    "out": "Dölj Zoner"
+    "key": "music.queue.nowLabel",
+    "out": "Spelas nu"
   },
   {
     "locale": "sv",
-    "key": "nvr.error.title",
-    "out": "Sentinel NVR kan inte nås"
+    "key": "nvr.date.prevDay",
+    "out": "Föregående dag"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.retention",
-    "out": "Lagringstid"
+    "key": "nvr.setup.urlPlaceholder",
+    "out": "https://192.168.1.50:10443"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.on",
-    "out": "Schema på"
+    "key": "pool.reason.target",
+    "out": "Filtertid"
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.fallbackName",
-    "out": "Larm"
+    "key": "scenes.time.never",
+    "out": "Aldrig"
   },
   {
     "locale": "sv",
-    "key": "settings.admin.entitiesLabel",
-    "out": "Entiteter"
+    "key": "settings.accent.orange",
+    "out": "Orange"
   },
   {
     "locale": "sv",
-    "key": "settings.tafel.version",
-    "out": "Version"
+    "key": "settings.section.connection",
+    "out": "Anslutning"
   },
   {
     "locale": "sv",

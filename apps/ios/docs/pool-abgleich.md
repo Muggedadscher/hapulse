@@ -7,7 +7,7 @@ Jannick am 22.12.2026 freigegeben, mit dem Zeiten-Ring und dem Zusatz „es darf
 | Im Web | In der App |
 |---|---|
 | Ohne Pool-Geräte keine Seite, kein Chip | gleich |
-| Kopfkarte: Zustand der Pumpe, Grund der Automatik, Modus | gleich; dazu „Heute“ mit der Laufzeit. „Aus“ statt „Ausgeschalten“ in der Auswahl |
+| Kopfkarte: Zustand der Pumpe, Grund der Automatik, Modus | gleich; dazu „Heute“ mit der Laufzeit. Die Modi stehen in der Sprache der App („Aus“ statt „Ausgeschalten“), im Web mit den Wörtern aus Home Assistant |
 | Pumpe nicht erreichbar: zeigt „Aus“ | **anders:** „Nicht verfügbar“; „Manuell“ und die Verwaltung sind gesperrt, der Grund steht darunter. Modus, Ziel und Zeitplan bleiben bedienbar, sie liegen in Home Assistant und nicht in der Pumpe |
 | Filterzeit: Ring, Tagesziel, „Fertig bis“, was fehlt, spätester Start | gleich, Uhrzeit mit dem Feld von iOS |
 | „Details“: Sonne & Akku (Ladestand, an ab, aus unter, Sonnenschwelle), Zeitplan mit Schalter | gleich, als Fenster |

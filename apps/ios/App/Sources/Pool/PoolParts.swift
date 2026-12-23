@@ -264,15 +264,16 @@ struct PoolModePicker: View {
 
     var body: some View {
         let l = model.localizer
+        let text = PoolText(l)
         let shown = Binding(get: { chosen ?? pool.mode.current ?? "" }, set: choose)
         Group {
             // more options than the web's segment takes stand as pills there too
             if pool.mode.options.count <= 5 {
-                HPSegment(pool.mode.options.map { HPSegmentOption($0, title: name($0, l)) }, selection: shown, label: l.t("pool.mode.title"))
+                HPSegment(pool.mode.options.map { HPSegmentOption($0, title: text.mode($0)) }, selection: shown, label: l.t("pool.mode.title"))
             } else {
                 HPFlow {
                     ForEach(pool.mode.options, id: \.self) { option in
-                        HPChoicePill(name(option, l), isSelected: shown.wrappedValue == option) { shown.wrappedValue = option }
+                        HPChoicePill(text.mode(option), isSelected: shown.wrappedValue == option) { shown.wrappedValue = option }
                     }
                 }
             }
@@ -281,11 +282,6 @@ struct PoolModePicker: View {
         // closed without a start: back to the mode that holds. A started run may still be on its way, so not at once
         .onChange(of: choosing) { _, now in if !now, chosen != nil { release(after: .milliseconds(600)) } }
         .accessibilityIdentifier("hp.pool.mode")
-    }
-
-    /// The app says "Aus" like the pump's state, not the helper's "Ausgeschalten".
-    private func name(_ option: String, _ l: Localizer) -> String {
-        Pool.ModeTone(option) == .off ? l.t("pool.pump.idle") : option
     }
 
     private func choose(_ option: String) {
