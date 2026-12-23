@@ -108,6 +108,7 @@ describe('scope table', () => {
       'hintsSectionMigrated', 'tallSections', // Etappe 4: home hints placed once; Glas L sizes (E6) for everybody
       'roomTemperatureSource', // the room's temperature source, chosen by the admin for everybody
       'doorbells', // the doorbells, set up by the admin for everybody
+      'doorContacts', // the front door's contact, chosen by the admin for everybody
       'hapulseUrl', // this server's address for the iOS app, noted by an admin's browser
     ];
     const all = [...KNOWN_GLOBAL, ...scope.USER_CUSTOMIZATION_KEYS, ...scope.SECRET_CUSTOMIZATION_KEYS].sort();

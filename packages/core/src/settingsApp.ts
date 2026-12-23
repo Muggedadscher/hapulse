@@ -103,6 +103,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   navOrderV2Migrated: 'migration',
   nvrCameraRooms: 'read',
   doorbells: 'read',
+  doorContacts: 'read',
   roomTemperatureSource: 'read',
   uiStyle: web('die App kennt nur Glas'),
   glassStrength: web('regelt iOS'),
