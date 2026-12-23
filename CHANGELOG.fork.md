@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F102 — 2026-12-23
+
+**Pool: Zeitplan zeigt sich richtig** · _Pool: the schedule shows correctly_
+
+### Behoben / Fixed
+
+- Der Pool-Zeitplan erscheint in der Minute, in der er schaltet, nicht mehr als ausgeschaltet  
+  _The pool schedule no longer shows as off during the minute in which it switches_
+- Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an  
+  _A pool schedule without times no longer announces a “Next action”_
+
 ## F101 — 2026-12-22
 
 **Türen, Fenster und Schlösser ohne Verbindung** · _Doors, windows and locks without a connection_

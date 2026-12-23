@@ -31,8 +31,8 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht); „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F101 | F101 |
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); Balken wachsen beim Laden nicht | F92 | F91 |
-| Übersicht: Karten Pool und Kameras | fehlt | kommen mit den Seiten Pool und Kameras | – | – |
-| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser und Garage öffnen ihr Fenster; Alarm, Medien und Pool noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F101 |
+| Übersicht: Karte Kameras | fehlt | kommt mit der Seite Kameras | – | – |
+| Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser, Garage und Pool öffnen ihr Fenster; Alarm und Medien noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F101 |
 | Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
 | Hinweise | teils | „Kamera nimmt nicht auf“ kommt mit der Kameraseite, „Heizplan fehlt“ mit dem Einrichten des Heizplans | – | F87 |
 | Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Kamerabilder kommen mit der Kameraseite | – | F87 |
@@ -47,7 +47,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt; Türen, Fenster und Schlösser ohne Verbindung stehen gelb als „Nicht erreichbar“ da | F98, F101 | F101 |
 | Sicherheit: Kameras und Ereignisse, Bearbeiten | fehlt | Kameras kommen mit der Kameraseite; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
-| Pool | fehlt | eigene Seite folgt; Ziel und „Fertig bis“ sind Schreibzugriffe | F78, F79 | – |
+| Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | eine nicht erreichbare Pumpe heißt „Nicht verfügbar“ (im Web „Aus“) und sperrt „Manuell“; ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102 | F102 |
 | Geräte | teils | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht). Favorit und Ausblenden im Gerätefenster folgen | – | F98 |
 | Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
 | Automationen | fehlt | eigene Seite folgt | – | – |

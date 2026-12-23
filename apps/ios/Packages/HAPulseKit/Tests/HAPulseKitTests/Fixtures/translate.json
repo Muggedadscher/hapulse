@@ -66,23 +66,23 @@
   },
   {
     "locale": "en",
-    "key": "pool.schedule.editor.save",
-    "out": "Save schedule"
+    "key": "pool.reason.target",
+    "out": "Filter time"
   },
   {
     "locale": "en",
-    "key": "sectionResize.noLimit",
-    "out": "no limit"
+    "key": "scenes.time.never",
+    "out": "Never"
   },
   {
     "locale": "en",
-    "key": "settings.accent.teal",
-    "out": "Teal"
+    "key": "settings.accent.orange",
+    "out": "Orange"
   },
   {
     "locale": "en",
-    "key": "settings.status.error",
-    "out": "Connection error"
+    "key": "settings.section.connection",
+    "out": "Connection"
   },
   {
     "locale": "en",
@@ -1365,23 +1365,23 @@
   },
   {
     "locale": "de",
-    "key": "pool.schedule.editor.save",
-    "out": "Zeitplan speichern"
+    "key": "pool.reason.target",
+    "out": "Filterzeit"
   },
   {
     "locale": "de",
-    "key": "sectionResize.noLimit",
-    "out": "kein Limit"
+    "key": "scenes.time.never",
+    "out": "Nie"
   },
   {
     "locale": "de",
-    "key": "settings.accent.teal",
-    "out": "Türkis"
+    "key": "settings.accent.orange",
+    "out": "Orange"
   },
   {
     "locale": "de",
-    "key": "settings.status.error",
-    "out": "Verbindungsfehler"
+    "key": "settings.section.connection",
+    "out": "Verbindung"
   },
   {
     "locale": "de",
@@ -2664,23 +2664,23 @@
   },
   {
     "locale": "es",
-    "key": "pool.schedule.editor.save",
-    "out": "Guardar programación"
+    "key": "pool.reason.target",
+    "out": "Tiempo de filtrado"
   },
   {
     "locale": "es",
-    "key": "sectionResize.noLimit",
-    "out": "sin límite"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "es",
-    "key": "settings.accent.teal",
-    "out": "Turquesa"
+    "key": "settings.accent.orange",
+    "out": "Naranja"
   },
   {
     "locale": "es",
-    "key": "settings.status.error",
-    "out": "Error de conexión"
+    "key": "settings.section.connection",
+    "out": "Conexión"
   },
   {
     "locale": "es",
@@ -3963,23 +3963,23 @@
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.editor.save",
-    "out": "Enregistrer"
+    "key": "pool.reason.target",
+    "out": "Durée de filtration"
   },
   {
     "locale": "fr",
-    "key": "sectionResize.noLimit",
-    "out": "sans limite"
+    "key": "scenes.time.never",
+    "out": "Jamais"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.teal",
-    "out": "Turquoise"
+    "key": "settings.accent.orange",
+    "out": "Orange"
   },
   {
     "locale": "fr",
-    "key": "settings.status.error",
-    "out": "Erreur de connexion"
+    "key": "settings.section.connection",
+    "out": "Connexion"
   },
   {
     "locale": "fr",
@@ -5262,23 +5262,23 @@
   },
   {
     "locale": "it",
-    "key": "pool.schedule.editor.save",
-    "out": "Salva pianificazione"
+    "key": "pool.reason.target",
+    "out": "Tempo di filtrazione"
   },
   {
     "locale": "it",
-    "key": "sectionResize.noLimit",
-    "out": "nessun limite"
+    "key": "scenes.time.never",
+    "out": "Mai"
   },
   {
     "locale": "it",
-    "key": "settings.accent.teal",
-    "out": "Turchese"
+    "key": "settings.accent.orange",
+    "out": "Arancione"
   },
   {
     "locale": "it",
-    "key": "settings.status.error",
-    "out": "Errore di connessione"
+    "key": "settings.section.connection",
+    "out": "Connessione"
   },
   {
     "locale": "it",
@@ -6561,23 +6561,23 @@
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.editor.save",
-    "out": "Guardar agendamento"
+    "key": "pool.reason.target",
+    "out": "Tempo de filtragem"
   },
   {
     "locale": "pt",
-    "key": "sectionResize.noLimit",
-    "out": "sem limite"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.teal",
-    "out": "Turquesa"
+    "key": "settings.accent.orange",
+    "out": "Laranja"
   },
   {
     "locale": "pt",
-    "key": "settings.status.error",
-    "out": "Erro de ligação"
+    "key": "settings.section.connection",
+    "out": "Ligação"
   },
   {
     "locale": "pt",
@@ -7860,23 +7860,23 @@
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.editor.save",
-    "out": "Spara schema"
+    "key": "pool.reason.target",
+    "out": "Filtertid"
   },
   {
     "locale": "sv",
-    "key": "sectionResize.noLimit",
-    "out": "ingen gräns"
+    "key": "scenes.time.never",
+    "out": "Aldrig"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.teal",
-    "out": "Turkos"
+    "key": "settings.accent.orange",
+    "out": "Orange"
   },
   {
     "locale": "sv",
-    "key": "settings.status.error",
-    "out": "Anslutningsfel"
+    "key": "settings.section.connection",
+    "out": "Anslutning"
   },
   {
     "locale": "sv",
