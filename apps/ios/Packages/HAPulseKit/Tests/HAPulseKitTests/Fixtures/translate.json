@@ -16,73 +16,78 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.hintModeAuto",
-    "out": "The battery decides itself when to charge and discharge."
+    "key": "doorbell.replyPlayed",
+    "out": "Played"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "The solar power goes to the grid."
+    "key": "energy.battery.rangeTitle",
+    "out": "Charge range"
   },
   {
     "locale": "en",
-    "key": "entityState.disarming",
-    "out": "Disarming"
+    "key": "energy.section.show.consumption",
+    "out": "Show Consumption"
   },
   {
     "locale": "en",
-    "key": "glas.strength.label",
-    "out": "Glass strength"
+    "key": "glas.context.activate",
+    "out": "Activate"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.problem.offline",
-    "out": "No connection to Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Apply to everyone"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Open pool page"
+    "key": "history.error",
+    "out": "Could not load history."
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Hide Scenes on mobile"
+    "key": "home.devices.listAria",
+    "out": "Active favorite devices"
   },
   {
     "locale": "en",
-    "key": "music.place.move",
-    "out": "Move to"
+    "key": "home.security.allNormal",
+    "out": "All sensors are normal"
   },
   {
     "locale": "en",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Hide Now Playing on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.classic",
-    "out": "Classic"
+    "key": "nvr.date.today",
+    "out": "Today"
   },
   {
     "locale": "en",
-    "key": "pool.details.window",
-    "out": "Filter time: details"
+    "key": "nvr.storage.note.unknown",
+    "out": "Not enough recordings yet for a forecast."
   },
   {
     "locale": "en",
-    "key": "roomTemp.desc",
-    "out": "Where this room’s temperature comes from. “Automatic” takes the room’s first temperature sensor, otherwise the thermostat."
+    "key": "pool.schedule.editor.save",
+    "out": "Save schedule"
   },
   {
     "locale": "en",
-    "key": "security.section.show.nvr",
-    "out": "Show Sentinel NVR"
+    "key": "sectionResize.noLimit",
+    "out": "no limit"
   },
   {
     "locale": "en",
-    "key": "settings.foot.mine",
-    "out": "Applies to all your devices."
+    "key": "settings.accent.orange",
+    "out": "Orange"
+  },
+  {
+    "locale": "en",
+    "key": "settings.section.connection",
+    "out": "Connection"
   },
   {
     "locale": "en",
@@ -849,6 +854,46 @@
   },
   {
     "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 attempt"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 attempts"
+  },
+  {
+    "locale": "en",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -1249,46 +1294,6 @@
   },
   {
     "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1315,73 +1320,78 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.hintModeAuto",
-    "out": "Die Batterie entscheidet selbst, wann sie lädt und entlädt."
+    "key": "doorbell.replyPlayed",
+    "out": "Abgespielt"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "Der Solarstrom geht ins Netz."
+    "key": "energy.battery.rangeTitle",
+    "out": "Ladebereich"
   },
   {
     "locale": "de",
-    "key": "entityState.disarming",
-    "out": "Wird unscharf geschaltet"
+    "key": "energy.section.show.consumption",
+    "out": "Verbrauch einblenden"
   },
   {
     "locale": "de",
-    "key": "glas.strength.label",
-    "out": "Glas-Stärke"
+    "key": "glas.context.activate",
+    "out": "Aktivieren"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.problem.offline",
-    "out": "Keine Verbindung zu Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Für alle übernehmen"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Poolseite öffnen"
+    "key": "history.error",
+    "out": "Verlauf konnte nicht geladen werden."
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Szenen auf Mobilgeräten ausblenden"
+    "key": "home.devices.listAria",
+    "out": "Aktive Lieblingsgeräte"
   },
   {
     "locale": "de",
-    "key": "music.place.move",
-    "out": "Umziehen nach"
+    "key": "home.security.allNormal",
+    "out": "Alle Sensoren normal"
   },
   {
     "locale": "de",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Wiedergabe auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisch"
+    "key": "nvr.date.today",
+    "out": "Heute"
   },
   {
     "locale": "de",
-    "key": "pool.details.window",
-    "out": "Filterzeit: Details"
+    "key": "nvr.storage.note.unknown",
+    "out": "Noch zu wenig Aufnahmen für eine Prognose."
   },
   {
     "locale": "de",
-    "key": "roomTemp.desc",
-    "out": "Woher die Temperatur dieses Raums kommt. „Automatisch“ nimmt den ersten Temperatursensor des Raums, sonst das Thermostat."
+    "key": "pool.schedule.editor.save",
+    "out": "Zeitplan speichern"
   },
   {
     "locale": "de",
-    "key": "security.section.show.nvr",
-    "out": "Sentinel NVR einblenden"
+    "key": "sectionResize.noLimit",
+    "out": "kein Limit"
   },
   {
     "locale": "de",
-    "key": "settings.foot.mine",
-    "out": "Gilt auf allen deinen Geräten."
+    "key": "settings.accent.orange",
+    "out": "Orange"
+  },
+  {
+    "locale": "de",
+    "key": "settings.section.connection",
+    "out": "Verbindung"
   },
   {
     "locale": "de",
@@ -2148,6 +2158,46 @@
   },
   {
     "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Versuch"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Versuche"
+  },
+  {
+    "locale": "de",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -2548,46 +2598,6 @@
   },
   {
     "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Benachrichtigung"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2614,73 +2624,78 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batería decide sola cuándo carga y descarga."
+    "key": "doorbell.replyPlayed",
+    "out": "Reproducido"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "La energía solar va a la red."
+    "key": "energy.battery.rangeTitle",
+    "out": "Rango de carga"
   },
   {
     "locale": "es",
-    "key": "entityState.disarming",
-    "out": "Desarmando"
+    "key": "energy.section.show.consumption",
+    "out": "Mostrar Consumo"
   },
   {
     "locale": "es",
-    "key": "glas.strength.label",
-    "out": "Intensidad del cristal"
+    "key": "glas.context.activate",
+    "out": "Activar"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.problem.offline",
-    "out": "Sin conexión con Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Aplicar a todos"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Abrir página de piscina"
+    "key": "history.error",
+    "out": "No se pudo cargar el historial."
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Escenas en móvil"
+    "key": "home.devices.listAria",
+    "out": "Dispositivos favoritos activos"
   },
   {
     "locale": "es",
-    "key": "music.place.move",
-    "out": "Mover a"
+    "key": "home.security.allNormal",
+    "out": "Todos los sensores normales"
   },
   {
     "locale": "es",
-    "key": "nvr.class.person",
-    "out": "Persona"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Ocultar Reproduciendo en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.classic",
-    "out": "Clásico"
+    "key": "nvr.date.today",
+    "out": "Hoy"
   },
   {
     "locale": "es",
-    "key": "pool.details.window",
-    "out": "Tiempo de filtrado: detalles"
+    "key": "nvr.storage.note.unknown",
+    "out": "Aún no hay suficientes grabaciones para una previsión."
   },
   {
     "locale": "es",
-    "key": "roomTemp.desc",
-    "out": "De dónde viene la temperatura de esta habitación. «Automático» usa el primer sensor de temperatura de la habitación, si no, el termostato."
+    "key": "pool.schedule.editor.save",
+    "out": "Guardar programación"
   },
   {
     "locale": "es",
-    "key": "security.section.show.nvr",
-    "out": "Mostrar Sentinel NVR"
+    "key": "sectionResize.noLimit",
+    "out": "sin límite"
   },
   {
     "locale": "es",
-    "key": "settings.foot.mine",
-    "out": "Se aplica a todos tus dispositivos."
+    "key": "settings.accent.orange",
+    "out": "Naranja"
+  },
+  {
+    "locale": "es",
+    "key": "settings.section.connection",
+    "out": "Conexión"
   },
   {
     "locale": "es",
@@ -3447,6 +3462,46 @@
   },
   {
     "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 intento"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 intentos"
+  },
+  {
+    "locale": "es",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -3847,46 +3902,6 @@
   },
   {
     "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificación"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificaciones"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3913,73 +3928,78 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batterie décide elle-même quand charger et décharger."
+    "key": "doorbell.replyPlayed",
+    "out": "Diffusé"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "L'électricité solaire part sur le réseau."
+    "key": "energy.battery.rangeTitle",
+    "out": "Plage de charge"
   },
   {
     "locale": "fr",
-    "key": "entityState.disarming",
-    "out": "Désactivation"
+    "key": "energy.section.show.consumption",
+    "out": "Afficher Consommation"
   },
   {
     "locale": "fr",
-    "key": "glas.strength.label",
-    "out": "Intensité du verre"
+    "key": "glas.context.activate",
+    "out": "Activer"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.problem.offline",
-    "out": "Pas de connexion à Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Appliquer à tous"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Ouvrir la page piscine"
+    "key": "history.error",
+    "out": "Impossible de charger l'historique."
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Masquer Scènes sur mobile"
+    "key": "home.devices.listAria",
+    "out": "Appareils favoris actifs"
   },
   {
     "locale": "fr",
-    "key": "music.place.move",
-    "out": "Déplacer vers"
+    "key": "home.security.allNormal",
+    "out": "Tous les capteurs sont normaux"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.person",
-    "out": "Personne"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Masquer Lecture en cours sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.classic",
-    "out": "Classique"
+    "key": "nvr.date.today",
+    "out": "Aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "pool.details.window",
-    "out": "Durée de filtration : détails"
+    "key": "nvr.storage.note.unknown",
+    "out": "Pas encore assez d’enregistrements pour une prévision."
   },
   {
     "locale": "fr",
-    "key": "roomTemp.desc",
-    "out": "D’où vient la température de cette pièce. « Automatique » prend le premier capteur de température de la pièce, sinon le thermostat."
+    "key": "pool.schedule.editor.save",
+    "out": "Enregistrer"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.nvr",
-    "out": "Afficher Sentinel NVR"
+    "key": "sectionResize.noLimit",
+    "out": "sans limite"
   },
   {
     "locale": "fr",
-    "key": "settings.foot.mine",
-    "out": "S’applique à tous vos appareils."
+    "key": "settings.accent.orange",
+    "out": "Orange"
+  },
+  {
+    "locale": "fr",
+    "key": "settings.section.connection",
+    "out": "Connexion"
   },
   {
     "locale": "fr",
@@ -4746,6 +4766,46 @@
   },
   {
     "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 essais"
+  },
+  {
+    "locale": "fr",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -5146,46 +5206,6 @@
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5212,73 +5232,78 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batteria decide da sola quando caricare e scaricare."
+    "key": "doorbell.replyPlayed",
+    "out": "Riprodotto"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "L'energia solare va in rete."
+    "key": "energy.battery.rangeTitle",
+    "out": "Intervallo di carica"
   },
   {
     "locale": "it",
-    "key": "entityState.disarming",
-    "out": "Disinserimento"
+    "key": "energy.section.show.consumption",
+    "out": "Mostra Consumo"
   },
   {
     "locale": "it",
-    "key": "glas.strength.label",
-    "out": "Intensità del vetro"
+    "key": "glas.context.activate",
+    "out": "Attiva"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.problem.offline",
-    "out": "Nessuna connessione a Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Applica a tutti"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Apri pagina piscina"
+    "key": "history.error",
+    "out": "Impossibile caricare la cronologia."
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Nascondi Scene su mobile"
+    "key": "home.devices.listAria",
+    "out": "Dispositivi preferiti attivi"
   },
   {
     "locale": "it",
-    "key": "music.place.move",
-    "out": "Sposta su"
+    "key": "home.security.allNormal",
+    "out": "Tutti i sensori normali"
   },
   {
     "locale": "it",
-    "key": "nvr.class.person",
-    "out": "Persona"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Nascondi In riproduzione su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.classic",
-    "out": "Classico"
+    "key": "nvr.date.today",
+    "out": "Oggi"
   },
   {
     "locale": "it",
-    "key": "pool.details.window",
-    "out": "Tempo di filtrazione: dettagli"
+    "key": "nvr.storage.note.unknown",
+    "out": "Non ci sono ancora abbastanza registrazioni per una previsione."
   },
   {
     "locale": "it",
-    "key": "roomTemp.desc",
-    "out": "Da dove viene la temperatura di questa stanza. «Automatica» usa il primo sensore di temperatura della stanza, altrimenti il termostato."
+    "key": "pool.schedule.editor.save",
+    "out": "Salva pianificazione"
   },
   {
     "locale": "it",
-    "key": "security.section.show.nvr",
-    "out": "Mostra Sentinel NVR"
+    "key": "sectionResize.noLimit",
+    "out": "nessun limite"
   },
   {
     "locale": "it",
-    "key": "settings.foot.mine",
-    "out": "Vale per tutti i tuoi dispositivi."
+    "key": "settings.accent.orange",
+    "out": "Arancione"
+  },
+  {
+    "locale": "it",
+    "key": "settings.section.connection",
+    "out": "Connessione"
   },
   {
     "locale": "it",
@@ -6045,6 +6070,46 @@
   },
   {
     "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativo"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativi"
+  },
+  {
+    "locale": "it",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -6445,46 +6510,6 @@
   },
   {
     "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notifica"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifiche"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6511,73 +6536,78 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.hintModeAuto",
-    "out": "A bateria decide sozinha quando carrega e descarrega."
+    "key": "doorbell.replyPlayed",
+    "out": "Reproduzido"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "A energia solar vai para a rede."
+    "key": "energy.battery.rangeTitle",
+    "out": "Intervalo de carga"
   },
   {
     "locale": "pt",
-    "key": "entityState.disarming",
-    "out": "A desarmar"
+    "key": "energy.section.show.consumption",
+    "out": "Mostrar Consumo"
   },
   {
     "locale": "pt",
-    "key": "glas.strength.label",
-    "out": "Intensidade do vidro"
+    "key": "glas.context.activate",
+    "out": "Ativar"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.problem.offline",
-    "out": "Sem ligação ao Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Aplicar a todos"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Abrir página da piscina"
+    "key": "history.error",
+    "out": "Não foi possível carregar o histórico."
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Cenas em dispositivos móveis"
+    "key": "home.devices.listAria",
+    "out": "Dispositivos favoritos ativos"
   },
   {
     "locale": "pt",
-    "key": "music.place.move",
-    "out": "Mover para"
+    "key": "home.security.allNormal",
+    "out": "Todos os sensores normais"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.person",
-    "out": "Pessoa"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Ocultar A reproduzir em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.classic",
-    "out": "Clássico"
+    "key": "nvr.date.today",
+    "out": "Hoje"
   },
   {
     "locale": "pt",
-    "key": "pool.details.window",
-    "out": "Tempo de filtragem: detalhes"
+    "key": "nvr.storage.note.unknown",
+    "out": "Ainda não há gravações suficientes para uma previsão."
   },
   {
     "locale": "pt",
-    "key": "roomTemp.desc",
-    "out": "De onde vem a temperatura desta divisão. «Automático» usa o primeiro sensor de temperatura da divisão, senão o termóstato."
+    "key": "pool.schedule.editor.save",
+    "out": "Guardar agendamento"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.nvr",
-    "out": "Mostrar Sentinel NVR"
+    "key": "sectionResize.noLimit",
+    "out": "sem limite"
   },
   {
     "locale": "pt",
-    "key": "settings.foot.mine",
-    "out": "Aplica-se a todos os seus dispositivos."
+    "key": "settings.accent.orange",
+    "out": "Laranja"
+  },
+  {
+    "locale": "pt",
+    "key": "settings.section.connection",
+    "out": "Ligação"
   },
   {
     "locale": "pt",
@@ -7344,6 +7374,46 @@
   },
   {
     "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativas"
+  },
+  {
+    "locale": "pt",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -7744,46 +7814,6 @@
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificações"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7810,73 +7840,78 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.hintModeAuto",
-    "out": "Batteriet bestämmer själv när det laddar och laddar ur."
+    "key": "doorbell.replyPlayed",
+    "out": "Uppspelat"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "Solelen går ut på elnätet."
+    "key": "energy.battery.rangeTitle",
+    "out": "Laddintervall"
   },
   {
     "locale": "sv",
-    "key": "entityState.disarming",
-    "out": "Larmar av"
+    "key": "energy.section.show.consumption",
+    "out": "Visa Förbrukning"
   },
   {
     "locale": "sv",
-    "key": "glas.strength.label",
-    "out": "Glasets styrka"
+    "key": "glas.context.activate",
+    "out": "Aktivera"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.problem.offline",
-    "out": "Ingen anslutning till Home Assistant."
+    "key": "globalSettings.confirm.ok",
+    "out": "Tillämpa för alla"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.pool.footerLink",
-    "out": "Öppna poolsidan"
+    "key": "history.error",
+    "out": "Det gick inte att läsa in historiken."
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Dölj Scener på mobil"
+    "key": "home.devices.listAria",
+    "out": "Aktiva favoritenheter"
   },
   {
     "locale": "sv",
-    "key": "music.place.move",
-    "out": "Flytta till"
+    "key": "home.security.allNormal",
+    "out": "Alla sensorer är normala"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "music.section.hideMobile.nowPlaying",
+    "out": "Dölj Nu spelas på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisk"
+    "key": "nvr.date.today",
+    "out": "Idag"
   },
   {
     "locale": "sv",
-    "key": "pool.details.window",
-    "out": "Filtertid: detaljer"
+    "key": "nvr.storage.note.unknown",
+    "out": "Ännu för få inspelningar för en prognos."
   },
   {
     "locale": "sv",
-    "key": "roomTemp.desc",
-    "out": "Var rummets temperatur kommer ifrån. ”Automatisk” tar rummets första temperatursensor, annars termostaten."
+    "key": "pool.schedule.editor.save",
+    "out": "Spara schema"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.nvr",
-    "out": "Visa Sentinel NVR"
+    "key": "sectionResize.noLimit",
+    "out": "ingen gräns"
   },
   {
     "locale": "sv",
-    "key": "settings.foot.mine",
-    "out": "Gäller alla dina enheter."
+    "key": "settings.accent.orange",
+    "out": "Orange"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.section.connection",
+    "out": "Anslutning"
   },
   {
     "locale": "sv",
@@ -8643,6 +8678,46 @@
   },
   {
     "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 försök"
+  },
+  {
+    "locale": "sv",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -9040,46 +9115,6 @@
       "count": 1000000
     },
     "out": "1000000 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 avisering"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 aviseringar"
   },
   {
     "locale": "sv",
