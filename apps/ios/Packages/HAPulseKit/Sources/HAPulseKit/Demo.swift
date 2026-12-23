@@ -141,6 +141,18 @@ public struct DemoHome: Sendable {
         return home
     }
 
+    /// The same home with these entities without a connection, for screenshots and UI tests (`-hp-unavailable`): the
+    /// web's demo has none. Unknown ids do nothing.
+    public func unavailable(_ ids: [String]) -> DemoHome {
+        var home = self
+        for id in ids {
+            guard var o = home.entities[id]?.object else { continue }
+            o["state"] = "unavailable"
+            home.entities[id] = .object(o)
+        }
+        return home
+    }
+
     /// The words of the demo home in one language (`packages/core/locales/demo/<locale>.json`).
     struct Words: Decodable {
         /// by the web demo's own text: names of rooms, devices, scenes and bins, the notifications' texts

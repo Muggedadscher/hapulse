@@ -15,6 +15,7 @@ import { useConnectionStore } from '../../stores/connectionStore';
 import { useShallow } from 'zustand/react/shallow';
 import type { HassEntityMap } from '@hapulse/core';
 import { useT, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import './home.css';
 
 type ChipId = 'people' | 'lights' | 'doors' | 'alarm' | 'media' | 'pool' | 'garage' | 'locks'; // [fork] pool + garage + locks chips; plain union (lint: const was type-only)
@@ -42,6 +43,7 @@ export function SummaryChips({
   order,
   onReorder,
 }: SummaryChipsProps) {
+  const nameOf = useEntityName(); // [fork]
   const t = useT();
   const sl = useStateLabel();
   // [fork] The counts come from core (chipCounts.ts, rules unchanged) so the chips' windows show the same (K97).
@@ -52,7 +54,7 @@ export function SummaryChips({
   // People home
   const peopleHome = counts.peopleHome; // [fork]
   const peopleAvatars = peopleHome.map((e) => {
-    const name = (e.attributes.friendly_name as string | undefined) ?? e.entity_id.split('.')[1] ?? e.entity_id;
+    const name = nameOf(e, e.entity_id.split('.')[1]);
     const pic = e.attributes.entity_picture as string | null | undefined;
     const avatarUrl = pic
       ? pic.startsWith('http') ? pic : haUrl ? `${haUrl}${pic}` : null
@@ -117,8 +119,8 @@ export function SummaryChips({
       id: 'doors',
       icon: <DoorOpen size={16} strokeWidth={1.75} />,
       label: labels.doors, // [fork]
-      active: openDoorWindow > 0,
-      alert: openDoorWindow > 0,
+      active: openDoorWindow > 0 || counts.unreachableDoorWindow > 0, // [fork] amber when one is open or not reachable
+      alert: openDoorWindow > 0 || counts.unreachableDoorWindow > 0, // [fork]
     },
     {
       id: 'alarm',

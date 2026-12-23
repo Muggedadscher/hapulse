@@ -104,19 +104,21 @@ struct BatteryTrendWindow: View {
 
     private func card(_ b: SystemPage.Battery, _ l: Localizer) -> some View {
         let text = b.charge == nil ? l.t("system.batteries.silent") : b.text(l)
-        return HPCard {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: text).hpText(b.charge == nil ? .title2 : .weatherHero).foregroundStyle(.glas(.label))
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .hpCounting(text)
-                    .accessibilityIdentifier("hp.system.battery.value")
-                if let drop = trends.drop(id) {
-                    Text(verbatim: drop.longText(l)).hpText(.subhead).foregroundStyle(.glas(.label2))
-                        .accessibilityIdentifier("hp.system.battery.drop")
-                }
-                history(b, l).padding(.top, 16)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: text).hpText(b.charge == nil ? .title2 : .weatherHero).foregroundStyle(.glas(.label))
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .hpCounting(text)
+                .accessibilityIdentifier("hp.system.battery.value")
+            if let drop = trends.drop(id) {
+                Text(verbatim: drop.longText(l)).hpText(.subhead).foregroundStyle(.glas(.label2))
+                    .accessibilityIdentifier("hp.system.battery.drop")
             }
+            history(b, l).padding(.top, 16)
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // a card's shape on the window's surface, like the group below it
+        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     @ViewBuilder

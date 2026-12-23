@@ -9,6 +9,8 @@ struct ActivityCard: View {
     let now: Date
     /// The head's link ("Details"); nil = the title itself leads on.
     var link: String?
+    /// `card` on the system page (see `RecentActivityList`).
+    var surface: GlasColor = .group
     let onOpen: () -> Void
     @Environment(AppModel.self) private var model
 
@@ -24,7 +26,7 @@ struct ActivityCard: View {
             HPCardHead(l.t("home.activity.title"), icon: "lucide.activity", link: link, action: onOpen)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.activity.head")
-            RecentActivityList(items: items, now: now)
+            RecentActivityList(items: items, now: now, surface: surface)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.activity")
@@ -37,6 +39,8 @@ struct RecentActivityList: View {
     let now: Date
     /// Under a heading that says the day.
     var underDay = false
+    /// `card` beside cards on a page: in the dark `group` is lighter than they are.
+    var surface: GlasColor = .group
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fresh: Set<RecentActivity.Change> = []
 
@@ -54,7 +58,7 @@ struct RecentActivityList: View {
             }
         }
         .hpAnimation(HPMotion.smooth, value: changes)
-        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .onChange(of: changes) { old, new in
             // a whole new list (connected anew) is no news

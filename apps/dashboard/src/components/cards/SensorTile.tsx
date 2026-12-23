@@ -5,7 +5,7 @@ import {
   Wifi, AlertCircle, Grid2x2, Waves,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
-import { formatEntityState } from '@hapulse/core';
+import { contactStatus, formatEntityState } from '@hapulse/core';
 import { useLocale, useT, useStateLabel } from '../../i18n/useT';
 import type { TFunction } from '../../i18n/useT';
 import type { HassEntity } from '@hapulse/core';
@@ -133,7 +133,7 @@ export function SensorTile({ entity, name }: SensorTileProps) {
       <Card className={`sensor-tile sensor-tile--binary${isOn ? ` sensor-tile--binary-on sensor-tile--binary-on-${onType}` : ''}`}>
         <div className={`icon-chip sensor-tile__chip${isOn ? ` sensor-tile__chip--binary-${onType}` : ''}`}>{icon}</div>
         <div className={`sensor-tile__value${isOn ? ` sensor-tile__value--binary-${onType}` : ''}`}>
-          {binaryLabel(deviceClass, isOn, t)}
+          {contactStatus(entity.state) === 'unavailable' ? value /* [fork] never "closed" or "clear" without a connection */ : binaryLabel(deviceClass, isOn, t)}
         </div>
         <div className="sensor-tile__name">{name}</div>
       </Card>

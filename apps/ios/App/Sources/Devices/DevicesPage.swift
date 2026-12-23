@@ -42,7 +42,18 @@ struct DevicesPage: View {
                     prompt: l.t("devices.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { filterButton(l) }
+            if filter.hasChoice {
+                // the bar draws a menu's button style as plain glass, only with an orange symbol: the filled button
+                // brings its own surface instead, like the avatar beside it
+                ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterFace() } }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    filterMenu(l) {
+                        Label(l.t("devices.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease").foregroundStyle(.glas(.label))
+                    }
+                }
+            }
         }
         .navigationDestination(isPresented: $showsUnassigned) {
             DevicesPage(unassigned: true)
@@ -117,12 +128,13 @@ struct DevicesPage: View {
             ForEach(rooms) { section($0, l) }
         }
         if rest > 0 {
-            HPListGroup(separatorInset: 60) {
+            HPListGroup(separatorInset: 60, surface: .card) {
                 Button { showsUnassigned = true } label: {
                     HPListRow(l.t("devices.card.unassigned"), icon: "lucide.inbox", minHeight: 52) {
                         Text(verbatim: l.number(Double(rest))).hpText(.body).foregroundStyle(.glas(.label2))
                         RowChevron()
                     }
+                    .contentShape(Rectangle()) // else only the words take the tap, not the gap between them
                 }
                 .buttonStyle(.plain)
                 .hpPointer(.row)
@@ -187,35 +199,14 @@ struct DevicesPage: View {
     // MARK: Filter
 
     /// Room, integration and the view. With a choice made the button is filled with the accent.
-    @ViewBuilder
-    private func filterButton(_ l: Localizer) -> some View {
-        if filter.hasChoice {
-            filterMenu(l)
-                .buttonStyle(.glassProminent)
-                .tint(AccentStyle(.prominent))
-        } else {
-            filterMenu(l)
-        }
-    }
-
-    private func filterMenu(_ l: Localizer) -> some View {
+    private func filterMenu<Face: View>(_ l: Localizer, @ViewBuilder face: () -> Face) -> some View {
         Menu {
             if !unassigned {
-                Picker(selection: $filter.room) {
-                    Text(l.t("devices.toolbar.allRooms")).tag(String?.none)
-                    ForEach(all?.rooms ?? []) { Text(verbatim: $0.label).tag(Optional($0.id)) }
-                } label: {
-                    Label(l.t("devices.toolbar.room"), systemImage: "door.left.hand.open")
-                }
-                .pickerStyle(.menu)
+                choice(l.t("devices.toolbar.room"), none: l.t("devices.toolbar.allRooms"), symbol: "door.left.hand.open",
+                       options: all?.rooms ?? [], selection: $filter.room)
             }
-            Picker(selection: $filter.integration) {
-                Text(l.t("devices.toolbar.allIntegrations")).tag(String?.none)
-                ForEach(all?.integrations ?? []) { Text(verbatim: $0.label).tag(Optional($0.id)) }
-            } label: {
-                Label(l.t("devices.toolbar.integration"), systemImage: "square.stack.3d.up")
-            }
-            .pickerStyle(.menu)
+            choice(l.t("devices.toolbar.integration"), none: l.t("devices.toolbar.allIntegrations"), symbol: "square.stack.3d.up",
+                   options: all?.integrations ?? [], selection: $filter.integration)
             Picker(l.t("devices.toolbar.viewModeAria"), selection: $tiles) {
                 Label(l.t("devices.toolbar.list"), systemImage: "list.bullet").tag(false)
                 Label(l.t("devices.toolbar.tiles"), systemImage: "square.grid.2x2").tag(true)
@@ -223,10 +214,29 @@ struct DevicesPage: View {
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            Label(l.t("devices.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease")
-                .foregroundStyle(filter.hasChoice ? AnyShapeStyle(.accentPart(.onProminent)) : AnyShapeStyle(.glas(.label)))
+            face()
         }
+        // in the text's colour like the back button, the menu's symbols too: colour only says that a filter is on
+        .tint(GlasStyle.glas(.label))
+        .accessibilityLabel(Text(verbatim: l.t("devices.toolbar.filterAria")))
         .accessibilityIdentifier("hp.devices.filter")
+    }
+
+    /// A filter in the menu, with what is chosen under its name.
+    private func choice(_ title: String, none: String, symbol: String, options: [DeviceSearch.Option],
+                        selection: Binding<String?>) -> some View {
+        Menu {
+            Picker(title, selection: selection) {
+                Text(none).tag(String?.none)
+                ForEach(options) { Text(verbatim: $0.label).tag(Optional($0.id)) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            Text(title)
+            Text(verbatim: options.first { $0.id == selection.wrappedValue }?.label ?? none)
+            Image(systemName: symbol)
+        }
     }
 }
 
@@ -319,7 +329,7 @@ extension View {
         overlay(alignment: .top) {
             if !first { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, separatorInset).accessibilityHidden(true) }
         }
-        .background(.glas(.group))
+        .background(.glas(.card)) // like the tafel and the tiles (`group` is lighter in the dark)
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: first ? 22 : 0, bottomLeadingRadius: last ? 22 : 0,
                                           bottomTrailingRadius: last ? 22 : 0, topTrailingRadius: first ? 22 : 0, style: .continuous))
         .contentShape(Rectangle())
@@ -352,6 +362,7 @@ private struct DevicesTafelCard: View {
     let summary: DevicesSummary
     /// all four in one row (iPad)
     let wide: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
 
@@ -387,7 +398,8 @@ private struct DevicesTafelCard: View {
     private func figures(_ l: Localizer) -> some View {
         let items = [("integrations", "lucide.boxes", summary.integrations), ("devices", "lucide.cpu", summary.devices),
                      ("entities", "lucide.layout-grid", summary.entities), ("rooms", "lucide.door-open", summary.rooms)]
-        let perRow = wide ? 4 : 2
+        // with the accessibility text sizes one per row, else "Integrationen" is cut off
+        let perRow = wide ? 4 : typeSize.isAccessibilitySize ? 1 : 2
         return VStack(spacing: 0) {
             ForEach(Array(stride(from: 0, to: items.count, by: perRow)), id: \.self) { start in
                 HStack(spacing: 0) {
@@ -400,7 +412,7 @@ private struct DevicesTafelCard: View {
                     }
                 }
                 .overlay(alignment: .top) {
-                    if start > 0 { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
+                    if start > 0 { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 12) }
                 }
             }
         }
@@ -507,5 +519,27 @@ private struct DeviceTile: View {
         }
         .hpZoomSource(zoomID)
         .accessibilityIdentifier("hp.devices.device.\(device.id)")
+    }
+}
+
+/// The filter button while a filter is on: the bar's round button of 44, filled with the accent. Its symbol is drawn from
+/// shapes with the measures of `line.3.horizontal.decrease` in the bar: of a label with a system image the bar takes only
+/// the image, in its own colour, and drops the surface behind it.
+private struct FilledFilterFace: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(.accentPart(.prominent))
+            VStack(spacing: 3.6) {
+                line(21.7)
+                line(17.3)
+                line(12.7)
+            }
+        }
+        .frame(width: 44, height: 44)
+        .contentShape(Circle())
+    }
+
+    private func line(_ width: CGFloat) -> some View {
+        Capsule().fill(.accentPart(.onProminent)).frame(width: width, height: 1.9)
     }
 }

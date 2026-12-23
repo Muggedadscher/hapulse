@@ -24,7 +24,8 @@ struct HAPulseApp: App {
         _app = State(initialValue: AppController(auth: HAAuth(store: store), transport: URLSessionHATransport(),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
-                                                                                    airFilter: options.airFilter != nil, system: options.system) }))
+                                                                                    airFilter: options.airFilter != nil,
+                                                                                    system: options.system, unavailable: options.unavailable) }))
     }
 
     var body: some Scene {

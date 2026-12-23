@@ -90,7 +90,7 @@ struct SystemPageView: View {
                     case "system_hero":
                         SystemTafelCard(tafel: tafel, low: batteries.filter(\.isLow).count,
                                         out: session.unavailable(l, home)) { route = $0 }
-                    case "activity": ActivityCard(items: ActivityCard.items(session, l, limit: compact ? 5 : 10), now: now) { route = .activity }
+                    case "activity": ActivityCard(items: ActivityCard.items(session, l, limit: compact ? 5 : 10), now: now, surface: .card) { route = .activity }
                     case "system_monitor": SystemMonitorCard(rows: rows)
                     case "batteries": BatteriesCard(batteries: batteries, limit: compact ? 5 : 10, home: home, trends: trends) { route = .batteries }
                     default: EmptyView()
@@ -309,7 +309,7 @@ private struct SystemMonitorCard: View {
         let l = model.localizer
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("system.monitor.title"), icon: "lucide.monitor")
-            HPListGroup {
+            HPListGroup(surface: .card) {
                 ForEach(rows) { m in
                     let source = "system.monitor.\(m.id)"
                     Button { nav.showDetail(m.id, from: source) } label: { row(m, l) }
@@ -372,7 +372,7 @@ private struct ActivityPage: View {
                 ForEach(RecentActivity.days(ActivityCard.items(session, l, limit: 50)), id: \.day) { day in
                     VStack(alignment: .leading, spacing: 4) {
                         DevicesHead(title: RecentActivity.dayTitle(day.day, l, now: now), count: day.items.count, l: l)
-                        RecentActivityList(items: day.items, now: now, underDay: true)
+                        RecentActivityList(items: day.items, now: now, underDay: true, surface: .card)
                     }
                 }
             }
