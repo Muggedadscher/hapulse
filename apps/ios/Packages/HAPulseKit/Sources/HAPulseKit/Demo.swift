@@ -90,6 +90,64 @@ public struct DemoHome: Sendable {
         return home
     }
 
+    /// A home where the System page has something to say (`-hp-system on`, screenshots and UI tests): sensors that do not
+    /// report, a room device that is gone, one that answers in part, an integration without rooms; the last changes stand
+    /// around `clock` instead of the demo's fixed day. `busy`: the server is loaded and two batteries are low.
+    public func withSystem(busy: Bool = false, clock: Date = Date()) -> DemoHome {
+        var home = self
+        var devices: [JSONValue] = [], entries: [JSONValue] = []
+        func set(_ id: String, _ state: String, _ attributes: JSONObject = [:], changed: Double) {
+            let old = home.entities[id]
+            let at = JSONValue.string(ISO8601.string(clock.addingTimeInterval(-changed * 60)))
+            home.entities[id] = .object(["entity_id": .string(id), "state": .string(state),
+                                         "attributes": .object((old?["attributes"]?.object ?? [:]).merging(attributes) { $1 }),
+                                         "last_changed": at, "last_updated": at])
+        }
+        func device(_ id: String, _ name: String, area: String?, model: String, platform: String, _ parts: [(id: String, name: String, state: String, kind: String?)]) {
+            devices.append(.object(["id": .string(id), "area_id": area.map(JSONValue.string) ?? .null, "name": .string(name),
+                                    "manufacturer": "Demo", "model": .string(model)]))
+            for p in parts {
+                var a: JSONObject = ["friendly_name": .string("\(name) \(p.name)")]
+                if let kind = p.kind { a["device_class"] = .string(kind) }
+                if p.kind == "battery" { a["unit_of_measurement"] = "%"; a["state_class"] = "measurement" }
+                set(p.id, p.state, a, changed: 3000)
+                entries.append(.object(["entity_id": .string(p.id), "device_id": .string(id), "area_id": .null, "disabled_by": .null,
+                                        "entity_category": .null, "hidden_by": .null, "platform": .string(platform)]))
+            }
+        }
+        device("dev_demo_window", "Fenstersensor Büro", area: "office", model: "Contact", platform: "mqtt",
+               [("binary_sensor.demo_window", "Fenster", "unavailable", "window"), ("sensor.demo_window_battery", "Batterie", "unavailable", "battery")])
+        device("dev_demo_motion", "Bewegungsmelder Küche", area: "kitchen", model: "Motion", platform: "mqtt",
+               [("binary_sensor.demo_motion", "Bewegung", "off", "motion"), ("sensor.demo_motion_battery", "Batterie", "unknown", "battery"),
+                ("sensor.demo_motion_light", "Helligkeit", "unavailable", "illuminance")])
+        device("dev_demo_tablet", "Tablet Wohnzimmer", area: "living_room", model: "Tablet", platform: "mobile_app",
+               [("sensor.demo_tablet_battery", "Batterie", "40", "battery")])
+        device("dev_demo_climate", "Klimasensor Bad", area: "bathroom", model: "Climate", platform: "mqtt",
+               [("sensor.demo_climate_humidity", "Feuchte", "61", "humidity"), ("sensor.demo_climate_battery", "Batterie", busy ? "9" : "55", "battery")])
+        device("dev_demo_car", "Auto", area: nil, model: "Car", platform: "demo_car",
+               [("sensor.demo_car_range", "Reichweite", "unavailable", "distance"), ("binary_sensor.demo_car_door", "Tür", "unavailable", "door")])
+        for (i, id) in ["light.living_room_ceiling", "binary_sensor.hallway_motion", "light.kitchen_ceiling", "media_player.living_room_tv",
+                        "binary_sensor.front_door", "lock.front_door", "switch.coffee_machine", "light.bedroom_ceiling"].enumerated() {
+            guard let state = home.entities[id]?["state"]?.string else { continue }
+            set(id, state, id == "media_player.living_room_tv" ? ["device_class": "tv"] : [:], changed: Double(i * i) * 11 + 2)
+        }
+        for (id, name) in [("processor_temperature", "Prozessortemperatur"), ("memory_free", "Freier Arbeitsspeicher"), ("disk_free", "Freier Speicher"),
+                           ("network_throughput_in_eth0", "Empfang eth0"), ("network_throughput_out_eth0", "Senden eth0"), ("last_boot", "Letzter Start")] {
+            guard let state = home.entities["sensor.\(id)"]?["state"]?.string else { continue }
+            set("sensor.\(id)", state, ["friendly_name": .string(name)], changed: 7400)
+        }
+        set("sensor.last_boot", ISO8601.string(clock.addingTimeInterval(-(5 * 24 + 3.5) * 3600)), changed: 7400)
+        if busy {
+            set("sensor.processor_use", "82", changed: 1)
+            set("sensor.hallway_motion_battery", "18", changed: 90)
+        }
+        var r = registries.object ?? [:]
+        r["devices"] = .array((r["devices"]?.array ?? []) + devices)
+        r["entities"] = .array((r["entities"]?.array ?? []) + entries)
+        home.registries = .object(r)
+        return home
+    }
+
     /// The same home with these entities without a connection, for screenshots and UI tests (`-hp-unavailable`): the
     /// web's demo has none. Unknown ids do nothing.
     public func unavailable(_ ids: [String]) -> DemoHome {

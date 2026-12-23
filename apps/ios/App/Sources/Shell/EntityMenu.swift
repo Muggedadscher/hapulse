@@ -50,12 +50,14 @@ private struct EntityMenu: ViewModifier {
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(\.hpRoomOnPage) private var roomOnPage
+    /// a page in edit mode: its cards are moved, not used; without entries there is no menu
+    @Environment(\.hpCardLinksOff) private var editing
 
     func body(content: Content) -> some View {
         if let entity = session.entities[id] {
             let room = session.visibleRoom(of: id)
             content.contextMenu {
-                ForEach(actions(entity, room), id: \.self) { action in
+                ForEach(editing ? [] : actions(entity, room), id: \.self) { action in
                     MenuEntry(model.localizer.t(action.titleKey), action.symbol) { run(action, room) }
                 }
             }
