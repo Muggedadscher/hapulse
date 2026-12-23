@@ -16,7 +16,7 @@ public struct PageLayout: Sendable {
     /// The cards the web has on this page, shown by the app or not, in its order. For a page with a card per room or
     /// category only the fixed ones (`roomPrefix`).
     let cards: [String]
-    /// Those of them the app never draws.
+    /// Those of them the app does not draw, or not in every home (Sentinel's card only where this device has its token).
     var undrawn: Set<String> = []
     /// How the ids of a card per room begin. One the app does not show now (another device gave its first scene the room a
     /// moment ago) keeps its stored place; the web drops it.
@@ -128,7 +128,7 @@ public struct PageLayout: Sendable {
     ///
     /// The web writes the cards of edit mode alone. The app can show fewer (energy's "Now", Sentinel's card), so a card
     /// the web knows and the app does not show keeps its stored place instead of falling back to its default slot; with
-    /// nothing stored yet, the first change writes the cards the app never draws where the web has them by default
+    /// nothing stored yet, the first change writes the cards the app does not draw (`undrawn`) where the web has them by default
     /// (the web would put them at the end of an order without them).
     public func moved(_ id: String, by dir: Int, shown: [String], stored: [String]?) -> [String]? {
         guard let from = shown.firstIndex(of: id), dir == -1 || dir == 1 else { return nil }

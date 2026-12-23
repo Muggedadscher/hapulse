@@ -15,9 +15,12 @@ struct AppShell: View {
     /// sidebar, in the web's groups when the window is wider than tall, without them in portrait (the bar at the top
     /// then shows the pages, not the groups). (Hiding tabs with `defaultVisibility` does not hold in compact width: the system then builds its own
     /// English "More" list.)
-    private var compact: Bool { sizeClass == .compact }
+    /// A large iPhone across is regular too; only the camera's page turns there, and it must not be built anew.
+    private var compact: Bool { sizeClass == .compact || UIDevice.current.userInterfaceIdiom == .phone }
     /// The window is taller than wide (iPad in portrait): regular width shows the pages without groups.
     @State private var portrait = false
+    /// what the window is; `portrait` follows once no camera's page is in front
+    @State private var tall: Bool?
 
     var body: some View {
         @Bindable var nav = nav
@@ -53,9 +56,14 @@ struct AppShell: View {
         .onChange(of: nav.selection) { nav.closeWindows() }
         .onChange(of: compact, initial: true) { nav.compact = compact }
         .onChange(of: compact) { _, isCompact in
-            // keep the page when the width class changes (iPad split view, rotation)
+            // keep the page when the width class changes (iPad split view)
             if isCompact, let page = NavPage(rawValue: nav.selection) {
                 nav.open(page, compact: true, more: layout.more)
+                // and what is on top of it
+                if nav.selection == moreTabID {
+                    nav.morePath += nav.path(of: page)
+                    nav.setPath([], of: page)
+                }
             } else if !isCompact, nav.selection == moreTabID {
                 // a room on top of the page comes along
                 if case .page(let page)? = nav.morePath.first {
@@ -83,12 +91,12 @@ struct AppShell: View {
         // window (no typing in any field). The window's bounds change when the iPad turns or its window is resized.
         .background {
             WindowPortraitReader { isPortrait in
-                // turning the iPad builds the bar anew, with new avatars: an open notifications popover would stay at
-                // the old avatar's place (half off the screen, iOS 27.2), so it closes; a tap on the avatar opens it again
-                if isPortrait != portrait, !compact { nav.notificationsOpen = false }
-                portrait = isPortrait
+                let first = tall == nil
+                tall = isPortrait
+                turned(first: first)
             }
         }
+        .onChange(of: nav.cameraInFront) { turned() }
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
         .tabViewSidebarHeader { AppMark().environment(session) }
@@ -102,6 +110,16 @@ struct AppShell: View {
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
             NotificationsSheet()
         }
+    }
+
+    /// Turning the iPad builds the bar anew and with it the pages: a camera would start again somewhere else, so it waits
+    /// until that page (which hides the bar) is closed.
+    private func turned(first: Bool = false) {
+        guard let tall, tall != portrait, first || !nav.cameraInFront else { return }
+        // the new bar has new avatars: an open notifications popover would stay at the old avatar's place (half off the
+        // screen, iOS 27.2), so it closes; a tap on the avatar opens it again
+        if !compact { nav.notificationsOpen = false }
+        portrait = tall
     }
 
     private func pageTab(_ page: NavPage, _ l: Localizer) -> some TabContent<String> {
@@ -160,9 +178,10 @@ struct DetailInspector: ViewModifier {
         let device = active ? session.device(nav.detailID) : nil
         let window = active ? nav.deviceWindow : nil
         let battery = active ? nav.batteryWindow.flatMap { session.entities[$0] == nil ? nil : $0 } : nil
+        let automation = active ? nav.automations.item(nav.automationWindow) : nil
         let compact = sizeClass == .compact
         content
-            .inspector(isPresented: Binding(get: { (device != nil || window != nil || battery != nil) && !compact },
+            .inspector(isPresented: Binding(get: { (device != nil || window != nil || battery != nil || automation != nil) && !compact },
                                              set: { if !$0 { nav.closeWindows() } })) {
                 if let device {
                     DeviceDetail(device: device)
@@ -176,6 +195,10 @@ struct DetailInspector: ViewModifier {
                 } else if let battery {
                     BatteryTrendWindow(id: battery)
                         .id(battery)
+                        .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
+                } else if let automation {
+                    AutomationWindow(item: automation)
+                        .id(automation.id)
                         .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
                 }
             }
@@ -211,6 +234,16 @@ struct DetailInspector: ViewModifier {
                     .hpSheetSurface()
                     .hpZoomTarget(open.source)
             }
+            // an automation's window on the phone
+            .sheet(item: Binding(get: { compact ? automation.map { OpenAutomation(item: $0, source: nav.automationWindowSource) } : nil },
+                                 set: { if $0 == nil { nav.automationWindow = nil } })) { open in
+                AutomationWindow(item: open.item)
+                    .hpFeedback()
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                    .hpSheetSurface()
+                    .hpZoomTarget(open.source)
+            }
         // the entity went away: forget it, so it does not open again by itself when it comes back
         .onChange(of: active && nav.detailID != nil && device == nil) { _, gone in
             if gone { nav.detailID = nil }
@@ -230,6 +263,13 @@ struct DetailInspector: ViewModifier {
     private struct OpenBatteryTrend: Identifiable {
         let id: String
         let source: String?
+    }
+
+    /// The same for an automation's window.
+    private struct OpenAutomation: Identifiable {
+        let item: AutomationItem
+        let source: String?
+        var id: String { item.id }
     }
 
     /// The device of the open sheet and the tile it grew out of.
@@ -256,11 +296,13 @@ struct PageContent: View {
             case .rooms: RoomsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .energy: EnergyPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .automations: AutomationsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .devices: DevicesPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .security: SecurityPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .scenes: ScenesPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .system: SystemPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .nvr: NvrOverviewPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .pool: PoolPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey), pushed: pushed)
             }
@@ -276,6 +318,7 @@ extension View {
             switch step {
             case .page(let page): PageContent(page: page, pushed: true)
             case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
+            case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
             }
         }
     }

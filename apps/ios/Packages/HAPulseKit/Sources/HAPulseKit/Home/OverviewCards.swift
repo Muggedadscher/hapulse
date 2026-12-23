@@ -24,9 +24,10 @@ public enum SecurityOverview {
         public var allNormal: Bool
     }
 
-    /// nil when the home has nothing of it: no card. Cameras are Home Assistant's; Sentinel's come with the NVR page.
+    /// nil when the home has nothing of it: no card. `sentinel`: Sentinel is the source of the cameras (web
+    /// `useCameraCount`), how many it has and how many of them record; nil = Home Assistant's `camera.*` count.
     public static func card(_ entities: [HAEntity], _ l: Localizer, _ res: EntityDisplay.StateTranslations,
-                            name: (HAEntity) -> String? = { $0.friendlyName }) -> Card? {
+                            sentinel: (total: Int, active: Int)? = nil, name: (HAEntity) -> String? = { $0.friendlyName }) -> Card? {
         func sensors(_ classes: Set<String>) -> [HAEntity] {
             entities.filter { $0.entityId.hasPrefix("binary_sensor.") && classes.contains($0.attributes["device_class"]?.string ?? "") }
         }
@@ -81,10 +82,14 @@ public enum SecurityOverview {
             rows.append(Row(kind: .motion, tone: moving > 0 ? .info : nil, icon: "lucide.activity", label: l.t("home.security.motionLabel"),
                             value: moving > 0 ? count("home.security.detectedCount", moving) : l.t("home.security.noMotion")))
         }
-        let cameras = entities.filter { $0.entityId.hasPrefix("camera.") }.count
-        if cameras > 0 {
-            rows.append(Row(kind: .cameras, tone: nil, icon: "lucide.camera", label: l.t("home.security.camerasLabel"),
-                            value: count("home.security.activeCount", cameras)))
+        let own = entities.count { $0.entityId.hasPrefix("camera.") }
+        let cameras = sentinel ?? (own, own)
+        if cameras.total > 0 {
+            // the web says "2 aktiv" with an amber dot; the app says out of how many
+            let missing = cameras.active < cameras.total
+            rows.append(Row(kind: .cameras, tone: missing ? .warn : nil, icon: "lucide.camera", label: l.t("home.security.camerasLabel"),
+                            value: missing ? l.t("glas.nvr.activeOf", ["active": .number(Double(cameras.active)), "total": .number(Double(cameras.total))])
+                                : count("home.security.activeCount", cameras.active)))
         }
         guard !rows.isEmpty else { return nil }
         let alert = lockTone != .locked || (garage.total > 0 && (garage.open > 0 || garage.unavailable > 0))

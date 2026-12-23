@@ -51,6 +51,9 @@ struct PageLayoutTests {
                 == ["security_hero", "door", "alarm_panel", "nvr", "people", "locks", "doors", "garage"])
         #expect(PageLayout.security.dragged("doors", before: "people", shown: shown, stored: nil)
                 == ["security_hero", "door", "alarm_panel", "nvr", "doors", "people", "locks", "garage"])
+        // with Sentinel set up its card is one of the shown and moves like the others
+        #expect(PageLayout.security.moved("nvr", by: 1, shown: ["security_hero", "alarm_panel", "nvr", "people", "locks"], stored: [])
+                == ["security_hero", "door", "alarm_panel", "people", "nvr", "locks"])
         // stored: where it is; an older order without the garage has it after the locks
         #expect(PageLayout.security.moved("people", by: 1, shown: shown,
                                           stored: ["nvr", "security_hero", "alarm_panel", "people", "locks", "doors"])

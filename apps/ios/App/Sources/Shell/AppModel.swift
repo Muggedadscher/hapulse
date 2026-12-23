@@ -47,6 +47,17 @@ let moreTabID = "more"
 enum PageStep: Hashable {
     case page(NavPage)
     case room(String)
+    case camera(CameraMoment)
+}
+
+/// A camera, live or at a moment of its recordings (ms; `event` = the event tapped, its trigger time).
+struct CameraMoment: Hashable {
+    let camera: String
+    var at: Double?
+    var event: Double?
+    /// where it was tapped: a camera can stand on two pages of one stack (overview and room), the page grows out of
+    /// the right one
+    var place = ""
 }
 
 /// Navigation of one window: chosen tab, pages pushed in "More", the open detail. Each window (iPad: several) has its
@@ -89,6 +100,7 @@ final class WindowNav {
     func showDeviceWindow(_ device: DeviceModel, from source: String? = nil) {
         detailID = nil
         batteryWindow = nil
+        automationWindow = nil
         deviceWindow = device
         deviceWindowSource = source
     }
@@ -126,6 +138,23 @@ final class WindowNav {
         detailID = nil
         deviceWindow = nil
         batteryWindow = nil
+        automationWindow = nil
+    }
+
+    /// What the automations page and its window show.
+    let automations = AutomationsModel()
+    /// The automation whose window is open (automations page), beside the page or as a sheet like a device's.
+    var automationWindow: String? {
+        didSet { if automationWindow == nil { automationWindowSource = nil } }
+    }
+    private(set) var automationWindowSource: String?
+
+    /// Opens an automation's window; one that is no longer in Home Assistant (a run of today in the logbook) has none.
+    func showAutomation(_ id: String, from source: String? = nil) {
+        guard automations.item(id) != nil else { return }
+        closeWindows()
+        automationWindow = id
+        automationWindowSource = source
     }
 
     /// Opens a room's page inside the stack in front, on the page that is open there, so back leads to it again. In
@@ -147,6 +176,35 @@ final class WindowNav {
         case .overview: overviewPath = steps
         case .rooms: roomsPath = steps
         default: pagePaths[page] = steps
+        }
+    }
+
+    func path(of page: NavPage) -> [PageStep] {
+        switch page {
+        case .overview: overviewPath
+        case .rooms: roomsPath
+        default: pagePaths[page] ?? []
+        }
+    }
+
+    /// A camera's page is what is seen.
+    var cameraInFront: Bool {
+        let steps = selection == moreTabID ? morePath : path(of: NavPage(rawValue: selection) ?? .overview)
+        if case .camera? = steps.last { return true }
+        return false
+    }
+
+    /// Opens a camera's page on top of what is in front (the cameras, the overview, a room, …), so back leads there
+    /// again. A camera page that is open already is replaced.
+    func openCamera(_ moment: CameraMoment) {
+        func onTop(_ steps: [PageStep]) -> [PageStep] {
+            steps.filter { if case .camera = $0 { false } else { true } } + [.camera(moment)]
+        }
+        if selection == moreTabID {
+            morePath = onTop(morePath)
+        } else {
+            let page = NavPage(rawValue: selection) ?? .overview
+            setPath(onTop(path(of: page)), of: page)
         }
     }
 

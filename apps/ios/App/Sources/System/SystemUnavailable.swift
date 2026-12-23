@@ -42,7 +42,7 @@ struct UnavailablePage: View {
 
     private func rooms(_ out: SystemPage.Unavailable, _ l: Localizer) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            DevicesHead(title: l.t("system.unavailable.roomsOut"), count: out.devicesOut, l: l, text: devices(out.devicesOut, l))
+            DevicesHead(title: l.t("system.unavailable.roomsOut"), note: devices(out.devicesOut, l))
             VStack(alignment: .leading, spacing: 16) {
                 ForEach(out.rooms) { room in
                     VStack(alignment: .leading, spacing: 6) {
@@ -60,7 +60,7 @@ struct UnavailablePage: View {
         // four stand for the rest, unless that would hide a single one
         let folded = !allPartly && items.count > 5
         return VStack(alignment: .leading, spacing: 4) {
-            DevicesHead(title: l.t("system.unavailable.roomsPartly"), count: items.count, l: l, text: devices(items.count, l))
+            DevicesHead(title: l.t("system.unavailable.roomsPartly"), note: devices(items.count, l))
             SystemListGroup {
                 ForEach(folded ? Array(items.prefix(4)) : items) { row($0, l) }
             } last: {
@@ -75,8 +75,7 @@ struct UnavailablePage: View {
 
     private func elsewhere(_ items: [SystemPage.Unavailable.Integration], _ l: Localizer) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            DevicesHead(title: l.t("system.unavailable.elsewhere"), count: items.reduce(0) { $0 + $1.entityIds.count }, l: l,
-                        text: l.t("system.unavailable.entityCount", ["count": .number(Double(items.reduce(0) { $0 + $1.entityIds.count }))]))
+            DevicesHead(title: l.t("system.unavailable.elsewhere"), note: l.t("system.unavailable.entityCount", ["count": .number(Double(items.reduce(0) { $0 + $1.entityIds.count }))]))
             HPListGroup(surface: .card) {
                 ForEach(items) { i in
                     Button { integration = Integration(platform: i.platform) } label: {

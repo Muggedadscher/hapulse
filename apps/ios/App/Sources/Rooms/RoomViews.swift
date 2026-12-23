@@ -1,6 +1,7 @@
 import SwiftUI
 import HAPulseKit
 import HAPulseUI
+import SentinelKit
 
 /// A room's look in the list: the status symbol (open window, door, gate, water, smoke) replaces the room's own and
 /// tints it, else yellow while a visible light is on (web `roomDisplayIcon`, `roomTone`, `roomStatusText`).
@@ -163,6 +164,7 @@ struct RoomPage: View {
     let roomId: String
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    @Environment(SentinelOverviewStore.self) private var sentinel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     /// the page's width, for the iPad's columns
@@ -182,7 +184,8 @@ struct RoomPage: View {
         case .vacuum: "room.section.label.vacuum"
         case .sensor: "room.section.label.sensor"
         case .other: "room.section.label.misc"
-        case .binarySensor, .nvrCameras: nil
+        case .nvrCameras: "cameraSource.room.title"
+        case .binarySensor: nil
         }
     }
 
@@ -192,7 +195,10 @@ struct RoomPage: View {
         let plan = session.heatingPlans[roomId].flatMap { session.entities[$0.automation] == nil ? nil : $0 }
         PageScroll {
             if let room {
-                let sections = Rooms.sections(room, entities: session.entities, settings: session.settings, heatingPlan: plan != nil).sections
+                let cameras = NvrAccess.client(session)
+                let sections = Rooms.sections(room, entities: session.entities, settings: session.settings, sentinel: cameras != nil,
+                                              cameraIds: cameras == nil ? [] : NvrRoomCameras.ids(room.id, sentinel, session),
+                                              heatingPlan: plan != nil).sections
                     .filter { Self.titleKey($0.key) != nil }
                 VStack(alignment: .leading, spacing: 20) {
                     RoomGlanceRow(room: room)
@@ -232,6 +238,7 @@ struct RoomPage: View {
                 LoadingCard()
             }
         }
+        .followsSentinel(every: 30)
         // no pull to refresh here: pulling a zoomed page down is iOS's way back, a quick pull closed the room instead
         // of refreshing it (iOS 27.2; `interactiveDismissDisabled` does not change that)
         .environment(\.hpRoomOnPage, roomId)
@@ -239,11 +246,15 @@ struct RoomPage: View {
         .hpPageToolbar()
     }
 
-    /// Columns a section takes on the iPad: one per tile (a climate or blind tile and the heating plan need two), at most the
-    /// page's.
+    /// Columns a section takes on the iPad: one per tile (a climate or blind tile, the heating plan and a camera need two), at
+    /// most the page's.
     private static func span(_ section: RoomSection, plan: Bool, columns: Int) -> Int {
         let tiles = max(1, section.ids.count)
-        let wanted = section.key == .climate || section.key == .cover ? max(2, tiles * 2) : tiles
+        let wanted = switch section.key {
+        case .climate, .cover: max(2, tiles * 2)
+        case .nvrCameras: min(4, tiles * 2)
+        default: tiles
+        }
         return min(columns, wanted)
     }
 
@@ -260,6 +271,10 @@ struct RoomPage: View {
                 climateTiles(split.before, room: room)
                 if let plan { HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading).padding(.top, split.before.isEmpty ? 0 : 4) }
                 if !split.after.isEmpty { climateTiles(split.after, room: room).padding(.top, 4) }
+            } else if section.key == .nvrCameras {
+                if let client = NvrAccess.client(session) {
+                    NvrRoomCameras(client: client, ids: section.ids, columns: sizeClass == .regular ? min(2, section.ids.count) : 1)
+                }
             } else if section.key == .cover {
                 LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
                     ForEach(section.ids, id: \.self) { id in
