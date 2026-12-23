@@ -100,11 +100,17 @@ struct DemoMusic {
         return q
     }
 
+    /// The web's demo writes "Demo Library" under every title; here it is one of the library's artists.
+    private func someArtist(_ title: String) -> String {
+        let names = library["artist"]?.array?.compactMap { $0["name"]?.string } ?? []
+        return names.isEmpty ? "Demo" : names[title.utf16.reduce(0) { $0 + Int($1) } % names.count]
+    }
+
     private mutating func entry(_ name: String, _ artist: String? = nil, _ seconds: Double? = nil) -> JSONObject {
         made += 1
         return ["queue_item_id": .string("demo-\(made)"), "name": .string(name),
                 "duration": .number(seconds ?? Double(150 + (name.utf16.count * 37) % 160)),
-                "media_item": .object(["name": .string(name), "image": Self.cover(name), "artists": .array([.object(["name": .string(artist ?? "Demo Library")])])])]
+                "media_item": .object(["name": .string(name), "image": Self.cover(name), "artists": .array([.object(["name": .string(artist ?? someArtist(name))])])])]
     }
 
     // MARK: changes
@@ -192,7 +198,7 @@ struct DemoMusic {
     private func named(_ uri: String) -> (name: String, artist: String)? {
         for kind in MusicAssistant.Kind.allCases {
             if let v = library[kind.rawValue]?.array?.first(where: { $0["uri"]?.string == uri }), let name = v["name"]?.string {
-                return (name, kind == .artist ? name : "Demo Library")
+                return (name, kind == .artist ? name : someArtist(name))
             }
         }
         return nil

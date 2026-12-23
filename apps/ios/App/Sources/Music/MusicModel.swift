@@ -222,16 +222,12 @@ struct MusicLook {
 
     /// A television, else its room's symbol, else a speaker.
     func icon(_ s: Music.Speaker) -> String {
-        if Self.isTelevision(s) { return "lucide.tv" }
+        if s.isTelevision { return "lucide.tv" }
         return s.roomId.map(roomIcon) ?? "lucide.speaker"
     }
 
     /// For the head's button, where the name stands beside it: what the device is, not where.
-    static func deviceIcon(_ s: Music.Speaker) -> String { isTelevision(s) ? "lucide.tv" : "lucide.speaker" }
-
-    private static func isTelevision(_ s: Music.Speaker) -> Bool {
-        s.isTV || s.members.contains { $0.entity.attributes["device_class"]?.string == "tv" }
-    }
+    static func deviceIcon(_ s: Music.Speaker) -> String { s.isTelevision ? "lucide.tv" : "lucide.speaker" }
 
     /// The cover while something plays or pauses; the television's sound has none.
     static func picture(_ s: Music.Speaker) -> String? {

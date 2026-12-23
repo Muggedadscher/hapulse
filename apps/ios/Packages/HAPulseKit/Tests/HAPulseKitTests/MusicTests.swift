@@ -427,7 +427,8 @@ struct MusicServiceTests {
         }
         // the television plays, so it is in the page's head
         let head = try #require(Music.head(s.musicSpeakers(), chosen: nil, remembered: nil))
-        #expect(head.lead.isAssistant && !head.isTV)
+        #expect(head.lead.isAssistant && !head.isTV && head.isTelevision)
+        #expect(s.musicSpeakers().filter(\.isTelevision).count == 1)
         #expect(try await s.musicUpNext(head.lead.id, count: 8)?.titles.isEmpty == false)
         await s.stop()
     }

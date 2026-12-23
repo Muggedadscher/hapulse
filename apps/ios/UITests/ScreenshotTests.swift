@@ -2033,6 +2033,43 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "music-window-de-light")
         app.buttons["hp.media.openPage"].firstMatch.tap()
         XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 10), "the window does not lead to the page")
+        app.terminate()
+
+        // a speaker at rest in the head, then one that can play together with another
+        app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let place = app.buttons["hp.musicPage.place"].firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 20), "no head")
+        func choose(_ id: String) {
+            let row = app.buttons["hp.music.player.media_player.\(id)"].firstMatch
+            for _ in 0..<8 where !row.isHittable { app.swipeUp(velocity: .slow) }
+            row.tap()
+            scrollUp(to: place, app)
+        }
+        choose("kitchen_speaker")
+        settle()
+        try save(app, "music-idle-de-light")
+        choose("bedroom_speaker")
+        place.tap()
+        let companion = app.buttons["hp.music.place.media_player.kitchen_speaker"].firstMatch
+        XCTAssertTrue(companion.waitForExistence(timeout: 5), "nothing to play together with")
+        companion.tap()
+        XCTAssertTrue(waitFor { companion.isSelected }, "the kitchen does not join")
+        settle()
+        try save(app, "music-group-de-light")
+        app.terminate()
+
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head in landscape")
+            settle()
+            try save(app, "music-landscape-de-\(scheme)")
+            app.terminate()
+        }
     }
 
     /// The page "NVR" with a drawn Sentinel: tafel, cameras, events, chart and storage; a camera live, back, an event in

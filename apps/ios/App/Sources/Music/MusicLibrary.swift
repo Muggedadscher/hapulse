@@ -362,12 +362,15 @@ struct MusicSearchField: View {
     @Bindable var model: MusicModel
     let focus: FocusState<Bool>.Binding
     @Environment(AppModel.self) private var app
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let l = app.localizer
         HStack(spacing: 8) {
             HPIcon("lucide.search", size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
-            TextField(l.t("music.library.searchPlaceholder"), text: $model.query)
+            // the system's own placeholder is too pale on the field
+            TextField(l.t("music.library.searchPlaceholder"), text: $model.query, prompt: Text(l.t("music.library.searchPlaceholder"))
+                .foregroundStyle(Color(GlasColor.label2.value(dark: scheme == .dark))))
                 .font(.body)
                 .foregroundStyle(.glas(.label))
                 .focused(focus)

@@ -146,6 +146,7 @@ struct MusicUnreachableSheet: View {
                 .padding(.bottom, 24)
             }
         }
+        .background(.glas(.sheetSolid))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
     }
@@ -180,6 +181,7 @@ struct MusicPlaceSheet: View {
                 }
             }
         }
+        .background(.glas(.sheetSolid))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
     }

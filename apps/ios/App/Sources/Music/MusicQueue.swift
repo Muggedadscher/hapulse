@@ -130,7 +130,8 @@ struct MusicQueueSheet: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
         }
-        .presentationDetents([.medium, .large])
+        .background(.glas(.sheetSolid))
+        .presentationDetents([.large])
         .hpSheetSurface()
         .task(id: source) { await start() }
     }
@@ -175,6 +176,7 @@ struct MusicQueueSheet: View {
 private extension View {
     func musicQueueRow() -> some View {
         listRowInsets(EdgeInsets())
+            .listRowBackground(Rectangle().fill(.glas(.group)))
             .alignmentGuide(.listRowSeparatorLeading) { _ in 68 }
     }
 }

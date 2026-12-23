@@ -28,7 +28,7 @@ struct MediaWindowBody: View {
                         Button {
                             nav.leaveChipWindow { nav.open(.music, compact: nav.compact, more: session.nav.more) }
                         } label: {
-                            HPListRow(l.t("home.chipmodals.media.footerLink"), minHeight: 52) {
+                            HPListRow(l.t("home.chipmodals.media.footerLink"), icon: "lucide.music", minHeight: 52) {
                                 HPIcon("lucide.chevron-right", size: 18, strokeWidth: 2).foregroundStyle(.glas(.label3))
                             }
                             .contentShape(Rectangle())

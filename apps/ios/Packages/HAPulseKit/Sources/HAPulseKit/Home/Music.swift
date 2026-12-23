@@ -210,6 +210,14 @@ public enum Music {
         public var isLoading: Bool { lead.entity.state == "buffering" }
         public var isTV: Bool { lead.isTV }
 
+        /// For its symbol: a television, or a speaker that plays its sound. Music Assistant calls every player a
+        /// speaker, so the name counts too ("Fernseher Vivien", "Wohnzimmer TV").
+        public var isTelevision: Bool {
+            if isTV || members.contains(where: { $0.entity.attributes["device_class"]?.string == "tv" }) { return true }
+            let words = name.lowercased().split { !$0.isLetter }
+            return words.contains { $0 == "tv" || $0.hasPrefix("fernseh") || $0.hasPrefix("televis") || $0.hasPrefix("télévis") }
+        }
+
         public var title: String? { text("media_title") }
         public var artist: String? { text("media_artist") }
         public var album: String? { text("media_album_name") }
