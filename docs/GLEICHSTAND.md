@@ -30,13 +30,13 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 |---|---|---|---|---|
 | Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht); „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F101 | F101 |
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
-| Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F104 |
+| Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F105 |
 | Übersicht: Karte Kameras | fehlt | kommt mit der Seite Kameras | – | – |
 | Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser, Garage und Pool öffnen ihr Fenster; Alarm und Medien noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F101 |
 | Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
 | Hinweise | teils | „Kamera nimmt nicht auf“ kommt mit der Kameraseite, „Heizplan fehlt“ mit dem Einrichten des Heizplans | – | F87 |
-| Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Rollläden als Karte mit kleinem Fenster und Knöpfen (F104), ohne gemeldete Stellung mit Symbol; Kamerabilder kommen mit der Kameraseite | – | F104 |
-| Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector); Rollläden grau wie im Web | F85, F104 | F104 |
+| Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web; Rollläden als Karte mit kleinem Fenster und Knöpfen (F105), ohne gemeldete Stellung mit Symbol; Kamerabilder kommen mit der Kameraseite | – | F105 |
+| Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector); Rollläden grau wie im Web | F85, F105 | F105 |
 | Heizplan: Karte, Komfort/Eco, Zeiten | gleich | Uhrzeitfelder von iOS statt Ring | – | F87 |
 | Heizplan einrichten (Admins) | fehlt | braucht die REST-Schnittstelle und die Blueprint-Suche in der App | – | – |
 | Energie-Seite | teils | Tafel und Karten wie im Web; „Jetzt“ (3D-Haus) fehlt, im Web ist es ausgeblendet, bis es einen Netzzähler gibt | – | F92 |
@@ -61,6 +61,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Energie-Seite bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F92 |
 | Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den Schalter „Bearbeiten“ in den Einstellungen gibt es im Web nicht mehr, die App beachtet einen früher ausgeschalteten noch | F99 | – |
 | Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
+| Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; die App zeigt die Einstellungen bisher als eine Seite, ohne zweite Spalte | F104 | – |
 | Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
 | Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |
 | Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS; Hell/Dunkel wählt auch im Web jedes Gerät selbst | – | – |
@@ -78,6 +79,6 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | App-Symbol für den Startbildschirm, installierbare Webseite | nur Web | die App hat ihr eigenes Symbol | – | – |
 | Karten der Energie-Seite ziehen | nur App | Bedienung von iOS 27; im Web sortieren die Pfeile | – | F97 |
 | Ziehen zum Aktualisieren, Haptik, Zoom in Raum und Detail | nur App | Gesten von iOS | – | – |
-| Finger über Verläufe und Balken: Wert und Zeit wandern mit | nur App | Geste von iOS; im Web zeigen die Balken den Wert beim Zeigen und Antippen, die Verläufe nicht | – | F104 |
-| Ladering füllt sich, Glocke schwingt, Kamerabilder der Klingel blenden über, Tick bei fertiger Antwort des Assistenten | nur App | Feinheiten für die App; ob das Web sie bekommt, ist offen | – | F104 |
+| Finger über Verläufe und Balken: Wert und Zeit wandern mit | nur App | Geste von iOS; im Web zeigen die Balken den Wert beim Zeigen und Antippen, die Verläufe nicht | – | F105 |
+| Ladering füllt sich, Glocke schwingt, Kamerabilder der Klingel blenden über, Tick bei fertiger Antwort des Assistenten | nur App | Feinheiten für die App; ob das Web sie bekommt, ist offen | – | F105 |
 | Widgets, Kurzbefehle, Face ID, Mitteilungen | nur App | noch nicht gebaut; Sammlung und Reihenfolge in `apps/ios/docs/nativ-besser.md` | – | – |
