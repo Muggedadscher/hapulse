@@ -47,6 +47,16 @@ import Testing
         }
     }
 
+    /// The user's own names from the settings stand in the tafel too (web `useEntityName`).
+    @Test func tafelWithOwnNames() {
+        let lists = SecurityPage.lists(Self.home, hidden: ["alarm_control_panel.b"], editing: false, sentinel: false, cameraOrder: nil)
+        let own = ["alarm_control_panel.a": "Haus", "person.a": "Mama"]
+        let t = SecurityPage.tafel(lists, cameraCount: 0, l, states) { own[$0.entityId] ?? $0.friendlyName }
+        #expect(t.kicker == "Haus")
+        #expect(t.faces.contains { $0.name == "Mama" && $0.home })
+        #expect(t.peopleText == l.t("security.hero.personIsHome", ["name": .text("Mama")]))
+    }
+
     private static func e(_ id: String, _ state: String, _ attrs: JSONObject = [:]) -> HAEntity {
         HAEntity(entityId: id, state: state, attributes: attrs, context: [:], lastChangedMs: 0, lastUpdatedMs: 0)
     }

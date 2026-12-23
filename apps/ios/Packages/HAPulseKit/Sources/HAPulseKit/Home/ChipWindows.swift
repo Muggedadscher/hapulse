@@ -117,10 +117,11 @@ extension Locks {
 extension ChipWindows {
     /// The locks window (`LocksModal.tsx`): every visible lock, the ones not locked first, then by name in the UI
     /// language (the web: `localeCompare` in the browser language).
-    public static func locks(_ entities: [String: HAEntity], hidden: [String], locale: Locale) -> [String] {
+    public static func locks(_ entities: [String: HAEntity], hidden: [String], locale: Locale,
+                             ownName: (String) -> String? = { _ in nil }) -> [String] {
         let hiddenSet = Set(hidden)
         return openFirstByName(entities.values.filter { $0.entityId.hasPrefix("lock.") && !hiddenSet.contains($0.entityId) },
-                               isOpen: { $0.state != "locked" }, locale: locale)
+                               isOpen: { $0.state != "locked" }, locale: locale, ownName: ownName)
     }
 
     /// The room an entity belongs to (`getRoomName`).
@@ -132,16 +133,18 @@ extension ChipWindows {
 extension ChipWindows {
     /// The garage window (`GarageModal.tsx`): every visible garage door and gate, open (or moving) ones first, then by
     /// name in the UI language (the web: `localeCompare` in the browser language).
-    public static func garages(_ entities: [String: HAEntity], hidden: [String], locale: Locale) -> [String] {
+    public static func garages(_ entities: [String: HAEntity], hidden: [String], locale: Locale,
+                             ownName: (String) -> String? = { _ in nil }) -> [String] {
         let hiddenSet = Set(hidden)
         return openFirstByName(entities.values.filter { Garage.isGarageDoor($0) && !hiddenSet.contains($0.entityId) },
-                               isOpen: { Garage.isOpen($0.state) }, locale: locale)
+                               isOpen: { Garage.isOpen($0.state) }, locale: locale, ownName: ownName)
     }
 
     /// `Number(open(b)) - Number(open(a)) || name(a).localeCompare(name(b))` over a list in entity id order (the
     /// web's sort is stable over `Object.values`; the app's input order is the entity id).
-    static func openFirstByName(_ entities: [HAEntity], isOpen: (HAEntity) -> Bool, locale: Locale) -> [String] {
-        func name(_ e: HAEntity) -> String { e.friendlyName ?? e.entityId }
+    static func openFirstByName(_ entities: [HAEntity], isOpen: (HAEntity) -> Bool, locale: Locale,
+                                ownName: (String) -> String? = { _ in nil }) -> [String] {
+        func name(_ e: HAEntity) -> String { ownName(e.entityId) ?? e.friendlyName ?? e.entityId }
         return entities.sorted { $0.entityId < $1.entityId }.enumerated().sorted { a, b in
             let oa = isOpen(a.element), ob = isOpen(b.element)
             if oa != ob { return oa }

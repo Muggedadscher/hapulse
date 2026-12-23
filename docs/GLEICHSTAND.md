@@ -47,7 +47,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt | F98 | F98 |
 | Sicherheit: Kameras und Ereignisse, Bearbeiten | fehlt | Kameras kommen mit der Kameraseite; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
-| Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | eine nicht erreichbare Pumpe heißt „Nicht verfügbar“ (im Web „Aus“) und sperrt „Manuell“; ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F100 | F100 |
+| Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | eine nicht erreichbare Pumpe heißt „Nicht verfügbar“ (im Web „Aus“) und sperrt „Manuell“; ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F101 | F101 |
 | Geräte | fehlt | eigene Seite folgt | – | – |
 | Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
 | Automationen | fehlt | eigene Seite folgt | – | – |
@@ -66,6 +66,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS; Hell/Dunkel wählt auch im Web jedes Gerät selbst | – | – |
 | Darstellung: nur noch der Stil Glas | gleich | die App kannte „Klassisch“ nie | F88 | F91 |
 | Darstellung: Name, Symbol, Akzentfarbe einstellen | nur Web | die App übernimmt die Werte, eingestellt werden sie im Web | – | – |
+| Eigene Gerätenamen anzeigen | gleich | gelten in Kacheln, Fenstern, Hinweisen und Rückfragen; vergeben werden sie im Web | F100 | F100 |
 | Raum- und Geräteverwaltung, Einstellungen für alle, Sicherung | fehlt | die App liest die Einstellungen des Admins, ändern geht nur im Web | – | – |
 | Fenster „Was ist neu“ | fehlt | die App zeigt nur ihre Version und den Web-Stand; ob sie das Fenster bekommt, ist offen | – | – |
 

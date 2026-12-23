@@ -165,6 +165,7 @@ public enum SecurityPage {
         public var figures: [Figure]
     }
 
+    /// `name`: what an entity is called (the user's own name first).
     /// `cameraCount`: Sentinel's cameras when it is set up, else Home Assistant's (`useCameraCount`).
     public static func tafel(_ lists: Lists, cameraCount: Int, _ l: Localizer, _ res: EntityDisplay.StateTranslations,
                              name: (HAEntity) -> String? = { $0.friendlyName }) -> Tafel {
@@ -174,11 +175,11 @@ public enum SecurityPage {
         let armed = state?.hasPrefix("armed_") ?? false
         let icon = state == nil || state == "disarmed" ? "lucide.shield-off" : ringing ? "lucide.shield-alert"
             : armed ? "lucide.shield-check" : "lucide.shield"
-        let kicker = lists.alarm?.friendlyName ?? l.t("security.hero.alarmFallbackName")
+        let kicker = lists.alarm.flatMap(name) ?? l.t("security.hero.alarmFallbackName")
         let title = state.map { EntityDisplay.label(l, res, domain: "alarm_control_panel", state: $0) } ?? l.t("security.hero.notConfigured")
 
         let faces = lists.people.map { p in
-            let n = p.friendlyName ?? p.entityId
+            let n = name(p) ?? p.entityId
             let home = p.state == "home"
             return Face(id: p.entityId, name: n, initial: n.isEmpty ? "?" : ChipWindows.initial(n), home: home,
                         label: l.t(home ? "security.hero.personHomeTitle" : "security.hero.personAwayTitle", ["name": .text(n)]))
@@ -187,7 +188,7 @@ public enum SecurityPage {
         var peopleText: String?
         if !home.isEmpty {
             if home.count != 1 { peopleText = count("security.hero.peopleHome", home.count) }
-            else if let first = home[0].friendlyName, !first.isEmpty {
+            else if let first = name(home[0]), !first.isEmpty {
                 peopleText = l.t("security.hero.personIsHome", ["name": .text(first)])
             } else { peopleText = l.t("security.hero.someoneIsHome") }
         }

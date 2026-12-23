@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F100 — 2026-12-22
+## F101 — 2026-12-23
 
 **Pool: Zeitplan zeigt sich richtig** · _Pool: the schedule shows correctly_
 
@@ -16,6 +16,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
   _The pool schedule no longer shows as off during the minute in which it switches_
 - Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an  
   _A pool schedule without times no longer announces a “Next action”_
+
+## F100 — 2026-12-22
+
+**Eigene Gerätenamen überall** · _Your own device names everywhere_
+
+### Behoben / Fixed
+
+- Ein Name, den du in den Einstellungen vergeben hast, steht jetzt auch in den Fenstern der Übersicht, in Hinweisen, auf der Seite „Sicherheit“ und in Rückfragen wie „Haustür öffnen?“. Vorher stand dort der Name aus Home Assistant  
+  _A name you set in the settings now also appears in the overview’s windows, in hints, on the Security page and in questions like “Open the front door?”. Before, the name from Home Assistant was shown there_
 
 ## F99 — 2026-12-22
 

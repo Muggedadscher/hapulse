@@ -55,7 +55,8 @@ struct SecurityPageView: View {
         switch id {
         case "security_hero":
             SecurityTafelCard(tafel: SecurityPage.tafel(lists, cameraCount: sentinel ? doorbell.cameras.count : lists.cameras.count,
-                                                        model.localizer, session.stateTranslations),
+                                                        model.localizer, session.stateTranslations,
+                                                        name: { session.settings.ownName($0.entityId) ?? $0.friendlyName }),
                               people: lists.people, base: app.isDemo ? nil : app.address)
         case "alarm_panel": if let alarm = lists.alarm { AlarmPanelCard(panel: alarm) }
         case "cameras": SecurityCamerasCard(cameras: lists.cameras, motion: lists.motion, base: app.isDemo ? nil : app.address)
@@ -421,9 +422,12 @@ private struct SecurityCamerasCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .topTrailing) {
-                    CameraStill(url: SecurityPage.cameraURL(cam, base: base, tick: tick))
+                    // the 16:9 box comes from an empty shape, so a tile without a picture keeps it too (a bare symbol
+                    // has a size of its own and squeezed the box to a strip)
+                    Color.clear
                         .aspectRatio(16 / 9, contentMode: .fit)
                         .frame(maxWidth: .infinity)
+                        .overlay { CameraStill(url: SecurityPage.cameraURL(cam, base: base, tick: tick)) }
                         .background(.glas(.fill))
                         .clipped()
                     if moving {

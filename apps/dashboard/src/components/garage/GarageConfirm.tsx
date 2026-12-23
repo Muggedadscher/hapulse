@@ -14,16 +14,13 @@ import type { GarageService, HassEntity } from '@hapulse/core';
 import { Modal } from '../ui/Modal';
 import { callService } from '../../ha/service';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName';
 import { GarageIcon } from './GarageIcon';
 import './garage.css';
 
 const stopBubble = (e: React.SyntheticEvent) => e.stopPropagation();
 
 const COVER_SERVICE: Record<GarageService, string> = { open: 'open_cover', close: 'close_cover' };
-
-function friendlyName(e: HassEntity): string {
-  return (e.attributes['friendly_name'] as string | undefined) ?? e.entity_id;
-}
 
 function send(service: GarageService, entities: HassEntity[]): Promise<PromiseSettledResult<unknown>[]> {
   return Promise.allSettled(
@@ -33,6 +30,7 @@ function send(service: GarageService, entities: HassEntity[]): Promise<PromiseSe
 
 function GarageOpenDialog({ entities, onClose }: { entities: HassEntity[]; onClose: () => void }) {
   const t = useT();
+  const nameOf = useEntityName();
   const [busy, setBusy] = useState(false);
 
   const confirm = useCallback(async () => {
@@ -45,7 +43,7 @@ function GarageOpenDialog({ entities, onClose }: { entities: HassEntity[]; onClo
 
   const question =
     entities.length === 1
-      ? t('garage.confirmOpenOne', { name: friendlyName(entities[0]!) })
+      ? t('garage.confirmOpenOne', { name: nameOf(entities[0]!) })
       : t('garage.confirmOpenAll', { count: entities.length });
 
   return (
