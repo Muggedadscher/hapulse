@@ -3,6 +3,7 @@ import { Clock, Workflow } from 'lucide-react';
 import { useT } from '../../i18n/useT';
 import type { TFunction } from '../../i18n/useT';
 import { Card } from '../ui/Card';
+import { AUTOMATION_ACTIVITY_MAX, automationUsage } from '@hapulse/core'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import './AutomationActivityFeed.css';
 
@@ -34,14 +35,9 @@ function entityName(e: HassEntity): string {
 
 export function AutomationActivityFeed({ automations }: AutomationActivityFeedProps) {
   const t = useT();
-  const recent = automations
-    .filter((e) => e.attributes.last_triggered != null)
-    .sort((a, b) => {
-      const at = new Date(a.attributes.last_triggered as string).getTime();
-      const bt = new Date(b.attributes.last_triggered as string).getTime();
-      return bt - at;
-    })
-    .slice(0, 8);
+  // [fork] the head says how many automations ran today, not how many rows the list has
+  const { ran, today } = automationUsage(automations, Date.now());
+  const recent = ran.slice(0, AUTOMATION_ACTIVITY_MAX);
 
   return (
     <Card className="auto-feed-card">
@@ -53,7 +49,7 @@ export function AutomationActivityFeed({ automations }: AutomationActivityFeedPr
           <span className="auto-feed-card__title">{t('automations.activity.title')}</span>
         </div>
         <span className="auto-feed-card__sub">
-          {t('automations.activity.ranToday', { count: recent.length })}
+          {t('automations.activity.ranToday', { count: today })}
         </span>
       </div>
 
