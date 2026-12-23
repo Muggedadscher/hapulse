@@ -19,7 +19,7 @@ public struct SentinelCamera: Codable, Equatable, Sendable, Identifiable {
     public var latestThumbId: String?
     public var latestTs: Double?
     public var codecs: String?
-    /// Kept as JSON until the camera pages need it (stage 11a).
+    /// Kept as JSON: no view shows it so far (nor does the web).
     public var detection: JSONValue?
 
     public enum RecordingState: String, Sendable { case off, stalled, offline, ok }
@@ -67,11 +67,28 @@ public struct SentinelHTTPError: Error, Equatable, Sendable {
     public let path: String
     /// the server's `error` from a JSON error body
     public let code: String?
+    /// the whole JSON error body (extra fields like `maxMs`)
+    public var body: JSONValue?
+}
+
+/// `api/events-histogram`: today's events per hour of the viewer's day.
+public struct SentinelHistogram: Decodable, Equatable, Sendable {
+    public var buckets: [Int]
 }
 
 /// GET/POST for the client, so tests can answer without a plugin.
 public protocol SentinelHTTP: Sendable {
     func send(_ request: URLRequest) async throws -> (status: Int, contentType: String?, body: Data)
+    /// The answer into a file (a clip may have hundreds of MB); the HTTP status.
+    func download(_ request: URLRequest, to file: URL) async throws -> Int
+}
+
+extension SentinelHTTP {
+    public func download(_ request: URLRequest, to file: URL) async throws -> Int {
+        let r = try await send(request)
+        try r.body.write(to: file)
+        return r.status
+    }
 }
 
 public struct URLSessionSentinelHTTP: SentinelHTTP {
@@ -88,13 +105,30 @@ public struct URLSessionSentinelHTTP: SentinelHTTP {
         c.requestCachePolicy = .reloadIgnoringLocalCacheData
         c.httpCookieStorage = nil
         c.httpShouldSetCookies = false
-        return URLSession(configuration: c)
+        return URLSession(configuration: c, delegate: SameServerForBodies(), delegateQueue: nil)
+    }
+
+    /// A request with a body (the Scrypted password) is not sent on to another server by a redirect.
+    private final class SameServerForBodies: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+            func origin(_ u: URL?) -> String? { u.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: true) }.flatMap(SentinelURL.origin) }
+            let from = task.originalRequest
+            let mayGo = (from?.httpMethod ?? "GET") == "GET" || origin(from?.url) == origin(request.url)
+            completionHandler(mayGo ? request : nil)
+        }
     }
 
     public func send(_ request: URLRequest) async throws -> (status: Int, contentType: String?, body: Data) {
         let (data, resp) = try await session.data(for: request)
         let h = resp as? HTTPURLResponse
         return (h?.statusCode ?? 0, h?.value(forHTTPHeaderField: "Content-Type"), data)
+    }
+
+    public func download(_ request: URLRequest, to file: URL) async throws -> Int {
+        let (loaded, resp) = try await session.download(for: request)
+        try FileManager.default.moveItem(at: loaded, to: file)
+        return (resp as? HTTPURLResponse)?.statusCode ?? 0
     }
 }
 
@@ -137,6 +171,17 @@ public struct SentinelClient: Sendable {
         url("api/evframe?camera=\(SentinelURL.encodeComponent(camera))&ts=\(SentinelURL.jsRound(ts))")
     }
 
+    /// The picture a playback from `ts` starts with (server feature `frame`).
+    public func frameURL(camera: String, ts: Double, width: Int = 1280) -> String {
+        url("api/frame?camera=\(SentinelURL.encodeComponent(camera))&ts=\(SentinelURL.jsRound(ts))&w=\(width)")
+    }
+
+    /// Live as a stream of JPEG pictures (the last fallback).
+    public func liveMJPEGURL(camera: String) -> String { url("api/live?camera=\(SentinelURL.encodeComponent(camera))") }
+
+    /// A recording segment (fMP4, byte ranges); `id` = `SentinelClip.segmentId`.
+    public func segmentURL(_ id: String) -> String { url("api/segment?id=\(SentinelURL.encodeComponent(id))") }
+
     public func segmentThumbURL(_ id: String) -> String { url("api/thumb?id=\(SentinelURL.encodeComponent(id))") }
 
     /// WebSocket signaling URL (plain WebSocket with JSON).
@@ -174,9 +219,50 @@ public struct SentinelClient: Sendable {
         try await getJSON("api/recent-events?limit=\(limit)")
     }
 
+    /// The bytes behind one of the picture addresses above; nil when there is none (yet).
+    public func picture(_ url: String, timeout: TimeInterval = 10) async -> Data? {
+        guard let d = try? await request("", method: "GET", timeout: timeout, absolute: url), !d.isEmpty else { return nil }
+        return d
+    }
+
+    /// The bytes behind an address into a file. `timeout` = the longest wait without a byte.
+    func download(_ address: String, to file: URL, timeout: TimeInterval = 30) async throws {
+        guard let u = URL(string: address) else { throw SentinelHTTPError(status: 0, path: "", code: nil) }
+        let req = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        let status: Int
+        do { status = try await http.download(req, to: file) } catch { throw SentinelHTTPError(status: 0, path: "", code: nil) }
+        guard (200..<300).contains(status) else { throw SentinelHTTPError(status: status, path: "", code: nil) }
+    }
+
+    /// Today's events per hour of the day in `tz`.
+    public func histogram(tz: String? = TimeZone.current.identifier) async throws -> SentinelHistogram {
+        try await getJSON("api/events-histogram" + (tz.map { "?tz=\(SentinelURL.encodeComponent($0))" } ?? ""))
+    }
+
+    /// Recordings, events and motion of a camera in `range`, clips by time (web `CameraPage` `fetchDay`).
+    public func day(camera: String, _ range: SentinelRange) async throws -> SentinelDay {
+        var d: SentinelDay = try await getJSON("api/clips?camera=\(SentinelURL.encodeComponent(camera))&start=\(SentinelURL.jsRound(range.from))&end=\(SentinelURL.jsRound(range.to))")
+        d.clips.sort { ($0.startTime, $0.id) < ($1.startTime, $1.id) }
+        return d
+    }
+
+    /// POST with the parameters in the query, JSON answer.
+    func postJSON<T: Decodable>(_ path: String, as: T.Type = T.self, timeout: TimeInterval = 10) async throws -> T {
+        try JSONDecoder().decode(T.self, from: try await request(path, method: "POST", timeout: timeout))
+    }
+
+    /// POST without an answer: true = 2xx (never throws).
+    func post(_ path: String, timeout: TimeInterval) async -> Bool {
+        (try? await request(path, method: "POST", timeout: timeout)) != nil
+    }
+
     /// Fire a control GET: true = 2xx, false = any failure (never throws).
     public func control(_ path: String, timeout: TimeInterval = 8) async -> Bool {
         (try? await request(path, method: "GET", timeout: timeout)) != nil
+    }
+
+    func data(_ path: String, method: String = "GET", timeout: TimeInterval, body: Data? = nil, contentType: String? = nil) async throws -> Data {
+        try await request(path, method: method, timeout: timeout, body: body, contentType: contentType)
     }
 
     private func request(_ path: String, method: String, timeout: TimeInterval, body: Data? = nil, contentType: String? = nil, absolute: String? = nil) async throws -> Data {
@@ -188,9 +274,9 @@ public struct SentinelClient: Sendable {
         let r: (status: Int, contentType: String?, body: Data)
         do { r = try await http.send(req) } catch { throw SentinelHTTPError(status: 0, path: path, code: nil) }
         guard (200..<300).contains(r.status) else {
-            var code: String?
-            if r.contentType?.contains("json") == true, let j = try? JSONDecoder().decode(JSONValue.self, from: r.body) { code = j["error"]?.string }
-            throw SentinelHTTPError(status: r.status, path: path, code: code)
+            var body: JSONValue?
+            if r.contentType?.contains("json") == true, let j = try? JSONDecoder().decode(JSONValue.self, from: r.body), j.object != nil { body = j }
+            throw SentinelHTTPError(status: r.status, path: path, code: body?["error"]?.string, body: body)
         }
         return r.body
     }
@@ -225,11 +311,11 @@ public struct SentinelClient: Sendable {
 extension SentinelClient {
     /// The Sentinel connection from the settings (web `resolveNvrConfig`): `scryptedUrl` and `scryptedToken`, a token
     /// in the pasted URL when none is set; nil without a token (web `nvrUsable`: a URL alone would only bring 401s).
-    public static func from(settings customization: JSONObject) -> SentinelClient? {
+    public static func from(settings customization: JSONObject, http: any SentinelHTTP = URLSessionSentinelHTTP()) -> SentinelClient? {
         guard let setup = SentinelSetup.parse(customization["scryptedUrl"]?.string) else { return nil }
         let own = (customization["scryptedToken"]?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let token = own.isEmpty ? (setup.token ?? "") : own
         guard !token.isEmpty else { return nil }
-        return SentinelClient(origin: setup.origin, token: token, prefix: setup.prefix)
+        return SentinelClient(origin: setup.origin, token: token, prefix: setup.prefix, http: http)
     }
 }

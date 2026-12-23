@@ -29,20 +29,32 @@ public actor DemoHA: HATransport {
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
 
-    public init(home: DemoHome, ringAfter: TimeInterval? = nil) {
+    public init(home: DemoHome, ringAfter: TimeInterval? = nil, cameraRooms: [String: String] = [:]) {
         self.ringAfter = ringAfter
         states = home.entities
         registries = home.registries
         energyPrefs = home.energyPrefs
         now = home.now
-        // the demo doorbell opens the front door: the admin's setting, as this user's stored settings (`HomeSession.snapshotKey`)
+        // the admin's settings, as this user's stored ones (`HomeSession.snapshotKey`)
+        var settings: JSONObject = [:]
+        // the demo doorbell opens the front door
         if home.entities[DemoHome.doorbellEntity] != nil {
-            userData["hapulse:settings"] = .object(["customization": .object(["doorbells": .array([.object([
-                "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])])])
+            settings["doorbells"] = .array([.object([
+                "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])
         }
+        if !cameraRooms.isEmpty { settings["nvrCameraRooms"] = .object(cameraRooms.mapValues(JSONValue.string)) }
+        if !settings.isEmpty { userData["hapulse:settings"] = .object(["customization": .object(settings)]) }
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
         let shift = Date().timeIntervalSince(home.now)
+        // the automations too: "heute" on their page, with today's runs in the logbook
+        for (id, e) in states where id.hasPrefix("automation.") {
+            guard var o = e.object, var a = o["attributes"]?.object,
+                  let last = a["last_triggered"]?.string.flatMap(ISO8601.parse) else { continue }
+            a["last_triggered"] = .string(ISO8601.string(last.addingTimeInterval(shift)))
+            o["attributes"] = .object(a)
+            states[id] = .object(o)
+        }
         for n in home.notifications {
             guard var o = n.object, let id = o["notification_id"]?.string else { continue }
             if let at = o["created_at"]?.string.flatMap(ISO8601.parse) {
@@ -211,6 +223,9 @@ public actor DemoHA: HATransport {
             await ok(registries["devices"] ?? .array([]))
         case "config/entity_registry/list":
             await ok(registries["entities"] ?? .array([]))
+        case "config/category_registry/list":
+            // the demo home's automations carry their group as an attribute
+            await ok(.array([]))
         case "frontend/subscribe_system_data", "frontend/subscribe_user_data":
             let scope = m["type"]?.string == "frontend/subscribe_system_data" ? "system" : "user"
             let key = m["key"]?.string ?? ""
@@ -282,6 +297,11 @@ public actor DemoHA: HATransport {
         case "logbook/get_events":
             var out: [JSONValue] = []
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                if id.hasPrefix("automation."), let start = m["start_time"]?.string.flatMap(ISO8601.parse) {
+                    out += DemoAutomations.runs(id, last: states[id]?["attributes"]?["last_triggered"]?.string.flatMap(ISO8601.parse),
+                                                start: start, end: m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date())
+                    continue
+                }
                 let points = past(id, m)
                 // measured values are not in Home Assistant's logbook; the first stretch only starts with the shown time
                 guard !EntityHistory.isNumeric(points) else { continue }

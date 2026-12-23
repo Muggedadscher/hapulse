@@ -17,13 +17,20 @@ public struct HPCardHead: View {
     let icon: String?
     let link: String?
     let chevron: Bool
+    let iconInk: GlasColor
+    let note: Text?
     let action: (() -> Void)?
 
-    public init(_ title: String, icon: String? = nil, link: String? = nil, chevron: Bool = true, action: (() -> Void)? = nil) {
+    /// `iconInk`: another colour for the symbol, only to tell a state (red: something is wrong); `note`: a few words
+    /// behind the title, where there is room for them (iPad).
+    public init(_ title: String, icon: String? = nil, link: String? = nil, chevron: Bool = true, iconInk: GlasColor = .label2,
+                note: Text? = nil, action: (() -> Void)? = nil) {
         self.title = title
         self.icon = icon
         self.link = link
         self.chevron = chevron
+        self.iconInk = iconInk
+        self.note = note
         self.action = action
     }
 
@@ -35,11 +42,13 @@ public struct HPCardHead: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
                 titleRow
+                if let note { note.hpText(.subhead).foregroundStyle(.glas(.label2)) }
                 linkButton
             }
         } else {
             HStack(spacing: 8) {
                 titleRow
+                if let note { note.hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1) }
                 Spacer(minLength: 8)
                 linkButton
             }
@@ -50,7 +59,7 @@ public struct HPCardHead: View {
     private var titleRow: some View {
         HStack(spacing: 8) {
             if let icon {
-                HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2))
+                HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(iconInk))
             }
             HPWordText(title, style: .title3, lineLimit: 2)
                 .foregroundStyle(.glas(.label))
@@ -118,7 +127,8 @@ public struct HPListGroup<Content: View>: View {
     public var body: some View {
         VStack(spacing: 0) {
             Group(subviews: content) { rows in
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                // by the row itself, not its place: in a list that sorts anew a switch stays with its device
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     VStack(spacing: 0) {
                         if index > 0 {
                             Rectangle()
@@ -150,6 +160,7 @@ public struct HPListRow<Trailing: View>: View {
     /// Home Assistant does not reach it: the title steps back to `label2`
     let dimmed: Bool
     let trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
                 minHeight: CGFloat = 44, dimmed: Bool = false, @ViewBuilder trailing: () -> Trailing) {
@@ -182,7 +193,9 @@ public struct HPListRow<Trailing: View>: View {
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).hpText(.body).foregroundStyle(dimmed ? .glas(.label2) : .glas(.label))
+                // never broken inside a word, and as many lines as it needs
+                HPWordText(title, style: .body, lineLimit: 10, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8)
+                    .foregroundStyle(dimmed ? .glas(.label2) : .glas(.label))
                 if let subtitle {
                     Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(subtitle)
                 }

@@ -81,7 +81,7 @@ public struct HPDetailHeader<Trailing: View>: View {
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
+            HPWordText(title, style: .headline, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
             if let subtitle {
                 Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines).hpCounting(subtitle)
             }

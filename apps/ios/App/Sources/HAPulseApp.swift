@@ -5,6 +5,7 @@ import HAPulseUI
 @main
 struct HAPulseApp: App {
     private let options = LaunchOptions.current
+    @UIApplicationDelegateAdaptor(Orientation.Delegate.self) private var delegate
     @State private var model: AppModel
     /// One sign-in and one connection for the whole app; every window (iPad) shows the same session.
     @State private var app: AppController
@@ -21,11 +22,13 @@ struct HAPulseApp: App {
         }
         // screenshot scenes never read or write the real sign-in in the Keychain
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
-        _app = State(initialValue: AppController(auth: HAAuth(store: store), transport: URLSessionHATransport(),
+        let secrets: any DeviceSecretStore = options.scene == nil ? KeychainSecretStore() : MemorySecretStore()
+        _app = State(initialValue: AppController(auth: HAAuth(store: store), secrets: secrets, transport: URLSessionHATransport(),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
                                                                                     airFilter: options.airFilter != nil,
-                                                                                    unavailable: options.unavailable) }))
+                                                                                    unavailable: options.unavailable,
+                                                                                    cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:]) }))
     }
 
     var body: some Scene {

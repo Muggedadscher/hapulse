@@ -32,7 +32,7 @@ final class DoorbellModel {
         return Doorbell.resolve(found, settings: session.settings.customization["doorbells"])
     }
 
-    func sentinel(_ session: HomeSession) -> SentinelClient? { SentinelClient.from(settings: session.settings.customization) }
+    func sentinel(_ session: HomeSession) -> SentinelClient? { NvrAccess.client(session) }
 
     func followCameras(_ client: SentinelClient) async {
         while !Task.isCancelled {
@@ -477,8 +477,7 @@ struct DoorbellStill: View {
         .accessibilityHidden(true)
         .task(id: camera) {
             while !Task.isCancelled {
-                if let url = URL(string: client.snapshotURL(camera: camera, bust: Date().timeIntervalSince1970 * 1000, width: 960)),
-                   let (data, _) = try? await URLSession.shared.data(from: url), let next = UIImage(data: data) {
+                if let next = await NvrPictures.load(client.snapshotURL(camera: camera, bust: Date().timeIntervalSince1970 * 1000, width: 960), client) {
                     last = image
                     image = next
                     count += 1
@@ -491,12 +490,13 @@ struct DoorbellStill: View {
 
 /// "Es hat geklingelt" (web `DoorbellHistoryModal`): every ring of the last days and of this session, newest first, by
 /// day, each with Sentinel's picture of that moment. Rings not seen on this device say so; closing counts all as seen.
-/// The web opens the recording from a row; the app has no camera page yet.
+/// A row opens the recording of that moment on the camera's page.
 struct DoorbellHistoryView: View {
     let doors: [Doorbell.Config]
     let client: SentinelClient?
     @Environment(AppModel.self) private var model
     @Environment(DoorbellModel.self) private var doorbell
+    @Environment(WindowNav.self) private var nav
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -535,7 +535,31 @@ struct DoorbellHistoryView: View {
 
     private static func date(_ ms: Int64) -> Date { Date(timeIntervalSince1970: Double(ms) / 1000) }
 
+    @ViewBuilder
     private func row(_ at: Int64, _ door: Doorbell.Config, _ l: Localizer, _ locale: Locale) -> some View {
+        if client != nil, let camera = door.cameraId {
+            let time = Self.date(at).formatted(Date.FormatStyle(locale: locale).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
+            Button {
+                dismiss()
+                // 10 s before the ring, like the web: the visitor walks up
+                nav.openCamera(CameraMoment(camera: camera, at: Double(at) - 10_000, place: "ring"))
+            } label: {
+                HStack(spacing: 8) {
+                    line(at, door, l, locale)
+                    Spacer(minLength: 0)
+                    HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3)).accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .tint(.primary)
+            .accessibilityLabel(l.t("doorbell.historyOpenAria", ["name": .text(door.name), "time": .text(time)]))
+            .accessibilityIdentifier("hp.doorbell.history.open")
+        } else {
+            line(at, door, l, locale)
+        }
+    }
+
+    private func line(_ at: Int64, _ door: Doorbell.Config, _ l: Localizer, _ locale: Locale) -> some View {
         // closing the list marks them seen, so this holds while it is open
         let missed = at > doorbell.state.seenAt
         return HStack(spacing: 12) {
@@ -558,18 +582,16 @@ struct RingThumb: View {
     let client: SentinelClient?
     let camera: String?
     let at: Int64
+    @State private var image: UIImage?
 
     var body: some View {
-        let url = client.flatMap { c in camera.flatMap { URL(string: c.url("api/frame?camera=\(SentinelURL.encodeComponent($0))&ts=\(at + 2000)&w=160")) } }
         ZStack {
             Rectangle().fill(.glas(.fill))
-            if let url {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image { image.resizable().scaledToFill() } else { bell }
-                }
-            } else {
-                bell
-            }
+            if let image { Image(uiImage: image).resizable().scaledToFill() } else { bell }
+        }
+        .task(id: "\(camera ?? "")|\(at)") {
+            guard let client, let camera else { return }
+            image = await NvrPictures.load(client.url("api/frame?camera=\(SentinelURL.encodeComponent(camera))&ts=\(at + 2000)&w=160"), client)
         }
         .frame(width: 64, height: 40)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -593,7 +615,8 @@ enum DoorbellChime {
     static func play(gain: Double = 1) {
         guard gain > 0 else { return }
         do {
-            try AVAudioSession.sharedInstance().setCategory(.ambient)
+            // a camera is being listened to: its sound goes on as it is
+            if AVAudioSession.sharedInstance().category != .playback { try AVAudioSession.sharedInstance().setCategory(.ambient) }
             try AVAudioSession.sharedInstance().setActive(true)
             if engine == nil {
                 let e = AVAudioEngine(), p = AVAudioPlayerNode()
