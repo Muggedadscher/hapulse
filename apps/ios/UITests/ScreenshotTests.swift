@@ -717,6 +717,9 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(small.waitForExistence(timeout: 5), "no sizes on the iPad")
             small.tap()
             XCTAssertTrue(waitFor { small.isSelected }, "S is not selected")
+            // the consumption is two columns wide by default, the tafel one now
+            let usage = any["hp.energyPage.edit.usage"].firstMatch
+            XCTAssertTrue(waitFor { usage.exists && usage.frame.width > heroBar.frame.width * 1.5 }, "the sizes do not reach the grid")
         }
         settle()
         try save(app, "energy-page-edit-de-light")
@@ -1862,6 +1865,10 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-hp-scene", "security", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         let edit = try startEditing(app, scope: "hp.securityPage", first: "security_hero", picture: "security-edit-de-light")
+        if app.windows.firstMatch.frame.width > 700 {
+            let tafel = any["hp.securityPage.edit.security_hero"].firstMatch, people = any["hp.securityPage.edit.people"].firstMatch
+            XCTAssertTrue(tafel.frame.width > people.frame.width * 1.5, "the sizes do not reach the grid")
+        }
         let unlock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Entriegeln, ")).firstMatch
         let openAll = any["hp.securityPage.garage.openAll"].firstMatch
         for button in [unlock, openAll] {

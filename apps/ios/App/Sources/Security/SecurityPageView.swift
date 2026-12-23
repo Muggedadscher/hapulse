@@ -36,12 +36,12 @@ struct SecurityPageView: View {
                     let ids = SecurityPage.sections(lists, editing: editing, nvr: sentinel, alarmCard: true, nvrCard: false,
                                                     order: c.strings("securitySectionOrder"), hidden: c.strings("hiddenSecuritySections"),
                                                     mobileHidden: c.strings("mobileHiddenSecuritySections"), compact: sizeClass == .compact)
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
+                                 spans: ids.map { SecurityPage.span($0, stored: c.customization["securitySectionSpans"]) }) {
                         ForEach(ids, id: \.self) { id in
                             PageEditCard(.security, id, shown: ids, editing: editing, scope: "hp.securityPage", acts: true) {
                                 card(id, lists, sentinel: sentinel, now: now)
                             }
-                            .layoutValue(key: OverviewGrid.Span.self, value: SecurityPage.span(id, stored: c.customization["securitySectionSpans"]))
                         }
                         .reorderable()
                     }

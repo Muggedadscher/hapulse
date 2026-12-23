@@ -156,7 +156,8 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
-    („Jetzt“, Sentinel auf „Sicherheit“), behalten beim Verschieben ihren Platz. L schreibt wie im Web „höher“
+    („Jetzt“, Sentinel und „Haustür“ auf „Sicherheit“), behalten beim Verschieben ihren Platz. Die Breiten bekommt
+    das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. L schreibt wie im Web „höher“
     (`tallSections`), die App zeigt L wie M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt. S, M und L heben eine im
     Web gesetzte Höhengrenze auf (wie dort). Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
     **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `PageLayout.dragged` setzt den Zug aus den

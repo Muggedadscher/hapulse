@@ -85,7 +85,8 @@ struct SystemPageView: View {
         }
         let rows = SystemPage.monitorRows(metrics, gauges: tafel.gauges, tafelShown: sections(monitor: true).contains("system_hero"), editing: editing)
         let shown = sections(monitor: !rows.isEmpty)
-        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
+                            spans: shown.map { SystemPage.span($0, stored: c.customization["systemSectionSpans"]) }) {
             ForEach(shown, id: \.self) { id in
                 PageEditCard(.system, id, shown: shown, editing: editing, scope: "hp.system") {
                     switch id {
@@ -98,7 +99,6 @@ struct SystemPageView: View {
                     default: EmptyView()
                     }
                 }
-                .layoutValue(key: OverviewGrid.Span.self, value: SystemPage.span(id, stored: c.customization["systemSectionSpans"]))
             }
             .reorderable()
         }

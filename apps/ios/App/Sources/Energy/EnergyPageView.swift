@@ -86,7 +86,8 @@ struct EnergyPageView: View {
                                       hidden: editing ? [] : c.strings("hiddenEnergySections"),
                                       mobileHidden: editing ? [] : c.strings("mobileHiddenEnergySections"),
                                       compact: sizeClass == .compact)
-        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
+                            spans: ids.map { EnergyPage.span($0, stored: c.customization["energySectionSpans"]) }) {
             ForEach(ids, id: \.self) { id in
                 PageEditCard(.energy, id, shown: ids, editing: editing, scope: "hp.energyPage") {
                     switch id {
@@ -103,7 +104,6 @@ struct EnergyPageView: View {
                 // every card at .5 while another period loads; the tafel dims its figures, its segment stays
                 .opacity(stale && id != "hero" ? 0.5 : 1)
                 .animation(.easeOut(duration: 0.2), value: stale)
-                .layoutValue(key: OverviewGrid.Span.self, value: EnergyPage.span(id, stored: c.customization["energySectionSpans"]))
             }
             .reorderable()
         }

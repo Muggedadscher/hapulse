@@ -8,9 +8,8 @@ import HAPulseUI
 // for everybody by `HomeSession.updateLayout`. The parts of a page:
 //
 //     @State private var editing = false
-//     OverviewGrid { ForEach(ids, id: \.self) { id in
+//     OverviewGrid(spans: ids.map { … }) { ForEach(ids, id: \.self) { id in   // not `layoutValue`: `reorderable` drops it
 //         PageEditCard(.system, id, shown: ids, editing: editing, scope: "hp.system") { card(id) }
-//             .layoutValue(key: OverviewGrid.Span.self, value: …)
 //     }.reorderable() }
 //     .pageReorder(.system, shown: ids, editing: editing, session: session)
 //     …

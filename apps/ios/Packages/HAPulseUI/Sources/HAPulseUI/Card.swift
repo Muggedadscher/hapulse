@@ -49,13 +49,13 @@ public struct HPCardHead: View {
     }
 
     @ViewBuilder private var titleRow: some View {
-        if link == nil, let action {
+        // with the links off no button rather than a disabled one: that would grey the title
+        if link == nil, let action, !linksOff {
             Button(action: action) { titleText(chevron: true).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .hpPointer(.text)
-                .disabled(linksOff)
         } else {
-            titleText(chevron: false)
+            titleText(chevron: link == nil && action != nil)
         }
     }
 
