@@ -57,7 +57,18 @@ struct DevicesPage: View {
                     prompt: l.t("devices.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { filterButton(l) }
+            if filter.hasChoice {
+                // the bar draws a menu's button style as plain glass, only with an orange symbol: the filled button
+                // brings its own surface instead, like the avatar beside it
+                ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterLabel(title: l.t("devices.toolbar.filterAria")) } }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    filterMenu(l) {
+                        Label(l.t("devices.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease").foregroundStyle(.glas(.label))
+                    }
+                }
+            }
         }
         .navigationDestination(isPresented: $showsUnassigned) {
             DevicesPage(unassigned: true, showsHidden: showsHidden)
@@ -221,20 +232,7 @@ struct DevicesPage: View {
     // MARK: Filter
 
     /// Room, integration and the view. With a choice made the button is filled with the accent.
-    @ViewBuilder
-    private func filterButton(_ l: Localizer) -> some View {
-        if filter.hasChoice {
-            filterMenu(l)
-                .menuStyle(.button) // else the bar's menu ignores the button style and only its symbol turns orange
-                .buttonStyle(.glassProminent)
-                .tint(AccentStyle(.prominent))
-        } else {
-            // in the text's colour like the back button, its menu's symbols too: colour only says that a filter is on
-            filterMenu(l).tint(GlasStyle.glas(.label))
-        }
-    }
-
-    private func filterMenu(_ l: Localizer) -> some View {
+    private func filterMenu<Face: View>(_ l: Localizer, @ViewBuilder face: () -> Face) -> some View {
         Menu {
             if !unassigned {
                 choice(l.t("devices.toolbar.room"), none: l.t("devices.toolbar.allRooms"), symbol: "door.left.hand.open",
@@ -252,9 +250,10 @@ struct DevicesPage: View {
                 Toggle(isOn: $showsHidden) { Label(l.t("devices.toolbar.showHidden"), systemImage: "eye") }
             }
         } label: {
-            Label(l.t("devices.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease")
-                .foregroundStyle(filter.hasChoice ? AnyShapeStyle(.accentPart(.onProminent)) : AnyShapeStyle(.glas(.label)))
+            face()
         }
+        // in the text's colour like the back button, the menu's symbols too: colour only says that a filter is on
+        .tint(GlasStyle.glas(.label))
         .accessibilityIdentifier("hp.devices.filter")
     }
 
@@ -549,5 +548,21 @@ private struct DeviceTile: View {
         .opacity(face.hidden ? 0.5 : 1)
         .hpZoomSource(zoomID)
         .accessibilityIdentifier("hp.devices.device.\(device.id)")
+    }
+}
+
+/// The filter button while a filter is on: the bar's round button of 44, filled with the accent.
+private struct FilledFilterLabel: View {
+    let title: String
+    @ScaledMetric(relativeTo: .body) private var symbol: CGFloat = 19
+
+    var body: some View {
+        Label(title, systemImage: "line.3.horizontal.decrease")
+            .labelStyle(.iconOnly)
+            .font(.system(size: min(symbol, 24), weight: .medium))
+            .foregroundStyle(.accentPart(.onProminent))
+            .frame(width: 44, height: 44)
+            .background(.accentPart(.prominent), in: Circle())
+            .contentShape(Circle())
     }
 }
