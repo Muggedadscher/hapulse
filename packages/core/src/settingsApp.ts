@@ -35,7 +35,6 @@ const web = (why: string): AppUse => ({ state: 'web', why });
 const AUTOMATIONS = later('Karten der Automationenseite sind so hoch und breit wie ihr Inhalt; Bearbeiten folgt');
 const MUSIC_CONNECTION = later('direkte Verbindung zu Music Assistant (Warteschlange sortieren)');
 const MUSIC_UNUSED = web('auch das Web liest es nicht: die Musikseite hat eine feste Reihenfolge');
-const SYSTEM = later('Seite „System“');
 
 export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   roomOrder: 'read',
@@ -71,23 +70,23 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   securitySectionOrder: 'read',
   hiddenSecuritySections: 'read',
   securitySectionSpans: 'read',
-  securitySectionHeights: web('in der App ist jede Karte so hoch wie ihr Inhalt'),
+  securitySectionHeights: partial('begrenzt in der App keine Karte; S, M und L beim Bearbeiten heben die Grenze auf, wie im Web'),
   // no switch and no effect on the web since F99; the app still reads it until its settings follow
   editingEnabled: 'read',
-  systemSectionOrder: SYSTEM,
-  hiddenSystemSections: SYSTEM,
-  systemSectionSpans: SYSTEM,
-  systemSectionHeights: SYSTEM,
+  systemSectionOrder: 'read',
+  hiddenSystemSections: 'read',
+  systemSectionSpans: 'read',
+  systemSectionHeights: partial('begrenzt in der App keine Karte; S, M und L beim Bearbeiten heben die Grenze auf, wie im Web'),
   energySectionOrder: 'read',
   hiddenEnergySections: 'read',
   energySectionSpans: 'read',
-  energySectionHeights: partial('bleibt beim Bearbeiten erhalten, begrenzt in der App aber keine Karte'),
+  energySectionHeights: partial('begrenzt in der App keine Karte; S, M und L beim Bearbeiten heben die Grenze auf, wie im Web'),
   mobileHiddenSections: 'read',
   mobileHiddenAutomationSections: 'read',
   mobileHiddenSceneSections: 'read',
   mobileHiddenMusicSections: 'read',
   mobileHiddenSecuritySections: 'read',
-  mobileHiddenSystemSections: SYSTEM,
+  mobileHiddenSystemSections: 'read',
   mobileHiddenEnergySections: 'read',
   scryptedUrl: 'read',
   hapulseUrl: 'read',
@@ -99,7 +98,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   wasteSectionMigrated: 'migration',
   nvrSectionMigrated: 'migration',
   hintsSectionMigrated: 'migration',
-  tallSections: partial('nur auf der Energie-Seite; L sieht dort aus wie M'),
+  tallSections: partial('nur beim Bearbeiten der Seiten Energie, System und Sicherheit; L sieht dort aus wie M'),
   navOrderV2Migrated: 'migration',
   nvrCameraRooms: 'read',
   doorbells: 'read',

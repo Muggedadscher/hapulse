@@ -91,6 +91,11 @@
   },
   {
     "locale": "en",
+    "key": "waste.next",
+    "out": "Next collection"
+  },
+  {
+    "locale": "en",
     "key": "assistant.address.fromAdmin",
     "vars": {
       "address": 2.5
@@ -1393,6 +1398,11 @@
     "locale": "de",
     "key": "settings.entities.emptySearch",
     "out": "Keine Entitäten entsprechen deiner Suche."
+  },
+  {
+    "locale": "de",
+    "key": "waste.next",
+    "out": "Als Nächstes"
   },
   {
     "locale": "de",
@@ -2701,6 +2711,11 @@
   },
   {
     "locale": "es",
+    "key": "waste.next",
+    "out": "Próxima recogida"
+  },
+  {
+    "locale": "es",
     "key": "assistant.address.fromAdmin",
     "vars": {
       "address": 2.5
@@ -4003,6 +4018,11 @@
     "locale": "fr",
     "key": "settings.entities.emptySearch",
     "out": "Aucune entité ne correspond à votre recherche."
+  },
+  {
+    "locale": "fr",
+    "key": "waste.next",
+    "out": "Prochaine collecte"
   },
   {
     "locale": "fr",
@@ -5311,6 +5331,11 @@
   },
   {
     "locale": "it",
+    "key": "waste.next",
+    "out": "Prossima raccolta"
+  },
+  {
+    "locale": "it",
     "key": "assistant.address.fromAdmin",
     "vars": {
       "address": 2.5
@@ -6616,6 +6641,11 @@
   },
   {
     "locale": "pt",
+    "key": "waste.next",
+    "out": "Próxima recolha"
+  },
+  {
+    "locale": "pt",
     "key": "assistant.address.fromAdmin",
     "vars": {
       "address": 2.5
@@ -7918,6 +7948,11 @@
     "locale": "sv",
     "key": "settings.entities.emptySearch",
     "out": "Inga entiteter matchar din sökning."
+  },
+  {
+    "locale": "sv",
+    "key": "waste.next",
+    "out": "Nästa hämtning"
   },
   {
     "locale": "sv",

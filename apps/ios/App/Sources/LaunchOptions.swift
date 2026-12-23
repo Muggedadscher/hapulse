@@ -25,6 +25,9 @@ struct LaunchOptions {
     /// `-hp-airfilter on`: the demo home gets an air filter with switches, choices and numbers (the web's demo has no
     /// device with these), for the devices page's window.
     var airFilter: String?
+    /// `-hp-system on|busy`: the demo home gets devices that do not answer, batteries without a value and changes around
+    /// now; `busy`: also a loaded server and two weak batteries, for the system page.
+    var system: String?
 
     /// `-hp-unavailable binary_sensor.bedroom_window,lock.front_door`: these devices of the demo home have no connection.
     var unavailable: [String] = []
@@ -48,7 +51,7 @@ struct LaunchOptions {
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
                              doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
                              nvr: value("-hp-nvr"),
-                             airFilter: value("-hp-airfilter"),
+                             airFilter: value("-hp-airfilter"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [])
     }
 }

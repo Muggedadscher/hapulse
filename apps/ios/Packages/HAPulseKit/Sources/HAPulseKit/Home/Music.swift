@@ -211,7 +211,7 @@ public enum Music {
         public var isTV: Bool { lead.isTV }
 
         /// For its symbol: a television, or a speaker that plays its sound. Music Assistant calls every player a
-        /// speaker, so the name counts too ("Fernseher Vivien", "Wohnzimmer TV").
+        /// speaker, so the name counts too ("Fernseher Schlafzimmer", "Wohnzimmer TV").
         public var isTelevision: Bool {
             if isTV || members.contains(where: { $0.entity.attributes["device_class"]?.string == "tv" }) { return true }
             let words = name.lowercased().split { !$0.isLetter }
