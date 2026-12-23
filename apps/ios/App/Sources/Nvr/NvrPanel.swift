@@ -105,7 +105,7 @@ struct NvrPanel: View {
 
     private var line: some View {
         NvrTimeline(model: timeline, client: client, camera: camera, clips: book.merged.clips, runs: book.runs, motion: book.merged.motion,
-                    clip: clip.range, edge: clip.edge, onClip: book.has("export") ? cut : nil) { ev in
+                    clip: clip.range, edge: clip.edge, onClip: onClip) { ev in
             // while a clip is set, an event is its range
             if clip.range != nil { cut(ev) } else { player.play(at: ev.playTs) }
         }
@@ -115,6 +115,11 @@ struct NvrPanel: View {
 
     /// An event as a clip: its range on the timeline, the video at its start.
     private func cut(_ ev: SentinelEvent) { player.play(at: clip.start(with: ev, oldest: book.earliest)) }
+
+    /// Only when Sentinel can export. As a closure: `… ? cut : nil` with the method itself crashes the type checker.
+    private var onClip: ((SentinelEvent) -> Void)? {
+        book.has("export") ? { cut($0) } : nil
+    }
 
     private var bar: some View {
         NvrClipBar(maker: clip, clips: book.merged.clips) { edge in
@@ -127,7 +132,7 @@ struct NvrPanel: View {
     private func list(_ events: [SentinelEvent]) -> some View {
         ScrollViewReader { reader in
             ScrollView {
-                NvrEventList(client: client, camera: camera, events: events, now: now, onClip: book.has("export") ? cut : nil) { player.play(at: $0.playTs) }
+                NvrEventList(client: client, camera: camera, events: events, now: now, onClip: onClip) { player.play(at: $0.playTs) }
                     .padding(.horizontal, 16)
                     // the last row stays reachable above the date
                     .padding(.bottom, 72)

@@ -33,7 +33,7 @@ struct NvrClipBar: View {
                 Text(verbatim: [l.t("nvr.clip.length", ["d": .text(SentinelEvents.duration(range.to - range.from))]), working(l)].compactMap(\.self).joined(separator: " · "))
                     .monospacedDigit().foregroundStyle(.glas(.label2))
                 if let note { Text(verbatim: note.text).foregroundStyle(.glas(note.bad ? .redInk : .label2)).accessibilityIdentifier("hp.nvr.clip.note") }
-                if case .running(let part) = maker.state { ProgressView(value: part).tint(.accentPart(.prominent)).accessibilityHidden(true) }
+                if case .running(let part) = maker.state { ProgressView(value: part).tint(AccentStyle(.prominent)).accessibilityHidden(true) }
             }
             .hpText(.footnote)
             .fixedSize(horizontal: false, vertical: true)
