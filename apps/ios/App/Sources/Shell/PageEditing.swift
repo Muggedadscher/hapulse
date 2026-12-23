@@ -81,8 +81,7 @@ private struct PageEditButton: ViewModifier {
 /// A card in edit mode is moved, not used (as on the Home Screen): its head's link is off, and a clear layer over head and
 /// card takes every touch, so a press anywhere on it lifts it and nothing opens. VoiceOver still reads the card and moves
 /// it with the bar's arrows; it does not stop at the layer, so the menus of its rows are empty (`entityMenu`), and a page
-/// whose cards act on the house (`acts`: locks, scenes) has them switched off as well. `name`: of a card that has none in
-/// the app's texts (a room, a category).
+/// whose cards act on the house (`acts`: locks, scenes) has them switched off as well.
 struct PageEditCard<Card: View>: View {
     let layout: PageLayout
     let id: String
@@ -94,6 +93,7 @@ struct PageEditCard<Card: View>: View {
     let card: Card
     @Environment(HomeSession.self) private var session
 
+    /// - Parameter name: the card's name where the page has no text for it (a room), else `nameKey`'s
     init(_ layout: PageLayout, _ id: String, shown: [String], editing: Bool, scope: String, acts: Bool = false, name: String? = nil,
          @ViewBuilder card: () -> Card) {
         self.layout = layout
@@ -109,7 +109,7 @@ struct PageEditCard<Card: View>: View {
     var body: some View {
         // the card keeps its place in the tree, so it does not start anew (rings, loaded pictures) with edit mode
         VStack(alignment: .leading, spacing: 8) {
-            if editing { PageEditBar(layout: layout, id: id, name: name, shown: shown, scope: scope) }
+            if editing { PageEditBar(layout: layout, id: id, shown: shown, scope: scope, name: name) }
             card
                 .environment(\.hpCardLinksOff, editing)
                 .disabled(editing && acts)
@@ -127,9 +127,9 @@ struct PageEditCard<Card: View>: View {
 private struct PageEditBar: View {
     let layout: PageLayout
     let id: String
-    let name: String?
     let shown: [String]
     let scope: String
+    let name: String?
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass

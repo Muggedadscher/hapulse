@@ -50,6 +50,7 @@ struct AutomationsPage: View {
             guard now else { return }
             filter = Automations.Filter()
             searching = false
+            nav.closeWindows() // on the iPad an automation's window would stay beside the page, its switch in use
         }
         .onChange(of: filter.isEmpty) { _, empty in
             if !empty { editing = false }
@@ -101,9 +102,8 @@ struct AutomationsPage: View {
         return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: maxColumns, spans: spans) {
             ForEach(ids, id: \.self) { id in
                 let group = byId[id]
-                // the switches in a category's rows act
-                PageEditCard(.automations, id, shown: ids, editing: editing, scope: "hp.automations", acts: group != nil,
-                             name: group.map { words.group($0.category) }) {
+                // not `acts`: a disabled row is as pale as a hidden card, so rows and switches stop by themselves
+                PageEditCard(.automations, id, shown: ids, editing: editing, scope: "hp.automations", name: group.map { words.group($0.category) }) {
                     if id == Automations.hero {
                         AutomationsTafelCard(summary: Automations.summary(items), wide: fitting(Automations.span(id, stored: c.customization["automationSectionSpans"])) > 1)
                     } else if id == Automations.activity {
@@ -346,6 +346,8 @@ private struct AutomationRow: View {
     let item: AutomationItem
     let runs: [AutomationRun]
     let words: AutomationWords
+    /// The page is being edited.
+    @Environment(\.hpCardLinksOff) private var inert
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -354,7 +356,7 @@ private struct AutomationRow: View {
         let selected = !nav.compact && nav.automationWindow == item.id
         let zoomID = "automation.\(item.id)"
         HStack(spacing: 8) {
-            Button { nav.showAutomation(item.id, from: zoomID) } label: {
+            Button { if !inert { nav.showAutomation(item.id, from: zoomID) } } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     HPWordText(Automations.shortName(item.name, in: item.category), style: .body, lineLimit: 4,
                                smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8)
@@ -411,6 +413,8 @@ private struct AutomationRow: View {
 /// Turns an automation on or off (`automation.turn_on`/`turn_off`, like the web without a question).
 struct AutomationSwitch: View {
     let item: AutomationItem
+    /// The page is being edited.
+    @Environment(\.hpCardLinksOff) private var inert
     @Environment(HomeSession.self) private var session
 
     var body: some View {
@@ -418,7 +422,7 @@ struct AutomationSwitch: View {
             session.run([item.id], "automation", on ? "turn_on" : "turn_off", feel: .tap)
         }))
         .hpSwitch(showsLabel: false)
-        .disabled(item.state == .unavailable)
+        .disabled(item.state == .unavailable || inert)
         .opacity(item.state == .unavailable ? 0.45 : 1)
         .accessibilityIdentifier("hp.automations.switch.\(item.id)")
     }
@@ -434,6 +438,8 @@ struct AutomationRunRow: View {
     let time: String
     let words: AutomationWords
     var place = "activity"
+    /// The page is being edited.
+    @Environment(\.hpCardLinksOff) private var inert
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -442,7 +448,7 @@ struct AutomationRunRow: View {
         let below = typeSize.isAccessibilitySize
         let zoomID = "\(place).\(id)"
         let sub = [below ? time : nil, count > 1 ? words.times(count) : nil, words.trigger(trigger)].compactMap { $0 }.joined(separator: " · ")
-        Button { nav.showAutomation(id, from: zoomID) } label: {
+        Button { if !inert { nav.showAutomation(id, from: zoomID) } } label: {
             HPListRow(name, subtitle: sub.isEmpty ? nil : sub, icon: words.icon(trigger), minHeight: 60) {
                 if !below {
                     Text(verbatim: time).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2)).fixedSize().hpCounting(time)

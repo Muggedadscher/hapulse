@@ -2059,9 +2059,9 @@ final class ScreenshotTests: XCTestCase {
         let tafel = any["hp.automations.tafel"].firstMatch, activity = any["hp.automations.activity"].firstMatch
         if app.windows.firstMatch.frame.width > 700 {
             XCTAssertTrue(tafel.frame.width > activity.frame.width * 1.5, "the head does not take the whole row")
-            let medium = any["hp.automations.edit.size.activity"].firstMatch.buttons.element(boundBy: 1)
+            let sizes = any["hp.automations.edit.size.activity"].firstMatch.buttons, medium = sizes.element(boundBy: 1)
             XCTAssertTrue(medium.waitForExistence(timeout: 5), "no sizes on the iPad")
-            XCTAssertFalse(medium.isSelected, "a size is chosen though none is stored")
+            for i in 0..<3 { XCTAssertFalse(sizes.element(boundBy: i).isSelected, "a size is chosen though none is stored") }
             let narrow = activity.frame.width
             medium.tap()
             XCTAssertTrue(waitFor { medium.isSelected && activity.exists && activity.frame.width > narrow * 1.5 }, "M is not two columns")
@@ -2074,13 +2074,16 @@ final class ScreenshotTests: XCTestCase {
         // a card is moved, not used: neither a row nor its switch
         let row = app.buttons["hp.automations.open.automation.comfort_temperature"].firstMatch
         let toggle = app.switches["hp.automations.switch.automation.comfort_temperature"].firstMatch
-        XCTAssertTrue(row.exists && toggle.exists, "the category is empty while editing")
+        // the layer over the card takes the tap, so the row is there but not hittable: scroll by where it stands
+        for _ in 0..<6 where !row.exists || row.frame.maxY > app.frame.height - 120 { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(row.exists && toggle.exists && row.frame.minY > 120 && row.frame.maxY < app.frame.height - 100, "the row is not on screen")
         XCTAssertFalse(toggle.isEnabled, "a switch can act while editing")
         let on = toggle.value as? String
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertFalse(any["hp.automation.head"].firstMatch.waitForExistence(timeout: 2), "a tap opened a window while editing")
         XCTAssertEqual(toggle.value as? String, on, "a tap switched while editing")
+        if !back.isHittable { scrollUp(to: back, app) }
         back.tap()
         XCTAssertTrue(waitFor {
             guard bar.exists, before.exists else { return false }
@@ -2111,7 +2114,9 @@ final class ScreenshotTests: XCTestCase {
         app.searchFields.firstMatch.tap()
         app.typeText("comfort_temp")
         XCTAssertTrue(waitFor { any["hp.automations.results"].firstMatch.exists && row.exists }, "the search finds nothing")
-        XCTAssertFalse(any["hp.automations.edit.hero"].firstMatch.exists, "the bars stay in a search")
+        app.searchFields.firstMatch.buttons.firstMatch.tap() // the field's ×
+        XCTAssertTrue(waitFor { tafel.exists }, "clearing the search does not lead back to the page")
+        XCTAssertFalse(any["hp.automations.edit.hero"].firstMatch.exists, "a search did not end editing")
         app.terminate()
     }
 

@@ -113,11 +113,11 @@ struct PageLayoutTests {
         #expect(de.t(page.hideKey("cat_pool"), ["label": "Pool"]) == "Pool ausblenden")
         #expect(de.t(page.hideMobileKey("cat_pool"), ["label": "Pool"]) == "Pool auf Mobilgeräten ausblenden")
         #expect(["hero", "activity"].map { de.t(page.hideKey($0), ["label": "x"]) } == ["Übersicht ausblenden", "Aktivität ausblenden"])
-        // it moves among the others; one that is gone leaves the order, as on the web, the activity (nothing ran yet) stays
+        // it moves among the others; a category the app does not know yet and the activity (nothing ran) keep their place
         let shown = ["hero", "cat_licht", "cat_pool", "cat_pool_2"]
         #expect(page.moved("cat_pool", by: -1, shown: shown, stored: []) == ["hero", "activity", "cat_pool", "cat_licht", "cat_pool_2"])
         #expect(page.dragged("cat_pool_2", before: "hero", shown: shown, stored: ["hero", "activity", "cat_gone", "cat_licht", "cat_pool"])
-                == ["cat_pool_2", "hero", "activity", "cat_licht", "cat_pool"])
+                == ["cat_pool_2", "hero", "activity", "cat_gone", "cat_licht", "cat_pool"])
         // a category is as wide here as on the web, the head and the activity are not until they have a width
         #expect(page.preset("cat_pool", in: [:]) == .s)
         #expect(page.preset("hero", in: [:]) == nil && page.preset("activity", in: [:]) == nil)
