@@ -75,6 +75,7 @@ private struct Camera: View {
         // the camera page is dark whatever the app is
         .environment(\.colorScheme, .dark)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .background { NvrDarkWindow().accessibilityHidden(true) }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .toolbarVisibility(.hidden, for: .tabBar)
         .toolbarVisibility(filled ? .hidden : .automatic, for: .navigationBar)
@@ -96,6 +97,7 @@ private struct Camera: View {
             if new == .active, visible { video?.player.resume() }
         }
         .onChange(of: video?.player.paused) { video?.pip.update() }
+        .onChange(of: clip?.range == nil) { _, closed in if closed { timeline?.back() } }
         .task { await start() }
         .task { await firstPicture() }
         .task { await follow() }
@@ -331,6 +333,7 @@ private struct Camera: View {
             action("arrow.down.to.line", l.t("nvr.clip.download"), "clip", on: clip.range != nil) {
                 if clip.range != nil { clip.close() } else {
                     clip.start(playhead: p.live ? nil : p.position, events: book.merged.events.filter { !$0.hidden(off: off) }, oldest: book.earliest)
+                    if let range = clip.range { timeline?.closer(to: range) }
                 }
             }
         }
@@ -384,7 +387,9 @@ private struct Camera: View {
     @ToolbarContentBuilder
     private var bar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            if let video { NvrCameraTitle(name: camera?.name ?? "", player: video.player) }
+            // as wide as fits between the buttons, whatever it shows: a bar does not measure its title again when the
+            // time comes in, and cut it off
+            if let video { NvrCameraTitle(name: camera?.name ?? "", player: video.player).frame(width: size.width > 0 ? min(480, size.width - 152) : 240) }
         }
         if let entry = URL(string: SentinelURL.timelineLink(origin: client.origin, cameraId: moment.camera)) {
             ToolbarItem(placement: .topBarTrailing) {
@@ -402,8 +407,49 @@ private struct Camera: View {
                 } label: {
                     Label(model.localizer.t("glas.headerMenu.label"), systemImage: "ellipsis")
                 }
+                // like the back button
+                .tint(.white)
                 .accessibilityIdentifier("hp.nvr.cam.menu")
             }
+        }
+    }
+}
+
+/// The status bar over the camera page is white: it follows the window, not the page, so the window is dark while the
+/// page stands there. Only from the end of the way in to the start of the way out, so the page behind never shows dark.
+private struct NvrDarkWindow: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) { controller.restore() }
+
+    final class Controller: UIViewController {
+        private weak var window: UIWindow?
+        private var before = (window: UIUserInterfaceStyle.unspecified, root: UIUserInterfaceStyle.unspecified)
+
+        override func loadView() {
+            view = UIView()
+            view.isUserInteractionEnabled = false
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard window == nil, let window = view.window else { return }
+            self.window = window
+            before = (window.overrideUserInterfaceStyle, window.rootViewController?.overrideUserInterfaceStyle ?? .unspecified)
+            window.overrideUserInterfaceStyle = .dark
+            window.rootViewController?.overrideUserInterfaceStyle = .dark
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            restore()
+        }
+
+        func restore() {
+            guard let window else { return }
+            window.overrideUserInterfaceStyle = before.window
+            window.rootViewController?.overrideUserInterfaceStyle = before.root
+            self.window = nil
         }
     }
 }
@@ -429,7 +475,7 @@ private struct NvrCameraTitle: View {
                         let time = NvrTime.seconds(at, l)
                         let day = SentinelText.dayPrefix(at, now: Date.now.timeIntervalSince1970 * 1000, locale: Locale(identifier: l.locale.rawValue))
                         Text(verbatim: [day, time].compactMap(\.self).joined(separator: " "))
-                            .hpText(.footnote, weight: .semibold).monospacedDigit()
+                            .hpText(.footnote, weight: .semibold).monospacedDigit().fixedSize()
                             .contentTransition(.numericText())
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .background(.black.opacity(0.45), in: .rect(cornerRadius: 8, style: .continuous))
@@ -557,6 +603,8 @@ struct NvrStage: View {
                     }
                 } label: {
                     Text(verbatim: "\(Int(p.rate))×").hpText(.headline).monospacedDigit().frame(width: 44, height: 44).contentShape(Rectangle())
+                        // a menu's label does not dim by itself here
+                        .opacity(p.live ? 0.4 : 1)
                 }
                 .disabled(p.live)
                 .accessibilityLabel(l.t("nvr.player.speed"))

@@ -53,6 +53,8 @@ struct NvrOverviewPage: View {
                     } label: {
                         Label(l.t("glas.headerMenu.label"), systemImage: "ellipsis")
                     }
+                    // in the text's colour, like the back button and the devices page's menu
+                    .tint(GlasStyle.glas(.label))
                     .accessibilityIdentifier("hp.nvr.menu")
                 }
             }
@@ -293,9 +295,10 @@ private struct NvrHistogramCard: View {
                                 UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
                                     .fill(h == hour ? AnyShapeStyle(.glas(.fill)) : AnyShapeStyle(.clear))
                                 UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
-                                    .fill(.accentPart(.prominent))
+                                    .fill(values[h] > 0 ? AnyShapeStyle(.accentPart(.prominent)) : AnyShapeStyle(.glas(.sepStrong)))
                                     .frame(maxWidth: 14)
-                                    .frame(height: 150 * Double(values[h]) / top)
+                                    // an hour without events is a small stub, as in the web
+                                    .frame(height: max(3, 150 * Double(values[h]) / top))
                             }
                             .frame(maxWidth: .infinity)
                         }

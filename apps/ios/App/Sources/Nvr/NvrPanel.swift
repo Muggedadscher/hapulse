@@ -114,7 +114,10 @@ struct NvrPanel: View {
     // MARK: clip
 
     /// An event as a clip: its range on the timeline, the video at its start.
-    private func cut(_ ev: SentinelEvent) { player.play(at: clip.start(with: ev, oldest: book.earliest)) }
+    private func cut(_ ev: SentinelEvent) {
+        player.play(at: clip.start(with: ev, oldest: book.earliest))
+        if let range = clip.range { timeline.closer(to: range) }
+    }
 
     /// Only when Sentinel can export. As a closure: `… ? cut : nil` with the method itself crashes the type checker.
     private var onClip: ((SentinelEvent) -> Void)? {
@@ -297,7 +300,8 @@ private struct NvrDateSheet: View {
         .environment(\.locale, Locale(identifier: l.locale.rawValue))
         .presentationDetents([.height(590), .large])
         .presentationDragIndicator(.visible)
-        .hpSheetSurface()
+        // the timeline's pictures and colours lie behind it: the bare glass left the days hard to read
+        .presentationBackground(.ultraThickMaterial)
         // like the page it belongs to
         .preferredColorScheme(.dark)
     }

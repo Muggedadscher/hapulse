@@ -64,6 +64,8 @@ public struct SentinelTimelineScale: Sendable {
     @ObservationIgnored private let now: @MainActor () -> Double
     /// the scale on its way (a tap on a group)
     @ObservationIgnored private var pxGoal: Double?
+    /// the scale before a clip was opened
+    @ObservationIgnored private var pxBefore: Double?
     @ObservationIgnored private var lastTick: Double?
     @ObservationIgnored private var lastPass = 0.0
     @ObservationIgnored private var moved = false
@@ -90,8 +92,9 @@ public struct SentinelTimelineScale: Sendable {
     /// The first size opens two hours; later the part of time on screen stays.
     public func setHeight(_ h: Double) {
         guard h > 0, h != height else { return }
+        // also on the way to another scale: the clip's bar takes some of the height just then
+        if px > 0 { (pxGoal, pxBefore) = (pxGoal.map { $0 * h / height }, pxBefore.map { $0 * h / height }) }
         px = px > 0 ? px * h / height : h / 7_200_000
-        pxGoal = nil
         height = h
         regroup()
     }
@@ -257,7 +260,7 @@ public struct SentinelTimelineScale: Sendable {
     public func zoom(to wanted: Double) {
         let p = min(maxPx, max(minPx, wanted))
         guard height > 0, p != px else { return }
-        pxGoal = nil
+        (pxGoal, pxBefore) = (nil, nil)
         px = p
         regroup()
     }
@@ -265,7 +268,22 @@ public struct SentinelTimelineScale: Sendable {
     /// One step in or out (VoiceOver, keyboard).
     public func zoomStep(_ closer: Bool) {
         let p = min(maxPx, max(minPx, (pxGoal ?? px) * (closer ? 1.7 : 1 / 1.7)))
-        if p != px { pxGoal = p }
+        if p != px { (pxGoal, pxBefore) = (p, nil) }
+    }
+
+    /// A clip was opened: closer until it takes a quarter of the height, so its edges can be set; never further away.
+    public func closer(to r: SentinelRange) {
+        guard px > 0, r.to > r.from else { return }
+        let goal = min(maxPx, height / 4 / (r.to - r.from)), from = pxGoal ?? px
+        guard goal > from else { return }
+        pxBefore = pxBefore ?? from
+        pxGoal = goal
+    }
+
+    /// The clip is closed: as far away as before, unless the scale was changed meanwhile.
+    public func back() {
+        guard let p = pxBefore else { return }
+        (pxGoal, pxBefore) = (p, nil)
     }
 
     /// Several events under one marker: closer until they fill half of the height, and the picture there. The event to
@@ -275,7 +293,7 @@ public struct SentinelTimelineScale: Sendable {
         let middle = (g.newest.timestamp + g.oldest.timestamp) / 2
         // the middle may lie between two recordings; the event itself is always recorded
         let ts = SentinelClips.index(at: middle, in: clips) != nil ? middle : g.newest.timestamp
-        pxGoal = p
+        (pxGoal, pxBefore) = (p, nil)
         if now() - ts < 8000 { goLive() } else { player?.play(at: ts) }
         return nil
     }

@@ -127,6 +127,37 @@ struct SentinelTimelineModelTests {
         #expect(m.px == m.minPx && m.center == at)
     }
 
+    @Test("a clip brings the timeline closer, closing it goes back")
+    func closerForAClip() {
+        let (m, _, c) = make()
+        func run() { for _ in 0..<120 { c.now += 16; m.tick() } }
+        func near(_ a: Double, _ b: Double) -> Bool { abs(a / b - 1) < 1e-9 }
+        let far = m.px, clip = SentinelRange(from: 98_000_000, to: 98_180_000)
+        m.closer(to: clip)
+        // the clip's bar comes in meanwhile
+        m.setHeight(600)
+        run()
+        #expect(near(m.px * 180_000, 150))
+        // a longer one is on screen already
+        m.closer(to: SentinelRange(from: 98_000_000, to: 98_600_000))
+        run()
+        #expect(near(m.px * 180_000, 150))
+        m.setHeight(720)
+        m.back()
+        run()
+        #expect(near(m.px, far))
+        // nothing is closer than the two minutes the finger reaches
+        m.closer(to: SentinelRange(from: 98_000_000, to: 98_010_000))
+        run()
+        #expect(near(m.px, m.maxPx))
+        // two fingers meanwhile: their scale stays
+        m.zoom(to: m.px / 2)
+        let own = m.px
+        m.back()
+        run()
+        #expect(m.px == own)
+    }
+
     @Test("the day on the line and the days on screen change with midnight only")
     func theDays() {
         let p = Player(), c = Clock()

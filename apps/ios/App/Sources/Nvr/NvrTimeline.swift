@@ -32,10 +32,11 @@ struct NvrTimeline: View {
         ZStack(alignment: .topLeading) {
             drawing(l)
             pictures(l)
-            nowMark(l)
             NvrTimelineScroll(model: model, onTap: tap, preview: held, actions: actions(l))
                 .accessibilityHidden(true)
             line(l)
+            // over the line, which would cross it out while live
+            nowMark(l)
         }
         .clipped()
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { model.setHeight($0) }
@@ -175,6 +176,7 @@ struct NvrTimeline: View {
                 .background(.glas(.live), in: .rect(cornerRadius: 6, style: .continuous))
                 .frame(width: 60)
                 .offset(x: Self.band + Self.bandWidth / 2 - 30, y: y - 9)
+                .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
     }
