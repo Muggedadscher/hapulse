@@ -5,7 +5,9 @@ import HAPulseUI
 /// A device with all its entities (web `DeviceDetailsModal`, `DeviceEntityRow`): what it is and where, then its controls,
 /// sensors, settings and diagnoses, each to be used in its row; a tap on the name opens the entity's detail with its
 /// history (the web has none here). In the inspector on the iPad, a sheet on the phone. Unlocking and opening a garage door
-/// ask first, like everywhere (`GuardedActions`). Favourites and hiding (the web's stars and eyes) come with a later stage.
+/// ask first, like everywhere (`GuardedActions`). "⋯" → "Bearbeiten" (admins) puts the web's star and
+/// eye in the place of the controls, with the hidden entities, stepped back; favourites are the person's own, hiding is
+/// for everybody.
 struct DeviceWindow: View {
     let device: DeviceModel
     /// As a sheet it presents the detail itself, on top; the inspector shows the detail in its own place (`DetailInspector`).
@@ -15,24 +17,44 @@ struct DeviceWindow: View {
     @Environment(WindowNav.self) private var nav
     @State private var lock: LockRequest?
     @State private var door: DoorRequest?
+    @State private var editing = false
 
     var body: some View {
         let l = model.localizer
+        let stored = session.settings.hiddenEntities
+        let editing = self.editing && session.canEditLayout
+        let whole = self.whole ?? device
+        let allHidden = Devices.isHidden(whole, stored)
+        // while editing with the hidden ones; else without, also when the window was opened on a hidden device
+        let groups = Devices.groups(editing ? whole : device).compactMap { g -> (category: DeviceCategory, entities: [DeviceEntityRef])? in
+            let list = editing ? g.entities : g.entities.filter { !stored.contains($0.entityId) }
+            return list.isEmpty ? nil : (g.category, list)
+        }
         let face = DeviceFace(device, session)
         let place = [device.areaName, Devices.integrationLabel(device.integration, l)].compactMap { $0 }.joined(separator: " · ")
         let make = [device.manufacturer, device.model].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         ScrollView {
             VStack(spacing: 0) {
                 HPDetailHeader(icon: face.icon, title: device.name, subtitle: place, caption: make.isEmpty ? nil : make, tone: face.tone,
-                               subtitleLines: 2, closeLabel: l.t("common.close")) { nav.deviceWindow = nil }
+                               subtitleLines: 2, closes: !editing, closeLabel: l.t("common.close"), onClose: { nav.deviceWindow = nil }) {
+                    if editing {
+                        // a device that is hidden now has nothing to show: done closes it
+                        doneButton(l) { if allHidden { nav.deviceWindow = nil } else { self.editing = false } }
+                    } else if session.canEditLayout {
+                        moreMenu(l)
+                    }
+                }
                     .accessibilityIdentifier("hp.device.head")
                 VStack(alignment: .leading, spacing: 20) {
-                    ForEach(Devices.groups(device), id: \.category) { group in
+                    if editing { hideAll(whole, allHidden, l) }
+                    ForEach(groups, id: \.category) { group in
                         VStack(alignment: .leading, spacing: 4) {
                             DevicesHead(title: l.t(group.category.titleKey), count: group.entities.count, l: l)
                             HPListGroup {
                                 ForEach(group.entities) { ref in
-                                    if let e = session.entities[ref.entityId] {
+                                    if editing {
+                                        DeviceEditRow(id: ref.entityId, name: name(ref))
+                                    } else if let e = session.entities[ref.entityId] {
                                         DeviceEntityRow(entity: e, name: name(ref), lock: $lock, door: $door)
                                     }
                                 }
@@ -45,8 +67,12 @@ struct DeviceWindow: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .hpAnimation(HPMotion.snappy, value: editing)
         }
         .background(.glas(.bg))
+        .sensoryFeedback(.selection, trigger: editing)
+        // nothing but hidden entities: there is only editing to do
+        .onChange(of: allHidden, initial: true) { _, all in if all { self.editing = true } }
         .lockRequests($lock)
         .doorRequests($door)
         .sheet(item: Binding(get: { presentsDetail ? session.device(nav.detailID) : nil }, set: { if $0 == nil { nav.detailID = nil } })) { d in
@@ -57,9 +83,122 @@ struct DeviceWindow: View {
         }
     }
 
+    /// The device with its hidden entities, for who may edit.
+    private var whole: DeviceModel? {
+        guard session.canEditLayout, let registries = session.registries else { return nil }
+        let entities = session.entities.entities
+        return Devices.device(device.id, registries, hidden: session.sentinelsCameras,
+                              locale: Locale(identifier: model.localizer.locale.rawValue)) { entities[$0] }
+    }
+
+    private func moreMenu(_ l: Localizer) -> some View {
+        Menu {
+            Button { editing = true } label: { Label(l.t("glas.edit.label"), systemImage: "slider.horizontal.3") }
+                .accessibilityIdentifier("hp.device.editmode")
+        } label: {
+            HPIcon("lucide.ellipsis", size: 18, strokeWidth: 2.25)
+                .foregroundStyle(.glas(.label2))
+                .frame(width: 32, height: 32)
+                .background(.glas(.fill), in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .hpPointer(.circle)
+        .accessibilityLabel(l.t("nav.more"))
+        .accessibilityIdentifier("hp.device.more")
+    }
+
+    /// The check mark of iOS for "Fertig", in the close button's place.
+    private func doneButton(_ l: Localizer, _ done: @escaping () -> Void) -> some View {
+        Button(action: done) {
+            HPIcon("lucide.check", size: 18, strokeWidth: 2.5)
+                .foregroundStyle(.accentPart(.onProminent))
+                .frame(width: 32, height: 32)
+                .background(.accentPart(.prominent), in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .hpPointer(.circle)
+        .keyboardShortcut(.cancelAction)
+        .accessibilityLabel(l.t("glas.edit.done"))
+        .accessibilityIdentifier("hp.device.done")
+    }
+
+    /// Hides the whole device, or shows all of it again.
+    private func hideAll(_ d: DeviceModel, _ hidden: Bool, _ l: Localizer) -> some View {
+        HPListGroup(separatorInset: 60) {
+            Button { session.setHidden(d.entities.map(\.entityId), !hidden) } label: {
+                HPListRow(l.t(hidden ? "devices.modal.showAllEntities" : "devices.modal.hideAllEntities"),
+                          icon: hidden ? "lucide.eye" : "lucide.eye-off", minHeight: 48) { EmptyView() }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hpPointer(.row)
+            .sensoryFeedback(.selection, trigger: hidden)
+            .accessibilityIdentifier("hp.device.hideall")
+        }
+    }
+
     /// The user's own name as it is, else Home Assistant's without the device's in front.
     private func name(_ ref: DeviceEntityRef) -> String {
         session.settings.ownName(ref.entityId) ?? Devices.rowName(ref.name, device: device.name)
+    }
+}
+
+/// An entity's row while the window is edited: favourite and hide (web `device-entity-row__edit`).
+private struct DeviceEditRow: View {
+    let id: String
+    let name: String
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let l = model.localizer
+        // at accessibility sizes the buttons go under the name, like the row's controls outside of editing
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        let hidden = session.settings.hiddenEntities.contains(id), favorite = session.settings.favorites.contains(id)
+        layout {
+            HPWordText(name, style: .body, lineLimit: 4, smallest: stacked ? 0.5 : 0.8).foregroundStyle(.glas(.label))
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .accessibilityHidden(true) // both buttons say it
+            HStack(spacing: 0) {
+                button("lucide.star", l.t(favorite ? "devices.row.unfavoriteLabel" : "devices.row.favoriteLabel", ["name": .text(name)]),
+                       filled: favorite, kind: "favorite") { session.toggleFavorite(id) }
+                button(hidden ? "lucide.eye-off" : "lucide.eye", l.t(hidden ? "devices.row.showLabel" : "devices.row.hideLabel", ["name": .text(name)]),
+                       filled: false, kind: "hide") { session.setHidden([id], !hidden) }
+            }
+            .padding(.leading, stacked ? -6 : 0) // the circle of 32 on the name's edge, inside its hit area of 44
+        }
+        .opacity(hidden ? 0.45 : 1)
+        .padding(.leading, 16)
+        .padding(.trailing, 10)
+        .padding(.vertical, 2)
+        .hpAnimation(HPMotion.snappy, value: hidden)
+        .sensoryFeedback(.selection, trigger: hidden)
+        .sensoryFeedback(.selection, trigger: favorite)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.device.edit.\(id)")
+    }
+
+    /// `filled`: a favourite, its star filled in the accent.
+    private func button(_ icon: String, _ label: String, filled: Bool, kind: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HPIcon(icon, size: 18, strokeWidth: 2)
+                .hpSymbolFade(icon)
+                .background { if filled { IconShape(icon).fill(.foreground) } }
+                .foregroundStyle(filled ? AnyShapeStyle(.accentPart(.accentInk)) : AnyShapeStyle(.glas(.label2)))
+                .frame(width: 32, height: 32)
+                .background(.glas(.fill), in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))
+        .accessibilityLabel(Text(verbatim: label))
+        .accessibilityIdentifier("hp.device.edit.\(kind)")
     }
 }
 

@@ -48,9 +48,9 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Sicherheit: Kameras und Ereignisse, Bearbeiten | fehlt | Kameras kommen mit der Kameraseite; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
 | Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102, F103 | F103 |
-| Geräte | teils | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht). Favorit und Ausblenden im Gerätefenster folgen | – | F98 |
+| Geräte | gleich | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht); Favorit und Ausblenden über „⋯“ → „Bearbeiten“ | – | F98 |
 | Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
-| Automationen | fehlt | eigene Seite folgt | – | – |
+| Automationen | fehlt | eigene Seite folgt | F106 | – |
 | Musik | teils | Zonen, Player, Warteschlange, Gruppen und Bibliothek wie im Web, dazu nur in der App: ein Lautsprecher, den Home Assistant doppelt kennt (Sonos und Music Assistant), steht einmal da; nicht erreichbare in einer eigenen Zeile; Musik geht im Kopf vor Fernsehton; Suche in allen Arten zugleich; die ganze Warteschlange ohne direkte Verbindung (ab Home Assistant 2026.12); wer an einem stummen Lautsprecher die Lautstärke hochzieht, hebt die Stummschaltung auf; die Lautstärke eines Raums behält den Unterschied zwischen seinen Lautsprechern (das Web stellt alle gleich); wer pausierte Musik umzieht, startet sie nicht. Es fehlen: Warteschlange sortieren und Titel entfernen (direkte Verbindung zu Music Assistant), Karten ausblenden (im Web ausgeblendete bleiben weg) | – | F98 |
 | System | fehlt | eigene Seite folgt | – | – |
 

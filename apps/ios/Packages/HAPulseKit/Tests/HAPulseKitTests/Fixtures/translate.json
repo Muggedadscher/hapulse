@@ -16,73 +16,73 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.hintModeManual",
-    "out": "The battery follows the times and values set in its app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "The battery decides itself when to charge and discharge."
   },
   {
     "locale": "en",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "The solar power goes to the grid."
   },
   {
     "locale": "en",
-    "key": "entityState.jammed",
-    "out": "Jammed"
+    "key": "entityState.disarming",
+    "out": "Disarming"
   },
   {
     "locale": "en",
-    "key": "glas.strength.opaque",
-    "out": "Opaque"
+    "key": "glas.strength.label",
+    "out": "Glass strength"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.problem.saver",
-    "out": "Home Assistant is missing the automation “Heizplan speichern”. Without it a plan cannot be saved."
+    "key": "heatingSetup.problem.offline",
+    "out": "No connection to Home Assistant."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Daily Forecast"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Open pool page"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.security",
-    "out": "Hide Security on mobile"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Hide Scenes on mobile"
   },
   {
     "locale": "en",
-    "key": "music.place.moveHint",
-    "out": "The track and the queue carry on there, the music stops here."
+    "key": "music.place.move",
+    "out": "Move to"
   },
   {
     "locale": "en",
-    "key": "nvr.class.ring",
-    "out": "Doorbell"
+    "key": "nvr.class.person",
+    "out": "Person"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.glas",
-    "out": "Glass"
+    "key": "nvr.settings.style.classic",
+    "out": "Classic"
   },
   {
     "locale": "en",
-    "key": "pool.manual.durationTitle",
-    "out": "Choose duration"
+    "key": "pool.details.window",
+    "out": "Filter time: details"
   },
   {
     "locale": "en",
-    "key": "roomTemp.gone",
-    "out": "Source no longer in this room, automatic"
+    "key": "roomTemp.desc",
+    "out": "Where this room’s temperature comes from. “Automatic” takes the room’s first temperature sensor, otherwise the thermostat."
   },
   {
     "locale": "en",
-    "key": "security.section.show.people",
-    "out": "Show People"
+    "key": "security.section.show.nvr",
+    "out": "Show Sentinel NVR"
   },
   {
     "locale": "en",
-    "key": "settings.foot.mineAdmin",
-    "out": "Applies to all your devices. Only admins can change it."
+    "key": "settings.foot.mine",
+    "out": "Applies to all your devices."
   },
   {
     "locale": "en",
@@ -1315,73 +1315,73 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.hintModeManual",
-    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
+    "key": "energy.battery.hintModeAuto",
+    "out": "Die Batterie entscheidet selbst, wann sie lädt und entlädt."
   },
   {
     "locale": "de",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "Der Solarstrom geht ins Netz."
   },
   {
     "locale": "de",
-    "key": "entityState.jammed",
-    "out": "Verklemmt"
+    "key": "entityState.disarming",
+    "out": "Wird unscharf geschaltet"
   },
   {
     "locale": "de",
-    "key": "glas.strength.opaque",
-    "out": "Deckend"
+    "key": "glas.strength.label",
+    "out": "Glas-Stärke"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.problem.saver",
-    "out": "In Home Assistant fehlt die Automation „Heizplan speichern“. Ohne sie lässt sich ein Plan nicht speichern."
+    "key": "heatingSetup.problem.offline",
+    "out": "Keine Verbindung zu Home Assistant."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Tagesvorhersage"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Poolseite öffnen"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.security",
-    "out": "Sicherheit auf Mobilgeräten ausblenden"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Szenen auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.place.moveHint",
-    "out": "Titel und Warteschlange laufen dort weiter, hier hört die Musik auf."
+    "key": "music.place.move",
+    "out": "Umziehen nach"
   },
   {
     "locale": "de",
-    "key": "nvr.class.ring",
-    "out": "Klingel"
+    "key": "nvr.class.person",
+    "out": "Person"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.glas",
-    "out": "Glas"
+    "key": "nvr.settings.style.classic",
+    "out": "Klassisch"
   },
   {
     "locale": "de",
-    "key": "pool.manual.durationTitle",
-    "out": "Laufzeit wählen"
+    "key": "pool.details.window",
+    "out": "Filterzeit: Details"
   },
   {
     "locale": "de",
-    "key": "roomTemp.gone",
-    "out": "Quelle nicht mehr im Raum, automatisch"
+    "key": "roomTemp.desc",
+    "out": "Woher die Temperatur dieses Raums kommt. „Automatisch“ nimmt den ersten Temperatursensor des Raums, sonst das Thermostat."
   },
   {
     "locale": "de",
-    "key": "security.section.show.people",
-    "out": "Personen einblenden"
+    "key": "security.section.show.nvr",
+    "out": "Sentinel NVR einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.foot.mineAdmin",
-    "out": "Gilt auf allen deinen Geräten. Nur Admins können es ändern."
+    "key": "settings.foot.mine",
+    "out": "Gilt auf allen deinen Geräten."
   },
   {
     "locale": "de",
@@ -2614,73 +2614,73 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batería sigue los horarios y valores de su app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batería decide sola cuándo carga y descarga."
   },
   {
     "locale": "es",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "La energía solar va a la red."
   },
   {
     "locale": "es",
-    "key": "entityState.jammed",
-    "out": "Atascado"
+    "key": "entityState.disarming",
+    "out": "Desarmando"
   },
   {
     "locale": "es",
-    "key": "glas.strength.opaque",
-    "out": "Opaco"
+    "key": "glas.strength.label",
+    "out": "Intensidad del cristal"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.problem.saver",
-    "out": "En Home Assistant falta la automatización «Heizplan speichern». Sin ella no se puede guardar un plan."
+    "key": "heatingSetup.problem.offline",
+    "out": "Sin conexión con Home Assistant."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsión diaria"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Abrir página de piscina"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.security",
-    "out": "Ocultar Seguridad en móvil"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Ocultar Escenas en móvil"
   },
   {
     "locale": "es",
-    "key": "music.place.moveHint",
-    "out": "La canción y la cola siguen allí, aquí se detiene la música."
+    "key": "music.place.move",
+    "out": "Mover a"
   },
   {
     "locale": "es",
-    "key": "nvr.class.ring",
-    "out": "Timbre"
+    "key": "nvr.class.person",
+    "out": "Persona"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.glas",
-    "out": "Cristal"
+    "key": "nvr.settings.style.classic",
+    "out": "Clásico"
   },
   {
     "locale": "es",
-    "key": "pool.manual.durationTitle",
-    "out": "Elegir duración"
+    "key": "pool.details.window",
+    "out": "Tiempo de filtrado: detalles"
   },
   {
     "locale": "es",
-    "key": "roomTemp.gone",
-    "out": "La fuente ya no está en la habitación, automático"
+    "key": "roomTemp.desc",
+    "out": "De dónde viene la temperatura de esta habitación. «Automático» usa el primer sensor de temperatura de la habitación, si no, el termostato."
   },
   {
     "locale": "es",
-    "key": "security.section.show.people",
-    "out": "Mostrar Personas"
+    "key": "security.section.show.nvr",
+    "out": "Mostrar Sentinel NVR"
   },
   {
     "locale": "es",
-    "key": "settings.foot.mineAdmin",
-    "out": "Se aplica a todos tus dispositivos. Solo los administradores pueden cambiarlo."
+    "key": "settings.foot.mine",
+    "out": "Se aplica a todos tus dispositivos."
   },
   {
     "locale": "es",
@@ -3913,73 +3913,73 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batterie suit les horaires et valeurs de son app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batterie décide elle-même quand charger et décharger."
   },
   {
     "locale": "fr",
-    "key": "energy.now.solar",
-    "out": "Solaire"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "L'électricité solaire part sur le réseau."
   },
   {
     "locale": "fr",
-    "key": "entityState.jammed",
-    "out": "Bloqué"
+    "key": "entityState.disarming",
+    "out": "Désactivation"
   },
   {
     "locale": "fr",
-    "key": "glas.strength.opaque",
-    "out": "Opaque"
+    "key": "glas.strength.label",
+    "out": "Intensité du verre"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.problem.saver",
-    "out": "Il manque dans Home Assistant l’automatisation « Heizplan speichern ». Sans elle, un planning ne peut pas être enregistré."
+    "key": "heatingSetup.problem.offline",
+    "out": "Pas de connexion à Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Prévisions journalières"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Ouvrir la page piscine"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.security",
-    "out": "Masquer Sécurité sur mobile"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Masquer Scènes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.place.moveHint",
-    "out": "Le titre et la file continuent là-bas, la musique s'arrête ici."
+    "key": "music.place.move",
+    "out": "Déplacer vers"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.ring",
-    "out": "Sonnette"
+    "key": "nvr.class.person",
+    "out": "Personne"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.glas",
-    "out": "Verre"
+    "key": "nvr.settings.style.classic",
+    "out": "Classique"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.durationTitle",
-    "out": "Choisir la durée"
+    "key": "pool.details.window",
+    "out": "Durée de filtration : détails"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.gone",
-    "out": "La source n’est plus dans la pièce, automatique"
+    "key": "roomTemp.desc",
+    "out": "D’où vient la température de cette pièce. « Automatique » prend le premier capteur de température de la pièce, sinon le thermostat."
   },
   {
     "locale": "fr",
-    "key": "security.section.show.people",
-    "out": "Afficher Personnes"
+    "key": "security.section.show.nvr",
+    "out": "Afficher Sentinel NVR"
   },
   {
     "locale": "fr",
-    "key": "settings.foot.mineAdmin",
-    "out": "S’applique à tous vos appareils. Seuls les administrateurs peuvent le modifier."
+    "key": "settings.foot.mine",
+    "out": "S’applique à tous vos appareils."
   },
   {
     "locale": "fr",
@@ -5212,73 +5212,73 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batteria segue orari e valori impostati nella sua app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batteria decide da sola quando caricare e scaricare."
   },
   {
     "locale": "it",
-    "key": "energy.now.solar",
-    "out": "Solare"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "L'energia solare va in rete."
   },
   {
     "locale": "it",
-    "key": "entityState.jammed",
-    "out": "Inceppato"
+    "key": "entityState.disarming",
+    "out": "Disinserimento"
   },
   {
     "locale": "it",
-    "key": "glas.strength.opaque",
-    "out": "Opaco"
+    "key": "glas.strength.label",
+    "out": "Intensità del vetro"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.problem.saver",
-    "out": "In Home Assistant manca l’automazione “Heizplan speichern”. Senza di essa non si può salvare un programma."
+    "key": "heatingSetup.problem.offline",
+    "out": "Nessuna connessione a Home Assistant."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsioni giornaliere"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Apri pagina piscina"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.security",
-    "out": "Nascondi Sicurezza su mobile"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Nascondi Scene su mobile"
   },
   {
     "locale": "it",
-    "key": "music.place.moveHint",
-    "out": "Il brano e la coda proseguono lì, qui la musica si ferma."
+    "key": "music.place.move",
+    "out": "Sposta su"
   },
   {
     "locale": "it",
-    "key": "nvr.class.ring",
-    "out": "Campanello"
+    "key": "nvr.class.person",
+    "out": "Persona"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.glas",
-    "out": "Vetro"
+    "key": "nvr.settings.style.classic",
+    "out": "Classico"
   },
   {
     "locale": "it",
-    "key": "pool.manual.durationTitle",
-    "out": "Scegli la durata"
+    "key": "pool.details.window",
+    "out": "Tempo di filtrazione: dettagli"
   },
   {
     "locale": "it",
-    "key": "roomTemp.gone",
-    "out": "La fonte non è più nella stanza, automatica"
+    "key": "roomTemp.desc",
+    "out": "Da dove viene la temperatura di questa stanza. «Automatica» usa il primo sensore di temperatura della stanza, altrimenti il termostato."
   },
   {
     "locale": "it",
-    "key": "security.section.show.people",
-    "out": "Mostra Persone"
+    "key": "security.section.show.nvr",
+    "out": "Mostra Sentinel NVR"
   },
   {
     "locale": "it",
-    "key": "settings.foot.mineAdmin",
-    "out": "Vale per tutti i tuoi dispositivi. Solo gli amministratori possono modificarlo."
+    "key": "settings.foot.mine",
+    "out": "Vale per tutti i tuoi dispositivi."
   },
   {
     "locale": "it",
@@ -6511,73 +6511,73 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.hintModeManual",
-    "out": "A bateria segue os horários e valores da sua app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "A bateria decide sozinha quando carrega e descarrega."
   },
   {
     "locale": "pt",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "A energia solar vai para a rede."
   },
   {
     "locale": "pt",
-    "key": "entityState.jammed",
-    "out": "Encravado"
+    "key": "entityState.disarming",
+    "out": "A desarmar"
   },
   {
     "locale": "pt",
-    "key": "glas.strength.opaque",
-    "out": "Opaco"
+    "key": "glas.strength.label",
+    "out": "Intensidade do vidro"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.problem.saver",
-    "out": "No Home Assistant falta a automação “Heizplan speichern”. Sem ela não é possível guardar um plano."
+    "key": "heatingSetup.problem.offline",
+    "out": "Sem ligação ao Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsão diária"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Abrir página da piscina"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.security",
-    "out": "Ocultar Segurança em dispositivos móveis"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Ocultar Cenas em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.place.moveHint",
-    "out": "A faixa e a fila continuam lá, aqui a música para."
+    "key": "music.place.move",
+    "out": "Mover para"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.ring",
-    "out": "Campainha"
+    "key": "nvr.class.person",
+    "out": "Pessoa"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.glas",
-    "out": "Vidro"
+    "key": "nvr.settings.style.classic",
+    "out": "Clássico"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.durationTitle",
-    "out": "Escolher duração"
+    "key": "pool.details.window",
+    "out": "Tempo de filtragem: detalhes"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.gone",
-    "out": "A fonte já não está na divisão, automático"
+    "key": "roomTemp.desc",
+    "out": "De onde vem a temperatura desta divisão. «Automático» usa o primeiro sensor de temperatura da divisão, senão o termóstato."
   },
   {
     "locale": "pt",
-    "key": "security.section.show.people",
-    "out": "Mostrar Pessoas"
+    "key": "security.section.show.nvr",
+    "out": "Mostrar Sentinel NVR"
   },
   {
     "locale": "pt",
-    "key": "settings.foot.mineAdmin",
-    "out": "Aplica-se a todos os seus dispositivos. Só os administradores podem alterar."
+    "key": "settings.foot.mine",
+    "out": "Aplica-se a todos os seus dispositivos."
   },
   {
     "locale": "pt",
@@ -7810,73 +7810,73 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.hintModeManual",
-    "out": "Batteriet följer tider och värden från sin app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "Batteriet bestämmer själv när det laddar och laddar ur."
   },
   {
     "locale": "sv",
-    "key": "energy.now.solar",
-    "out": "Sol"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "Solelen går ut på elnätet."
   },
   {
     "locale": "sv",
-    "key": "entityState.jammed",
-    "out": "Fastnat"
+    "key": "entityState.disarming",
+    "out": "Larmar av"
   },
   {
     "locale": "sv",
-    "key": "glas.strength.opaque",
-    "out": "Täckande"
+    "key": "glas.strength.label",
+    "out": "Glasets styrka"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.problem.saver",
-    "out": "I Home Assistant saknas automationen ”Heizplan speichern”. Utan den går det inte att spara ett schema."
+    "key": "heatingSetup.problem.offline",
+    "out": "Ingen anslutning till Home Assistant."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Dagsprognos"
+    "key": "home.chipmodals.pool.footerLink",
+    "out": "Öppna poolsidan"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.security",
-    "out": "Dölj Säkerhet på mobil"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Dölj Scener på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.place.moveHint",
-    "out": "Låten och kön fortsätter där, här slutar musiken."
+    "key": "music.place.move",
+    "out": "Flytta till"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.ring",
-    "out": "Dörrklocka"
+    "key": "nvr.class.person",
+    "out": "Person"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.glas",
-    "out": "Glas"
+    "key": "nvr.settings.style.classic",
+    "out": "Klassisk"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.durationTitle",
-    "out": "Välj körtid"
+    "key": "pool.details.window",
+    "out": "Filtertid: detaljer"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.gone",
-    "out": "Källan finns inte längre i rummet, automatisk"
+    "key": "roomTemp.desc",
+    "out": "Var rummets temperatur kommer ifrån. ”Automatisk” tar rummets första temperatursensor, annars termostaten."
   },
   {
     "locale": "sv",
-    "key": "security.section.show.people",
-    "out": "Visa Personer"
+    "key": "security.section.show.nvr",
+    "out": "Visa Sentinel NVR"
   },
   {
     "locale": "sv",
-    "key": "settings.foot.mineAdmin",
-    "out": "Gäller alla dina enheter. Bara administratörer kan ändra det."
+    "key": "settings.foot.mine",
+    "out": "Gäller alla dina enheter."
   },
   {
     "locale": "sv",

@@ -591,6 +591,7 @@
   "devices.toolbar.filterAria": "Filter and view",
   "devices.toolbar.list": "List",
   "devices.toolbar.tiles": "Tiles",
+  "devices.toolbar.showHidden": "Show hidden",
   "devices.results.title": "Results",
   "devices.results.none": "No results",
   "devices.results.reset": "Reset filters",
