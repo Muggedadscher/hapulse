@@ -560,7 +560,7 @@
    below the name of the active one. Desktop: in the card, 2 columns (S) or 4 (M/L, container query), 116 high,
    centred, circle 40, name and subtitle ("Aktiv" 600 label / "5 Geräte" label2). Off = tileOff with the circle in
    `fill` and the ink glyph; active = tileOn + lift, the circle in the scene's full colour. The tone comes from
-   ScenesCard (`data-tone`, components/glas/home/sceneTone.ts); `data-swept` (a/b) pulses the circle (g-pulse-*,
+   ScenesCard (`data-tone`, core sceneLook.ts); `data-swept` (a/b) pulses the circle (g-pulse-*,
    controls.css) and sweeps the ring of the scene tapped last (components/glas/home/SceneRing.tsx). The room's scene
    tiles look the same, without "Aktiv" (stage 5, K88, K95; their grid is in cards.css). */
 
