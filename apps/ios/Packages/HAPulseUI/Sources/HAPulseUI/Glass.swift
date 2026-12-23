@@ -49,7 +49,10 @@ private struct HPGlassModifier<S: Shape>: ViewModifier {
         var glass: Glass = kind == .clear ? .clear : .regular
         if let tint {
             glass = glass.tint(tint)
-        } else if strength == .tinted, kind == .regular {
+        } else if kind == .clear {
+            // over a white wall or snow the bare clear glass swallows its white signs (web `--g-glass-clear-text-fill`)
+            glass = glass.tint(.black.opacity(0.5))
+        } else if strength == .tinted {
             glass = glass.tint(Color(GlasColor.sheetSolid.value(dark: scheme == .dark)).opacity(0.75))
         }
         if interactive { glass = glass.interactive() }

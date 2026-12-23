@@ -511,11 +511,13 @@ import Testing
     }
 
     @Test func settingsReachHomeAssistant() async throws {
+        let began = Date()
         let (ha, s) = try await connected()
         let p = try #require(s.pool)
         #expect(p.pump == .on && p.mode.tone == .manual && p.timer.state == .active && p.canStartManual && !p.targetApplies)
-        // the demo's run ends as long after the start as it was drawn
-        #expect((5300...5400).contains(p.timer.remaining(.now)))
+        // the demo's run ends as long after the start as it was drawn (a busy machine takes minutes until here)
+        let left = p.timer.remaining(.now), passed = Int(Date().timeIntervalSince(began))
+        #expect((5398 - passed...5400).contains(left))
         s.setPoolTarget(try #require(p.target?.next(up: true)))
         s.setPoolFinishBy(try #require(Pool.shiftFinishBy(p.target?.finishBy, later: true)))
         s.setPoolSurplus(.on, try #require(p.battery?.limits.next(.on, up: true)))

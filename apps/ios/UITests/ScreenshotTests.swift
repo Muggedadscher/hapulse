@@ -1690,6 +1690,147 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "device-window-landscape-de-light")
     }
 
+    /// The automations page (German): the tafel with a chosen hour, the lists by category, search and filter, all runs of
+    /// the day, an automation's window with its switch. Light, dark, the largest text and the iPad in landscape. Only the
+    /// demo home: nothing is switched anywhere. (No counts of runs: the demo home's day is as long as the clock says.)
+    @MainActor
+    func testAutomationsPage() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let page = any["hp.scene.page.automations"].firstMatch
+        func start(_ scheme: String = "light", _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", "automations", "-hp-locale", "de", "-hp-scheme", scheme] + more
+            app.launch()
+            XCTAssertTrue(page.waitForExistence(timeout: 20), "no automations page")
+        }
+        func row(_ id: String) -> XCUIElement { app.buttons["hp.automations.open.automation.\(id)"].firstMatch }
+        func toggle(_ element: XCUIElement) {
+            let inner = element.switches.firstMatch
+            (inner.exists ? inner : element).tap()
+        }
+        let head = any["hp.automation.head"].firstMatch
+
+        // the head: 15 automations, 13 on, 2 off, 5 categories; an hour chosen and let go
+        start()
+        for (id, n) in [("total", "15"), ("active", "13"), ("disabled", "2"), ("categories", "5")] {
+            let figure = any["hp.automations.figure.\(id)"].firstMatch
+            XCTAssertTrue(figure.label.contains(n), "the tafel says \(figure.label)")
+        }
+        settle()
+        try save(app, "automations-de-light")
+        let day = any["hp.automations.day"].firstMatch
+        XCTAssertTrue(waitFor { (day.value as? String)?.contains("ausgeführt") == true }, "no runs of today: \(String(describing: day.value))")
+        // the hour before: the running one may have no runs yet
+        let hour = CGFloat(max(Calendar.current.component(.hour, from: .now) - 1, 0))
+        let bar = day.coordinate(withNormalizedOffset: CGVector(dx: (hour + 0.5) / 24, dy: 0.4))
+        bar.tap()
+        XCTAssertTrue(waitFor { (day.value as? String)?.contains("Uhr") == true }, "a tap chooses no hour: \(String(describing: day.value))")
+        settle()
+        try save(app, "automations-hour-de-light")
+        bar.tap()
+        XCTAssertTrue(waitFor { (day.value as? String)?.hasPrefix("Heute") == true }, "a second tap does not let the hour go")
+
+        // a switch in its row, and back
+        reveal(row("security_alarm"), app)
+        settle()
+        try save(app, "automations-groups-de-light")
+        let alarm = app.switches["hp.automations.switch.automation.security_alarm"].firstMatch
+        XCTAssertEqual(alarm.value as? String, "0")
+        toggle(alarm)
+        XCTAssertTrue(waitFor { alarm.value as? String == "1" }, "the switch does not switch on")
+        toggle(alarm)
+        XCTAssertTrue(waitFor { alarm.value as? String == "0" }, "the switch does not switch off")
+
+        // all runs of the day
+        start()
+        let all = any["hp.automations.activity"].firstMatch.buttons.matching(NSPredicate(format: "label CONTAINS 'Alle'")).firstMatch
+        reveal(all, app)
+        all.tap()
+        XCTAssertTrue(any["hp.automations.all"].firstMatch.waitForExistence(timeout: 5), "no page of all runs")
+        settle()
+        try save(app, "automations-all-de-light")
+
+        // one category, then a search with and without hits
+        start()
+        let filter = app.buttons["hp.automations.filter"].firstMatch
+        let unfiltered = filter.frame
+        filter.tap()
+        let category = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch
+        XCTAssertTrue(category.waitForExistence(timeout: 5), "no filter by category")
+        settle()
+        try save(app, "automations-menu-de-light")
+        category.tap()
+        // ("Sicherheit" is a page too, in the iPad's bar)
+        let comfort = app.buttons["Komfort"].firstMatch
+        XCTAssertTrue(comfort.waitForExistence(timeout: 5), "no category to choose")
+        comfort.tap()
+        XCTAssertTrue(any["hp.automations.results"].firstMatch.waitForExistence(timeout: 5), "the filter shows no results")
+        XCTAssertTrue(row("comfort_temperature").exists && !row("morning_coffee").exists, "the filter shows the wrong category")
+        settle()
+        try save(app, "automations-filter-de-light")
+        XCTAssertEqual(filter.frame.midX, unfiltered.midX, accuracy: 2, "the filter button jumps when a filter is on")
+        start()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field")
+        field.tap()
+        field.typeText("security_mot")
+        XCTAssertTrue(waitFor { row("security_motion").exists && !row("morning_coffee").exists }, "the search does not find an entity id")
+        field.typeText("x")
+        XCTAssertTrue(any["hp.automations.none"].firstMatch.waitForExistence(timeout: 5), "no word about no hits")
+        settle()
+        try save(app, "automations-nohits-de-light")
+        app.buttons["hp.automations.reset"].firstMatch.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "resetting does not lead back to the page")
+
+        // an automation's window: its switch acts, the row follows
+        start()
+        reveal(row("security_motion"), app)
+        row("security_motion").tap()
+        XCTAssertTrue(head.waitForExistence(timeout: 5), "no window")
+        settle()
+        try save(app, "automation-window-de-light")
+        // the window's switch is the last one with this identifier: the row's lies behind it or beside it
+        func switches() -> [XCUIElement] {
+            app.switches.matching(identifier: "hp.automations.switch.automation.security_motion").allElementsBoundByIndex
+        }
+        let shown = switches().last { $0.isHittable }
+        XCTAssertEqual(shown?.value as? String, "1")
+        shown.map(toggle)
+        XCTAssertTrue(waitFor { switches().last { $0.isHittable }?.value as? String == "0" }, "the window's switch does not switch")
+        switches().last { $0.isHittable }.map(toggle)
+        XCTAssertTrue(waitFor { switches().last { $0.isHittable }?.value as? String == "1" }, "the window's switch does not switch back")
+        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.isHittable }?.tap()
+        XCTAssertTrue(waitFor { !head.exists }, "the window does not close")
+
+        for (scheme, more, name) in [("dark", [], "dark"),
+                                     ("light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"], "xxxl")] as [(String, [String], String)] {
+            start(scheme, more)
+            settle()
+            try save(app, "automations-de-\(name)")
+            // the card keeps the page's margin (16, iPad 20): a line that may not wrap pushes it to the screen's edge (0)
+            XCTAssertGreaterThan(any["hp.automations.tafel"].firstMatch.frame.minX, 15, "the page runs to the screen's edge")
+            for _ in 0..<14 where !(row("security_motion").exists && row("security_motion").isHittable) { app.swipeUp(velocity: .slow) }
+            settle()
+            try save(app, "automations-groups-de-\(name)")
+            row("security_motion").tap()
+            XCTAssertTrue(head.waitForExistence(timeout: 5), "no window")
+            settle()
+            try save(app, "automation-window-de-\(name)")
+        }
+
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        start()
+        settle()
+        try save(app, "automations-landscape-de-light")
+        reveal(row("security_motion"), app)
+        row("security_motion").tap()
+        XCTAssertTrue(head.waitForExistence(timeout: 5))
+        settle()
+        try save(app, "automation-window-landscape-de-light")
+    }
+
     /// Back up the page until `element` can be tapped below the title.
     @MainActor
     private func scrollUp(to element: XCUIElement, _ app: XCUIApplication) {
@@ -1798,6 +1939,312 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "sidebar-landscape-de-\(scheme)")
             app.terminate()
         }
+    }
+
+    /// The page "NVR" with a drawn Sentinel: tafel, cameras, events, chart and storage; a camera live, back, an event in
+    /// the recording and back to live; nothing happened; no answer; not set up.
+    @MainActor
+    func testNvr() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ look: String?, _ scheme: String?) {
+            app.launchArguments = ["-hp-scene", "nvr", "-hp-locale", "de"] + (scheme.map { ["-hp-scheme", $0] } ?? []) + (look.map { ["-hp-nvr", $0] } ?? [])
+            app.launch()
+        }
+        for scheme in ["light", "dark"] {
+            start("busy", scheme)
+            XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+            XCTAssertTrue(any["hp.nvr.state"].firstMatch.label.contains("1 Kamera offline"), any["hp.nvr.state"].firstMatch.label)
+            settle()
+            try save(app, "nvr-de-\(scheme)")
+            let storage = any["hp.nvr.storage"].firstMatch
+            for _ in 0..<8 where !storage.isHittable { app.swipeUp() }
+            XCTAssertTrue(any["hp.nvr.histogram"].firstMatch.exists, "no events per hour")
+            app.swipeUp()
+            settle()
+            try save(app, "nvr-end-de-\(scheme)")
+            app.terminate()
+        }
+        // as on a real device: the system's own light, not one fixed by the app, which would keep the status bar black
+        // over the camera page
+        XCUIDevice.shared.appearance = .light
+        start("busy", nil)
+        let tile = any["hp.nvr.camera.1"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 20), "no camera tile")
+        for _ in 0..<4 where !tile.isHittable { app.swipeUp() }
+        tile.tap()
+        let status = any["hp.nvr.cam.status"].firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 10), "the camera page did not open")
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "no live picture")
+        XCTAssertFalse(app.buttons["hp.nvr.cam.pause"].isEnabled, "live can be paused")
+        try save(app, "nvr-camera-live")
+        // the timeline runs into the past under the finger, and the recording with it
+        let line = any["hp.nvr.timeline"].firstMatch, golive = app.buttons["hp.nvr.cam.golive"]
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "no timeline")
+        XCTAssertTrue(any["hp.nvr.timeline.event"].firstMatch.waitForExistence(timeout: 15), "no event on the timeline")
+        line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.8)).press(forDuration: 0.05, thenDragTo: line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)))
+        XCTAssertTrue(waitFor(timeout: 25) { golive.exists && status.staticTexts["Wiedergabe"].exists }, "scrolling back does not play the recording")
+        try save(app, "nvr-camera-timeline")
+        let filter = app.buttons["hp.nvr.filter.person"]
+        XCTAssertTrue(filter.isSelected, "the filter hides people from the start")
+        filter.tap()
+        XCTAssertTrue(waitFor { !filter.isSelected }, "the filter does nothing")
+        filter.tap()
+        app.buttons["hp.nvr.cam.date"].tap()
+        let go = app.buttons["hp.nvr.date.go"]
+        XCTAssertTrue(go.waitForExistence(timeout: 5), "no calendar")
+        settle()
+        try save(app, "nvr-camera-date")
+        go.tap()
+        XCTAssertTrue(waitFor(timeout: 25) { !go.exists && status.staticTexts["Wiedergabe"].exists }, "the date does not play")
+        golive.tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live after the date")
+        // upright iPads show the events beside the timeline, all others behind a tab
+        let tab = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ereignisse ('")).firstMatch
+        if tab.exists { tab.tap() }
+        let event = any.matching(identifier: "hp.nvr.cam.event").element(boundBy: 1)
+        XCTAssertTrue(event.waitForExistence(timeout: 10), "no events")
+        event.tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Wiedergabe"].exists }, "the event does not play")
+        try save(app, "nvr-camera-recording")
+        app.buttons["hp.nvr.cam.pause"].tap()
+        XCTAssertTrue(waitFor { status.staticTexts["Pausiert"].exists }, "not paused")
+        // an event as a clip: its range, an edge on the line, the file for the share sheet
+        any.matching(identifier: "hp.nvr.cam.eventClip").element(boundBy: 1).tap()
+        let clip = any["hp.nvr.clip"].firstMatch
+        XCTAssertTrue(clip.waitForExistence(timeout: 5), "no clip bar")
+        app.buttons["hp.nvr.clip.from"].tap()
+        XCTAssertTrue(waitFor { app.buttons["hp.nvr.clip.from"].isSelected }, "the edge is not chosen")
+        settle()
+        try save(app, "nvr-camera-clip")
+        app.buttons["hp.nvr.clip.create"].tap()
+        XCTAssertTrue(app.buttons["hp.nvr.clip.share"].waitForExistence(timeout: 20), "the clip does not get ready")
+        try save(app, "nvr-camera-clip-ready")
+        app.buttons["hp.nvr.clip.close"].tap()
+        XCTAssertTrue(waitFor { !clip.exists }, "the clip bar stays")
+        app.buttons["hp.nvr.cam.snapshot"].tap()
+        XCTAssertTrue(any["hp.nvr.shot"].firstMatch.waitForExistence(timeout: 3), "no snapshot")
+        try save(app, "nvr-camera-snapshot")
+        // the iPhone turns by itself, the iPad fills the window
+        app.buttons["hp.nvr.cam.full"].tap()
+        let exit = app.buttons["hp.nvr.cam.exit"]
+        XCTAssertTrue(exit.waitForExistence(timeout: 5), "no full screen")
+        try save(app, "nvr-camera-full")
+        exit.tap()
+        XCTAssertTrue(waitFor(timeout: 5) { !exit.exists && golive.exists }, "full screen does not end")
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        if pad {
+            // turning keeps the page and its place in the recording; the clip left it playing
+            XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Wiedergabe"].exists }, "the clip does not play")
+            app.buttons["hp.nvr.cam.pause"].tap()
+            XCTAssertTrue(waitFor { status.staticTexts["Pausiert"].exists }, "not paused after the clip")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            settle()
+            XCTAssertTrue(status.staticTexts["Pausiert"].exists, "turning loses the place in the recording")
+        }
+        golive.tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
+        if pad {
+            // the camera has the whole window: no sidebar beside it, and it is back once the page is left
+            let mark = any["hp.appmark"].firstMatch
+            XCTAssertTrue(waitFor { !mark.exists || mark.frame.maxX <= 0 }, "the sidebar stays beside the camera")
+            settle()
+            try save(app, "nvr-camera-landscape")
+        }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        if pad {
+            XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 10), "no way back in landscape")
+            XCTAssertTrue(any["hp.appmark"].firstMatch.waitForExistence(timeout: 10), "the sidebar does not come back")
+            settle()
+            try save(app, "nvr-back-landscape")
+            XCUIDevice.shared.orientation = .portrait
+            settle()
+        }
+        XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 10), "no way back")
+        settle()
+        try save(app, "nvr-back")
+        app.terminate()
+        // an event of the overview opens its recording
+        start("busy", "dark")
+        let first = any["hp.nvr.event"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 20), "no events on the overview")
+        for _ in 0..<8 where !first.isHittable { app.swipeUp() }
+        first.tap()
+        XCTAssertTrue(waitFor(timeout: 30) { status.staticTexts["Wiedergabe"].exists }, "the event of the overview does not play")
+        app.terminate()
+        start("calm", "light")
+        XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+        XCTAssertFalse(any["hp.nvr.events"].firstMatch.exists, "a strip without events")
+        settle()
+        try save(app, "nvr-calm-de")
+        app.terminate()
+        start("offline", "light")
+        XCTAssertTrue(any["hp.nvr.retry"].firstMatch.waitForExistence(timeout: 30), "no way to try again")
+        try save(app, "nvr-offline-de")
+        app.terminate()
+        start(nil, "light")
+        XCTAssertTrue(any["hp.nvr.welcome"].firstMatch.waitForExistence(timeout: 20), "does not say it is not set up")
+        try save(app, "nvr-not-set-up-de")
+        app.terminate()
+    }
+
+    /// Cameras on the other pages: the overview's card and its notice, the security page, a ring's recording; Sentinel
+    /// set up from nothing (refused, then connected), a camera given to a room and shown there.
+    @MainActor
+    func testCameraPlaces() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ scene: String, _ look: String, _ scheme: String = "light", _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", scheme, "-hp-nvr", look] + more
+            app.launch()
+        }
+        let camera = any["hp.nvr.cam.status"].firstMatch
+        for scheme in ["light", "dark"] {
+            start("shell", "busy", scheme)
+            let card = any["hp.nvr.home"].firstMatch, hint = app.buttons["hp.hint.camera-not-recording"].firstMatch
+            XCTAssertTrue(hint.waitForExistence(timeout: 25), "no notice about the cameras that do not record")
+            XCTAssertTrue(hint.label.contains("2 Kameras") && hint.label.contains("Carport"), "wrong notice: \(hint.label)")
+            settle()
+            try save(app, "cameras-hint-de-\(scheme)")
+            let tile = card.buttons["hp.nvr.camera.1"].firstMatch
+            reveal(tile, app)
+            settle()
+            try save(app, "cameras-overview-de-\(scheme)")
+            if scheme == "light" {
+                tile.tap()
+                XCTAssertTrue(camera.waitForExistence(timeout: 10), "the overview's camera did not open")
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                XCTAssertTrue(waitFor { tile.exists && !camera.exists }, "back does not lead to the overview")
+                scrollUp(to: hint, app)
+                hint.tap()
+                XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 15), "the notice did not open the page NVR")
+            }
+            app.terminate()
+
+            start("security", "busy", scheme)
+            let small = any["hp.nvr.security"].firstMatch.buttons["hp.nvr.camera.2"].firstMatch
+            XCTAssertTrue(any["hp.securityPage.security_hero"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+            reveal(small, app)
+            settle()
+            try save(app, "cameras-security-de-\(scheme)")
+            app.terminate()
+        }
+
+        // a ring's row opens the recording from shortly before it
+        start("shell", "busy", "light", ["-hp-doorbell", "on"])
+        let missed = app.buttons["hp.hint.doorbell-missed"].firstMatch
+        XCTAssertTrue(missed.waitForExistence(timeout: 25), "no notice about the missed rings")
+        scrollUp(to: missed, app)
+        missed.tap()
+        let ring = app.buttons["hp.doorbell.history.open"].firstMatch
+        XCTAssertTrue(ring.waitForExistence(timeout: 15), "the rings lead nowhere")
+        settle()
+        try save(app, "cameras-rings-de")
+        ring.tap()
+        XCTAssertTrue(waitFor(timeout: 30) { camera.staticTexts["Wiedergabe"].exists }, "the ring's recording does not play")
+        app.terminate()
+
+        start("nvr", "setup")
+        let begin = app.buttons["hp.nvr.setup.start"].firstMatch
+        XCTAssertTrue(begin.waitForExistence(timeout: 20), "no way to set Sentinel up")
+        settle()
+        try save(app, "cameras-setup-start-de")
+        begin.tap()
+        let address = app.textFields["hp.nvr.setup.address"].firstMatch, connect = app.buttons["hp.nvr.setup.save"].firstMatch
+        XCTAssertTrue(address.waitForExistence(timeout: 10), "the window did not open")
+        XCTAssertFalse(connect.isEnabled, "an empty form can be saved")
+        address.tap()
+        address.typeText("https://192.0.2.7:10443")
+        app.buttons["Scrypted-Konto"].firstMatch.tap()
+        let user = app.textFields["hp.nvr.setup.user"].firstMatch, password = app.secureTextFields["hp.nvr.setup.password"].firstMatch
+        XCTAssertTrue(user.waitForExistence(timeout: 5), "no field for the account")
+        user.tap()
+        user.typeText("alice")
+        password.tap()
+        password.typeText("falsch")
+        let test = app.buttons["hp.nvr.setup.test"].firstMatch
+        test.tap()
+        XCTAssertTrue(waitFor { test.label.contains("Abgelehnt") }, "a wrong password is not refused: \(test.label)")
+        settle()
+        try save(app, "cameras-setup-refused-de")
+        app.buttons["Zugriffs-Token"].firstMatch.tap()
+        let token = app.secureTextFields["hp.nvr.setup.token"].firstMatch
+        XCTAssertTrue(token.waitForExistence(timeout: 5), "no field for the token")
+        token.tap()
+        token.typeText("demo")
+        test.tap()
+        XCTAssertTrue(waitFor { test.label.contains("4 Kameras") }, "the test finds no cameras: \(test.label)")
+        settle()
+        try save(app, "cameras-setup-ok-de")
+        connect.tap()
+        XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 20), "saved, but no cameras")
+
+        app.buttons["hp.nvr.menu"].firstMatch.tap()
+        app.buttons["Räume"].firstMatch.tap()
+        let suggest = app.buttons["hp.nvr.rooms.suggest"].firstMatch, assign = app.buttons["hp.nvr.rooms.save"].firstMatch
+        XCTAssertTrue(suggest.waitForExistence(timeout: 10), "the rooms did not open")
+        XCTAssertFalse(assign.isEnabled, "nothing changed, yet it can be saved")
+        suggest.tap()
+        XCTAssertTrue(waitFor { assign.isEnabled }, "no room by the camera's name")
+        any["hp.nvr.rooms.1"].firstMatch.tap()
+        let living = app.buttons["Wohnzimmer"].firstMatch
+        XCTAssertTrue(living.waitForExistence(timeout: 5), "no rooms to choose from")
+        living.tap()
+        settle()
+        try save(app, "cameras-rooms-de")
+        assign.tap()
+        XCTAssertTrue(waitFor { !suggest.exists }, "the rooms were not saved")
+        app.terminate()
+
+        for scheme in ["light", "dark"] {
+            start("room", "busy", scheme, ["-hp-room", "garage"])
+            let tile = any["hp.scene.room"].firstMatch.buttons["hp.nvr.camera.2"].firstMatch
+            XCTAssertTrue(any["hp.scene.room"].firstMatch.waitForExistence(timeout: 20), "the room did not open")
+            reveal(tile, app)
+            settle()
+            try save(app, "cameras-room-de-\(scheme)")
+            app.terminate()
+        }
+    }
+
+    /// The video package on a stream made inside the app: a decoded picture live, a recording, a cut and a fast run to
+    /// a place. No network, no sound, not the real Sentinel.
+    @MainActor
+    func testVideo() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "video", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        let label = app.staticTexts["hp.probe.label"]
+        XCTAssertTrue(label.waitForExistence(timeout: 20), "no probe")
+        func wait(_ text: String, _ seconds: TimeInterval) {
+            let there = expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: label)
+            let result = XCTWaiter().wait(for: [there], timeout: seconds)
+            // the reasons of player and WebRTC, else lost with the simulator
+            let log = result == .completed ? "" : app.staticTexts["hp.probe.log"].firstMatch.label
+            XCTAssertEqual(result, .completed, "expected \(text), is \(label.label)\n\(log)")
+        }
+        wait("live", 25)
+        try save(app, "video-live")
+        app.buttons["Aufnahme"].tap()
+        wait("playing", 25)
+        app.buttons["läuft hin"].tap()
+        // a cut arrives with a picture of another width, its marker
+        let measure = app.staticTexts["hp.probe.measure"]
+        let width = measure.label.components(separatedBy: " ").last ?? ""
+        app.buttons["−15 s"].tap()
+        let cut = expectation(for: NSPredicate(format: "NOT (label ENDSWITH %@)", width), evaluatedWith: measure)
+        XCTAssertEqual(XCTWaiter().wait(for: [cut], timeout: 10), .completed, "the cut never showed its picture: \(measure.label)")
+        wait("playing", 5)
+        try save(app, "video-recording")
+        app.buttons["springt"].tap()
+        app.buttons["−5 min"].tap()
+        wait("scrub", 3)
+        wait("playing", 15)
+        app.buttons["Pause"].tap()
+        wait("paused", 3)
+        app.buttons["Weiter"].tap()
+        wait("playing", 25)
+        app.terminate()
     }
 
     @MainActor
