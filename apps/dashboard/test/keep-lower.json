@@ -165,5 +165,52 @@
       "sv"
     ],
     "reason": "put after a comma into the chart's description; German capitalises the noun"
+  },
+  "door.fingerWith.thumb_left": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.thumb_right": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.index_left": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.index_right": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.middle_left": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.middle_right": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.ring_left": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.ring_right": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.little_left": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.fingerWith.little_right": {
+    "langs": "all",
+    "reason": "put into the sentence door.enroll.doneOther/doneYou (\"… mit dem rechten Daumen öffnen\")"
+  },
+  "door.thenCode": {
+    "langs": [
+      "en",
+      "fr"
+    ],
+    "reason": "starts with the name iOS"
   }
 }

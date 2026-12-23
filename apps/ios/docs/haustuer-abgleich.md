@@ -1,0 +1,33 @@
+# Haustür: Abgleich mit Entwurf 3 und Web
+
+Stand: Entwurf 3, App-Teil (Jannick, 23.12.2026: „passt“), Web `main` 1a1120c (F107). Maßgeblich für den Vergleich mit
+dem Web ist [`docs/GLEICHSTAND.md`](../../../docs/GLEICHSTAND.md). Fingerabdrücke, Gäste und der Türkontakt gibt es zuerst
+hier, das Web zieht nach.
+
+| Teil | In der App |
+|---|---|
+| „Sicherheit“ | eigene Karte direkt unter dem Überblick: Zustand, wer zuletzt, „Öffnen“; Tipp auf die Zeile öffnet die Seite |
+| Kopf | Verriegelt, Summer läuft, Tür offen, Nicht erreichbar; darunter Tür, Fingersensor (Bereit oder Gesperrt) und Summer; „Sperre aufheben“ bei einer Sperre |
+| Bild | Standbild der Klingelkamera, „Live ansehen“ spielt an derselben Stelle, mit Ton-Knopf |
+| Öffnen | Rückfrage im Blatt, danach Face ID; Ring um das Schloss, solange der Summer läuft (mit Türkontakt bis zum Aufgehen) |
+| Aktivität | fünf Zeilen, „Alle“ mit Filter; Klingeln mit Bild von der Tür |
+| Fingerabdrücke | je Person aus Home Assistant; Bewohner ändern die eigenen, das Wandtablet und Admins alle |
+| Anlernen | Finger wählen, auflegen, anheben, noch einmal auflegen; Kreis füllt sich, bei einem Fehler „Nochmal versuchen“ |
+| Gäste | Name, Ablaufdatum oder ohne Ende, verlängern, löschen |
+| Licht, Technik | Regler; Technik als Fenster nur für Admins, dort auch der Türkontakt und „Neu starten“ mit Rückfrage |
+
+Feinheiten: ablaufender Ring beim Summer, sich füllender Kreis beim Anlernen, Haptik beim Öffnen und bei jedem Schritt,
+Fenster wachsen aus ihrer Zeile. Bei „Bewegung reduzieren“ bleibt es ruhig.
+
+Abweichungen vom Entwurf, mit Grund:
+
+- Das Ende eines Gastes ist eine Datumszeile und ein Schalter „Ohne Ende“ im Fenster des Gastes.
+- Den Türkontakt wählt ein Admin in „Technik“. Die App rät ihn nicht, sonst stünde vielleicht der falsche Kontakt für „Tür offen“.
+- Die Zeile „Klingelton“ fehlt, bis die App eine Seite für die Klingel-Einstellungen hat.
+- Anheben und wieder auflegen teilen sich einen Text („Anheben und wieder auflegen“), der Kreis zeigt den Fortschritt.
+- „Zuletzt benutzt“ je Finger ist nicht gebaut.
+- Belegte Fächer ohne Namen im Sensor zeigt die App nicht an.
+
+Ungeprüft: Alles lief nur im Demo-Haus. Der Controller ist noch nicht bespielt, der Türkontakt nicht gekauft und die
+Klingelkamera nicht in Home Assistant. Öffnen, Anlernen, Löschen, Sperre und die Aktivität müssen an der echten Tür
+geprüft werden.

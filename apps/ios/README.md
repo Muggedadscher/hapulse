@@ -225,6 +225,13 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs; dann mit
     zwei Schnellantworten und der Haustür als Schloss (gespeicherte Einstellungen des Demo-Servers). „Öffnen“ geht über
     `LockRequest` (eigene Wörter, `onDone`) und fragt immer, `Locks.Service.open` nur, wo das Schloss selbst öffnet.
+  - Haustür (`Sources/Door`, Abgleich: `docs/haustuer-abgleich.md`): Seite des Türcontrollers (ESPHome), erreichbar über
+    ihre Karte auf „Sicherheit“ (`PageStep.door`, kein Menüpunkt). Regeln in `Door*` (Kit), Zustand und Aufrufe in
+    `DoorService`; ohne Controller in Home Assistant erscheint nichts, ohne Türkontakt fehlt nur, was ihn braucht. Das
+    Schloss des Controllers steht dann nicht mehr bei den Schlössern. „Öffnen“, Finger und Gäste gehen über
+    `HomeSession.call`/`send`, Öffnen immer über `.lockRequests` (Blatt mit Rückfrage, dann Face ID). Demo-Haus:
+    `DemoDoor`, in Szenen nur mit `-hp-door on|open|locked|offline|waiting|mismatch|timeout|bare`, in der Demo der
+    Anmeldung immer.
   - Assistent (`Sources/Assistant`, Vorlage `pages/Assistant.tsx`): Der Dienst läuft neben HAPulse unter
     `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld in den Einstellungen
     (`UserDefaults` `hp.assistantUrl`), sonst aus `customization.hapulseUrl` der Admin-Einstellungen (trägt der Browser
