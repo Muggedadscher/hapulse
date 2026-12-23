@@ -22,6 +22,7 @@ import { callService } from '../ha/service';
 import { nvrUsable, useNvrConfig } from '../nvr/config';
 import { cameraPath } from '../nvr/paths';
 import { useT, useLocale } from '../i18n/useT';
+import { useEntityName } from '../lib/entityName';
 import { useLockAction } from '../components/security/LockConfirm';
 import { lockBusy } from '../components/security/lockLogic';
 import { useDoorbellDevice, useDoorbellUi } from './doorbellStore';
@@ -47,6 +48,7 @@ function CallButton({ icon, label, onClick, tone, disabled, ...rest }: {
 
 export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
   const t = useT();
+  const nameOf = useEntityName();
   const locale = useLocale();
   const navigate = useNavigate();
   const ring = useDoorbellUi((s) => s.ring);
@@ -141,7 +143,7 @@ export function DoorbellSheet({ doorbells }: { doorbells: DoorbellConfig[] }) {
   // the security page: the call screen only opens.
   const lockMoving = lockState === 'locking' || lockState === 'unlocking' || lockState === 'opening';
   const lockUsable = !!lock && (lockState === 'locked' || lockState === 'unlocked' || lockState === 'open');
-  const lockName = (lock?.attributes['friendly_name'] as string | undefined) ?? door.lockEntity ?? '';
+  const lockName = lock ? nameOf(lock) : (door.lockEntity ?? '');
   const lockPress = () => {
     if (!lock || !lockUsable || lockBusy(lockState)) return;
     touch();

@@ -405,11 +405,27 @@ private struct OriginChart: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private let axisWidth: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var scaledAxis: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var scaledLine: CGFloat = 14
+    private var axisWidth: CGFloat { min(scaledAxis, ChartAxis.widest) }
 
-    /// Per count of columns: space between them, their widest, the radius of their top.
-    private var look: (gap: CGFloat, widest: CGFloat, radius: CGFloat) {
-        bars.count <= 12 ? (4, 26, 6) : bars.count <= 25 ? (3, 14, 4) : (3, 10, 3)
+    /// Per count of columns: space between them, their widest, the radius of their top, how much later each one grows.
+    private var look: (gap: CGFloat, widest: CGFloat, radius: CGFloat, delay: Double) {
+        bars.count <= 12 ? (4, 26, 6, 0.04) : bars.count <= 25 ? (3, 14, 4, 0.014) : (3, 10, 3, 0.009)
+    }
+    /// under the finger drawn over the columns
+    @State private var scrubbed: Int?
+    @State private var plotWidth: CGFloat = 0
+
+    private func centre(_ i: Int) -> CGFloat {
+        let step = (plotWidth + look.gap) / CGFloat(bars.count)
+        return (CGFloat(i) + 0.5) * step - look.gap / 2
+    }
+
+    private func index(_ x: CGFloat) -> Int? {
+        guard plotWidth > 0, !bars.isEmpty else { return nil }
+        let i = min(bars.count - 1, max(0, Int(x / ((plotWidth + look.gap) / CGFloat(bars.count)))))
+        return bars[i].bar.future || !bars[i].bar.hasData ? nil : i
     }
 
     var body: some View {
@@ -423,11 +439,29 @@ private struct OriginChart: View {
             HStack(alignment: .top, spacing: 0) {
                 HStack(alignment: .bottom, spacing: look.gap) {
                     ForEach(bars.indices, id: \.self) { i in
-                        column(bars[i], top: top, height: height).frame(maxWidth: .infinity)
+                        column(bars[i], top: top, height: height)
+                            .hpGrow(delay: Double(i) * look.delay)
+                            .opacity(scrubbed != nil && scrubbed != i ? 0.35 : 1)
+                            .frame(maxWidth: .infinity)
                     }
                 }
                 .frame(height: height, alignment: .bottom)
                 .background(alignment: .bottom) { rules(top: top, average: avg, height: height) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plotWidth = $0 }
+                .overlay(alignment: .topLeading) {
+                    if let i = scrubbed, bars.indices.contains(i) {
+                        HPScrubPlace(x: centre(i), width: plotWidth) {
+                            HPScrubBubble(when: EnergyText(l).when(bars[i].bar, period), value: w.energy(bars[i].total) + " kWh")
+                        }
+                        .offset(y: -22)
+                    }
+                }
+                .contentShape(Rectangle())
+                .hpScrub { x in scrubbed = x.flatMap(index) }
+                .hpScrubFeedback(scrubbed)
+                .animation(.spring(duration: 0.35), value: scrubbed)
+                // a new period grows its columns anew
+                .id(period)
                 axis(step: step, top: top, average: avg, height: height, l)
             }
             // room for the top value's label, which stands centred on the top line
@@ -500,7 +534,7 @@ private struct OriginChart: View {
         return ZStack(alignment: .bottomTrailing) {
             ForEach(ticks.indices, id: \.self) { k in
                 let v = ticks[k]
-                let hidden = average.map { abs(v - $0) < 0.1 * top } ?? false
+                let hidden = ChartAxis.touches(v, average, top: top, height: height, line: scaledLine)
                 Text(verbatim: l.number(v, maxDecimals: 2) + (k == 2 ? " kWh" : ""))
                     .fixedSize()
                     .opacity(hidden ? 0 : 1)
@@ -516,6 +550,7 @@ private struct OriginChart: View {
         .hpText(.caption1)
         .foregroundStyle(.glas(.label2))
         .monospacedDigit()
+        .dynamicTypeSize(...ChartAxis.largest)
         .frame(width: axisWidth, height: height, alignment: .bottomTrailing)
     }
 

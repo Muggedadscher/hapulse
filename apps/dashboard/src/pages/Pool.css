@@ -838,6 +838,10 @@
 
 .pool-admin__row:last-child { border-bottom: none; }
 
+/* the controller does not answer: its switches are locked */
+.pool-admin__row--off { opacity: 0.45; }
+.pool-admin__row--off, .pool-admin__row--off input { cursor: default; }
+
 .pool-admin__row-label { font-size: 0.9375rem; color: var(--text); }
 
 .pool-admin__restart { align-self: flex-start; gap: 7px; }

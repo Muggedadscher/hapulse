@@ -642,7 +642,7 @@ describe('iOS export', () => {
         chips: {
           // the app has no insertion order of the entity map: people sorted by entity id
           peopleHome: chips.peopleHome.map((e: { entity_id: string }) => e.entity_id).sort(),
-          lightsOn: chips.lightsOn, openDoorWindow: chips.openDoorWindow, alarm: chips.alarm?.entity_id ?? null,
+          lightsOn: chips.lightsOn, openDoorWindow: chips.openDoorWindow, unreachableDoorWindow: chips.unreachableDoorWindow, alarm: chips.alarm?.entity_id ?? null,
           mediaPlaying: chips.mediaPlaying, pool: chips.pool, garages: chips.garages, locks: chips.locks,
         },
         hints: result.hints.map((h: { id: string; kind: string; severity: string; count: number; entityIds: string[]; room?: unknown; lastAt?: number }) =>
@@ -756,6 +756,23 @@ describe('iOS export', () => {
     vi.doUnmock('../../../dashboard/src/app/glas/useUiStyle');
     vi.doUnmock('../../../dashboard/src/i18n/useT');
     vi.resetModules();
+  });
+
+  it('golden: ring of the period editor', async () => {
+    const ring = await import('../../../dashboard/src/components/schedule/scheduleRingMath');
+    const days = [
+      [{ from: '00:00', to: '24:00' }],
+      [{ from: '12:00', to: '12:05' }],
+      [{ from: '06:00', to: '12:00' }, { from: '12:00', to: '12:05' }, { from: '12:05', to: '18:00' }],
+      [{ from: '00:00', to: '00:05' }, { from: '23:55', to: '24:00' }],
+      [{ from: '09:30', to: '13:15' }, { from: '16:00', to: '22:00' }],
+    ];
+    const angles = [0, 1.5, 45, 90, 179.5, 180, 180.5, 270, 359];
+    writeJson(join(FIX, 'period-ring.json'), {
+      angle: [[0, -1], [1, 0], [0, 1], [-1, 0], [3, -4], [-3, -4], [-5, 2], [0.1, 7]].map(([x, y]) => ({ x: x! + 145, y: y! + 145, angle: ring.ringPointerAngle(x! + 145, y! + 145, 145, 145) })),
+      turn: angles.flatMap((from) => angles.map((to) => ({ from, to, turn: ring.ringTurn(from, to) }))),
+      overlap: days.flatMap((periods) => periods.flatMap((_, index) => [true, false].map((clockwise) => ({ periods, index, clockwise, edge: ring.ringOverlapEdge(periods, index, clockwise) })))),
+    });
   });
 
   it('golden: security page tafel', async () => {
@@ -1689,6 +1706,207 @@ describe('iOS export', () => {
     writeText(join(FIX, 'energyPage.json'), `{"cases": [\n${cases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"demo": ${JSON.stringify(demo)}}\n`);
   });
 
+  it('golden: pool', async () => {
+    // the pool page: core's rules, and the cards themselves rendered over random homes. The steppers are caught as they
+    // are drawn and pressed, so what each button writes is what the web writes.
+    const de = JSON.parse(readFileSync(join(CORE, 'locales/de.json'), 'utf8')) as Record<string, string>;
+    const before = process.env.TZ;
+    const zones = ['Europe/Berlin', 'America/New_York', 'UTC', 'America/Santiago'];
+    let seed = 97;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    type Call = { domain: string; service: string; data?: unknown; target?: unknown };
+    type Stepper = { label: string; value: string; stepText: string; canDown: boolean; canUp: boolean; onDown: () => void; onUp: () => void };
+    let calls: Call[] = [];
+    let steppers: Stepper[] = [];
+    let map: Record<string, unknown> = {};
+    let failing: string | null = null;
+    vi.doMock('../../../dashboard/src/ha/service', () => ({
+      callService: async (domain: string, service: string, data?: unknown, target?: unknown) => {
+        calls.push({ domain, service, ...(data ? { data } : {}), ...(target ? { target } : {}) });
+        if (failing === `${domain}.${service}`) throw new Error('refused');
+      },
+    }));
+    vi.doMock('../../../dashboard/src/ha/hooks', () => ({ useEntity: (id: string) => map[id] }));
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => (key: string, vars?: Record<string, string | number>) => core.translate(de, de, 'de', key, vars),
+      useLocale: () => 'de',
+    }));
+    vi.doMock('../../../dashboard/src/components/pool/PoolStepper', () => ({ PoolStepper: (p: Stepper) => { steppers.push(p); return null; } }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const plan = await import('../../../dashboard/src/components/pool/poolPlan');
+    const format = await import('../../../dashboard/src/components/pool/poolFormat');
+    const { formatCountdown } = await import('../../../dashboard/src/components/pool/usePoolTimer');
+    const { POOL_ENTITIES: P, poolModeTone } = await import('../../../dashboard/src/components/pool/poolConfig');
+    const { poolDayLength, poolTimesChanged } = await import('../../../dashboard/src/components/pool/PoolTimesPage');
+    const service = await import('../../../dashboard/src/ha/pool');
+    const cards = {
+      hero: (await import('../../../dashboard/src/components/pool/PumpHeroCard')).PumpHeroCard,
+      target: (await import('../../../dashboard/src/components/pool/PoolTargetCard')).PoolTargetCard,
+      battery: (await import('../../../dashboard/src/components/pool/PoolBatteryCard')).PoolBatteryCard,
+      schedule: (await import('../../../dashboard/src/components/pool/ScheduleCard')).ScheduleCard,
+      manual: (await import('../../../dashboard/src/components/pool/ManualTimerCard')).ManualTimerCard,
+    };
+    const plain = (x: string) => x.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    const all = (html: string, tag: string, cls: string) =>
+      [...html.matchAll(new RegExp(`<${tag} class="${cls}(?: [^"]*)?"[^>]*>(.*?)</${tag}>`, 'g'))].map((m) => plain(m[1]!));
+    const one = (html: string, tag: string, cls: string) => all(html, tag, cls)[0] ?? null;
+
+    // the homes
+    const homes: unknown[] = [];
+    for (let k = 0; k < 160; k++) {
+      process.env.TZ = pick(zones);
+      const now = Date.parse(FIXED_NOW) + r(96) * 900_000 + r(900) * 1000;
+      vi.setSystemTime(now);
+      const at = (min: number) => new Date(now + min * 60_000).toISOString();
+      map = {};
+      const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) => {
+        map[entity_id] = { entity_id, state, attributes, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'x', parent_id: null, user_id: null } };
+      };
+      const range = (min: number, max: number, step: number) => (r(4) ? { min, max, step } : {});
+      ent(P.pump, pick(['on', 'on', 'off', 'unavailable', 'unknown']));
+      ent(P.mode, pick(['Automatik', 'Automatik', 'Manuell', 'Ausgeschalten', 'unavailable']),
+        r(8) ? { options: ['Ausgeschalten', 'Automatik', 'Manuell'] } : pick([{}, { options: ['Aus', 'Auto', 'Hand', 'Pause'] }]));
+      ent(P.reason, pick(['Keiner', 'Akku voll', 'Sonne', 'Tagesziel', 'Zeitplan', 'Mindestlaufzeit', 'Frost', 'unknown']));
+      ent(P.dailyTarget, pick(['8.0', '0.0', '12.0', '5.5', '0.5', '8.2', '11.9', 'unavailable']), range(0, 12, 0.5));
+      if (r(8)) ent(P.runtimeToday, pick(['5.47', '0.0', '8.0', '7.99', '12.3', '3', 'unavailable', 'unknown']));
+      if (r(8)) ent(P.finishBy, pick(['20:00:00', '10:00:00', '23:00:00', '09:00:00', '20:15:00', '23:45:00', '22:40:00', 'unknown']));
+      if (r(8)) ent(P.mustRunFrom, pick([at(90), at(-30), at(600), at(1), 'unknown', 'unavailable']));
+      ent(P.batterySoc, pick(['92', '100', '7.6', '0', 'unavailable']));
+      if (r(4)) ent(P.batteryChargeLimit, pick(['98', '100', '85', '80', 'unavailable']));
+      ent(P.surplusOn, pick(['90.0', '100.0', '50.0', '85.0', '97', 'unknown']), range(50, 100, 5));
+      ent(P.surplusOff, pick(['80.0', '85.0', '45.0', '30.0', '95.0', '78']), range(30, 95, 5));
+      if (r(8)) ent(P.surplusActive, pick(['on', 'off', 'unavailable']));
+      if (r(3)) ent(P.zeroFeedIn, pick(['on', 'off', 'unknown']));
+      if (r(8)) ent(P.solarPower, pick(['403', '1234.5', '0', 'unavailable']));
+      if (r(8)) ent(P.solarThreshold, pick(['400.0', '0.0', '800.0', '790', '20', 'unknown']), r(4) ? { min: 0, max: 800, step: 50, unit_of_measurement: 'W' } : {});
+      const timer = pick(['idle', 'active', 'active', 'paused', 'unavailable']);
+      ent(P.manualTimer, timer, { duration: pick(['2:00:00', '0:30:00', '24:00:00', '0:05:00', 'x']), ...(timer === 'active' ? { finishes_at: at(pick([0.5, 12.3, 61, 300, 1439, 1500, 3000, -3])) } : {}),
+        remaining: pick(['1:12:05', '0:00:30', '2:00:00']) });
+      if (r(8)) ent(P.siriDuration, pick(['30.0', '5.0', '1440.0', 'unknown', '32.4']));
+      const slots = pick([
+        { timeslots: ['00:00 - 12:00', '12:00 - 14:00', '14:00 - 00:00'], actions: ['off', 'on', 'off'] },
+        { timeslots: ['00:00:00 - 06:15:00', '06:15:00 - 08:00:00', '08:00:00 - 22:00:00', '22:00:00 - 00:00:00'], actions: ['off', 'on', 'off', 'on'] },
+        { timeslots: ['00:00 - 00:00'], actions: ['off'] }, { timeslots: ['00:00 - 00:00'], actions: ['on'] }, {},
+      ]) as { timeslots?: string[]; actions?: string[] };
+      ent(P.scheduleSwitch, pick(['on', 'on', 'off', 'unavailable']), {
+        ...(slots.timeslots ? { timeslots: slots.timeslots, actions: slots.actions!.map((a) => ({ service: `input_boolean.turn_${a}` })) } : {}),
+        ...(r(4) ? { next_trigger: at(pick([20, 200, 900])), ...(r(4) ? { next_slot: r(4) } : {}) } : {}), weekdays: pick([['daily'], ['workday'], ['sat', 'mon'], ['weekend', 'wed'], []]) });
+      const html: Record<string, string> = {};
+      const steps: Record<string, unknown[]> = {};
+      for (const [name, card] of Object.entries(cards)) {
+        steppers = [];
+        html[name] = renderToStaticMarkup(createElement(card as never));
+        const press = (f: () => void) => { calls = []; f(); return calls[0] ?? null; };
+        steps[name] = steppers.map((s) => ({ label: s.label, value: s.value, step: s.stepText, down: s.canDown ? press(s.onDown) : null, up: s.canUp ? press(s.onUp) : null }));
+      }
+      const perDay = /<span class="pool-schedule__perday">(.*?)<\/span>/.exec(html.schedule!)?.[1] ?? null;
+      homes.push({
+        tz: process.env.TZ, now, entities: Object.values(map),
+        hero: { status: one(html.hero!, 'span', 'pool-hero__status'), reason: one(html.hero!, 'span', 'pool-hero__reason') },
+        target: { chip: one(html.target!, 'span', 'pool-chip'), line: one(html.target!, 'span', 'pool-split__line'), hint: one(html.target!, 'p', 'pool-hint'), steps: steps.target },
+        battery: { chip: one(html.battery!, 'span', 'pool-chip'), now: one(html.battery!, 'span', 'pool-row__desc'), hints: all(html.battery!, 'p', 'pool-hint'), steps: steps.battery },
+        schedule: { next: one(html.schedule!, 'strong', 'data-font'), action: one(html.schedule!, 'span', 'pool-schedule__next-action'),
+          days: [...html.schedule!.matchAll(/class="pool-weekchip( pool-weekchip--active)?"/g)].map((m) => m[1] !== undefined),
+          windows: all(html.schedule!, 'span', 'pool-window-chip'), perDay },
+        manual: { until: one(html.manual!, 'p', 'pool-manual__until'), ring: /class="pool-gauge__primary"[^>]*><span class="data-font">([^<]*)</.exec(html.manual!)?.[1] ?? null,
+          unit: one(html.manual!, 'span', 'pool-gauge__secondary'), stop: /pool-manual__action"( disabled="")?/.exec(html.manual!)?.[1] === undefined },
+      });
+    }
+
+    // the modes' words
+    const tones = ['Ausgeschalten', 'Automatik', 'Manuell', 'Aus', 'Pause', 'Haus', 'off', 'OFF ', 'av', 'Avancerat', 'Hand', 'auto-off', 'Apagado', 'Arrêté', 'arret',
+      'Spento', 'Desligado', 'Éaus', 'aus_1', 'aus-1', 'Eco', '', 'Turn off now', 'avé'].map((o) => ({ option: o, tone: poolModeTone(o) }));
+
+    // lengths and seconds
+    const minutes = [5, 30, 45, 59, 60, 65, 90, 120, 125, 360, 725, 1435, 1440];
+    const durations = minutes.flatMap((m) => ['de', 'en', 'fr'].map((locale) => ({ m, locale, short: core.formatManualDuration(m, locale) })));
+    const seconds = [0, 1, 59, 60, 61, 599, 3599, 3600, 3661, 35_999, 36_000, 86_399, 86_400].map((s) => ({ s, ring: format.formatRingCountdown(s), clock: formatCountdown(s) }));
+    const clamps = [-5, 0, 4.4, 5, 32.4, 32.5, 1440, 1440.4, 2000].map((v) => ({ v, out: core.clampManualMinutes(v) }));
+    const lengths = [[], [['08:00', '09:30'], ['12:00', '12:45']], [['12:00', '14:00']], [['00:00', '24:00']], [['23:55', '24:00']]].flatMap((p) => ['de', 'en'].map((locale) => {
+      const periods = p.map(([from, to]) => ({ from: from!, to: to! }));
+      return { periods, locale, text: poolDayLength(periods, locale) };
+    }));
+
+    // the end of a run around midnight and the clock changes; the days of the chart
+    const instants = ['2026-03-28T22:30:00Z', '2026-03-29T00:30:00Z', '2026-03-29T12:00:00Z', '2026-10-24T21:30:00Z', '2026-10-25T00:30:00Z', '2026-10-25T23:30:00Z',
+      '2026-03-08T06:30:00Z', '2026-11-01T05:30:00Z', '2026-09-06T03:30:00Z', '2026-09-06T04:30:00Z', '2026-04-05T03:30:00Z', '2026-06-15T09:41:00Z', '2026-12-31T23:30:00Z'];
+    const until: unknown[] = [], days: unknown[] = [];
+    for (const tz of zones) {
+      process.env.TZ = tz;
+      for (const i of instants) {
+        const now = Date.parse(i);
+        for (const h of [0.1, 6, 23.5, 24, 25, 40, 72]) {
+          const end = now + h * 3_600_000;
+          until.push({ tz, now, end, ...format.formatUntil(new Date(end), new Date(now), 'de') });
+        }
+        // where today has no 00:00 (Santiago, 6 September) the web lets the days before begin at 01:00 too; the app does not
+        if (tz === 'America/Santiago' && i === '2026-09-06T04:30:00Z') continue;
+        const starts = core.poolDayStarts(now, 14);
+        const points = [...Array(40)].map(() => ({ t: starts[0]! - 7_200_000 + r(Math.max(1, Math.round((now - starts[0]!) / 1000))) * 1000, v: r(120) / 10 }));
+        // on the borders themselves
+        points.push({ t: starts[5]!, v: 13 }, { t: starts[6]! - 1, v: 14 });
+        if (r(2)) points.splice(0, points.length, ...points.filter((p) => p.t >= starts[4]!));
+        days.push({ tz, now, starts, points, bars: core.dailyRuntimeBars(points, starts) });
+      }
+    }
+
+    // schedules as they may be stored, what is saved, and when ✓ has something to save
+    const time = () => core.minutesToHHMM(r(288) * 5);
+    const schedules: unknown[] = [];
+    for (let k = 0; k < 150; k++) {
+      const n = r(6);
+      const attributes: Record<string, unknown> = {
+        ...(r(12) ? { timeslots: [...Array(n)].map(() => pick([`${time()} - ${time()}`, `${time()}:00 - ${time()}:00`, `${time()}-${time()}`, '9:00 - 10:30', 'sunrise+00:30 - 12:00', '24:00 - 25:00', 7, `${time()} - 00:00`])) } : {}),
+        ...(r(12) ? { actions: [...Array(Math.max(0, n - (r(8) ? 0 : 1)))].map(() => pick([{ service: 'input_boolean.turn_on' }, { service: 'input_boolean.turn_on' }, { service: 'input_boolean.turn_off' }, { service: 'turn_on' }, { service: 'x.return_on' }, {}, null])) } : {}),
+        ...(r(12) ? { weekdays: pick([['daily'], ['workday'], ['weekend'], ['mon', 'Wed', 'sun'], ['weekend', 'fri'], [], ['holiday'], 'daily', [1, 'tue']]) } : {}),
+        ...(r(3) ? { repeat_type: pick(['repeat', 'single', 'pause', 'x']) } : {}),
+      };
+      const model = core.parseScheduleAttributes(attributes);
+      const periods = core.poolWindowsToPeriods(model.windows);
+      let edited = [...periods];
+      if (r(2)) edited = core.addPeriod(edited, { max: core.POOL_MAX_PERIODS, first: core.POOL_FIRST_PERIOD }) ?? edited;
+      if (r(3) === 0) edited = edited.slice(1);
+      if (r(3) === 0 && edited[0]) {
+        // cut in two that touch: saved as one
+        const [from, to] = [core.periodMinutes(edited[0].from), core.periodMinutes(edited[0].to)];
+        const cut = core.periodTimeOf(Math.round((from + to) / 10) * 5);
+        if (to - from >= 20) edited = [{ from: edited[0].from, to: cut }, { from: cut, to: edited[0].to }, ...edited.slice(1)];
+      }
+      const chosen = r(3) ? model.weekdays : core.POOL_WEEKDAYS.filter(() => r(2));
+      calls = [];
+      await service.savePoolSchedule(P.scheduleSwitch, P.scheduleBoolean, { weekdays: [...chosen], windows: core.poolPeriodsToWindows(edited), repeatType: model.repeatType });
+      schedules.push({ attributes, days: model.weekdays, periods, repeats: model.repeatType, minutes: core.scheduleOnMinutes(model.windows), edited, chosen, changed: poolTimesChanged(model, chosen, edited), call: calls[0] });
+    }
+
+    // the order of a manual start, and where it stops
+    const manual: unknown[] = [];
+    for (const already of [false, true]) {
+      for (const fail of [null, 'input_number.set_value', 'input_select.select_option', 'script.turn_on']) {
+        calls = [];
+        failing = fail;
+        const ok = await service.startManualRun(P.manualDuration, P.mode, 'Manuell', already, P.manualRestartScript, 45).then(() => true, () => false);
+        manual.push({ already, fail, ok, calls });
+      }
+    }
+    failing = null;
+    const finish = [...Array(100)].map(() => r(1440)).concat([600, 1380, 570, 1410]).map((m) => ({
+      m, state: plan.clockState(m), earlier: plan.shiftFinishBy(m, -30), later: plan.shiftFinishBy(m, 30) }));
+
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+    vi.setSystemTime(new Date(FIXED_NOW));
+    for (const m of ['ha/service', 'ha/hooks', 'i18n/useT', 'components/pool/PoolStepper']) vi.doUnmock(`../../../dashboard/src/${m}`);
+    vi.resetModules();
+    const parts = { homes, tones, durations, seconds, clamps, lengths, until, days, schedules, manual, finish, ids: P };
+    writeText(join(FIX, 'pool.json'), `{${Object.entries(parts).map(([k, v]) =>
+      `"${k}": ${Array.isArray(v) ? `[\n${v.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n]` : JSON.stringify(sortKeys(v))}`).join(',\n')}}\n`);
+  });
+
   it('golden: doorbell', () => {
     // core doorbell.ts over random homes: which entity is a doorbell, its quick replies and camera; rings live and
     // from the history; missed rings; the lock's service
@@ -2114,6 +2332,173 @@ describe('iOS export', () => {
       }
     }
     writeJson(join(FIX, 'context.json'), { actions, rights });
+  });
+
+  it('golden: devices page', async () => {
+    const texts = (lang: string) => JSON.parse(readFileSync(join(CORE, `locales/${lang}.json`), 'utf8')) as Record<string, string>;
+    const en = texts('en');
+    const translator = (lang: string) => {
+      const own = texts(lang);
+      return ((key: string, vars?: Record<string, string | number>) => core.translate(own, en, lang as never, key, vars)) as never;
+    };
+    // the hook and the row read the app's stores and texts; they get the case at hand instead
+    let state: Record<string, unknown> = {};
+    const useStore = Object.assign((sel: (s: unknown) => unknown) => sel(state), { getState: () => state });
+    vi.doMock('../../../dashboard/src/stores/entityStore', () => ({ useEntityStore: useStore }));
+    vi.doMock('../../../dashboard/src/stores/settingsStore', () => ({ useSettingsStore: useStore }));
+    vi.doMock('../../../dashboard/src/ha/service', () => ({ callService: () => Promise.resolve() }));
+    vi.doMock('../../../dashboard/src/components/security/LockConfirm', () => ({ useLockAction: () => ({ request: () => {}, dialog: null }) }));
+    vi.doMock('../../../dashboard/src/components/garage/GarageConfirm', () => ({ useGarageAction: () => ({ request: () => {}, stop: () => {}, dialog: null }) }));
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => translator('en'), useLocale: () => 'en', useStateLabel: () => (_domain: string, s: string) => `<${s}>`,
+    }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { integrationLabel } = await import('../../../dashboard/src/components/devices/deviceMeta');
+    const { DeviceEntityRow } = await import('../../../dashboard/src/components/devices/DeviceEntityRow');
+    const { useSystemHealth } = await import('../../../dashboard/src/ha/useSystemHealth');
+
+    let seed = 41;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const plain = (x: string) =>
+      x.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+    type Homes = { registries: never; entities: never };
+    // Devices.tsx keeps its filter inside the page: these lines repeat it
+    const filter = (devices: ReturnType<typeof core.buildDeviceModels>, lang: string, f: { text: string; room: string; integration: string }) => {
+      const t = translator(lang);
+      const q = f.text.trim().toLowerCase();
+      return devices.filter((d) => {
+        if (f.room && d.areaId !== f.room) return false;
+        if (f.integration && !d.integrations.includes(f.integration)) return false;
+        const hay = [d.name, d.areaName ?? '', d.manufacturer ?? '', d.model ?? '', ...d.integrations.map((i) => integrationLabel(t, i)),
+          ...d.entities.map((e) => e.name), ...d.entities.map((e) => e.entity_id)].join(' ').toLowerCase();
+        return !q || hay.includes(q);
+      }).map((d) => d.id);
+    };
+    const page = (home: Homes, hidden: string[], filters: { text: string; room: string; integration: string }[]) => {
+      const devices = core.buildDeviceModels(home.registries, home.entities, hidden);
+      const options = (lang: string) =>
+        [...new Set(devices.flatMap((d) => d.integrations))]
+          .map((id) => ({ id, label: integrationLabel(translator(lang), id) }))
+          .sort((a, b) => a.label.localeCompare(b.label, lang));
+      const rooms = new Map<string, string>();
+      for (const d of devices) if (d.areaId && d.areaName) rooms.set(d.areaId, d.areaName);
+      return {
+        hidden, devices, summary: core.summarizeDevices(devices),
+        rooms: [...rooms].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label)),
+        integrations: { en: options('en'), de: options('de') },
+        filters: filters.map((f) => ({ ...f, en: filter(devices, 'en', f), de: filter(devices, 'de', f) })),
+      };
+    };
+
+    // homes with every rule of buildDeviceModels: missing and empty fields, equal counts, hidden, disabled, no state
+    const platforms = ['hue', 'mqtt', 'zwave_js', 'homeassistant', 'tuya_local', 'manual_alarm', '', null, undefined];
+    const domains = ['light', 'switch', 'sensor', 'binary_sensor', 'number', 'select', 'button', 'climate', 'update', 'camera', 'event'];
+    const homes = Array.from({ length: 40 }, () => {
+      const areas = [['a1', 'Küche'], ['a2', 'bad'], ['a3', 'Ärger'], ['a4', 'Zimmer 10'], ['a5', 'Zimmer 9']]
+        .filter(() => r(5) > 0).map(([area_id, name]) => ({ area_id, name }));
+      const area = () => pick(['a1', 'a2', 'a3', 'a4', 'a5', '', null, null, undefined]);
+      const devices = Array.from({ length: 2 + r(9) }, (_, i) => ({
+        id: `d${i}`, area_id: area(), name: pick(['Lampe', 'lampe', 'Öl', 'Sensor 10', 'Sensor 9', null, undefined]) ?? null,
+        name_by_user: pick([null, null, undefined, 'Meine Lampe', '']), manufacturer: pick([null, undefined, 'Signify', 'Aqara']),
+        model: pick([null, 'LCT001', 'T1']),
+      }));
+      const entities: Record<string, unknown> = {};
+      const registry = Array.from({ length: r(40) }, (_, i) => {
+        const entity_id = `${pick(domains)}.thing_${i}_ab`;
+        if (r(8) > 0) entities[entity_id] = { entity_id, state: 'on', attributes: r(3) ? { friendly_name: pick(['Lampe Licht', 'Akku', '']) } : {} };
+        return {
+          entity_id, device_id: pick([...devices.map((d) => d.id), ...devices.map((d) => d.id), 'gone', null, '']), area_id: area(),
+          disabled_by: r(12) ? null : 'user', hidden_by: r(9) ? null : 'user', entity_category: pick([null, null, undefined, 'diagnostic', 'config']),
+          platform: pick(platforms), original_name: pick([null, undefined, 'Original', '']),
+        };
+      });
+      const registries = { areas, devices, entities: registry };
+      const hidden = registry.filter(() => r(10) === 0).map((e) => e.entity_id);
+      const filters = Array.from({ length: 12 }, () => ({
+        text: pick(['', '', '  ', 'LAMPE', ' öl ', 'thing_1', 'signify', 'z-wave', 'Alarm', 'küche', 'nichts']),
+        room: pick(['', '', 'a1', 'a2', 'a3']), integration: pick(['', '', 'hue', 'mqtt', 'tuya_local']),
+      }));
+      return { registries, entities, ...page({ registries, entities } as never, hidden, filters) };
+    });
+    expect(homes.filter((h) => h.devices.length > 3).length).toBeGreaterThan(15);
+    expect(homes.flatMap((h) => h.filters).filter((f) => f.en.length && (f.text.trim() || f.room || f.integration)).length).toBeGreaterThan(60);
+    const demo = page({ registries: core.DEMO_REGISTRIES, entities: core.DEMO_ENTITIES } as never, [],
+      ['', 'hue', 'living', 'temperature', 'sensor.'].map((text) => ({ text, room: '', integration: '' })));
+    const labels = ['hue', 'tplink', 'nest', 'zwave_js', 'zha', 'cast', 'generic', 'manual_alarm', 'roborock', 'systemmonitor', 'person',
+      'met', 'sun', 'mqtt', 'spotify', 'homeassistant', 'tuya_local', 'hacs', 'x_2_y', 'über_éa', '', null]
+      .map((id) => ({ id, en: integrationLabel(translator('en'), id), de: integrationLabel(translator('de'), id) }));
+
+    // the rows of the device's window, read back from the HTML
+    const row = (entity: { entity_id: string; state: string; attributes: Record<string, unknown> }) => {
+      const html = renderToStaticMarkup(createElement(DeviceEntityRow, { entity: entity as never, name: 'X' }));
+      const text = (cls: string) => {
+        const m = new RegExp(`class="${cls}[^"]*"[^>]*>(.*?)</(?:span|button)>`).exec(html);
+        return m ? plain(m[1]!) : null;
+      };
+      const toggle = /role="switch" aria-checked="(true|false)" aria-label="([^"]*)"/.exec(html);
+      return {
+        entity,
+        toggle: toggle ? { on: toggle[1] === 'true', label: toggle[2] } : null,
+        buttons: [...html.matchAll(/<button type="button" class="device-icon-btn" aria-label="([^"]*)"( disabled="")?/g)]
+          .map((m) => ({ label: m[1], enabled: !m[2] })),
+        stepper: text('device-stepper__value'), action: text('device-row-action'), text: text('device-entity-row__value'),
+        options: html.includes('<select') ? [...html.matchAll(/<option[^>]*>([^<]*)</g)].map((m) => plain(m[1]!)) : null,
+      };
+    };
+    const rowCases: [string, string[], Record<string, unknown>[]][] = [
+      ...['light', 'switch', 'fan', 'input_boolean', 'humidifier', 'siren'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['on', 'off', 'unavailable'], [{}]]),
+      ['lock', ['locked', 'unlocked', 'locking', 'jammed', 'unavailable'], [{}]],
+      ['climate', ['heat', 'off', 'unavailable'], [{ temperature: 21.5 }, { temperature: 21 }, { temperature: null }, {}]],
+      ...['number', 'input_number'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['5', '1234.5678', '-3.25', 'unknown', ''],
+        [{}, { unit_of_measurement: '%' }, { unit_of_measurement: '', step: '0.1' }]]),
+      ['cover', ['open', 'closed', 'opening', 'unavailable'], [{}, { device_class: 'garage' }, { device_class: 'garage', supported_features: 11 }, { device_class: 'gate', supported_features: 3 }]],
+      ['media_player', ['playing', 'paused', 'off'], [{}]], ['vacuum', ['cleaning', 'docked'], [{}]],
+      ...['select', 'input_select'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['a', 'unknown'], [{ options: ['a', 'b'] }, {}]]),
+      ...['button', 'input_button', 'scene', 'script', 'event', 'update'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['unknown', 'off'], [{}]]),
+      ['sensor', ['21.55', 'unavailable', 'idle'], [{}, { unit_of_measurement: '°C' }]],
+    ];
+    const rows = rowCases.flatMap(([d, states, attrs]) => states.flatMap((s) => attrs.map((attributes) => row({ entity_id: `${d}.x`, state: s, attributes }))));
+
+    // the home's health
+    const Health = () => createElement('i', null, JSON.stringify(useSystemHealth()));
+    const health = Array.from({ length: 300 }, () => {
+      const entities: Record<string, unknown> = {};
+      const registry: Record<string, unknown>[] = [];
+      const add = (entity_id: string, s: string, attributes: Record<string, unknown>, reg?: Record<string, unknown>) => {
+        entities[entity_id] = { entity_id, state: s, attributes };
+        if (reg) registry.push({ entity_id, ...reg });
+      };
+      const value = () => pick(['12.5', '40', '75', '76', '80', '81', '90', '91', 'unknown', 'unavailable']);
+      const own = { platform: 'systemmonitor' };
+      const calm = r(3) === 0;
+      const v = () => (calm ? '12' : value());
+      if (r(3)) add('sensor.auslastung', v(), {}, { ...own, translation_key: 'processor_use' });
+      if (r(3)) add('sensor.speicher', v(), {}, { ...own, translation_key: null, unique_id: 'memory_use_percent' });
+      if (r(3)) add('sensor.platte_media', v(), {}, { ...own, translation_key: 'disk_use_percent' });
+      if (r(3)) add('sensor.platte', v(), {}, { ...own, translation_key: 'disk_use_percent' });
+      if (r(4) === 0) add('sensor.nice_processor_use', v(), {}, own);
+      if (r(4) === 0) add('sensor.system_processor_use', v(), {}, own);
+      if (r(4) === 0) add('sensor.other_memory_use_percent', '99', {}, { platform: 'other' });
+      if (r(3) === 0) add('sensor.akku', pick(['20', '20.5', '5', 'unknown']), { device_class: 'battery' });
+      if (r(4) === 0) add('binary_sensor.akku', pick(['5', 'on']), { device_class: 'battery' });
+      if (r(3) === 0) add('light.weg', 'unavailable', {});
+      const hiddenEntities = ['sensor.akku', 'light.weg', 'sensor.platte'].filter(() => r(5) === 0);
+      state = { entities, registries: { areas: [], devices: [], entities: registry }, customization: { hiddenEntities } };
+      const out = JSON.parse(plain(renderToStaticMarkup(createElement(Health)))) as Record<string, unknown>;
+      return { entities, registry, hidden: hiddenEntities, out };
+    });
+    expect(new Set(health.map((h) => h.out.titleKey)).size).toBe(6);
+
+    writeJson(join(FIX, 'devices.json'), { homes, demo, labels, rows, health });
+    for (const m of ['stores/entityStore', 'stores/settingsStore', 'ha/service', 'components/security/LockConfirm',
+      'components/garage/GarageConfirm', 'i18n/useT']) vi.doUnmock(`../../../dashboard/src/${m}`);
+    vi.resetModules();
   });
 });
 

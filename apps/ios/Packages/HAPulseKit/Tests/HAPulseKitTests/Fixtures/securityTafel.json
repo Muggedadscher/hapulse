@@ -278,7 +278,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -1154,8 +1154,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         }
       ],
       "garages": [
@@ -1314,15 +1314,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         }
       ],
       "garages": [],
@@ -1504,8 +1504,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -2245,8 +2245,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "activity",
@@ -2516,8 +2516,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -3231,8 +3231,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -3493,8 +3493,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "camera",
@@ -3602,7 +3602,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "warehouse",
@@ -3846,8 +3846,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -4073,15 +4073,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "activity",
@@ -4933,8 +4933,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -5285,8 +5285,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -5588,8 +5588,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "camera",
@@ -6268,8 +6268,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -6648,8 +6648,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -6979,8 +6979,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "camera",
@@ -7402,8 +7402,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -7656,7 +7656,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -7669,8 +7669,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -9770,8 +9770,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -10016,8 +10016,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -10184,8 +10184,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -10393,7 +10393,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "3 faults"
+          "value": "3 unavailable"
         },
         {
           "icon": "warehouse",
@@ -10659,8 +10659,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -10883,8 +10883,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         }
       ],
       "garages": [],
@@ -11040,7 +11040,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -11901,8 +11901,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -12551,7 +12551,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -13187,8 +13187,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -13686,8 +13686,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -14870,8 +14870,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -15096,7 +15096,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -15385,8 +15385,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -15936,8 +15936,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -16209,8 +16209,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -17124,8 +17124,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -17537,8 +17537,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -18550,7 +18550,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "warehouse",
@@ -21688,8 +21688,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -22759,8 +22759,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -23975,8 +23975,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -24161,8 +24161,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -24511,7 +24511,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -24803,7 +24803,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -25100,8 +25100,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -25557,7 +25557,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -25734,8 +25734,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -26671,7 +26671,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "door-open",
@@ -26908,7 +26908,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -27432,7 +27432,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "warehouse",
@@ -27452,8 +27452,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -27869,8 +27869,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -28083,7 +28083,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -28476,8 +28476,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -29417,8 +29417,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -29685,8 +29685,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -30104,15 +30104,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -30626,8 +30626,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -31075,7 +31075,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -31271,7 +31271,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -31496,8 +31496,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "camera",
@@ -31736,7 +31736,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -31964,8 +31964,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -32189,8 +32189,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -32699,15 +32699,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -32953,8 +32953,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -33193,7 +33193,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "door-open",
@@ -33391,7 +33391,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "door-open",
@@ -33985,8 +33985,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -34248,7 +34248,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -34261,15 +34261,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -34498,8 +34498,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -34738,7 +34738,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "door-open",
@@ -35228,8 +35228,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -35703,8 +35703,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -35884,8 +35884,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -36147,8 +36147,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -36420,8 +36420,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -36851,8 +36851,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -37070,7 +37070,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -37090,8 +37090,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -37333,7 +37333,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "warehouse",
@@ -37563,8 +37563,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -38391,15 +38391,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -40620,8 +40620,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -41588,8 +41588,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -42122,8 +42122,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -42243,14 +42243,14 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -42610,8 +42610,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -42795,7 +42795,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -43060,8 +43060,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -43265,8 +43265,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -43612,8 +43612,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -44406,8 +44406,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "3 unavailable"
         },
         {
           "icon": "camera",
@@ -44860,8 +44860,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -45082,8 +45082,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -45308,8 +45308,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -45818,15 +45818,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "activity",
@@ -46593,15 +46593,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "camera",
@@ -47338,8 +47338,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         }
       ],
       "garages": [
@@ -47771,8 +47771,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -48019,8 +48019,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "camera",
@@ -48216,15 +48216,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "activity",
@@ -48901,7 +48901,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "warehouse",
@@ -49100,7 +49100,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -49113,8 +49113,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "activity",
@@ -49526,8 +49526,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -49784,8 +49784,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -49986,7 +49986,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         }
       ],
       "garages": [],
@@ -51047,8 +51047,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -51292,8 +51292,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -51465,15 +51465,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         }
       ],
       "garages": [
@@ -51700,8 +51700,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -52029,7 +52029,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -52222,15 +52222,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "3 unavailable"
         },
         {
           "icon": "activity",
@@ -52390,15 +52390,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         }
       ],
       "garages": [
@@ -52985,8 +52985,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -53588,8 +53588,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "activity",
@@ -53790,7 +53790,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -53977,7 +53977,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -54698,8 +54698,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -56311,7 +56311,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -56542,7 +56542,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -56856,7 +56856,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -56869,8 +56869,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -57094,8 +57094,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -57761,8 +57761,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "camera",
@@ -58456,8 +58456,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -58720,8 +58720,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -59458,8 +59458,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -59786,7 +59786,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -59806,8 +59806,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -60840,8 +60840,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -61109,15 +61109,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -61315,8 +61315,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "activity",
@@ -61447,8 +61447,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "activity",
@@ -61670,7 +61670,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -61683,8 +61683,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -61924,8 +61924,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -62099,8 +62099,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -62312,7 +62312,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "warehouse",
@@ -62797,8 +62797,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -63066,8 +63066,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -63481,8 +63481,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -64438,8 +64438,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "camera",
@@ -64651,7 +64651,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "1 fault"
+          "value": "1 unavailable"
         },
         {
           "icon": "warehouse",
@@ -64671,8 +64671,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "3 unavailable"
         },
         {
           "icon": "activity",
@@ -65158,8 +65158,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -65627,8 +65627,8 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -65904,15 +65904,15 @@
           "icon": "door-open",
           "id": "doors",
           "label": "Doors",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         }
       ],
       "garages": [
@@ -66772,8 +66772,8 @@
           "icon": "grid-2x2",
           "id": "windows",
           "label": "Windows",
-          "tone": "none",
-          "value": "Closed"
+          "tone": "warn",
+          "value": "1 unavailable"
         },
         {
           "icon": "activity",
@@ -66973,7 +66973,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "grid-2x2",
@@ -67663,7 +67663,7 @@
           "id": "locks",
           "label": "Locks",
           "tone": "warn",
-          "value": "2 faults"
+          "value": "2 unavailable"
         },
         {
           "icon": "door-open",

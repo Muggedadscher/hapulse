@@ -142,6 +142,13 @@ public enum RoomSections {
         return s
     }
 
+    /// "Klima" with a heating plan: the thermostats, then the plan's card, then the humidifiers (`Room.tsx`); without a
+    /// plan the tiles stay together.
+    public static func climateOrder(_ ids: [String], hasPlan: Bool) -> (before: [String], after: [String]) {
+        guard hasPlan else { return (ids, []) }
+        return (ids.filter { !$0.hasPrefix("humidifier.") }, ids.filter { $0.hasPrefix("humidifier.") })
+    }
+
     /// `stripRoomName`, with JavaScript's regular expression rules (`\b` knows only ASCII letters, digits and `_`;
     /// case-insensitive per UTF-16 unit; `\s` and `trim()` with JavaScript's white space).
     public static func stripRoomName(_ name: String, _ roomName: String) -> String {

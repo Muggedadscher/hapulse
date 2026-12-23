@@ -66,6 +66,9 @@ import Testing
         // Swedish puts Ä after Z
         let sv = ChipWindows.locks(entities, hidden: ["lock.e"], locale: Locale(identifier: "sv"))
         #expect(sv == ["lock.d", "lock.b", "lock.a", "lock.c"])
+        // sorted by the user's own names where there are some
+        let own = ChipWindows.locks(entities, hidden: ["lock.e"], locale: Locale(identifier: "de")) { $0 == "lock.a" ? "Aussen" : nil }
+        #expect(own == ["lock.d", "lock.b", "lock.a", "lock.c"])
     }
 
     @Test func rules() {

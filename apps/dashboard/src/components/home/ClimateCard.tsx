@@ -6,6 +6,7 @@ import { Thermometer, ChevronRight } from 'lucide-react';
 import { Card } from '../ui/Card';
 import type { HassEntityMap, HassEntity, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT'; // [fork] useLocale
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { roomTemperature } from '@hapulse/core'; // [fork]
 import { useRoomTemperatureSources } from '../../lib/roomTemperatureSource'; // [fork]
 import './ClimateCard.css';
@@ -52,6 +53,7 @@ function chipColorKey(entries: ClimateRoomEntry[]): HvacKey {
 // ── ClimateCard ───────────────────────────────────────────────────────────────
 
 export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
+  const nameOf = useEntityName(); // [fork]
   const t = useT();
   const temperatureUnit = useTemperatureUnit(); // [fork] HA's unit (was guessed from max_temp)
   const temperatureSources = useRoomTemperatureSources(); // [fork] the rooms' chosen temperature sources
@@ -98,7 +100,7 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
   }, [activeEntity, sp.value, sp.step, sp.min, sp.max]);
   const handleDown = useCallback(() => stepBy(-1), [stepBy]);
   const handleUp = useCallback(() => stepBy(1), [stepBy]);
-  const humidifiers = roomHumidifiers(rooms, entities); // [fork]
+  const humidifiers = roomHumidifiers(rooms, entities, nameOf); // [fork]
 
   // No climate entities found — show the card with a prompt to hide it
   if (climateRooms.length === 0 || !activeRoom || !activeEntity) {

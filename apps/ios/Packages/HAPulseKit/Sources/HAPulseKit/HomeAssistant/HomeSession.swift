@@ -129,7 +129,8 @@ public final class HomeSession {
     /// every new notice. It follows what the user does here, never an entity's state: what others or automations
     /// switch stays silent.
     public struct Feedback: Equatable, Sendable {
-        public enum Kind: Sendable { case tap, success, failure }
+        /// `tick`: a value moves on under the finger; `stop`: it can go no further.
+        public enum Kind: Sendable { case tap, tick, stop, success, failure }
         public let id: Int
         public let kind: Kind
     }
@@ -149,6 +150,10 @@ public final class HomeSession {
     /// A save of the battery's window is under way (`runBattery`): the app keeps the connection longer when it goes
     /// into the background, so the undo of a broken save still reaches Home Assistant.
     public internal(set) var batterySaving = 0
+    /// Counts what decides whether the pool pump runs: the second step of a manual start belongs to the newest only.
+    var poolGeneration = 0
+    /// The battery limits just sent, until Home Assistant reports them (`setPoolSurplus`).
+    var poolSurplusSent: [Pool.SurplusEdge: PendingSetpoint] = [:]
 
     /// Counts `body` as one piece of work until it ends, also between its calls.
     func working<T>(_ body: () async throws -> T) async rethrows -> T {
@@ -259,9 +264,13 @@ public final class HomeSession {
     }
 
     /// A session against the built-in demo home, its names in the app's language.
-    /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start.
-    public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil) throws -> HomeSession {
-        let home = try DemoHome.load().localized(locale)
+    /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
+    /// filter.
+    public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
+                            unavailable: [String] = []) throws -> HomeSession {
+        var home = try DemoHome.load().localized(locale)
+        if airFilter { home = home.withAirFilter() }
+        home = home.unavailable(unavailable)
         let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         return HomeSession(client: client)

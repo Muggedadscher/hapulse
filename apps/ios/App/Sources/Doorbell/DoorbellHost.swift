@@ -65,6 +65,7 @@ struct DoorbellHost: ViewModifier {
     @Environment(HomeSession.self) private var session
     @State private var doorbell = DoorbellModel(scene: LaunchOptions.current.scene != nil)
     @State private var presenter = RingPresenter()
+    @Environment(\.hpScene) private var scene
 
     func body(content: Content) -> some View {
         let doors = session.loaded ? doorbell.doorbells(session, locale: Locale(identifier: model.localizer.locale.rawValue)) : []
@@ -89,6 +90,7 @@ struct DoorbellHost: ViewModifier {
                     .environment(model)
                     .environment(session)
                     .environment(doorbell)
+                    .environment(\.hpScene, scene)
                     .environment(\.hpLanguage, model.localizer.locale.rawValue))
             }
             .sheet(isPresented: historyBinding) {
@@ -240,8 +242,12 @@ struct DoorbellRingView: View {
             VStack(spacing: 4) {
                 Text(verbatim: open.door.name).hpText(.title1).foregroundStyle(.white)
                     .accessibilityAddTraits(.isHeader)
-                Text(verbatim: ring.test ? l.t("doorbell.testNote") : status).hpText(.subhead).foregroundStyle(.white.opacity(0.7))
-                    .multilineTextAlignment(.center)
+                HStack(spacing: 7) {
+                    if !ring.test { HPIcon("lucide.bell-ring", size: 16, strokeWidth: 2).hpSwing(ringing).accessibilityHidden(true) }
+                    Text(verbatim: ring.test ? l.t("doorbell.testNote") : status).hpText(.subhead)
+                        .multilineTextAlignment(.center)
+                }
+                .foregroundStyle(.white.opacity(0.7))
             }
             .padding(.top, 28)
             picture
@@ -302,6 +308,9 @@ struct DoorbellRingView: View {
         .accessibilityIdentifier("hp.doorbell.ring")
     }
 
+    /// The bell swings from the ring until someone touches the window.
+    private var ringing: Bool { !open.ring.test && (touched?.timeIntervalSince1970 ?? 0) < Double(open.ring.lastAt) / 1000 }
+
     private var lock: HAEntity? { open.door.lockEntity.flatMap { session.entities[$0] } }
     private var lockState: String { lock?.state ?? "unavailable" }
     private var replyOptions: [String] {
@@ -359,7 +368,7 @@ struct DoorbellRingView: View {
     private func pressOpen(_ l: Localizer) {
         guard let lock, ["locked", "unlocked", "open"].contains(lock.state), !Locks.busy(lock.state) else { return }
         touch()
-        let name = lock.friendlyName ?? lock.entityId
+        let name = session.name(of: lock)
         lockRequest = LockRequest(service: Doorbell.openCall(lock), entity: lock,
                                   words: .init(title: l.t("doorbell.openDoor"), question: l.t("doorbell.openQuestion", ["name": .text(name)]),
                                                confirm: l.t("doorbell.openDoor")),
@@ -427,7 +436,7 @@ struct DoorbellRingView: View {
         } else {
             ZStack {
                 Color.white.opacity(0.08)
-                HPIcon("lucide.bell-ring", size: 56, strokeWidth: 1.5).foregroundStyle(.white.opacity(0.8))
+                HPIcon("lucide.bell-ring", size: 56, strokeWidth: 1.5).foregroundStyle(.white.opacity(0.8)).hpSwing(ringing)
             }
             .accessibilityHidden(true)
         }
@@ -444,27 +453,35 @@ struct DoorbellRingView: View {
     }
 }
 
-/// Sentinel's still of the door, every 2 s; the last picture stays until the next one is there (no flashing).
+/// Sentinel's still of the door, every 2 s; the next one fades in over the last, which stays below (no flashing).
 struct DoorbellStill: View {
     let client: SentinelClient
     let camera: String
     @State private var image: UIImage?
+    @State private var last: UIImage?
+    @State private var count = 0
 
     var body: some View {
         ZStack {
             Color.white.opacity(0.08)
+            if let last { Image(uiImage: last).resizable().scaledToFill() }
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
+                    .id(count)
+                    .transition(.asymmetric(insertion: .opacity, removal: .identity))
             } else {
                 ProgressView().tint(.white)
             }
         }
+        .hpAnimation(.easeInOut(duration: 0.45), value: count)
         .accessibilityHidden(true)
         .task(id: camera) {
             while !Task.isCancelled {
                 if let url = URL(string: client.snapshotURL(camera: camera, bust: Date().timeIntervalSince1970 * 1000, width: 960)),
                    let (data, _) = try? await URLSession.shared.data(from: url), let next = UIImage(data: data) {
+                    last = image
                     image = next
+                    count += 1
                 }
                 try? await Task.sleep(for: .seconds(2))
             }

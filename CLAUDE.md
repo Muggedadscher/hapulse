@@ -28,6 +28,15 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   eine Klasse in der Komponente setzen (`card--scroll-body`). Wächter: `apps/dashboard/test/hasCost.test.ts`. Variablen, die
   sich beim Scrollen ändern, direkt auf das Element setzen, das sie liest, nie auf `.app-main` oder `:root` (sie vererben).
 - Vor jedem Push: `npm run typecheck && npm run build && npm test -w @hapulse/core`.
+- **Web-PR ändert Logik, die der App-Generator liest:** den Generator mitlaufen lassen
+  (`TZ=UTC npx vitest run --config apps/ios/tools/export/vitest.config.mts`, danach `git status -- apps/ios`). Er liest
+  `packages/core` und auch Bauteile aus `apps/dashboard/src`; welche, zeigt
+  `git grep "dashboard/src" -- apps/ios/tools/export`. Ändert er Dateien, sind die Prüffälle der App veraltet: entweder sie
+  samt Swift-Anpassung in diesen PR nehmen (dann braucht er „Mac: iOS 27“) oder die Dateien verwerfen, es in den PR
+  schreiben und dem App-Thread vor dem Merge sagen, was er nachziehen muss. **Die CI hält das nicht auf:** „Generated files
+  up to date“ bleibt bei einem PR ohne `apps/ios` grün und warnt nur, die Kit-Tests laufen gegen die alten Prüffälle, und
+  ändert ein PR weder `packages/core` noch `apps/ios`, startet `ios.yml` gar nicht. Rot wird es dann erst im nächsten
+  App-PR (so bei PR 258, `pool.json`).
 - **Web und App gleich halten (Jannick, 2026-12-22):** `docs/GLEICHSTAND.md` ist die eine Liste, was Web und App können
   und warum etwas anders ist. Wer im Web oder in der App etwas ändert, zieht die Zeile im selben PR nach. Jede Einstellung
   steht zusätzlich in `packages/core/src/settingsApp.ts` (was die App damit macht); fehlt sie, schlägt
@@ -38,6 +47,11 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   (`CHANGELOG.fork.md`; der Test `forkChangelog.test.ts` prüft, dass die Datei aktuell ist). Pflichtfeld `app`:
   `same` (die App kann es auch), `later` (fehlt dort noch) oder `web` (betrifft nur das Web), siehe voriger Punkt. Upstreams
   `changelog.ts`/`CHANGELOG.md` und die `version` in den `package.json` bleiben unberührt.
+  **Reihenfolge bei F-Nummern:** Ein App-PR (`apps/ios`) braucht nach jedem neuen Stand einen vollen Mac-Lauf (rund
+  25 Minuten), ein Web-PR nicht. Vor dem Merge eines Web-PRs mit neuer F-Nummer deshalb beim Thread, der die
+  Mac-Prüfungen führt, nachfragen, ob ein App-PR kurz vor dem Merge steht. Hat einer seinen Mac-Lauf schon grün und
+  wartet nur noch auf das Bild-OK, wird er zuerst gemergt, und der Web-PR zählt danach hoch. Dringende Fehlerkorrekturen
+  im Web dürfen trotzdem sofort.
   (Stand nach Upstream-Merge: alle Tests grün. Die früher roten
   `air-vent`/`roomIcons`-Tests hat der Upstream selbst gefixt.)
 
@@ -72,6 +86,11 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
 
 ### Feste Entscheidungen (nicht neu verhandeln)
 
+- **Nicht langweilig** (Jannick, 22.12.2026, für alle App-Seiten): „ein paar ui feinheiten bzw. coole dinge [dürfen]
+  nicht fehlen. es darf nicht langweilig sein. wenn es zu apple passt dann auch sowas machen“. Jeder Entwurf einer
+  App-Seite nennt seine Feinheiten: was das Web an Besonderem hat (z. B. der Ring für Zeiten) kommt mit, dazu das, was
+  iOS dafür anbietet (Bewegung mit Bedeutung, Haptik, lebendige Symbole und Zahlen). Eine Feinheit zeigt einen Zustand
+  oder antwortet auf eine Berührung, sie ist kein Schmuck, und bei reduzierter Bewegung bleibt sie ruhig.
 - **Nur Glas** (17.12.2026). **HAPulse führt**, Sentinels eigene UI bleibt 1:1 gleich. Sichtbare Änderungen an
   Kameraseite, Kacheln, Zeitleiste und Player gehören ins Paket `@sentinel-nvr/web`, nie nur in einen der beiden.
 - **Glas ändert nur Aussehen und Bewegung.** Keine Funktion, Information oder Reihenfolge von HAPulse fällt weg
@@ -208,7 +227,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   Stand. **Neue Settings-Felder immer in der Scope-Tabelle einordnen** — der Test
   `test/globalSettings.test.ts` schlägt sonst fehl — und in `settingsApp.ts` (App, siehe Konventionen).
 - **Einstellungen als Liste mit Unterseiten** (F99, Entwurf Fassung 2): `/settings` ist eine kurze Liste mit Tafel und Suche,
-  jede Zeile eine Seite `/settings/<seite>` (`components/settings/*Page.tsx`), ab 900 px zweispaltig. Neue Einstellungen
+  jede Zeile eine Seite `/settings/<seite>` (`components/settings/*Page.tsx`), ab 1100 px zweispaltig. Neue Einstellungen
   in `settingsNav.ts` eintragen, sonst findet die Suche sie nicht (Test `test/settingsNav.test.ts`). Es gibt keinen Schalter
   „Bearbeiten“ mehr (`editingEnabled` bleibt nur im Datenmodell, im Web ohne Wirkung), und Hell/Dunkel wählt jedes Gerät
   selbst (Standard Automatisch). Aussehen: GLAS-DESIGN §7.35.

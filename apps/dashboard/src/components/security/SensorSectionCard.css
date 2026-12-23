@@ -65,6 +65,11 @@
   margin-left: auto;
 }
 
+/* [fork] doors or windows without a connection */
+.sensor-section-card__count--warn {
+  color: var(--warning);
+}
+
 .sensor-section-card__body {
   flex: 1;
   min-height: 0;

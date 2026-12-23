@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router';
 import {
   Bell, BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorOpen, Lock, LockOpen, ShieldAlert, Cctv, Trash2,
 } from 'lucide-react';
+import { lockUnreachable } from '@hapulse/core';
 import type { Hint, WasteBin } from '@hapulse/core';
 import { Card } from '../ui/Card';
 import { GarageSummaryIcon } from '../garage/GarageIcon';
@@ -23,6 +24,7 @@ import { formatWasteDate } from '../waste/wasteDisplay';
 import { useEntityMap, useRooms } from '../../ha/hooks';
 import { useUIStore } from '../../stores/uiStore';
 import { useLocale, useStateLabel, useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName';
 import type { TFunction } from '../../i18n/useT';
 import { NVR_ROOT } from '../../nvr/paths';
 import { useDoorbellUi } from '../../doorbell/doorbellStore'; // doorbell: the list of rings
@@ -94,6 +96,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
   const locale = useLocale();
   const navigate = useNavigate();
   const entities = useEntityMap();
+  const nameOf = useEntityName();
   const rooms = useRooms();
   const openEntityDetail = useUIStore((s) => s.openEntityDetail);
   const editMode = useUIStore((s) => s.editMode);
@@ -105,18 +108,20 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
     for (const r of rooms) for (const id of r.entityIds) m.set(id, r.name);
     return m;
   }, [rooms]);
-  const placeOf = (id: string): string =>
-    roomOf.get(id) ?? String(entities[id]?.attributes.friendly_name ?? id.split('.')[1] ?? id);
-  const nameOf = (id: string): string => String(entities[id]?.attributes.friendly_name ?? id.split('.')[1] ?? id);
+  const nameOfId = (id: string): string => {
+    const e = entities[id], short = id.split('.')[1] ?? id;
+    return e ? nameOf(e, short) : short;
+  };
+  const placeOf = (id: string): string => roomOf.get(id) ?? nameOfId(id);
 
   const text = (h: Hint): { title: string; sub: string } => {
     const places = nameList(h.entityIds.map(placeOf), t);
-    const names = nameList(h.entityIds.map(nameOf), t);
+    const names = nameList(h.entityIds.map(nameOfId), t);
     switch (h.kind) {
       case 'alarm-triggered':
       case 'alarm-pending': {
         const id = h.entityIds[0] ?? '';
-        return { title: t('hints.alarm', { state: sl('alarm_control_panel', entities[id]?.state ?? '') }), sub: nameOf(id) };
+        return { title: t('hints.alarm', { state: sl('alarm_control_panel', entities[id]?.state ?? '') }), sub: nameOfId(id) };
       }
       case 'leak':
         return { title: t('hints.leak'), sub: places };
@@ -129,7 +134,11 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
       case 'lock-open':
         return { title: t('hints.lockOpen', { count: h.count }), sub: t('hints.tapToLock') };
       case 'lock-fault':
-        return { title: t('hints.lockFault', { count: h.count }), sub: names };
+        // [fork] a fault only when one is jammed
+        return {
+          title: t(h.entityIds.every((id) => lockUnreachable(entities[id]?.state ?? 'unknown')) ? 'hints.lockUnreachable' : 'hints.lockFault', { count: h.count }),
+          sub: names,
+        };
       case 'window-open':
         return { title: t('hints.windowOpen', { count: h.count }), sub: places };
       case 'door-open':

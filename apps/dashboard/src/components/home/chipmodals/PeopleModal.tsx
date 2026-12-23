@@ -12,6 +12,7 @@ import { useEntityStore } from '../../../stores/entityStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { useConnectionStore } from '../../../stores/connectionStore';
 import { useT } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName'; // [fork]
 import { useChipWindow } from '../chipLabels'; // [fork] Glas: the chip's label under the title (K97)
 import './chipmodals.css';
 
@@ -22,6 +23,7 @@ interface PeopleModalProps {
 
 export function PeopleModal({ open, onClose }: PeopleModalProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const subtitle = useChipWindow('people', open); // [fork]
   const hiddenEntities = useSettingsStore(
     useShallow((s) => s.customization.hiddenEntities)
@@ -56,10 +58,7 @@ export function PeopleModal({ open, onClose }: PeopleModalProps) {
       ) : (
         <div className="people-modal__list" role="list">
           {people.map((person) => {
-            const name =
-              (person.attributes.friendly_name as string | undefined) ??
-              person.entity_id.split('.')[1] ??
-              person.entity_id;
+            const name = nameOf(person, person.entity_id.split('.')[1]);
             const state = person.state;
             const isHome = state === 'home';
             const entityPicture = person.attributes.entity_picture as

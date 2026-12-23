@@ -51,7 +51,8 @@ public enum ChipWindows {
         return parts.count > 1 ? String(parts[1]) : e.entityId
     }
 
-    /// The door and window sensors: doors (door, garage door, opening) and windows, each with the open ones first.
+    /// The door and window sensors: doors (door, garage door, opening) and windows, each with the open ones
+    /// first, then the ones without a connection.
     public struct Openings: Equatable, Sendable {
         public var doors: [String] = []
         public var windows: [String] = []
@@ -64,12 +65,9 @@ public enum ChipWindows {
             guard e.entityId.hasPrefix("binary_sensor."), !hiddenSet.contains(e.entityId) else { return false }
             return ["door", "window", "opening", "garage_door"].contains(e.attributes["device_class"]?.string ?? "")
         }.sorted { $0.entityId < $1.entityId }
-        func openFirst(_ list: [HAEntity]) -> [String] {
-            (list.filter { $0.state == "on" } + list.filter { $0.state != "on" }).map(\.entityId)
-        }
         let doors = sensors.filter { ["door", "garage_door", "opening"].contains($0.attributes["device_class"]?.string ?? "") }
         let windows = sensors.filter { $0.attributes["device_class"]?.string == "window" }
-        return Openings(doors: openFirst(doors), windows: openFirst(windows))
+        return Openings(doors: Contacts.sorted(doors).map(\.entityId), windows: Contacts.sorted(windows).map(\.entityId))
     }
 }
 
@@ -117,10 +115,11 @@ extension Locks {
 extension ChipWindows {
     /// The locks window (`LocksModal.tsx`): every visible lock, the ones not locked first, then by name in the UI
     /// language (the web: `localeCompare` in the browser language).
-    public static func locks(_ entities: [String: HAEntity], hidden: [String], locale: Locale) -> [String] {
+    public static func locks(_ entities: [String: HAEntity], hidden: [String], locale: Locale,
+                             ownName: (String) -> String? = { _ in nil }) -> [String] {
         let hiddenSet = Set(hidden)
         return openFirstByName(entities.values.filter { $0.entityId.hasPrefix("lock.") && !hiddenSet.contains($0.entityId) },
-                               isOpen: { $0.state != "locked" }, locale: locale)
+                               isOpen: { $0.state != "locked" }, locale: locale, ownName: ownName)
     }
 
     /// The room an entity belongs to (`getRoomName`).
@@ -132,16 +131,18 @@ extension ChipWindows {
 extension ChipWindows {
     /// The garage window (`GarageModal.tsx`): every visible garage door and gate, open (or moving) ones first, then by
     /// name in the UI language (the web: `localeCompare` in the browser language).
-    public static func garages(_ entities: [String: HAEntity], hidden: [String], locale: Locale) -> [String] {
+    public static func garages(_ entities: [String: HAEntity], hidden: [String], locale: Locale,
+                             ownName: (String) -> String? = { _ in nil }) -> [String] {
         let hiddenSet = Set(hidden)
         return openFirstByName(entities.values.filter { Garage.isGarageDoor($0) && !hiddenSet.contains($0.entityId) },
-                               isOpen: { Garage.isOpen($0.state) }, locale: locale)
+                               isOpen: { Garage.isOpen($0.state) }, locale: locale, ownName: ownName)
     }
 
     /// `Number(open(b)) - Number(open(a)) || name(a).localeCompare(name(b))` over a list in entity id order (the
     /// web's sort is stable over `Object.values`; the app's input order is the entity id).
-    static func openFirstByName(_ entities: [HAEntity], isOpen: (HAEntity) -> Bool, locale: Locale) -> [String] {
-        func name(_ e: HAEntity) -> String { e.friendlyName ?? e.entityId }
+    static func openFirstByName(_ entities: [HAEntity], isOpen: (HAEntity) -> Bool, locale: Locale,
+                                ownName: (String) -> String? = { _ in nil }) -> [String] {
+        func name(_ e: HAEntity) -> String { ownName(e.entityId) ?? e.friendlyName ?? e.entityId }
         return entities.sorted { $0.entityId < $1.entityId }.enumerated().sorted { a, b in
             let oa = isOpen(a.element), ob = isOpen(b.element)
             if oa != ob { return oa }
