@@ -82,7 +82,7 @@ struct SecurityCard: View {
                 stacked
             } else {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { label; Spacer(minLength: 0); value }
+                    HStack(spacing: 0) { label; Spacer(minLength: 8); value }
                     stacked
                 }
             }
