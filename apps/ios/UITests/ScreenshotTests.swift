@@ -2134,6 +2134,23 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(openAll.isEnabled, "the cards stay off after Fertig")
         XCTAssertFalse(any["hp.securityPage.motion"].firstMatch.exists, "the hidden card is still shown")
         app.terminate()
+
+        // with Sentinel its card has a bar like the others, and its cameras do not open
+        app.launchArguments += ["-hp-nvr", "busy"]
+        app.launch()
+        try startEditing(app, scope: "hp.securityPage", first: "security_hero", picture: "security-edit-sentinel-top-de-light")
+        let hideCameras = any["hp.securityPage.edit.nvr.hide"].firstMatch
+        reveal(hideCameras, app)
+        for _ in 0..<4 where hideCameras.frame.minY > app.frame.height * 0.45 { app.swipeUp(velocity: .slow) }
+        let cameras = any["hp.nvr.security"].firstMatch
+        XCTAssertTrue(cameras.exists, "no card of Sentinel while editing")
+        settle()
+        try save(app, "security-edit-sentinel-de-light")
+        // a camera's picture below the bar and the card's title
+        hideCameras.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -60, dy: 130)).tap()
+        settle()
+        XCTAssertTrue(hideCameras.exists, "a tap on a camera leaves the page while editing")
+        app.terminate()
     }
 
     /// Taps "Bearbeiten" and waits for the bars; `picture` of the page then. The button, for "Fertig".
