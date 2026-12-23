@@ -124,10 +124,13 @@ struct PageLayoutTests {
         #expect(scenes.moved("room_office", by: -1, shown: shown, stored: []) == ["hero", "room_office", "room_bedroom", "room_general", "activity"])
         #expect(scenes.dragged("activity", before: "hero", shown: shown, stored: nil) == ["activity", "hero", "room_bedroom", "room_office", "room_general"])
         #expect(scenes.moved("activity", by: 1, shown: shown, stored: []) == nil)
-        // no scene ran yet: the activity is not there and keeps its place; a room without scenes goes, as on the web
+        // no scene ran yet: the activity is not there and keeps its place; so does a room not shown now
         #expect(scenes.moved("room_office", by: -1, shown: ["hero", "room_bedroom", "room_office"],
                              stored: ["activity", "hero", "room_bedroom", "room_attic", "room_office"])
-                == ["activity", "hero", "room_office", "room_bedroom"])
+                == ["activity", "hero", "room_office", "room_bedroom", "room_attic"])
+        // a room another device just put first stays first
+        #expect(scenes.moved("activity", by: -1, shown: shown, stored: ["room_new", "hero"] + shown.dropFirst() + ["gone"])
+                == ["room_new", "hero", "room_bedroom", "room_office", "activity", "room_general"])
 
         // sizes: a room is one column wide as on the web, head and activity are not, so nothing is chosen there
         #expect(scenes.preset("room_office", in: [:]) == .s)

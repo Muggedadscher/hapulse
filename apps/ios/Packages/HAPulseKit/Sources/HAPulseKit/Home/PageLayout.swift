@@ -14,10 +14,13 @@ public struct PageLayout: Sendable {
     /// Cards newer than some stored orders and where they go then (`withDefaultSlot`), in this order.
     let slots: [(id: String, anchor: String)]
     /// The cards the web has on this page, shown by the app or not, in its order. For a page with a card per room or
-    /// category only the fixed ones: the others go from the stored order with their room, as on the web.
+    /// category only the fixed ones (`roomPrefix`).
     let cards: [String]
     /// Those of them the app never draws.
     var undrawn: Set<String> = []
+    /// How the ids of a card per room begin. One the app does not show now (another device gave its first scene the room a
+    /// moment ago) keeps its stored place; the web drops it.
+    var roomPrefix: String?
     /// A card's columns from the stored map (the page's own defaults).
     let span: @Sendable (String, JSONValue?) -> Int
     /// Cards the app shows in another width than the web while none is stored (narrower on the system page): then no size
@@ -77,7 +80,7 @@ public struct PageLayout: Sendable {
         page: "scenes", order: "sceneSectionOrder", hidden: "hiddenSceneSections", mobileHidden: "mobileHiddenSceneSections",
         spans: "sceneSectionSpans", heights: "sceneSectionHeights",
         slots: [],
-        cards: [ScenesPage.hero, ScenesPage.activity],
+        cards: [ScenesPage.hero, ScenesPage.activity], roomPrefix: ScenesPage.sectionId(area: ""),
         span: { ScenesPage.span($0, stored: $1, columns: 2) }, ownWidths: [ScenesPage.hero, ScenesPage.activity],
         nameKey: { id in
             switch id {
@@ -135,7 +138,9 @@ public struct PageLayout: Sendable {
         let stored = (stored ?? []).isEmpty && !undrawn.isEmpty ? cards.filter { shown.contains($0) || undrawn.contains($0) } : stored
         let slotted = slots.reduce(stored) { RoomSections.withDefaultSlot($0, id: $1.id, anchor: $1.anchor) } ?? []
         // cards the user's stored order holds (not ones only a default slot put in)
-        let kept = (stored ?? []).filter { cards.contains($0) && !shown.contains($0) }
+        let kept = (stored ?? []).filter { id in
+            (cards.contains(id) || roomPrefix.map(id.hasPrefix) ?? false) && !shown.contains(id)
+        }
         var full = RoomSections.applyStoredOrder(shown + kept, slotted)
         full.removeAll { $0 == id }
         guard let at = full.firstIndex(of: target) else { return nil }

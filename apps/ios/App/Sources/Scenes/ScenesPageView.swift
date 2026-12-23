@@ -43,7 +43,8 @@ struct ScenesPageView: View {
                     let span = { (id: String) in ScenesPage.span(id, stored: c.customization["sceneSectionSpans"], columns: columns) }
                     OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: ids.map(span), narrowest: ScenesPage.minColumnWidth) {
                         ForEach(ids, id: \.self) { id in
-                            PageEditCard(.scenes, id, shown: ids, editing: editing, scope: "hp.scenesPage", acts: true,
+                            // the activity only opens details, and switched off its rows would turn grey
+                            PageEditCard(.scenes, id, shown: ids, editing: editing, scope: "hp.scenesPage", acts: id != ScenesPage.activity,
                                          name: ScenesPage.areaId(section: id).flatMap { list.roomName($0) }) {
                                 section(id, list, usage: usage, active: active, span: span(id), columns: columns, now: now)
                             }

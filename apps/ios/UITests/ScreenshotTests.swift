@@ -2020,6 +2020,9 @@ final class ScreenshotTests: XCTestCase {
         }
         XCTAssertFalse(any["hp.scene.room"].firstMatch.waitForExistence(timeout: 2), "a tap opened the room while editing")
         XCTAssertEqual(today.label, before, "a tap ran a scene while editing")
+        // a long press lifts the card, it opens no menu
+        focus.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
+        XCTAssertFalse(app.buttons["Aktivieren"].waitForExistence(timeout: 2), "a scene has its menu while editing")
         if wide {
             // the room's name is the bar's; M makes it two columns wide
             let bar = any["hp.scenesPage.edit.room_office"].firstMatch, narrow = bar.frame.width
