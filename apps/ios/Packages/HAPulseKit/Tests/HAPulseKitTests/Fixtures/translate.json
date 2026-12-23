@@ -81,13 +81,13 @@
   },
   {
     "locale": "en",
-    "key": "security.section.show.doors",
-    "out": "Show Doors"
+    "key": "security.section.show.cameras",
+    "out": "Show Cameras"
   },
   {
     "locale": "en",
-    "key": "settings.entities.searchAria",
-    "out": "Search entities"
+    "key": "settings.entities.emptySearch",
+    "out": "No entities match your search."
   },
   {
     "locale": "en",
@@ -1386,13 +1386,13 @@
   },
   {
     "locale": "de",
-    "key": "security.section.show.doors",
-    "out": "Türen einblenden"
+    "key": "security.section.show.cameras",
+    "out": "Kameras einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.entities.searchAria",
-    "out": "Entitäten suchen"
+    "key": "settings.entities.emptySearch",
+    "out": "Keine Entitäten entsprechen deiner Suche."
   },
   {
     "locale": "de",
@@ -2691,13 +2691,13 @@
   },
   {
     "locale": "es",
-    "key": "security.section.show.doors",
-    "out": "Mostrar Puertas"
+    "key": "security.section.show.cameras",
+    "out": "Mostrar Cámaras"
   },
   {
     "locale": "es",
-    "key": "settings.entities.searchAria",
-    "out": "Buscar entidades"
+    "key": "settings.entities.emptySearch",
+    "out": "Ninguna entidad coincide con tu búsqueda."
   },
   {
     "locale": "es",
@@ -3996,13 +3996,13 @@
   },
   {
     "locale": "fr",
-    "key": "security.section.show.doors",
-    "out": "Afficher Portes"
+    "key": "security.section.show.cameras",
+    "out": "Afficher Caméras"
   },
   {
     "locale": "fr",
-    "key": "settings.entities.searchAria",
-    "out": "Rechercher des entités"
+    "key": "settings.entities.emptySearch",
+    "out": "Aucune entité ne correspond à votre recherche."
   },
   {
     "locale": "fr",
@@ -5301,13 +5301,13 @@
   },
   {
     "locale": "it",
-    "key": "security.section.show.doors",
-    "out": "Mostra Porte"
+    "key": "security.section.show.cameras",
+    "out": "Mostra Telecamere"
   },
   {
     "locale": "it",
-    "key": "settings.entities.searchAria",
-    "out": "Cerca entità"
+    "key": "settings.entities.emptySearch",
+    "out": "Nessuna entità corrisponde alla ricerca."
   },
   {
     "locale": "it",
@@ -6606,13 +6606,13 @@
   },
   {
     "locale": "pt",
-    "key": "security.section.show.doors",
-    "out": "Mostrar Portas"
+    "key": "security.section.show.cameras",
+    "out": "Mostrar Câmaras"
   },
   {
     "locale": "pt",
-    "key": "settings.entities.searchAria",
-    "out": "Procurar entidades"
+    "key": "settings.entities.emptySearch",
+    "out": "Nenhuma entidade corresponde à tua pesquisa."
   },
   {
     "locale": "pt",
@@ -7911,13 +7911,13 @@
   },
   {
     "locale": "sv",
-    "key": "security.section.show.doors",
-    "out": "Visa Dörrar"
+    "key": "security.section.show.cameras",
+    "out": "Visa Kameror"
   },
   {
     "locale": "sv",
-    "key": "settings.entities.searchAria",
-    "out": "Sök entiteter"
+    "key": "settings.entities.emptySearch",
+    "out": "Inga entiteter matchar din sökning."
   },
   {
     "locale": "sv",

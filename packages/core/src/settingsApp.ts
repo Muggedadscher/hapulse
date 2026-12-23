@@ -33,7 +33,6 @@ const later = (why: string): AppUse => ({ state: 'later', why });
 const web = (why: string): AppUse => ({ state: 'web', why });
 
 const AUTOMATIONS = later('Karten der Automationenseite sind so hoch und breit wie ihr Inhalt; Bearbeiten folgt');
-const SCENES = later('Seite „Szenen“');
 const MUSIC_CONNECTION = later('direkte Verbindung zu Music Assistant (Warteschlange sortieren)');
 const MUSIC_UNUSED = web('auch das Web liest es nicht: die Musikseite hat eine feste Reihenfolge');
 const SYSTEM = later('Seite „System“');
@@ -62,10 +61,10 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   hiddenAutomationSections: 'read',
   automationSectionSpans: AUTOMATIONS,
   automationSectionHeights: AUTOMATIONS,
-  sceneSectionOrder: SCENES,
-  hiddenSceneSections: SCENES,
-  sceneSectionSpans: SCENES,
-  sceneSectionHeights: SCENES,
+  sceneSectionOrder: 'read',
+  hiddenSceneSections: 'read',
+  sceneSectionSpans: 'read',
+  sceneSectionHeights: web('in der App ist jede Karte so hoch wie ihr Inhalt'),
   musicSectionOrder: MUSIC_UNUSED,
   hiddenMusicSections: 'read',
   musicSectionSpans: MUSIC_UNUSED,
@@ -85,7 +84,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   energySectionHeights: partial('bleibt beim Bearbeiten erhalten, begrenzt in der App aber keine Karte'),
   mobileHiddenSections: 'read',
   mobileHiddenAutomationSections: 'read',
-  mobileHiddenSceneSections: SCENES,
+  mobileHiddenSceneSections: 'read',
   mobileHiddenMusicSections: 'read',
   mobileHiddenSecuritySections: 'read',
   mobileHiddenSystemSections: SYSTEM,

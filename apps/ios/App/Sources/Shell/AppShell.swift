@@ -284,6 +284,7 @@ struct PageContent: View {
             case .automations: AutomationsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .devices: DevicesPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .security: SecurityPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .scenes: ScenesPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .music: MusicPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .nvr: NvrOverviewPage().pageTitle(l.t(page.labelKey), pushed: pushed)

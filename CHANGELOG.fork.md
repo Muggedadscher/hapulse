@@ -6,6 +6,24 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F108 — 2026-12-23
+
+**Szenen: passende Symbole und Räume zuerst** · _Scenes: fitting symbols, rooms first_
+
+### Geändert / Changed
+
+- Szenen bekommen auch bei deutschen Namen ein passendes Symbol mit Farbe, zum Beispiel „Schlafen“, „Kochen“, „Heimkommen“ oder „Filmabend“  
+  _Scenes get a fitting symbol and colour for German names too, and for more kinds such as cooking, leaving or coming home_
+- Die Seite „Szenen“ zeigt zuerst die Räume mit ihren Szenen und darunter die letzte Aktivität. Eine eigene Reihenfolge bleibt  
+  _The Scenes page shows the rooms with their scenes first and the recent activity below. Your own order stays_
+
+### Behoben / Fixed
+
+- Eigene Namen von Szenen stehen jetzt auch auf der Seite „Szenen“  
+  _Your own names for scenes now show on the Scenes page, too_
+- „Heute genutzt“ über der letzten Aktivität zählt nur noch die Szenen von heute. Eine nicht erreichbare Szene gilt nicht mehr als genutzt  
+  _“Used today” above the recent activity counts only today’s scenes. An unavailable scene no longer counts as used_
+
 ## F107 — 2026-12-23
 
 **Haustür: eigene Seite unter „Sicherheit“** · _Front door: a page of its own in “Security”_

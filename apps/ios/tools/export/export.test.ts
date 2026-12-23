@@ -694,6 +694,49 @@ describe('iOS export', () => {
     writeJson(join(FIX, 'security.json'), { now: FIXED_NOW, garages, sets, homes, scenes: scenesCases });
   });
 
+  it('golden: scenes page', () => {
+    // the head's numbers, the activity list and the rooms of `pages/Scenes.tsx` (core `scenesPage.ts`)
+    let seed = 11;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const now = Date.parse(FIXED_NOW);
+    const midnight = Date.parse(`${FIXED_NOW.slice(0, 10)}T00:00:00Z`);
+    const names: Record<string, string> = { k: 'Küche', b: 'bad', a: 'Büro', z: 'Zimmer 2', o: 'Öl', w: 'Wohnzimmer' };
+    const cases = Array.from({ length: 150 }, () => {
+      const scenes = Array.from({ length: r(14) }, (_, i) => {
+        const at = pick([null, 'unavailable', '', now - 10_000, now - 3_600_000, midnight, midnight - 1, now - 26 * 3_600_000, now - 531 * 86_400_000, now + 5_000]);
+        const state = at === null ? 'unknown' : typeof at === 'string' ? at
+          : r(2) ? new Date(at).toISOString() : new Date(at).toISOString().replace(/\.(\d{3})Z$/, '.$1000+00:00');
+        return { entity_id: `scene.s${String(i).padStart(2, '0')}`, state, attributes: {}, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'x', parent_id: null, user_id: null } };
+      });
+      const areas = scenes.map(() => pick([core.SCENE_GENERAL, 'gone', ...Object.keys(names)]));
+      const usage = core.sceneUsage(scenes, now);
+      return { scenes, areas, activated: usage.activated.map((e) => e.entity_id), today: usage.today, areaIds: core.sceneAreaIds(areas, (id) => names[id]) };
+    });
+    writeJson(join(FIX, 'scenesPage.json'), { now: FIXED_NOW, names, activityMax: core.SCENE_ACTIVITY_MAX, cases });
+  });
+
+  it('golden: scene look', () => {
+    // every keyword alone, inside a word and as its start, then real names in several languages (core `sceneLook.ts`)
+    const words = [
+      'coffee', 'kaffee', 'breakfast', 'frühstück', 'movie', 'cinema', 'kino', 'film', 'fernseh', 'tv', 'kochen', 'cooking', 'abendessen', 'mittagessen',
+      'dinner', 'cook', 'essen', 'abwesend', 'verlassen', 'leaving', 'away', 'leave', 'urlaub', 'vacation', 'homeoffice', 'study', 'focus', 'fokus', 'lesen',
+      'konzentr', 'read', 'lern', 'arbeit', 'heimkomm', 'nachhause', 'nach hause', 'welcome', 'willkommen', 'ankommen', 'arriv', 'zuhause', 'home',
+      'besprechung', 'meeting', 'konferenz', 'party', 'music', 'musik', 'feier', 'morning', 'sunrise', 'wake', 'aufwachen', 'aufstehen', 'morgen',
+      'sonnenaufgang', 'hell', 'bright', 'tag', 'night', 'sleep', 'schlaf', 'nacht', 'bed', 'bett', 'relax', 'chill', 'calm', 'entspann', 'gemütlich',
+      'sunset', 'sonnenuntergang', 'abend', 'concert', 'konzert', 'audio', 'sound', 'schlafzimmer', 'bedroom', 'arbeitszimmer', 'weihnacht', 'hello', 'feierabend',
+    ];
+    const names = [
+      ...words, ...words.map((w) => `Mein${w}`), ...words.map((w) => `Küche ${w.toUpperCase()}en`), ...words.map((w) => `Öl-${w}2`),
+      '', ' ', '_', 'living_room_movie', 'Schlafen Zimmer Jannick', 'Schlafzimmer hell', 'Schlafzimmer Nacht', 'Guten Morgen', 'Gute Nacht', 'Montag', 'Office focus',
+      'Bedroom wake', 'Good Morning', 'Weihnachten', 'Ébène', 'Fête', 'Ужин', '夜', 'Überall hell', 'TV2', 'ATV', 'STRASSE', 'İyi geceler',
+    ];
+    writeJson(join(FIX, 'sceneLook.json'), names.map((name) => ({ name, icon: core.sceneIconName(name), tones: [0, 1, 2, 3, 4].map((i) => core.sceneTone(name, i)) })));
+  });
+
   it('golden: security and activity card of the overview', async () => {
     // the rules of both cards live in the web's components: rendered in Glas, the rows read back from the HTML
     const en = JSON.parse(readFileSync(join(CORE, 'locales/en.json'), 'utf8')) as Record<string, string>;

@@ -927,6 +927,8 @@
   "scenes.hero.roomLabel.other": "rooms",
   "scenes.room.countAria.one": "{count} scenes",
   "scenes.room.countAria.other": "{count} scenes",
+  "scenes.empty.title": "No scenes yet",
+  "scenes.empty.description": "You create scenes in Home Assistant. They then appear here by room.",
   "scenes.room.activateAria": "Activate scene: {name}",
   "settings.entities.renameAria": "Rename {name}",
   "settings.entities.confirmRename": "Confirm rename",
