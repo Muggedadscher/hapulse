@@ -10,10 +10,10 @@ struct OverviewGrid: Layout {
     /// The cards' columns in their order, for a grid whose `ForEach` is `reorderable()`: there a card's `layoutValue` does
     /// not reach the grid (iOS 27.2: every card one column wide). nil: each card brings its `Span`.
     var spans: [Int]?
-
-    struct Span: LayoutValueKey { static let defaultValue = 1 }
     /// The narrowest column; a page whose cards need more room has fewer columns.
     var narrowest = HomeGrid.minColumnWidth
+
+    struct Span: LayoutValueKey { static let defaultValue = 1 }
 
     struct Cache {
         var width: CGFloat = -1
