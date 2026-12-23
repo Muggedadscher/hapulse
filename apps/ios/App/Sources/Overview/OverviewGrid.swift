@@ -12,6 +12,8 @@ struct OverviewGrid: Layout {
     var spans: [Int]?
 
     struct Span: LayoutValueKey { static let defaultValue = 1 }
+    /// The narrowest column; a page whose cards need more room has fewer columns.
+    var narrowest = HomeGrid.minColumnWidth
 
     struct Cache {
         var width: CGFloat = -1
@@ -28,7 +30,7 @@ struct OverviewGrid: Layout {
     func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache() }
 
     private func arrange(_ width: CGFloat, _ subviews: Subviews, _ cache: inout Cache) {
-        let columns = singleColumn ? 1 : min(maxColumns, HomeGrid.columns(width))
+        let columns = singleColumn ? 1 : min(maxColumns, HomeGrid.columns(width, narrowest: narrowest))
         let spans = subviews.enumerated().map { i, card in
             // while a card is dragged there can be more views than cards: one column then
             min(columns, max(1, self.spans.map { $0.indices.contains(i) ? $0[i] : 1 } ?? card[Span.self]))

@@ -52,6 +52,40 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 108,
+    date: '2026-12-23',
+    title: { de: 'Szenen: passende Symbole und Räume zuerst', en: 'Scenes: fitting symbols, rooms first' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Szenen bekommen auch bei deutschen Namen ein passendes Symbol mit Farbe, zum Beispiel „Schlafen“, „Kochen“, „Heimkommen“ oder „Filmabend“',
+            en: 'Scenes get a fitting symbol and colour for German names too, and for more kinds such as cooking, leaving or coming home',
+          },
+          {
+            de: 'Die Seite „Szenen“ zeigt zuerst die Räume mit ihren Szenen und darunter die letzte Aktivität. Eine eigene Reihenfolge bleibt',
+            en: 'The Scenes page shows the rooms with their scenes first and the recent activity below. Your own order stays',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eigene Namen von Szenen stehen jetzt auch auf der Seite „Szenen“',
+            en: 'Your own names for scenes now show on the Scenes page, too',
+          },
+          {
+            de: '„Heute genutzt“ über der letzten Aktivität zählt nur noch die Szenen von heute. Eine nicht erreichbare Szene gilt nicht mehr als genutzt',
+            en: '“Used today” above the recent activity counts only today’s scenes. An unavailable scene no longer counts as used',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 107,
     date: '2026-12-23',
     title: { de: 'Haustür: eigene Seite unter „Sicherheit“', en: 'Front door: a page of its own in “Security”' },

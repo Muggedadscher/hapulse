@@ -1787,6 +1787,8 @@
   "scenes.activity.title": "Actividad reciente",
   "scenes.activity.usedToday.one": "{count} usada hoy",
   "scenes.activity.usedToday.other": "{count} usadas hoy",
+  "scenes.empty.description": "Las escenas se crean en Home Assistant. Después aparecen aquí por estancia.",
+  "scenes.empty.title": "Aún no hay escenas",
   "scenes.hero.lastUsed": "Última usada",
   "scenes.hero.lastUsedAria": "Última usada: {name}",
   "scenes.hero.roomLabel.one": "estancia",

@@ -1,13 +1,11 @@
 import React from 'react';
-import {
-  Sparkles, Sun, Moon, Sunset, Tv,
-  PartyPopper, BookOpen, Coffee, Music2,
-} from 'lucide-react';
 import { useT } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import { RoomDisplayIcon } from '../ui/RoomDisplayIcon';
 import { callService } from '../../ha/service';
-import { glasSceneTone } from '../glas/home/sceneTone'; // [fork]
+import { SceneIcon } from './SceneIcon'; // [fork]
+import { sceneTone } from '@hapulse/core'; // [fork]
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import '../../components/home/ScenesCard.css';
 import './SceneRoomCard.css';
@@ -21,19 +19,6 @@ interface SceneRoomCardProps {
   scenes: HassEntity[];
 }
 
-function sceneIcon(name: string): React.ReactNode {
-  const n = name.toLowerCase();
-  if (n.includes('morning') || n.includes('sunrise') || n.includes('wake')) return <Sun size={16} strokeWidth={1.75} />;
-  if (n.includes('night') || n.includes('sleep') || n.includes('bed')) return <Moon size={16} strokeWidth={1.75} />;
-  if (n.includes('relax') || n.includes('chill') || n.includes('calm')) return <Sunset size={16} strokeWidth={1.75} />;
-  if (n.includes('movie') || n.includes('cinema') || n.includes('tv')) return <Tv size={16} strokeWidth={1.75} />;
-  if (n.includes('music') || n.includes('party')) return <PartyPopper size={16} strokeWidth={1.75} />;
-  if (n.includes('read') || n.includes('study') || n.includes('focus')) return <BookOpen size={16} strokeWidth={1.75} />;
-  if (n.includes('coffee') || n.includes('breakfast')) return <Coffee size={16} strokeWidth={1.75} />;
-  if (n.includes('concert') || n.includes('audio') || n.includes('sound')) return <Music2 size={16} strokeWidth={1.75} />;
-  return <Sparkles size={16} strokeWidth={1.75} />;
-}
-
 function sceneName(e: HassEntity): string {
   return (
     (e.attributes.friendly_name as string | undefined) ??
@@ -43,6 +28,7 @@ function sceneName(e: HassEntity): string {
 
 export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneRoomCardProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   return (
     <Card className="scene-room-card">
       <div className="scene-room-card__header">
@@ -67,7 +53,8 @@ export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneR
 
       <div className="scene-room-card__grid">
         {scenes.map((entity, idx) => {
-          const name    = sceneName(entity);
+          const haName  = sceneName(entity); // [fork] picks the icon
+          const name    = nameOf(entity, haName); // [fork]
           return (
             <button
               key={entity.entity_id}
@@ -75,10 +62,10 @@ export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneR
               className="scene-tile scene-tile--compact"
               onClick={() => void callService('scene', 'turn_on', {}, { entity_id: entity.entity_id })}
               aria-label={t('scenes.room.activateAria', { name })}
-              data-tone={glasSceneTone(sceneIcon(name), idx) /* [fork] the overview's look (K88) */}
+              data-tone={sceneTone(haName, idx) /* [fork] the overview's look (K88) */}
             >
               <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-                {sceneIcon(name)}
+                <SceneIcon name={haName} size={16} />
               </span>
               <span className="scene-tile__name">{name}</span>
             </button>
