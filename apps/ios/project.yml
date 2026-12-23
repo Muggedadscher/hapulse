@@ -20,6 +20,8 @@ packages:
     path: Packages/HAPulseKit
   HAPulseUI:
     path: Packages/HAPulseUI
+  HAPulseVideo:
+    path: Packages/HAPulseVideo
 targets:
   HAPulse:
     type: application
@@ -32,6 +34,7 @@ targets:
       - package: HAPulseKit
         product: SentinelKit
       - package: HAPulseUI
+      - package: HAPulseVideo
     info:
       path: App/Info.plist
       properties:
@@ -60,6 +63,9 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: HAPulse verbindet sich mit Home Assistant und Sentinel in deinem Heimnetz.
+        NSPhotoLibraryAddUsageDescription: HAPulse sichert Clips und Schnappschüsse deiner Kameras in Fotos, wenn du das auswählst.
+        # a camera in picture in picture goes on when the app is left
+        UIBackgroundModes: [audio]
         NSFaceIDUsageDescription: HAPulse fragt Face ID, bevor ein Schloss, ein Garagentor oder die Haustür öffnet.
     settings:
       base:

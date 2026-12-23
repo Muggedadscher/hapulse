@@ -33,6 +33,8 @@ public struct EntityEntry: Equatable, Sendable {
     /// The integration's entry; Music Assistant's library services ask for it.
     public var configEntryId: String?
     public var labels: [String]
+    /// Home Assistant's own categories: scope (`automation`) to category id.
+    public var categories: [String: String] = [:]
 }
 
 public struct Registries: Equatable, Sendable {
@@ -65,7 +67,8 @@ public struct Registries: Equatable, Sendable {
                                disabledBy: str(o, "disabled_by"), originalName: str(o, "original_name"), icon: str(o, "icon"),
                                platform: str(o, "platform"), translationKey: str(o, "translation_key"),
                                uniqueId: str(o, "unique_id"), configEntryId: str(o, "config_entry_id"),
-                               labels: (o["labels"]?.array ?? []).compactMap(\.string))
+                               labels: (o["labels"]?.array ?? []).compactMap(\.string),
+                               categories: (o["categories"]?.object ?? [:]).compactMapValues(\.string))
         }
     }
 }

@@ -136,6 +136,8 @@ public struct DemoHome: Sendable {
         var entities = entities.mapValues { e -> JSONValue in
             guard var o = e.object, var a = o["attributes"]?.object else { return e }
             a = translate(a, ["friendly_name"])
+            // an automation's group is a word of the home too
+            if e["entity_id"]?.string?.hasPrefix("automation.") == true { a = translate(a, ["category"]) }
             // the bins are named after the collection's type
             if let types = a["types"]?.array { a["types"] = .array(types.map { word($0) ?? $0 }) }
             if a["upcoming"]?.array != nil { a["upcoming"] = each(a["upcoming"], ["type"]) }

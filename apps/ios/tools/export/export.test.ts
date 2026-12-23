@@ -13,8 +13,9 @@
  * Run: npx vitest run --config apps/ios/tools/export/vitest.config.mts (from the repo root). See apps/ios/README.md.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -57,6 +58,25 @@ function writeText(path: string, text: string): void {
 function resetDir(path: string): void {
   rmSync(path, { recursive: true, force: true });
   mkdirSync(path, { recursive: true });
+}
+
+/**
+ * The TypeScript modules of the installed `@sentinel-nvr/web`, unpacked from its source maps into a temporary folder:
+ * `await lib('ui/clip-logic')`. `ui/format-text` is `ui/format.tsx` as a plain module (it has no markup).
+ */
+async function sentinelSources(): Promise<<T = Record<string, any>>(module: string) => Promise<T>> {
+  const dist = join(dirname(createRequire(join(ROOT, 'apps/dashboard/package.json')).resolve('@sentinel-nvr/web/ui/ui.css')), '..');
+  const out = mkdtempSync(join(tmpdir(), 'hapulse-sentinel-'));
+  process.on('exit', () => rmSync(out, { recursive: true, force: true }));
+  for (const map of readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.js.map'))) {
+    const m = JSON.parse(readFileSync(join(dist, map), 'utf8')) as { sources: string[]; sourcesContent?: string[] };
+    m.sources.forEach((src, i) => {
+      const path = relative(join(dist, '../src'), join(dist, dirname(map), src));
+      if (/^(api|player)\/|^ui\/[^/]+$/.test(path)) writeText(join(out, path.replace('ui/format.tsx', 'ui/format-text.ts')), m.sourcesContent![i]!);
+    });
+  }
+  writeText(join(out, 'api/index.ts'), ['model', 'client', 'format'].map((f) => `export * from './${f}';\n`).join(''));
+  return (module) => import(/* @vite-ignore */ join(out, `${module}.ts`));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1101,6 +1121,7 @@ describe('iOS export', () => {
       base: client.base, entry: client.entryUrl,
       snapshot: client.snapshotUrl('33'), snapshotW: client.snapshotUrl('a b', 1781516460123, 640.4),
       evthumb: client.eventThumbUrl('33', 1781516460123.5), evframe: client.eventFrameUrl('33', 17), thumb: client.segmentThumbUrl('x/y'),
+      exportFile: client.exportFileUrl('a/b'),
       signaling: client.signalingUrl('33'), signalingParams: client.signalingUrl('3 3', { compat: '1', noaudio: 'a&b' }),
     };
     const states = [
@@ -1108,6 +1129,223 @@ describe('iOS export', () => {
       { recording: true, online: false }, { recording: true, online: true }, { recording: true, online: true, stalled: false },
     ].map((cam) => ({ cam, out: api.sentinelRecordingState(cam) }));
     writeJson(join(FIX, 'sentinel.json'), { setup, urls, client: clientUrls, states });
+  });
+
+  it('golden: sentinel rules', async () => {
+    // the camera page's rules without a DOM. The package exports only a part of them (and its player and ui entries need
+    // a browser), so the modules are taken from the source maps of the installed version.
+    const lib = await sentinelSources();
+    const api = await lib<typeof import('@sentinel-nvr/web/api')>('api/index');
+    const groupsMod = await lib('ui/timeline-groups');
+    const cam = await lib('ui/camera-logic');
+    const clip = await lib('ui/clip-logic');
+    const relay = await lib('player/relaystate');
+    const settle = await lib('player/settle');
+    const skip = await lib('player/skip');
+    const stills = await lib('player/stills');
+    const clipList = await lib('player/clips');
+    const { suggestArea, camerasForArea } = await import('../../../dashboard/src/nvr/cameraSource');
+    const ui = await lib('ui/format-text');
+    let seed = 77;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    const times = (n: number, f: (i: number) => unknown) => Array.from({ length: n }, (_, i) => f(i));
+    const T0 = Date.parse(FIXED_NOW);
+    const before = process.env.TZ;
+    try {
+      const NAMES = ['ring', 'person', 'car', 'bike', 'animal', 'package', 'motion', 'truck'];
+      const event = (i: number, base = T0) => {
+        const timestamp = base - i * 97_000 - r(60_000);
+        return {
+          id: `e${i}`, timestamp, classes: NAMES.filter(() => r(4) === 0), score: 0.5,
+          ...(r(3) ? { startTs: timestamp - pick([0, 1000, 6000, 10_000, 3_600_000, -500]) } : {}),
+          ...(r(3) ? { endTs: timestamp + pick([0, 1500, 2999, 18_000, 240_000, -4000]) } : {}),
+          ...(r(5) ? {} : { open: true }),
+        };
+      };
+
+      const events = times(150, (i) => {
+        const ev = event(i);
+        const off = NAMES.filter(() => r(2));
+        return {
+          ev, off, now: T0, classes: api.sentinelClassesOf(ev), main: api.sentinelClassOf(ev),
+          hidden: api.sentinelEventHidden(ev, Object.fromEntries(off.map((k) => [k, true]))),
+          span: api.sentinelEventSpan(ev, T0) ?? null, play: api.sentinelEventPlayTs(ev), clip: clip.clipRangeForEvent(ev, T0),
+        };
+      });
+      const durations = [0, -5, 499, 500, 1499, 59_499, 59_500, 61_000, 3_599_499, 3_599_500, 3_661_000, 90_000_000]
+        .map((ms) => ({ ms, out: api.sentinelDuration(ms) }));
+
+      const storage = times(120, () => {
+        const total = pick([0, 1e12, 3.84e12]);
+        const st = {
+          cameras: 1, recording: 1, eventsToday: 0, segments: 1, bytes: pick([0, 5e9, 912e9, 3.6e12]),
+          retentionDays: pick([7, 14, 30]), diskTotal: total, diskFree: Math.round((total * r(100)) / 100),
+          minFreeBytes: pick([0, 100e9, 5e12]),
+          ...(r(8) ? { earliest: T0 - pick([0, 1_800_000, 3_600_000, 86_400_000 * 3, 86_400_000 * 14, 86_400_000 * 40, -5]) } : {}),
+        };
+        return { st, now: T0, out: api.sentinelStorageForecast(st, T0) };
+      });
+      const bytes = core.LOCALES.flatMap((locale) => [0, -1, 1, 512, 1023, 1024, 1025, 1536, 1024 ** 2 - 1, 1024 ** 2, 849.4 * 1024 ** 3,
+        1024 ** 3, 1024 ** 4 * 2.25, 1024 ** 5 * 3].map((b) => ({ b, locale, out: api.sentinelHumanBytes(b, locale) })));
+      // the words of "vor 4 min" and "12 Tage"
+      const words = core.LOCALES.flatMap((locale) => {
+        const dict = JSON.parse(readFileSync(join(CORE, 'locales', `${locale}.json`), 'utf8')) as Record<string, string>;
+        const en = JSON.parse(readFileSync(join(CORE, 'locales', 'en.json'), 'utf8')) as Record<string, string>;
+        const t = (key: string, vars?: Record<string, string | number>) => core.translate(dict, en, locale, key, vars);
+        return [-5000, 0, 59_999, 60_000, 89_999, 90_000, 3_599_000, 3_600_000, 5_400_000, 86_399_000, 86_400_000, 4e8].map((ago) => ({
+          locale, ago, now: T0, relative: ui.fmtRelative(T0 - ago, t, T0), days: ui.fmtDays(ago / 86_400_000, t),
+        }));
+      });
+
+      // calendar days around clock changes: Berlin and New York (1 h at night), Santiago (at midnight), Lord Howe (30 min)
+      const ZONES = ['Europe/Berlin', 'America/New_York', 'UTC', 'America/Santiago', 'Australia/Lord_Howe', 'Asia/Kathmandu'];
+      const changes = ['2026-03-29T01:00:00Z', '2026-10-25T01:00:00Z', '2026-03-08T07:00:00Z', '2026-11-01T06:00:00Z',
+        '2026-04-05T03:00:00Z', '2026-09-06T04:00:00Z', '2026-04-04T15:00:00Z', '2026-10-03T15:30:00Z', FIXED_NOW].map((x) => Date.parse(x));
+      const clock = ZONES.flatMap((tz) => {
+        process.env.TZ = tz;
+        return changes.flatMap((c) => times(5, () => {
+          const ts = c + (r(192) - 96) * 900_000 + r(900_000);
+          const n = r(9) - 4, h = r(24), m = r(60), s = r(60);
+          const step = pick([15_000, 60_000, 300_000, 900_000, 1_800_000, 3_600_000, 10_800_000, 21_600_000]);
+          const from = ts - r(16) * step, to = ts + r(16) * step;
+          return {
+            tz, ts, n, h, m, s, step, from, to, day: api.sentinelDayOf(ts), add: api.sentinelAddDays(ts, n), end: api.sentinelDayEnd(ts),
+            at: api.sentinelAtTime(ts, h, m, s), wall: api.sentinelWallSeconds(ts), marks: api.sentinelWallMarks(from, to, step),
+            ambiguous: clip.clipTimeAmbiguous(ts),
+            nav: cam.dateChipNav(api.sentinelDayOf(ts), api.sentinelDayOf(c), api.sentinelDayOf(c + 86_400_000)),
+            oldest: api.sentinelDayOf(c), today: api.sentinelDayOf(c + 86_400_000),
+          };
+        }));
+      });
+
+      process.env.TZ = 'Europe/Berlin';
+      // recordings with small, larger and long gaps, some without a length
+      const clipsOf = (start: number, n: number) => {
+        let t = start;
+        return times(n, () => {
+          t += pick([0, 0, 0, 30, 1350, 1999, 2000, 2001, 45_000]);
+          const duration = pick([60_000, 60_000, 60_000, 12_345, 0]);
+          const c = { id: `s${t}`, startTime: t, ...(r(9) ? { duration } : {}) };
+          t += duration || 60_000;
+          return c;
+        }) as { id: string; startTime: number; duration?: number }[];
+      };
+      const clipCases = times(40, () => {
+        const clips = clipsOf(T0 - 1_500_000, 20);
+        const next = clips.filter(() => r(6)).concat(clipsOf(T0 + 4_000_000, r(3)));
+        const idx = r(clips.length + 2) - 1;
+        const ts = T0 - 1_520_000 + r(1_600_000);
+        const from = T0 - 1_600_000 + r(1_700_000), to = from + pick([0, 900, 30_000, 600_000, 1_800_000, 1_800_001, -20]);
+        const now = T0 + pick([0, 5000, 600_000]);
+        return {
+          clips, next, idx, ts, from, to, now, runs: api.sentinelClipRuns(clips).map((x) => [x.s, x.e]), at: clipList.clipAt(clips, ts),
+          carry: clipList.carryClipIndex(clips, next, idx), coverage: clip.clipCoverage(clips, { from, to }),
+          hints: clip.clipHints({ from, to }, clips, now),
+        };
+      });
+      const midnight = api.sentinelDayOf(T0);
+      const merge = times(25, () => {
+        const days = Object.fromEntries(times(r(4), (i) => {
+          const day = api.sentinelAddDays(midnight, -i * pick([1, 1, 2]));
+          const span = (x: number) => [day + x, day + x + r(7_200_000)];
+          return [day, {
+            clips: clipsOf(day - 30_000, 5), events: times(4, (k) => ({ ...event(k + i * 10, day + 40_000_000), id: r(5) ? `d${day}-${k}` : '' })),
+            motion: times(6, (k) => span(k * 3_600_000 - 60_000)), ...(r(3) ? { codecs: `avc1.${i}` } : {}),
+          }];
+        }) as [number, never][]);
+        const m = api.sentinelMergeDays(days);
+        return { days, clips: m.clips.map((c) => c.id), events: m.events.map((e) => e.timestamp), motion: m.motion, codecs: m.codecs, oldestDay: m.oldestDay,
+          today: cam.eventsOnDay(m.events, midnight), midnight };
+      });
+      const proposals = times(80, () => {
+        const list = times(8, (i) => event(i)) as ReturnType<typeof event>[];
+        const live = !r(4);
+        const playhead = r(9) ? T0 - r(900_000) : null;
+        const oldest = r(2) ? T0 - r(900_000) : undefined;
+        const from = T0 - r(4_000_000), to = from + r(4_000_000), cap = !!r(3);
+        const edge = pick(['from', 'to'] as const), ts = from + r(6_000_000) - 1_000_000;
+        return { events: list, live, playhead, now: T0, oldest, from, to, cap, edge, ts,
+          out: clip.clipProposal({ live, playhead, now: T0, events: list, oldest }),
+          clamped: clip.clampClipRange({ from, to }, { now: T0, oldest, cap }), moved: clip.clipSetEdge({ from, to }, edge, ts) };
+      });
+      const errors = [0, 400, 404, 409, 413, 429, 500, 503, 507].flatMap((status) =>
+        [undefined, '', 'busy', 'no space', 'no recording', 'too long', 'stream change', 'unknown export', 'bad range']
+          .map((code) => ({ status, code, out: clip.clipErrorKind(status, code) })));
+      const groups = times(60, () => {
+        const list = (times(12, (i) => event(i)) as ReturnType<typeof event>[]).sort((a, b) => b.timestamp - a.timestamp);
+        const vh = pick([400, 687]);
+        const px = pick([0, vh / 259_200_000, vh / 7_200_000, vh / 1_000_000, vh / 120_000]);
+        return { events: list, px, vh, out: groupsMod.groupEvents(list, px).map((g: never) => {
+          const x = g as { events: { id: string }[]; cls: string };
+          return { ids: x.events.map((e) => e.id), cls: x.cls, zoom: groupsMod.groupZoomPx(g, px, vh, vh / 120_000), label: groupsMod.groupCountLabel(x.events.length) };
+        }) };
+      });
+      const refresh = times(40, () => {
+        const s = { hidden: !r(4), gestureAt: pick([0, T0 - 9_999, T0 - 10_000, T0 - 500]), settling: !r(4), now: T0 };
+        return { ...s, out: cam.todayRefreshAllowed(s) };
+      });
+
+      const positions = times(200, () => {
+        const t = pick([undefined, 0, -1, T0, T0 + 5000, T0 + 5001, T0 - 90_000]);
+        const seekAt = T0 - pick([0, 2499, 2500, 9000]);
+        const fresh = !!r(6);
+        const at = T0 - r(3000), v = pick([null, 0, 1, -60, 300.5]), rate = pick([0, 1, 8, -400]), target = r(2) ? T0 + r(100_000) - 50_000 : null;
+        const drift = pick([null, -4000, 0, 700, 1000, 1000.4, 2500]), age = pick([0, 200, 600, -50]), since = pick([0, 1499, 1500]);
+        const width = pick([0, 640, 1248, 1264, 1280]), marker = pick([0, 1248, 1264]), pending = !!r(3), video = pick([0, 1280]);
+        const live = !r(3), by = pick([-15_000, 15_000]), current = pick([null, T0 - 30_000, T0 - 35_000, T0 - 35_001, T0 - 900_000]);
+        const target2 = skip.skipTarget(live, current, by, T0);
+        return {
+          t, fresh, now: T0, seekAt, target: T0, verdict: relay.relayPosVerdict(t === undefined ? null : { t }, fresh, T0, seekAt, T0),
+          pos: T0 - 100_000, at, v, rate, steer: target, playhead: relay.relayPlayhead(T0 - 100_000, at, T0, v, rate, target),
+          drift, age, since, start: relay.startVerdict(drift, age, since),
+          width, marker, pending, video, isMarker: stills.isMarkerFrame(pending, marker, width), lift: stills.seekLift(marker, width), avoid: stills.avoidWidth(width, video),
+          live, by, current, skip: target2,
+        };
+      });
+      const settles = times(40, () => {
+        const target = T0, speed = pick([0, 1, 20, -300]);
+        let pos = target + pick([-1, 1]) * pick([800, 20_000, 400_000]), at = T0 + 1500, now = at, prev: { pos: number; at: number } | null = null;
+        const s = settle.settleStart(pos, target, now), start = { pos, now };
+        const steps = times(40, () => {
+          now += 250;
+          if (r(3) === 0) {
+            const near = Math.abs(pos - target) < 4000;
+            const p = near ? pos + (now - at) * pick([1, 1, 0.4]) : pos + Math.sign(target - pos) * Math.min(Math.abs(target - pos), Math.abs(speed) * (now - at));
+            prev = r(8) ? { pos, at } : null;
+            pos = p; at = now;
+          }
+          const x = { pos, at, r: pick([null, 1, 1, 1, 12]), prev };
+          return { x, now, out: settle.settleStep(s, x, target, now) };
+        });
+        return { target, start, steps };
+      });
+      const retries = [1, 2, 3, 4].map((n) => ({ n, out: relay.relayFailure(n) }));
+
+      const areas = ['Küche', 'Garten', 'Garten Nord', 'Pool', 'Büro', 'Straße', 'Entrée', '', 'Wohn-Zimmer', 'Terrasse Süd', 'Hof'].map((name, i) => ({ id: `a${i}`, name }));
+      const suggest = ['Kamera Pool', 'Buero', 'Garten Nord 2', 'garten', 'Nord', 'Süd', 'SUED', 'No', 'STRASSE', 'Entree vorne', 'Poolhaus', 'Wohn Zimmer',
+        'wohnzimmer', '', '  ', 'Küchen', 'Ku\u0308che links', 'Hof/Einfahrt', 'İnnenhof'].map((name) => ({ name, out: suggestArea(name, areas) }));
+      const cams = ['1', '2', '3'].map((id) => ({ id, name: id, recording: true, online: id !== '2', eventsToday: 0, stalled: id === '3' }));
+      const assigned = { 1: 'a1', 2: null, 3: 'a1', 9: 'a1' };
+      const rooms = { cams, assigned, ids: camerasForArea(assigned, 'a1', cams).map((c) => c.id) };
+
+      const constants = {
+        maxMs: clip.CLIP_MAX_MS, padMs: clip.CLIP_PAD_MS, leadMs: clip.CLIP_LEAD_MS, liveEdgeMs: clip.CLIP_LIVE_EDGE_MS, aroundMs: clip.CLIP_AROUND_MS,
+        liveMs: clip.CLIP_LIVE_MS, gapMs: clip.CLIP_GAP_MS, pollMs: clip.CLIP_POLL_MS, pollGiveUpMs: clip.CLIP_POLL_GIVEUP_MS,
+        gapSnapMs: clipList.GAP_SNAP_MS, minSpanMs: api.SENTINEL_MIN_SPAN_MS, priority: api.SENTINEL_CLASS_PRIORITY,
+        deadPolls: relay.DEAD_POLLS, retries: relay.RELAY_RETRIES, swapMs: stills.SWAP_MS, markCapMs: stills.MARK_CAP_MS,
+        liftFrames: stills.LIFT_FRAMES, liftFadeMs: stills.LIFT_FADE_MS, stillCapMs: stills.STILL_CAP_MS,
+        group: [groupsMod.GROUP_PX, groupsMod.GROUP_FILL, groupsMod.GROUP_MIN_STEP],
+      };
+      writeJson(join(FIX, 'sentinelRules.json'), { constants, events, durations, storage, bytes, words, clock, clipCases, merge, proposals, errors,
+        groups, refresh, positions, settles, retries, areas, suggest, rooms });
+    } finally {
+      process.env.TZ = before;
+      if (before === undefined) delete process.env.TZ;
+    }
   });
 
   it('golden: battery window', () => {
@@ -2367,6 +2605,110 @@ describe('iOS export', () => {
       [entry('button.a', 'music_assistant', 'E1')], [entry('media_player.a', 'sonos', 'S')],
     ].map((entities) => ({ entities, out: core.findMusicAssistant({ areas: [], devices: [], entities } as never) }));
     writeJson(join(FIX, 'music.json'), { pages, searches, queues, found });
+  });
+
+  it('golden: automations page', async () => {
+    const texts = (lang: string) => JSON.parse(readFileSync(join(CORE, `locales/${lang}.json`), 'utf8')) as Record<string, string>;
+    const en = texts('en');
+    vi.doMock('../../../dashboard/src/ha/service', () => ({ callService: () => Promise.resolve() }));
+    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
+      useT: () => (key: string, vars?: Record<string, string | number>) => core.translate(en, en, 'en' as never, key, vars), useLocale: () => 'en',
+    }));
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { automationCategory } = await import('../../../dashboard/src/ha/automationCategories');
+    const { applyStoredOrder } = await import('../../../dashboard/src/lib/order');
+    const { AutomationCategoryCard } = await import('../../../dashboard/src/components/automation/AutomationCategoryCard');
+    const { AutomationActivityFeed } = await import('../../../dashboard/src/components/automation/AutomationActivityFeed');
+    const { AutomationsTafel } = await import('../../../dashboard/src/components/glas/tafel/AutomationsTafel');
+
+    let seed = 77;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const plain = (x: string) => x.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const names = (html: string, cls: string) => [...html.matchAll(new RegExp(`class="${cls}">(.*?)</span>`, 'g'))].map((m) => plain(m[1]!));
+
+    type E = { entity_id: string; state: string; attributes: Record<string, unknown> };
+    const page = (list: E[], registries: { areas: { area_id: string; name: string }[]; devices: { id: string; area_id: string | null }[]; entities: Record<string, unknown>[] },
+      categoryNames: Record<string, string>, order: string[], hidden: string[], filters: { text: string; room: string; category: string }[]) => {
+      // Automations.tsx keeps these inside the page: the lines repeat it
+      const entries = new Map(registries.entities.map((e) => [e.entity_id as string, e as { area_id?: string | null; device_id?: string | null }]));
+      const category = (e: E) => automationCategory(e as never, entries.get(e.entity_id) as never, categoryNames);
+      const deviceArea = new Map(registries.devices.map((d) => [d.id, d.area_id ?? null]));
+      const area = (id: string) => {
+        const e = entries.get(id);
+        return e ? (e.area_id ?? (e.device_id ? (deviceArea.get(e.device_id) ?? null) : null)) : null;
+      };
+      const groups = (lang: string) => {
+        const used = new Set<string>();
+        return [...new Set(list.map(category))].sort((a, b) => a.localeCompare(b, lang)).map((c) => {
+          const base = `cat_${c.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '')}`;
+          let id = base;
+          for (let n = 2; used.has(id); n++) id = `${base}_${n}`;
+          used.add(id);
+          const html = renderToStaticMarkup(createElement(AutomationCategoryCard, { category: c, automations: list.filter((e) => category(e) === c) as never }));
+          return { id, category: c, names: names(html, 'auto-cat-row__name'), count: /auto-cat-card__count"[^>]*>(.*?)<\/span>/.exec(html)![1] };
+        });
+      };
+      const tafel = renderToStaticMarkup(createElement(AutomationsTafel, { automations: list as never, categories: groups('en').map((g) => g.category) }));
+      const ids = ['hero', 'activity', ...groups('en').map((g) => g.id)];
+      const areaName = new Map(registries.areas.map((a) => [a.area_id, a.name]));
+      return {
+        groups: { en: groups('en'), de: groups('de') },
+        tafel: plain(tafel.replace(/<\/(div|span|dt|dd|p|h2)>/g, '|')).split('|').map((x) => x.trim()).filter(Boolean),
+        recent: names(renderToStaticMarkup(createElement(AutomationActivityFeed, { automations: list as never })), 'auto-feed-row__name'),
+        sections: applyStoredOrder(ids, order).filter((id) => !hidden.includes(id)),
+        rooms: [...new Set(list.map((e) => area(e.entity_id)).filter((a): a is string => !!a))]
+          .map((id) => ({ id, name: areaName.get(id) ?? id })).sort((x, y) => x.name.localeCompare(y.name, 'en')),
+        filters: filters.map((f) => ({
+          ...f,
+          ids: list.filter((a) => {
+            if (f.category && category(a) !== f.category) return false;
+            if (f.room && area(a.entity_id) !== f.room) return false;
+            const q = f.text.trim().toLowerCase();
+            const name = (a.attributes.friendly_name as string | undefined) ?? a.entity_id;
+            return !q || `${name} ${a.entity_id} ${category(a)}`.toLowerCase().includes(q);
+          }).map((a) => a.entity_id).sort(),
+        })),
+      };
+    };
+
+    const homes = Array.from({ length: 60 }, () => {
+      const areas = [{ area_id: 'a1', name: 'Küche' }, { area_id: 'a2', name: 'Ärger' }, { area_id: 'a3', name: 'Bad' }];
+      const devices = [{ id: 'd1', area_id: 'a1' }, { id: 'd2', area_id: null }];
+      const categoryNames = { c1: 'Heizung Zeitplan', c2: ' Licht ', c3: pick(['Heizung alt', 'Öl', '  ']), c4: 'Heizung (alt)', c5: '🌙', c6: '⭐️' };
+      const list: E[] = Array.from({ length: 1 + r(14) }, (_, i) => ({
+        entity_id: `automation.${pick(['pool', 'licht_flur', 'x', 'auto_light', 'heizung'])}_${i}`,
+        state: pick(['on', 'on', 'on', 'off', 'unavailable']),
+        attributes: {
+          // every time once: the web leaves equal ones in the order Home Assistant sent them
+          last_triggered: r(4) ? new Date(Date.parse(FIXED_NOW) - (r(4000) * 20 + i) * 60000).toISOString().replace('Z', pick(['Z', '123+00:00'])) : pick([null, undefined]),
+          ...(r(6) ? { friendly_name: `${pick(['Pool', 'Älter', 'zett', 'Bad'])} ${i}` } : {}),
+          ...(r(8) ? {} : { category: 'Security' }),
+        },
+      }));
+      const entities = list.filter(() => r(6)).map((e) => ({
+        entity_id: e.entity_id, area_id: pick([null, null, 'a1', 'a2', 'a3', 'gone']), device_id: pick([null, 'd1', 'd2']),
+        categories: pick([{}, undefined, { automation: 'c1' }, { automation: 'c2' }, { automation: 'c3' }, { automation: 'c4' }, { automation: 'c5' }, { automation: 'c6' }, { automation: 'nope' }, { script: 'c1' }]),
+      }));
+      const order = pick([[], ['cat_licht', 'hero'], ['cat_pool', 'activity', 'gone', 'hero']]);
+      const hidden = pick([[], ['activity'], ['cat_licht', 'hero']]);
+      const filters = Array.from({ length: 8 }, () => ({
+        text: pick(['', '', ' POOL ', 'licht', 'heizung', 'älter', 'automation.x', 'nichts']), room: pick(['', '', 'a1', 'a3']), category: pick(['', '', 'Licht', 'Pool', 'Heizung Zeitplan']),
+      }));
+      const registries = { areas, devices, entities };
+      return { entities: list, registries, categoryNames, order, hidden, ...page(list, registries, categoryNames, order, hidden, filters) };
+    });
+    expect(homes.filter((h) => h.groups.en.some((g) => /_2$/.test(g.id))).length).toBeGreaterThan(3);
+    expect(homes.flatMap((h) => h.filters).filter((f) => f.ids.length && (f.text.trim() || f.room || f.category)).length).toBeGreaterThan(60);
+    const demoList = Object.values(core.DEMO_ENTITIES).filter((e) => e.entity_id.startsWith('automation.')) as unknown as E[];
+    const demo = page(demoList, core.DEMO_REGISTRIES as never, {}, [], [], []);
+    writeJson(join(FIX, 'automations.json'), { homes, demo });
+    for (const m of ['ha/service', 'i18n/useT']) vi.doUnmock(`../../../dashboard/src/${m}`);
+    vi.resetModules();
   });
 
   it('golden: devices page', async () => {

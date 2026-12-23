@@ -36,6 +36,19 @@ import Testing
         }
     }
 
+    /// With Sentinel its cameras count, not Home Assistant's: "2 aktiv" while all of them record, else how many do.
+    @Test func sentinelCameras() throws {
+        let de = Localizer(locale: .de)
+        func row(_ total: Int, _ active: Int) -> SecurityOverview.Row? {
+            SecurityOverview.card([], de, states, sentinel: (total: total, active: active))?.rows.first { $0.kind == .cameras }
+        }
+        let all = try #require(row(2, 2)), some = try #require(row(4, 2))
+        #expect(all.value == "2 aktiv" && all.tone == nil)
+        #expect(some.value == "2 von 4 aktiv" && some.tone == .warn)
+        #expect(row(0, 0) == nil)
+        #expect(SecurityOverview.card([], de, states) == nil)
+    }
+
     @Test func activityRows() throws {
         for (i, h) in try #require(g["homes"]?.array).enumerated() {
             let list = (h["entities"]?.array ?? []).map(SecurityTests.entity)
