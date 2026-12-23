@@ -591,6 +591,7 @@
   "devices.toolbar.filterAria": "Filter und Ansicht",
   "devices.toolbar.list": "Liste",
   "devices.toolbar.tiles": "Kacheln",
+  "devices.toolbar.showHidden": "Ausgeblendete zeigen",
   "devices.results.title": "Treffer",
   "devices.results.none": "Keine Treffer",
   "devices.results.reset": "Filter zurücksetzen",

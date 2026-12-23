@@ -591,6 +591,7 @@
   "devices.toolbar.filterAria": "Filtre et affichage",
   "devices.toolbar.list": "Liste",
   "devices.toolbar.tiles": "Vignettes",
+  "devices.toolbar.showHidden": "Afficher les masqués",
   "devices.results.title": "Résultats",
   "devices.results.none": "Aucun résultat",
   "devices.results.reset": "Réinitialiser les filtres",

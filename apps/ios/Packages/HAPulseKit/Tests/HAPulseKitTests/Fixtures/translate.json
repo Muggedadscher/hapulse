@@ -16,73 +16,73 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.hintModeManual",
-    "out": "The battery follows the times and values set in its app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "The battery decides itself when to charge and discharge."
   },
   {
     "locale": "en",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "The solar power goes to the grid."
   },
   {
     "locale": "en",
-    "key": "entityState.jammed",
-    "out": "Jammed"
+    "key": "entityState.disarming",
+    "out": "Disarming"
   },
   {
     "locale": "en",
-    "key": "glas.nvr.setup.loginFailed",
-    "out": "Sign-in refused. Check username and password."
+    "key": "glas.nvr.setup.intro",
+    "out": "Cameras, events, recordings and live video then show up here."
   },
   {
     "locale": "en",
-    "key": "heatingPlan.times.ecoFrom",
-    "out": "Eco from"
+    "key": "heatingPlan.times.days",
+    "out": "Days"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.doors.title",
-    "out": "Doors & windows"
+    "key": "home.chipmodals.doors.open",
+    "out": "Open"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.climate",
-    "out": "Hide Climate"
+    "key": "home.section.hide.blinds",
+    "out": "Hide Blinds"
   },
   {
     "locale": "en",
-    "key": "music.library.playerAria",
-    "out": "Play on"
+    "key": "music.library.playNow",
+    "out": "Play now"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.cancel",
-    "out": "Cancel"
+    "key": "nvr.clip.busy",
+    "out": "An export is already running – try again shortly"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.hint",
-    "out": "Glass only changes the look and the motion; every function stays."
+    "key": "nvr.settings.style.groupAria",
+    "out": "Interface style"
   },
   {
     "locale": "en",
-    "key": "pool.manual.leftHours",
-    "out": "h left"
+    "key": "pool.manual.idle",
+    "out": "No timer running"
   },
   {
     "locale": "en",
-    "key": "roomTemp.listAria",
-    "out": "Source of the room temperature"
+    "key": "roomTemp.label",
+    "out": "Room temperature"
   },
   {
     "locale": "en",
-    "key": "security.section.show.windows",
-    "out": "Show Windows"
+    "key": "security.section.show.securityHero",
+    "out": "Show Overview"
   },
   {
     "locale": "en",
-    "key": "settings.group.adminFoot",
-    "out": "Only admins see this section."
+    "key": "settings.group.admin",
+    "out": "Administration"
   },
   {
     "locale": "en",
@@ -1315,73 +1315,73 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.hintModeManual",
-    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
+    "key": "energy.battery.hintModeAuto",
+    "out": "Die Batterie entscheidet selbst, wann sie lädt und entlädt."
   },
   {
     "locale": "de",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "Der Solarstrom geht ins Netz."
   },
   {
     "locale": "de",
-    "key": "entityState.jammed",
-    "out": "Verklemmt"
+    "key": "entityState.disarming",
+    "out": "Wird unscharf geschaltet"
   },
   {
     "locale": "de",
-    "key": "glas.nvr.setup.loginFailed",
-    "out": "Anmeldung abgelehnt. Benutzername und Passwort prüfen."
+    "key": "glas.nvr.setup.intro",
+    "out": "Kameras, Ereignisse, Aufnahmen und Livebild erscheinen danach hier."
   },
   {
     "locale": "de",
-    "key": "heatingPlan.times.ecoFrom",
-    "out": "Eco ab"
+    "key": "heatingPlan.times.days",
+    "out": "Tage"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.doors.title",
-    "out": "Türen & Fenster"
+    "key": "home.chipmodals.doors.open",
+    "out": "Offen"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.climate",
-    "out": "Klima ausblenden"
+    "key": "home.section.hide.blinds",
+    "out": "Rollläden ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.library.playerAria",
-    "out": "Abspielen auf"
+    "key": "music.library.playNow",
+    "out": "Jetzt abspielen"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.cancel",
-    "out": "Abbrechen"
+    "key": "nvr.clip.busy",
+    "out": "Es läuft schon ein Export – bitte gleich noch einmal"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.hint",
-    "out": "Glas ändert nur Aussehen und Bewegung, alle Funktionen bleiben."
+    "key": "nvr.settings.style.groupAria",
+    "out": "Stil der Oberfläche"
   },
   {
     "locale": "de",
-    "key": "pool.manual.leftHours",
-    "out": "Std. übrig"
+    "key": "pool.manual.idle",
+    "out": "Kein Timer aktiv"
   },
   {
     "locale": "de",
-    "key": "roomTemp.listAria",
-    "out": "Quelle der Raumtemperatur"
+    "key": "roomTemp.label",
+    "out": "Raumtemperatur"
   },
   {
     "locale": "de",
-    "key": "security.section.show.windows",
-    "out": "Fenster einblenden"
+    "key": "security.section.show.securityHero",
+    "out": "Übersicht einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.group.adminFoot",
-    "out": "Nur Admins sehen diesen Bereich."
+    "key": "settings.group.admin",
+    "out": "Verwaltung"
   },
   {
     "locale": "de",
@@ -2614,73 +2614,73 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batería sigue los horarios y valores de su app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batería decide sola cuándo carga y descarga."
   },
   {
     "locale": "es",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "La energía solar va a la red."
   },
   {
     "locale": "es",
-    "key": "entityState.jammed",
-    "out": "Atascado"
+    "key": "entityState.disarming",
+    "out": "Desarmando"
   },
   {
     "locale": "es",
-    "key": "glas.nvr.setup.loginFailed",
-    "out": "Inicio de sesión rechazado. Comprueba el usuario y la contraseña."
+    "key": "glas.nvr.setup.intro",
+    "out": "Las cámaras, los eventos, las grabaciones y el vídeo en vivo aparecerán después aquí."
   },
   {
     "locale": "es",
-    "key": "heatingPlan.times.ecoFrom",
-    "out": "Eco desde"
+    "key": "heatingPlan.times.days",
+    "out": "Días"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.doors.title",
-    "out": "Puertas y ventanas"
+    "key": "home.chipmodals.doors.open",
+    "out": "Abierta"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.climate",
-    "out": "Ocultar Clima"
+    "key": "home.section.hide.blinds",
+    "out": "Ocultar Persianas"
   },
   {
     "locale": "es",
-    "key": "music.library.playerAria",
-    "out": "Reproducir en"
+    "key": "music.library.playNow",
+    "out": "Reproducir ahora"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.cancel",
-    "out": "Cancelar"
+    "key": "nvr.clip.busy",
+    "out": "Ya hay una exportación en curso; inténtalo de nuevo en un momento"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.hint",
-    "out": "Cristal solo cambia el aspecto y el movimiento; todas las funciones se mantienen."
+    "key": "nvr.settings.style.groupAria",
+    "out": "Estilo de la interfaz"
   },
   {
     "locale": "es",
-    "key": "pool.manual.leftHours",
-    "out": "h restantes"
+    "key": "pool.manual.idle",
+    "out": "Sin temporizador activo"
   },
   {
     "locale": "es",
-    "key": "roomTemp.listAria",
-    "out": "Fuente de la temperatura de la habitación"
+    "key": "roomTemp.label",
+    "out": "Temperatura de la habitación"
   },
   {
     "locale": "es",
-    "key": "security.section.show.windows",
-    "out": "Mostrar Ventanas"
+    "key": "security.section.show.securityHero",
+    "out": "Mostrar Resumen"
   },
   {
     "locale": "es",
-    "key": "settings.group.adminFoot",
-    "out": "Solo los administradores ven esta sección."
+    "key": "settings.group.admin",
+    "out": "Administración"
   },
   {
     "locale": "es",
@@ -3913,73 +3913,73 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batterie suit les horaires et valeurs de son app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batterie décide elle-même quand charger et décharger."
   },
   {
     "locale": "fr",
-    "key": "energy.now.solar",
-    "out": "Solaire"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "L'électricité solaire part sur le réseau."
   },
   {
     "locale": "fr",
-    "key": "entityState.jammed",
-    "out": "Bloqué"
+    "key": "entityState.disarming",
+    "out": "Désactivation"
   },
   {
     "locale": "fr",
-    "key": "glas.nvr.setup.loginFailed",
-    "out": "Connexion refusée. Vérifie le nom d’utilisateur et le mot de passe."
+    "key": "glas.nvr.setup.intro",
+    "out": "Les caméras, les événements, les enregistrements et la vidéo en direct s’affichent ensuite ici."
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.times.ecoFrom",
-    "out": "Éco à partir de"
+    "key": "heatingPlan.times.days",
+    "out": "Jours"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.doors.title",
-    "out": "Portes et fenêtres"
+    "key": "home.chipmodals.doors.open",
+    "out": "Ouverte"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.climate",
-    "out": "Masquer Climatisation"
+    "key": "home.section.hide.blinds",
+    "out": "Masquer Volets"
   },
   {
     "locale": "fr",
-    "key": "music.library.playerAria",
-    "out": "Lire sur"
+    "key": "music.library.playNow",
+    "out": "Lire maintenant"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.cancel",
-    "out": "Annuler"
+    "key": "nvr.clip.busy",
+    "out": "Une exportation est déjà en cours – réessayez dans un instant"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.hint",
-    "out": "Verre ne change que l’apparence et les animations ; toutes les fonctions restent."
+    "key": "nvr.settings.style.groupAria",
+    "out": "Style de l’interface"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.leftHours",
-    "out": "h restantes"
+    "key": "pool.manual.idle",
+    "out": "Aucune minuterie active"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.listAria",
-    "out": "Source de la température de la pièce"
+    "key": "roomTemp.label",
+    "out": "Température de la pièce"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.windows",
-    "out": "Afficher Fenêtres"
+    "key": "security.section.show.securityHero",
+    "out": "Afficher Aperçu"
   },
   {
     "locale": "fr",
-    "key": "settings.group.adminFoot",
-    "out": "Seuls les administrateurs voient cette section."
+    "key": "settings.group.admin",
+    "out": "Administration"
   },
   {
     "locale": "fr",
@@ -5212,73 +5212,73 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batteria segue orari e valori impostati nella sua app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "La batteria decide da sola quando caricare e scaricare."
   },
   {
     "locale": "it",
-    "key": "energy.now.solar",
-    "out": "Solare"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "L'energia solare va in rete."
   },
   {
     "locale": "it",
-    "key": "entityState.jammed",
-    "out": "Inceppato"
+    "key": "entityState.disarming",
+    "out": "Disinserimento"
   },
   {
     "locale": "it",
-    "key": "glas.nvr.setup.loginFailed",
-    "out": "Accesso rifiutato. Controlla nome utente e password."
+    "key": "glas.nvr.setup.intro",
+    "out": "Telecamere, eventi, registrazioni e video live compaiono poi qui."
   },
   {
     "locale": "it",
-    "key": "heatingPlan.times.ecoFrom",
-    "out": "Eco dalle"
+    "key": "heatingPlan.times.days",
+    "out": "Giorni"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.doors.title",
-    "out": "Porte e finestre"
+    "key": "home.chipmodals.doors.open",
+    "out": "Aperta"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.climate",
-    "out": "Nascondi Clima"
+    "key": "home.section.hide.blinds",
+    "out": "Nascondi Tapparelle"
   },
   {
     "locale": "it",
-    "key": "music.library.playerAria",
-    "out": "Riproduci su"
+    "key": "music.library.playNow",
+    "out": "Riproduci ora"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.cancel",
-    "out": "Annulla"
+    "key": "nvr.clip.busy",
+    "out": "È già in corso un’esportazione, riprova tra poco"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.hint",
-    "out": "Vetro cambia solo l'aspetto e le animazioni; tutte le funzioni restano."
+    "key": "nvr.settings.style.groupAria",
+    "out": "Stile dell'interfaccia"
   },
   {
     "locale": "it",
-    "key": "pool.manual.leftHours",
-    "out": "h rimanenti"
+    "key": "pool.manual.idle",
+    "out": "Nessun timer attivo"
   },
   {
     "locale": "it",
-    "key": "roomTemp.listAria",
-    "out": "Fonte della temperatura della stanza"
+    "key": "roomTemp.label",
+    "out": "Temperatura della stanza"
   },
   {
     "locale": "it",
-    "key": "security.section.show.windows",
-    "out": "Mostra Finestre"
+    "key": "security.section.show.securityHero",
+    "out": "Mostra Panoramica"
   },
   {
     "locale": "it",
-    "key": "settings.group.adminFoot",
-    "out": "Solo gli amministratori vedono questa sezione."
+    "key": "settings.group.admin",
+    "out": "Amministrazione"
   },
   {
     "locale": "it",
@@ -6511,73 +6511,73 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.hintModeManual",
-    "out": "A bateria segue os horários e valores da sua app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "A bateria decide sozinha quando carrega e descarrega."
   },
   {
     "locale": "pt",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "A energia solar vai para a rede."
   },
   {
     "locale": "pt",
-    "key": "entityState.jammed",
-    "out": "Encravado"
+    "key": "entityState.disarming",
+    "out": "A desarmar"
   },
   {
     "locale": "pt",
-    "key": "glas.nvr.setup.loginFailed",
-    "out": "Início de sessão recusado. Verifica o utilizador e a palavra-passe."
+    "key": "glas.nvr.setup.intro",
+    "out": "As câmaras, os eventos, as gravações e o vídeo ao vivo aparecem depois aqui."
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.times.ecoFrom",
-    "out": "Eco a partir das"
+    "key": "heatingPlan.times.days",
+    "out": "Dias"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.doors.title",
-    "out": "Portas e janelas"
+    "key": "home.chipmodals.doors.open",
+    "out": "Aberta"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.climate",
-    "out": "Ocultar Clima"
+    "key": "home.section.hide.blinds",
+    "out": "Ocultar Estores"
   },
   {
     "locale": "pt",
-    "key": "music.library.playerAria",
-    "out": "Reproduzir em"
+    "key": "music.library.playNow",
+    "out": "Reproduzir agora"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.cancel",
-    "out": "Cancelar"
+    "key": "nvr.clip.busy",
+    "out": "Já está a decorrer uma exportação – tenta de novo daqui a pouco"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.hint",
-    "out": "Vidro muda apenas a aparência e o movimento; todas as funções se mantêm."
+    "key": "nvr.settings.style.groupAria",
+    "out": "Estilo da interface"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.leftHours",
-    "out": "h restantes"
+    "key": "pool.manual.idle",
+    "out": "Sem temporizador ativo"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.listAria",
-    "out": "Fonte da temperatura da divisão"
+    "key": "roomTemp.label",
+    "out": "Temperatura da divisão"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.windows",
-    "out": "Mostrar Janelas"
+    "key": "security.section.show.securityHero",
+    "out": "Mostrar Visão geral"
   },
   {
     "locale": "pt",
-    "key": "settings.group.adminFoot",
-    "out": "Só os administradores veem esta secção."
+    "key": "settings.group.admin",
+    "out": "Administração"
   },
   {
     "locale": "pt",
@@ -7810,73 +7810,73 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.hintModeManual",
-    "out": "Batteriet följer tider och värden från sin app."
+    "key": "energy.battery.hintModeAuto",
+    "out": "Batteriet bestämmer själv när det laddar och laddar ur."
   },
   {
     "locale": "sv",
-    "key": "energy.now.solar",
-    "out": "Sol"
+    "key": "energy.now.say.sunExportsOnly",
+    "out": "Solelen går ut på elnätet."
   },
   {
     "locale": "sv",
-    "key": "entityState.jammed",
-    "out": "Fastnat"
+    "key": "entityState.disarming",
+    "out": "Larmar av"
   },
   {
     "locale": "sv",
-    "key": "glas.nvr.setup.loginFailed",
-    "out": "Inloggning nekad. Kontrollera användarnamn och lösenord."
+    "key": "glas.nvr.setup.intro",
+    "out": "Kameror, händelser, inspelningar och livevideo visas sedan här."
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.times.ecoFrom",
-    "out": "Eco från"
+    "key": "heatingPlan.times.days",
+    "out": "Dagar"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.doors.title",
-    "out": "Dörrar och fönster"
+    "key": "home.chipmodals.doors.open",
+    "out": "Öppen"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.climate",
-    "out": "Dölj Klimat"
+    "key": "home.section.hide.blinds",
+    "out": "Dölj Persienner"
   },
   {
     "locale": "sv",
-    "key": "music.library.playerAria",
-    "out": "Spela på"
+    "key": "music.library.playNow",
+    "out": "Spela nu"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.cancel",
-    "out": "Avbryt"
+    "key": "nvr.clip.busy",
+    "out": "En export pågår redan – försök igen om en stund"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.hint",
-    "out": "Glas ändrar bara utseende och rörelse; alla funktioner finns kvar."
+    "key": "nvr.settings.style.groupAria",
+    "out": "Gränssnittets stil"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.leftHours",
-    "out": "tim kvar"
+    "key": "pool.manual.idle",
+    "out": "Ingen timer aktiv"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.listAria",
-    "out": "Källa för rumstemperaturen"
+    "key": "roomTemp.label",
+    "out": "Rumstemperatur"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.windows",
-    "out": "Visa Fönster"
+    "key": "security.section.show.securityHero",
+    "out": "Visa Översikt"
   },
   {
     "locale": "sv",
-    "key": "settings.group.adminFoot",
-    "out": "Bara administratörer ser det här avsnittet."
+    "key": "settings.group.admin",
+    "out": "Administration"
   },
   {
     "locale": "sv",

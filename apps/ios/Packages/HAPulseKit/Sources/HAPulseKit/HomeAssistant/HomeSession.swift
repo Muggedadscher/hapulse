@@ -477,6 +477,7 @@ public final class HomeSession {
         let previous = writeChain
         let client = self.client
         pending[key, default: 0] += 1
+        running += 1 // the app waits for it before it goes into the background
         let write = Task { [weak self] () -> WriteOutcome in
             await previous?.value
             var outcome = WriteOutcome.refused
@@ -508,6 +509,7 @@ public final class HomeSession {
                 if sent, !HAError.refused(error) { outcome = .unknown }
             }
             self?.pending[key, default: 1] -= 1
+            self?.running -= 1
             self?.settleOwn(key)
             return outcome
         }
@@ -571,19 +573,43 @@ public final class HomeSession {
             log.error("layout not saved: not a layout patch \(patch.keys.sorted())")
             return false
         }
+        return saveAdmin { _ in patch }
+    }
+
+    /// Hides entities everywhere in HAPulse, for everybody, or shows them again (web `DeviceDetailsModal`), saved like the
+    /// layout. With global management the list is changed as Home Assistant holds it when it is written, so what another
+    /// admin hid meanwhile stays hidden (the web writes its whole list).
+    @discardableResult
+    public func setHidden(_ ids: [String], _ hide: Bool) -> Bool {
+        guard canEditLayout, !ids.isEmpty else {
+            log.error("hidden entities not saved: only an admin with editing switched on, once the documents are read")
+            return false
+        }
+        return saveAdmin { c in
+            let stored = c["hiddenEntities"]?.array?.compactMap(\.string) ?? []
+            return ["hiddenEntities": .array(Devices.hiding(ids, hide, in: stored).map(JSONValue.string))]
+        }
+    }
+
+    /// Writes a change of the admin's settings. `change` gives the fields to lay over the `customization` it is handed:
+    /// the one shown, and with global management again the one just read from Home Assistant.
+    private func saveAdmin(_ change: @escaping @Sendable (JSONObject) -> JSONObject) -> Bool {
         let client = self.client
         let previous = writeChain
         if var doc = globalDoc {
             // shown at once; the write itself lays the patch over a fresh read
-            doc["settings"] = .object(SettingsRules.mergeGlobal(doc["settings"]?.object ?? [:], ["customization": .object(patch)]))
+            let shown = doc["settings"]?["customization"]?.object ?? [:]
+            doc["settings"] = .object(SettingsRules.mergeGlobal(doc["settings"]?.object ?? [:], ["customization": .object(change(shown))]))
             globalDoc = doc
             recompute()
             let by: JSONValue = .object(["id": .string(user?.id ?? ""), "name": .string(user?.name ?? "")])
             pending[Self.globalKey, default: 0] += 1
+            running += 1 // the app waits for it before it goes into the background
             writeChain = Task { [weak self] in
                 await previous?.value
                 do {
                     let fresh = try await client.command(["type": "frontend/get_system_data", "key": .string(Self.globalKey)])
+                    let patch = change(fresh["value"]?["settings"]?["customization"]?.object ?? [:])
                     guard let next = SettingsWrite.globalDoc(fresh["value"], patch: patch, by: by, at: Date()) else {
                         throw HAError("global_document", "hapulse:global missing or malformed")
                     }
@@ -597,12 +623,13 @@ public final class HomeSession {
                     self?.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
                 }
                 self?.pending[Self.globalKey, default: 1] -= 1
+                self?.running -= 1
                 self?.settleGlobal()
             }
         } else {
             writeOwn(Self.snapshotKey, seed: SettingsWrite.exportable(settings.raw)) { d in
                 var c = d["customization"]?.object ?? [:]
-                for (k, v) in patch { c[k] = v }
+                for (k, v) in change(c) { c[k] = v }
                 d["customization"] = .object(c)
             }
         }
