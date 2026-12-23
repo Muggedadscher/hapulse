@@ -204,7 +204,7 @@ struct DevicesPage: View {
                 .tint(AccentStyle(.prominent))
         } else {
             // in the text's colour like the back button, its menu's symbols too: colour only says that a filter is on
-            filterMenu(l).tint(.glas(.label))
+            filterMenu(l).tint(GlasStyle.glas(.label))
         }
     }
 
