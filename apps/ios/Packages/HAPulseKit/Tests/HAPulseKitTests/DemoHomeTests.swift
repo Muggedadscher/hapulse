@@ -20,7 +20,8 @@ import Testing
             let domain = Rooms.domainOf(id)
             let inRoom = e["area_id"]?.string != nil || e["device_id"]?.string.flatMap { roomOfDevice[$0] } != nil
             guard inRoom || ["camera", "alarm_control_panel", "weather", "automation"].contains(domain),
-                  !["schedule", "input_number"].contains(domain),
+                  // a schedule's name is shown where it started an automation
+                  domain != "input_number",
                   let name = home.entities[id]?["attributes"]?["friendly_name"]?.string else { continue }
             names.insert(name)
             if domain == "automation", let group = home.entities[id]?["attributes"]?["category"]?.string { names.insert(group) }

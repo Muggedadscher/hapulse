@@ -285,7 +285,8 @@ struct AutomationDay: View {
                 Text(verbatim: right).hpText(.subhead, weight: .semibold)
                     .foregroundStyle(hour == nil ? AnyShapeStyle(.glas(.label)) : AnyShapeStyle(.accentPart(.accentInk)))
                     .hpCounting(right)
-                    .fixedSize()
+                    // on its own row it may wrap: kept on one line, "419-mal ausgeführt" pushes the page off the screen
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
             }
             .accessibilityHidden(true)
             HPHourBars(hours, selection: $hour, marks: words.marks.at, end: words.marks.end, label: l.t("automations.day.chartAria"),
