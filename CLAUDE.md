@@ -28,6 +28,15 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   eine Klasse in der Komponente setzen (`card--scroll-body`). Wächter: `apps/dashboard/test/hasCost.test.ts`. Variablen, die
   sich beim Scrollen ändern, direkt auf das Element setzen, das sie liest, nie auf `.app-main` oder `:root` (sie vererben).
 - Vor jedem Push: `npm run typecheck && npm run build && npm test -w @hapulse/core`.
+- **Web-PR ändert Logik, die der App-Generator liest:** den Generator mitlaufen lassen
+  (`TZ=UTC npx vitest run --config apps/ios/tools/export/vitest.config.mts`, danach `git status -- apps/ios`). Er liest
+  `packages/core` und auch Bauteile aus `apps/dashboard/src`; welche, zeigt
+  `git grep "dashboard/src" -- apps/ios/tools/export`. Ändert er Dateien, sind die Prüffälle der App veraltet: entweder sie
+  samt Swift-Anpassung in diesen PR nehmen (dann braucht er „Mac: iOS 27“) oder die Dateien verwerfen, es in den PR
+  schreiben und dem App-Thread vor dem Merge sagen, was er nachziehen muss. **Die CI hält das nicht auf:** „Generated files
+  up to date“ bleibt bei einem PR ohne `apps/ios` grün und warnt nur, die Kit-Tests laufen gegen die alten Prüffälle, und
+  ändert ein PR weder `packages/core` noch `apps/ios`, startet `ios.yml` gar nicht. Rot wird es dann erst im nächsten
+  App-PR (so bei PR 258, `pool.json`).
 - **Web und App gleich halten (Jannick, 2026-12-22):** `docs/GLEICHSTAND.md` ist die eine Liste, was Web und App können
   und warum etwas anders ist. Wer im Web oder in der App etwas ändert, zieht die Zeile im selben PR nach. Jede Einstellung
   steht zusätzlich in `packages/core/src/settingsApp.ts` (was die App damit macht); fehlt sie, schlägt
