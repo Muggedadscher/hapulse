@@ -1807,8 +1807,8 @@ final class ScreenshotTests: XCTestCase {
             start(scheme, more)
             settle()
             try save(app, "automations-de-\(name)")
-            // a line that may not wrap pushes the page over its margins (page 16 + card 16)
-            XCTAssertGreaterThan(any["hp.automations.tafel"].firstMatch.frame.minX, 24, "the page runs to the screen's edge")
+            // the card keeps the page's margin (16, iPad 20): a line that may not wrap pushes it to the screen's edge (0)
+            XCTAssertGreaterThan(any["hp.automations.tafel"].firstMatch.frame.minX, 15, "the page runs to the screen's edge")
             for _ in 0..<14 where !(row("security_motion").exists && row("security_motion").isHittable) { app.swipeUp(velocity: .slow) }
             settle()
             try save(app, "automations-groups-de-\(name)")
