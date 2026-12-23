@@ -15,6 +15,15 @@ import Observation
 
 extension SentinelPlayer: SentinelTimelinePlayer {}
 
+/// Where a time stands on the screen: `center` on the line, `px` points per ms, the newer the higher.
+public struct SentinelTimelineScale: Sendable {
+    public let line: Double
+    public let center: Double
+    public let px: Double
+
+    public func y(_ ts: Double) -> Double { line + (center - ts) * px }
+}
+
 /// The camera page's timeline without its drawing (web `VerticalTimeline`): the newest at the top, a fixed line at 35 %
 /// of the height, and the time under it. It follows the picture; while a finger moves it, the picture follows the line.
 /// All times in ms, all lengths in points.
@@ -121,7 +130,9 @@ extension SentinelPlayer: SentinelTimelinePlayer {}
         pictured = out
     }
 
-    public func y(_ ts: Double) -> Double { height * Self.line + (center - ts) * px }
+    public func y(_ ts: Double) -> Double { scale.y(ts) }
+    /// Time to place as a value, for drawing code that is not on the main actor.
+    public var scale: SentinelTimelineScale { SentinelTimelineScale(line: height * Self.line, center: center, px: px) }
     public func time(y: Double) -> Double { px > 0 ? center - (y - height * Self.line) / px : center }
 
     /// The times on screen, oldest first.
