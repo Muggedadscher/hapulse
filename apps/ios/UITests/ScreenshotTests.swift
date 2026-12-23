@@ -2192,9 +2192,14 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "scenes-edit-hidden-de-light")
         for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
         edit.tap()
-        XCTAssertTrue(waitFor { !any["hp.scenesPage.edit.hero"].firstMatch.exists }, "Fertig left the bars")
+        // the room next to it is on the screen, so a bedroom would be as well
+        XCTAssertTrue(waitFor { !any["hp.scenesPage.edit.room_living_room"].firstMatch.exists }, "Fertig left the bars")
+        XCTAssertTrue(any["hp.scenesPage.section.living_room"].firstMatch.waitForExistence(timeout: 5), "the living room is gone")
         XCTAssertTrue(waitFor { !any["hp.scenesPage.section.bedroom"].firstMatch.exists }, "the hidden room is still shown")
-        XCTAssertTrue(waitFor { focus.exists && focus.isEnabled }, "the scenes stay off after Fertig")
+        // on the iPhone the page is still scrolled down: the study lies above the screen
+        for _ in 0..<6 where !(focus.exists && focus.isHittable) { app.swipeDown(velocity: .slow) }
+        XCTAssertTrue(focus.exists, "the study is gone after Fertig")
+        XCTAssertTrue(waitFor { focus.isEnabled }, "the scenes stay off after Fertig")
         settle()
         try save(app, "scenes-edited-de-light")
         app.terminate()
