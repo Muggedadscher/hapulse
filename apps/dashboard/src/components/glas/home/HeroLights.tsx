@@ -14,6 +14,7 @@ import type { HassEntity, HassEntityMap } from '@hapulse/core';
 import { callService } from '../../../ha/service';
 import { useUIStore } from '../../../stores/uiStore';
 import { useLocale, useStateLabel, useT } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName';
 
 interface HeroLightsProps {
   ids: readonly string[];
@@ -29,6 +30,7 @@ export function HeroLights({ ids, entities, roomName, onAct }: HeroLightsProps) 
   const t = useT();
   const sl = useStateLabel();
   const locale = useLocale();
+  const nameOf = useEntityName();
   const openEntityDetail = useUIStore((s) => s.openEntityDetail);
   // the light switched last pulses; a/b starts the animation again on every tap
   const [pulse, setPulse] = useState<{ id: string; n: number } | null>(null);
@@ -40,7 +42,7 @@ export function HeroLights({ ids, entities, roomName, onAct }: HeroLightsProps) 
       {lights.map((entity) => {
         const id = entity.entity_id;
         const on = entity.state === 'on';
-        const name = entity.attributes.friendly_name ?? id;
+        const name = nameOf(entity);
         const pct = lightPercent(entity);
         const state = pct !== null ? `${formatNumber(pct, locale)} %` : formatEntityState(entity, locale, sl);
         return (

@@ -3,18 +3,21 @@ import SwiftUI
 /// A name or title that breaks only between words. SwiftUI's `Text` breaks a word that is wider than the line at any
 /// letter ("Luftfeuchtigkei|t", "Energi|e"); Apple's own apps never do. Here the longest word decides: it is measured
 /// at the full size, then at 90 % and 80 %, and the text takes the first size at which that word fits the width.
-/// Only if it does not fit even at 80 % does the text fall back to the system's break.
+/// Only if it does not fit even at 80 % does the text fall back to the system's break. Where names of any length stand
+/// at the largest text sizes, `smallest` lets it go on to 65 % and 50 %.
 public struct HPWordText: View {
     let text: String
     let style: HPText
     let weight: Font.Weight?
     let lineLimit: Int
+    let smallest: CGFloat
 
-    public init(_ text: String, style: HPText, weight: Font.Weight? = nil, lineLimit: Int = 2) {
+    public init(_ text: String, style: HPText, weight: Font.Weight? = nil, lineLimit: Int = 2, smallest: CGFloat = 0.8) {
         self.text = text
         self.style = style
         self.weight = weight
         self.lineLimit = lineLimit
+        self.smallest = smallest
     }
 
     public var body: some View {
@@ -23,6 +26,9 @@ public struct HPWordText: View {
             candidate(word, scale: 1)
             candidate(word, scale: 0.9)
             candidate(word, scale: 0.8)
+            // with the default these repeat the 80 %
+            candidate(word, scale: max(0.65, smallest))
+            candidate(word, scale: max(0.5, smallest))
         }
     }
 

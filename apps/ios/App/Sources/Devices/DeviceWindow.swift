@@ -75,6 +75,9 @@ private struct DeviceEntityRow: View {
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// The largest text is three times the usual: half of it is still large, and "Hintergrundbeleuchtung" stays whole.
+    private var smallestName: CGFloat { typeSize.isAccessibilitySize ? 0.5 : 0.8 }
+
     var body: some View {
         let l = model.localizer
         let stacked = typeSize.isAccessibilitySize
@@ -83,7 +86,8 @@ private struct DeviceEntityRow: View {
             if let control = control(l) {
                 layout {
                     detailButton {
-                        Text(verbatim: name).hpText(.body).foregroundStyle(.glas(.label)).multilineTextAlignment(.leading)
+                        HPWordText(name, style: .body, lineLimit: 4, smallest: smallestName)
+                            .foregroundStyle(.glas(.label)).multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                     control
@@ -93,7 +97,7 @@ private struct DeviceEntityRow: View {
                 detailButton {
                     HStack(spacing: 8) {
                         layout {
-                            Text(verbatim: name).hpText(.body).foregroundStyle(.glas(.label))
+                            HPWordText(name, style: .body, lineLimit: 4, smallest: smallestName).foregroundStyle(.glas(.label))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Text(verbatim: state).hpText(.body).foregroundStyle(.glas(.label2))
                                 .multilineTextAlignment(stacked ? .leading : .trailing)

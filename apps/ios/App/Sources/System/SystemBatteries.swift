@@ -116,7 +116,7 @@ struct MoreRow: View {
     }
 }
 
-/// A list group (`HPListGroup`) whose rows have a symbol in front and whose last row has none: the hairline starts at the
+/// A list group on a page (`HPListGroup` on `card`) whose rows have a symbol in front and whose last row has none: the hairline starts at the
 /// rows' names, above the last row at the edge. `last` can be nothing.
 struct SystemListGroup<Rows: View, Last: View>: View {
     let inset: CGFloat
@@ -138,7 +138,7 @@ struct SystemListGroup<Rows: View, Last: View>: View {
                 }
             }
         }
-        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 

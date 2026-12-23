@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { DoorOpen, DoorClosed, Grid2x2 } from 'lucide-react';
+import { contactStatus, sortContacts } from '@hapulse/core'; // [fork]
 import type { HassEntity, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { getRoomName, relativeTime } from './roomUtils';
 import './MotionList.css'; // shares the same list row styles
 
@@ -28,6 +30,7 @@ interface DoorWindowListProps {
 
 export function DoorWindowList({ sensors, rooms }: DoorWindowListProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -35,26 +38,24 @@ export function DoorWindowList({ sensors, rooms }: DoorWindowListProps) {
     return () => clearInterval(interval);
   }, []);
 
-  const sorted = [...sensors].sort((a, b) => {
-    const aOpen = a.state === 'on' ? 0 : 1;
-    const bOpen = b.state === 'on' ? 0 : 1;
-    return aOpen - bOpen;
-  });
+  const sorted = sortContacts(sensors); // [fork] open, then without a connection, then closed
 
   return (
     <div className="motion-list">
       {sorted.map((sensor) => {
-        const isOpen = sensor.state === 'on';
+        const status = contactStatus(sensor.state); // [fork]
+        const isOpen = status === 'open';
         const isWin  = isWindowClass(sensor);
         // doors open → danger (red); windows open → warning (amber)
         const alertClass = isWin ? 'active' : 'danger';
-        const name = (sensor.attributes['friendly_name'] as string | undefined) ?? sensor.entity_id;
+        const iconClass = isOpen ? alertClass : status === 'unavailable' ? 'active' : null; // [fork] amber without a connection
+        const name = nameOf(sensor);
         const roomName = getRoomName(sensor.entity_id, rooms);
         void tick;
 
         return (
           <div key={sensor.entity_id} className="motion-list__row">
-            <span className={`motion-list__icon${isOpen ? ` motion-list__icon--${alertClass}` : ''}`}>
+            <span className={`motion-list__icon${iconClass ? ` motion-list__icon--${iconClass}` : ''}`}>
               <SensorIcon entity={sensor} />
             </span>
             <div className="motion-list__name-col">
@@ -62,9 +63,9 @@ export function DoorWindowList({ sensors, rooms }: DoorWindowListProps) {
               {roomName && <span className="motion-list__room">{roomName}</span>}
             </div>
             <div className="motion-list__right">
-              <span className={`motion-list__pill${isOpen ? ` motion-list__pill--${alertClass}` : ' motion-list__pill--clear'}`}>
+              <span className={`motion-list__pill motion-list__pill--${iconClass ?? 'clear'}`}>
                 {isOpen && <span className="motion-list__dot" aria-hidden="true" />}
-                {isOpen ? t('security.sensor.open') : t('security.sensor.closed')}
+                {status === 'unavailable' ? t('energy.battery.unavailable') /* [fork] */ : isOpen ? t('security.sensor.open') : t('security.sensor.closed')}
               </span>
               <span className="motion-list__time">{relativeTime(t, sensor.last_changed)}</span>
             </div>

@@ -885,6 +885,8 @@
   "hints.lockFault.other": "{count} locks have a fault",
   "hints.lockOpen.one": "Lock unlocked",
   "hints.lockOpen.other": "{count} locks unlocked",
+  "hints.lockUnreachable.one": "Lock not reachable",
+  "hints.lockUnreachable.other": "{count} locks not reachable",
   "hints.more": "+{n}",
   "hints.smoke": "Smoke or gas detected",
   "hints.tapToClose": "Tap to close",

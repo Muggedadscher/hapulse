@@ -7,6 +7,7 @@ import React from 'react';
 import { DoorOpen, AppWindow } from 'lucide-react';
 import type { HassEntity, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import { getRoomName } from './roomUtils';
 import './DoorsWindowsList.css';
 
@@ -23,6 +24,7 @@ interface DoorsWindowsListProps {
 
 export function DoorsWindowsList({ sensors, rooms }: DoorsWindowsListProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const sorted = [...sensors].sort((a, b) => {
     const aOpen = a.state === 'on' ? 0 : 1;
     const bOpen = b.state === 'on' ? 0 : 1;
@@ -33,7 +35,7 @@ export function DoorsWindowsList({ sensors, rooms }: DoorsWindowsListProps) {
     <div className="doors-list">
       {sorted.map((sensor) => {
         const isOpen = sensor.state === 'on';
-        const name = (sensor.attributes['friendly_name'] as string | undefined) ?? sensor.entity_id;
+        const name = nameOf(sensor);
         const roomName = getRoomName(sensor.entity_id, rooms);
 
         return (

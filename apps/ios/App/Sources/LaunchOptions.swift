@@ -27,6 +27,9 @@ struct LaunchOptions {
     /// now; `busy`: also a loaded server and two weak batteries, for the system page.
     var system: String?
 
+    /// `-hp-unavailable binary_sensor.bedroom_window,lock.front_door`: these devices of the demo home have no connection.
+    var unavailable: [String] = []
+
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
     static func parse(_ args: [String]) -> LaunchOptions {
@@ -45,6 +48,7 @@ struct LaunchOptions {
         return LaunchOptions(scene: value("-hp-scene"), locale: locale, localeGiven: value("-hp-locale").flatMap(AppLocale.init(rawValue:)) != nil,
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
                              doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
-                             airFilter: value("-hp-airfilter"), system: value("-hp-system"))
+                             airFilter: value("-hp-airfilter"), system: value("-hp-system"),
+                             unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [])
     }
 }

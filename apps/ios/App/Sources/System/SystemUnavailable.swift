@@ -49,7 +49,7 @@ struct UnavailablePage: View {
                         Text(verbatim: room.name).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
                             .padding(.horizontal, 4)
                             .accessibilityAddTraits(.isHeader)
-                        HPListGroup(separatorInset: 60) { ForEach(room.devices) { row($0, l) } }
+                        HPListGroup(separatorInset: 60, surface: .card) { ForEach(room.devices) { row($0, l) } }
                     }
                 }
             }
@@ -77,7 +77,7 @@ struct UnavailablePage: View {
         VStack(alignment: .leading, spacing: 4) {
             DevicesHead(title: l.t("system.unavailable.elsewhere"), count: items.reduce(0) { $0 + $1.entityIds.count }, l: l,
                         text: l.t("system.unavailable.entityCount", ["count": .number(Double(items.reduce(0) { $0 + $1.entityIds.count }))]))
-            HPListGroup {
+            HPListGroup(surface: .card) {
                 ForEach(items) { i in
                     Button { integration = Integration(platform: i.platform) } label: {
                         HPListRow(Devices.integrationLabel(i.platform, l), minHeight: 50) {

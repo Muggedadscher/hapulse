@@ -370,6 +370,12 @@
   font-weight: 600;
 }
 
+/* one without a connection: amber, as with garage doors */
+:root[data-style='glas'] .modal-body .doors-modal__group-count--warn {
+  color: var(--g-warn-ink);
+  font-weight: 600;
+}
+
 :root[data-style='glas'] .modal-body .doors-modal__row {
   gap: 8px;
   min-height: 54px;
@@ -398,6 +404,12 @@
 :root[data-style='glas'] .modal-body .doors-modal__pill--open {
   background: var(--g-red-soft);
   color: var(--g-pill-open-ink);
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .modal-body .doors-modal__pill--unavailable {
+  background: var(--g-warn-soft);
+  color: var(--g-warn-ink);
   font-weight: 600;
 }
 
@@ -536,6 +548,11 @@
   color: var(--g-red-ink);
 }
 
+:root[data-style='glas'] :is(.modal-body, .security-page) .locks-row__icon--unreachable {
+  background: var(--g-warn-soft);
+  color: var(--g-warn-ink);
+}
+
 :root[data-style='glas'] :is(.modal-body, .security-page) .locks-row__name-col {
   grid-column: 2;
   grid-row: 1;
@@ -561,6 +578,11 @@
   font-weight: 600;
 }
 
+:root[data-style='glas'] :is(.modal-body, .security-page) .locks-row__state--unreachable {
+  color: var(--g-warn-ink);
+  font-weight: 600;
+}
+
 :root[data-style='glas'] :is(.modal-body, .security-page) .locks-row__actions {
   grid-column: 3;
   grid-row: 1 / span 2;
@@ -574,7 +596,7 @@
 }
 
 :root[data-style='glas'] :is(.modal-body, .security-page) .locks-row:has(.locks-row__state--locked) .locks-row__btn--lock,
-:root[data-style='glas'] :is(.modal-body, .security-page) .locks-row:has(.locks-row__state--unlocked) .locks-row__btn--unlock {
+:root[data-style='glas'] :is(.modal-body, .security-page) .locks-row:has(:is(.locks-row__state--unlocked, .locks-row__state--unreachable)) .locks-row__btn--unlock {
   display: none;
 }
 

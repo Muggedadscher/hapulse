@@ -9,6 +9,7 @@ import { chipCounts } from '@hapulse/core';
 import type { ChipCounts, HassEntityMap } from '@hapulse/core';
 import { POOL_ENTITIES, POOL_REQUIRED_ENTITIES } from '../pool/poolConfig';
 import { summaryText } from '../garage/garageText';
+import { contactSummaryText } from '../security/contactText';
 import { lockSummaryText } from '../security/lockLogic';
 import { useEntityStore } from '../../stores/entityStore';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -28,7 +29,12 @@ export function chipLabels(c: ChipCounts, t: TFunction, sl: StateLabel): Record<
   return {
     people: people > 0 ? t('home.summaryChips.peopleCount', { count: people }) : t('home.summaryChips.nobodyHome'),
     lights: c.lightsOn > 0 ? t('home.summaryChips.lightsCount', { count: c.lightsOn }) : t('home.summaryChips.allOff'),
-    doors: c.openDoorWindow > 0 ? t('home.summaryChips.openCount', { count: c.openDoorWindow }) : t('home.summaryChips.allClosed'),
+    doors: contactSummaryText(
+      t,
+      { open: c.openDoorWindow, unavailable: c.unreachableDoorWindow },
+      (count) => t('home.summaryChips.openCount', { count }),
+      t('home.summaryChips.allClosed'),
+    ),
     alarm: c.alarm?.state ? sl('alarm_control_panel', c.alarm.state) : t('home.summaryChips.unknown'),
     media: c.mediaPlaying > 0 ? t('home.summaryChips.mediaCount', { count: c.mediaPlaying }) : t('home.summaryChips.nothingPlaying'),
     pool: c.pool.running ? t('home.summaryChips.poolRunning') : t('home.summaryChips.poolIdle'),
@@ -53,6 +59,11 @@ export function useChipWindow(id: ChipId, open: boolean): string | undefined {
   const hidden = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
   return useEntityStore((s) => {
     if (!open) return undefined;
-    return chipLabels(summaryCounts(withoutHidden(s.entities, hidden)), t, sl)[id];
+    const counts = summaryCounts(withoutHidden(s.entities, hidden));
+    const label = chipLabels(counts, t, sl)[id];
+    // the chip has room for the open ones only, the window also names the ones without a connection
+    return id === 'doors' && counts.openDoorWindow > 0 && counts.unreachableDoorWindow > 0
+      ? `${label}, ${t('garage.unavailableCount', { count: counts.unreachableDoorWindow })}`
+      : label;
   });
 }
