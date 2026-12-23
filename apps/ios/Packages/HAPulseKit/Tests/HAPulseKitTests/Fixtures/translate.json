@@ -11,78 +11,78 @@
   },
   {
     "locale": "en",
-    "key": "devices.row.runLabel",
-    "out": "Run"
+    "key": "devices.row.pressLabel",
+    "out": "Press"
   },
   {
     "locale": "en",
-    "key": "energy.battery.historyLoading",
-    "out": "Loading history…"
+    "key": "energy.battery.hintModeManual",
+    "out": "The battery follows the times and values set in its app."
   },
   {
     "locale": "en",
-    "key": "energy.scope.week",
-    "out": "This week"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "en",
-    "key": "garage.allClosed",
-    "out": "All closed"
+    "key": "entityState.jammed",
+    "out": "Jammed"
   },
   {
     "locale": "en",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Closed"
+    "key": "glas.strength.opaque",
+    "out": "Opaque"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.title",
-    "out": "Set up heating plan"
+    "key": "heatingSetup.problem.saver",
+    "out": "Home Assistant is missing the automation “Heizplan speichern”. Without it a plan cannot be saved."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibility"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Daily Forecast"
   },
   {
     "locale": "en",
-    "key": "home.section.show.security",
-    "out": "Show Security"
+    "key": "home.section.hideMobile.security",
+    "out": "Hide Security on mobile"
   },
   {
     "locale": "en",
-    "key": "music.section.hideMobile.library",
-    "out": "Hide Library on mobile"
+    "key": "music.queue.empty",
+    "out": "Nothing queued right now."
   },
   {
     "locale": "en",
-    "key": "nvr.error.unauthorized",
-    "out": "The NVR rejected the access token (401). Check the token and that token access is enabled in the plugin."
+    "key": "nvr.date.go",
+    "out": "Show"
   },
   {
     "locale": "en",
-    "key": "nvr.storage.segments",
-    "out": "Segments"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Access token"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.turnsOn",
-    "out": "turns on"
+    "key": "pool.reason.minRun",
+    "out": "Minimum runtime"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.action.armAway",
-    "out": "Arm Away"
+    "key": "scenes.section.show.activity",
+    "out": "Show Activity"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.accent.label",
-    "out": "Accent colour"
+    "key": "settings.about.whatsNew",
+    "out": "What's new"
   },
   {
     "locale": "en",
-    "key": "settings.title",
-    "out": "Settings"
+    "key": "settings.search.clear",
+    "out": "End search"
   },
   {
     "locale": "en",
@@ -1310,78 +1310,78 @@
   },
   {
     "locale": "de",
-    "key": "devices.row.runLabel",
-    "out": "Ausführen"
+    "key": "devices.row.pressLabel",
+    "out": "Drücken"
   },
   {
     "locale": "de",
-    "key": "energy.battery.historyLoading",
-    "out": "Verlauf wird geladen…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
   },
   {
     "locale": "de",
-    "key": "energy.scope.week",
-    "out": "Diese Woche"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "de",
-    "key": "garage.allClosed",
-    "out": "Alle geschlossen"
+    "key": "entityState.jammed",
+    "out": "Verklemmt"
   },
   {
     "locale": "de",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Geschlossen"
+    "key": "glas.strength.opaque",
+    "out": "Deckend"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.title",
-    "out": "Heizplan einrichten"
+    "key": "heatingSetup.problem.saver",
+    "out": "In Home Assistant fehlt die Automation „Heizplan speichern“. Ohne sie lässt sich ein Plan nicht speichern."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Sichtweite"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Tagesvorhersage"
   },
   {
     "locale": "de",
-    "key": "home.section.show.security",
-    "out": "Sicherheit einblenden"
+    "key": "home.section.hideMobile.security",
+    "out": "Sicherheit auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.hideMobile.library",
-    "out": "Bibliothek auf Mobilgeräten ausblenden"
+    "key": "music.queue.empty",
+    "out": "Gerade nichts in der Warteschlange."
   },
   {
     "locale": "de",
-    "key": "nvr.error.unauthorized",
-    "out": "Der NVR hat das Zugriffs-Token abgelehnt (401). Token prüfen und „Token-Zugang“ im Plugin einschalten."
+    "key": "nvr.date.go",
+    "out": "Anzeigen"
   },
   {
     "locale": "de",
-    "key": "nvr.storage.segments",
-    "out": "Segmente"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Zugriffs-Token"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.turnsOn",
-    "out": "schaltet ein"
+    "key": "pool.reason.minRun",
+    "out": "Mindestlaufzeit"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.action.armAway",
-    "out": "Abwesend scharf"
+    "key": "scenes.section.show.activity",
+    "out": "Aktivität einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.accent.label",
-    "out": "Akzentfarbe"
+    "key": "settings.about.whatsNew",
+    "out": "Neuerungen"
   },
   {
     "locale": "de",
-    "key": "settings.title",
-    "out": "Einstellungen"
+    "key": "settings.search.clear",
+    "out": "Suche beenden"
   },
   {
     "locale": "de",
@@ -2609,78 +2609,78 @@
   },
   {
     "locale": "es",
-    "key": "devices.row.runLabel",
-    "out": "Ejecutar"
+    "key": "devices.row.pressLabel",
+    "out": "Pulsar"
   },
   {
     "locale": "es",
-    "key": "energy.battery.historyLoading",
-    "out": "Cargando historial…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batería sigue los horarios y valores de su app."
   },
   {
     "locale": "es",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "es",
-    "key": "garage.allClosed",
-    "out": "Todas cerradas"
+    "key": "entityState.jammed",
+    "out": "Atascado"
   },
   {
     "locale": "es",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Cerradas"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.title",
-    "out": "Configurar plan de calefacción"
+    "key": "heatingSetup.problem.saver",
+    "out": "En Home Assistant falta la automatización «Heizplan speichern». Sin ella no se puede guardar un plan."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilidad"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsión diaria"
   },
   {
     "locale": "es",
-    "key": "home.section.show.security",
-    "out": "Mostrar Seguridad"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Seguridad en móvil"
   },
   {
     "locale": "es",
-    "key": "music.section.hideMobile.library",
-    "out": "Ocultar Biblioteca en móvil"
+    "key": "music.queue.empty",
+    "out": "No hay nada en la cola ahora mismo."
   },
   {
     "locale": "es",
-    "key": "nvr.error.unauthorized",
-    "out": "El NVR rechazó el token de acceso (401). Comprueba el token y que el acceso por token esté activado en el plugin."
+    "key": "nvr.date.go",
+    "out": "Mostrar"
   },
   {
     "locale": "es",
-    "key": "nvr.storage.segments",
-    "out": "Segmentos"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token de acceso"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.turnsOn",
-    "out": "se enciende"
+    "key": "pool.reason.minRun",
+    "out": "Tiempo mínimo"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.action.armAway",
-    "out": "Armar fuera"
+    "key": "scenes.section.show.activity",
+    "out": "Mostrar Actividad"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.accent.label",
-    "out": "Color de acento"
+    "key": "settings.about.whatsNew",
+    "out": "Novedades"
   },
   {
     "locale": "es",
-    "key": "settings.title",
-    "out": "Ajustes"
+    "key": "settings.search.clear",
+    "out": "Cerrar la búsqueda"
   },
   {
     "locale": "es",
@@ -3908,78 +3908,78 @@
   },
   {
     "locale": "fr",
-    "key": "devices.row.runLabel",
-    "out": "Exécuter"
+    "key": "devices.row.pressLabel",
+    "out": "Appuyer"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.historyLoading",
-    "out": "Chargement de l'historique…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batterie suit les horaires et valeurs de son app."
   },
   {
     "locale": "fr",
-    "key": "energy.scope.week",
-    "out": "Cette semaine"
+    "key": "energy.now.solar",
+    "out": "Solaire"
   },
   {
     "locale": "fr",
-    "key": "garage.allClosed",
-    "out": "Toutes fermées"
+    "key": "entityState.jammed",
+    "out": "Bloqué"
   },
   {
     "locale": "fr",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Fermées"
+    "key": "glas.strength.opaque",
+    "out": "Opaque"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.title",
-    "out": "Configurer le planning de chauffage"
+    "key": "heatingSetup.problem.saver",
+    "out": "Il manque dans Home Assistant l’automatisation « Heizplan speichern ». Sans elle, un planning ne peut pas être enregistré."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilité"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Prévisions journalières"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.security",
-    "out": "Afficher Sécurité"
+    "key": "home.section.hideMobile.security",
+    "out": "Masquer Sécurité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.section.hideMobile.library",
-    "out": "Masquer Bibliothèque sur mobile"
+    "key": "music.queue.empty",
+    "out": "Rien dans la file pour le moment."
   },
   {
     "locale": "fr",
-    "key": "nvr.error.unauthorized",
-    "out": "Le NVR a refusé le jeton d’accès (401). Vérifie le jeton et que l’accès par jeton est activé dans le plugin."
+    "key": "nvr.date.go",
+    "out": "Afficher"
   },
   {
     "locale": "fr",
-    "key": "nvr.storage.segments",
-    "out": "Segments"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Jeton d’accès"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.turnsOn",
-    "out": "s’active"
+    "key": "pool.reason.minRun",
+    "out": "Durée minimale"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.action.armAway",
-    "out": "Armer absent"
+    "key": "scenes.section.show.activity",
+    "out": "Afficher Activité"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.accent.label",
-    "out": "Couleur d’accent"
+    "key": "settings.about.whatsNew",
+    "out": "Nouveautés"
   },
   {
     "locale": "fr",
-    "key": "settings.title",
-    "out": "Réglages"
+    "key": "settings.search.clear",
+    "out": "Terminer la recherche"
   },
   {
     "locale": "fr",
@@ -5207,78 +5207,78 @@
   },
   {
     "locale": "it",
-    "key": "devices.row.runLabel",
-    "out": "Esegui"
+    "key": "devices.row.pressLabel",
+    "out": "Premi"
   },
   {
     "locale": "it",
-    "key": "energy.battery.historyLoading",
-    "out": "Caricamento cronologia…"
+    "key": "energy.battery.hintModeManual",
+    "out": "La batteria segue orari e valori impostati nella sua app."
   },
   {
     "locale": "it",
-    "key": "energy.scope.week",
-    "out": "Questa settimana"
+    "key": "energy.now.solar",
+    "out": "Solare"
   },
   {
     "locale": "it",
-    "key": "garage.allClosed",
-    "out": "Tutte chiuse"
+    "key": "entityState.jammed",
+    "out": "Inceppato"
   },
   {
     "locale": "it",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Chiuse"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.title",
-    "out": "Imposta programma riscaldamento"
+    "key": "heatingSetup.problem.saver",
+    "out": "In Home Assistant manca l’automazione “Heizplan speichern”. Senza di essa non si può salvare un programma."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilità"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsioni giornaliere"
   },
   {
     "locale": "it",
-    "key": "home.section.show.security",
-    "out": "Mostra Sicurezza"
+    "key": "home.section.hideMobile.security",
+    "out": "Nascondi Sicurezza su mobile"
   },
   {
     "locale": "it",
-    "key": "music.section.hideMobile.library",
-    "out": "Nascondi Libreria su mobile"
+    "key": "music.queue.empty",
+    "out": "Al momento non c'è nulla in coda."
   },
   {
     "locale": "it",
-    "key": "nvr.error.unauthorized",
-    "out": "Il NVR ha rifiutato il token di accesso (401). Controlla il token e che l’accesso con token sia attivo nel plugin."
+    "key": "nvr.date.go",
+    "out": "Mostra"
   },
   {
     "locale": "it",
-    "key": "nvr.storage.segments",
-    "out": "Segmenti"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token di accesso"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.turnsOn",
-    "out": "si accende"
+    "key": "pool.reason.minRun",
+    "out": "Durata minima"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.action.armAway",
-    "out": "Attiva fuori casa"
+    "key": "scenes.section.show.activity",
+    "out": "Mostra Attività"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.accent.label",
-    "out": "Colore d'accento"
+    "key": "settings.about.whatsNew",
+    "out": "Novità"
   },
   {
     "locale": "it",
-    "key": "settings.title",
-    "out": "Impostazioni"
+    "key": "settings.search.clear",
+    "out": "Chiudi la ricerca"
   },
   {
     "locale": "it",
@@ -6506,78 +6506,78 @@
   },
   {
     "locale": "pt",
-    "key": "devices.row.runLabel",
-    "out": "Executar"
+    "key": "devices.row.pressLabel",
+    "out": "Premir"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.historyLoading",
-    "out": "A carregar o histórico…"
+    "key": "energy.battery.hintModeManual",
+    "out": "A bateria segue os horários e valores da sua app."
   },
   {
     "locale": "pt",
-    "key": "energy.scope.week",
-    "out": "Esta semana"
+    "key": "energy.now.solar",
+    "out": "Solar"
   },
   {
     "locale": "pt",
-    "key": "garage.allClosed",
-    "out": "Todos fechados"
+    "key": "entityState.jammed",
+    "out": "Encravado"
   },
   {
     "locale": "pt",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Fechadas"
+    "key": "glas.strength.opaque",
+    "out": "Opaco"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.title",
-    "out": "Configurar plano de aquecimento"
+    "key": "heatingSetup.problem.saver",
+    "out": "No Home Assistant falta a automação “Heizplan speichern”. Sem ela não é possível guardar um plano."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Visibilidade"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsão diária"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.security",
-    "out": "Mostrar Segurança"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Segurança em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.section.hideMobile.library",
-    "out": "Ocultar Biblioteca em dispositivos móveis"
+    "key": "music.queue.empty",
+    "out": "Nada na fila neste momento."
   },
   {
     "locale": "pt",
-    "key": "nvr.error.unauthorized",
-    "out": "O NVR recusou o token de acesso (401). Verifica o token e se o acesso por token está ativo no plugin."
+    "key": "nvr.date.go",
+    "out": "Mostrar"
   },
   {
     "locale": "pt",
-    "key": "nvr.storage.segments",
-    "out": "Segmentos"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Token de acesso"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.turnsOn",
-    "out": "liga"
+    "key": "pool.reason.minRun",
+    "out": "Tempo mínimo"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.action.armAway",
-    "out": "Armar ausente"
+    "key": "scenes.section.show.activity",
+    "out": "Mostrar Atividade"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.accent.label",
-    "out": "Cor de destaque"
+    "key": "settings.about.whatsNew",
+    "out": "Novidades"
   },
   {
     "locale": "pt",
-    "key": "settings.title",
-    "out": "Definições"
+    "key": "settings.search.clear",
+    "out": "Fechar a procura"
   },
   {
     "locale": "pt",
@@ -7805,78 +7805,78 @@
   },
   {
     "locale": "sv",
-    "key": "devices.row.runLabel",
-    "out": "Kör"
+    "key": "devices.row.pressLabel",
+    "out": "Tryck"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.historyLoading",
-    "out": "Läser in historik…"
+    "key": "energy.battery.hintModeManual",
+    "out": "Batteriet följer tider och värden från sin app."
   },
   {
     "locale": "sv",
-    "key": "energy.scope.week",
-    "out": "Denna vecka"
+    "key": "energy.now.solar",
+    "out": "Sol"
   },
   {
     "locale": "sv",
-    "key": "garage.allClosed",
-    "out": "Alla stängda"
+    "key": "entityState.jammed",
+    "out": "Fastnat"
   },
   {
     "locale": "sv",
-    "key": "glas.tafel.doorsClosed",
-    "out": "Stängda"
+    "key": "glas.strength.opaque",
+    "out": "Täckande"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.title",
-    "out": "Skapa värmeschema"
+    "key": "heatingSetup.problem.saver",
+    "out": "I Home Assistant saknas automationen ”Heizplan speichern”. Utan den går det inte att spara ett schema."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.stat.visibility",
-    "out": "Sikt"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Dagsprognos"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.security",
-    "out": "Visa Säkerhet"
+    "key": "home.section.hideMobile.security",
+    "out": "Dölj Säkerhet på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.section.hideMobile.library",
-    "out": "Dölj Bibliotek på mobil"
+    "key": "music.queue.empty",
+    "out": "Inget i kön just nu."
   },
   {
     "locale": "sv",
-    "key": "nvr.error.unauthorized",
-    "out": "NVR:n nekade åtkomsttoken (401). Kontrollera token och att tokenåtkomst är aktiverad i pluginet."
+    "key": "nvr.date.go",
+    "out": "Visa"
   },
   {
     "locale": "sv",
-    "key": "nvr.storage.segments",
-    "out": "Segment"
+    "key": "nvr.setup.tokenLabel",
+    "out": "Åtkomsttoken"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.turnsOn",
-    "out": "slås på"
+    "key": "pool.reason.minRun",
+    "out": "Minsta gångtid"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.action.armAway",
-    "out": "Larma Borta"
+    "key": "scenes.section.show.activity",
+    "out": "Visa Aktivitet"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.accent.label",
-    "out": "Accentfärg"
+    "key": "settings.about.whatsNew",
+    "out": "Nyheter"
   },
   {
     "locale": "sv",
-    "key": "settings.title",
-    "out": "Inställningar"
+    "key": "settings.search.clear",
+    "out": "Avsluta sökningen"
   },
   {
     "locale": "sv",

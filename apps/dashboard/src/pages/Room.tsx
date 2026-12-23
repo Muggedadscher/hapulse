@@ -329,17 +329,19 @@ export function Room() {
       if (isSensor) return <EntityCard key={entityId} entity={entity} name={name} />;
       if (key === 'scene') {
         const displayName = name.replace(/_/g, ' ');
+        // [fork] the look follows the scene, not the name the user gave it
+        const haName = (entity.attributes.friendly_name ?? entityId.split('.')[1]!).replace(/_/g, ' ');
         return (
           <button
             key={entityId}
             className={['scene-tile', 'scene-tile--compact', isHidden && editMode ? 'scene-tile--hidden' : ''].filter(Boolean).join(' ')}
             onClick={() => void callService('scene', 'turn_on', {}, { entity_id: entityId })}
             aria-label={t('room.scene.activate', { name: displayName })}
-            data-tone={sceneTone(displayName, idx) /* [fork] the overview's look (K88, K95) */}
+            data-tone={sceneTone(haName, idx) /* [fork] the overview's look (K88, K95) */}
             type="button"
           >
             <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-              <SceneIcon name={displayName} size={16} />
+              <SceneIcon name={haName} size={16} />
             </span>
             <span className="scene-tile__name">{displayName}</span>
           </button>

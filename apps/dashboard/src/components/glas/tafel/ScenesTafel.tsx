@@ -10,6 +10,7 @@ import { formatNumber, sceneUsage } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { SceneIcon } from '../../scenes/SceneIcon';
+import { useEntityName } from '../../../lib/entityName';
 import { useLocale, useT } from '../../../i18n/useT';
 import { TafelGrid, TafelHead, TAFEL_ICON } from './Tafel';
 import type { TFunction } from '../../../i18n/useT';
@@ -40,6 +41,7 @@ function sceneName(e: HassEntity): string {
 
 export function ScenesTafel({ scenes, roomCount }: ScenesTafelProps) {
   const t = useT();
+  const nameOf = useEntityName();
   const locale = useLocale();
   const n = (v: number) => formatNumber(v, locale, { maxDecimals: 0 });
   const total = scenes.length;
@@ -53,7 +55,7 @@ export function ScenesTafel({ scenes, roomCount }: ScenesTafelProps) {
           icon={<SceneIcon name={sceneName(lastUsed)} size={28} />}
           tone="none"
           kicker={t('scenes.hero.lastUsed')}
-          title={sceneName(lastUsed)}
+          title={nameOf(lastUsed, sceneName(lastUsed))}
           sub={formatRelativeTime(t, lastUsed.state)}
         />
       ) : (

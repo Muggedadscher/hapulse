@@ -236,9 +236,9 @@ struct BatteryDayBar: View {
     }
 }
 
-/// The times of the battery's plan (web `EnergyBatteryTimesPage`), a window on the battery's window as a form of iOS:
-/// per time from when to when (the clock fields of the heating plan; the web's ring is left out as there), its way and
-/// power, removing it; another time, none at all. Outside the times the battery rests. ✓ only takes the times into
+/// The times of the battery's plan (web `EnergyBatteryTimesPage`), a window on the battery's window: the ring and the
+/// clock fields of the heating plan, charging green, discharging orange; the way and power of the chosen time; another
+/// time, none at all. Outside the times the battery rests. ✓ only takes the times into
 /// the window's draft; the window's own ✓ saves them with the mode and the limits. × discards.
 struct BatteryTimesPage: View {
     let start: [BatteryControl.PlanPeriod]
@@ -247,6 +247,7 @@ struct BatteryTimesPage: View {
     let onCancel: () -> Void
     @Environment(AppModel.self) private var model
     @State private var periods: [BatteryControl.PlanPeriod]
+    @State private var selected = 0
     @State private var unsettled = false
 
     init(start: [BatteryControl.PlanPeriod], setpoint: BatteryControl.Setpoint,
@@ -269,52 +270,18 @@ struct BatteryTimesPage: View {
     var body: some View {
         let l = model.localizer
         let words = BatteryText(l)
-        let heating = HeatingText(l)
+        // a new time takes the way of the chosen one, when the battery may still go that way
+        let next = periods.indices.contains(selected) ? way(periods[selected].setpoint) : firstWay
+        let w = most(next) > 0 ? next : firstWay
+        let more = BatteryControl.addPeriod(periods, setpoint: signed(w, BatteryControl.startPower(most(w))))
         NavigationStack {
-            Form {
-                if periods.isEmpty {
-                    Section { Text(l.t("energy.battery.timesEmpty")).foregroundStyle(.secondary) }
-                }
-                ForEach(periods.indices, id: \.self) { i in
-                    Section {
-                        clock(i, .from, l.t("energy.battery.timesFrom"), l)
-                        clock(i, .to, l.t("energy.battery.timesTo"), l)
-                        let w = way(periods[i].setpoint)
-                        if most(.charge) > 0, most(.discharge) > 0 {
-                            Picker(nth(l.t("energy.battery.directionLabel"), i, l), selection: Binding(get: { w }, set: { next in
-                                set(i, signed(next, BatteryControl.startPower(most(next))))
-                            })) {
-                                Text(l.t("energy.battery.cmdCharge")).tag(Way.charge)
-                                Text(l.t("energy.battery.cmdDischarge")).tag(Way.discharge)
-                            }
-                            .pickerStyle(.segmented)
-                            .accessibilityIdentifier("hp.battery.times.way.\(i)")
-                        }
-                        BatteryPowerSlider(kind: w == .charge ? .charge : .discharge, watts: abs(periods[i].setpoint), most: most(w), keep: nil,
-                                           disabled: false, label: l.t("energy.battery.power"), id: "hp.battery.times.power.\(i)", words: words,
-                                           separator: false) {
-                            set(i, signed(w, $0))
-                        }
-                        .listRowInsets(EdgeInsets())
-                        Button(l.t("energy.battery.timesRemove", ["range": .text(heating.range(TimePeriod(from: periods[i].from, to: periods[i].to)))]),
-                               role: .destructive) { edit(periods.enumerated().filter { $0.offset != i }.map(\.element)) }
-                    } footer: {
-                        Text(l.t(periods[i].setpoint < 0 ? "energy.battery.dischargeNote" : "energy.battery.chargeNote"))
-                    }
-                }
-                Section {
-                    // the way of the latest time, when the battery may still go that way
-                    let w = periods.last.map { way($0.setpoint) }.flatMap { most($0) > 0 ? $0 : nil } ?? firstWay
-                    if let more = BatteryControl.addPeriod(periods, setpoint: signed(w, BatteryControl.startPower(most(w)))) {
-                        Button(l.t(periods.isEmpty ? "energy.battery.timesAddFirst" : periods.count == 1 ? "energy.battery.timesAddSecond"
-                                    : "energy.battery.timesAddMore"), systemImage: "plus") { edit(more) }
-                            .accessibilityIdentifier("hp.battery.times.add")
-                    }
-                    if !periods.isEmpty {
-                        Button(l.t("energy.battery.timesClear"), role: .destructive) { edit([]) }
-                    }
-                } footer: {
-                    if BatteryControl.outOfRange(periods, setpoint) { Text(l.t("energy.battery.planOutOfRange")) }
+            PlanPage {
+                PlanTimes(periods: Binding(get: { periods.map(Self.time) }, set: move), selected: $selected, unsettled: $unsettled,
+                          id: "hp.battery.times", look: { look($0, l) }, words: self.words(l), added: more?.map(Self.time),
+                          onAdd: { if let more { edit(more, select: more.firstIndex { !periods.contains($0) } ?? 0) } },
+                          onRemove: { i in edit(periods.enumerated().filter { $0.offset != i }.map(\.element), select: max(0, i - 1)) },
+                          onClear: { edit([], select: 0) }) {
+                    if periods.indices.contains(selected) { power(selected, l, words) }
                 }
             }
             .navigationTitle(l.t("energy.battery.timesTitle"))
@@ -337,8 +304,60 @@ struct BatteryTimesPage: View {
         .accessibilityIdentifier("hp.battery.timesPage")
     }
 
+    /// The way and the power of the chosen time, with what the battery does then.
+    private func power(_ i: Int, _ l: Localizer, _ words: BatteryText) -> some View {
+        let w = way(periods[i].setpoint)
+        return VStack(spacing: 0) {
+            PlanCard {
+                if most(.charge) > 0, most(.discharge) > 0 {
+                    Picker(nth(l.t("energy.battery.directionLabel"), i, l), selection: Binding(get: { w }, set: { next in
+                        set(i, signed(next, BatteryControl.startPower(most(next))))
+                    })) {
+                        Text(l.t("energy.battery.cmdCharge")).tag(Way.charge)
+                        Text(l.t("energy.battery.cmdDischarge")).tag(Way.discharge)
+                    }
+                    .pickerStyle(.segmented)
+                    .padding([.horizontal, .top], 16)
+                    .accessibilityIdentifier("hp.battery.times.way.\(i)")
+                }
+                BatteryPowerSlider(kind: w == .charge ? .charge : .discharge, watts: abs(periods[i].setpoint), most: most(w), keep: nil,
+                                   disabled: false, label: l.t("energy.battery.power"), id: "hp.battery.times.power.\(i)", words: words,
+                                   separator: false) {
+                    set(i, signed(w, $0))
+                }
+            }
+            BatteryNote(text: l.t(w == .discharge ? "energy.battery.dischargeNote" : "energy.battery.chargeNote"), warn: w == .discharge)
+            if BatteryControl.outOfRange(periods, setpoint) { BatteryNote(text: l.t("energy.battery.planOutOfRange"), warn: true) }
+        }
+    }
+
+    private func look(_ i: Int, _ l: Localizer) -> PlanTimesLook {
+        let charges = periods.indices.contains(i) ? periods[i].setpoint > 0 : firstWay == .charge
+        return PlanTimesLook(tone: charges ? .green : .orange, fromIcon: charges ? "lucide.battery-charging" : "lucide.battery-low",
+                             from: l.t(charges ? "energy.battery.timesChargeFrom" : "energy.battery.timesDischargeFrom"),
+                             toIcon: "lucide.pause", to: l.t("energy.battery.timesIdleFrom"))
+    }
+
+    private func words(_ l: Localizer) -> PlanTimesWords {
+        let charges = periods.indices.contains(selected) && periods[selected].setpoint > 0
+        return PlanTimesWords(ring: l.t("energy.battery.timesRing"),
+                              nth: { l.t("energy.battery.timesNth", ["label": .text($0), "n": .number(Double($1))]) },
+                              caption: l.t(charges ? "energy.battery.cmdCharge" : "energy.battery.cmdDischarge"),
+                              empty: l.t("energy.battery.timesEmpty"), hint: l.t("energy.battery.timesHint"),
+                              add: { l.t($0 == 0 ? "energy.battery.timesAddFirst" : $0 == 1 ? "energy.battery.timesAddSecond" : "energy.battery.timesAddMore") },
+                              remove: { l.t("energy.battery.timesRemove", ["range": .text($0)]) }, clear: l.t("energy.battery.timesClear"))
+    }
+
+    private static func time(_ p: BatteryControl.PlanPeriod) -> TimePeriod { TimePeriod(from: p.from, to: p.to) }
+
     private func nth(_ label: String, _ i: Int, _ l: Localizer) -> String {
         periods.count > 1 ? l.t("energy.battery.timesNth", ["label": .text(label), "n": .number(Double(i + 1))]) : label
+    }
+
+    /// Moved ends; each time keeps its way and power.
+    private func move(_ next: [TimePeriod]) {
+        guard next.count == periods.count else { return }
+        periods = zip(periods, next).map { BatteryControl.PlanPeriod(from: $1.from, to: $1.to, setpoint: $0.setpoint) }
     }
 
     private func set(_ i: Int, _ value: Double) {
@@ -346,24 +365,9 @@ struct BatteryTimesPage: View {
         periods[i].setpoint = value
     }
 
-    private func edit(_ next: [BatteryControl.PlanPeriod]) {
+    private func edit(_ next: [BatteryControl.PlanPeriod], select index: Int) {
         periods = next
+        selected = index
         unsettled = false
-    }
-
-    /// One end of a time as the clock field of iOS, in steps of 5 minutes and never over its neighbours.
-    private func clock(_ i: Int, _ edge: TimePeriods.Edge, _ title: String, _ l: Localizer) -> some View {
-        let time = TimePeriods.minutes(edge == .from ? periods[i].from : periods[i].to)
-        func moved(_ m: Int) -> [BatteryControl.PlanPeriod]? {
-            periods.indices.contains(i) ? BatteryControl.movePeriod(periods, i, edge, to: Double(TimePeriods.field(m, edge))) : nil
-        }
-        return LabeledContent(title) {
-            HPTimeField(minutes: time, label: nth(title, i, l), locale: Locale(identifier: l.locale.rawValue), unsettled: $unsettled) { m in
-                moved(m).map { TimePeriods.minutes(edge == .from ? $0[i].from : $0[i].to) } ?? m
-            } commit: { m in
-                if let next = moved(m), next != periods { edit(next) }
-            }
-        }
-        .accessibilityIdentifier("hp.battery.times.\(edge.rawValue).\(i)")
     }
 }

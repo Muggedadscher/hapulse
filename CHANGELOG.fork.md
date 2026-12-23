@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F100 — 2026-12-22
+## F106 — 2026-12-23
 
 **Szenen: passende Symbole und Räume zuerst** · _Scenes: fitting symbols, rooms first_
 
@@ -19,8 +19,77 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 ### Behoben / Fixed
 
+- Eigene Namen von Szenen stehen jetzt auch auf der Seite „Szenen“  
+  _Your own names for scenes now show on the Scenes page, too_
 - „Heute genutzt“ über der letzten Aktivität zählt nur noch die Szenen von heute. Eine nicht erreichbare Szene gilt nicht mehr als genutzt  
   _“Used today” above the recent activity counts only today’s scenes. An unavailable scene no longer counts as used_
+
+## F105 — 2026-12-23
+
+**Rollläden in Grau** · _Blinds in grey_
+
+### Geändert / Changed
+
+- Im Detail eines Rollladens sind Symbol, Verlauf und Aktivität grau. Gelb steht für Licht, Orange für Heizen  
+  _In a blind’s details the symbol, history and activity are grey. Yellow stands for light, orange for heating_
+
+## F104 — 2026-12-23
+
+**Einstellungen: Liste nicht mehr abgeschnitten** · _Settings: list no longer cut off_
+
+### Behoben / Fixed
+
+- In breiten Fenstern bleibt die Liste links stehen, wenn du die Seite daneben scrollst; vorher war sie unten mitten in einer Karte abgeschnitten  
+  _In wide windows the list on the left stays in place while you scroll the page beside it; before, it was cut off at the bottom in the middle of a card_
+- Titel und Suchfeld der Liste bleiben dabei lesbar  
+  _The title and the search field of the list stay readable_
+
+## F103 — 2026-12-23
+
+**Pool: nicht erreichbare Pumpe** · _Pool: pump that cannot be reached_
+
+### Geändert / Changed
+
+- Der Pool-Modus heißt überall „Aus“, „Automatik“ und „Manuell“, in der Sprache der Oberfläche statt im Wortlaut aus Home Assistant  
+  _The pool mode reads “Off”, “Automatic” and “Manual” everywhere, in the interface language instead of the wording from Home Assistant_
+
+### Behoben / Fixed
+
+- Antwortet die Poolpumpe nicht, steht dort „Nicht verfügbar“ statt „Aus“, mit dem Grund darunter  
+  _When the pool pump does not respond, it says “Unavailable” instead of “Off”, with the reason below_
+- „Manuell“ und die Schalter der Verwaltung sind so lange gesperrt; Modus, Filterzeit und Zeitplan gehen weiter  
+  _“Manual” and the admin switches are locked until it is back; mode, filter time and schedule keep working_
+
+## F102 — 2026-12-23
+
+**Pool: Zeitplan zeigt sich richtig** · _Pool: the schedule shows correctly_
+
+### Behoben / Fixed
+
+- Der Pool-Zeitplan erscheint in der Minute, in der er schaltet, nicht mehr als ausgeschaltet  
+  _The pool schedule no longer shows as off during the minute in which it switches_
+- Ein Pool-Zeitplan ohne Zeiten kündigt keine „Nächste Aktion“ mehr an  
+  _A pool schedule without times no longer announces a “Next action”_
+
+## F101 — 2026-12-22
+
+**Türen, Fenster und Schlösser ohne Verbindung** · _Doors, windows and locks without a connection_
+
+### Behoben / Fixed
+
+- Eine Tür oder ein Fenster ohne Verbindung galt als geschlossen. Jetzt steht dort gelb „Nicht erreichbar“, in der Übersicht, im Fenster „Türen & Fenster“, auf der Seite „Sicherheit“ und im Raum  
+  _A door or window without a connection counted as closed. It now says “Not reachable” in amber, in the overview, the “Doors & windows” window, on the Security page and in the room_
+- Ein Schloss ohne Verbindung heißt „Nicht erreichbar“ statt „Störung“. „Störung“ steht nur noch da, wenn ein Schloss klemmt  
+  _A lock without a connection says “Not reachable” instead of “Fault”. “Fault” now only appears when a lock is jammed_
+
+## F100 — 2026-12-22
+
+**Eigene Gerätenamen überall** · _Your own device names everywhere_
+
+### Behoben / Fixed
+
+- Ein Name, den du in den Einstellungen vergeben hast, steht jetzt auch in den Fenstern der Übersicht, in Hinweisen, auf der Seite „Sicherheit“ und in Rückfragen wie „Haustür öffnen?“. Vorher stand dort der Name aus Home Assistant  
+  _A name you set in the settings now also appears in the overview’s windows, in hints, on the Security page and in questions like “Open the front door?”. Before, the name from Home Assistant was shown there_
 
 ## F99 — 2026-12-22
 

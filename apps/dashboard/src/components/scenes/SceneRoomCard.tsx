@@ -5,6 +5,7 @@ import { RoomDisplayIcon } from '../ui/RoomDisplayIcon';
 import { callService } from '../../ha/service';
 import { SceneIcon } from './SceneIcon'; // [fork]
 import { sceneTone } from '@hapulse/core'; // [fork]
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import '../../components/home/ScenesCard.css';
 import './SceneRoomCard.css';
@@ -27,6 +28,7 @@ function sceneName(e: HassEntity): string {
 
 export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneRoomCardProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   return (
     <Card className="scene-room-card">
       <div className="scene-room-card__header">
@@ -51,7 +53,8 @@ export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneR
 
       <div className="scene-room-card__grid">
         {scenes.map((entity, idx) => {
-          const name    = sceneName(entity);
+          const haName  = sceneName(entity); // [fork] picks the icon
+          const name    = nameOf(entity, haName); // [fork]
           return (
             <button
               key={entity.entity_id}
@@ -59,10 +62,10 @@ export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneR
               className="scene-tile scene-tile--compact"
               onClick={() => void callService('scene', 'turn_on', {}, { entity_id: entity.entity_id })}
               aria-label={t('scenes.room.activateAria', { name })}
-              data-tone={sceneTone(name, idx) /* [fork] the overview's look (K88) */}
+              data-tone={sceneTone(haName, idx) /* [fork] the overview's look (K88) */}
             >
               <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-                <SceneIcon name={name} size={16} />
+                <SceneIcon name={haName} size={16} />
               </span>
               <span className="scene-tile__name">{name}</span>
             </button>

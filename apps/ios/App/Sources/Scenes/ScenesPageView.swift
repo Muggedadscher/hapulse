@@ -90,8 +90,9 @@ private struct SceneList {
         /// the position in the room, which colours the plain sparkles
         let index: Int
         var id: String { scene.entityId }
-        var icon: String { "lucide.\(SceneLook.icon(name))" }
-        var tone: HPSceneTone { HPSceneTone(name: name, index: index) }
+        // the look follows the scene, not the name the user gave it
+        var icon: String { "lucide.\(SceneLook.icon(SceneLook.name(scene)))" }
+        var tone: HPSceneTone { HPSceneTone(name: SceneLook.name(scene), index: index) }
     }
 
     let items: [Item]

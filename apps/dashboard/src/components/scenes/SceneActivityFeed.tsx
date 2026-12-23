@@ -5,6 +5,7 @@ import { useT } from '../../i18n/useT';
 import type { TFunction } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import { SCENE_ACTIVITY_MAX, sceneUsage } from '@hapulse/core'; // [fork]
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import './SceneActivityFeed.css';
 
@@ -40,6 +41,7 @@ function sceneName(e: HassEntity): string {
 
 export function SceneActivityFeed({ scenes, areaMap, entityAreaMap }: SceneActivityFeedProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   // [fork] the head says how many scenes ran today, not how many rows the list has; an unavailable scene is no activation
   const { activated, today } = sceneUsage(scenes, Date.now());
   const recent = activated.slice(0, SCENE_ACTIVITY_MAX);
@@ -63,14 +65,15 @@ export function SceneActivityFeed({ scenes, areaMap, entityAreaMap }: SceneActiv
       ) : (
         <ul className="scene-feed-card__list" aria-label={t('scenes.activity.listAria')}>
           {recent.map((entity) => {
-            const name   = sceneName(entity);
+            const haName = sceneName(entity); // [fork] picks the icon
+            const name   = nameOf(entity, haName); // [fork]
             const areaId = entityAreaMap[entity.entity_id] ?? null;
             const room   = areaId ? (areaMap[areaId]?.name ?? null) : null;
 
             return (
               <li key={entity.entity_id} className="scene-feed-row">
                 <span className="scene-feed-row__icon" aria-hidden="true">
-                  <SceneIcon name={name} size={14} />{/* [fork] */}
+                  <SceneIcon name={haName} size={14} />{/* [fork] */}
                 </span>
                 <div className="scene-feed-row__info">
                   <span className="scene-feed-row__name">{name}</span>

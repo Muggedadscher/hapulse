@@ -1,6 +1,6 @@
 # Szenen: Abgleich Web und App
 
-Stand: Web-Stand `main` 4d45578 (F98). Quelle im Web: `apps/dashboard/src/pages/Scenes.tsx`,
+Stand: Web-Stand `main` cb77695 (F105). Quelle im Web: `apps/dashboard/src/pages/Scenes.tsx`,
 `components/glas/tafel/ScenesTafel.tsx`, `components/scenes/*`. Entwurf mit Bildern von Jannick freigegeben am 22.12.2026
 („Szenen oben“). Grundsatz: Funktionen wie im Web, Form nach iOS.
 
@@ -12,7 +12,7 @@ Stand: Web-Stand `main` 4d45578 (F98). Quelle im Web: `apps/dashboard/src/pages/
 | „Aktiv“ und Zahl der Geräte nur auf der Übersicht | auch hier |
 | Langes Drücken nur auf Übersicht und Raum | auch hier: Aktivieren, Details, Favorit, Raum |
 | Letzte Aktivität: höchstens acht Szenen mit Raum und Zeit, darüber „n heute genutzt“ | gleich, ein Tipp öffnet die Details; die Zahl steht nur in der Tafel. Bei nur einer Szene entfällt die Liste, sie würde die Tafel wiederholen |
-| Name wie in Home Assistant | ohne den Raumnamen, der daneben steht (wie auf der Raumseite); ein eigener Name bleibt ganz |
+| Der eigene Name, sonst der aus Home Assistant; Symbol und Farbe folgen immer dem aus Home Assistant | gleich; ohne den Raumnamen, der daneben steht (wie auf der Raumseite), ein eigener Name bleibt ganz |
 | „Vor 531T“ | nach einer Woche das Datum |
 | Nicht erreichbare Szene sieht normal aus | blass, „Nicht verfügbar“, kein Auslösen, auch auf Übersicht und Raumseite |
 | Ohne Szenen eine Tafel mit Nullen | Hinweis „Noch keine Szenen“ |
