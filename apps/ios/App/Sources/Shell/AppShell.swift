@@ -258,6 +258,7 @@ struct PageContent: View {
             case .devices: DevicesPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .security: SecurityPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .pool: PoolPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey), pushed: pushed)
             }
         }

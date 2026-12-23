@@ -643,6 +643,9 @@
   :root[data-style='glas'] .g-set-split__list {
     position: sticky;
     top: 0;
+    /* over the scroll edge (.g-edge, 90): it is there for the page, which runs under the header row; the list stands
+       still, and its title and search field stay readable */
+    z-index: 91;
     display: flex;
     flex-direction: column;
     gap: 24px;

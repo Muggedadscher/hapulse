@@ -21,68 +21,68 @@
   },
   {
     "locale": "en",
-    "key": "energy.now.say.idle",
-    "out": "Hardly any power is flowing right now."
+    "key": "energy.now.say.grid",
+    "out": "The home draws power from the grid."
   },
   {
     "locale": "en",
-    "key": "entityState.armed_home",
-    "out": "Armed home"
+    "key": "entityDetail.yesterday",
+    "out": "Yesterday"
   },
   {
     "locale": "en",
-    "key": "glas.pool.restartAction",
-    "out": "Restart"
+    "key": "glas.notifications.none",
+    "out": "Nothing new"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.cools",
-    "out": "Can also cool"
+    "key": "heatingSetup.checking",
+    "out": "Checking Home Assistant…"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Idle"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Connect a media player in Home Assistant to see it here."
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.climate",
-    "out": "Hide Climate on mobile"
+    "key": "home.section.hide.waste",
+    "out": "Hide Waste collection"
   },
   {
     "locale": "en",
-    "key": "music.players.listAria",
-    "out": "Other media players"
+    "key": "music.library.type.track",
+    "out": "Tracks"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.noRecording",
-    "out": "No recording in this range"
+    "key": "nvr.clip.from",
+    "out": "From"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.loginOld",
-    "out": "This Sentinel has no sign-in exchange yet (404) — update the plugin or enter the token"
+    "key": "nvr.setup.loginDisabled",
+    "out": "Token access is switched off in the plugin (403)"
   },
   {
     "locale": "en",
-    "key": "pool.pump.idle",
-    "out": "Off"
+    "key": "pool.manual.unreachable",
+    "out": "You can start it once the pump can be reached again."
   },
   {
     "locale": "en",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Hide Activity on mobile"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Rooms"
   },
   {
     "locale": "en",
-    "key": "settings.about.source",
-    "out": "Source code on GitHub"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Show Overview on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.shown",
-    "out": "Shown"
+    "key": "settings.page.account",
+    "out": "Account and connection"
   },
   {
     "locale": "en",
@@ -1321,68 +1321,68 @@
   },
   {
     "locale": "de",
-    "key": "energy.now.say.idle",
-    "out": "Gerade fließt kaum Strom."
+    "key": "energy.now.say.grid",
+    "out": "Das Haus bezieht Strom aus dem Netz."
   },
   {
     "locale": "de",
-    "key": "entityState.armed_home",
-    "out": "Scharf (zu Hause)"
+    "key": "entityDetail.yesterday",
+    "out": "Gestern"
   },
   {
     "locale": "de",
-    "key": "glas.pool.restartAction",
-    "out": "Neu starten"
+    "key": "glas.notifications.none",
+    "out": "Keine neuen"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.cools",
-    "out": "Kann auch kühlen"
+    "key": "heatingSetup.checking",
+    "out": "Home Assistant wird geprüft…"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inaktiv"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Verbinde einen Medienplayer in Home Assistant, um ihn hier zu sehen."
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.climate",
-    "out": "Klima auf Mobilgeräten ausblenden"
+    "key": "home.section.hide.waste",
+    "out": "Müllabholung ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.players.listAria",
-    "out": "Weitere Medienplayer"
+    "key": "music.library.type.track",
+    "out": "Titel"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.noRecording",
-    "out": "Keine Aufnahme im Zeitraum"
+    "key": "nvr.clip.from",
+    "out": "Von"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.loginOld",
-    "out": "Dieses Sentinel kennt den Login-Tausch noch nicht (404) — Plugin aktualisieren oder das Token eintragen"
+    "key": "nvr.setup.loginDisabled",
+    "out": "Token-Zugang ist im Plugin ausgeschaltet (403)"
   },
   {
     "locale": "de",
-    "key": "pool.pump.idle",
-    "out": "Aus"
+    "key": "pool.manual.unreachable",
+    "out": "Starten geht erst, wenn die Pumpe wieder erreichbar ist."
   },
   {
     "locale": "de",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Aktivität auf Mobilgeräten ausblenden"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Räume"
   },
   {
     "locale": "de",
-    "key": "settings.about.source",
-    "out": "Quelltext auf GitHub"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Übersicht auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.shown",
-    "out": "Angezeigt"
+    "key": "settings.page.account",
+    "out": "Konto und Verbindung"
   },
   {
     "locale": "de",
@@ -2621,68 +2621,68 @@
   },
   {
     "locale": "es",
-    "key": "energy.now.say.idle",
-    "out": "Ahora mismo apenas fluye energía."
+    "key": "energy.now.say.grid",
+    "out": "La casa toma energía de la red."
   },
   {
     "locale": "es",
-    "key": "entityState.armed_home",
-    "out": "Armada en casa"
+    "key": "entityDetail.yesterday",
+    "out": "Ayer"
   },
   {
     "locale": "es",
-    "key": "glas.pool.restartAction",
-    "out": "Reiniciar"
+    "key": "glas.notifications.none",
+    "out": "Nada nuevo"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.cools",
-    "out": "También puede enfriar"
+    "key": "heatingSetup.checking",
+    "out": "Comprobando Home Assistant…"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inactivo"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Conecta un reproductor multimedia en Home Assistant para verlo aquí."
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.climate",
-    "out": "Ocultar Clima en móvil"
+    "key": "home.section.hide.waste",
+    "out": "Ocultar Recogida de residuos"
   },
   {
     "locale": "es",
-    "key": "music.players.listAria",
-    "out": "Otros reproductores multimedia"
+    "key": "music.library.type.track",
+    "out": "Canciones"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.noRecording",
-    "out": "No hay grabación en este intervalo"
+    "key": "nvr.clip.from",
+    "out": "Desde"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.loginOld",
-    "out": "Este Sentinel aún no admite el inicio de sesión (404): actualiza el plugin o introduce el token"
+    "key": "nvr.setup.loginDisabled",
+    "out": "El acceso por token está desactivado en el plugin (403)"
   },
   {
     "locale": "es",
-    "key": "pool.pump.idle",
-    "out": "Apagada"
+    "key": "pool.manual.unreachable",
+    "out": "Podrás iniciarla cuando la bomba vuelva a estar disponible."
   },
   {
     "locale": "es",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Ocultar Actividad en móvil"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Estancias"
   },
   {
     "locale": "es",
-    "key": "settings.about.source",
-    "out": "Código fuente en GitHub"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostrar Resumen en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.shown",
-    "out": "Visibles"
+    "key": "settings.page.account",
+    "out": "Cuenta y conexión"
   },
   {
     "locale": "es",
@@ -3921,68 +3921,68 @@
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.idle",
-    "out": "Presque aucun courant ne circule en ce moment."
+    "key": "energy.now.say.grid",
+    "out": "La maison tire son courant du réseau."
   },
   {
     "locale": "fr",
-    "key": "entityState.armed_home",
-    "out": "Activée (présent)"
+    "key": "entityDetail.yesterday",
+    "out": "Hier"
   },
   {
     "locale": "fr",
-    "key": "glas.pool.restartAction",
-    "out": "Redémarrer"
+    "key": "glas.notifications.none",
+    "out": "Rien de nouveau"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.cools",
-    "out": "Peut aussi refroidir"
+    "key": "heatingSetup.checking",
+    "out": "Vérification de Home Assistant…"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "En veille"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Connectez un lecteur multimédia dans Home Assistant pour le voir ici."
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.climate",
-    "out": "Masquer Climatisation sur mobile"
+    "key": "home.section.hide.waste",
+    "out": "Masquer Collecte des déchets"
   },
   {
     "locale": "fr",
-    "key": "music.players.listAria",
-    "out": "Autres lecteurs multimédias"
+    "key": "music.library.type.track",
+    "out": "Titres"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.noRecording",
-    "out": "Aucun enregistrement sur cette période"
+    "key": "nvr.clip.from",
+    "out": "De"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.loginOld",
-    "out": "Ce Sentinel ne connaît pas encore la connexion par compte (404) — mettez le plugin à jour ou saisissez le jeton"
+    "key": "nvr.setup.loginDisabled",
+    "out": "L’accès par jeton est désactivé dans le plugin (403)"
   },
   {
     "locale": "fr",
-    "key": "pool.pump.idle",
-    "out": "Arrêtée"
+    "key": "pool.manual.unreachable",
+    "out": "Le démarrage sera possible dès que la pompe sera de nouveau joignable."
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Masquer Activité sur mobile"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Pièces"
   },
   {
     "locale": "fr",
-    "key": "settings.about.source",
-    "out": "Code source sur GitHub"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Afficher Aperçu sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.shown",
-    "out": "Affichées"
+    "key": "settings.page.account",
+    "out": "Compte et connexion"
   },
   {
     "locale": "fr",
@@ -5221,68 +5221,68 @@
   },
   {
     "locale": "it",
-    "key": "energy.now.say.idle",
-    "out": "In questo momento non scorre quasi corrente."
+    "key": "energy.now.say.grid",
+    "out": "La casa preleva corrente dalla rete."
   },
   {
     "locale": "it",
-    "key": "entityState.armed_home",
-    "out": "Inserito in casa"
+    "key": "entityDetail.yesterday",
+    "out": "Ieri"
   },
   {
     "locale": "it",
-    "key": "glas.pool.restartAction",
-    "out": "Riavvia"
+    "key": "glas.notifications.none",
+    "out": "Niente di nuovo"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.cools",
-    "out": "Può anche raffreddare"
+    "key": "heatingSetup.checking",
+    "out": "Verifica di Home Assistant…"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inattivo"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Collega un lettore multimediale in Home Assistant per vederlo qui."
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.climate",
-    "out": "Nascondi Clima su mobile"
+    "key": "home.section.hide.waste",
+    "out": "Nascondi Raccolta rifiuti"
   },
   {
     "locale": "it",
-    "key": "music.players.listAria",
-    "out": "Altri lettori multimediali"
+    "key": "music.library.type.track",
+    "out": "Brani"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.noRecording",
-    "out": "Nessuna registrazione in questo intervallo"
+    "key": "nvr.clip.from",
+    "out": "Da"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.loginOld",
-    "out": "Questo Sentinel non supporta ancora l’accesso con account (404): aggiorna il plugin o inserisci il token"
+    "key": "nvr.setup.loginDisabled",
+    "out": "L’accesso con token è disattivato nel plugin (403)"
   },
   {
     "locale": "it",
-    "key": "pool.pump.idle",
-    "out": "Spenta"
+    "key": "pool.manual.unreachable",
+    "out": "Potrai avviarla quando la pompa sarà di nuovo raggiungibile."
   },
   {
     "locale": "it",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Nascondi Attività su mobile"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Stanze"
   },
   {
     "locale": "it",
-    "key": "settings.about.source",
-    "out": "Codice sorgente su GitHub"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostra Panoramica su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.shown",
-    "out": "Visibili"
+    "key": "settings.page.account",
+    "out": "Account e connessione"
   },
   {
     "locale": "it",
@@ -6521,68 +6521,68 @@
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.idle",
-    "out": "Neste momento quase não flui energia."
+    "key": "energy.now.say.grid",
+    "out": "A casa recebe energia da rede."
   },
   {
     "locale": "pt",
-    "key": "entityState.armed_home",
-    "out": "Armado em casa"
+    "key": "entityDetail.yesterday",
+    "out": "Ontem"
   },
   {
     "locale": "pt",
-    "key": "glas.pool.restartAction",
-    "out": "Reiniciar"
+    "key": "glas.notifications.none",
+    "out": "Nada de novo"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.cools",
-    "out": "Também pode arrefecer"
+    "key": "heatingSetup.checking",
+    "out": "A verificar o Home Assistant…"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inativo"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Liga um leitor multimédia no Home Assistant para o veres aqui."
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.climate",
-    "out": "Ocultar Clima em dispositivos móveis"
+    "key": "home.section.hide.waste",
+    "out": "Ocultar Recolha de lixo"
   },
   {
     "locale": "pt",
-    "key": "music.players.listAria",
-    "out": "Outros leitores multimédia"
+    "key": "music.library.type.track",
+    "out": "Faixas"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.noRecording",
-    "out": "Sem gravação neste intervalo"
+    "key": "nvr.clip.from",
+    "out": "De"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.loginOld",
-    "out": "Este Sentinel ainda não suporta o início de sessão (404) — atualiza o plugin ou introduz o token"
+    "key": "nvr.setup.loginDisabled",
+    "out": "O acesso por token está desligado no plugin (403)"
   },
   {
     "locale": "pt",
-    "key": "pool.pump.idle",
-    "out": "Desligada"
+    "key": "pool.manual.unreachable",
+    "out": "Só é possível iniciar quando a bomba voltar a estar acessível."
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Ocultar Atividade em dispositivos móveis"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Divisões"
   },
   {
     "locale": "pt",
-    "key": "settings.about.source",
-    "out": "Código-fonte no GitHub"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostrar Visão geral em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.shown",
-    "out": "Visíveis"
+    "key": "settings.page.account",
+    "out": "Conta e ligação"
   },
   {
     "locale": "pt",
@@ -7821,68 +7821,68 @@
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.idle",
-    "out": "Just nu flödar nästan ingen ström."
+    "key": "energy.now.say.grid",
+    "out": "Hemmet tar ström från elnätet."
   },
   {
     "locale": "sv",
-    "key": "entityState.armed_home",
-    "out": "Larmat hemma"
+    "key": "entityDetail.yesterday",
+    "out": "Igår"
   },
   {
     "locale": "sv",
-    "key": "glas.pool.restartAction",
-    "out": "Starta om"
+    "key": "glas.notifications.none",
+    "out": "Inget nytt"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.cools",
-    "out": "Kan även kyla"
+    "key": "heatingSetup.checking",
+    "out": "Kontrollerar Home Assistant…"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inaktiv"
+    "key": "home.chipmodals.media.emptyDescription",
+    "out": "Anslut en mediespelare i Home Assistant för att se den här."
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.climate",
-    "out": "Dölj Klimat på mobil"
+    "key": "home.section.hide.waste",
+    "out": "Dölj Sophämtning"
   },
   {
     "locale": "sv",
-    "key": "music.players.listAria",
-    "out": "Andra mediespelare"
+    "key": "music.library.type.track",
+    "out": "Låtar"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.noRecording",
-    "out": "Ingen inspelning i det här intervallet"
+    "key": "nvr.clip.from",
+    "out": "Från"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.loginOld",
-    "out": "Den här Sentinel saknar inloggningsutbyte (404) – uppdatera insticksmodulen eller ange token"
+    "key": "nvr.setup.loginDisabled",
+    "out": "Tokenåtkomst är avstängd i insticksmodulen (403)"
   },
   {
     "locale": "sv",
-    "key": "pool.pump.idle",
-    "out": "Av"
+    "key": "pool.manual.unreachable",
+    "out": "Det går att starta när pumpen kan nås igen."
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Dölj Aktivitet på mobil"
+    "key": "scenes.hero.roomLabel.other",
+    "out": "Rum"
   },
   {
     "locale": "sv",
-    "key": "settings.about.source",
-    "out": "Källkod på GitHub"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Visa Översikt på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.shown",
-    "out": "Visas"
+    "key": "settings.page.account",
+    "out": "Konto och anslutning"
   },
   {
     "locale": "sv",

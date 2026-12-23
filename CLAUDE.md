@@ -28,6 +28,15 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   eine Klasse in der Komponente setzen (`card--scroll-body`). Wächter: `apps/dashboard/test/hasCost.test.ts`. Variablen, die
   sich beim Scrollen ändern, direkt auf das Element setzen, das sie liest, nie auf `.app-main` oder `:root` (sie vererben).
 - Vor jedem Push: `npm run typecheck && npm run build && npm test -w @hapulse/core`.
+- **Web-PR ändert Logik, die der App-Generator liest:** den Generator mitlaufen lassen
+  (`TZ=UTC npx vitest run --config apps/ios/tools/export/vitest.config.mts`, danach `git status -- apps/ios`). Er liest
+  `packages/core` und auch Bauteile aus `apps/dashboard/src`; welche, zeigt
+  `git grep "dashboard/src" -- apps/ios/tools/export`. Ändert er Dateien, sind die Prüffälle der App veraltet: entweder sie
+  samt Swift-Anpassung in diesen PR nehmen (dann braucht er „Mac: iOS 27“) oder die Dateien verwerfen, es in den PR
+  schreiben und dem App-Thread vor dem Merge sagen, was er nachziehen muss. **Die CI hält das nicht auf:** „Generated files
+  up to date“ bleibt bei einem PR ohne `apps/ios` grün und warnt nur, die Kit-Tests laufen gegen die alten Prüffälle, und
+  ändert ein PR weder `packages/core` noch `apps/ios`, startet `ios.yml` gar nicht. Rot wird es dann erst im nächsten
+  App-PR (so bei PR 258, `pool.json`).
 - **Web und App gleich halten (Jannick, 2026-12-22):** `docs/GLEICHSTAND.md` ist die eine Liste, was Web und App können
   und warum etwas anders ist. Wer im Web oder in der App etwas ändert, zieht die Zeile im selben PR nach. Jede Einstellung
   steht zusätzlich in `packages/core/src/settingsApp.ts` (was die App damit macht); fehlt sie, schlägt
@@ -38,6 +47,11 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   (`CHANGELOG.fork.md`; der Test `forkChangelog.test.ts` prüft, dass die Datei aktuell ist). Pflichtfeld `app`:
   `same` (die App kann es auch), `later` (fehlt dort noch) oder `web` (betrifft nur das Web), siehe voriger Punkt. Upstreams
   `changelog.ts`/`CHANGELOG.md` und die `version` in den `package.json` bleiben unberührt.
+  **Reihenfolge bei F-Nummern:** Ein App-PR (`apps/ios`) braucht nach jedem neuen Stand einen vollen Mac-Lauf (rund
+  25 Minuten), ein Web-PR nicht. Vor dem Merge eines Web-PRs mit neuer F-Nummer deshalb beim Thread, der die
+  Mac-Prüfungen führt, nachfragen, ob ein App-PR kurz vor dem Merge steht. Hat einer seinen Mac-Lauf schon grün und
+  wartet nur noch auf das Bild-OK, wird er zuerst gemergt, und der Web-PR zählt danach hoch. Dringende Fehlerkorrekturen
+  im Web dürfen trotzdem sofort.
   (Stand nach Upstream-Merge: alle Tests grün. Die früher roten
   `air-vent`/`roomIcons`-Tests hat der Upstream selbst gefixt.)
 
