@@ -14,12 +14,16 @@ import { useShallow } from 'zustand/react/shallow';
 import { pickAlarmPanel } from '@hapulse/core';
 import type { HassEntityMap } from '@hapulse/core';
 import { useT, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import './SecurityCard.css';
 import { useCameraCount } from '../../nvr/cameraSource'; // [fork]
 import { garageSummary, isGarageDoor } from '@hapulse/core'; // [fork]
 import { GarageSummaryIcon } from '../garage/GarageIcon'; // [fork]
 import { summaryText, summaryTone } from '../garage/garageText'; // [fork]
 import { lockSummary, lockSummaryText, lockTone } from '../security/lockLogic'; // [fork]
+import { contactSummaryText } from '../security/contactText'; // [fork]
+import { contactSummary, contactTone } from '@hapulse/core'; // [fork]
+import type { ContactSummary } from '@hapulse/core'; // [fork]
 
 interface SecurityCardProps {
   entities: HassEntityMap;
@@ -27,6 +31,7 @@ interface SecurityCardProps {
 
 export function SecurityCard({ entities }: SecurityCardProps) {
   const navigate = useNavigate();
+  const nameOf = useEntityName(); // [fork]
   const t = useT();
   const sl = useStateLabel();
   const hiddenEntities = useSettingsStore(
@@ -85,7 +90,9 @@ export function SecurityCard({ entities }: SecurityCardProps) {
       e.entity_id.startsWith('binary_sensor.') &&
       (e.attributes.device_class === 'window' || e.attributes.device_class === 'opening')
   );
-  const openWindows = windowSensors.filter((e) => e.state === 'on');
+  // [fork] open, closed or without a connection (never "all closed" then)
+  const windowSum = contactSummary(windowSensors);
+  const windowTone = contactTone(windowSum);
 
   // Door sensors (device_class: door or garage_door)
   const doorSensors = all.filter(
@@ -93,7 +100,11 @@ export function SecurityCard({ entities }: SecurityCardProps) {
       e.entity_id.startsWith('binary_sensor.') &&
       (e.attributes.device_class === 'door' || e.attributes.device_class === 'garage_door')
   );
-  const openDoors = doorSensors.filter((e) => e.state === 'on');
+  const doorSum = contactSummary(doorSensors); // [fork]
+  const doorTone = contactTone(doorSum);
+  const doorColor = doorTone === 'closed' ? 'ok' : doorTone === 'open' ? 'danger' : 'warn';
+  const contactText = (sum: ContactSummary) =>
+    contactSummaryText(t, sum, (count) => t('home.security.openCount', { count }), t('home.security.allClosed'));
 
   // Cameras
   const cameras = all.filter((e) => e.entity_id.startsWith('camera.'));
@@ -104,8 +115,8 @@ export function SecurityCard({ entities }: SecurityCardProps) {
     lockState !== 'locked' || // [fork] (was: only state 'unlocked')
     (garage.total > 0 && garageTone !== 'closed') || // [fork]
     activeMotion.length > 0 ||
-    openDoors.length > 0 ||
-    openWindows.length > 0;
+    doorTone !== 'closed' || // [fork]
+    windowTone !== 'closed'; // [fork]
   const alarmTriggered = alarmState === 'triggered' || alarmState === 'pending';
 
   const hasAnySecurityEntity =
@@ -125,8 +136,8 @@ export function SecurityCard({ entities }: SecurityCardProps) {
     alarm: alarmTriggered ? 'alarm' : alarmState === 'arming' ? 'warn' : undefined,
     locks: lockState === 'open' ? 'alarm' : lockState === 'problem' ? 'warn' : undefined,
     garage: garageTone === 'open' ? 'alarm' : garageTone === 'unavailable' ? 'warn' : undefined,
-    windows: openWindows.length > 0 ? 'warn' : undefined,
-    doors: openDoors.length > 0 ? 'warn' : undefined,
+    windows: windowTone !== 'closed' ? 'warn' : undefined,
+    doors: doorTone !== 'closed' ? 'warn' : undefined,
     motion: activeMotion.length > 0 ? 'info' : undefined,
     cameras: cameraCount.active < cameraCount.total ? 'warn' : undefined,
   };
@@ -187,7 +198,7 @@ export function SecurityCard({ entities }: SecurityCardProps) {
           </span>
           <span className="security-row__label">
             {locks.length === 1
-              ? (locks[0]!.attributes.friendly_name ?? t('home.security.doorFallback')).toString().replace(/_/g, ' ')
+              ? nameOf(locks[0]!, t('home.security.doorFallback')).replace(/_/g, ' ')
               : t('home.security.locksLabel')}
           </span>
           <span className={`security-row__value security-row__value--${lockColor}`}>{/* [fork] */}
@@ -205,7 +216,7 @@ export function SecurityCard({ entities }: SecurityCardProps) {
           </span>
           <span className="security-row__label">
             {garages.length === 1
-              ? String(garages[0]!.attributes.friendly_name ?? t('garage.title'))
+              ? nameOf(garages[0]!, t('garage.title'))
               : t('garage.title')}
           </span>
           <span className={`security-row__value security-row__value--${garageColor}`}>
@@ -218,7 +229,7 @@ export function SecurityCard({ entities }: SecurityCardProps) {
       {windowSensors.length > 0 && (
         <div className="security-row" data-g-tone={gTone.windows}>{/* [fork] */}
           <span
-            className={`security-row__dot${openWindows.length === 0 ? ' security-row__dot--ok' : ' security-row__dot--warn'}`}
+            className={`security-row__dot security-row__dot--${windowTone === 'closed' ? 'ok' : 'warn'}`}
             aria-hidden="true"
           />
           <span className="security-row__icon" aria-hidden="true">
@@ -226,9 +237,9 @@ export function SecurityCard({ entities }: SecurityCardProps) {
           </span>
           <span className="security-row__label">{t('home.security.windowsLabel')}</span>
           <span
-            className={`security-row__value${openWindows.length > 0 ? ' security-row__value--warn' : ' security-row__value--ok'}`}
+            className={`security-row__value security-row__value--${windowTone === 'closed' ? 'ok' : 'warn'}`}
           >
-            {openWindows.length > 0 ? t('home.security.openCount', { count: openWindows.length }) : t('home.security.allClosed')}
+            {contactText(windowSum) /* [fork] */}
           </span>
         </div>
       )}
@@ -237,19 +248,19 @@ export function SecurityCard({ entities }: SecurityCardProps) {
       {doorSensors.length > 0 && (
         <div className="security-row" data-g-tone={gTone.doors}>{/* [fork] */}
           <span
-            className={`security-row__dot${openDoors.length === 0 ? ' security-row__dot--ok' : ' security-row__dot--danger'}`}
+            className={`security-row__dot security-row__dot--${doorColor}`}
             aria-hidden="true"
           />
           <span className="security-row__icon" aria-hidden="true">
-            {openDoors.length > 0
+            {doorTone === 'open' /* [fork] */
               ? <DoorOpen size={15} strokeWidth={1.75} />
               : <DoorClosed size={15} strokeWidth={1.75} />}
           </span>
           <span className="security-row__label">{t('home.security.doorsLabel')}</span>
           <span
-            className={`security-row__value${openDoors.length > 0 ? ' security-row__value--danger' : ' security-row__value--ok'}`}
+            className={`security-row__value security-row__value--${doorColor}`}
           >
-            {openDoors.length > 0 ? t('home.security.openCount', { count: openDoors.length }) : t('home.security.allClosed')}
+            {contactText(doorSum) /* [fork] */}
           </span>
         </div>
       )}

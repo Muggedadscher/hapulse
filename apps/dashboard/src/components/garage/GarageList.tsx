@@ -10,6 +10,7 @@ import { garageCanAct, garageCanStop } from '@hapulse/core';
 import type { HassEntity, Room } from '@hapulse/core';
 import { getRoomName } from '../security/roomUtils';
 import { useT, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName';
 import { GarageIcon, garageTone } from './GarageIcon';
 import { useGarageAction } from './GarageConfirm';
 import { SwipeRow } from '../glas/SwipeRow';
@@ -25,9 +26,10 @@ interface GarageRowProps {
 
 function GarageRow({ entity, roomName, onOpen, onClose, onStop }: GarageRowProps) {
   const t = useT();
+  const nameOf = useEntityName();
   const sl = useStateLabel();
   const tone = garageTone(entity.state);
-  const name = (entity.attributes['friendly_name'] as string | undefined) ?? entity.entity_id;
+  const name = nameOf(entity);
   const deviceClass = entity.attributes['device_class'] as string | undefined;
 
   return (

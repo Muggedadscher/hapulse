@@ -1538,6 +1538,8 @@
   "hints.lockOpen.other": "{count} serrature sbloccate",
   "hints.lockFault.one": "Serratura in errore",
   "hints.lockFault.other": "{count} serrature in errore",
+  "hints.lockUnreachable.one": "Serratura non raggiungibile",
+  "hints.lockUnreachable.other": "{count} serrature non raggiungibili",
   "hints.windowOpen.one": "Finestra aperta",
   "hints.windowOpen.other": "{count} finestre aperte",
   "hints.doorOpen.one": "Porta aperta",

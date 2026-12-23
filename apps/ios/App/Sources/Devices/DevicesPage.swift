@@ -200,6 +200,7 @@ struct DevicesPage: View {
     private func filterButton(_ l: Localizer) -> some View {
         if filter.hasChoice {
             filterMenu(l)
+                .menuStyle(.button) // else the bar's menu ignores the button style and only its symbol turns orange
                 .buttonStyle(.glassProminent)
                 .tint(AccentStyle(.prominent))
         } else {

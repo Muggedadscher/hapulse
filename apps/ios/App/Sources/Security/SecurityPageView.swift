@@ -55,7 +55,8 @@ struct SecurityPageView: View {
         switch id {
         case "security_hero":
             SecurityTafelCard(tafel: SecurityPage.tafel(lists, cameraCount: sentinel ? doorbell.cameras.count : lists.cameras.count,
-                                                        model.localizer, session.stateTranslations),
+                                                        model.localizer, session.stateTranslations,
+                                                        name: { session.settings.ownName($0.entityId) ?? $0.friendlyName }),
                               people: lists.people, base: app.isDemo ? nil : app.address)
         case "alarm_panel": if let alarm = lists.alarm { AlarmPanelCard(panel: alarm) }
         case "cameras": SecurityCamerasCard(cameras: lists.cameras, motion: lists.motion, base: app.isDemo ? nil : app.address)
@@ -270,7 +271,7 @@ private struct SecurityLocksCard: View {
     var body: some View {
         let l = model.localizer
         let locked = locks.filter { $0.state == "locked" }.count
-        SecuritySection(id: "locks", head: SecurityHead(icon: locked == locks.count ? "lucide.lock" : "lucide.lock-open", title: l.t("security.locks.title"),
+        SecuritySection(id: "locks", head: SecurityHead(icon: Locks.summary(locks).open == 0 ? "lucide.lock" : "lucide.lock-open", title: l.t("security.locks.title"),
                                                         count: l.t("security.locks.count", ["locked": .number(Double(locked)), "total": .number(Double(locks.count))]))) {
             HPActionRow {
                 HPActionButton(l.t("security.locks.lockAll"), icon: "lucide.lock") {
@@ -321,8 +322,10 @@ private struct SecurityGarageCard: View {
 // MARK: - Sensors
 
 /// "Türen", "Fenster", "Bewegung" (web `SensorSectionCard` with `DoorWindowList` / `MotionList`): how many are open
-/// (detected), else how many there are; the open ones first, each with its room, "Offen"/"Geschlossen" (motion:
-/// "Bewegung"/"Ruhig") and how long ago it changed. An open door is red, an open window and motion amber.
+/// (detected), else how many have no connection (not for motion), else how many there are; the open ones first, then
+/// the ones without a connection, each with its room, "Offen"/"Nicht erreichbar"/"Geschlossen" (motion:
+/// "Bewegung"/"Ruhig") and how long ago it changed. An open door is red, an open window, motion and a missing
+/// connection amber.
 private struct SecuritySensorCard: View {
     enum Kind: String { case doors, windows, motion }
     let kind: Kind
@@ -334,16 +337,18 @@ private struct SecuritySensorCard: View {
     var body: some View {
         let l = model.localizer
         let on = sensors.contains { $0.state == "on" }
+        let gone = !on && kind != .motion && Contacts.summary(sensors).unavailable > 0
         let icon = switch kind {
         case .doors: "lucide.door-open"
         case .windows: "lucide.grid-2x2"
         case .motion: "lucide.activity"
         }
-        let countTone: AnyShapeStyle = !on ? AnyShapeStyle(.glas(.label2)) : kind == .doors ? AnyShapeStyle(.glas(.redInk)) : AnyShapeStyle(.glas(.warnInk))
+        let countTone: AnyShapeStyle = gone ? AnyShapeStyle(.glas(.warnInk)) : !on ? AnyShapeStyle(.glas(.label2))
+            : kind == .doors ? AnyShapeStyle(.glas(.redInk)) : AnyShapeStyle(.glas(.warnInk))
         SecuritySection(id: kind.rawValue, head: SecurityHead(icon: icon, title: l.t("security.section.label.\(kind.rawValue)"),
                                                               count: SecurityPage.sensorCount(l, sensors, motion: kind == .motion), countStyle: countTone)) {
             HPListGroup(separatorInset: 66) {
-                ForEach(SecurityPage.onFirst(sensors), id: \.entityId) { e in row(e, l) }
+                ForEach(kind == .motion ? SecurityPage.onFirst(sensors) : Contacts.sorted(sensors), id: \.entityId) { e in row(e, l) }
             }
         }
     }
@@ -351,15 +356,16 @@ private struct SecuritySensorCard: View {
     private func row(_ e: HAEntity, _ l: Localizer) -> some View {
         let isOn = e.state == "on"
         let window = SecurityPage.isWindow(e)
-        let pill: HPPillKind = !isOn ? .quiet : kind == .motion || window ? .active : .danger
+        let gone = kind != .motion && Contacts.status(e.state) == .unavailable
+        let pill: HPPillKind = gone ? .unavailable : !isOn ? .quiet : kind == .motion || window ? .active : .danger
         let icon: String = switch kind {
         case .motion: ["presence", "occupancy"].contains(e.attributes["device_class"]?.string ?? "") ? "lucide.user-check" : "lucide.activity"
         default: window ? "lucide.grid-2x2" : isOn ? "lucide.door-open" : "lucide.door-closed"
         }
-        let ink: AnyShapeStyle = !isOn ? AnyShapeStyle(.glas(.label2)) : pill == .danger ? AnyShapeStyle(.glas(.redInk)) : AnyShapeStyle(.glas(.warnInk))
-        let soft: AnyShapeStyle = !isOn ? AnyShapeStyle(.glas(.fill)) : pill == .danger ? AnyShapeStyle(.glas(.redSoft)) : AnyShapeStyle(.glas(.warnSoft))
+        let ink: AnyShapeStyle = pill == .quiet ? AnyShapeStyle(.glas(.label2)) : pill == .danger ? AnyShapeStyle(.glas(.redInk)) : AnyShapeStyle(.glas(.warnInk))
+        let soft: AnyShapeStyle = pill == .quiet ? AnyShapeStyle(.glas(.fill)) : pill == .danger ? AnyShapeStyle(.glas(.redSoft)) : AnyShapeStyle(.glas(.warnSoft))
         let state = kind == .motion ? l.t(isOn ? "security.sensor.motion" : "security.sensor.clear")
-            : l.t(isOn ? "security.sensor.open" : "security.sensor.closed")
+            : gone ? l.t("energy.battery.unavailable") : l.t(isOn ? "security.sensor.open" : "security.sensor.closed")
         let room = ChipWindows.roomName(e.entityId, rooms: session.rooms)
         return HStack(spacing: 12) {
             HPIcon(icon, size: 18, strokeWidth: 1.75)

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import { Shield, ShieldCheck, ShieldAlert, ShieldOff, Delete } from 'lucide-react';
 import { callService } from '../../ha/service';
 import { useT, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import type { TKey } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import type { HassEntity } from '@hapulse/core';
@@ -176,10 +177,10 @@ interface AlarmPanelCardProps {
 
 export function AlarmPanelCard({ entity }: AlarmPanelCardProps) {
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const sl = useStateLabel();
   const state = entity.state;
-  const name =
-    (entity.attributes['friendly_name'] as string | undefined) ?? t('security.alarmPanel.fallbackName');
+  const name = nameOf(entity, t('security.alarmPanel.fallbackName'));
   const codeFormat = entity.attributes['code_format'] as string | undefined;
   const requiresCode = !!codeFormat;
 

@@ -288,6 +288,11 @@
   color: var(--warning);
 }
 
+/* [fork] without a connection */
+.doors-modal__group-count--warn {
+  color: var(--warning);
+}
+
 .doors-modal__list {
   background: var(--bg-card);
   border: 1px solid var(--line);
@@ -333,6 +338,12 @@
 }
 
 .doors-modal__pill--open {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* [fork] without a connection */
+.doors-modal__pill--unavailable {
   background: var(--warning-soft);
   color: var(--warning);
 }
