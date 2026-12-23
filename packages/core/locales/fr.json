@@ -1539,6 +1539,8 @@
   "hints.lockOpen.other": "{count} serrures déverrouillées",
   "hints.lockFault.one": "Serrure en défaut",
   "hints.lockFault.other": "{count} serrures en défaut",
+  "hints.lockUnreachable.one": "Serrure injoignable",
+  "hints.lockUnreachable.other": "{count} serrures injoignables",
   "hints.windowOpen.one": "Fenêtre ouverte",
   "hints.windowOpen.other": "{count} fenêtres ouvertes",
   "hints.doorOpen.one": "Porte ouverte",

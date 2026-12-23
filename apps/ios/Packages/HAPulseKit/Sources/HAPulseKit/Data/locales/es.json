@@ -886,6 +886,8 @@
   "hints.lockFault.other": "{count} cerraduras con fallo",
   "hints.lockOpen.one": "Cerradura abierta",
   "hints.lockOpen.other": "{count} cerraduras abiertas",
+  "hints.lockUnreachable.one": "Cerradura no disponible",
+  "hints.lockUnreachable.other": "{count} cerraduras no disponibles",
   "hints.more": "+{n}",
   "hints.smoke": "Humo o gas detectado",
   "hints.tapToClose": "Toca para cerrar",

@@ -72,6 +72,11 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
 
 ### Feste Entscheidungen (nicht neu verhandeln)
 
+- **Nicht langweilig** (Jannick, 22.12.2026, für alle App-Seiten): „ein paar ui feinheiten bzw. coole dinge [dürfen]
+  nicht fehlen. es darf nicht langweilig sein. wenn es zu apple passt dann auch sowas machen“. Jeder Entwurf einer
+  App-Seite nennt seine Feinheiten: was das Web an Besonderem hat (z. B. der Ring für Zeiten) kommt mit, dazu das, was
+  iOS dafür anbietet (Bewegung mit Bedeutung, Haptik, lebendige Symbole und Zahlen). Eine Feinheit zeigt einen Zustand
+  oder antwortet auf eine Berührung, sie ist kein Schmuck, und bei reduzierter Bewegung bleibt sie ruhig.
 - **Nur Glas** (17.12.2026). **HAPulse führt**, Sentinels eigene UI bleibt 1:1 gleich. Sichtbare Änderungen an
   Kameraseite, Kacheln, Zeitleiste und Player gehören ins Paket `@sentinel-nvr/web`, nie nur in einen der beiden.
 - **Glas ändert nur Aussehen und Bewegung.** Keine Funktion, Information oder Reihenfolge von HAPulse fällt weg
