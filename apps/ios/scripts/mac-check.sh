@@ -12,6 +12,9 @@
 #   --device iphone|ipad only this simulator (intermediate states, like --only; never with --post)
 #   --parallel           build once, then iPhone and iPad at the same time (two simulators). Measured first
 #                        (22.12.2026): in 2026 two at once once overloaded the MacBook; the summary notes the memory.
+#   --erase-sims         below WARN_FREE_GB, erase the two test simulators (iPhone 17 Pro, iPad Pro 13-inch (M5))
+#                        before the run, unless a UI test is running. Deletes everything in them; off by default so
+#                        the script never deletes anything on its own (on Jannick's Mac allowed since 23.12.2026).
 #
 # Screenshots, accessibility dumps, logs and result bundles: apps/ios/screenshots/mac/<commit>/ (not checked in).
 # The Mac stays awake while the check runs (caffeinate); closing the lid still stops it.
@@ -25,12 +28,14 @@ POST=0
 ONLY=""
 DEVICE=""
 PARALLEL=0
+ERASE_SIMS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --post) POST=1 ;;
     --only) shift; ONLY=${1:-} ;;
     --device) shift; DEVICE=${1:-} ;;
     --parallel) PARALLEL=1 ;;
+    --erase-sims) ERASE_SIMS=1 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -65,6 +70,31 @@ WARN_FREE_GB=${WARN_FREE_GB:-30}
 STOP_FREE_GB=${STOP_FREE_GB:-3}
 if [ $PARALLEL = 1 ]; then MIN_FREE_GB=${MIN_FREE_GB:-20}; else MIN_FREE_GB=${MIN_FREE_GB:-15}; fi
 FREE=$(freegb)
+TEST_SIMS=("iPhone 17 Pro" "iPad Pro 13-inch (M5)")
+erasesims() { # shutdown and erase the test simulators (only these names), then wait up to 3 min for the space
+  local names udid before=$FREE
+  names=$(print -l -- "${TEST_SIMS[@]}")
+  for udid in $(xcrun simctl list -j devices | NAMES="$names" python3 -c '
+import json, os, sys
+names = set(os.environ["NAMES"].splitlines())
+for ds in json.load(sys.stdin)["devices"].values():
+    for d in ds:
+        if d["name"] in names: print(d["udid"])'); do
+    xcrun simctl shutdown "$udid" 2>/dev/null
+    xcrun simctl erase "$udid" || { note "warning disk: could not erase simulator $udid"; continue; }
+  done
+  # APFS hands the space back over a minute or two
+  local waited=0
+  while FREE=$(freegb); [ "$FREE" -lt "$MIN_FREE_GB" ] && [ $waited -lt 180 ]; do sleep 15; waited=$((waited + 15)); done
+  note "erased  the test simulators (${(j:, :)TEST_SIMS}): $before GB free before, $FREE GB after"
+}
+if [ $ERASE_SIMS = 1 ] && [ "$FREE" -lt "$WARN_FREE_GB" ]; then
+  if pgrep -f "xcodebuild.*test" > /dev/null; then
+    note "warning disk: $FREE GB free, but a UI test is running, so the simulators stay"
+  else
+    erasesims
+  fi
+fi
 if [ "$FREE" -lt "$MIN_FREE_GB" ]; then
   note "FAILED  disk: $FREE GB free, needs $MIN_FREE_GB GB (simulators hold $(simsize) GB; xcrun simctl erase frees them)"
   exit 3
