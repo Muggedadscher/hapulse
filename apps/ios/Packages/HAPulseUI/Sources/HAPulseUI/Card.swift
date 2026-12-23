@@ -104,10 +104,13 @@ public struct HPSection<Content: View>: View {
 /// `sep` between rows that starts at `separatorInset` (16 without, 60 with a leading circle) and none after the last.
 public struct HPListGroup<Content: View>: View {
     let separatorInset: CGFloat
+    /// `card` beside cards on a page: in the dark `group` is lighter than they are
+    let surface: GlasColor
     let content: Content
 
-    public init(separatorInset: CGFloat = 16, @ViewBuilder content: () -> Content) {
+    public init(separatorInset: CGFloat = 16, surface: GlasColor = .group, @ViewBuilder content: () -> Content) {
         self.separatorInset = separatorInset
+        self.surface = surface
         self.content = content()
     }
 
@@ -128,7 +131,7 @@ public struct HPListGroup<Content: View>: View {
                 }
             }
         }
-        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
