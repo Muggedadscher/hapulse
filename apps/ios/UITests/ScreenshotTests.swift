@@ -2003,7 +2003,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(label.waitForExistence(timeout: 20), "no probe")
         func wait(_ text: String, _ seconds: TimeInterval) {
             let there = expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: label)
-            XCTAssertEqual(XCTWaiter().wait(for: [there], timeout: seconds), .completed, "expected \(text), is \(label.label)")
+            let result = XCTWaiter().wait(for: [there], timeout: seconds)
+            // the reasons of player and WebRTC, else lost with the simulator
+            let log = result == .completed ? "" : app.staticTexts["hp.probe.log"].firstMatch.label
+            XCTAssertEqual(result, .completed, "expected \(text), is \(label.label)\n\(log)")
         }
         wait("live", 25)
         try save(app, "video-live")

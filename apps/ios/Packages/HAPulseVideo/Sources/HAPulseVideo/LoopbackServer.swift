@@ -10,12 +10,44 @@ extension CameraPlayer {
     /// the UI tests. It proves signaling, decoder, screen and the marked jump, not the network or the real plugin.
     public static func loopback() -> CameraPlayer {
         let server = LoopbackServer()
+        _ = LoopbackLog.shared
         let p = CameraPlayer { peer in
             SentinelPlayerParts(peer: peer, socket: { LoopbackSocket(server, url: $0) }, relay: { server.command($0, $1) },
-                                time: SentinelSystemTime(), userAgent: device, screen: size, log: { print("[loopback]", $0, $1) })
+                                time: SentinelSystemTime(), userAgent: device, screen: size, log: { LoopbackLog.shared.add($0, $1) })
         }
         p.player.setCamera { ps in "loop://?" + ps.map { "\($0.0)=\($0.1)" }.joined(separator: "&") }
         return p
+    }
+}
+
+/// What player, sender and WebRTC say about the pretend stream, for the probe and its UI test: the simulator's own log is
+/// gone after a run.
+@MainActor public final class LoopbackLog {
+    static let shared = LoopbackLog()
+    public static var text: String { (shared.lines + [shared.sending]).joined(separator: "\n") }
+    private var lines: [String] = []
+    /// the sender's latest numbers
+    fileprivate var sending = "sender: nothing yet"
+    private let webrtc = RTCCallbackLogger()
+
+    private init() {
+        webrtc.severity = .warning
+        // called on WebRTC's threads
+        webrtc.start { @Sendable message in
+            guard message.localizedCaseInsensitiveContains("video") || message.contains("264") else { return }
+            DispatchQueue.main.async { MainActor.assumeIsolated { LoopbackLog.shared.add(message.trimmingCharacters(in: .whitespacesAndNewlines)) } }
+        }
+    }
+
+    fileprivate func add(_ tag: String, _ fields: [String: JSONValue]) {
+        let json = (try? JSONEncoder().encode(JSONValue.object(fields))).map { String(decoding: $0, as: UTF8.self) }
+        add(tag + " " + (json ?? ""))
+    }
+
+    /// Each line once: a failing encoder repeats itself with every picture.
+    private func add(_ line: String) {
+        guard lines.count < 40, !lines.contains(line) else { return }
+        lines.append(line)
     }
 }
 
@@ -116,7 +148,8 @@ extension CameraPlayer {
     }
 }
 
-/// The sending peer connection with a drawn picture: a grey that changes with every jump and a bar that wanders.
+/// The sending peer connection with a drawn picture: a grey that changes with every jump and a bar that wanders. Small
+/// enough for H.264 level 3.1 (3600 macroblocks): WebRTC offers no more on a device it does not know, like the simulator.
 private final class LoopbackSender: NSObject, RTCPeerConnectionDelegate, @unchecked Sendable {
     struct Candidate: Sendable { let sdp: String, mid: String, line: Int32 }
     /// set before the first call
@@ -129,7 +162,7 @@ private final class LoopbackSender: NSObject, RTCPeerConnectionDelegate, @unchec
     private var capturer: RTCVideoCapturer?
     private var timer: (any DispatchSourceTimer)?
     private var waiting: [RTCIceCandidate] = []
-    private var width = 1280, shade = 90, count = 0
+    private var width = 960, shade = 90, count = 0
 
     func answer(_ offer: String, _ done: @escaping @MainActor (String) -> Void) {
         queue.async { [self] in
@@ -182,7 +215,7 @@ private final class LoopbackSender: NSObject, RTCPeerConnectionDelegate, @unchec
 
     @MainActor func jump(avoiding w: Int, shade: Int) -> Int {
         queue.sync {
-            width = [1264, 1248, 1280].first { $0 != w && $0 != width } ?? 1280
+            width = [944, 928, 960].first { $0 != w && $0 != width } ?? 960
             self.shade = 30 + shade
             return width
         }
@@ -208,8 +241,26 @@ private final class LoopbackSender: NSObject, RTCPeerConnectionDelegate, @unchec
         t.resume()
     }
 
+    /// What the encoder makes of the pictures, for `LoopbackLog`.
+    private func report() {
+        pc?.statistics { report in
+            var out = "sender:"
+            for r in report.statistics.values where ["media-source", "outbound-rtp"].contains(r.type) {
+                for k in ["frames", "framesEncoded", "framesSent", "bytesSent", "encoderImplementation", "qualityLimitationReason"] {
+                    if let v = r.values[k] { out += " \(k)=\(v)" }
+                }
+                if let id = r.values["codecId"] as? String, let c = report.statistics[id] {
+                    for k in ["mimeType", "sdpFmtpLine"] { if let v = c.values[k] { out += " \(v)" } }
+                }
+            }
+            let line = out
+            DispatchQueue.main.async { MainActor.assumeIsolated { LoopbackLog.shared.sending = line } }
+        }
+    }
+
     private func frame() {
         guard let source, let capturer else { return }
+        if count % 20 == 19 { report() }
         let w = width, h = w * 3 / 4
         var made: CVPixelBuffer?
         CVPixelBufferCreate(nil, w, h, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &made)

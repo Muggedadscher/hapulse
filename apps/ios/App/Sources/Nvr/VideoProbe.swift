@@ -48,6 +48,7 @@ struct VideoProbe: View {
                     Text("\(m.fps) Bilder/s, längste Pause \(m.longestGap) ms, Breite \(p.picture.width)").accessibilityIdentifier("hp.probe.measure")
                     Text(p.position.map { Date(timeIntervalSince1970: $0 / 1000).formatted(date: .omitted, time: .standard) } ?? "live")
                     if let problem { Text(problem) }
+                    if client == nil { Text(LoopbackLog.text).font(.caption2.monospaced()).accessibilityIdentifier("hp.probe.log") }
                 }
                 .font(.footnote.monospacedDigit())
             }
