@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 106,
+    version: 107,
     date: '2026-12-23',
     title: { de: 'Szenen: passende Symbole und Räume zuerst', en: 'Scenes: fitting symbols, rooms first' },
     app: 'same',
@@ -80,6 +80,23 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: '„Heute genutzt“ über der letzten Aktivität zählt nur noch die Szenen von heute. Eine nicht erreichbare Szene gilt nicht mehr als genutzt',
             en: '“Used today” above the recent activity counts only today’s scenes. An unavailable scene no longer counts as used',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 106,
+    date: '2026-12-23',
+    title: { de: 'Automationen: „heute ausgeführt“ zählt richtig', en: 'Automations: “ran today” counts correctly' },
+    app: 'later',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: '„Heute ausgeführt“ über der letzten Aktivität zählt alle Automationen, die heute gelaufen sind. Bisher zählte es die Zeilen der Liste, also höchstens 8 und auch solche von gestern',
+            en: '“Ran today” above the recent activity counts every automation that ran today. Until now it counted the rows of the list, so 8 at most, including those from yesterday',
           },
         ],
       },

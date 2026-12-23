@@ -49,9 +49,9 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | fehlt | eigene Seite folgt; Standbilder ohne Flackern, Ereignisse ab Anfang und das Ereignis „Klingel“ gleich so bauen | F82, F83, F95, F97 | – |
 | Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102, F103 | F103 |
 | Geräte | gleich | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht); Favorit und Ausblenden über „⋯“ → „Bearbeiten“ | – | F98 |
-| Szenen: Tafel, Räume, letzte Aktivität, Auslösen | gleich | die Überschrift öffnet den Raum, ein Tipp auf die Aktivität die Details, „Aktiv“ und Zahl der Geräte stehen auch auf dieser Seite, der Raumname fällt aus dem Szenennamen weg, eine nicht erreichbare Szene lässt sich nicht auslösen, nach einer Woche steht das Datum; auf dem iPad geht die Tafel ohne eigene Einstellung über die ganze Breite | F106 | F106 |
+| Szenen: Tafel, Räume, letzte Aktivität, Auslösen | gleich | die Überschrift öffnet den Raum, ein Tipp auf die Aktivität die Details, „Aktiv“ und Zahl der Geräte stehen auch auf dieser Seite, der Raumname fällt aus dem Szenennamen weg, eine nicht erreichbare Szene lässt sich nicht auslösen, nach einer Woche steht das Datum; auf dem iPad geht die Tafel ohne eigene Einstellung über die ganze Breite | F107 | F107 |
 | Szenen bearbeiten | fehlt | Reihenfolge, Größe und Ausblenden aus dem Web gelten schon, ändern folgt als eigener Schritt | – | – |
-| Automationen | fehlt | eigene Seite folgt | – | – |
+| Automationen | fehlt | eigene Seite folgt | F106 | – |
 | Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
 | System | fehlt | eigene Seite folgt | – | – |
 

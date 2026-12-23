@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F106 — 2026-12-23
+## F107 — 2026-12-23
 
 **Szenen: passende Symbole und Räume zuerst** · _Scenes: fitting symbols, rooms first_
 
@@ -23,6 +23,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
   _Your own names for scenes now show on the Scenes page, too_
 - „Heute genutzt“ über der letzten Aktivität zählt nur noch die Szenen von heute. Eine nicht erreichbare Szene gilt nicht mehr als genutzt  
   _“Used today” above the recent activity counts only today’s scenes. An unavailable scene no longer counts as used_
+
+## F106 — 2026-12-23
+
+**Automationen: „heute ausgeführt“ zählt richtig** · _Automations: “ran today” counts correctly_
+
+### Behoben / Fixed
+
+- „Heute ausgeführt“ über der letzten Aktivität zählt alle Automationen, die heute gelaufen sind. Bisher zählte es die Zeilen der Liste, also höchstens 8 und auch solche von gestern  
+  _“Ran today” above the recent activity counts every automation that ran today. Until now it counted the rows of the list, so 8 at most, including those from yesterday_
 
 ## F105 — 2026-12-23
 
