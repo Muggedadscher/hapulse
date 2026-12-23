@@ -111,6 +111,20 @@ struct EnergyCard: View {
     }
 }
 
+/// The value axis beside the energy bars (overview and energy page): it grows with the type size up to `largest`, so the
+/// bars keep more than half the width of a phone; VoiceOver and the text beside the chart say the values in full size.
+enum ChartAxis {
+    static let largest = DynamicTypeSize.accessibility1
+    static let widest: CGFloat = 80
+    static let tallestLine: CGFloat = 26
+
+    /// A tick the "Ø" would touch is left out: closer than a line of text, at least a tenth of the axis.
+    static func touches(_ value: Double, _ average: Double?, top: Double, height: CGFloat, line: CGFloat) -> Bool {
+        guard let average, top > 0 else { return false }
+        return abs(value - average) / top < max(0.1, Double(min(line, tallestLine) / height))
+    }
+}
+
 /// The bars with their axis, the average and the value of the picked bar.
 private struct EnergyChart: View {
     let data: EnergyStore.Loaded
@@ -131,7 +145,9 @@ private struct EnergyChart: View {
     }
 
     /// The axis' labels to the right of the plot.
-    private let axisWidth: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var scaledAxis: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var scaledLine: CGFloat = 14
+    private var axisWidth: CGFloat { min(scaledAxis, ChartAxis.widest) }
 
     var body: some View {
         let l = model.localizer
@@ -251,7 +267,7 @@ private struct EnergyChart: View {
         return ZStack(alignment: .bottomLeading) {
             ForEach(ticks.indices, id: \.self) { k in
                 let v = ticks[k]
-                let hidden = average.map { abs(v - $0) < 0.1 * top } ?? false
+                let hidden = ChartAxis.touches(v, average, top: top, height: height, line: scaledLine)
                 Text(verbatim: l.number(v, maxDecimals: 2) + (k == 2 ? " kWh" : ""))
                     .fixedSize()
                     .opacity(hidden ? 0 : 1)
@@ -267,6 +283,7 @@ private struct EnergyChart: View {
         .hpText(.caption1)
         .foregroundStyle(.glas(.label2))
         .monospacedDigit()
+        .dynamicTypeSize(...ChartAxis.largest)
         .frame(width: axisWidth, height: height, alignment: .bottomLeading)
         .padding(.leading, 4)
         .accessibilityHidden(true)

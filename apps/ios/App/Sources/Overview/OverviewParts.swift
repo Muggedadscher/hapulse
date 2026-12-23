@@ -54,8 +54,9 @@ struct SummaryChipsRow: View {
             return ("lucide.lightbulb", c.lightsOn > 0 ? count("home.summaryChips.lightsCount", c.lightsOn) : l.t("home.summaryChips.allOff"),
                     c.lightsOn > 0 ? .active(.yellow) : .normal)
         case .doors:
-            return ("lucide.door-open", c.openDoorWindow > 0 ? count("home.summaryChips.openCount", c.openDoorWindow) : l.t("home.summaryChips.doorsClosed"),
-                    c.openDoorWindow > 0 ? .alert : .normal)
+            let s = Contacts.Summary(open: c.openDoorWindow, unavailable: c.unreachableDoorWindow)
+            return ("lucide.door-open", Contacts.text(l, s, openKey: "home.summaryChips.openCount", calm: l.t("home.summaryChips.doorsClosed")),
+                    Contacts.tone(s) == .closed ? .normal : .alert)
         case .alarm:
             let state = c.alarm?.state ?? ""
             let text = state.isEmpty ? l.t("home.summaryChips.unknown") : EntityDisplay.label(l, res, domain: "alarm_control_panel", state: state)
@@ -80,7 +81,7 @@ struct SummaryChipsRow: View {
         case .locks:
             let s = c.locks
             if s.open > 0 { return ("lucide.lock-open", count("home.security.unlockedCount", s.open), .danger) }
-            if s.problem > 0 { return ("lucide.lock", count("locks.problemCount", s.problem), .alert) }
+            if s.problem > 0 { return ("lucide.lock", Locks.problemText(l, s), .alert) }
             return ("lucide.lock", l.t("home.summaryChips.locksAllLocked"), .normal)
         }
     }
@@ -243,7 +244,7 @@ struct HintsCard: View {
         for room in session.rooms {
             for id in room.entityIds { roomOf[id] = room.name }
         }
-        func name(_ id: String) -> String { session.entities[id]?.friendlyName ?? String(id.split(separator: ".").last ?? Substring(id)) }
+        func name(_ id: String) -> String { session.settings.ownName(id) ?? session.entities[id]?.friendlyName ?? String(id.split(separator: ".").last ?? Substring(id)) }
         let places = Self.nameList(h.entityIds.map { roomOf[$0] ?? name($0) }, l)
         let names = Self.nameList(h.entityIds.map(name), l)
         func count(_ key: String) -> String { l.t(key, ["count": .number(Double(h.count))]) }
@@ -257,7 +258,9 @@ struct HintsCard: View {
         case .garageOpen: return (count("hints.garageOpen"), l.t("hints.tapToClose"))
         case .garageFault: return (count("hints.garageFault"), names)
         case .lockOpen: return (count("hints.lockOpen"), l.t("hints.tapToLock"))
-        case .lockFault: return (count("hints.lockFault"), names)
+        case .lockFault: // a fault only when one is jammed
+            let gone = h.entityIds.allSatisfy { Locks.unreachable(session.entities[$0]?.state ?? "unknown") }
+            return (count(gone ? "hints.lockUnreachable" : "hints.lockFault"), names)
         case .windowOpen: return (count("hints.windowOpen"), places)
         case .doorOpen: return (count("hints.doorOpen"), places)
         case .cameraNotRecording: return (count("hints.cameraNotRecording"), Self.nameList(SentinelRooms.notRecording(sentinel.cameras).map(\.name), l))
@@ -365,14 +368,16 @@ struct SceneTileCell: View {
 
     var body: some View {
         let l = model.localizer
-        let shown = name ?? SceneLook.name(scene)
+        // the icon and its colour follow the scene, not the name the user gave it
+        let look = name ?? SceneLook.name(scene)
+        let shown = name ?? session.settings.ownName(scene.entityId) ?? look
         let zoomID = "scene.\(scene.entityId)"
         let members = ActiveScenes.members(scene).count
         let subtitle: String? = !showsSubtitle ? nil
             : isActive ? l.t("home.scenes.active")
             : members > 0 ? l.t("home.scenes.members", ["count": .number(Double(members))]) : nil
-        HPSceneTile(icon: "lucide.\(SceneLook.icon(shown))", name: shown, subtitle: subtitle,
-                    tone: HPSceneTone(rawValue: SceneLook.tone(shown, index: index)) ?? .yellow, isActive: isActive,
+        HPSceneTile(icon: "lucide.\(SceneLook.icon(look))", name: shown, subtitle: subtitle,
+                    tone: HPSceneTone(rawValue: SceneLook.tone(look, index: index)) ?? .yellow, isActive: isActive,
                     // the room page words it as the web's room page does
                     label: l.t(showsSubtitle ? "home.scenes.activateAria" : "room.scene.activate", ["name": .text(shown)])) {
             session.run(scene.entityId, "scene", "turn_on", feel: .success)

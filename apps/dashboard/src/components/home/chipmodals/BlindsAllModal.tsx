@@ -7,6 +7,7 @@ import { CoverCard } from '../../cards/CoverCard';
 import { isGarageDoor } from '@hapulse/core'; // [fork]
 import { useEntityStore } from '../../../stores/entityStore';
 import { useT, useLocale } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName'; // [fork]
 import './all-modal.css';
 
 interface BlindsAllModalProps {
@@ -18,6 +19,7 @@ interface BlindsAllModalProps {
 
 export function BlindsAllModal({ open, onClose, room }: BlindsAllModalProps) { // [fork] room
   const t = useT();
+  const nameOf = useEntityName(); // [fork]
   const locale = useLocale();
   const Icon = Blinds; // [fork] Glas: the blind symbol, "≡" read as a menu button
   const coverEntities = useEntityStore(
@@ -31,9 +33,7 @@ export function BlindsAllModal({ open, onClose, room }: BlindsAllModalProps) { /
             (!room || room.entityIds.includes(e.entity_id)) // [fork] one room
         )
         .sort((a, b) => {
-          const na = (a.attributes.friendly_name as string | undefined) ?? a.entity_id;
-          const nb = (b.attributes.friendly_name as string | undefined) ?? b.entity_id;
-          return na.localeCompare(nb, locale);
+          return nameOf(a).localeCompare(nameOf(b), locale); // [fork]
         })
     )
   );
@@ -54,10 +54,7 @@ export function BlindsAllModal({ open, onClose, room }: BlindsAllModalProps) { /
       ) : (
         <div className="all-modal__grid">
           {coverEntities.map((entity) => {
-            const name =
-              (entity.attributes.friendly_name as string | undefined) ??
-              entity.entity_id.split('.')[1]?.replace(/_/g, ' ') ??
-              entity.entity_id;
+            const name = nameOf(entity, entity.entity_id.split('.')[1]?.replace(/_/g, ' '));
             return (
               <CoverCard key={entity.entity_id} entity={entity} name={name} />
             );

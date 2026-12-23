@@ -262,12 +262,11 @@ struct RoomPage: View {
         VStack(alignment: .leading, spacing: 6) {
             head(section, l.t(key), l)
             if section.key == .climate {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10)], alignment: .leading, spacing: 10) {
-                    ForEach(section.ids, id: \.self) { id in
-                        if let e = session.entities[id] { ClimateTile(entity: e, roomName: room.name) }
-                    }
-                }
-                if let plan { HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading).padding(.top, section.ids.isEmpty ? 0 : 4) }
+                // the thermostats, their heating plan, then the humidifiers (web room page)
+                let split = RoomSections.climateOrder(section.ids, hasPlan: plan != nil)
+                climateTiles(split.before, room: room)
+                if let plan { HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading).padding(.top, split.before.isEmpty ? 0 : 4) }
+                if !split.after.isEmpty { climateTiles(split.after, room: room).padding(.top, 4) }
             } else if section.key == .nvrCameras {
                 if let client = NvrAccess.client(session) {
                     NvrRoomCameras(client: client, ids: section.ids, columns: sizeClass == .regular ? min(2, section.ids.count) : 1)
@@ -292,6 +291,17 @@ struct RoomPage: View {
                             EntityRoomTile(entity: e, roomName: room.name)
                         }
                     }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func climateTiles(_ ids: [String], room: Room) -> some View {
+        if !ids.isEmpty {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10)], alignment: .leading, spacing: 10) {
+                ForEach(ids, id: \.self) { id in
+                    if let e = session.entities[id] { ClimateTile(entity: e, roomName: room.name) }
                 }
             }
         }

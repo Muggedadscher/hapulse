@@ -405,7 +405,9 @@ private struct OriginChart: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private let axisWidth: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var scaledAxis: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var scaledLine: CGFloat = 14
+    private var axisWidth: CGFloat { min(scaledAxis, ChartAxis.widest) }
 
     /// Per count of columns: space between them, their widest, the radius of their top.
     private var look: (gap: CGFloat, widest: CGFloat, radius: CGFloat) {
@@ -500,7 +502,7 @@ private struct OriginChart: View {
         return ZStack(alignment: .bottomTrailing) {
             ForEach(ticks.indices, id: \.self) { k in
                 let v = ticks[k]
-                let hidden = average.map { abs(v - $0) < 0.1 * top } ?? false
+                let hidden = ChartAxis.touches(v, average, top: top, height: height, line: scaledLine)
                 Text(verbatim: l.number(v, maxDecimals: 2) + (k == 2 ? " kWh" : ""))
                     .fixedSize()
                     .opacity(hidden ? 0 : 1)
@@ -516,6 +518,7 @@ private struct OriginChart: View {
         .hpText(.caption1)
         .foregroundStyle(.glas(.label2))
         .monospacedDigit()
+        .dynamicTypeSize(...ChartAxis.largest)
         .frame(width: axisWidth, height: height, alignment: .bottomTrailing)
     }
 

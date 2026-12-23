@@ -12,6 +12,8 @@ import { EmptyState } from '../../ui/EmptyState';
 import { useEntityStore } from '../../../stores/entityStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { useT } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName';
+import type { EntityNamer } from '../../../lib/entityName';
 import { useChipWindow } from '../chipLabels';
 import { GarageList } from '../../garage/GarageList';
 import { GarageSummaryIcon } from '../../garage/GarageIcon';
@@ -21,12 +23,12 @@ interface GarageModalProps {
   onClose: () => void;
 }
 
-const byOpenThenName = (a: HassEntity, b: HassEntity) =>
-  Number(garageIsOpen(b.state)) - Number(garageIsOpen(a.state)) ||
-  String(a.attributes['friendly_name'] ?? a.entity_id).localeCompare(String(b.attributes['friendly_name'] ?? b.entity_id));
+const byOpenThenName = (nameOf: EntityNamer) => (a: HassEntity, b: HassEntity) =>
+  Number(garageIsOpen(b.state)) - Number(garageIsOpen(a.state)) || nameOf(a).localeCompare(nameOf(b));
 
 export function GarageModal({ open, onClose }: GarageModalProps) {
   const t = useT();
+  const nameOf = useEntityName();
   const subtitle = useChipWindow('garage', open);
   const hiddenEntities = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
   const rooms = useEntityStore((s) => s.rooms);
@@ -51,7 +53,7 @@ export function GarageModal({ open, onClose }: GarageModalProps) {
           description={t('garage.emptyDescription')}
         />
       ) : (
-        <GarageList garages={[...garages].sort(byOpenThenName)} rooms={rooms} />
+        <GarageList garages={[...garages].sort(byOpenThenName(nameOf))} rooms={rooms} />
       )}
     </Modal>
   );

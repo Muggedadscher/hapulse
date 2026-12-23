@@ -29,6 +29,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { domainOf, formatEntityState, formatNumber, isNumericHistory } from '@hapulse/core'; // [fork] formatNumber
 import type { HassEntity, HistoryPoint, LogbookEntry } from '@hapulse/core';
 import { useT, useLocale, useStateLabel } from '../../i18n/useT';
+import { useEntityName } from '../../lib/entityName'; // [fork]
 import './EntityDetailModal.css';
 import { FavoriteToggle } from './FavoriteToggle'; // [fork]
 import { useIsManaged } from '../../ha/managedHooks'; // [fork]
@@ -529,9 +530,10 @@ export function EntityDetailModal({ entityId, onClose }: EntityDetailModalProps)
 function MemberRow({ entityId, onOpen }: { entityId: string; onOpen: () => void }) {
   const locale = useLocale();
   const sl = useStateLabel();
+  const nameOf = useEntityName(); // [fork]
   const entity = useEntity(entityId);
   if (!entity) return null;
-  const name = (entity.attributes.friendly_name as string | undefined) ?? entityId;
+  const name = nameOf(entity);
   return (
     <button type="button" className="entity-detail__member-row" onClick={onOpen}>
       <span className="entity-detail__member-icon" aria-hidden="true">

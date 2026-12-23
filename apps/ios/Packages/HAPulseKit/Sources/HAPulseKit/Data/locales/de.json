@@ -902,6 +902,8 @@
   "hints.lockFault.other": "{count} Schlösser gestört",
   "hints.lockOpen.one": "Schloss entriegelt",
   "hints.lockOpen.other": "{count} Schlösser entriegelt",
+  "hints.lockUnreachable.one": "Schloss nicht erreichbar",
+  "hints.lockUnreachable.other": "{count} Schlösser nicht erreichbar",
   "hints.more": "+{n}",
   "hints.smoke": "Rauch oder Gas erkannt",
   "hints.tapToClose": "Tippen zum Schließen",

@@ -31,7 +31,7 @@ import Testing
 
     static func lockSummary(_ v: JSONValue?) -> Locks.Summary {
         Locks.Summary(total: Int(v?["total"]?.number ?? -1), locked: Int(v?["locked"]?.number ?? -1), open: Int(v?["open"]?.number ?? -1),
-                      problem: Int(v?["problem"]?.number ?? -1))
+                      problem: Int(v?["problem"]?.number ?? -1), unreachable: Int(v?["unreachable"]?.number ?? -1))
     }
 
     @Test func garagesLikeTheWeb() throws {
@@ -78,6 +78,7 @@ import Testing
             #expect(c.peopleHome.map(\.entityId) == Self.ids(w["peopleHome"]), "home \(i)")
             #expect(c.lightsOn == Int(w["lightsOn"]?.number ?? -1), "home \(i)")
             #expect(c.openDoorWindow == Int(w["openDoorWindow"]?.number ?? -1), "home \(i)")
+            #expect(c.unreachableDoorWindow == Int(w["unreachableDoorWindow"]?.number ?? -1), "home \(i)")
             #expect(c.alarm?.entityId == w["alarm"]?.string, "home \(i)")
             #expect(c.mediaPlaying == Int(w["mediaPlaying"]?.number ?? -1), "home \(i)")
             #expect(c.poolPresent == w["pool"]?["present"]?.bool, "home \(i)")

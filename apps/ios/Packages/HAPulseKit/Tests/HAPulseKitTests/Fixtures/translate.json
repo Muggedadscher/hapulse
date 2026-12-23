@@ -41,48 +41,48 @@
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Idle"
+    "key": "home.chipmodals.media.footerLink",
+    "out": "Open music page"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.climate",
-    "out": "Hide Climate on mobile"
+    "key": "home.section.hideMobile.blinds",
+    "out": "Hide Blinds on mobile"
   },
   {
     "locale": "en",
-    "key": "music.players.listAria",
-    "out": "Other media players"
+    "key": "music.players.empty",
+    "out": "No other players"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.noRecording",
-    "out": "No recording in this range"
+    "key": "nvr.clip.loading",
+    "out": "Loading …"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.loginOld",
-    "out": "This Sentinel has no sign-in exchange yet (404) — update the plugin or enter the token"
+    "key": "nvr.setup.loginHint",
+    "out": "Sign in with your Scrypted account; HAPulse fetches the access token itself. The password is not stored."
   },
   {
     "locale": "en",
-    "key": "pool.pump.idle",
-    "out": "Off"
+    "key": "pool.notConfigured.title",
+    "out": "No pool found"
   },
   {
     "locale": "en",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Hide Activity on mobile"
+    "key": "scenes.section.hide.hero",
+    "out": "Hide Overview"
   },
   {
     "locale": "en",
-    "key": "settings.about.source",
-    "out": "Source code on GitHub"
+    "key": "security.title",
+    "out": "Security"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.shown",
-    "out": "Shown"
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Hidden rooms do not appear anywhere in HAPulse."
   },
   {
     "locale": "en",
@@ -1340,48 +1340,48 @@
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inaktiv"
+    "key": "home.chipmodals.media.footerLink",
+    "out": "Musikseite öffnen"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.climate",
-    "out": "Klima auf Mobilgeräten ausblenden"
+    "key": "home.section.hideMobile.blinds",
+    "out": "Rollläden auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.players.listAria",
-    "out": "Weitere Medienplayer"
+    "key": "music.players.empty",
+    "out": "Keine weiteren Player"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.noRecording",
-    "out": "Keine Aufnahme im Zeitraum"
+    "key": "nvr.clip.loading",
+    "out": "Wird geladen …"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.loginOld",
-    "out": "Dieses Sentinel kennt den Login-Tausch noch nicht (404) — Plugin aktualisieren oder das Token eintragen"
+    "key": "nvr.setup.loginHint",
+    "out": "Mit deinem Scrypted-Konto anmelden; HAPulse holt sich das Zugriffs-Token selbst. Das Passwort wird nicht gespeichert."
   },
   {
     "locale": "de",
-    "key": "pool.pump.idle",
-    "out": "Aus"
+    "key": "pool.notConfigured.title",
+    "out": "Kein Pool gefunden"
   },
   {
     "locale": "de",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Aktivität auf Mobilgeräten ausblenden"
+    "key": "scenes.section.hide.hero",
+    "out": "Übersicht ausblenden"
   },
   {
     "locale": "de",
-    "key": "settings.about.source",
-    "out": "Quelltext auf GitHub"
+    "key": "security.title",
+    "out": "Sicherheit"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.shown",
-    "out": "Angezeigt"
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Ausgeblendete Räume erscheinen nirgends in HAPulse."
   },
   {
     "locale": "de",
@@ -2639,48 +2639,48 @@
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inactivo"
+    "key": "home.chipmodals.media.footerLink",
+    "out": "Abrir página de música"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.climate",
-    "out": "Ocultar Clima en móvil"
+    "key": "home.section.hideMobile.blinds",
+    "out": "Ocultar Persianas en móvil"
   },
   {
     "locale": "es",
-    "key": "music.players.listAria",
-    "out": "Otros reproductores multimedia"
+    "key": "music.players.empty",
+    "out": "No hay otros reproductores"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.noRecording",
-    "out": "No hay grabación en este intervalo"
+    "key": "nvr.clip.loading",
+    "out": "Cargando …"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.loginOld",
-    "out": "Este Sentinel aún no admite el inicio de sesión (404): actualiza el plugin o introduce el token"
+    "key": "nvr.setup.loginHint",
+    "out": "Inicia sesión con tu cuenta de Scrypted; HAPulse obtiene el token por sí mismo. La contraseña no se guarda."
   },
   {
     "locale": "es",
-    "key": "pool.pump.idle",
-    "out": "Apagada"
+    "key": "pool.notConfigured.title",
+    "out": "No se encontró piscina"
   },
   {
     "locale": "es",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Ocultar Actividad en móvil"
+    "key": "scenes.section.hide.hero",
+    "out": "Ocultar Resumen"
   },
   {
     "locale": "es",
-    "key": "settings.about.source",
-    "out": "Código fuente en GitHub"
+    "key": "security.title",
+    "out": "Seguridad"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.shown",
-    "out": "Visibles"
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Las habitaciones ocultas no aparecen en ningún sitio de HAPulse."
   },
   {
     "locale": "es",
@@ -3938,48 +3938,48 @@
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "En veille"
+    "key": "home.chipmodals.media.footerLink",
+    "out": "Ouvrir la page musique"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.climate",
-    "out": "Masquer Climatisation sur mobile"
+    "key": "home.section.hideMobile.blinds",
+    "out": "Masquer Volets sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.players.listAria",
-    "out": "Autres lecteurs multimédias"
+    "key": "music.players.empty",
+    "out": "Aucun autre lecteur"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.noRecording",
-    "out": "Aucun enregistrement sur cette période"
+    "key": "nvr.clip.loading",
+    "out": "Chargement …"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.loginOld",
-    "out": "Ce Sentinel ne connaît pas encore la connexion par compte (404) — mettez le plugin à jour ou saisissez le jeton"
+    "key": "nvr.setup.loginHint",
+    "out": "Connectez-vous avec votre compte Scrypted ; HAPulse récupère le jeton lui-même. Le mot de passe n’est pas enregistré."
   },
   {
     "locale": "fr",
-    "key": "pool.pump.idle",
-    "out": "Arrêtée"
+    "key": "pool.notConfigured.title",
+    "out": "Aucune piscine trouvée"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Masquer Activité sur mobile"
+    "key": "scenes.section.hide.hero",
+    "out": "Masquer Aperçu"
   },
   {
     "locale": "fr",
-    "key": "settings.about.source",
-    "out": "Code source sur GitHub"
+    "key": "security.title",
+    "out": "Sécurité"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.shown",
-    "out": "Affichées"
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Les pièces masquées n’apparaissent nulle part dans HAPulse."
   },
   {
     "locale": "fr",
@@ -5237,48 +5237,48 @@
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inattivo"
+    "key": "home.chipmodals.media.footerLink",
+    "out": "Apri la pagina musica"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.climate",
-    "out": "Nascondi Clima su mobile"
+    "key": "home.section.hideMobile.blinds",
+    "out": "Nascondi Tapparelle su mobile"
   },
   {
     "locale": "it",
-    "key": "music.players.listAria",
-    "out": "Altri lettori multimediali"
+    "key": "music.players.empty",
+    "out": "Nessun altro lettore"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.noRecording",
-    "out": "Nessuna registrazione in questo intervallo"
+    "key": "nvr.clip.loading",
+    "out": "Caricamento …"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.loginOld",
-    "out": "Questo Sentinel non supporta ancora l’accesso con account (404): aggiorna il plugin o inserisci il token"
+    "key": "nvr.setup.loginHint",
+    "out": "Accedi con il tuo account Scrypted; HAPulse recupera il token da solo. La password non viene salvata."
   },
   {
     "locale": "it",
-    "key": "pool.pump.idle",
-    "out": "Spenta"
+    "key": "pool.notConfigured.title",
+    "out": "Nessuna piscina trovata"
   },
   {
     "locale": "it",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Nascondi Attività su mobile"
+    "key": "scenes.section.hide.hero",
+    "out": "Nascondi Panoramica"
   },
   {
     "locale": "it",
-    "key": "settings.about.source",
-    "out": "Codice sorgente su GitHub"
+    "key": "security.title",
+    "out": "Sicurezza"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.shown",
-    "out": "Visibili"
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Le stanze nascoste non compaiono da nessuna parte in HAPulse."
   },
   {
     "locale": "it",
@@ -6536,48 +6536,48 @@
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inativo"
+    "key": "home.chipmodals.media.footerLink",
+    "out": "Abrir a página de música"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.climate",
-    "out": "Ocultar Clima em dispositivos móveis"
+    "key": "home.section.hideMobile.blinds",
+    "out": "Ocultar Estores em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.players.listAria",
-    "out": "Outros leitores multimédia"
+    "key": "music.players.empty",
+    "out": "Sem outros leitores"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.noRecording",
-    "out": "Sem gravação neste intervalo"
+    "key": "nvr.clip.loading",
+    "out": "A carregar …"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.loginOld",
-    "out": "Este Sentinel ainda não suporta o início de sessão (404) — atualiza o plugin ou introduz o token"
+    "key": "nvr.setup.loginHint",
+    "out": "Inicia sessão com a tua conta Scrypted; o HAPulse obtém o token sozinho. A palavra-passe não é guardada."
   },
   {
     "locale": "pt",
-    "key": "pool.pump.idle",
-    "out": "Desligada"
+    "key": "pool.notConfigured.title",
+    "out": "Nenhuma piscina encontrada"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Ocultar Atividade em dispositivos móveis"
+    "key": "scenes.section.hide.hero",
+    "out": "Ocultar Visão geral"
   },
   {
     "locale": "pt",
-    "key": "settings.about.source",
-    "out": "Código-fonte no GitHub"
+    "key": "security.title",
+    "out": "Segurança"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.shown",
-    "out": "Visíveis"
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "As divisões ocultas não aparecem em nenhum lugar do HAPulse."
   },
   {
     "locale": "pt",
@@ -7835,48 +7835,48 @@
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.media.idleLabel",
-    "out": "Inaktiv"
+    "key": "home.chipmodals.media.footerLink",
+    "out": "Öppna musiksidan"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.climate",
-    "out": "Dölj Klimat på mobil"
+    "key": "home.section.hideMobile.blinds",
+    "out": "Dölj Persienner på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.players.listAria",
-    "out": "Andra mediespelare"
+    "key": "music.players.empty",
+    "out": "Inga andra spelare"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.noRecording",
-    "out": "Ingen inspelning i det här intervallet"
+    "key": "nvr.clip.loading",
+    "out": "Läser in …"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.loginOld",
-    "out": "Den här Sentinel saknar inloggningsutbyte (404) – uppdatera insticksmodulen eller ange token"
+    "key": "nvr.setup.loginHint",
+    "out": "Logga in med ditt Scrypted-konto; HAPulse hämtar åtkomsttoken själv. Lösenordet sparas inte."
   },
   {
     "locale": "sv",
-    "key": "pool.pump.idle",
-    "out": "Av"
+    "key": "pool.notConfigured.title",
+    "out": "Ingen pool hittades"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Dölj Aktivitet på mobil"
+    "key": "scenes.section.hide.hero",
+    "out": "Dölj Översikt"
   },
   {
     "locale": "sv",
-    "key": "settings.about.source",
-    "out": "Källkod på GitHub"
+    "key": "security.title",
+    "out": "Säkerhet"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.shown",
-    "out": "Visas"
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Dolda rum visas inte någonstans i HAPulse."
   },
   {
     "locale": "sv",

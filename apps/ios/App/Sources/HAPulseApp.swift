@@ -22,6 +22,7 @@ struct HAPulseApp: App {
         _app = State(initialValue: AppController(auth: HAAuth(store: store), secrets: secrets, transport: URLSessionHATransport(),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
+                                                                                    unavailable: options.unavailable,
                                                                                     cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:]) }))
     }
 

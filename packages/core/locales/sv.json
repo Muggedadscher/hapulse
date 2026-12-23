@@ -1555,6 +1555,8 @@
   "hints.lockOpen.other": "{count} lås olåsta",
   "hints.lockFault.one": "Lås har fel",
   "hints.lockFault.other": "{count} lås har fel",
+  "hints.lockUnreachable.one": "Lås inte nåbart",
+  "hints.lockUnreachable.other": "{count} lås inte nåbara",
   "hints.windowOpen.one": "Fönster öppet",
   "hints.windowOpen.other": "{count} fönster öppna",
   "hints.doorOpen.one": "Dörr öppen",

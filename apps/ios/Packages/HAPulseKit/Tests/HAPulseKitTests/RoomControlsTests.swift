@@ -65,6 +65,15 @@ import Testing
         let s = SettingsState(raw: ["customization": ["entityOverrides": ["light.a": ["name": "Lampe"], "light.b": ["name": ""]]]])
         #expect(s.ownName("light.a") == "Lampe" && s.ownName("light.b") == nil && s.ownName("light.c") == nil)
     }
+
+    /// "Klima": the heating plan stands between the thermostats and the humidifiers (web `Room.tsx`).
+    @Test func climateOrder() {
+        let ids = ["humidifier.bath", "climate.bath", "climate.towel"]
+        let plan = RoomSections.climateOrder(ids, hasPlan: true)
+        #expect(plan.before == ["climate.bath", "climate.towel"] && plan.after == ["humidifier.bath"])
+        let none = RoomSections.climateOrder(ids, hasPlan: false)
+        #expect(none.before == ids && none.after.isEmpty)
+    }
 }
 
 /// The demo home answers the detail's controls as Home Assistant would.
