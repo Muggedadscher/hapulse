@@ -1,9 +1,6 @@
 import React, { useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import {
-  ChevronLeft, GripVertical, Scaling,
-  Sparkles, Sun, Moon, Coffee, Tv, Music2, Sunset, PartyPopper, BookOpen,
-} from 'lucide-react';
+import { ChevronLeft, GripVertical, Scaling } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { SectionLabel } from '../components/ui/SectionLabel';
@@ -24,27 +21,12 @@ import './Page.css';
 import './Room.css';
 import { useAreaCameraIds, useCameraSource } from '../nvr/cameraSource'; // [fork]
 import { NvrRoomCameras } from '../nvr/NvrRoomCameras'; // [fork]
-import { roomSections, combinedEntityOrder, stripRoomName, type RoomSectionKey } from '@hapulse/core'; // [fork] room page rules
-import { glasSceneTone } from '../components/glas/home/sceneTone'; // [fork] Glas: scene tiles like the overview (K95)
+import { roomSections, combinedEntityOrder, sceneTone, stripRoomName, type RoomSectionKey } from '@hapulse/core'; // [fork] room page rules
+import { SceneIcon } from '../components/scenes/SceneIcon'; // [fork] scene tiles like the overview (K95)
 import { HeatingPlanCard } from '../components/heating/HeatingPlanCard'; // [fork] heating plan per room (docs/HEIZPLAN.md)
 import { useAreaHasHeatingPlan } from '../components/heating/useHeatingPlan'; // [fork]
 import { HeatingSetupCard } from '../components/heating/HeatingSetupCard'; // [fork] set up a plan with one button (docs/HEIZPLAN.md)
 import { RoomTemperatureSource } from '../components/room/RoomTemperatureSource'; // [fork] where the room's temperature comes from
-
-// ── Scene helpers ─────────────────────────────────────────────────────────────
-
-function sceneIcon(name: string): React.ReactNode {
-  const n = name.toLowerCase();
-  if (n.includes('morning') || n.includes('sunrise') || n.includes('wake')) return <Sun size={16} strokeWidth={1.75} />;
-  if (n.includes('night') || n.includes('sleep') || n.includes('bed')) return <Moon size={16} strokeWidth={1.75} />;
-  if (n.includes('relax') || n.includes('chill') || n.includes('calm')) return <Sunset size={16} strokeWidth={1.75} />;
-  if (n.includes('movie') || n.includes('cinema') || n.includes('tv')) return <Tv size={16} strokeWidth={1.75} />;
-  if (n.includes('music') || n.includes('party')) return <PartyPopper size={16} strokeWidth={1.75} />;
-  if (n.includes('read') || n.includes('study') || n.includes('focus')) return <BookOpen size={16} strokeWidth={1.75} />;
-  if (n.includes('coffee') || n.includes('breakfast')) return <Coffee size={16} strokeWidth={1.75} />;
-  if (n.includes('concert') || n.includes('audio') || n.includes('sound')) return <Music2 size={16} strokeWidth={1.75} />;
-  return <Sparkles size={16} strokeWidth={1.75} />;
-}
 
 // ── Section width (2-column grid) ─────────────────────────────────────────────
 
@@ -347,17 +329,19 @@ export function Room() {
       if (isSensor) return <EntityCard key={entityId} entity={entity} name={name} />;
       if (key === 'scene') {
         const displayName = name.replace(/_/g, ' ');
+        // [fork] the look follows the scene, not the name the user gave it
+        const haName = (entity.attributes.friendly_name ?? entityId.split('.')[1]!).replace(/_/g, ' ');
         return (
           <button
             key={entityId}
             className={['scene-tile', 'scene-tile--compact', isHidden && editMode ? 'scene-tile--hidden' : ''].filter(Boolean).join(' ')}
             onClick={() => void callService('scene', 'turn_on', {}, { entity_id: entityId })}
             aria-label={t('room.scene.activate', { name: displayName })}
-            data-tone={glasSceneTone(sceneIcon(displayName), idx) /* [fork] the overview's look (K88, K95) */}
+            data-tone={sceneTone(haName, idx) /* [fork] the overview's look (K88, K95) */}
             type="button"
           >
             <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-              {sceneIcon(displayName)}
+              <SceneIcon name={haName} size={16} />
             </span>
             <span className="scene-tile__name">{displayName}</span>
           </button>

@@ -1,0 +1,3907 @@
+[
+  {
+    "icon": "coffee",
+    "name": "coffee",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "kaffee",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "breakfast",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "frühstück",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "movie",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "cinema",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "kino",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "film",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "fernseh",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "tv",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "kochen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "cooking",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "abendessen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "mittagessen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "dinner",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "cook",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "essen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "abwesend",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "verlassen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "leaving",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "away",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "leave",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "urlaub",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "vacation",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "homeoffice",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "study",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "focus",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "fokus",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "lesen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "konzentr",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "read",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "lern",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "arbeit",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "heimkomm",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "nachhause",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "nach hause",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "welcome",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "willkommen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "ankommen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "arriv",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "zuhause",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "home",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "besprechung",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "meeting",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "konferenz",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "party",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "music",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "musik",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "feier",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "morning",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "sunrise",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "wake",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "aufwachen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "aufstehen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "morgen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "sonnenaufgang",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "hell",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "bright",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "tag",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "night",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "sleep",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "schlaf",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "nacht",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "bed",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "bett",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "relax",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "chill",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "calm",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "entspann",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "gemütlich",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "sunset",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "sonnenuntergang",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "abend",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "concert",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "konzert",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "audio",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "sound",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "schlafzimmer",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "bedroom",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "arbeitszimmer",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "weihnacht",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "hello",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "feierabend",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Meincoffee",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Meinkaffee",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Meinbreakfast",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Meinfrühstück",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Meinmovie",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Meincinema",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Meinkino",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Meinfilm",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Meinfernseh",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meintv",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Meinkochen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Meincooking",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Meinabendessen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Meinmittagessen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Meindinner",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meincook",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinessen",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Meinabwesend",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Meinverlassen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Meinleaving",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinaway",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinleave",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinurlaub",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinvacation",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Meinhomeoffice",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Meinstudy",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Meinfocus",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Meinfokus",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Meinlesen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Meinkonzentr",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinread",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinlern",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinarbeit",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Meinheimkomm",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Meinnachhause",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Meinnach hause",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Meinwelcome",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Meinwillkommen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinankommen",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinarriv",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinzuhause",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinhome",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Meinbesprechung",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Meinmeeting",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Meinkonferenz",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Meinparty",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Meinmusic",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Meinmusik",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinfeier",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Meinmorning",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Meinsunrise",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Meinwake",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Meinaufwachen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Meinaufstehen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Meinmorgen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Meinsonnenaufgang",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinhell",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinbright",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meintag",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Meinnight",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Meinsleep",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Meinschlaf",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Meinnacht",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinbed",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinbett",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meinrelax",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meinchill",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meincalm",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meinentspann",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meingemütlich",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meinsunset",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meinsonnenuntergang",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meinabend",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Meinconcert",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Meinkonzert",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Meinaudio",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Meinsound",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinschlafzimmer",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinbedroom",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinarbeitszimmer",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinweihnacht",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Meinhello",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Meinfeierabend",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Küche COFFEEen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Küche KAFFEEen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Küche BREAKFASTen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Küche FRÜHSTÜCKen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Küche MOVIEen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Küche CINEMAen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Küche KINOen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Küche FILMen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Küche FERNSEHen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Küche TVen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Küche KOCHENen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Küche COOKINGen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Küche ABENDESSENen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Küche MITTAGESSENen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Küche DINNERen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Küche COOKen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Küche ESSENen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Küche ABWESENDen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Küche VERLASSENen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Küche LEAVINGen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Küche AWAYen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Küche LEAVEen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Küche URLAUBen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Küche VACATIONen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche HOMEOFFICEen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche STUDYen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche FOCUSen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche FOKUSen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche LESENen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche KONZENTRen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche READen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche LERNen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Küche ARBEITen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche HEIMKOMMen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche NACHHAUSEen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche NACH HAUSEen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche WELCOMEen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche WILLKOMMENen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche ANKOMMENen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche ARRIVen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche ZUHAUSEen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Küche HOMEen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Küche BESPRECHUNGen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Küche MEETINGen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Küche KONFERENZen",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Küche PARTYen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Küche MUSICen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Küche MUSIKen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Küche FEIERen",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche MORNINGen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche SUNRISEen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche WAKEen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche AUFWACHENen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche AUFSTEHENen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche MORGENen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche SONNENAUFGANGen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche HELLen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche BRIGHTen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Küche TAGen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Küche NIGHTen",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Küche SLEEPen",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Küche SCHLAFen",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Küche NACHTen",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Küche BEDen",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Küche BETTen",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche RELAXen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche CHILLen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche CALMen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche ENTSPANNen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche GEMÜTLICHen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche SUNSETen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche SONNENUNTERGANGen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche ABENDen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Küche CONCERTen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Küche KONZERTen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Küche AUDIOen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Küche SOUNDen",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Küche SCHLAFZIMMERen",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Küche BEDROOMen",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Küche ARBEITSZIMMERen",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Küche WEIHNACHTen",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Küche HELLOen",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Küche FEIERABENDen",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Öl-coffee2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Öl-kaffee2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Öl-breakfast2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "coffee",
+    "name": "Öl-frühstück2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Öl-movie2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Öl-cinema2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Öl-kino2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Öl-film2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Öl-fernseh2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "Öl-tv2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Öl-kochen2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Öl-cooking2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Öl-abendessen2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Öl-mittagessen2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Öl-dinner2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Öl-cook2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "cooking-pot",
+    "name": "Öl-essen2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Öl-abwesend2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Öl-verlassen2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Öl-leaving2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Öl-away2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Öl-leave2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Öl-urlaub2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "log-out",
+    "name": "Öl-vacation2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-homeoffice2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-study2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-focus2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-fokus2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-lesen2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-konzentr2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-read2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-lern2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Öl-arbeit2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-heimkomm2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-nachhause2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-nach hause2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-welcome2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-willkommen2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-ankommen2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-arriv2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-zuhause2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "house",
+    "name": "Öl-home2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Öl-besprechung2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Öl-meeting2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "users",
+    "name": "Öl-konferenz2",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Öl-party2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Öl-music2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Öl-musik2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "party-popper",
+    "name": "Öl-feier2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-morning2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-sunrise2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-wake2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-aufwachen2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-aufstehen2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-morgen2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-sonnenaufgang2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-hell2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-bright2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Öl-tag2",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Öl-night2",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Öl-sleep2",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Öl-schlaf2",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Öl-nacht2",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Öl-bed2",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Öl-bett2",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-relax2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-chill2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-calm2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-entspann2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-gemütlich2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-sunset2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-sonnenuntergang2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-abend2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Öl-concert2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Öl-konzert2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Öl-audio2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "music-2",
+    "name": "Öl-sound2",
+    "tones": [
+      "teal",
+      "teal",
+      "teal",
+      "teal",
+      "teal"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Öl-schlafzimmer2",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Öl-bedroom2",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Öl-arbeitszimmer2",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Öl-weihnacht2",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Öl-hello2",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sunset",
+    "name": "Öl-feierabend2",
+    "tones": [
+      "orange",
+      "orange",
+      "orange",
+      "orange",
+      "orange"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": " ",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "_",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "living_room_movie",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Schlafen Zimmer Jannick",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Schlafzimmer hell",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Schlafzimmer Nacht",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Guten Morgen",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "moon",
+    "name": "Gute Nacht",
+    "tones": [
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo",
+      "indigo"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Montag",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "book-open",
+    "name": "Office focus",
+    "tones": [
+      "blue",
+      "blue",
+      "blue",
+      "blue",
+      "blue"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Bedroom wake",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Good Morning",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Weihnachten",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Ébène",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Fête",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "Ужин",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "夜",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sun",
+    "name": "Überall hell",
+    "tones": [
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "tv",
+    "name": "TV2",
+    "tones": [
+      "purple",
+      "purple",
+      "purple",
+      "purple",
+      "purple"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "ATV",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "STRASSE",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  },
+  {
+    "icon": "sparkles",
+    "name": "İyi geceler",
+    "tones": [
+      "yellow",
+      "purple",
+      "orange",
+      "indigo",
+      "yellow"
+    ]
+  }
+]

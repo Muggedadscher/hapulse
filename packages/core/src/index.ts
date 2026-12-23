@@ -412,6 +412,10 @@ export { collectHints, DOOR_OPEN_MINUTES } from './hints.js';
 export type { Hint, HintKind, HintSeverity, HintOptions, HintResult } from './hints.js';
 export { activeSceneIds, sceneMembers, ACTIVE_SCENE_GRACE_MS, ACTIVE_SCENE_MAX_AGE_MS } from './activeScene.js';
 export type { ActiveSceneOptions } from './activeScene.js';
+export { SCENE_ACTIVITY_MAX, SCENE_GENERAL, sceneActivatedAt, sceneAreaIds, sceneUsage } from './scenesPage.js';
+export type { SceneUsage } from './scenesPage.js';
+export { sceneIconName, sceneTone } from './sceneLook.js';
+export type { SceneIconName, SceneTone } from './sceneLook.js';
 export {
   glasEnergyWindow,
   glasEnergyBars,

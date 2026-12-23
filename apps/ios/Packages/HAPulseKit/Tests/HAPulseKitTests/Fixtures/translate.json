@@ -81,18 +81,18 @@
   },
   {
     "locale": "en",
-    "key": "scenes.time.never",
-    "out": "Never"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Show Overview on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.accent.blue",
-    "out": "Blue"
+    "key": "settings.about.tagline",
+    "out": "Made for Home Assistant — open source, self-hosted."
   },
   {
     "locale": "en",
-    "key": "settings.search.label",
-    "out": "Search settings"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Drag the handle to sort. The eye hides a room."
   },
   {
     "locale": "en",
@@ -1391,18 +1391,18 @@
   },
   {
     "locale": "de",
-    "key": "scenes.time.never",
-    "out": "Nie"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Übersicht auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.accent.blue",
-    "out": "Blau"
+    "key": "settings.about.tagline",
+    "out": "Gemacht für Home Assistant — Open Source, selbst gehostet."
   },
   {
     "locale": "de",
-    "key": "settings.search.label",
-    "out": "Einstellungen durchsuchen"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Zum Sortieren am Griff ziehen. Das Auge blendet einen Raum aus."
   },
   {
     "locale": "de",
@@ -2701,18 +2701,18 @@
   },
   {
     "locale": "es",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Mostrar Resumen en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.accent.blue",
-    "out": "Azul"
+    "key": "settings.about.tagline",
+    "out": "Hecho para Home Assistant — código abierto, autoalojado."
   },
   {
     "locale": "es",
-    "key": "settings.search.label",
-    "out": "Buscar en los ajustes"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Arrastra el tirador para ordenar. El ojo oculta una habitación."
   },
   {
     "locale": "es",
@@ -4011,18 +4011,18 @@
   },
   {
     "locale": "fr",
-    "key": "scenes.time.never",
-    "out": "Jamais"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Afficher Aperçu sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.blue",
-    "out": "Bleu"
+    "key": "settings.about.tagline",
+    "out": "Conçu pour Home Assistant — open source, auto-hébergé."
   },
   {
     "locale": "fr",
-    "key": "settings.search.label",
-    "out": "Rechercher dans les réglages"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Faites glisser la poignée pour trier. L’œil masque une pièce."
   },
   {
     "locale": "fr",
@@ -5321,18 +5321,18 @@
   },
   {
     "locale": "it",
-    "key": "scenes.time.never",
-    "out": "Mai"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Mostra Panoramica su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.accent.blue",
-    "out": "Blu"
+    "key": "settings.about.tagline",
+    "out": "Fatto per Home Assistant — open source, self-hosted."
   },
   {
     "locale": "it",
-    "key": "settings.search.label",
-    "out": "Cerca nelle impostazioni"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Trascina la maniglia per ordinare. L’occhio nasconde una stanza."
   },
   {
     "locale": "it",
@@ -6631,18 +6631,18 @@
   },
   {
     "locale": "pt",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Mostrar Visão geral em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.blue",
-    "out": "Azul"
+    "key": "settings.about.tagline",
+    "out": "Feito para o Home Assistant — código aberto, auto-alojado."
   },
   {
     "locale": "pt",
-    "key": "settings.search.label",
-    "out": "Procurar nas definições"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Arraste a pega para ordenar. O olho oculta uma divisão."
   },
   {
     "locale": "pt",
@@ -7941,18 +7941,18 @@
   },
   {
     "locale": "sv",
-    "key": "scenes.time.never",
-    "out": "Aldrig"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Visa Översikt på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.blue",
-    "out": "Blå"
+    "key": "settings.about.tagline",
+    "out": "Gjord för Home Assistant — öppen källkod, självhostad."
   },
   {
     "locale": "sv",
-    "key": "settings.search.label",
-    "out": "Sök i inställningarna"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Dra i handtaget för att sortera. Ögat döljer ett rum."
   },
   {
     "locale": "sv",

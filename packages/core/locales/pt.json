@@ -924,6 +924,8 @@
   "scenes.hero.roomLabel.other": "divisões",
   "scenes.room.countAria.one": "{count} cenas",
   "scenes.room.countAria.other": "{count} cenas",
+  "scenes.empty.title": "Ainda não há cenas",
+  "scenes.empty.description": "As cenas criam-se no Home Assistant. Depois aparecem aqui por divisão.",
   "scenes.room.activateAria": "Ativar cena: {name}",
   "settings.entities.renameAria": "Mudar o nome de {name}",
   "settings.entities.confirmRename": "Confirmar mudança de nome",

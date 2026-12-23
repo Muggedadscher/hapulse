@@ -1903,6 +1903,8 @@
   "scenes.activity.title": "Atividade recente",
   "scenes.activity.usedToday.one": "{count} usada hoje",
   "scenes.activity.usedToday.other": "{count} usadas hoje",
+  "scenes.empty.description": "As cenas criam-se no Home Assistant. Depois aparecem aqui por divisão.",
+  "scenes.empty.title": "Ainda não há cenas",
   "scenes.hero.lastUsed": "Última usada",
   "scenes.hero.lastUsedAria": "Última usada: {name}",
   "scenes.hero.roomLabel.one": "divisão",

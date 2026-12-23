@@ -1091,6 +1091,103 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The scenes page in the demo home: the tafel, the rooms with their scenes, a tap (the ring, then "Aktiv", the tafel
+    /// follows and counts up), the menu, a room's heading and back, the activity's detail. On iPhone and iPad.
+    @MainActor
+    func testScenesPage() throws {
+        let app = XCUIApplication()
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            let last = any["hp.scenesPage.last"].firstMatch
+            XCTAssertTrue(last.waitForExistence(timeout: 20), "no tafel")
+            XCTAssertTrue(waitFor { last.label.contains("Kochen") && last.label.contains("Küche") }, "the tafel does not name the last scene: \(last.label)")
+            XCTAssertTrue(last.label.contains("Aktiv"), "the last scene is not active: \(last.label)")
+            settle()
+            try save(app, "scenes-de-\(scheme)")
+            // "Entspannen" never ran: one more used today, the tafel names it
+            let today = any["hp.scenesPage.figure.today"].firstMatch
+            let before = Int(today.label.filter(\.isNumber)) ?? -1
+            let relax = app.buttons["hp.scenesPage.tile.scene.living_room_relax"].firstMatch
+            for _ in 0..<6 where !relax.isHittable { app.swipeUp() }
+            XCTAssertEqual(relax.value as? String, "2 Geräte")
+            relax.tap()
+            try save(app, "scenes-ring-de-\(scheme)")
+            XCTAssertTrue(waitFor { relax.value as? String == "Aktiv" }, "the scene does not say active")
+            settle()
+            try save(app, "scenes-active-de-\(scheme)")
+            let activity = any["hp.scenesPage.activity.scene.living_room_relax"].firstMatch
+            for _ in 0..<6 where !activity.isHittable { app.swipeUp() }
+            XCTAssertTrue(activity.label.contains("Gerade eben"), "the scene did not move into the list: \(activity.label)")
+            settle()
+            try save(app, "scenes-activity-de-\(scheme)")
+            for _ in 0..<6 where !last.isHittable { app.swipeDown() }
+            XCTAssertTrue(waitFor { last.label.contains("Entspannen") && last.label.contains("Wohnzimmer") }, "the tafel does not follow: \(last.label)")
+            XCTAssertEqual(Int(today.label.filter(\.isNumber)) ?? -1, before + 1, "used today does not count up")
+            if scheme == "dark" { app.terminate(); break }
+            settle()
+            let focus = app.buttons["hp.scenesPage.tile.scene.office_focus"].firstMatch
+            focus.press(forDuration: 1)
+            XCTAssertTrue(app.buttons["Aktivieren"].waitForExistence(timeout: 5), "no menu on a scene")
+            settle()
+            try save(app, "scenes-menu-de-light")
+            app.buttons["Details"].firstMatch.tap()
+            XCTAssertTrue(any["hp.scene.sheet"].firstMatch.waitForExistence(timeout: 5), "the menu does not open the detail")
+            app.terminate()
+        }
+        // a room's heading opens the room; back leads to the scenes again
+        app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let office = app.buttons["hp.scenesPage.room.office"].firstMatch
+        XCTAssertTrue(office.waitForExistence(timeout: 20), "no heading for the office")
+        office.tap()
+        XCTAssertTrue(any["hp.scene.room"].firstMatch.waitForExistence(timeout: 5), "the heading does not open the room")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(any["hp.scenesPage.last"].firstMatch.waitForExistence(timeout: 5), "back does not lead to the scenes")
+        app.terminate()
+    }
+
+    /// The looks of the scenes page the draft shows beside the tap (German): a scene without a connection, which cannot
+    /// be run, the largest text, and on the iPad landscape in light and dark.
+    @MainActor
+    func testScenesPageLooks() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ scheme: String, _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", scheme] + more
+            app.launch()
+            XCTAssertTrue(any["hp.scenesPage.last"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+        }
+        start("light", ["-hp-unavailable", "scene.office_focus"])
+        let focus = any["hp.scenesPage.tile.scene.office_focus"].firstMatch
+        for _ in 0..<6 where !focus.exists { app.swipeUp() }
+        XCTAssertTrue(waitFor { focus.value as? String == "Nicht verfügbar" }, "the scene says: \(String(describing: focus.value))")
+        XCTAssertFalse(focus.isEnabled, "a scene without a connection can be run")
+        settle()
+        try save(app, "scenes-unavailable-de-light")
+        app.terminate()
+
+        start("light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        settle()
+        try save(app, "scenes-de-xxxl")
+        app.swipeUp(velocity: .slow)
+        settle()
+        try save(app, "scenes-rooms-de-xxxl")
+        app.terminate()
+
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for scheme in ["light", "dark"] {
+            start(scheme)
+            settle(4) // the sidebar settles after the rotation
+            try save(app, "scenes-landscape-de-\(scheme)")
+            app.terminate()
+        }
+    }
+
     /// A window and the lock without a connection (German): nobody knows whether they are open, so chip, window, notice
     /// and the security page say "nicht erreichbar" in amber, never closed or locked. On iPhone and iPad.
     @MainActor
