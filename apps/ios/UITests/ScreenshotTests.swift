@@ -276,12 +276,19 @@ final class ScreenshotTests: XCTestCase {
     /// Face ID then gave up after about 6 s with -1000 and no question (PR 269, testOverviewCards red in 7 and 9 of 10 runs).
     @MainActor
     private func withMatchingFace(_ done: () -> Bool) -> Bool {
+        let timer = Self.matchingFaces()
+        defer { timer.cancel() }
+        return waitFor(timeout: 15, done)
+    }
+
+    /// Outside the main actor: a handler made inside the test class would inherit its isolation, and Swift stops the
+    /// runner when it then runs on the timer's queue.
+    private nonisolated static func matchingFaces() -> DispatchSourceTimer {
         let timer = DispatchSource.makeTimerSource(queue: .global(qos: .userInitiated))
         timer.schedule(deadline: .now(), repeating: .milliseconds(200))
         timer.setEventHandler { notify_post("com.apple.BiometricKit_Sim.pearl.match") }
         timer.resume()
-        defer { timer.cancel() }
-        return waitFor(timeout: 15, done)
+        return timer
     }
 
     /// The "More" page on the phone with its foot "Version … · F…" (German, light and dark). Skipped on the iPad
