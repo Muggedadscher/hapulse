@@ -271,13 +271,17 @@ final class ScreenshotTests: XCTestCase {
         notify_post("com.apple.BiometricKit.enrollmentChanged")
     }
 
-    /// Waits until `done`, showing a matching face each time (a face shown while nothing asks does nothing).
+    /// Waits until `done`, showing a matching face every 0.2 s from a timer of its own. Shown from inside the wait, a
+    /// face came only between two queries of `done`, and on a page with many elements one query likely takes seconds:
+    /// Face ID then gave up after about 6 s with -1000 and no question (PR 269, testOverviewCards red in 7 and 9 of 10 runs).
     @MainActor
     private func withMatchingFace(_ done: () -> Bool) -> Bool {
-        waitFor(timeout: 15) {
-            notify_post("com.apple.BiometricKit_Sim.pearl.match")
-            return done()
-        }
+        let timer = DispatchSource.makeTimerSource(queue: .global(qos: .userInitiated))
+        timer.schedule(deadline: .now(), repeating: .milliseconds(200))
+        timer.setEventHandler { notify_post("com.apple.BiometricKit_Sim.pearl.match") }
+        timer.resume()
+        defer { timer.cancel() }
+        return waitFor(timeout: 15, done)
     }
 
     /// The "More" page on the phone with its foot "Version … · F…" (German, light and dark). Skipped on the iPad
