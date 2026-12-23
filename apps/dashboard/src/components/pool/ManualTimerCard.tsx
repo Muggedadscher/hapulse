@@ -22,7 +22,7 @@ import {
 import { Card } from '../ui/Card';
 import { useEntity } from '../../ha/hooks';
 import { useLocale, useT } from '../../i18n/useT';
-import { POOL_ENTITIES, poolModeTone } from './poolConfig';
+import { POOL_ENTITIES, isPumpReachable, poolModeTone } from './poolConfig';
 import { setDurationMinutes, setPoolMode } from '../../ha/pool';
 import { PoolGauge } from './PoolGauge';
 import { usePoolTimer } from './usePoolTimer';
@@ -39,6 +39,7 @@ export function ManualTimerCard() {
   const mode = useEntity(POOL_ENTITIES.mode);
   const siriDur = useEntity(POOL_ENTITIES.siriDuration);
   const info = usePoolTimer(timer);
+  const reachable = isPumpReachable(useEntity(POOL_ENTITIES.pump));
   const [manualOpen, setManualOpen] = useState(false);
 
   const active = info.state !== 'idle';
@@ -95,10 +96,11 @@ export function ManualTimerCard() {
           <div className="pool-manual__idle">
             <Timer size={30} strokeWidth={1.5} aria-hidden="true" />
             <p>{t('pool.manual.idle')}</p>
-            <button type="button" className="btn btn--primary pool-manual__action" onClick={() => setManualOpen(true)}>
+            <button type="button" className="btn btn--primary pool-manual__action" onClick={() => setManualOpen(true)} disabled={!reachable}>
               <Play size={16} strokeWidth={2} />
               {t('pool.manual.startTitle')}
             </button>
+            {!reachable && <p className="pool-hint">{t('pool.manual.unreachable')}</p>}
           </div>
         )}
 

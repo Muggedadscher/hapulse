@@ -116,6 +116,8 @@ private struct HistoryGraph: View, @MainActor Equatable {
                 }, onLabel: l.t("entityDetail.history"), tone: device.historyTone(deviceClass), locale: locale)
             }
         }
+        // a container: the bubble under the finger keeps its own identifier
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.detail.history")
     }
 
@@ -223,7 +225,7 @@ struct MemberList: View {
                 HPListGroup {
                     ForEach(members) { m in
                         Button { nav.showDetail(m.id) } label: {
-                            HPListRow(m.name, subtitle: m.stateText(l, session), icon: m.icon, tone: m.isOn ? m.tone : nil) {
+                            HPListRow(m.name, subtitle: m.stateText(l, session), icon: m.icon, tone: m.symbolTone) {
                                 HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3)).accessibilityHidden(true)
                             }
                             .contentShape(Rectangle())

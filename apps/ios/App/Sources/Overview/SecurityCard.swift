@@ -64,22 +64,27 @@ struct SecurityCard: View {
         case .info: .blueInk
         case nil: nil
         }
-        // with the accessibility text sizes the value stands under the label
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+        let label = Text(verbatim: row.label).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(1)
+        let value = Text(verbatim: row.value).hpText(.body, weight: row.tone == .alarm || row.tone == .warn ? .semibold : nil)
+            .monospacedDigit()
+            .foregroundStyle(.glas(ink ?? .label2)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+            .hpCounting(row.value)
+        let stacked = VStack(alignment: .leading, spacing: 0) { label; value }
+            .frame(maxWidth: .infinity, alignment: .leading)
         return HStack(spacing: 0) {
             HPIcon(row.icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(ink ?? .label2))
                 .frame(width: 24, alignment: .leading)
                 .padding(.trailing, 16)
                 .accessibilityHidden(true)
-            layout {
-                Text(verbatim: row.label).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(1)
-                    .minimumScaleFactor(0.8) // a narrow column on the iPad: the name whole, a little smaller
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(verbatim: row.value).hpText(.body, weight: row.tone == .alarm || row.tone == .warn ? .semibold : nil)
-                    .monospacedDigit()
-                    .foregroundStyle(.glas(ink ?? .label2)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                    .layoutPriority(1)
-                    .hpCounting(row.value)
+            // the value stands under the label with the accessibility text sizes, and where both do not fit into one
+            // line (a lock's own name beside "1 nicht erreichbar" in a narrow column on the iPad)
+            if typeSize.isAccessibilitySize {
+                stacked
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { label; Spacer(minLength: 0); value }
+                    stacked
+                }
             }
             if opens {
                 HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.25).foregroundStyle(.glas(.label3))

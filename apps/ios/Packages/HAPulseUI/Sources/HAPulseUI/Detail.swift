@@ -223,6 +223,9 @@ public struct HPHistoryChart: View {
                 .chartYAxis(.hidden)
                 .chartXScale(domain: time)
                 .chartXAxis(.hidden)
+                .hpChartScrub(points, ink: tone.ink) { p in
+                    (HPTimeTicks.moment(p.time, days: time.upperBound.timeIntervalSince(time.lowerBound) > 25 * 3600, locale: locale), valueText(p.value))
+                }
                 .frame(height: height)
                 HPTimeTicks(time: time, locale: locale)
             }
@@ -331,9 +334,40 @@ public struct HPOnOffBar: View {
         return end.timeIntervalSince(start)
     }
 
+    /// The stretch under the finger and where it is.
+    @State private var picked: (segment: HPOnOffSegment, x: CGFloat)?
+    @State private var width: CGFloat = 0
+
+    /// The stretch at `x`, with its words; nil without a word for it.
+    private func pick(_ x: CGFloat) -> (segment: HPOnOffSegment, x: CGFloat)? {
+        guard width > 0, span > 0, let start = segments.first?.start else { return nil }
+        let at = min(max(0, x), width)
+        let date = start.addingTimeInterval(at / width * span)
+        guard let s = segments.last(where: { $0.start <= date }), s.label != nil || s.state == .on else { return nil }
+        return (s, at)
+    }
+
     public var body: some View {
         VStack(spacing: 4) {
             bar
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                .overlay(alignment: .topLeading) {
+                    if let picked {
+                        let days = span > 25 * 3600, s = picked.segment
+                        ZStack(alignment: .topLeading) {
+                            Rectangle().fill(.glas(.label)).frame(width: 2, height: 36).offset(x: min(picked.x, width - 2))
+                            HPScrubPlace(x: picked.x, width: width) {
+                                HPScrubBubble(when: HPTimeTicks.moment(s.start, days: days, locale: locale) + " – "
+                                                  + HPTimeTicks.moment(s.end, days: days, locale: locale),
+                                              value: s.label ?? onLabel)
+                            }
+                            .offset(y: -46)
+                        }
+                    }
+                }
+                .contentShape(Rectangle())
+                .hpScrub { x in picked = x.flatMap(pick) }
+                .hpScrubFeedback(picked?.segment)
             if let start = segments.first?.start, let end = segments.last?.end, end > start {
                 HPTimeTicks(time: start...end, locale: locale)
             }

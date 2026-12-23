@@ -220,6 +220,7 @@
 }
 
 :root[data-style='glas'] .pool-hint {
+  margin: 0; /* also in the chip's window, where the page's CSS is not loaded */
   color: var(--g-label-2);
   font: 400 13px / 18px var(--g-font);
 }
@@ -307,6 +308,17 @@
 :root[data-style='glas'] .pool-manual__idle p {
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .pool-manual__idle .pool-hint {
+  font: 400 13px / 18px var(--g-font);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* the note below is wider than the button: it keeps its own width */
+:root[data-style='glas'] .pool-manual__idle .pool-manual__action {
+  width: auto;
 }
 
 :root[data-style='glas'] .pool-card .pool-manual__action,
@@ -659,6 +671,11 @@
 :root[data-style='glas'] .pool-admin__row-label {
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .pool-hero .pool-mode__btn:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 
 :root[data-style='glas'] .pool-card .pool-admin__restart.btn--danger {
