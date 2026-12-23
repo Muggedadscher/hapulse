@@ -472,6 +472,8 @@ final class ScreenshotTests: XCTestCase {
         any["hp.question.confirm"].firstMatch.tap()
         XCTAssertTrue(withMatchingFace { any["hp.door.state"].firstMatch.label.contains("Summer läuft") || any["hp.door.state"].firstMatch.label.contains("Tür offen") },
                       "the door did not open")
+        // Face ID's own picture fades first
+        sleep(1)
         try save(app, "door-buzzing-de-light")
         XCTAssertTrue(waitFor(timeout: 15) { any["hp.door.state"].firstMatch.label.contains("Tür offen") }, "the contact does not say open")
         settle()
@@ -503,8 +505,14 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "door-activity-de-dark")
         XCTAssertTrue(doorText(app, "Falscher Finger").exists, "no wrong finger among all of it")
+        // in the window alone: the page under it shows the newest lines too
+        let wrong = any["hp.door.activityWindow"].firstMatch.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Falscher Finger'")).firstMatch
+        XCTAssertTrue(wrong.exists, "no wrong finger in the window")
         app.buttons["Geklingelt"].firstMatch.tap()
-        XCTAssertTrue(waitFor { !doorText(app, "Falscher Finger").exists }, "the filter shows more than rings")
+        XCTAssertTrue(waitFor { !wrong.exists }, "the filter shows more than rings")
+        settle()
+        try save(app, "door-activity-rings-de-dark")
         app.terminate()
 
         app = launchDoor(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
@@ -521,6 +529,21 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         settle()
         try save(app, "door-below-de-xl")
+        app.terminate()
+
+        // the iPad across: three columns beside the sidebar, the windows in the middle
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app = launchDoor()
+        any = app.descendants(matching: .any)
+        openDoorPage(app)
+        settle()
+        try save(app, "door-landscape-de-light")
+        any["hp.door.open"].firstMatch.tap()
+        XCTAssertTrue(any["hp.question.confirm"].firstMatch.waitForExistence(timeout: 5), "Öffnen does not ask")
+        settle()
+        try save(app, "door-open-ask-landscape-de-light")
         app.terminate()
     }
 
@@ -631,7 +654,8 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try self.save(app, "door-enroll-failed-de-light")
         any["hp.door.enroll.retry"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Finger auflegen"].firstMatch.waitForExistence(timeout: 10), "it did not start again")
+        // the second try works in the demo (its first step stands for a second only, too short to wait for)
+        XCTAssertTrue(any["hp.door.enroll.done"].firstMatch.waitForExistence(timeout: 20), "it did not start again")
         app.terminate()
     }
 
@@ -677,7 +701,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { !any["hp.door.choose.index"].firstMatch.isEnabled }, "the first finger is offered again")
         app.navigationBars["Finger hinzufügen"].buttons.element(boundBy: 0).tap()
         XCTAssertTrue(any["hp.door.guest.delete"].firstMatch.waitForExistence(timeout: 10), "back does not lead to the guest")
-        reveal(any["hp.door.guest.delete"].firstMatch, app)
+        settle()
+        try save(app, "door-guest-stored-de-light")
+        // the window is as high as what it shows: nothing to scroll
+        XCTAssertTrue(any["hp.door.guest.delete"].firstMatch.isHittable, "Gast löschen is cut off")
         any["hp.door.guest.delete"].firstMatch.tap()
         XCTAssertTrue(any["hp.question.confirm"].firstMatch.waitForExistence(timeout: 5), "deleting does not ask")
         settle()

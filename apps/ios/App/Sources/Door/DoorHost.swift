@@ -170,7 +170,7 @@ struct DoorRowCard: View {
                 .hpSymbolFade(v.icon)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(v.name).hpText(.body, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(2)
+                Text(v.name).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(2)
                 Text(v.state(l)).hpText(.footnote, weight: v.view == .locked ? nil : .semibold)
                     .foregroundStyle(.glas(v.view == .locked ? .label2 : v.ink))
             }

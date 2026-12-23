@@ -61,7 +61,8 @@ private struct DoorListNote: View {
     @Environment(HomeSession.self) private var session
 
     var body: some View {
-        Text(model.localizer.t(session.door.listFailed ? "door.fp.unreadable" : "door.loading")).hpText(.subhead).foregroundStyle(.glas(.label2))
+        let gone = Door.lockState(session.doorController.flatMap { session.entities[$0.lock] }) == .offline
+        Text(model.localizer.t(gone || session.door.listFailed ? "door.fp.unreadable" : "door.loading")).hpText(.subhead).foregroundStyle(.glas(.label2))
     }
 }
 
@@ -123,9 +124,9 @@ struct DoorOwner: Equatable {
 /// while a finger is enrolled. It is as high as what it shows. Closed while the sensor waits: called off there too
 /// (`DoorPage`).
 struct DoorPeopleWindow: View {
-    enum Subject: Equatable { case resident(String), guest(String), new }
+    enum Subject: Hashable { case resident(String), guest(String), new }
     enum Step: Hashable { case add, finger(Int) }
-    enum Screen: Hashable { case root, step(Step), enroll }
+    enum Screen: Hashable { case root(Subject), step(Step), enroll }
 
     @State var subject: Subject
     let onClose: () -> Void
@@ -137,6 +138,8 @@ struct DoorPeopleWindow: View {
     /// a change is on its way: a renamed guest is gone for a moment
     @State private var saving = false
     @State private var heights: [Screen: CGFloat] = [:]
+    /// what the window measures now: kept until the next screen is measured, so its height changes once
+    @State private var shown: CGFloat?
     @State private var pulled = false
 
     var body: some View {
@@ -157,8 +160,8 @@ struct DoorPeopleWindow: View {
         .environment(\.poolInWindow, true)
         .hpAnimation(HPMotion.smooth, value: session.door.enrolling == nil)
         // as high as what it shows, unless the user has pulled it up
-        .presentationDetents(detents, selection: Binding(get: { pulled ? .large : fitting }, set: { pulled = $0 == .large }))
-        .presentationDragIndicator(.visible)
+        .hpWindowHeight(heights[screen] ?? shown, pulled: $pulled)
+        .onChange(of: heights[screen]) { _, new in if let new { shown = new } }
         .hpSheetSurface()
         // deleted, here or on another device
         .onChange(of: gone) { _, gone in if gone { onClose() } }
@@ -169,9 +172,7 @@ struct DoorPeopleWindow: View {
 
     // MARK: height
 
-    private var screen: Screen { session.door.enrolling != nil ? .enroll : path.last.map(Screen.step) ?? .root }
-    private var fitting: PresentationDetent { heights[screen].map { .height($0) } ?? .medium }
-    private var detents: Set<PresentationDetent> { [fitting, .large] }
+    private var screen: Screen { session.door.enrolling != nil ? .enroll : path.last.map(Screen.step) ?? .root(subject) }
 
     private func height(_ s: Screen) -> (CGFloat) -> Void {
         { new in if new > 0, abs(new - (heights[s] ?? 0)) > 1 { heights[s] = new } }
@@ -217,11 +218,11 @@ struct DoorPeopleWindow: View {
     @ViewBuilder private var root: some View {
         switch subject {
         case .resident:
-            if let resident { DoorPersonView(person: resident, height: height(.root), onClose: onClose) }
+            if let resident { DoorPersonView(person: resident, height: height(.root(subject)), onClose: onClose) }
         case .guest:
-            if let guest { DoorGuestView(guest: guest, saving: $saving, height: height(.root), onClose: onClose) }
+            if let guest { DoorGuestView(guest: guest, saving: $saving, height: height(.root(subject)), onClose: onClose) }
         case .new:
-            DoorNewGuestView(height: height(.root), onClose: onClose) { owner in
+            DoorNewGuestView(height: height(.root(subject)), onClose: onClose) { owner in
                 newGuest = owner
                 path = [.add]
             }

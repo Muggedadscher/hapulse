@@ -94,16 +94,13 @@ struct DoorTechWindow: View {
             .accessibilityIdentifier("hp.door.techWindow")
         }
         .environment(\.poolInWindow, true)
-        .presentationDetents([fitting, .large], selection: Binding(get: { pulled ? .large : fitting }, set: { pulled = $0 == .large }))
-        .presentationDragIndicator(.visible)
+        .hpWindowHeight(height > 0 ? height : nil, pulled: $pulled)
         .hpSheetSurface()
         .sheet(isPresented: $asks) {
             QuestionSheet(title: l.t("door.tech.restart"), question: l.t("door.tech.restartQuestion"), confirm: l.t("door.tech.restartAction")) { restartNow() }
                 .hpFeedback()
         }
     }
-
-    private var fitting: PresentationDetent { height > 0 ? .height(height) : .medium }
 
     private func parts(_ v: DoorView, _ l: Localizer) -> some View {
         let locked = Door.lockout(v.controller.lockout.flatMap { session.entities[$0] }, until: nil).locked

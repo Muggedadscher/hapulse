@@ -120,6 +120,17 @@ import Testing
         await s.stop()
     }
 
+    @Test func aSecondTryAfterAFailedOne() async throws {
+        let (s, _) = try await Self.start(.mismatch, pace: 0.1)
+        await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)
+        _ = try await Self.follow(s)
+        #expect(s.door.enrolling?.state.reason == .mismatch)
+        await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)
+        _ = try await Self.follow(s)
+        #expect(s.door.enrolling?.state.step == .done)
+        await s.stop()
+    }
+
     @Test func enrollingCalledOffFailedAndRefused() async throws {
         let (s, ha) = try await Self.start(.mismatch, pace: 0.1)
         await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)

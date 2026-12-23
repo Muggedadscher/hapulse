@@ -73,8 +73,7 @@ struct QuestionSheet: View {
             .accessibilityIdentifier("hp.question")
         }
         .onAppear { method = DeviceOwner.method }
-        .presentationDetents(height > 0 ? [.height(height)] : [.height(280)])
-        .presentationDragIndicator(.visible)
+        .hpWindowHeight(height > 0 ? height : 280)
         .hpSheetSurface()
     }
 

@@ -13,7 +13,7 @@ public struct DemoDoor: Sendable {
         case locked
         /// the controller has no connection
         case offline
-        /// an enrolment waits for the finger / fails on the second touch / runs into the time limit
+        /// an enrolment waits for the finger / the first one fails on the second touch / runs into the time limit
         case waiting, mismatch, timeout
         /// no activity automation, no door contact chosen: as right after the installation
         case bare
@@ -177,7 +177,7 @@ public struct DemoDoor: Sendable {
     func steps() -> [(wait: Double, state: String, percent: Double)] {
         switch scene {
         case .waiting: [(0.3, "auflegen", 0), (1, "abheben", 50), (0.6, "nochmal_auflegen", 50), (58, "zeit_abgelaufen", 50), (10, "bereit", 0)]
-        case .mismatch: [(0.3, "auflegen", 0), (1, "abheben", 50), (0.6, "nochmal_auflegen", 50), (1, "passt_nicht", 50), (10, "bereit", 0)]
+        case .mismatch where runs == 1: [(0.3, "auflegen", 0), (1, "abheben", 50), (0.6, "nochmal_auflegen", 50), (1, "passt_nicht", 50), (10, "bereit", 0)]
         case .timeout: [(0.3, "auflegen", 0), (2, "zeit_abgelaufen", 0), (10, "bereit", 0)]
         default: [(0.3, "auflegen", 0), (2.5, "abheben", 50), (1.5, "nochmal_auflegen", 50), (2, "abheben", 100), (0.4, "fertig", 100), (10, "bereit", 0)]
         }

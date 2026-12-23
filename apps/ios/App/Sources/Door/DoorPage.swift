@@ -88,10 +88,11 @@ struct DoorPage: View {
         VStack(alignment: .leading, spacing: 20) { content() }.frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    /// One on the phone and with the accessibility text sizes; on the iPad two, three where they are wide enough.
+    /// One on the phone and with the accessibility text sizes; on the iPad two in portrait, three beside the sidebar in
+    /// landscape (13": 1032 and about 1090 points).
     private var columns: Int {
         guard sizeClass == .regular, !typeSize.isAccessibilitySize else { return 1 }
-        return width >= 1000 ? 3 : width >= 640 ? 2 : 1
+        return width > 1040 ? 3 : width >= 640 ? 2 : 1
     }
 
     private func activity(_ v: DoorView) -> some View {
@@ -185,6 +186,8 @@ private struct DoorHero: View {
     @Environment(HomeSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var releasing = false
+    /// beside the picture a button does not run across the whole card
+    private static let buttonWidth: CGFloat = 360
 
     var body: some View {
         let l = model.localizer
@@ -249,8 +252,9 @@ private struct DoorHero: View {
                 .hpAnimation(HPMotion.smooth, value: door.view)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: kicker(l, now: now) ?? "\u{00a0}").hpText(.footnote).foregroundStyle(.glas(.label2))
-                    .lineLimit(2)
+                if let kicker = kicker(l, now: now) {
+                    Text(verbatim: kicker).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(2)
+                }
                 Text(door.state(l)).hpText(.title2).foregroundStyle(.glas(door.ink))
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
@@ -325,6 +329,7 @@ private struct DoorHero: View {
                         .disabled(!door.canOpen)
                 }
             }
+            .frame(maxWidth: wide ? Self.buttonWidth : .infinity)
             .accessibilityIdentifier("hp.door.open")
             if door.offline {
                 PoolNote(l.t("door.offlineNote")).padding(.horizontal, -12)
@@ -332,6 +337,7 @@ private struct DoorHero: View {
                 if session.door.stem != nil {
                     DoorButton(title: l.t("door.resetLockout"), look: .quiet, busy: releasing) { release() }
                         .disabled(releasing)
+                        .frame(maxWidth: wide ? Self.buttonWidth : .infinity)
                         .accessibilityIdentifier("hp.door.release")
                 }
                 PoolNote(lockoutNote(l)).padding(.horizontal, -12)
@@ -409,7 +415,7 @@ private struct DoorPicture: View {
                     HPIcon("lucide.camera", size: 28, strokeWidth: 1.5).foregroundStyle(.glas(.onMedia)).opacity(0.55)
                 }
             }
-            .overlay { if let video { CameraScreenView(video.screen) } }
+            .overlay { if let video { CameraScreenView(video.screen, fills: true) } }
             .clipped()
             .overlay(alignment: .top) { shade(0.35, 76, .top) }
             .overlay(alignment: .bottom) { shade(0.45, 90, .bottom) }

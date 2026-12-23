@@ -26,6 +26,7 @@ Abweichungen vom Entwurf, mit Grund:
 - Die Zeile „Klingelton“ fehlt, bis die App eine Seite für die Klingel-Einstellungen hat.
 - Anheben und wieder auflegen teilen sich einen Text („Anheben und wieder auflegen“), der Kreis zeigt den Fortschritt.
 - „Zuletzt benutzt“ je Finger ist nicht gebaut.
+- Auf dem iPad stehen die Fenster und Rückfragen so hoch wie ihr Inhalt in der Mitte (`hpWindowHeight`); auf dem iPhone unten.
 - Belegte Fächer ohne Namen im Sensor zeigt die App nicht an.
 
 Beim Öffnen und Anlernen (unabhängig geprüft am 23.12.2026, Funde behoben):

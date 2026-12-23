@@ -114,6 +114,8 @@ struct AppShell: View {
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
             NotificationsSheet()
         }
+        // for every sheet above and on the pages
+        .environment(\.hpWideWindow, sizeClass == .regular)
     }
 
     /// Turning the iPad builds the bar anew and with it the pages: a camera would start again somewhere else, so it waits
