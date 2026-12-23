@@ -140,8 +140,9 @@ private struct SystemHomeLoader: ViewModifier {
         content.modifier(DevicesSourceWatch { source in
             guard let registries = source.registries else { return }
             let entities = session.entities.entities
-            let devices = Devices.build(registries, hidden: source.hidden, locale: Locale(identifier: model.localizer.locale.rawValue)) { entities[$0] }
-            nav.followDevice(in: devices)
+            let locale = Locale(identifier: model.localizer.locale.rawValue)
+            let devices = Devices.build(registries, hidden: source.hidden, locale: locale) { entities[$0] }
+            nav.followDevice(in: devices, session, locale: locale)
             home = SystemHome(devices: devices, symbols: Dictionary(devices.map { d in
                 (d.id, DeviceLook.symbol(d) { entities[$0] })
             }) { a, _ in a })

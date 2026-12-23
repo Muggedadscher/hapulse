@@ -266,6 +266,7 @@
   "devices.toolbar.roomFilterAria": "Filter by room",
   "devices.toolbar.searchAria": "Search devices",
   "devices.toolbar.searchPlaceholder": "Search devices…",
+  "devices.toolbar.showHidden": "Show hidden",
   "devices.toolbar.tiles": "Tiles",
   "devices.toolbar.viewModeAria": "View mode",
   "doorbell.close": "Close",
