@@ -2039,6 +2039,82 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Editing the automations page: as on the system page, with a card per category; its switches do not act meanwhile, and a
+    /// search ends it. On the iPad also a size. (German, light and dark)
+    @MainActor
+    func testAutomationsPageEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ scheme: String) {
+            app.launchArguments = ["-hp-scene", "automations", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+        }
+        start("dark")
+        try startEditing(app, scope: "hp.automations", first: "hero", picture: "automations-edit-de-dark")
+        app.terminate()
+
+        start("light")
+        let edit = try startEditing(app, scope: "hp.automations", first: "hero", picture: "automations-edit-de-light")
+        XCTAssertFalse(app.buttons["hp.automations.filter"].firstMatch.exists, "the filter stays while editing")
+        let tafel = any["hp.automations.tafel"].firstMatch, activity = any["hp.automations.activity"].firstMatch
+        if app.windows.firstMatch.frame.width > 700 {
+            XCTAssertTrue(tafel.frame.width > activity.frame.width * 1.5, "the head does not take the whole row")
+            let medium = any["hp.automations.edit.size.activity"].firstMatch.buttons.element(boundBy: 1)
+            XCTAssertTrue(medium.waitForExistence(timeout: 5), "no sizes on the iPad")
+            XCTAssertFalse(medium.isSelected, "a size is chosen though none is stored")
+            let narrow = activity.frame.width
+            medium.tap()
+            XCTAssertTrue(waitFor { medium.isSelected && activity.exists && activity.frame.width > narrow * 1.5 }, "M is not two columns")
+        }
+        // "Komfort" one place earlier, before "Abwesenheit"; its bar speaks of it
+        let bar = any["hp.automations.edit.cat_komfort"].firstMatch, before = any["hp.automations.edit.cat_abwesenheit"].firstMatch
+        let back = any["hp.automations.edit.cat_komfort.back"].firstMatch
+        reveal(back, app)
+        XCTAssertEqual(any["hp.automations.edit.cat_komfort.hide"].firstMatch.label, "Komfort ausblenden")
+        // a card is moved, not used: neither a row nor its switch
+        let row = app.buttons["hp.automations.open.automation.comfort_temperature"].firstMatch
+        let toggle = app.switches["hp.automations.switch.automation.comfort_temperature"].firstMatch
+        XCTAssertTrue(row.exists && toggle.exists, "the category is empty while editing")
+        XCTAssertFalse(toggle.isEnabled, "a switch can act while editing")
+        let on = toggle.value as? String
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(any["hp.automation.head"].firstMatch.waitForExistence(timeout: 2), "a tap opened a window while editing")
+        XCTAssertEqual(toggle.value as? String, on, "a tap switched while editing")
+        back.tap()
+        XCTAssertTrue(waitFor {
+            guard bar.exists, before.exists else { return false }
+            let a = bar.frame, b = before.frame
+            return a.minY < b.minY - 1 || (abs(a.minY - b.minY) <= 1 && a.minX < b.minX)
+        }, "Komfort did not move before Abwesenheit")
+        // hidden: still there while editing, faded, the eye pressed
+        let hide = any["hp.automations.edit.cat_komfort.hide"].firstMatch
+        if !hide.isHittable { scrollUp(to: hide, app) }
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(row.exists, "a hidden card left edit mode")
+        settle()
+        try save(app, "automations-edit-hidden-de-light")
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !any["hp.automations.edit.hero"].firstMatch.exists }, "Fertig left the bars")
+        XCTAssertTrue(waitFor { !any["hp.automations.section.cat_komfort"].firstMatch.exists }, "the hidden card is still shown")
+        XCTAssertTrue(tafel.exists && activity.exists, "a card is gone")
+        XCTAssertTrue(app.buttons["hp.automations.filter"].firstMatch.exists, "the filter did not come back")
+        settle()
+        try save(app, "automations-edited-de-light")
+
+        // a search shows its hits, also hidden cards', and is not edited
+        edit.tap()
+        XCTAssertTrue(any["hp.automations.edit.hero"].firstMatch.waitForExistence(timeout: 5), "edit mode does not start again")
+        for _ in 0..<4 where !app.searchFields.firstMatch.isHittable { app.swipeDown() }
+        app.searchFields.firstMatch.tap()
+        app.typeText("comfort_temp")
+        XCTAssertTrue(waitFor { any["hp.automations.results"].firstMatch.exists && row.exists }, "the search finds nothing")
+        XCTAssertFalse(any["hp.automations.edit.hero"].firstMatch.exists, "the bars stay in a search")
+        app.terminate()
+    }
+
     /// Taps "Bearbeiten" and waits for the bars; `picture` of the page then. The button, for "Fertig".
     @MainActor @discardableResult
     private func startEditing(_ app: XCUIApplication, scope: String, first: String, picture: String) throws -> XCUIElement {

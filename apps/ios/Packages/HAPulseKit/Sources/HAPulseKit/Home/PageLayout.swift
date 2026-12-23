@@ -20,9 +20,9 @@ public struct PageLayout: Sendable {
     var undrawn: Set<String> = []
     /// A card's columns from the stored map (the page's own defaults).
     let span: @Sendable (String, JSONValue?) -> Int
-    /// The app shows a card without a stored width narrower than the web does (system): then no size is chosen in the bar,
-    /// so S is a choice of its own and not taken for "as it was".
-    var ownWidths = false
+    /// Cards the app shows in another width than the web while none is stored: then no size is chosen in the bar, so that
+    /// S or M is a choice of its own and not taken for "as it was".
+    var ownWidths: Set<String> = []
     /// The keys of a card's name and of the web's words "hide …" and "hide … on phones".
     public let nameKey, hideKey, hideMobileKey: @Sendable (String) -> String
 
@@ -40,7 +40,7 @@ public struct PageLayout: Sendable {
         spans: "systemSectionSpans", heights: "systemSectionHeights",
         slots: [],
         cards: SystemPage.cards,
-        span: { SystemPage.span($0, stored: $1) }, ownWidths: true,
+        span: { SystemPage.span($0, stored: $1) }, ownWidths: Set(SystemPage.cards),
         nameKey: { id in
             switch id {
             case "system_hero": "nav.overview"
@@ -71,7 +71,27 @@ public struct PageLayout: Sendable {
         },
         hideKey: { "security.section.hide.\(camel($0))" }, hideMobileKey: { "security.section.hideMobile.\(camel($0))" })
 
-    public static let all: [PageLayout] = [.energy, .system, .security]
+    /// A card per category besides the two fixed ones; a category's name is not a text of the app, so the page hands it
+    /// to the bar (`PageEditCard(name:)`), and the words around it take it as `label`.
+    public static let automations = PageLayout(
+        page: "automations", order: "automationSectionOrder", hidden: "hiddenAutomationSections", mobileHidden: "mobileHiddenAutomationSections",
+        spans: "automationSectionSpans", heights: "automationSectionHeights",
+        slots: [],
+        cards: [Automations.hero, Automations.activity], undrawn: [Automations.activity],
+        span: { Automations.span($0, stored: $1) }, ownWidths: [Automations.hero, Automations.activity],
+        nameKey: { id in
+            switch id {
+            case Automations.hero: "nav.overview"
+            case Automations.activity: "automations.activity.title"
+            default: "automations.toolbar.category"
+            }
+        },
+        hideKey: { isFixed($0) ? "automations.section.hide.\($0)" : "automations.section.hideCategory" },
+        hideMobileKey: { isFixed($0) ? "automations.section.hideMobile.\($0)" : "automations.section.hideMobileCategory" })
+
+    public static let all: [PageLayout] = [.energy, .system, .security, .automations]
+
+    private static func isFixed(_ id: String) -> Bool { id == Automations.hero || id == Automations.activity }
 
     /// The card "usage" is "consumption" in the web's texts.
     private static func consumption(_ id: String) -> String { id == "usage" ? "consumption" : id }
@@ -165,7 +185,7 @@ public struct PageLayout: Sendable {
 
     /// What the bar shows as chosen: nil for an own size, and for a card without a stored width where the web's differs.
     public func preset(_ id: String, in customization: JSONObject) -> Preset? {
-        ownWidths && HomeGrid.span(customization[spans]?[id]) == nil ? nil : size(id, in: customization).preset
+        ownWidths.contains(id) && HomeGrid.span(customization[spans]?[id]) == nil ? nil : size(id, in: customization).preset
     }
 
     /// S, M and L of the Glas bar (core `SizePreset`).

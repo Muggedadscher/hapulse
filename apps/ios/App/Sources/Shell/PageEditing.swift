@@ -81,7 +81,8 @@ private struct PageEditButton: ViewModifier {
 /// A card in edit mode is moved, not used (as on the Home Screen): its head's link is off, and a clear layer over head and
 /// card takes every touch, so a press anywhere on it lifts it and nothing opens. VoiceOver still reads the card and moves
 /// it with the bar's arrows; it does not stop at the layer, so the menus of its rows are empty (`entityMenu`), and a page
-/// whose cards act on the house (`acts`: locks, scenes) has them switched off as well.
+/// whose cards act on the house (`acts`: locks, scenes) has them switched off as well. `name`: of a card that has none in
+/// the app's texts (a room, a category).
 struct PageEditCard<Card: View>: View {
     let layout: PageLayout
     let id: String
@@ -89,10 +90,11 @@ struct PageEditCard<Card: View>: View {
     let editing: Bool
     let scope: String
     let acts: Bool
+    let name: String?
     let card: Card
     @Environment(HomeSession.self) private var session
 
-    init(_ layout: PageLayout, _ id: String, shown: [String], editing: Bool, scope: String, acts: Bool = false,
+    init(_ layout: PageLayout, _ id: String, shown: [String], editing: Bool, scope: String, acts: Bool = false, name: String? = nil,
          @ViewBuilder card: () -> Card) {
         self.layout = layout
         self.id = id
@@ -100,13 +102,14 @@ struct PageEditCard<Card: View>: View {
         self.editing = editing
         self.scope = scope
         self.acts = acts
+        self.name = name
         self.card = card()
     }
 
     var body: some View {
         // the card keeps its place in the tree, so it does not start anew (rings, loaded pictures) with edit mode
         VStack(alignment: .leading, spacing: 8) {
-            if editing { PageEditBar(layout: layout, id: id, shown: shown, scope: scope) }
+            if editing { PageEditBar(layout: layout, id: id, name: name, shown: shown, scope: scope) }
             card
                 .environment(\.hpCardLinksOff, editing)
                 .disabled(editing && acts)
@@ -124,6 +127,7 @@ struct PageEditCard<Card: View>: View {
 private struct PageEditBar: View {
     let layout: PageLayout
     let id: String
+    let name: String?
     let shown: [String]
     let scope: String
     @Environment(AppModel.self) private var model
@@ -134,7 +138,7 @@ private struct PageEditBar: View {
         let l = model.localizer
         let compact = sizeClass == .compact
         let c = session.settings.customization
-        let name = l.t(layout.nameKey(id))
+        let name = self.name ?? l.t(layout.nameKey(id))
         HStack(spacing: 6) {
             if !compact {
                 let preset = Binding<PageLayout.Preset?>(get: { layout.preset(id, in: c) }, set: { if let p = $0 { save(layout.sizePatch(id, p, in: session.settings.customization)) } })
@@ -151,8 +155,8 @@ private struct PageEditBar: View {
                    label: compact ? l.t("settings.rooms.moveDownAria", ["name": .text(name)]) : l.t("editBadge.moveRightTitle"),
                    id: "forward", disabled: id == shown.last) { move(1) }
             let hidden = session.settings.strings(layout.hidden).contains(id)
-            button(hidden ? "lucide.eye-off" : "lucide.eye", label: l.t(layout.hideKey(id)), id: "hide", pressed: hidden) { toggle(layout.hidden) }
-            button("lucide.smartphone", label: l.t(layout.hideMobileKey(id)), id: "mobile",
+            button(hidden ? "lucide.eye-off" : "lucide.eye", label: l.t(layout.hideKey(id), ["label": .text(name)]), id: "hide", pressed: hidden) { toggle(layout.hidden) }
+            button("lucide.smartphone", label: l.t(layout.hideMobileKey(id), ["label": .text(name)]), id: "mobile",
                    pressed: session.settings.strings(layout.mobileHidden).contains(id)) { toggle(layout.mobileHidden) }
         }
         .padding(.horizontal, 4)

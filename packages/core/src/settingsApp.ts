@@ -32,7 +32,6 @@ const partial = (why: string): AppUse => ({ state: 'partial', why });
 const later = (why: string): AppUse => ({ state: 'later', why });
 const web = (why: string): AppUse => ({ state: 'web', why });
 
-const AUTOMATIONS = later('Karten der Automationenseite sind so hoch und breit wie ihr Inhalt; Bearbeiten folgt');
 const SCENES = later('Seite „Szenen“');
 const MUSIC = later('Seite „Musik“');
 
@@ -58,8 +57,8 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   homeSectionHeights: web('in der App ist jede Karte so hoch wie ihr Inhalt'),
   automationSectionOrder: 'read',
   hiddenAutomationSections: 'read',
-  automationSectionSpans: AUTOMATIONS,
-  automationSectionHeights: AUTOMATIONS,
+  automationSectionSpans: 'read',
+  automationSectionHeights: partial('begrenzt in der App keine Karte; S, M und L beim Bearbeiten heben die Grenze auf, wie im Web'),
   sceneSectionOrder: SCENES,
   hiddenSceneSections: SCENES,
   sceneSectionSpans: SCENES,
@@ -98,7 +97,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   wasteSectionMigrated: 'migration',
   nvrSectionMigrated: 'migration',
   hintsSectionMigrated: 'migration',
-  tallSections: partial('nur beim Bearbeiten der Seiten Energie, System und Sicherheit; L sieht dort aus wie M'),
+  tallSections: partial('nur beim Bearbeiten der Seiten Energie, System, Sicherheit und Automationen; L sieht dort aus wie M'),
   navOrderV2Migrated: 'migration',
   nvrCameraRooms: 'read',
   doorbells: 'read',

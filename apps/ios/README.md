@@ -188,13 +188,14 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Zeiten auf einem 24-Stunden-Ring: Ring, Uhrzeit-Felder und Knöpfe zusammen in `PlanTimes` (`Shell/PlanTimes.swift`, Heizplan und
     Akku; der Pool hat seine eigene Seite), der Ring selbst ist `HPPeriodRing` (`HAPulseUI`), Regeln in `Home/PeriodRing.swift`; Ton je Zeit und
     Symbole gibt der Aufrufer an. Heizplan und Akku-Zeitplan sollen ihn übernehmen.
-  - Bearbeiten einer Seite mit Karten (Energie, System, Sicherheit; ein Baustein für alle): „Bearbeiten“ oben rechts nur
+  - Bearbeiten einer Seite mit Karten (Energie, System, Sicherheit, Automationen; ein Baustein für alle): „Bearbeiten“ oben rechts nur
     für Admins mit eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Oberfläche in
     `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
     Leiste wie `SizeBar` (S/M/L nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, auf Telefonen ausblenden) und
     `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
     (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
-    (`.energy`, `.system`, `.security`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
+    (`.energy`, `.system`, `.security`, `.automations`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
+    Eine Karte ohne festen Text (Kategorie) gibt ihren Namen mit (`PageEditCard(name:)`).
     `HomeSession.updateLayout` schreibt nur Felder EINER Seite und `tallSections`: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben

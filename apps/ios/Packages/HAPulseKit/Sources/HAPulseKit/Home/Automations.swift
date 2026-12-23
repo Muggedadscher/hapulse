@@ -132,9 +132,11 @@ public enum Automations {
         return out
     }
 
-    /// The cards in the user's order without the hidden ones; those hidden on phones not on a phone.
-    public static func sections(_ groups: [Group], order: [String]?, hidden: [String], mobileHidden: [String], compact: Bool) -> [String] {
-        let out = Set(compact ? hidden + mobileHidden : hidden)
+    /// The cards in the user's order without the hidden ones; those hidden on phones not on a phone. While editing nothing
+    /// is left out for being hidden.
+    public static func sections(_ groups: [Group], order: [String]?, hidden: [String], mobileHidden: [String], compact: Bool,
+                                editing: Bool = false) -> [String] {
+        let out = Set(editing ? [] : compact ? hidden + mobileHidden : hidden)
         return RoomSections.applyStoredOrder([hero, activity] + groups.map(\.id), order).filter { !out.contains($0) }
     }
 
@@ -193,27 +195,9 @@ public enum Automations {
         }
     }
 
-    // MARK: the iPad's columns
-
-    /// Cards in columns, each below the shortest one so far, so they read from left to right. `rows`: a card's height in
-    /// rows without its head, which counts like one more and a bit.
-    public static func columns(_ ids: [String], into count: Int, rows: (String) -> Int) -> [[String]] {
-        var columns = Array(repeating: [String](), count: max(1, count))
-        var heights = Array(repeating: 0, count: columns.count)
-        for id in ids {
-            let i = heights.indices.min { heights[$0] < heights[$1] } ?? 0
-            columns[i].append(id)
-            heights[i] += 70 + 58 * rows(id)
-        }
-        return columns
-    }
-
-    /// The page's cards from top to bottom: the head always takes the whole width, what stands between lies in columns.
-    public static func blocks(_ ids: [String]) -> [[String]] {
-        var out: [[String]] = []
-        for id in ids {
-            if id != hero, let last = out.last, last != [hero] { out[out.count - 1].append(id) } else { out.append([id]) }
-        }
-        return out
+    /// Columns a card takes (`automationSectionSpans`): without a stored width the head takes the whole row and every other
+    /// card one column (the web: two for the head and the activity).
+    public static func span(_ id: String, stored: JSONValue?) -> Int {
+        HomeGrid.span(stored?[id]) ?? (id == hero ? HomeGrid.maxColumns : 1)
     }
 }
