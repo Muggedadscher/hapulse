@@ -421,7 +421,7 @@ public enum EnergyPage {
 
     /// A card's columns in the grid (web `getSpan`): the stored one, else two for the tafel, usage and "Now".
     public static func span(_ id: String, stored: JSONValue?) -> Int {
-        if let own = stored?[id]?.number, own.isFinite { return min(HomeGrid.maxColumns, max(1, Int(own))) }
+        if let own = HomeGrid.span(stored?[id]) { return own }
         return ["hero", "usage", "now"].contains(id) ? 2 : 1
     }
 

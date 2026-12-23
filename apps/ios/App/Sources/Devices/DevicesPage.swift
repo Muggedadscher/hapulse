@@ -91,17 +91,7 @@ struct DevicesPage: View {
         } else {
             hasHidden = false
         }
-        // the window that is open follows, or closes when its device went away; one that was just hidden stays open, so
-        // hiding can be taken back
-        if let open = nav.deviceWindow {
-            let now = devices.first { $0.id == open.id }
-                ?? (session.canEditLayout ? Devices.device(open.id, registries, hidden: session.sentinelsCameras, locale: locale) { entities[$0] } : nil)
-            if now != open {
-                // with its device gone the detail on top closes too, else it would open again as a sheet of its own
-                if now == nil { nav.detailID = nil }
-                nav.deviceWindow = now
-            }
-        }
+        nav.followDevice(in: devices, session, locale: locale)
         if unassigned { devices = devices.filter { $0.areaName == nil } }
         all = DeviceSearch(devices, l, locale: locale)
     }
@@ -246,7 +236,7 @@ struct DevicesPage: View {
 
 /// What the list of devices is made of. It is put together anew when this changes: the registries, what is left out, and
 /// which entities there are under which names, but not their states.
-private struct DevicesSource: Equatable {
+struct DevicesSource: Equatable {
     let registries: Registries?
     let hidden: Set<String>
     let names: Int
@@ -280,7 +270,7 @@ extension HomeSession {
 
 /// Reports what the list is made of, at first and with every change. On its own, so that a state somewhere in the house
 /// draws only this anew and not the page (an open filter menu, a search).
-private struct DevicesSourceWatch: ViewModifier {
+struct DevicesSourceWatch: ViewModifier {
     let changed: (DevicesSource) -> Void
     @Environment(HomeSession.self) private var session
 
@@ -377,6 +367,19 @@ struct DevicesHead: View {
     }
 }
 
+extension View {
+    /// A row of a long, lazy list: it brings its part of the group's surface (`HPListGroup` builds every row at once).
+    func lazyGroupRow(first: Bool, last: Bool, separatorInset: CGFloat = 16) -> some View {
+        overlay(alignment: .top) {
+            if !first { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, separatorInset).accessibilityHidden(true) }
+        }
+        .background(.glas(.card)) // like the tafel and the tiles (`group` is lighter in the dark)
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: first ? 22 : 0, bottomLeadingRadius: last ? 22 : 0,
+                                          bottomTrailingRadius: last ? 22 : 0, topTrailingRadius: first ? 22 : 0, style: .continuous))
+        .contentShape(Rectangle())
+    }
+}
+
 /// The chevron of a row that opens something.
 struct RowChevron: View {
     var body: some View {
@@ -385,6 +388,18 @@ struct RowChevron: View {
 }
 
 // MARK: - Tafel
+
+extension SystemHealth.Level {
+    /// The circle at the head of a tafel: symbol, soft surface and ink.
+    var look: (icon: String, soft: AnyShapeStyle, ink: AnyShapeStyle) {
+        switch self {
+        case .healthy: ("lucide.circle-check", AnyShapeStyle(.glas(.greenSoft)), AnyShapeStyle(.glas(.greenInk)))
+        case .warning: ("lucide.triangle-alert", AnyShapeStyle(.glas(.warnSoft)), AnyShapeStyle(.glas(.warnInk)))
+        case .critical: ("lucide.circle-alert", AnyShapeStyle(.glas(.redSoft)), AnyShapeStyle(.glas(.redInk)))
+        case .unknown: ("lucide.monitor", AnyShapeStyle(.glas(.fill)), AnyShapeStyle(.glas(.label2)))
+        }
+    }
+}
 
 /// The page's head (web `DevicesTafel`): the home's health, then how many integrations, devices, entities and rooms.
 private struct DevicesTafelCard: View {
@@ -399,7 +414,7 @@ private struct DevicesTafelCard: View {
         let l = model.localizer
         let health = SystemHealth(session.entities.entities, registries: session.registries ?? Registries(),
                                   hidden: Set(session.settings.hiddenEntities))
-        let (icon, soft, ink) = look(health.level)
+        let (icon, soft, ink) = health.level.look
         HPCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
@@ -422,15 +437,6 @@ private struct DevicesTafelCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.devices.tafel")
-    }
-
-    private func look(_ level: SystemHealth.Level) -> (icon: String, soft: AnyShapeStyle, ink: AnyShapeStyle) {
-        switch level {
-        case .healthy: ("lucide.circle-check", AnyShapeStyle(.glas(.greenSoft)), AnyShapeStyle(.glas(.greenInk)))
-        case .warning: ("lucide.triangle-alert", AnyShapeStyle(.glas(.warnSoft)), AnyShapeStyle(.glas(.warnInk)))
-        case .critical: ("lucide.circle-alert", AnyShapeStyle(.glas(.redSoft)), AnyShapeStyle(.glas(.redInk)))
-        case .unknown: ("lucide.monitor", AnyShapeStyle(.glas(.fill)), AnyShapeStyle(.glas(.label2)))
-        }
     }
 
     private func figures(_ l: Localizer) -> some View {
@@ -530,19 +536,12 @@ private struct DeviceRow: View {
         let face = DeviceFace(device, session)
         let selected = !nav.compact && nav.deviceWindow?.id == device.id
         let zoomID = "device.\(device.id)"
-        let shape = UnevenRoundedRectangle(topLeadingRadius: first ? 22 : 0, bottomLeadingRadius: last ? 22 : 0,
-                                           bottomTrailingRadius: last ? 22 : 0, topTrailingRadius: first ? 22 : 0, style: .continuous)
         let line = [withRoom ? device.areaName : nil, Devices.integrationLabel(device.integration, l), face.count(device, l)]
         Button { nav.showDeviceWindow(device, from: zoomID) } label: {
             HPListRow(device.name, subtitle: line.compactMap { $0 }.joined(separator: " · "), icon: face.icon, tone: face.tone,
                       minHeight: 52, dimmed: face.unavailable || face.hidden) { RowChevron() }
                 .background { if selected { Rectangle().fill(.glas(.fill)) } }
-                .overlay(alignment: .top) {
-                    if !first { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 60).accessibilityHidden(true) }
-                }
-                .background(.glas(.card)) // like the tafel and the tiles (`group` is lighter in the dark)
-                .clipShape(shape)
-                .contentShape(Rectangle())
+                .lazyGroupRow(first: first, last: last, separatorInset: 60)
         }
         .buttonStyle(.plain)
         .hpPointer(.row)

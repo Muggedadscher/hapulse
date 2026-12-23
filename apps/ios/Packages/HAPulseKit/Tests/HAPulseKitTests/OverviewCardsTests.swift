@@ -61,4 +61,44 @@ import Testing
             }
         }
     }
+
+    private func item(_ id: String, _ state: String, _ deviceClass: String? = nil, at: Int64 = 0) -> HAEntity {
+        HAEntity(entityId: id, state: state, attributes: deviceClass.map { ["device_class": .string($0)] } ?? [:], context: [:],
+                 lastChangedMs: at, lastUpdatedMs: at)
+    }
+
+    @Test func aScheduleIsNoSwitch() {
+        let list = [item("switch.schedule_pool", "triggered", at: 3), item("switch.pump", "off", at: 2), item("light.a", "on", at: 1)]
+        #expect(RecentActivity.list(list, l, states).map(\.id) == ["switch.pump", "light.a"])
+    }
+
+    @Test func symbolsSayWhatChanged() {
+        let list = [item("binary_sensor.motion", "on", "motion", at: 9), item("binary_sensor.cam_motion", "on", "motion", at: 8),
+                    item("binary_sensor.door", "on", "door", at: 7), item("cover.garage", "open", "garage", at: 6),
+                    item("cover.blind", "open", "blind", at: 5), item("media_player.tv", "playing", "tv", at: 4), item("light.a", "on", at: 3)]
+        let got = RecentActivity.list(list, l, states, limit: 9, hasCamera: { $0.entityId.contains("cam_") })
+        #expect(got.map(\.symbol) == ["person-standing", "video", "door-closed", "warehouse", "blinds", "tv", "lightbulb"].map { "lucide.\($0)" })
+    }
+
+    @Test func changesByDay() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let now = try #require(ISO8601.parse("2026-12-22T20:15:00Z"))
+        let at = ["2026-12-22T20:09:00Z", "2026-12-21T23:30:00Z", "2026-12-21T22:51:00Z", "2026-12-19T08:00:00Z", "2025-12-30T08:00:00Z"]
+        let items = try at.enumerated().map { i, t in
+            RecentActivity.Item(id: "\(i)", icon: "", symbol: "", name: "", text: "", at: try #require(ISO8601.parse(t)))
+        }
+        let days = RecentActivity.days(items, calendar: cal)
+        #expect(days.map { $0.items.map(\.id) } == [["0", "1"], ["2"], ["3"], ["4"]])
+        #expect(days.map { RecentActivity.dayTitle($0.day, Localizer(locale: .de), now: now, calendar: cal) }
+            == ["Heute", "Gestern", "Samstag, 19. Dezember", "Dienstag, 30. Dezember 2025"])
+        func when(_ t: String, underDay: Bool = false) throws -> String {
+            RecentActivity.when(try #require(ISO8601.parse(t)), Localizer(locale: .de), now: now, underDay: underDay, calendar: cal)
+        }
+        #expect(try when("2026-12-22T20:14:30Z") == "Jetzt")
+        #expect(try when("2026-12-22T20:09:00Z") == "21:09")
+        #expect(try when("2026-12-21T22:51:00Z") == "Gestern")
+        #expect(try when("2026-12-21T22:51:00Z", underDay: true) == "23:51")
+        #expect(try when("2026-12-19T08:00:00Z") == "19.12.")
+    }
 }
