@@ -41,48 +41,48 @@
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Weather entity"
+    "key": "home.chipmodals.weather.emptyTitle",
+    "out": "No weather entity found"
   },
   {
     "locale": "en",
-    "key": "home.section.show.blinds",
-    "out": "Show Blinds"
+    "key": "home.section.show.activity",
+    "out": "Show Activity"
   },
   {
     "locale": "en",
-    "key": "music.queue.nowLabel",
-    "out": "Now playing"
+    "key": "music.queue.nextLabel",
+    "out": "Up next"
   },
   {
     "locale": "en",
-    "key": "nvr.date.prevDay",
-    "out": "Previous day"
+    "key": "nvr.date.nextMonth",
+    "out": "Next month"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.urlLabel",
+    "out": "Scrypted URL"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.editor.save",
-    "out": "Save schedule"
+    "key": "pool.schedule.editor.noWeekdays",
+    "out": "Pick at least one weekday."
   },
   {
     "locale": "en",
-    "key": "sectionResize.noLimit",
-    "out": "no limit"
+    "key": "scenes.title",
+    "out": "Scenes"
   },
   {
     "locale": "en",
-    "key": "settings.accent.teal",
-    "out": "Teal"
+    "key": "settings.accent.red",
+    "out": "Red"
   },
   {
     "locale": "en",
-    "key": "settings.status.error",
-    "out": "Connection error"
+    "key": "settings.status.disconnected",
+    "out": "Disconnected"
   },
   {
     "locale": "en",
@@ -1340,48 +1340,48 @@
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Wetter-Entität"
+    "key": "home.chipmodals.weather.emptyTitle",
+    "out": "Keine Wetter-Entität gefunden"
   },
   {
     "locale": "de",
-    "key": "home.section.show.blinds",
-    "out": "Rollläden einblenden"
+    "key": "home.section.show.activity",
+    "out": "Aktivität einblenden"
   },
   {
     "locale": "de",
-    "key": "music.queue.nowLabel",
-    "out": "Läuft gerade"
+    "key": "music.queue.nextLabel",
+    "out": "Als Nächstes"
   },
   {
     "locale": "de",
-    "key": "nvr.date.prevDay",
-    "out": "Vortag"
+    "key": "nvr.date.nextMonth",
+    "out": "Folgemonat"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.urlLabel",
+    "out": "Scrypted-URL"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.editor.save",
-    "out": "Zeitplan speichern"
+    "key": "pool.schedule.editor.noWeekdays",
+    "out": "Wähle mindestens einen Wochentag."
   },
   {
     "locale": "de",
-    "key": "sectionResize.noLimit",
-    "out": "kein Limit"
+    "key": "scenes.title",
+    "out": "Szenen"
   },
   {
     "locale": "de",
-    "key": "settings.accent.teal",
-    "out": "Türkis"
+    "key": "settings.accent.red",
+    "out": "Rot"
   },
   {
     "locale": "de",
-    "key": "settings.status.error",
-    "out": "Verbindungsfehler"
+    "key": "settings.status.disconnected",
+    "out": "Getrennt"
   },
   {
     "locale": "de",
@@ -2639,48 +2639,48 @@
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Entidad meteorológica"
+    "key": "home.chipmodals.weather.emptyTitle",
+    "out": "No se encontró entidad meteorológica"
   },
   {
     "locale": "es",
-    "key": "home.section.show.blinds",
-    "out": "Mostrar Persianas"
+    "key": "home.section.show.activity",
+    "out": "Mostrar Actividad"
   },
   {
     "locale": "es",
-    "key": "music.queue.nowLabel",
-    "out": "Sonando ahora"
+    "key": "music.queue.nextLabel",
+    "out": "A continuación"
   },
   {
     "locale": "es",
-    "key": "nvr.date.prevDay",
-    "out": "Día anterior"
+    "key": "nvr.date.nextMonth",
+    "out": "Mes siguiente"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.urlLabel",
+    "out": "URL de Scrypted"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.editor.save",
-    "out": "Guardar programación"
+    "key": "pool.schedule.editor.noWeekdays",
+    "out": "Elige al menos un día de la semana."
   },
   {
     "locale": "es",
-    "key": "sectionResize.noLimit",
-    "out": "sin límite"
+    "key": "scenes.title",
+    "out": "Escenas"
   },
   {
     "locale": "es",
-    "key": "settings.accent.teal",
-    "out": "Turquesa"
+    "key": "settings.accent.red",
+    "out": "Rojo"
   },
   {
     "locale": "es",
-    "key": "settings.status.error",
-    "out": "Error de conexión"
+    "key": "settings.status.disconnected",
+    "out": "Desconectado"
   },
   {
     "locale": "es",
@@ -3938,48 +3938,48 @@
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Entité météo"
+    "key": "home.chipmodals.weather.emptyTitle",
+    "out": "Aucune entité météo trouvée"
   },
   {
     "locale": "fr",
-    "key": "home.section.show.blinds",
-    "out": "Afficher Volets"
+    "key": "home.section.show.activity",
+    "out": "Afficher Activité"
   },
   {
     "locale": "fr",
-    "key": "music.queue.nowLabel",
-    "out": "En cours"
+    "key": "music.queue.nextLabel",
+    "out": "À suivre"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.prevDay",
-    "out": "Jour précédent"
+    "key": "nvr.date.nextMonth",
+    "out": "Mois suivant"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.urlLabel",
+    "out": "URL Scrypted"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.editor.save",
-    "out": "Enregistrer"
+    "key": "pool.schedule.editor.noWeekdays",
+    "out": "Choisissez au moins un jour."
   },
   {
     "locale": "fr",
-    "key": "sectionResize.noLimit",
-    "out": "sans limite"
+    "key": "scenes.title",
+    "out": "Scènes"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.teal",
-    "out": "Turquoise"
+    "key": "settings.accent.red",
+    "out": "Rouge"
   },
   {
     "locale": "fr",
-    "key": "settings.status.error",
-    "out": "Erreur de connexion"
+    "key": "settings.status.disconnected",
+    "out": "Déconnecté"
   },
   {
     "locale": "fr",
@@ -5237,48 +5237,48 @@
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Entità meteo"
+    "key": "home.chipmodals.weather.emptyTitle",
+    "out": "Nessuna entità meteo trovata"
   },
   {
     "locale": "it",
-    "key": "home.section.show.blinds",
-    "out": "Mostra Tapparelle"
+    "key": "home.section.show.activity",
+    "out": "Mostra Attività"
   },
   {
     "locale": "it",
-    "key": "music.queue.nowLabel",
-    "out": "In riproduzione"
+    "key": "music.queue.nextLabel",
+    "out": "A seguire"
   },
   {
     "locale": "it",
-    "key": "nvr.date.prevDay",
-    "out": "Giorno precedente"
+    "key": "nvr.date.nextMonth",
+    "out": "Mese successivo"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.urlLabel",
+    "out": "URL di Scrypted"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.editor.save",
-    "out": "Salva pianificazione"
+    "key": "pool.schedule.editor.noWeekdays",
+    "out": "Scegli almeno un giorno."
   },
   {
     "locale": "it",
-    "key": "sectionResize.noLimit",
-    "out": "nessun limite"
+    "key": "scenes.title",
+    "out": "Scene"
   },
   {
     "locale": "it",
-    "key": "settings.accent.teal",
-    "out": "Turchese"
+    "key": "settings.accent.red",
+    "out": "Rosso"
   },
   {
     "locale": "it",
-    "key": "settings.status.error",
-    "out": "Errore di connessione"
+    "key": "settings.status.disconnected",
+    "out": "Disconnesso"
   },
   {
     "locale": "it",
@@ -6536,48 +6536,48 @@
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Entidade meteorológica"
+    "key": "home.chipmodals.weather.emptyTitle",
+    "out": "Nenhuma entidade meteorológica encontrada"
   },
   {
     "locale": "pt",
-    "key": "home.section.show.blinds",
-    "out": "Mostrar Estores"
+    "key": "home.section.show.activity",
+    "out": "Mostrar Atividade"
   },
   {
     "locale": "pt",
-    "key": "music.queue.nowLabel",
-    "out": "A tocar agora"
+    "key": "music.queue.nextLabel",
+    "out": "A seguir"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.prevDay",
-    "out": "Dia anterior"
+    "key": "nvr.date.nextMonth",
+    "out": "Mês seguinte"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.urlLabel",
+    "out": "URL do Scrypted"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.editor.save",
-    "out": "Guardar agendamento"
+    "key": "pool.schedule.editor.noWeekdays",
+    "out": "Escolhe pelo menos um dia da semana."
   },
   {
     "locale": "pt",
-    "key": "sectionResize.noLimit",
-    "out": "sem limite"
+    "key": "scenes.title",
+    "out": "Cenas"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.teal",
-    "out": "Turquesa"
+    "key": "settings.accent.red",
+    "out": "Vermelho"
   },
   {
     "locale": "pt",
-    "key": "settings.status.error",
-    "out": "Erro de ligação"
+    "key": "settings.status.disconnected",
+    "out": "Desligado"
   },
   {
     "locale": "pt",
@@ -7835,48 +7835,48 @@
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.entityLabel",
-    "out": "Väderentitet"
+    "key": "home.chipmodals.weather.emptyTitle",
+    "out": "Ingen väderentitet hittades"
   },
   {
     "locale": "sv",
-    "key": "home.section.show.blinds",
-    "out": "Visa Persienner"
+    "key": "home.section.show.activity",
+    "out": "Visa Aktivitet"
   },
   {
     "locale": "sv",
-    "key": "music.queue.nowLabel",
-    "out": "Spelas nu"
+    "key": "music.queue.nextLabel",
+    "out": "Härnäst"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.prevDay",
-    "out": "Föregående dag"
+    "key": "nvr.date.nextMonth",
+    "out": "Nästa månad"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.setup.urlLabel",
+    "out": "Scrypted-URL"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.editor.save",
-    "out": "Spara schema"
+    "key": "pool.schedule.editor.noWeekdays",
+    "out": "Välj minst en veckodag."
   },
   {
     "locale": "sv",
-    "key": "sectionResize.noLimit",
-    "out": "ingen gräns"
+    "key": "scenes.title",
+    "out": "Scener"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.teal",
-    "out": "Turkos"
+    "key": "settings.accent.red",
+    "out": "Röd"
   },
   {
     "locale": "sv",
-    "key": "settings.status.error",
-    "out": "Anslutningsfel"
+    "key": "settings.status.disconnected",
+    "out": "Frånkopplad"
   },
   {
     "locale": "sv",

@@ -158,7 +158,7 @@ private struct DeviceEditRow: View {
         let l = model.localizer
         let hidden = session.settings.hiddenEntities.contains(id), favorite = session.settings.favorites.contains(id)
         HStack(spacing: 0) {
-            Text(verbatim: name).hpText(.body).foregroundStyle(.glas(.label))
+            HPWordText(name, style: .body, lineLimit: 4).foregroundStyle(.glas(.label))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .accessibilityHidden(true) // both buttons say it
             button("lucide.star", l.t(favorite ? "devices.row.unfavoriteLabel" : "devices.row.favoriteLabel", ["name": .text(name)]),
