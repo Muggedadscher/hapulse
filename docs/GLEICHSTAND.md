@@ -28,7 +28,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
-| Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht); „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F101 | F101 |
+| Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht), das Symbol zeigt die Art des Geräts; „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F101 | F101 |
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F105 |
 | Übersicht: Karte Kameras (Sentinel) | gleich | auf dem iPad endet die Bilderreihe am Rand der Karte | – | F97 |
@@ -46,7 +46,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Türklingel: Ton und Einstellungen | teils | der Gong folgt „Gong auf anderen Geräten“; Lautstärke und Schalter für Wand-Displays wirken erst mit dem Wand-Display-Modus der App; die Seite „Klingel“ in den Einstellungen fehlt; Lautsprecher klingeln schon heute, weil Home Assistant sie ansteuert | F94, F96 | F98 |
 | Sicherheit: Tafel, Alarm, Personen, Schlösser, Garagentore, Türen und Fenster | gleich | wie im Web ohne „Alle entriegeln“ (ein Türöffner sieht in Home Assistant aus wie ein normales Schloss); dazu Face ID vor dem Entriegeln und Öffnen (nur App); Alarm-Code als Blatt; Türen, Fenster und Schlösser ohne Verbindung stehen gelb als „Nicht erreichbar“ da | F98, F101 | F101 |
 | Sicherheit: Haustür (Türcontroller mit ESPHome) mit Öffnen, Aktivität, Licht und Technik | fehlt | die Seite folgt nach den übrigen App-Seiten (Entwurf freigegeben am 23.12.2026); bis dahin zeigt die App das Schloss des Controllers wie jedes andere | F107 | – |
-| Sicherheit: Kameras und Ereignisse, Bearbeiten | teils | Kameras auf dem iPhone zu zweit nebeneinander statt untereinander (sonst liegen Schlösser und Türen weit unten); auf der Karte „Sicherheit“ der Übersicht „2 von 4 aktiv“ statt „2 aktiv“; Bearbeiten (Reihenfolge, Größe, Ausblenden) als eigener Schritt wie bei der Energie-Seite | – | – |
+| Sicherheit: Kameras und Ereignisse | gleich | Kameras auf dem iPhone zu zweit nebeneinander statt untereinander (sonst liegen Schlösser und Türen weit unten); auf der Karte „Sicherheit“ der Übersicht „2 von 4 aktiv“ statt „2 aktiv“ | – | – |
 | Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | gleich | Übersicht, Livebild, Aufnahme ab einem Ereignis, Pause, ±15 s, Tempo, Ton, Zeitleiste mit Spulen, Datum, Filter, Ereignisliste, Clip, Schnappschuss, Bild-in-Bild, Vollbild, Einrichtung und Raumzuordnung sind da. Bewusst anders: Bei einem Sprung läuft das Video schnell bis zum Ziel (über eine Stunde Abstand springt es), Bild und Zeitleiste zoomen mit zwei Fingern (keine Knöpfe „+“ und „−“), „Live“ ist ein eigener Knopf, ein gehaltener Finger auf der Aufnahme spielt schneller, die Pfeiltasten springen 15 statt 10 s, Clip und Schnappschuss gehen über das Teilen-Blatt von iOS, das iPhone zeigt quer nur das Bild, die Einrichtung ist ein eigenes Fenster mit dem Testergebnis in der Zeile, die Raumzuordnung zeigt Kamerabilder, Zurück führt dorthin, wo man herkam, Zertifikate müssen gültig sein, Abmelden löscht das Sentinel-Token vom Gerät | F82, F83, F95, F97 | – |
 | Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102, F103 | F103 |
 | Geräte | gleich | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht); Favorit und Ausblenden über „⋯“ → „Bearbeiten“ | – | F98 |
@@ -54,13 +54,13 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Szenen bearbeiten | fehlt | Reihenfolge, Größe und Ausblenden aus dem Web gelten schon, ändern folgt als eigener Schritt | – | – |
 | Automationen | teils | zusätzlich in der App: die Läufe von heute je Stunde, der Auslöser in Worten, ein Fenster je Automation und alle Läufe des Tages; Uhrzeit statt „vor 5 Min.“; eine nicht geladene Automation heißt „Nicht verfügbar“ statt deaktiviert; die App zählt alle Läufe von heute („75-mal ausgeführt“), das Web die Automationen, die heute liefen („12 heute ausgeführt“). Bearbeiten (Reihenfolge, Ausblenden) folgt | F106 | F106 |
 | Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
-| System | fehlt | eigene Seite folgt | – | – |
+| System | gleich | Batterien und Aktivität gekürzt, alles auf Unterseiten; dazu eine Liste der ausgefallenen Geräte, Batterien ohne Meldung und je Batterie der Verlauf über ein halbes Jahr (nur App); CPU, RAM und Speicher stehen nur im Kopf; ohne eigene Einstellung ist eine Karte eine Spalte breit (im Web zwei) | – | F98 |
 
 ## Bearbeiten und Einstellungen
 
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
-| Energie-Seite bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F92 |
+| Seiten Energie, System und Sicherheit bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F98 |
 | Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den Schalter „Bearbeiten“ in den Einstellungen gibt es im Web nicht mehr, die App beachtet einen früher ausgeschalteten noch | F99 | – |
 | Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
 | Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; die App zeigt die Einstellungen bisher als eine Seite, ohne zweite Spalte | F104 | – |
@@ -79,7 +79,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 |---|---|---|---|---|
 | Wandtablet: Geschwindigkeit im Browser, Fully Kiosk wecken | nur Web | betrifft nur den Browser | F90, F91 | – |
 | App-Symbol für den Startbildschirm, installierbare Webseite | nur Web | die App hat ihr eigenes Symbol | – | – |
-| Karten der Energie-Seite ziehen | nur App | Bedienung von iOS 27; im Web sortieren die Pfeile | – | F97 |
+| Karten beim Bearbeiten ziehen | nur App | Bedienung von iOS 27; im Web sortieren die Pfeile | – | F97 |
 | Ziehen zum Aktualisieren, Haptik, Zoom in Raum und Detail | nur App | Gesten von iOS | – | – |
 | Finger über Verläufe und Balken: Wert und Zeit wandern mit | nur App | Geste von iOS; im Web zeigen die Balken den Wert beim Zeigen und Antippen, die Verläufe nicht | – | F105 |
 | Ladering füllt sich, Glocke schwingt, Kamerabilder der Klingel blenden über, Tick bei fertiger Antwort des Assistenten | nur App | Feinheiten für die App; ob das Web sie bekommt, ist offen | – | F105 |

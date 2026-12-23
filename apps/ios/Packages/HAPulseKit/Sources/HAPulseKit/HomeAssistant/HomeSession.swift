@@ -305,13 +305,14 @@ public final class HomeSession {
 
     /// A session against the built-in demo home, its names in the app's language.
     /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
-    /// filter; `managed`: with an admin's settings for everybody; `unavailable`: these devices have no
-    /// connection; `cameraRooms`: Sentinel cameras (id) and their rooms.
+    /// filter; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
+    /// `cameraRooms`: Sentinel cameras (id) and their rooms; `managed`: with an admin's settings for everybody.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
-                            unavailable: [String] = [], cameraRooms: [String: String] = [:],
+                            system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
                             managed: Bool = false) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
+        if let system { home = home.withSystem(busy: system == "busy") }
         home = home.unavailable(unavailable)
         let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
@@ -595,7 +596,7 @@ public final class HomeSession {
 
     /// Saves a change of the page layout, the admin's settings: with global management in `hapulse:global` (read
     /// fresh, only the patched fields laid over it, `rev` + 1; web `pushNow`/`writeDoc`), otherwise in the user's
-    /// full snapshot. Only the fields of `EnergyLayout.fields`; the change shows at once. false = not allowed or
+    /// full snapshot. Only the fields of one page (`PageLayout.isValid`); the change shows at once. false = not allowed or
     /// nothing to save.
     @discardableResult
     public func updateLayout(_ patch: JSONObject) -> Bool {
@@ -603,7 +604,7 @@ public final class HomeSession {
             log.error("layout not saved: only an admin with editing switched on, once the documents are read")
             return false
         }
-        guard EnergyLayout.isValid(patch) else {
+        guard PageLayout.isValid(patch) else {
             log.error("layout not saved: not a layout patch \(patch.keys.sorted())")
             return false
         }

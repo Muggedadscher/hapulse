@@ -102,9 +102,19 @@ public enum SecurityOverview {
 public enum RecentActivity {
     public struct Item: Equatable, Sendable, Identifiable {
         public var id: String
+        /// the web's symbol
         public var icon: String
+        /// what the app draws: the web's has one wave line for everything that is no switch
+        public var symbol: String
         public var name: String
         public var text: String
+        public var at: Date
+        /// the same device changing again is another change, a row of its own
+        public var change: Change { Change(id: id, at: at) }
+    }
+
+    public struct Change: Hashable, Sendable {
+        public var id: String
         public var at: Date
     }
 
@@ -112,20 +122,29 @@ public enum RecentActivity {
                                        "vacuum", "binary_sensor"]
 
     /// The web takes hidden entities too; the app leaves them out like everywhere else on the overview (the caller).
+    /// A switch in a state of its own (a schedule's "triggered") is left out: the web calls it switched off.
+    /// `hasCamera`: the entity belongs to a camera, whose motion gets the camera's symbol.
     public static func list(_ entities: [HAEntity], _ l: Localizer, _ res: EntityDisplay.StateTranslations, limit: Int = 5,
-                            name: (HAEntity) -> String? = { $0.friendlyName }) -> [Item] {
+                            name: (HAEntity) -> String? = { $0.friendlyName }, hasCamera: (HAEntity) -> Bool = { _ in false }) -> [Item] {
         entities.filter { e in
             if e.state == "unavailable" || e.state == "unknown" { return false }
+            if ["light", "switch", "fan"].contains(e.domain), e.state != "on", e.state != "off" { return false }
             if let category = e.attributes["entity_category"], category != .null { return false }
             return domains.contains(e.domain)
         }
         .sorted { $0.lastChangedMs != $1.lastChangedMs ? $0.lastChangedMs > $1.lastChangedMs : $0.entityId < $1.entityId }
         .prefix(limit)
         .map { e in
-            Item(id: e.entityId, icon: icon(e),
+            Item(id: e.entityId, icon: icon(e), symbol: symbol(e, hasCamera: hasCamera),
                  name: (name(e) ?? String(e.entityId.drop { $0 != "." }.dropFirst())).replacingOccurrences(of: "_", with: " "),
                  text: text(e, l, res), at: e.lastChanged)
         }
+    }
+
+    /// Belongs to a device with a camera.
+    public static func hasCamera(_ id: String, _ r: Registries) -> Bool {
+        guard let device = r.entities.first(where: { $0.entityId == id })?.deviceId else { return false }
+        return r.entities.contains { $0.deviceId == device && $0.entityId.hasPrefix("camera.") }
     }
 
     static func icon(_ e: HAEntity) -> String {
@@ -141,6 +160,47 @@ public enum RecentActivity {
         case "binary_sensor" where ["door", "window"].contains(e.attributes["device_class"]?.string): return "lucide.door-open"
         default: return "lucide.activity"
         }
+    }
+
+    static func symbol(_ e: HAEntity, hasCamera: (HAEntity) -> Bool) -> String {
+        switch e.domain {
+        case "binary_sensor":
+            guard let own = DeviceLook.symbol(sensorClass: e.attributes["device_class"]?.string) else { return icon(e) }
+            return "lucide.\(own == "person-standing" && hasCamera(e) ? "video" : own)"
+        case "media_player" where e.attributes["device_class"]?.string == "tv": return "lucide.tv"
+        case "vacuum", "cover": return Garage.isGarageDoor(e) ? "lucide.warehouse" : e.domain == "cover" ? "lucide.blinds" : icon(e)
+        default: return icon(e)
+        }
+    }
+
+    /// The changes by day, the newest first, as they come.
+    public static func days(_ items: [Item], calendar: Calendar = .current) -> [(day: Date, items: [Item])] {
+        items.reduce(into: []) { out, item in
+            let day = calendar.startOfDay(for: item.at)
+            if out.last?.day == day { out[out.count - 1].items.append(item) } else { out.append((day, [item])) }
+        }
+    }
+
+    /// "Heute", "Gestern", then the date ("Sonntag, 20. Dezember").
+    public static func dayTitle(_ day: Date, _ l: Localizer, now: Date, calendar: Calendar = .current) -> String {
+        let today = calendar.startOfDay(for: now)
+        if day >= today { return l.t("entityDetail.today") }
+        if day == calendar.date(byAdding: .day, value: -1, to: today) { return l.t("entityDetail.yesterday") }
+        var style = Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue), calendar: calendar, timeZone: calendar.timeZone)
+            .weekday(.wide).day().month(.wide)
+        if !calendar.isDate(day, equalTo: now, toGranularity: .year) { style = style.year() }
+        return day.formatted(style)
+    }
+
+    /// When a change was, at the end of its row: "Jetzt" in its first minute, then the time; of an earlier day "Gestern" or
+    /// the date, where no heading says the day (the web always shows the bare time).
+    public static func when(_ at: Date, _ l: Localizer, now: Date, underDay: Bool = false, calendar: Calendar = .current) -> String {
+        if now.timeIntervalSince(at) < 60 { return l.t("energy.now.title") }
+        let today = calendar.startOfDay(for: now)
+        let style = Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue), calendar: calendar, timeZone: calendar.timeZone)
+        if underDay || at >= today { return at.formatted(style.hour().minute()) }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), at >= yesterday { return l.t("entityDetail.yesterday") }
+        return at.formatted(style.day().month(.defaultDigits))
     }
 
     static func text(_ e: HAEntity, _ l: Localizer, _ res: EntityDisplay.StateTranslations) -> String {

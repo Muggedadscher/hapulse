@@ -294,6 +294,11 @@ public actor DemoHA: HATransport {
             guard let start = m["start_time"]?.string.flatMap(ISO8601.parse) else { return await ok(.object([:])) }
             let end = m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date()
             let ids = m["statistic_ids"]?.array?.compactMap(\.string) ?? []
+            if m["period"]?.string == "week" {
+                return await ok(DemoBatteries.statistics(ids, start: start, end: end) { [states] in
+                    states[$0]?["state"]?.string.flatMap(Double.init)
+                })
+            }
             await ok(DemoEnergy.statistics(ids, bucket: m["period"]?.string ?? "hour", start: start, end: end))
         case "history/history_during_period":
             var out: JSONObject = [:]

@@ -139,6 +139,13 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Entriegeln und Garage öffnen laufen über `GuardedActions`. Admins bearbeiten es über „⋯“: Favorit
     (`toggleFavorite`) und Ausblenden (`HomeSession.setHidden`, Schreibweg wie `updateLayout`, die Liste wird auf dem
     frisch gelesenen Dokument geändert). Abgleich: `docs/geraete-abgleich.md`.
+  - Seite „System“ (`Sources/System`, Vorlage `pages/System.tsx`): Tafel mit Zustand und Ringen, Aktivität, Systemmonitor,
+    Batterien; dahinter Unterseiten für alle Änderungen, alle Batterien und alles, was nicht antwortet. Nur lesend.
+    Regeln in `Home/SystemPage.swift`, der Batterie-Verlauf (Wochenmittel aus der Statistik von Home Assistant, „verliert
+    schnell“) in `Home/BatteryTrend.swift`. Das Batterie-Fenster (`BatteryTrendWindow`) hängt an `DetailInspector`, das
+    Gerät liegt darüber, Schließen führt zurück (`WindowNav.showBattery`). Die Aktivitäts-Karte teilt sich die Seite mit
+    der Übersicht. Demo: `-hp-system on` (Ausfälle, Batterien ohne Wert), `busy` (dazu Warnungen). Abgleich:
+    `docs/system-abgleich.md`.
   - Seite „Automationen“ (`Sources/Automations`, Vorlage `pages/Automations.tsx`): Tafel mit letztem Lauf, den Läufen von
     heute je Stunde (`HPHourBars`) und vier Zahlen, „Letzte Aktivität“ mit dem Auslöser, je Kategorie eine Liste mit
     Schaltern (`automation.turn_on`/`turn_off`, ohne Rückfrage wie im Web), dazu eine Unterseite mit allen Läufen und ein
@@ -154,7 +161,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Entriegeln und Öffnen fragen und wollen danach Face ID (`DeviceOwner.confirm`, `NSFaceIDUsageDescription`).
     Die Zeilen teilen sich Seite und Fenster (`LockRow`, `GarageRow`, `PersonRow`). Die Alarm-Karte
     (`AlarmPanelCard`, Regeln `Home/AlarmPanel.swift`) schaltet wie das Web, mit Code über `AlarmCodePad`.
-    Die Kameras von Sentinel stehen in `NvrSecuritySection` (`Nvr/NvrCards.swift`). Bearbeiten fehlt noch.
+    Die Kameras von Sentinel stehen in `NvrSecuritySection` (`Nvr/NvrCards.swift`).
   - Seite Szenen (`Sources/Scenes`, Vorlage `pages/Scenes.tsx`, Abgleich `docs/szenen-abgleich.md`): Regeln in
     `Home/ScenesPage.swift` (Zahlen, Räume, Abschnitte, Breiten, Zeiten; `scenesPage.json`), Symbol und Farbe je Name in
     `Home/SceneLook.swift` (Core `sceneLook.ts`, `sceneLook.json`). Die Kachel ist die der Übersicht (`SceneTileCell`); ihr
@@ -185,17 +192,22 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Zeiten auf einem 24-Stunden-Ring: Ring, Uhrzeit-Felder und Knöpfe zusammen in `PlanTimes` (`Shell/PlanTimes.swift`, Heizplan und
     Akku; der Pool hat seine eigene Seite), der Ring selbst ist `HPPeriodRing` (`HAPulseUI`), Regeln in `Home/PeriodRing.swift`; Ton je Zeit und
     Symbole gibt der Aufrufer an. Heizplan und Akku-Zeitplan sollen ihn übernehmen.
-  - Bearbeiten der Energie-Seite (erster Bearbeiten-Modus der App): „Bearbeiten“ oben rechts nur für Admins mit
-    eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Je Karte eine Leiste wie
-    `SizeBar` (`Energy/EnergyEditBar.swift`): S/M/L (nur breit), verschieben (‹ ›, auf dem Telefon ↑ ↓),
-    ausblenden, auf Telefonen ausblenden; ausgeblendete Karten bleiben im Modus blass sichtbar. Die Änderungen sind
-    Patches aus `Home/EnergyLayout.swift`; `HomeSession.updateLayout` schreibt nur diese sechs Felder: mit globaler
+  - Bearbeiten einer Seite mit Karten (Energie, System, Sicherheit; ein Baustein für alle): „Bearbeiten“ oben rechts nur
+    für Admins mit eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Oberfläche in
+    `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
+    Leiste wie `SizeBar` (S/M/L nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, auf Telefonen ausblenden) und
+    `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
+    (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
+    (`.energy`, `.system`, `.security`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
+    `HomeSession.updateLayout` schreibt nur Felder EINER Seite und `tallSections`: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
-    („Jetzt“), behalten beim Verschieben ihren Platz. L schreibt wie im Web „höher“ (`tallSections`), die App zeigt L wie
-    M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
-    **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `EnergyLayout.dragged` setzt den Zug aus den
+    („Jetzt“, Sentinel und „Haustür“ auf „Sicherheit“), behalten beim Verschieben ihren Platz. Die Breiten bekommt
+    das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. L schreibt wie im Web „höher“
+    (`tallSections`), die App zeigt L wie M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt. S, M und L heben eine im
+    Web gesetzte Höhengrenze auf (wie dort). Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
+    **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `PageLayout.dragged` setzt den Zug aus den
     Einzelschritten der Pfeile zusammen, er endet also dort, wo ebenso viele ‹ › hinführen. Die Pfeile bleiben für
     VoiceOver und Tastatur.
   - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
