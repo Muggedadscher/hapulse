@@ -119,6 +119,27 @@ public enum Devices {
                        rooms: Set(devices.compactMap { nonEmpty($0.areaId) }).count)
     }
 
+    /// One device with its hidden entities too, for editing its window (the web's window reads the registry as well);
+    /// nil when it is gone or nothing of it has a state.
+    public static func device(_ id: String, _ registries: Registries, hidden: Set<String> = [], locale: Locale = .current,
+                              entity: (String) -> HAEntity?) -> DeviceModel? {
+        build(Registries(areas: registries.areas, devices: registries.devices.filter { $0.id == id },
+                         entities: registries.entities.filter { $0.deviceId == id }),
+              hidden: hidden, locale: locale, entity: entity).first
+    }
+
+    /// Every entity of the device is hidden: then the page leaves it out.
+    public static func isHidden(_ device: DeviceModel, _ hidden: [String]) -> Bool {
+        !hidden.isEmpty && !device.entities.isEmpty && device.entities.allSatisfy { hidden.contains($0.entityId) }
+    }
+
+    /// The stored list of hidden entities after hiding or showing `ids` (web `toggleHide`, `toggleHideAll`): the others
+    /// keep their place, new ones go to the end.
+    public static func hiding(_ ids: [String], _ hide: Bool, in stored: [String]) -> [String] {
+        guard hide else { return stored.filter { !ids.contains($0) } }
+        return stored + unique(ids.filter { !stored.contains($0) })
+    }
+
     /// The window's groups that have an entity.
     public static func groups(_ device: DeviceModel) -> [(category: DeviceCategory, entities: [DeviceEntityRef])] {
         DeviceCategory.allCases.compactMap { c in

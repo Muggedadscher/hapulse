@@ -591,6 +591,7 @@
   "devices.toolbar.filterAria": "Filtro y vista",
   "devices.toolbar.list": "Lista",
   "devices.toolbar.tiles": "Mosaico",
+  "devices.toolbar.showHidden": "Mostrar ocultos",
   "devices.results.title": "Resultados",
   "devices.results.none": "Sin resultados",
   "devices.results.reset": "Restablecer filtros",
