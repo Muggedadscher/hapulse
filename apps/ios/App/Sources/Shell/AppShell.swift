@@ -80,11 +80,18 @@ struct AppShell: View {
                 if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
-        .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { isPortrait in
-            // turning the iPad builds the bar anew, with new avatars: an open notifications popover would stay at the
-            // old avatar's place (half off the screen, iOS 27.2), so it closes; a tap on the avatar opens it again
-            if isPortrait != portrait, !compact { nav.notificationsOpen = false }
-            portrait = isPortrait
+        // Portrait or landscape from the whole window, not from the room the content has left: the on-screen keyboard
+        // takes 345 of 1376 pt on an iPad Pro 13" in portrait, the rest (1031 × 1032) read as landscape, the bar was
+        // built anew in groups and the page with the focused text field left the window (no typing in any field).
+        .background {
+            Color.clear
+                .ignoresSafeArea()
+                .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { isPortrait in
+                    // turning the iPad builds the bar anew, with new avatars: an open notifications popover would stay
+                    // at the old avatar's place (half off the screen, iOS 27.2), so it closes; a tap opens it again
+                    if isPortrait != portrait, !compact { nav.notificationsOpen = false }
+                    portrait = isPortrait
+                }
         }
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
