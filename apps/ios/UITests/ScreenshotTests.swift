@@ -868,6 +868,45 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The looks of the scenes page the draft shows beside the tap (German): a scene without a connection, which cannot
+    /// be run, the largest text, and on the iPad landscape in light and dark.
+    @MainActor
+    func testScenesPageLooks() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ scheme: String, _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", scheme] + more
+            app.launch()
+            XCTAssertTrue(any["hp.scenesPage.last"].firstMatch.waitForExistence(timeout: 20), "no tafel")
+        }
+        start("light", ["-hp-unavailable", "scene.office_focus"])
+        let focus = any["hp.scenesPage.tile.scene.office_focus"].firstMatch
+        for _ in 0..<6 where !focus.exists { app.swipeUp() }
+        XCTAssertTrue(waitFor { focus.value as? String == "Nicht verfügbar" }, "the scene says: \(String(describing: focus.value))")
+        XCTAssertFalse(focus.isEnabled, "a scene without a connection can be run")
+        settle()
+        try save(app, "scenes-unavailable-de-light")
+        app.terminate()
+
+        start("light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        settle()
+        try save(app, "scenes-de-xxxl")
+        app.swipeUp(velocity: .slow)
+        settle()
+        try save(app, "scenes-rooms-de-xxxl")
+        app.terminate()
+
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for scheme in ["light", "dark"] {
+            start(scheme)
+            settle(4) // the sidebar settles after the rotation
+            try save(app, "scenes-landscape-de-\(scheme)")
+            app.terminate()
+        }
+    }
+
     /// A window and the lock without a connection (German): nobody knows whether they are open, so chip, window, notice
     /// and the security page say "nicht erreichbar" in amber, never closed or locked. On iPhone and iPad.
     @MainActor
