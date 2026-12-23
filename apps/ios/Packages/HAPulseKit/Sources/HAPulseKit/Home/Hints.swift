@@ -49,14 +49,17 @@ public enum Hints {
         // the order inside one severity
         case alarmTriggered = "alarm-triggered", leak, smoke, garageOpen = "garage-open", lockOpen = "lock-open"
         case garageFault = "garage-fault", lockFault = "lock-fault", windowOpen = "window-open", doorOpen = "door-open"
-        case alarmPending = "alarm-pending", cameraNotRecording = "camera-not-recording", doorbellMissed = "doorbell-missed"
+        case alarmPending = "alarm-pending", cameraNotRecording = "camera-not-recording"
+        case doorControllerOffline = "door-controller-offline", doorFingerLockout = "door-finger-lockout"
+        case doorbellMissed = "doorbell-missed", doorGuestExpired = "door-guest-expired"
         case heatingMissing = "heating-missing", wasteSoon = "waste-soon"
 
         public var severity: Severity {
             switch self {
             case .alarmTriggered, .leak, .smoke, .garageOpen, .lockOpen: .critical
-            case .garageFault, .lockFault, .windowOpen, .doorOpen, .alarmPending, .cameraNotRecording: .warning
-            case .doorbellMissed, .heatingMissing, .wasteSoon: .info
+            case .garageFault, .lockFault, .windowOpen, .doorOpen, .alarmPending, .cameraNotRecording,
+                 .doorControllerOffline, .doorFingerLockout: .warning
+            case .doorbellMissed, .doorGuestExpired, .heatingMissing, .wasteSoon: .info
             }
         }
         var order: Int { Self.allCases.firstIndex(of: self)! }
@@ -88,6 +91,8 @@ public enum Hints {
         public var bin: Waste.Bin?
         /// missed doorbell rings: the newest one (ms)
         public var lastAt: Int64?
+        /// door guests whose time is over: their names
+        public var names: [String]? = nil
         public var room: (areaId: String, name: String)? {
             get { roomId.map { ($0, roomName ?? "") } }
             set { roomId = newValue?.areaId; roomName = newValue?.name }
@@ -109,18 +114,26 @@ public enum Hints {
 
     /// The hints, critical → warning → info, inside one severity in a fixed order. `recheckAt`: when the list changes
     /// without an entity update (a door reaching its minutes).
+    /// `doorControllers`: their lock buzzes on every opening, which is no open lock; unavailable and the finger lockout
+    /// are hints of their own. `doorGuestsExpired`: the names of guests whose time is over.
     public static func collect(_ entities: [HAEntity], now: Date, hidden: Set<String> = [], doorOpenMinutes: Int? = nil,
                                waste: [Waste.Bin] = [], camerasNotRecording: Int = 0, heatingMissing: [MissingPlan] = [],
                                doorbellMissed: (rings: [Int64], entityIds: [String])? = nil,
+                               doorControllers: [Door.Controller] = [], doorGuestsExpired: [String] = [],
                                locale: Locale = .current) -> (hints: [Hint], recheckAt: Date?) {
         let visible = entities.filter { !hidden.contains($0.entityId) }
         let nowMs = Int64((now.timeIntervalSince1970 * 1000).rounded(.down))
         let doorMs = Int64(max(0, doorOpenMinutes ?? Self.doorOpenMinutes)) * 60_000
         var found: [Kind: [String]] = [:]
         var recheck: Int64?
+        let doorLocks = Set(doorControllers.map(\.lock)), doorLockouts = Set(doorControllers.compactMap(\.lockout))
         for e in visible {
             let id = e.entityId
-            if binarySensorOn(e, leakClasses) { found[.leak, default: []].append(id) }
+            if doorLocks.contains(id) {
+                if e.state == "unavailable" { found[.doorControllerOffline, default: []].append(id) }
+            } else if doorLockouts.contains(id) {
+                if e.state == "on" { found[.doorFingerLockout, default: []].append(id) }
+            } else if binarySensorOn(e, leakClasses) { found[.leak, default: []].append(id) }
             else if binarySensorOn(e, smokeClasses) { found[.smoke, default: []].append(id) }
             else if binarySensorOn(e, windowClasses) { found[.windowOpen, default: []].append(id) }
             else if binarySensorOn(e, doorClasses) {
@@ -152,6 +165,11 @@ public enum Hints {
         if let rang = doorbellMissed, let last = rang.rings.max() {
             var h = Hint(id: Kind.doorbellMissed.rawValue, kind: .doorbellMissed, count: rang.rings.count, entityIds: JSString.sortUTF16(rang.entityIds))
             h.lastAt = last
+            hints.append(h)
+        }
+        if !doorGuestsExpired.isEmpty {
+            var h = Hint(id: Kind.doorGuestExpired.rawValue, kind: .doorGuestExpired, count: doorGuestsExpired.count, entityIds: [])
+            h.names = doorGuestsExpired
             hints.append(h)
         }
         for room in heatingMissing {
