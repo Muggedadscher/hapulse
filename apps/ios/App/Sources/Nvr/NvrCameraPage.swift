@@ -75,7 +75,7 @@ private struct Camera: View {
         // the camera page is dark whatever the app is
         .environment(\.colorScheme, .dark)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .background { NvrDarkWindow().accessibilityHidden(true) }
+        .background { NvrWindow().accessibilityHidden(true) }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .toolbarVisibility(.hidden, for: .tabBar)
         .toolbarVisibility(filled ? .hidden : .automatic, for: .navigationBar)
@@ -256,7 +256,7 @@ private struct Camera: View {
                 stage(video, p).frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea()
             } else if g.size.width > g.size.height {
                 HStack(alignment: .top, spacing: 20) {
-                    let width = min(g.size.width - 400, (g.size.height - 44) * ratio)
+                    let width = min(g.size.width - 420, (g.size.height - 44) * ratio) // margins, gap and panel
                     VStack(alignment: .leading, spacing: 0) {
                         stage(video, p).frame(width: width, height: width / ratio).clipShape(.rect(cornerRadius: 20, style: .continuous))
                         status(video, p, book)
@@ -415,16 +415,23 @@ private struct Camera: View {
     }
 }
 
-/// The status bar over the camera page is white: it follows the window, not the page, so the window is dark while the
-/// page stands there. Only from the end of the way in to the start of the way out, so the page behind never shows dark.
-private struct NvrDarkWindow: UIViewControllerRepresentable {
+/// What the camera page needs from the window around it. The status bar is white: it follows the window, not the page,
+/// so the window is dark while the page stands there, only from the end of the way in to the start of the way out, so
+/// the page behind never shows dark. And the iPad's sidebar is closed: hiding the tab bar hides only the bar at the top.
+private struct NvrWindow: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Controller { Controller() }
     func updateUIViewController(_ controller: Controller, context: Context) {}
-    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) { controller.restore() }
+    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) {
+        controller.restore()
+        controller.openSidebar()
+    }
 
     final class Controller: UIViewController {
         private weak var window: UIWindow?
         private var before = (window: UIUserInterfaceStyle.unspecified, root: UIUserInterfaceStyle.unspecified)
+        private weak var tabs: UITabBarController?
+        /// the sidebar was open and this page closed it
+        private var closed = false
 
         override func loadView() {
             view = UIView()
@@ -439,6 +446,38 @@ private struct NvrDarkWindow: UIViewControllerRepresentable {
             window.overrideUserInterfaceStyle = .dark
             window.rootViewController?.overrideUserInterfaceStyle = .dark
             window.rootViewController?.setNeedsStatusBarAppearanceUpdate()
+            tabs = tabBarController
+            closeSidebar(animated: animated)
+        }
+
+        // the system opens the sidebar again when the iPad turns to landscape
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            // not inside UIKit's layout pass
+            Task { @MainActor [weak self] in self?.closeSidebar(animated: true) }
+        }
+
+        // not before the page is gone: a swipe back that is let go again would move the page under the finger
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            openSidebar()
+        }
+
+        private func closeSidebar(animated: Bool) {
+            guard window != nil, let tabs, tabs.traitCollection.horizontalSizeClass == .regular, !tabs.sidebar.isHidden else { return }
+            closed = true
+            UIView.animate(withDuration: animated && !UIAccessibility.isReduceMotionEnabled ? 0.3 : 0) {
+                tabs.sidebar.isHidden = true
+                tabs.view.layoutIfNeeded()
+            }
+        }
+
+        /// In portrait it stays closed, there the bar at the top is what the app shows.
+        func openSidebar() {
+            guard closed, window == nil else { return }
+            closed = false
+            guard let tabs, tabs.view.bounds.width > tabs.view.bounds.height else { return }
+            tabs.sidebar.isHidden = false
         }
 
         override func viewWillDisappear(_ animated: Bool) {

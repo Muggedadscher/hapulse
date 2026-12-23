@@ -1904,11 +1904,21 @@ final class ScreenshotTests: XCTestCase {
         golive.tap()
         XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
         if pad {
+            // the camera has the whole window: no sidebar beside it, and it is back once the page is left
+            let mark = any["hp.appmark"].firstMatch
+            XCTAssertTrue(waitFor { !mark.exists || mark.frame.maxX <= 0 }, "the sidebar stays beside the camera")
+            settle()
             try save(app, "nvr-camera-landscape")
+        }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        if pad {
+            XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 10), "no way back in landscape")
+            XCTAssertTrue(any["hp.appmark"].firstMatch.waitForExistence(timeout: 10), "the sidebar does not come back")
+            settle()
+            try save(app, "nvr-back-landscape")
             XCUIDevice.shared.orientation = .portrait
             settle()
         }
-        app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 10), "no way back")
         settle()
         try save(app, "nvr-back")
