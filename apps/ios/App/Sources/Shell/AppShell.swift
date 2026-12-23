@@ -50,10 +50,7 @@ struct AppShell: View {
             }
         }
         // another page closes the detail, as navigating does in the web
-        .onChange(of: nav.selection) {
-            nav.detailID = nil
-            nav.deviceWindow = nil
-        }
+        .onChange(of: nav.selection) { nav.closeWindows() }
         .onChange(of: compact, initial: true) { nav.compact = compact }
         .onChange(of: compact) { _, isCompact in
             // keep the page when the width class changes (iPad split view, rotation)
@@ -162,9 +159,11 @@ struct DetailInspector: ViewModifier {
         // only the visible tab looks the device up; an id without a device (entity gone) presents nothing
         let device = active ? session.device(nav.detailID) : nil
         let window = active ? nav.deviceWindow : nil
+        let battery = active ? nav.batteryWindow.flatMap { session.entities[$0] == nil ? nil : $0 } : nil
         let compact = sizeClass == .compact
         content
-            .inspector(isPresented: Binding(get: { (device != nil || window != nil) && !compact }, set: { if !$0 { closeAll() } })) {
+            .inspector(isPresented: Binding(get: { (device != nil || window != nil || battery != nil) && !compact },
+                                             set: { if !$0 { nav.closeWindows() } })) {
                 if let device {
                     DeviceDetail(device: device)
                         // another device starts anew: a value just sent belongs to the one it was sent to
@@ -174,12 +173,16 @@ struct DetailInspector: ViewModifier {
                     DeviceWindow(device: window)
                         .id(window.id)
                         .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
+                } else if let battery {
+                    BatteryTrendWindow(id: battery)
+                        .id(battery)
+                        .inspectorColumnWidth(min: 320, ideal: 380, max: 440)
                 }
             }
             // on the phone a sheet of its own, not the inspector's: only this one grows out of its tile (the
             // inspector ignored the zoom, iOS 27.2). It lies over the window and shows the notices itself
             // (`item`: the sheet keeps its content and its tile while it closes)
-            .sheet(item: Binding(get: { compact && window == nil ? device.map { OpenDetail(device: $0, source: nav.detailSource) } : nil },
+            .sheet(item: Binding(get: { compact && window == nil && battery == nil ? device.map { OpenDetail(device: $0, source: nav.detailSource) } : nil },
                                  set: { if $0 == nil { nav.detailID = nil } })) { open in
                 DeviceDetail(device: open.device)
                     .hpFeedback()
@@ -188,8 +191,8 @@ struct DetailInspector: ViewModifier {
                     .hpZoomTarget(open.source)
             }
             // a device's window on the phone; it presents the detail of its entities itself, on top
-            .sheet(item: Binding(get: { compact ? window.map { OpenWindow(device: $0, source: nav.deviceWindowSource) } : nil },
-                                 set: { if $0 == nil { closeAll() } })) { open in
+            .sheet(item: Binding(get: { compact && battery == nil ? window.map { OpenWindow(device: $0, source: nav.deviceWindowSource) } : nil },
+                                 set: { if $0 == nil { nav.closeWindows() } })) { open in
                 DeviceWindow(device: open.device, presentsDetail: true)
                     .hpFeedback()
                     .presentationDetents([.large])
@@ -197,9 +200,23 @@ struct DetailInspector: ViewModifier {
                     .hpSheetSurface()
                     .hpZoomTarget(open.source)
             }
+            // a battery's half year on the phone; it presents its device's window itself, on top
+            .sheet(item: Binding(get: { compact ? battery.map { OpenBatteryTrend(id: $0, source: nav.batteryWindowSource) } : nil },
+                                 set: { if $0 == nil { nav.closeWindows() } })) { open in
+                BatteryTrendWindow(id: open.id, presentsDevice: true)
+                    .hpFeedback()
+                    // a little more than the half: with it the way to the device is in sight
+                    .presentationDetents([.fraction(0.64), .large])
+                    .presentationDragIndicator(.visible)
+                    .hpSheetSurface()
+                    .hpZoomTarget(open.source)
+            }
         // the entity went away: forget it, so it does not open again by itself when it comes back
         .onChange(of: active && nav.detailID != nil && device == nil) { _, gone in
             if gone { nav.detailID = nil }
+        }
+        .onChange(of: active && nav.batteryWindow != nil && battery == nil) { _, gone in
+            if gone { nav.batteryWindow = nil }
         }
     }
 
@@ -210,9 +227,9 @@ struct DetailInspector: ViewModifier {
         var id: String { device.id }
     }
 
-    private func closeAll() {
-        nav.detailID = nil
-        nav.deviceWindow = nil
+    private struct OpenBatteryTrend: Identifiable {
+        let id: String
+        let source: String?
     }
 
     /// The device of the open sheet and the tile it grew out of.
@@ -242,6 +259,7 @@ struct PageContent: View {
             case .devices: DevicesPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .security: SecurityPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .scenes: ScenesPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .system: SystemPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .pool: PoolPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey), pushed: pushed)

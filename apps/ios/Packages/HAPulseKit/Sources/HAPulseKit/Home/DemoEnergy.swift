@@ -68,3 +68,27 @@ public enum DemoEnergy {
         return .object(out)
     }
 }
+
+/// The made-up half year of the demo's batteries: slowly down to what they hold now. The one in the hallway empties fast.
+enum DemoBatteries {
+    static func statistics(_ ids: [String], start: Date, end: Date, calendar: Calendar = .current, now: (String) -> Double?) -> JSONValue {
+        var iso = calendar
+        iso.firstWeekday = 2
+        // Home Assistant's weeks start on Monday
+        let first = iso.dateInterval(of: .weekOfYear, for: start)?.start ?? start
+        var weeks: [Date] = []
+        while let t = iso.date(byAdding: .weekOfYear, value: weeks.count, to: first), t < end { weeks.append(t) }
+        var out: JSONObject = [:]
+        for id in ids {
+            guard let v = now(id) else { continue }
+            out[id] = .array(weeks.enumerated().map { i, t in
+                let ago = Double(weeks.count - 1 - i)
+                let mean = min(100, v + (id == "sensor.hallway_motion_battery" ? min(ago, 11) * 3 : ago * 0.6))
+                let to = iso.date(byAdding: .weekOfYear, value: 1, to: t) ?? t
+                return .object(["start": .number(t.timeIntervalSince1970 * 1000), "end": .number(to.timeIntervalSince1970 * 1000),
+                                "mean": .number(mean), "min": .number(max(0, mean - 1)), "max": .number(min(100, mean + 1))])
+            })
+        }
+        return .object(out)
+    }
+}

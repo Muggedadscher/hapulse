@@ -25,7 +25,7 @@ struct HAPulseApp: App {
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
                                                                                     airFilter: options.airFilter != nil,
-                                                                                    unavailable: options.unavailable) }))
+                                                                                    system: options.system, unavailable: options.unavailable) }))
     }
 
     var body: some Scene {

@@ -86,8 +86,8 @@
   },
   {
     "locale": "en",
-    "key": "system.hero.chip.cpu",
-    "out": "CPU"
+    "key": "system.batteries.fine",
+    "out": "Good"
   },
   {
     "locale": "en",
@@ -1390,8 +1390,8 @@
   },
   {
     "locale": "de",
-    "key": "system.hero.chip.cpu",
-    "out": "CPU"
+    "key": "system.batteries.fine",
+    "out": "In Ordnung"
   },
   {
     "locale": "de",
@@ -2694,8 +2694,8 @@
   },
   {
     "locale": "es",
-    "key": "system.hero.chip.cpu",
-    "out": "CPU"
+    "key": "system.batteries.fine",
+    "out": "Correcta"
   },
   {
     "locale": "es",
@@ -3998,8 +3998,8 @@
   },
   {
     "locale": "fr",
-    "key": "system.hero.chip.cpu",
-    "out": "CPU"
+    "key": "system.batteries.fine",
+    "out": "Correcte"
   },
   {
     "locale": "fr",
@@ -5302,8 +5302,8 @@
   },
   {
     "locale": "it",
-    "key": "system.hero.chip.cpu",
-    "out": "CPU"
+    "key": "system.batteries.fine",
+    "out": "A posto"
   },
   {
     "locale": "it",
@@ -6606,8 +6606,8 @@
   },
   {
     "locale": "pt",
-    "key": "system.hero.chip.cpu",
-    "out": "CPU"
+    "key": "system.batteries.fine",
+    "out": "Em ordem"
   },
   {
     "locale": "pt",
@@ -7910,8 +7910,8 @@
   },
   {
     "locale": "sv",
-    "key": "system.hero.chip.cpu",
-    "out": "CPU"
+    "key": "system.batteries.fine",
+    "out": "I ordning"
   },
   {
     "locale": "sv",
