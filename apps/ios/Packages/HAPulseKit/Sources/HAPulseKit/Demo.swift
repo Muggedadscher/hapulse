@@ -10,6 +10,8 @@ public struct DemoHome: Sendable {
     public let notifications: [JSONValue]
     /// Home Assistant's energy settings of the demo (`DEMO_ENERGY_PREFS`); its statistics are made up (`DemoEnergy`).
     public var energyPrefs: JSONValue = .null
+    /// The front-door controller, when the demo home has one (`withDoor`).
+    var door: DemoDoor?
 
     public static func load() throws -> DemoHome {
         guard let url = Resources.url("demo.json") else { throw CocoaErrorShim.missing("demo.json") }
@@ -148,6 +150,7 @@ public struct DemoHome: Sendable {
         var home = DemoHome(now: now, registries: .object(registries), entities: entities,
                             notifications: notifications.map { $0.object.map { .object(translate($0, ["title", "message"])) } ?? $0 })
         home.energyPrefs = energyPrefs
+        home.door = door
         return home
     }
 }
