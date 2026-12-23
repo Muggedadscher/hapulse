@@ -248,8 +248,7 @@ private struct Camera: View {
     private func layout(_ video: CameraPlayer, _ p: SentinelPlayer, _ book: SentinelDayBook, _ timeline: SentinelTimelineModel, _ clip: SentinelClipMaker) -> some View {
         let panel = NvrPanel(client: client, camera: moment.camera, player: p, book: book, timeline: timeline, clip: clip, off: $off, now: now) { go(to: $0, at: $1, p, book) }
         GeometryReader { g in
-            let ratio = p.picture.height > 0 ? Double(p.picture.width) / Double(p.picture.height)
-                : poster.map { $0.size.width / max(1, $0.size.height) } ?? 4 / 3
+            let ratio = self.ratio(p)
             let top = g.safeAreaInsets.top
             if filled {
                 stage(video, p).frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea()
@@ -286,6 +285,13 @@ private struct Camera: View {
                 .ignoresSafeArea(edges: .top)
             }
         }
+    }
+
+    /// Width by height of the picture, before the first one of its still.
+    private func ratio(_ p: SentinelPlayer) -> CGFloat {
+        if p.picture.height > 0 { return CGFloat(p.picture.width) / CGFloat(p.picture.height) }
+        if let still = poster?.size, still.height > 0 { return still.width / still.height }
+        return 4 / 3
     }
 
     private func stage(_ video: CameraPlayer, _ p: SentinelPlayer) -> some View {
