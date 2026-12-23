@@ -993,6 +993,41 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The pump's controller off the mains, as over the winter: the page says "Nicht verfügbar", a manual run cannot be
+    /// started and the note says why; the page in English too. On iPhone and iPad.
+    @MainActor
+    func testPoolUnreachable() throws {
+        let app = XCUIApplication()
+        let gone = ["-hp-unavailable", "switch.esppoolpumpe_poolpumpe,switch.esppoolpumpe_schalter_uberbrucken,button.poolpumpe_esppoolpumpe_geraeteneustart"]
+        let any = app.descendants(matching: .any)
+        let state = any["hp.pool.state"].firstMatch
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", scheme] + gone
+            app.launch()
+            XCTAssertTrue(state.waitForExistence(timeout: 20), "no pool page")
+            XCTAssertTrue(waitFor { state.label.contains("Nicht verfügbar") }, "the head card says: \(state.label)")
+            app.buttons["Aus"].firstMatch.tap()
+            let start = any["hp.pool.start"].firstMatch
+            XCTAssertTrue(start.waitForExistence(timeout: 10), "the demo's manual run did not end")
+            XCTAssertFalse(start.isEnabled, "a pump without a connection can be started")
+            settle()
+            try save(app, "pool-unreachable-de-\(scheme)")
+            if scheme == "light" {
+                app.swipeUp()
+                app.swipeUp()
+                settle()
+                try save(app, "pool-unreachable-end-de-light")
+            }
+            app.terminate()
+        }
+        app.launchArguments = ["-hp-scene", "pool", "-hp-locale", "en", "-hp-scheme", "light"]
+        app.launch()
+        XCTAssertTrue(state.waitForExistence(timeout: 20), "no pool page in English")
+        settle(4)
+        try save(app, "pool-page-en-light")
+        app.terminate()
+    }
+
     /// The house assistant: in the demo home without `-hp-assistant` it is not set up (as in the web); with the scripted
     /// one an example question gets an answer, a question about the light a proposal, and "Freigeben" runs it (German,
     /// light and dark). On iPhone and iPad.

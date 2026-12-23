@@ -13,7 +13,7 @@ struct PoolCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // a window is a card itself: its groups are a shade darker, like every list in a window
+            // in the dark the groups of a window are a shade lighter than the cards of a page
             .background(.glas(inWindow ? .group : .card), in: shape)
             .clipShape(shape)
     }
