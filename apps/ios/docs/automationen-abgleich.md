@@ -25,7 +25,8 @@ Zusätzlich in der App:
 
 Was bewusst anders ist:
 
-- **Gezählt werden die Läufe von heute.** Das Web zählt in „heute ausgeführt“ nur die angezeigten Zeilen (höchstens 8).
+- **Gezählt werden die Läufe von heute.** Das Web zählt in „heute ausgeführt“ die
+  Automationen, die heute liefen, jede einmal (F106).
 - **Uhrzeit und Datum** statt „vor 60 T“.
 - **Auslöser statt Kategorie** in „Letzte Aktivität“; mit Kategorien aus Home Assistant zeigt das Web dort keine.
 - **Kein Symbol vor den Zeilen** der Kategorien, es wäre in jeder Zeile dasselbe.

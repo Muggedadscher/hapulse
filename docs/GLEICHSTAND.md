@@ -50,7 +50,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102, F103 | F103 |
 | Geräte | gleich | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht); Favorit und Ausblenden über „⋯“ → „Bearbeiten“ | – | F98 |
 | Szenen | fehlt | eigene Seite folgt; Szenen auf der Übersicht und im Raum gehen schon | – | – |
-| Automationen | teils | zusätzlich in der App: die Läufe von heute je Stunde, der Auslöser in Worten, ein Fenster je Automation und alle Läufe des Tages; Uhrzeit statt „vor 5 Min.“; eine nicht geladene Automation heißt „Nicht verfügbar“ statt deaktiviert. Bearbeiten (Reihenfolge, Ausblenden) folgt | – | F98 |
+| Automationen | teils | zusätzlich in der App: die Läufe von heute je Stunde, der Auslöser in Worten, ein Fenster je Automation und alle Läufe des Tages; Uhrzeit statt „vor 5 Min.“; eine nicht geladene Automation heißt „Nicht verfügbar“ statt deaktiviert; die App zählt alle Läufe von heute („75-mal ausgeführt“), das Web die Automationen, die heute liefen („12 heute ausgeführt“). Bearbeiten (Reihenfolge, Ausblenden) folgt | F106 | F106 |
 | Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
 | System | fehlt | eigene Seite folgt | – | – |
 
