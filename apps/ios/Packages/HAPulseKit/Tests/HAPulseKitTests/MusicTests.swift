@@ -416,6 +416,22 @@ struct MusicServiceTests {
 
     func speaker(_ s: HomeSession, _ id: String) throws -> Music.Speaker { try #require(s.musicSpeakers().first { $0.id == "media_player." + id }) }
 
+    /// The app's demo is the translated home; it once came without the library, and so without a queue.
+    @Test func theAppsDemoHasMusic() async throws {
+        let s = try HomeSession.demo(.de)
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded && s.registries != nil }
+        let info = try #require(s.musicAssistant)
+        for kind in [MusicAssistant.Kind.playlist, .album, .artist, .track, .radio] {
+            #expect(try await !s.musicLibrary(info, kind).items.isEmpty, "\(kind)")
+        }
+        // the television plays, so it is in the page's head
+        let head = try #require(Music.head(s.musicSpeakers(), chosen: nil, remembered: nil))
+        #expect(head.lead.isAssistant && !head.isTV)
+        #expect(try await s.musicUpNext(head.lead.id, count: 8)?.titles.isEmpty == false)
+        await s.stop()
+    }
+
     @Test func library() async throws {
         let (_, s, info) = try await demo()
         #expect(info.playerIds.count == 3)
