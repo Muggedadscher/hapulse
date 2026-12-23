@@ -153,18 +153,25 @@ private struct DeviceEditRow: View {
     let name: String
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let l = model.localizer
+        // at accessibility sizes the buttons go under the name, like the row's controls outside of editing
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         let hidden = session.settings.hiddenEntities.contains(id), favorite = session.settings.favorites.contains(id)
-        HStack(spacing: 0) {
-            HPWordText(name, style: .body, lineLimit: 4).foregroundStyle(.glas(.label))
+        layout {
+            HPWordText(name, style: .body, lineLimit: 4, smallest: stacked ? 0.5 : 0.8).foregroundStyle(.glas(.label))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .accessibilityHidden(true) // both buttons say it
-            button("lucide.star", l.t(favorite ? "devices.row.unfavoriteLabel" : "devices.row.favoriteLabel", ["name": .text(name)]),
-                   filled: favorite, kind: "favorite") { session.toggleFavorite(id) }
-            button(hidden ? "lucide.eye-off" : "lucide.eye", l.t(hidden ? "devices.row.showLabel" : "devices.row.hideLabel", ["name": .text(name)]),
-                   filled: false, kind: "hide") { session.setHidden([id], !hidden) }
+            HStack(spacing: 0) {
+                button("lucide.star", l.t(favorite ? "devices.row.unfavoriteLabel" : "devices.row.favoriteLabel", ["name": .text(name)]),
+                       filled: favorite, kind: "favorite") { session.toggleFavorite(id) }
+                button(hidden ? "lucide.eye-off" : "lucide.eye", l.t(hidden ? "devices.row.showLabel" : "devices.row.hideLabel", ["name": .text(name)]),
+                       filled: false, kind: "hide") { session.setHidden([id], !hidden) }
+            }
+            .padding(.leading, stacked ? -6 : 0) // the circle of 32 on the name's edge, inside its hit area of 44
         }
         .opacity(hidden ? 0.45 : 1)
         .padding(.leading, 16)
