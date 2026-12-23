@@ -82,6 +82,8 @@ export type { HistoryPoint, LogbookEntry } from './history.js';
 export { indexSystemMonitor, pickSystemMetrics } from './systemMonitor.js';
 export type { SystemMonitorIndex, SystemMetricFamily, SystemMetrics } from './systemMonitor.js';
 export { systemMetricNamer, dataSizeBytes, formatDataSize } from './systemMetricDisplay.js'; // [fork]
+export { AUTOMATION_ACTIVITY_MAX, automationUsage } from './automationUsage.js'; // [fork]
+export type { AutomationUsage } from './automationUsage.js'; // [fork]
 
 // Domain helpers
 export { domainOf, isToggleable, formatEntityState, domainIcon, isFavoriteRelevant } from './domain.js';

@@ -77,11 +77,17 @@ struct AppShell: View {
                 if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
-        .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { isPortrait in
-            // turning the iPad builds the bar anew, with new avatars: an open notifications popover would stay at the
-            // old avatar's place (half off the screen, iOS 27.2), so it closes; a tap on the avatar opens it again
-            if isPortrait != portrait, !compact { nav.notificationsOpen = false }
-            portrait = isPortrait
+        // Portrait or landscape from the UIWindow, not from SwiftUI's size: the on-screen keyboard shrinks the whole
+        // SwiftUI content (an iPad Pro 13" in portrait keeps 1032 × 1031 of 1376 pt, even behind `ignoresSafeArea`),
+        // that read as landscape, the bar was built anew in groups and the page with the focused text field left the
+        // window (no typing in any field). The window's bounds change when the iPad turns or its window is resized.
+        .background {
+            WindowPortraitReader { isPortrait in
+                // turning the iPad builds the bar anew, with new avatars: an open notifications popover would stay at
+                // the old avatar's place (half off the screen, iOS 27.2), so it closes; a tap on the avatar opens it again
+                if isPortrait != portrait, !compact { nav.notificationsOpen = false }
+                portrait = isPortrait
+            }
         }
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
@@ -314,6 +320,42 @@ struct MorePage: View {
         .accessibilityIdentifier("hp.scene.more")
         .pageTitle(l.t("nav.more"))
         .hpPageToolbar()
+    }
+}
+
+/// Reports whether the window is taller than wide, read from the `UIWindow`'s bounds (the keyboard leaves them alone).
+/// It sits behind the tab view, so it is laid out again whenever the window turns or is resized.
+private struct WindowPortraitReader: UIViewRepresentable {
+    let changed: @MainActor (Bool) -> Void
+    func makeUIView(context: Context) -> Probe { Probe(changed: changed) }
+    func updateUIView(_ uiView: Probe, context: Context) { uiView.changed = changed }
+
+    final class Probe: UIView {
+        var changed: @MainActor (Bool) -> Void
+        private var last: Bool?
+        init(changed: @escaping @MainActor (Bool) -> Void) {
+            self.changed = changed
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+        }
+        required init?(coder: NSCoder) { nil }
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            report()
+        }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            report()
+        }
+        private func report() {
+            guard let size = window?.bounds.size, size.width > 0, size.height > 0 else { return }
+            let isPortrait = size.height > size.width
+            guard isPortrait != last else { return }
+            last = isPortrait
+            // not inside UIKit's layout pass, which SwiftUI may be running
+            let changed = changed
+            Task { @MainActor in changed(isPortrait) }
+        }
     }
 }
 
