@@ -830,9 +830,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(hint.label.contains("Schloss nicht erreichbar"), "the notice says: \(hint.label)")
         settle()
         try save(app, "overview-unreachable-de-light")
-        // the doors come before the locks in the row of chips
-        let chip = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "1 nicht erreichbar")).firstMatch
-        XCTAssertTrue(chip.waitForExistence(timeout: 5), "no chip says so")
+        // by its id: the rows of the security card say the same words
+        let chip = app.buttons["hp.chip.doors"].firstMatch
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "no chip for the doors")
+        XCTAssertTrue(chip.label.contains("1 nicht erreichbar"), "the chip says: \(chip.label)")
         chip.tap()
         let state = any.matching(NSPredicate(format: "label CONTAINS %@", "Nicht erreichbar")).firstMatch
         XCTAssertTrue(state.waitForExistence(timeout: 10), "the window does not say so")
