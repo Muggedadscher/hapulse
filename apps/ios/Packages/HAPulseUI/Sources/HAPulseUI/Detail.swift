@@ -117,7 +117,7 @@ public struct HPDetailHeader<Trailing: View>: View {
         // beside the tile on one left edge, else each line in the middle
         let beside = icon != nil && !typeSize.isAccessibilitySize
         return VStack(alignment: beside ? .leading : .center, spacing: 0) {
-            Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
+            HPWordText(title, style: .headline, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
             if let subtitle {
                 Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines).hpCounting(subtitle)
             }
