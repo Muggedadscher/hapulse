@@ -271,11 +271,17 @@ final class ScreenshotTests: XCTestCase {
         notify_post("com.apple.BiometricKit.enrollmentChanged")
     }
 
-    /// Waits until `done`, showing a matching face each time (a face shown while nothing asks does nothing).
+    /// Waits until `done`, showing a matching face once a second. The first face comes after a second: shown while
+    /// Face ID is still starting, the simulator refused with -1000 and no question (PR 269, 7 of 10 runs of
+    /// testOverviewCards), every 0.25 s from the tap on.
     @MainActor
     private func withMatchingFace(_ done: () -> Bool) -> Bool {
-        waitFor(timeout: 15) {
-            notify_post("com.apple.BiometricKit_Sim.pearl.match")
+        var next = Date().addingTimeInterval(1)
+        return waitFor(timeout: 15) {
+            if Date() >= next {
+                notify_post("com.apple.BiometricKit_Sim.pearl.match")
+                next = Date().addingTimeInterval(1)
+            }
             return done()
         }
     }
