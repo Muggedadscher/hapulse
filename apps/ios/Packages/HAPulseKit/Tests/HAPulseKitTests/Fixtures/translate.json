@@ -16,73 +16,78 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.controlCommand",
-    "out": "Permanent"
+    "key": "doorbell.close",
+    "out": "Close"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.batteryAndGrid",
-    "out": "The battery is not enough right now. The rest comes from the grid."
+    "key": "energy.battery.notSaved",
+    "out": "Not saved. Home Assistant didn't accept the change."
   },
   {
     "locale": "en",
-    "key": "entityDetail.today",
-    "out": "Today"
+    "key": "energy.section.hide.water",
+    "out": "Hide Water"
   },
   {
     "locale": "en",
-    "key": "glas.notifications.emptyHint",
-    "out": "New messages from Home Assistant appear here."
+    "key": "garage.title",
+    "out": "Garage doors"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.cardText",
-    "out": "This room has a thermostat but no heating plan yet."
+    "key": "globalSettings.admin.exists",
+    "out": "Another admin has already set this up — their settings apply now."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Active"
+    "key": "hints.heatingMissing",
+    "out": "Heating plan missing"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.security",
-    "out": "Hide Security"
+    "key": "home.climate.humidity",
+    "out": "Humidity"
   },
   {
     "locale": "en",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "home.section.showMobile.energy",
+    "out": "Show Energy on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.failed",
-    "out": "The clip could not be created"
+    "key": "music.section.show.nowPlaying",
+    "out": "Show Now Playing"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.loginBusy",
-    "out": "Too many attempts — wait a moment (429)"
+    "key": "nvr.hero.camerasOnline",
+    "out": "Cameras online"
   },
   {
     "locale": "en",
-    "key": "pool.manual.title",
-    "out": "Manual run"
+    "key": "nvr.time.justNow",
+    "out": "just now"
   },
   {
     "locale": "en",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Room"
+    "key": "pool.target.finishBy",
+    "out": "Done by"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.people",
-    "out": "Show People on mobile"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Vacation"
   },
   {
     "locale": "en",
-    "key": "settings.page.about",
-    "out": "About HAPulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Accent colour"
+  },
+  {
+    "locale": "en",
+    "key": "settings.title",
+    "out": "Settings"
   },
   {
     "locale": "en",
@@ -970,6 +975,46 @@
   },
   {
     "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 attempt"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 attempts"
+  },
+  {
+    "locale": "en",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -1250,46 +1295,6 @@
   },
   {
     "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 new notification. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1316,73 +1321,78 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.controlCommand",
-    "out": "Dauerhaft"
+    "key": "doorbell.close",
+    "out": "Schließen"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.batteryAndGrid",
-    "out": "Die Batterie reicht gerade nicht. Der Rest kommt aus dem Netz."
+    "key": "energy.battery.notSaved",
+    "out": "Nicht gespeichert. Home Assistant hat die Änderung nicht übernommen."
   },
   {
     "locale": "de",
-    "key": "entityDetail.today",
-    "out": "Heute"
+    "key": "energy.section.hide.water",
+    "out": "Wasser ausblenden"
   },
   {
     "locale": "de",
-    "key": "glas.notifications.emptyHint",
-    "out": "Neue Meldungen von Home Assistant erscheinen hier."
+    "key": "garage.title",
+    "out": "Garagentore"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.cardText",
-    "out": "Dieser Raum hat ein Thermostat, aber noch keinen Heizplan."
+    "key": "globalSettings.admin.exists",
+    "out": "Ein anderer Admin hat die Verwaltung bereits eingerichtet – seine Einstellungen gelten jetzt."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Aktiv"
+    "key": "hints.heatingMissing",
+    "out": "Heizplan fehlt"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.security",
-    "out": "Sicherheit ausblenden"
+    "key": "home.climate.humidity",
+    "out": "Luftfeuchte"
   },
   {
     "locale": "de",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "home.section.showMobile.energy",
+    "out": "Energie auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.failed",
-    "out": "Clip konnte nicht erstellt werden"
+    "key": "music.section.show.nowPlaying",
+    "out": "Wiedergabe einblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.loginBusy",
-    "out": "Zu viele Versuche — kurz warten (429)"
+    "key": "nvr.hero.camerasOnline",
+    "out": "Kameras online"
   },
   {
     "locale": "de",
-    "key": "pool.manual.title",
-    "out": "Manueller Betrieb"
+    "key": "nvr.time.justNow",
+    "out": "gerade eben"
   },
   {
     "locale": "de",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Raum"
+    "key": "pool.target.finishBy",
+    "out": "Fertig bis"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.people",
-    "out": "Personen auf Mobilgeräten einblenden"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Urlaub"
   },
   {
     "locale": "de",
-    "key": "settings.page.about",
-    "out": "Über HAPulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Akzentfarbe"
+  },
+  {
+    "locale": "de",
+    "key": "settings.title",
+    "out": "Einstellungen"
   },
   {
     "locale": "de",
@@ -2270,6 +2280,46 @@
   },
   {
     "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Versuch"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Versuche"
+  },
+  {
+    "locale": "de",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -2550,46 +2600,6 @@
   },
   {
     "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 neue Benachrichtigung. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2616,73 +2626,78 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.controlCommand",
-    "out": "Permanente"
+    "key": "doorbell.close",
+    "out": "Cerrar"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.batteryAndGrid",
-    "out": "La batería no basta ahora mismo. El resto viene de la red."
+    "key": "energy.battery.notSaved",
+    "out": "No guardado. Home Assistant no aceptó el cambio."
   },
   {
     "locale": "es",
-    "key": "entityDetail.today",
-    "out": "Hoy"
+    "key": "energy.section.hide.water",
+    "out": "Ocultar Agua"
   },
   {
     "locale": "es",
-    "key": "glas.notifications.emptyHint",
-    "out": "Los nuevos mensajes de Home Assistant aparecen aquí."
+    "key": "garage.title",
+    "out": "Puertas de garaje"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.cardText",
-    "out": "Esta estancia tiene un termostato, pero aún no tiene plan de calefacción."
+    "key": "globalSettings.admin.exists",
+    "out": "Otro administrador ya lo ha configurado; ahora se aplican sus ajustes."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Activo"
+    "key": "hints.heatingMissing",
+    "out": "Falta el plan de calefacción"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.security",
-    "out": "Ocultar Seguridad"
+    "key": "home.climate.humidity",
+    "out": "Humedad"
   },
   {
     "locale": "es",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostrar Energía en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.failed",
-    "out": "No se pudo crear el clip"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostrar Reproduciendo"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.loginBusy",
-    "out": "Demasiados intentos, espera un momento (429)"
+    "key": "nvr.hero.camerasOnline",
+    "out": "Cámaras en línea"
   },
   {
     "locale": "es",
-    "key": "pool.manual.title",
-    "out": "Marcha manual"
+    "key": "nvr.time.justNow",
+    "out": "ahora mismo"
   },
   {
     "locale": "es",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Estancia"
+    "key": "pool.target.finishBy",
+    "out": "Listo a las"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.people",
-    "out": "Mostrar Personas en móvil"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Vacaciones"
   },
   {
     "locale": "es",
-    "key": "settings.page.about",
-    "out": "Acerca de HAPulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Color de acento"
+  },
+  {
+    "locale": "es",
+    "key": "settings.title",
+    "out": "Ajustes"
   },
   {
     "locale": "es",
@@ -3570,6 +3585,46 @@
   },
   {
     "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 intento"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 intentos"
+  },
+  {
+    "locale": "es",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -3850,46 +3905,6 @@
   },
   {
     "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 notificación nueva. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3916,73 +3931,78 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.controlCommand",
-    "out": "Permanent"
+    "key": "doorbell.close",
+    "out": "Fermer"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.batteryAndGrid",
-    "out": "La batterie ne suffit pas en ce moment. Le reste vient du réseau."
+    "key": "energy.battery.notSaved",
+    "out": "Non enregistré. Home Assistant n’a pas accepté la modification."
   },
   {
     "locale": "fr",
-    "key": "entityDetail.today",
-    "out": "Aujourd'hui"
+    "key": "energy.section.hide.water",
+    "out": "Masquer Eau"
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.emptyHint",
-    "out": "Les nouveaux messages de Home Assistant apparaissent ici."
+    "key": "garage.title",
+    "out": "Portes de garage"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.cardText",
-    "out": "Cette pièce a un thermostat, mais pas encore de planning de chauffage."
+    "key": "globalSettings.admin.exists",
+    "out": "Un autre administrateur l'a déjà configuré — ses réglages s'appliquent désormais."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Actifs"
+    "key": "hints.heatingMissing",
+    "out": "Planning de chauffage manquant"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.security",
-    "out": "Masquer Sécurité"
+    "key": "home.climate.humidity",
+    "out": "Humidité"
   },
   {
     "locale": "fr",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "home.section.showMobile.energy",
+    "out": "Afficher Énergie sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.failed",
-    "out": "Impossible de créer le clip"
+    "key": "music.section.show.nowPlaying",
+    "out": "Afficher Lecture en cours"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.loginBusy",
-    "out": "Trop de tentatives — patientez un instant (429)"
+    "key": "nvr.hero.camerasOnline",
+    "out": "Caméras en ligne"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.title",
-    "out": "Marche manuelle"
+    "key": "nvr.time.justNow",
+    "out": "à l’instant"
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Pièce"
+    "key": "pool.target.finishBy",
+    "out": "Terminé à"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.people",
-    "out": "Afficher Personnes sur mobile"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Vacances"
   },
   {
     "locale": "fr",
-    "key": "settings.page.about",
-    "out": "À propos de HAPulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Couleur d’accent"
+  },
+  {
+    "locale": "fr",
+    "key": "settings.title",
+    "out": "Réglages"
   },
   {
     "locale": "fr",
@@ -4870,6 +4890,46 @@
   },
   {
     "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 essais"
+  },
+  {
+    "locale": "fr",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -5150,46 +5210,6 @@
   },
   {
     "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nouvelle notification. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 nouvelle notification. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5216,73 +5236,78 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.controlCommand",
-    "out": "Permanente"
+    "key": "doorbell.close",
+    "out": "Chiudi"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.batteryAndGrid",
-    "out": "La batteria al momento non basta. Il resto arriva dalla rete."
+    "key": "energy.battery.notSaved",
+    "out": "Non salvato. Home Assistant non ha accettato la modifica."
   },
   {
     "locale": "it",
-    "key": "entityDetail.today",
-    "out": "Oggi"
+    "key": "energy.section.hide.water",
+    "out": "Nascondi Acqua"
   },
   {
     "locale": "it",
-    "key": "glas.notifications.emptyHint",
-    "out": "I nuovi messaggi di Home Assistant compaiono qui."
+    "key": "garage.title",
+    "out": "Porte del garage"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.cardText",
-    "out": "Questa stanza ha un termostato, ma ancora nessun programma riscaldamento."
+    "key": "globalSettings.admin.exists",
+    "out": "Un altro amministratore l'ha già configurato: ora valgono le sue impostazioni."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Attivo"
+    "key": "hints.heatingMissing",
+    "out": "Programma riscaldamento mancante"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.security",
-    "out": "Nascondi Sicurezza"
+    "key": "home.climate.humidity",
+    "out": "Umidità"
   },
   {
     "locale": "it",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostra Energia su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.failed",
-    "out": "Impossibile creare il clip"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostra In riproduzione"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.loginBusy",
-    "out": "Troppi tentativi, attendi un momento (429)"
+    "key": "nvr.hero.camerasOnline",
+    "out": "Telecamere online"
   },
   {
     "locale": "it",
-    "key": "pool.manual.title",
-    "out": "Marcia manuale"
+    "key": "nvr.time.justNow",
+    "out": "proprio ora"
   },
   {
     "locale": "it",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Stanza"
+    "key": "pool.target.finishBy",
+    "out": "Pronto entro"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.people",
-    "out": "Mostra Persone su mobile"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Vacanza"
   },
   {
     "locale": "it",
-    "key": "settings.page.about",
-    "out": "Informazioni su HAPulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Colore d'accento"
+  },
+  {
+    "locale": "it",
+    "key": "settings.title",
+    "out": "Impostazioni"
   },
   {
     "locale": "it",
@@ -6170,6 +6195,46 @@
   },
   {
     "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativo"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativi"
+  },
+  {
+    "locale": "it",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -6450,46 +6515,6 @@
   },
   {
     "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 nuova notifica. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6516,73 +6541,78 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.controlCommand",
-    "out": "Permanente"
+    "key": "doorbell.close",
+    "out": "Fechar"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.batteryAndGrid",
-    "out": "A bateria não chega neste momento. O resto vem da rede."
+    "key": "energy.battery.notSaved",
+    "out": "Não guardado. O Home Assistant não aceitou a alteração."
   },
   {
     "locale": "pt",
-    "key": "entityDetail.today",
-    "out": "Hoje"
+    "key": "energy.section.hide.water",
+    "out": "Ocultar Água"
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.emptyHint",
-    "out": "As novas mensagens do Home Assistant aparecem aqui."
+    "key": "garage.title",
+    "out": "Portões de garagem"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.cardText",
-    "out": "Esta divisão tem um termóstato, mas ainda não tem plano de aquecimento."
+    "key": "globalSettings.admin.exists",
+    "out": "Outro administrador já configurou isto — agora valem as definições dele."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Ativo"
+    "key": "hints.heatingMissing",
+    "out": "Falta o plano de aquecimento"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.security",
-    "out": "Ocultar Segurança"
+    "key": "home.climate.humidity",
+    "out": "Humidade"
   },
   {
     "locale": "pt",
-    "key": "music.library.type.radio",
-    "out": "Rádio"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostrar Energia em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.failed",
-    "out": "Não foi possível criar o clip"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostrar A reproduzir"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.loginBusy",
-    "out": "Demasiadas tentativas — aguarda um momento (429)"
+    "key": "nvr.hero.camerasOnline",
+    "out": "Câmaras online"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.title",
-    "out": "Funcionamento manual"
+    "key": "nvr.time.justNow",
+    "out": "agora mesmo"
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Divisão"
+    "key": "pool.target.finishBy",
+    "out": "Concluído até"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.people",
-    "out": "Mostrar Pessoas em dispositivos móveis"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Férias"
   },
   {
     "locale": "pt",
-    "key": "settings.page.about",
-    "out": "Acerca do HAPulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Cor de destaque"
+  },
+  {
+    "locale": "pt",
+    "key": "settings.title",
+    "out": "Definições"
   },
   {
     "locale": "pt",
@@ -7470,6 +7500,46 @@
   },
   {
     "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativas"
+  },
+  {
+    "locale": "pt",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -7750,46 +7820,6 @@
   },
   {
     "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 notificação nova. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 notificação nova. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7816,73 +7846,78 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.controlCommand",
-    "out": "Permanent"
+    "key": "doorbell.close",
+    "out": "Stäng"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.batteryAndGrid",
-    "out": "Batteriet räcker inte just nu. Resten kommer från elnätet."
+    "key": "energy.battery.notSaved",
+    "out": "Inte sparat. Home Assistant tog inte emot ändringen."
   },
   {
     "locale": "sv",
-    "key": "entityDetail.today",
-    "out": "Idag"
+    "key": "energy.section.hide.water",
+    "out": "Dölj Vatten"
   },
   {
     "locale": "sv",
-    "key": "glas.notifications.emptyHint",
-    "out": "Nya meddelanden från Home Assistant visas här."
+    "key": "garage.title",
+    "out": "Garageportar"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.cardText",
-    "out": "Rummet har en termostat men inget värmeschema än."
+    "key": "globalSettings.admin.exists",
+    "out": "En annan administratör har redan ställt in detta – deras inställningar gäller nu."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.media.activeLabel",
-    "out": "Aktiv"
+    "key": "hints.heatingMissing",
+    "out": "Värmeschema saknas"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.security",
-    "out": "Dölj Säkerhet"
+    "key": "home.climate.humidity",
+    "out": "Luftfuktighet"
   },
   {
     "locale": "sv",
-    "key": "music.library.type.radio",
-    "out": "Radio"
+    "key": "home.section.showMobile.energy",
+    "out": "Visa Energi på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.failed",
-    "out": "Klippet kunde inte skapas"
+    "key": "music.section.show.nowPlaying",
+    "out": "Visa Nu spelas"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.loginBusy",
-    "out": "För många försök – vänta en stund (429)"
+    "key": "nvr.hero.camerasOnline",
+    "out": "Kameror online"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.title",
-    "out": "Manuell körning"
+    "key": "nvr.time.justNow",
+    "out": "just nu"
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Rum"
+    "key": "pool.target.finishBy",
+    "out": "Klart till"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.people",
-    "out": "Visa Personer på mobil"
+    "key": "security.alarmPanel.action.vacation",
+    "out": "Semester"
   },
   {
     "locale": "sv",
-    "key": "settings.page.about",
-    "out": "Om HAPulse"
+    "key": "settings.appearance.accent.label",
+    "out": "Accentfärg"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.title",
+    "out": "Inställningar"
   },
   {
     "locale": "sv",
@@ -8770,6 +8805,46 @@
   },
   {
     "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 försök"
+  },
+  {
+    "locale": "sv",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -9047,46 +9122,6 @@
       "count": 1000000
     },
     "out": "1000000 otillgängliga"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 ny avisering. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nya aviseringar. Öppna menyn"
   },
   {
     "locale": "sv",
