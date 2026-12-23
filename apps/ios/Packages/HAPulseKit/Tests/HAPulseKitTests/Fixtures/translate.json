@@ -16,73 +16,73 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.controlPlan",
-    "out": "Schedule"
+    "key": "energy.battery.controlCommand",
+    "out": "Permanent"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.grid",
-    "out": "The home draws power from the grid."
+    "key": "energy.now.say.batteryAndGrid",
+    "out": "The battery is not enough right now. The rest comes from the grid."
   },
   {
     "locale": "en",
-    "key": "entityDetail.yesterday",
-    "out": "Yesterday"
+    "key": "entityDetail.today",
+    "out": "Today"
   },
   {
     "locale": "en",
-    "key": "glas.notifications.none",
-    "out": "Nothing new"
+    "key": "glas.notifications.emptyHint",
+    "out": "New messages from Home Assistant appear here."
   },
   {
     "locale": "en",
-    "key": "heatingSetup.checking",
-    "out": "Checking Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "This room has a thermostat but no heating plan yet."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Connect a media player in Home Assistant to see it here."
+    "key": "home.chipmodals.media.activeLabel",
+    "out": "Active"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.waste",
-    "out": "Hide Waste collection"
+    "key": "home.section.hide.security",
+    "out": "Hide Security"
   },
   {
     "locale": "en",
-    "key": "music.library.type.track",
-    "out": "Tracks"
+    "key": "music.library.type.radio",
+    "out": "Radio"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.from",
-    "out": "From"
+    "key": "nvr.clip.failed",
+    "out": "The clip could not be created"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.loginDisabled",
-    "out": "Token access is switched off in the plugin (403)"
+    "key": "nvr.setup.loginBusy",
+    "out": "Too many attempts — wait a moment (429)"
   },
   {
     "locale": "en",
-    "key": "pool.manual.unreachable",
-    "out": "You can start it once the pump can be reached again."
+    "key": "pool.manual.title",
+    "out": "Manual run"
   },
   {
     "locale": "en",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Rooms"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Room"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Show Overview on mobile"
+    "key": "security.section.showMobile.people",
+    "out": "Show People on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.page.account",
-    "out": "Account and connection"
+    "key": "settings.page.about",
+    "out": "About HAPulse"
   },
   {
     "locale": "en",
@@ -1316,73 +1316,73 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.controlPlan",
-    "out": "Zeitplan"
+    "key": "energy.battery.controlCommand",
+    "out": "Dauerhaft"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.grid",
-    "out": "Das Haus bezieht Strom aus dem Netz."
+    "key": "energy.now.say.batteryAndGrid",
+    "out": "Die Batterie reicht gerade nicht. Der Rest kommt aus dem Netz."
   },
   {
     "locale": "de",
-    "key": "entityDetail.yesterday",
-    "out": "Gestern"
+    "key": "entityDetail.today",
+    "out": "Heute"
   },
   {
     "locale": "de",
-    "key": "glas.notifications.none",
-    "out": "Keine neuen"
+    "key": "glas.notifications.emptyHint",
+    "out": "Neue Meldungen von Home Assistant erscheinen hier."
   },
   {
     "locale": "de",
-    "key": "heatingSetup.checking",
-    "out": "Home Assistant wird geprüft…"
+    "key": "heatingSetup.cardText",
+    "out": "Dieser Raum hat ein Thermostat, aber noch keinen Heizplan."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Verbinde einen Medienplayer in Home Assistant, um ihn hier zu sehen."
+    "key": "home.chipmodals.media.activeLabel",
+    "out": "Aktiv"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.waste",
-    "out": "Müllabholung ausblenden"
+    "key": "home.section.hide.security",
+    "out": "Sicherheit ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.library.type.track",
-    "out": "Titel"
+    "key": "music.library.type.radio",
+    "out": "Radio"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.from",
-    "out": "Von"
+    "key": "nvr.clip.failed",
+    "out": "Clip konnte nicht erstellt werden"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.loginDisabled",
-    "out": "Token-Zugang ist im Plugin ausgeschaltet (403)"
+    "key": "nvr.setup.loginBusy",
+    "out": "Zu viele Versuche — kurz warten (429)"
   },
   {
     "locale": "de",
-    "key": "pool.manual.unreachable",
-    "out": "Starten geht erst, wenn die Pumpe wieder erreichbar ist."
+    "key": "pool.manual.title",
+    "out": "Manueller Betrieb"
   },
   {
     "locale": "de",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Räume"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Raum"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Übersicht auf Mobilgeräten einblenden"
+    "key": "security.section.showMobile.people",
+    "out": "Personen auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.page.account",
-    "out": "Konto und Verbindung"
+    "key": "settings.page.about",
+    "out": "Über HAPulse"
   },
   {
     "locale": "de",
@@ -2616,73 +2616,73 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.controlPlan",
-    "out": "Programado"
+    "key": "energy.battery.controlCommand",
+    "out": "Permanente"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.grid",
-    "out": "La casa toma energía de la red."
+    "key": "energy.now.say.batteryAndGrid",
+    "out": "La batería no basta ahora mismo. El resto viene de la red."
   },
   {
     "locale": "es",
-    "key": "entityDetail.yesterday",
-    "out": "Ayer"
+    "key": "entityDetail.today",
+    "out": "Hoy"
   },
   {
     "locale": "es",
-    "key": "glas.notifications.none",
-    "out": "Nada nuevo"
+    "key": "glas.notifications.emptyHint",
+    "out": "Los nuevos mensajes de Home Assistant aparecen aquí."
   },
   {
     "locale": "es",
-    "key": "heatingSetup.checking",
-    "out": "Comprobando Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Esta estancia tiene un termostato, pero aún no tiene plan de calefacción."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Conecta un reproductor multimedia en Home Assistant para verlo aquí."
+    "key": "home.chipmodals.media.activeLabel",
+    "out": "Activo"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.waste",
-    "out": "Ocultar Recogida de residuos"
+    "key": "home.section.hide.security",
+    "out": "Ocultar Seguridad"
   },
   {
     "locale": "es",
-    "key": "music.library.type.track",
-    "out": "Canciones"
+    "key": "music.library.type.radio",
+    "out": "Radio"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.from",
-    "out": "Desde"
+    "key": "nvr.clip.failed",
+    "out": "No se pudo crear el clip"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.loginDisabled",
-    "out": "El acceso por token está desactivado en el plugin (403)"
+    "key": "nvr.setup.loginBusy",
+    "out": "Demasiados intentos, espera un momento (429)"
   },
   {
     "locale": "es",
-    "key": "pool.manual.unreachable",
-    "out": "Podrás iniciarla cuando la bomba vuelva a estar disponible."
+    "key": "pool.manual.title",
+    "out": "Marcha manual"
   },
   {
     "locale": "es",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Estancias"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Estancia"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostrar Resumen en móvil"
+    "key": "security.section.showMobile.people",
+    "out": "Mostrar Personas en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.page.account",
-    "out": "Cuenta y conexión"
+    "key": "settings.page.about",
+    "out": "Acerca de HAPulse"
   },
   {
     "locale": "es",
@@ -3916,73 +3916,73 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.controlPlan",
-    "out": "Planning"
+    "key": "energy.battery.controlCommand",
+    "out": "Permanent"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.grid",
-    "out": "La maison tire son courant du réseau."
+    "key": "energy.now.say.batteryAndGrid",
+    "out": "La batterie ne suffit pas en ce moment. Le reste vient du réseau."
   },
   {
     "locale": "fr",
-    "key": "entityDetail.yesterday",
-    "out": "Hier"
+    "key": "entityDetail.today",
+    "out": "Aujourd'hui"
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.none",
-    "out": "Rien de nouveau"
+    "key": "glas.notifications.emptyHint",
+    "out": "Les nouveaux messages de Home Assistant apparaissent ici."
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.checking",
-    "out": "Vérification de Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Cette pièce a un thermostat, mais pas encore de planning de chauffage."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Connectez un lecteur multimédia dans Home Assistant pour le voir ici."
+    "key": "home.chipmodals.media.activeLabel",
+    "out": "Actifs"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.waste",
-    "out": "Masquer Collecte des déchets"
+    "key": "home.section.hide.security",
+    "out": "Masquer Sécurité"
   },
   {
     "locale": "fr",
-    "key": "music.library.type.track",
-    "out": "Titres"
+    "key": "music.library.type.radio",
+    "out": "Radio"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.from",
-    "out": "De"
+    "key": "nvr.clip.failed",
+    "out": "Impossible de créer le clip"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.loginDisabled",
-    "out": "L’accès par jeton est désactivé dans le plugin (403)"
+    "key": "nvr.setup.loginBusy",
+    "out": "Trop de tentatives — patientez un instant (429)"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.unreachable",
-    "out": "Le démarrage sera possible dès que la pompe sera de nouveau joignable."
+    "key": "pool.manual.title",
+    "out": "Marche manuelle"
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Pièces"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Pièce"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Afficher Aperçu sur mobile"
+    "key": "security.section.showMobile.people",
+    "out": "Afficher Personnes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.page.account",
-    "out": "Compte et connexion"
+    "key": "settings.page.about",
+    "out": "À propos de HAPulse"
   },
   {
     "locale": "fr",
@@ -5216,73 +5216,73 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.controlPlan",
-    "out": "Programma"
+    "key": "energy.battery.controlCommand",
+    "out": "Permanente"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.grid",
-    "out": "La casa preleva corrente dalla rete."
+    "key": "energy.now.say.batteryAndGrid",
+    "out": "La batteria al momento non basta. Il resto arriva dalla rete."
   },
   {
     "locale": "it",
-    "key": "entityDetail.yesterday",
-    "out": "Ieri"
+    "key": "entityDetail.today",
+    "out": "Oggi"
   },
   {
     "locale": "it",
-    "key": "glas.notifications.none",
-    "out": "Niente di nuovo"
+    "key": "glas.notifications.emptyHint",
+    "out": "I nuovi messaggi di Home Assistant compaiono qui."
   },
   {
     "locale": "it",
-    "key": "heatingSetup.checking",
-    "out": "Verifica di Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Questa stanza ha un termostato, ma ancora nessun programma riscaldamento."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Collega un lettore multimediale in Home Assistant per vederlo qui."
+    "key": "home.chipmodals.media.activeLabel",
+    "out": "Attivo"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.waste",
-    "out": "Nascondi Raccolta rifiuti"
+    "key": "home.section.hide.security",
+    "out": "Nascondi Sicurezza"
   },
   {
     "locale": "it",
-    "key": "music.library.type.track",
-    "out": "Brani"
+    "key": "music.library.type.radio",
+    "out": "Radio"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.from",
-    "out": "Da"
+    "key": "nvr.clip.failed",
+    "out": "Impossibile creare il clip"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.loginDisabled",
-    "out": "L’accesso con token è disattivato nel plugin (403)"
+    "key": "nvr.setup.loginBusy",
+    "out": "Troppi tentativi, attendi un momento (429)"
   },
   {
     "locale": "it",
-    "key": "pool.manual.unreachable",
-    "out": "Potrai avviarla quando la pompa sarà di nuovo raggiungibile."
+    "key": "pool.manual.title",
+    "out": "Marcia manuale"
   },
   {
     "locale": "it",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Stanze"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Stanza"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostra Panoramica su mobile"
+    "key": "security.section.showMobile.people",
+    "out": "Mostra Persone su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.page.account",
-    "out": "Account e connessione"
+    "key": "settings.page.about",
+    "out": "Informazioni su HAPulse"
   },
   {
     "locale": "it",
@@ -6516,73 +6516,73 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.controlPlan",
-    "out": "Agendado"
+    "key": "energy.battery.controlCommand",
+    "out": "Permanente"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.grid",
-    "out": "A casa recebe energia da rede."
+    "key": "energy.now.say.batteryAndGrid",
+    "out": "A bateria não chega neste momento. O resto vem da rede."
   },
   {
     "locale": "pt",
-    "key": "entityDetail.yesterday",
-    "out": "Ontem"
+    "key": "entityDetail.today",
+    "out": "Hoje"
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.none",
-    "out": "Nada de novo"
+    "key": "glas.notifications.emptyHint",
+    "out": "As novas mensagens do Home Assistant aparecem aqui."
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.checking",
-    "out": "A verificar o Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Esta divisão tem um termóstato, mas ainda não tem plano de aquecimento."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Liga um leitor multimédia no Home Assistant para o veres aqui."
+    "key": "home.chipmodals.media.activeLabel",
+    "out": "Ativo"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.waste",
-    "out": "Ocultar Recolha de lixo"
+    "key": "home.section.hide.security",
+    "out": "Ocultar Segurança"
   },
   {
     "locale": "pt",
-    "key": "music.library.type.track",
-    "out": "Faixas"
+    "key": "music.library.type.radio",
+    "out": "Rádio"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.from",
-    "out": "De"
+    "key": "nvr.clip.failed",
+    "out": "Não foi possível criar o clip"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.loginDisabled",
-    "out": "O acesso por token está desligado no plugin (403)"
+    "key": "nvr.setup.loginBusy",
+    "out": "Demasiadas tentativas — aguarda um momento (429)"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.unreachable",
-    "out": "Só é possível iniciar quando a bomba voltar a estar acessível."
+    "key": "pool.manual.title",
+    "out": "Funcionamento manual"
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.roomLabel.other",
-    "out": "Divisões"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Divisão"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostrar Visão geral em dispositivos móveis"
+    "key": "security.section.showMobile.people",
+    "out": "Mostrar Pessoas em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.page.account",
-    "out": "Conta e ligação"
+    "key": "settings.page.about",
+    "out": "Acerca do HAPulse"
   },
   {
     "locale": "pt",
@@ -7816,73 +7816,73 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.controlPlan",
-    "out": "Schema"
+    "key": "energy.battery.controlCommand",
+    "out": "Permanent"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.grid",
-    "out": "Hemmet tar ström från elnätet."
+    "key": "energy.now.say.batteryAndGrid",
+    "out": "Batteriet räcker inte just nu. Resten kommer från elnätet."
   },
   {
     "locale": "sv",
-    "key": "entityDetail.yesterday",
-    "out": "Igår"
+    "key": "entityDetail.today",
+    "out": "Idag"
   },
   {
     "locale": "sv",
-    "key": "glas.notifications.none",
-    "out": "Inget nytt"
+    "key": "glas.notifications.emptyHint",
+    "out": "Nya meddelanden från Home Assistant visas här."
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.checking",
-    "out": "Kontrollerar Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Rummet har en termostat men inget värmeschema än."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.media.emptyDescription",
-    "out": "Anslut en mediespelare i Home Assistant för att se den här."
+    "key": "home.chipmodals.media.activeLabel",
+    "out": "Aktiv"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.waste",
-    "out": "Dölj Sophämtning"
+    "key": "home.section.hide.security",
+    "out": "Dölj Säkerhet"
   },
   {
     "locale": "sv",
-    "key": "music.library.type.track",
-    "out": "Låtar"
+    "key": "music.library.type.radio",
+    "out": "Radio"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.from",
-    "out": "Från"
+    "key": "nvr.clip.failed",
+    "out": "Klippet kunde inte skapas"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.loginDisabled",
-    "out": "Tokenåtkomst är avstängd i insticksmodulen (403)"
+    "key": "nvr.setup.loginBusy",
+    "out": "För många försök – vänta en stund (429)"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.unreachable",
-    "out": "Det går att starta när pumpen kan nås igen."
+    "key": "pool.manual.title",
+    "out": "Manuell körning"
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.roomLabel.other",
+    "key": "scenes.hero.roomLabel.one",
     "out": "Rum"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Visa Översikt på mobil"
+    "key": "security.section.showMobile.people",
+    "out": "Visa Personer på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.page.account",
-    "out": "Konto och anslutning"
+    "key": "settings.page.about",
+    "out": "Om HAPulse"
   },
   {
     "locale": "sv",

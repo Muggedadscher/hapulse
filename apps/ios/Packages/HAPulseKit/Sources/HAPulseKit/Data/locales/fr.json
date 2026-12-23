@@ -284,6 +284,7 @@
   "devices.toolbar.roomFilterAria": "Filtrer par pièce",
   "devices.toolbar.searchAria": "Rechercher des appareils",
   "devices.toolbar.searchPlaceholder": "Rechercher un appareil…",
+  "devices.toolbar.showHidden": "Afficher les masqués",
   "devices.toolbar.tiles": "Vignettes",
   "devices.toolbar.viewModeAria": "Mode d’affichage",
   "doorbell.close": "Fermer",
