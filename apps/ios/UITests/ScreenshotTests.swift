@@ -1720,7 +1720,8 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "automations-de-light")
         let day = any["hp.automations.day"].firstMatch
         XCTAssertTrue(waitFor { (day.value as? String)?.contains("ausgeführt") == true }, "no runs of today: \(String(describing: day.value))")
-        let hour = CGFloat(Calendar.current.component(.hour, from: .now))
+        // the hour before: the running one may have no runs yet
+        let hour = CGFloat(max(Calendar.current.component(.hour, from: .now) - 1, 0))
         let bar = day.coordinate(withNormalizedOffset: CGVector(dx: (hour + 0.5) / 24, dy: 0.4))
         bar.tap()
         XCTAssertTrue(waitFor { (day.value as? String)?.contains("Uhr") == true }, "a tap chooses no hour: \(String(describing: day.value))")

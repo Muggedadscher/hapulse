@@ -116,9 +116,10 @@ struct AutomationsPage: View {
 
     /// The automations that ran last, each once, with what started it.
     private func activity(_ recent: [AutomationItem], _ today: [String: [AutomationRun]], _ words: AutomationWords) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 4) {
             HPCardHead(words.l.t("automations.activity.title"), link: words.l.t("automations.activity.all")) { showsAll = true }
                 .padding(.horizontal, 4)
+                .padding(.vertical, -4) // on one line with the groups' heads (36) in the next column
             HPListGroup(separatorInset: 60, surface: .card) {
                 ForEach(recent) { a in
                     let run = today[a.id]?.first
@@ -384,11 +385,18 @@ private struct AutomationRow: View {
         } else {
             let when = words.when(item.lastRun)
             let text = runs.count > 1 ? "\(when) · \(words.times(runs.count))" : when
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(verbatim: text).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(text)
-                if !runs.isEmpty, !typeSize.isAccessibilitySize {
-                    HPHourSpark(AutomationRuns.hours(runs, calendar: words.calendar))
+            let line = Text(verbatim: text).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(text)
+            if !runs.isEmpty, !typeSize.isAccessibilitySize {
+                // the small bars only where the text keeps its one line beside them
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        line
+                        HPHourSpark(AutomationRuns.hours(runs, calendar: words.calendar))
+                    }
+                    line
                 }
+            } else {
+                line
             }
         }
     }
@@ -421,13 +429,18 @@ struct AutomationRunRow: View {
     let words: AutomationWords
     var place = "activity"
     @Environment(WindowNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // with the accessibility text sizes the time goes first in the second line, so the name keeps the whole width
+        let below = typeSize.isAccessibilitySize
         let zoomID = "\(place).\(id)"
-        let sub = [count > 1 ? words.times(count) : nil, words.trigger(trigger)].compactMap { $0 }.joined(separator: " · ")
+        let sub = [below ? time : nil, count > 1 ? words.times(count) : nil, words.trigger(trigger)].compactMap { $0 }.joined(separator: " · ")
         Button { nav.showAutomation(id, from: zoomID) } label: {
             HPListRow(name, subtitle: sub.isEmpty ? nil : sub, icon: words.icon(trigger), minHeight: 60) {
-                Text(verbatim: time).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2)).hpCounting(time)
+                if !below {
+                    Text(verbatim: time).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2)).fixedSize().hpCounting(time)
+                }
             }
             .contentShape(Rectangle())
         }

@@ -346,11 +346,29 @@ struct DevicesHead: View {
         self.init(title: title, note: l.number(Double(count)))
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var name: some View {
+        HPWordText(title, style: .title3, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
+    }
+
+    private var noteText: some View {
+        Text(verbatim: note).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(note)
+    }
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            HPWordText(title, style: .title3).foregroundStyle(.glas(.label))
-            Spacer(minLength: 8)
-            Text(verbatim: note).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(note)
+        // the note stands under the title where the two do not fit side by side without breaking a word (large text)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                name
+                Spacer(minLength: 8)
+                noteText.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                name
+                if !note.isEmpty { noteText }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minHeight: 36)
         .padding(.horizontal, 4)

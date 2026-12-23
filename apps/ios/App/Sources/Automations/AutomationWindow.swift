@@ -24,7 +24,7 @@ struct AutomationWindow: View {
                 VStack(spacing: 0) {
                     HPDetailHeader(icon: "lucide.workflow", title: item.name,
                                    subtitle: [nav.automations.room(item), words.group(item.category)].compactMap { $0 }.joined(separator: " · "),
-                                   tone: nil, closeLabel: l.t("common.close")) { nav.automationWindow = nil }
+                                   tone: nil, subtitleLines: 2, closeLabel: l.t("common.close")) { nav.automationWindow = nil }
                         .accessibilityIdentifier("hp.automation.head")
                     VStack(alignment: .leading, spacing: 20) {
                         HPListGroup {
@@ -93,6 +93,7 @@ struct AutomationWindow: View {
             if runs.count > Self.few {
                 HPCardHead(l.t("automations.window.runs"), link: l.t("automations.activity.all")) { showsAll = true }
                     .padding(.horizontal, 4)
+                    .padding(.vertical, -4) // as high as the other heads (36)
             } else {
                 DevicesHead(title: l.t("automations.window.runs"), note: "")
             }
@@ -158,25 +159,37 @@ private struct TriggerRow: View {
                         }
                     }
                     .accessibilityHidden(true)
+                if typeSize.isAccessibilitySize { times }
             }
-            Text(verbatim: words.times(count)).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2))
-                .hpCounting(words.times(count))
+            if !typeSize.isAccessibilitySize { times }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(minHeight: 60)
         .accessibilityElement(children: .combine)
     }
+
+    /// Right; with the accessibility text sizes under the name, which then keeps the whole width.
+    private var times: some View {
+        Text(verbatim: words.times(count)).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2)).fixedSize()
+            .hpCounting(words.times(count))
+    }
 }
 
-/// One run: what started it and when, to the second.
+/// One run: what started it and when, to the second (with the accessibility text sizes under it).
 private struct RunLine: View {
     let run: AutomationRun
     let words: AutomationWords
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HPListRow(words.trigger(run.trigger) ?? words.l.t("automations.window.runs")) {
-            Text(verbatim: words.seconds(run.when)).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2))
+        let title = words.trigger(run.trigger) ?? words.l.t("automations.window.runs"), time = words.seconds(run.when)
+        if typeSize.isAccessibilitySize {
+            HPListRow(title, subtitle: time)
+        } else {
+            HPListRow(title) {
+                Text(verbatim: time).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2)).fixedSize()
+            }
         }
     }
 }
