@@ -16,73 +16,83 @@
   },
   {
     "locale": "en",
-    "key": "energy.battery.hintModeAuto",
-    "out": "The battery decides itself when to charge and discharge."
+    "key": "door.fp.enrolled",
+    "out": "Added"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "The solar power goes to the grid."
+    "key": "doorbell.settings.phones",
+    "out": "Phones and computers"
   },
   {
     "locale": "en",
-    "key": "entityState.disarming",
-    "out": "Disarming"
+    "key": "energy.battery.sendAgain",
+    "out": "Send again"
   },
   {
     "locale": "en",
-    "key": "glas.nvr.setup.intro",
-    "out": "Cameras, events, recordings and live video then show up here."
+    "key": "energy.section.showMobile.battery",
+    "out": "Show Battery on mobile"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.times.days",
-    "out": "Days"
+    "key": "glas.context.turnOff",
+    "out": "Turn off"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.doors.open",
-    "out": "Open"
+    "key": "globalSettings.admin.defaultsLabel",
+    "out": "Starting favorites and language"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.blinds",
-    "out": "Hide Blinds"
+    "key": "hints.garageFault.one",
+    "out": "Garage door not reachable"
   },
   {
     "locale": "en",
-    "key": "music.library.playNow",
-    "out": "Play now"
+    "key": "home.climate.emptyDescription",
+    "out": "No climate devices were found. You can hide this section via the home page edit mode."
   },
   {
     "locale": "en",
-    "key": "nvr.clip.busy",
-    "out": "An export is already running – try again shortly"
+    "key": "home.section.showMobile.climate",
+    "out": "Show Climate on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Interface style"
+    "key": "music.section.hideMobile.zones",
+    "out": "Hide Zones on mobile"
   },
   {
     "locale": "en",
-    "key": "pool.manual.idle",
-    "out": "No timer running"
+    "key": "nvr.events.title",
+    "out": "Events"
   },
   {
     "locale": "en",
-    "key": "roomTemp.label",
-    "out": "Room temperature"
+    "key": "nvr.tab.events",
+    "out": "Events"
   },
   {
     "locale": "en",
-    "key": "security.section.show.securityHero",
-    "out": "Show Overview"
+    "key": "pool.schedule.turnsOn",
+    "out": "turns on"
   },
   {
     "locale": "en",
-    "key": "settings.group.admin",
-    "out": "Administration"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Arm Night"
+  },
+  {
+    "locale": "en",
+    "key": "settings.admin.editEntitiesBtn",
+    "out": "Edit Entities"
+  },
+  {
+    "locale": "en",
+    "key": "settings.tafel.newAll",
+    "out": "View"
   },
   {
     "locale": "en",
@@ -849,6 +859,166 @@
   },
   {
     "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 attempt"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 seconds left"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 second left"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 seconds left"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 seconds left"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 seconds left"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fingers"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 finger"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fingers"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fingers"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fingers"
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fingers are deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "The finger is deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fingers are deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fingers are deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fingers are deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -1129,166 +1299,6 @@
   },
   {
     "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 new notification. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notifications (0)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notifications (1)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notifications (2)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notifications (5)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notifications (1000000)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 lights on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 light on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 lights on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 lights on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 lights on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1315,73 +1325,83 @@
   },
   {
     "locale": "de",
-    "key": "energy.battery.hintModeAuto",
-    "out": "Die Batterie entscheidet selbst, wann sie lädt und entlädt."
+    "key": "door.fp.enrolled",
+    "out": "Angelernt"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "Der Solarstrom geht ins Netz."
+    "key": "doorbell.settings.phones",
+    "out": "Handys und Computer"
   },
   {
     "locale": "de",
-    "key": "entityState.disarming",
-    "out": "Wird unscharf geschaltet"
+    "key": "energy.battery.sendAgain",
+    "out": "Erneut senden"
   },
   {
     "locale": "de",
-    "key": "glas.nvr.setup.intro",
-    "out": "Kameras, Ereignisse, Aufnahmen und Livebild erscheinen danach hier."
+    "key": "energy.section.showMobile.battery",
+    "out": "Batterie auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.times.days",
-    "out": "Tage"
+    "key": "glas.context.turnOff",
+    "out": "Ausschalten"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.doors.open",
-    "out": "Offen"
+    "key": "globalSettings.admin.defaultsLabel",
+    "out": "Vorgabe für Favoriten und Sprache"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.blinds",
-    "out": "Rollläden ausblenden"
+    "key": "hints.garageFault.one",
+    "out": "Garagentor nicht erreichbar"
   },
   {
     "locale": "de",
-    "key": "music.library.playNow",
-    "out": "Jetzt abspielen"
+    "key": "home.climate.emptyDescription",
+    "out": "Es wurden keine Klimageräte gefunden. Du kannst diesen Bereich über den Bearbeitungsmodus der Startseite ausblenden."
   },
   {
     "locale": "de",
-    "key": "nvr.clip.busy",
-    "out": "Es läuft schon ein Export – bitte gleich noch einmal"
+    "key": "home.section.showMobile.climate",
+    "out": "Klima auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Stil der Oberfläche"
+    "key": "music.section.hideMobile.zones",
+    "out": "Zonen auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "pool.manual.idle",
-    "out": "Kein Timer aktiv"
+    "key": "nvr.events.title",
+    "out": "Ereignisse"
   },
   {
     "locale": "de",
-    "key": "roomTemp.label",
-    "out": "Raumtemperatur"
+    "key": "nvr.tab.events",
+    "out": "Ereignisse"
   },
   {
     "locale": "de",
-    "key": "security.section.show.securityHero",
-    "out": "Übersicht einblenden"
+    "key": "pool.schedule.turnsOn",
+    "out": "schaltet ein"
   },
   {
     "locale": "de",
-    "key": "settings.group.admin",
-    "out": "Verwaltung"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Nacht scharf"
+  },
+  {
+    "locale": "de",
+    "key": "settings.admin.editEntitiesBtn",
+    "out": "Entitäten bearbeiten"
+  },
+  {
+    "locale": "de",
+    "key": "settings.tafel.newAll",
+    "out": "Ansehen"
   },
   {
     "locale": "de",
@@ -2148,6 +2168,166 @@
   },
   {
     "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Versuch"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Noch 0 Sekunden"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Noch 1 Sekunde"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Noch 2 Sekunden"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Noch 5 Sekunden"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Noch 1000000 Sekunden"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Finger werden aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "Der Finger wird aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Finger werden aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Finger werden aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Finger werden aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -2428,166 +2608,6 @@
   },
   {
     "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 neue Benachrichtigung. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Benachrichtigungen (0)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Benachrichtigungen (1)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Benachrichtigungen (2)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Benachrichtigungen (5)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Benachrichtigungen (1000000)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Lichter an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Licht an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Lichter an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Lichter an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Lichter an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Benachrichtigung"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2614,73 +2634,83 @@
   },
   {
     "locale": "es",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batería decide sola cuándo carga y descarga."
+    "key": "door.fp.enrolled",
+    "out": "Añadido"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "La energía solar va a la red."
+    "key": "doorbell.settings.phones",
+    "out": "Móviles y ordenadores"
   },
   {
     "locale": "es",
-    "key": "entityState.disarming",
-    "out": "Desarmando"
+    "key": "energy.battery.sendAgain",
+    "out": "Enviar de nuevo"
   },
   {
     "locale": "es",
-    "key": "glas.nvr.setup.intro",
-    "out": "Las cámaras, los eventos, las grabaciones y el vídeo en vivo aparecerán después aquí."
+    "key": "energy.section.showMobile.battery",
+    "out": "Mostrar Batería en móvil"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.times.days",
-    "out": "Días"
+    "key": "glas.context.turnOff",
+    "out": "Apagar"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.doors.open",
-    "out": "Abierta"
+    "key": "globalSettings.admin.defaultsLabel",
+    "out": "Favoritos e idioma iniciales"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.blinds",
-    "out": "Ocultar Persianas"
+    "key": "hints.garageFault.one",
+    "out": "Puerta de garaje no disponible"
   },
   {
     "locale": "es",
-    "key": "music.library.playNow",
-    "out": "Reproducir ahora"
+    "key": "home.climate.emptyDescription",
+    "out": "No se encontraron dispositivos de clima. Puedes ocultar esta sección desde el modo edición de la página de inicio."
   },
   {
     "locale": "es",
-    "key": "nvr.clip.busy",
-    "out": "Ya hay una exportación en curso; inténtalo de nuevo en un momento"
+    "key": "home.section.showMobile.climate",
+    "out": "Mostrar Clima en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Estilo de la interfaz"
+    "key": "music.section.hideMobile.zones",
+    "out": "Ocultar Zonas en móvil"
   },
   {
     "locale": "es",
-    "key": "pool.manual.idle",
-    "out": "Sin temporizador activo"
+    "key": "nvr.events.title",
+    "out": "Eventos"
   },
   {
     "locale": "es",
-    "key": "roomTemp.label",
-    "out": "Temperatura de la habitación"
+    "key": "nvr.tab.events",
+    "out": "Eventos"
   },
   {
     "locale": "es",
-    "key": "security.section.show.securityHero",
-    "out": "Mostrar Resumen"
+    "key": "pool.schedule.turnsOn",
+    "out": "se enciende"
   },
   {
     "locale": "es",
-    "key": "settings.group.admin",
-    "out": "Administración"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Armar noche"
+  },
+  {
+    "locale": "es",
+    "key": "settings.admin.editEntitiesBtn",
+    "out": "Editar entidades"
+  },
+  {
+    "locale": "es",
+    "key": "settings.tafel.newAll",
+    "out": "Ver"
   },
   {
     "locale": "es",
@@ -3447,6 +3477,166 @@
   },
   {
     "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 intento"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Quedan 0 segundos"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Queda 1 segundo"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Quedan 2 segundos"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Quedan 5 segundos"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Quedan 1000000 segundos"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dedos"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 dedo"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dedos"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dedos"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dedos"
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dedos se eliminan del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "El dedo se elimina del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dedos se eliminan del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dedos se eliminan del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dedos se eliminan del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -3727,166 +3917,6 @@
   },
   {
     "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 notificación nueva. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notificaciones (0)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notificaciones (1)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notificaciones (2)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notificaciones (5)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notificaciones (1000000)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 luces encendidas"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 luz encendida"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 luces encendidas"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 luces encendidas"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 luces encendidas"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificación"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificaciones"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3913,73 +3943,83 @@
   },
   {
     "locale": "fr",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batterie décide elle-même quand charger et décharger."
+    "key": "door.fp.enrolled",
+    "out": "Ajouté"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "L'électricité solaire part sur le réseau."
+    "key": "doorbell.settings.phones",
+    "out": "Téléphones et ordinateurs"
   },
   {
     "locale": "fr",
-    "key": "entityState.disarming",
-    "out": "Désactivation"
+    "key": "energy.battery.sendAgain",
+    "out": "Renvoyer"
   },
   {
     "locale": "fr",
-    "key": "glas.nvr.setup.intro",
-    "out": "Les caméras, les événements, les enregistrements et la vidéo en direct s’affichent ensuite ici."
+    "key": "energy.section.showMobile.battery",
+    "out": "Afficher Batterie sur mobile"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.times.days",
-    "out": "Jours"
+    "key": "glas.context.turnOff",
+    "out": "Éteindre"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.doors.open",
-    "out": "Ouverte"
+    "key": "globalSettings.admin.defaultsLabel",
+    "out": "Favoris et langue de départ"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.blinds",
-    "out": "Masquer Volets"
+    "key": "hints.garageFault.one",
+    "out": "Porte de garage injoignable"
   },
   {
     "locale": "fr",
-    "key": "music.library.playNow",
-    "out": "Lire maintenant"
+    "key": "home.climate.emptyDescription",
+    "out": "Aucun appareil de climatisation n’a été trouvé. Vous pouvez masquer cette section depuis le mode édition de la page d’accueil."
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.busy",
-    "out": "Une exportation est déjà en cours – réessayez dans un instant"
+    "key": "home.section.showMobile.climate",
+    "out": "Afficher Climatisation sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Style de l’interface"
+    "key": "music.section.hideMobile.zones",
+    "out": "Masquer Zones sur mobile"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.idle",
-    "out": "Aucune minuterie active"
+    "key": "nvr.events.title",
+    "out": "Événements"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.label",
-    "out": "Température de la pièce"
+    "key": "nvr.tab.events",
+    "out": "Événements"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.securityHero",
-    "out": "Afficher Aperçu"
+    "key": "pool.schedule.turnsOn",
+    "out": "s’active"
   },
   {
     "locale": "fr",
-    "key": "settings.group.admin",
-    "out": "Administration"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Armer nuit"
+  },
+  {
+    "locale": "fr",
+    "key": "settings.admin.editEntitiesBtn",
+    "out": "Modifier les entités"
+  },
+  {
+    "locale": "fr",
+    "key": "settings.tafel.newAll",
+    "out": "Voir"
   },
   {
     "locale": "fr",
@@ -4746,6 +4786,166 @@
   },
   {
     "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Encore 0 seconde"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Encore 1 seconde"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Encore 2 secondes"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Encore 5 secondes"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Encore 1000000 secondes"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 doigt"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 doigt"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 doigts"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 doigts"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 doigts"
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "Le doigt est supprimé du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "Le doigt est supprimé du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 doigts sont supprimés du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 doigts sont supprimés du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 doigts sont supprimés du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -5026,166 +5226,6 @@
   },
   {
     "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nouvelle notification. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 nouvelle notification. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notifications (0)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notifications (1)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notifications (2)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notifications (5)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notifications (1000000)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 lumière allumée"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 lumière allumée"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 lumières allumées"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 lumières allumées"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 lumières allumées"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5212,73 +5252,83 @@
   },
   {
     "locale": "it",
-    "key": "energy.battery.hintModeAuto",
-    "out": "La batteria decide da sola quando caricare e scaricare."
+    "key": "door.fp.enrolled",
+    "out": "Aggiunto"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "L'energia solare va in rete."
+    "key": "doorbell.settings.phones",
+    "out": "Telefoni e computer"
   },
   {
     "locale": "it",
-    "key": "entityState.disarming",
-    "out": "Disinserimento"
+    "key": "energy.battery.sendAgain",
+    "out": "Invia di nuovo"
   },
   {
     "locale": "it",
-    "key": "glas.nvr.setup.intro",
-    "out": "Telecamere, eventi, registrazioni e video live compaiono poi qui."
+    "key": "energy.section.showMobile.battery",
+    "out": "Mostra Batteria su mobile"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.times.days",
-    "out": "Giorni"
+    "key": "glas.context.turnOff",
+    "out": "Spegni"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.doors.open",
-    "out": "Aperta"
+    "key": "globalSettings.admin.defaultsLabel",
+    "out": "Preferiti e lingua iniziali"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.blinds",
-    "out": "Nascondi Tapparelle"
+    "key": "hints.garageFault.one",
+    "out": "Porta del garage non raggiungibile"
   },
   {
     "locale": "it",
-    "key": "music.library.playNow",
-    "out": "Riproduci ora"
+    "key": "home.climate.emptyDescription",
+    "out": "Nessun dispositivo clima trovato. Puoi nascondere questa sezione dalla modalità modifica della pagina iniziale."
   },
   {
     "locale": "it",
-    "key": "nvr.clip.busy",
-    "out": "È già in corso un’esportazione, riprova tra poco"
+    "key": "home.section.showMobile.climate",
+    "out": "Mostra Clima su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Stile dell'interfaccia"
+    "key": "music.section.hideMobile.zones",
+    "out": "Nascondi Zone su mobile"
   },
   {
     "locale": "it",
-    "key": "pool.manual.idle",
-    "out": "Nessun timer attivo"
+    "key": "nvr.events.title",
+    "out": "Eventi"
   },
   {
     "locale": "it",
-    "key": "roomTemp.label",
-    "out": "Temperatura della stanza"
+    "key": "nvr.tab.events",
+    "out": "Eventi"
   },
   {
     "locale": "it",
-    "key": "security.section.show.securityHero",
-    "out": "Mostra Panoramica"
+    "key": "pool.schedule.turnsOn",
+    "out": "si accende"
   },
   {
     "locale": "it",
-    "key": "settings.group.admin",
-    "out": "Amministrazione"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Attiva notte"
+  },
+  {
+    "locale": "it",
+    "key": "settings.admin.editEntitiesBtn",
+    "out": "Modifica entità"
+  },
+  {
+    "locale": "it",
+    "key": "settings.tafel.newAll",
+    "out": "Mostra"
   },
   {
     "locale": "it",
@@ -6045,6 +6095,166 @@
   },
   {
     "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativo"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Ancora 0 secondi"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Ancora 1 secondo"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Ancora 2 secondi"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Ancora 5 secondi"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Ancora 1000000 secondi"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dita"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 dito"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dita"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dita"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dita"
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dita vengono eliminate dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "Il dito viene eliminato dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dita vengono eliminate dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dita vengono eliminate dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dita vengono eliminate dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -6325,166 +6535,6 @@
   },
   {
     "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 nuova notifica. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notifiche (0)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notifiche (1)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notifiche (2)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notifiche (5)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notifiche (1000000)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 luci accese"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 luce accesa"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 luci accese"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 luci accese"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 luci accese"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notifica"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifiche"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6511,73 +6561,83 @@
   },
   {
     "locale": "pt",
-    "key": "energy.battery.hintModeAuto",
-    "out": "A bateria decide sozinha quando carrega e descarrega."
+    "key": "door.fp.enrolled",
+    "out": "Adicionado"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "A energia solar vai para a rede."
+    "key": "doorbell.settings.phones",
+    "out": "Telemóveis e computadores"
   },
   {
     "locale": "pt",
-    "key": "entityState.disarming",
-    "out": "A desarmar"
+    "key": "energy.battery.sendAgain",
+    "out": "Enviar novamente"
   },
   {
     "locale": "pt",
-    "key": "glas.nvr.setup.intro",
-    "out": "As câmaras, os eventos, as gravações e o vídeo ao vivo aparecem depois aqui."
+    "key": "energy.section.showMobile.battery",
+    "out": "Mostrar Bateria no telemóvel"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.times.days",
-    "out": "Dias"
+    "key": "glas.context.turnOff",
+    "out": "Desligar"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.doors.open",
-    "out": "Aberta"
+    "key": "globalSettings.admin.defaultsLabel",
+    "out": "Favoritos e idioma iniciais"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.blinds",
-    "out": "Ocultar Estores"
+    "key": "hints.garageFault.one",
+    "out": "Portão da garagem indisponível"
   },
   {
     "locale": "pt",
-    "key": "music.library.playNow",
-    "out": "Reproduzir agora"
+    "key": "home.climate.emptyDescription",
+    "out": "Não foram encontrados dispositivos de clima. Podes ocultar esta secção através do modo de edição da página inicial."
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.busy",
-    "out": "Já está a decorrer uma exportação – tenta de novo daqui a pouco"
+    "key": "home.section.showMobile.climate",
+    "out": "Mostrar Clima em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Estilo da interface"
+    "key": "music.section.hideMobile.zones",
+    "out": "Ocultar Zonas em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.idle",
-    "out": "Sem temporizador ativo"
+    "key": "nvr.events.title",
+    "out": "Eventos"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.label",
-    "out": "Temperatura da divisão"
+    "key": "nvr.tab.events",
+    "out": "Eventos"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.securityHero",
-    "out": "Mostrar Visão geral"
+    "key": "pool.schedule.turnsOn",
+    "out": "liga"
   },
   {
     "locale": "pt",
-    "key": "settings.group.admin",
-    "out": "Administração"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Armar noite"
+  },
+  {
+    "locale": "pt",
+    "key": "settings.admin.editEntitiesBtn",
+    "out": "Editar entidades"
+  },
+  {
+    "locale": "pt",
+    "key": "settings.tafel.newAll",
+    "out": "Ver"
   },
   {
     "locale": "pt",
@@ -7344,6 +7404,166 @@
   },
   {
     "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Falta 0 segundo"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Falta 1 segundo"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Faltam 2 segundos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Faltam 5 segundos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Faltam 1000000 segundos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dedo"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 dedo"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dedos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dedos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dedos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "O dedo é eliminado do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "O dedo é eliminado do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dedos são eliminados do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dedos são eliminados do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dedos são eliminados do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -7624,166 +7844,6 @@
   },
   {
     "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 notificação nova. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 notificação nova. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notificações (0)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notificações (1)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notificações (2)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notificações (5)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notificações (1000000)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 luz acesa"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 luz acesa"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 luzes acesas"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 luzes acesas"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 luzes acesas"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificações"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7810,73 +7870,83 @@
   },
   {
     "locale": "sv",
-    "key": "energy.battery.hintModeAuto",
-    "out": "Batteriet bestämmer själv när det laddar och laddar ur."
+    "key": "door.fp.enrolled",
+    "out": "Tillagt"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.sunExportsOnly",
-    "out": "Solelen går ut på elnätet."
+    "key": "doorbell.settings.phones",
+    "out": "Telefoner och datorer"
   },
   {
     "locale": "sv",
-    "key": "entityState.disarming",
-    "out": "Larmar av"
+    "key": "energy.battery.sendAgain",
+    "out": "Skicka igen"
   },
   {
     "locale": "sv",
-    "key": "glas.nvr.setup.intro",
-    "out": "Kameror, händelser, inspelningar och livevideo visas sedan här."
+    "key": "energy.section.showMobile.battery",
+    "out": "Visa Batteri på mobil"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.times.days",
-    "out": "Dagar"
+    "key": "glas.context.turnOff",
+    "out": "Stäng av"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.doors.open",
-    "out": "Öppen"
+    "key": "globalSettings.admin.defaultsLabel",
+    "out": "Startfavoriter och språk"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.blinds",
-    "out": "Dölj Persienner"
+    "key": "hints.garageFault.one",
+    "out": "Garageport inte nåbar"
   },
   {
     "locale": "sv",
-    "key": "music.library.playNow",
-    "out": "Spela nu"
+    "key": "home.climate.emptyDescription",
+    "out": "Inga klimatenheter hittades. Du kan dölja den här sektionen via redigeringsläget på hemsidan."
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.busy",
-    "out": "En export pågår redan – försök igen om en stund"
+    "key": "home.section.showMobile.climate",
+    "out": "Visa Klimat på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.groupAria",
-    "out": "Gränssnittets stil"
+    "key": "music.section.hideMobile.zones",
+    "out": "Dölj Zoner på mobil"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.idle",
-    "out": "Ingen timer aktiv"
+    "key": "nvr.events.title",
+    "out": "Händelser"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.label",
-    "out": "Rumstemperatur"
+    "key": "nvr.tab.events",
+    "out": "Händelser"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.securityHero",
-    "out": "Visa Översikt"
+    "key": "pool.schedule.turnsOn",
+    "out": "slås på"
   },
   {
     "locale": "sv",
-    "key": "settings.group.admin",
-    "out": "Administration"
+    "key": "security.alarmPanel.action.armNight",
+    "out": "Larma Natt"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.admin.editEntitiesBtn",
+    "out": "Redigera entiteter"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.tafel.newAll",
+    "out": "Visa"
   },
   {
     "locale": "sv",
@@ -8643,6 +8713,166 @@
   },
   {
     "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 sekunder kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 sekund kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 sekunder kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 sekunder kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 sekunder kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fingrar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 finger"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fingrar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fingrar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fingrar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fingrar tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "Fingret tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fingrar tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fingrar tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fingrar tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -8920,166 +9150,6 @@
       "count": 1000000
     },
     "out": "1000000 otillgängliga"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 ny avisering. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Aviseringar (0)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Aviseringar (1)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Aviseringar (2)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Aviseringar (5)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Aviseringar (1000000)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 lampa tänd"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 avisering"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 aviseringar"
   },
   {
     "locale": "sv",

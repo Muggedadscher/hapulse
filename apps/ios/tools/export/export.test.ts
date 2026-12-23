@@ -654,19 +654,24 @@ describe('iOS export', () => {
       const doorbellMissed = i % 4 === 0 ? { rings: i % 8 === 0 ? [] : [now - 60_000 * i, now - 3_600_000, now - 60_000 * (i + 1)].slice(0, 1 + (i % 3)),
         entityIds: ['event.klingel_b', 'binary_sensor.klingel_a'].slice(0, 1 + (i % 2)) } : undefined;
       if (doorbellMissed) Object.assign(opts, { doorbellMissed });
+      // a front-door controller and expired guests, again without drawing from r
+      const lock = i % 3 === 0 ? list.find((e) => e.entity_id.startsWith('lock.')) : undefined;
+      const doorControllers = lock ? [{ lock: lock.entity_id, lockout: i % 2 ? undefined : `binary_sensor.n${i % 5}` }] : [];
+      const doorGuestsExpired = i % 7 === 0 ? ['Handwerker Müller', 'Oma Ruth'].slice(0, 1 + (i % 2)) : [];
+      Object.assign(opts, { doorControllers, doorGuestsExpired });
       const chips = core.chipCounts(map, { poolPump: 'switch.pool_pump', poolRequired: ['switch.pool_pump', 'sensor.pool_temp'] });
       const result = core.collectHints(list, opts as never);
       homes.push({
         entities: list, hidden, doorOpenMinutes: opts.doorOpenMinutes ?? null, waste, camerasNotRecording: opts.camerasNotRecording, heatingMissing,
-        doorbellMissed: doorbellMissed ?? null,
+        doorbellMissed: doorbellMissed ?? null, doorControllers, doorGuestsExpired,
         chips: {
           // the app has no insertion order of the entity map: people sorted by entity id
           peopleHome: chips.peopleHome.map((e: { entity_id: string }) => e.entity_id).sort(),
           lightsOn: chips.lightsOn, openDoorWindow: chips.openDoorWindow, unreachableDoorWindow: chips.unreachableDoorWindow, alarm: chips.alarm?.entity_id ?? null,
           mediaPlaying: chips.mediaPlaying, pool: chips.pool, garages: chips.garages, locks: chips.locks,
         },
-        hints: result.hints.map((h: { id: string; kind: string; severity: string; count: number; entityIds: string[]; room?: unknown; lastAt?: number }) =>
-          ({ id: h.id, kind: h.kind, severity: h.severity, count: h.count, entityIds: h.entityIds, room: h.room ?? null, lastAt: h.lastAt ?? null })),
+        hints: result.hints.map((h: { id: string; kind: string; severity: string; count: number; entityIds: string[]; room?: unknown; lastAt?: number; names?: string[] }) =>
+          ({ id: h.id, kind: h.kind, severity: h.severity, count: h.count, entityIds: h.entityIds, room: h.room ?? null, lastAt: h.lastAt ?? null, names: h.names ?? null })),
         recheckAt: result.recheckAt === null ? null : iso(result.recheckAt),
       });
     }
@@ -2229,6 +2234,129 @@ describe('iOS export', () => {
       { supported_features: 'x' }, { supported_features: -1 }, { supported_features: 2 }, { supported_features: null }, { supported_features: 4294967297 }]
       .map((a) => ({ attributes: a ?? null, service: core.doorbellOpenService(a === undefined ? undefined : ({ attributes: a } as never)) }));
     writeText(join(FIX, 'doorbell.json'), `{"homes": [\n${homes.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"live": ${JSON.stringify(live)},\n"history": ${JSON.stringify(history)},\n"locks": ${JSON.stringify(locks)}}\n`);
+  });
+
+  it('golden: door controller', () => {
+    // core doorController.ts and doorFingers.ts: which device is one, its state and activity, fingers, guests, enrolling
+    let seed = 47;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    const some = <T,>(a: readonly T[], keep = 2): T[] => a.filter(() => r(keep) === 0);
+    const now = Date.parse(FIXED_NOW);
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}, lc = now) =>
+      ({ entity_id, state, attributes, last_changed: iso(lc), last_updated: iso(lc), context: { id: 'c' } });
+    const roles = Object.entries(core.DOOR_ENTITY_NAMES) as [string, string][];
+    const domains = ['sensor', 'sensor', 'sensor', 'binary_sensor', 'number', 'event', 'button', 'lock'];
+    const right: Record<string, string> = { lockout: 'binary_sensor', brightness: 'number', button: 'event', restart: 'button' };
+
+    const find: unknown[] = [];
+    for (let k = 0; k < 120; k++) {
+      const devices: Record<string, unknown>[] = [], entities: Record<string, unknown>[] = [];
+      for (let d = 0, n = 1 + r(3); d < n; d++) {
+        if (r(8)) devices.push({ id: `dev${d}`, area_id: null, name: pick(['Haustür', 'Garden Gate', '', ' Tor ', null]), ...(r(3) ? {} : { name_by_user: pick(['Eingang', '']) }), sw_version: pick([undefined, null, '', ' 2026.12.1 (Dec 19 2026, 21:04:10) ']) });
+        const platform = r(6) ? 'esphome' : 'mqtt';
+        if (r(6)) entities.push({ entity_id: `lock.d${d}`, device_id: `dev${d}`, platform, original_name: null, disabled_by: r(9) ? null : 'user' });
+        for (const [role, name] of roles) {
+          if (r(role === 'enroll' || role === 'lastOpened' ? 12 : 3) === 0) continue;
+          entities.push({ entity_id: `${r(12) ? (right[role] ?? 'sensor') : pick(domains)}.d${d}_${role.toLowerCase()}`, device_id: r(15) ? `dev${d}` : null, platform, original_name: r(20) ? name : `${name} 2`, disabled_by: r(14) ? null : 'user' });
+        }
+      }
+      const registries = { areas: [], devices, entities };
+      find.push({ registries, found: core.findDoorControllers(registries as never) });
+    }
+
+    const names = ['Haustür', 'Garden Gate', 'Straße 7', '  Tür--Nord ', 'Élise', '', 'ß', 'Haustür 2'];
+    const lists = [[], ['haustuer_tuer_oeffnen'], ['haustuer_tuer_oeffnen', 'haustuer_finger_liste'], ['x_tuer_oeffnen', 'x_finger_liste', 'garden_gate_tuer_oeffnen', 'garden_gate_finger_liste'],
+      ['haustuer_tuer_oeffnen', 'haustuer_finger_liste', 'haustuer_2_tuer_oeffnen', 'haustuer_2_finger_liste'], ['_tuer_oeffnen', '_finger_liste']];
+    const stems = names.flatMap((name) => lists.flatMap((services) => [1, 2].map((controllers) => ({ name, services, controllers, stem: core.doorServiceStem({ name }, services, controllers) }))));
+    const sources = ['Georg', '', '  Anna   Maria ', 'Ü'.repeat(40), 'x'.repeat(80), '👩‍👩‍👧'.repeat(6), 'Alex (HAPulse)'].map((name) => ({ name, source: core.doorOpenSource(name) }));
+
+    const lockStates = ['locked', 'locking', 'unlocked', 'unlocking', 'open', 'opening', 'unavailable', 'unknown', 'jammed'];
+    const states: unknown[] = [];
+    for (const lock of [undefined, ...lockStates]) for (const contact of [undefined, 'on', 'off', 'unavailable', 'unknown']) for (const ago of [-500, 0, 1200, 3999, 4000, 9500, 60_000]) {
+      const l = lock === undefined ? undefined : ent('lock.d', lock, {}, now - ago);
+      const c = contact === undefined ? undefined : ent('binary_sensor.c', contact);
+      states.push({ lock: lock ?? null, contact: contact ?? null, ago, state: core.doorLockState(l as never), view: core.doorView(l as never, c as never), contactState: core.doorContactState(c as never),
+        total: core.doorBuzzTime(c as never), left: core.doorBuzzLeft(l as never, now, core.doorBuzzTime(c as never)) });
+    }
+    const health = [undefined, 'in_ordnung', 'unavailable', 'sensor_antwortet_nicht', 'taster_haengt, summer_abgeschaltet', 'sensor_antwortet_nicht,taster_haengt', 'neu'].map((s) =>
+      ({ state: s ?? null, health: core.doorHealth(s === undefined ? undefined : (ent('sensor.z', s) as never)) }));
+    const lockouts = ['on', 'off', 'unavailable', undefined].flatMap((s) => [undefined, 'unknown', iso(now + 30_000), 'garbage'].map((u) =>
+      ({ state: s ?? null, until: u ?? null, result: core.doorLockout(s === undefined ? undefined : (ent('binary_sensor.l', s) as never), u === undefined ? undefined : (ent('sensor.u', u) as never)) })));
+
+    const people = ['Georg', 'Alice (HAPulse)', 'person.bob', 'Home Assistant', 'Oma · Ruth', 'A: B', ''];
+    const line = (kind: keyof typeof core.DOOR_LOG_TEXT, p: string, f: string) => core.DOOR_LOG_TEXT[kind]
+      .replace(' · {f}', f ? ` · ${f}` : '').replace('{p}', p).replace('{f}', f).replace('{n}', String(r(200))).replace('{s}', String(pick([30, 60, 120, 900])));
+    const messages = [...core.DOOR_EVENT_KINDS.flatMap((k) => people.map((p) => line(k, p, pick(['', 'Zeigefinger rechts', 'Daumen · links'])))), 'ist entriegelt', '', 'geöffnet von ', 'Finger während der Sperre:', ' unbekannter Finger ']
+      .map((m) => ({ message: m, event: core.parseDoorLogMessage(m) }));
+    const splits = [...people, 'Anna (Tablet) (HAPulse)', '(HAPulse)', 'Georg()', ' Georg (X) '].map((s) => ({ source: s, split: core.splitDoorSource(s) }));
+
+    const activity: unknown[] = [];
+    for (let k = 0; k < 150; k++) {
+      let t = now / 1000 - 86_400 * 2;
+      const lockRows: Record<string, unknown>[] = [], lastOpenedRows: Record<string, unknown>[] = [], contactRows: Record<string, unknown>[] = [], rings: number[] = [];
+      for (let i = 0, m = r(18); i < m; i++) {
+        t += pick([0.4, 1, 3, 20, 100, 170, 200, 600, 7200]);
+        const what = r(7);
+        if (what === 0) rings.push(Math.round(t * 1000));
+        else if (what === 1 || what === 2) {
+          lockRows.push({ when: t, state: 'unlocked' }, { when: t + 4, state: 'locked' });
+          if (r(2)) lastOpenedRows.push({ when: t + pick([0, 0.2, 6]), state: pick(['Georg', 'unknown', 'unavailable', ' Alice (HAPulse) ', '']) });
+          if (r(2)) lockRows.push({ when: t + 0.3, message: line(pick(['erkannt', 'geoeffnet']), pick(people), 'Daumen links') });
+          if (r(3) === 0) { contactRows.push({ when: t + 2, state: 'on' }); if (r(5)) contactRows.push({ when: t + pick([8, 299, 300, 360, 4000]), state: pick(['off', 'off', 'unavailable']) }); }
+        } else if (what === 3 || what === 4) lockRows.push({ when: t, message: line(pick(['unbekannt', 'gesperrt', 'ohne_name', 'unbekannt']), pick(people), '') });
+        else lockRows.push(pick([{ when: t, message: line(pick(core.DOOR_EVENT_KINDS), pick(people), pick(['', 'Finger 1'])) }, { when: t, message: 'etwas anderes' }, { message: 'unbekannter Finger' }, { when: t, message: 'unbekannter Finger', state: 'locked' }]));
+      }
+      const since = pick([undefined, now - 86_400_000]);
+      const built = core.buildDoorActivity({ lockRows, rings, lastOpenedRows, contactRows, since });
+      const rows = core.groupDoorActivity(built.items);
+      activity.push({ lockRows, rings, lastOpenedRows, contactRows, since: since ?? null, ...built, rows,
+        opened: rows.filter((x: never) => core.doorActivityMatches(x, 'opened')).length, ringRows: rows.filter((x: never) => core.doorActivityMatches(x, 'rings')).length });
+    }
+    const automation = { id: core.doorLogAutomationId('haustür-1'), config: core.doorLogAutomation({ name: 'Haustür', lock: 'lock.haustuer' }, 'haustuer') };
+
+    // fingers and guests
+    const labels = core.DOOR_FINGERS.flatMap((f: string) => core.DOOR_HANDS.map((h: string) => ({ finger: f, hand: h, stored: core.doorFingerStored(f as never, h as never) })));
+    const keys = [...labels.map((l: { stored: string }) => l.stored), 'zeigefinger RECHTS', 'Finger 1', 'kleiner finger links', ''].map((label) => ({ label, key: core.doorFingerKey(label) }));
+    const problems = ['', '  ', ' Oma  Ruth ', 'oma ruth', 'ÜMIT', 'ümit', 'Ü'.repeat(16), 'Ü'.repeat(17), 'person.alex', 'Person.x', 'Müller'].flatMap((name) => [true, false].map((guest) =>
+      ({ name, guest, tidy: core.tidyDoorName(name), problem: core.doorNameProblem(name, ['Oma Ruth', 'Ümit'], guest) })));
+    const who = ['person.alice', 'person.bob', 'person.gone', 'Oma Ruth', 'Handwerker Müller', 'élan', 'Zoe'];
+    const homes: unknown[] = [];
+    for (let k = 0; k < 120; k++) {
+      let slot = 0;
+      const parts = Array.from({ length: 1 + r(3) }, (_, i) => ({
+        faecher: 200, ...(r(8) ? { frei: 200 - r(9) } : {}), finger_gesamt: r(9), teil: i + 1, teile: 3,
+        personen: some(who).map((name) => ({ name, ...(r(5) ? { bis: pick([0, 0, now / 1000 - 3 * 86_400, now / 1000, now / 1000 + 86_400, now / 1000 - 60]) } : {}),
+          finger: Array.from({ length: r(4) }, () => ({ name: pick(['Zeigefinger rechts', 'Finger 1', 'Daumen links']), fach: r(9) ? slot++ : 0, abdruck: r(6) > 0, angelernt: pick([0, 1_780_000_000]) })) })),
+        ohne_name: some([5, 9, 11], 3),
+      }));
+      const parsed = parts.map((p) => core.parseDoorFingerPart(p)!);
+      const list = r(12) ? core.mergeDoorFingerParts(parsed) : null;
+      const persons = some(['alice', 'bob', 'Carla', 'dog'], 1 + r(2)).map((n) => ent(`person.${n.toLowerCase()}`, 'home', { friendly_name: pick([n, ' ', undefined, `${n} X`]), user_id: pick([null, undefined, 'u1', 'u2', '']) }));
+      const hidden = some(['person.dog', 'person.bob'], 2);
+      const user = pick([null, { id: 'u1', is_admin: false }, { id: 'u1', is_admin: true }, { id: 'wall', is_admin: false }]);
+      homes.push({ parts, list, persons, hidden, user, residents: core.doorResidents(list, persons as never, new Set(hidden), user), guests: core.doorGuests(list, now) });
+    }
+    const terms = core.DOOR_GUEST_TERMS.flatMap((term: string) => [now, now + 14 * 3_600_000].map((at) => ({ term, at, date: now + 9.5 * 86_400_000, until: core.doorGuestUntil(term as never, at, now + 9.5 * 86_400_000) })));
+    const enrolls: unknown[] = [];
+    for (let k = 0; k < 150; k++) {
+      let cur: ReturnType<typeof core.doorEnrollNext> = { step: 'start', progress: 0 };
+      const steps: unknown[] = [];
+      for (let i = 0, m = 2 + r(8); i < m; i++) {
+        const state = pick(['auflegen', 'abheben', 'nochmal_auflegen', 'auflegen', 'nochmal_auflegen', 'bereit', 'fertig', 'passt_nicht', 'lesefehler', 'abgebrochen', 'zeit_abgelaufen', 'fehlgeschlagen', 'unavailable', undefined, 'neu']);
+        const percent = pick([null, 0, 50, 100, 150]);
+        cur = core.doorEnrollNext(cur, state, percent);
+        steps.push({ state: state ?? null, percent, step: cur.step, reason: cur.reason ?? null, progress: cur.progress });
+      }
+      enrolls.push(steps);
+    }
+    const rows = (l: unknown[]) => `[\n${l.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n]`;
+    const out = { find, stems, sources, states, health, lockouts, messages, splits, activity, labels, keys, problems, homes, terms, enrolls };
+    writeText(join(FIX, 'door.json'), `{${Object.entries(out).map(([k, v]) => `"${k}": ${rows(v as unknown[])}`).join(',\n')},\n"automation": ${JSON.stringify(sortKeys(automation))}}\n`);
   });
 
   it('golden: assistant', async () => {
