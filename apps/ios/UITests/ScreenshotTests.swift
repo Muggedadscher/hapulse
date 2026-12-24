@@ -517,9 +517,11 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         let toCamera = any["hp.doorbell.camera"].firstMatch
         XCTAssertTrue(toCamera.waitForExistence(timeout: 30), "no Zur Kamera")
+        settle() // the window still slides in: a tap at its first place misses the button
         toCamera.tap()
-        XCTAssertTrue(any["hp.nvr.cam.status"].firstMatch.waitForExistence(timeout: 15), "the camera did not open")
-        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed over the camera")
+        // in this order: a tap that missed leaves the window open, a camera that does not come closes it
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "Zur Kamera did not close the ring window")
+        XCTAssertTrue(any["hp.nvr.cam.status"].firstMatch.waitForExistence(timeout: 15), "the window closed, but the camera did not open")
         app.terminate()
 
         if UIDevice.current.userInterfaceIdiom == .pad {
