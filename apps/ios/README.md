@@ -296,6 +296,17 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     verbindet, hat „Einrichten“. „Für alle im Haus“ (`HomeSession.setSharesTokens`) legt die Zugänge in
     `hapulse:global` oder nimmt sie dort heraus, vorher kommen sie in den Schlüsselbund dieses Geräts. Neue Zugänge
     gehören hierher, nicht auf die Seite, die sie braucht. Bilder: `testConnections`.
+  - Verwaltung (`Sources/Shell/Settings`, nur Admins): „Räume“, „Geräte“ mit einer Seite je Raum (`DeviceList` im Kit,
+    `WindowNav.deviceScope`: auf dem iPhone geschoben, auf dem iPad in derselben Spalte mit „‹“), „Einstellungen für alle“
+    samt Sicherung (`SettingsBackup`, gleiche Datei wie im Web) und „Name und Farbe“. Gemeinsame Bausteine in
+    `ManageParts.swift` (`FittedSheet` = Fenster so hoch wie sein Inhalt). Geschrieben wird nur über `HomeSession`
+    (`setRoomOrder`, `rename`, `setAccent`, `activateManagement`, `load` …), das den Stand von Home Assistant als Grundlage
+    nimmt. „Sicherung laden“ öffnet das Dateifenster von iOS; für Bilder nimmt `-hp-backup sample` eine erfundene Datei.
+    Bilder: `testManageRoomsAndDevices`, `testManageEveryone`, `testManageLook`.
+  - Heizplan einrichten (`Sources/Rooms/HeatingSetupViews.swift`, Regeln `HeatingSetup`, Aufrufe
+    `HeatingSetupService`): die Fenster hängen an der Raumseite, nicht an der Karte, denn die Karte verschwindet mit dem
+    neuen Plan. Im Demo-Haus fehlt der Plan im Schlafzimmer; Bilder-Szenen zeigen das nur mit
+    `-hp-heating open|blocked|fails|slow`. Bilder: `testHeatingSetup`.
   - Raumseite (Abgleich mit dem Web: `docs/raumseite-abgleich.md`): oben Temperatur und Luftfeuchte (`RoomGlanceRow`,
     Tipp öffnet die Quelle), an der Überschrift „Licht“ der Knopf für alle Lichter, in „Klima“ breite Kacheln mit − +
     (`ClimateTile`) und darunter der Heizplan (`HeatingPlanCard`). Alles andere wird im Detail bedient:

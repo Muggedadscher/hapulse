@@ -175,6 +175,10 @@ struct RoomPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// the page's width, for the iPad's columns
     @State private var width: CGFloat = 0
+    /// setting up a heating plan, then its times
+    @State private var heating: HeatingSheet?
+    /// the window to open once the one in front has gone
+    @State private var heatingNext: HeatingSheet?
 
     /// What the steps of edit mode start from.
     private struct Edit {
@@ -236,6 +240,15 @@ struct RoomPage: View {
         }
         .onDisappear {
             if nav.roomEditing == roomId { nav.roomEditing = nil }
+        }
+        .sheet(item: $heating, onDismiss: {
+            heating = heatingNext
+            heatingNext = nil
+        }) { sheet in
+            switch sheet {
+            case .setup(let room): HeatingSetupSheet(room: room) { heatingNext = .times(room.areaId) }
+            case .times(let area): HeatingTimesSheet(areaId: area)
+            }
         }
         .onChange(of: editing) { _, now in
             if now { nav.closeWindows() } // on the iPad a detail would stay beside the page, its switch in use
@@ -340,6 +353,8 @@ struct RoomPage: View {
                     HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading)
                         .environment(\.hpCardLinksOff, edit != nil)
                         .disabled(edit != nil)
+                } else if edit == nil, let missing = session.heatingSetupRooms.first(where: { $0.areaId == room.id }) {
+                    HeatingSetupCard(room: missing) { heating = .setup(missing) }.frame(maxWidth: 600, alignment: .leading)
                 }
                 if !split.after.isEmpty { climateTiles(split.after, room: room, edit: edit) }
             }

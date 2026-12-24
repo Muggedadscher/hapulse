@@ -86,7 +86,12 @@ final class WindowNav {
     var morePath: [PageStep] = []
     /// The settings page beside the list on the iPad; nil: the first one, the account. The phone pushes it as a step, so it
     /// comes along when "Seiten" moves the settings themselves between "Mehr" and the tab bar.
-    var settingsPage: SettingsPageID?
+    var settingsPage: SettingsPageID? {
+        didSet { if settingsPage != .devices { deviceScope = nil } }
+    }
+    /// Which devices the settings' page "Geräte" shows: a room's, the hidden ones …; nil: the list to choose from. The phone
+    /// pushes them, the iPad shows them in the same column.
+    var deviceScope: DeviceList.Scope?
     /// How the connections are, for the settings' row and their page.
     let connections = ConnectionsStore()
     /// The room pages pushed in the "Rooms" tab.
@@ -269,6 +274,7 @@ final class WindowNav {
 
     /// Pushes a page of the settings on them (phone).
     func pushSettings(_ page: SettingsPageID) {
+        deviceScope = nil
         if selection == moreTabID {
             morePath = morePath.filter { !$0.isSettings } + [.settings(page)]
         } else {

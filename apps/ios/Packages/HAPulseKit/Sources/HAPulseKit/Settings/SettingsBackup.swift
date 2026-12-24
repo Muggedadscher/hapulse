@@ -9,7 +9,7 @@ import Foundation
 public enum SettingsBackup {
     public static let fileName = "hapulse-settings.json"
     /// Larger files are no settings.
-    static let maxBytes = 5_000_000
+    public static let maxBytes = 5_000_000
     /// The connections' addresses.
     static let connections: Set<String> = ["scryptedUrl", "maServerUrl", "hapulseUrl"]
 
@@ -147,7 +147,7 @@ public enum SettingsBackup {
 
     // MARK: what changes, for the question before loading
 
-    public enum Kind: String, CaseIterable, Sendable { case rooms, hidden, names, color, homeName, symbol, layout, other, favorites }
+    public enum Kind: String, CaseIterable, Sendable { case rooms, hidden, names, color, homeName, symbol, layout, rest, favorites }
 
     public struct Difference: Equatable, Sendable {
         public enum Detail: Equatable, Sendable {
@@ -191,7 +191,7 @@ public enum SettingsBackup {
         if rest.contains(where: isLayout) { add(.layout, .changed) }
         // language, name, speaker and history range are only the user's own; `editingEnabled` does nothing any more
         let own = change.own.keys.contains { $0 != "favorites" && $0 != "editingEnabled" }
-        if own || rest.contains(where: { !isLayout($0) }) { add(.other, .changed) }
+        if own || rest.contains(where: { !isLayout($0) }) { add(.rest, .changed) }
         if let f = change.own["favorites"] { add(.favorites, count(current.favorites.count, ids(f))) }
         return out
     }

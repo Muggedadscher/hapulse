@@ -280,7 +280,7 @@ struct HomeManagementTests {
         let before = await shared(ha), mine = await ha.userValue(HomeSession.userKey)
         let change = SettingsBackup.change(Self.backup, current: s.settings)
         let lines = SettingsBackup.differences(change, current: s.settings)
-        #expect(lines.map(\.kind) == [.rooms, .hidden, .names, .color, .other, .favorites])
+        #expect(lines.map(\.kind) == [.rooms, .hidden, .names, .color, .rest, .favorites])
         #expect(lines.first { $0.kind == .hidden }?.detail == .changed) // two before, two after
         #expect(lines.first { $0.kind == .names }?.detail == .count(0, 1))
         #expect(lines.first { $0.kind == .color }?.detail == .hue(210, 211))

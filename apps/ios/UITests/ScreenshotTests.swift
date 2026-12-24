@@ -3998,6 +3998,292 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// Opens a page of the settings list.
+    @MainActor
+    private func openSettings(_ page: String, _ app: XCUIApplication, scheme: String = "light", _ more: [String] = []) {
+        app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", scheme] + more
+        app.launch()
+        let row = app.buttons["hp.settings.row.\(page)"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20), "no row \"\(page)\" for the admin")
+        reveal(row, app)
+        settle()
+        row.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["hp.settings.page.\(page)"].waitForExistence(timeout: 10), "the page \"\(page)\" did not open")
+        settle()
+    }
+
+    /// Back from a page inside a settings page: the bar's button on the iPhone, the column's own on the iPad.
+    @MainActor
+    private func settingsBack(_ app: XCUIApplication) {
+        let own = app.buttons["hp.settings.back"].firstMatch
+        (own.exists ? own : app.navigationBars.buttons.element(boundBy: 0)).tap()
+    }
+
+    /// Settings → "Räume" and "Geräte", for admins: a room hidden and one dragged; the search over all devices, a room's
+    /// devices, one hidden, one renamed and made a favourite. (German, light and dark)
+    @MainActor
+    func testManageRoomsAndDevices() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        openSettings("rooms", app)
+        func eye(_ id: String) -> XCUIElement { any["hp.manage.room.\(id).eye"].firstMatch }
+        reveal(eye("garage"), app)
+        eye("garage").tap()
+        XCTAssertTrue(waitFor { any["hp.manage.rooms.hidden"].firstMatch.exists && eye("garage").isSelected }, "the garage is not hidden")
+        app.swipeDown()
+        settle()
+        try save(app, "manage-rooms-de-light")
+        switchScheme(to: "dark")
+        try save(app, "manage-rooms-de-dark")
+        switchScheme(to: "light")
+        func above(_ a: String, _ b: String) -> Bool { isBefore(placeOf(eye(a)), placeOf(eye(b))) }
+        let ids = ["living_room", "kitchen", "bedroom", "office", "bathroom", "hallway"].filter { eye($0).exists && eye($0).isHittable }.sorted(by: above)
+        XCTAssertGreaterThan(ids.count, 2, "too few rooms to drag")
+        eye(ids[2]).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -140, dy: 0))
+            .press(forDuration: 1, thenDragTo: eye(ids[0]).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).withOffset(CGVector(dx: -140, dy: 0)),
+                   withVelocity: .slow, thenHoldForDuration: 1)
+        XCTAssertTrue(waitFor { above(ids[2], ids[1]) }, "the room did not move up")
+        app.terminate()
+
+        openSettings("devices", app)
+        try save(app, "manage-devices-de-light")
+        let search = app.textFields["hp.manage.devices.search"].firstMatch
+        XCTAssertTrue(search.exists, "no search")
+        search.tap()
+        search.typeText("climate.")
+        XCTAssertTrue(any["hp.manage.device.climate.bedroom"].firstMatch.waitForExistence(timeout: 10), "the search does not find an id")
+        settle()
+        try save(app, "manage-devices-search-de-light")
+        app.buttons["Suche beenden"].firstMatch.tap()
+        search.typeText("xyzxyz")
+        XCTAssertTrue(any["hp.manage.devices.none"].firstMatch.waitForExistence(timeout: 10), "no 'Nichts gefunden'")
+        app.buttons["Suche beenden"].firstMatch.tap()
+        search.typeText("\n") // the keyboard goes
+
+        let room = any["hp.manage.devices.room.living_room"].firstMatch
+        reveal(room, app)
+        room.tap()
+        XCTAssertTrue(any["hp.manage.devices.page.room.living_room"].waitForExistence(timeout: 10), "the room's devices did not open")
+        let device = "light.living_room_floor_lamp"
+        let own = any["hp.manage.device.\(device).eye"].firstMatch
+        reveal(own, app)
+        own.tap()
+        XCTAssertTrue(waitFor { own.isSelected }, "the device is not hidden")
+        app.swipeDown()
+        settle()
+        try save(app, "manage-room-devices-de-light")
+        switchScheme(to: "dark")
+        try save(app, "manage-room-devices-de-dark")
+        switchScheme(to: "light")
+
+        // the window: another name, a favourite, shown again
+        reveal(own, app)
+        own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -140, dy: 0)).tap()
+        let name = app.textFields["hp.manage.edit.name"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "the window did not open")
+        for id in ["favorite", "show"] {
+            let toggle = app.switches["hp.manage.edit.\(id)"].firstMatch
+            let knob = toggle.switches.firstMatch
+            (knob.exists ? knob : toggle).tap()
+        }
+        settle()
+        try save(app, "manage-device-de-light")
+        switchScheme(to: "dark")
+        try save(app, "manage-device-de-dark")
+        switchScheme(to: "light")
+        app.buttons["Eigenen Namen löschen"].firstMatch.tap()
+        name.typeText("Leselampe")
+        let done = app.buttons["hp.manage.edit.save"].firstMatch
+        done.tap()
+        XCTAssertTrue(waitFor { !name.exists }, "the window did not close")
+        XCTAssertTrue(waitFor { !own.isSelected }, "the device is still hidden")
+        XCTAssertTrue(app.staticTexts["Leselampe"].firstMatch.exists || any.matching(NSPredicate(format: "label CONTAINS 'Leselampe'")).firstMatch.exists, "the new name does not show")
+        settle()
+        try save(app, "manage-room-devices-renamed-de-light")
+        settingsBack(app)
+        XCTAssertTrue(any["hp.settings.page.devices"].waitForExistence(timeout: 10), "no way back to the devices")
+        app.terminate()
+    }
+
+    /// Settings → "Einstellungen für alle", for admins: switched on after a question; a backup says what it would change,
+    /// is loaded and taken back. (German, light and dark)
+    @MainActor
+    func testManageEveryone() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        openSettings("everyone", app)
+        let head = any["hp.manage.all.head"].firstMatch
+        try save(app, "manage-everyone-off-de-light")
+        app.buttons["hp.manage.all.activate"].firstMatch.tap()
+        let ok = app.buttons["hp.manage.activate.ok"].firstMatch
+        XCTAssertTrue(ok.waitForExistence(timeout: 10), "switching on does not ask")
+        settle()
+        try save(app, "manage-everyone-ask-de-light")
+        ok.tap()
+        XCTAssertTrue(waitFor { !ok.exists && head.staticTexts["Gilt für alle"].exists }, "the settings do not hold for everybody")
+        XCTAssertFalse(app.buttons["hp.manage.all.activate"].exists, "it can be switched on twice")
+        app.terminate()
+
+        openSettings("everyone", app, ["-hp-managed", "on", "-hp-backup", "sample"])
+        try save(app, "manage-everyone-de-light")
+        switchScheme(to: "dark")
+        try save(app, "manage-everyone-de-dark")
+        switchScheme(to: "light")
+        let defaults = app.buttons["hp.manage.all.defaults"].firstMatch
+        reveal(defaults, app)
+        defaults.tap()
+        XCTAssertTrue(waitFor { defaults.label.contains("Vorgabe aktualisiert") }, "the defaults were not saved: \(defaults.label)")
+        let load = app.buttons["hp.manage.backup.load"].firstMatch
+        reveal(load, app)
+        load.tap()
+        let sure = app.buttons["hp.manage.load.ok"].firstMatch
+        XCTAssertTrue(sure.waitForExistence(timeout: 10), "the backup does not say what it changes")
+        settle()
+        try save(app, "manage-backup-ask-de-light")
+        switchScheme(to: "dark")
+        try save(app, "manage-backup-ask-de-dark")
+        switchScheme(to: "light")
+        sure.tap()
+        let undo = app.buttons["hp.manage.backup.undo"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 10), "no way back after loading")
+        reveal(undo, app)
+        settle()
+        try save(app, "manage-backup-loaded-de-light")
+        undo.tap()
+        XCTAssertTrue(waitFor { !undo.exists && any["hp.manage.backup.note"].firstMatch.exists }, "the backup was not taken back")
+        app.terminate()
+    }
+
+    /// Settings → "Name und Farbe", for admins: another name, colour and symbol, which the small window and the app take on
+    /// at once. (German, light and dark)
+    @MainActor
+    func testManageLook() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        openSettings("look", app)
+        try save(app, "manage-look-de-light")
+        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
+        reveal(blue, app)
+        blue.tap()
+        XCTAssertTrue(waitFor { blue.isSelected }, "the colour was not taken")
+        reveal(house, app)
+        house.tap()
+        XCTAssertTrue(waitFor { house.isSelected }, "the symbol was not taken")
+        app.swipeDown()
+        let name = app.textFields["hp.manage.look.name"].firstMatch
+        name.tap()
+        if app.buttons["Eigenen Namen löschen"].firstMatch.exists { app.buttons["Eigenen Namen löschen"].firstMatch.tap() }
+        name.typeText("Zuhause\n")
+        settle()
+        try save(app, "manage-look-chosen-de-light")
+        switchScheme(to: "dark")
+        try save(app, "manage-look-chosen-de-dark")
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+        XCTAssertTrue(waitFor { any["hp.settings.row.look"].firstMatch.label.contains("Zuhause") }, "the list does not say the new name")
+        app.terminate()
+    }
+
+    /// Setting up a room's heating plan, for admins: the notice on the overview, the card under the thermostat, "Nicht
+    /// nötig" and back, the window with its steps, then the times. Then with a step that fails, and with a part of Home
+    /// Assistant missing. (German, light and dark)
+    @MainActor
+    func testHeatingSetup() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-heating", "open"]
+        app.launch()
+        let hint = app.buttons["hp.hint.heating-missing"].firstMatch
+        XCTAssertTrue(hint.waitForExistence(timeout: 20), "no notice about the missing heating plan")
+        settle()
+        try save(app, "heating-missing-de-light")
+        hint.tap()
+        XCTAssertTrue(any["hp.scene.room"].waitForExistence(timeout: 10), "the notice does not lead to the room")
+        app.terminate()
+
+        func room(_ scheme: String, _ demo: String) {
+            app.launchArguments = ["-hp-scene", "room", "-hp-room", "bedroom", "-hp-locale", "de", "-hp-scheme", scheme, "-hp-heating", demo]
+            app.launch()
+            let card = any["hp.heating.setup.card"].firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 20), "no card under the thermostat")
+            reveal(card, app)
+            settle()
+        }
+        let open = app.buttons["hp.heating.setup.open"].firstMatch, run = app.buttons["hp.heating.setup.run"].firstMatch
+        func window() {
+            open.tap()
+            XCTAssertTrue(run.waitForExistence(timeout: 10), "the window did not open")
+        }
+        room("light", "open")
+        try save(app, "heating-setup-card-de-light")
+        app.buttons["hp.heating.setup.skip"].firstMatch.tap()
+        let unskip = app.buttons["hp.heating.setup.unskip"].firstMatch
+        XCTAssertTrue(unskip.waitForExistence(timeout: 10), "\"Nicht nötig\" was not taken")
+        settle()
+        try save(app, "heating-setup-skipped-de-light")
+        unskip.tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "no way back from \"Nicht nötig\"")
+        settle()
+        window()
+        XCTAssertTrue(waitFor { run.isEnabled }, "the button stays off")
+        settle()
+        try save(app, "heating-setup-de-light")
+        switchScheme(to: "dark")
+        try save(app, "heating-setup-de-dark")
+        switchScheme(to: "light")
+        reveal(run, app)
+        run.tap()
+        let times = app.buttons["hp.heating.setup.times"].firstMatch
+        XCTAssertTrue(times.waitForExistence(timeout: 30), "the plan was not set up")
+        settle()
+        try save(app, "heating-setup-done-de-light")
+        times.tap()
+        XCTAssertTrue(any["hp.heating.times"].firstMatch.waitForExistence(timeout: 15), "the times did not open")
+        settle()
+        try save(app, "heating-setup-times-de-light")
+        app.buttons["Schließen"].firstMatch.tap()
+        XCTAssertTrue(any["hp.heating.card"].firstMatch.waitForExistence(timeout: 10), "the room does not show its plan")
+        XCTAssertFalse(any["hp.heating.setup.card"].firstMatch.exists, "the setup's card stayed")
+        app.terminate()
+
+        // one step takes long: its ring, and × is off
+        room("dark", "slow")
+        window()
+        XCTAssertTrue(waitFor { run.isEnabled }, "the button stays off")
+        reveal(run, app)
+        run.tap()
+        XCTAssertTrue(any["hp.heating.setup.progress"].firstMatch.waitForExistence(timeout: 10), "no progress")
+        settle()
+        XCTAssertFalse(app.buttons["Schließen"].firstMatch.isEnabled, "the window can be closed halfway")
+        try save(app, "heating-setup-running-de-dark")
+        app.terminate()
+
+        // a step is refused, the second try goes on there
+        room("light", "fails")
+        window()
+        XCTAssertTrue(waitFor { run.isEnabled }, "the button stays off")
+        reveal(run, app)
+        run.tap()
+        let again = app.buttons["hp.heating.setup.again"].firstMatch
+        XCTAssertTrue(again.waitForExistence(timeout: 30), "a refused step does not show")
+        settle()
+        try save(app, "heating-setup-failed-de-light")
+        again.tap()
+        XCTAssertTrue(times.waitForExistence(timeout: 30), "the second try did not finish")
+        app.buttons["hp.heating.setup.later"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !times.exists }, "\"Später\" does not close")
+        app.terminate()
+
+        room("light", "blocked")
+        window()
+        XCTAssertTrue(any["hp.heating.setup.problem"].firstMatch.waitForExistence(timeout: 10), "the missing blueprint is not named")
+        XCTAssertFalse(run.isEnabled, "it can be set up without the blueprint")
+        settle()
+        try save(app, "heating-setup-blocked-de-light")
+        app.terminate()
+    }
+
     /// The video package on a stream made inside the app: a decoded picture live, a recording, a cut and a fast run to
     /// a place. No network, no sound, not the real Sentinel.
     @MainActor

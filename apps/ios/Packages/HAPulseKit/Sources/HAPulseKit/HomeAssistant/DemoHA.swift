@@ -503,8 +503,10 @@ public actor DemoHA: HATransport, HAConfigHTTP {
 
     /// How setting up a heating plan goes in the demo home (`-hp-heating`).
     public enum HeatingScene: String, Sendable {
-        /// the blueprint is missing; the schedule is refused once; the automation takes its time
-        case blocked, fails, slow
+        /// the blueprint is missing; the schedule is refused once; the automation takes its time; all goes well
+        case blocked, fails, slow, open
+        /// "Nicht nötig" was chosen for the bedroom: no notice about it on the overview
+        case skipped
     }
 
     func stage(_ scene: HeatingScene) {
@@ -512,6 +514,8 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         case .blocked: registry.blueprints = []
         case .fails: refusing["schedule/create"] = 1
         case .slow: restDelay = .seconds(20)
+        case .open: break
+        case .skipped: registry.setLabels("climate.bedroom", [HeatingSetup.skipLabel])
         }
     }
 

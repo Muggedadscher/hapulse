@@ -39,7 +39,8 @@ struct LaunchOptions {
     var unavailable: [String] = []
     /// `-hp-managed on`: an admin manages the demo home's settings for everybody (star in a device's detail).
     var managed = false
-    /// `-hp-heating blocked|fails|slow`: how setting up a heating plan goes in the demo home (`DemoHA.HeatingScene`).
+    /// `-hp-heating open|blocked|fails|slow`: how setting up the bedroom's heating plan goes in the demo home
+    /// (`DemoHA.HeatingScene`); a screenshot scene without it shows no notice about the missing plan.
     var heating: String?
     /// `-hp-backup sample`: "Sicherung laden" takes a made-up file instead of asking for one (the picker is iOS' own window).
     var backup: String?

@@ -140,7 +140,11 @@ struct SettingsPage: View {
         switch page {
         case .account: "lucide.user-round"
         case .assistant: nil
+        case .rooms: "lucide.layout-grid"
+        case .devices: "lucide.cpu"
         case .pages: "lucide.panel-bottom"
+        case .everyone: "lucide.users"
+        case .look: "lucide.palette"
         case .connections: "lucide.cable"
         case .about: "lucide.info"
         }
@@ -156,7 +160,11 @@ struct SettingsPage: View {
         case .assistant:
             let url = assistantAddress.isEmpty ? session.settings.hapulseURL : assistantAddress
             return url.isEmpty ? nil : (URL(string: url)?.host() ?? url)
+        case .rooms: return l.number(Double(session.rooms.count))
+        case .devices: return l.number(Double(session.deviceCount))
         case .pages: return l.number(Double(session.nav.visible.count))
+        case .everyone: return session.canSaveSettings ? l.t(session.managed ? "manage.on" : "manage.off") : nil
+        case .look: return AppBrand.name(session.settings.appName)
         case .connections: return Connections.summary(session.connectionStates(nav.connections), l)
         default: return nil
         }
@@ -213,22 +221,44 @@ struct SettingsDetail: View {
     let page: SettingsPageID
     let title: Bool
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
 
     var body: some View {
         VStack(spacing: 0) {
-            if title {
-                Text(model.localizer.t(page.titleKey)).hpText(.headline).foregroundStyle(.glas(.label))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            if title { head }
             switch page {
             case .account: SettingsAccountPage()
             case .assistant: SettingsAssistantPage()
+            case .rooms: SettingsRoomsPage()
+            case .devices: SettingsDevicesPage()
             case .pages: SettingsPagesPage()
+            case .everyone: SettingsEveryonePage()
+            case .look: SettingsLookPage()
             case .connections: ConnectionsPage(store: nav.connections, titled: false)
             case .about: SettingsAboutPage()
             }
         }
+    }
+
+    /// The title in the column; a page further in ("Geräte" → a room) has its way back beside it.
+    private var head: some View {
+        let l = model.localizer, scope = page == .devices ? nav.deviceScope : nil
+        return Text(scope?.title(session, l) ?? l.t(page.titleKey)).hpText(.headline).foregroundStyle(.glas(.label))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, scope == nil ? 0 : 64)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .accessibilityAddTraits(.isHeader)
+            .overlay(alignment: .leading) {
+                if scope != nil {
+                    Button { withAnimation(.snappy) { nav.deviceScope = nil } } label: {
+                        HPHeadSymbol("lucide.chevron-left")
+                    }
+                    .buttonStyle(HPPressButtonStyle(scale: 0.94, pointer: .circle))
+                    .padding(.leading, 20)
+                    .accessibilityLabel(l.t("common.back"))
+                    .accessibilityIdentifier("hp.settings.back")
+                }
+            }
     }
 }
