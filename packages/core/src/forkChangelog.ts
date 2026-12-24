@@ -52,6 +52,35 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 120,
+    date: '2026-12-24',
+    title: { de: 'Sicherheit: wie in der App', en: 'Security: as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Jede Karte ist so hoch wie ihr Inhalt, die nächste rückt nach',
+            en: 'Every card is as tall as its content, the next one moves up',
+          },
+          {
+            de: 'Die Kameras haben eine Überschrift, der Raum steht unter dem Namen',
+            en: 'The cameras have a heading, the room is below the name',
+          },
+          {
+            de: 'Die Zahl neben Türen, Fenstern und Bewegung ist farbig, sobald etwas offen ist oder sich bewegt',
+            en: 'The number beside doors, windows and motion is coloured as soon as something is open or moving',
+          },
+          {
+            de: 'Lange Namen von Türen, Fenstern und Meldern brechen um statt abgeschnitten zu werden',
+            en: 'Long names of doors, windows and detectors wrap instead of being cut off',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 119,
     date: '2026-12-24',
     title: { de: 'Übersicht: wie in der App', en: 'Overview: as in the app' },

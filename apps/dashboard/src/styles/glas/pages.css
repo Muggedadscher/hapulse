@@ -243,10 +243,41 @@
   white-space: nowrap;
 }
 
-/* doors or windows without a connection */
+:root[data-style='glas']
+  .security-page
+  .overview-grid__cell
+  :is(.people-list-card__count, .locks-section-card__count, .garage-section-card__count, .sensor-section-card__count) {
+  font-weight: 600;
+}
+
+/* a phone in edit mode: the bar's two buttons sit beside the head, the count gives way before the title */
+@media (max-width: 899.98px) {
+  :root[data-style='glas']
+    .security-page
+    .overview-grid__cell--editing.overview-grid__cell
+    :is(.people-list-card__title, .locks-section-card__title, .garage-section-card__title, .sensor-section-card__title) {
+    flex: none;
+    max-width: 100%;
+  }
+
+  :root[data-style='glas']
+    .security-page
+    .overview-grid__cell--editing.overview-grid__cell
+    :is(.people-list-card__count, .locks-section-card__count, .garage-section-card__count, .sensor-section-card__count) {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* an open window, motion and a missing connection amber, an open door red */
 :root[data-style='glas'] .security-page .sensor-section-card .sensor-section-card__count--warn {
   color: var(--g-warn-ink);
-  font-weight: 600;
+}
+
+:root[data-style='glas'] .security-page .sensor-section-card .sensor-section-card__count--danger {
+  color: var(--g-red-ink);
 }
 
 /* a phrase beside the title (the activity's "8 heute ausgeführt") gives way before the title where the head is short

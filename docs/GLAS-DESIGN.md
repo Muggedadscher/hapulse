@@ -1189,8 +1189,12 @@ Innenabstand 16, Abstand der Teile 16.
   zwei Kapseln: Lautsprecher und „Quelle“. Ohne Titel der kleine Kopf mit Symbol. Zonen als Kacheln zu zweit, Listen mit
   Cover 40 und bewegten Balken bei allem, was spielt; Bibliothek als Regale, Künstler rund. Eine Spalte unter 700 px Platz,
   dann Kopf über zwei Spalten, auf dem Desktop die Lautsprecher rechts (höchstens 360).
-- **Sicherheit:** unter dem Kopf die Personen als überlappende Kreise 32 (zu Hause grün mit dunklem Buchstaben, sonst
-  `fillSolid`) und ein Satz 15/20 `label2`, dann das Raster aus Wörtern.
+- **Sicherheit:** unter dem Kopf die Personen als überlappende Kreise 32 (zu Hause `accentSoft` mit Buchstabe `accentInk`,
+  sonst `fillSolid`) und ein Satz 15/20 `label2`, dann das Raster aus Wörtern. Seit F120 folgen die Karten der App: jede
+  Karte so hoch wie ihr Inhalt; die Kameras haben eine Überschrift, der Raum steht unter dem Kameranamen; „Alle
+  verriegeln“ und „Alle schließen / öffnen“ stehen zwischen Kartentitel und Fläche auf der Seite; Zähler im Kartenkopf
+  15/20 600, `warnInk` bei offenem Fenster, Bewegung oder fehlender Verbindung, `redInk` bei offener Tür; Sensorzeilen
+  mit Kreis 40, Namen über höchstens zwei Zeilen.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.
 - **Kontrast erzwungen:** Abweichungen in `Highlight`, Ringe in Systemfarben, der Kreis mit Rand.
 
