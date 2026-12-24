@@ -3000,11 +3000,17 @@ final class ScreenshotTests: XCTestCase {
         return edit
     }
 
-    /// Scrolls up until `element` can be tapped above the tab bar.
+    /// Scrolls up until `element` can be tapped above the tab bar. At the end of the page (the element no longer moves)
+    /// a hittable element is enough: the iPad has no bar at the bottom, and the last card cannot rise any higher.
     @MainActor
     private func reveal(_ element: XCUIElement, _ app: XCUIApplication, swipes: Int = 12) {
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        var before: CGRect?
         for _ in 0..<swipes {
-            if element.exists, element.isHittable, element.frame.maxY < app.frame.height - 120 { return }
+            if element.exists, element.isHittable {
+                if element.frame.maxY < app.frame.height - 120 || (pad && element.frame == before) { return }
+                before = element.frame
+            }
             app.swipeUp(velocity: .slow)
         }
         XCTAssertTrue(element.exists && element.isHittable, "\(element) cannot be reached")
