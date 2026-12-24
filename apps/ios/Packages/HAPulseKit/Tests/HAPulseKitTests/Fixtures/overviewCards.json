@@ -3,10 +3,10 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "09:41"
+          "time": "Now"
         }
       ],
       "entities": [
@@ -28,28 +28,28 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "07:29"
+          "time": "07:29 AM"
         },
         {
-          "icon": "fence",
           "name": "g 0",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "05:17"
+          "time": "05:17 AM"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "03:05"
+          "time": "03:05 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Triggered",
-          "time": "00:53"
+          "time": "12:53 AM"
         }
       ],
       "entities": [
@@ -132,34 +132,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "l2",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "08:51"
+          "time": "08:51 AM"
         },
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "06:39"
+          "time": "06:39 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "warehouse",
           "text": "Off",
-          "time": "04:27"
+          "time": "04:27 AM"
         },
         {
-          "icon": "activity",
           "name": "g 1",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "20:29"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "18:17"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -306,16 +306,16 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "00:04"
+          "time": "12:04 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "21:52"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -396,10 +396,10 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "15:16"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -423,22 +423,22 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "13:04"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "10:52"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "08:40"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -489,34 +489,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "08:02"
+          "time": "08:02 AM"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "05:50"
+          "time": "05:50 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "01:26"
+          "time": "01:26 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "23:14"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "18:50"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -651,34 +651,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a1",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "09:25"
+          "time": "09:25 AM"
         },
         {
-          "icon": "fence",
           "name": "g 0",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "07:13"
+          "time": "07:13 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "05:01"
+          "time": "05:01 AM"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "00:37"
+          "time": "12:37 AM"
         },
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "20:13"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -900,34 +900,34 @@
     {
       "activity": [
         {
-          "icon": "warehouse",
           "name": "Anna's thing",
+          "symbol": "warehouse",
           "text": "Open",
-          "time": "08:36"
+          "time": "08:36 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "04:12"
+          "time": "04:12 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "02:00"
+          "time": "02:00 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "21:36"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "17:12"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -1094,28 +1094,28 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "05:35"
+          "time": "05:35 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "10:36"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:24"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "06:12"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -1190,16 +1190,16 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "03:23"
+          "time": "03:23 AM"
         },
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "22:59"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -1260,34 +1260,34 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "09:10"
+          "time": "09:10 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "00:22"
+          "time": "12:22 AM"
         },
         {
-          "icon": "plug",
           "name": "s2",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "20:47"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "l0",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "18:35"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "17:46"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -1470,28 +1470,28 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "01:45"
+          "time": "01:45 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "13:22"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "11:10"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "08:58"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -1617,34 +1617,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "07:32"
+          "time": "07:32 AM"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "05:20"
+          "time": "05:20 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "03:08"
+          "time": "03:08 AM"
         },
         {
-          "icon": "lock",
           "name": "l0",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "00:56"
+          "time": "12:56 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "14:45"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -1839,34 +1839,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "06:43"
+          "time": "06:43 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "00:07"
+          "time": "12:07 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "21:55"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "18:20"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s2",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "16:08"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -2052,34 +2052,34 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "03:42"
+          "time": "03:42 AM"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "23:18"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "21:06"
+          "time": "Yesterday"
         },
         {
-          "icon": "warehouse",
           "name": "g 2",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "19:43"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "17:31"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -2275,34 +2275,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "s3",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "09:29"
+          "time": "09:29 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "07:17"
+          "time": "07:17 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "05:05"
+          "time": "05:05 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "00:41"
+          "time": "12:41 AM"
         },
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "grid-2x2",
           "text": "Window closed",
-          "time": "20:17"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -2479,28 +2479,28 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "13:41"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "l1",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "11:29"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "09:17"
+          "time": "Yesterday"
         },
         {
-          "icon": "fence",
           "name": "g 2",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "07:05"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -2581,34 +2581,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "s2",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "08:40"
+          "time": "08:40 AM"
         },
         {
-          "icon": "lock",
           "name": "l0",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "06:28"
+          "time": "06:28 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "04:16"
+          "time": "04:16 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "23:52"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "19:28"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -2776,34 +2776,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "07:51"
+          "time": "07:51 AM"
         },
         {
-          "icon": "plug",
           "name": "s0",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "03:27"
+          "time": "03:27 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "01:15"
+          "time": "01:15 AM"
         },
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "23:03"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s2",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "20:51"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -2976,10 +2976,10 @@
     {
       "activity": [
         {
-          "icon": "fence",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "07:02"
+          "time": "07:02 AM"
         }
       ],
       "entities": [
@@ -3049,28 +3049,28 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "02:38"
+          "time": "02:38 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "22:14"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "17:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "11:14"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -3226,34 +3226,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "08:24"
+          "time": "08:24 AM"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "06:12"
+          "time": "06:12 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "04:00"
+          "time": "04:00 AM"
         },
         {
-          "icon": "door-open",
           "name": "Front Door",
+          "symbol": "grid-2x2",
           "text": "Window opened",
-          "time": "01:48"
+          "time": "01:48 AM"
         },
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "grid-2x2",
           "text": "Window opened",
-          "time": "19:13"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -3439,34 +3439,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Triggered",
-          "time": "03:11"
+          "time": "03:11 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "00:59"
+          "time": "12:59 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "22:47"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "20:35"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "08:13"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -3611,28 +3611,28 @@
     {
       "activity": [
         {
-          "icon": "door-open",
           "name": "x4",
+          "symbol": "door-closed",
           "text": "Door closed",
-          "time": "16:11"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "13:59"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "11:48"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "09:36"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -3748,16 +3748,16 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "02:22"
+          "time": "02:22 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "21:58"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -3857,28 +3857,28 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "17:34"
+          "time": "Yesterday"
         },
         {
-          "icon": "door-open",
           "name": "x2",
+          "symbol": "grid-2x2",
           "text": "Window closed",
-          "time": "15:22"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "10:58"
+          "time": "Yesterday"
         },
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "door-closed",
           "text": "Door closed",
-          "time": "08:46"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4001,34 +4001,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "03:45"
+          "time": "03:45 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "01:33"
+          "time": "01:33 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "21:09"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "g 1",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "18:57"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "16:45"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4262,34 +4262,34 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "05:08"
+          "time": "05:08 AM"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "22:32"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Off",
-          "time": "20:20"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "f0",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "18:08"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "13:44"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4414,16 +4414,16 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "08:43"
+          "time": "08:43 AM"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "07:08"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4518,34 +4518,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "05:42"
+          "time": "05:42 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "04:19"
+          "time": "04:19 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "23:55"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "21:43"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "17:19"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4704,16 +4704,16 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "01:18"
+          "time": "01:18 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "23:06"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4751,10 +4751,10 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "20:54"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4818,10 +4818,10 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "14:18"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4854,22 +4854,22 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "12:06"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "09:54"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "07:42"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -4936,34 +4936,34 @@
     {
       "activity": [
         {
-          "icon": "door-open",
           "name": "x4",
+          "symbol": "grid-2x2",
           "text": "Window closed",
-          "time": "04:53"
+          "time": "04:53 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "02:41"
+          "time": "02:41 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "22:17"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "20:05"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "17:53"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -5152,34 +5152,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:28"
+          "time": "08:28 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "05:27"
+          "time": "05:27 AM"
         },
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "04:04"
+          "time": "04:04 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "01:52"
+          "time": "01:52 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "23:40"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -5362,10 +5362,10 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "01:03"
+          "time": "01:03 AM"
         }
       ],
       "entities": [
@@ -5414,34 +5414,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "09:02"
+          "time": "09:02 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "06:50"
+          "time": "06:50 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "02:26"
+          "time": "02:26 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "22:02"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "18:27"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -5663,10 +5663,10 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "15:26"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -5729,34 +5729,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "03:49"
+          "time": "03:49 AM"
         },
         {
-          "icon": "fence",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Open",
-          "time": "01:37"
+          "time": "01:37 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "19:01"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "g 1",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "08:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "06:38"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -5889,28 +5889,28 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "09:36"
+          "time": "09:36 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "07:24"
+          "time": "07:24 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "14:37"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "10:13"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -6033,34 +6033,34 @@
     {
       "activity": [
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "door-closed",
           "text": "Door opened",
-          "time": "05:12"
+          "time": "05:12 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "03:00"
+          "time": "03:00 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "00:48"
+          "time": "12:48 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "22:36"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "l0",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "20:24"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -6224,34 +6224,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "02:11"
+          "time": "02:11 AM"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "23:59"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "21:47"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "19:35"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "l0",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "15:11"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -6450,34 +6450,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "07:57"
+          "time": "07:57 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "18:46"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "g 1",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "16:34"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "14:22"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "09:58"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -6625,28 +6625,28 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "l2",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "09:20"
+          "time": "09:20 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "04:56"
+          "time": "04:56 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "22:20"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "l2",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "20:08"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -6761,34 +6761,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "08:31"
+          "time": "08:31 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "04:07"
+          "time": "04:07 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "23:43"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "15:44"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "13:32"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -6942,34 +6942,34 @@
     {
       "activity": [
         {
-          "icon": "fence",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "05:30"
+          "time": "05:30 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "01:06"
+          "time": "01:06 AM"
         },
         {
-          "icon": "activity",
           "name": "x4",
+          "symbol": "warehouse",
           "text": "Off",
-          "time": "22:54"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "21:31"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "19:19"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -7180,34 +7180,34 @@
     {
       "activity": [
         {
-          "icon": "door-open",
           "name": "Front Door",
+          "symbol": "grid-2x2",
           "text": "Window closed",
-          "time": "09:05"
+          "time": "09:05 AM"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "04:41"
+          "time": "04:41 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "18:30"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "16:18"
+          "time": "Yesterday"
         },
         {
-          "icon": "warehouse",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "14:06"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -7396,34 +7396,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "02:29"
+          "time": "02:29 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "00:17"
+          "time": "12:17 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "22:05"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "17:41"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "15:29"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -7535,34 +7535,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "08:16"
+          "time": "08:16 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l3",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "03:52"
+          "time": "03:52 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "21:16"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "11:05"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "08:53"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -7684,34 +7684,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "07:27"
+          "time": "07:27 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "19:04"
+          "time": "Yesterday"
         },
         {
-          "icon": "fence",
           "name": "Front Door",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "16:52"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "g 0",
+          "symbol": "blinds",
           "text": "Opening",
-          "time": "10:16"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "x6",
+          "symbol": "warehouse",
           "text": "Off",
-          "time": "08:04"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -7823,10 +7823,10 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "00:51"
+          "time": "12:51 AM"
         }
       ],
       "entities": [
@@ -7850,34 +7850,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "08:50"
+          "time": "08:50 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "04:26"
+          "time": "04:26 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "20:27"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "18:15"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "16:03"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -8043,16 +8043,16 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "21:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "17:26"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -8136,34 +8136,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "08:01"
+          "time": "08:01 AM"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "03:37"
+          "time": "03:37 AM"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "01:25"
+          "time": "01:25 AM"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "18:49"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "14:25"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -8365,10 +8365,10 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "l0",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "05:00"
+          "time": "05:00 AM"
         }
       ],
       "entities": [
@@ -8442,10 +8442,10 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "l2",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "02:48"
+          "time": "02:48 AM"
         }
       ],
       "entities": [
@@ -8483,28 +8483,28 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "00:36"
+          "time": "12:36 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "22:24"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "20:12"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "18:00"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -8594,22 +8594,22 @@
     {
       "activity": [
         {
-          "icon": "warehouse",
           "name": "g 0",
+          "symbol": "warehouse",
           "text": "Open",
-          "time": "04:11"
+          "time": "04:11 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "13:36"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "07:00"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -8827,10 +8827,10 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "12:47"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -8883,34 +8883,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "07:46"
+          "time": "07:46 AM"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "05:34"
+          "time": "05:34 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "01:10"
+          "time": "01:10 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "22:58"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "16:22"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -9106,10 +9106,10 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "09:09"
+          "time": "09:09 AM"
         }
       ],
       "entities": [
@@ -9142,28 +9142,28 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "06:57"
+          "time": "06:57 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "02:33"
+          "time": "02:33 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "22:09"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "17:45"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -9309,22 +9309,22 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "13:21"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "11:09"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "06:45"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -9435,34 +9435,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "07:30"
+          "time": "07:30 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "05:18"
+          "time": "05:18 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "03:55"
+          "time": "03:55 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "03:06"
+          "time": "03:06 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "01:44"
+          "time": "01:44 AM"
         }
       ],
       "entities": [
@@ -9696,34 +9696,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "08:53"
+          "time": "08:53 AM"
         },
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "00:54"
+          "time": "12:54 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "a1",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "22:42"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "20:30"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "18:18"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -9858,28 +9858,28 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "04:29"
+          "time": "04:29 AM"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "00:05"
+          "time": "12:05 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "17:29"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "15:17"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -9991,22 +9991,22 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "13:05"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "10:53"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:41"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -10059,34 +10059,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "08:04"
+          "time": "08:04 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "05:52"
+          "time": "05:52 AM"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "03:40"
+          "time": "03:40 AM"
         },
         {
-          "icon": "warehouse",
           "name": "Anna's thing",
+          "symbol": "warehouse",
           "text": "Open",
-          "time": "01:28"
+          "time": "01:28 AM"
         },
         {
-          "icon": "activity",
           "name": "x8",
+          "symbol": "person-standing",
           "text": "Motion detected",
-          "time": "18:52"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -10292,34 +10292,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "05:03"
+          "time": "05:03 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "02:02"
+          "time": "02:02 AM"
         },
         {
-          "icon": "warehouse",
           "name": "Front Door",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "00:39"
+          "time": "12:39 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "person-standing",
           "text": "No motion",
-          "time": "22:27"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "20:15"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -10513,22 +10513,22 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "23:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "fence",
           "name": "Anna's thing",
+          "symbol": "warehouse",
           "text": "Open",
-          "time": "21:38"
+          "time": "Yesterday"
         },
         {
-          "icon": "door-open",
           "name": "x9",
+          "symbol": "grid-2x2",
           "text": "Window closed",
-          "time": "19:26"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -10635,22 +10635,22 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "12:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "warehouse",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "08:26"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "06:14"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -10736,28 +10736,28 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "03:25"
+          "time": "03:25 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "01:13"
+          "time": "01:13 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "23:01"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "20:49"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -10891,34 +10891,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "09:12"
+          "time": "09:12 AM"
         },
         {
-          "icon": "plug",
           "name": "s1",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "04:48"
+          "time": "04:48 AM"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "02:36"
+          "time": "02:36 AM"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "00:24"
+          "time": "12:24 AM"
         },
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "22:12"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -11092,16 +11092,16 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "17:48"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "15:36"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -11139,34 +11139,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "08:23"
+          "time": "08:23 AM"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "01:47"
+          "time": "01:47 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "23:35"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "11:12"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "09:00"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -11295,34 +11295,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "05:22"
+          "time": "05:22 AM"
         },
         {
-          "icon": "lock",
           "name": "l0",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "21:23"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "19:11"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "14:47"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "05:59"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -11475,34 +11475,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "20:34"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "18:22"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "13:58"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "11:46"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "09:34"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -11638,34 +11638,34 @@
     {
       "activity": [
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "door-closed",
           "text": "Door closed",
-          "time": "00:09"
+          "time": "12:09 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "19:45"
+          "time": "Yesterday"
         },
         {
-          "icon": "door-open",
           "name": "Anna's thing",
+          "symbol": "grid-2x2",
           "text": "Window closed",
-          "time": "17:33"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "15:21"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "13:09"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -11851,16 +11851,16 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "08:08"
+          "time": "08:08 AM"
         },
         {
-          "icon": "lock",
           "name": "l2",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "05:56"
+          "time": "05:56 AM"
         }
       ],
       "entities": [
@@ -11907,16 +11907,16 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "01:32"
+          "time": "01:32 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "23:20"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -11981,34 +11981,34 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "l3",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "07:19"
+          "time": "07:19 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Triggered",
-          "time": "21:08"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "18:56"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "14:32"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "10:08"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -12168,16 +12168,16 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "02:55"
+          "time": "02:55 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Off",
-          "time": "00:43"
+          "time": "12:43 AM"
         }
       ],
       "entities": [
@@ -12241,28 +12241,28 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "04:18"
+          "time": "04:18 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "18:07"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Off",
-          "time": "09:19"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "On",
-          "time": "07:07"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -12440,10 +12440,10 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "23:54"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -12468,34 +12468,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "21:42"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "17:18"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "15:06"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "12:54"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "10:42"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -12604,10 +12604,10 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Off",
-          "time": "08:30"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -12683,10 +12683,10 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "s1",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "01:16"
+          "time": "01:16 AM"
         }
       ],
       "entities": [
@@ -12708,34 +12708,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "09:15"
+          "time": "09:15 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "04:51"
+          "time": "04:51 AM"
         },
         {
-          "icon": "fan",
           "name": "f0",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "23:05"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "22:15"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "20:53"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -12900,34 +12900,34 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "l1",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "01:50"
+          "time": "01:50 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "20:03"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "19:14"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "17:51"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "13:28"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -13063,28 +13063,28 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "17:02"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "14:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "10:26"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "08:14"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -13195,10 +13195,10 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "07:37"
+          "time": "07:37 AM"
         }
       ],
       "entities": [
@@ -13231,10 +13231,10 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "05:25"
+          "time": "05:25 AM"
         }
       ],
       "entities": [
@@ -13278,22 +13278,22 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "01:01"
+          "time": "01:01 AM"
         },
         {
-          "icon": "lock",
           "name": "l2",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "16:13"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s2",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "14:01"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -13390,34 +13390,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "04:36"
+          "time": "04:36 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Off",
-          "time": "00:12"
+          "time": "12:12 AM"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "11:49"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "09:37"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "07:25"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -13564,34 +13564,34 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "08:11"
+          "time": "08:11 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "05:59"
+          "time": "05:59 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "03:47"
+          "time": "03:47 AM"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "01:35"
+          "time": "01:35 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "21:11"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -13769,22 +13769,22 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "18:59"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "16:47"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "14:35"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -13836,28 +13836,28 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "09:34"
+          "time": "09:34 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "07:22"
+          "time": "07:22 AM"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "12:23"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "07:59"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -13956,10 +13956,10 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "00:46"
+          "time": "12:46 AM"
         }
       ],
       "entities": [
@@ -14008,28 +14008,28 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "18:10"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "15:58"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "13:46"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "07:10"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -14144,10 +14144,10 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "04:21"
+          "time": "04:21 AM"
         }
       ],
       "entities": [
@@ -14196,22 +14196,22 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "02:09"
+          "time": "02:09 AM"
         },
         {
-          "icon": "door-open",
           "name": "x0",
+          "symbol": "grid-2x2",
           "text": "Window closed",
-          "time": "23:57"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "17:21"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -14306,28 +14306,28 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "07:56"
+          "time": "07:56 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "12:57"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:33"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "06:21"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -14446,34 +14446,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "09:19"
+          "time": "09:19 AM"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "07:07"
+          "time": "07:07 AM"
         },
         {
-          "icon": "fence",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Open",
-          "time": "03:32"
+          "time": "03:32 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "23:08"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "20:56"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -14664,22 +14664,22 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "00:31"
+          "time": "12:31 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "22:19"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "20:07"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -14745,10 +14745,10 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "13:31"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -14811,34 +14811,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "l0",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "08:30"
+          "time": "08:30 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "06:18"
+          "time": "06:18 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "04:06"
+          "time": "04:06 AM"
         },
         {
-          "icon": "fence",
           "name": "Front Door",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "19:18"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "14:54"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -15014,34 +15014,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "05:29"
+          "time": "05:29 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "03:17"
+          "time": "03:17 AM"
         },
         {
-          "icon": "lock",
           "name": "l2",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "22:53"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "12:42"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "10:30"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -15191,28 +15191,28 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "09:04"
+          "time": "09:04 AM"
         },
         {
-          "icon": "door-open",
           "name": "Front Door",
+          "symbol": "door-closed",
           "text": "Door closed",
-          "time": "04:40"
+          "time": "04:40 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "11:53"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "09:41"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -15318,28 +15318,28 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "02:28"
+          "time": "02:28 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "00:16"
+          "time": "12:16 AM"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "22:04"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "15:28"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -15462,34 +15462,34 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "08:14"
+          "time": "08:14 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "06:03"
+          "time": "06:03 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "01:39"
+          "time": "01:39 AM"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "21:15"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "16:51"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -15667,22 +15667,22 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "09:37"
+          "time": "09:37 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l0",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "07:25"
+          "time": "07:25 AM"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "22:37"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -15773,34 +15773,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "08:48"
+          "time": "08:48 AM"
         },
         {
-          "icon": "fence",
           "name": "Anna's thing",
+          "symbol": "warehouse",
           "text": "Open",
-          "time": "06:36"
+          "time": "06:36 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "04:24"
+          "time": "04:24 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "02:12"
+          "time": "02:12 AM"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "21:48"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -16019,34 +16019,34 @@
     {
       "activity": [
         {
-          "icon": "door-open",
           "name": "Front Door",
+          "symbol": "door-closed",
           "text": "Door closed",
-          "time": "03:35"
+          "time": "03:35 AM"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "01:23"
+          "time": "01:23 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "23:11"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "18:47"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Off",
-          "time": "16:35"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -16236,22 +16236,22 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "09:22"
+          "time": "09:22 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "07:10"
+          "time": "07:10 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "12:11"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -16326,34 +16326,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "02:46"
+          "time": "02:46 AM"
         },
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "00:34"
+          "time": "12:34 AM"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "22:22"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "20:10"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "17:58"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -16485,34 +16485,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "06:21"
+          "time": "06:21 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "01:57"
+          "time": "01:57 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "21:33"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "17:09"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "14:57"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -16691,28 +16691,28 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "05:32"
+          "time": "05:32 AM"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "03:20"
+          "time": "03:20 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "22:56"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s3",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "20:44"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -16801,34 +16801,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a1",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "06:55"
+          "time": "06:55 AM"
         },
         {
-          "icon": "lock",
           "name": "l2",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "04:43"
+          "time": "04:43 AM"
         },
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "door-closed",
           "text": "Door opened",
-          "time": "02:31"
+          "time": "02:31 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "00:19"
+          "time": "12:19 AM"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "18:32"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -17013,34 +17013,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "22:07"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "17:43"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "15:31"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "13:19"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Triggered",
-          "time": "11:07"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -17170,34 +17170,34 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "03:54"
+          "time": "03:54 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "01:42"
+          "time": "01:42 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "23:30"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "l1",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "21:18"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "16:54"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -17363,34 +17363,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "08:52"
+          "time": "08:52 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "05:17"
+          "time": "05:17 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l2",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "20:29"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "16:05"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s1",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "11:41"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -17623,34 +17623,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "06:40"
+          "time": "06:40 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "04:28"
+          "time": "04:28 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "02:16"
+          "time": "02:16 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "19:40"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "15:16"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -17810,34 +17810,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "03:39"
+          "time": "03:39 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "23:15"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s1",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "21:03"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "18:51"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "06:28"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -17993,34 +17993,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "09:26"
+          "time": "09:26 AM"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "22:26"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "18:02"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "12:15"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Off",
-          "time": "10:03"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -18196,34 +18196,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "08:37"
+          "time": "08:37 AM"
         },
         {
-          "icon": "warehouse",
           "name": "Front Door",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "06:25"
+          "time": "06:25 AM"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "02:01"
+          "time": "02:01 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "13:38"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "11:26"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -18345,10 +18345,10 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "23:49"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -18383,16 +18383,16 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "21:37"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "10:37"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -18485,34 +18485,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "09:10"
+          "time": "09:10 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "07:47"
+          "time": "07:47 AM"
         },
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "05:35"
+          "time": "05:35 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "03:24"
+          "time": "03:24 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "14:12"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -18733,34 +18733,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "06:58"
+          "time": "06:58 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "04:46"
+          "time": "04:46 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "02:34"
+          "time": "02:34 AM"
         },
         {
-          "icon": "lock",
           "name": "l0",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "00:22"
+          "time": "12:22 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "22:10"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -18966,22 +18966,22 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "08:21"
+          "time": "08:21 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "01:45"
+          "time": "01:45 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "23:33"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -19081,22 +19081,22 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "07:32"
+          "time": "07:32 AM"
         },
         {
-          "icon": "fence",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "10:21"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Off",
-          "time": "08:10"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -19195,34 +19195,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:55"
+          "time": "08:55 AM"
         },
         {
-          "icon": "activity",
           "name": "g 0",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "06:43"
+          "time": "06:43 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "00:56"
+          "time": "12:56 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "22:44"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "20:32"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -19372,22 +19372,22 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "g 1",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "00:07"
+          "time": "12:07 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "19:43"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "17:31"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -19451,22 +19451,22 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "15:19"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "10:55"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "08:43"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -19543,16 +19543,16 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "05:54"
+          "time": "05:54 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "01:30"
+          "time": "01:30 AM"
         }
       ],
       "entities": [
@@ -19631,34 +19631,34 @@
     {
       "activity": [
         {
-          "icon": "warehouse",
           "name": "g 0",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "21:06"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Triggered",
-          "time": "18:54"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "f0",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "16:42"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "12:18"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "07:54"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -19814,10 +19814,10 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "02:53"
+          "time": "02:53 AM"
         }
       ],
       "entities": [
@@ -19908,34 +19908,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "20:17"
+          "time": "Yesterday"
         },
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "door-closed",
           "text": "Door closed",
-          "time": "18:05"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "15:53"
+          "time": "Yesterday"
         },
         {
-          "icon": "fence",
           "name": "g 1",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "13:41"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "11:29"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -20093,34 +20093,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "04:16"
+          "time": "04:16 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "person-standing",
           "text": "No motion",
-          "time": "02:04"
+          "time": "02:04 AM"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "23:52"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "21:40"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "19:28"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -20231,16 +20231,16 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "12:52"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:28"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -20349,34 +20349,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "05:39"
+          "time": "05:39 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "03:27"
+          "time": "03:27 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "01:15"
+          "time": "01:15 AM"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "18:39"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s1",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "16:27"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -20483,34 +20483,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "09:14"
+          "time": "09:14 AM"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "07:02"
+          "time": "07:02 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "04:50"
+          "time": "04:50 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "blinds",
           "text": "Opening",
-          "time": "14:15"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "12:03"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -20635,10 +20635,10 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "02:38"
+          "time": "02:38 AM"
         }
       ],
       "entities": [
@@ -20673,34 +20673,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "08:25"
+          "time": "08:25 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "06:13"
+          "time": "06:13 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "a1",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "04:01"
+          "time": "04:01 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "01:49"
+          "time": "01:49 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l0",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "00:26"
+          "time": "12:26 AM"
         }
       ],
       "entities": [
@@ -20910,10 +20910,10 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "23:37"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -20937,22 +20937,22 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "21:25"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "19:13"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "14:49"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -21022,10 +21022,10 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "12:37"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -21077,16 +21077,16 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "07:36"
+          "time": "07:36 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "06:01"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -21124,34 +21124,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "05:24"
+          "time": "05:24 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "01:00"
+          "time": "01:00 AM"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "22:48"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "14:00"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "11:48"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -21351,22 +21351,22 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "02:23"
+          "time": "02:23 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "19:47"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Opening",
-          "time": "13:11"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -21484,34 +21484,34 @@
     {
       "activity": [
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "grid-2x2",
           "text": "Window opened",
-          "time": "05:58"
+          "time": "05:58 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "03:46"
+          "time": "03:46 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "23:22"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "18:58"
+          "time": "Yesterday"
         },
         {
-          "icon": "fence",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "12:22"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -21719,16 +21719,16 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "09:32"
+          "time": "09:32 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "07:58"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -21797,28 +21797,28 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "07:20"
+          "time": "07:20 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "02:56"
+          "time": "02:56 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "00:45"
+          "time": "12:45 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l3",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "20:21"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -21897,34 +21897,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "08:43"
+          "time": "08:43 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Off",
-          "time": "04:19"
+          "time": "04:19 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "23:55"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "18:09"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "17:19"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -22124,28 +22124,28 @@
     {
       "activity": [
         {
-          "icon": "fence",
           "name": "Front Door",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "07:54"
+          "time": "07:54 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "15:08"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "08:32"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "06:20"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -22287,34 +22287,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "l2",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "09:17"
+          "time": "09:17 AM"
         },
         {
-          "icon": "lock",
           "name": "l0",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "04:53"
+          "time": "04:53 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "23:06"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "20:54"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "14:18"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -22462,34 +22462,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "02:41"
+          "time": "02:41 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "00:29"
+          "time": "12:29 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "a1",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "22:17"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "20:05"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "15:41"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -22666,34 +22666,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "08:28"
+          "time": "08:28 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "07:39"
+          "time": "07:39 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Arming",
-          "time": "06:16"
+          "time": "06:16 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "01:52"
+          "time": "01:52 AM"
         },
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "21:28"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -22911,34 +22911,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a1",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "05:27"
+          "time": "05:27 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Triggered",
-          "time": "03:15"
+          "time": "03:15 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "01:03"
+          "time": "01:03 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "22:51"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "18:27"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -23049,34 +23049,34 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "09:02"
+          "time": "09:02 AM"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "04:38"
+          "time": "04:38 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "00:14"
+          "time": "12:14 AM"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "14:03"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "11:51"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -23240,28 +23240,28 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "g 2",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "19:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "15:26"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "08:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "06:38"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -23401,34 +23401,34 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "03:00"
+          "time": "03:00 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "person-standing",
           "text": "No motion",
-          "time": "01:37"
+          "time": "01:37 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "23:25"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "21:13"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "19:01"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -23642,34 +23642,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:47"
+          "time": "08:47 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "06:35"
+          "time": "06:35 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l2",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "02:11"
+          "time": "02:11 AM"
         },
         {
-          "icon": "fan",
           "name": "f0",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "20:24"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "13:48"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -23866,28 +23866,28 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "19:35"
+          "time": "Yesterday"
         },
         {
-          "icon": "warehouse",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "17:23"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Off",
-          "time": "12:59"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "10:47"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -24038,34 +24038,34 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "07:58"
+          "time": "07:58 AM"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "03:34"
+          "time": "03:34 AM"
         },
         {
-          "icon": "activity",
           "name": "g 1",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "01:22"
+          "time": "01:22 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "23:10"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "14:22"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -24182,16 +24182,16 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "09:21"
+          "time": "09:21 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "07:46"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -24270,34 +24270,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "04:08"
+          "time": "04:08 AM"
         },
         {
-          "icon": "fence",
           "name": "Anna's thing",
+          "symbol": "warehouse",
           "text": "Closed",
-          "time": "22:21"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "20:09"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "15:45"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "13:33"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -24473,34 +24473,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "01:56"
+          "time": "01:56 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "21:32"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "19:20"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Triggered",
-          "time": "17:08"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "12:44"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -24660,22 +24660,22 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "07:43"
+          "time": "07:43 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "05:31"
+          "time": "05:31 AM"
         },
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "03:19"
+          "time": "03:19 AM"
         }
       ],
       "entities": [
@@ -24738,10 +24738,10 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "01:07"
+          "time": "01:07 AM"
         }
       ],
       "entities": [
@@ -24810,34 +24810,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "09:05"
+          "time": "09:05 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "04:41"
+          "time": "04:41 AM"
         },
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "02:29"
+          "time": "02:29 AM"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "16:19"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "14:07"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -25023,34 +25023,34 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "22:06"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "19:54"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "13:18"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "person-standing",
           "text": "No motion",
-          "time": "11:06"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Off",
-          "time": "08:54"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -25196,22 +25196,22 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "06:04"
+          "time": "06:04 AM"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "03:52"
+          "time": "03:52 AM"
         },
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "01:40"
+          "time": "01:40 AM"
         }
       ],
       "entities": [
@@ -25294,28 +25294,28 @@
     {
       "activity": [
         {
-          "icon": "warehouse",
           "name": "Keller",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "21:16"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "16:52"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "12:29"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "10:17"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -25437,10 +25437,10 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "05:15"
+          "time": "05:15 AM"
         }
       ],
       "entities": [
@@ -25502,10 +25502,10 @@
     {
       "activity": [
         {
-          "icon": "warehouse",
           "name": "g 0",
+          "symbol": "warehouse",
           "text": "Open",
-          "time": "22:39"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -25574,34 +25574,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "g 2",
+          "symbol": "blinds",
           "text": "Opening",
-          "time": "08:50"
+          "time": "08:50 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "blinds",
           "text": "Opening",
-          "time": "04:26"
+          "time": "04:26 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "02:14"
+          "time": "02:14 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "21:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "f1",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "18:15"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -25786,34 +25786,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "08:01"
+          "time": "08:01 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Off",
-          "time": "03:37"
+          "time": "03:37 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "01:25"
+          "time": "01:25 AM"
         },
         {
-          "icon": "fan",
           "name": "f0",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "13:02"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s0",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "10:50"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -25961,34 +25961,34 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "09:24"
+          "time": "09:24 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "07:12"
+          "time": "07:12 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "05:00"
+          "time": "05:00 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "00:36"
+          "time": "12:36 AM"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "22:24"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -26192,34 +26192,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Triggered",
-          "time": "08:35"
+          "time": "08:35 AM"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "06:23"
+          "time": "06:23 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l0",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "20:12"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "18:00"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "15:48"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -26370,34 +26370,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "07:46"
+          "time": "07:46 AM"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "05:34"
+          "time": "05:34 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l2",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "23:47"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "19:23"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "14:59"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -26575,22 +26575,22 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "03:22"
+          "time": "03:22 AM"
         },
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "20:46"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "18:34"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -26684,10 +26684,10 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Off",
-          "time": "02:33"
+          "time": "02:33 AM"
         }
       ],
       "entities": [
@@ -26802,34 +26802,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "08:20"
+          "time": "08:20 AM"
         },
         {
-          "icon": "fan",
           "name": "Keller",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "03:56"
+          "time": "03:56 AM"
         },
         {
-          "icon": "door-open",
           "name": "Front Door",
+          "symbol": "door-closed",
           "text": "Door opened",
-          "time": "23:32"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "21:20"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "17:45"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -27009,28 +27009,28 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "l3",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "19:08"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "16:56"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "12:32"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "10:20"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -27117,34 +27117,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "05:19"
+          "time": "05:19 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "03:07"
+          "time": "03:07 AM"
         },
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "00:55"
+          "time": "12:55 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "18:19"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "13:55"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -27289,10 +27289,10 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "l1",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "09:31"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -27314,10 +27314,10 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "07:19"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -27339,34 +27339,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "08:05"
+          "time": "08:05 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "06:42"
+          "time": "06:42 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "04:30"
+          "time": "04:30 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "02:18"
+          "time": "02:18 AM"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "00:06"
+          "time": "12:06 AM"
         }
       ],
       "entities": [
@@ -27544,22 +27544,22 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "05:53"
+          "time": "05:53 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "03:41"
+          "time": "03:41 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "23:17"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -27626,34 +27626,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "09:27"
+          "time": "09:27 AM"
         },
         {
-          "icon": "door-open",
           "name": "x8",
+          "symbol": "door-closed",
           "text": "Door closed",
-          "time": "02:52"
+          "time": "02:52 AM"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "00:40"
+          "time": "12:40 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "22:28"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "21:05"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -27854,34 +27854,34 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "f0",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "08:38"
+          "time": "08:38 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "06:26"
+          "time": "06:26 AM"
         },
         {
-          "icon": "warehouse",
           "name": "g 0",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "20:16"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "15:52"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "x0",
+          "symbol": "activity",
           "text": "Off",
-          "time": "13:40"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -28023,28 +28023,28 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "04:14"
+          "time": "04:14 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "21:38"
+          "time": "Yesterday"
         },
         {
-          "icon": "fence",
           "name": "Front Door",
+          "symbol": "warehouse",
           "text": "Opening",
-          "time": "19:27"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Armed home",
-          "time": "15:03"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -28161,34 +28161,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "01:13"
+          "time": "01:13 AM"
         },
         {
-          "icon": "activity",
           "name": "g 0",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "20:49"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "s2",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "18:37"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "08:27"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "06:15"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -28346,34 +28346,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "09:12"
+          "time": "09:12 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "a1",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "04:48"
+          "time": "04:48 AM"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "02:36"
+          "time": "02:36 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "12:01"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "09:50"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -28475,22 +28475,22 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "00:24"
+          "time": "12:24 AM"
         },
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "15:36"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "13:24"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -28589,34 +28589,34 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "08:23"
+          "time": "08:23 AM"
         },
         {
-          "icon": "door-open",
           "name": "Keller",
+          "symbol": "door-closed",
           "text": "Door opened",
-          "time": "06:11"
+          "time": "06:11 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "01:47"
+          "time": "01:47 AM"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "19:11"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m0",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "16:59"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -28779,34 +28779,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "07:34"
+          "time": "07:34 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "22:46"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Off",
-          "time": "20:34"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "18:22"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "12:35"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -28988,34 +28988,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "00:09"
+          "time": "12:09 AM"
         },
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "21:57"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "19:45"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "16:10"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Anna's thing",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "15:21"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -29227,34 +29227,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Off",
-          "time": "08:08"
+          "time": "08:08 AM"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "01:32"
+          "time": "01:32 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "23:20"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "21:08"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:45"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -29373,16 +29373,16 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "18:56"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "10:08"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -29477,10 +29477,10 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "07:56"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -29558,34 +29558,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "02:55"
+          "time": "02:55 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "00:43"
+          "time": "12:43 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "22:31"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "20:19"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "18:07"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -29677,10 +29677,10 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "15:55"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -29709,22 +29709,22 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "f0",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "13:43"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Front Door",
+          "symbol": "lock",
           "text": "Locked",
-          "time": "11:31"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "09:19"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -29783,34 +29783,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "08:42"
+          "time": "08:42 AM"
         },
         {
-          "icon": "activity",
           "name": "g 2",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "06:30"
+          "time": "06:30 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "02:06"
+          "time": "02:06 AM"
         },
         {
-          "icon": "plug",
           "name": "s0",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "23:54"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 19°",
-          "time": "21:42"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -30016,28 +30016,28 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "07:53"
+          "time": "07:53 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "person-standing",
           "text": "No motion",
-          "time": "05:41"
+          "time": "05:41 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "a1",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "01:17"
+          "time": "01:17 AM"
         },
         {
-          "icon": "lock",
           "name": "Anna's thing",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "06:18"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -30125,10 +30125,10 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "23:05"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -30166,34 +30166,34 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Opening",
-          "time": "09:16"
+          "time": "09:16 AM"
         },
         {
-          "icon": "speaker",
           "name": "m2",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "07:04"
+          "time": "07:04 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "04:52"
+          "time": "04:52 AM"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "02:40"
+          "time": "02:40 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "Keller",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "00:28"
+          "time": "12:28 AM"
         }
       ],
       "entities": [
@@ -30390,16 +30390,16 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "Anna's thing",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "17:52"
+          "time": "Yesterday"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "13:28"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -30494,34 +30494,34 @@
     {
       "activity": [
         {
-          "icon": "thermometer",
           "name": "c0",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "08:27"
+          "time": "08:27 AM"
         },
         {
-          "icon": "activity",
           "name": "g 0",
+          "symbol": "blinds",
           "text": "Closed",
-          "time": "06:15"
+          "time": "06:15 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "04:03"
+          "time": "04:03 AM"
         },
         {
-          "icon": "plug",
           "name": "Keller",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "10:27"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "06:52"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -30721,34 +30721,34 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "05:26"
+          "time": "05:26 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Heat mode",
-          "time": "03:14"
+          "time": "03:14 AM"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "22:50"
+          "time": "Yesterday"
         },
         {
-          "icon": "plug",
           "name": "Anna's thing",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "20:38"
+          "time": "Yesterday"
         },
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "16:14"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -30880,34 +30880,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "Keller",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "22:01"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "x6",
+          "symbol": "activity",
           "text": "On",
-          "time": "19:49"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "grid-2x2",
           "text": "Off",
-          "time": "15:25"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "14:02"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "11:50"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -31123,16 +31123,16 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "Anna's thing",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "08:49"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "06:37"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -31201,34 +31201,34 @@
     {
       "activity": [
         {
-          "icon": "speaker",
           "name": "m1",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "08:11"
+          "time": "08:11 AM"
         },
         {
-          "icon": "activity",
           "name": "Anna's thing",
+          "symbol": "activity",
           "text": "Off",
-          "time": "03:47"
+          "time": "03:47 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "a0",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "01:35"
+          "time": "01:35 AM"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "18:59"
+          "time": "Yesterday"
         },
         {
-          "icon": "fan",
           "name": "Front Door",
+          "symbol": "fan",
           "text": "Fan on",
-          "time": "16:48"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -31340,28 +31340,28 @@
     {
       "activity": [
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "09:34"
+          "time": "09:34 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Idle",
-          "time": "07:22"
+          "time": "07:22 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Off",
-          "time": "05:10"
+          "time": "05:10 AM"
         },
         {
-          "icon": "lightbulb",
           "name": "l1",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "10:12"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -31518,28 +31518,28 @@
     {
       "activity": [
         {
-          "icon": "door-open",
           "name": "Front Door",
+          "symbol": "grid-2x2",
           "text": "Window closed",
-          "time": "20:22"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "c1",
+          "symbol": "thermometer",
           "text": "Auto",
-          "time": "18:10"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Front Door",
+          "symbol": "activity",
           "text": "Docked",
-          "time": "15:58"
+          "time": "Yesterday"
         },
         {
-          "icon": "shield-alert",
           "name": "Anna's thing",
+          "symbol": "shield-alert",
           "text": "Disarmed",
-          "time": "11:34"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -31647,34 +31647,34 @@
     {
       "activity": [
         {
-          "icon": "plug",
           "name": "s0",
+          "symbol": "plug",
           "text": "Switched on",
-          "time": "06:33"
+          "time": "06:33 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Paused",
-          "time": "23:57"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Front Door",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "21:45"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "person-standing",
           "text": "No motion",
-          "time": "19:33"
+          "time": "Yesterday"
         },
         {
-          "icon": "door-open",
           "name": "Anna's thing",
+          "symbol": "door-closed",
           "text": "Door opened",
-          "time": "07:11"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -31800,10 +31800,10 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "17:21"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -31858,16 +31858,16 @@
     {
       "activity": [
         {
-          "icon": "activity",
           "name": "v0",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "08:33"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "l2",
+          "symbol": "lightbulb",
           "text": "Turned off",
-          "time": "06:21"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -31952,16 +31952,16 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Keller",
+          "symbol": "shield-alert",
           "text": "Armed night",
-          "time": "03:32"
+          "time": "03:32 AM"
         },
         {
-          "icon": "speaker",
           "name": "Front Door",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "01:20"
+          "time": "01:20 AM"
         }
       ],
       "entities": [
@@ -32061,34 +32061,34 @@
     {
       "activity": [
         {
-          "icon": "lock",
           "name": "l1",
+          "symbol": "lock",
           "text": "Unlocked",
-          "time": "20:56"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "blinds",
           "text": "Blind open",
-          "time": "18:44"
+          "time": "Yesterday"
         },
         {
-          "icon": "activity",
           "name": "v1",
+          "symbol": "activity",
           "text": "Cleaning",
-          "time": "16:32"
+          "time": "Yesterday"
         },
         {
-          "icon": "lightbulb",
           "name": "Front Door",
+          "symbol": "lightbulb",
           "text": "Turned on",
-          "time": "09:56"
+          "time": "Yesterday"
         },
         {
-          "icon": "thermometer",
           "name": "Keller",
+          "symbol": "thermometer",
           "text": "Set to 22°",
-          "time": "07:44"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -32214,34 +32214,34 @@
     {
       "activity": [
         {
-          "icon": "fan",
           "name": "Anna's thing",
+          "symbol": "fan",
           "text": "Fan off",
-          "time": "09:19"
+          "time": "09:19 AM"
         },
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Pending",
-          "time": "07:07"
+          "time": "07:07 AM"
         },
         {
-          "icon": "speaker",
           "name": "Keller",
+          "symbol": "speaker",
           "text": "Playing",
-          "time": "04:55"
+          "time": "04:55 AM"
         },
         {
-          "icon": "activity",
           "name": "Keller",
+          "symbol": "person-standing",
           "text": "No motion",
-          "time": "02:43"
+          "time": "02:43 AM"
         },
         {
-          "icon": "activity",
           "name": "x11",
+          "symbol": "person-standing",
           "text": "No motion",
-          "time": "20:07"
+          "time": "Yesterday"
         }
       ],
       "entities": [
@@ -32436,16 +32436,16 @@
     {
       "activity": [
         {
-          "icon": "shield-alert",
           "name": "Front Door",
+          "symbol": "shield-alert",
           "text": "Armed away",
-          "time": "08:30"
+          "time": "08:30 AM"
         },
         {
-          "icon": "plug",
           "name": "Front Door",
+          "symbol": "plug",
           "text": "Switched off",
-          "time": "06:18"
+          "time": "06:18 AM"
         }
       ],
       "entities": [

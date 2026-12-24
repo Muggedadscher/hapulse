@@ -1,5 +1,5 @@
 /**
- * [fork] Glas frame (stage 2) — the weather line under the greeting on the phone (GLAS-DESIGN §7.4, plan
+ * [fork] Glas frame (stage 2) — the weather line under the home's name on the phone (GLAS-DESIGN §7.4, plan
  * docs/glas/PLAN-ETAPPE-2.md §3.4): symbol by condition (K44), "14 °C · Teilweise bewölkt", chevron; opens the same
  * weather window as the header pill (the entity choice for editors stays in there). Nothing without a weather entity.
  */

@@ -112,29 +112,7 @@
   }
 }
 
-/* ---- Title in the surface: the head carries a control. Like a capped card on the overview: the 44 row at the top of
-   the surface, 8 below it. ---- */
-:root[data-style='glas']
-  :is(
-    .music-page :is(.other-players-card, .zones-card, .queue-card, .library-card)
-  ) {
-  row-gap: 12px;
-  padding: 6px 16px 16px;
-}
-
-:root[data-style='glas']
-  :is(
-    .music-page :is(.other-players-card__header, .zones-card__header, .queue-card__header, .library-card__header)
-  ) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin: 0 0 -4px;
-  padding: 0;
-}
-
-/* ---- A card that is its own surface (title in the surface, a head tafel, the alarm panel, the music page's cards) does not
+/* ---- A card that is its own surface (title in the surface, a head tafel, the alarm panel, the music page's head) does not
    tint under the pointer: it is content, not a control (GLAS-DESIGN §6.3: rows, links and tiles answer the pointer).
    The classic `.card:hover` would paint `cardHover` on it. A card with its title above the surface has no background
    of its own (above). ---- */
@@ -143,7 +121,6 @@
     .g-tafel,
     .security-page .alarm-panel-card,
     .pool-layout .pool-hero,
-    .pool-card,
     .room-page .room-temp-source,
     .music-page .card,
     .devices-list,
@@ -163,8 +140,6 @@
         .sensor-section-card__title-row
       ),
     .energy-page .energy-card__header > .energy-card__title-row,
-    .music-page
-      :is(.other-players-card__title-row, .zones-card__title-row, .queue-card__title-wrap, .library-card__title-wrap),
     .system-page :is(.batteries-card__title-row, .activity-card__title-row),
     .scenes-page :is(.scene-feed-card__title-row, .scene-room-card__title-row)
   ) {
@@ -177,8 +152,6 @@
   :is(
     .security-page :is(.people-list-card__title-row, .locks-section-card__title-row, .sensor-section-card__title-row),
     .energy-page .energy-card__header > .energy-card__title-row,
-    .music-page
-      :is(.other-players-card__title-row, .zones-card__title-row, .queue-card__title-wrap, .library-card__title-wrap),
     .system-page :is(.batteries-card__title-row, .activity-card__title-row),
     .scenes-page :is(.scene-feed-card__title-row, .scene-room-card__title-row)
   ) {
@@ -196,13 +169,6 @@
         .sensor-section-card__icon-chip
       ),
     .energy-page .energy-card__header .energy-card__icon-chip,
-    .music-page
-      :is(
-        .other-players-card__icon-chip,
-        .zones-card__icon-chip,
-        .queue-card__title-icon,
-        .library-card__title-icon
-      ),
     .system-page :is(.sys-monitor-card__icon-chip, .batteries-card__icon-chip, .activity-card__icon-chip),
     .scenes-page :is(.scene-feed-card__icon-chip, .scene-room-card__icon-chip)
   ) {
@@ -224,13 +190,6 @@
         .sensor-section-card__icon-chip
       ),
     .energy-page .energy-card__header .energy-card__icon-chip,
-    .music-page
-      :is(
-        .other-players-card__icon-chip,
-        .zones-card__icon-chip,
-        .queue-card__title-icon,
-        .library-card__title-icon
-      ),
     .system-page :is(.sys-monitor-card__icon-chip, .batteries-card__icon-chip, .activity-card__icon-chip),
     .scenes-page :is(.scene-feed-card__icon-chip, .scene-room-card__icon-chip)
   )
@@ -250,7 +209,6 @@
         .sensor-section-card__title
       ),
     .energy-page .energy-card__header .energy-card__title,
-    .music-page :is(.other-players-card__title, .zones-card__title, .queue-card__title, .library-card__title),
     .system-page :is(.sys-monitor-card__title, .batteries-card__title, .activity-card__title),
     .automations-page :is(.auto-feed-card__title, .auto-cat-card__title),
     .scenes-page :is(.scene-feed-card__title, .scene-room-card__title)
@@ -276,7 +234,6 @@
         .sensor-section-card__count
       ),
     .energy-page .energy-card__header .energy-card__sub,
-    .music-page :is(.other-players-card__count, .zones-card__count),
     .automations-page .auto-cat-card__count,
     .scenes-page .scene-room-card__count
   ) {

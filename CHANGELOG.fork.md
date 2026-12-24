@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F118 — 2026-12-24
+## F120 — 2026-12-24
 
 **Haustür: Fingerabdrücke, Gäste und Türkontakt** · _Front door: fingerprints, guests and door contact_
 
@@ -23,6 +23,63 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Ohne Verbindung sagt „Öffnen“ das sofort. Vorher konnte die Tür verspätet aufgehen, sobald die Verbindung zurück war  
   _Without a connection, “Open” says so at once. Before, the door could open late, as soon as the connection was back_
+
+## F119 — 2026-12-24
+
+**Übersicht: wie in der App** · _Overview: as in the app_
+
+### Neu / Added
+
+- Jeder Raum ist ein Abschnitt mit seinen Lichtern, Schaltern, Lüftern und Medien als Kacheln: links schalten, rechts öffnen  
+  _Every room is a section with its lights, switches, fans and players as tiles: switch on the left, open on the right_
+- Favoriten: alle deine Favoriten, auch die ausgeschalteten  
+  _Favourites: all of your favourites, also those that are off_
+- Sicherheit: Schlösser, Garage, Fenster und Türen öffnen ihr Fenster  
+  _Security: locks, garage, windows and doors open their window_
+- Aktivität: ein Tipp öffnet das Gerät  
+  _Activity: a tap opens the device_
+
+### Geändert / Changed
+
+- Oben steht der Name deines Zuhauses statt der Begrüßung  
+  _The top shows your home's name instead of the greeting_
+- Hinweise, Sicherheit, Müllabholung und Aktivität sehen auf Handy, Tablet und Desktop gleich aus  
+  _Hints, security, waste collection and activity look the same on phone, tablet and desktop_
+
+## F118 — 2026-12-24
+
+**Musik: die Seite wie in der App** · _Music: the page as in the app_
+
+### Neu / Added
+
+- „Wo soll es spielen?“: Lautsprecher zusammen spielen lassen oder die Musik samt Warteschlange umziehen  
+  _"Where should it play?": let speakers play together or move the music with its queue_
+- Die ganze Warteschlange auch ohne direkte Verbindung zu Music Assistant (ab Home Assistant 2026.12)  
+  _The whole queue even without a direct connection to Music Assistant (Home Assistant 2026.12 and later)_
+- Die Suche findet Künstler, Alben, Titel, Playlists und Radio zugleich  
+  _The search finds artists, albums, titles, playlists and radio at once_
+- Unter Alben und Titeln steht, von wem sie sind  
+  _Albums and titles show who they are by_
+
+### Geändert / Changed
+
+- Der Kopf trägt die Farben des Covers, das in der Pause kleiner wird; die Bibliothek steht in Regalen, „Alle“ öffnet eine eigene Seite  
+  _The head takes the colours of the cover, which shrinks in a pause; the library stands in shelves, "All" opens a page of its own_
+- Musik steht im Kopf vor dem Fernsehton, und wen man gerade bedient, der bleibt dort  
+  _Music goes before the television's sound in the head, and the speaker you are using stays there_
+- Die Lautstärke eines Raums behält den Unterschied zwischen seinen Lautsprechern; wer sie verstellt, hebt die Stummschaltung auf  
+  _The volume of a room keeps the difference between its speakers; changing it ends the muting_
+- Pausierte Musik bleibt beim Umziehen pausiert  
+  _Paused music stays paused when it moves_
+
+### Behoben / Fixed
+
+- Ein Lautsprecher, den Home Assistant über Sonos und über Music Assistant kennt, steht nur noch einmal da  
+  _A speaker that Home Assistant knows through Sonos and through Music Assistant is listed only once_
+- Titel, die der Lautsprecher schon festhält, lassen sich nicht mehr ziehen und springen nicht mehr zurück  
+  _Titles the speaker already holds can no longer be dragged and no longer jump back_
+- System: „Nicht verfügbar“, „Batterien“ und „Aktivität“ nutzen auf dem Tablet im Hochformat die ganze Breite  
+  _System: "Unavailable", "Batteries" and "Activity" use the full width on an upright tablet_
 
 ## F117 — 2026-12-24
 

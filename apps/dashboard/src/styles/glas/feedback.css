@@ -123,6 +123,17 @@
   text-align: center;
 }
 
+/* done (music plays elsewhere): the cover instead of the "!", nothing to close */
+:root[data-style='glas'] .toaster__item--done .toaster__text::before {
+  content: none;
+}
+
+:root[data-style='glas'] .toaster__item--done .g-mus-cover {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
 /* × : hit area 44 (K40), the visible part per width below */
 :root[data-style='glas'] .toaster__close {
   align-items: center;

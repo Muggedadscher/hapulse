@@ -447,19 +447,28 @@ module.exports = function home(h) {
             inner: body.scrollHeight - body.clientHeight, scrolled };
         });
 
+        // the rows of locks, garage, windows and doors open their window
+        r.securityOpen = [];
+        for (const key of ['home.security.locksLabel', 'home.security.windowsLabel', 'home.security.doorsLabel']) {
+          await page.locator('.home-page .security-row__open', { hasText: DE[key] }).click();
+          await until(page, () => __h.dialogs().length > 0);
+          r.securityOpen.push((await titles(page)).length);
+          await closeAll(page);
+        }
+
         // a room's status symbol replaces its own
         at('room status');
         await bringSection(page, 'rooms');
         const status = () => ev(page, () => {
           const glas = [...document.querySelectorAll('.home-page .g-room')].find((x) => (x.querySelector('.g-room__name') || {}).textContent === 'Bedroom');
-          return glas ? { status: glas.hasAttribute('data-status'), tone: glas.getAttribute('data-tone') } : null;
+          return glas ? { status: !!glas.querySelector('.g-room__status'), tone: glas.querySelector('.g-room__head').getAttribute('data-tone') } : null;
         });
         const st0 = await status();
         await patch(page, WINDOW, { state: 'on' });
-        await until(page, () => !!document.querySelector('.home-page .g-room[data-status]'));
+        await until(page, () => !!document.querySelector('.home-page .g-room__status'));
         const st1 = await status();
         await patch(page, WINDOW, { state: 'off' });
-        await until(page, () => !document.querySelector('.home-page .g-room[data-status]'));
+        await until(page, () => !document.querySelector('.home-page .g-room__status'));
         r.roomStatus = [st0, st1, await status()];
 
         // the question before unlocking: cancel keeps it locked, confirm unlocks; locking needs no question
@@ -510,19 +519,22 @@ module.exports = function home(h) {
         await editMode(page);
         await w.close();
 
-        // devices: the two empty states (no favourites; favourites, all off)
+        // favourites: none = how to star one (edit mode); all off = they stay as tiles
         at('devices empty');
         r.devicesEmpty = [];
         for (const favorites of [[], ['light.living_room_shelf', 'light.kitchen_counter']]) {
           const v = await open(device, style, '/', { customization: { favorites, hiddenSections: [] } });
           await bringSection(v.page, 'devices');
-          r.devicesEmpty.push(await ev(v.page, () => (document.querySelector('.home-page [data-section="devices"] .devices-card__empty-sub') || {}).textContent || null));
+          r.devicesEmpty.push(await ev(v.page, () => (document.querySelector('.home-page [data-section="devices"] .devices-card__empty-sub') || {}).textContent
+            || document.querySelectorAll('.home-page [data-section="devices"] .g-device:not([data-on])').length));
           await v.close();
         }
 
         r.ok = r.heroMedia.before && r.heroMedia.gone && r.heroMedia.back
           && r.heroOpen.chevron === '/room/living_room' && r.heroOpen.card === '/room/living_room'
-          && same(r.devicesEmpty, [DE['home.devices.emptyHintNoFavorites'], DE['home.devices.emptyHintAllOff']])
+          && same(r.devicesEmpty, [DE['home.devices.emptyHintNoFavorites'], 2])
+          && same(r.securityOpen, [1, 1, 1])
+          && r.roomStatus[1].status && r.roomStatus[1].tone === 'warn' && !r.roomStatus[0].status && !r.roomStatus[2].status
           && same(r.heroLights.before, ['on', 'on', 'off']) && r.heroLights.off.every((s) => s === 'off')
           && r.heroLights.on.every((s) => s === 'on')
           && r.heroStep[1] > r.heroStep[0] && r.climateStep[1] > r.climateStep[0]
@@ -810,7 +822,7 @@ module.exports = function home(h) {
       out.homeLightOk = Object.values(res).every((r) => r.ok);
     });
 
-    // 7. Glas on the phone: the tab order of the overview's top is greeting → weather line → chips → hints → cards.
+    // 7. Glas on the phone: the tab order of the overview's top is the home's name → weather line → chips → hints → cards.
     await block('homeTabOrder', async () => {
       const w = await open('phone', 'glas');
       const page = w.page;
@@ -828,10 +840,10 @@ module.exports = function home(h) {
         if (k === 'card') break;
       }
       await w.close();
-      const top = kinds.filter((k) => ['greeting', 'weather', 'chips', 'hints', 'card'].includes(k));
+      const top = kinds.filter((k) => ['title', 'weather', 'chips', 'hints', 'card'].includes(k));
       out.homeTabOrder = kinds;
-      out.homeTabOrderOk = same(top.filter((k) => k !== 'greeting'), ['weather', 'chips', 'hints', 'card'])
-        && (!top.includes('greeting') || top.indexOf('greeting') < top.indexOf('chips'));
+      out.homeTabOrderOk = same(top.filter((k) => k !== 'title'), ['weather', 'chips', 'hints', 'card'])
+        && (!top.includes('title') || top.indexOf('title') < top.indexOf('chips'));
     });
 
     // 8. Glas: the context menu on scene tiles and devices — a right click (desktop) or a long press (phone) opens it,
@@ -858,7 +870,7 @@ module.exports = function home(h) {
         await menuOpen(page);
         await settleAnimations(page);
       };
-      const devices = (page) => ev(page, () => [...document.querySelectorAll('.home-page .g-device')].map((d) => ({
+      const devices = (page) => ev(page, () => [...document.querySelectorAll('.home-page .devices-card .g-device')].map((d) => ({
         name: d.querySelector('.g-device__name').textContent, on: d.hasAttribute('data-on') })));
 
       // desktop
@@ -878,7 +890,7 @@ module.exports = function home(h) {
 
         const d0 = await devices(page);
         const lit = d0.findIndex((d) => d.on);
-        const row = `.home-page .g-device >> nth=${lit}`;
+        const row = `.home-page .devices-card .g-device >> nth=${lit}`;
         await rightClick(page, row, { x: 120, y: 20 });
         r.device = await menu(page);
         await item(page, DE['glas.context.turnOff']);
@@ -967,20 +979,18 @@ module.exports = function home(h) {
         && p.lift.max < 1.075 && Math.abs(p.lift.end - 1.04) < 0.005 && !!p.device && p.device[0] === DE['glas.context.details'];
     });
 
-    // 9. Glas: a device switched off in the card stays there as "Aus" until the page reloads; switched on again it is
-    //    an ordinary active device (desktop: the switch, phone: the circle).
-    await block('homeKeptOff', async () => {
+    // 9. A favourite's circle switches it; off it stays in its place, also after the page reloads.
+    await block('homeFavorites', async () => {
       const res = {};
       for (const device of ['desktop', 'phone']) {
         const w = await open(device, 'glas', '/', { customization: { favorites: FAVORITES } });
         const page = w.page;
-        const list = () => ev(page, () => [...document.querySelectorAll('.home-page .g-device')].map((d) => ({
+        const list = () => ev(page, () => [...document.querySelectorAll('.home-page .devices-card .g-device')].map((d) => ({
           name: d.querySelector('.g-device__name').textContent, on: d.hasAttribute('data-on'), state: d.querySelector('.g-device__state').textContent })));
         await bringSection(page, 'devices');
         const before = await list();
         const i = before.findIndex((d) => d.on);
-        const sel = device === 'phone' ? '.g-device__toggle' : '.g-device__switch';
-        const ctl = page.locator('.home-page .g-device').nth(i).locator(sel);
+        const ctl = page.locator('.home-page .devices-card .g-device').nth(i).locator('.g-device__toggle');
         await (device === 'phone' ? ctl.tap() : ctl.click());
         await sleep(400);
         const off = await list();
@@ -998,8 +1008,8 @@ module.exports = function home(h) {
           && off[i].state !== before[i].state && !off[i].state.includes('%')
           && on.length === before.length && on[i].on;
       }
-      out.homeKeptOff = res;
-      out.homeKeptOffOk = Object.values(res).every((r) => r.ok);
+      out.homeFavorites = res;
+      out.homeFavoritesOk = Object.values(res).every((r) => r.ok);
     });
 
     // 10. A room picture from Home Assistant: the main room card stays plain (E8).
@@ -1017,7 +1027,7 @@ module.exports = function home(h) {
       out.homePictureOk = !res.photo && !res.var;
     });
 
-    // 11. Glas from 900 px (F81): every card keeps its own height (masonry). Checked on the page: the card fills its cell
+    // 11. Glas from the page's two columns on (F81): every card keeps its own height (masonry). Checked on the page: the card fills its cell
     //     (no stretch), cards never overlap, the gap between two cards of one column is the grid's gap (26 px, plus at
     //     most one 4-px row of rounding; above a wider card a column may end earlier), and no card lies above a card that comes before it (with energy as a full row
     //     in the middle). Empty scenes and devices are hidden and come back in edit mode (plain grid again), and after
@@ -1179,7 +1189,7 @@ module.exports = function home(h) {
         if (el.closest('.g-weather-line')) return 'weather';
         if (el.closest('.home-page .home-chips-mobile')) return 'chips';
         if (el.closest('.home-page .hint-row')) return 'hints';
-        if (el.closest('.home-page .home-page__header')) return 'greeting';
+        if (el.closest('.home-page .home-page__header')) return 'title';
         if (el.closest('.home-page .overview-grid')) return 'card';
         return el.closest('.home-page') ? 'page' : 'shell';
       },

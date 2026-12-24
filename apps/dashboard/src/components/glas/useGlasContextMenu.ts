@@ -26,7 +26,6 @@ export function useGlasContextMenu(
   ref: React.RefObject<HTMLElement | null>,
   entityId: string,
   name: string,
-  onSwitch?: (on: boolean) => void,
 ): GlasMenuHandlers {
   const editMode = useUIStore((s) => s.editMode);
   const on = !editMode;
@@ -35,9 +34,9 @@ export function useGlasContextMenu(
   const open = useCallback(
     (pressing: boolean) => {
       const el = ref.current;
-      if (el) openContextMenu({ entityId, el, card: el, name, pressing, onSwitch });
+      if (el) openContextMenu({ entityId, el, card: el, name, pressing });
     },
-    [ref, openContextMenu, entityId, name, onSwitch],
+    [ref, openContextMenu, entityId, name],
   );
   const onHold = useCallback(() => {
     heldRef.current = true;

@@ -14,7 +14,7 @@ import { recordDemoCall, takeDemoFailure } from '../ha/demoCalls';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
 import { useToastStore } from '../stores/toastStore';
-import { linkedPersonName } from '../components/home/greeting';
+import { linkedPersonName } from '../lib/personName';
 import { applyDoorDemo, applyDoorDemoEntity, DOOR_DEMO_STEM, doorDemoFingers } from './doorDemo';
 
 /**
