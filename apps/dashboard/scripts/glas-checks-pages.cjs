@@ -453,11 +453,12 @@ module.exports = function pages(h) {
       // measure); any other body starts at least 16 below it. `body` = selectors tried in turn for the
       // body when it is not the card's second child (water and gas: the list of meters, or with one meter its figure,
       // whose header is `display: contents`). `byDevice` = another `where` on a device: `bare` = no surface at all, the
-      // body 6 below the 44 head (the scenes' rooms on the phone, like the overview's scenes)
+      // body 6 below the 44 head (the scenes' rooms on the phone, like the overview's scenes); `buttons` = "Alle
+      // verriegeln" and "Alle schließen / öffnen" 6 below the head on the page, the surface 10 below them
       const CARDS = [
         ['/security', '.people-list-card', '.people-list-card__title', '.people-list-card__icon-chip', 'above', true],
-        ['/security', '.locks-section-card', '.locks-section-card__title', '.locks-section-card__icon-chip', 'above'],
-        ['/security', '.garage-section-card', '.garage-section-card__title', '.garage-section-card__icon-chip', 'above'],
+        ['/security', '.locks-section-card', '.locks-section-card__title', '.locks-section-card__icon-chip', 'buttons'],
+        ['/security', '.garage-section-card', '.garage-section-card__title', '.garage-section-card__icon-chip', 'buttons'],
         ['/security', '.sensor-section-card', '.sensor-section-card__title', '.sensor-section-card__icon-chip', 'above', true],
         ['/energy', '.energy-sources', '.energy-card__title', '.energy-card__icon-chip', 'above'],
         ['/energy', '.energy-devices', '.energy-card__title', '.energy-card__icon-chip', 'above'],
@@ -503,6 +504,17 @@ module.exports = function pages(h) {
                   if (where === 'inside') {
                     return { ...base, ok: getComputedStyle(card).backgroundColor !== 'rgba(0, 0, 0, 0)'
                       && before.content === 'none' && tr.top >= r.top - 0.5 && tr.bottom <= surface + 0.5 };
+                  }
+                  if (where === 'buttons') {
+                    const buttons = card.querySelector('[class$="section-card__controls"]')?.getBoundingClientRect();
+                    const list = card.querySelector('.locks-list, .garage-list')?.getBoundingClientRect();
+                    const top = r.top + parseFloat(before.top);
+                    return { ...base, tops: [buttons?.top, buttons?.bottom, top, list?.top].map((v) => v && v - r.top),
+                      ok: getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)'
+                      && before.content !== 'none' && before.backgroundColor !== 'rgba(0, 0, 0, 0)'
+                      && tr.bottom <= surface + 0.5 && !!buttons && !!list
+                      && Math.abs(buttons.top - surface) <= 1.5 && Math.abs(top - buttons.bottom - 10) <= 1.5
+                      && list.top >= top - 0.5 };
                   }
                   if (where === 'bare') {
                     return { ...base, ok: getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)'
@@ -642,7 +654,7 @@ module.exports = function pages(h) {
           c.tone === 'danger' ? c.svg === tk['--g-red-ink'] && c.value === tk['--g-red-ink'] :
           c.tone === 'solar' ? c.svg === tk['--g-yellow-ink'] : (c.svg === null || c.svg === tk['--g-label-2']) && c.value === tk['--g-label']));
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-        // security: disarmed, armed (green), triggered (red); the camera section
+        // security: disarmed, armed (green), triggered (red); the camera section: a title, no surface of its own
         {
           const { page, close } = await open(device, 'glas', '/security', { mode });
           try {
@@ -657,14 +669,14 @@ module.exports = function pages(h) {
             const cam = await ev(page, () => {
               const c = document.querySelector('.security-page__camera-section');
               return c ? { before: getComputedStyle(c, '::before').content, bg: getComputedStyle(c).backgroundColor,
-                title: !!c.querySelector('h2, h3, [class*="title"]:not([class*="camera"])') } : null;
+                title: c.querySelector('.security-page__camera-title')?.textContent } : null;
             });
             const d = runs.disarmed;
             const ok = Object.values(runs).every((r) => tafelOk(r, tk)) && d.cells.length > 0
               && d.title.color === tk['--g-label'] && d.badge.color === tk['--g-label-2']
               && runs.armed.title.color === tk['--g-green-ink'] && runs.armed.badge.color === tk['--g-green-ink']
               && runs.triggered.title.color === tk['--g-red-ink'] && runs.triggered.badge.color === tk['--g-red-ink']
-              && !!cam && cam.before === 'none' && cam.bg === 'rgba(0, 0, 0, 0)' && !cam.title;
+              && !!cam && cam.before === 'none' && cam.bg === 'rgba(0, 0, 0, 0)' && cam.title === DE['home.security.camerasLabel'];
             res[`hero-${device}/security`] = { ok, ...(ok ? {} : { runs, cam }) };
           } catch (e) {
             res[`hero-${device}/security`] = { ok: false, error: String(e.message).slice(0, 160) };
