@@ -31,8 +31,18 @@ public actor DemoHA: HATransport {
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
 
-    public init(home: DemoHome, ringAfter: TimeInterval? = nil, cameraRooms: [String: String] = [:]) {
+    /// - Parameter managed: an admin manages the settings for everybody ("Einstellungen für alle"), as in the real home
+    public init(home: DemoHome, ringAfter: TimeInterval? = nil, cameraRooms: [String: String] = [:], managed: Bool = false) {
         self.ringAfter = ringAfter
+        if managed {
+            let admin: JSONValue = .object(["id": "demo", "name": "Demo"])
+            systemData["hapulse:global"] = .object([
+                "v": 1, "rev": 1, "activatedAt": "", "updatedAt": "", "activatedBy": admin, "updatedBy": admin,
+                "settings": .object(["theme": "aurora", "mode": "auto", "customization": .object([:])]),
+                "userDefaults": .object(["favorites": .array([]), "language": "auto"]),
+                "shareSecrets": false,
+            ])
+        }
         states = DemoMusic.started(home.entities)
         registries = DemoMusic.assistant(home.registries)
         music = DemoMusic(library: home.music)

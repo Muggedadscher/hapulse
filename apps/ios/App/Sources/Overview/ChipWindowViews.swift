@@ -20,16 +20,16 @@ extension HomeSession {
 extension SummaryChips.Chip {
     var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .pool, .media].contains(self) }
 
-    /// The window's head: icon and title key.
-    var windowHead: (icon: String, title: String) {
+    /// The window's title.
+    var windowTitleKey: String {
         switch self {
-        case .lights: ("lucide.lightbulb", "home.chipmodals.lights.title")
-        case .locks: ("lucide.lock", "security.locks.title")
-        case .garage: ("mdi.mdiGarage", "garage.title")
-        case .pool: ("lucide.waves", "pool.title")
-        case .people: ("lucide.users", "home.chipmodals.people.title")
-        case .media: ("lucide.music-2", "home.chipmodals.media.title")
-        default: ("lucide.door-open", "home.chipmodals.doors.title")
+        case .lights: "home.chipmodals.lights.title"
+        case .locks: "security.locks.title"
+        case .garage: "garage.title"
+        case .pool: "pool.title"
+        case .people: "home.chipmodals.people.title"
+        case .media: "home.chipmodals.media.title"
+        default: "home.chipmodals.doors.title"
         }
     }
 }
@@ -46,14 +46,12 @@ struct ChipWindowSheet: View {
         let l = model.localizer
         let c = session.chipCounts
         let look = SummaryChipsRow.look(chip, c, l, session.stateTranslations)
-        let (icon, titleKey) = chip.windowHead
         ScrollView {
             VStack(spacing: 0) {
-                HPDetailHeader(icon: icon, title: l.t(titleKey), subtitle: chip == .pool ? nil : subtitle(c, look.text, l), tone: nil,
-                               closeLabel: l.t("common.close"), onClose: onClose) {
-                    if chip == .lights { LightsAllOffButton() }
-                }
+                HPDetailHeader(title: l.t(chip.windowTitleKey), subtitle: chip == .pool ? nil : subtitle(c, look.text, l),
+                               closeLabel: l.t("common.close"), onClose: onClose)
                     .accessibilityIdentifier("hp.scene.chip")
+                if chip == .lights { LightsAllOffButton() }
                 Group {
                     switch chip {
                     case .lights: LightsWindowBody()
@@ -72,8 +70,8 @@ struct ChipWindowSheet: View {
         }
         .swipeActionsContainer()
         .environment(\.poolInWindow, true)
-        // the pool's and the speakers' groups are cards on the ground of a window, as in the web
-        .background(.glas(chip == .pool || chip == .media ? .sheetSolid : .card))
+        // the groups are cards on the ground of a window, as in the web
+        .background(.glas(.sheetSolid))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
     }
@@ -142,17 +140,10 @@ private struct LightsAllOffButton: View {
     var body: some View {
         let on = ChipWindows.lightsOn(session.entities.entities, hidden: session.settings.hiddenEntities)
         if !on.isEmpty {
-            Button {
-                session.allLightsOff()
-            } label: {
-                Text(model.localizer.t("home.chipmodals.lights.turnAllOff")).hpText(.subhead, weight: .semibold)
-                    .foregroundStyle(.accentPart(.accentInk))
-                    .multilineTextAlignment(.trailing)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(HPPressButtonStyle(pointer: .text))
-            .accessibilityIdentifier("hp.lights.allOff")
+            HPActionButton(model.localizer.t("home.chipmodals.lights.turnAllOff"), icon: "lucide.power") { session.allLightsOff() }
+                .accessibilityIdentifier("hp.lights.allOff")
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
         }
     }
 }

@@ -84,8 +84,15 @@ export type { SystemMonitorIndex, SystemMetricFamily, SystemMetrics } from './sy
 export { systemMetricNamer, dataSizeBytes, formatDataSize } from './systemMetricDisplay.js'; // [fork]
 export { AUTOMATION_ACTIVITY_MAX, automationUsage } from './automationUsage.js'; // [fork]
 export type { AutomationUsage } from './automationUsage.js'; // [fork]
-export { batterySensors } from './batterySensors.js'; // [fork]
-export type { BatterySensors } from './batterySensors.js'; // [fork]
+// [fork] the system page
+export {
+  BATTERY_WEEKS, batteryTrendLines, batteryTrendStart, changeDays, changeSymbol, demoBatteryWeeks, deviceBatteries, deviceSymbol,
+  fastBatteryDrop, metricLoad, monitorRows, parseBatteryWeeks, recentChanges, systemCardOrder, systemMetrics, systemTafel, unavailableReport,
+} from './systemPage.js';
+export type {
+  BatteryDrop, BatteryLevel, BatteryTrendPoint, BatteryWeek, DeviceBattery, SystemGauge, SystemLevel, SystemLoad, SystemMetric,
+  SystemMetricValue, SystemTafelFacts, UnavailableDevice, UnavailableReport,
+} from './systemPage.js';
 
 // Domain helpers
 export { domainOf, isToggleable, formatEntityState, domainIcon, isFavoriteRelevant } from './domain.js';

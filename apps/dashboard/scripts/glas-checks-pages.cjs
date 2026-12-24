@@ -486,7 +486,7 @@ module.exports = function pages(h) {
         ['/automations', '.auto-feed-card', '.auto-feed-card__title', '.auto-feed-card__icon-chip', 'above', true],
         ['/automations', '.auto-cat-card', '.auto-cat-card__title', '.auto-cat-card__icon-chip', 'above', true],
         ['/scenes', '.scene-feed-card', '.scene-feed-card__title', '.scene-feed-card__icon-chip', 'above', true],
-        ['/scenes', '.scene-room-card', '.scene-room-card__title', '.scene-room-card__icon-chip', 'above', false, null, { phone: 'bare' }],
+        ['/scenes', '.scene-room-card', '.scene-room-card__title', '.scene-room-card__icon-chip', 'bare', false],
       ];
       const PAGES = [...new Set(CARDS.map((c) => c[0]))];
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
@@ -600,7 +600,8 @@ module.exports = function pages(h) {
               }
               return { cols, wide, overflow: document.documentElement.scrollWidth > innerWidth + 0.5, pairs };
             });
-            const want = p === '/pool' ? null : WANT[w][got.wide ? 1 : 0];
+            // a column of the scenes page holds two tiles, at least 330 wide: three at 1920 (as in the app)
+            const want = p === '/pool' ? null : p === '/scenes' ? Math.min(3, WANT[w][0]) : WANT[w][got.wide ? 1 : 0];
             // with a mate the surface sits on its line; alone in its row (or full width) it keeps its place
             const pairOk = got.pairs.every((x) => (x.mate ? Math.abs(x.d) <= 1 : x.top === 0 || !x.full));
             const ok = (want === null || got.cols === want) && !got.overflow && pairOk;
@@ -653,7 +654,7 @@ module.exports = function pages(h) {
         && t.cells.every((c) => !c.cut && (
           c.tone === 'warn' ? c.svg === tk['--g-warn-ink'] && c.value === tk['--g-warn-ink'] :
           c.tone === 'danger' ? c.svg === tk['--g-red-ink'] && c.value === tk['--g-red-ink'] :
-          c.tone === 'solar' ? c.svg === tk['--g-yellow-ink'] : c.svg === tk['--g-label-2'] && c.value === tk['--g-label']));
+          c.tone === 'solar' ? c.svg === tk['--g-yellow-ink'] : (c.svg === null || c.svg === tk['--g-label-2']) && c.value === tk['--g-label']));
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
         // security: disarmed, armed (green), triggered (red); the camera section
         {
@@ -2732,10 +2733,10 @@ module.exports = function pages(h) {
         }
 
         // Scenes Q1–Q4: the hero's figures, the activity, the rooms with their
-        // tiles; a tile activates its scene by tap, Enter and Space, and no tile says "Aktiv" (K88: the overview only).
-        // Then the tiles in the overview's look (radius 22, circle 36 / from 900 px 40, name 15/20 600, the glyph
-        // in the ink of its tone, no inline colour), two columns (four in a card two columns wide), on the phone on the
-        // page background; the activity like the automations' (K94); nothing in the hero's tafel cut.
+        // tiles; a tile activates its scene by tap, Enter and Space, then it and the hero say "Aktiv" (as in the app), the
+        // others name their devices. Then the tiles in the overview's look (radius 22, at least 64 high, circle 36, name
+        // 15/20 600, the glyph in the ink of its tone, no inline colour), two columns (four in a card two columns wide),
+        // on the page background; the activity's rows with the room below the name, all in view; nothing in the hero cut.
         if (keepPart('scenes')) {
           const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
           const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
@@ -2751,19 +2752,19 @@ module.exports = function pages(h) {
             const view = () => ev(page, () => {
               const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
               const vis = (s, root = document) => [...root.querySelectorAll(s)].filter((e) => e.getClientRects().length);
-              const parts = (e) => (e ? [...e.children].map(txt).filter(Boolean).join(' ') : null);
               const hero = document.querySelector('.scene-hero-card');
               // the hero's facts: the tafel's cells and head (as the automations')
               const cell = (k) => hero.querySelector(`.g-tafel__cell[data-tafel="${k}"]`);
               const fig = (c) => `${txt(c.querySelector('.g-tafel__value'))} ${txt(c.querySelector('.g-tafel__label'))}`;
               return {
                 hero: hero && { total: txt(cell('total').querySelector('.g-tafel__value')),
-                  lastUsed: hero.querySelector('.g-tafel__sub') ? parts(hero.querySelector('.g-tafel__head-text')) : null,
+                  lastUsed: ['kicker', 'title', 'pill', 'sub'].map((k) => txt(hero.querySelector(`.g-tafel__${k}`))).filter(Boolean).join(' '),
                   stats: ['today', 'rooms'].map((k) => fig(cell(k))) },
                 feed: vis('.scene-feed-row').map((r) => ['name', 'room', 'time'].map((k) => txt(r.querySelector(`.scene-feed-row__${k}`))).join('|')),
                 rooms: vis('.scene-room-card').map((c) => [txt(c.querySelector('.scene-room-card__title')), txt(c.querySelector('.scene-room-card__count')),
                   ...vis('.scene-tile', c).map((t) => txt(t.querySelector('.scene-tile__name'))
-                    + (t.hasAttribute('data-active') || t.querySelector('.scene-tile__sub') ? ' +' : ''))].join(' / ')),
+                    + (t.hasAttribute('data-active') ? ` + ${txt(t.querySelector('.scene-tile__sub'))}` : ''))].join(' / ')),
+                subs: vis('.scene-room-card .scene-tile:not([data-active]) .scene-tile__sub').map(txt),
               };
             });
             const tile = (name) => page.locator('.scene-room-card .scene-tile', { hasText: name }).first();
@@ -2811,7 +2812,7 @@ module.exports = function pages(h) {
             const fname = feedRows[0].querySelector('.scene-feed-row__name');
             const froom = getComputedStyle(feedRows[0].querySelector('.scene-feed-row__room'));
             return {
-              radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, bg: cs.backgroundColor === tok('--g-tile-off', 'backgroundColor'),
+              radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, bg: cs.backgroundColor === tok('--bg-card', 'backgroundColor'),
               h: Math.round(t0.getBoundingClientRect().height),
               circle: `${Math.round(icb.width)}x${Math.round(icb.height)}`, name: `${name.fontWeight} ${name.fontSize}/${name.lineHeight}`,
               tones: tiles.every((t) => !!t.dataset.tone && !t.querySelector('.scene-tile__icon').getAttribute('style')
@@ -2821,8 +2822,8 @@ module.exports = function pages(h) {
               gridTop: Math.round(grid.getBoundingClientRect().top - card.getBoundingClientRect().top - bw(card, 'Top')),
               feedRows: Math.round(Math.min(...feedRows.map((r) => r.getBoundingClientRect().height))),
               feedTextStart: Math.round(fname.getBoundingClientRect().left - feedRows[0].getBoundingClientRect().left),
-              sep: `${getComputedStyle(feedRows[1]).backgroundImage.slice(0, 15)} ${getComputedStyle(feedRows[1]).backgroundPosition}`,
-              firstSep: getComputedStyle(feedRows[0]).backgroundImage,
+              sep: `${getComputedStyle(feedRows[1].parentElement).backgroundImage.slice(0, 15)} ${getComputedStyle(feedRows[1].parentElement).backgroundPosition}`,
+              firstSep: getComputedStyle(feedRows[0].parentElement).backgroundImage,
               edges: [flb.left - fcb.left - bw(fcard, 'Left'), fcb.right - flb.right - bw(fcard, 'Right'),
                 fcb.bottom - flb.bottom - bw(fcard, 'Bottom')].map(Math.round),
               top: Math.round(flb.top - fcb.top - bw(fcard, 'Top')) === Math.round(parseFloat(getComputedStyle(fcard, '::before').top)),
@@ -2870,11 +2871,13 @@ module.exports = function pages(h) {
           const same = !!got.glas && !got.glas.error; // the steps ran
           const st = g.start ? g.start.dom : {};
           const first = (step) => (step && step.dom && step.dom.feed[0]) || '';
-          const lastUsed = (step, n) => !!step && !!step.dom && !!step.dom.hero && step.dom.hero.lastUsed === `${DE['scenes.hero.lastUsed']} ${n} ${DE['scenes.time.justNow']}`;
+          const ROOM_OF = { 'Relax Mode': 'Living Room', Meeting: 'Office', 'Away Mode': 'Hallway' };
+          const lastUsed = (step, n) => !!step && !!step.dom && !!step.dom.hero && step.dom.hero.lastUsed === `${DE['scenes.hero.lastUsed']} ${n} ${DE['home.scenes.active']} ${ROOM_OF[n]} · ${DE['scenes.time.justNow']}`
+            && step.dom.rooms.some((x) => x.includes(`${n} + ${DE['home.scenes.active']}`));
           const hourAgo = DE['scenes.time.hoursAgo.one'].replace('{count}', '1');
           const usedToday = DE['scenes.hero.statUsedToday'];
           const fine = same && !!st.hero && st.hero.total === '11'
-            && st.hero.lastUsed === `${DE['scenes.hero.lastUsed']} Cooking Mode ${hourAgo}`
+            && st.hero.lastUsed === `${DE['scenes.hero.lastUsed']} Cooking Mode Kitchen · ${hourAgo}`
             && st.hero.stats.length === 2 && /^\d+ /.test(st.hero.stats[0]) && st.hero.stats[0].replace(/^\d+ /, '') === usedToday
             && st.hero.stats[1] === `5 ${DE['scenes.hero.roomLabel.other']}`
             && st.feed.map((f) => f.split('|')[0]).join() === 'Cooking Mode,Movie Night,Focus Mode,Bright Mode,Welcome Home,Wake Up,Morning Coffee,Sleep'
@@ -2887,28 +2890,25 @@ module.exports = function pages(h) {
             && first(g.enter).startsWith('Meeting|Office|')
             && g.space.sent.join() === 'scene.turn_on {"entity_id":"scene.hallway_away"} {}' && lastUsed(g.space, 'Away Mode')
             && first(g.space).startsWith('Away Mode|Hallway|')
-            && ['start', 'tap', 'enter', 'space'].every((k) => g[k].dom.rooms.every((r) => !r.includes(' +')));
+            && st.subs.length === 11 && st.subs.every((x) => /^\d+ Geräte?$/.test(x));
           const phone = device === 'phone';
           const measured = !!look && !look.error && look.radius === '22px' && look.border === '0px' && look.bg
-            && look.h === (phone ? 64 : 116) && look.circle === (phone ? '36x36' : '40x40') && look.name === '600 15px/20px' && look.tones
-            && look.cols === 2 && (phone ? look.surface === 'none' && look.gridTop === 50 : look.surface !== 'none' && look.gridTop === 66)
-            && look.feedRows >= 52 && look.feedTextStart === 60 && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none'
-            && look.edges.join() === '0,0,0' && look.top && look.feedH === 260 && look.feedScrolls && look.feedName
+            && look.h >= 64 && look.circle === '36x36' && look.name === '600 15px/20px' && look.tones
+            && look.cols === 2 && look.surface === 'none' && look.gridTop === 50
+            && look.feedRows >= 56 && look.feedTextStart === 60 && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none'
+            && look.edges.join() === '0,0,0' && look.top && !look.feedScrolls && look.feedName
             && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedRoom) && look.statsCut === 0
             && (phone || wide === 4);
           res[`${device}-scenes`] = { ok: fine && measured, same, glas: g, 
             errors: [got.glas && got.glas.error].filter(Boolean), look, wide };
         }
 
-        // System R1–R5, under fixed values: the hero's state, gauges with their
-        // bands and the alerts (low batteries, unavailable), the monitor's groups, values and bar bands, the batteries with
-        // their bands and the count of low ones. Then the hero's rings in their band's colour, the alerts' symbol
-        // in warnInk (a fault, not the system's health: the head says that), the text 600 `label`; the
-        // monitor's group titles 600 15/20 `label2` without a symbol, tiles in `fill` radius 12 without a border, bars 6
-        // high in green / yellow / red, the groups scrolling 400 high up to the surface's edges; the batteries as an inset
-        // list (rows 52, circle 32 in `fill`, text and separators from 60, none above the first, bands green / yellow /
-        // orange / red, the symbol green, from 25 % orange, at 10 % red, the percentage low orangeInk, critical redInk,
-        // the badge in the orange's soft tone); the activity looks like the overview's.
+        // System (as in the native app), under fixed values: the tafel's state, its three rings with their bands (values
+        // in `label`, the arc in the band's full colour) and the rows that lead to the batteries and to what does not
+        // answer; the monitor without what the rings say; the batteries by need, each with its device's name, its room
+        // where the name does not say it and its charge as a ring in the band's colour, low ones in their ink; one kind of
+        // row on all cards, its hairline from the name on. Then the ways: a ring opens the value's detail, a note and a
+        // title their page with a way back, a battery its window with the sensor's device.
         if (keepPart('system')) {
           const PATCHES = [
             ['sensor.front_door_lock_battery', { state: '5' }],
@@ -2916,6 +2916,7 @@ module.exports = function pages(h) {
             ['sensor.bedroom_sensor_battery', { state: '40' }],
             ['sensor.garden_sensor_battery', { state: '80', attributes: { device_class: 'battery', unit_of_measurement: '%',
               state_class: 'measurement', friendly_name: 'Garden Sensor Battery' } }],
+            ['sensor.gate_battery', { state: 'unavailable', attributes: { device_class: 'battery', friendly_name: 'Gate Battery' } }],
             ['sensor.processor_use', { state: '82' }],
             ['sensor.memory_use_percent', { state: '93' }],
             ['light.living_room_shelf', { state: 'unavailable' }],
@@ -2934,27 +2935,16 @@ module.exports = function pages(h) {
           };
           const content = (page) => ev(page, () => {
             const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
-            const cls = (e, base) => (e ? ([...e.classList].find((c) => c.startsWith(`${base}--`)) || '').slice(base.length + 2) : '');
+            const rows = (card) => [...document.querySelectorAll(`.system-page .${card} .g-sys-row`)];
             return {
-              // the hero's facts: the state; the rings with their threshold band (ok, warn, critical); the alerts' words
               status: txt(document.querySelector('.system-page .system-hero-card .g-tafel__title')),
-              gauges: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__ring')]
-                .map((r) => `${{ danger: 'critical' }[r.dataset.tone] || r.dataset.tone}:${txt(r.querySelector('.g-tafel__ring-label'))}`
-                  + txt(r.querySelector('.g-tafel__ring-value')).replace(/\s/g, '')),
-              alerts: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__note')].map(txt),
-              groups: [...document.querySelectorAll('.system-page .sys-monitor-group')].map((g) => [txt(g.querySelector('.sys-monitor-group__label')),
-                ...[...g.querySelectorAll('.sys-metric-tile')].map((t) => {
-                  const f = t.querySelector('.sys-metric-bar__fill');
-                  return `${txt(t.querySelector('.sys-metric-tile__name'))}|${txt(t.querySelector('.sys-metric-tile__value'))}`
-                    + (f ? `|${cls(f, 'sys-metric-bar__fill')} ${f.style.width}` : '');
-                })].join(' / ')),
-              batteries: [...document.querySelectorAll('.system-page .bat-row')].map((r) => {
-                const f = r.querySelector('.bat-row__bar-fill');
-                return [txt(r.querySelector('.bat-row__name')), txt(r.querySelector('.bat-row__pct')), `${cls(f, 'bat-row__bar-fill')} ${f.style.width}`,
-                  cls(r.querySelector('.bat-row__icon'), 'bat-row__icon'), cls(r.querySelector('.bat-row__pct'), 'bat-row__pct')].join('|');
-              }),
-              badge: txt(document.querySelector('.system-page .batteries-card__low-badge')),
-              activity: document.querySelectorAll('.system-page .activity-row').length,
+              gauges: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__ring')].map((r) =>
+                `${r.querySelector('.g-ring').dataset.tone}:${txt(r.querySelector('.g-tafel__ring-label'))}${txt(r.querySelector('.g-tafel__ring-value')).replace(/\s/g, '')}`),
+              notes: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__note')].map((n) => txt(n.querySelector('.g-tafel__note-text'))),
+              monitor: rows('sys-monitor-card').map((r) => `${txt(r.querySelector('.g-sys-row__name'))}|${txt(r.querySelector('.g-sys-row__value'))}`),
+              batteries: rows('batteries-card').map((r) => [txt(r.querySelector('.g-sys-row__name')), txt(r.querySelector('.g-sys-row__value')) || '',
+                r.querySelector('.g-ring') ? r.querySelector('.g-ring').dataset.tone : ''].join('|')),
+              activity: rows('activity-card').length,
             };
           });
           const systemLook = (page) => ev(page, () => {
@@ -2966,176 +2956,104 @@ module.exports = function pages(h) {
               d.remove();
               return v;
             };
-            const bg = (n) => tok(n, 'backgroundColor');
-            const bw = (el, side) => parseFloat(getComputedStyle(el)[`border${side}Width`]);
             const font = (el) => {
               const c = getComputedStyle(el);
               return `${c.fontWeight} ${c.fontSize}/${c.lineHeight}`;
             };
-            /** left, right and bottom edge of a body to its card, and whether its top is the surface's top */
-            const edges = (body, card) => {
-              const cb = card.getBoundingClientRect();
-              const b = body.getBoundingClientRect();
-              return { edges: [b.left - cb.left - bw(card, 'Left'), cb.right - b.right - bw(card, 'Right'), cb.bottom - b.bottom - bw(card, 'Bottom')]
-                .map(Math.round).join(), top: Math.round(b.top - cb.top - bw(card, 'Top')) === Math.round(parseFloat(getComputedStyle(card, '::before').top)) };
+            const BAND = { green: '--g-green', yellow: '--g-yellow', orange: '--g-orange', red: '--g-red' };
+            const arcs = [...document.querySelectorAll('.system-page .g-ring')];
+            const card = (name) => {
+              const c = document.querySelector(`.system-page .${name}`);
+              const list = c.querySelector('.g-sys-list');
+              const items = [...list.querySelectorAll('.g-sys-item')];
+              const cb = c.getBoundingClientRect();
+              const lb = list.getBoundingClientRect();
+              return {
+                // the list is the card's whole surface (inside its border)
+                edges: [lb.left - cb.left, cb.right - lb.right, cb.bottom - lb.bottom].map(Math.round).join(),
+                rows: items.every((i) => i.getBoundingClientRect().height >= 50),
+                // the hairline above a row starts with its name; none above the first
+                seps: getComputedStyle(items[0], '::before').content === 'none' && items.slice(1).every((i) =>
+                  Math.abs(parseFloat(getComputedStyle(i, '::before').left)
+                    - (i.querySelector('.g-sys-row__name').getBoundingClientRect().left - i.getBoundingClientRect().left)) < 1),
+                name: font(items[0].querySelector('.g-sys-row__name')), cut: items.some((i) => i.scrollWidth > i.clientWidth),
+              };
             };
-            /** an alert in the hero's tafel: its symbol's ink and size, the text's colour and weight */
-            const alert = (key, ink) => {
-              const c = document.querySelector(`.system-page .system-hero-card .g-tafel__note[data-tafel="${key}"]`);
-              if (!c) return null;
-              const s = c.querySelector('svg');
-              const sb = s.getBoundingClientRect();
-              const span = getComputedStyle(c.querySelector('span'));
-              return `${getComputedStyle(s).color === tok(ink)} ${Math.round(sb.width)}x${Math.round(sb.height)} ${span.color === tok('--g-label')} ${span.fontWeight}`;
-            };
-            const mon = document.querySelector('.system-page .sys-monitor-card');
-            const groups = mon.querySelector('.sys-monitor-card__groups');
-            const label = groups.querySelector('.sys-monitor-group__label');
-            const tiles = [...groups.querySelectorAll('.sys-metric-tile')];
-            const tile = tiles[0];
-            const tcs = getComputedStyle(tile);
-            const tname = tile.querySelector('.sys-metric-tile__name');
-            const tval = tile.querySelector('.sys-metric-tile__value');
-            const bar = groups.querySelector('.sys-metric-bar');
-            const BAND = { ok: bg('--g-green'), warn: bg('--g-yellow'), critical: bg('--g-red') };
-            const band = (f, base) => ['ok', 'medium', 'low', 'warn', 'critical'].find((k) => f.classList.contains(`${base}--${k}`));
-            const fills = [...groups.querySelectorAll('.sys-metric-bar__fill')];
-            const bat = document.querySelector('.system-page .batteries-card');
-            const list = bat.querySelector('.bat-list');
-            const rows = [...list.querySelectorAll('.bat-row')];
-            const row = (n) => rows.find((r) => r.querySelector('.bat-row__name').textContent.trim() === n);
-            const ic = rows[0].querySelector('.bat-row__icon');
-            const icb = ic.getBoundingClientRect();
-            const name0 = rows[0].querySelector('.bat-row__name');
-            const BAT = { 'Front Door Lock': ['--g-red-ink', '--g-red', '--g-red-ink', '600'], 'Hallway Motion': ['--g-orange-ink', '--g-orange', '--g-orange-ink', '600'],
-              'Bedroom Sensor': ['--g-green-ink', '--g-yellow', '--g-label-2', '400'], 'Garden Sensor': ['--g-green-ink', '--g-green', '--g-label-2', '400'] };
-            const bbar = rows[0].querySelector('.bat-row__bar');
-            const pct = getComputedStyle(row('Garden Sensor').querySelector('.bat-row__pct'));
-            const badge = bat.querySelector('.batteries-card__low-badge');
-            const bcs = getComputedStyle(badge);
-            /** a gauge's ring: the arc in its band's full colour, the value in `label` */
-            const value = (key, full) => {
-              const r = document.querySelector(`.system-page .system-hero-card .g-tafel__ring[data-tafel="${key}"]`);
-              if (!r) return null;
-              const v = getComputedStyle(r.querySelector('.g-tafel__ring-value'));
-              return `${getComputedStyle(r.querySelector('.g-tafel__ring-arc')).stroke === tok(full)} ${v.color === tok('--g-label')} ${v.fontWeight}`;
+            const value = (id) => {
+              const v = getComputedStyle(document.querySelector(`.system-page .g-sys-row[data-id="${id}"] .g-sys-row__value`));
+              return [['--g-red-ink', '--g-orange-ink', '--g-label-2'].find((n) => tok(n) === v.color), v.fontWeight].join(' ');
             };
             return {
-              warn: alert('battery', '--g-warn-ink'), critical: alert('unavailable', '--g-warn-ink'),
-              dots: [value('cpu', '--g-yellow'), value('ram', '--g-red'), value('disk', '--g-green')],
-              // F68: one list like the batteries, no group titles, no tiles; hairlines from the text (16), none above
-              // the first row, also between two groups
-              label: getComputedStyle(label).display,
-              tile: `${tcs.borderTopLeftRadius} ${tcs.borderTopWidth} ${tcs.backgroundColor}`,
-              tname: `${font(tname)} ${getComputedStyle(tname).color === tok('--g-label')} ${getComputedStyle(tname).whiteSpace}`,
-              tval: `${font(tval)} ${getComputedStyle(tval).color === tok('--g-label-2')} ${getComputedStyle(tval).fontVariantNumeric}`,
-              mrows: Math.round(Math.min(...tiles.map((t) => t.getBoundingClientRect().height))),
-              msep: tiles.map((t) => `${getComputedStyle(t).backgroundImage.slice(0, 15)} ${getComputedStyle(t).backgroundPosition}`)
-                .every((x, i) => (i === 0 ? x.startsWith('none ') : x === 'linear-gradient 16px 0px')),
-              bar: `${Math.round(bar.getBoundingClientRect().height)} ${getComputedStyle(bar).backgroundColor === bg('--g-fill')}`,
-              bands: fills.every((f) => getComputedStyle(f).backgroundColor === BAND[band(f, 'sys-metric-bar__fill')]),
-              bandSet: [...new Set(fills.map((f) => band(f, 'sys-metric-bar__fill')))].sort().join(),
-              groups: { ...edges(groups, mon), h: Math.round(groups.getBoundingClientRect().height), scrolls: groups.scrollHeight > groups.clientHeight,
-                gap: getComputedStyle(groups).rowGap },
-              rows: Math.round(Math.min(...rows.map((r) => r.getBoundingClientRect().height))),
-              circle: `${Math.round(icb.width)}x${Math.round(icb.height)} ${getComputedStyle(ic).borderRadius} ${getComputedStyle(ic).backgroundColor === bg('--g-fill')}`,
-              textStart: Math.round(name0.getBoundingClientRect().left - rows[0].getBoundingClientRect().left),
-              name: `${font(name0)} ${getComputedStyle(name0).color === tok('--g-label')}`,
-              sep: `${getComputedStyle(rows[1]).backgroundImage.slice(0, 15)} ${getComputedStyle(rows[1]).backgroundPosition}`,
-              firstSep: getComputedStyle(rows[0]).backgroundImage, borders: rows.every((r) => getComputedStyle(r).borderBottomWidth === '0px'),
-              list: edges(list, bat),
-              states: Object.entries(BAT).map(([n, [icon, fill, text, weight]]) => {
-                const r = row(n);
-                if (!r) return `${n}: missing`;
-                const p = getComputedStyle(r.querySelector('.bat-row__pct'));
-                return [getComputedStyle(r.querySelector('.bat-row__icon')).color === tok(icon),
-                  getComputedStyle(r.querySelector('.bat-row__bar-fill')).backgroundColor === bg(fill), p.color === tok(text), p.fontWeight === weight].join();
-              }),
-              bbar: `${Math.round(bbar.getBoundingClientRect().height)} ${getComputedStyle(bbar).backgroundColor === bg('--g-fill')}`,
-              pct: `${font(row('Garden Sensor').querySelector('.bat-row__pct'))} ${pct.fontVariantNumeric}`,
-              badge: `${bcs.backgroundColor === bg('--g-orange-soft')} ${bcs.color === tok('--g-orange-ink')} ${font(badge)} ${Math.round(badge.getBoundingClientRect().height)} ${bcs.borderTopLeftRadius}`,
+              arcs: arcs.length, bands: arcs.every((a) => getComputedStyle(a.querySelector('.g-ring__arc') || a.querySelector('.g-ring__track')).stroke
+                === tok(a.querySelector('.g-ring__arc') ? BAND[a.dataset.tone] : '--g-fill')),
+              ringValues: [...document.querySelectorAll('.system-page .g-tafel__ring-value')].every((v) => getComputedStyle(v).color === tok('--g-label')),
+              monitor: card('sys-monitor-card'), batteries: card('batteries-card'), activity: card('activity-card'),
+              values: ['sensor.front_door_lock_battery', 'sensor.hallway_motion_battery', 'sensor.bedroom_sensor_battery'].map(value),
             };
           });
-          /** The activity card's look, without what depends on the card's width. */
-          const activityLook = (page, root) => ev(page, (r) => {
-            const card = document.querySelector(`${r} .activity-card`);
-            const list = card.querySelector('.activity-card__list');
-            const rows = [...list.querySelectorAll('.activity-row')];
-            const f = (el) => {
-              const c = getComputedStyle(el);
-              return `${c.fontWeight} ${c.fontSize}/${c.lineHeight} ${c.color} ${c.fontVariantNumeric}`;
-            };
-            const sep = (el) => {
-              const c = getComputedStyle(el);
-              const b = getComputedStyle(el, '::before');
-              return `${c.borderTopWidth} ${c.borderTopColor} ${b.content} ${b.left} ${b.height} ${b.backgroundColor}`;
-            };
-            const ic = rows[0].querySelector('.activity-row__icon');
-            const cb = card.getBoundingClientRect();
-            const lb = list.getBoundingClientRect();
-            return {
-              rows: Math.round(Math.min(...rows.map((x) => x.getBoundingClientRect().height))),
-              icon: getComputedStyle(ic).display === 'none' ? 'none' : `${Math.round(ic.getBoundingClientRect().width)} ${getComputedStyle(ic).color}`,
-              name: f(rows[0].querySelector('.activity-row__name')), desc: f(rows[0].querySelector('.activity-row__desc')),
-              time: f(rows[0].querySelector('.activity-row__time')),
-              textStart: Math.round(rows[0].querySelector('.activity-row__info').getBoundingClientRect().left - cb.left),
-              first: sep(rows[0]), second: sep(rows[1]),
-              rowEdges: [rows[0].getBoundingClientRect().left - cb.left, cb.right - rows[0].getBoundingClientRect().right].map(Math.round).join(),
-              listTop: Math.round(lb.top - cb.top) - Math.round(parseFloat(getComputedStyle(card, '::before').top)),
-            };
-          }, root);
-          const got = {};
-          let look = null;
-          let act = null;
-          for (const style of ['glas']) {
-            const { page, close } = await open(device, style, '/system', { mode });
+          const ways = async (page) => {
+            const at = () => ev(page, () => location.pathname);
+            const shown = (sel) => page.locator(sel).filter({ visible: true }).count();
+            const wait = async () => { await sleep(700); await settleAnimations(page); };
+            const back = async () => { await page.goBack(); await wait(); };
+            const out = {};
+            await page.locator('.system-page .g-tafel__ring').first().click();
+            await wait();
+            out.ring = await shown('[role="dialog"], .g-inspector');
+            await page.keyboard.press('Escape');
+            await wait();
+            for (const [key, sel] of [['unavailable', '.g-tafel__note[data-tafel="unavailable"]'], ['batteries', '.batteries-card .g-sys-link'], ['activity', '.activity-card .g-sys-link']]) {
+              await page.locator(`.system-page ${sel}`).click();
+              await wait();
+              out[key] = [await at(), await shown('.g-sys-page .g-sys-row') > 0].join(' ');
+              await back();
+              out[`${key}Back`] = await at();
+            }
+            await page.locator('.system-page .g-sys-row[data-id="sensor.hallway_motion_battery"]').click();
+            await wait();
+            out.battery = [await shown('.g-bat-window__value'), await shown('.g-bat-trend'), await shown('.g-bat-window__device')].join();
+            await page.locator('.g-bat-window__device').click();
+            await wait();
+            out.device = await shown('.device-modal');
+            await page.keyboard.press('Escape');
+            await wait();
+            out.again = [await shown('.device-modal'), await shown('.g-bat-window__value')].join();
+            await page.keyboard.press('Escape');
+            await wait();
+            out.closed = await shown('.g-bat-window__value');
+            return out;
+          };
+          let got = {};
+          let look = {};
+          let ways_ = {};
+          {
+            const { page, close } = await open(device, 'glas', '/system', { mode });
             try {
               await prep(page);
-              got[style] = await content(page);
+              got = await content(page);
               look = await systemLook(page);
-              act = { system: await activityLook(page, '.system-page') };
+              ways_ = await ways(page);
             } catch (e) {
-              got[style] = { error: String(e.message).slice(0, 200) };
+              ways_.error = String(e.message).slice(0, 200);
             }
             await close();
           }
-          {
-            const { page, close } = await open(device, 'glas', '/', { mode });
-            try {
-              act = { ...act, home: await activityLook(page, '.home-page') };
-            } catch (e) {
-              act = { ...act, home: { error: String(e.message).slice(0, 200) } };
-            }
-            await close();
-          }
-          const g = got.glas || {};
-          // F68: sizes in decimal GB (formatDataSize), not in HA's unit
-          const sizes = !g.error && !!g.groups && g.groups.some((x) => x.includes('Memory free|3,8 GB'))
-            && g.groups.some((x) => x.includes('Disk free (/)|26,6 GB'));
-          const fine = sizes && g.status === DE['system.hero.status.critical']
-            && g.gauges.join() === ['warn:CPU82%', 'critical:RAM93%', 'ok:Speicher61%'].join()
-            && g.alerts.join() === [DE['system.hero.lowBatteryCount.other'].replace('{count}', '2'),
-              DE['system.hero.unavailableCount.one'].replace('{count}', '1')].join()
-            && g.groups[0] === `${DE['system.monitor.group.processor']} / Processor use|82 %|warn 82% / Processor temperature|47 °C`
-            && g.groups[1].startsWith(`${DE['system.monitor.group.memory']} / Memory use|93 %|critical 93% / `)
-            && g.groups[2].startsWith(`${DE['system.monitor.group.disk']} / Disk use (/)|61 %|ok 61% / `)
-            && g.batteries.join(' // ') === ['Front Door Lock|5%|critical 5%|warn|critical', 'Hallway Motion|18%|low 18%|warn|low',
-              'Bedroom Sensor|40%|medium 40%|ok|', 'Garden Sensor|80%|ok 80%|ok|'].join(' // ')
-            && g.badge === DE['system.batteries.lowCount.other'].replace('{count}', '2') && g.activity > 1;
-          const L = look || {};
-          const measured = !!look && !look.error && L.warn === 'true 18x18 true 600' && L.critical === 'true 18x18 true 600'
-            && L.dots.join() === ['true true 600', 'true true 600', 'true true 600'].join()
-            && L.label === 'none' && L.tile === '0px 0px rgba(0, 0, 0, 0)' && L.tname === '400 17px/22px true normal'
-            && L.tval === '400 15px/20px true tabular-nums' && L.mrows >= 52 && L.msep && L.bar === '6 true' && L.bands && L.bandSet === 'critical,ok,warn'
-            && L.groups.edges === '0,0,0' && L.groups.top && L.groups.h === 432 && L.groups.scrolls && L.groups.gap === '0px'
-            && L.rows === 52 && L.circle === '32x32 50% true' && L.textStart === 60 && L.name === '400 17px/22px true'
-            && L.sep === 'linear-gradient 60px 0px' && L.firstSep === 'none' && L.borders && L.list.edges === '0,0,0' && L.list.top
-            && L.states.every((s) => s === 'true,true,true,true') && L.bbar === '6 true' && L.pct === '400 15px/20px tabular-nums'
-            && L.badge === 'true true 600 13px/18px 26 999px';
-          const likeHome = !!act && !!act.system && !!act.home && !act.system.error && !act.home.error
-            && JSON.stringify(act.system) === JSON.stringify(act.home);
-          res[`${device}-system`] = { ok: fine && measured && likeHome, glas: g, look, likeHome,
-            ...(likeHome ? {} : { act }) };
+          const fine = got.status === DE['system.hero.status.critical']
+            && got.gauges.join() === ['yellow:CPU82%', 'red:RAM93%', 'green:Speicher61%'].join()
+            && got.notes.length === 2 && got.notes[0] === DE['system.hero.lowBatteryCount.other'].replace('{count}', '2')
+            && got.notes[1].startsWith(DE['system.hero.unavailableCount.other'].replace('{count}', '2'))
+            // sizes in decimal GB (formatDataSize); nothing the rings say already
+            && got.monitor.includes('Memory free|3,8 GB') && got.monitor.includes('Disk free (/)|26,6 GB')
+            && !got.monitor.some((x) => /Processor use|Memory use|Disk use/.test(x))
+            && got.batteries.join(' // ') === ['Front Door Lock|5 %|red', 'Hallway Motion|18 %|orange', 'Bedroom Sensor|40 %|yellow', 'Garden Sensor|80 %|green',
+              `${DE['system.batteries.silentCount.one'].replace('{count}', '1')}||`].join(' // ')
+            && got.activity >= 5;
+          const cardOk = (c) => !!c && c.edges === '1,1,1' && c.rows && c.seps && !c.cut && c.name === '400 17px/22px';
+          const measured = look.arcs === 7 && look.bands && look.ringValues && [look.monitor, look.batteries, look.activity].every(cardOk)
+            && look.values.join() === ['--g-red-ink 600', '--g-orange-ink 600', '--g-label-2 400'].join();
+          const led = !ways_.error && ways_.ring > 0 && ways_.battery === '1,1,1' && ways_.device === 1 && ways_.again === '0,1' && ways_.closed === 0
+            && ['unavailable', 'batteries', 'activity'].every((k) => ways_[k] === `/system/${k} true` && ways_[`${k}Back`] === '/system');
+          res[`${device}-system`] = { ok: fine && measured && led, ...(fine && measured && led ? {} : { fine, measured, led }), got, look, ways: ways_ };
         }
         // Settings (since 2026-12-22 a list with a page per row): the rows and their order, the search, every page does
         // what it should and leaves its setting behind — app name, app symbol, light/dark of this device, language,
@@ -3835,8 +3753,7 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // scenes: none at all (no empty state of its own either: the hero counts 0, the activity says none was
-        // activated yet, no room is left); the text 15/20 `label2`
+        // scenes: none at all: the page's empty state instead of a tafel with zeros (as in the app); its text 15/20 `label2`
         {
           const { page, close } = await open(device, 'glas', '/scenes', { mode });
           try {
@@ -3851,13 +3768,13 @@ module.exports = function pages(h) {
               document.body.appendChild(d);
               const want = getComputedStyle(d).color;
               d.remove();
-              const e = document.querySelector('.scene-feed-card__empty');
+              const e = document.querySelector('.scenes-page .empty-state__description');
               const cs = getComputedStyle(e);
               return { text: e.textContent.trim(), font: `${cs.fontSize}/${cs.lineHeight}`, color: cs.color === want,
-                cards: document.querySelectorAll('.scene-room-card').length, total: document.querySelector('.scene-hero-card__total, .scene-hero-card .g-tafel__cell[data-tafel="total"] .g-tafel__value')?.textContent.trim() };
+                cards: document.querySelectorAll('.scene-room-card').length, title: document.querySelector('.scenes-page .empty-state__title').textContent, tafel: !!document.querySelector('.scene-hero-card') };
             });
-            res[`${device}-scenes-none`] = { ok: got.text === DE['scenes.activity.empty'] && got.font === '15px/20px' && got.color && got.cards === 0
-              && got.total === '0', ...got };
+            res[`${device}-scenes-none`] = { ok: got.text === DE['scenes.empty.description'] && got.title === DE['scenes.empty.title'] && got.font === '15px/20px'
+              && got.color && got.cards === 0 && !got.tafel, ...got };
           } catch (e) {
             res[`${device}-scenes-none`] = { ok: false, error: String(e.message).slice(0, 200) };
           }

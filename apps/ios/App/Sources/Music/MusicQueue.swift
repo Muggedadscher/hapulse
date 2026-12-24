@@ -3,7 +3,7 @@ import HAPulseKit
 import HAPulseUI
 
 /// "Als Nächstes" (web `QueueCard`): the titles after the one that plays; the whole queue stands behind "Alle ›". The
-/// page leaves it out while nothing follows.
+/// page leaves it out while nothing follows, except in edit mode.
 struct MusicUpNext: View {
     let model: MusicModel
     let base: URL?
@@ -17,15 +17,21 @@ struct MusicUpNext: View {
         let titles = Array(model.upNext.prefix(count).enumerated())
         VStack(alignment: .leading, spacing: 6) {
             MusicSectionHead(l.t("music.queue.nextLabel")) {
-                Button(action: openAll) {
-                    MusicAllLabel(text: l.t("music.queue.all", ["total": .number(Double(model.queue?.count ?? titles.count))]))
+                if !titles.isEmpty {
+                    Button(action: openAll) {
+                        MusicAllLabel(text: l.t("music.queue.all", ["total": .number(Double(model.queue?.count ?? titles.count))]))
+                    }
+                    .buttonStyle(HPPressButtonStyle(pointer: .text))
+                    .accessibilityLabel(l.t("music.queue.title"))
+                    .accessibilityIdentifier("hp.musicPage.queue.all")
                 }
-                .buttonStyle(HPPressButtonStyle(pointer: .text))
-                .accessibilityLabel(l.t("music.queue.title"))
-                .accessibilityIdentifier("hp.musicPage.queue.all")
             }
-            HPListGroup(separatorInset: 68) {
-                ForEach(titles, id: \.offset) { _, item in MusicQueueRow(item: item, base: base) }
+            if titles.isEmpty {
+                MusicNote(text: l.t("music.queue.empty"))
+            } else {
+                HPListGroup(separatorInset: 68) {
+                    ForEach(titles, id: \.offset) { _, item in MusicQueueRow(item: item, base: base) }
+                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -103,7 +109,8 @@ struct MusicQueueSheet: View {
     var body: some View {
         let l = app.localizer
         VStack(spacing: 0) {
-            MusicSheetHead(title: l.t("music.queue.title"), id: "hp.music.queue", closeLabel: l.t("common.close"), onClose: onClose)
+            HPDetailHeader(title: l.t("music.queue.title"), closeLabel: l.t("common.close"), onClose: onClose)
+                .accessibilityIdentifier("hp.music.queue")
             List {
                 if let current = model.queue?.current {
                     Section {

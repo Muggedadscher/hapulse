@@ -393,7 +393,7 @@
   border-radius: var(--radius-card);
 }
 
-:root[data-style='glas'] :is(.automations-page .auto-feed-card__list, .scenes-page .scene-feed-card__list) {
+:root[data-style='glas'] .automations-page .auto-feed-card__list {
   max-height: 260px;
 }
 
@@ -419,14 +419,29 @@
   min-height: 60px;
 }
 
-:root[data-style='glas'] :is(.automations-page .auto-feed-row, .scenes-page .scene-feed-row) {
+:root[data-style='glas'] .automations-page .auto-feed-row {
   min-height: 52px;
+}
+
+/* the scenes' activity has two lines like the app's: the name, below it the room */
+:root[data-style='glas'] .scenes-page .scene-feed-row {
+  min-height: 56px;
+  padding: 6px 16px;
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .scenes-page .scene-feed-row:active {
+  background-color: var(--g-fill);
+}
+
+:root[data-style='glas'] .scenes-page .scene-feed-row__chevron {
+  color: var(--g-label-3);
 }
 
 :root[data-style='glas']
   :is(
     .automations-page :is(.auto-cat-row + .auto-cat-row, .auto-feed-row + .auto-feed-row),
-    .scenes-page .scene-feed-row + .scene-feed-row
+    .scenes-page .scene-feed-card__list > li + li
   ) {
   background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 60px 0 / calc(100% - 60px) 0.5px;
 }
@@ -440,11 +455,13 @@
   color: var(--g-label-3);
 }
 
-/* a scene has no on and off: its symbol like a running automation's */
-:root[data-style='glas']
-  :is(.automations-page :is(.auto-cat-row__icon--on, .auto-feed-row__icon--on), .scenes-page .scene-feed-row__icon) {
+:root[data-style='glas'] .automations-page :is(.auto-cat-row__icon--on, .auto-feed-row__icon--on) {
   background: var(--g-fill);
   color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .scenes-page .scene-feed-row__icon {
+  color: var(--g-scene-ink);
 }
 
 :root[data-style='glas']
@@ -479,7 +496,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-style='glas'] :is(.automations-page .auto-feed-row__info, .scenes-page .scene-feed-row__info) {
+:root[data-style='glas'] .automations-page .auto-feed-row__info {
   align-items: baseline;
   gap: 8px;
 }
@@ -504,7 +521,7 @@
 }
 
 :root[data-style='glas']
-  :is(.automations-page :is(.auto-feed-card__empty, .automations-empty-filter), .scenes-page .scene-feed-card__empty) {
+  .automations-page :is(.auto-feed-card__empty, .automations-empty-filter) {
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
 }

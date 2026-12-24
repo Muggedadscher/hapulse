@@ -197,6 +197,25 @@ export class HAConnection {
     });
   }
 
+  /** [fork] Home Assistant's version, as it says when the connection opens. */
+  get haVersion(): string {
+    return this.#conn.haVersion;
+  }
+
+  /**
+   * [fork] The weekly mean, lowest and highest value of sensors since `start` (ISO 8601), raw; a sensor without
+   * long-term statistics is missing in the answer.
+   */
+  async fetchWeeklyMeans(statisticIds: string[], start: string): Promise<Record<string, unknown>> {
+    return this.#conn.sendMessagePromise<Record<string, unknown>>({
+      type: 'recorder/statistics_during_period',
+      start_time: start,
+      statistic_ids: statisticIds,
+      period: 'week',
+      types: ['mean', 'min', 'max'],
+    });
+  }
+
   /**
    * Fetch the configured currency from HA core config (`get_config`).
    * Returns null on failure.

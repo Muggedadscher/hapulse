@@ -26,6 +26,8 @@ public struct PageLayout: Sendable {
     /// Cards the app shows in another width than the web while none is stored: then no size is chosen in the bar, so that
     /// S or M is a choice of its own and not taken for "as it was".
     var ownWidths: Set<String> = []
+    /// The web only hides cards on this page: no order, no size; it has no fields for them (`order`, `spans`, `heights` empty).
+    public var hidesOnly = false
     /// The keys of a card's name and of the web's words "hide …" and "hide … on phones".
     public let nameKey, hideKey, hideMobileKey: @Sendable (String) -> String
 
@@ -110,7 +112,22 @@ public struct PageLayout: Sendable {
         hideKey: { isFixed($0) ? "automations.section.hide.\($0)" : "automations.section.hideCategory" },
         hideMobileKey: { isFixed($0) ? "automations.section.hideMobile.\($0)" : "automations.section.hideMobileCategory" })
 
-    public static let all: [PageLayout] = [.energy, .system, .security, .scenes, .automations]
+    /// Fixed places as in the web (`pages/Music.tsx`): a card can only be hidden, everywhere or on phones.
+    public static let music = PageLayout(
+        page: "music", order: "", hidden: "hiddenMusicSections", mobileHidden: "mobileHiddenMusicSections", spans: "", heights: "",
+        slots: [],
+        cards: Music.Section.allCases.map(\.rawValue),
+        span: { _, _ in 1 }, hidesOnly: true,
+        nameKey: { id in
+            switch id {
+            case "now_playing": "music.queue.nowLabel"
+            case "other_players": "music.players.title"
+            default: "music.\(id).title"
+            }
+        },
+        hideKey: { "music.section.hide.\(camel($0))" }, hideMobileKey: { "music.section.hideMobile.\(camel($0))" })
+
+    public static let all: [PageLayout] = [.energy, .system, .security, .scenes, .automations, .music]
 
     private static func isFixed(_ id: String) -> Bool { id == Automations.hero || id == Automations.activity }
 
@@ -133,7 +150,9 @@ public struct PageLayout: Sendable {
         !patch.isEmpty && all.contains { page in
             patch.allSatisfy { key, value in
                 switch key {
-                case page.order, page.hidden, page.mobileHidden, tall: value.array?.allSatisfy { $0.string != nil } ?? false
+                case page.hidden, page.mobileHidden: value.array?.allSatisfy { $0.string != nil } ?? false
+                case _ where page.hidesOnly: false
+                case page.order, tall: value.array?.allSatisfy { $0.string != nil } ?? false
                 case page.spans, page.heights: value.object?.values.allSatisfy { $0.number?.isFinite == true } ?? false
                 default: false
                 }
@@ -151,7 +170,7 @@ public struct PageLayout: Sendable {
     /// nothing stored yet, the first change writes the cards the app does not draw (`undrawn`) where the web has them by default
     /// (the web would put them at the end of an order without them).
     public func moved(_ id: String, by dir: Int, shown: [String], stored: [String]?) -> [String]? {
-        guard let from = shown.firstIndex(of: id), dir == -1 || dir == 1 else { return nil }
+        guard !hidesOnly, let from = shown.firstIndex(of: id), dir == -1 || dir == 1 else { return nil }
         let to = from + dir
         guard shown.indices.contains(to) else { return nil }
         let target = shown[to]
@@ -256,6 +275,7 @@ public struct PageLayout: Sendable {
     /// The patch for S, M or L (web `handlePreset`): the span, no height cap and the tall mark, each map or list
     /// written whole with the other cards' values kept (one that is no number, which web and app read as none, goes).
     public func sizePatch(_ id: String, _ preset: Preset, in customization: JSONObject) -> JSONObject {
+        guard !hidesOnly else { return [:] }
         let size = Size(preset), key = "\(page):\(id)"
         var spanMap = Self.numbers(spans, in: customization)
         spanMap[id] = .number(Double(size.span))

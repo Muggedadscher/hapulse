@@ -29,7 +29,8 @@ struct HAPulseApp: App {
                                                                                     airFilter: options.airFilter != nil,
                                                                                     system: options.system, unavailable: options.unavailable,
                                                                                     cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:],
-                                                                                    door: options.door.flatMap(DemoDoor.Scene.init(rawValue:)) ?? (options.scene == nil ? DemoDoor.Scene.on : nil)) }))
+                                                                                    door: options.door.flatMap(DemoDoor.Scene.init(rawValue:)) ?? (options.scene == nil ? DemoDoor.Scene.on : nil),
+                                                                                    managed: options.managed) }))
     }
 
     var body: some Scene {

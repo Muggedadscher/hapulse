@@ -113,6 +113,27 @@
   font: 400 15px / 20px var(--g-font);
 }
 
+/* a short word at the end of the state's line ("Aktiv"); the lines above and below keep the whole width */
+:root[data-style='glas'] .g-tafel__head-text:has(> .g-tafel__title-row) {
+  flex: 1;
+}
+
+:root[data-style='glas'] .g-tafel__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:root[data-style='glas'] .g-tafel__pill {
+  flex: none;
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 600 13px / 18px var(--g-font);
+}
+
 /* ---- Grid: hairlines between the cells only. Each cell draws one up and one left of itself; the grid clips those
    that fall outside it (first row, first column). Columns: as many as fit at --g-tafel-min, at most --g-tafel-max. ---- */
 :root[data-style='glas'] .g-tafel__grid {
@@ -202,100 +223,117 @@
   color: var(--g-yellow-ink);
 }
 
-/* ---- Rings (system): track `fill`, the arc in the state's colour like the system monitor's bars below ---- */
+/* three short counts in one row on the phone: a long label takes a second line, the numbers stay on one */
+:root[data-style='glas'] .g-tafel__grid[data-min='88'] > .g-tafel__cell {
+  justify-content: space-between;
+}
+
+:root[data-style='glas'] .g-tafel__grid[data-min='88'] .g-tafel__label-text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* ---- Rings (system; components/glas/Ring.tsx), each a button with its word below ---- */
 :root[data-style='glas'] .g-tafel__rings {
   display: flex;
-  justify-content: space-around;
-  gap: 8px;
-  margin: 0;
 }
 
 :root[data-style='glas'] .g-tafel__ring {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-width: 72px;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-tafel__ring:active {
+  opacity: 0.6;
+}
+
+:root[data-style='glas'] .g-tafel__ring:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
 :root[data-style='glas'] .g-tafel__ring-label {
-  order: 1;
   color: var(--g-label-2);
   font: 600 13px / 18px var(--g-font);
 }
 
-:root[data-style='glas'] .g-tafel__ring-pic {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  margin: 0;
-}
-
-:root[data-style='glas'] .g-tafel__ring-pic > svg {
-  display: block;
-}
-
-:root[data-style='glas'] .g-tafel__ring-track {
-  fill: none;
-  stroke: var(--g-fill);
-  stroke-width: 7;
-}
-
-:root[data-style='glas'] .g-tafel__ring-arc {
-  fill: none;
-  stroke: var(--g-green);
-  stroke-linecap: round;
-  stroke-width: 7;
-}
-
-:root[data-style='glas'] .g-tafel__ring[data-tone='warn'] .g-tafel__ring-arc {
-  stroke: var(--g-yellow);
-}
-
-:root[data-style='glas'] .g-tafel__ring[data-tone='danger'] .g-tafel__ring-arc {
-  stroke: var(--g-red);
-}
-
 :root[data-style='glas'] .g-tafel__ring-value {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
   color: var(--g-label);
-  font: 600 15px / 20px var(--g-font);
+  font: 600 17px / 22px var(--g-font);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---- Notes (system): a hairline above each, the symbol in its ink, the text 600 label ---- */
+/* ---- Notes (system): rows to the card's edges with a hairline above each, the symbol in its ink ---- */
 :root[data-style='glas'] .g-tafel__notes {
-  display: flex;
-  flex-direction: column;
-  margin: 0 0 -6px;
+  margin: 0 -16px -16px;
   padding: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
   list-style: none;
 }
 
 :root[data-style='glas'] .g-tafel__note {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 0;
   border-top: 0.5px solid var(--g-sep);
+  background: none;
   color: var(--g-label);
-  font: 600 15px / 20px var(--g-font);
+  font: 400 17px / 22px var(--g-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-tafel__note:hover {
+    background: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] .g-tafel__note:active {
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-tafel__note:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
 }
 
 :root[data-style='glas'] .g-tafel__note > svg {
   flex: none;
-  width: 18px;
-  height: 18px;
+  color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .g-tafel__note[data-tone='warn'] > svg {
-  color: var(--g-warn-ink);
+:root[data-style='glas'] .g-tafel__note[data-tone='warn'] > svg:first-child {
+  color: var(--g-orange-ink);
 }
 
-:root[data-style='glas'] .g-tafel__note[data-tone='danger'] > svg {
-  color: var(--g-red-ink);
+:root[data-style='glas'] .g-tafel__note > .g-tafel__note-chevron {
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] .g-tafel__note-text {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-tafel__note-sub {
+  display: block;
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
 }
 
 :root[data-style='glas'] .g-tafel__empty {
@@ -408,8 +446,7 @@
   background: var(--bg-card);
 }
 
-/* ---- Forced colours: the inks are gone, so a cell, ring or note that differs keeps its mark in `Highlight`; the rings'
-   track and arc become system colours ---- */
+/* ---- Forced colours: the inks are gone, so a cell or note that differs keeps its mark in `Highlight` ---- */
 @media (forced-colors: active) {
   :root[data-style='glas']
     .g-tafel__cell:is([data-tone='warn'], [data-tone='danger'])
@@ -421,18 +458,6 @@
 
   :root[data-style='glas'] .g-tafel__badge {
     border: 1px solid CanvasText;
-  }
-
-  :root[data-style='glas'] .g-tafel__ring-track {
-    stroke: GrayText;
-  }
-
-  :root[data-style='glas'] .g-tafel__ring-arc {
-    stroke: CanvasText;
-  }
-
-  :root[data-style='glas'] .g-tafel__ring:is([data-tone='warn'], [data-tone='danger']) .g-tafel__ring-arc {
-    stroke: Highlight;
   }
 
   :root[data-style='glas'] .g-tafel__face {

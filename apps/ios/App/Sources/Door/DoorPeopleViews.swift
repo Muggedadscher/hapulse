@@ -398,12 +398,13 @@ private struct DoorSaveButton: ToolbarContent {
 
     var body: some ToolbarContent {
         if shown {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(role: .confirm, action: action)
+            ToolbarItem(placement: .topBarTrailing) {
+                SheetConfirmButton(action: action)
                     .disabled(!enabled)
                     .accessibilityLabel(label)
                     .accessibilityIdentifier("hp.door.save")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 }

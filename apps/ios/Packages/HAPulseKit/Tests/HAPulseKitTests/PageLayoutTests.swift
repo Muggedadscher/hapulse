@@ -39,7 +39,7 @@ struct PageLayoutTests {
         #expect(!PageLayout.isValid(["systemSectionSpans": ["batteries": .number(.nan)]]))
         #expect(!PageLayout.isValid(["securitySectionOrder": "locks"]))
         // no two pages share a field, but for the list of tall cards
-        let fields = PageLayout.all.flatMap { [$0.order, $0.hidden, $0.mobileHidden, $0.spans, $0.heights] }
+        let fields = PageLayout.all.flatMap { [$0.order, $0.hidden, $0.mobileHidden, $0.spans, $0.heights] }.filter { !$0.isEmpty }
         #expect(Set(fields).count == fields.count)
         #expect(Set(PageLayout.all.map(\.page)).count == PageLayout.all.count)
     }
@@ -97,16 +97,35 @@ struct PageLayoutTests {
         #expect(patch["securitySectionSpans"] == ["motion": 3, "locks": 2])
         #expect(patch["tallSections"] == ["energy:hero", "system:activity"])
         #expect(PageLayout.isValid(patch))
-        for page in PageLayout.all { #expect(PageLayout.isValid(page.sizePatch(page.cards[0], .l, in: [:]))) }
+        for page in PageLayout.all where !page.hidesOnly { #expect(PageLayout.isValid(page.sizePatch(page.cards[0], .l, in: [:]))) }
         // nonsense in the document
         #expect(PageLayout.system.size("activity", in: ["systemSectionHeights": ["activity": 1e300]]).height == 4)
         #expect(PageLayout.system.size("activity", in: ["systemSectionSpans": "x", "tallSections": 3]).preset == .s)
-        for page in PageLayout.all {
+        for page in PageLayout.all where !page.hidesOnly {
             let odd: JSONObject = [page.spans: [page.cards[0]: 1e300, "x": .null], page.heights: ["x": "3"]]
             #expect(page.size(page.cards[0], in: odd).span == 4)
             let patch = page.sizePatch(page.cards[0], .m, in: odd)
             #expect(PageLayout.isValid(patch) && patch[page.spans] == .object([page.cards[0]: 2]))
         }
+    }
+
+    @Test func theMusicPageOnlyHidesCards() {
+        let music = PageLayout.music
+        let de = Localizer(locale: .de)
+        #expect(music.cards.map { de.t(music.nameKey($0)) } == ["Läuft gerade", "Zonen", "Player", "Warteschlange", "Bibliothek"])
+        #expect(music.cards.map { de.t(music.hideKey($0)) }
+                == ["Wiedergabe ausblenden", "Zonen ausblenden", "Player ausblenden", "Warteschlange ausblenden", "Bibliothek ausblenden"])
+        let c: JSONObject = ["hiddenMusicSections": ["zones"], "musicSectionOrder": ["library"]]
+        #expect(music.toggled(music.hidden, "queue", in: c) == ["hiddenMusicSections": ["zones", "queue"]])
+        #expect(music.toggled(music.hidden, "zones", in: c) == ["hiddenMusicSections": []])
+        #expect(PageLayout.isValid(music.toggled(music.mobileHidden, "library", in: c)))
+        // the web has no order and no size here: the app never writes one
+        #expect(music.moved("queue", by: -1, shown: music.cards, stored: nil) == nil)
+        #expect(music.dragged("queue", before: "zones", shown: music.cards, stored: nil) == nil)
+        #expect(music.sizePatch("queue", .l, in: c).isEmpty)
+        #expect(!PageLayout.isValid(["musicSectionOrder": ["library"]]))
+        #expect(!PageLayout.isValid(["musicSectionSpans": ["library": 1]]))
+        #expect(!PageLayout.isValid(["hiddenMusicSections": [], "tallSections": ["music:library"]]))
     }
 
     @Test func theScenesPageHasACardPerRoom() {

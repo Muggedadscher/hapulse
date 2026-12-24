@@ -1,11 +1,14 @@
 /**
  * [fork] Tafel — the building blocks of the pages' head cards in Glas (plan docs/glas/PLAN-TAFELN.md,
  * docs/GLAS-DESIGN.md §7.34): the head (symbol in a circle 56, a small line above, the state in its ink), the figures
- * as a grid with hairlines between the cells, rings for gauges and note rows for faults. Colour only for states
+ * as a grid with hairlines between the cells, rings for gauges and note rows for what needs a look. Colour only for states
  * (GLAS-DESIGN §2.2): a count's symbol stays `label2`. Looks in styles/glas/tafel.css.
  */
 
 import React from 'react';
+import { ChevronRight } from 'lucide-react';
+import { Ring } from '../Ring';
+import type { RingTone } from '../Ring';
 import './Tafel.css';
 
 /** A state's colour family; `none` = no state (counts, a neutral head). */
@@ -15,7 +18,9 @@ export const TAFEL_ICON = 15;
 
 export interface TafelHeadProps {
   /** the symbol, 28 */
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
+  /** the whole symbol circle instead of `icon` in a circle of the state's colour (scenes have colours of their own) */
+  badge?: React.ReactNode;
   tone: TafelTone;
   /** small line above the state */
   kicker?: string | undefined;
@@ -24,19 +29,33 @@ export interface TafelHeadProps {
   sub?: React.ReactNode;
   /** native tooltip of the state (e.g. the storage problem's text) */
   titleHint?: string | undefined;
+  /** a short word at the end of the state's line ("Aktiv") */
+  pill?: string | undefined;
 }
 
-export function TafelHead({ icon, tone, kicker, title, sub, titleHint }: TafelHeadProps) {
+export function TafelHead({ icon, badge, tone, kicker, title, sub, titleHint, pill }: TafelHeadProps) {
+  const titleLine = (
+    <p className="g-tafel__title" data-tone={tone} title={titleHint}>
+      {title}
+    </p>
+  );
   return (
     <div className="g-tafel__head">
-      <span className="g-tafel__badge" data-tone={tone} aria-hidden="true">
-        {icon}
-      </span>
+      {badge ?? (
+        <span className="g-tafel__badge" data-tone={tone} aria-hidden="true">
+          {icon}
+        </span>
+      )}
       <div className="g-tafel__head-text">
         {kicker && <p className="g-tafel__kicker">{kicker}</p>}
-        <p className="g-tafel__title" data-tone={tone} title={titleHint}>
-          {title}
-        </p>
+        {pill ? (
+          <div className="g-tafel__title-row">
+            {titleLine}
+            <span className="g-tafel__pill">{pill}</span>
+          </div>
+        ) : (
+          titleLine
+        )}
         {sub && <p className="g-tafel__sub">{sub}</p>}
       </div>
     </div>
@@ -45,7 +64,7 @@ export function TafelHead({ icon, tone, kicker, title, sub, titleHint }: TafelHe
 
 export interface TafelFigure {
   key: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   label: string;
   value: string;
   unit?: string | undefined;
@@ -57,8 +76,9 @@ interface TafelGridProps {
   items: TafelFigure[];
   /** `number`: values 28/34 600 (counts, amounts); `text`: 17/22 600 (states as words) */
   kind?: 'number' | 'text';
-  /** a cell's minimum width (px) and the most columns in a row; tafel.css knows the two columns' widths for 130 and 140 */
-  min?: 130 | 140;
+  /** a cell's minimum width (px) and the most columns in a row; tafel.css knows the two columns' widths for 130 and 140;
+   *  88 keeps three short counts in one row on the phone (labels may wrap) */
+  min?: 88 | 130 | 140;
   max?: number;
 }
 
@@ -95,62 +115,52 @@ export interface TafelGauge {
   value: string;
   /** 0–100 */
   pct: number;
-  tone: 'ok' | 'warn' | 'danger';
+  tone: RingTone;
+  onOpen: () => void;
 }
 
-const R = 26;
-const C = 2 * Math.PI * R;
-
-/** Gauges as rings (like the pool's solar ring): track `fill`, arc in the state's colour. */
+/** Gauges as rings (like the pool's solar ring), each opens what it shows. */
 export function TafelRings({ items }: { items: TafelGauge[] }) {
   if (items.length === 0) return null;
   return (
-    <dl className="g-tafel__rings">
-      {items.map((g) => {
-        const pct = Math.max(0, Math.min(100, g.pct));
-        return (
-          <div key={g.key} className="g-tafel__ring" data-tone={g.tone} data-tafel={g.key}>
-            {/* the label below the ring (tafel.css `order`); in the list the term comes first */}
-            <dt className="g-tafel__ring-label">{g.label}</dt>
-            <dd className="g-tafel__ring-pic">
-              <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
-                <circle cx="32" cy="32" r={R} className="g-tafel__ring-track" />
-                {pct > 0 && (
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r={R}
-                    className="g-tafel__ring-arc"
-                    strokeDasharray={`${(C * pct) / 100} ${C}`}
-                    transform="rotate(-90 32 32)"
-                  />
-                )}
-              </svg>
-              <span className="g-tafel__ring-value">{g.value}</span>
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+    <div className="g-tafel__rings">
+      {items.map((g) => (
+        <button key={g.key} type="button" className="g-tafel__ring" data-tone={g.tone} data-tafel={g.key} aria-label={`${g.label}: ${g.value}`} onClick={g.onOpen}>
+          <Ring fraction={g.pct / 100} tone={g.tone} size={72} lineWidth={7}>
+            <span className="g-tafel__ring-value">{g.value}</span>
+          </Ring>
+          <span className="g-tafel__ring-label">{g.label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
 export interface TafelNote {
   key: string;
   icon: React.ReactNode;
-  tone: 'warn' | 'danger';
+  /** `warn`: something to do (the symbol in orange ink) */
+  tone: 'none' | 'warn';
   text: string;
+  sub?: string | undefined;
+  onOpen: () => void;
 }
 
-/** Faults below the figures: the symbol in its ink, the text 600 `label`, a hairline above each. */
+/** What needs a look, below the figures: a row each that leads to its page. */
 export function TafelNotes({ items }: { items: TafelNote[] }) {
   if (items.length === 0) return null;
   return (
     <ul className="g-tafel__notes">
       {items.map((n) => (
-        <li key={n.key} className="g-tafel__note" data-tone={n.tone} data-tafel={n.key}>
-          {n.icon}
-          <span>{n.text}</span>
+        <li key={n.key}>
+          <button type="button" className="g-tafel__note" data-tone={n.tone} data-tafel={n.key} onClick={n.onOpen}>
+            {n.icon}
+            <span className="g-tafel__note-text">
+              {n.text}
+              {n.sub && <span className="g-tafel__note-sub">{n.sub}</span>}
+            </span>
+            <ChevronRight className="g-tafel__note-chevron" size={16} strokeWidth={2.25} aria-hidden="true" />
+          </button>
         </li>
       ))}
     </ul>

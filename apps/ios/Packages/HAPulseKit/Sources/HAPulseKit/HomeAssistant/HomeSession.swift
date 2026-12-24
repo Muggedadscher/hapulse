@@ -316,16 +316,17 @@ public final class HomeSession {
     /// A session against the built-in demo home, its names in the app's language.
     /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
     /// filter; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
-    /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller.
+    /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
+    /// `managed`: with an admin's settings for everybody.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
                             system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
-                            door: DemoDoor.Scene? = nil) throws -> HomeSession {
+                            door: DemoDoor.Scene? = nil, managed: Bool = false) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
         if let system { home = home.withSystem(busy: system == "busy") }
         if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable)
-        let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms)
+        let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         return HomeSession(client: client)
     }

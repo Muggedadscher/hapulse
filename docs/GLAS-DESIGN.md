@@ -733,10 +733,15 @@ Personen · Licht · Türen & Fenster · Garage · Schlösser · Alarm · Pool �
 
 ### 7.7 Szenen-Kachel
 
-- **Handy:** Raster 2 Spalten, Abstand 10; Kachel 64 hoch, Radius 22, Innenabstand 0 10 0 14, Abstand 10; Kreis 36 +
-  Name 15/20 600 (eine Zeile, Ellipse) + bei aktiv „Aktiv“ 13/18 400 `label2`.
-- **Desktop:** 2 Spalten (S) bzw. 4 (M/L); Kachel min. 116, zentriert senkrecht, Abstand 6: Kreis 40, Name 15/20 600,
-  Untertitel 12/16 („Aktiv“ 600 `label` bzw. „6 Geräte“ `label2`).
+Eine Kachel für Übersicht, Raum und die Seite „Szenen“, auf dem Handy wie am Desktop (`components/scenes/SceneTile.tsx`,
+seit F110 wie in der App).
+
+- **Kachel:** liegend, min. 64 hoch, Radius 22, Innenabstand 0 10 0 14, Abstand 10; Kreis 36, daneben Name 15/20 600
+  (höchstens zwei Zeilen, ohne den Raumnamen) und darunter 13/18 `label2`: „Aktiv“, sonst „6 Geräte“ bzw. „Nicht
+  verfügbar“ (dann ohne Aktion).
+- **Raster:** 2 Spalten, Abstand 10, ab 630 px Kartenbreite 4. Auf der Seite „Szenen“ stehen die Räume in 1 Spalte bis
+  719 px, sonst 2, ab 1030 px 3, ab 1380 px 4 (Breite des Inhalts), ohne Lücken untereinander. Der Raumname über den
+  Kacheln öffnet den Raum.
 - **Zustände:** **aktiv** = Fläche `tileOn` + `tileLift` (Desktop `tileOnDesktop`), Kreis in Vollfarbe der Szene mit Glyphe
   (`glyphDark` auf Gelb/Orange, Weiß auf Lila/Indigo), **Ring** 46 × 46 (r 20, Strich 2,5, `dasharray 126`) in Szenenfarbe,
   `aria-pressed="true"`; **inaktiv** = `tileOff`, Kreis `fill` mit Ink-Glyphe (≥ 3:1 – nie helles Lila/Grau).
@@ -1067,6 +1072,9 @@ Ring `inset 0 0 0 2px accent` (Klima-Modi 1,5 px). Labels: Verb, Satzschreibung.
 - Trennlinie **0,5 px `sep`**, beginnt am Textanfang (z. B. 16, 56, 60, 66), keine nach der letzten Zeile, keine neben
   getönten Problemzeilen.
 - Rechts: Wert `label2`, Chevron 14–18 `label3`; Auswahl = Häkchen `accentInk`; Navigation = Chevron.
+- Ring um ein Symbol (`.g-ring`, Bauteil `components/glas/Ring.tsx`): 36 mit Strich 3 in einer Zeile, 52 mit Strich 4 im
+  Fensterkopf. Er füllt sich oben beginnend im Uhrzeigersinn, zeichnet sich beim Erscheinen und steht bei reduzierter
+  Bewegung sofort da. Die Zahl steht immer daneben.
 - Gruppentitel über der Gruppe: 15/20 600 `label2` (Sheets) bzw. 13/18 600 (Desktop-Dialog), Satzschreibung.
 
 ### 7.31 Leere Zustände
@@ -1142,14 +1150,17 @@ Innenabstand 16, Abstand der Teile 16.
 - **Raster:** eine Beschreibungsliste. Je Zelle Symbol 15 + Beschriftung 13/18 600 `label2`, darunter der Wert: Zahlen
   28/34 600 (Einheit 17 600 `label2`), Zustände als Wort 17/22 600. Haarlinien 0,5 `sep` nur zwischen den Zellen, die
   Spalten nach Platz (Mindestbreite, höchstens 3 bzw. 4). Bleibt bei zwei Spalten eine Zelle allein in der letzten
-  Reihe (Energie, Szenen, Sicherheit ohne Garagentore), nimmt sie die ganze Reihe. Keine Kacheln, keine Kapseln.
+  Reihe (Energie, Sicherheit ohne Garagentore), nimmt sie die ganze Reihe. Keine Kacheln, keine Kapseln. Szenen: drei
+  Zählwerte in einer Reihe ohne Symbol, neben dem Namen der letzten Szene die Marke „Aktiv“, solange sie gilt.
 - **Farbe nur, wo etwas abweicht** (§2.2, wie die Status-Chips K87): Zählwerte, Geschlossenes, Verriegeltes und Ruhe
   `label2`; offene Türen und Fenster, Bewegung, Störungen und die nicht erreichbare Aufbewahrung (NVR) `warnInk`, offene
   Schlösser und Garagentore `redInk`, jeweils an Symbol und Wert; Solar behält seine Diagrammfarbe am Symbol (§2.4).
-- **System:** CPU, RAM und Speicher als Ringe 64 (Spur `fill`, Bogen 7 in der Vollfarbe der klassischen Schwelle: grün,
-  gelb, rot; Wert 15/20 600 in der Mitte, Name darunter), darunter Hinweiszeilen 44 mit Haarlinie (Symbol 18 `warnInk`,
-  Text 15/20 600 `label`) für schwache Batterien und nicht verfügbare Geräte. Der gelbe Bogen hat wenig Kontrast; er
-  ist, wie die Balken des Systemmonitors darunter, nicht die einzige Angabe (die Zahl steht im Ring).
+- **System** (seit F112 wie in der App): über dem Zustand die Version von Home Assistant; CPU, RAM und Speicher als Ringe
+  72 (Spur `fill`, Bogen 7 in der Vollfarbe der Schwelle: grün, gelb, rot; Wert 17/22 600 in der Mitte, Name 13/18 600
+  `label2` darunter), jeder ein Knopf zum Verlauf; darunter Hinweiszeilen min. 52 mit Haarlinie bis an den Kartenrand
+  (Symbol 20, bei schwachen Batterien `orangeInk`, sonst `label2`; Text 17/22, zweite Zeile 13/18 `label2`, Chevron), die zu
+  ihrer Seite führen. Der gelbe Bogen hat wenig Kontrast; er ist nicht die einzige Angabe (die Zahl steht im Ring). Ab zwei
+  Spalten beginnt die Fläche der Tafel auf der Linie der Karte daneben.
 - **Sicherheit:** unter dem Kopf die Personen als überlappende Kreise 32 (zu Hause grün mit dunklem Buchstaben, sonst
   `fillSolid`) und ein Satz 15/20 `label2`, dann das Raster aus Wörtern.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.

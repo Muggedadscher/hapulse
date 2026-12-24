@@ -72,12 +72,22 @@ apps/ios/scripts/mac-check.sh          # Kit, Generator, xcodegen, UI-Tests iPho
 apps/ios/scripts/mac-check.sh --post   # dazu Commit-Status „Mac: iOS 27“ auf GitHub (sauberer Stand, Commit gepusht)
 apps/ios/scripts/mac-check.sh --only testEnergyPage,testDoorbell --device iphone   # Zwischenstand: nur diese Tests, ohne Status
 apps/ios/scripts/mac-check.sh --parallel   # iPhone und iPad gleichzeitig (einmal bauen), notiert den knappsten freien Speicher
+apps/ios/scripts/mac-check.sh --erase-sims # unter 30 GB frei die zwei Test-Simulatoren vor dem Lauf leeren (nur auf Jannicks Mac)
 ```
 
 Ergebnis, Logs, Bildschirmfotos und Ergebnis-Bundles liegen in `apps/ios/screenshots/mac/<commit>/` (nicht im Repo),
-die Zusammenfassung in `summary.txt`. Die Simulatoren laufen nacheinander, nie zwei gleichzeitig. Ein PR, der `apps/ios`
+die Zusammenfassung in `summary.txt`. Seit PR 242 ist `--parallel` der Normalfall. Ein PR, der `apps/ios`
 ändert, wird erst gemergt, wenn sein letzter Commit den grünen Status „Mac: iOS 27“ trägt. Eine Cloud-Sitzung kann
 iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
+
+Reihenfolge der Läufe (Jannick, 23.12.2026, „Ja, gemeinsam prüfen“). Ein voller Lauf dauert parallel 30 bis 37 Minuten,
+und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
+
+- Ein neuer Stand wird zuerst nur gebaut. Zwischenstände und Bilder für den Vergleich mit dem Entwurf kommen aus
+  `--only` mit den Tests der Seite.
+- Den vollen Lauf mit `--post` gibt es erst auf dem Head, den der Thread der Seite nach dem Bildvergleich freigegeben hat.
+- PRs mit freigegebenen Bildern, die nur noch auf den vollen Lauf warten, dürfen in einen Sammelzweig und bekommen dort
+  zusammen einen Lauf. Gemergt wird genau der geprüfte Stand. Ein PR ohne Bild-OK kommt nicht in die Gruppe.
 
 ## Regeln
 
@@ -192,13 +202,14 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Zeiten auf einem 24-Stunden-Ring: Ring, Uhrzeit-Felder und Knöpfe zusammen in `PlanTimes` (`Shell/PlanTimes.swift`, Heizplan und
     Akku; der Pool hat seine eigene Seite), der Ring selbst ist `HPPeriodRing` (`HAPulseUI`), Regeln in `Home/PeriodRing.swift`; Ton je Zeit und
     Symbole gibt der Aufrufer an. Heizplan und Akku-Zeitplan sollen ihn übernehmen.
-  - Bearbeiten einer Seite mit Karten (Energie, System, Sicherheit, Szenen, Automationen; ein Baustein für alle): „Bearbeiten“ oben rechts nur
+  - Bearbeiten einer Seite mit Karten (Energie, System, Sicherheit, Szenen, Automationen, Musik; ein Baustein für alle): „Bearbeiten“ oben rechts nur
     für Admins mit eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Oberfläche in
     `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
     Leiste wie `SizeBar` (S/M/L nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, auf Telefonen ausblenden) und
     `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
     (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
-    (`.energy`, `.system`, `.security`, `.scenes`, `.automations`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
+    (`.energy`, `.system`, `.security`, `.scenes`, `.automations`, `.music`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
+    Auf der Musikseite haben die Karten wie im Web feste Plätze (`hidesOnly`): dort nur Ausblenden, ohne Pfeile, Größe und Ziehen.
     Eine Karte ohne festen Text (Raum, Kategorie) gibt ihren Namen mit (`PageEditCard(name:)`).
     `HomeSession.updateLayout` schreibt nur Felder EINER Seite und `tallSections`: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
@@ -280,8 +291,11 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     Verbindung endet. Speichern in mehreren Schritten gehört darum in `HomeSession.working`. Automationen antworten
     erst nach ihrem Lauf: solche Aufrufe mit `mayTakeLong`.
   - Räume: iPhone Liste, iPad Raster aus Raumkarten. „Mehr“ in den Gruppen der Seitenleiste.
-  - Fensterkopf (`HPDetailHeader`): Symbol, Name und Zustand linksbündig, rechts die Aktion des Fensters (Schalter,
-    „Alle ausschalten“) und ×. Ein Gerät nennt seinen Namen und seine Prozentzahl nur einmal.
+  - Fensterkopf (`HPDetailHeader`): × links, Titel und Untertitel in der Mitte, rechts höchstens ein runder Knopf
+    (`HPHeadSymbol`: Stern, „⋯“ oder ✓). Die Symbol-Kachel steht nur bei Geräten und Tonnen davor. Breite Aktionen
+    („Alle ausschalten“) stehen als Knopf unter dem Kopf, der Schalter eines Geräts neben seinem Zustand. Den Stern gibt es
+    wie im Web nur, wenn der Admin die Einstellungen für alle verwaltet (Demo: `-hp-managed on`). Ein Gerät nennt seinen
+    Namen und seine Prozentzahl nur einmal.
   - Aktivität: Balken mit Uhrzeiten und die letzten Wechsel darunter (`ActivityList`); echte Verläufe folgen mit der
     Detail-Etappe, bis dahin nur im Demo-Haus.
 - Gefühl (Paket 4 des Apple-Abgleichs):
@@ -322,7 +336,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
     stellen. Im Gerätefenster geht es bei Bedienhilfe-Schrift bis 50 % (`smallest`). `Hyphenation` im Kit ist seitdem ungenutzt.
   - Schriftgrößen nie fest (`.font(.system(size:))`): Textstile (`hpText`, in verbundenen `Text` `Font.hp(_:)`),
     Symbole in festen Kreisen mit `@ScaledMetric` und Obergrenze, damit sie bei Bedienhilfe-Schrift nicht sprengen.
-  - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`role: .confirm`) in einer
+  - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`SheetConfirmButton`, nicht `role: .confirm`: dessen Haken ist im Dunkeln blass) in einer
     `NavigationStack`-Leiste (Heizplan, Batterie). Rot (`.destructive`) nur für Löschen, Verwerfen und Ausschalten mit
     Folgen, nicht für eine Moduswahl.
   - iPad: die Raumseite stellt ihre Abschnitte in die Spalten der Übersicht (`OverviewGrid`), jeder so breit wie seine

@@ -287,14 +287,15 @@ private struct NvrDateSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }.tint(.primary).accessibilityLabel(l.t("common.close"))
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SheetConfirmButton {
                         onGo(at.timeIntervalSince1970 * 1000)
                         dismiss()
                     }
                     .accessibilityLabel(l.t("nvr.date.go"))
                     .accessibilityIdentifier("hp.nvr.date.go")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .environment(\.locale, Locale(identifier: l.locale.rawValue))

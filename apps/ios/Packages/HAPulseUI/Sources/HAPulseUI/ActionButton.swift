@@ -9,6 +9,7 @@ public struct HPActionButton: View {
     let label: String?
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.hpActionLine) private var line
 
     /// - Parameter label: what VoiceOver reads instead of the title ("Öffnen: Garage")
     public init(_ title: String, icon: String, iconSize: CGFloat = 15, label: String? = nil, action: @escaping () -> Void) {
@@ -22,8 +23,9 @@ public struct HPActionButton: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                HPIcon(icon, size: iconSize, strokeWidth: 1.75)
-                Text(title).hpText(.subhead, weight: .semibold)
+                if line != .words { HPIcon(icon, size: iconSize, strokeWidth: 1.75) }
+                // side by side a word is never broken, the row takes its next form instead
+                Text(title).hpText(.subhead, weight: .semibold).fixedSize(horizontal: line != .own, vertical: false)
             }
             .foregroundStyle(.glas(.label))
             .padding(.horizontal, 8)
@@ -37,7 +39,15 @@ public struct HPActionButton: View {
     }
 }
 
-/// `HPActionButton`s side by side, one under the other with the accessibility text sizes.
+/// How the buttons of an `HPActionRow` stand: each on a line of its own, side by side, side by side without symbols.
+enum HPActionLine { case own, full, words }
+
+extension EnvironmentValues {
+    @Entry var hpActionLine = HPActionLine.own
+}
+
+/// `HPActionButton`s side by side. Where they do not fit (a narrow column on the iPad) their symbols go first, then
+/// they stand one under the other, as with the accessibility text sizes.
 public struct HPActionRow<Content: View>: View {
     let content: Content
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -45,8 +55,19 @@ public struct HPActionRow<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
     public var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        layout { content }
+        if typeSize.isAccessibilitySize {
+            stacked
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { content }.environment(\.hpActionLine, .full)
+                HStack(spacing: 8) { content }.environment(\.hpActionLine, .words)
+                stacked
+            }
+        }
+    }
+
+    private var stacked: some View {
+        VStack(spacing: 8) { content }.environment(\.hpActionLine, .own)
     }
 }
 

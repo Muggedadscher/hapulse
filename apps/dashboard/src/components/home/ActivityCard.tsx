@@ -19,7 +19,6 @@ import './ActivityCard.css';
 
 interface ActivityCardProps {
   entities: HassEntityMap;
-  hideSeeAll?: boolean;
 }
 
 const NOTABLE_DOMAINS = new Set([
@@ -47,7 +46,8 @@ function activityIcon(entity: HassEntity): React.ReactNode {
   }
 }
 
-function shortActivityDescription(entity: HassEntity, t: TFunction, sl: StateLabel): string {
+/** [fork] also the system page's words for a change */
+export function shortActivityDescription(entity: HassEntity, t: TFunction, sl: StateLabel): string {
   const domain = domainOf(entity.entity_id);
   const state = entity.state;
   switch (domain) {
@@ -89,7 +89,7 @@ function formatActivityTime(isoString: string): string {
   }
 }
 
-export function ActivityCard({ entities, hideSeeAll = false }: ActivityCardProps) {
+export function ActivityCard({ entities }: ActivityCardProps) { // [fork] the system page has its own card
   const navigate = useNavigate();
   const nameOf = useEntityName(); // [fork]
   const t = useT();
@@ -118,17 +118,15 @@ export function ActivityCard({ entities, hideSeeAll = false }: ActivityCardProps
           </span>
           <span className="activity-card__title">{t('home.activity.title')}</span>
         </div>
-        {!hideSeeAll && (
-          <button
-            className="activity-card__see-all"
-            type="button"
-            aria-label={t('home.activity.detailsAria')}
-            onClick={() => void navigate('/system')}
-          >
-            {t('home.activity.details')}
-            <ChevronRight size={14} strokeWidth={2} />
-          </button>
-        )}
+        <button
+          className="activity-card__see-all"
+          type="button"
+          aria-label={t('home.activity.detailsAria')}
+          onClick={() => void navigate('/system')}
+        >
+          {t('home.activity.details')}
+          <ChevronRight size={14} strokeWidth={2} />
+        </button>
       </div>
 
       <ul className="activity-card__list card-scroll-body" aria-label={t('home.activity.listAria')}>

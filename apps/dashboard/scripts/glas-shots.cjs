@@ -64,6 +64,8 @@ const DEVICES = {
   phone430: { viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   ipad: { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   ipadUpright: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  // the wall tablet (Fire HD 8, hangs upright), measured 24.12.2026
+  wall: { viewport: { width: 601, height: 962 }, deviceScaleFactor: 1.33125, isMobile: true, hasTouch: true },
   desktop: { viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
 };
 const SCENES = {
@@ -77,7 +79,30 @@ const SCENES = {
   devices: { path: '/devices' },
   automations: { path: '/automations' },
   scenes: { path: '/scenes' },
+  // a scene just tapped: "Aktiv" on its tile and in the tafel
+  'scenes-active': { path: '/scenes', act: async (page) => {
+    const note = await tap(page, '.scene-tile[aria-label*="Relax Mode"]');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
+  'scenes-edit': { path: '/scenes', act: (page) => SCENES.edit.act(page) },
   system: { path: '/system' },
+  // the pages behind its cards, and a battery's window (a sheet, from 1100 px beside the page)
+  'system-activity': { path: '/system/activity' },
+  'system-batteries': { path: '/system/batteries' },
+  'system-unavailable': { path: '/system/unavailable', act: async (page) => {
+    await page.evaluate(() => ['light.bedroom_ceiling', 'light.bedroom_nightstand', 'binary_sensor.bedroom_window', 'sensor.bedroom_sensor_battery',
+      'media_player.living_room_tv', 'light.living_room_shelf', 'sensor.memory_free', 'sensor.disk_free'].forEach((id) => window.__hapulseDemo.patch(id, { state: 'unavailable' })));
+    await run(page, 300);
+    return '';
+  } },
+  'system-battery': { path: '/system', viewport: true, act: async (page) => {
+    const note = await tap(page, '.batteries-card .g-sys-row[data-id="sensor.hallway_motion_battery"]');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
   settings: { path: '/settings' },
   ...Object.fromEntries(['account', 'appearance', 'language', 'device', 'rooms', 'devices', 'doorbell', 'everyone', 'name', 'backup',
     'about'].map((id) => [`settings-${id}`, { path: `/settings/${id}` }])),

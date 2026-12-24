@@ -129,6 +129,7 @@ public struct HPStatusPill: View {
         HStack(spacing: 5) {
             if kind != .unavailable { Circle().fill(dot).frame(width: 7, height: 7).accessibilityHidden(true) }
             Text(text).hpText(.footnote, weight: kind == .quiet ? nil : .semibold).lineLimit(1)
+                .minimumScaleFactor(0.8) // the state whole in a narrow column, a little smaller
         }
         .foregroundStyle(fg)
         .padding(.horizontal, 10)
