@@ -27,22 +27,33 @@ export interface UseDevicesResult {
   summary: DevicesSummary;
 }
 
-export function useDevices(): UseDevicesResult {
+/** [fork] What is hidden everywhere: by hand (not while editing), and Home Assistant's cameras while Sentinel is the source. */
+export function useHiddenEverywhere(editing = false): string[] {
   const registries = useEntityStore((s) => s.registries);
   const hiddenEntities = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
-  const editing = useIsEditing(); // [fork] hidden devices show in edit mode only
-  const cameraSource = useCameraSource(); // [fork] HA camera entities are left out while Sentinel is the source
-
-  const devices = useMemo(
-    () =>
-      registries
-        ? buildDeviceModels(registries, useEntityStore.getState().entities, [ // [fork] + camera.* with Sentinel
-            ...(editing ? [] : hiddenEntities),
-            ...(cameraSource === 'sentinel' ? registries.entities.map((e) => e.entity_id).filter(isHaCameraEntity) : []),
-          ])
-        : [],
+  const cameraSource = useCameraSource();
+  return useMemo(
+    () => [
+      ...(editing ? [] : hiddenEntities),
+      ...(cameraSource === 'sentinel' && registries ? registries.entities.map((e) => e.entity_id).filter(isHaCameraEntity) : []),
+    ],
     [registries, hiddenEntities, editing, cameraSource],
   );
+}
+
+/** [fork] The home's devices without `hidden`. */
+export function useDeviceModels(hidden: string[]): DeviceModel[] {
+  const registries = useEntityStore((s) => s.registries);
+  return useMemo(
+    () => (registries ? buildDeviceModels(registries, useEntityStore.getState().entities, hidden) : []),
+    [registries, hidden],
+  );
+}
+
+export function useDevices(): UseDevicesResult {
+  const registries = useEntityStore((s) => s.registries);
+  const editing = useIsEditing(); // [fork] hidden devices show in edit mode only
+  const devices = useDeviceModels(useHiddenEverywhere(editing)); // [fork]
 
   const summary = useMemo(() => summarizeDevices(devices), [devices]);
 

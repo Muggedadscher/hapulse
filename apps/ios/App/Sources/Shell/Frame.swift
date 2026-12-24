@@ -140,9 +140,9 @@ struct NotificationsSheet: View {
         let count = rows.count
         ScrollView {
             VStack(spacing: 0) {
-                HPDetailHeader(icon: "lucide.bell", title: l.t("notifications.title"),
+                HPDetailHeader(title: l.t("notifications.title"),
                                subtitle: count > 0 ? l.t("glas.notifications.unread", ["count": .number(Double(count))]) : l.t("glas.notifications.none"),
-                               tone: nil, closeLabel: l.t("common.close")) { nav.notificationsOpen = false }
+                               closeLabel: l.t("common.close")) { nav.notificationsOpen = false }
                     .accessibilityIdentifier("hp.scene.notifications")
                 Group {
                     if count == 0 {
@@ -190,7 +190,7 @@ struct NotificationsSheet: View {
             }
         }
         .swipeActionsContainer()
-        .background(.glas(.card))
+        .background(.glas(.sheetSolid))
         .frame(idealWidth: popover ? 420 : nil, idealHeight: popover ? 560 : nil)
         .presentationDetents([.medium, .large])
         .hpSheetSurface()

@@ -612,6 +612,11 @@
   background: var(--g-fill-2);
 }
 
+/* label2 and label3 are nearly the same grey in dark mode: closed is the pale dot, as in the app */
+:root[data-style='glas'] .entity-detail__activity[data-g-tone='grey'] .entity-detail__activity-dot--neutral {
+  background: var(--g-fill-2);
+}
+
 :root[data-style='glas'] .entity-detail__activity-state {
   color: var(--g-label);
   font: 400 15px / 20px var(--g-font);

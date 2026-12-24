@@ -284,8 +284,11 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     Verbindung endet. Speichern in mehreren Schritten gehört darum in `HomeSession.working`. Automationen antworten
     erst nach ihrem Lauf: solche Aufrufe mit `mayTakeLong`.
   - Räume: iPhone Liste, iPad Raster aus Raumkarten. „Mehr“ in den Gruppen der Seitenleiste.
-  - Fensterkopf (`HPDetailHeader`): Symbol, Name und Zustand linksbündig, rechts die Aktion des Fensters (Schalter,
-    „Alle ausschalten“) und ×. Ein Gerät nennt seinen Namen und seine Prozentzahl nur einmal.
+  - Fensterkopf (`HPDetailHeader`): × links, Titel und Untertitel in der Mitte, rechts höchstens ein runder Knopf
+    (`HPHeadSymbol`: Stern, „⋯“ oder ✓). Die Symbol-Kachel steht nur bei Geräten und Tonnen davor. Breite Aktionen
+    („Alle ausschalten“) stehen als Knopf unter dem Kopf, der Schalter eines Geräts neben seinem Zustand. Den Stern gibt es
+    wie im Web nur, wenn der Admin die Einstellungen für alle verwaltet (Demo: `-hp-managed on`). Ein Gerät nennt seinen
+    Namen und seine Prozentzahl nur einmal.
   - Aktivität: Balken mit Uhrzeiten und die letzten Wechsel darunter (`ActivityList`); echte Verläufe folgen mit der
     Detail-Etappe, bis dahin nur im Demo-Haus.
 - Gefühl (Paket 4 des Apple-Abgleichs):
@@ -326,7 +329,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     stellen. Im Gerätefenster geht es bei Bedienhilfe-Schrift bis 50 % (`smallest`). `Hyphenation` im Kit ist seitdem ungenutzt.
   - Schriftgrößen nie fest (`.font(.system(size:))`): Textstile (`hpText`, in verbundenen `Text` `Font.hp(_:)`),
     Symbole in festen Kreisen mit `@ScaledMetric` und Obergrenze, damit sie bei Bedienhilfe-Schrift nicht sprengen.
-  - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`role: .confirm`) in einer
+  - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`SheetConfirmButton`, nicht `role: .confirm`: dessen Haken ist im Dunkeln blass) in einer
     `NavigationStack`-Leiste (Heizplan, Batterie). Rot (`.destructive`) nur für Löschen, Verwerfen und Ausschalten mit
     Folgen, nicht für eine Moduswahl.
   - iPad: die Raumseite stellt ihre Abschnitte in die Spalten der Übersicht (`OverviewGrid`), jeder so breit wie seine

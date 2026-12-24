@@ -54,41 +54,6 @@ struct MusicAllLabel: View {
     }
 }
 
-/// The head of the page's sheets: close on the left, the title in the middle (GLAS-DESIGN: window heads).
-struct MusicSheetHead: View {
-    let title: String
-    let id: String
-    let closeLabel: String
-    let onClose: () -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Button(action: onClose) {
-                HPIcon("lucide.x", size: 18, strokeWidth: 2.25)
-                    .foregroundStyle(.glas(.label2))
-                    .frame(width: 32, height: 32)
-                    .background(.glas(.fill), in: Circle())
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .hpPointer(.circle)
-            .keyboardShortcut(.cancelAction)
-            .accessibilityLabel(closeLabel)
-            .accessibilityIdentifier(id + ".close")
-            Text(verbatim: title).hpText(.headline).foregroundStyle(.glas(.label))
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(id + ".title")
-            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
-        }
-        .padding(.horizontal, 10)
-        .padding(.top, 14)
-        .padding(.bottom, 6)
-    }
-}
-
 /// Play and pause of a row: a circle of 40 (44 to touch) in which the one sign turns into the other.
 struct MusicPlayButton: View {
     let speaker: Music.Speaker

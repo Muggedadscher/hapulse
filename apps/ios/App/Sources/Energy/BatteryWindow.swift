@@ -111,13 +111,14 @@ struct BatteryWindow: View {
                     }
                     // without the battery's charge the window shows nothing to set (in the web it is gone)
                     if state.window.canSet, detail != nil {
-                        ToolbarItem(placement: .confirmationAction) { saveButton(state.window, l) }
+                        ToolbarItem(placement: .topBarTrailing) { saveButton(state.window, l) }
+                            .sharedBackgroundVisibility(.hidden)
                     }
                 }
             }
             .navigationTitle(l.t("energy.battery.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .background(.glas(.card))
+            .background(.glas(.sheetSolid))
         }
         .presentationDetents([.large])
         .hpSheetSurface()
@@ -176,7 +177,7 @@ struct BatteryWindow: View {
 
     /// ✓ in the bar (web `.g-sched-done`); it waits while the save would not do what the window shows.
     private func saveButton(_ w: BatteryControl.Window, _ l: Localizer) -> some View {
-        Button(role: .confirm) { save() }
+        SheetConfirmButton { save() }
         .disabled(busy || w.blocked)
         .accessibilityLabel(l.t("energy.battery.save"))
         .accessibilityIdentifier("hp.battery.save")

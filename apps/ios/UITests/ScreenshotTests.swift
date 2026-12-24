@@ -23,6 +23,8 @@ final class ScreenshotTests: XCTestCase {
             for locale in locales {
                 let app = XCUIApplication()
                 app.launchArguments = ["-hp-scene", scene, "-hp-locale", locale, "-hp-scheme", "light"]
+                // with the star of a home whose settings the admin manages, as the real one
+                if scene == "sheet" { app.launchArguments += ["-hp-managed", "on"] }
                 app.launch()
                 for scheme in ["light", "dark"] {
                     let name = "\(scene)-\(locale)-\(scheme)"
@@ -190,7 +192,7 @@ final class ScreenshotTests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         for (scene, scheme) in [("shell", "light"), ("sheet", "light"), ("sheet", "dark")] {
             let app = XCUIApplication()
-            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", scheme] + (scene == "sheet" ? ["-hp-managed", "on"] : [])
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["hp.scene.\(scene)"].waitForExistence(timeout: 20), "\(scene) did not appear")
             settle(4) // the sidebar and inspector settle after the rotation
@@ -1255,25 +1257,35 @@ final class ScreenshotTests: XCTestCase {
     @MainActor
     func testDetailSwitchAndLightsOff() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launchArguments = ["-hp-scene", "sheet", "-hp-managed", "on", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         var any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.scene.sheet"].waitForExistence(timeout: 20), "detail did not appear")
         let toggle = app.switches["hp.detail.switch"].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "switch missing in the head")
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "switch missing beside the state")
+        // the star right in the head (the admin manages the settings): in, and out again
+        let star = app.buttons["hp.detail.favorite"].firstMatch
+        XCTAssertTrue(star.waitForExistence(timeout: 5), "no star in the head")
+        XCTAssertEqual(star.label, "Zu Favoriten hinzufügen")
+        star.tap()
+        XCTAssertTrue(waitFor { star.label == "Aus Favoriten entfernen" }, "not a favourite")
+        settle()
+        try save(app, "detail-favorite-de-light")
+        star.tap()
+        XCTAssertTrue(waitFor { star.label == "Zu Favoriten hinzufügen" }, "still a favourite")
         XCTAssertEqual(toggle.value as? String, "1")
         // the switch itself: its element may be wider than the control
         let control = toggle.switches.firstMatch
         (control.exists ? control : toggle).tap()
         XCTAssertTrue(waitFor { toggle.value as? String == "0" }, "the switch did not turn the light off")
-        XCTAssertTrue(any.matching(NSPredicate(format: "label CONTAINS 'Aus ·'")).firstMatch.waitForExistence(timeout: 5), "the head does not say Aus")
+        XCTAssertTrue(waitFor { any["hp.detail.state"].firstMatch.label.hasPrefix("Aus") }, "the state does not say Aus")
         app.terminate()
 
         app.launchArguments = ["-hp-scene", "chip", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         any = app.descendants(matching: .any)
         let off = app.buttons["hp.lights.allOff"].firstMatch
-        XCTAssertTrue(off.waitForExistence(timeout: 20), "Alle ausschalten missing in the head")
+        XCTAssertTrue(off.waitForExistence(timeout: 20), "Alle ausschalten missing under the head")
         off.tap()
         XCTAssertTrue(waitFor { !off.exists }, "Alle ausschalten stayed although no light is on")
         try save(app, "chip-alloff-de-light")
@@ -1862,7 +1874,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.device.head"].firstMatch.waitForExistence(timeout: 5), "the battery's device does not open")
         app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.isHittable }?.tap()
         XCTAssertTrue(waitFor { !any["hp.device.head"].firstMatch.exists && window.exists }, "closing the device does not lead back to the battery")
-        any["hp.system.battery.close"].firstMatch.tap()
+        any["hp.system.battery.head"].firstMatch.buttons.firstMatch.tap()
         XCTAssertTrue(waitFor { !window.exists }, "the battery's window does not close")
 
         for (demo, scheme, more, name) in [("busy", "light", [], "warning-de-light"), ("on", "dark", [], "de-dark"),
@@ -2451,11 +2463,11 @@ final class ScreenshotTests: XCTestCase {
             settle()
             try save(app, "music-de-\(scheme)")
             app.buttons["hp.musicPage.place"].firstMatch.tap()
-            XCTAssertTrue(any["hp.music.places.title"].firstMatch.waitForExistence(timeout: 5), "no window \"Wo soll es spielen?\"")
+            XCTAssertTrue(any["hp.music.places"].firstMatch.waitForExistence(timeout: 5), "no window \"Wo soll es spielen?\"")
             settle()
             try save(app, "music-place-de-\(scheme)")
-            app.buttons["hp.music.places.close"].firstMatch.tap()
-            XCTAssertTrue(waitFor { !any["hp.music.places.title"].firstMatch.exists }, "the window stays open")
+            any["hp.music.places"].firstMatch.buttons.firstMatch.tap()
+            XCTAssertTrue(waitFor { !any["hp.music.places"].firstMatch.exists }, "the window stays open")
             settle()
             for (name, id) in [("speakers", "hp.musicPage.players"), ("library", "hp.musicPage.shelf.album")] {
                 for _ in 0..<8 where !any[id].firstMatch.isHittable { app.swipeUp(velocity: .slow) }
@@ -2480,11 +2492,11 @@ final class ScreenshotTests: XCTestCase {
         let queue = app.buttons["hp.musicPage.queue.all"].firstMatch
         for _ in 0..<8 where !queue.isHittable { app.swipeUp(velocity: .slow) }
         queue.tap()
-        XCTAssertTrue(any["hp.music.queue.title"].firstMatch.waitForExistence(timeout: 5), "the queue does not open")
+        XCTAssertTrue(any["hp.music.queue"].firstMatch.waitForExistence(timeout: 5), "the queue does not open")
         settle()
         try save(app, "music-queue-de-light")
-        app.buttons["hp.music.queue.close"].firstMatch.tap()
-        XCTAssertTrue(waitFor { !any["hp.music.queue.title"].firstMatch.exists }, "the queue stays open")
+        any["hp.music.queue"].firstMatch.buttons.firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.music.queue"].firstMatch.exists }, "the queue stays open")
 
         let all = app.buttons["hp.musicPage.all.album"].firstMatch
         for _ in 0..<10 where !all.isHittable { app.swipeUp(velocity: .slow) }

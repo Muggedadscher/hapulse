@@ -3,11 +3,45 @@ import Charts
 
 // MARK: - Header
 
-/// The head of a window (web `GlasDetailHead`, `SheetHeader`): the state tile 40 (radius 12), then title 600 17/22 and
-/// subtitle 13/18 `label2` on one left edge with the content below, right the window's own action (a device's switch,
-/// "turn all off") and the close button (32 circle in `fill`, hit area 44). The web centres the title.
-public struct HPDetailHeader<Trailing: View>: View {
+/// A round button's symbol in a window's head (× left, star, "⋯" or ✓ right): 44, glass like the buttons iOS puts into
+/// the bar of a sheet; `prominent` = the ✓ in the accent.
+public struct HPHeadSymbol: View {
     let icon: String
+    let filled: Bool
+    let prominent: Bool
+    @Environment(\.glasStrength) private var strength
+
+    /// - Parameter filled: the symbol filled in the accent (a favourite's star)
+    public init(_ icon: String, filled: Bool = false, prominent: Bool = false) {
+        self.icon = icon
+        self.filled = filled
+        self.prominent = prominent
+    }
+
+    public var body: some View {
+        let symbol = HPIcon(icon, size: 20, strokeWidth: prominent ? 2.5 : 2)
+            .background { if filled { IconShape(icon).fill(.foreground) } }
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+        if prominent {
+            symbol.foregroundStyle(.accentPart(.onProminent)).background(.accentPart(.prominent), in: Circle())
+        } else if strength == .opaque {
+            // without glass the circle needs a tone of its own on the window's ground
+            symbol.foregroundStyle(ink).background(.glas(.fill), in: Circle())
+        } else {
+            symbol.foregroundStyle(ink).hpGlass(in: Circle(), interactive: true)
+        }
+    }
+
+    private var ink: AnyShapeStyle { filled ? AnyShapeStyle(.accentPart(.accentInk)) : AnyShapeStyle(.glas(.label)) }
+}
+
+/// The head of a window (web `SheetHeader`, `GlasDetailHead`; design rules in CLAUDE.md): × left, title 600 17/22 and
+/// subtitle 13/18 `label2` in the middle, right one button of the window's own (star, "⋯", ✓). With `icon` the state tile
+/// 40 (radius 12) stands before the title: only where it says something, a device or a bin in its colour.
+public struct HPDetailHeader<Trailing: View>: View {
+    let icon: String?
+    let mark: AnyView?
     let title: String
     let subtitle: String?
     let caption: String?
@@ -19,14 +53,17 @@ public struct HPDetailHeader<Trailing: View>: View {
     let trailing: Trailing
 
     /// - Parameters:
-    ///   - caption: a second line under the subtitle (a device's room under its state)
+    ///   - icon: the state tile's symbol; nil = no tile
+    ///   - mark: a view of its own in place of the tile (a battery's ring), about 44 high
+    ///   - caption: a second line under the subtitle
     ///   - tone: lit state colour; nil = off (`fill` / `label2`)
     ///   - subtitleLines: lines the subtitle and the caption may take each
-    ///   - closes: false while editing: "Fertig" in `trailing` stands in the close button's place
-    ///   - trailing: the window's action, left of the close button
-    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, subtitleLines: Int = 1,
+    ///   - closes: false while editing: the ✓ in `trailing` ends it, there is no ×
+    ///   - trailing: one round button (`HPHeadSymbol`), 44 wide
+    public init(icon: String? = nil, mark: AnyView? = nil, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
                 closes: Bool = true, closeLabel: String, onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.icon = icon
+        self.mark = mark
         self.title = title
         self.subtitle = subtitle
         self.tone = tone
@@ -43,44 +80,46 @@ public struct HPDetailHeader<Trailing: View>: View {
     public var body: some View {
         // with the accessibility text sizes the texts stand below, over the full width
         let stacked = typeSize.isAccessibilitySize
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(spacing: 8) {
             HStack(spacing: 8) {
-                HPIcon(icon, size: 22, strokeWidth: 1.75)
-                    .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
-                    .frame(width: 40, height: 40)
-                    .background(tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .padding(.trailing, 4)
-                    .accessibilityHidden(true)
-                if stacked { Spacer(minLength: 0) } else { texts }
-                trailing
-                if closes {
-                    Button(action: onClose) {
-                        HPIcon("lucide.x", size: 18, strokeWidth: 2.25)
-                            .foregroundStyle(.glas(.label2))
-                            .frame(width: 32, height: 32)
-                            .background(.glas(.fill), in: Circle())
-                            .frame(width: 44, height: 44)
-                            .contentShape(Circle())
+                // both sides equally wide, so the title stands in the middle with or without a button
+                Color.clear.frame(width: 44, height: 44).overlay {
+                    if closes {
+                        Button(action: onClose) { HPHeadSymbol("lucide.x") }
+                            .buttonStyle(.plain)
+                            .hpPointer(.circle)
+                            .keyboardShortcut(.cancelAction) // Esc, ⌘.
+                            .accessibilityLabel(closeLabel)
                     }
-                    .buttonStyle(.plain)
-                    .hpPointer(.circle)
-                    .keyboardShortcut(.cancelAction) // Esc, ⌘.
-                    .accessibilityLabel(closeLabel)
                 }
+                HStack(spacing: 10) {
+                    if let mark { mark } else if let icon { tile(icon) }
+                    if !stacked { texts }
+                }
+                .frame(maxWidth: .infinity)
+                Color.clear.frame(width: 44, height: 44).overlay { trailing }
             }
-            if stacked { texts }
+            if stacked { texts.frame(maxWidth: .infinity) }
         }
         .padding(.top, 16)
-        // the tile on the content's edge (16), the close circle (6 inside its hit area) on the other
-        .padding(.leading, 16)
-        .padding(.trailing, 10)
+        .padding(.horizontal, 12)
         .padding(.bottom, 12)
-        // a container of its own: an identifier set from outside must not replace the ones of switch and button
+        // a container of its own: an identifier set from outside must not replace the ones of its buttons
         .accessibilityElement(children: .contain)
     }
 
+    private func tile(_ icon: String) -> some View {
+        HPIcon(icon, size: 22, strokeWidth: 1.75)
+            .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
+            .frame(width: 40, height: 40)
+            .background(tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
     private var texts: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // beside the tile on one left edge, else each line in the middle
+        let beside = (icon != nil || mark != nil) && !typeSize.isAccessibilitySize
+        return VStack(alignment: beside ? .leading : .center, spacing: 0) {
             HPWordText(title, style: .headline, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
             if let subtitle {
                 Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines).hpCounting(subtitle)
@@ -89,16 +128,16 @@ public struct HPDetailHeader<Trailing: View>: View {
                 Text(caption).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(beside ? .leading : .center)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 }
 
 extension HPDetailHeader where Trailing == EmptyView {
-    public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, subtitleLines: Int = 1,
+    public init(icon: String? = nil, mark: AnyView? = nil, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
                 closeLabel: String, onClose: @escaping () -> Void) {
-        self.init(icon: icon, title: title, subtitle: subtitle, caption: caption, tone: tone, subtitleLines: subtitleLines,
+        self.init(icon: icon, mark: mark, title: title, subtitle: subtitle, caption: caption, tone: tone, subtitleLines: subtitleLines,
                   closeLabel: closeLabel, onClose: onClose) { EmptyView() }
     }
 }

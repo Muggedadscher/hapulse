@@ -140,7 +140,8 @@ struct MusicUnreachableSheet: View {
     var body: some View {
         let l = app.localizer
         VStack(spacing: 0) {
-            MusicSheetHead(title: l.t("music.state.unreachable"), id: "hp.music.unreachable", closeLabel: l.t("common.close"), onClose: onClose)
+            HPDetailHeader(title: l.t("music.state.unreachable"), closeLabel: l.t("common.close"), onClose: onClose)
+                .accessibilityIdentifier("hp.music.unreachable")
             ScrollView {
                 HPListGroup(separatorInset: 60) {
                     ForEach(look.unreachable) { s in
@@ -169,7 +170,8 @@ struct MusicPlaceSheet: View {
     var body: some View {
         let l = app.localizer
         VStack(spacing: 0) {
-            MusicSheetHead(title: l.t("music.place.title"), id: "hp.music.places", closeLabel: l.t("common.close"), onClose: onClose)
+            HPDetailHeader(title: l.t("music.place.title"), closeLabel: l.t("common.close"), onClose: onClose)
+                .accessibilityIdentifier("hp.music.places")
             ScrollView {
                 if let head = look.head {
                     let companions = Music.companions(head, look.all).filter { !$0.speaker.hidden || $0.joined }

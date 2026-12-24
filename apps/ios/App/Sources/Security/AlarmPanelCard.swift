@@ -143,7 +143,7 @@ struct AlarmCodePad: View {
     var body: some View {
         let l = model.localizer
         VStack(spacing: 0) {
-            HPDetailHeader(icon: "lucide.shield", title: l.t(request.action.labelKey), subtitle: request.name, tone: nil,
+            HPDetailHeader(title: l.t(request.action.labelKey), subtitle: request.name,
                            closeLabel: l.t("security.alarmPanel.numpad.cancel"), onClose: onClose)
             ScrollView {
                 VStack(spacing: 0) {

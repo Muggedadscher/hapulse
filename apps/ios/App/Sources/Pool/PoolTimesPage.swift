@@ -81,12 +81,13 @@ struct PoolTimesPage: View {
         .onChange(of: draft.changed || busy, initial: true) { _, now in held = now }
         .onDisappear { held = false }
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(role: .confirm) { save() }
+            ToolbarItem(placement: .topBarTrailing) {
+                SheetConfirmButton { save() }
                     .disabled(busy || unsettled || !draft.valid)
                     .accessibilityLabel(l.t("pool.schedule.editor.save"))
                     .accessibilityIdentifier("hp.pool.times.save")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.pool.times")

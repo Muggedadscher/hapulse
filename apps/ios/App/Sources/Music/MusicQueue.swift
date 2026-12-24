@@ -109,7 +109,8 @@ struct MusicQueueSheet: View {
     var body: some View {
         let l = app.localizer
         VStack(spacing: 0) {
-            MusicSheetHead(title: l.t("music.queue.title"), id: "hp.music.queue", closeLabel: l.t("common.close"), onClose: onClose)
+            HPDetailHeader(title: l.t("music.queue.title"), closeLabel: l.t("common.close"), onClose: onClose)
+                .accessibilityIdentifier("hp.music.queue")
             List {
                 if let current = model.queue?.current {
                     Section {

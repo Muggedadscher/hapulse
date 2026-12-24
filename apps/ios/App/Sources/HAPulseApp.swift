@@ -28,7 +28,8 @@ struct HAPulseApp: App {
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
                                                                                     airFilter: options.airFilter != nil,
                                                                                     system: options.system, unavailable: options.unavailable,
-                                                                                    cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:]) }))
+                                                                                    cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:],
+                                                                                    managed: options.managed) }))
     }
 
     var body: some Scene {
