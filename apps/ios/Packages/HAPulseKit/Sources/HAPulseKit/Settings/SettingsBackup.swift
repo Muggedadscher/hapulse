@@ -134,6 +134,17 @@ public enum SettingsBackup {
         return out
     }
 
+    /// The same for the user's own fields, in their document or in the full snapshot.
+    static func undoing(_ back: Change, of loaded: Change, inOwn d: JSONObject, isSnapshot: Bool) -> Change {
+        let c = d["customization"]?.object ?? [:]
+        var out = Change()
+        out.own = back.own.filter { k, _ in
+            let now = isSnapshot && !SettingsRules.userTopKeys.contains(k) ? c[k] : d[k]
+            return set(now) == set(loaded.own[k] ?? nil)
+        }
+        return out
+    }
+
     // MARK: what changes, for the question before loading
 
     public enum Kind: String, CaseIterable, Sendable { case rooms, hidden, names, color, homeName, symbol, layout, other, favorites }

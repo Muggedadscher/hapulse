@@ -318,6 +318,58 @@ struct HeatingSetupTests {
         await s.stop()
     }
 
+    /// Another device set the room up long ago and it was refined in Home Assistant; this app still offers it.
+    @Test func aFinishedPlanOfTheRoomIsNeverOverwritten() async throws {
+        let ha = try home()
+        let old = try await start(ha)
+        let refined: JSONValue = .object(["alias": "Advanced Heating Küche", "description": "refined"])
+        _ = try await ha.automation("heizplan_bedroom", at: #require(URL(string: "https://demo.invalid")), token: DemoHA.token, body: refined)
+        await ha.editRegistry {
+            $0.setLabels("automation.advanced_heating_kuche", ["heizplan"])
+            $0.setArea("automation.advanced_heating_kuche", "bedroom")
+        }
+        #expect(old.heatingSetupRooms.map(\.areaId) == ["bedroom"])
+        let (before, commands) = (await services(ha), await created(ha))
+        #expect(await failure(old, with(comfort: 25)) == .init(step: .prepare, problem: .taken))
+        #expect(await ha.registryNow.automations["heizplan_bedroom"] == refined)
+        #expect(await services(ha) == before)
+        #expect(await created(ha) == commands)
+        #expect(old.heatingSetupRooms.isEmpty && old.heatingPlans["bedroom"] != nil) // it shows the plan now
+        await old.stop()
+    }
+
+    /// Only the end failed: the next press does just that, the automation stays as it is.
+    @Test func finishesWhatOnlyMissedItsEnd() async throws {
+        let ha = try home()
+        let s = try await start(ha)
+        await ha.refuse("automation.trigger")
+        #expect(await failure(s, request) == .init(step: .finish, problem: nil))
+        let (saved, commands) = (await ha.registryNow.automations, await created(ha))
+        try await s.setUpHeating(with(comfort: 25))
+        #expect(await ha.registryNow.automations == saved)
+        #expect(await created(ha) == commands)
+        #expect(await services(ha).last == "automation.trigger automation.advanced_heating_kuche")
+        #expect(s.heatingPlans["bedroom"] != nil && s.heatingSetupRooms.isEmpty)
+        // done: from now on it is a plan like any other
+        #expect(await failure(s, request) == .init(step: .prepare, problem: .taken))
+        await s.stop()
+    }
+
+    /// A proxy's error page says nothing about the automation.
+    @Test func onlyA404MeansThereIsNone() async throws {
+        let ha = try home()
+        let s = try await start(ha)
+        for status in [301, 500, 502] {
+            await ha.setRestStatus(status)
+            #expect(await s.checkHeatingSetup("bedroom") == [.offline])
+            #expect(await failure(s, request) == .init(step: .prepare, problem: .offline))
+        }
+        #expect(await created(ha).isEmpty)
+        await ha.setRestStatus(nil)
+        #expect(await s.checkHeatingSetup("bedroom") == [])
+        await s.stop()
+    }
+
     // MARK: "Nicht nötig"
 
     @Test func skippingKeepsOtherLabels() async throws {

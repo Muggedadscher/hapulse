@@ -63,6 +63,8 @@ public final class HomeSession {
     @ObservationIgnored var coverageTask: Task<Void, Never>?
     /// A heating plan is being set up (`setUpHeating`).
     public internal(set) var settingUpHeating = false
+    /// Rooms whose automation this device has placed while the end of the setup is still missing: area id to automation.
+    @ObservationIgnored var heatingUnfinished: [String: String] = [:]
     /// How long Home Assistant may take to add a new entry to its registry.
     @ObservationIgnored var heatingRegistryWait: Duration = .seconds(15)
     /// Home Assistant's REST API for the automations' configs.
@@ -479,8 +481,10 @@ public final class HomeSession {
     /// Without any, the device's own language and accent stay.
     public var hasStoredSettings: Bool { globalDoc != nil || userDoc != nil || snapshot != nil }
 
-    /// true once favourites, language and accent can be saved.
-    public var canSaveSettings: Bool { known.count == 3 }
+    /// true once favourites, language and accent can be saved; not while the settings for everybody are being switched
+    /// on (`activateManagement`): what is changed then would go into the document that no longer counts afterwards.
+    public var canSaveSettings: Bool { known.count == 3 && !activating }
+    private var activating = false
 
     /// Whether the accent may be changed here: not while an admin manages the settings (the app reads
     /// `hapulse:global` only, writing it follows with the edit stage).
@@ -827,6 +831,8 @@ public final class HomeSession {
     public func activateManagement() async -> Activation {
         guard mayManage("settings for everybody") else { return .failed }
         if managed { return .exists }
+        activating = true
+        defer { activating = false }
         let previous = writeChain
         let client = self.client
         let work = Task { [weak self] () -> Activation in
@@ -867,18 +873,30 @@ public final class HomeSession {
 
     /// What was loaded and the way back.
     public struct LoadedBackup: Sendable {
+        /// false: a part was refused, or the line broke before the answer. What did arrive can still be taken back.
+        public let complete: Bool
         let loaded: SettingsBackup.Change
         let back: SettingsBackup.Change
     }
 
-    /// Loads a backup: the shared settings for everybody, favourites and language for this user. nil = not (or not all)
+    /// Loads a backup: the shared settings for everybody, favourites and language for this user. nil = nothing was
     /// saved; the notice says why. What it returns takes it back (`undo`).
     public func load(_ change: SettingsBackup.Change) async -> LoadedBackup? {
         guard mayManage("backup") else { return nil }
-        let result = LoadedBackup(loaded: change, back: SettingsBackup.undo(change, current: settings))
+        let back = SettingsBackup.undo(change, current: settings)
         var shared: SharedEdit?
         if !change.sharedIsEmpty { shared = { s in change.apply(toShared: &s) } }
-        return await write(shared: shared, own: change) ? result : nil
+        var own: OwnEdit?
+        if !change.own.isEmpty {
+            own = { d, isSnapshot in
+                if isSnapshot { change.apply(toSnapshot: &d) } else { change.apply(toUser: &d) }
+            }
+        }
+        let outcomes: [WriteOutcome] = await write(shared: shared, own: own)
+        // an answer that never came may still have been saved
+        guard outcomes.isEmpty || outcomes.contains(where: { $0 != WriteOutcome.refused }) else { return nil }
+        let complete = outcomes.allSatisfy { $0 == WriteOutcome.saved }
+        return LoadedBackup(complete: complete, loaded: change, back: back)
     }
 
     /// Takes a loaded backup back; what somebody changed after it stays.
@@ -887,30 +905,41 @@ public final class HomeSession {
         let (back, loaded) = (backup.back, backup.loaded)
         var shared: SharedEdit?
         if !back.sharedIsEmpty { shared = { s in SettingsBackup.undoing(back, of: loaded, in: s).apply(toShared: &s) } }
-        return await write(shared: shared, own: back)
+        var own: OwnEdit?
+        if !back.own.isEmpty {
+            own = { d, isSnapshot in
+                let still = SettingsBackup.undoing(back, of: loaded, inOwn: d, isSnapshot: isSnapshot)
+                if isSnapshot { still.apply(toSnapshot: &d) } else { still.apply(toUser: &d) }
+            }
+        }
+        let outcomes: [WriteOutcome] = await write(shared: shared, own: own)
+        return outcomes.allSatisfy { $0 == WriteOutcome.saved }
     }
 
     private typealias SharedEdit = @Sendable (inout JSONObject) -> Void
 
-    private func write(shared: SharedEdit?, own: SettingsBackup.Change) async -> Bool {
+    /// The user's own part, in `hapulse:user-settings` or (true) in the full snapshot.
+    private typealias OwnEdit = @Sendable (inout JSONObject, Bool) -> Void
+
+    private func write(shared: SharedEdit?, own: OwnEdit?) async -> [WriteOutcome] {
         // both are queued before the first answer, so nothing gets between them
         var writes: [Task<WriteOutcome, Never>] = []
         if let globalDoc {
             if let shared { writes.append(editShared(shared)) }
-            if !own.own.isEmpty {
+            if let own {
                 let seed = SettingsWrite.seedUser(defaults: globalDoc["userDefaults"]?.object, legacy: snapshot,
                                                   own: SettingsRules.extractUser(settings.raw))
-                writes.append(writeOwn(Self.userKey, seed: seed) { own.apply(toUser: &$0) })
+                writes.append(writeOwn(Self.userKey, seed: seed) { own(&$0, false) })
             }
-        } else if shared != nil || !own.own.isEmpty {
+        } else if shared != nil || own != nil {
             writes.append(editShared { d in
                 shared?(&d)
-                own.apply(toSnapshot: &d)
+                own?(&d, true)
             })
         }
-        var saved = true
-        for w in writes { saved = await w.value == .saved && saved }
-        return saved
+        var outcomes: [WriteOutcome] = []
+        for w in writes { outcomes.append(await w.value) }
+        return outcomes
     }
 
     // MARK: writing the connections to Sentinel and Music Assistant
@@ -1226,6 +1255,7 @@ public final class HomeSession {
         let r = try await Self.fetchRegistries(client)
         registryTask?.cancel() // an older fetch still under way must not put the old lists back
         adopt(r)
+        registryFetches += 1 // a pull to refresh that waits for the fetch just cancelled
         loadAutomationCategories()
     }
 

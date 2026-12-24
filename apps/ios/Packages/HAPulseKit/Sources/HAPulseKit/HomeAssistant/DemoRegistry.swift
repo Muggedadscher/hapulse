@@ -37,6 +37,9 @@ struct DemoRegistry: Sendable {
     mutating func setLabels(_ id: String, _ labels: [String]) {
         for i in entities.indices where entities[i]["entity_id"]?.string == id { entities[i]["labels"] = .array(labels.map(JSONValue.string)) }
     }
+    mutating func setArea(_ id: String, _ area: String) {
+        for i in entities.indices where entities[i]["entity_id"]?.string == id { entities[i]["area_id"] = .string(area) }
+    }
 
     private var parsed: Registries { Registries(areas: areas, devices: devices, entities: .array(entities.map(JSONValue.object))) }
 

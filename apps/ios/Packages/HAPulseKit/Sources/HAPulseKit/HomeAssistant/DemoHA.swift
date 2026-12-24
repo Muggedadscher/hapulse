@@ -30,6 +30,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     /// Commands to the registries and helpers, and a REST API that does not answer (tests).
     private(set) var commands: [JSONValue] = []
     private var restFailure: HAError?
+    private var restStatus: Int?
     private var passing: [String: Int] = [:]
     private var refusalWords: [String: String] = [:]
     /// The made-up past of the devices ends when the demo starts; what is switched after that is kept.
@@ -144,6 +145,8 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     private var systemEchoFirst = false
     private var afterSystemWrite: JSONValue?
     private var refuseSystemWrites = 0
+    private var refuseUserWrites = 0
+    func refuseNextUserWrites(_ count: Int) { refuseUserWrites = count }
     public func setSystemEchoFirst(_ value: Bool) { systemEchoFirst = value }
     public func injectAfterSystemWrite(_ doc: JSONValue) { afterSystemWrite = doc }
     public func refuseNextSystemWrites(_ count: Int) { refuseSystemWrites = count }
@@ -253,6 +256,11 @@ public actor DemoHA: HATransport, HAConfigHTTP {
             await send(["id": id, "type": "event", "event": .object(["value": value])])
         case "frontend/set_user_data":
             let key = m["key"]?.string ?? ""
+            if refuseUserWrites > 0 {
+                refuseUserWrites -= 1
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_error", "message": "Refused in the demo."])])
+                return
+            }
             userData[key] = m["value"] ?? .null
             await ok()
             for sub in dataSubs where sub.scope == "user" && sub.key == key {
@@ -437,6 +445,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     /// Home Assistant's REST API for the automations' configs.
     public func automation(_ id: String, at base: URL, token: String, body: JSONValue?) async throws -> Int {
         if let restFailure { throw restFailure }
+        if let restStatus { return restStatus }
         guard admin, token == Self.token else { return 401 }
         if body != nil, let left = refusing["automation/config"], left > 0 {
             refusing["automation/config"] = left - 1
@@ -456,6 +465,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         passing[type] = passed
         refusing[type] = 1
     }
+    func setRestStatus(_ status: Int?) { restStatus = status }
     func setRestFailure(_ e: HAError?) { restFailure = e }
 
     /// The demo battery's charge as the web's demo gives it (`getHistory`): a day of charging with the sun, the days

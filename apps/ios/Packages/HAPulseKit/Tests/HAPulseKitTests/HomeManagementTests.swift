@@ -328,6 +328,58 @@ struct HomeManagementTests {
         await s.stop()
     }
 
+    /// Favourites set after the loading stay when it is taken back, with and without management.
+    @Test func undoKeepsLaterFavourites() async throws {
+        for managed in [true, false] {
+            let ha = managed ? try await managedHome() : DemoHA(home: try DemoHome.load())
+            let key = managed ? HomeSession.userKey : HomeSession.snapshotKey
+            await ha.setUserData(key, managed ? .object(["v": 1, "favorites": ["light.mine"], "language": "de"])
+                : .object(["language": "de", "customization": .object(["favorites": ["light.mine"]])]))
+            let s = try await ready(ha)
+            try await eventuallyMain("stored") { s.managed == managed && s.settings.favorites == ["light.mine"] }
+            let loaded = try #require(await s.load(SettingsBackup.change(Self.backup, current: s.settings)))
+            #expect(loaded.complete)
+            s.toggleFavorite("light.new")
+            await s.flushSettings()
+            #expect(await s.undo(loaded))
+            #expect(s.settings.favorites == ["light.a", "light.b", "light.new"])
+            #expect(s.settings.language == "de") // untouched since: back
+            await s.stop()
+        }
+    }
+
+    /// Everybody's part arrived, the user's own did not: it can be taken back.
+    @Test func aHalfLoadedBackupCanBeTakenBack() async throws {
+        let ha = try await managedHome(["hiddenRooms": ["office"]])
+        await ha.setUserData(HomeSession.userKey, .object(["v": 1, "favorites": ["light.mine"], "language": "de"]))
+        let s = try await ready(ha)
+        try await eventuallyMain("managed") { s.managed && s.settings.favorites == ["light.mine"] }
+        await ha.refuseNextUserWrites(1)
+        let loaded = try #require(await s.load(SettingsBackup.change(Self.backup, current: s.settings)))
+        #expect(!loaded.complete)
+        #expect(await shared(ha)?["accentHue"] == 211)
+        #expect(s.settings.favorites == ["light.mine"])
+        #expect(await s.undo(loaded))
+        #expect(await shared(ha)?["accentHue"] == 210)
+        #expect(await shared(ha)?["customization"]?["hiddenRooms"] == ["office"])
+        #expect(await ha.userValue(HomeSession.userKey)?["favorites"] == ["light.mine"])
+        await s.stop()
+    }
+
+    /// While the settings for everybody are switched on nothing else is taken: it would go into the old document.
+    @Test func nothingIsLostWhileActivating() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        let s = try await ready(ha)
+        let run = Task { await s.activateManagement() }
+        try await eventuallyMain("under way") { !s.canSaveSettings }
+        #expect(!s.setRoomHidden("office", true) && !s.canEditLayout)
+        #expect(await run.value == .activated)
+        #expect(s.setRoomHidden("office", true))
+        await s.flushSettings()
+        #expect(await shared(ha)?["customization"]?["hiddenRooms"] == ["office"])
+        await s.stop()
+    }
+
     @Test func aRefusedLoadSaysSo() async throws {
         let ha = try await managedHome()
         let s = try await ready(ha)

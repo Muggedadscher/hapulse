@@ -12,7 +12,8 @@ extension HomeSession {
     /// rights and until Home Assistant has told which thermostats a plan controls.
     public var heatingSetupRooms: [HeatingSetup.Room] {
         guard isAdmin, !heatingCandidates.isEmpty else { return [] }
-        return HeatingSetup.rooms(heatingCandidates) { entities[$0] }
+        // the plans are known at once, the coverage a moment later
+        return HeatingSetup.rooms(heatingCandidates) { entities[$0] }.filter { heatingPlans[$0.areaId] == nil }
     }
 
     /// The hints "Heizplan fehlt": without the rooms that need none.
@@ -77,7 +78,10 @@ extension HomeSession {
             let status = try await configHTTP.automation(HeatingSetup.automationId(areaId), at: client.baseURL,
                                                          token: await client.accessToken(), body: nil)
             if status == 401 || status == 403 { return .failure(.init(step: .prepare, problem: .denied)) }
-            return .success((200..<300).contains(status))
+            if (200..<300).contains(status) { return .success(true) }
+            if status == 404 { return .success(false) } // Home Assistant's answer for an id it does not have
+            log.error("heating setup: REST answered \(status)") // a proxy, a redirect, an error: nothing is known
+            return .failure(.init(step: .prepare, problem: .offline))
         } catch {
             log.error("heating setup: no answer over REST: \(error)")
             return .failure(.init(step: .prepare, problem: .offline))
@@ -124,7 +128,12 @@ extension HomeSession {
                 throw .init(step: s, problem: Self.unauthorized(error) ? .denied : HAError.refused(error) ? nil : .offline)
             }
         }
-        let prep = try await step(.prepare) { try await self.prepareHeating(r) }
+        let ready = try await step(.prepare) { try await self.prepareHeating(r) }
+        guard let prep = ready else {
+            // this device set the room up and only the end is missing
+            try await step(.finish) { try await self.finishHeating(r) }
+            return
+        }
         let helpers = try await step(.helpers) {
             (comfort: try await self.heatingHelper(r, prep, id: prep.ids.comfort, name: "Heizplan \(r.roomName) Komfort", suffix: "_komfort",
                                                    icon: "mdi:sun-thermometer", value: r.temps.comfort),
@@ -139,23 +148,38 @@ extension HomeSession {
             if status == 401 || status == 403 { throw HeatingSetup.Failure(step: .automation, problem: .denied) }
             guard (200..<300).contains(status) else { throw HAError("http_\(status)", "The automation was not saved (HTTP \(status))") }
             let entry = try await self.registryEntry("automation", id)
+            self.heatingUnfinished[r.areaId] = entry.entityId // before: the answer to the placing may get lost
             try await self.place(entry, r.areaId, prep.label, scope: "automation", prep.automationCategory)
-            // the room holds its value at once instead of at the next change
-            _ = try await self.client.callService("automation", "trigger", target: ["entity_id": .string(entry.entityId)])
         }
-        try await step(.finish) {
-            try await self.label(r.thermostats, HeatingSetup.skipLabel, on: false)
-            try await self.readRegistries()
-        }
+        try await step(.finish) { try await self.finishHeating(r) }
     }
 
-    private func prepareHeating(_ r: HeatingSetup.Request) async throws -> Prepared {
+    private func finishHeating(_ r: HeatingSetup.Request) async throws {
+        if let automation = heatingUnfinished[r.areaId] {
+            // the room holds its value at once instead of at the next change
+            _ = try await client.callService("automation", "trigger", target: ["entity_id": .string(automation)])
+        }
+        try await label(r.thermostats, HeatingSetup.skipLabel, on: false)
+        try await readRegistries()
+        heatingUnfinished[r.areaId] = nil
+    }
+
+    /// nil = the room has its plan already, made here a moment ago: only the end is missing.
+    private func prepareHeating(_ r: HeatingSetup.Request) async throws -> Prepared? {
         let exists = try await probeAutomation(r.areaId).get()
         let entries = try await entityEntries()
-        // another admin, or Home Assistant itself, may have given one of the thermostats a plan since the window opened
         guard let known = registries else { throw HAError.notConnected }
-        let covered = try await coveredThermostats(Registries(areas: known.areas, devices: known.devices, entities: entries))
-        guard covered.isDisjoint(with: r.thermostats) else { throw HeatingSetup.Failure(step: .prepare, problem: .taken) }
+        let fresh = Registries(areas: known.areas, devices: known.devices, entities: entries)
+        // Another admin may have given the room or one of the thermostats a plan since the window opened, and changed it
+        // in Home Assistant since: saving over it would undo that. A setup that stopped halfway has neither label nor
+        // area on its automation yet.
+        let plan = HeatingPlans.find(fresh)[r.areaId]
+        if let plan, plan.automation == heatingUnfinished[r.areaId] { return nil }
+        let covered = try await coveredThermostats(fresh)
+        guard plan == nil, covered.isDisjoint(with: r.thermostats) else {
+            try? await readRegistries() // the room shows the plan it has
+            throw HeatingSetup.Failure(step: .prepare, problem: .taken)
+        }
         let numbers = try await storedItems("input_number"), schedules = try await storedItems("schedule")
         guard let ids = HeatingSetup.ids(HeatingSetup.slug(r.roomName), r.areaId, numbers: Self.stored(numbers, "input_number", entries),
                                          schedules: Self.stored(schedules, "schedule", entries))
