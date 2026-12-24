@@ -2,8 +2,8 @@
 // `checks --part pages`. glas-shots.cjs loads this file with its helpers; it is not run on its own.
 //
 // The checks run in real time and change the demo like the overview checks (glas-checks-home.cjs). Blocks so far:
-// pagesSwitches (K91), pagesControls (K93), pagesFields (K94), pagesTitles, pagesCardTitles and pagesFrame (K89, K90,
-// K85), pagesEdit (K96), pagesSegments (K92), pagesKeep and pagesEmpty (§3.1), pagesMenus (K97: chip windows, More and
+// pagesSwitches (K91), pagesControls (K93), pagesFields (K94), pagesScrub, pagesTitles, pagesCardTitles and pagesFrame
+// (K89, K90, K85), pagesEdit (K96), pagesSegments (K92), pagesKeep and pagesEmpty (§3.1), pagesMenus (K97: chip windows, More and
 // rooms menus, "Klima alle" / "Rollläden alle"), pagesSettingsSplit (GLAS-DESIGN §7.35). Service calls the demo does not apply (the pool's mode, threshold,
 // schedule, restart) are read from the demo's call log (`__hapulseDemo.calls()`), the statistics requests of the
 // energy from its counter (`__hapulseDemo.energyLoads()`).
@@ -391,6 +391,67 @@ module.exports = function pages(h) {
       }
       out.pagesFields = res;
       out.pagesFieldsOk = Object.values(res).every((r) => r.ok);
+    });
+
+    // ---- The value under the finger or the mouse on the energy page's charts (components/glas/ChartScrub.tsx): a mouse
+    //      shows it by hovering, a finger by drawing sideways, a tap or a vertical move doesn't; it stays inside the
+    //      chart, the other bars fade, and it goes when the pointer leaves. ----
+    await block('pagesScrub', async () => {
+      const res = {};
+      const CHARTS = [['bars', '.en-card--usage .en-chart__plot'], ['curve', '.energy-page .en-bat__chart']];
+      const state = (page, sel) =>
+        ev(page, (q) => {
+          const chart = document.querySelector(q);
+          const b = chart.querySelector('.g-scrub__bubble');
+          const c = chart.getBoundingClientRect();
+          const r = b && b.getBoundingClientRect();
+          return { text: b && b.innerText, inside: !!r && r.left >= c.left - 0.5 && r.right <= c.right + 0.5, dim: chart.querySelectorAll('.en-chart__bar--dim').length };
+        }, sel);
+      for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
+        for (const [name, sel] of CHARTS) {
+          const { page, close } = await open(device, 'glas', '/energy', { mode });
+          try {
+            const chart = page.locator(sel).first();
+            await chart.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await settleAnimations(page);
+            const c = await chart.boundingBox();
+            const y = c.y + c.height / 2;
+            const at = (f) => ({ x: c.x + c.width * f, y });
+            const shown = (s) => /\d.*\n.*\d/.test(s.text || '') && s.inside && (name !== 'bars' || s.dim > 0);
+            const gone = (s) => !s.text && s.dim === 0;
+            const steps = {};
+            if (device === 'phone') {
+              const cdp = await page.context().newCDPSession(page);
+              const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+              await send('touchStart', [at(0.02)]);
+              await sleep(80);
+              steps.rest = gone(await state(page, sel));
+              for (let i = 1; i <= 6; i++) await send('touchMove', [at(0.02 + i * 0.03)]);
+              await sleep(80);
+              steps.draw = shown(await state(page, sel));
+              await send('touchEnd', []);
+              await sleep(80);
+              steps.lift = gone(await state(page, sel));
+            } else {
+              await page.mouse.move(at(0.02).x, y);
+              await sleep(80);
+              steps.hover = shown(await state(page, sel));
+              await page.mouse.move(at(0.2).x, y);
+              await sleep(80);
+              steps.move = shown(await state(page, sel));
+              await page.mouse.move(at(0).x, c.y - 200);
+              await sleep(80);
+              steps.leave = gone(await state(page, sel));
+            }
+            res[`${device}-${name}`] = { ok: Object.values(steps).every(Boolean), ...steps };
+          } catch (e) {
+            res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 160) };
+          }
+          await close();
+        }
+      }
+      out.pagesScrub = res;
+      out.pagesScrubOk = Object.values(res).every((r) => r.ok);
     });
 
     // ---- K89 section titles: sentence case instead of capitals (the text itself starts with a capital, no CSS case),

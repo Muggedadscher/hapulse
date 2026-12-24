@@ -1195,6 +1195,11 @@ Innenabstand 16, Abstand der Teile 16.
   verriegeln“ und „Alle schließen / öffnen“ stehen zwischen Kartentitel und Fläche auf der Seite; Zähler im Kartenkopf
   15/20 600, `warnInk` bei offenem Fenster, Bewegung oder fehlender Verbindung, `redInk` bei offener Tür; Sensorzeilen
   mit Kreis 40, Namen über höchstens zwei Zeilen.
+- **Energie:** Seit F121 folgen die Karten der App: jede Karte so hoch wie ihr Inhalt; Anteile 13/18 `label2`; bei den
+  Geräten Name, Balken und Wert in gemeinsamen Spalten. Der Wert unter Finger oder Maus (`ChartScrub`): Sprechblase wie in
+  §7.9 (Zeitpunkt 12/16 `label2`, Wert 15/20 600, Grund `card2`, Radius 10), die 22 über dem Diagramm beginnt und seitlich
+  darin bleibt; die übrigen Balken Deckkraft .35, bei Kurven Linie 1 `--line` und Punkt 10 am nächsten Messwert. Der
+  Finger zeigt ihn erst beim seitlichen Ziehen, senkrecht scrollt die Seite.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.
 - **Kontrast erzwungen:** Abweichungen in `Highlight`, Ringe in Systemfarben, der Kreis mit Rand.
 

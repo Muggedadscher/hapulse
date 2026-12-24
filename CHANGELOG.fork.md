@@ -6,6 +6,22 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F121 — 2026-12-24
+
+**Energie: Werte im Diagramm ablesen** · _Energy: read values off the charts_
+
+### Neu / Added
+
+- Mit dem Finger seitlich über ein Diagramm fahren oder die Maus darauf halten zeigt Zeitpunkt und Wert, bei Verbrauch, Solar und Ladezustand  
+  _Drawing a finger sideways over a chart or pointing the mouse at it shows the time and the value, for consumption, solar and the charge level_
+
+### Geändert / Changed
+
+- Jede Karte ist so hoch wie ihr Inhalt, die nächste rückt nach  
+  _Every card is as tall as its content, the next one moves up_
+- Gerätenamen haben mehr Platz, und ihre Balken beginnen alle an derselben Stelle  
+  _Device names have more room, and their bars all start at the same place_
+
 ## F120 — 2026-12-24
 
 **Sicherheit: wie in der App** · _Security: as in the app_

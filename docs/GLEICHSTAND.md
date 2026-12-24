@@ -39,7 +39,8 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector, auch dort × links; im Web auf breiten Bildschirmen rechts), der Schalter steht neben dem Zustand; Stern wie im Web nur bei Einstellungen für alle; Rollläden grau wie im Web | F85, F105, F111 | F111 |
 | Heizplan: Karte, Komfort/Eco, Zeiten | gleich | Ring und Uhrzeitfelder; am Ring lässt sich eine Zeit auch als Ganzes verschieben (nur App) | – | F105 |
 | Heizplan einrichten (Admins) | fehlt | braucht die REST-Schnittstelle und die Blueprint-Suche in der App | – | – |
-| Energie-Seite | teils | Tafel und Karten wie im Web; „Jetzt“ (3D-Haus) fehlt, im Web ist es ausgeblendet, bis es einen Netzzähler gibt | – | F92 |
+| Energie-Seite: Wert unter dem Finger, Aufbau der Karten | gleich | seit F121 folgt das Web der App; im Web zeigt auch die Maus den Wert | F92, F121 | F121 |
+| Energie-Seite: Inhalt | teils | Tafel und Karten wie im Web; „Jetzt“ (3D-Haus) fehlt, im Web ist es ausgeblendet, bis es einen Netzzähler gibt | – | F92 |
 | Batterie-Fenster: Verlauf, Modus, Ladegrenze, Reserve, Steuerung, Zeitplan | gleich | Zeiten mit Ring wie im Web, die Felder heißen „Laden ab“, „Entladen ab“ und „Ruhen ab“ statt „Ab“ und „Bis“; mit einer echten Batterie ungeprüft | F80, F87 | F97 |
 | Assistent | gleich | Adresse des Dienstes aus den Admin-Einstellungen, in der App überschreibbar | F84, F86, F93 | F93 |
 | Türklingel: Fenster, Antworten, Öffnen, verpasste Klingeln, Liste | teils | ein Eintrag der Liste öffnet die Aufnahme; es fehlen Live-Bild, Bild im Hinweis und der Wand-Display-Modus | F89 | F92 |
