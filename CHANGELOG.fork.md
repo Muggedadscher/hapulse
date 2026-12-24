@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F113 — 2026-12-24
+
+**Geteilte Zugänge bleiben aktuell** · _Shared logins stay up to date_
+
+### Behoben / Fixed
+
+- Ersetzt oder entfernt ein Admin den geteilten Zugang zu Music Assistant oder Sentinel, stellt ein noch offenes Browserfenster eines Admins den alten nicht mehr wieder her  
+  _When an admin replaces or removes the shared login for Music Assistant or Sentinel, an admin’s browser window that is still open no longer puts the old one back_
+
 ## F112 — 2026-12-24
 
 **System: die Seite wie in der App** · _System: the page as in the app_

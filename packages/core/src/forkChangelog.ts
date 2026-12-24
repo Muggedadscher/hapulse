@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 113,
+    date: '2026-12-24',
+    title: { de: 'Geteilte Zugänge bleiben aktuell', en: 'Shared logins stay up to date' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ersetzt oder entfernt ein Admin den geteilten Zugang zu Music Assistant oder Sentinel, stellt ein noch offenes Browserfenster eines Admins den alten nicht mehr wieder her',
+            en: 'When an admin replaces or removes the shared login for Music Assistant or Sentinel, an admin’s browser window that is still open no longer puts the old one back',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 112,
     date: '2026-12-24',
     title: { de: 'System: die Seite wie in der App', en: 'System: the page as in the app' },

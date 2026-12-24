@@ -70,6 +70,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Darstellung: Name, Symbol, Akzentfarbe einstellen | nur Web | die App übernimmt die Werte, eingestellt werden sie im Web | – | – |
 | Eigene Gerätenamen anzeigen | gleich | gelten in Kacheln, Fenstern, Hinweisen und Rückfragen; vergeben werden sie im Web | F100 | F100 |
 | Raum- und Geräteverwaltung, Einstellungen für alle, Sicherung | fehlt | die App liest die Einstellungen des Admins, ändern geht nur im Web | – | – |
+| Geteilte Zugänge: offenes Admin-Fenster stellt keinen alten wieder her | nur Web | Fehler im Web; die App schreibt geteilte Zugänge nur, wenn jemand sie dort speichert | F113 | – |
 | Fenster „Was ist neu“ | fehlt | die App zeigt nur ihre Version und den Web-Stand; ob sie das Fenster bekommt, ist offen | – | – |
 
 ## Mit Absicht nur auf einer Seite
