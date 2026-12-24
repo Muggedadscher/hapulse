@@ -37,6 +37,8 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     private(set) var commands: [JSONValue] = []
     private var restFailure: HAError?
     private var restStatus: Int?
+    /// Saving an automation takes this long.
+    private var restDelay: Duration?
     private var passing: [String: Int] = [:]
     private var refusalWords: [String: String] = [:]
     /// The made-up past of the devices ends when the demo starts; what is switched after that is kept.
@@ -48,8 +50,9 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         self.ringAfter = ringAfter
         if managed {
             let admin: JSONValue = .object(["id": "demo", "name": "Demo"])
+            let day = 86_400.0, start = Date()
             systemData["hapulse:global"] = .object([
-                "v": 1, "rev": 1, "activatedAt": "", "updatedAt": "", "activatedBy": admin, "updatedBy": admin,
+                "v": 1, "rev": 1, "activatedAt": .string(ISO8601.string(start - 12 * day)), "updatedAt": .string(ISO8601.string(start - 3600)), "activatedBy": admin, "updatedBy": admin,
                 "settings": .object(["theme": "aurora", "mode": "auto", "customization": .object([:])]),
                 "userDefaults": .object(["favorites": .array([]), "language": "auto"]),
                 "shareSecrets": false,
@@ -486,6 +489,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     public func automation(_ id: String, at base: URL, token: String, body: JSONValue?) async throws -> Int {
         if let restFailure { throw restFailure }
         if let restStatus { return restStatus }
+        if body != nil, let restDelay { try await Task.sleep(for: restDelay) }
         guard admin, token == Self.token else { return 401 }
         if body != nil, let left = refusing["automation/config"], left > 0 {
             refusing["automation/config"] = left - 1
@@ -495,6 +499,20 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         let status = registry.automation(id, body, states: states, &events)
         await report(events)
         return status
+    }
+
+    /// How setting up a heating plan goes in the demo home (`-hp-heating`).
+    public enum HeatingScene: String, Sendable {
+        /// the blueprint is missing; the schedule is refused once; the automation takes its time
+        case blocked, fails, slow
+    }
+
+    func stage(_ scene: HeatingScene) {
+        switch scene {
+        case .blocked: registry.blueprints = []
+        case .fails: refusing["schedule/create"] = 1
+        case .slow: restDelay = .seconds(20)
+        }
     }
 
     /// Tests: the registries as they are now, the commands sent to them, and what goes wrong.

@@ -154,8 +154,8 @@ enum HintsSection {
         let visible = session.visibleEntities
         let list = visible.keys.sorted().compactMap { visible[$0] }
         let waste = Waste.bins(list, now: now, locale: locale)
-        // missing heating plans (admins) come with their stage
-        return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count, doorbellMissed: doorbellMissed,
+        return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count,
+                             heatingMissing: session.heatingMissing, doorbellMissed: doorbellMissed,
                              doorControllers: session.doorControllers, doorGuestsExpired: session.expiredDoorGuests(now: now), locale: locale).hints
     }
 }

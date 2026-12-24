@@ -338,10 +338,10 @@ public final class HomeSession {
     /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
     /// filter; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
-    /// `managed`: with an admin's settings for everybody.
+    /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
                             overview: Bool = false, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
-                            door: DemoDoor.Scene? = nil, managed: Bool = false) throws -> HomeSession {
+                            door: DemoDoor.Scene? = nil, managed: Bool = false, heating: DemoHA.HeatingScene? = nil) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
         if overview { home = home.withOverview() }
@@ -352,6 +352,7 @@ public final class HomeSession {
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         let session = HomeSession(client: client)
         session.configHTTP = ha
+        if let heating { Task { await ha.stage(heating) } }
         return session
     }
 

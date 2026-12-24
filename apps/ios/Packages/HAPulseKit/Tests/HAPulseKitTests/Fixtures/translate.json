@@ -51,53 +51,58 @@
   },
   {
     "locale": "en",
-    "key": "home.activity.locked",
-    "out": "Locked"
+    "key": "hints.lockOpen.one",
+    "out": "Lock unlocked"
   },
   {
     "locale": "en",
-    "key": "home.energy.titleToday",
-    "out": "Energy Today"
+    "key": "home.climate.roomsAria",
+    "out": "Room temperatures"
   },
   {
     "locale": "en",
-    "key": "home.security.notConfigured",
-    "out": "Not configured"
+    "key": "home.section.showMobile.hints",
+    "out": "Show Notices on mobile"
   },
   {
     "locale": "en",
-    "key": "music.section.showMobile.library",
-    "out": "Show Library on mobile"
+    "key": "music.control.play",
+    "out": "Play"
   },
   {
     "locale": "en",
-    "key": "nvr.events.title",
-    "out": "Events"
+    "key": "nav.devices",
+    "out": "Devices"
   },
   {
     "locale": "en",
-    "key": "nvr.tab.events",
-    "out": "Events"
+    "key": "nvr.player.fullscreen",
+    "out": "Fullscreen"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.turnsOn",
-    "out": "turns on"
+    "key": "onboarding.signInFailed",
+    "out": "Sign-in failed: invalid response from Home Assistant."
   },
   {
     "locale": "en",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarm code"
+    "key": "pool.times.notSaved",
+    "out": "Not saved. Home Assistant didn't accept the change."
   },
   {
     "locale": "en",
-    "key": "settings.accent.red",
-    "out": "Red"
+    "key": "security.hero.doorsClosed",
+    "out": "Doors closed"
   },
   {
     "locale": "en",
-    "key": "settings.section.connection",
-    "out": "Connection"
+    "key": "settings.appearance.mode.dark",
+    "out": "Dark"
+  },
+  {
+    "locale": "en",
+    "key": "system.batteries.fine",
+    "out": "Good"
   },
   {
     "locale": "en",
@@ -1367,53 +1372,58 @@
   },
   {
     "locale": "de",
-    "key": "home.activity.locked",
-    "out": "Verriegelt"
+    "key": "hints.lockOpen.one",
+    "out": "Schloss entriegelt"
   },
   {
     "locale": "de",
-    "key": "home.energy.titleToday",
-    "out": "Energie heute"
+    "key": "home.climate.roomsAria",
+    "out": "Raumtemperaturen"
   },
   {
     "locale": "de",
-    "key": "home.security.notConfigured",
-    "out": "Nicht konfiguriert"
+    "key": "home.section.showMobile.hints",
+    "out": "Hinweise auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "music.section.showMobile.library",
-    "out": "Bibliothek auf Mobilgeräten einblenden"
+    "key": "music.control.play",
+    "out": "Wiedergabe"
   },
   {
     "locale": "de",
-    "key": "nvr.events.title",
-    "out": "Ereignisse"
+    "key": "nav.devices",
+    "out": "Geräte"
   },
   {
     "locale": "de",
-    "key": "nvr.tab.events",
-    "out": "Ereignisse"
+    "key": "nvr.player.fullscreen",
+    "out": "Vollbild"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.turnsOn",
-    "out": "schaltet ein"
+    "key": "onboarding.signInFailed",
+    "out": "Anmeldung fehlgeschlagen: ungültige Antwort von Home Assistant."
   },
   {
     "locale": "de",
-    "key": "security.alarmCard.codeAria",
-    "out": "Alarmcode"
+    "key": "pool.times.notSaved",
+    "out": "Nicht gespeichert. Home Assistant hat die Änderung nicht übernommen."
   },
   {
     "locale": "de",
-    "key": "settings.accent.red",
-    "out": "Rot"
+    "key": "security.hero.doorsClosed",
+    "out": "Türen geschlossen"
   },
   {
     "locale": "de",
-    "key": "settings.section.connection",
-    "out": "Verbindung"
+    "key": "settings.appearance.mode.dark",
+    "out": "Dunkel"
+  },
+  {
+    "locale": "de",
+    "key": "system.batteries.fine",
+    "out": "In Ordnung"
   },
   {
     "locale": "de",
@@ -2683,53 +2693,58 @@
   },
   {
     "locale": "es",
-    "key": "home.activity.locked",
-    "out": "Bloqueada"
+    "key": "hints.lockOpen.one",
+    "out": "Cerradura abierta"
   },
   {
     "locale": "es",
-    "key": "home.energy.titleToday",
-    "out": "Energía de hoy"
+    "key": "home.climate.roomsAria",
+    "out": "Temperaturas por estancia"
   },
   {
     "locale": "es",
-    "key": "home.security.notConfigured",
-    "out": "Sin configurar"
+    "key": "home.section.showMobile.hints",
+    "out": "Mostrar Avisos en móvil"
   },
   {
     "locale": "es",
-    "key": "music.section.showMobile.library",
-    "out": "Mostrar Biblioteca en móvil"
+    "key": "music.control.play",
+    "out": "Reproducir"
   },
   {
     "locale": "es",
-    "key": "nvr.events.title",
-    "out": "Eventos"
+    "key": "nav.devices",
+    "out": "Dispositivos"
   },
   {
     "locale": "es",
-    "key": "nvr.tab.events",
-    "out": "Eventos"
+    "key": "nvr.player.fullscreen",
+    "out": "Pantalla completa"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.turnsOn",
-    "out": "se enciende"
+    "key": "onboarding.signInFailed",
+    "out": "Error de inicio de sesión: respuesta no válida de Home Assistant."
   },
   {
     "locale": "es",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código de alarma"
+    "key": "pool.times.notSaved",
+    "out": "No guardado. Home Assistant no aceptó el cambio."
   },
   {
     "locale": "es",
-    "key": "settings.accent.red",
-    "out": "Rojo"
+    "key": "security.hero.doorsClosed",
+    "out": "Puertas cerradas"
   },
   {
     "locale": "es",
-    "key": "settings.section.connection",
-    "out": "Conexión"
+    "key": "settings.appearance.mode.dark",
+    "out": "Oscuro"
+  },
+  {
+    "locale": "es",
+    "key": "system.batteries.fine",
+    "out": "Correcta"
   },
   {
     "locale": "es",
@@ -3999,53 +4014,58 @@
   },
   {
     "locale": "fr",
-    "key": "home.activity.locked",
-    "out": "Verrouillé"
+    "key": "hints.lockOpen.one",
+    "out": "Serrure déverrouillée"
   },
   {
     "locale": "fr",
-    "key": "home.energy.titleToday",
-    "out": "Énergie du jour"
+    "key": "home.climate.roomsAria",
+    "out": "Températures par pièce"
   },
   {
     "locale": "fr",
-    "key": "home.security.notConfigured",
-    "out": "Non configuré"
+    "key": "home.section.showMobile.hints",
+    "out": "Afficher Alertes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.section.showMobile.library",
-    "out": "Afficher Bibliothèque sur mobile"
+    "key": "music.control.play",
+    "out": "Lecture"
   },
   {
     "locale": "fr",
-    "key": "nvr.events.title",
-    "out": "Événements"
+    "key": "nav.devices",
+    "out": "Appareils"
   },
   {
     "locale": "fr",
-    "key": "nvr.tab.events",
-    "out": "Événements"
+    "key": "nvr.player.fullscreen",
+    "out": "Plein écran"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.turnsOn",
-    "out": "s’active"
+    "key": "onboarding.signInFailed",
+    "out": "Connexion échouée : réponse invalide de Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "security.alarmCard.codeAria",
-    "out": "Code de l’alarme"
+    "key": "pool.times.notSaved",
+    "out": "Non enregistré. Home Assistant n’a pas accepté la modification."
   },
   {
     "locale": "fr",
-    "key": "settings.accent.red",
-    "out": "Rouge"
+    "key": "security.hero.doorsClosed",
+    "out": "Portes fermées"
   },
   {
     "locale": "fr",
-    "key": "settings.section.connection",
-    "out": "Connexion"
+    "key": "settings.appearance.mode.dark",
+    "out": "Sombre"
+  },
+  {
+    "locale": "fr",
+    "key": "system.batteries.fine",
+    "out": "Correcte"
   },
   {
     "locale": "fr",
@@ -5315,53 +5335,58 @@
   },
   {
     "locale": "it",
-    "key": "home.activity.locked",
-    "out": "Bloccata"
+    "key": "hints.lockOpen.one",
+    "out": "Serratura sbloccata"
   },
   {
     "locale": "it",
-    "key": "home.energy.titleToday",
-    "out": "Energia di oggi"
+    "key": "home.climate.roomsAria",
+    "out": "Temperature delle stanze"
   },
   {
     "locale": "it",
-    "key": "home.security.notConfigured",
-    "out": "Non configurato"
+    "key": "home.section.showMobile.hints",
+    "out": "Mostra Avvisi su mobile"
   },
   {
     "locale": "it",
-    "key": "music.section.showMobile.library",
-    "out": "Mostra Libreria su mobile"
+    "key": "music.control.play",
+    "out": "Riproduci"
   },
   {
     "locale": "it",
-    "key": "nvr.events.title",
-    "out": "Eventi"
+    "key": "nav.devices",
+    "out": "Dispositivi"
   },
   {
     "locale": "it",
-    "key": "nvr.tab.events",
-    "out": "Eventi"
+    "key": "nvr.player.fullscreen",
+    "out": "Schermo intero"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.turnsOn",
-    "out": "si accende"
+    "key": "onboarding.signInFailed",
+    "out": "Accesso non riuscito: risposta non valida da Home Assistant."
   },
   {
     "locale": "it",
-    "key": "security.alarmCard.codeAria",
-    "out": "Codice allarme"
+    "key": "pool.times.notSaved",
+    "out": "Non salvato. Home Assistant non ha accettato la modifica."
   },
   {
     "locale": "it",
-    "key": "settings.accent.red",
-    "out": "Rosso"
+    "key": "security.hero.doorsClosed",
+    "out": "Porte chiuse"
   },
   {
     "locale": "it",
-    "key": "settings.section.connection",
-    "out": "Connessione"
+    "key": "settings.appearance.mode.dark",
+    "out": "Scuro"
+  },
+  {
+    "locale": "it",
+    "key": "system.batteries.fine",
+    "out": "A posto"
   },
   {
     "locale": "it",
@@ -6631,53 +6656,58 @@
   },
   {
     "locale": "pt",
-    "key": "home.activity.locked",
-    "out": "Trancada"
+    "key": "hints.lockOpen.one",
+    "out": "Fechadura destrancada"
   },
   {
     "locale": "pt",
-    "key": "home.energy.titleToday",
-    "out": "Energia de hoje"
+    "key": "home.climate.roomsAria",
+    "out": "Temperaturas das divisões"
   },
   {
     "locale": "pt",
-    "key": "home.security.notConfigured",
-    "out": "Não configurado"
+    "key": "home.section.showMobile.hints",
+    "out": "Mostrar Avisos em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.section.showMobile.library",
-    "out": "Mostrar Biblioteca em dispositivos móveis"
+    "key": "music.control.play",
+    "out": "Reproduzir"
   },
   {
     "locale": "pt",
-    "key": "nvr.events.title",
-    "out": "Eventos"
+    "key": "nav.devices",
+    "out": "Dispositivos"
   },
   {
     "locale": "pt",
-    "key": "nvr.tab.events",
-    "out": "Eventos"
+    "key": "nvr.player.fullscreen",
+    "out": "Ecrã inteiro"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.turnsOn",
-    "out": "liga"
+    "key": "onboarding.signInFailed",
+    "out": "Falha ao iniciar sessão: resposta inválida do Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "security.alarmCard.codeAria",
-    "out": "Código do alarme"
+    "key": "pool.times.notSaved",
+    "out": "Não guardado. O Home Assistant não aceitou a alteração."
   },
   {
     "locale": "pt",
-    "key": "settings.accent.red",
-    "out": "Vermelho"
+    "key": "security.hero.doorsClosed",
+    "out": "Portas fechadas"
   },
   {
     "locale": "pt",
-    "key": "settings.section.connection",
-    "out": "Ligação"
+    "key": "settings.appearance.mode.dark",
+    "out": "Escuro"
+  },
+  {
+    "locale": "pt",
+    "key": "system.batteries.fine",
+    "out": "Em ordem"
   },
   {
     "locale": "pt",
@@ -7947,53 +7977,58 @@
   },
   {
     "locale": "sv",
-    "key": "home.activity.locked",
-    "out": "Låst"
+    "key": "hints.lockOpen.one",
+    "out": "Lås olåst"
   },
   {
     "locale": "sv",
-    "key": "home.energy.titleToday",
-    "out": "Energi idag"
+    "key": "home.climate.roomsAria",
+    "out": "Rumstemperaturer"
   },
   {
     "locale": "sv",
-    "key": "home.security.notConfigured",
-    "out": "Ej konfigurerad"
+    "key": "home.section.showMobile.hints",
+    "out": "Visa Observera på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.section.showMobile.library",
-    "out": "Visa Bibliotek på mobil"
+    "key": "music.control.play",
+    "out": "Spela"
   },
   {
     "locale": "sv",
-    "key": "nvr.events.title",
-    "out": "Händelser"
+    "key": "nav.devices",
+    "out": "Enheter"
   },
   {
     "locale": "sv",
-    "key": "nvr.tab.events",
-    "out": "Händelser"
+    "key": "nvr.player.fullscreen",
+    "out": "Helskärm"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.turnsOn",
-    "out": "slås på"
+    "key": "onboarding.signInFailed",
+    "out": "Inloggning misslyckades: ogiltigt svar från Home Assistant."
   },
   {
     "locale": "sv",
-    "key": "security.alarmCard.codeAria",
-    "out": "Larmkod"
+    "key": "pool.times.notSaved",
+    "out": "Inte sparat. Home Assistant tog inte emot ändringen."
   },
   {
     "locale": "sv",
-    "key": "settings.accent.red",
-    "out": "Röd"
+    "key": "security.hero.doorsClosed",
+    "out": "Dörrar stängda"
   },
   {
     "locale": "sv",
-    "key": "settings.section.connection",
-    "out": "Anslutning"
+    "key": "settings.appearance.mode.dark",
+    "out": "Mörkt"
+  },
+  {
+    "locale": "sv",
+    "key": "system.batteries.fine",
+    "out": "I ordning"
   },
   {
     "locale": "sv",
