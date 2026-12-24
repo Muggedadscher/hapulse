@@ -1878,7 +1878,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         let chip = app.buttons["6 an"].firstMatch
         XCTAssertTrue(chip.waitForExistence(timeout: 5), "lights chip missing")
-        let bedroom = app.buttons["hp.roomhead.bedroom"].firstMatch
+        // any type: with its context menu the head reports itself now as a button, now as a pop-up button
+        let bedroom = any["hp.roomhead.bedroom"].firstMatch
         reveal(bedroom, app)
         bedroom.press(forDuration: 1.2)
         // the main room's button has the same words
@@ -3000,17 +3001,11 @@ final class ScreenshotTests: XCTestCase {
         return edit
     }
 
-    /// Scrolls up until `element` can be tapped above the tab bar. At the end of the page (the element no longer moves)
-    /// a hittable element is enough: the iPad has no bar at the bottom, and the last card cannot rise any higher.
+    /// Scrolls up until `element` can be tapped above the tab bar.
     @MainActor
     private func reveal(_ element: XCUIElement, _ app: XCUIApplication, swipes: Int = 12) {
-        let pad = UIDevice.current.userInterfaceIdiom == .pad
-        var before: CGRect?
         for _ in 0..<swipes {
-            if element.exists, element.isHittable {
-                if element.frame.maxY < app.frame.height - 120 || (pad && element.frame == before) { return }
-                before = element.frame
-            }
+            if element.exists, element.isHittable, element.frame.maxY < app.frame.height - 120 { return }
             app.swipeUp(velocity: .slow)
         }
         XCTAssertTrue(element.exists && element.isHittable, "\(element) cannot be reached")
