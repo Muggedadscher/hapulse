@@ -1,9 +1,12 @@
-import React, { useCallback, useMemo } from 'react';
-import { Scaling } from 'lucide-react';
+import React, { useCallback, useMemo, useRef } from 'react';
+import { Scaling, Sparkles } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { ScenesTafel } from '../components/glas/tafel/ScenesTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
 import { SceneActivityFeed } from '../components/scenes/SceneActivityFeed';
-import { SceneRoomCard } from '../components/scenes/SceneRoomCard';
+import { SceneRoomCard, type SceneItem } from '../components/scenes/SceneRoomCard';
+import { sceneNameInRoom } from '../components/scenes/sceneText'; // [fork]
+import { useActiveScenes } from '../components/scenes/useActiveScenes'; // [fork]
+import { EmptyState } from '../components/ui/EmptyState'; // [fork]
 import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
 import { EditBadge } from '../components/ui/EditBadge';
@@ -11,14 +14,15 @@ import { HeightHandle, HeightDots, heightClass, getHeightLevel } from '../compon
 import { EditToggle } from '../components/ui/EditToggle';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { useT } from '../i18n/useT';
-import { useEntitiesByDomain } from '../ha/hooks';
+import { useEntitiesByDomain, useRooms } from '../ha/hooks';
 import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { applyStoredOrder } from '../lib/order';
+import { useMinute } from '../lib/useMinute'; // [fork]
+import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork] cards keep their own height
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
-import { roomIconName, resolveEntityAreaId, buildDeviceAreaMap, sceneAreaIds } from '@hapulse/core';
-import type { HassEntity } from '@hapulse/core';
+import { roomIconName, resolveEntityAreaId, buildDeviceAreaMap, sceneAreaIds, sceneUsage, SCENE_ACTIVITY_MAX, SCENE_GENERAL } from '@hapulse/core';
 import './Page.css';
 import './Scenes.css';
 
@@ -36,9 +40,9 @@ function sectionIdToAreaId(sectionId: string): string {
 
 const MAX_COLS = 4;
 
+// [fork] as in the app: the tafel takes the whole row, the activity one column (both of two: Scenes.css)
 const DEFAULT_SPANS: Record<string, number> = {
-  hero:     2,
-  activity: 2,
+  hero: MAX_COLS,
 };
 
 function getSpan(id: string, stored: Record<string, number>): number {
@@ -179,25 +183,39 @@ export function Scenes() {
     return { areaMap: am, entityAreaMap: em };
   }, [registries]);
 
-  function getSceneAreaId(entity: HassEntity): string {
-    return entityAreaMap[entity.entity_id] ?? 'general';
-  }
-
-  // Unique area IDs with scenes — named rooms first (alphabetical), general last
-  const areaIds = useMemo(
-    // [fork] shared with the app (core `scenesPage.ts`)
-    () => sceneAreaIds(scenes.map(getSceneAreaId), (id) => areaMap[id]?.name),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scenes, areaMap]
-  );
+  // [fork] each scene with its room, the name next to it and its position there, in Home Assistant's order
+  const entityOverrides = useSettingsStore((s) => s.customization.entityOverrides);
+  const { items, areaIds } = useMemo(() => {
+    const areaOf = (id: string) => entityAreaMap[id] ?? SCENE_GENERAL;
+    const counts: Record<string, number> = {};
+    const list = scenes.map((scene) => {
+      const area = areaOf(scene.entity_id);
+      const index = counts[area] ?? 0;
+      counts[area] = index + 1;
+      const room = areaMap[area]?.name ?? null;
+      return { scene, area, room, index, name: sceneNameInRoom(scene, entityOverrides[scene.entity_id]?.name, room) };
+    });
+    // Unique area IDs with scenes — named rooms first (alphabetical), general last
+    return { items: list, areaIds: sceneAreaIds(list.map((i) => i.area), (id) => areaMap[id]?.name) };
+  }, [scenes, areaMap, entityAreaMap, entityOverrides]);
+  const rooms = useRooms();
+  const active = useActiveScenes();
+  useMinute(); // the times grow old on their own
+  const now = Date.now();
+  const usage = sceneUsage(scenes, now);
+  const itemOf = (id: string): SceneItem | undefined => items.find((i) => i.scene.entity_id === id);
 
   const roomSectionIds = areaIds.map(areaIdToSectionId);
-  // [fork] the scenes first, the activity last (Jannick 22.12.2026, web and app); a stored order wins
-  const allSectionIds  = ['hero', ...roomSectionIds, 'activity'];
+  // [fork] the scenes first, the activity last (Jannick 22.12.2026, web and app); a stored order wins. The activity would
+  // only say the tafel once more while there is one scene; in edit mode it stays, so it can be moved and hidden
+  const hasActivity = usage.activated.length > 0 && (editMode || scenes.length > 1);
+  const allSectionIds  = ['hero', ...roomSectionIds, ...(hasActivity ? ['activity'] : [])];
   const orderedIds     = applyStoredOrder(allSectionIds, sceneSectionOrder);
   const visibleIds     = editMode
     ? orderedIds
     : orderedIds.filter((id) => !hiddenSceneSections.includes(id));
+  const pageRef = useRef<HTMLDivElement>(null);
+  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')]);
 
   function handleToggleHidden(id: string) {
     const next = hiddenSceneSections.includes(id)
@@ -288,34 +306,50 @@ export function Scenes() {
 
   function renderWidget(id: string) {
     if (id === 'hero') {
-      return <ScenesTafel scenes={scenes} roomCount={namedRoomCount} />;
-    }
-    if (id === 'activity') {
+      const last = usage.activated[0];
       return (
-        <SceneActivityFeed
-          scenes={scenes}
-          areaMap={areaMap}
-          entityAreaMap={entityAreaMap}
+        <ScenesTafel
+          last={last && itemOf(last.entity_id)}
+          isActive={!!last && active.has(last.entity_id)}
+          total={scenes.length}
+          today={usage.today}
+          roomCount={namedRoomCount}
+          now={now}
         />
       );
     }
+    if (id === 'activity') {
+      const recent = usage.activated.slice(0, SCENE_ACTIVITY_MAX).map((s) => itemOf(s.entity_id));
+      return <SceneActivityFeed items={recent.filter((i) => i !== undefined)} now={now} />;
+    }
     const areaId   = sectionIdToAreaId(id);
-    const roomName = areaId === 'general' ? t('scenes.section.generalLabel') : (areaMap[areaId]?.name ?? areaId);
-    const roomIcon = areaId === 'general' ? 'house' : (areaMap[areaId]?.icon ?? 'house');
-    const roomHaIcon = areaId === 'general' ? null : (areaMap[areaId]?.haIcon ?? null);
-    const roomScenes = scenes.filter((e) => getSceneAreaId(e) === areaId);
+    const general  = areaId === SCENE_GENERAL;
     return (
       <SceneRoomCard
-        roomName={roomName}
-        roomIcon={roomIcon}
-        roomHaIcon={roomHaIcon}
-        scenes={roomScenes}
+        roomName={general ? t('scenes.section.generalLabel') : (areaMap[areaId]?.name ?? areaId)}
+        roomIcon={general ? null : (areaMap[areaId]?.icon ?? 'house')}
+        roomHaIcon={general ? null : (areaMap[areaId]?.haIcon ?? null)}
+        to={rooms.some((r) => r.id === areaId) ? `/room/${encodeURIComponent(areaId)}` : null}
+        items={items.filter((i) => i.area === areaId)}
+        active={active}
       />
     );
   }
 
+  if (scenes.length === 0) { // [fork] as in the app
+    return (
+      <div className="page scenes-page stagger-rise">
+        <div className="page__header-row scenes-page__header">
+          <h1 className="page__title">{t('scenes.title')}</h1>
+          <PageHeaderActions />
+        </div>
+        <EmptyState icon={<Sparkles size={28} />} title={t('scenes.empty.title')} description={t('scenes.empty.description')} />
+      </div>
+    );
+  }
+
   return (
-    <div className="page scenes-page stagger-rise">
+    <div className="page scenes-page stagger-rise" ref={pageRef}>
       <div className="page__header-row scenes-page__header">
         <h1 className="page__title">{t('scenes.title')}</h1>
         <PageHeaderActions><EditToggle /></PageHeaderActions>
@@ -331,7 +365,8 @@ export function Scenes() {
           const isHidden       = hiddenSceneSections.includes(id);
           const isMobileHidden = mobileHiddenSceneSections.includes(id);
           const currentSpan = getSpan(id, sceneSectionSpans);
-          const sc          = spanClass(currentSpan);
+          // [fork] without an own width the activity takes both of two columns, one of more (glas/pages.css)
+          const sc          = id === 'activity' && sceneSectionSpans[id] === undefined ? 'g-scenes-activity' : spanClass(currentSpan);
           const currentHeight = getHeightLevel(id, sceneSectionHeights);
           const hc            = heightClass(currentHeight);
           const tall          = glasEdit.isTall(id); // [fork] Glas L: taller from 900 px (K96); a height cap wins

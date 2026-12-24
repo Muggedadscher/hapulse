@@ -113,6 +113,27 @@
   font: 400 15px / 20px var(--g-font);
 }
 
+/* a short word at the end of the state's line ("Aktiv"); the lines above and below keep the whole width */
+:root[data-style='glas'] .g-tafel__head-text:has(> .g-tafel__title-row) {
+  flex: 1;
+}
+
+:root[data-style='glas'] .g-tafel__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:root[data-style='glas'] .g-tafel__pill {
+  flex: none;
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 600 13px / 18px var(--g-font);
+}
+
 /* ---- Grid: hairlines between the cells only. Each cell draws one up and one left of itself; the grid clips those
    that fall outside it (first row, first column). Columns: as many as fit at --g-tafel-min, at most --g-tafel-max. ---- */
 :root[data-style='glas'] .g-tafel__grid {
@@ -200,6 +221,16 @@
 
 :root[data-style='glas'] .g-tafel__cell[data-tone='solar'] .g-tafel__label > svg {
   color: var(--g-yellow-ink);
+}
+
+/* three short counts in one row on the phone: a long label takes a second line, the numbers stay on one */
+:root[data-style='glas'] .g-tafel__grid[data-min='88'] > .g-tafel__cell {
+  justify-content: space-between;
+}
+
+:root[data-style='glas'] .g-tafel__grid[data-min='88'] .g-tafel__label-text {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 /* ---- Rings (system): track `fill`, the arc in the state's colour like the system monitor's bars below ---- */

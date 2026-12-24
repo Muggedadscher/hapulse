@@ -733,10 +733,15 @@ Personen · Licht · Türen & Fenster · Garage · Schlösser · Alarm · Pool �
 
 ### 7.7 Szenen-Kachel
 
-- **Handy:** Raster 2 Spalten, Abstand 10; Kachel 64 hoch, Radius 22, Innenabstand 0 10 0 14, Abstand 10; Kreis 36 +
-  Name 15/20 600 (eine Zeile, Ellipse) + bei aktiv „Aktiv“ 13/18 400 `label2`.
-- **Desktop:** 2 Spalten (S) bzw. 4 (M/L); Kachel min. 116, zentriert senkrecht, Abstand 6: Kreis 40, Name 15/20 600,
-  Untertitel 12/16 („Aktiv“ 600 `label` bzw. „6 Geräte“ `label2`).
+Eine Kachel für Übersicht, Raum und die Seite „Szenen“, auf dem Handy wie am Desktop (`components/scenes/SceneTile.tsx`,
+seit F110 wie in der App).
+
+- **Kachel:** liegend, min. 64 hoch, Radius 22, Innenabstand 0 10 0 14, Abstand 10; Kreis 36, daneben Name 15/20 600
+  (höchstens zwei Zeilen, ohne den Raumnamen) und darunter 13/18 `label2`: „Aktiv“, sonst „6 Geräte“ bzw. „Nicht
+  verfügbar“ (dann ohne Aktion).
+- **Raster:** 2 Spalten, Abstand 10, ab 630 px Kartenbreite 4. Auf der Seite „Szenen“ stehen die Räume in 1 Spalte bis
+  719 px, sonst 2, ab 1030 px 3, ab 1380 px 4 (Breite des Inhalts), ohne Lücken untereinander. Der Raumname über den
+  Kacheln öffnet den Raum.
 - **Zustände:** **aktiv** = Fläche `tileOn` + `tileLift` (Desktop `tileOnDesktop`), Kreis in Vollfarbe der Szene mit Glyphe
   (`glyphDark` auf Gelb/Orange, Weiß auf Lila/Indigo), **Ring** 46 × 46 (r 20, Strich 2,5, `dasharray 126`) in Szenenfarbe,
   `aria-pressed="true"`; **inaktiv** = `tileOff`, Kreis `fill` mit Ink-Glyphe (≥ 3:1 – nie helles Lila/Grau).
@@ -1142,7 +1147,8 @@ Innenabstand 16, Abstand der Teile 16.
 - **Raster:** eine Beschreibungsliste. Je Zelle Symbol 15 + Beschriftung 13/18 600 `label2`, darunter der Wert: Zahlen
   28/34 600 (Einheit 17 600 `label2`), Zustände als Wort 17/22 600. Haarlinien 0,5 `sep` nur zwischen den Zellen, die
   Spalten nach Platz (Mindestbreite, höchstens 3 bzw. 4). Bleibt bei zwei Spalten eine Zelle allein in der letzten
-  Reihe (Energie, Szenen, Sicherheit ohne Garagentore), nimmt sie die ganze Reihe. Keine Kacheln, keine Kapseln.
+  Reihe (Energie, Sicherheit ohne Garagentore), nimmt sie die ganze Reihe. Keine Kacheln, keine Kapseln. Szenen: drei
+  Zählwerte in einer Reihe ohne Symbol, neben dem Namen der letzten Szene die Marke „Aktiv“, solange sie gilt.
 - **Farbe nur, wo etwas abweicht** (§2.2, wie die Status-Chips K87): Zählwerte, Geschlossenes, Verriegeltes und Ruhe
   `label2`; offene Türen und Fenster, Bewegung, Störungen und die nicht erreichbare Aufbewahrung (NVR) `warnInk`, offene
   Schlösser und Garagentore `redInk`, jeweils an Symbol und Wert; Solar behält seine Diagrammfarbe am Symbol (§2.4).
