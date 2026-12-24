@@ -241,6 +241,7 @@ import Testing
         let all = Set(Music.Section.allCases)
         #expect(Music.sections(hidden: [], mobileHidden: ["queue"], compact: false) == all)
         #expect(Music.sections(hidden: ["zones"], mobileHidden: ["queue"], compact: true) == all.subtracting([.zones, .queue]))
+        #expect(Music.sections(hidden: ["zones"], mobileHidden: ["queue"], compact: true, editing: true) == all)
     }
 
     @Test func theBackdropKeepsTextReadable() {
