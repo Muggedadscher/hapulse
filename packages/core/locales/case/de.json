@@ -104,8 +104,6 @@
   "common.time.minutesAgo.other": "Vor {count}min",
   "common.time.hoursAgo.one": "Vor {count}h",
   "common.time.hoursAgo.other": "Vor {count}h",
-  "common.time.daysAgo.one": "Vor {count}T",
-  "common.time.daysAgo.other": "Vor {count}T",
   "security.sensor.open": "Offen",
   "security.sensor.closed": "Geschlossen",
   "security.sensor.motion": "Bewegung",
@@ -115,8 +113,6 @@
   "automations.time.minutesAgo.other": "Vor {count}min",
   "automations.time.hoursAgo.one": "Vor {count}h",
   "automations.time.hoursAgo.other": "Vor {count}h",
-  "automations.time.daysAgo.one": "Vor {count}T",
-  "automations.time.daysAgo.other": "Vor {count}T",
   "automations.activity.ranAria": "Ausgeführt {time}",
   "automations.hero.statActive": "Aktiv",
   "automations.hero.statDisabled": "Deaktiviert",
@@ -124,8 +120,6 @@
   "scenes.time.minutesAgo.other": "Vor {count}min",
   "scenes.time.hoursAgo.one": "Vor {count}h",
   "scenes.time.hoursAgo.other": "Vor {count}h",
-  "scenes.time.daysAgo.one": "Vor {count}T",
-  "scenes.time.daysAgo.other": "Vor {count}T",
   "scenes.activity.activatedAria": "Aktiviert {time}",
   "scenes.hero.statUsedToday": "Heute genutzt"
 }

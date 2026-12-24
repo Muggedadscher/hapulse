@@ -53,7 +53,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Szenen: Tafel, Räume, letzte Aktivität, Auslösen | gleich | die Überschrift öffnet den Raum, ein Tipp auf die Aktivität die Details, „Aktiv“ und Zahl der Geräte stehen auch auf dieser Seite, der Raumname fällt aus dem Szenennamen weg, eine nicht erreichbare Szene lässt sich nicht auslösen, nach einer Woche steht das Datum; auf dem iPad geht die Tafel ohne eigene Einstellung über die ganze Breite | F108 | F108 |
 | Automationen | teils | zusätzlich in der App: die Läufe von heute je Stunde, der Auslöser in Worten, ein Fenster je Automation und alle Läufe des Tages; Uhrzeit statt „vor 5 Min.“; eine nicht geladene Automation heißt „Nicht verfügbar“ statt deaktiviert; die App zählt alle Läufe von heute („75-mal ausgeführt“), das Web die Automationen, die heute liefen („12 heute ausgeführt“). Bearbeiten (Reihenfolge, Ausblenden) folgt | F106 | F106 |
 | Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
-| System | gleich | Batterien und Aktivität gekürzt, alles auf Unterseiten; dazu eine Liste der ausgefallenen Geräte, Batterien ohne Meldung und je Batterie der Verlauf über ein halbes Jahr (nur App); CPU, RAM und Speicher stehen nur im Kopf; ohne eigene Einstellung ist eine Karte eine Spalte breit (im Web zwei) | – | F98 |
+| System | gleich | Batterien und Aktivität gekürzt, alles auf Unterseiten; dazu eine Liste der ausgefallenen Geräte und je Batterie der Verlauf über ein halbes Jahr (nur App); Batterien heißen nach dem Gerät (im Web nach dem Sensor); CPU, RAM und Speicher stehen nur im Kopf; ohne eigene Einstellung ist eine Karte eine Spalte breit (im Web zwei) | F109 | F109 |
 
 ## Bearbeiten und Einstellungen
 

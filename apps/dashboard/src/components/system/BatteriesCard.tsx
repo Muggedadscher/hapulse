@@ -3,10 +3,15 @@ import { Battery, BatteryLow, BatteryMedium, BatteryFull, BatteryWarning } from 
 import { useT } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import type { HassEntity } from '@hapulse/core';
+import { useEntityName } from '../../lib/entityName'; // [fork]
+import { batteryName } from './batteryName'; // [fork]
+import { SilentBatteries } from './SilentBatteries'; // [fork]
 import './BatteriesCard.css';
 
 interface BatteriesCardProps {
   batteries: HassEntity[];
+  /** [fork] battery sensors without a charge, named in a row below the list */
+  silent?: HassEntity[];
 }
 
 function batteryLevel(entity: HassEntity): number {
@@ -34,14 +39,15 @@ function BatteryIcon({ pct }: { pct: number }) {
   return <BatteryFull {...props} />;
 }
 
-export function BatteriesCard({ batteries }: BatteriesCardProps) {
+export function BatteriesCard({ batteries, silent = [] }: BatteriesCardProps) { // [fork] silent
   const t = useT();
-  if (batteries.length === 0) return null;
+  const nameOf = useEntityName(); // [fork]
+  if (batteries.length + silent.length === 0) return null; // [fork] silent
 
   const lowCount = batteries.filter((e) => batteryLevel(e) <= 20).length;
 
   return (
-    <Card className="batteries-card">
+    <Card className={`batteries-card${silent.length > 0 ? ' g-batteries--silent' : ''}`}>{/* [fork] --silent */}
       <div className="batteries-card__header">
         <div className="batteries-card__title-row">
           <span
@@ -59,13 +65,12 @@ export function BatteriesCard({ batteries }: BatteriesCardProps) {
         )}
       </div>
 
+      {/* [fork] no empty list when no battery reports */}
+      {batteries.length > 0 && (
       <ul className="bat-list" aria-label={t('system.batteries.listAria')}>
         {batteries.map((entity) => {
           const pct  = batteryLevel(entity);
-          const name = (entity.attributes.friendly_name ?? entity.entity_id.split('.')[1]!)
-            .replace(/_/g, ' ')
-            .replace(/\bbattery\b/gi, '')
-            .trim() || entity.entity_id.split('.')[1]!;
+          const name = batteryName(entity, nameOf); // [fork]
 
           return (
             <li key={entity.entity_id} className="bat-row">
@@ -87,6 +92,8 @@ export function BatteriesCard({ batteries }: BatteriesCardProps) {
           );
         })}
       </ul>
+      )}
+      {silent.length > 0 && <SilentBatteries batteries={silent} />}{/* [fork] */}
     </Card>
   );
 }
