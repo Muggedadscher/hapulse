@@ -254,13 +254,9 @@ public final class HomeSession {
     /// The conversation with the house assistant: lives as long as this sign-in, so an answer keeps streaming while the
     /// person looks at another page (the web keeps it per tab).
     public let assistantChat = AssistantChat()
-<<<<<<< HEAD
-    let log = Log("session")
-=======
     /// What the front-door controller told: its actions, fingers, activity, and an enrolment under way.
     public let door = DoorStore()
-    private let log = Log("session")
->>>>>>> 84ac2ca503a0d14dd026851ed75d92ac7c61017d
+    let log = Log("session")
     private var tasks: [Task<Void, Never>] = []
     private var userTask: Task<Void, Never>?
     private var registryTask: Task<Void, Never>?
@@ -861,7 +857,7 @@ public final class HomeSession {
             return false
         }
         return await working {
-            await writeShared(token: nil) { c in
+            await writeShared(secret: nil) { c in
                 var contacts = c["doorContacts"]?.object ?? [:]
                 contacts[deviceId] = entityId.map(JSONValue.string) ?? .null
                 c["doorContacts"] = .object(contacts)
