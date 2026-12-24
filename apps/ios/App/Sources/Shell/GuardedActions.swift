@@ -1,5 +1,6 @@
 import SwiftUI
 import LocalAuthentication
+import os
 import HAPulseKit
 import HAPulseUI
 
@@ -64,14 +65,28 @@ struct DoorRequest: Equatable {
 /// question before it stays the only check, as in the web (also the simulator). Any other reason not to ask (locked
 /// out, no biometry and no code to fall back on) refuses.
 enum DeviceOwner {
+    /// Why a door stayed shut, in the device log (`log stream --predicate 'subsystem == "HAPulse"'`): the app shows
+    /// nothing then, and a test that waits for the door could not tell a refusal from a question that never came.
+    private static let log = Logger(subsystem: "HAPulse", category: "DeviceOwner")
+
     @MainActor
     static func confirm(_ reason: String) async -> Bool {
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            return (error as? LAError)?.code == .passcodeNotSet
+            let code = (error as? LAError)?.code
+            log.notice("cannot ask: \(error?.code ?? 0, privacy: .public) \(error?.localizedDescription ?? "", privacy: .public)")
+            return code == .passcodeNotSet
         }
-        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+        do {
+            let ok = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
+            log.notice("answer: \(ok, privacy: .public)")
+            return ok
+        } catch {
+            let e = error as NSError
+            log.notice("refused: \(e.code, privacy: .public) \(e.localizedDescription, privacy: .public)")
+            return false
+        }
     }
 
     /// What `confirm` is going to ask with; nil = nothing (no code set).

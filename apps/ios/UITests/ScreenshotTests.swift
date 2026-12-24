@@ -273,13 +273,39 @@ final class ScreenshotTests: XCTestCase {
         notify_post("com.apple.BiometricKit.enrollmentChanged")
     }
 
-    /// Waits until `done`, showing a matching face each time (a face shown while nothing asks does nothing).
+    /// Waits until `done`, showing a matching face every 0.2 s from a timer of its own. Shown from inside the wait, a
+    /// face came only between two queries of `done`, and on a page with many elements one query likely takes seconds:
+    /// Face ID then gave up after about 6 s with -1000 and no question (PR 269, testOverviewCards red in 7 and 9 of 10 runs).
     @MainActor
     private func withMatchingFace(_ done: () -> Bool) -> Bool {
-        waitFor(timeout: 15) {
-            notify_post("com.apple.BiometricKit_Sim.pearl.match")
-            return done()
+        let timer = Self.matchingFaces()
+        defer { timer.cancel() }
+        return waitFor(timeout: 15, done)
+    }
+
+    /// Asks (`ask` taps the action and its confirmation) and answers with a matching face until `done`, at most five
+    /// times with a short pause between. The simulated Face ID refuses with -1000 when the system's Face ID window does
+    /// not come up within 5 s (coreauthd: "UI activation timed out after 5 seconds"), which happens under the load of
+    /// two simulators at once (diagnosis in PR 269: twice in a row on both devices in one of three parallel runs). The
+    /// app then simply stays as it was, so asking again is what a person would do.
+    @MainActor
+    private func askWithMatchingFace(_ ask: () -> Void, _ done: () -> Bool) -> Bool {
+        for attempt in 0..<5 {
+            if attempt > 0 { Thread.sleep(forTimeInterval: 2) } // let the load that held the window back pass
+            ask()
+            if withMatchingFace(done) { return true }
         }
+        return false
+    }
+
+    /// Outside the main actor: a handler made inside the test class would inherit its isolation, and Swift stops the
+    /// runner when it then runs on the timer's queue.
+    private nonisolated static func matchingFaces() -> DispatchSourceTimer {
+        let timer = DispatchSource.makeTimerSource(queue: .global(qos: .userInitiated))
+        timer.schedule(deadline: .now(), repeating: .milliseconds(200))
+        timer.setEventHandler { notify_post("com.apple.BiometricKit_Sim.pearl.match") }
+        timer.resume()
+        return timer
     }
 
     /// The "More" page on the phone with its foot "Version … · F…" (German, light and dark). Skipped on the iPad
@@ -1530,12 +1556,15 @@ final class ScreenshotTests: XCTestCase {
         garage.tap()
         let open = app.buttons["Öffnen: Garagentor"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 10), "the garage window did not open from the security card")
-        open.tap()
         let confirm = app.alerts.buttons["Öffnen"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "opening does not ask")
-        confirm.tap()
         let close = app.buttons["Schließen: Garagentor"].firstMatch
-        XCTAssertTrue(withMatchingFace { close.isEnabled }, "the door did not open")
+        var asked = false
+        XCTAssertTrue(askWithMatchingFace({
+            guard open.isEnabled else { return } // a late answer opened it after all
+            open.tap()
+            if confirm.waitForExistence(timeout: 5) { asked = true; confirm.tap() }
+        }, { close.isEnabled }), "the door did not open")
+        XCTAssertTrue(asked, "opening does not ask")
         settle() // the Face ID mark fades first
         app.buttons["Schließen"].firstMatch.tap() // the window's ✕
         XCTAssertTrue(waitFor { !close.exists }, "the window stayed")
