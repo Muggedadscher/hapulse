@@ -1922,6 +1922,7 @@ final class ScreenshotTests: XCTestCase {
             let figure = any["hp.automations.figure.\(id)"].firstMatch
             XCTAssertTrue(figure.label.contains(n), "the tafel says \(figure.label)")
         }
+        XCTAssertTrue(app.navigationBars.staticTexts["Automationen"].firstMatch.exists, "the bar's buttons leave no room for the title")
         settle()
         try save(app, "automations-de-light")
         let day = any["hp.automations.day"].firstMatch
@@ -2222,14 +2223,109 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Editing the automations page: as on the system page, with a card per category; its switches do not act meanwhile, and a
+    /// search ends it. On the iPad also a size. (German, light and dark)
+    @MainActor
+    func testAutomationsPageEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ scheme: String) {
+            app.launchArguments = ["-hp-scene", "automations", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+        }
+        start("dark")
+        try startEditing(app, scope: "hp.automations", menu: "hp.automations.filter", first: "hero", picture: "automations-edit-de-dark")
+        app.terminate()
+
+        start("light")
+        let edit = try startEditing(app, scope: "hp.automations", menu: "hp.automations.filter", first: "hero", picture: "automations-edit-de-light")
+        XCTAssertFalse(app.buttons["hp.automations.filter"].firstMatch.exists, "the filter stays while editing")
+        let tafel = any["hp.automations.tafel"].firstMatch, activity = any["hp.automations.activity"].firstMatch
+        if app.windows.firstMatch.frame.width > 700 {
+            XCTAssertTrue(tafel.frame.width > activity.frame.width * 1.5, "the head does not take the whole row")
+            let sizes = any["hp.automations.edit.size.activity"].firstMatch.buttons, medium = sizes.element(boundBy: 1)
+            XCTAssertTrue(medium.waitForExistence(timeout: 5), "no sizes on the iPad")
+            for i in 0..<3 { XCTAssertFalse(sizes.element(boundBy: i).isSelected, "a size is chosen though none is stored") }
+            let narrow = activity.frame.width
+            medium.tap()
+            XCTAssertTrue(waitFor { medium.isSelected && activity.exists && activity.frame.width > narrow * 1.5 }, "M is not two columns")
+        }
+        // "Komfort" one place earlier, before "Abwesenheit"; its bar speaks of it
+        let bar = any["hp.automations.edit.cat_komfort"].firstMatch, before = any["hp.automations.edit.cat_abwesenheit"].firstMatch
+        let back = any["hp.automations.edit.cat_komfort.back"].firstMatch
+        reveal(back, app)
+        XCTAssertEqual(any["hp.automations.edit.cat_komfort.hide"].firstMatch.label, "Komfort ausblenden")
+        // a card is moved, not used: neither a row nor its switch
+        let row = app.buttons["hp.automations.open.automation.comfort_temperature"].firstMatch
+        let toggle = app.switches["hp.automations.switch.automation.comfort_temperature"].firstMatch
+        // the layer over the card takes the tap, so the row is there but not hittable: scroll by where it stands
+        for _ in 0..<6 where !row.exists || row.frame.maxY > app.frame.height - 120 { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(row.exists && toggle.exists && row.frame.minY > 120 && row.frame.maxY < app.frame.height - 100, "the row is not on screen")
+        XCTAssertFalse(toggle.isEnabled, "a switch can act while editing")
+        let on = toggle.value as? String
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(any["hp.automation.head"].firstMatch.waitForExistence(timeout: 2), "a tap opened a window while editing")
+        XCTAssertEqual(toggle.value as? String, on, "a tap switched while editing")
+        if !back.isHittable { scrollUp(to: back, app) }
+        back.tap()
+        XCTAssertTrue(waitFor {
+            guard bar.exists, before.exists else { return false }
+            let a = bar.frame, b = before.frame
+            return a.minY < b.minY - 1 || (abs(a.minY - b.minY) <= 1 && a.minX < b.minX)
+        }, "Komfort did not move before Abwesenheit")
+        // hidden: still there while editing, faded, the eye pressed
+        let hide = any["hp.automations.edit.cat_komfort.hide"].firstMatch
+        if !hide.isHittable { scrollUp(to: hide, app) }
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(row.exists, "a hidden card left edit mode")
+        settle()
+        try save(app, "automations-edit-hidden-de-light")
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !any["hp.automations.edit.hero"].firstMatch.exists }, "Fertig left the bars")
+        XCTAssertTrue(waitFor { !any["hp.automations.section.cat_komfort"].firstMatch.exists }, "the hidden card is still shown")
+        XCTAssertTrue(tafel.exists && activity.exists, "a card is gone")
+        XCTAssertTrue(app.buttons["hp.automations.filter"].firstMatch.exists, "the filter did not come back")
+        settle()
+        try save(app, "automations-edited-de-light")
+
+        // a search shows its hits, also hidden cards', and is not edited
+        tapEdit(app, edit, menu: "hp.automations.filter")
+        XCTAssertTrue(any["hp.automations.edit.hero"].firstMatch.waitForExistence(timeout: 5), "edit mode does not start again")
+        for _ in 0..<4 where !app.searchFields.firstMatch.isHittable { app.swipeDown() }
+        app.searchFields.firstMatch.tap()
+        app.typeText("comfort_temp")
+        XCTAssertTrue(waitFor { any["hp.automations.results"].firstMatch.exists && row.exists }, "the search finds nothing")
+        app.searchFields.firstMatch.buttons.firstMatch.tap() // the field's ×
+        XCTAssertTrue(waitFor { tafel.exists }, "clearing the search does not lead back to the page")
+        XCTAssertFalse(any["hp.automations.edit.hero"].firstMatch.exists, "a search did not end editing")
+        app.terminate()
+    }
+
+    /// Taps "Bearbeiten": in the bar, or on the phone in the menu of the button `menu`, where a page has it there.
+    @MainActor
+    private func tapEdit(_ app: XCUIApplication, _ edit: XCUIElement, menu: String?) {
+        var button = edit
+        if let menu, app.windows.firstMatch.frame.width <= 700 {
+            let opener = app.buttons[menu].firstMatch
+            XCTAssertTrue(opener.waitForExistence(timeout: 20), "no menu with Bearbeiten")
+            settle()
+            opener.tap()
+            button = app.buttons.matching(NSPredicate(format: "label == 'Bearbeiten'")).firstMatch
+        }
+        XCTAssertTrue(button.waitForExistence(timeout: 20), "no Bearbeiten for the admin")
+        settle()
+        button.tap()
+    }
+
     /// Taps "Bearbeiten" and waits for the bars; `picture` of the page then. The button, for "Fertig".
     @MainActor @discardableResult
-    private func startEditing(_ app: XCUIApplication, scope: String, first: String, picture: String) throws -> XCUIElement {
+    private func startEditing(_ app: XCUIApplication, scope: String, menu: String? = nil, first: String, picture: String) throws -> XCUIElement {
         let any = app.descendants(matching: .any)
         let edit = any["\(scope).edit"].firstMatch
-        XCTAssertTrue(edit.waitForExistence(timeout: 20), "no Bearbeiten for the admin")
-        settle()
-        edit.tap()
+        tapEdit(app, edit, menu: menu)
         XCTAssertTrue(any["\(scope).edit.\(first)"].firstMatch.waitForExistence(timeout: 10), "edit mode shows no bars")
         XCTAssertFalse(any["\(scope).edit.\(first).back"].firstMatch.isEnabled, "the first card can move back")
         settle()
@@ -2337,6 +2433,137 @@ final class ScreenshotTests: XCTestCase {
             }
             settle()
             try save(app, "sidebar-landscape-de-\(scheme)")
+            app.terminate()
+        }
+    }
+
+    /// The page "Musik" on the demo home: head, rooms, speakers, queue, library, "Wo soll es spielen?", the whole queue,
+    /// all albums, a search, and the window behind the chip "Medien". Nothing makes a sound: the demo only changes its
+    /// own states.
+    @MainActor
+    func testMusicPage() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
+            settle()
+            try save(app, "music-de-\(scheme)")
+            app.buttons["hp.musicPage.place"].firstMatch.tap()
+            XCTAssertTrue(any["hp.music.places.title"].firstMatch.waitForExistence(timeout: 5), "no window \"Wo soll es spielen?\"")
+            settle()
+            try save(app, "music-place-de-\(scheme)")
+            app.buttons["hp.music.places.close"].firstMatch.tap()
+            XCTAssertTrue(waitFor { !any["hp.music.places.title"].firstMatch.exists }, "the window stays open")
+            settle()
+            for (name, id) in [("speakers", "hp.musicPage.players"), ("library", "hp.musicPage.shelf.album")] {
+                for _ in 0..<8 where !any[id].firstMatch.isHittable { app.swipeUp(velocity: .slow) }
+                settle()
+                try save(app, "music-\(name)-de-\(scheme)")
+            }
+            app.terminate()
+        }
+
+        app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let play = app.buttons["hp.musicPage.play"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 20), "no play button")
+        XCTAssertEqual(play.label, "Pause", "the demo's television does not play")
+        play.tap()
+        XCTAssertTrue(waitFor { play.label == "Wiedergabe" }, "it does not pause")
+        settle()
+        try save(app, "music-paused-de-light")
+        play.tap()
+        XCTAssertTrue(waitFor { play.label == "Pause" }, "it does not go on")
+
+        let queue = app.buttons["hp.musicPage.queue.all"].firstMatch
+        for _ in 0..<8 where !queue.isHittable { app.swipeUp(velocity: .slow) }
+        queue.tap()
+        XCTAssertTrue(any["hp.music.queue.title"].firstMatch.waitForExistence(timeout: 5), "the queue does not open")
+        settle()
+        try save(app, "music-queue-de-light")
+        app.buttons["hp.music.queue.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.music.queue.title"].firstMatch.exists }, "the queue stays open")
+
+        let all = app.buttons["hp.musicPage.all.album"].firstMatch
+        for _ in 0..<10 where !all.isHittable { app.swipeUp(velocity: .slow) }
+        if all.exists {
+            all.tap()
+            XCTAssertTrue(app.buttons["Favoriten"].firstMatch.waitForExistence(timeout: 5), "all albums do not open")
+            settle()
+            try save(app, "music-albums-de-light")
+            let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "hp.music.item.")).firstMatch
+            first.press(forDuration: 1)
+            let next = app.buttons["Als Nächstes"].firstMatch
+            XCTAssertTrue(next.waitForExistence(timeout: 5), "no menu on an album")
+            settle()
+            try save(app, "music-menu-de-light")
+            next.tap()
+            XCTAssertTrue(any["hp.music.toast"].firstMatch.waitForExistence(timeout: 5), "no confirmation")
+            try save(app, "music-toast-de-light")
+        }
+        app.terminate()
+
+        app.launch()
+        let own = app.textFields["hp.musicPage.search"].firstMatch
+        let field = UIDevice.current.userInterfaceIdiom == .pad ? app.searchFields.firstMatch : own
+        XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
+        for _ in 0..<10 where !field.isHittable { app.swipeUp(velocity: .slow) }
+        field.tap()
+        field.typeText("a")
+        XCTAssertTrue(waitFor { !any["hp.musicPage.head"].firstMatch.exists }, "the search does not take the page")
+        XCTAssertTrue(any.matching(NSPredicate(format: "identifier BEGINSWITH %@", "hp.musicPage.shelf.")).firstMatch.waitForExistence(timeout: 5), "nothing found")
+        settle()
+        try save(app, "music-search-de-light")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        XCTAssertTrue(any["hp.scene.shell"].firstMatch.waitForExistence(timeout: 20), "no overview")
+        let chip = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ (läuft|laufen)")).firstMatch
+        for _ in 0..<6 where !chip.isHittable { app.scrollViews.scrollViews.firstMatch.swipeLeft(velocity: .slow) }
+        chip.tap()
+        XCTAssertTrue(app.buttons["hp.media.openPage"].firstMatch.waitForExistence(timeout: 5), "the window \"Medien\" does not open")
+        settle()
+        try save(app, "music-window-de-light")
+        app.buttons["hp.media.openPage"].firstMatch.tap()
+        XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 10), "the window does not lead to the page")
+        app.terminate()
+
+        // a speaker at rest in the head, then one that can play together with another
+        app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let place = app.buttons["hp.musicPage.place"].firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 20), "no head")
+        func choose(_ id: String) {
+            let row = app.buttons["hp.music.player.media_player.\(id)"].firstMatch
+            for _ in 0..<8 where !row.isHittable { app.swipeUp(velocity: .slow) }
+            row.tap()
+            scrollUp(to: place, app)
+        }
+        choose("kitchen_speaker")
+        settle()
+        try save(app, "music-idle-de-light")
+        choose("bedroom_speaker")
+        place.tap()
+        let companion = app.buttons["hp.music.place.media_player.kitchen_speaker"].firstMatch
+        XCTAssertTrue(companion.waitForExistence(timeout: 5), "nothing to play together with")
+        companion.tap()
+        XCTAssertTrue(waitFor { companion.isSelected }, "the kitchen does not join")
+        settle()
+        try save(app, "music-group-de-light")
+        app.terminate()
+
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for scheme in ["light", "dark"] {
+            app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head in landscape")
+            settle()
+            try save(app, "music-landscape-de-\(scheme)")
             app.terminate()
         }
     }

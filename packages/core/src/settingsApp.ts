@@ -32,8 +32,8 @@ const partial = (why: string): AppUse => ({ state: 'partial', why });
 const later = (why: string): AppUse => ({ state: 'later', why });
 const web = (why: string): AppUse => ({ state: 'web', why });
 
-const AUTOMATIONS = later('Karten der Automationenseite sind so hoch und breit wie ihr Inhalt; Bearbeiten folgt');
-const MUSIC = later('Seite „Musik“');
+const MUSIC_CONNECTION = later('direkte Verbindung zu Music Assistant (Warteschlange sortieren)');
+const MUSIC_UNUSED = web('auch das Web liest es nicht: die Musikseite hat eine feste Reihenfolge');
 
 export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   roomOrder: 'read',
@@ -43,9 +43,9 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   homeChips: 'read',
   entityOrder: 'read',
   favorites: 'read',
-  libraryPlayerId: MUSIC,
-  maServerUrl: MUSIC,
-  maToken: MUSIC,
+  libraryPlayerId: 'read',
+  maServerUrl: MUSIC_CONNECTION,
+  maToken: MUSIC_CONNECTION,
   weatherEntity: later('Wetter fehlt in der App noch ganz'),
   homeSectionOrder: 'read',
   hiddenSections: 'read',
@@ -57,15 +57,15 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   homeSectionHeights: web('in der App ist jede Karte so hoch wie ihr Inhalt'),
   automationSectionOrder: 'read',
   hiddenAutomationSections: 'read',
-  automationSectionSpans: AUTOMATIONS,
-  automationSectionHeights: AUTOMATIONS,
+  automationSectionSpans: 'read',
+  automationSectionHeights: partial('begrenzt in der App keine Karte; S, M und L beim Bearbeiten heben die Grenze auf, wie im Web'),
   sceneSectionOrder: 'read',
   hiddenSceneSections: 'read',
   sceneSectionSpans: 'read',
   sceneSectionHeights: partial('begrenzt in der App keine Karte; S, M und L beim Bearbeiten heben die Grenze auf, wie im Web'),
-  musicSectionOrder: MUSIC,
-  hiddenMusicSections: MUSIC,
-  musicSectionSpans: MUSIC,
+  musicSectionOrder: MUSIC_UNUSED,
+  hiddenMusicSections: 'read',
+  musicSectionSpans: MUSIC_UNUSED,
   securitySectionOrder: 'read',
   hiddenSecuritySections: 'read',
   securitySectionSpans: 'read',
@@ -83,7 +83,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   mobileHiddenSections: 'read',
   mobileHiddenAutomationSections: 'read',
   mobileHiddenSceneSections: 'read',
-  mobileHiddenMusicSections: MUSIC,
+  mobileHiddenMusicSections: 'read',
   mobileHiddenSecuritySections: 'read',
   mobileHiddenSystemSections: 'read',
   mobileHiddenEnergySections: 'read',
@@ -97,7 +97,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   wasteSectionMigrated: 'migration',
   nvrSectionMigrated: 'migration',
   hintsSectionMigrated: 'migration',
-  tallSections: partial('nur beim Bearbeiten der Seiten Energie, System, Sicherheit und Szenen; L sieht dort aus wie M'),
+  tallSections: partial('nur beim Bearbeiten der Seiten Energie, System, Sicherheit, Szenen und Automationen; L sieht dort aus wie M'),
   navOrderV2Migrated: 'migration',
   nvrCameraRooms: 'read',
   doorbells: 'read',

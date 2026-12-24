@@ -1,0 +1,4028 @@
+{
+  "found": [
+    {
+      "entities": [],
+      "out": null
+    },
+    {
+      "entities": [
+        {
+          "config_entry_id": "E1",
+          "entity_id": "media_player.b",
+          "platform": "music_assistant"
+        },
+        {
+          "config_entry_id": "E2",
+          "entity_id": "media_player.a",
+          "platform": "music_assistant"
+        },
+        {
+          "config_entry_id": "S",
+          "entity_id": "media_player.c",
+          "platform": "sonos"
+        }
+      ],
+      "out": {
+        "configEntryId": "E1",
+        "playerIds": [
+          "media_player.a",
+          "media_player.b"
+        ]
+      }
+    },
+    {
+      "entities": [
+        {
+          "config_entry_id": null,
+          "entity_id": "media_player.a",
+          "platform": "music_assistant"
+        }
+      ],
+      "out": null
+    },
+    {
+      "entities": [
+        {
+          "config_entry_id": null,
+          "entity_id": "media_player.b",
+          "platform": "music_assistant"
+        },
+        {
+          "config_entry_id": "E2",
+          "entity_id": "media_player.a",
+          "platform": "music_assistant"
+        }
+      ],
+      "out": {
+        "configEntryId": "E2",
+        "playerIds": [
+          "media_player.a",
+          "media_player.b"
+        ]
+      }
+    },
+    {
+      "entities": [
+        {
+          "config_entry_id": "E1",
+          "entity_id": "button.a",
+          "platform": "music_assistant"
+        }
+      ],
+      "out": null
+    },
+    {
+      "entities": [
+        {
+          "config_entry_id": "S",
+          "entity_id": "media_player.a",
+          "platform": "sonos"
+        }
+      ],
+      "out": null
+    }
+  ],
+  "pages": [
+    {
+      "input": null,
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "playlist",
+        "offset": 0
+      },
+      "type": "playlist"
+    },
+    {
+      "input": "x",
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "playlist",
+        "offset": 0
+      },
+      "type": "playlist"
+    },
+    {
+      "input": [],
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "playlist",
+        "offset": 0
+      },
+      "type": "playlist"
+    },
+    {
+      "input": {},
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "playlist",
+        "offset": 0
+      },
+      "type": "playlist"
+    },
+    {
+      "input": {
+        "items": "x"
+      },
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "playlist",
+        "offset": 0
+      },
+      "type": "playlist"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "playlist",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 8,
+        "media_type": "playlist",
+        "offset": 0
+      },
+      "type": "playlist"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "playlist",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "type": "playlist"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "limit": "36",
+        "offset": null
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 1,
+        "media_type": "playlist",
+        "offset": 0
+      },
+      "type": "playlist"
+    },
+    {
+      "input": null,
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "album",
+        "offset": 0
+      },
+      "type": "album"
+    },
+    {
+      "input": "x",
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "album",
+        "offset": 0
+      },
+      "type": "album"
+    },
+    {
+      "input": [],
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "album",
+        "offset": 0
+      },
+      "type": "album"
+    },
+    {
+      "input": {},
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "album",
+        "offset": 0
+      },
+      "type": "album"
+    },
+    {
+      "input": {
+        "items": "x"
+      },
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "album",
+        "offset": 0
+      },
+      "type": "album"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 8,
+        "media_type": "album",
+        "offset": 0
+      },
+      "type": "album"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "type": "album"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "limit": "36",
+        "offset": null
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 1,
+        "media_type": "album",
+        "offset": 0
+      },
+      "type": "album"
+    },
+    {
+      "input": null,
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "artist",
+        "offset": 0
+      },
+      "type": "artist"
+    },
+    {
+      "input": "x",
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "artist",
+        "offset": 0
+      },
+      "type": "artist"
+    },
+    {
+      "input": [],
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "artist",
+        "offset": 0
+      },
+      "type": "artist"
+    },
+    {
+      "input": {},
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "artist",
+        "offset": 0
+      },
+      "type": "artist"
+    },
+    {
+      "input": {
+        "items": "x"
+      },
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "artist",
+        "offset": 0
+      },
+      "type": "artist"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "artist",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 8,
+        "media_type": "artist",
+        "offset": 0
+      },
+      "type": "artist"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "artist",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "type": "artist"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "limit": "36",
+        "offset": null
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 1,
+        "media_type": "artist",
+        "offset": 0
+      },
+      "type": "artist"
+    },
+    {
+      "input": null,
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "track",
+        "offset": 0
+      },
+      "type": "track"
+    },
+    {
+      "input": "x",
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "track",
+        "offset": 0
+      },
+      "type": "track"
+    },
+    {
+      "input": [],
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "track",
+        "offset": 0
+      },
+      "type": "track"
+    },
+    {
+      "input": {},
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "track",
+        "offset": 0
+      },
+      "type": "track"
+    },
+    {
+      "input": {
+        "items": "x"
+      },
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "track",
+        "offset": 0
+      },
+      "type": "track"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "track",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 8,
+        "media_type": "track",
+        "offset": 0
+      },
+      "type": "track"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "track",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "type": "track"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "limit": "36",
+        "offset": null
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 1,
+        "media_type": "track",
+        "offset": 0
+      },
+      "type": "track"
+    },
+    {
+      "input": null,
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "radio",
+        "offset": 0
+      },
+      "type": "radio"
+    },
+    {
+      "input": "x",
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "radio",
+        "offset": 0
+      },
+      "type": "radio"
+    },
+    {
+      "input": [],
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "radio",
+        "offset": 0
+      },
+      "type": "radio"
+    },
+    {
+      "input": {},
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "radio",
+        "offset": 0
+      },
+      "type": "radio"
+    },
+    {
+      "input": {
+        "items": "x"
+      },
+      "out": {
+        "items": [],
+        "limit": 0,
+        "media_type": "radio",
+        "offset": 0
+      },
+      "type": "radio"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "radio",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 8,
+        "media_type": "radio",
+        "offset": 0
+      },
+      "type": "radio"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": false,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "radio",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 36,
+        "media_type": "artist",
+        "offset": 72
+      },
+      "type": "radio"
+    },
+    {
+      "input": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "limit": "36",
+        "offset": null
+      },
+      "out": {
+        "items": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1"
+          }
+        ],
+        "limit": 1,
+        "media_type": "radio",
+        "offset": 0
+      },
+      "type": "radio"
+    }
+  ],
+  "queues": [
+    {
+      "input": null,
+      "out": null
+    },
+    {
+      "input": {},
+      "out": null
+    },
+    {
+      "input": {
+        "media_player.y": {}
+      },
+      "out": null
+    },
+    {
+      "input": {
+        "media_player.x": null
+      },
+      "out": null
+    },
+    {
+      "input": {
+        "media_player.x": {}
+      },
+      "out": {
+        "current": null,
+        "items": 0,
+        "next": null,
+        "position": null,
+        "queueId": null,
+        "repeat": "off",
+        "shuffle": false
+      }
+    },
+    {
+      "input": {
+        "media_player.x": {
+          "active": true,
+          "current_index": 4,
+          "current_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Titel",
+            "queue_item_id": "q1"
+          },
+          "elapsed_time": 12,
+          "items": 21,
+          "name": "Küche",
+          "next_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Zwei",
+            "queue_item_id": "q1"
+          },
+          "queue_id": "RINCON_1",
+          "repeat_mode": "all",
+          "shuffle_enabled": true
+        }
+      },
+      "out": {
+        "current": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Titel"
+        },
+        "items": 21,
+        "next": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Zwei"
+        },
+        "position": 5,
+        "queueId": "RINCON_1",
+        "repeat": "all",
+        "shuffle": true
+      }
+    },
+    {
+      "input": {
+        "media_player.x": {
+          "active": true,
+          "current_index": 4,
+          "current_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Titel",
+            "queue_item_id": "q1"
+          },
+          "elapsed_time": 12,
+          "items": 21,
+          "name": "Küche",
+          "next_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Zwei",
+            "queue_item_id": "q1"
+          },
+          "queue_id": "RINCON_1",
+          "repeat_mode": "one",
+          "shuffle_enabled": null
+        }
+      },
+      "out": {
+        "current": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Titel"
+        },
+        "items": 21,
+        "next": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Zwei"
+        },
+        "position": 5,
+        "queueId": "RINCON_1",
+        "repeat": "one",
+        "shuffle": false
+      }
+    },
+    {
+      "input": {
+        "media_player.x": {
+          "active": true,
+          "current_index": null,
+          "current_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Titel",
+            "queue_item_id": "q1"
+          },
+          "elapsed_time": 12,
+          "items": 21,
+          "name": "Küche",
+          "next_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Zwei",
+            "queue_item_id": "q1"
+          },
+          "queue_id": null,
+          "repeat_mode": "x",
+          "shuffle_enabled": true
+        }
+      },
+      "out": {
+        "current": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Titel"
+        },
+        "items": 21,
+        "next": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Zwei"
+        },
+        "position": null,
+        "queueId": null,
+        "repeat": "off",
+        "shuffle": true
+      }
+    },
+    {
+      "input": {
+        "media_player.x": {
+          "active": true,
+          "current_index": 0,
+          "current_item": null,
+          "elapsed_time": 12,
+          "items": 0,
+          "name": "Küche",
+          "next_item": "x",
+          "queue_id": "RINCON_1",
+          "repeat_mode": "all",
+          "shuffle_enabled": true
+        }
+      },
+      "out": {
+        "current": null,
+        "items": 0,
+        "next": null,
+        "position": 1,
+        "queueId": "RINCON_1",
+        "repeat": "all",
+        "shuffle": true
+      }
+    },
+    {
+      "input": {
+        "media_player.x": {
+          "active": true,
+          "current_index": 4,
+          "current_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Titel",
+            "queue_item_id": "q1"
+          },
+          "elapsed_time": 12,
+          "items": 21,
+          "name": "Küche",
+          "next_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "queue_item_id": "q1"
+          },
+          "queue_id": "RINCON_1",
+          "repeat_mode": "all",
+          "shuffle_enabled": true
+        }
+      },
+      "out": {
+        "current": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Titel"
+        },
+        "items": 21,
+        "next": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Eins"
+        },
+        "position": 5,
+        "queueId": "RINCON_1",
+        "repeat": "all",
+        "shuffle": true
+      }
+    },
+    {
+      "input": {
+        "media_player.x": {
+          "active": true,
+          "current_index": 4,
+          "current_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Titel",
+            "queue_item_id": "q1"
+          },
+          "elapsed_time": 12,
+          "items": 21,
+          "name": "Küche",
+          "next_item": {
+            "image": "https://img.example/2.jpg",
+            "name": "Nur Name"
+          },
+          "queue_id": "RINCON_1",
+          "repeat_mode": "all",
+          "shuffle_enabled": true
+        }
+      },
+      "out": {
+        "current": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Titel"
+        },
+        "items": 21,
+        "next": {
+          "artist": null,
+          "image": "https://img.example/2.jpg",
+          "name": "Nur Name"
+        },
+        "position": 5,
+        "queueId": "RINCON_1",
+        "repeat": "all",
+        "shuffle": true
+      }
+    },
+    {
+      "input": {
+        "media_player.x": {
+          "active": true,
+          "current_index": 4,
+          "current_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Titel",
+            "queue_item_id": "q1"
+          },
+          "elapsed_time": 12,
+          "items": 21,
+          "name": "Küche",
+          "next_item": {
+            "duration": 178,
+            "image": "https://img.example/3.jpg",
+            "media_item": {
+              "favorite": true,
+              "image": "",
+              "media_type": "album",
+              "name": "Medium",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Titel",
+            "queue_item_id": "q1"
+          },
+          "queue_id": "RINCON_1",
+          "repeat_mode": "all",
+          "shuffle_enabled": true
+        }
+      },
+      "out": {
+        "current": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Titel"
+        },
+        "items": 21,
+        "next": {
+          "artist": null,
+          "image": "https://img.example/3.jpg",
+          "name": "Titel"
+        },
+        "position": 5,
+        "queueId": "RINCON_1",
+        "repeat": "all",
+        "shuffle": true
+      }
+    },
+    {
+      "input": {
+        "media_player.x": {
+          "active": true,
+          "current_index": 4,
+          "current_item": {
+            "duration": 178,
+            "media_item": {
+              "artists": [
+                {
+                  "media_type": "artist",
+                  "name": "Drake",
+                  "uri": "a"
+                },
+                {
+                  "name": 7
+                },
+                null,
+                {
+                  "name": "Yebba"
+                }
+              ],
+              "favorite": true,
+              "image": "https://img.example/1.jpg",
+              "media_type": "track",
+              "name": "Eins",
+              "uri": "spotify://album/1",
+              "version": ""
+            },
+            "name": "Titel",
+            "queue_item_id": "q1"
+          },
+          "elapsed_time": 12,
+          "items": 21,
+          "name": "Küche",
+          "next_item": {
+            "duration": 3
+          },
+          "queue_id": "RINCON_1",
+          "repeat_mode": "all",
+          "shuffle_enabled": true
+        }
+      },
+      "out": {
+        "current": {
+          "artist": "Drake, Yebba",
+          "image": "https://img.example/1.jpg",
+          "name": "Titel"
+        },
+        "items": 21,
+        "next": null,
+        "position": 5,
+        "queueId": "RINCON_1",
+        "repeat": "all",
+        "shuffle": true
+      }
+    }
+  ],
+  "searches": [
+    {
+      "input": null,
+      "out": [],
+      "type": "playlist"
+    },
+    {
+      "input": [],
+      "out": [],
+      "type": "playlist"
+    },
+    {
+      "input": {},
+      "out": [],
+      "type": "playlist"
+    },
+    {
+      "input": {
+        "albums": "x"
+      },
+      "out": [],
+      "type": "playlist"
+    },
+    {
+      "input": {
+        "albums": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "artists": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "artist",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "audiobooks": [],
+        "playlists": [],
+        "podcasts": [],
+        "radio": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "radio",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "tracks": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": [],
+      "type": "playlist"
+    },
+    {
+      "input": null,
+      "out": [],
+      "type": "album"
+    },
+    {
+      "input": [],
+      "out": [],
+      "type": "album"
+    },
+    {
+      "input": {},
+      "out": [],
+      "type": "album"
+    },
+    {
+      "input": {
+        "albums": "x"
+      },
+      "out": [],
+      "type": "album"
+    },
+    {
+      "input": {
+        "albums": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "artists": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "artist",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "audiobooks": [],
+        "playlists": [],
+        "podcasts": [],
+        "radio": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "radio",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "tracks": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": [
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": true,
+          "image": null,
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": false,
+          "image": null,
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1",
+          "version": "Deluxe"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "subtitle": "Drake, Yebba",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        }
+      ],
+      "type": "album"
+    },
+    {
+      "input": null,
+      "out": [],
+      "type": "artist"
+    },
+    {
+      "input": [],
+      "out": [],
+      "type": "artist"
+    },
+    {
+      "input": {},
+      "out": [],
+      "type": "artist"
+    },
+    {
+      "input": {
+        "albums": "x"
+      },
+      "out": [],
+      "type": "artist"
+    },
+    {
+      "input": {
+        "albums": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "artists": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "artist",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "audiobooks": [],
+        "playlists": [],
+        "podcasts": [],
+        "radio": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "radio",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "tracks": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": [
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "artist",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        }
+      ],
+      "type": "artist"
+    },
+    {
+      "input": null,
+      "out": [],
+      "type": "track"
+    },
+    {
+      "input": [],
+      "out": [],
+      "type": "track"
+    },
+    {
+      "input": {},
+      "out": [],
+      "type": "track"
+    },
+    {
+      "input": {
+        "albums": "x"
+      },
+      "out": [],
+      "type": "track"
+    },
+    {
+      "input": {
+        "albums": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "artists": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "artist",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "audiobooks": [],
+        "playlists": [],
+        "podcasts": [],
+        "radio": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "radio",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "tracks": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": [
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "track",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1",
+          "version": "Deluxe"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "subtitle": "Drake, Yebba",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        },
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "album",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        }
+      ],
+      "type": "track"
+    },
+    {
+      "input": null,
+      "out": [],
+      "type": "radio"
+    },
+    {
+      "input": [],
+      "out": [],
+      "type": "radio"
+    },
+    {
+      "input": {},
+      "out": [],
+      "type": "radio"
+    },
+    {
+      "input": {
+        "albums": "x"
+      },
+      "out": [],
+      "type": "radio"
+    },
+    {
+      "input": {
+        "albums": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": null,
+            "image": null,
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ],
+        "artists": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "artist",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "audiobooks": [],
+        "playlists": [],
+        "podcasts": [],
+        "radio": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "radio",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          }
+        ],
+        "tracks": [
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": "Deluxe"
+          },
+          {
+            "artists": [
+              {
+                "media_type": "artist",
+                "name": "Drake",
+                "uri": "a"
+              },
+              {
+                "name": 7
+              },
+              null,
+              {
+                "name": "Yebba"
+              }
+            ],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": [],
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "artists": "x",
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": "Eins",
+            "version": ""
+          },
+          {
+            "favorite": true,
+            "image": "https://img.example/1.jpg",
+            "media_type": "album",
+            "name": 3,
+            "uri": "spotify://album/1",
+            "version": ""
+          },
+          null,
+          "x",
+          4
+        ]
+      },
+      "out": [
+        {
+          "favorite": true,
+          "image": "https://img.example/1.jpg",
+          "media_type": "radio",
+          "name": "Eins",
+          "uri": "spotify://album/1"
+        }
+      ],
+      "type": "radio"
+    }
+  ]
+}

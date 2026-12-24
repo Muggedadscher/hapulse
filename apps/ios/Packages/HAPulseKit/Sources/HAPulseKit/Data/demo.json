@@ -2530,6 +2530,396 @@
       "state": "sunny"
     }
   },
+  "music": {
+    "album": [
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Midnight Frequencies",
+        "uri": "library://album/demo-0"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Paper Planes",
+        "uri": "library://album/demo-1"
+      },
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "album",
+        "name": "The Long Way Home",
+        "uri": "library://album/demo-2"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Neon Gardens",
+        "uri": "library://album/demo-3"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Static & Bloom",
+        "uri": "library://album/demo-4"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Harbour Lights",
+        "uri": "library://album/demo-5"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Second Sunrise",
+        "uri": "library://album/demo-6"
+      },
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "album",
+        "name": "Glasshouse",
+        "uri": "library://album/demo-7"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Northern Sky",
+        "uri": "library://album/demo-8"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Analog Hearts",
+        "uri": "library://album/demo-9"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Field Notes",
+        "uri": "library://album/demo-10"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "album",
+        "name": "Twelve Windows",
+        "uri": "library://album/demo-11"
+      }
+    ],
+    "artist": [
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "The Paper Kites",
+        "uri": "library://artist/demo-0"
+      },
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "artist",
+        "name": "Nova Verde",
+        "uri": "library://artist/demo-1"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "Cassette Club",
+        "uri": "library://artist/demo-2"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "Marlowe & June",
+        "uri": "library://artist/demo-3"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "Echo Atlas",
+        "uri": "library://artist/demo-4"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "Golden Hour Trio",
+        "uri": "library://artist/demo-5"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "Weekend Static",
+        "uri": "library://artist/demo-6"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "Lumen",
+        "uri": "library://artist/demo-7"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "The Slow North",
+        "uri": "library://artist/demo-8"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "artist",
+        "name": "Violet Fields",
+        "uri": "library://artist/demo-9"
+      }
+    ],
+    "playlist": [
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Morning Coffee",
+        "uri": "library://playlist/demo-0"
+      },
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Deep Focus",
+        "uri": "library://playlist/demo-1"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Friday Night",
+        "uri": "library://playlist/demo-2"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Sunday Slowdown",
+        "uri": "library://playlist/demo-3"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Workout Mix",
+        "uri": "library://playlist/demo-4"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Dinner Jazz",
+        "uri": "library://playlist/demo-5"
+      },
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Road Trip",
+        "uri": "library://playlist/demo-6"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Rainy Day",
+        "uri": "library://playlist/demo-7"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Summer 2026",
+        "uri": "library://playlist/demo-8"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Kitchen Karaoke",
+        "uri": "library://playlist/demo-9"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Study Beats",
+        "uri": "library://playlist/demo-10"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "playlist",
+        "name": "Golden Oldies",
+        "uri": "library://playlist/demo-11"
+      }
+    ],
+    "radio": [
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "radio",
+        "name": "Smooth FM",
+        "uri": "library://radio/demo-0"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "radio",
+        "name": "Jazz24",
+        "uri": "library://radio/demo-1"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "radio",
+        "name": "Indie Nation",
+        "uri": "library://radio/demo-2"
+      },
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "radio",
+        "name": "Classical One",
+        "uri": "library://radio/demo-3"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "radio",
+        "name": "Night Grooves",
+        "uri": "library://radio/demo-4"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "radio",
+        "name": "Radio Paradiso",
+        "uri": "library://radio/demo-5"
+      }
+    ],
+    "track": [
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "track",
+        "name": "Open Windows",
+        "uri": "library://track/demo-0"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Coastline",
+        "uri": "library://track/demo-1"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Small Hours",
+        "uri": "library://track/demo-2"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Amber",
+        "uri": "library://track/demo-3"
+      },
+      {
+        "favorite": true,
+        "image": null,
+        "media_type": "track",
+        "name": "Weightless",
+        "uri": "library://track/demo-4"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Fern Valley",
+        "uri": "library://track/demo-5"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Sunprint",
+        "uri": "library://track/demo-6"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Night Bus",
+        "uri": "library://track/demo-7"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Clover",
+        "uri": "library://track/demo-8"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Low Tide",
+        "uri": "library://track/demo-9"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Paper Boats",
+        "uri": "library://track/demo-10"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Warm Static",
+        "uri": "library://track/demo-11"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Half Moon",
+        "uri": "library://track/demo-12"
+      },
+      {
+        "favorite": false,
+        "image": null,
+        "media_type": "track",
+        "name": "Ivy",
+        "uri": "library://track/demo-13"
+      }
+    ]
+  },
   "notifications": [
     {
       "created_at": "2026-06-15T08:00:00+00:00",

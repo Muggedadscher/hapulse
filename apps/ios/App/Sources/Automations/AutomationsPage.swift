@@ -4,8 +4,8 @@ import HAPulseUI
 
 /// The automations page (web `pages/Automations.tsx` in Glas, rules in `Home/Automations.swift`): the last run, today's
 /// runs by hour and four counts, the automations that ran last, then a list per category with a switch in every row; a tap
-/// opens the automation's window. The user's order and hidden cards from the web hold here too. More than the web: the
-/// runs of the day with what started them, from Home Assistant's logbook.
+/// opens the automation's window. More than the web: the runs of the day with what started them, from Home Assistant's
+/// logbook. An admin edits the page (`Shell/PageEditing.swift`).
 struct AutomationsPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -15,6 +15,8 @@ struct AutomationsPage: View {
     @State private var filter = Automations.Filter()
     @State private var size = CGSize.zero
     @State private var showsAll = false
+    @State private var editing = false
+    @State private var searching = false
 
     var body: some View {
         let l = model.localizer
@@ -24,7 +26,7 @@ struct AutomationsPage: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .automationsFeed()
         // on the phone always there, under the title; on the iPad in the bar's row
-        .searchable(text: $filter.text, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .toolbar,
+        .searchable(text: $filter.text, isPresented: $searching, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .toolbar,
                     prompt: l.t("automations.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
@@ -32,13 +34,29 @@ struct AutomationsPage: View {
                 // the filled button brings its own surface (see `FilledFilterFace`)
                 ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterFace() } }
                     .sharedBackgroundVisibility(.hidden)
-            } else {
+            } else if !editing { // every card is shown then, there is nothing to choose
                 ToolbarItem(placement: .topBarTrailing) {
                     filterMenu(l) {
                         Label(l.t("automations.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease").foregroundStyle(.glas(.label))
                     }
                 }
             }
+            if sizeClass != .compact, !editing {
+                // else the filter shares one surface with "Bearbeiten" and jumps when a filter fills it
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+        }
+        // on the phone "Bearbeiten" beside the filter leaves no room for the title: there it is in the filter's menu
+        .pageEditButton($editing, available: canEdit && (sizeClass != .compact || editing), scope: "hp.automations")
+        // editing shows every card, a search its results: starting the one ends the other
+        .onChange(of: editing) { _, now in
+            guard now else { return }
+            filter = Automations.Filter()
+            searching = false
+            nav.closeWindows() // on the iPad an automation's window would stay beside the page, its switch in use
+        }
+        .onChange(of: filter.isEmpty) { _, empty in
+            if !empty { editing = false }
         }
         .navigationDestination(isPresented: $showsAll) {
             AutomationActivityPage()
@@ -47,6 +65,9 @@ struct AutomationsPage: View {
         }
         .hpRefreshable()
     }
+
+    /// Not before the categories are known: they are the cards whose order is saved.
+    private var canEdit: Bool { nav.automations.items != nil && session.registries != nil && session.automationCategoriesRead }
 
     // MARK: Content
 
@@ -66,10 +87,12 @@ struct AutomationsPage: View {
     }
 
     /// Columns as on the overview; taller than wide (iPad in portrait, beside an open window) at most two.
-    private var columns: Int {
+    private var maxColumns: Int { size.height > size.width ? 2 : .max }
+
+    /// How many of `span` columns a card gets.
+    private func fitting(_ span: Int) -> Int {
         guard !typeSize.isAccessibilitySize else { return 1 }
-        let fit = HomeGrid.columns(size.width - (sizeClass == .compact ? 32 : 40))
-        return size.height > size.width ? min(fit, 2) : fit
+        return min(span, maxColumns, HomeGrid.columns(size.width - (sizeClass == .compact ? 32 : 40)))
     }
 
     private func page(_ items: [AutomationItem], _ today: [String: [AutomationRun]], _ words: AutomationWords) -> some View {
@@ -77,41 +100,30 @@ struct AutomationsPage: View {
         let recent = Automations.recent(items, limit: 5)
         let c = session.settings
         let ids = Automations.sections(groups, order: c.strings("automationSectionOrder"), hidden: c.strings("hiddenAutomationSections"),
-                                       mobileHidden: c.strings("mobileHiddenAutomationSections"), compact: sizeClass == .compact)
+                                       mobileHidden: c.strings("mobileHiddenAutomationSections"), compact: sizeClass == .compact, editing: editing)
             // nothing ran yet: no empty card
             .filter { $0 != Automations.activity || !recent.isEmpty }
-        return VStack(alignment: .leading, spacing: 20) {
-            ForEach(Automations.blocks(ids), id: \.self) { block in
-                if block == [Automations.hero] {
-                    AutomationsTafelCard(summary: Automations.summary(items), wide: columns > 1)
-                } else {
-                    sections(block, groups, recent, today, words)
-                }
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("hp.scene.page.automations")
-    }
-
-    private func sections(_ ids: [String], _ groups: [Automations.Group], _ recent: [AutomationItem], _ today: [String: [AutomationRun]],
-                          _ words: AutomationWords) -> some View {
+        let spans = ids.map { Automations.span($0, stored: c.customization["automationSectionSpans"]) }
         let byId = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0) })
-        // one column on the phone
-        let split = Automations.columns(ids, into: columns) { byId[$0]?.items.count ?? recent.count }
-        return HStack(alignment: .top, spacing: 16) {
-            ForEach(Array(split.enumerated()), id: \.offset) { _, column in
-                VStack(alignment: .leading, spacing: 20) {
-                    ForEach(column, id: \.self) { id in
-                        if id == Automations.activity {
-                            activity(recent, today, words)
-                        } else if let group = byId[id] {
-                            AutomationGroupView(group: group, today: today, words: words)
-                        }
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: maxColumns, spans: spans) {
+            ForEach(ids, id: \.self) { id in
+                let group = byId[id]
+                // not `acts`: a disabled row is as pale as a hidden card, so rows and switches stop by themselves
+                PageEditCard(.automations, id, shown: ids, editing: editing, scope: "hp.automations", name: group.map { words.group($0.category) }) {
+                    if id == Automations.hero {
+                        AutomationsTafelCard(summary: Automations.summary(items), wide: fitting(Automations.span(id, stored: c.customization["automationSectionSpans"])) > 1)
+                    } else if id == Automations.activity {
+                        activity(recent, today, words)
+                    } else if let group {
+                        AutomationGroupView(group: group, today: today, words: words)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
             }
+            .reorderable()
         }
+        .pageReorder(.automations, shown: ids, editing: editing, session: session)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.scene.page.automations")
     }
 
     /// The automations that ran last, each once, with what started it.
@@ -124,7 +136,7 @@ struct AutomationsPage: View {
                 ForEach(recent) { a in
                     let run = today[a.id]?.first
                     AutomationRunRow(id: a.id, name: a.name, trigger: run?.trigger,
-                                     time: run == nil ? words.when(a.lastRun) : a.lastRun.map(words.time) ?? "", words: words)
+                                     time: run == nil ? words.when(a.lastRun) : a.lastRun.map(words.time) ?? "", namesDay: run == nil, words: words)
                 }
             }
         }
@@ -137,9 +149,8 @@ struct AutomationsPage: View {
         if found.isEmpty {
             NoResults(text: words.l.t("automations.emptyFilter"), page: "automations", l: words.l) { filter = Automations.Filter() }
         } else {
-            let groups = Automations.groups(found, locale: words.locale)
-            VStack(alignment: .leading, spacing: 20) {
-                sections(groups.map(\.id), groups, [], today, words)
+            OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: maxColumns) {
+                ForEach(Automations.groups(found, locale: words.locale)) { AutomationGroupView(group: $0, today: today, words: words) }
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("hp.automations.results")
@@ -158,6 +169,11 @@ struct AutomationsPage: View {
                          options: data.rooms.map { ($0.id, $0.name) }, selection: $filter.room)
             FilterChoice(title: l.t("automations.toolbar.category"), none: l.t("automations.toolbar.allCategories"), symbol: "tag",
                          options: groups.map { ($0.category, words.group($0.category)) }, selection: $filter.category)
+            if sizeClass == .compact, canEdit, session.canEditLayout {
+                Divider()
+                Button { withAnimation(.snappy) { editing = true } } label: { Label(l.t("glas.edit.label"), systemImage: "pencil") }
+                    .accessibilityHint(l.t("editToggle.editTitle"))
+            }
         } label: {
             face()
         }
@@ -341,6 +357,8 @@ private struct AutomationRow: View {
     let item: AutomationItem
     let runs: [AutomationRun]
     let words: AutomationWords
+    /// The page is being edited.
+    @Environment(\.hpCardLinksOff) private var inert
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -349,7 +367,7 @@ private struct AutomationRow: View {
         let selected = !nav.compact && nav.automationWindow == item.id
         let zoomID = "automation.\(item.id)"
         HStack(spacing: 8) {
-            Button { nav.showAutomation(item.id, from: zoomID) } label: {
+            Button { if !inert { nav.showAutomation(item.id, from: zoomID) } } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     HPWordText(Automations.shortName(item.name, in: item.category), style: .body, lineLimit: 4,
                                smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8)
@@ -406,6 +424,8 @@ private struct AutomationRow: View {
 /// Turns an automation on or off (`automation.turn_on`/`turn_off`, like the web without a question).
 struct AutomationSwitch: View {
     let item: AutomationItem
+    /// The page is being edited.
+    @Environment(\.hpCardLinksOff) private var inert
     @Environment(HomeSession.self) private var session
 
     var body: some View {
@@ -413,7 +433,7 @@ struct AutomationSwitch: View {
             session.run([item.id], "automation", on ? "turn_on" : "turn_off", feel: .tap)
         }))
         .hpSwitch(showsLabel: false)
-        .disabled(item.state == .unavailable)
+        .disabled(item.state == .unavailable || inert)
         .opacity(item.state == .unavailable ? 0.45 : 1)
         .accessibilityIdentifier("hp.automations.switch.\(item.id)")
     }
@@ -427,17 +447,22 @@ struct AutomationRunRow: View {
     let trigger: AutomationTrigger?
     var count = 1
     let time: String
+    /// `time` names its day too ("Gestern, 23:56").
+    var namesDay = false
     let words: AutomationWords
     var place = "activity"
+    /// The page is being edited.
+    @Environment(\.hpCardLinksOff) private var inert
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // with the accessibility text sizes the time goes first in the second line, so the name keeps the whole width
-        let below = typeSize.isAccessibilitySize
+        // a time with its day, and every time at the accessibility text sizes, goes first in the second line: beside the
+        // name it leaves a long word like "Bewegungsmeldung" too little room in a narrow column
+        let below = namesDay || typeSize.isAccessibilitySize
         let zoomID = "\(place).\(id)"
         let sub = [below ? time : nil, count > 1 ? words.times(count) : nil, words.trigger(trigger)].compactMap { $0 }.joined(separator: " · ")
-        Button { nav.showAutomation(id, from: zoomID) } label: {
+        Button { if !inert { nav.showAutomation(id, from: zoomID) } } label: {
             HPListRow(name, subtitle: sub.isEmpty ? nil : sub, icon: words.icon(trigger), minHeight: 60) {
                 if !below {
                     Text(verbatim: time).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2)).fixedSize().hpCounting(time)

@@ -15,10 +15,10 @@ extension HomeSession {
     }
 }
 
-/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage, pool.
-/// The others (alarm, media) follow.
+/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage, pool, media.
+/// The alarm window follows.
 extension SummaryChips.Chip {
-    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .pool].contains(self) }
+    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .pool, .media].contains(self) }
 
     /// The window's head: icon and title key.
     var windowHead: (icon: String, title: String) {
@@ -28,6 +28,7 @@ extension SummaryChips.Chip {
         case .garage: ("mdi.mdiGarage", "garage.title")
         case .pool: ("lucide.waves", "pool.title")
         case .people: ("lucide.users", "home.chipmodals.people.title")
+        case .media: ("lucide.music-2", "home.chipmodals.media.title")
         default: ("lucide.door-open", "home.chipmodals.doors.title")
         }
     }
@@ -43,7 +44,7 @@ struct ChipWindowSheet: View {
 
     var body: some View {
         let l = model.localizer
-        let c = ChipCounts.count(session.visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
+        let c = session.chipCounts
         let look = SummaryChipsRow.look(chip, c, l, session.stateTranslations)
         let (icon, titleKey) = chip.windowHead
         ScrollView {
@@ -59,6 +60,7 @@ struct ChipWindowSheet: View {
                     case .locks: LocksWindowBody()
                     case .garage: GarageWindowBody()
                     case .people: PeopleWindowBody()
+                    case .media: MediaWindowBody()
                     // the pump's state stands in the window's first card
                     case .pool: PoolWindowBody()
                     default: DoorsWindowBody()
@@ -70,8 +72,8 @@ struct ChipWindowSheet: View {
         }
         .swipeActionsContainer()
         .environment(\.poolInWindow, true)
-        // the pool's groups are cards on the ground of a window, as in the web
-        .background(.glas(chip == .pool ? .sheetSolid : .card))
+        // the pool's and the speakers' groups are cards on the ground of a window, as in the web
+        .background(.glas(chip == .pool || chip == .media ? .sheetSolid : .card))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
     }
