@@ -10,6 +10,8 @@ public struct DemoHome: Sendable {
     public var notifications: [JSONValue]
     /// Home Assistant's energy settings of the demo (`DEMO_ENERGY_PREFS`); its statistics are made up (`DemoEnergy`).
     public var energyPrefs: JSONValue = .null
+    /// The front-door controller, when the demo home has one (`withDoor`).
+    var door: DemoDoor?
     /// Music Assistant's library of the demo by kind (`DEMO_MA_LIBRARY`)
     public var music: JSONValue = .null
 
@@ -208,7 +210,7 @@ public struct DemoHome: Sendable {
                                            "last_changed": .string(ISO8601.string(now)), "last_updated": .string(ISO8601.string(now))])
         var registries = registries.object ?? [:]
         registries["areas"] = each(registries["areas"], ["name"])
-        // a copy: what is not translated (energy, music) stays
+        // a copy: what is not translated (energy, music, the front door) stays
         var home = self
         home.registries = .object(registries)
         home.entities = entities

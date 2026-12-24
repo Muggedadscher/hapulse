@@ -13,6 +13,7 @@ import type { EntityRegistryEntry, HassEntity, Registries } from './types.js';
 /** The firmware's entity names (`original_name`, docs/02-firmware.md "Entitäten in Home Assistant"). */
 export const DOOR_ENTITY_NAMES = {
   enroll: 'Anlernen',
+  enrollProgress: 'Anlernen Fortschritt',
   lastOpened: 'Zuletzt geöffnet',
   lockout: 'Fingersperre',
   lockoutUntil: 'Fingersperre bis',
@@ -34,6 +35,7 @@ export interface DoorController {
   /** The opener (ESPHome lock: unlocked while the buzzer runs). */
   lock: string;
   enroll: string;
+  enrollProgress?: string | undefined;
   lastOpened: string;
   lockout?: string | undefined;
   lockoutUntil?: string | undefined;
@@ -51,6 +53,7 @@ export interface DoorController {
 
 const ROLE_DOMAIN: Record<DoorEntityRole, string> = {
   enroll: 'sensor',
+  enrollProgress: 'sensor',
   lastOpened: 'sensor',
   lockout: 'binary_sensor',
   lockoutUntil: 'sensor',
@@ -95,6 +98,7 @@ export function findDoorControllers(registries: Registries | null): DoorControll
       name: (dev?.name_by_user || dev?.name || '').trim() || lock.entity_id,
       lock: lock.entity_id,
       enroll,
+      enrollProgress: role('enrollProgress'),
       lastOpened,
       lockout: role('lockout'),
       lockoutUntil: role('lockoutUntil'),
@@ -171,18 +175,57 @@ export function doorLockState(lock: HassEntity | undefined): DoorLockState {
 }
 
 /**
- * How long the firmware buzzes without a door contact (docs/02-firmware.md "Summer"). With a contact it buzzes until the
- * door opens, 10 s at most; Home Assistant is not told whether there is one, so the page counts from the fixed time.
+ * How long the firmware buzzes without a door contact (docs/02-firmware.md "Summer"). With a contact that reports a
+ * closed door it buzzes until the door opens, `DOOR_BUZZ_CONTACT_S` at most.
  */
 export const DOOR_BUZZ_S = 4;
+export const DOOR_BUZZ_CONTACT_S = 10;
 
-/** Seconds the buzzer still runs (from the lock's last change), 0 when it is not buzzing or longer than usual. */
-export function doorBuzzLeft(lock: HassEntity | undefined, now: number): number {
+/** The door contact beside the controller (`customization.doorContacts`): null = none chosen or it is gone. */
+export type DoorContactState = 'open' | 'closed' | 'offline';
+
+export function doorContactState(contact: HassEntity | undefined): DoorContactState | null {
+  if (!contact) return null;
+  if (contact.state === 'on') return 'open';
+  return contact.state === 'off' ? 'closed' : 'offline';
+}
+
+/** The longest time an opening buzzes now: the firmware waits for the door only while the contact reports it closed. */
+export function doorBuzzTime(contact: HassEntity | undefined): number {
+  return doorContactState(contact) === 'closed' ? DOOR_BUZZ_CONTACT_S : DOOR_BUZZ_S;
+}
+
+/** Seconds the buzzer still runs (from the lock's last change), 0 when it is not buzzing or longer than `total`. */
+export function doorBuzzLeft(lock: HassEntity | undefined, now: number, total = DOOR_BUZZ_S): number {
   if (doorLockState(lock) !== 'buzzing' || !lock) return 0;
   const since = Date.parse(lock.last_changed);
   if (!Number.isFinite(since)) return 0;
   // a browser clock behind Home Assistant's never shows more than the whole time
-  return Math.min(DOOR_BUZZ_S, Math.max(0, Math.ceil(DOOR_BUZZ_S - (now - since) / 1000)));
+  return Math.min(total, Math.max(0, Math.ceil(total - (now - since) / 1000)));
+}
+
+/** What the page and its row show: the door standing open matters more than the bolt, the buzzer more than both. */
+export type DoorView = DoorLockState | 'open';
+
+export function doorView(lock: HassEntity | undefined, contact: HassEntity | undefined): DoorView {
+  const state = doorLockState(lock);
+  return doorContactState(contact) === 'open' && (state === 'locked' || state === 'unknown') ? 'open' : state;
+}
+
+const CONTACT_CLASSES: ReadonlySet<string> = new Set(['door', 'opening']);
+
+/** Is this a sensor an admin can choose as the door contact? */
+export function isDoorContact(e: HassEntity): boolean {
+  return e.entity_id.startsWith('binary_sensor.') && CONTACT_CLASSES.has(String(e.attributes['device_class'] ?? ''));
+}
+
+/** The contact chosen for this controller, if Home Assistant still has it. */
+export function doorContactOf(
+  controller: Pick<DoorController, 'deviceId'>,
+  chosen: Readonly<Record<string, unknown>> | undefined,
+): string | null {
+  const id = chosen?.[controller.deviceId];
+  return typeof id === 'string' && id.startsWith('binary_sensor.') ? id : null;
 }
 
 /** What the controller can find wrong with itself ("Zustand", docs/02-firmware.md). */
@@ -314,8 +357,13 @@ export function parseDoorLogMessage(message: string): DoorLogEvent | null {
 export interface DoorActivityItem {
   /** epoch ms */
   at: number;
-  /** `ring` = the button; `opened-unknown` = opened, who is unknown (no activity automation yet) */
-  kind: DoorEventKind | 'ring' | 'opened-unknown';
+  /**
+   * `ring` = the button; `opened-unknown` = opened, who is unknown (no activity automation yet); `door-open` = the
+   * door stood open for a while (door contact)
+   */
+  kind: DoorEventKind | 'ring' | 'opened-unknown' | 'door-open';
+  /** `door-open`: when the door opened (epoch ms), `at` is when it closed again */
+  from?: number | undefined;
   person?: string | undefined;
   finger?: string | undefined;
   slot?: number | undefined;
@@ -330,6 +378,7 @@ export function doorNewestOpening<T extends DoorActivityItem>(rows: readonly T[]
 /** Which rows the page shows: management (enrolled, deleted) and "lock released" stay in Home Assistant's logbook. */
 const SHOWN: ReadonlySet<DoorActivityItem['kind']> = new Set([
   'ring', 'opened-unknown', 'erkannt', 'geoeffnet', 'unbekannt', 'ohne_name', 'gesperrt', 'abgelaufen', 'ohne_uhrzeit', 'sperre',
+  'door-open',
 ]);
 
 const OPENED: ReadonlySet<DoorActivityItem['kind']> = new Set(['erkannt', 'geoeffnet', 'opened-unknown']);
@@ -351,6 +400,28 @@ export interface RawLogbookRow {
 
 /** The lock, "Zuletzt geöffnet" and the automation's line of one opening are at most this far apart. */
 const SAME_OPENING_MS = 5_000;
+/** A door open for less than this is somebody walking through, no row of its own. */
+export const DOOR_LEFT_OPEN_MS = 5 * 60_000;
+
+/** The times the door stood open for `DOOR_LEFT_OPEN_MS` or longer and was closed again, from the contact's changes. */
+export function doorLeftOpen(rows: readonly RawLogbookRow[]): DoorActivityItem[] {
+  const changes = rows
+    .flatMap((r) => (typeof r.when === 'number' && typeof r.state === 'string' ? [{ at: r.when * 1000, state: r.state }] : []))
+    .sort((a, b) => a.at - b.at);
+  const out: DoorActivityItem[] = [];
+  let from: number | null = null;
+  for (const c of changes) {
+    if (c.state === 'on') from ??= c.at;
+    else if (c.state === 'off') {
+      if (from !== null && c.at - from >= DOOR_LEFT_OPEN_MS) {
+        out.push({ at: c.at, kind: 'door-open', from, seconds: Math.round((c.at - from) / 1000) });
+      }
+      from = null;
+    }
+    // a lost connection in between says nothing: the door may still stand open
+  }
+  return out;
+}
 
 /**
  * The activity, newest first: the automation's logbook lines on the lock, the rings (epoch ms), and every unlock of the
@@ -361,6 +432,8 @@ export function buildDoorActivity(input: {
   lockRows: readonly RawLogbookRow[];
   rings: readonly number[];
   lastOpenedRows?: readonly RawLogbookRow[] | undefined;
+  /** the door contact's changes */
+  contactRows?: readonly RawLogbookRow[] | undefined;
   since?: number | undefined;
 }): { items: DoorActivityItem[]; fromAutomation: boolean } {
   const items: DoorActivityItem[] = [];
@@ -386,6 +459,7 @@ export function buildDoorActivity(input: {
     else items.push({ at, kind: 'geoeffnet', person: who });
   }
   for (const at of input.rings) items.push({ at, kind: 'ring' });
+  items.push(...doorLeftOpen(input.contactRows ?? []));
   const since = input.since ?? -Infinity;
   return {
     items: items.filter((x) => SHOWN.has(x.kind) && x.at >= since).sort((a, b) => b.at - a.at),

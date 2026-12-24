@@ -48,6 +48,15 @@ struct SettledSlider: View {
     let id: String
     let text: (Double) -> String
     let send: (Double) -> Void
+    /// Moves in steps of this many.
+    var step: Double = 1
+    /// As a row of a list instead of a card's control: `icon` before the title, and a symbol at each end of the track.
+    var row: Row?
+    struct Row {
+        let icon: String
+        let low: String
+        let high: String
+    }
     /// The value while the finger is on the slider; committed on release.
     @State private var dragged: Double?
     /// Gives the slider back to the device's state if Home Assistant does not answer.
@@ -62,30 +71,21 @@ struct SettledSlider: View {
     var body: some View {
         let value = min(max(dragged ?? reported, range.lowerBound), range.upperBound)
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).hpText(.title3).foregroundStyle(.glas(.label))
+            HStack(alignment: row == nil ? .firstTextBaseline : .center, spacing: row == nil ? nil : 12) {
+                if let row { HPIcon(row.icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)) }
+                Text(title).hpText(row == nil ? .title3 : .body).foregroundStyle(.glas(.label))
                 Spacer(minLength: 8)
                 Text(text(value))
-                    .hpText(.title3).monospacedDigit().foregroundStyle(.glas(.label2))
+                    .hpText(row == nil ? .title3 : .body).monospacedDigit().foregroundStyle(.glas(.label2))
                     // under the finger the number follows at once, else it counts
                     .hpCounting(text(value), animates: dragged == nil)
                     .accessibilityHidden(true)
             }
-            Slider(value: Binding(get: { value }, set: { v in
-                       dragged = v.rounded()
-                       // without a finger: send when the value rests, not on every frame (iOS 27.2 called this ~15×)
-                       if !dragging { settle() }
-                   }),
-                   // no `step`: with one, iOS 27 draws a tick for every step under the track
-                   in: range) {
-                Text(title)
-            } onEditingChanged: { editing in
-                dragging = editing
-                if !editing { settle(after: .zero) }
+            HStack(spacing: 12) {
+                if let row { HPIcon(row.low, size: 18, strokeWidth: 1.75).foregroundStyle(.glas(.label2)) }
+                slider(value)
+                if let row { HPIcon(row.high, size: 18, strokeWidth: 1.75).foregroundStyle(.glas(.label2)) }
             }
-            .tint(tint)
-            .accessibilityValue(text(value))
-            .accessibilityIdentifier(id)
         }
         .onChange(of: reported) {
             sent = nil
@@ -93,6 +93,24 @@ struct SettledSlider: View {
             holdTask?.cancel()
             dragged = nil
         }
+    }
+
+    private func slider(_ value: Double) -> some View {
+        Slider(value: Binding(get: { value }, set: { v in
+                   dragged = min(range.upperBound, max(range.lowerBound, (v / step).rounded() * step))
+                   // without a finger: send when the value rests, not on every frame (iOS 27.2 called this ~15×)
+                   if !dragging { settle() }
+               }),
+               // no `step`: with one, iOS 27 draws a tick for every step under the track
+               in: range) {
+            Text(title)
+        } onEditingChanged: { editing in
+            dragging = editing
+            if !editing { settle(after: .zero) }
+        }
+        .tint(tint)
+        .accessibilityValue(text(value))
+        .accessibilityIdentifier(id)
     }
 
     private func settle(after delay: Duration = .milliseconds(400)) {
