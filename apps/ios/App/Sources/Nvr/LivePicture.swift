@@ -26,7 +26,9 @@ struct LivePicture: View {
     /// a button was tapped
     var onTouch: () -> Void = {}
     @Environment(AppModel.self) private var model
-    @Environment(\.scenePhase) private var phase
+    /// The app is in the background. Not from `scenePhase`: the ring window hangs in a `UIHostingController` of its own,
+    /// where that always says "background" (24.12.2026: no new stills and no glow there).
+    @State private var away = false
     @State private var image: UIImage?
     @State private var at: Date?
     @State private var video: CameraPlayer?
@@ -52,9 +54,13 @@ struct LivePicture: View {
             .overlay(alignment: .bottomTrailing) { if let video, live || place != .ring { sound(video, l).padding(12) } }
             .hpAnimation(HPMotion.smooth, value: video == nil)
             .hpAnimation(HPMotion.smooth, value: live)
-            .task(id: "\(camera)|\(live)|\(phase == .active)") { await follow() }
+            .task(id: "\(camera)|\(live)|\(away)") { await follow() }
             .onAppear { if startsLive { start() } }
-            .onChange(of: phase) { _, new in if new == .background { stop() } }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                away = true
+                stop()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in away = false }
             .onChange(of: camera) { stop() }
             // no connection: the still picture again, with its button
             .onChange(of: video?.player.label == .failed) { _, failed in if failed { stop() } }
@@ -157,7 +163,7 @@ struct LivePicture: View {
     }
 
     private func follow() async {
-        guard phase == .active else { return }
+        guard !away else { return }
         // under the running video only the glow needs a picture, a small one is enough
         let under = live
         if under, onStill == nil { return }
