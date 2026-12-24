@@ -2346,6 +2346,8 @@
   "connections.ownServer": "Egen server",
   "connections.share": "För alla i hemmet",
   "connections.shareFoot": "Alla i hemmet använder åtkomsterna som du ställer in här. Ingen behöver ange något själv. Därför sparas de i Home Assistant, även i dess säkerhetskopior.",
+  "connections.shareMissing.cameras": "Den här enheten saknar åtkomsten till kamerorna och kan inte dela den. Ange den ovan under ”Kameror”.",
+  "connections.shareMissing.music": "Den här enheten saknar token för din egen musikserver och kan inte dela den. Ange den ovan under ”Musik” eller ta bort servern där.",
   "connections.onlyYou": "Gäller än så länge bara dig. Det kan gälla alla när du tillämpar dina inställningar på webben under ”Inställningar för alla”.",
   "connections.musicFoot": "HAPulse hittade Music Assistant i ditt Home Assistant. Du behöver inte ställa in något.",
   "connections.ownFoot": "Behövs bara om Music Assistant inte körs i Home Assistant.",
@@ -2354,6 +2356,7 @@
   "connections.own.refused": "Music Assistant godtar inte denna token.",
   "connections.own.noAnswer": "Ingen Music Assistant svarar på den här adressen.",
   "connections.own.remove": "Ta bort anslutningen",
+  "connections.own.removeHint": "HAPulse använder sedan Music Assistant i ditt Home Assistant, om det körs där.",
   "connections.change": "Ändra åtkomst",
   "connections.assistantFoot": "HAPulse hittade assistenten. Du behöver inte ställa in något."
 }

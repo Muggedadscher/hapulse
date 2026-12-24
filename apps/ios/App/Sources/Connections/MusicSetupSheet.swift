@@ -15,6 +15,7 @@ struct MusicSetupSheet: View {
     @State private var typed = false
     @State private var notSaved = false
     @State private var removing = false
+    @State private var asking = false
     @FocusState private var focus: Field?
 
     private enum Field { case address, token }
@@ -59,11 +60,17 @@ struct MusicSetupSheet: View {
                             : session.managed ? "glas.nvr.setup.storedManaged" : "glas.nvr.setup.storedDevice"))
                     }
                 }
-                if session.hasOwnMusicServer {
+                // also one whose token only another device has
+                if session.settings.customization["maServerUrl"]?.string?.isEmpty == false {
                     Section {
-                        Button(l.t("connections.own.remove"), role: .destructive) { remove() }
+                        Button(l.t("connections.own.remove"), role: .destructive) { asking = true }
                             .foregroundStyle(.glas(.redInk))
                             .accessibilityIdentifier("hp.music.setup.remove")
+                            .confirmationDialog(l.t("connections.own.remove"), isPresented: $asking, titleVisibility: .visible) {
+                                Button(l.t("connections.own.remove"), role: .destructive) { remove() }
+                            } message: {
+                                Text(l.t("connections.own.removeHint"))
+                            }
                     }
                 }
             }
@@ -170,12 +177,14 @@ struct MusicSetupSheet: View {
     }
 
     private func save() {
+        guard !busy, !form.busy else { return }
         focus = nil
         notSaved = false
         Task { finish(await form.save { await session.saveMusic(address: $0, token: $1) }) }
     }
 
     private func remove() {
+        guard !busy, !form.busy else { return }
         focus = nil
         notSaved = false
         removing = true

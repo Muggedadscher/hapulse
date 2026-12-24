@@ -102,15 +102,26 @@ struct ConnectionsTests {
         await none.setMusicApps([(slug: MusicApp.official, state: "started", path: DemoHA.musicPath)])
         #expect(await t.musicLink() == .on(version: "2.11.1", own: false))
         await t.stop()
+
+        // also when the queue was the first to notice
+        let late = DemoHA(home: try DemoHome.load())
+        await late.setMusicApps([])
+        let u = try SettingsWriteTests().session(late)
+        await u.start()
+        try await eventuallyMain("ready") { u.canSaveSettings }
+        #expect(await u.musicFirstEditable("q") == nil)
+        await late.setMusicApps([(slug: MusicApp.official, state: "started", path: DemoHA.musicPath)])
+        #expect(await u.musicLink() == .on(version: "2.11.1", own: false))
+        await u.stop()
     }
 
     // MARK: sharing
 
     private let cams = "https://nvr.example", music = "http://192.0.2.9:8095"
-    private func document(share: Bool, secrets: JSONObject? = nil) -> JSONValue {
+    private func document(share: Bool, secrets: JSONObject? = nil, urls: JSONObject? = nil) -> JSONValue {
         var d = SettingsWriteTests.globalDoc.object ?? [:]
         var set = d["settings"]?.object ?? [:]
-        set["customization"] = .object(["scryptedUrl": .string(cams), "maServerUrl": .string(music)])
+        set["customization"] = .object(urls ?? ["scryptedUrl": .string(cams), "maServerUrl": .string(music)])
         d["settings"] = .object(set)
         d["shareSecrets"] = .bool(share)
         d["secrets"] = secrets.map(JSONValue.object)
@@ -131,12 +142,12 @@ struct ConnectionsTests {
         let store = Store(.init(sentinelOrigin: cams, sentinelToken: "cam", musicOrigin: music, musicToken: "ma"))
         let s = try await start(ha, store)
         #expect(s.canShareTokens && !s.sharesTokens)
-        #expect(await s.setSharesTokens(true))
+        #expect(await s.setSharesTokens(true) == .saved)
         #expect(s.sharesTokens)
         let doc = await ha.systemValue(HomeSession.globalKey)
         #expect(doc?["secrets"] == .object(["scryptedToken": "cam", "maToken": "ma"]))
         #expect(doc?["settings"]?["customization"]?["scryptedUrl"] == .string(cams))
-        #expect(await s.setSharesTokens(true)) // nothing to do
+        #expect(await s.setSharesTokens(true) == .saved) // nothing to do
         #expect(await ha.systemValue(HomeSession.globalKey)?["rev"] == doc?["rev"])
         await s.stop()
     }
@@ -147,7 +158,7 @@ struct ConnectionsTests {
         await ha.setSystemData(HomeSession.globalKey, document(share: true, secrets: ["scryptedToken": "cam", "maToken": "ma"]))
         let store = Store()
         let s = try await start(ha, store)
-        #expect(await s.setSharesTokens(false))
+        #expect(await s.setSharesTokens(false) == .saved)
         let doc = await ha.systemValue(HomeSession.globalKey)
         #expect(doc?["shareSecrets"] == false && doc?["secrets"] == nil)
         #expect(await store.stored == .init(sentinelOrigin: cams, sentinelToken: "cam", musicOrigin: music, musicToken: "ma"))
@@ -161,16 +172,55 @@ struct ConnectionsTests {
         let store = Store()
         let s = try await start(ha, store)
         await store.lock()
-        #expect(await !s.setSharesTokens(false))
+        #expect(await s.setSharesTokens(false) == .failed)
         #expect(s.sharesTokens && s.settings.sentinelToken == "cam")
         #expect(await ha.systemValue(HomeSession.globalKey)?["secrets"] != nil)
+        await s.stop()
+    }
+
+    // another admin has the token only in the browser: sharing without it would delete it there
+    @Test func whatIsNotHereIsNotShared() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, document(share: false))
+        let s = try await start(ha, Store(.init(sentinelOrigin: cams, sentinelToken: "cam")))
+        #expect(await s.setSharesTokens(true) == .missing(.music))
+        #expect(await ha.systemValue(HomeSession.globalKey) == document(share: false))
+        #expect(await s.saveMusic(address: music, token: "ma"))
+        #expect(await s.setSharesTokens(true) == .saved)
+        await s.stop()
+    }
+
+    // the write waits for its turn while another admin moves Sentinel to another address: "cam" is not for that one
+    @Test func noTokenForAnotherServer() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, document(share: false, urls: ["scryptedUrl": .string(cams)]))
+        let s = try await start(ha, Store(.init(sentinelOrigin: cams, sentinelToken: "cam")))
+        let moved = document(share: false, urls: ["scryptedUrl": "https://other.example"])
+        await ha.setSystemData(HomeSession.globalKey, moved, quiet: true)
+        #expect(await s.setSharesTokens(true) == .missing(.cameras))
+        #expect(await ha.systemValue(HomeSession.globalKey) == moved)
+        await s.stop()
+    }
+
+    // another admin has renewed the token a moment ago: it must not go with the sharing, and the Keychain stays as it was
+    @Test func aNewerTokenIsNotDropped() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, document(share: true, secrets: ["scryptedToken": "cam"]))
+        let store = Store(.init(sentinelOrigin: cams, sentinelToken: "own"))
+        let s = try await start(ha, store)
+        #expect(s.settings.sentinelToken == "cam")
+        let renewed = document(share: true, secrets: ["scryptedToken": "new"])
+        await ha.setSystemData(HomeSession.globalKey, renewed, quiet: true)
+        #expect(await s.setSharesTokens(false) == .failed)
+        #expect(await ha.systemValue(HomeSession.globalKey) == renewed)
+        #expect(await store.stored == .init(sentinelOrigin: cams, sentinelToken: "own"))
         await s.stop()
     }
 
     @Test func onlyUnderManagement() async throws {
         let s = try await start(DemoHA(home: try DemoHome.load()), Store())
         #expect(!s.canShareTokens)
-        #expect(await !s.setSharesTokens(true))
+        #expect(await s.setSharesTokens(true) == .failed)
         await s.stop()
     }
 }

@@ -131,6 +131,7 @@ extension HomeSession {
     /// The first place, counted from 0, whose title can be moved or removed; nil: none, there is no line.
     public func musicFirstEditable(_ queueId: String) async -> Int? {
         do { return try await musicServer().firstEditable(queueId) } catch {
+            musicAbsent = error as? MusicServer.Failure == .absent
             log.error("Music Assistant does not say what can be changed: \(error)")
             return nil
         }
@@ -138,7 +139,10 @@ extension HomeSession {
 
     /// Titles from the server itself, for a Home Assistant that does not list them.
     public func musicTitles(_ queueId: String, limit: Int, offset: Int) async throws -> [MusicAssistant.QueueItem] {
-        try await musicServer().titles(queueId, limit: limit, offset: offset)
+        do { return try await musicServer().titles(queueId, limit: limit, offset: offset) } catch {
+            musicAbsent = error as? MusicServer.Failure == .absent
+            throw error
+        }
     }
 
     /// Moves a title of the queue; a failure shows its notice. Either way the queue is to be read again after it.
@@ -148,6 +152,7 @@ extension HomeSession {
 
     private func musicChange(_ change: (MusicServer) async throws -> Void) async {
         do { try await working { try await change(musicServer()) } } catch {
+            musicAbsent = error as? MusicServer.Failure == .absent
             log.error("the queue was not changed: \(error)")
             notify(error as? MusicServer.Failure == .refused(MusicServer.notEditable) ? "glas.music.queue.locked" : "glas.music.queue.notChanged")
         }

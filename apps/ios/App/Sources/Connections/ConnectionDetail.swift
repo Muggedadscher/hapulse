@@ -12,6 +12,9 @@ struct ConnectionDetail: View {
     @Environment(HomeSession.self) private var session
     @AppStorage(AssistantAddress.key) private var assistantAddress = ""
     @State private var sheet: ConnectionSheet?
+    /// what is being typed: used once it is complete, else the sign-in would go to every address on the way there
+    @State private var typed = ""
+    @FocusState private var typing: Bool
 
     var body: some View {
         let l = model.localizer
@@ -28,6 +31,8 @@ struct ConnectionDetail: View {
             case .assistant: if !app.isDemo { address(l) }
             }
         }
+        // its own look: the list's ends once this page covers it
+        .followsConnections(store)
         .connectionSheet($sheet)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.connections.detail.\(part.rawValue)")
@@ -110,7 +115,7 @@ struct ConnectionDetail: View {
         return VStack(alignment: .leading, spacing: 8) {
             HPListGroup(surface: .card) {
                 SettingsRow(icon: "lucide.hash", title: l.t("assistant.address.label")) {
-                    TextField(l.t("assistant.address.label"), text: $assistantAddress, prompt: Text(verbatim: noted.isEmpty ? "https://" : noted))
+                    TextField(l.t("assistant.address.label"), text: $typed, prompt: Text(verbatim: noted.isEmpty ? "https://" : noted))
                         .hpText(.subhead)
                         .multilineTextAlignment(.trailing)
                         .keyboardType(.URL)
@@ -118,6 +123,11 @@ struct ConnectionDetail: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.done)
+                        .focused($typing)
+                        .onSubmit { assistantAddress = typed }
+                        .onChange(of: typing) { if !typing { assistantAddress = typed } }
+                        .onAppear { typed = assistantAddress }
+                        .onDisappear { assistantAddress = typed }
                         .accessibilityIdentifier("hp.connections.assistantAddress")
                 }
             }

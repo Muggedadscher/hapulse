@@ -747,35 +747,81 @@ public final class HomeSession {
     /// Whether this user may choose that everybody in the house uses the connections set up here.
     public var canShareTokens: Bool { canSaveSettings && managed && isAdmin }
 
-    /// Everybody uses the tokens set up here (web `setShareSecrets`), or no longer. Unlike the web, this device keeps
-    /// them when the sharing ends, also those that came from another admin. false = not saved.
-    public func setSharesTokens(_ share: Bool) async -> Bool {
-        await inTurn { await $0.storeShare(share) }
+    public enum ShareOutcome: Equatable, Sendable {
+        case saved, failed
+        /// The settings name a server whose token this device does not have. Sharing without it would take it from the
+        /// admins who have it: their browsers let go of their own once the document rules.
+        case missing(Connections.Part)
     }
 
-    private func storeShare(_ share: Bool) async -> Bool {
-        guard !closed, canShareTokens else {
-            log.error("sharing the tokens not changed: not allowed")
-            return false
+    /// Everybody uses the tokens set up here (web `setShareSecrets`), or no longer. This device keeps them when the
+    /// sharing ends, also those that came from another admin.
+    public func setSharesTokens(_ share: Bool) async -> ShareOutcome {
+        var out = ShareOutcome.failed
+        _ = await inTurn {
+            out = await $0.storeShare(share)
+            return out == .saved
         }
-        guard share != sharesTokens else { return true }
-        let c = settings.customization
-        var tokens: JSONObject = [:]
-        for server in [SecretServer.sentinel, .music] {
-            if let token = c[server.token]?.string, !token.isEmpty { tokens[server.token] = .string(token) }
-        }
-        if !share {
-            // first into the Keychain: once they are out of the document nobody has them any more
-            guard var next = await storedSecrets(.sentinel) else { return false }
-            for server in [SecretServer.sentinel, .music] {
-                if let token = tokens[server.token]?.string, let origin = server.origin(c[server.url]?.string) {
-                    server.set(&next, .init(origin: origin, token: token))
+        return out
+    }
+
+    /// What the sharing starts or ends with: the tokens in use here, each with the server it is for.
+    private struct Share {
+        let on: Bool
+        let pairs: [(part: Connections.Part, server: SecretServer, pair: DeviceSecrets.Spare?)]
+
+        /// The tokens for the document that is stored right now, which may be newer than the one on screen. Starting:
+        /// each of its servers with its own token. Ending: checks that exactly its tokens are kept on this device.
+        func secrets(_ next: JSONObject) throws -> JSONObject? {
+            let c = next["settings"]?["customization"]
+            var out: JSONObject = [:]
+            for (part, server, pair) in pairs {
+                guard let origin = server.origin(c?[server.url]?.string) else { continue }
+                let here = pair?.origin == origin ? pair?.token : nil
+                if on {
+                    guard let here else { throw ShareProblem(part: part) }
+                    out[server.token] = .string(here)
+                } else if let stored = next["secrets"]?[server.token]?.string, !stored.isEmpty, stored != here {
+                    throw ShareProblem(part: nil)
                 }
             }
-            guard await keep(next), !closed else { return false }
-            deviceSecrets = next
+            return on ? out : nil
         }
-        return await writeShared(secret: nil, share: (share, tokens)) { _ in } == .saved
+    }
+
+    private struct ShareProblem: Error {
+        /// nil: another admin has changed a token meanwhile
+        let part: Connections.Part?
+    }
+
+    private func storeShare(_ on: Bool) async -> ShareOutcome {
+        guard !closed, canShareTokens else {
+            log.error("sharing the tokens not changed: not allowed")
+            return .failed
+        }
+        guard on != sharesTokens else { return .saved }
+        let c = settings.customization
+        let share = Share(on: on, pairs: [(Connections.Part.cameras, SecretServer.sentinel), (.music, .music)].map { part, server in
+            guard let origin = server.origin(c[server.url]?.string), let token = c[server.token]?.string, !token.isEmpty else { return (part, server, nil) }
+            return (part, server, .init(origin: origin, token: token))
+        })
+        var before: DeviceSecrets?
+        if !on {
+            // first into the Keychain: once they are out of the document nobody has them any more
+            guard let stored = await storedSecrets(.sentinel) else { return .failed }
+            var next = stored
+            for (_, server, pair) in share.pairs { if let pair { server.set(&next, pair) } }
+            guard await keep(next), !closed else { return .failed }
+            deviceSecrets = next
+            before = stored
+        }
+        var missing: Connections.Part?
+        let outcome = await writeShared(secret: nil, share: share, missing: { missing = $0 }) { _ in }
+        if outcome == .refused, let before, !closed {
+            _ = await keep(before)
+            deviceSecrets = before
+        }
+        return outcome == .saved ? .saved : missing.map { .missing($0) } ?? .failed
     }
 
     /// One after the other from the Keychain to the document: two windows must not mix their halves.
@@ -900,9 +946,13 @@ public final class HomeSession {
 
     /// One write of customization fields, in line with the others (`writeChain`), laid over a fresh read; the app shows
     /// it once Home Assistant has it. `secret`: a server's token (nil = none any more) for the shared document while the
-    /// admin shares the tokens. `share`: starts sharing these tokens, or ends it.
-    private func writeShared(secret: (key: String, token: String?)?, share: (on: Bool, tokens: JSONObject)? = nil, _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> WriteOutcome {
+    /// admin shares the tokens. `share`: starts sharing the tokens, or ends it; `missing` hears which one is not there.
+    private func writeShared(secret: (key: String, token: String?)?, share: Share? = nil,
+                             missing: (@MainActor (Connections.Part) -> Void)? = nil,
+                             _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> WriteOutcome {
         guard globalDoc != nil else {
+            // ended by another admin a moment ago: there is nobody to share with
+            if share != nil { return .refused }
             return await writeOwn(Self.snapshotKey, seed: SettingsWrite.exportable(settings.raw), show: false) { d in
                 var c = d["customization"]?.object ?? [:]
                 change(&c)
@@ -933,10 +983,10 @@ public final class HomeSession {
                     secrets[secret.key] = secret.token.map(JSONValue.string) ?? .null
                     next["secrets"] = .object(secrets)
                 }
-                let switched = share.map { ($0.on) != (next["shareSecrets"]?.bool == true) } ?? false
+                let switched = share.map { $0.on != (next["shareSecrets"]?.bool == true) } ?? false
                 if switched, let share {
+                    next["secrets"] = try share.secrets(next).map(JSONValue.object)
                     next["shareSecrets"] = .bool(share.on)
-                    next["secrets"] = share.on ? .object(share.tokens) : nil
                 }
                 if !patch.isEmpty || sharesNew || switched { // else it is stored like that already
                     sent = true
@@ -947,7 +997,11 @@ public final class HomeSession {
                 outcome = .saved
             } catch {
                 self?.log.error("saving \(key) failed: \(error)")
-                self?.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
+                if let part = (error as? ShareProblem)?.part {
+                    missing?(part) // the page says what to do
+                } else {
+                    self?.notify(error is ShareProblem || HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
+                }
                 if sent, !HAError.refused(error) { outcome = .unknown }
             }
             self?.pending[key, default: 1] -= 1

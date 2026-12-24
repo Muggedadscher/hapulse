@@ -123,8 +123,10 @@ public actor DemoHA: HATransport {
     }
 
     /// Settings documents, e.g. `hapulse:global` for a "managed" demo.
-    public func setSystemData(_ key: String, _ value: JSONValue) async {
+    /// `quiet`: the subscribers have not heard of it yet.
+    public func setSystemData(_ key: String, _ value: JSONValue, quiet: Bool = false) async {
         systemData[key] = value
+        if quiet { return }
         for s in dataSubs where s.scope == "system" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
     }
 

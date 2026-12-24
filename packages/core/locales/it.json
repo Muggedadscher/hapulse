@@ -2346,6 +2346,8 @@
   "connections.ownServer": "Server proprio",
   "connections.share": "Per tutti in casa",
   "connections.shareFoot": "Tutti in casa usano gli accessi che configuri qui. Nessuno deve inserire nulla. Per questo gli accessi si trovano in Home Assistant, anche nei suoi backup.",
+  "connections.shareMissing.cameras": "Questo dispositivo non ha l’accesso alle telecamere e non può condividerlo. Inseriscilo sopra, in “Telecamere”.",
+  "connections.shareMissing.music": "Questo dispositivo non ha il token del tuo server musicale e non può condividerlo. Inseriscilo sopra, in “Musica”, oppure rimuovi lì il server.",
   "connections.onlyYou": "Per ora vale solo per te. Può valere per tutti quando applichi le tue impostazioni sul web, in «Impostazioni per tutti».",
   "connections.musicFoot": "HAPulse ha trovato Music Assistant nel tuo Home Assistant. Non devi configurare nulla.",
   "connections.ownFoot": "Serve solo se Music Assistant non gira in Home Assistant.",
@@ -2354,6 +2356,7 @@
   "connections.own.refused": "Music Assistant non accetta questo token.",
   "connections.own.noAnswer": "A questo indirizzo non risponde nessun Music Assistant.",
   "connections.own.remove": "Rimuovi connessione",
+  "connections.own.removeHint": "HAPulse userà poi Music Assistant nel tuo Home Assistant, se è attivo lì.",
   "connections.change": "Modifica accesso",
   "connections.assistantFoot": "HAPulse ha trovato l’assistente. Non devi configurare nulla."
 }

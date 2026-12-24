@@ -11,93 +11,93 @@
   },
   {
     "locale": "en",
-    "key": "device.settings.wallDisplayHint",
-    "out": "Keeps the screen on while HAPulse is open. When someone rings, the live picture starts at once and the chime plays as the admin set it for wall displays."
+    "key": "connections.viaHome",
+    "out": "Through Home Assistant"
   },
   {
     "locale": "en",
-    "key": "door.enroll.again",
-    "out": "Lift and place it again"
+    "key": "door.contactClosed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "door.state.offline",
-    "out": "Not reachable"
+    "key": "door.resetLockout",
+    "out": "Lift lockout"
   },
   {
     "locale": "en",
-    "key": "energy.battery.details",
-    "out": "Details"
+    "key": "energy.battery.controlTitle",
+    "out": "Control"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.sun",
-    "out": "The sun powers the home."
+    "key": "energy.now.say.gridBattery",
+    "out": "The grid powers the home and charges the battery."
   },
   {
     "locale": "en",
-    "key": "entityState.armed_night",
-    "out": "Armed night"
+    "key": "entityState.armed_away",
+    "out": "Armed away"
   },
   {
     "locale": "en",
-    "key": "glas.nvr.menu.rooms",
-    "out": "Rooms"
+    "key": "glas.notifications.dismissAll",
+    "out": "Dismiss all"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.sheet.switchHint",
-    "out": "On: the thermostat follows the schedule. Off: it stays as you set it, without window and frost protection."
+    "key": "heatingPlan.sheet.retry",
+    "out": "Try again"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.alarm.emptyDescription",
-    "out": "Add an alarm_control_panel entity in Home Assistant."
+    "key": "home.blinds.state.partial",
+    "out": "Partial"
   },
   {
     "locale": "en",
-    "key": "home.roomsQuickAccess.humidityLabel",
-    "out": "Humidity"
+    "key": "home.roomCard.motionTitle",
+    "out": "Motion detected"
   },
   {
     "locale": "en",
-    "key": "music.control.source",
-    "out": "Source"
+    "key": "music.control.previous",
+    "out": "Previous"
   },
   {
     "locale": "en",
-    "key": "nav.music",
-    "out": "Music"
+    "key": "nav.mainNavigation",
+    "out": "Main navigation"
   },
   {
     "locale": "en",
-    "key": "nvr.player.liveWebrtc",
-    "out": "Live (WebRTC)"
+    "key": "nvr.player.live",
+    "out": "Live …"
   },
   {
     "locale": "en",
-    "key": "onboarding.tokenLabel",
-    "out": "Long-lived access token"
+    "key": "onboarding.tokenGenericError",
+    "out": "Something went wrong. Check the URL and token and try again."
   },
   {
     "locale": "en",
-    "key": "pool.weekday.fri",
-    "out": "Fri"
+    "key": "pool.times.ring",
+    "out": "Run times of the day"
   },
   {
     "locale": "en",
-    "key": "security.locks.lockAll",
-    "out": "Lock All"
+    "key": "security.locks.cancel",
+    "out": "Cancel"
   },
   {
     "locale": "en",
-    "key": "settings.backup.error.invalidJson",
-    "out": "File is not valid JSON."
+    "key": "settings.backup.error.invalidEntityOverrides",
+    "out": "customization.entityOverrides must be an object."
   },
   {
     "locale": "en",
-    "key": "system.hero.status.healthy",
-    "out": "All systems healthy"
+    "key": "system.hero.chip.ram",
+    "out": "RAM"
   },
   {
     "locale": "en",
@@ -1327,93 +1327,93 @@
   },
   {
     "locale": "de",
-    "key": "device.settings.wallDisplayHint",
-    "out": "Der Bildschirm bleibt an, solange HAPulse offen ist. Beim Klingeln läuft das Live-Bild sofort, und der Gong klingt so, wie es der Admin für Wand-Displays eingestellt hat."
+    "key": "connections.viaHome",
+    "out": "Über Home Assistant"
   },
   {
     "locale": "de",
-    "key": "door.enroll.again",
-    "out": "Anheben und wieder auflegen"
+    "key": "door.contactClosed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "door.state.offline",
-    "out": "Nicht erreichbar"
+    "key": "door.resetLockout",
+    "out": "Sperre aufheben"
   },
   {
     "locale": "de",
-    "key": "energy.battery.details",
-    "out": "Details"
+    "key": "energy.battery.controlTitle",
+    "out": "Steuerung"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.sun",
-    "out": "Die Sonne versorgt das Haus."
+    "key": "energy.now.say.gridBattery",
+    "out": "Das Netz versorgt das Haus und lädt die Batterie."
   },
   {
     "locale": "de",
-    "key": "entityState.armed_night",
-    "out": "Scharf (Nacht)"
+    "key": "entityState.armed_away",
+    "out": "Scharf (abwesend)"
   },
   {
     "locale": "de",
-    "key": "glas.nvr.menu.rooms",
-    "out": "Räume"
+    "key": "glas.notifications.dismissAll",
+    "out": "Alle verwerfen"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.sheet.switchHint",
-    "out": "An: Das Thermostat folgt dem Zeitplan. Aus: Es bleibt so, wie du es einstellst, ohne Fenster- und Frostschutz."
+    "key": "heatingPlan.sheet.retry",
+    "out": "Erneut versuchen"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.alarm.emptyDescription",
-    "out": "Füge eine alarm_control_panel-Entität in Home Assistant hinzu."
+    "key": "home.blinds.state.partial",
+    "out": "Teilweise"
   },
   {
     "locale": "de",
-    "key": "home.roomsQuickAccess.humidityLabel",
-    "out": "Luftfeuchte"
+    "key": "home.roomCard.motionTitle",
+    "out": "Bewegung erkannt"
   },
   {
     "locale": "de",
-    "key": "music.control.source",
-    "out": "Quelle"
+    "key": "music.control.previous",
+    "out": "Zurück"
   },
   {
     "locale": "de",
-    "key": "nav.music",
-    "out": "Musik"
+    "key": "nav.mainNavigation",
+    "out": "Hauptnavigation"
   },
   {
     "locale": "de",
-    "key": "nvr.player.liveWebrtc",
-    "out": "Live (WebRTC)"
+    "key": "nvr.player.live",
+    "out": "Live …"
   },
   {
     "locale": "de",
-    "key": "onboarding.tokenLabel",
-    "out": "Langlebiger Zugriffstoken"
+    "key": "onboarding.tokenGenericError",
+    "out": "Etwas ist schiefgelaufen. Prüfe URL und Token und versuche es erneut."
   },
   {
     "locale": "de",
-    "key": "pool.weekday.fri",
-    "out": "Fr"
+    "key": "pool.times.ring",
+    "out": "Laufzeiten am Tag"
   },
   {
     "locale": "de",
-    "key": "security.locks.lockAll",
-    "out": "Alle verriegeln"
+    "key": "security.locks.cancel",
+    "out": "Abbrechen"
   },
   {
     "locale": "de",
-    "key": "settings.backup.error.invalidJson",
-    "out": "Datei ist kein gültiges JSON."
+    "key": "settings.backup.error.invalidEntityOverrides",
+    "out": "customization.entityOverrides muss ein Objekt sein."
   },
   {
     "locale": "de",
-    "key": "system.hero.status.healthy",
-    "out": "Alle Systeme in Ordnung"
+    "key": "system.hero.chip.ram",
+    "out": "RAM"
   },
   {
     "locale": "de",
@@ -2643,93 +2643,93 @@
   },
   {
     "locale": "es",
-    "key": "device.settings.wallDisplayHint",
-    "out": "Mantiene la pantalla encendida mientras HAPulse está abierto. Cuando llaman, la imagen en directo empieza al instante y el carillón suena como lo ajustó el administrador para las pantallas de pared."
+    "key": "connections.viaHome",
+    "out": "A través de Home Assistant"
   },
   {
     "locale": "es",
-    "key": "door.enroll.again",
-    "out": "Levanta y vuelve a colocar"
+    "key": "door.contactClosed",
+    "out": "Cerrada"
   },
   {
     "locale": "es",
-    "key": "door.state.offline",
-    "out": "No disponible"
+    "key": "door.resetLockout",
+    "out": "Quitar bloqueo"
   },
   {
     "locale": "es",
-    "key": "energy.battery.details",
-    "out": "Detalles"
+    "key": "energy.battery.controlTitle",
+    "out": "Control"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.sun",
-    "out": "El sol abastece la casa."
+    "key": "energy.now.say.gridBattery",
+    "out": "La red abastece la casa y carga la batería."
   },
   {
     "locale": "es",
-    "key": "entityState.armed_night",
-    "out": "Armada noche"
+    "key": "entityState.armed_away",
+    "out": "Armada ausente"
   },
   {
     "locale": "es",
-    "key": "glas.nvr.menu.rooms",
-    "out": "Estancias"
+    "key": "glas.notifications.dismissAll",
+    "out": "Descartar todas"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.sheet.switchHint",
-    "out": "Encendido: el termostato sigue el horario. Apagado: se queda como lo ajustes, sin protección de ventana ni antiheladas."
+    "key": "heatingPlan.sheet.retry",
+    "out": "Reintentar"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.alarm.emptyDescription",
-    "out": "Añade una entidad alarm_control_panel en Home Assistant."
+    "key": "home.blinds.state.partial",
+    "out": "Parcial"
   },
   {
     "locale": "es",
-    "key": "home.roomsQuickAccess.humidityLabel",
-    "out": "Humedad"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimiento detectado"
   },
   {
     "locale": "es",
-    "key": "music.control.source",
-    "out": "Fuente"
+    "key": "music.control.previous",
+    "out": "Anterior"
   },
   {
     "locale": "es",
-    "key": "nav.music",
-    "out": "Música"
+    "key": "nav.mainNavigation",
+    "out": "Navegación principal"
   },
   {
     "locale": "es",
-    "key": "nvr.player.liveWebrtc",
-    "out": "En vivo (WebRTC)"
+    "key": "nvr.player.live",
+    "out": "En vivo …"
   },
   {
     "locale": "es",
-    "key": "onboarding.tokenLabel",
-    "out": "Token de acceso de larga duración"
+    "key": "onboarding.tokenGenericError",
+    "out": "Algo salió mal. Comprueba la URL y el token e inténtalo de nuevo."
   },
   {
     "locale": "es",
-    "key": "pool.weekday.fri",
-    "out": "Vie"
+    "key": "pool.times.ring",
+    "out": "Horas de marcha del día"
   },
   {
     "locale": "es",
-    "key": "security.locks.lockAll",
-    "out": "Bloquear todas"
+    "key": "security.locks.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "es",
-    "key": "settings.backup.error.invalidJson",
-    "out": "El archivo no es JSON válido."
+    "key": "settings.backup.error.invalidEntityOverrides",
+    "out": "customization.entityOverrides debe ser un objeto."
   },
   {
     "locale": "es",
-    "key": "system.hero.status.healthy",
-    "out": "Todos los sistemas correctos"
+    "key": "system.hero.chip.ram",
+    "out": "RAM"
   },
   {
     "locale": "es",
@@ -3959,93 +3959,93 @@
   },
   {
     "locale": "fr",
-    "key": "device.settings.wallDisplayHint",
-    "out": "Garde l'écran allumé tant que HAPulse est ouvert. Quand on sonne, l'image en direct démarre aussitôt et le carillon sonne comme l'administrateur l'a réglé pour les écrans muraux."
+    "key": "connections.viaHome",
+    "out": "Via Home Assistant"
   },
   {
     "locale": "fr",
-    "key": "door.enroll.again",
-    "out": "Levez et reposez le doigt"
+    "key": "door.contactClosed",
+    "out": "Fermée"
   },
   {
     "locale": "fr",
-    "key": "door.state.offline",
-    "out": "Injoignable"
+    "key": "door.resetLockout",
+    "out": "Lever le blocage"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.details",
-    "out": "Détails"
+    "key": "energy.battery.controlTitle",
+    "out": "Pilotage"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.sun",
-    "out": "Le soleil alimente la maison."
+    "key": "energy.now.say.gridBattery",
+    "out": "Le réseau alimente la maison et charge la batterie."
   },
   {
     "locale": "fr",
-    "key": "entityState.armed_night",
-    "out": "Activée (nuit)"
+    "key": "entityState.armed_away",
+    "out": "Activée (absent)"
   },
   {
     "locale": "fr",
-    "key": "glas.nvr.menu.rooms",
-    "out": "Pièces"
+    "key": "glas.notifications.dismissAll",
+    "out": "Tout effacer"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.sheet.switchHint",
-    "out": "Activé : le thermostat suit le planning. Désactivé : il reste tel que vous le réglez, sans protection fenêtre ni hors-gel."
+    "key": "heatingPlan.sheet.retry",
+    "out": "Réessayer"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.alarm.emptyDescription",
-    "out": "Ajoutez une entité alarm_control_panel dans Home Assistant."
+    "key": "home.blinds.state.partial",
+    "out": "Entrouvert"
   },
   {
     "locale": "fr",
-    "key": "home.roomsQuickAccess.humidityLabel",
-    "out": "Humidité"
+    "key": "home.roomCard.motionTitle",
+    "out": "Mouvement détecté"
   },
   {
     "locale": "fr",
-    "key": "music.control.source",
-    "out": "Source"
+    "key": "music.control.previous",
+    "out": "Précédent"
   },
   {
     "locale": "fr",
-    "key": "nav.music",
-    "out": "Musique"
+    "key": "nav.mainNavigation",
+    "out": "Navigation principale"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.liveWebrtc",
-    "out": "Direct (WebRTC)"
+    "key": "nvr.player.live",
+    "out": "Direct …"
   },
   {
     "locale": "fr",
-    "key": "onboarding.tokenLabel",
-    "out": "Jeton d’accès longue durée"
+    "key": "onboarding.tokenGenericError",
+    "out": "Une erreur est survenue. Vérifiez l’adresse et le jeton, puis réessayez."
   },
   {
     "locale": "fr",
-    "key": "pool.weekday.fri",
-    "out": "Ven"
+    "key": "pool.times.ring",
+    "out": "Plages de fonctionnement de la journée"
   },
   {
     "locale": "fr",
-    "key": "security.locks.lockAll",
-    "out": "Tout verrouiller"
+    "key": "security.locks.cancel",
+    "out": "Annuler"
   },
   {
     "locale": "fr",
-    "key": "settings.backup.error.invalidJson",
-    "out": "Le fichier n’est pas du JSON valide."
+    "key": "settings.backup.error.invalidEntityOverrides",
+    "out": "customization.entityOverrides doit être un objet."
   },
   {
     "locale": "fr",
-    "key": "system.hero.status.healthy",
-    "out": "Aucune anomalie"
+    "key": "system.hero.chip.ram",
+    "out": "RAM"
   },
   {
     "locale": "fr",
@@ -5275,93 +5275,93 @@
   },
   {
     "locale": "it",
-    "key": "device.settings.wallDisplayHint",
-    "out": "Tiene lo schermo acceso finché HAPulse è aperto. Quando suonano, l'immagine dal vivo parte subito e la suoneria suona come l'amministratore l'ha impostata per gli schermi a parete."
+    "key": "connections.viaHome",
+    "out": "Tramite Home Assistant"
   },
   {
     "locale": "it",
-    "key": "door.enroll.again",
-    "out": "Solleva e appoggia di nuovo"
+    "key": "door.contactClosed",
+    "out": "Chiusa"
   },
   {
     "locale": "it",
-    "key": "door.state.offline",
-    "out": "Non raggiungibile"
+    "key": "door.resetLockout",
+    "out": "Rimuovi blocco"
   },
   {
     "locale": "it",
-    "key": "energy.battery.details",
-    "out": "Dettagli"
+    "key": "energy.battery.controlTitle",
+    "out": "Controllo"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.sun",
-    "out": "Il sole alimenta la casa."
+    "key": "energy.now.say.gridBattery",
+    "out": "La rete alimenta la casa e carica la batteria."
   },
   {
     "locale": "it",
-    "key": "entityState.armed_night",
-    "out": "Inserito notte"
+    "key": "entityState.armed_away",
+    "out": "Inserito fuori casa"
   },
   {
     "locale": "it",
-    "key": "glas.nvr.menu.rooms",
-    "out": "Stanze"
+    "key": "glas.notifications.dismissAll",
+    "out": "Ignora tutte"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.sheet.switchHint",
-    "out": "Attivo: il termostato segue il programma. Spento: resta come lo imposti, senza protezione finestra e antigelo."
+    "key": "heatingPlan.sheet.retry",
+    "out": "Riprova"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.alarm.emptyDescription",
-    "out": "Aggiungi un'entità alarm_control_panel in Home Assistant."
+    "key": "home.blinds.state.partial",
+    "out": "Parziale"
   },
   {
     "locale": "it",
-    "key": "home.roomsQuickAccess.humidityLabel",
-    "out": "Umidità"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimento rilevato"
   },
   {
     "locale": "it",
-    "key": "music.control.source",
-    "out": "Sorgente"
+    "key": "music.control.previous",
+    "out": "Precedente"
   },
   {
     "locale": "it",
-    "key": "nav.music",
-    "out": "Musica"
+    "key": "nav.mainNavigation",
+    "out": "Navigazione principale"
   },
   {
     "locale": "it",
-    "key": "nvr.player.liveWebrtc",
-    "out": "Live (WebRTC)"
+    "key": "nvr.player.live",
+    "out": "Live …"
   },
   {
     "locale": "it",
-    "key": "onboarding.tokenLabel",
-    "out": "Token di accesso a lunga durata"
+    "key": "onboarding.tokenGenericError",
+    "out": "Qualcosa è andato storto. Controlla l'URL e il token e riprova."
   },
   {
     "locale": "it",
-    "key": "pool.weekday.fri",
-    "out": "Ven"
+    "key": "pool.times.ring",
+    "out": "Fasce di funzionamento del giorno"
   },
   {
     "locale": "it",
-    "key": "security.locks.lockAll",
-    "out": "Blocca tutte"
+    "key": "security.locks.cancel",
+    "out": "Annulla"
   },
   {
     "locale": "it",
-    "key": "settings.backup.error.invalidJson",
-    "out": "Il file non è JSON valido."
+    "key": "settings.backup.error.invalidEntityOverrides",
+    "out": "customization.entityOverrides deve essere un oggetto."
   },
   {
     "locale": "it",
-    "key": "system.hero.status.healthy",
-    "out": "Tutti i sistemi in salute"
+    "key": "system.hero.chip.ram",
+    "out": "RAM"
   },
   {
     "locale": "it",
@@ -6591,93 +6591,93 @@
   },
   {
     "locale": "pt",
-    "key": "device.settings.wallDisplayHint",
-    "out": "Mantém o ecrã ligado enquanto o HAPulse está aberto. Quando tocam, a imagem ao vivo começa logo e o sino toca como o administrador definiu para os ecrãs de parede."
+    "key": "connections.viaHome",
+    "out": "Através do Home Assistant"
   },
   {
     "locale": "pt",
-    "key": "door.enroll.again",
-    "out": "Levante e coloque de novo"
+    "key": "door.contactClosed",
+    "out": "Fechada"
   },
   {
     "locale": "pt",
-    "key": "door.state.offline",
-    "out": "Inacessível"
+    "key": "door.resetLockout",
+    "out": "Levantar bloqueio"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.details",
-    "out": "Detalhes"
+    "key": "energy.battery.controlTitle",
+    "out": "Controlo"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.sun",
-    "out": "O sol abastece a casa."
+    "key": "energy.now.say.gridBattery",
+    "out": "A rede abastece a casa e carrega a bateria."
   },
   {
     "locale": "pt",
-    "key": "entityState.armed_night",
-    "out": "Armado noite"
+    "key": "entityState.armed_away",
+    "out": "Armado ausente"
   },
   {
     "locale": "pt",
-    "key": "glas.nvr.menu.rooms",
-    "out": "Divisões"
+    "key": "glas.notifications.dismissAll",
+    "out": "Dispensar todas"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.sheet.switchHint",
-    "out": "Ligado: o termóstato segue o horário. Desligado: fica como o ajustar, sem proteção de janela nem contra geada."
+    "key": "heatingPlan.sheet.retry",
+    "out": "Tentar novamente"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.alarm.emptyDescription",
-    "out": "Adiciona uma entidade alarm_control_panel no Home Assistant."
+    "key": "home.blinds.state.partial",
+    "out": "Parcial"
   },
   {
     "locale": "pt",
-    "key": "home.roomsQuickAccess.humidityLabel",
-    "out": "Humidade"
+    "key": "home.roomCard.motionTitle",
+    "out": "Movimento detetado"
   },
   {
     "locale": "pt",
-    "key": "music.control.source",
-    "out": "Fonte"
+    "key": "music.control.previous",
+    "out": "Anterior"
   },
   {
     "locale": "pt",
-    "key": "nav.music",
-    "out": "Música"
+    "key": "nav.mainNavigation",
+    "out": "Navegação principal"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.liveWebrtc",
-    "out": "Ao vivo (WebRTC)"
+    "key": "nvr.player.live",
+    "out": "Ao vivo …"
   },
   {
     "locale": "pt",
-    "key": "onboarding.tokenLabel",
-    "out": "Token de acesso de longa duração"
+    "key": "onboarding.tokenGenericError",
+    "out": "Algo correu mal. Verifica o URL e o token e tenta novamente."
   },
   {
     "locale": "pt",
-    "key": "pool.weekday.fri",
-    "out": "Sex"
+    "key": "pool.times.ring",
+    "out": "Horas de funcionamento do dia"
   },
   {
     "locale": "pt",
-    "key": "security.locks.lockAll",
-    "out": "Trancar todas"
+    "key": "security.locks.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "pt",
-    "key": "settings.backup.error.invalidJson",
-    "out": "O ficheiro não é JSON válido."
+    "key": "settings.backup.error.invalidEntityOverrides",
+    "out": "customization.entityOverrides deve ser um objeto."
   },
   {
     "locale": "pt",
-    "key": "system.hero.status.healthy",
-    "out": "Todos os sistemas saudáveis"
+    "key": "system.hero.chip.ram",
+    "out": "RAM"
   },
   {
     "locale": "pt",
@@ -7907,93 +7907,93 @@
   },
   {
     "locale": "sv",
-    "key": "device.settings.wallDisplayHint",
-    "out": "Håller skärmen på medan HAPulse är öppet. När det ringer startar livebilden direkt och ringklockan låter som administratören ställt in för väggskärmar."
+    "key": "connections.viaHome",
+    "out": "Via Home Assistant"
   },
   {
     "locale": "sv",
-    "key": "door.enroll.again",
-    "out": "Lyft och lägg på igen"
+    "key": "door.contactClosed",
+    "out": "Stängd"
   },
   {
     "locale": "sv",
-    "key": "door.state.offline",
-    "out": "Inte nåbar"
+    "key": "door.resetLockout",
+    "out": "Häv spärren"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.details",
-    "out": "Detaljer"
+    "key": "energy.battery.controlTitle",
+    "out": "Styrning"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.sun",
-    "out": "Solen försörjer hemmet."
+    "key": "energy.now.say.gridBattery",
+    "out": "Elnätet försörjer hemmet och laddar batteriet."
   },
   {
     "locale": "sv",
-    "key": "entityState.armed_night",
-    "out": "Larmat natt"
+    "key": "entityState.armed_away",
+    "out": "Larmat borta"
   },
   {
     "locale": "sv",
-    "key": "glas.nvr.menu.rooms",
-    "out": "Rum"
+    "key": "glas.notifications.dismissAll",
+    "out": "Avfärda alla"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.sheet.switchHint",
-    "out": "På: termostaten följer schemat. Av: den stannar som du ställer in den, utan fönster- och frostskydd."
+    "key": "heatingPlan.sheet.retry",
+    "out": "Försök igen"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.alarm.emptyDescription",
-    "out": "Lägg till en alarm_control_panel-enhet i Home Assistant."
+    "key": "home.blinds.state.partial",
+    "out": "Delvis"
   },
   {
     "locale": "sv",
-    "key": "home.roomsQuickAccess.humidityLabel",
-    "out": "Luftfuktighet"
+    "key": "home.roomCard.motionTitle",
+    "out": "Rörelse upptäckt"
   },
   {
     "locale": "sv",
-    "key": "music.control.source",
-    "out": "Källa"
+    "key": "music.control.previous",
+    "out": "Föregående"
   },
   {
     "locale": "sv",
-    "key": "nav.music",
-    "out": "Musik"
+    "key": "nav.mainNavigation",
+    "out": "Huvudnavigering"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.liveWebrtc",
-    "out": "Live (WebRTC)"
+    "key": "nvr.player.live",
+    "out": "Live …"
   },
   {
     "locale": "sv",
-    "key": "onboarding.tokenLabel",
-    "out": "Långlivad åtkomsttoken"
+    "key": "onboarding.tokenGenericError",
+    "out": "Något gick fel. Kontrollera URL och token och försök igen."
   },
   {
     "locale": "sv",
-    "key": "pool.weekday.fri",
-    "out": "Fre"
+    "key": "pool.times.ring",
+    "out": "Körtider under dagen"
   },
   {
     "locale": "sv",
-    "key": "security.locks.lockAll",
-    "out": "Lås alla"
+    "key": "security.locks.cancel",
+    "out": "Avbryt"
   },
   {
     "locale": "sv",
-    "key": "settings.backup.error.invalidJson",
-    "out": "Filen är inte giltig JSON."
+    "key": "settings.backup.error.invalidEntityOverrides",
+    "out": "customization.entityOverrides måste vara ett objekt."
   },
   {
     "locale": "sv",
-    "key": "system.hero.status.healthy",
-    "out": "Allt fungerar normalt"
+    "key": "system.hero.chip.ram",
+    "out": "RAM"
   },
   {
     "locale": "sv",

@@ -12,6 +12,8 @@ struct SettingsPage: View {
     /// The assistant's address entered on this device (empty: the one from the admin settings).
     @AppStorage(AssistantAddress.key) private var assistantAddress = ""
     @State private var connections = ConnectionsStore()
+    /// the section stays while its field is empty for a moment
+    @State private var hadAddress = UserDefaults.standard.string(forKey: AssistantAddress.key)?.isEmpty == false
 
     var body: some View {
         let l = model.localizer
@@ -43,7 +45,7 @@ struct SettingsPage: View {
 
             if session.isAdmin {
                 adminSection(l)
-            } else if !app.isDemo, session.settings.hapulseURL.isEmpty || !assistantAddress.isEmpty {
+            } else if !app.isDemo, session.settings.hapulseURL.isEmpty || hadAddress || !assistantAddress.isEmpty {
                 // an admin has the address with the connections; for everybody else only where none was found
                 assistantSection(l)
             }

@@ -14,6 +14,8 @@ struct ConnectionsPage: View {
     @State private var sheet: ConnectionSheet?
     /// the switch while its change is being saved
     @State private var sharing: Bool?
+    /// whose token this device does not have, so that nothing can be shared
+    @State private var unshared: Connections.Part?
 
     var body: some View {
         let l = model.localizer
@@ -83,7 +85,11 @@ struct ConnectionsPage: View {
                     .frame(minHeight: 52)
                 }
             }
-            if session.canSaveSettings {
+            if let unshared {
+                Text(l.t("connections.shareMissing.\(unshared.rawValue)"))
+                    .hpText(.footnote).foregroundStyle(.glas(.redInk)).padding(.horizontal, 16)
+                    .accessibilityIdentifier("hp.connections.share.problem")
+            } else if session.canSaveSettings {
                 Text(l.t(session.managed ? "connections.shareFoot" : "connections.onlyYou"))
                     .hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.horizontal, 16)
             }
@@ -91,9 +97,13 @@ struct ConnectionsPage: View {
     }
 
     private func share(_ on: Bool) {
+        guard sharing == nil else { return }
         sharing = on
+        unshared = nil
         Task {
-            session.feel(await session.setSharesTokens(on) ? .success : .failure)
+            let outcome = await session.setSharesTokens(on)
+            session.feel(outcome == .saved ? .success : .failure)
+            if case .missing(let part) = outcome { unshared = part }
             sharing = nil
         }
     }
@@ -144,7 +154,7 @@ private struct FollowsConnections: ViewModifier {
 
     /// Everything the answers depend on.
     private struct Key: Equatable {
-        let ready: Bool
+        let ready, registries: Bool
         let sentinel, music: [String]
         let assistant: String
         let players: Bool
@@ -153,7 +163,7 @@ private struct FollowsConnections: ViewModifier {
     private var key: Key {
         let c = session.settings.customization
         let connected = if case .connected = session.status { true } else { false }
-        return Key(ready: active && connected && session.canSaveSettings && session.registries != nil,
+        return Key(ready: active && connected && session.canSaveSettings, registries: session.registries != nil,
                    sentinel: [session.settings.sentinelURL, session.settings.sentinelToken],
                    music: [c["maServerUrl"]?.string ?? "", c["maToken"]?.string ?? ""],
                    assistant: AssistantAddress.base(address, session, app)?.absoluteString ?? "",
@@ -166,13 +176,13 @@ private struct FollowsConnections: ViewModifier {
             .refreshable { [session] in
                 await Task {
                     await session.refresh()
-                    await check()
+                    if key.ready { await check() }
                 }.value
             }
     }
 
     private func check() async {
-        let session = session, players = key.players
+        let session = session, players = key.players, listed = key.registries
         let client = NvrAccess.client(session)
         let assistant = AssistantAddress.service(address, session, app, model), own = !address.isEmpty
         await store.check([
@@ -181,6 +191,7 @@ private struct FollowsConnections: ViewModifier {
                 return (try? await client.cameras()).map { .on(.cameras($0.count)) } ?? .failed
             },
             .music: {
+                guard listed || session.hasOwnMusicServer else { return .checking }
                 // a home without its players has no Music Assistant to look for, unless a server of its own is saved
                 guard players || session.hasOwnMusicServer else { return .absent }
                 return Connections.music(await session.musicLink(), players: players)
@@ -197,9 +208,10 @@ private struct FollowsConnections: ViewModifier {
 }
 
 extension HomeSession {
-    /// The answers with the home's own state, which is known without asking.
+    /// The answers with the home's own state, which is known without asking; what nobody has answered yet is open.
     func connectionStates(_ store: ConnectionsStore) -> [Connections.Part: Connections.State] {
         var out = store.states
+        for part in Connections.Part.allCases where out[part] == nil { out[part] = .checking }
         out[.home] = switch status {
         case .connected(let version): .on(.home(version: version))
         case .idle, .connecting: .checking

@@ -34,7 +34,8 @@ struct ConnectionsHead: View {
                 .frame(width: Self.size.width, height: Self.size.height)
                 .scaleEffect(scale)
                 .frame(width: Self.size.width * scale, height: Self.size.height * scale)
-                .frame(maxWidth: .infinity)
+                // before the first measure the drawing is wider than a phone's card: it must not stretch it
+                .frame(minWidth: 0, maxWidth: .infinity)
                 .accessibilityHidden(true) // the head's text and the rows say it
             Group {
                 Text(head.title).hpText(.title2).foregroundStyle(.glas(.label))
