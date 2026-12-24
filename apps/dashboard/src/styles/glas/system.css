@@ -219,6 +219,99 @@
   white-space: nowrap;
 }
 
+/* the batteries that report nothing (SilentBatteries.tsx): a row 52 as the surface's last one, below the list, which
+   scrolls on its own; the separator over the whole text width, as the list above ends anywhere */
+:root[data-style='glas'] .system-page .g-batteries--silent .bat-list {
+  margin-bottom: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+:root[data-style='glas'] .system-page .overview-grid__cell[class*='section-h-'] .g-batteries--silent .bat-list {
+  border-radius: 0;
+}
+
+:root[data-style='glas'] .g-bat-silent-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  min-height: 52px;
+  margin: -12px -16px -16px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 16px) 0.5px;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* no battery reports: the row is the whole surface */
+:root[data-style='glas'] .batteries-card__header + .g-bat-silent-link {
+  margin-top: -16px;
+  border-radius: var(--radius-card);
+  background: none;
+}
+
+:root[data-style='glas'] :is(.g-bat-silent-link > svg, .g-bat-silent__chevron) {
+  flex: none;
+  color: var(--g-label-3);
+}
+
+/* its window: a group like the other windows' lists (sheet-content.css), rows from 60 */
+:root[data-style='glas'] .modal-body .g-bat-silent {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--g-group);
+  list-style: none;
+}
+
+:root[data-style='glas'] .g-bat-silent__item + .g-bat-silent__item {
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 60px 0 / calc(100% - 60px) 0.5px;
+}
+
+:root[data-style='glas'] .g-bat-silent__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-bat-silent__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--g-fill);
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-bat-silent__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-bat-silent__name {
+  overflow-wrap: break-word;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .g-bat-silent__room {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
 @media (max-width: 479px) {
   :root[data-style='glas'] .system-page .bat-row {
     grid-template-columns: 32px minmax(0, 1fr) 52px 44px;
