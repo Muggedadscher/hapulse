@@ -6,6 +6,19 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F113 — 2026-12-24
+
+**Sicherheit bearbeiten und Zurück von der Kamera** · _Editing security and the way back from a camera_
+
+### Behoben / Fixed
+
+- Sicherheit bearbeiten: Die Leiste der Haustür liegt nicht mehr auf der Karte  
+  _Editing security: the front door's bar no longer covers its card_
+- Zurück von der Kamera springt die Übersicht nicht mehr, wenn ein Raum noch keinen Heizplan hat  
+  _Going back from a camera no longer moves the overview when a room has no heating plan yet_
+- Zeitplan und Messquellen färben sich unter dem Mauszeiger nicht mehr wie ein Knopf  
+  _Schedule and sources no longer tint under the mouse pointer like a button_
+
 ## F112 — 2026-12-24
 
 **System: die Seite wie in der App** · _System: the page as in the app_

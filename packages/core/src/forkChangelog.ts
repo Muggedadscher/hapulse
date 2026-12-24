@@ -52,6 +52,31 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 113,
+    date: '2026-12-24',
+    title: { de: 'Sicherheit bearbeiten und Zurück von der Kamera', en: 'Editing security and the way back from a camera' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Sicherheit bearbeiten: Die Leiste der Haustür liegt nicht mehr auf der Karte',
+            en: 'Editing security: the front door\'s bar no longer covers its card',
+          },
+          {
+            de: 'Zurück von der Kamera springt die Übersicht nicht mehr, wenn ein Raum noch keinen Heizplan hat',
+            en: 'Going back from a camera no longer moves the overview when a room has no heating plan yet',
+          },
+          {
+            de: 'Zeitplan und Messquellen färben sich unter dem Mauszeiger nicht mehr wie ein Knopf',
+            en: 'Schedule and sources no longer tint under the mouse pointer like a button',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 112,
     date: '2026-12-24',
     title: { de: 'System: die Seite wie in der App', en: 'System: the page as in the app' },
