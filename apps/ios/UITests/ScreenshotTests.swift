@@ -2619,6 +2619,12 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(waitFor { !window.exists }, "the window stays open")
             settle()
         }
+        /// The limit is 280 with the title (50): the surface scrolls in 230. The card's own element also counts what it
+        /// scrolls out of sight.
+        func limited(_ card: XCUIElement) -> Bool {
+            let surface = card.scrollViews.firstMatch
+            return surface.exists && abs(surface.frame.height - 230) < 3
+        }
         /// The slider at 280 points, the middle; a drag can land a stop off.
         func limit() {
             let height = app.sliders["hp.home.size.height"].firstMatch
@@ -2664,13 +2670,13 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { phones.value as? String == "0" }, "the switch did not move")
         close()
         XCTAssertGreaterThan(card.frame.width, narrow * 1.5, "four columns are no wider than one")
-        XCTAssertLessThan(card.frame.height, 290, "the limited card is \(card.frame.height) high")
+        XCTAssertTrue(waitFor { limited(card) }, "the limited card is \(card.frame.height) high")
         XCTAssertFalse(sizes.element(boundBy: 2).isSelected, "a limited card is still L")
         for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !more.exists }, "Fertig left the bars")
         reveal(card, app)
-        XCTAssertLessThan(card.frame.height, 290, "the limit is gone after Fertig")
+        XCTAssertTrue(waitFor { limited(card) }, "the limit is gone after Fertig")
         settle()
         try save(app, "card-limited-de-light")
         app.terminate()
@@ -2693,7 +2699,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(window.waitForExistence(timeout: 10), "no window at the changes")
         limit()
         close()
-        XCTAssertLessThan(activity.frame.height, 290, "the limited changes are \(activity.frame.height) high")
+        XCTAssertTrue(waitFor { limited(activity) }, "the limited changes are \(activity.frame.height) high")
         try save(app, "card-limited-activity-de-light")
         app.terminate()
     }
