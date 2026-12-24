@@ -7,19 +7,21 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { Bell, ChevronRight, DoorOpen, Fingerprint, House, ShieldAlert } from 'lucide-react';
-import { doorPersonName, splitDoorSource } from '@hapulse/core';
+import { doorGuests, doorPersonName, sameDoorName, splitDoorSource } from '@hapulse/core';
 import type { DoorActivityRow, DoorbellConfig } from '@hapulse/core';
 import { useLocale, useT } from '../i18n/useT';
 import type { TFunction } from '../i18n/useT';
 import { cameraPath } from '../nvr/paths';
 import { RingThumb } from '../doorbell/RingThumb';
+import { useDoorFingers } from './doorFingersStore';
+import { doorFingerName } from './doorText';
 import { usePersonNames } from './useDoor';
 
 /** A ring's recording starts a moment before the press. */
 const LEAD_MS = 5_000;
 
 /** One letter, like the people on "Sicherheit" and the avatar. */
-function initial(name: string): string {
+export function doorInitial(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? '?';
 }
 
@@ -37,18 +39,19 @@ function duration(seconds: number, locale: string): string {
   return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(n);
 }
 
-function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record<string, string>): Shown {
+function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record<string, string>, guests: readonly string[]): Shown {
   // residents are stored as `person.<id>`: show their current name
   const row: DoorActivityRow = {
     ...raw,
     person: raw.person === undefined ? undefined : doorPersonName(raw.person, names),
     openedBy: raw.openedBy ? doorPersonName(raw.openedBy, names) : raw.openedBy,
   };
+  const isGuest = raw.person !== undefined && guests.some((g) => sameDoorName(g, raw.person!));
   const ic = (kind: 'ring' | 'warn' | 'grey', icon: React.ReactNode) => (
     <span className="g-door-ic" data-kind={kind} aria-hidden="true">{icon}</span>
   );
   const p = { size: 17, strokeWidth: 2 };
-  const avatar = (name: string) => <span className="g-door-ic" aria-hidden="true">{initial(name)}</span>;
+  const avatar = (name: string) => <span className="g-door-ic" aria-hidden="true">{doorInitial(name)}</span>;
   switch (row.kind) {
     case 'ring':
       return {
@@ -65,7 +68,8 @@ function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record
       return {
         lead: avatar(name),
         title: name,
-        sub: row.finger ? t('door.act.fingerWith', { finger: row.finger }) : t('door.act.finger'),
+        sub: row.finger ? t('door.act.fingerWith', { finger: doorFingerName(row.finger, t) }) : t('door.act.finger'),
+        guest: isGuest,
       };
     }
     case 'geoeffnet': {
@@ -75,6 +79,12 @@ function shown(raw: DoorActivityRow, t: TFunction, locale: string, names: Record
       }
       return { lead: avatar(name), title: name, sub: via ? t('door.act.openedIn', { app: via }) : t('door.act.opened') };
     }
+    case 'door-open':
+      return {
+        lead: ic('grey', <DoorOpen {...p} />),
+        title: t('door.act.leftOpen', { time: duration(row.seconds ?? 0, locale) }),
+        sub: t('door.act.leftOpenFrom', { time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(row.from ?? row.at) }),
+      };
     case 'opened-unknown':
       return { lead: ic('grey', <DoorOpen {...p} />), title: t('door.act.opened'), sub: t('door.act.openedUnknown') };
     case 'unbekannt':
@@ -112,6 +122,8 @@ export function DoorActivityList({ rows, doorbell, cameraId, limit }: {
   const locale = useLocale();
   const navigate = useNavigate();
   const names = usePersonNames();
+  const list = useDoorFingers((s) => s.list);
+  const guests = useMemo(() => doorGuests(list, Date.now()).map((g) => g.name), [list]);
   const days = useMemo(() => {
     const list = limit ? rows.slice(0, limit) : rows;
     const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -141,7 +153,7 @@ export function DoorActivityList({ rows, doorbell, cameraId, limit }: {
           <h3 className="g-door-act__day">{d.key}</h3>
           <ul className="g-door-act__list" role="list">
             {d.rows.map((r) => {
-              const s = shown(r, t, locale, names);
+              const s = shown(r, t, locale, names, guests);
               const time = timeFmt.format(r.at);
               const picture = r.kind === 'ring' && cameraId !== null;
               const body = (
