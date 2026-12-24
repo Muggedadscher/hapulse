@@ -66,6 +66,8 @@ public final class HomeSession {
     public private(set) var temperatureUnit: TemperatureUnit?
     /// Home Assistant's currency (`get_config`, as the web asks for the energy page's cost); nil while unknown.
     public private(set) var currency: String?
+    /// The home's name as Home Assistant has it (`get_config` → `location_name`, web `useHomeName`); nil while unknown.
+    public private(set) var homeName: String?
 
     /// Home Assistant's categories of automations by id (`config/category_registry/list`), after every connect. nil
     /// until the first answer; empty where Home Assistant refuses: the page then groups by name, like the web.
@@ -102,6 +104,7 @@ public final class HomeSession {
             guard let client = self?.client, let r = try? await client.command(["type": "get_config"]), !Task.isCancelled else { return }
             self?.temperatureUnit = r["unit_system"]?["temperature"]?.string.flatMap(TemperatureUnit.init(rawValue:))
             self?.currency = r["currency"]?.string
+            self?.homeName = r["location_name"]?.string.flatMap { $0.isEmpty ? nil : $0 }
         }
     }
 
@@ -610,10 +613,10 @@ public final class HomeSession {
 
     // MARK: writing the layout (edit mode)
 
-    /// Whether this user may edit the pages here (web `EditToggle`: `useCanEdit` and `editingEnabled`): an admin
-    /// whose own "editing" switch is on, once the documents are read.
+    /// Whether this user may edit the pages here (web `EditToggle`, `useCanEdit`): an admin, once the documents are
+    /// read. The former switch "Bearbeiten" (`editingEnabled`) counts no more, as on the web since F99.
     public var canEditLayout: Bool {
-        canSaveSettings && isAdmin && (settings.customization["editingEnabled"]?.bool ?? true)
+        canSaveSettings && isAdmin
     }
 
     /// The last admin document Home Assistant sent or took (once no own write is on its way, the app shows it).
@@ -626,7 +629,7 @@ public final class HomeSession {
     @discardableResult
     public func updateLayout(_ patch: JSONObject) -> Bool {
         guard canEditLayout else {
-            log.error("layout not saved: only an admin with editing switched on, once the documents are read")
+            log.error("layout not saved: only an admin, once the documents are read")
             return false
         }
         guard PageLayout.isValid(patch) else {
@@ -642,7 +645,7 @@ public final class HomeSession {
     @discardableResult
     public func setHidden(_ ids: [String], _ hide: Bool) -> Bool {
         guard canEditLayout, !ids.isEmpty else {
-            log.error("hidden entities not saved: only an admin with editing switched on, once the documents are read")
+            log.error("hidden entities not saved: only an admin, once the documents are read")
             return false
         }
         return saveAdmin { c in

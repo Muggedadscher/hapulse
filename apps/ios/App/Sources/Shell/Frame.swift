@@ -36,8 +36,8 @@ private struct PageToolbar: ViewModifier {
 }
 
 /// The signed-in user's avatar with the menu "Benachrichtigungen", "Einstellungen" (web `AvatarMenu`); a dot while
-/// Home Assistant holds notifications. "Bearbeiten" follows with the edit stage, the host's account menu exists only
-/// in the web's SaaS build.
+/// Home Assistant holds notifications. On the phone's overview also "Bearbeiten" for an admin (as on the web): beside the avatar
+/// it would leave no room for the home's name. The host's account menu exists only in the web's SaaS build.
 struct AvatarMenuButton: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
@@ -48,6 +48,12 @@ struct AvatarMenuButton: View {
     @State private var anchorID = UUID()
 
     private var regular: Bool { sizeClass == .regular }
+
+    /// The phone's overview is on screen, not yet in edit mode ("Fertig" ends that, in the bar).
+    private var editsOverview: Bool {
+        !regular && nav.showsOverview && !nav.overviewEditing
+            && session.loaded && session.canEditLayout
+    }
 
     var body: some View {
         let l = model.localizer
@@ -74,6 +80,13 @@ struct AvatarMenuButton: View {
                 if count > 0 { Text(l.t("glas.notifications.unread", ["count": .number(Double(count))])) }
             }
             .accessibilityIdentifier("hp.avatar.notifications")
+            if editsOverview {
+                Button { withAnimation(.snappy) { nav.overviewEditing = true } } label: {
+                    Label(l.t("glas.avatar.edit"), systemImage: "pencil")
+                }
+                .accessibilityHint(l.t("editToggle.editTitle"))
+                .accessibilityIdentifier("hp.avatar.edit")
+            }
             Button {
                 nav.detailID = nil
                 nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)

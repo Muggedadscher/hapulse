@@ -1,6 +1,6 @@
 import Foundation
 
-/// The sections of the overview (port of `SECTION_IDS` and the visibility rule of `Home.tsx`, outside edit mode).
+/// The sections of the overview (port of `SECTION_IDS` and the visibility rule of `Home.tsx`).
 public enum HomeSections {
     /// Default order: the hints first (only what deviates from normal).
     public static let ids = ["hints", "scenes", "hero", "energy", "devices", "climate", "blinds", "security", "waste", "nvr",
@@ -8,17 +8,18 @@ public enum HomeSections {
 
     /// The sections to show, in the user's order (`homeSectionOrder`). Hidden ones (`hiddenSections`) are left out, on
     /// the phone (`compact`, the web's < 900 px) also `mobileHiddenSections`; the rooms without a room with devices, the
-    /// waste card without bins, the NVR card without a Sentinel connection, the hints card while nothing deviates.
+    /// waste card without bins, the NVR card without a Sentinel connection, the hints card while nothing deviates. `editing`: every card, the hidden
+    /// ones and those without content, too; only the waste card without bins and the NVR card without Sentinel stay out.
     public static func visible(order: [String], hidden: [String], mobileHidden: [String], compact: Bool,
-                               hasRooms: Bool, hasWaste: Bool, hasNvr: Bool, hasHints: Bool) -> [String] {
+                               hasRooms: Bool, hasWaste: Bool, hasNvr: Bool, hasHints: Bool, editing: Bool = false) -> [String] {
         let hiddenSet = Set(hidden), mobileSet = Set(mobileHidden)
         return RoomSections.applyStoredOrder(ids, order).filter { id in
-            if hiddenSet.contains(id) || (compact && mobileSet.contains(id)) { return false }
+            if !editing, hiddenSet.contains(id) || (compact && mobileSet.contains(id)) { return false }
             switch id {
-            case "rooms": return hasRooms
+            case "rooms": return hasRooms || editing
             case "waste": return hasWaste
             case "nvr": return hasNvr
-            case "hints": return hasHints
+            case "hints": return hasHints || editing
             default: return true
             }
         }
