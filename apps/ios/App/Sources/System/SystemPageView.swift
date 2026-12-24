@@ -85,24 +85,25 @@ struct SystemPageView: View {
         }
         let rows = SystemPage.monitorRows(metrics, gauges: tafel.gauges, tafelShown: sections(monitor: true).contains("system_hero"), editing: editing)
         let shown = sections(monitor: !rows.isEmpty)
-        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
-                            spans: shown.map { SystemPage.span($0, stored: c.customization["systemSectionSpans"]) }) {
+        let spans = shown.map { SystemPage.span($0, stored: c.customization["systemSectionSpans"]) }
+        let rowsOf = { (id: String) in (compact ? 5 : 10) * (PageLayout.system.isTall(id, in: c.customization, compact: compact) ? 2 : 1) }
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans) {
             ForEach(shown, id: \.self) { id in
                 PageEditCard(.system, id, shown: shown, editing: editing, scope: "hp.system") {
                     switch id {
                     case "system_hero":
                         SystemTafelCard(tafel: tafel, low: batteries.filter(\.isLow).count,
                                         out: session.unavailable(l, home)) { route = $0 }
-                    case "activity": ActivityCard(items: ActivityCard.items(session, l, limit: compact ? 5 : 10), now: now, surface: .card) { route = .activity }
+                    case "activity": ActivityCard(items: ActivityCard.items(session, l, limit: rowsOf(id)), now: now, surface: .card) { route = .activity }
                     case "system_monitor": SystemMonitorCard(rows: rows)
-                    case "batteries": BatteriesCard(batteries: batteries, limit: compact ? 5 : 10, home: home, trends: trends) { route = .batteries }
+                    case "batteries": BatteriesCard(batteries: batteries, limit: rowsOf(id), home: home, trends: trends) { route = .batteries }
                     default: EmptyView()
                     }
                 }
             }
             .reorderable()
         }
-        .pageReorder(.system, shown: shown, editing: editing, session: session)
+        .pageReorder(.system, shown: shown, spans: spans, editing: editing, session: session)
     }
 }
 

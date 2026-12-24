@@ -157,7 +157,7 @@ struct OverviewPage: View {
         let bins = WasteCard.bins(session, l, now: now)
         let c = session.settings
         let security = SecurityCard.card(session, l, cameras: cameras == nil ? nil : sentinel.cameras)
-        let activity = ActivityCard.items(session, l)
+        let activity = ActivityCard.items(session, l, limit: PageLayout.home.isTall("activity", in: c.customization, compact: sizeClass == .compact) ? 10 : 5)
         let shownEnergy = energy.shown(energyPeriod, now: now)
         // while editing every card, the hidden ones and those without content, too
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
@@ -183,8 +183,8 @@ struct OverviewPage: View {
                 if block == ["rooms"], !editing {
                     RoomsOverview(rooms: rooms, devices: devices)
                 } else {
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
-                                 spans: block.map { HomeGrid.span($0, stored: c.customization["homeSectionSpans"]) }) {
+                    let spans = block.map { HomeGrid.span($0, stored: c.customization["homeSectionSpans"]) }
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans) {
                         ForEach(block, id: \.self) { id in
                             PageEditCard(.home, id, shown: block, editing: editing, scope: "hp.home", acts: Self.acting.contains(id)) {
                                 switch id {
@@ -249,7 +249,7 @@ struct OverviewPage: View {
                         }
                         .reorderable()
                     }
-                    .pageReorder(.home, shown: block, editing: editing, session: session)
+                    .pageReorder(.home, shown: block, spans: spans, editing: editing, session: session)
                 }
             }
         }

@@ -370,6 +370,7 @@ struct HintsCard: View {
 /// Assistant's order of the entities; the app has none and sorts by entity id.
 struct ScenesCard: View {
     let scenes: [HAEntity]
+    @Environment(\.hpCardTall) private var tall
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -389,15 +390,16 @@ struct ScenesCard: View {
                 HPCardHead(l.t("home.scenes.title"), icon: "lucide.sparkles", link: l.t("home.scenes.allScenes")) {
                     nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
                 }
-                if scenes.count <= 4 {
+                if scenes.count <= 4 || tall {
                     HPTileGrid {
                         ForEach(Array(scenes.enumerated()), id: \.element.entityId) { i, scene in
                             SceneTileCell(scene: scene, index: i, isActive: active.contains(scene.entityId))
                         }
                     }
+                    .hpCapped()
                 } else {
                     // more than four: two rows that scroll sideways, filled column by column, a column half as wide
-                    // as the card (web `.scenes-card__scroll-track`)
+                    // as the card (web `.scenes-card__scroll-track`); in size L all at once
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: 10) {
                             ForEach(Array(stride(from: 0, to: scenes.count, by: 2)), id: \.self) { start in
@@ -481,6 +483,7 @@ struct FavoritesSection: View {
             HPTileGrid {
                 ForEach(devices) { DeviceTileCell(device: $0, name: $0.fullName, place: "favorites") }
             }
+            .hpCapped()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.favorites")

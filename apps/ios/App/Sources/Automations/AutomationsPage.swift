@@ -97,8 +97,8 @@ struct AutomationsPage: View {
 
     private func page(_ items: [AutomationItem], _ today: [String: [AutomationRun]], _ words: AutomationWords) -> some View {
         let groups = Automations.groups(items, locale: words.locale)
-        let recent = Automations.recent(items, limit: 5)
         let c = session.settings
+        let recent = Automations.recent(items, limit: PageLayout.automations.isTall(Automations.activity, in: c.customization, compact: sizeClass == .compact) ? 10 : 5)
         let ids = Automations.sections(groups, order: c.strings("automationSectionOrder"), hidden: c.strings("hiddenAutomationSections"),
                                        mobileHidden: c.strings("mobileHiddenAutomationSections"), compact: sizeClass == .compact, editing: editing)
             // nothing ran yet: no empty card
@@ -121,7 +121,7 @@ struct AutomationsPage: View {
             }
             .reorderable()
         }
-        .pageReorder(.automations, shown: ids, editing: editing, session: session)
+        .pageReorder(.automations, shown: ids, spans: spans, maxColumns: maxColumns, editing: editing, session: session)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.scene.page.automations")
     }

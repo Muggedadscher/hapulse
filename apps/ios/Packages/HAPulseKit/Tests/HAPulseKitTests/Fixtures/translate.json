@@ -41,63 +41,63 @@
   },
   {
     "locale": "en",
-    "key": "glas.strength.tinted",
-    "out": "Tinted"
+    "key": "glas.strength.label",
+    "out": "Glass strength"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.skip",
-    "out": "Don’t set up"
+    "key": "heatingSetup.problem.offline",
+    "out": "No connection to Home Assistant."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.people.homeLabel",
-    "out": "Home"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Add person entities in Home Assistant to track who's home."
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.hints",
-    "out": "Hide Notices on mobile"
+    "key": "home.section.hideMobile.energy",
+    "out": "Hide Energy on mobile"
   },
   {
     "locale": "en",
-    "key": "music.place.choose",
-    "out": "Another speaker"
+    "key": "music.noPlayer",
+    "out": "No player available"
   },
   {
     "locale": "en",
-    "key": "nvr.class.car",
-    "out": "Vehicle"
+    "key": "nvr.class.animal",
+    "out": "Animal"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.reduceTransparency",
-    "out": "Reduce transparency"
+    "key": "nvr.settings.mode.dark",
+    "out": "Dark"
   },
   {
     "locale": "en",
-    "key": "pool.data.title",
-    "out": "Usage & runtime"
+    "key": "pool.data.consumptionWeek",
+    "out": "This week"
   },
   {
     "locale": "en",
-    "key": "room.section.label.misc",
-    "out": "Other"
+    "key": "room.section.label.light",
+    "out": "Lights"
   },
   {
     "locale": "en",
-    "key": "security.section.hideMobile.securityHero",
-    "out": "Hide Overview on mobile"
+    "key": "security.section.hideMobile.nvr",
+    "out": "Hide Sentinel NVR on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.connection.row.url",
-    "out": "URL"
+    "key": "settings.connection.row.status",
+    "out": "Status"
   },
   {
     "locale": "en",
-    "key": "system.section.showMobile.systemMonitor",
-    "out": "Show System Monitor on mobile"
+    "key": "system.section.showMobile.batteries",
+    "out": "Show Batteries on mobile"
   },
   {
     "locale": "en",
@@ -1356,63 +1356,63 @@
   },
   {
     "locale": "de",
-    "key": "glas.strength.tinted",
-    "out": "Getönt"
+    "key": "glas.strength.label",
+    "out": "Glas-Stärke"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.skip",
-    "out": "Nicht einrichten"
+    "key": "heatingSetup.problem.offline",
+    "out": "Keine Verbindung zu Home Assistant."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.people.homeLabel",
-    "out": "Zu Hause"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Füge Personen-Entitäten in Home Assistant hinzu, um zu sehen, wer zu Hause ist."
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.hints",
-    "out": "Hinweise auf Mobilgeräten ausblenden"
+    "key": "home.section.hideMobile.energy",
+    "out": "Energie auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.place.choose",
-    "out": "Anderer Lautsprecher"
+    "key": "music.noPlayer",
+    "out": "Kein Player verfügbar"
   },
   {
     "locale": "de",
-    "key": "nvr.class.car",
-    "out": "Fahrzeug"
+    "key": "nvr.class.animal",
+    "out": "Tier"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.reduceTransparency",
-    "out": "Transparenz reduzieren"
+    "key": "nvr.settings.mode.dark",
+    "out": "Dunkel"
   },
   {
     "locale": "de",
-    "key": "pool.data.title",
-    "out": "Verbrauch & Laufzeit"
+    "key": "pool.data.consumptionWeek",
+    "out": "Diese Woche"
   },
   {
     "locale": "de",
-    "key": "room.section.label.misc",
-    "out": "Sonstiges"
+    "key": "room.section.label.light",
+    "out": "Licht"
   },
   {
     "locale": "de",
-    "key": "security.section.hideMobile.securityHero",
-    "out": "Übersicht auf Mobilgeräten ausblenden"
+    "key": "security.section.hideMobile.nvr",
+    "out": "Sentinel NVR auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "settings.connection.row.url",
-    "out": "URL"
+    "key": "settings.connection.row.status",
+    "out": "Status"
   },
   {
     "locale": "de",
-    "key": "system.section.showMobile.systemMonitor",
-    "out": "Systemmonitor auf Mobilgeräten einblenden"
+    "key": "system.section.showMobile.batteries",
+    "out": "Batterien auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
@@ -2671,63 +2671,63 @@
   },
   {
     "locale": "es",
-    "key": "glas.strength.tinted",
-    "out": "Tintado"
+    "key": "glas.strength.label",
+    "out": "Intensidad del cristal"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.skip",
-    "out": "No configurar"
+    "key": "heatingSetup.problem.offline",
+    "out": "Sin conexión con Home Assistant."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.people.homeLabel",
-    "out": "En casa"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Añade entidades de persona en Home Assistant para saber quién está en casa."
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.hints",
-    "out": "Ocultar Avisos en móvil"
+    "key": "home.section.hideMobile.energy",
+    "out": "Ocultar Energía en móvil"
   },
   {
     "locale": "es",
-    "key": "music.place.choose",
-    "out": "Otro altavoz"
+    "key": "music.noPlayer",
+    "out": "Ningún reproductor disponible"
   },
   {
     "locale": "es",
-    "key": "nvr.class.car",
-    "out": "Vehículo"
+    "key": "nvr.class.animal",
+    "out": "Animal"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.reduceTransparency",
-    "out": "Reducir transparencia"
+    "key": "nvr.settings.mode.dark",
+    "out": "Oscuro"
   },
   {
     "locale": "es",
-    "key": "pool.data.title",
-    "out": "Consumo y tiempo de marcha"
+    "key": "pool.data.consumptionWeek",
+    "out": "Esta semana"
   },
   {
     "locale": "es",
-    "key": "room.section.label.misc",
-    "out": "Otros"
+    "key": "room.section.label.light",
+    "out": "Luces"
   },
   {
     "locale": "es",
-    "key": "security.section.hideMobile.securityHero",
-    "out": "Ocultar Resumen en móvil"
+    "key": "security.section.hideMobile.nvr",
+    "out": "Ocultar Sentinel NVR en el móvil"
   },
   {
     "locale": "es",
-    "key": "settings.connection.row.url",
-    "out": "URL"
+    "key": "settings.connection.row.status",
+    "out": "Estado"
   },
   {
     "locale": "es",
-    "key": "system.section.showMobile.systemMonitor",
-    "out": "Mostrar Monitor del sistema en móvil"
+    "key": "system.section.showMobile.batteries",
+    "out": "Mostrar Baterías en móvil"
   },
   {
     "locale": "es",
@@ -3986,63 +3986,63 @@
   },
   {
     "locale": "fr",
-    "key": "glas.strength.tinted",
-    "out": "Teinté"
+    "key": "glas.strength.label",
+    "out": "Intensité du verre"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.skip",
-    "out": "Ne pas configurer"
+    "key": "heatingSetup.problem.offline",
+    "out": "Pas de connexion à Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.people.homeLabel",
-    "out": "Présent"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Ajoutez des entités person dans Home Assistant pour savoir qui est à la maison."
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.hints",
-    "out": "Masquer Alertes sur mobile"
+    "key": "home.section.hideMobile.energy",
+    "out": "Masquer Énergie sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.place.choose",
-    "out": "Autre enceinte"
+    "key": "music.noPlayer",
+    "out": "Aucun lecteur disponible"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.car",
-    "out": "Véhicule"
+    "key": "nvr.class.animal",
+    "out": "Animal"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.reduceTransparency",
-    "out": "Réduire la transparence"
+    "key": "nvr.settings.mode.dark",
+    "out": "Sombre"
   },
   {
     "locale": "fr",
-    "key": "pool.data.title",
-    "out": "Consommation et durée"
+    "key": "pool.data.consumptionWeek",
+    "out": "Cette semaine"
   },
   {
     "locale": "fr",
-    "key": "room.section.label.misc",
-    "out": "Autres"
+    "key": "room.section.label.light",
+    "out": "Lumières"
   },
   {
     "locale": "fr",
-    "key": "security.section.hideMobile.securityHero",
-    "out": "Masquer Aperçu sur mobile"
+    "key": "security.section.hideMobile.nvr",
+    "out": "Masquer Sentinel NVR sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.connection.row.url",
-    "out": "Adresse"
+    "key": "settings.connection.row.status",
+    "out": "Statut"
   },
   {
     "locale": "fr",
-    "key": "system.section.showMobile.systemMonitor",
-    "out": "Afficher Moniteur système sur mobile"
+    "key": "system.section.showMobile.batteries",
+    "out": "Afficher Batteries sur mobile"
   },
   {
     "locale": "fr",
@@ -5301,63 +5301,63 @@
   },
   {
     "locale": "it",
-    "key": "glas.strength.tinted",
-    "out": "Colorato"
+    "key": "glas.strength.label",
+    "out": "Intensità del vetro"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.skip",
-    "out": "Non impostare"
+    "key": "heatingSetup.problem.offline",
+    "out": "Nessuna connessione a Home Assistant."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.people.homeLabel",
-    "out": "In casa"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Aggiungi entità persona in Home Assistant per sapere chi è in casa."
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.hints",
-    "out": "Nascondi Avvisi su mobile"
+    "key": "home.section.hideMobile.energy",
+    "out": "Nascondi Energia su mobile"
   },
   {
     "locale": "it",
-    "key": "music.place.choose",
-    "out": "Altro altoparlante"
+    "key": "music.noPlayer",
+    "out": "Nessun lettore disponibile"
   },
   {
     "locale": "it",
-    "key": "nvr.class.car",
-    "out": "Veicolo"
+    "key": "nvr.class.animal",
+    "out": "Animale"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.reduceTransparency",
-    "out": "Riduci trasparenza"
+    "key": "nvr.settings.mode.dark",
+    "out": "Scuro"
   },
   {
     "locale": "it",
-    "key": "pool.data.title",
-    "out": "Consumo e durata"
+    "key": "pool.data.consumptionWeek",
+    "out": "Questa settimana"
   },
   {
     "locale": "it",
-    "key": "room.section.label.misc",
-    "out": "Altro"
+    "key": "room.section.label.light",
+    "out": "Luci"
   },
   {
     "locale": "it",
-    "key": "security.section.hideMobile.securityHero",
-    "out": "Nascondi Panoramica su mobile"
+    "key": "security.section.hideMobile.nvr",
+    "out": "Nascondi Sentinel NVR su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.connection.row.url",
-    "out": "URL"
+    "key": "settings.connection.row.status",
+    "out": "Stato"
   },
   {
     "locale": "it",
-    "key": "system.section.showMobile.systemMonitor",
-    "out": "Mostra Monitor di sistema su mobile"
+    "key": "system.section.showMobile.batteries",
+    "out": "Mostra Batterie su mobile"
   },
   {
     "locale": "it",
@@ -6616,63 +6616,63 @@
   },
   {
     "locale": "pt",
-    "key": "glas.strength.tinted",
-    "out": "Tingido"
+    "key": "glas.strength.label",
+    "out": "Intensidade do vidro"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.skip",
-    "out": "Não configurar"
+    "key": "heatingSetup.problem.offline",
+    "out": "Sem ligação ao Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.people.homeLabel",
-    "out": "Em casa"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Adiciona entidades de pessoa no Home Assistant para saberes quem está em casa."
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.hints",
-    "out": "Ocultar Avisos em dispositivos móveis"
+    "key": "home.section.hideMobile.energy",
+    "out": "Ocultar Energia em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.place.choose",
-    "out": "Outra coluna"
+    "key": "music.noPlayer",
+    "out": "Nenhum leitor disponível"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.car",
-    "out": "Veículo"
+    "key": "nvr.class.animal",
+    "out": "Animal"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.reduceTransparency",
-    "out": "Reduzir transparência"
+    "key": "nvr.settings.mode.dark",
+    "out": "Escuro"
   },
   {
     "locale": "pt",
-    "key": "pool.data.title",
-    "out": "Consumo e tempo de funcionamento"
+    "key": "pool.data.consumptionWeek",
+    "out": "Esta semana"
   },
   {
     "locale": "pt",
-    "key": "room.section.label.misc",
-    "out": "Outros"
+    "key": "room.section.label.light",
+    "out": "Luzes"
   },
   {
     "locale": "pt",
-    "key": "security.section.hideMobile.securityHero",
-    "out": "Ocultar Visão geral em dispositivos móveis"
+    "key": "security.section.hideMobile.nvr",
+    "out": "Ocultar Sentinel NVR no telemóvel"
   },
   {
     "locale": "pt",
-    "key": "settings.connection.row.url",
-    "out": "URL"
+    "key": "settings.connection.row.status",
+    "out": "Estado"
   },
   {
     "locale": "pt",
-    "key": "system.section.showMobile.systemMonitor",
-    "out": "Mostrar Monitor do sistema em dispositivos móveis"
+    "key": "system.section.showMobile.batteries",
+    "out": "Mostrar Baterias em dispositivos móveis"
   },
   {
     "locale": "pt",
@@ -7931,63 +7931,63 @@
   },
   {
     "locale": "sv",
-    "key": "glas.strength.tinted",
-    "out": "Tonat"
+    "key": "glas.strength.label",
+    "out": "Glasets styrka"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.skip",
-    "out": "Skapa inte"
+    "key": "heatingSetup.problem.offline",
+    "out": "Ingen anslutning till Home Assistant."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.people.homeLabel",
-    "out": "Hemma"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Lägg till personentiteter i Home Assistant för att se vem som är hemma."
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.hints",
-    "out": "Dölj Observera på mobil"
+    "key": "home.section.hideMobile.energy",
+    "out": "Dölj Energi på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.place.choose",
-    "out": "Annan högtalare"
+    "key": "music.noPlayer",
+    "out": "Ingen spelare tillgänglig"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.car",
-    "out": "Fordon"
+    "key": "nvr.class.animal",
+    "out": "Djur"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.reduceTransparency",
-    "out": "Minska genomskinlighet"
+    "key": "nvr.settings.mode.dark",
+    "out": "Mörkt"
   },
   {
     "locale": "sv",
-    "key": "pool.data.title",
-    "out": "Förbrukning och drifttid"
+    "key": "pool.data.consumptionWeek",
+    "out": "Denna vecka"
   },
   {
     "locale": "sv",
-    "key": "room.section.label.misc",
-    "out": "Övrigt"
+    "key": "room.section.label.light",
+    "out": "Belysning"
   },
   {
     "locale": "sv",
-    "key": "security.section.hideMobile.securityHero",
-    "out": "Dölj Översikt på mobil"
+    "key": "security.section.hideMobile.nvr",
+    "out": "Dölj Sentinel NVR på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.connection.row.url",
-    "out": "URL"
+    "key": "settings.connection.row.status",
+    "out": "Status"
   },
   {
     "locale": "sv",
-    "key": "system.section.showMobile.systemMonitor",
-    "out": "Visa Systemövervakning på mobil"
+    "key": "system.section.showMobile.batteries",
+    "out": "Visa Batterier på mobil"
   },
   {
     "locale": "sv",

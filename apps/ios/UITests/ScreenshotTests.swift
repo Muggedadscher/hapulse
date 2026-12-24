@@ -2582,6 +2582,92 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The size of a card on the iPad: "L" shows more (the energy chart twice as high, ten changes instead of five); "⋯" opens
+    /// its window, which stays open at its button while the card changes: columns, a limited height (the card scrolls then,
+    /// its title stays), whether phones show it. The phone has neither. (German, light and dark)
+    @MainActor
+    func testCardSize() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let edit = try startEditing(app, scope: "hp.home", menu: "hp.avatar", first: "hints", picture: "card-size-de-light")
+        guard app.windows.firstMatch.frame.width > 700 else {
+            XCTAssertFalse(any["hp.home.edit.energy.more"].firstMatch.exists, "the phone has the window")
+            XCTAssertTrue(any["hp.home.edit.hints.mobile"].firstMatch.exists, "the phone lost \"hide on phones\"")
+            app.terminate()
+            return
+        }
+        // L: the chart
+        let chart = any["hp.energy.chart"].firstMatch, sizes = any["hp.home.edit.size.energy"].firstMatch.buttons
+        reveal(chart, app)
+        sizes.element(boundBy: 1).tap()
+        settle()
+        let low = chart.frame.height
+        sizes.element(boundBy: 2).tap()
+        XCTAssertTrue(waitFor { chart.exists && chart.frame.height > low * 1.5 }, "L is no higher than M")
+        settle()
+        try save(app, "card-size-tall-de-light")
+
+        // the window
+        let more = any["hp.home.edit.energy.more"].firstMatch, window = any["hp.home.size"].firstMatch
+        for _ in 0..<4 where !(more.isHittable && more.frame.minY > 120) { app.swipeDown(velocity: .slow) }
+        more.tap()
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "no window")
+        settle()
+        try save(app, "card-window-de-light")
+        let card = any["hp.energy"].firstMatch, wide = card.frame.width
+        let columns = any["hp.home.size.columns"].firstMatch.buttons
+        columns.element(boundBy: 0).tap()
+        XCTAssertTrue(waitFor { card.exists && card.frame.width < wide * 0.7 }, "the card did not get narrower")
+        settle()
+        XCTAssertTrue(window.exists, "the window closed when the card changed")
+        try save(app, "card-window-one-de-light")
+        columns.element(boundBy: 3).tap()
+        XCTAssertTrue(waitFor { app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'volle Breite'")).firstMatch.exists }, "four columns are not the full width")
+
+        // limited to 280 points
+        let height = app.sliders["hp.home.size.height"].firstMatch
+        height.adjust(toNormalizedSliderPosition: 0.5)
+        XCTAssertTrue(waitFor { (height.value as? String)?.contains("280") == true }, "the slider says \(String(describing: height.value))")
+        XCTAssertTrue(waitFor { card.exists && card.frame.height < 290 }, "the card is \(card.frame.height) high")
+        XCTAssertFalse(sizes.element(boundBy: 2).isSelected, "a limited card is still L")
+        settle()
+        XCTAssertTrue(window.exists, "the window closed with the limit")
+        try save(app, "card-window-limited-de-light")
+        switchScheme(to: "dark")
+        try save(app, "card-window-limited-de-dark")
+        switchScheme(to: "light")
+        let phones = any["hp.home.size.phones"].firstMatch
+        XCTAssertEqual(phones.value as? String, "1")
+        app.switches["hp.home.size.phones"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertTrue(waitFor { phones.value as? String == "0" }, "the switch did not move")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.02)).tap()
+        XCTAssertTrue(waitFor { !window.exists }, "the window stays open")
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !more.exists }, "Fertig left the bars")
+        reveal(card, app)
+        XCTAssertLessThan(card.frame.height, 290, "the limit is gone after Fertig")
+        settle()
+        try save(app, "card-limited-de-light")
+        app.terminate()
+
+        // ten changes instead of five on the overview
+        app.launch()
+        tapEdit(app, any["hp.home.edit"].firstMatch, menu: "hp.avatar")
+        let activity = any["hp.activity"].firstMatch, l = any["hp.home.edit.size.activity"].firstMatch.buttons
+        reveal(activity, app, swipes: 10)
+        l.element(boundBy: 1).tap()
+        settle()
+        let five = activity.frame.height
+        l.element(boundBy: 2).tap()
+        XCTAssertTrue(waitFor { activity.exists && activity.frame.height > five * 1.4 }, "L shows no more changes")
+        settle()
+        try save(app, "card-size-activity-de-light")
+        app.terminate()
+    }
+
     /// Where a tile, chip or row stands: by its eye, at (or near) its right end.
     @MainActor
     private func placeOf(_ eye: XCUIElement) -> CGPoint { CGPoint(x: eye.frame.midX, y: eye.frame.midY) }
