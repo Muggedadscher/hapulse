@@ -403,10 +403,9 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(any["hp.scenes"].exists, "an empty scenes section is shown")
         // the tile under "Badezimmer" says the whole name and the room to VoiceOver, its text is only "Spiegellicht"
         let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
-        reveal(tile, app)
-        tile.press(forDuration: 1.2)
         let add = app.buttons["Zu Favoriten"].firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 10), "context menu has no favourite action")
+        longPress(tile, until: add, app)
+        XCTAssertTrue(add.exists, "context menu has no favourite action")
         add.tap()
         // a tap in the very moment the minute changes can get lost (1 of 7 there, 0 of 24 otherwise); the menu stays open
         if !waitFor(timeout: 3, { !add.exists }) { add.tap() }
@@ -420,9 +419,10 @@ final class ScreenshotTests: XCTestCase {
         // as with adding, the tap on "Aus Favoriten" can get lost (iPad, 22.12.2026: the menu closed, the favourite
         // stayed): then once more from the long press
         for attempt in 0..<2 where any["hp.favorites"].exists {
-            favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch.press(forDuration: 1.2)
             let remove = app.buttons["Aus Favoriten"].firstMatch
-            XCTAssertTrue(remove.waitForExistence(timeout: 10), "context menu does not offer to remove")
+            longPress(favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch,
+                      until: remove, app)
+            XCTAssertTrue(remove.exists, "context menu does not offer to remove")
             remove.tap()
             if waitFor(timeout: attempt == 0 ? 4 : 10, { !any["hp.favorites"].exists }) { break }
         }
@@ -3540,6 +3540,21 @@ final class ScreenshotTests: XCTestCase {
 
     /// Scrolls up until `element` can be tapped above the tab bar.
     @MainActor
+    /// A long press that waits for `menu`. On a slow iPad it once arrived as a tap (24.12.2026: the light's detail opened
+    /// instead of the menu): then that window is closed and the press tried again, up to three times.
+    private func longPress(_ element: XCUIElement, until menu: XCUIElement, _ app: XCUIApplication) {
+        let sheet = app.descendants(matching: .any)["hp.scene.sheet"]
+        for _ in 0..<3 {
+            reveal(element, app)
+            element.press(forDuration: 1.2)
+            if menu.waitForExistence(timeout: 5) { return }
+            if sheet.exists {
+                app.buttons["Schließen"].firstMatch.tap()
+                _ = waitFor(timeout: 5) { !sheet.exists }
+            }
+        }
+    }
+
     private func reveal(_ element: XCUIElement, _ app: XCUIApplication, swipes: Int = 12) {
         for _ in 0..<swipes {
             if element.exists, element.isHittable, element.frame.maxY < app.frame.height - 120 { return }

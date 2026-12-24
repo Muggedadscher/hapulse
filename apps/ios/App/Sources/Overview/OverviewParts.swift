@@ -515,8 +515,6 @@ struct FavoritesSection: View {
 struct RoomsOverview: View {
     let rooms: [Room]
     let devices: [ShellDevice]
-    /// false inside the edit grid, which measures its cards: a lazy stack would only estimate its height.
-    var lazy = true
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -532,14 +530,9 @@ struct RoomsOverview: View {
     var body: some View {
         let l = model.localizer
         let byRoom = Dictionary(grouping: devices, by: \.roomId)
-        Group {
-            // lazy: a house can have many rooms with many tiles
-            if lazy {
-                LazyVStack(alignment: .leading, spacing: 20) { list(byRoom, l) }
-            } else {
-                VStack(alignment: .leading, spacing: 20) { list(byRoom, l) }
-            }
-        }
+        // not lazy: with a lazy stack the iPad's accessibility tree, which VoiceOver reads too, once held only the first
+        // room although all were drawn (24.12.2026, UI tests); a house has few rooms, and the edit grid measures its cards
+        VStack(alignment: .leading, spacing: 20) { list(byRoom, l) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.rooms")
     }

@@ -267,7 +267,7 @@ struct OverviewPage: View {
                                     if rooms.isEmpty, devices.isEmpty {
                                         emptyCard("glas.edit.card.rooms", "lucide.layout-grid", "home.hero.emptyText", l)
                                     } else {
-                                        RoomsOverview(rooms: rooms, devices: devices, lazy: false)
+                                        RoomsOverview(rooms: rooms, devices: devices)
                                     }
                                 default: EmptyView()
                                 }
