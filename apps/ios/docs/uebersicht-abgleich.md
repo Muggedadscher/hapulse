@@ -54,10 +54,12 @@ Web-Stand `main` 8e8250ec (F123). Entwurf von Jannick am 24.12.2026 freigegeben 
 | Hauptraum (`HeroRoomCard.tsx`, `HeroGlance.tsx`, `HeroLights.tsx`) | Karte mit Temperatur, Feuchte, allen Lichtern, Solltemperatur und Pause; auf dem iPad jedes Licht als Kreis. Wer etwas bedient, behält den Raum eine Minute |
 | Klima (`GlasClimateBody.tsx`, `ClimateAllModal.tsx`) | Karte mit Ring, Raumleiste und Luftfeuchte; Fenster mit allen Thermostaten und ihrem Heizplan |
 | Rollläden (`GlasBlindsBody.tsx`, `BlindsAllModal.tsx`) | Karte mit Fensterbild, Raumleiste und drei Knöpfen; Fenster mit allen Rollläden nach Räumen |
-| Alarm-Chip (`AlarmModal`) | Fenster mit `AlarmPanelCard` der Sicherheitsseite, die dringendste Anlage zuerst |
+| Alarm-Chip (`AlarmModal`) | Fenster so hoch wie sein Inhalt: großes Schild mit dem Zustand, darunter die Arten als Liste wie auf der Sicherheitsseite (`AlarmPanelCard`). Mehrere Anlagen: je Name und Zustand in einer Zeile, die dringendste zuerst |
 
 Bewusst anders:
 
+- Fenster „Rollläden“: ein Raum mit einem einzigen Rollladen ist eine Zeile mit dem Namen des Raums, ohne Überschrift.
+- Fenster „Klima“: das einzige Thermostat eines Raums zeigt die Temperatur des Raums wie die Karte, nicht seine eigene.
 - Der Ring lässt sich nur am Knopf ziehen, der Rollladen nur am Griff, damit die Seite überall sonst scrollt.
 - Losgelassen zeigt der Rollladen das Ziel, bis er dort angekommen ist oder nach vier Sekunden nicht losgefahren ist.
 - Ziehen bewegt nur Rollläden, die eine Position annehmen; die Knöpfe bewegen alle des Raums.

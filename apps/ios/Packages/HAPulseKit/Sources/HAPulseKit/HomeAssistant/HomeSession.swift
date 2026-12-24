@@ -324,15 +324,16 @@ public final class HomeSession {
 
     /// A session against the built-in demo home, its names in the app's language.
     /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
-    /// filter; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
+    /// filter; `alarm`: the alarm's state, see `withAlarm`; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
     /// `managed`: with an admin's settings for everybody.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
-                            overview: Bool = false, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
+                            overview: Bool = false, alarm: String? = nil, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
                             door: DemoDoor.Scene? = nil, managed: Bool = false) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
         if overview { home = home.withOverview() }
+        if let alarm { home = home.withAlarm(alarm) }
         if let system { home = home.withSystem(busy: system == "busy") }
         if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable)

@@ -177,8 +177,9 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     gegen `Fixtures/securityTafel.json` (das gerenderte `SecurityTafel` des Webs). Schlösser und Garagentore handeln
     über `lockRequests`/`doorRequests` (`Shell/GuardedActions.swift`), jetzt auch für mehrere auf einmal („Alle …“);
     Entriegeln und Öffnen fragen und wollen danach Face ID (`DeviceOwner.confirm`, `NSFaceIDUsageDescription`).
-    Die Zeilen teilen sich Seite und Fenster (`LockRow`, `GarageRow`, `PersonRow`). Die Alarm-Karte
-    (`AlarmPanelCard`, Regeln `Home/AlarmPanel.swift`) schaltet wie das Web, mit Code über `AlarmCodePad`.
+    Die Zeilen teilen sich Seite und Fenster (`LockRow`, `GarageRow`, `PersonRow`). Der Alarm
+    (`AlarmPanelCard`, Regeln `Home/AlarmPanel.swift`) schaltet wie das Web, mit Code über `AlarmCodePad`; seine Arten
+    stehen als Liste mit Häkchen, auf der Seite und im Fenster hinter dem Alarm-Chip (`-hp-alarm` zeigt die Zustände).
     Die Kameras von Sentinel stehen in `NvrSecuritySection` (`Nvr/NvrCards.swift`).
   - Seite Szenen (`Sources/Scenes`, Vorlage `pages/Scenes.tsx`, Abgleich `docs/szenen-abgleich.md`): Regeln in
     `Home/ScenesPage.swift` (Zahlen, Räume, Abschnitte, Breiten, Zeiten; `scenesPage.json`), Symbol und Farbe je Name in

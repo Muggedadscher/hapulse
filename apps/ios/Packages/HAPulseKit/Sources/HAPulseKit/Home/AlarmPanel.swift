@@ -27,6 +27,16 @@ extension Alarm {
             case .disarm: "security.alarmPanel.action.disarm"
             }
         }
+        /// The mode's symbol in the list.
+        public var icon: String {
+            switch self {
+            case .armHome: "lucide.house"
+            case .armAway: "lucide.log-out"
+            case .armNight: "lucide.moon"
+            case .armVacation: "lucide.luggage"
+            case .disarm: "lucide.shield-off"
+            }
+        }
         /// HA's `AlarmControlPanelEntityFeature` bit; disarming always exists
         var featureBit: Int? {
             switch self {
@@ -58,6 +68,13 @@ extension Alarm {
         if state == "unavailable" || state == "unknown" { return true }
         if state == "arming" || state == "pending" { return action != .disarm }
         return false
+    }
+
+    /// The mode that stands out in the list: the one the panel is in, or disarming while it arms, waits for the code or
+    /// has gone off. nil: none of the offered ones (no connection, a mode of the panel's own).
+    public static func marked(_ state: String, _ actions: [Action]) -> Action? {
+        let urged = [.warning, .triggered].contains(stateTone(state))
+        return actions.first { urged ? $0 == .disarm : $0.targetState == state }
     }
 
     /// A code is asked for when the panel has a `code_format` (web `requiresCode`).

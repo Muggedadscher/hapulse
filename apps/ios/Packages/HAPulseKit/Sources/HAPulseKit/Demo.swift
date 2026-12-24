@@ -206,6 +206,26 @@ public struct DemoHome: Sendable {
         return home
     }
 
+    /// The demo home's alarm in another state (`-hp-alarm triggered`, screenshots and UI tests); `two`: it has gone off
+    /// and the garage has a panel of its own.
+    public func withAlarm(_ state: String) -> DemoHome {
+        var home = self
+        let id = "alarm_control_panel.home"
+        guard let panel = home.entities[id]?.object else { return home }
+        var house = panel
+        house["state"] = .string(state == "two" ? "triggered" : state)
+        home.entities[id] = .object(house)
+        if state == "two" {
+            var garage = panel
+            var a = garage["attributes"]?.object ?? [:]
+            a["friendly_name"] = "Garage"
+            garage["attributes"] = .object(a)
+            garage["entity_id"] = "alarm_control_panel.garage"
+            home.entities["alarm_control_panel.garage"] = .object(garage)
+        }
+        return home
+    }
+
     /// The same home with these entities without a connection, for screenshots and UI tests (`-hp-unavailable`): the
     /// web's demo has none. Unknown ids do nothing.
     public func unavailable(_ ids: [String]) -> DemoHome {

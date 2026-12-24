@@ -9,6 +9,8 @@ struct ClimateTile: View {
     let roomName: String
     /// The tile stands among other rooms' ones and is named after its room (the climate window).
     var title: String?
+    /// The room's temperature in place of what the thermostat measures (the climate window).
+    var current: String?
     /// The room's heating plan as a line below (the climate window; the room page has the plan's own card).
     var plan: (room: Room, entities: HeatingPlanEntities)?
     /// As high as its neighbour (two in a row in the climate window).
@@ -39,7 +41,7 @@ struct ClimateTile: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(name)
                                 .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(2)
-                            let state = [look.action, look.current].compactMap { $0 }.joined(separator: " · ")
+                            let state = [look.action, current ?? look.current].compactMap { $0 }.joined(separator: " · ")
                             Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                                 .hpCounting(state)
                         }

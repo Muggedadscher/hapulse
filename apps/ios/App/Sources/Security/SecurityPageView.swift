@@ -72,7 +72,7 @@ struct SecurityPageView: View {
                                                         model.localizer, session.stateTranslations,
                                                         name: { session.settings.ownName($0.entityId) ?? $0.friendlyName }),
                               people: lists.people, base: app.isDemo ? nil : app.address)
-        case "alarm_panel": if let alarm = lists.alarm { AlarmPanelCard(panel: alarm) }
+        case "alarm_panel": if let alarm = lists.alarm { AlarmPanelCard(panel: alarm, place: .page) }
         case "cameras": SecurityCamerasCard(cameras: lists.cameras, motion: lists.motion, base: app.isDemo ? nil : app.address)
         case "nvr":
             if let client {
@@ -96,7 +96,7 @@ struct SecurityPageView: View {
 // MARK: - Frame
 
 /// A card's head on the security page (Glas: the bare 18-point symbol, the title, a count on the right).
-private struct SecurityHead: View {
+struct SecurityHead: View {
     let icon: String
     let title: String
     var count: String?

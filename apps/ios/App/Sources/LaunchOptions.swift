@@ -28,6 +28,9 @@ struct LaunchOptions {
     /// `-hp-overview on`: the demo home gets more thermostats and blinds, a dehumidifier and a second weather source, for
     /// the overview's cards and windows.
     var overview = false
+    /// `-hp-alarm arming|pending|triggered|armed_away|two`: the demo home's alarm is in this state; `two`: it has gone off
+    /// and there is a second panel (`DemoHome.withAlarm`).
+    var alarm: String?
     /// `-hp-door on|open|locked|offline|waiting|mismatch|timeout|bare`: how the demo home's front-door controller is
     /// (`DemoDoor.Scene`). The sign-in demo always has it, a screenshot scene only with this option.
     var door: String?
@@ -59,7 +62,7 @@ struct LaunchOptions {
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
                              doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
                              nvr: value("-hp-nvr"),
-                             airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, door: value("-hp-door"), system: value("-hp-system"),
+                             airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, alarm: value("-hp-alarm"), door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
                              managed: value("-hp-managed") != nil)
     }
