@@ -15,6 +15,7 @@ public struct HPSetpointDial: View {
     let caption: String?
     let onChange: (Double) -> Void
     let onCommit: (Double) -> Void
+    let onCancel: () -> Void
     /// The finger's distance from the knob's middle when it came down, so the knob does not jump under it.
     @State private var grip: CGSize?
     @State private var dragged: Double?
@@ -26,9 +27,11 @@ public struct HPSetpointDial: View {
     ///   - tone: orange heating, blue cooling; nil = idle, grey
     ///   - glows: a soft glow while it really heats or cools
     ///   - text: what stands in the middle
-    ///   - onChange: every step under the finger; `onCommit`: once, when the finger lifts at another value
+    ///   - onChange: every step under the finger; `onCommit`: once, when the finger lifts after a step; `onCancel`: iOS
+    ///     took the finger away, the value before it counts again
     public init(ring: SetpointRing, limits: ClimateSetpoint?, value: Double?, current: Double?, tone: HPTone?, glows: Bool, size: CGFloat,
-                text: String, caption: String?, onChange: @escaping (Double) -> Void, onCommit: @escaping (Double) -> Void) {
+                text: String, caption: String?, onChange: @escaping (Double) -> Void, onCommit: @escaping (Double) -> Void,
+                onCancel: @escaping () -> Void) {
         self.ring = ring
         self.limits = limits
         self.value = value
@@ -40,6 +43,7 @@ public struct HPSetpointDial: View {
         self.caption = caption
         self.onChange = onChange
         self.onCommit = onCommit
+        self.onCancel = onCancel
     }
 
     private static let line: CGFloat = 14
@@ -96,6 +100,7 @@ public struct HPSetpointDial: View {
             Task { @MainActor in
                 guard grip != nil else { return }
                 grip = nil
+                if dragged != nil { onCancel() }
                 dragged = nil
             }
         }

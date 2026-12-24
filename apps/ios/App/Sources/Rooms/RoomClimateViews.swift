@@ -7,6 +7,12 @@ import HAPulseUI
 struct ClimateTile: View {
     let entity: HAEntity
     let roomName: String
+    /// The tile stands among other rooms' ones and is named after its room (the climate window).
+    var title: String?
+    /// The room's heating plan as a line below (the climate window; the room page has the plan's own card).
+    var plan: (room: Room, entities: HeatingPlanEntities)?
+    /// As high as its neighbour (two in a row in the climate window).
+    var fills = false
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -18,41 +24,45 @@ struct ClimateTile: View {
         let d = ShellDevice.make(e, room: nil, ownName: session.settings.ownName(e.entityId))
         let look = ClimateLook(e, session, l)
         let zoomID = "page.\(e.entityId)"
-        let name = d.named ? d.name : RoomSections.stripRoomName(d.name, roomName)
+        let name = title ?? (d.named ? d.name : RoomSections.stripRoomName(d.name, roomName))
         let stepper = e.domain == "climate" ? SetpointStepper(climate: e, session, l) : SetpointStepper(humidifier: e, session, l)
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        layout {
-            Button { nav.showDetail(e.entityId, from: zoomID) } label: {
-                HStack(spacing: 10) {
-                    HPIcon(d.icon, size: 20, strokeWidth: 1.75)
-                        .foregroundStyle(look.tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
-                        .frame(width: 36, height: 36)
-                        .background(look.tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: Circle())
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(name)
-                            .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(2)
-                        let state = [look.action, look.current].compactMap { $0 }.joined(separator: " · ")
-                        Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-                            .hpCounting(state)
+        VStack(spacing: 0) {
+            layout {
+                Button { nav.showDetail(e.entityId, from: zoomID) } label: {
+                    HStack(spacing: 10) {
+                        HPIcon(d.icon, size: 20, strokeWidth: 1.75)
+                            .foregroundStyle(look.tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
+                            .frame(width: 36, height: 36)
+                            .background(look.tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: Circle())
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(name)
+                                .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(2)
+                            let state = [look.action, look.current].compactMap { $0 }.joined(separator: " · ")
+                            Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                                .hpCounting(state)
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+                    .opacity(d.reachable ? 1 : 0.6)
+                    .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .opacity(d.reachable ? 1 : 0.6)
-                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .hpPointer(.row)
+                .accessibilityElement(children: .combine)
+                if let stepper {
+                    stepper
+                        // a room can have several thermostats
+                        .accessibilityLabel("\(name), \(l.t("cards.climate.target"))")
+                        .accessibilityIdentifier("hp.setpoint.\(e.entityId)")
+                }
             }
-            .buttonStyle(.plain)
-            .hpPointer(.row)
-            .accessibilityElement(children: .combine)
-            if let stepper {
-                stepper
-                    // a room can have several thermostats
-                    .accessibilityLabel("\(name), \(l.t("cards.climate.target"))")
-                    .accessibilityIdentifier("hp.setpoint.\(e.entityId)")
-            }
+            if let plan { HeatingPlanStrip(room: plan.room, plan: plan.entities).padding(.leading, typeSize.isAccessibilitySize ? 0 : 46) }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
+        .frame(maxHeight: fills ? .infinity : nil, alignment: .top)
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .hpZoomSource(zoomID)
         .entityMenu(e.entityId, source: zoomID, hides: true)

@@ -15,11 +15,8 @@ extension HomeSession {
     }
 }
 
-/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage, pool, media.
-/// The alarm window follows.
+/// The chips that open a window: all of them.
 extension SummaryChips.Chip {
-    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .pool, .media].contains(self) }
-
     /// The window's title.
     var windowTitleKey: String {
         switch self {
@@ -29,7 +26,8 @@ extension SummaryChips.Chip {
         case .pool: "pool.title"
         case .people: "home.chipmodals.people.title"
         case .media: "home.chipmodals.media.title"
-        default: "home.chipmodals.doors.title"
+        case .alarm: "home.chipmodals.alarm.title"
+        case .doors: "home.chipmodals.doors.title"
         }
     }
 }
@@ -61,7 +59,8 @@ struct ChipWindowSheet: View {
                     case .media: MediaWindowBody()
                     // the pump's state stands in the window's first card
                     case .pool: PoolWindowBody()
-                    default: DoorsWindowBody()
+                    case .alarm: AlarmWindowBody()
+                    case .doors: DoorsWindowBody()
                     }
                 }
                 .padding(.horizontal, 16)
@@ -88,6 +87,28 @@ extension View {
     /// the action can run; never for opening or unlocking. The action runs on a tap on it, not by pulling through.
     func chipSwipe(_ title: String, tone: HPSwipeTone, enabled: Bool, action: @escaping () -> Void) -> some View {
         hpSwipeAction(title, tone: tone, enabled: enabled, action: action)
+    }
+}
+
+/// Every alarm panel that is not hidden, the most severe first (web `AlarmModal`): a home can have one for the house and
+/// one per area. The cards and their code pad are the security page's.
+private struct AlarmWindowBody: View {
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        let l = model.localizer
+        let panels = Alarm.sortPanels(Array(session.visibleEntities.values))
+        VStack(spacing: 10) {
+            if panels.isEmpty {
+                ChipWindowEmpty(icon: "lucide.shield-alert", title: l.t("home.chipmodals.alarm.emptyTitle"),
+                                text: l.t("home.chipmodals.alarm.emptyDescription"))
+            } else {
+                ForEach(panels, id: \.entityId) { AlarmPanelCard(panel: $0) }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.window.alarm")
     }
 }
 

@@ -10,6 +10,7 @@ public struct HPBlindPicture: View {
     let drags: Bool
     let onChange: (Double) -> Void
     let onCommit: (Double) -> Void
+    let onCancel: () -> Void
     @State private var grip: CGFloat?
     @State private var dragged: Double?
     @GestureState private var touching = false
@@ -18,15 +19,18 @@ public struct HPBlindPicture: View {
     /// - Parameters:
     ///   - open: 0 (down) … 100 (up)
     ///   - drags: the blind takes a position; without it there is no grip
-    ///   - onChange: every percent under the finger; `onCommit`: once, when the finger lifts at another place
+    ///   - onChange: every percent under the finger; `onCommit`: once, when the finger lifts after moving it; `onCancel`:
+    ///     iOS took the finger away, the place before it counts again
     public init(open: Double, night: Bool, size: CGSize = CGSize(width: 128, height: 148), drags: Bool,
-                onChange: @escaping (Double) -> Void, onCommit: @escaping (Double) -> Void) {
+                onChange: @escaping (Double) -> Void, onCommit: @escaping (Double) -> Void,
+                onCancel: @escaping () -> Void) {
         self.open = min(100, max(0, open))
         self.night = night
         self.size = size
         self.drags = drags
         self.onChange = onChange
         self.onCommit = onCommit
+        self.onCancel = onCancel
     }
 
     /// An open blind keeps its rail in sight.
@@ -72,6 +76,7 @@ public struct HPBlindPicture: View {
             Task { @MainActor in
                 guard grip != nil else { return }
                 grip = nil
+                if dragged != nil { onCancel() }
                 dragged = nil
             }
         }

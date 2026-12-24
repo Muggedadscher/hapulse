@@ -41,63 +41,63 @@
   },
   {
     "locale": "en",
-    "key": "glas.style.groupAria",
-    "out": "Interface style"
+    "key": "glas.style.glas",
+    "out": "Glass"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.checking",
-    "out": "Checking Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "This room has a thermostat but no heating plan yet."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.lights.otherLabel",
-    "out": "Other"
+    "key": "home.chipmodals.lights.offState",
+    "out": "Off"
   },
   {
     "locale": "en",
-    "key": "home.section.hide.hints",
-    "out": "Hide Notices"
+    "key": "home.section.hide.hero",
+    "out": "Hide Hero Room"
   },
   {
     "locale": "en",
-    "key": "music.library.prevPage",
-    "out": "Previous page"
+    "key": "music.library.playerAria",
+    "out": "Play on"
   },
   {
     "locale": "en",
-    "key": "notifications.dismissAllButton",
-    "out": "Dismiss all"
+    "key": "notifications.dismissAll",
+    "out": "Dismiss all notifications"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.appearance",
-    "out": "Appearance"
+    "key": "nvr.settings.accent.reset",
+    "out": "Reset"
   },
   {
     "locale": "en",
-    "key": "pool.battery.off",
-    "out": "Off below"
+    "key": "pool.battery.noSurplus",
+    "out": "No surplus"
   },
   {
     "locale": "en",
-    "key": "room.section.dragReorder.sensor",
-    "out": "Drag to reorder Sensors section"
+    "key": "room.section.dragReorder.scene",
+    "out": "Drag to reorder Scenes section"
   },
   {
     "locale": "en",
-    "key": "security.section.hideMobile.cameras",
-    "out": "Hide Cameras on mobile"
+    "key": "security.section.hideMobile.alarmPanel",
+    "out": "Hide Alarm Panel on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.connection.disconnect",
-    "out": "Disconnect"
+    "key": "settings.connection.demoUser",
+    "out": "Demo User"
   },
   {
     "locale": "en",
-    "key": "system.section.show.batteries",
-    "out": "Show Batteries"
+    "key": "system.section.show.activity",
+    "out": "Show Activity"
   },
   {
     "locale": "en",
@@ -1356,63 +1356,63 @@
   },
   {
     "locale": "de",
-    "key": "glas.style.groupAria",
-    "out": "Stil der Oberfläche"
+    "key": "glas.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.checking",
-    "out": "Home Assistant wird geprüft…"
+    "key": "heatingSetup.cardText",
+    "out": "Dieser Raum hat ein Thermostat, aber noch keinen Heizplan."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.lights.otherLabel",
-    "out": "Sonstige"
+    "key": "home.chipmodals.lights.offState",
+    "out": "Aus"
   },
   {
     "locale": "de",
-    "key": "home.section.hide.hints",
-    "out": "Hinweise ausblenden"
+    "key": "home.section.hide.hero",
+    "out": "Hauptraum ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.library.prevPage",
-    "out": "Vorherige Seite"
+    "key": "music.library.playerAria",
+    "out": "Abspielen auf"
   },
   {
     "locale": "de",
-    "key": "notifications.dismissAllButton",
-    "out": "Alle schließen"
+    "key": "notifications.dismissAll",
+    "out": "Alle Benachrichtigungen schließen"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.appearance",
-    "out": "Darstellung"
+    "key": "nvr.settings.accent.reset",
+    "out": "Zurücksetzen"
   },
   {
     "locale": "de",
-    "key": "pool.battery.off",
-    "out": "Aus unter"
+    "key": "pool.battery.noSurplus",
+    "out": "Kein Überschuss"
   },
   {
     "locale": "de",
-    "key": "room.section.dragReorder.sensor",
-    "out": "Ziehen, um den Bereich Sensoren neu anzuordnen"
+    "key": "room.section.dragReorder.scene",
+    "out": "Ziehen, um den Bereich Szenen neu anzuordnen"
   },
   {
     "locale": "de",
-    "key": "security.section.hideMobile.cameras",
-    "out": "Kameras auf Mobilgeräten ausblenden"
+    "key": "security.section.hideMobile.alarmPanel",
+    "out": "Alarmzentrale auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "settings.connection.disconnect",
-    "out": "Trennen"
+    "key": "settings.connection.demoUser",
+    "out": "Demo-Benutzer"
   },
   {
     "locale": "de",
-    "key": "system.section.show.batteries",
-    "out": "Batterien einblenden"
+    "key": "system.section.show.activity",
+    "out": "Aktivität einblenden"
   },
   {
     "locale": "de",
@@ -2671,63 +2671,63 @@
   },
   {
     "locale": "es",
-    "key": "glas.style.groupAria",
-    "out": "Estilo de la interfaz"
+    "key": "glas.style.glas",
+    "out": "Cristal"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.checking",
-    "out": "Comprobando Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Esta estancia tiene un termostato, pero aún no tiene plan de calefacción."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.lights.otherLabel",
-    "out": "Otras"
+    "key": "home.chipmodals.lights.offState",
+    "out": "Apagada"
   },
   {
     "locale": "es",
-    "key": "home.section.hide.hints",
-    "out": "Ocultar Avisos"
+    "key": "home.section.hide.hero",
+    "out": "Ocultar Sala destacada"
   },
   {
     "locale": "es",
-    "key": "music.library.prevPage",
-    "out": "Página anterior"
+    "key": "music.library.playerAria",
+    "out": "Reproducir en"
   },
   {
     "locale": "es",
-    "key": "notifications.dismissAllButton",
-    "out": "Descartar todas"
+    "key": "notifications.dismissAll",
+    "out": "Descartar todas las notificaciones"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.appearance",
-    "out": "Apariencia"
+    "key": "nvr.settings.accent.reset",
+    "out": "Restablecer"
   },
   {
     "locale": "es",
-    "key": "pool.battery.off",
-    "out": "Apagar por debajo de"
+    "key": "pool.battery.noSurplus",
+    "out": "Sin excedente"
   },
   {
     "locale": "es",
-    "key": "room.section.dragReorder.sensor",
-    "out": "Arrastra para reordenar la sección Sensores"
+    "key": "room.section.dragReorder.scene",
+    "out": "Arrastra para reordenar la sección Escenas"
   },
   {
     "locale": "es",
-    "key": "security.section.hideMobile.cameras",
-    "out": "Ocultar Cámaras en móvil"
+    "key": "security.section.hideMobile.alarmPanel",
+    "out": "Ocultar Panel de alarma en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.connection.disconnect",
-    "out": "Desconectar"
+    "key": "settings.connection.demoUser",
+    "out": "Usuario de demo"
   },
   {
     "locale": "es",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterías"
+    "key": "system.section.show.activity",
+    "out": "Mostrar Actividad"
   },
   {
     "locale": "es",
@@ -3986,63 +3986,63 @@
   },
   {
     "locale": "fr",
-    "key": "glas.style.groupAria",
-    "out": "Style de l’interface"
+    "key": "glas.style.glas",
+    "out": "Verre"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.checking",
-    "out": "Vérification de Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Cette pièce a un thermostat, mais pas encore de planning de chauffage."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.lights.otherLabel",
-    "out": "Autres"
+    "key": "home.chipmodals.lights.offState",
+    "out": "Éteinte"
   },
   {
     "locale": "fr",
-    "key": "home.section.hide.hints",
-    "out": "Masquer Alertes"
+    "key": "home.section.hide.hero",
+    "out": "Masquer Pièce principale"
   },
   {
     "locale": "fr",
-    "key": "music.library.prevPage",
-    "out": "Page précédente"
+    "key": "music.library.playerAria",
+    "out": "Lire sur"
   },
   {
     "locale": "fr",
-    "key": "notifications.dismissAllButton",
-    "out": "Tout effacer"
+    "key": "notifications.dismissAll",
+    "out": "Effacer toutes les notifications"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.appearance",
-    "out": "Apparence"
+    "key": "nvr.settings.accent.reset",
+    "out": "Réinitialiser"
   },
   {
     "locale": "fr",
-    "key": "pool.battery.off",
-    "out": "Arrêt sous"
+    "key": "pool.battery.noSurplus",
+    "out": "Pas de surplus"
   },
   {
     "locale": "fr",
-    "key": "room.section.dragReorder.sensor",
-    "out": "Glisser pour réorganiser la section Capteurs"
+    "key": "room.section.dragReorder.scene",
+    "out": "Glisser pour réorganiser la section Scènes"
   },
   {
     "locale": "fr",
-    "key": "security.section.hideMobile.cameras",
-    "out": "Masquer Caméras sur mobile"
+    "key": "security.section.hideMobile.alarmPanel",
+    "out": "Masquer Centrale d’alarme sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.connection.disconnect",
-    "out": "Déconnecter"
+    "key": "settings.connection.demoUser",
+    "out": "Utilisateur de démo"
   },
   {
     "locale": "fr",
-    "key": "system.section.show.batteries",
-    "out": "Afficher Batteries"
+    "key": "system.section.show.activity",
+    "out": "Afficher Activité"
   },
   {
     "locale": "fr",
@@ -5301,63 +5301,63 @@
   },
   {
     "locale": "it",
-    "key": "glas.style.groupAria",
-    "out": "Stile dell'interfaccia"
+    "key": "glas.style.glas",
+    "out": "Vetro"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.checking",
-    "out": "Verifica di Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Questa stanza ha un termostato, ma ancora nessun programma riscaldamento."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.lights.otherLabel",
-    "out": "Altre"
+    "key": "home.chipmodals.lights.offState",
+    "out": "Spenta"
   },
   {
     "locale": "it",
-    "key": "home.section.hide.hints",
-    "out": "Nascondi Avvisi"
+    "key": "home.section.hide.hero",
+    "out": "Nascondi Stanza principale"
   },
   {
     "locale": "it",
-    "key": "music.library.prevPage",
-    "out": "Pagina precedente"
+    "key": "music.library.playerAria",
+    "out": "Riproduci su"
   },
   {
     "locale": "it",
-    "key": "notifications.dismissAllButton",
-    "out": "Ignora tutte"
+    "key": "notifications.dismissAll",
+    "out": "Ignora tutte le notifiche"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.appearance",
-    "out": "Aspetto"
+    "key": "nvr.settings.accent.reset",
+    "out": "Ripristina"
   },
   {
     "locale": "it",
-    "key": "pool.battery.off",
-    "out": "Spento sotto"
+    "key": "pool.battery.noSurplus",
+    "out": "Nessun surplus"
   },
   {
     "locale": "it",
-    "key": "room.section.dragReorder.sensor",
-    "out": "Trascina per riordinare la sezione Sensori"
+    "key": "room.section.dragReorder.scene",
+    "out": "Trascina per riordinare la sezione Scene"
   },
   {
     "locale": "it",
-    "key": "security.section.hideMobile.cameras",
-    "out": "Nascondi Telecamere su mobile"
+    "key": "security.section.hideMobile.alarmPanel",
+    "out": "Nascondi Centrale allarme su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.connection.disconnect",
-    "out": "Disconnetti"
+    "key": "settings.connection.demoUser",
+    "out": "Utente demo"
   },
   {
     "locale": "it",
-    "key": "system.section.show.batteries",
-    "out": "Mostra Batterie"
+    "key": "system.section.show.activity",
+    "out": "Mostra Attività"
   },
   {
     "locale": "it",
@@ -6616,63 +6616,63 @@
   },
   {
     "locale": "pt",
-    "key": "glas.style.groupAria",
-    "out": "Estilo da interface"
+    "key": "glas.style.glas",
+    "out": "Vidro"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.checking",
-    "out": "A verificar o Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Esta divisão tem um termóstato, mas ainda não tem plano de aquecimento."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.lights.otherLabel",
-    "out": "Outras"
+    "key": "home.chipmodals.lights.offState",
+    "out": "Desligada"
   },
   {
     "locale": "pt",
-    "key": "home.section.hide.hints",
-    "out": "Ocultar Avisos"
+    "key": "home.section.hide.hero",
+    "out": "Ocultar Divisão principal"
   },
   {
     "locale": "pt",
-    "key": "music.library.prevPage",
-    "out": "Página anterior"
+    "key": "music.library.playerAria",
+    "out": "Reproduzir em"
   },
   {
     "locale": "pt",
-    "key": "notifications.dismissAllButton",
-    "out": "Dispensar todas"
+    "key": "notifications.dismissAll",
+    "out": "Dispensar todas as notificações"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.appearance",
-    "out": "Aparência"
+    "key": "nvr.settings.accent.reset",
+    "out": "Repor"
   },
   {
     "locale": "pt",
-    "key": "pool.battery.off",
-    "out": "Desligar abaixo de"
+    "key": "pool.battery.noSurplus",
+    "out": "Sem excedente"
   },
   {
     "locale": "pt",
-    "key": "room.section.dragReorder.sensor",
-    "out": "Arraste para reordenar a secção Sensores"
+    "key": "room.section.dragReorder.scene",
+    "out": "Arraste para reordenar a secção Cenas"
   },
   {
     "locale": "pt",
-    "key": "security.section.hideMobile.cameras",
-    "out": "Ocultar Câmaras em dispositivos móveis"
+    "key": "security.section.hideMobile.alarmPanel",
+    "out": "Ocultar Painel de alarme em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.connection.disconnect",
-    "out": "Desligar"
+    "key": "settings.connection.demoUser",
+    "out": "Utilizador de demonstração"
   },
   {
     "locale": "pt",
-    "key": "system.section.show.batteries",
-    "out": "Mostrar Baterias"
+    "key": "system.section.show.activity",
+    "out": "Mostrar Atividade"
   },
   {
     "locale": "pt",
@@ -7931,63 +7931,63 @@
   },
   {
     "locale": "sv",
-    "key": "glas.style.groupAria",
-    "out": "Gränssnittets stil"
+    "key": "glas.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.checking",
-    "out": "Kontrollerar Home Assistant…"
+    "key": "heatingSetup.cardText",
+    "out": "Rummet har en termostat men inget värmeschema än."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.lights.otherLabel",
-    "out": "Övrigt"
+    "key": "home.chipmodals.lights.offState",
+    "out": "Av"
   },
   {
     "locale": "sv",
-    "key": "home.section.hide.hints",
-    "out": "Dölj Observera"
+    "key": "home.section.hide.hero",
+    "out": "Dölj Huvudrum"
   },
   {
     "locale": "sv",
-    "key": "music.library.prevPage",
-    "out": "Föregående sida"
+    "key": "music.library.playerAria",
+    "out": "Spela på"
   },
   {
     "locale": "sv",
-    "key": "notifications.dismissAllButton",
-    "out": "Avfärda alla"
+    "key": "notifications.dismissAll",
+    "out": "Avfärda alla aviseringar"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.appearance",
-    "out": "Utseende"
+    "key": "nvr.settings.accent.reset",
+    "out": "Återställ"
   },
   {
     "locale": "sv",
-    "key": "pool.battery.off",
-    "out": "Av under"
+    "key": "pool.battery.noSurplus",
+    "out": "Inget överskott"
   },
   {
     "locale": "sv",
-    "key": "room.section.dragReorder.sensor",
-    "out": "Dra för att ordna om sektionen Sensorer"
+    "key": "room.section.dragReorder.scene",
+    "out": "Dra för att ordna om sektionen Scener"
   },
   {
     "locale": "sv",
-    "key": "security.section.hideMobile.cameras",
-    "out": "Dölj Kameror på mobil"
+    "key": "security.section.hideMobile.alarmPanel",
+    "out": "Dölj Larmpanel på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.connection.disconnect",
-    "out": "Koppla från"
+    "key": "settings.connection.demoUser",
+    "out": "Demoanvändare"
   },
   {
     "locale": "sv",
-    "key": "system.section.show.batteries",
-    "out": "Visa Batterier"
+    "key": "system.section.show.activity",
+    "out": "Visa Aktivitet"
   },
   {
     "locale": "sv",

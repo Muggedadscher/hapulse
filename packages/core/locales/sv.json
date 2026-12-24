@@ -2364,5 +2364,10 @@
   "glas.weather.sourceTitle": "Väderkälla",
   "glas.blinds.count.one": "{count} persienn",
   "glas.blinds.count.other": "{count} persienner",
-  "glas.blinds.openOf": "{open} av {count} öppna"
+  "glas.blinds.openOf": "{open} av {count} öppna",
+  "glas.climate.heating.one": "{count} värmer",
+  "glas.climate.heating.other": "{count} värmer",
+  "glas.climate.cooling.one": "{count} kyler",
+  "glas.climate.cooling.other": "{count} kyler",
+  "glas.climate.idle": "Ingen värmer just nu"
 }

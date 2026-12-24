@@ -2364,5 +2364,10 @@
   "glas.weather.sourceTitle": "Weather source",
   "glas.blinds.count.one": "{count} blind",
   "glas.blinds.count.other": "{count} blinds",
-  "glas.blinds.openOf": "{open} of {count} open"
+  "glas.blinds.openOf": "{open} of {count} open",
+  "glas.climate.heating.one": "{count} heating",
+  "glas.climate.heating.other": "{count} heating",
+  "glas.climate.cooling.one": "{count} cooling",
+  "glas.climate.cooling.other": "{count} cooling",
+  "glas.climate.idle": "None heating right now"
 }

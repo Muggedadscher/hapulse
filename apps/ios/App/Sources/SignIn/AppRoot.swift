@@ -147,6 +147,8 @@ struct ShellRoot: View {
         case "sheet": nav.detailID = LaunchOptions.current.detail ?? ShellDevice.list(session).first { $0.isOn }?.id
         case "chip": nav.chipWindow = .lights
         case "poolchip": nav.chipWindow = .pool
+        case "alarmchip": nav.chipWindow = .alarm
+        case "weather", "climate", "blinds": nav.overviewWindow = OverviewWindow(rawValue: scene ?? "")
         case "notifications": nav.notificationsOpen = true
         case "more": if sizeClass == .compact, !session.nav.more.isEmpty { nav.selection = moreTabID }
         default: break

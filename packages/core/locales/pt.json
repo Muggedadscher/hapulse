@@ -2364,5 +2364,10 @@
   "glas.weather.sourceTitle": "Fonte do tempo",
   "glas.blinds.count.one": "{count} persiana",
   "glas.blinds.count.other": "{count} persianas",
-  "glas.blinds.openOf": "{open} de {count} abertas"
+  "glas.blinds.openOf": "{open} de {count} abertas",
+  "glas.climate.heating.one": "{count} a aquecer",
+  "glas.climate.heating.other": "{count} a aquecer",
+  "glas.climate.cooling.one": "{count} a arrefecer",
+  "glas.climate.cooling.other": "{count} a arrefecer",
+  "glas.climate.idle": "Nenhum a aquecer"
 }
