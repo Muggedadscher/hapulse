@@ -36,7 +36,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     /// Commands to the registries and helpers, and a REST API that does not answer (tests).
     private(set) var commands: [JSONValue] = []
     private var restFailure: HAError?
-    private var restStatus: Int?
+    private var configStatus: Int?
     /// Saving an automation takes this long.
     private var restDelay: Duration?
     private var passing: [String: Int] = [:]
@@ -515,7 +515,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     /// Home Assistant's REST API for the automations' configs.
     public func automation(_ id: String, at base: URL, token: String, body: JSONValue?) async throws -> Int {
         if let restFailure { throw restFailure }
-        if let restStatus { return restStatus }
+        if let configStatus { return configStatus }
         if body != nil, let restDelay { try await Task.sleep(for: restDelay) }
         guard admin, token == Self.token else { return 401 }
         if body != nil, let left = refusing["automation/config"], left > 0 {
@@ -554,7 +554,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         passing[type] = passed
         refusing[type] = 1
     }
-    func setRestStatus(_ status: Int?) { restStatus = status }
+    func setConfigStatus(_ status: Int?) { configStatus = status }
     func setRestFailure(_ e: HAError?) { restFailure = e }
 
     /// The demo battery's charge as the web's demo gives it (`getHistory`): a day of charging with the sun, the days

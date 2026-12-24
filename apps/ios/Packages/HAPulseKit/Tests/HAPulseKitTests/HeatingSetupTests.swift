@@ -360,12 +360,12 @@ struct HeatingSetupTests {
         let ha = try home()
         let s = try await start(ha)
         for status in [301, 500, 502] {
-            await ha.setRestStatus(status)
+            await ha.setConfigStatus(status)
             #expect(await s.checkHeatingSetup("bedroom") == [.offline])
             #expect(await failure(s, request) == .init(step: .prepare, problem: .offline))
         }
         #expect(await created(ha).isEmpty)
-        await ha.setRestStatus(nil)
+        await ha.setConfigStatus(nil)
         #expect(await s.checkHeatingSetup("bedroom") == [])
         await s.stop()
     }
