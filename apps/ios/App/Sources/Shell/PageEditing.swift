@@ -311,7 +311,7 @@ private struct PageSizeWindow: View {
     private func width(_ span: Int, _ l: Localizer) -> String {
         if span >= grid.columns { return l.t("glas.edit.columnsFull") }
         return span == 1 ? l.t("glas.edit.columnsOne", ["total": .number(Double(grid.columns))])
-            : l.t("glas.edit.columnsOf", ["count": .number(Double(span)), "total": .number(Double(grid.columns))])
+            : l.t("glas.edit.columnsOf", ["columns": .number(Double(span)), "total": .number(Double(grid.columns))])
     }
 
     private func height(_ level: Int, _ l: Localizer) -> String {

@@ -885,7 +885,7 @@
   "glas.edit.card.waste": "Sophämtning",
   "glas.edit.columns": "Kolumner",
   "glas.edit.columnsFull": "full bredd",
-  "glas.edit.columnsOf": "{{count}} av {{total}}",
+  "glas.edit.columnsOf": "{{columns}} av {{total}}",
   "glas.edit.columnsOne": "en av {{total}}",
   "glas.edit.customize": "Anpassa storlek",
   "glas.edit.done": "Klar",

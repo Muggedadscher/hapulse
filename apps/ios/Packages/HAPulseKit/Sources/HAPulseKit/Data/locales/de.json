@@ -885,7 +885,7 @@
   "glas.edit.card.waste": "Müllabholung",
   "glas.edit.columns": "Spalten",
   "glas.edit.columnsFull": "volle Breite",
-  "glas.edit.columnsOf": "{{count}} von {{total}}",
+  "glas.edit.columnsOf": "{{columns}} von {{total}}",
   "glas.edit.columnsOne": "eine von {{total}}",
   "glas.edit.customize": "Größe anpassen",
   "glas.edit.done": "Fertig",

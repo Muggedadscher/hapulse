@@ -2325,7 +2325,7 @@
   "glas.edit.widthHalf": "Halv",
   "glas.edit.widthFull": "Hel",
   "glas.edit.columnsOne": "en av {{total}}",
-  "glas.edit.columnsOf": "{{count}} av {{total}}",
+  "glas.edit.columnsOf": "{{columns}} av {{total}}",
   "glas.edit.columnsFull": "full bredd",
   "glas.edit.heightMost": "högst {{height}}",
   "glas.edit.onPhones": "Visa på telefoner",

@@ -2325,7 +2325,7 @@
   "glas.edit.widthHalf": "Moitié",
   "glas.edit.widthFull": "Entière",
   "glas.edit.columnsOne": "une sur {{total}}",
-  "glas.edit.columnsOf": "{{count}} sur {{total}}",
+  "glas.edit.columnsOf": "{{columns}} sur {{total}}",
   "glas.edit.columnsFull": "pleine largeur",
   "glas.edit.heightMost": "{{height}} au maximum",
   "glas.edit.onPhones": "Afficher sur les téléphones",

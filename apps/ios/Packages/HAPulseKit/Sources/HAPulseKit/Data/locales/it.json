@@ -885,7 +885,7 @@
   "glas.edit.card.waste": "Raccolta rifiuti",
   "glas.edit.columns": "Colonne",
   "glas.edit.columnsFull": "larghezza intera",
-  "glas.edit.columnsOf": "{{count}} su {{total}}",
+  "glas.edit.columnsOf": "{{columns}} su {{total}}",
   "glas.edit.columnsOne": "una su {{total}}",
   "glas.edit.customize": "Regola dimensione",
   "glas.edit.done": "Fine",

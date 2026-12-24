@@ -885,7 +885,7 @@
   "glas.edit.card.waste": "Waste collection",
   "glas.edit.columns": "Columns",
   "glas.edit.columnsFull": "full width",
-  "glas.edit.columnsOf": "{{count}} of {{total}}",
+  "glas.edit.columnsOf": "{{columns}} of {{total}}",
   "glas.edit.columnsOne": "one of {{total}}",
   "glas.edit.customize": "Adjust size",
   "glas.edit.done": "Done",
