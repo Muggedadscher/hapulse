@@ -12,7 +12,8 @@ import { useCanEdit } from '../../../ha/hooks'; // [fork]
 import { useLocale, useT, useStateLabel } from '../../../i18n/useT';
 import type { TFunction } from '../../../i18n/useT';
 import './WeatherModal.css';
-import { formatNumber } from '@hapulse/core'; // [fork]
+import { formatNumber, upcomingForecast } from '@hapulse/core'; // [fork]
+import { useWeatherForecast } from '../../../ha/useWeatherForecast'; // [fork]
 
 // ---------------------------------------------------------------------------
 // Icon maps
@@ -139,11 +140,13 @@ interface ForecastRowProps {
   entry: WeatherForecast;
   label: string;
   tempUnit: string;
+  precipUnit: string; // [fork]
 }
 
-function ForecastRow({ entry, label, tempUnit }: ForecastRowProps) {
+function ForecastRow({ entry, label, tempUnit, precipUnit }: ForecastRowProps) {
+  const locale = useLocale(); // [fork]
   const icon = CONDITION_ICON_SM[entry.condition] ?? <Cloud size={18} strokeWidth={1.75} />;
-  const precip = entry.precipitation != null && entry.precipitation > 0;
+  const precip = entry.precipitation != null && entry.precipitation >= 0.05; // [fork] never "0 mm"
 
   return (
     <div className="weather-modal__forecast-row">
@@ -152,7 +155,7 @@ function ForecastRow({ entry, label, tempUnit }: ForecastRowProps) {
       {precip ? (
         <span className="weather-modal__forecast-precip">
           <Droplets size={12} strokeWidth={1.75} />
-          {Math.round(entry.precipitation!)} mm
+          {formatNumber(entry.precipitation!, locale, { maxDecimals: entry.precipitation! < 10 ? 1 : 0 })} {precipUnit /* [fork] 0.5 mm, not 1 mm */}
         </span>
       ) : (
         <span className="weather-modal__forecast-precip weather-modal__forecast-precip--none" />
@@ -272,7 +275,8 @@ function WeatherContent({ entity }: { entity: NonNullable<ReturnType<typeof useW
   const dewPoint      = attrs.dew_point as number | undefined;
   const uvIndex       = attrs.uv_index as number | undefined;
   const cloudCoverage = attrs.cloud_coverage as number | undefined;
-  const forecast      = attrs.forecast as WeatherForecast[] | undefined;
+  const precipUnit    = (attrs.precipitation_unit as string | undefined) ?? 'mm'; // [fork]
+  const forecast      = useWeatherForecast(entity); // [fork] subscribed, Home Assistant dropped the attribute
   const name          = (attrs.friendly_name as string | undefined) ?? t('home.chipmodals.weather.title');
 
   // Detect night: no sun entity available here, so check condition
@@ -280,8 +284,8 @@ function WeatherContent({ entity }: { entity: NonNullable<ReturnType<typeof useW
   const gradient = conditionGradient(condition, isNight);
   const largeIcon = CONDITION_ICON_LG[condition] ?? <CloudSun size={56} strokeWidth={1.5} />;
 
-  const isHourly = forecast ? detectHourly(forecast) : false;
-  const forecastToShow = forecast?.slice(0, isHourly ? 8 : 7) ?? [];
+  const isHourly = detectHourly(forecast);
+  const forecastToShow = upcomingForecast(forecast, isHourly).slice(0, isHourly ? 8 : 7); // [fork] nothing past
 
   // Build stat list — only show what's available
   const stats: StatProps[] = [];
@@ -359,6 +363,7 @@ function WeatherContent({ entity }: { entity: NonNullable<ReturnType<typeof useW
                 entry={entry}
                 label={formatForecastLabel(entry.datetime, isHourly, t, locale)}
                 tempUnit={tempUnit}
+                precipUnit={precipUnit}
               />
             ))}
           </div>
