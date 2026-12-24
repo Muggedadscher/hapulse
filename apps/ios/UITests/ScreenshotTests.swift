@@ -1136,24 +1136,31 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(rest.waitForExistence(timeout: 5) && rest.isSelected, "the steering does not rest")
         let reserve = app.sliders["hp.battery.reserve"].firstMatch
         for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
-        // the demo's reserve has ten stops, 5 to 50 %: 20 sits in the middle of the fourth (3 of 9). With the Mac busy a drag
-        // lands off now and then and the value shows late, so: wait until it is still, then aim again by what it says
-        // (XCUIElement has no increment() on iOS)
+        // aim at 20 % (the demo starts at 10). With the Mac busy a drag lands a stop or two off and a correction can jump
+        // over 20 for good (seen 24.12: 15, 25, 15 …), so: nudge while it moves, read it only once it is still, and take
+        // what it settled on if that is not 20 (a changed reserve is what this test saves; the picture then shows it)
         let reading = { (reserve.value as? String).flatMap { Int($0.filter(\.isNumber)) } }
-        var position: CGFloat = 3.0 / 9.0
-        for _ in 0..<6 {
-            reserve.adjust(toNormalizedSliderPosition: position)
+        func settled() -> Int? {
             var still: Int?
             for _ in 0..<10 {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.3))
                 let now = reading()
-                if now != nil, now == still { break }
+                if now != nil, now == still { return now }
                 still = now
             }
-            guard let value = still, value != 20 else { break }
-            position = min(1, max(0, position + CGFloat(20 - value) / 5 / 9 * 0.8))
+            return still
         }
-        XCTAssertTrue(waitFor { (reserve.value as? String)?.contains("20") == true }, "the reserve says \(reserve.value ?? "-")")
+        var position: CGFloat = 0.3
+        reserve.adjust(toNormalizedSliderPosition: position)
+        var chosen = settled()
+        for _ in 0..<20 {
+            guard let value = chosen, value != 20 else { break }
+            position += value < 20 ? 0.01 : -0.01
+            reserve.adjust(toNormalizedSliderPosition: position)
+            chosen = settled()
+        }
+        let reserveSet = try XCTUnwrap(chosen, "the reserve says \(reserve.value ?? "-")")
+        XCTAssertTrue(reserveSet != 10 && reserveSet % 5 == 0, "the reserve did not move: \(reserveSet) %")
         for _ in 0..<6 where !manual.isHittable { window.swipeDown() }
         settle()
         try save(app, "battery-edit-de-light")
@@ -1167,7 +1174,7 @@ final class ScreenshotTests: XCTestCase {
         head.buttons.firstMatch.tap()
         XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open again")
         XCTAssertTrue(waitFor { manual.isSelected }, "Home Assistant did not take Manual over")
-        XCTAssertTrue(waitFor { (app.sliders["hp.battery.reserve"].firstMatch.value as? String)?.contains("20") == true }, "the reserve was not saved")
+        XCTAssertTrue(waitFor { (app.sliders["hp.battery.reserve"].firstMatch.value as? String)?.contains("\(reserveSet)") == true }, "the reserve was not saved")
         for _ in 0..<6 where !control.isHittable { window.swipeUp() }
         settle()
         try save(app, "battery-saved-de-light")
