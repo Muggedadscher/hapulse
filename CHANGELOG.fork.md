@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F110 — 2026-12-24
+## F111 — 2026-12-24
 
 **Aktivität der Rollläden besser lesbar** · _Blinds: activity easier to read_
 
@@ -14,6 +14,31 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - In der Aktivität eines Rollladens ist der Punkt für „Geschlossen“ jetzt hell. Vorher war er kaum von „Offen“ zu unterscheiden  
   _In a blind’s activity the dot for “Closed” is now pale. Before, it could hardly be told from “Open”_
+
+## F110 — 2026-12-24
+
+**Szenen: die Seite wie in der App** · _Scenes: the page as in the app_
+
+### Neu / Added
+
+- Die Seite „Szenen“ zeigt, welche Szene gerade „Aktiv“ ist und wie viele Geräte jede schaltet. Die Tafel nennt die letzte Szene mit Farbe, Raum und Zeit  
+  _The Scenes page shows which scene is “Active” and how many devices each one switches. The head names the last scene with its colour, room and time_
+- Ein Tipp auf den Raumnamen öffnet den Raum, ein Tipp auf einen Eintrag der letzten Aktivität die Details der Szene  
+  _A tap on the room name opens the room, a tap on an entry of the recent activity the details of the scene_
+
+### Geändert / Changed
+
+- Szenen sehen auf der Übersicht, im Raum und auf ihrer Seite gleich aus. Der Raumname steht nicht mehr doppelt im Namen, lange Namen gehen über zwei Zeilen  
+  _Scenes look the same on the overview, in a room and on their page. The room is no longer repeated in the name, and long names take two lines_
+- Räume stehen ohne Lücken untereinander, und nach einer Woche steht das Datum statt der Zahl der Tage  
+  _Rooms stack without gaps, and after a week the date replaces the number of days_
+- Ohne Szenen steht dort, wie man welche anlegt, statt einer Tafel mit Nullen  
+  _Without scenes the page says how to add some instead of showing zeros_
+
+### Behoben / Fixed
+
+- Eine Szene, die nicht verfügbar ist, sagt das und lässt sich nicht mehr auslösen  
+  _A scene that is unavailable says so and can no longer be activated_
 
 ## F109 — 2026-12-24
 

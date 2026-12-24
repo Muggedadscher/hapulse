@@ -9,7 +9,7 @@
  * in EnergyNow.css and styles/glas/energy.css.
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Battery, Gauge, House, Sun, UtilityPole } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -25,6 +25,7 @@ import type { EnergyAllocation, EnergyPreferences, HassEntityMap } from '@hapuls
 import { Card } from '../../ui/Card';
 import { useEntityStore } from '../../../stores/entityStore';
 import { useLocale, useT, type TKey } from '../../../i18n/useT';
+import { useMinute } from '../../../lib/useMinute';
 import { CardHead } from './EnergyOrigin';
 import { EnergyNowHouse } from './EnergyNowHouse';
 import './EnergyNow.css';
@@ -55,23 +56,6 @@ export function nowLinks(f: EnergyAllocation): Link[] {
 
 const LEFT: Source[] = ['solar', 'battery', 'grid'];
 const RIGHT: Sink[] = ['home', 'battery', 'grid'];
-
-/** The clock in the title: re-renders at each new minute. */
-function useMinute(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    let timer = 0;
-    const arm = () => {
-      timer = window.setTimeout(() => {
-        setNow(new Date());
-        arm();
-      }, 60_000 - (Date.now() % 60_000) + 50);
-    };
-    arm();
-    return () => window.clearTimeout(timer);
-  }, []);
-  return now;
-}
 
 const ICON: Record<Source | Sink, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
   solar: Sun,

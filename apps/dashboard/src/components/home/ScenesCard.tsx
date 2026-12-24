@@ -2,17 +2,15 @@
  * ScenesCard — favorited scenes as quick-activate tiles.
  * Shows up to 4 in a 2×2 grid; scrolls horizontally when more than 4 are favorited.
  */
-import React, { useCallback, useId, useState } from 'react'; // [fork] useId, useState
+import React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronRight, Sparkles, Star } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { Card } from '../ui/Card';
 import type { HassEntityMap } from '@hapulse/core';
-import { activeSceneIds, sceneMembers, sceneTone } from '@hapulse/core'; // [fork] active scene (Glas Etappe 4, K77)
-import { GlasMenuTarget } from '../glas/GlasMenuTarget'; // [fork] Glas context menu (K81)
-import { SceneIcon } from '../scenes/SceneIcon'; // [fork] shared symbols, German names too
-import { SceneRing } from '../glas/home/SceneRing'; // [fork]
-import { callService } from '../../ha/service';
+import { activeSceneIds } from '@hapulse/core'; // [fork] active scene (Glas Etappe 4, K77)
+import { SceneTile } from '../scenes/SceneTile'; // [fork]
+import { sceneHaName } from '../scenes/sceneText'; // [fork]
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useT } from '../../i18n/useT';
 import { useEntityName } from '../../lib/entityName'; // [fork]
@@ -30,15 +28,7 @@ export function ScenesCard({ entities }: ScenesCardProps) {
 
   const scenes = Object.values(entities)
     .filter((e) => e.entity_id.startsWith('scene.') && favorites.includes(e.entity_id));
-  const active = activeSceneIds(scenes, entities, Date.now()); // [fork]
-  const uid = useId(); // [fork] subtitle ids
-  // [fork] Glas: the scene tapped last pulses and sweeps its ring; a/b restarts the animation on every tap
-  const [tap, setTap] = useState<{ id: string; n: number } | null>(null);
-
-  const handleActivate = useCallback((entityId: string) => {
-    setTap((t) => ({ id: entityId, n: (t?.n ?? 0) + 1 })); // [fork]
-    void callService('scene', 'turn_on', {}, { entity_id: entityId });
-  }, []);
+  const active = activeSceneIds(Object.values(entities), entities, Date.now()); // [fork]
 
   const scrollable = scenes.length > 4;
 
@@ -65,36 +55,16 @@ export function ScenesCard({ entities }: ScenesCardProps) {
       {scenes.length > 0 ? (
         <div className={`card-scroll-body ${scrollable ? 'scenes-card__scroll-track' : 'scenes-card__grid'}`}>
           {scenes.map((scene, i) => {
-            const haName = (scene.attributes.friendly_name ?? scene.entity_id.split('.')[1]!).replace(/_/g, ' '); // [fork] picks the icon
-            const name = nameOf(scene, haName); // [fork]
-            const isActive = active.has(scene.entity_id); // [fork]
-            const members = sceneMembers(scene).length; // [fork]
-            const subId = `${uid}-${i}`; // [fork]
-            return (
-              <GlasMenuTarget key={scene.entity_id} entityId={scene.entity_id} name={name /* [fork] */}>
-              <button
+            const name = nameOf(scene, sceneHaName(scene)); // [fork]
+            return ( // [fork] the tile is shared with the room and the scenes page
+              <SceneTile
                 key={scene.entity_id}
-                className="scene-tile"
-                onClick={() => handleActivate(scene.entity_id)}
-                aria-label={t('home.scenes.activateAria', { name })}
-                aria-describedby={isActive || members > 0 ? subId : undefined /* [fork] */}
-                data-active={isActive || undefined /* [fork] */}
-                data-tone={sceneTone(haName, i) /* [fork] */}
-                data-swept={tap?.id === scene.entity_id ? (tap.n % 2 ? 'a' : 'b') : undefined /* [fork] */}
-                type="button"
-              >
-                <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-                  <SceneIcon name={haName} size={18} />
-                  {isActive && <SceneRing />}{/* [fork] */}
-                </span>
-                <span className="scene-tile__name">{name}</span>
-                {(isActive || members > 0) && ( // [fork] subtitle: "Aktiv" or "5 Geräte"
-                  <span className="scene-tile__sub" id={subId}>
-                    {isActive ? t('home.scenes.active') : t('home.scenes.members', { count: members })}
-                  </span>
-                )}
-              </button>
-              {/* [fork] */}</GlasMenuTarget>
+                scene={scene}
+                name={name}
+                index={i}
+                isActive={active.has(scene.entity_id)}
+                label={t('home.scenes.activateAria', { name })}
+              />
             );
           })}
         </div>

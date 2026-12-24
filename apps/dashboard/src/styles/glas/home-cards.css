@@ -556,13 +556,12 @@
 }
 
 /* ---- Scenes (§7.7) ----
-   Phone: tiles on the page background (no card while there are tiles), 2 columns, 64 high, circle 36 + name, "Aktiv"
-   below the name of the active one. Desktop: in the card, 2 columns (S) or 4 (M/L, container query), 116 high,
-   centred, circle 40, name and subtitle ("Aktiv" 600 label / "5 Geräte" label2). Off = tileOff with the circle in
-   `fill` and the ink glyph; active = tileOn + lift, the circle in the scene's full colour. The tone comes from
-   ScenesCard (`data-tone`, core sceneLook.ts); `data-swept` (a/b) pulses the circle (g-pulse-*,
-   controls.css) and sweeps the ring of the scene tapped last (components/glas/home/SceneRing.tsx). The room's scene
-   tiles look the same, without "Aktiv" (stage 5, K88, K95; their grid is in cards.css). */
+   One tile for the overview, a room and the scenes page, on the phone and the desktop, as in the app
+   (components/scenes/SceneTile.tsx): on the page background, 64 high, circle 36, the name (at most two lines), below it
+   "Aktiv" (600 label) or "5 Geräte" (label2). At rest the card's surface with the circle in `fill` and the ink glyph;
+   active = tileOn + lift, the circle in the scene's full colour with its ring. `data-tone` = core sceneLook.ts;
+   `data-swept` (a/b) pulses the circle (g-pulse-*, controls.css) and sweeps the ring of the scene tapped last
+   (components/glas/home/SceneRing.tsx). The room's grid is in cards.css. */
 
 @keyframes g-scene-sweep-a {
   from {
@@ -576,72 +575,37 @@
   }
 }
 
-/* desktop: the ring only sweeps and fades (the sketch's resting tile has none) */
-@keyframes g-scene-sweep-fade-a {
-  0% {
-    stroke-dashoffset: 100;
-    opacity: 1;
-  }
-
-  70% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-}
-
-@keyframes g-scene-sweep-fade-b {
-  0% {
-    stroke-dashoffset: 100;
-    opacity: 1;
-  }
-
-  70% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-}
-
-:root[data-style='glas'] .scene-tile[data-tone='yellow'] {
+:root[data-style='glas'] :is(.scene-tile, .g-scene-tone)[data-tone='yellow'] {
   --g-scene: var(--g-yellow);
   --g-scene-ink: var(--g-yellow-ink);
   --g-scene-glyph: var(--g-glyph-dark);
 }
 
-:root[data-style='glas'] .scene-tile[data-tone='orange'] {
+:root[data-style='glas'] :is(.scene-tile, .g-scene-tone)[data-tone='orange'] {
   --g-scene: var(--g-orange);
   --g-scene-ink: var(--g-orange-ink);
   --g-scene-glyph: var(--g-glyph-dark);
 }
 
-:root[data-style='glas'] .scene-tile[data-tone='teal'] {
+:root[data-style='glas'] :is(.scene-tile, .g-scene-tone)[data-tone='teal'] {
   --g-scene: var(--g-teal);
   --g-scene-ink: var(--g-teal-ink);
   --g-scene-glyph: var(--g-glyph-dark);
 }
 
-:root[data-style='glas'] .scene-tile[data-tone='purple'] {
+:root[data-style='glas'] :is(.scene-tile, .g-scene-tone)[data-tone='purple'] {
   --g-scene: var(--g-purple);
   --g-scene-ink: var(--g-purple-ink);
   --g-scene-glyph: var(--g-on-badge);
 }
 
-:root[data-style='glas'] .scene-tile[data-tone='indigo'] {
+:root[data-style='glas'] :is(.scene-tile, .g-scene-tone)[data-tone='indigo'] {
   --g-scene: var(--g-indigo);
   --g-scene-ink: var(--g-indigo-ink);
   --g-scene-glyph: var(--g-on-badge);
 }
 
-:root[data-style='glas'] .scene-tile[data-tone='blue'] {
+:root[data-style='glas'] :is(.scene-tile, .g-scene-tone)[data-tone='blue'] {
   --g-scene: var(--g-blue);
   --g-scene-ink: var(--g-blue-ink);
   --g-scene-glyph: var(--g-on-badge);
@@ -681,10 +645,10 @@
   justify-items: start;
   min-width: 0;
   min-height: 64px;
-  padding: 0 10px 0 14px;
+  padding: 5px 8px 5px 14px;
   border: 0;
   border-radius: 22px;
-  background: var(--g-tile-off);
+  background: var(--g-scene-tile, var(--bg-card));
   box-shadow: none;
   color: var(--g-label);
   text-align: left;
@@ -698,7 +662,7 @@
 }
 
 :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile:hover {
-  background: var(--g-tile-off);
+  background: var(--g-scene-tile, var(--bg-card));
   box-shadow: none;
 }
 
@@ -786,7 +750,7 @@
 }
 
 :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile__name {
-  display: block;
+  display: -webkit-box;
   grid-row: 2;
   grid-column: 2;
   justify-self: stretch;
@@ -795,9 +759,11 @@
   color: var(--g-label);
   font: 600 15px / 20px var(--g-font);
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  -webkit-line-clamp: none;
+  /* a long name takes a second line, as in the app */
+  overflow-wrap: break-word;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile__sub {
@@ -814,8 +780,8 @@
 }
 
 :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile[data-active] .scene-tile__sub {
-  color: var(--g-label-2);
-  font-weight: 400;
+  color: var(--g-label);
+  font-weight: 600;
 }
 
 /* empty: the card's own text styles */
@@ -834,43 +800,102 @@
   font: 400 15px / 20px var(--g-font);
 }
 
-@media (max-width: 899px) {
-  /* the tiles stand on the page background; the empty state keeps its card */
-  :root[data-style='glas'] .home-page .scenes-card:has(.scene-tile) {
-    padding: 0;
-  }
+/* the tiles stand on the page background, as in the app; the empty state and a capped card keep the surface, and in it
+   the tiles their lighter grey */
+:root[data-style='glas'] .home-page .overview-grid__cell:not([class*='section-h-']) .scenes-card:has(.scene-tile) {
+  padding: 0;
+}
 
-  :root[data-style='glas'] .home-page .scenes-card:has(.scene-tile)::before {
-    content: none;
-  }
+:root[data-style='glas'] .home-page .overview-grid__cell:not([class*='section-h-']) .scenes-card:has(.scene-tile)::before {
+  content: none;
+}
 
-  :root[data-style='glas'] .home-page .scenes-card:has(.scene-tile) .scenes-card__header {
-    margin: 0 0 6px;
-  }
+:root[data-style='glas']
+  .home-page
+  .overview-grid__cell:not([class*='section-h-'])
+  .scenes-card:has(.scene-tile)
+  .scenes-card__header {
+  margin: 0 0 var(--g-card-gap, 6px);
+}
 
-  /* the phone tile names only the active state (the sketch has no "5 Geräte" there) */
-  :root[data-style='glas'] .home-page .scene-tile:not([data-active]) .scene-tile__sub {
-    display: none;
-  }
+:root[data-style='glas'] .overview-grid__cell[class*='section-h-'] :is(.scenes-card, .scene-room-card) {
+  --g-scene-tile: var(--g-tile-off);
+}
 
-  /* the scenes page's rooms the same (Q3): the title above, the tiles on the page background; a capped card keeps its
-     surface (pages.css) */
-  :root[data-style='glas'] .scenes-page .overview-grid__cell:not([class*='section-h-']) .scene-room-card {
-    row-gap: 0;
-    padding: 0;
-  }
+/* the scenes page's rooms (as in the app): the title above, the tiles on the page background at every width; a capped
+   card keeps its surface (pages.css) */
+:root[data-style='glas'] .scenes-page .overview-grid__cell:not([class*='section-h-']) .scene-room-card {
+  row-gap: 0;
+  padding: 0;
+}
 
-  :root[data-style='glas'] .scenes-page .overview-grid__cell:not([class*='section-h-']) .scene-room-card::before {
-    content: none;
-  }
+:root[data-style='glas'] .scenes-page .overview-grid__cell:not([class*='section-h-']) .scene-room-card::before {
+  content: none;
+}
 
-  :root[data-style='glas']
-    .scenes-page
-    .overview-grid__cell:not([class*='section-h-'])
-    .scene-room-card
-    > .scene-room-card__header {
-    margin: 0 0 6px;
-  }
+:root[data-style='glas']
+  .scenes-page
+  .overview-grid__cell:not([class*='section-h-'])
+  .scene-room-card
+  > .scene-room-card__header {
+  margin: 0 0 var(--g-card-gap, 6px);
+}
+
+:root[data-style='glas'] .scenes-page .g-scene-room__link {
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* in edit mode only as high as its text: the edit bar stands right above it */
+:root[data-style='glas'] .scenes-page .overview-grid__cell--editing .g-scene-room__link {
+  min-height: 0;
+}
+
+:root[data-style='glas'] .scenes-page .g-scene-room__chevron {
+  flex: none;
+  margin-left: -4px;
+  color: var(--g-label-3);
+}
+
+/* a scene Home Assistant does not reach */
+:root[data-style='glas'] :is(.home-page, .scenes-page) .scene-tile[aria-disabled='true'] {
+  cursor: default;
+  transform: none;
+}
+
+:root[data-style='glas'] :is(.home-page, .scenes-page) .scene-tile[aria-disabled='true'] .scene-tile__name {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] :is(.home-page, .scenes-page) .scene-tile[aria-disabled='true'] .scene-tile__icon {
+  color: var(--g-label-3);
+}
+
+/* the same colours outside a tile: the tafel's circle and the activity's symbols */
+:root[data-style='glas'] .g-tafel__badge.g-scene-tone {
+  position: relative;
+  color: var(--g-scene-ink);
+  transition:
+    background-color 350ms ease,
+    color 350ms ease;
+}
+
+:root[data-style='glas'] .g-tafel__badge.g-scene-tone[data-active] {
+  margin: 4px;
+  background: var(--g-scene);
+  color: var(--g-scene-glyph);
+}
+
+/* 64 around the circle of 56 */
+:root[data-style='glas'] .g-tafel__badge.g-scene-tone > .g-scene-ring {
+  inset: -8px;
+  width: 72px;
+  height: 72px;
+}
+
+:root[data-style='glas'] .g-tafel__badge.g-scene-tone > .g-scene-ring circle {
+  stroke-width: 1.6px;
 }
 
 @media (min-width: 900px) {
@@ -878,69 +903,8 @@
     container: g-scenes / inline-size;
   }
 
-  :root[data-style='glas'] :is(.home-page .scenes-card__grid, .scenes-page .scene-room-card__grid) {
+  :root[data-style='glas'] .home-page .scenes-card__grid {
     grid-auto-rows: 1fr;
-  }
-
-  :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 116px;
-    padding: 12px 10px 10px;
-    text-align: center;
-  }
-
-  :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile[data-active],
-  :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile[data-active]:hover {
-    box-shadow: var(--g-shadow-tile-on-desktop);
-  }
-
-  :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile__icon {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 20px;
-  }
-
-  :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile__icon > svg:not(.g-scene-ring) {
-    width: 22px;
-    height: 22px;
-  }
-
-  :root[data-style='glas'] .g-scene-ring {
-    inset: -4px;
-    width: 48px;
-    height: 48px;
-  }
-
-  :root[data-style='glas'] .g-scene-ring circle {
-    opacity: 0;
-  }
-
-  :root[data-style='glas'] .scene-tile[data-swept='a'] .g-scene-ring circle {
-    animation: g-scene-sweep-fade-a 700ms cubic-bezier(0.32, 0.72, 0, 1) both;
-  }
-
-  :root[data-style='glas'] .scene-tile[data-swept='b'] .g-scene-ring circle {
-    animation: g-scene-sweep-fade-b 700ms cubic-bezier(0.32, 0.72, 0, 1) both;
-  }
-
-  :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) :is(.scene-tile__name, .scene-tile__sub) {
-    max-width: 100%;
-    text-align: center;
-  }
-
-  :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile__sub {
-    font-size: 12px;
-    line-height: 16px;
-  }
-
-  :root[data-style='glas'] :is(.home-page, .room-page, .scenes-page) .scene-tile[data-active] .scene-tile__sub {
-    color: var(--g-label);
-    font-weight: 600;
   }
 }
 
@@ -963,7 +927,8 @@
   }
 }
 
-@container g-scenes (min-width: 480px) {
+/* four across once a tile keeps about 150 */
+@container g-scenes (min-width: 630px) {
   :root[data-style='glas'] :is(.home-page .scenes-card__grid, .scenes-page .scene-room-card__grid) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

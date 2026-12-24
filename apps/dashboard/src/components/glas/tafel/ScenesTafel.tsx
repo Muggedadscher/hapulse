@@ -1,62 +1,55 @@
 /**
- * [fork] The scenes page's head in Glas (plan docs/glas/PLAN-TAFELN.md): the last used scene as the head
- * (name, how long ago), the counts as the tafel's grid — total, used today, rooms. Without any use the head says so
- * ("Zuletzt genutzt · Nie"). A scene's state is its last activation.
+ * [fork] The scenes page's head (plan docs/glas/PLAN-TAFELN.md; the native app's `ScenesTafelCard`): the scene used last
+ * with its symbol in its colour, its room and how long ago, "Aktiv" while it still holds, then the counts in one row —
+ * scenes, used today, rooms. Without any use the head says so ("Zuletzt genutzt · Nie").
  */
 
 import React from 'react';
-import { LayoutGrid, Sparkles } from 'lucide-react';
-import { formatNumber, sceneUsage } from '@hapulse/core';
-import type { HassEntity } from '@hapulse/core';
+import { Sparkles } from 'lucide-react';
+import { formatNumber, sceneActivatedAt, sceneTone } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { SceneIcon } from '../../scenes/SceneIcon';
-import { useEntityName } from '../../../lib/entityName';
+import type { SceneItem } from '../../scenes/SceneRoomCard';
+import { sceneHaName, sceneTimeText } from '../../scenes/sceneText';
 import { useLocale, useT } from '../../../i18n/useT';
-import { TafelGrid, TafelHead, TAFEL_ICON } from './Tafel';
-import type { TFunction } from '../../../i18n/useT';
+import { SceneRing } from '../home/SceneRing';
+import { TafelGrid, TafelHead } from './Tafel';
 
 interface ScenesTafelProps {
-  scenes: HassEntity[];
+  last: SceneItem | undefined;
+  isActive: boolean;
+  total: number;
+  today: number;
   roomCount: number;
+  now: number;
 }
 
-/** Takes the translator as a parameter: it runs outside any component body. */
-function formatRelativeTime(t: TFunction, iso: string | null | undefined): string {
-  if (!iso || iso === 'unknown') return t('scenes.time.never');
-  try {
-    const delta = Date.now() - new Date(iso).getTime();
-    if (delta < 60000) return t('scenes.time.justNow');
-    if (delta < 3600000) return t('scenes.time.minutesAgo', { count: Math.floor(delta / 60000) });
-    if (delta < 86400000) return t('scenes.time.hoursAgo', { count: Math.floor(delta / 3600000) });
-    if (delta < 172800000) return t('scenes.time.yesterday');
-    return t('scenes.time.daysAgo', { count: Math.floor(delta / 86400000) });
-  } catch {
-    return t('scenes.time.unknown');
-  }
-}
-
-function sceneName(e: HassEntity): string {
-  return (e.attributes.friendly_name as string | undefined) ?? e.entity_id.split('.')[1]!.replace(/_/g, ' ');
-}
-
-export function ScenesTafel({ scenes, roomCount }: ScenesTafelProps) {
+export function ScenesTafel({ last, isActive, total, today, roomCount, now }: ScenesTafelProps) {
   const t = useT();
-  const nameOf = useEntityName();
   const locale = useLocale();
   const n = (v: number) => formatNumber(v, locale, { maxDecimals: 0 });
-  const total = scenes.length;
-  const { activated, today: usedToday } = sceneUsage(scenes, Date.now());
-  const lastUsed = activated[0];
+  const haName = last && sceneHaName(last.scene);
 
   return (
     <Card className="scene-hero-card g-tafel">
-      {lastUsed ? (
+      {last && haName ? (
         <TafelHead
-          icon={<SceneIcon name={sceneName(lastUsed)} size={28} />}
+          badge={
+            <span
+              className="g-tafel__badge g-scene-tone"
+              data-tone={sceneTone(haName, last.index)}
+              data-active={isActive || undefined}
+              aria-hidden="true"
+            >
+              <SceneIcon name={haName} size={28} />
+              {isActive && <SceneRing />}
+            </span>
+          }
           tone="none"
           kicker={t('scenes.hero.lastUsed')}
-          title={nameOf(lastUsed, sceneName(lastUsed))}
-          sub={formatRelativeTime(t, lastUsed.state)}
+          title={last.name}
+          sub={[last.room, sceneTimeText(t, locale, sceneActivatedAt(last.scene), now)].filter(Boolean).join(' · ')}
+          pill={isActive ? t('home.scenes.active') : undefined}
         />
       ) : (
         <TafelHead
@@ -67,11 +60,12 @@ export function ScenesTafel({ scenes, roomCount }: ScenesTafelProps) {
         />
       )}
       <TafelGrid
+        min={88}
         max={3}
         items={[
-          { key: 'total', icon: <Sparkles size={TAFEL_ICON} strokeWidth={2} />, label: t('scenes.title'), value: n(total) },
-          { key: 'today', icon: <Sparkles size={TAFEL_ICON} strokeWidth={2} />, label: t('scenes.hero.statUsedToday'), value: n(usedToday) },
-          { key: 'rooms', icon: <LayoutGrid size={TAFEL_ICON} strokeWidth={2} />, label: t('scenes.hero.roomLabel', { count: roomCount }), value: n(roomCount) },
+          { key: 'total', label: t('scenes.title'), value: n(total) },
+          { key: 'today', label: t('scenes.hero.statUsedToday'), value: n(today) },
+          { key: 'rooms', label: t('scenes.hero.roomLabel', { count: roomCount }), value: n(roomCount) },
         ]}
       />
     </Card>

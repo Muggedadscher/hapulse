@@ -1,76 +1,82 @@
+/**
+ * [fork] A room and its scenes, as in the native app (`ScenesRoomSection`): the heading opens the room, below it the
+ * scenes' tiles on the page itself. The scenes without a room stand under "Allgemein", which opens nothing.
+ */
+
 import React from 'react';
+import { Link } from 'react-router';
+import { ChevronRight, Sparkles } from 'lucide-react';
+import type { HassEntity } from '@hapulse/core';
 import { useT } from '../../i18n/useT';
 import { Card } from '../ui/Card';
 import { RoomDisplayIcon } from '../ui/RoomDisplayIcon';
-import { callService } from '../../ha/service';
-import { SceneIcon } from './SceneIcon'; // [fork]
-import { sceneTone } from '@hapulse/core'; // [fork]
-import { useEntityName } from '../../lib/entityName'; // [fork]
-import type { HassEntity } from '@hapulse/core';
+import { SceneTile } from './SceneTile';
 import '../../components/home/ScenesCard.css';
 import './SceneRoomCard.css';
 
+export interface SceneItem {
+  scene: HassEntity;
+  /** the name next to the room, without the room's name */
+  name: string;
+  /** the room's name; null without a room */
+  room: string | null;
+  /** the position in the room, which colours the plain sparkles */
+  index: number;
+}
+
 interface SceneRoomCardProps {
   roomName: string;
-  /** Resolved lucide icon name (fallback when no usable HA mdi: icon). */
-  roomIcon: string;
-  /** Raw HA icon string for the room, e.g. "mdi:sofa" (null for synthetic rooms). */
+  /** Resolved lucide icon name (fallback when no usable HA mdi: icon); null for the scenes without a room. */
+  roomIcon: string | null;
+  /** Raw HA icon string for the room, e.g. "mdi:sofa". */
   roomHaIcon?: string | null | undefined;
-  scenes: HassEntity[];
+  /** The room's page; null when there is none to open. */
+  to: string | null;
+  items: SceneItem[];
+  active: ReadonlySet<string>;
 }
 
-function sceneName(e: HassEntity): string {
-  return (
-    (e.attributes.friendly_name as string | undefined) ??
-    e.entity_id.split('.')[1]!.replace(/_/g, ' ')
-  );
-}
-
-export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, scenes }: SceneRoomCardProps) {
+export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, to, items, active }: SceneRoomCardProps) {
   const t = useT();
-  const nameOf = useEntityName(); // [fork]
+  const title = (
+    <>
+      <span className="scene-room-card__icon-chip" aria-hidden="true">
+        {roomIcon ? (
+          <RoomDisplayIcon roomIcon={roomHaIcon} iconName={roomIcon} isStatus={false} size={14} />
+        ) : (
+          <Sparkles size={14} strokeWidth={2} />
+        )}
+      </span>
+      <span className="scene-room-card__title">{roomName}</span>
+    </>
+  );
   return (
     <Card className="scene-room-card">
       <div className="scene-room-card__header">
-        <div className="scene-room-card__title-row">
-          <span className="scene-room-card__icon-chip" aria-hidden="true">
-            <RoomDisplayIcon
-              roomIcon={roomHaIcon}
-              iconName={roomIcon}
-              isStatus={false}
-              size={14}
-            />
-          </span>
-          <span className="scene-room-card__title">{roomName}</span>
-        </div>
-        <span
-          className="scene-room-card__count"
-          aria-label={t('scenes.room.countAria', { count: scenes.length })}
-        >
-          {scenes.length}
+        {to ? (
+          <Link className="scene-room-card__title-row g-scene-room__link" to={to}>
+            {title}
+            <ChevronRight className="g-scene-room__chevron" size={16} strokeWidth={2.5} aria-hidden="true" />
+          </Link>
+        ) : (
+          <div className="scene-room-card__title-row">{title}</div>
+        )}
+        <span className="scene-room-card__count" aria-label={t('scenes.room.countAria', { count: items.length })}>
+          {items.length}
         </span>
       </div>
 
       <div className="scene-room-card__grid">
-        {scenes.map((entity, idx) => {
-          const haName  = sceneName(entity); // [fork] picks the icon
-          const name    = nameOf(entity, haName); // [fork]
-          return (
-            <button
-              key={entity.entity_id}
-              type="button"
-              className="scene-tile scene-tile--compact"
-              onClick={() => void callService('scene', 'turn_on', {}, { entity_id: entity.entity_id })}
-              aria-label={t('scenes.room.activateAria', { name })}
-              data-tone={sceneTone(haName, idx) /* [fork] the overview's look (K88) */}
-            >
-              <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-                <SceneIcon name={haName} size={16} />
-              </span>
-              <span className="scene-tile__name">{name}</span>
-            </button>
-          );
-        })}
+        {items.map(({ scene, name, index }) => (
+          <SceneTile
+            key={scene.entity_id}
+            scene={scene}
+            name={name}
+            index={index}
+            isActive={active.has(scene.entity_id)}
+            label={t('scenes.room.activateAria', { name })}
+          />
+        ))}
       </div>
     </Card>
   );
