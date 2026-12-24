@@ -54,7 +54,7 @@ struct LaunchOptions {
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
                              doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
                              nvr: value("-hp-nvr"),
-                             airFilter: value("-hp-airfilter"), system: value("-hp-system"), door: value("-hp-door"),
+                             airFilter: value("-hp-airfilter"), door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [])
     }
 }
