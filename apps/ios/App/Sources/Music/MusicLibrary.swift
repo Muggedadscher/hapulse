@@ -118,7 +118,7 @@ private struct MusicWaiting: View {
     var body: some View { ProgressView().frame(maxWidth: .infinity, minHeight: 120) }
 }
 
-private struct MusicNote: View {
+struct MusicNote: View {
     let text: String
 
     var body: some View {

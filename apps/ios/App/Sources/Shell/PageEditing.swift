@@ -15,7 +15,8 @@ import HAPulseUI
 //     …
 //     .pageEditButton($editing, scope: "hp.system")
 //
-// `ids` are, while editing, all cards of the page, hidden ones included.
+// `ids` are, while editing, all cards of the page, hidden ones included. A page whose cards keep their places
+// (`PageLayout.hidesOnly`, the music page) goes without grid and reorder.
 
 extension View {
     /// "Bearbeiten" / "Fertig" at the top right, only for an admin with editing switched on (web `EditToggle`). Edit mode
@@ -140,7 +141,7 @@ private struct PageEditBar: View {
         let c = session.settings.customization
         let name = self.name ?? l.t(layout.nameKey(id))
         HStack(spacing: 6) {
-            if !compact {
+            if !compact, !layout.hidesOnly {
                 let preset = Binding<PageLayout.Preset?>(get: { layout.preset(id, in: c) }, set: { if let p = $0 { save(layout.sizePatch(id, p, in: session.settings.customization)) } })
                 HPSegment(PageLayout.Preset.allCases.map { HPSegmentOption(Optional($0), title: $0.rawValue, accessibilityLabel: l.t("glas.edit.size\($0.rawValue)")) },
                           selection: preset, label: l.t("glas.edit.size"))
@@ -148,12 +149,14 @@ private struct PageEditBar: View {
                     .accessibilityIdentifier("\(scope).edit.size.\(id)")
             }
             Spacer(minLength: 0)
-            button(compact ? "lucide.chevron-up" : "lucide.chevron-left",
-                   label: compact ? l.t("settings.rooms.moveUpAria", ["name": .text(name)]) : l.t("editBadge.moveLeftTitle"),
-                   id: "back", disabled: id == shown.first) { move(-1) }
-            button(compact ? "lucide.chevron-down" : "lucide.chevron-right",
-                   label: compact ? l.t("settings.rooms.moveDownAria", ["name": .text(name)]) : l.t("editBadge.moveRightTitle"),
-                   id: "forward", disabled: id == shown.last) { move(1) }
+            if !layout.hidesOnly {
+                button(compact ? "lucide.chevron-up" : "lucide.chevron-left",
+                       label: compact ? l.t("settings.rooms.moveUpAria", ["name": .text(name)]) : l.t("editBadge.moveLeftTitle"),
+                       id: "back", disabled: id == shown.first) { move(-1) }
+                button(compact ? "lucide.chevron-down" : "lucide.chevron-right",
+                       label: compact ? l.t("settings.rooms.moveDownAria", ["name": .text(name)]) : l.t("editBadge.moveRightTitle"),
+                       id: "forward", disabled: id == shown.last) { move(1) }
+            }
             let hidden = session.settings.strings(layout.hidden).contains(id)
             button(hidden ? "lucide.eye-off" : "lucide.eye", label: l.t(layout.hideKey(id), ["label": .text(name)]), id: "hide", pressed: hidden) { toggle(layout.hidden) }
             button("lucide.smartphone", label: l.t(layout.hideMobileKey(id), ["label": .text(name)]), id: "mobile",

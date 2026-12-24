@@ -17,6 +17,7 @@ struct MusicZones: View {
             MusicSectionHead(l.t("music.zones.title"), count: l.t("music.zones.count", [
                 "active": .number(Double(zones.filter { !$0.playing.isEmpty }.count)), "total": .number(Double(zones.count)),
             ]))
+            if zones.isEmpty { MusicNote(text: l.t("music.zones.empty")) } // only in edit mode
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
                 ForEach(zones) { zone in MusicZoneTile(zone: zone, look: look, model: model) }
             }
@@ -94,30 +95,34 @@ struct MusicPlayers: View {
         let gone = look.unreachable.count
         VStack(alignment: .leading, spacing: 6) {
             MusicSectionHead(l.t("music.players.title"), count: players.isEmpty ? nil : l.number(Double(players.count), maxDecimals: 0))
-            HPListGroup(separatorInset: 74) {
-                ForEach(players) { s in
-                    MusicSpeakerRow(speaker: s, look: look, model: model) {
-                        session.feel(.tap)
-                        model.choose(s, session)
-                    }
-                }
-                if gone > 0 {
-                    Button(action: openUnreachable) {
-                        HStack(spacing: 14) {
-                            HPIcon("lucide.unplug", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).frame(width: 44)
-                            Text(l.t("music.state.unreachable")).hpText(.body).foregroundStyle(.glas(.label))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Text(verbatim: l.number(Double(gone), maxDecimals: 0)).hpText(.body).foregroundStyle(.glas(.label2))
-                            HPIcon("lucide.chevron-right", size: 18, strokeWidth: 2).foregroundStyle(.glas(.label3))
+            if players.isEmpty, gone == 0 {
+                MusicNote(text: l.t("music.players.empty")) // only in edit mode
+            } else {
+                HPListGroup(separatorInset: 74) {
+                    ForEach(players) { s in
+                        MusicSpeakerRow(speaker: s, look: look, model: model) {
+                            session.feel(.tap)
+                            model.choose(s, session)
                         }
-                        .padding(.leading, 16)
-                        .padding(.trailing, 14)
-                        .frame(minHeight: 52)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(HPPressButtonStyle(pointer: .row))
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("hp.musicPage.unreachable")
+                    if gone > 0 {
+                        Button(action: openUnreachable) {
+                            HStack(spacing: 14) {
+                                HPIcon("lucide.unplug", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).frame(width: 44)
+                                Text(l.t("music.state.unreachable")).hpText(.body).foregroundStyle(.glas(.label))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Text(verbatim: l.number(Double(gone), maxDecimals: 0)).hpText(.body).foregroundStyle(.glas(.label2))
+                                HPIcon("lucide.chevron-right", size: 18, strokeWidth: 2).foregroundStyle(.glas(.label3))
+                            }
+                            .padding(.leading, 16)
+                            .padding(.trailing, 14)
+                            .frame(minHeight: 52)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(HPPressButtonStyle(pointer: .row))
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("hp.musicPage.unreachable")
+                    }
                 }
             }
         }

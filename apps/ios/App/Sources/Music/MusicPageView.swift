@@ -3,8 +3,8 @@ import HAPulseKit
 import HAPulseUI
 
 /// The page "Musik" (web `pages/Music.tsx`): what plays, the rooms, the other speakers, what comes next, the library.
-/// One column on the phone, two side by side on the iPad. Cards the user hid in the web stay away. A search takes the
-/// page for itself.
+/// One column on the phone, two side by side on the iPad. Hidden cards stay away; an admin hides and shows them with
+/// "Bearbeiten" (`Shell/PageEditing.swift`; their places are fixed as in the web). A search takes the page for itself.
 struct MusicPageView: View {
     @Environment(AppModel.self) private var app
     @Environment(AppController.self) private var home
@@ -15,6 +15,7 @@ struct MusicPageView: View {
     /// of the window: the keyboard shrinks the page, that is no turn
     @State private var portrait = false
     @State private var window: Window?
+    @State private var editing = false
     @State private var all: MusicAllPage?
     @State private var scroll = ScrollPosition()
     @FocusState private var typing: Bool
@@ -55,11 +56,11 @@ struct MusicPageView: View {
         let l = app.localizer
         let look = MusicLook(session, model, base: home.isDemo ? nil : home.address)
         let shown = Music.sections(hidden: session.settings.strings("hiddenMusicSections"),
-                                   mobileHidden: session.settings.strings("mobileHiddenMusicSections"), compact: sizeClass == .compact)
+                                   mobileHidden: session.settings.strings("mobileHiddenMusicSections"), compact: sizeClass == .compact, editing: editing)
         let info = session.musicAssistant
         let library = info != nil && shown.contains(.library)
         let field = library && sizeClass == .compact
-        let searching = library && (typing || !model.trimmedQuery.isEmpty)
+        let searching = library && !editing && (typing || !model.trimmedQuery.isEmpty)
         PageScroll {
             if !session.loaded {
                 LoadingCard()
@@ -68,11 +69,20 @@ struct MusicPageView: View {
             } else {
                 if !searching {
                     cards(look, shown)
-                    if library { MusicLibraryHead(look: look, model: model) }
+                    if library, !editing { MusicLibraryHead(look: look, model: model) }
                 }
                 // always at this place, so that it keeps the keyboard while the rest goes away
-                if field { MusicSearchField(model: model, focus: $typing) }
-                if searching {
+                if field, !editing { MusicSearchField(model: model, focus: $typing) }
+                if editing {
+                    if library {
+                        card(.library) {
+                            VStack(alignment: .leading, spacing: 20) {
+                                MusicLibraryHead(look: look, model: model)
+                                MusicLibrary(look: look, model: model, openAll: { all = $0 }, retry: { model.refresh() })
+                            }
+                        }
+                    }
+                } else if searching {
                     if !model.trimmedQuery.isEmpty {
                         MusicFound(look: look, model: model, openAll: { all = $0 }, retry: { model.refresh() })
                     }
@@ -93,6 +103,14 @@ struct MusicPageView: View {
                 await session.refresh()
                 model.refresh()
             }.value
+        }
+        .pageEditButton($editing, available: session.loaded && look.head != nil, scope: "hp.musicPage")
+        .onChange(of: editing) { _, on in
+            // nothing is searched while editing; on the iPad the field stays in the bar, and typing there ends it
+            if on { (typing, model.query) = (false, "") }
+        }
+        .onChange(of: model.trimmedQuery.isEmpty) { _, none in
+            if !none { editing = false }
         }
         .modifier(MusicBarSearch(model: model, on: library && !field, prompt: l.t("music.library.searchPlaceholder")))
         .musicToast(model, base: look.base)
@@ -139,13 +157,15 @@ struct MusicPageView: View {
     // MARK: cards
 
     @ViewBuilder private func cards(_ look: MusicLook, _ shown: Set<Music.Section>) -> some View {
-        let zones = shown.contains(.zones) && !look.zones.isEmpty
-        let players = shown.contains(.otherPlayers) && !(look.players.isEmpty && look.unreachable.isEmpty)
-        let queue = shown.contains(.queue) && !model.upNext.isEmpty
+        // while editing an empty card stands there too, with a line instead of its rows: it can be hidden all the same
+        let zones = shown.contains(.zones) && (editing || !look.zones.isEmpty)
+        let players = shown.contains(.otherPlayers) && (editing || !(look.players.isEmpty && look.unreachable.isEmpty))
+        // without Music Assistant there is no queue
+        let queue = shown.contains(.queue) && (editing ? session.musicAssistant != nil : !model.upNext.isEmpty)
         switch layout {
         case .column:
             if shown.contains(.nowPlaying) { head(look, wide: false) }
-            if zones { MusicZones(look: look, model: model) }
+            if zones { self.zones(look) }
             if players { self.players(look) }
             if queue { upNext(look, 3) }
         case .portrait:
@@ -154,7 +174,7 @@ struct MusicPageView: View {
                 HStack(alignment: .top, spacing: 20) {
                     upNext(look, MusicModel.ahead)
                     VStack(alignment: .leading, spacing: 20) {
-                        if zones { MusicZones(look: look, model: model) }
+                        if zones { self.zones(look) }
                         if players { self.players(look) }
                     }
                     .frame(maxWidth: .infinity)
@@ -162,7 +182,7 @@ struct MusicPageView: View {
             } else {
                 HStack(alignment: .top, spacing: 20) {
                     if queue { upNext(look, MusicModel.ahead) }
-                    if zones { MusicZones(look: look, model: model).frame(maxWidth: .infinity) }
+                    if zones { self.zones(look).frame(maxWidth: .infinity) }
                     if players { self.players(look).frame(maxWidth: .infinity) }
                 }
             }
@@ -178,7 +198,7 @@ struct MusicPageView: View {
                 }
                 if zones || players {
                     VStack(alignment: .leading, spacing: 20) {
-                        if zones { MusicZones(look: look, model: model) }
+                        if zones { self.zones(look) }
                         if players { self.players(look) }
                     }
                     .frame(maxWidth: 360)
@@ -189,16 +209,22 @@ struct MusicPageView: View {
 
     @ViewBuilder private func head(_ look: MusicLook, wide: Bool) -> some View {
         if let speaker = look.head {
-            MusicHead(speaker: speaker, look: look, model: model, wide: wide) { window = .places }
+            card(.nowPlaying) { MusicHead(speaker: speaker, look: look, model: model, wide: wide) { window = .places } }
         }
     }
 
     private func players(_ look: MusicLook) -> some View {
-        MusicPlayers(look: look, model: model) { window = .unreachable }
+        card(.otherPlayers) { MusicPlayers(look: look, model: model) { window = .unreachable } }
     }
 
     private func upNext(_ look: MusicLook, _ count: Int) -> some View {
-        MusicUpNext(model: model, base: look.base, count: count) { window = .queue }
+        card(.queue) { MusicUpNext(model: model, base: look.base, count: count) { window = .queue } }
+    }
+
+    private func zones(_ look: MusicLook) -> some View { card(.zones) { MusicZones(look: look, model: model) } }
+
+    private func card(_ section: Music.Section, @ViewBuilder _ content: () -> some View) -> some View {
+        PageEditCard(.music, section.rawValue, shown: [], editing: editing, scope: "hp.musicPage", acts: true, card: content)
     }
 }
 

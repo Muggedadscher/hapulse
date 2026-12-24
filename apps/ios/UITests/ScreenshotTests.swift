@@ -2568,6 +2568,53 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// Editing the music page: its cards are only hidden, they keep their places as in the web, and nothing plays or
+    /// pauses meanwhile. (German)
+    @MainActor
+    func testMusicEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func start(_ scheme: String) -> XCUIElement {
+            app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
+            let edit = any["hp.musicPage.edit"].firstMatch
+            tapEdit(app, edit, menu: nil)
+            XCTAssertTrue(any["hp.musicPage.edit.now_playing"].firstMatch.waitForExistence(timeout: 10), "edit mode shows no bars")
+            settle()
+            return edit
+        }
+        _ = start("dark")
+        try save(app, "music-edit-de-dark")
+        app.terminate()
+
+        let edit = start("light")
+        XCTAssertFalse(any["hp.musicPage.edit.now_playing.back"].firstMatch.exists, "a card can be moved")
+        try save(app, "music-edit-de-light")
+        // the middle of the head, where "Pause" is: nothing happens
+        let play = any["hp.musicPage.play"].firstMatch
+        let before = play.label
+        any["hp.musicPage.head"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
+        let hide = any["hp.musicPage.edit.zones.hide"].firstMatch
+        reveal(hide, app)
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(any["hp.musicPage.zones"].firstMatch.exists, "a hidden card left edit mode")
+        settle()
+        try save(app, "music-edit-hidden-de-light")
+        reveal(any["hp.musicPage.edit.library.hide"].firstMatch, app, swipes: 12)
+        settle()
+        try save(app, "music-edit-library-de-light")
+        for _ in 0..<12 where !edit.isHittable || !play.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !any["hp.musicPage.edit.now_playing"].firstMatch.exists }, "Fertig left the bars")
+        XCTAssertTrue(waitFor { !any["hp.musicPage.zones"].firstMatch.exists }, "the hidden card is still shown")
+        XCTAssertEqual(play.label, before, "a tap while editing paused the music")
+        settle()
+        try save(app, "music-edited-de-light")
+        app.terminate()
+    }
+
     /// The page "NVR" with a drawn Sentinel: tafel, cameras, events, chart and storage; a camera live, back, an event in
     /// the recording and back to live; nothing happened; no answer; not set up.
     @MainActor
