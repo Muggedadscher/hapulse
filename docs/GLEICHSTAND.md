@@ -51,16 +51,15 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | ohne Lauf in 14 Tagen kein Balkenbild; an der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102, F103 | F103 |
 | Geräte | gleich | je Raum eine Liste statt einzelner Karten, Geräte ohne Raum auf einer Unterseite, die Zeile nennt auch die Integration; im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf (im Web nicht); Favorit und Ausblenden über „⋯“ → „Bearbeiten“ | – | F98 |
 | Szenen: Tafel, Räume, letzte Aktivität, Auslösen | gleich | die Überschrift öffnet den Raum, ein Tipp auf die Aktivität die Details, „Aktiv“ und Zahl der Geräte stehen auch auf dieser Seite, der Raumname fällt aus dem Szenennamen weg, eine nicht erreichbare Szene lässt sich nicht auslösen, nach einer Woche steht das Datum; auf dem iPad geht die Tafel ohne eigene Einstellung über die ganze Breite | F108 | F108 |
-| Szenen bearbeiten | fehlt | Reihenfolge, Größe und Ausblenden aus dem Web gelten schon, ändern folgt als eigener Schritt | – | – |
 | Automationen | teils | zusätzlich in der App: die Läufe von heute je Stunde, der Auslöser in Worten, ein Fenster je Automation und alle Läufe des Tages; Uhrzeit statt „vor 5 Min.“; eine nicht geladene Automation heißt „Nicht verfügbar“ statt deaktiviert; die App zählt alle Läufe von heute („75-mal ausgeführt“), das Web die Automationen, die heute liefen („12 heute ausgeführt“). Bearbeiten (Reihenfolge, Ausblenden) folgt | F106 | F106 |
 | Musik | fehlt | eigene Seite folgt; Wiedergabe und Lautstärke gehen im Gerätedetail | – | – |
-| System | gleich | Batterien und Aktivität gekürzt, alles auf Unterseiten; dazu eine Liste der ausgefallenen Geräte, Batterien ohne Meldung und je Batterie der Verlauf über ein halbes Jahr (nur App); CPU, RAM und Speicher stehen nur im Kopf; ohne eigene Einstellung ist eine Karte eine Spalte breit (im Web zwei) | – | F98 |
+| System | gleich | Batterien und Aktivität gekürzt, alles auf Unterseiten; dazu eine Liste der ausgefallenen Geräte und je Batterie der Verlauf über ein halbes Jahr (nur App); Batterien heißen nach dem Gerät (im Web nach dem Sensor); CPU, RAM und Speicher stehen nur im Kopf; ohne eigene Einstellung ist eine Karte eine Spalte breit (im Web zwei) | F109 | F109 |
 
 ## Bearbeiten und Einstellungen
 
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
-| Seiten Energie, System und Sicherheit bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F98 |
+| Seiten Energie, System, Sicherheit und Szenen bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen | – | F98 |
 | Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den Schalter „Bearbeiten“ in den Einstellungen gibt es im Web nicht mehr, die App beachtet einen früher ausgeschalteten noch | F99 | – |
 | Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
 | Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; die App zeigt die Einstellungen bisher als eine Seite, ohne zweite Spalte | F104 | – |

@@ -2153,6 +2153,75 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Editing the scenes page: as on the system page; meanwhile no scene runs, neither by a tap nor for VoiceOver, and a
+    /// heading opens no room. (German, light and dark)
+    @MainActor
+    func testScenesPageEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        try startEditing(app, scope: "hp.scenesPage", first: "hero", picture: "scenes-edit-de-dark")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let edit = try startEditing(app, scope: "hp.scenesPage", first: "hero", picture: "scenes-edit-de-light")
+        let wide = app.windows.firstMatch.frame.width > 700
+        // the layer over the card takes the tap: neither a scene nor a room's heading does anything
+        let focus = app.buttons["hp.scenesPage.tile.scene.office_focus"].firstMatch, office = any["hp.scenesPage.room.office"].firstMatch
+        let today = any["hp.scenesPage.figure.today"].firstMatch, before = today.label
+        for button in [focus, office] {
+            XCTAssertTrue(button.exists, "\(button) is gone while editing")
+            XCTAssertFalse(button.isEnabled, "\(button.label) can act while editing")
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        XCTAssertFalse(any["hp.scene.room"].firstMatch.waitForExistence(timeout: 2), "a tap opened the room while editing")
+        XCTAssertEqual(today.label, before, "a tap ran a scene while editing")
+        // a long press lifts the card, it opens no menu
+        focus.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
+        XCTAssertFalse(app.buttons["Aktivieren"].waitForExistence(timeout: 2), "a scene has its menu while editing")
+        if wide {
+            // the room's name is the bar's; M makes it two columns wide
+            let bar = any["hp.scenesPage.edit.room_office"].firstMatch, narrow = bar.frame.width
+            XCTAssertEqual(bar.label, "Büro")
+            let medium = any["hp.scenesPage.edit.size.room_office"].firstMatch.buttons.element(boundBy: 1)
+            XCTAssertTrue(medium.waitForExistence(timeout: 5), "no sizes on the iPad")
+            medium.tap()
+            XCTAssertTrue(waitFor { medium.isSelected && bar.exists && bar.frame.width > narrow * 1.5 }, "M is not two columns")
+        }
+        // the kitchen before the hall
+        let kitchen = any["hp.scenesPage.edit.room_kitchen"].firstMatch, hall = any["hp.scenesPage.edit.room_hallway"].firstMatch
+        let back = any["hp.scenesPage.edit.room_kitchen.back"].firstMatch
+        reveal(back, app)
+        XCTAssertTrue(hall.exists && kitchen.exists, "the rooms have no bars")
+        back.tap()
+        XCTAssertTrue(waitFor { hall.exists && kitchen.exists && (kitchen.frame.minY < hall.frame.minY || kitchen.frame.minX < hall.frame.minX) },
+                      "the kitchen did not move before the hall")
+        // the bedroom hidden: still there while editing, faded, the eye pressed
+        let hide = any["hp.scenesPage.edit.room_bedroom.hide"].firstMatch
+        reveal(hide, app)
+        XCTAssertEqual(hide.label, "Schlafzimmer ausblenden")
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(any["hp.scenesPage.section.bedroom"].firstMatch.exists, "a hidden room left edit mode")
+        settle()
+        try save(app, "scenes-edit-hidden-de-light")
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        // the room next to it is on the screen, so a bedroom would be as well
+        XCTAssertTrue(waitFor { !any["hp.scenesPage.edit.room_living_room"].firstMatch.exists }, "Fertig left the bars")
+        XCTAssertTrue(any["hp.scenesPage.section.living_room"].firstMatch.waitForExistence(timeout: 5), "the living room is gone")
+        XCTAssertTrue(waitFor { !any["hp.scenesPage.section.bedroom"].firstMatch.exists }, "the hidden room is still shown")
+        // on the iPhone the page is still scrolled down: the study lies above the screen
+        for _ in 0..<6 where !(focus.exists && focus.isHittable) { app.swipeDown(velocity: .slow) }
+        XCTAssertTrue(focus.exists, "the study is gone after Fertig")
+        XCTAssertTrue(waitFor { focus.isEnabled }, "the scenes stay off after Fertig")
+        settle()
+        try save(app, "scenes-edited-de-light")
+        app.terminate()
+    }
+
     /// Taps "Bearbeiten" and waits for the bars; `picture` of the page then. The button, for "Fertig".
     @MainActor @discardableResult
     private func startEditing(_ app: XCUIApplication, scope: String, first: String, picture: String) throws -> XCUIElement {

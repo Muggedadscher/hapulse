@@ -122,7 +122,7 @@ public enum NotificationOrder {
             .map(\.n)
     }
 
-    /// "gerade eben", "vor 3min", "vor 2h", "vor 4T": the key and count for `seconds` since the moment (negative =
+    /// "gerade eben", "vor 3min", "vor 2h", "vor 4 Tagen": the key and count for `seconds` since the moment (negative =
     /// in the future, which counts as "just now" like in the web).
     public static func relative(seconds: Double) -> (key: String, count: Int?) {
         if seconds < 30 { return ("common.time.justNow", nil) }
