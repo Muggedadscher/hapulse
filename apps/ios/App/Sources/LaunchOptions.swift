@@ -39,6 +39,8 @@ struct LaunchOptions {
     var unavailable: [String] = []
     /// `-hp-managed on`: an admin manages the demo home's settings for everybody (star in a device's detail).
     var managed = false
+    /// `-hp-wall on`: this device is a Wand-Display.
+    var wall = false
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -61,6 +63,6 @@ struct LaunchOptions {
                              nvr: value("-hp-nvr"),
                              airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
-                             managed: value("-hp-managed") != nil)
+                             managed: value("-hp-managed") != nil, wall: value("-hp-wall") != nil)
     }
 }

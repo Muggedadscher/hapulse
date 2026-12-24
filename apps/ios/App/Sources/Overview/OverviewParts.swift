@@ -152,9 +152,12 @@ struct HintsCard: View {
     @Environment(SentinelOverviewStore.self) private var sentinel
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// who rang last, for the notice about it; the bell until it is there and when there is none
+    @State private var visitor: (ring: String, image: UIImage)?
 
     var body: some View {
         let l = model.localizer
+        let ring = lastRing(l)
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("hints.title"), icon: "lucide.bell")
             if sizeClass == .compact || typeSize.isAccessibilitySize {
@@ -170,17 +173,33 @@ struct HintsCard: View {
                 }
             }
         }
+        .hpAnimation(HPMotion.smooth, value: visitor?.ring)
+        .task(id: ring?.id) {
+            guard let ring else { return visitor = nil }
+            guard ring.id != visitor?.ring else { return }
+            let image = await RingThumb.load(ring.client, ring.camera, ring.at)
+            if !Task.isCancelled { visitor = image.map { (ring.id, $0) } }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.hints")
     }
 
+    /// The last missed ring and the camera that saw it.
+    private func lastRing(_ l: Localizer) -> (id: String, client: SentinelClient, camera: String, at: Int64)? {
+        guard let at = hints.first(where: { $0.kind == .doorbellMissed })?.lastAt, let client = doorbell.sentinel(session) else { return nil }
+        let doors = doorbell.doorbells(session, locale: Locale(identifier: l.locale.rawValue))
+        guard let camera = doors.first(where: { doorbell.state.rings[$0.id]?.contains(at) == true })?.cameraId else { return nil }
+        return ("\(camera)|\(at)", client, camera, at)
+    }
+
     private func row(_ h: Hints.Hint, _ l: Localizer) -> some View {
         let words = text(h, l)
+        let picture = h.kind == .doorbellMissed ? visitor.map { Image(uiImage: $0.image) } : nil
         return Button {
             act(h)
         } label: {
             HPListRow(words.title, subtitle: words.sub.isEmpty ? nil : words.sub, icon: Self.icon(h.kind),
-                      tone: Self.tone(h.severity), minHeight: 60) {
+                      tone: Self.tone(h.severity), minHeight: 60, picture: picture) {
                 HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))
             }
             .contentShape(Rectangle())

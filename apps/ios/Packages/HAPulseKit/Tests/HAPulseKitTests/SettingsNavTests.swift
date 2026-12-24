@@ -11,30 +11,40 @@ struct SettingsNavTests {
     private func text(_ key: String) -> String { words[key] ?? key }
 
     @Test func demoHasNoAssistant() {
-        let groups = SettingsNav.groups(assistant: false, admin: false)
+        let groups = SettingsNav.groups(assistant: false, admin: false, pad: false)
         #expect(groups.map(\.id) == [.you])
-        #expect(SettingsNav.pages(assistant: false, admin: false) == [.account, .about])
+        #expect(SettingsNav.pages(assistant: false, admin: false, pad: false) == [.account, .about])
     }
 
     @Test func assistantStandsUnderHome() {
-        let groups = SettingsNav.groups(assistant: true, admin: false)
+        let groups = SettingsNav.groups(assistant: true, admin: false, pad: false)
         #expect(groups.map(\.id) == [.you, .home])
         #expect(groups[1].pages == [.assistant])
-        #expect(SettingsNav.pages(assistant: true, admin: false) == [.assistant, .account, .about])
+        #expect(SettingsNav.pages(assistant: true, admin: false, pad: false) == [.assistant, .account, .about])
     }
 
     @Test func onlyAdminsSeeTheConnections() {
-        let groups = SettingsNav.groups(assistant: false, admin: true)
-        #expect(groups.map(\.id) == [.you, .admin])
-        #expect(groups[1].pages == [.connections])
-        let pages = SettingsNav.pages(assistant: false, admin: true)
-        #expect(pages == [.connections, .account, .about])
+        let groups = SettingsNav.groups(assistant: false, admin: true, pad: false)
+        #expect(groups.map(\.id) == [.you, .home, .admin])
+        #expect(groups[2].pages == [.connections])
+        let pages = SettingsNav.pages(assistant: false, admin: true, pad: false)
+        #expect(pages == [.doorbell, .connections, .account, .about])
         #expect(SettingsNav.search("kamera", pages: pages, text: text) == [SettingsHit(page: .connections, key: "cameraSource.room.title")])
-        #expect(SettingsNav.search("kamera", pages: SettingsNav.pages(assistant: true, admin: false), text: text).isEmpty)
+        #expect(SettingsNav.search("kamera", pages: SettingsNav.pages(assistant: true, admin: false, pad: false), text: text).isEmpty)
+    }
+
+    @Test func onlyAdminsSetUpTheDoorbell() {
+        #expect(!SettingsNav.pages(assistant: true, admin: false, pad: true).contains(.doorbell))
+        #expect(SettingsNav.pages(assistant: false, admin: true, pad: false).contains(.doorbell))
+    }
+
+    @Test func onlyAnIPadHangsOnAWall() {
+        #expect(SettingsNav.groups(assistant: false, admin: false, pad: true) == [SettingsGroup(id: .you, pages: [.device])])
+        #expect(!SettingsNav.pages(assistant: true, admin: true, pad: false).contains(.device))
     }
 
     @Test func titlesComeBeforeTexts() {
-        let pages = SettingsNav.pages(assistant: true, admin: false)
+        let pages = SettingsNav.pages(assistant: true, admin: false, pad: false)
         let hits = SettingsNav.search("ass", pages: pages, text: text)
         #expect(hits == [SettingsHit(page: .assistant, key: "nav.assistant")])
         let out = SettingsNav.search("abmel", pages: pages, text: text)
@@ -42,7 +52,7 @@ struct SettingsNavTests {
     }
 
     @Test func caseAndAccentsDoNotMatter() {
-        let pages = SettingsNav.pages(assistant: false, admin: false)
+        let pages = SettingsNav.pages(assistant: false, admin: false, pad: false)
         #expect(SettingsNav.search(" uber ", pages: pages, text: text).map(\.page) == [.about])
         #expect(SettingsNav.search("VERSION", pages: pages, text: text) == [SettingsHit(page: .about, key: "settings.tafel.version")])
     }

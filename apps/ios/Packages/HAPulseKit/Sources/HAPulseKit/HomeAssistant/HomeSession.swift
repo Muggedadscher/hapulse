@@ -317,6 +317,17 @@ public final class HomeSession {
     /// The last look found no Music Assistant in Home Assistant (`musicLink`).
     @ObservationIgnored var musicAbsent = false
 
+    /// Home Assistant's REST API (the demo answers itself).
+    @ObservationIgnored var rest: any HARest = URLSessionRest()
+
+    /// Doorbell choices being saved, shown until Home Assistant has them, and how many writes are under way.
+    var doorbellDrafts: [String: (setting: Doorbell.Setting, writes: Int)] = [:]
+    /// Per doorbell: whether Home Assistant plays the gong on the chosen speakers.
+    public internal(set) var doorbellSpeakers: [String: DoorbellSpeakers.Status] = [:]
+    /// The newest choice of speakers on its way, and its save.
+    @ObservationIgnored var speakerWrites: [String: DoorbellSpeakers.Plan] = [:]
+    @ObservationIgnored var doorbellSaves: [String: Task<Bool, Never>] = [:]
+
     public init(client: HAClient) {
         self.client = client
         (inbox, inboxIn) = AsyncStream<Incoming>.makeStream()
@@ -338,7 +349,9 @@ public final class HomeSession {
         home = home.unavailable(unavailable)
         let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
-        return HomeSession(client: client)
+        let session = HomeSession(client: client)
+        session.rest = ha
+        return session
     }
 
     public var isAdmin: Bool { user?.isAdmin == true }
@@ -943,6 +956,11 @@ public final class HomeSession {
         } == .saved
     }
 
+    /// One write of customization fields for everybody (admins; the callers check that). false = not saved, or unknown.
+    func writeCustomization(_ change: @escaping @Sendable (inout JSONObject) -> Void) async -> Bool {
+        await writeShared(secret: nil, change) == .saved
+    }
+
     /// Saves which sensor tells whether the controller's door is open (`doorContacts`, admins only); nil = none.
     public func saveDoorContact(_ deviceId: String, _ entityId: String?) async -> Bool {
         guard !closed, canSaveSettings, isAdmin else {
@@ -1029,12 +1047,17 @@ public final class HomeSession {
     /// Once no own write is on its way: the document as Home Assistant last sent it (another admin's newer fields
     /// included).
     private func settleGlobal() {
-        guard pending[Self.globalKey, default: 0] == 0, let remoteGlobal, globalDoc != nil else { return }
+        guard !globalWritePending else { return }
+        doorbellDrafts = doorbellDrafts.filter { $0.value.writes > 0 }
+        guard let remoteGlobal, globalDoc != nil else { return }
         if globalDoc != remoteGlobal {
             globalDoc = remoteGlobal
             recompute()
         }
     }
+
+    /// Own writes to the document for everybody are on their way: what is shown can be older than what is stored.
+    var globalWritePending: Bool { pending[Self.globalKey, default: 0] > 0 }
 
     /// `auth/current_user` after every connect, retried while connected: without it an admin would lose the tokens
     /// that only admins keep. Runs on its own so the status reader is never blocked.

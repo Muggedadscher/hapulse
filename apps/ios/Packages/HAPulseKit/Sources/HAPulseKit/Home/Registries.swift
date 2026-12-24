@@ -17,6 +17,8 @@ public struct DeviceEntry: Equatable, Sendable {
     public var model: String?
     /// The firmware, as the integration reports it.
     public var swVersion: String?
+    /// The device this one is connected through (a doorbell's chime: the doorbell).
+    public var viaDeviceId: String?
 }
 
 public struct EntityEntry: Equatable, Sendable {
@@ -60,7 +62,8 @@ public struct Registries: Equatable, Sendable {
         self.devices = (devices.array ?? []).compactMap { v in
             guard let o = v.object, let id = str(o, "id") else { return nil }
             return DeviceEntry(id: id, areaId: str(o, "area_id"), name: str(o, "name"), nameByUser: str(o, "name_by_user"),
-                               manufacturer: str(o, "manufacturer"), model: str(o, "model"), swVersion: str(o, "sw_version"))
+                               manufacturer: str(o, "manufacturer"), model: str(o, "model"), swVersion: str(o, "sw_version"),
+                               viaDeviceId: str(o, "via_device_id"))
         }
         self.entities = (entities.array ?? []).compactMap { v in
             guard let o = v.object, let id = str(o, "entity_id") else { return nil }

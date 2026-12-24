@@ -178,12 +178,16 @@ public struct HPListRow<Trailing: View>: View {
     let dimmed: Bool
     /// the symbol as a plain line, without the circle behind it (settings list, draft 2: one-colour line symbols)
     let bare: Bool
+    /// a small picture in the place of the symbol (the visitor at the door)
+    let picture: Image?
     let trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
-                minHeight: CGFloat = 44, dimmed: Bool = false, bare: Bool = false, @ViewBuilder trailing: () -> Trailing) {
+                minHeight: CGFloat = 44, dimmed: Bool = false, bare: Bool = false, picture: Image? = nil,
+                @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.picture = picture
         self.bare = bare
         self.subtitle = subtitle
         self.icon = icon
@@ -196,7 +200,13 @@ public struct HPListRow<Trailing: View>: View {
 
     public var body: some View {
         HStack(spacing: 12) {
-            if icon != nil || symbol != nil {
+            if let picture {
+                picture.resizable().scaledToFill()
+                    .frame(width: 48, height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            } else if icon != nil || symbol != nil {
                 ZStack {
                     if !bare { Circle().fill(tone?.fill ?? AnyShapeStyle(.glas(.fill))) }
                     Group {

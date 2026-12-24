@@ -111,12 +111,12 @@ export const APP_DOORBELL: Record<keyof DoorbellSetting, AppUse> = {
   entityId: 'read',
   enabled: 'read',
   lockEntity: 'read',
-  wallSound: partial('gelesen, aber ohne Wirkung, bis die App einen Wand-Display-Modus hat'),
-  wallVolume: partial('gelesen, aber ohne Wirkung, bis die App einen Wand-Display-Modus hat'),
+  wallSound: 'read',
+  wallVolume: 'read',
   otherSound: 'read',
-  chimeTone: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein'),
-  speakers: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein, klingeln lässt sie Home Assistant'),
-  speakerVolume: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein'),
+  chimeTone: 'read',
+  speakers: 'read',
+  speakerVolume: 'read',
 };
 
 /** Settings beside `customization`. */

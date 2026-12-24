@@ -264,6 +264,9 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs; dann mit
     zwei Schnellantworten und der Haustür als Schloss (gespeicherte Einstellungen des Demo-Servers). „Öffnen“ geht über
     `LockRequest` (eigene Wörter, `onDone`) und fragt immer, `Locks.Service.open` nur, wo das Schloss selbst öffnet.
+    Das Bild der Tür (Standbild, live auf Tipp) ist `Nvr/LivePicture`, im Klingelfenster und auf der Haustür-Seite.
+    Einstellungen: `Doorbell/DoorbellSettingsPage`, Aufrufe in `DoorbellSettingsService` (Kit). `DeviceMode` (Kit) sagt, ob
+    dieses iPad ein Wand-Display ist: Bildschirm bleibt an, Klingeln sofort live, Gong wie für Wand-Displays eingestellt.
   - Haustür (`Sources/Door`, Abgleich: `docs/haustuer-abgleich.md`): Seite des Türcontrollers (ESPHome), erreichbar über
     ihre Karte auf „Sicherheit“ (`PageStep.door`, kein Menüpunkt). Regeln in `Door*` (Kit), Zustand und Aufrufe in
     `DoorService`; ohne Controller in Home Assistant erscheint nichts, ohne Türkontakt fehlt nur, was ihn braucht. Das

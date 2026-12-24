@@ -333,6 +333,7 @@ extension View {
             case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
             case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
             case .door: DoorPage()
+            case .settings(let page): SettingsPushedPage(page: page)
             case .connections: ConnectionsPage()
             }
         }

@@ -437,7 +437,7 @@ final class ScreenshotTests: XCTestCase {
         Self.faceID(enrolled: true)
         defer { Self.faceID(enrolled: false) }
         let app = XCUIApplication()
-        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on"]
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-nvr", "busy"]
         app.launch()
         let any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
@@ -456,12 +456,20 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { !hint.exists }, "the notice stayed after the list was seen")
         app.terminate()
 
-        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring", "-hp-nvr", "busy"]
         app.launch()
         XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open")
         XCTAssertTrue(app.staticTexts["Klingel Haustür"].firstMatch.exists, "the window does not name the doorbell")
         settle()
         try save(app, "doorbell-ring-de")
+        // live in the place of the still, with the button for the sound
+        let liveButton = any["hp.doorbell.live"].firstMatch
+        XCTAssertTrue(liveButton.waitForExistence(timeout: 5), "no Live ansehen")
+        XCTAssertFalse(any["hp.doorbell.sound"].firstMatch.exists, "a sound button without a video")
+        liveButton.tap()
+        XCTAssertTrue(any["hp.doorbell.sound"].firstMatch.waitForExistence(timeout: 15), "the picture does not run live")
+        settle()
+        try save(app, "doorbell-live-de")
         // a quick reply: the list, one tap plays it and says so
         let reply = app.buttons["hp.doorbell.reply"].firstMatch
         XCTAssertTrue(reply.exists, "no Antworten although the doorbell has quick replies")
@@ -481,8 +489,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'öffnen?'")).firstMatch.exists, "the wrong question")
         settle()
         try save(app, "doorbell-open-ask-de")
-        alert.buttons["Öffnen"].tap()
-        XCTAssertTrue(withMatchingFace { open.label.contains("Geöffnet") }, "the button did not say Geöffnet: \(open.label)")
+        // the video runs on behind the question, as at a real ring; the simulator's Face ID can refuse under that load
+        XCTAssertTrue(askWithMatchingFace({
+            guard !open.label.contains("Geöffnet") else { return } // a late answer opened it after all
+            if !alert.exists { open.tap() }
+            if alert.waitForExistence(timeout: 5) { alert.buttons["Öffnen"].tap() }
+        }, { open.label.contains("Geöffnet") }), "the button did not say Geöffnet: \(open.label)")
         settle()
         try save(app, "doorbell-opened-de")
         app.buttons["hp.doorbell.close"].firstMatch.tap()
@@ -490,6 +502,37 @@ final class ScreenshotTests: XCTestCase {
         // closing saw the ring and everything before it
         XCTAssertFalse(app.buttons["hp.hint.doorbell-missed"].exists, "a notice although the ring was seen")
         app.terminate()
+
+        // without a camera a bell stands in for the picture, and nothing leads to one
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
+        app.launch()
+        XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 30), "the ring window did not open without Sentinel")
+        XCTAssertFalse(any["hp.doorbell.camera"].firstMatch.exists, "a way to a camera there is not")
+        settle()
+        try save(app, "doorbell-ring-no-camera-de")
+        app.terminate()
+
+        // "Zur Kamera" closes the window and opens the camera's page
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring", "-hp-nvr", "busy"]
+        app.launch()
+        let toCamera = any["hp.doorbell.camera"].firstMatch
+        XCTAssertTrue(toCamera.waitForExistence(timeout: 30), "no Zur Kamera")
+        settle() // the window still slides in: a tap at its first place misses the button
+        toCamera.tap()
+        // in this order: a tap that missed leaves the window open, a camera that does not come closes it
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "Zur Kamera did not close the ring window")
+        XCTAssertTrue(any["hp.nvr.cam.status"].firstMatch.waitForExistence(timeout: 15), "the window closed, but the camera did not open")
+        app.terminate()
+
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // a Wand-Display shows it live without a tap
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring", "-hp-nvr", "busy", "-hp-wall", "on"]
+            app.launch()
+            XCTAssertTrue(any["hp.doorbell.sound"].firstMatch.waitForExistence(timeout: 40), "a Wand-Display does not start live")
+            settle()
+            try save(app, "doorbell-ring-wall-de")
+            app.terminate()
+        }
 
         // a ring while a device's detail is open comes on top of it
         app.launchArguments = ["-hp-scene", "sheet", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring"]
@@ -499,6 +542,95 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "doorbell-ring-over-detail-de")
         app.buttons["hp.doorbell.close"].firstMatch.tap()
         XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        app.terminate()
+    }
+
+    /// Settings → "Klingel" (admins): the doorbell with its lock, where it rings, the speakers with Home Assistant's
+    /// answer, and trying it; on the iPad also "Dieses Gerät". Nothing plays: the gong is silent in a scene.
+    @MainActor
+    func testDoorbellSettings() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-nvr", "busy"]
+        app.launch()
+        /// only the track switches, not the words beside it
+        func flip(_ id: String) {
+            app.switches[id].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -42, dy: 0)).tap()
+        }
+        func isOn(_ id: String) -> Bool { app.switches[id].firstMatch.value as? String == "1" }
+
+        let row = any["hp.settings.row.doorbell"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20), "no row Klingel for an admin")
+        row.tap()
+        let page = any["hp.settings.page.doorbell"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 10), "the page Klingel did not open")
+        XCTAssertTrue(app.switches["hp.settings.doorbell.enabled"].firstMatch.waitForExistence(timeout: 10), "the doorbell is missing")
+        XCTAssertTrue(isOn("hp.settings.doorbell.enabled"))
+        settle()
+        try save(app, "doorbell-settings-de-light")
+        switchScheme(to: "dark")
+        try save(app, "doorbell-settings-de-dark")
+        switchScheme(to: "light")
+
+        // the lock in a menu
+        let lock = any["hp.settings.doorbell.lock"].firstMatch
+        lock.tap()
+        XCTAssertTrue(app.buttons["Keins"].firstMatch.waitForExistence(timeout: 5), "no choice without a lock")
+        settle()
+        try save(app, "doorbell-settings-lock-de")
+        app.buttons["Keins"].firstMatch.tap()
+        XCTAssertTrue(waitFor { lock.value as? String == "Keins" }, "the lock stayed: \(String(describing: lock.value))")
+
+        // a wall display without a gong needs no volume
+        reveal(app.switches["hp.settings.doorbell.walls"].firstMatch, app)
+        XCTAssertTrue(any["hp.settings.doorbell.wallVolume"].firstMatch.exists, "no volume for wall displays")
+        flip("hp.settings.doorbell.walls")
+        XCTAssertTrue(waitFor { !isOn("hp.settings.doorbell.walls") && !any["hp.settings.doorbell.wallVolume"].firstMatch.exists }, "the volume stayed")
+        flip("hp.settings.doorbell.walls")
+        XCTAssertTrue(waitFor { any["hp.settings.doorbell.wallVolume"].firstMatch.exists }, "the volume did not come back")
+
+        // a speaker: Home Assistant gets the automation and says so
+        let speaker = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.settings.doorbell.speaker.'")).firstMatch
+        reveal(speaker, app)
+        let id = speaker.identifier
+        flip(id)
+        let status = any["hp.settings.doorbell.speakerStatus"].firstMatch
+        XCTAssertTrue(waitFor(timeout: 20) { isOn(id) && status.exists && status.label.hasPrefix("In Home Assistant eingerichtet") },
+                      "the speaker was not set up: \(status.exists ? status.label : "no status")")
+        reveal(status, app)
+        settle()
+        try save(app, "doorbell-settings-speakers-de")
+
+        // trying it: the ring window, only here
+        let test = any["hp.settings.doorbell.test"].firstMatch
+        reveal(test, app)
+        settle()
+        try save(app, "doorbell-settings-end-de")
+        test.tap()
+        XCTAssertTrue(any["hp.doorbell.ring"].waitForExistence(timeout: 10), "Probeklingeln opens nothing")
+        settle()
+        try save(app, "doorbell-test-de")
+        app.buttons["hp.doorbell.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        app.terminate()
+
+        let wall = any["hp.settings.row.device"].firstMatch
+        app.launch()
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            XCTAssertFalse(wall.exists, "an iPhone offers to be a Wand-Display")
+            return app.terminate()
+        }
+        wall.tap()
+        XCTAssertTrue(any["hp.settings.page.device"].firstMatch.waitForExistence(timeout: 10), "the page Dieses Gerät did not open")
+        settle()
+        try save(app, "device-settings-off-de")
+        flip("hp.settings.device.wall")
+        XCTAssertTrue(waitFor { isOn("hp.settings.device.wall") && wall.label.contains("Wand-Display") }, "the row in the list does not say Wand-Display")
+        settle()
+        try save(app, "device-settings-on-de")
+        switchScheme(to: "dark")
+        try save(app, "device-settings-on-de-dark")
         app.terminate()
     }
 
@@ -579,6 +711,13 @@ final class ScreenshotTests: XCTestCase {
         reveal(any["hp.door.tech"].firstMatch, app)
         settle()
         try save(app, "door-end-de-light")
+        // the bell's sound has its place in the settings; back leads here again
+        let sound = any["hp.door.bellSound"].firstMatch
+        XCTAssertTrue(sound.exists, "no Klingelton although the door has a doorbell")
+        sound.tap()
+        XCTAssertTrue(any["hp.settings.page.doorbell"].firstMatch.waitForExistence(timeout: 10), "Klingelton does not lead to the settings")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(waitFor { any["hp.door.tech"].firstMatch.exists && !any["hp.settings.page.doorbell"].firstMatch.exists }, "back does not lead to the door")
         app.terminate()
 
         app = launchDoor(scheme: "dark")
