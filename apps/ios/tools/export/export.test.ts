@@ -1069,6 +1069,79 @@ describe('iOS export', () => {
     });
   });
 
+  it('golden: heating setup', () => {
+    // core heatingSetup.ts: names and ids, rooms without a plan over random registries, start values, the automation
+    let seed = 23;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) =>
+      ({ entity_id, state, attributes, context: { id: 'x', parent_id: null, user_id: null }, last_changed: FIXED_NOW, last_updated: FIXED_NOW });
+
+    const names = ['Küche', 'Ku\u0308che', 'Zimmer Jannick', 'Bad/WC  Süd', 'Großes Café', '  ✨  ', 'ÄÖÜ', 'Straße 7', 'Ångström', 'ﬁlm', '２階', 'İstanbul', '_a_', 'Œuvre', '1. OG', '']
+      .map((name) => ({ name, slug: core.heatingRoomSlug(name) }));
+    const areaIds = ['0f3a9c2e-1b', 'küche', 'a b', 'wohnzimmer_2', '🏠x', 'A.B'].map((id) => ({ id, automation: core.heatingSetupAutomationId(id) }));
+
+    const rooms = [];
+    for (let i = 0; i < 150; i++) {
+      const areas = ['bad', 'kueche', 'a-1', 'gast'].filter(() => r(5) > 0).map((area_id) => ({ area_id, name: pick(['Bad', 'Küche', 'Ärmel', 'Gast', 'bad']) }));
+      const devices = ['d1', 'd2'].map((id) => ({ id, area_id: pick([null, 'bad', 'kueche', 'a-1']), name: id }));
+      const entry = (entity_id: string, extra: Record<string, unknown> = {}) => ({
+        entity_id, area_id: pick([null, null, 'bad', 'kueche', 'a-1', 'gast', 'gone']), device_id: pick([null, 'd1', 'd2']), entity_category: null,
+        hidden_by: r(8) ? null : 'user', disabled_by: r(8) ? null : 'user', original_name: null, icon: null,
+        labels: pick([undefined, [], ['x'], [core.HEATING_SKIP_LABEL], [core.HEATING_SKIP_LABEL]]), ...extra,
+      });
+      const climates = ['climate.a', 'climate.b', 'climate.c', 'climate.d_1'].filter(() => r(4) > 0);
+      const autos = ['automation.x', 'automation.y', 'automation.z'];
+      const entities = [
+        ...climates.map((id) => entry(id)),
+        ...autos.map((id) => entry(id, { platform: pick(['automation', 'automation', 'other']), unique_id: pick(['1700', 'heizplan_bad', 'heizplan_kueche', 'heizplan_a_1']), labels: r(3) ? [] : [core.HEATING_PLAN_LABEL] })),
+      ];
+      const registries = { areas, devices, entities } as unknown as Parameters<typeof core.findHeatingPlans>[0];
+      const states = Object.fromEntries(climates.filter(() => r(8) > 0).map((id) => [id, ent(id, pick(['off', 'heat', 'heat', 'unavailable', 'unknown']), { hvac_modes: pick([['off', 'heat'], ['off', 'heat'], ['off', 'cool'], ['heat_cool', 'heat'], undefined]) })]));
+      const automations = autos.filter(() => r(2) > 0);
+      const related = automations.map(() => pick([null, {}, { entity: 'climate.a' }, { entity: ['climate.a', 'schedule.s'] }, { entity: ['climate.b', 3, 'climate.c'] }]));
+      const covered = core.heatingCoveredThermostats(automations, related, registries);
+      rooms.push({
+        registries, entities: Object.values(states), automations, related, covered: [...covered].sort(),
+        result: core.findHeatingSetupRooms({ registries, entities: states, plans: core.findHeatingPlans(registries), covered }),
+      });
+    }
+
+    const temps = [];
+    for (let i = 0; i < 120; i++) {
+      const list = Array.from({ length: r(4) }, (_, k) => ent(`climate.${k}`, pick(['off', 'heat', 'auto']), {
+        ...(r(3) ? { min_temp: pick([4.5, 5, 7, 25, null]) } : {}), ...(r(3) ? { max_temp: pick([20, 28, 30, 35]) } : {}),
+        ...(r(3) ? { target_temp_step: pick([0.1, 0.5, 1, 0, 10, -1]) } : {}), ...(r(4) ? { temperature: pick([5, 18, 20.4, 21.25, 22.5, null, 'x']) } : {}),
+      }));
+      temps.push({ thermostats: list, result: core.heatingSetupTemps(list), prior: core.heatingPriorStates(list) });
+    }
+
+    const ids = [];
+    for (let i = 0; i < 120; i++) {
+      const items = (all: string[]) => all.filter(() => r(3) === 0).map((id) => ({ id, areaId: pick([null, 'k1', 'k2']), ...(r(4) ? {} : { yaml: true }) }));
+      const numbers = items(['heizplan_kueche_komfort', 'heizplan_kueche_eco', 'heizplan_kueche_2_komfort', 'heizplan_kueche_2_eco', 'heizplan_kueche_3_eco']);
+      const schedules = items(['zeitplan_heizung_kueche', 'zeitplan_heizung_kueche_2']);
+      ids.push({ numbers, schedules, result: core.heatingSetupIds('kueche', 'k1', numbers, schedules) });
+    }
+
+    const taken = ['input_number.heizplan_kueche_2_komfort', 'input_number.heizplan_kueche_2_eco'];
+    const suffixed = ['heizplan_kueche_komfort', 'heizplan_kueche_komfort_2', 'heizplan_kueche_komfort_13', 'heizplan_bad_komfort_2', 'heizplan_bad', 'x_eco_2'].flatMap((stem) =>
+      (['_komfort', '_eco'] as const).map((suffix) => ({ id: `input_number.${stem}`, suffix, result: core.heatingSuffixedEntityId(`input_number.${stem}`, suffix, new Set(taken)) })));
+
+    const contactStates = Object.fromEntries(['door', 'window', 'opening', 'garage_door', 'motion', 'window', undefined].map((device_class, i) => [`binary_sensor.c${i}`, ent(`binary_sensor.c${i}`, 'off', { device_class })]));
+    const contactIds = ['binary_sensor.c6', 'binary_sensor.c5', 'light.x', ...Object.keys(contactStates).slice(0, 5), 'binary_sensor.gone'];
+
+    const base = { roomName: 'Küche', description: 'd', thermostats: ['climate.a', 'climate.b'], schedule: 'schedule.s', comfort: 'input_number.k', eco: 'input_number.e', comfortValue: 20.5, ecoValue: 17 };
+    writeJson(join(FIX, 'heatingSetup.json'), {
+      names, areaIds, rooms, temps, ids, taken, suffixed,
+      contacts: { entities: Object.values(contactStates), ids: contactIds, result: core.heatingSetupContacts(contactIds, contactStates) },
+      automations: [[], ['binary_sensor.f']].map((contacts) => ({ contacts, result: core.heatingAutomationConfig({ ...base, contacts }) })),
+    });
+  });
+
   it('golden: entity history', () => {
     let seed = 5;
     const r = (n: number) => {

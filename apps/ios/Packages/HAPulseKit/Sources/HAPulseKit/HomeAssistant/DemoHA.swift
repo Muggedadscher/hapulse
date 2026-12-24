@@ -4,11 +4,11 @@ import Foundation
 /// (`DemoHome`), the WebSocket commands the app uses, and simple reactions to service calls (switching, opening,
 /// locking, temperatures). It sits behind `HATransport`, so the demo runs through exactly the same client code as a
 /// real Home Assistant.
-public actor DemoHA: HATransport {
+public actor DemoHA: HATransport, HAConfigHTTP {
     public static let token = "demo"
 
     private var states: [String: JSONValue]
-    private let registries: JSONValue
+    private var registry: DemoRegistry
     /// The demo doorbell rings this long after the first subscription (`-hp-doorbell ring`); its past rings are made up.
     private let ringAfter: TimeInterval?
     private var rang = false
@@ -27,6 +27,10 @@ public actor DemoHA: HATransport {
     public private(set) var calls: [JSONValue] = []
     /// Service calls the demo refuses, by `domain.service` and how many times more (tests of a failed save).
     private var refusing: [String: Int] = [:]
+    /// Commands to the registries and helpers, and a REST API that does not answer (tests).
+    private(set) var commands: [JSONValue] = []
+    private var restFailure: HAError?
+    private var passing: [String: Int] = [:]
     private var refusalWords: [String: String] = [:]
     /// The made-up past of the devices ends when the demo starts; what is switched after that is kept.
     private let started = Date()
@@ -45,7 +49,7 @@ public actor DemoHA: HATransport {
             ])
         }
         states = DemoMusic.started(home.entities)
-        registries = DemoMusic.assistant(home.registries)
+        registry = DemoRegistry(DemoMusic.assistant(home.registries))
         music = DemoMusic(library: home.music)
         energyPrefs = home.energyPrefs
         now = home.now
@@ -151,6 +155,8 @@ public actor DemoHA: HATransport {
     }
 
     /// What is stored system-wide under `key` (tests).
+    /// Another admin's write whose echo has not arrived yet (tests).
+    func setSystemValueSilently(_ key: String, _ value: JSONValue) { systemData[key] = value }
     public func systemValue(_ key: String) -> JSONValue? { systemData[key] }
 
     public func setUserData(_ key: String, _ value: JSONValue) async {
@@ -238,20 +244,6 @@ public actor DemoHA: HATransport {
                 words["component.binary_sensor.entity_component._.state.off"] = l.t("cards.sensor.off")
             }
             await ok(.object(["resources": .object(words.mapValues(JSONValue.string))]))
-        case "config/area_registry/list":
-            await ok(registries["areas"] ?? .array([]))
-        case "config/device_registry/list":
-            await ok(registries["devices"] ?? .array([]))
-        case "config/entity_registry/list":
-            await ok(registries["entities"] ?? .array([]))
-        case "config/category_registry/list":
-            if let left = refusing["config/category_registry/list"], left > 0 {
-                refusing["config/category_registry/list"] = left - 1
-                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_command", "message": "Refused in the demo."])])
-                return
-            }
-            // the demo home's automations carry their group as an attribute
-            await ok(.array([]))
         case "frontend/subscribe_system_data", "frontend/subscribe_user_data":
             let scope = m["type"]?.string == "frontend/subscribe_system_data" ? "system" : "user"
             let key = m["key"]?.string ?? ""
@@ -395,10 +387,76 @@ public actor DemoHA: HATransport {
             guard !changes.isEmpty else { return }
             for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changes)])]) }
         default:
-            await send(["id": id, "type": "result", "success": false,
-                        "error": .object(["code": "unknown_command", "message": "Not available in the demo."])])
+            await registryCommand(m, id)
         }
     }
+
+    // MARK: registries, helpers and automations
+
+    private func registryCommand(_ m: JSONValue, _ id: JSONValue) async {
+        let type = m["type"]?.string ?? ""
+        func refuse(_ e: HAError) async {
+            await send(["id": id, "type": "result", "success": false, "error": .object(["code": .string(e.code), "message": .string(e.message)])])
+        }
+        commands.append(m)
+        if let left = passing[type], left > 0 {
+            passing[type] = left - 1
+        } else if let left = refusing[type], left > 0 {
+            refusing[type] = left - 1
+            return await refuse(HAError("unknown_command", "Refused in the demo."))
+        }
+        let reads = type.hasSuffix("/list") || type == "search/related"
+        // Home Assistant lets admins only write these, and read the blueprints
+        guard admin || (reads && type != "blueprint/list") else { return await refuse(HAError("unauthorized", "Unauthorized")) }
+        var events = DemoRegistry.Events()
+        do throws(HAError) {
+            guard let answer = try registry.answer(m.object ?? [:], states: states, &events) else {
+                return await refuse(HAError("unknown_command", "Not available in the demo."))
+            }
+            await send(["id": id, "type": "result", "success": true, "result": answer])
+            await report(events)
+        } catch { await refuse(error) }
+    }
+
+    private func report(_ e: DemoRegistry.Events) async {
+        var changed: JSONObject = [:]
+        for (id, attributes) in e.changed {
+            guard let old = states[id] else { continue }
+            changed[id] = change(id, old["state"]?.string ?? "", (old["attributes"]?.object ?? [:]).merging(attributes) { $1 })
+        }
+        for id in e.removed { states[id] = nil }
+        for (id, state) in e.added { states[id] = state }
+        var event: JSONObject = [:]
+        if !e.added.isEmpty { event["a"] = .object(e.added.mapValues(compressed)) }
+        if !e.removed.isEmpty { event["r"] = .array(e.removed.map(JSONValue.string)) }
+        if !changed.isEmpty { event["c"] = .object(changed) }
+        guard !event.isEmpty else { return }
+        for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(event)]) }
+    }
+
+    /// Home Assistant's REST API for the automations' configs.
+    public func automation(_ id: String, at base: URL, token: String, body: JSONValue?) async throws -> Int {
+        if let restFailure { throw restFailure }
+        guard admin, token == Self.token else { return 401 }
+        if body != nil, let left = refusing["automation/config"], left > 0 {
+            refusing["automation/config"] = left - 1
+            return 500
+        }
+        var events = DemoRegistry.Events()
+        let status = registry.automation(id, body, states: states, &events)
+        await report(events)
+        return status
+    }
+
+    /// Tests: the registries as they are now, the commands sent to them, and what goes wrong.
+    var registryNow: DemoRegistry { registry }
+    func editRegistry(_ edit: @Sendable (inout DemoRegistry) -> Void) { edit(&registry) }
+    /// Refuses one command of this type after `passed` more of them went through.
+    func refuseAfter(_ type: String, _ passed: Int) {
+        passing[type] = passed
+        refusing[type] = 1
+    }
+    func setRestFailure(_ e: HAError?) { restFailure = e }
 
     /// The demo battery's charge as the web's demo gives it (`getHistory`): a day of charging with the sun, the days
     /// before each one cycle.

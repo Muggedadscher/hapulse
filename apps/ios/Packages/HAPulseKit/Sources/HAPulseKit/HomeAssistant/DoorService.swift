@@ -497,8 +497,8 @@ extension HomeSession {
         let status: Int
         do {
             status = try await working {
-                try await Self.postConfig(client.baseURL.appendingPathComponent("api/config/automation/config/\(Door.logAutomationId(stem))"),
-                                          token: await client.accessToken(), Door.logAutomation(c, stem: stem))
+                try await configHTTP.automation(Door.logAutomationId(stem), at: client.baseURL, token: await client.accessToken(),
+                                                body: Door.logAutomation(c, stem: stem))
             }
         } catch {
             Self.doorLog.error("activity automation not written: \(error)")
@@ -506,25 +506,6 @@ extension HomeSession {
         }
         if status == 401 || status == 403 { throw DoorLogProblem.denied }
         guard (200..<300).contains(status) else { throw DoorLogProblem.failed }
-    }
-
-    /// The token goes to Home Assistant's own address only: a redirect is not followed.
-    private final class NoRedirects: NSObject, URLSessionTaskDelegate {
-        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                        newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) { completionHandler(nil) }
-    }
-
-    private nonisolated static func postConfig(_ url: URL, token: String, _ body: JSONValue) async throws -> Int {
-        var r = URLRequest(url: url)
-        r.httpMethod = "POST"
-        r.timeoutInterval = 20
-        r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        r.httpBody = try JSONEncoder().encode(body)
-        let session = URLSession(configuration: .ephemeral, delegate: NoRedirects(), delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
-        let (_, response) = try await session.data(for: r)
-        return (response as? HTTPURLResponse)?.statusCode ?? 0
     }
 
     // MARK: door contact
