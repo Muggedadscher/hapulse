@@ -853,7 +853,7 @@
   "glas.blinds.count.one": "{count} persiana",
   "glas.blinds.count.other": "{count} persianas",
   "glas.blinds.openAll": "Abrir tudo",
-  "glas.blinds.openOf": "{open} de {count} abertas",
+  "glas.blinds.openOf": "{open} de {total} abertas",
   "glas.blinds.openPercent": "{percent} aberto",
   "glas.blinds.openRoomAria": "Mostrar as persianas de {room} uma a uma",
   "glas.blinds.pickAria": "Escolher a divisão das persianas",

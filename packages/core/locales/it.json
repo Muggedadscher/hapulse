@@ -2364,7 +2364,7 @@
   "glas.weather.sourceTitle": "Fonte meteo",
   "glas.blinds.count.one": "{count} tapparella",
   "glas.blinds.count.other": "{count} tapparelle",
-  "glas.blinds.openOf": "{open} su {count} aperte",
+  "glas.blinds.openOf": "{open} su {total} aperte",
   "glas.climate.heating.one": "{count} riscalda",
   "glas.climate.heating.other": "{count} riscaldano",
   "glas.climate.cooling.one": "{count} raffredda",

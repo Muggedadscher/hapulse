@@ -2364,7 +2364,7 @@
   "glas.weather.sourceTitle": "Wetterquelle",
   "glas.blinds.count.one": "{count} Rollladen",
   "glas.blinds.count.other": "{count} Rollläden",
-  "glas.blinds.openOf": "{open} von {count} offen",
+  "glas.blinds.openOf": "{open} von {total} offen",
   "glas.climate.heating.one": "{count} heizt",
   "glas.climate.heating.other": "{count} heizen",
   "glas.climate.cooling.one": "{count} kühlt",

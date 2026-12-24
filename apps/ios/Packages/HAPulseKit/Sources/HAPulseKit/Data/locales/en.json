@@ -853,7 +853,7 @@
   "glas.blinds.count.one": "{count} blind",
   "glas.blinds.count.other": "{count} blinds",
   "glas.blinds.openAll": "Open all",
-  "glas.blinds.openOf": "{open} of {count} open",
+  "glas.blinds.openOf": "{open} of {total} open",
   "glas.blinds.openPercent": "{percent} open",
   "glas.blinds.openRoomAria": "Show the blinds in {room} one by one",
   "glas.blinds.pickAria": "Choose the room for the blinds",

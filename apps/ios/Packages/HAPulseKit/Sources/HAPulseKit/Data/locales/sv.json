@@ -853,7 +853,7 @@
   "glas.blinds.count.one": "{count} persienn",
   "glas.blinds.count.other": "{count} persienner",
   "glas.blinds.openAll": "Öppna alla",
-  "glas.blinds.openOf": "{open} av {count} öppna",
+  "glas.blinds.openOf": "{open} av {total} öppna",
   "glas.blinds.openPercent": "{percent} öppen",
   "glas.blinds.openRoomAria": "Visa persiennerna i {room} en och en",
   "glas.blinds.pickAria": "Välj rum för persiennerna",

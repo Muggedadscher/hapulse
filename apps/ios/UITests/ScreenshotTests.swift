@@ -1589,6 +1589,158 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The overview's weather, main room, climate and blinds in a home with several of each (`-hp-overview`): pictures of
+    /// the cards, then the ring's + and a room of the strip, the lights of the main room, the blind pulled down by its
+    /// grip, and both "Alle anzeigen". (German, light and dark). On iPhone and iPad.
+    @MainActor
+    func testOverviewClimateAndBlinds() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        for scheme in ["dark", "light"] {
+            app.launchArguments = ["-hp-scene", "shell", "-hp-overview", "on", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+            XCTAssertTrue(app.buttons["hp.weather.line"].firstMatch.waitForExistence(timeout: 10), "no weather under the name")
+            settle()
+            try save(app, "overview-top-de-\(scheme)")
+            reveal(any["hp.climate.raise"].firstMatch, app)
+            settle()
+            try save(app, "overview-climate-de-\(scheme)")
+            reveal(any["hp.blinds.state"].firstMatch, app)
+            settle()
+            try save(app, "overview-blinds-de-\(scheme)")
+            if scheme == "dark" { app.terminate() }
+        }
+        let state = any["hp.blinds.state"].firstMatch
+        // two of the living room's three are up, one at 60 %
+        XCTAssertTrue(state.label.contains("87") && state.label.contains("3 Rollläden"), "the blinds say \(state.label)")
+        let picture = any["hp.blinds"].firstMatch
+        let open = app.buttons["Rollläden öffnen"].firstMatch
+        open.tap()
+        XCTAssertTrue(waitFor { state.label.hasPrefix("Offen") }, "Auf did not open: \(state.label)")
+        XCTAssertTrue(waitFor { !open.isEnabled }, "open blinds can be opened")
+        settle()
+        // the grip hangs under the open blind's rail, in the middle of the picture (its left edge: the card's inset)
+        let card = picture.frame, name = app.buttons["hp.blinds.name"].firstMatch.frame
+        let wide: CGFloat = card.width < 340 ? 100 : 128, high: CGFloat = card.width < 340 ? 132 : 148
+        let buttons = open.frame
+        let top = (name.minY + buttons.maxY) / 2 - high / 2
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: card.minX + 16 + wide / 2, dy: top + 18))
+            .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: card.minX + 16 + wide / 2, dy: top + 18 + high / 2)))
+        XCTAssertTrue(waitFor { state.label.contains("% offen") }, "the blind did not follow the finger: \(state.label)")
+        settle()
+        try save(app, "overview-blinds-pulled-de-light")
+        any["hp.blinds.all"].firstMatch.buttons.firstMatch.tap()
+        XCTAssertTrue(any["hp.scene.blinds"].waitForExistence(timeout: 10), "the blinds window did not open")
+        app.buttons["Schließen"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.scene.blinds"].exists }, "the blinds window stayed")
+
+        let ring = any["hp.climate.ring"].firstMatch, raise = app.buttons["hp.climate.raise"].firstMatch
+        scrollUp(to: raise, app)
+        let kitchen = app.buttons.matching(NSPredicate(format: "identifier == 'hp.climate.room.kitchen'")).firstMatch
+        XCTAssertTrue(kitchen.exists, "no kitchen in the strip")
+        for _ in 0..<4 where !kitchen.isHittable { kitchen.swipeLeft(velocity: .slow) }
+        kitchen.tap()
+        XCTAssertTrue(waitFor { ring.label.hasPrefix("Küche: Soll 21,0°") }, "the ring says \(ring.label)")
+        XCTAssertTrue(kitchen.isSelected, "the kitchen is not chosen")
+        raise.tap()
+        raise.tap()
+        XCTAssertTrue(waitFor { ring.label.hasPrefix("Küche: Soll 22,0°") }, "+ twice says \(ring.label)")
+        settle()
+        try save(app, "overview-climate-kitchen-de-light")
+        // longer than the value sent is held: Home Assistant has it too
+        XCTAssertFalse(waitFor(timeout: 6) { !ring.label.hasPrefix("Küche: Soll 22,0°") }, "the target went back: \(ring.label)")
+
+        let lights = app.buttons["hp.hero.lights"].firstMatch
+        scrollUp(to: lights, app)
+        XCTAssertEqual(lights.label, "Licht ausschalten")
+        lights.tap()
+        XCTAssertTrue(waitFor { lights.label == "Licht einschalten" }, "the main room's lights stayed on, or it is another room now")
+        settle()
+        try save(app, "overview-hero-off-de-light")
+        app.terminate()
+    }
+
+    /// The windows of the overview, light and dark (German): weather, climate, blinds, alarm; the thermostat of the
+    /// climate window leads to its detail, another weather source shows at once, arming asks for the code. On iPhone and iPad.
+    @MainActor
+    func testOverviewWindows() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        for scene in ["weather", "climate", "blinds", "alarmchip"] {
+            for scheme in ["dark", "light"] {
+                app.launchArguments = ["-hp-scene", scene, "-hp-overview", "on", "-hp-locale", "de", "-hp-scheme", scheme]
+                app.launch()
+                XCTAssertTrue(any[scene == "alarmchip" ? "hp.window.alarm" : "hp.scene.\(scene)"].firstMatch.waitForExistence(timeout: 20), "no window \(scene)")
+                settle(4)
+                try save(app, "window-\(scene)-de-\(scheme)")
+                if scheme == "dark" { app.terminate() }
+            }
+            switch scene {
+            case "weather":
+                let sun = any["hp.weather.sun"].firstMatch
+                for _ in 0..<6 where !(sun.exists && sun.isHittable && sun.frame.maxY < app.frame.height - 60) { app.swipeUp(velocity: .slow) }
+                settle()
+                try save(app, "window-weather-sun-de-light")
+                for _ in 0..<3 { app.swipeUp() }
+                settle()
+                try save(app, "window-weather-end-de-light")
+                any["hp.weather.more"].firstMatch.tap()
+                let other = app.buttons["Forecast Zuhause"].firstMatch
+                XCTAssertTrue(other.waitForExistence(timeout: 5), "the menu does not offer the second source")
+                settle()
+                try save(app, "window-weather-source-de-light")
+                other.tap()
+                XCTAssertTrue(waitFor { any["hp.weather.source"].firstMatch.label.contains("Forecast Zuhause") }, "the source did not change")
+            case "climate":
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Küche'")).firstMatch.tap()
+                XCTAssertTrue(any["hp.detail.state"].firstMatch.waitForExistence(timeout: 10), "the thermostat's detail did not open")
+                XCTAssertFalse(any["hp.scene.climate"].exists, "the window stayed over the detail")
+            case "blinds":
+                app.buttons["hp.blinds.closeAll"].firstMatch.tap()
+                XCTAssertTrue(waitFor { any.matching(NSPredicate(format: "label CONTAINS '0 von 6 offen'")).firstMatch.exists }, "not all blinds closed")
+                settle()
+                try save(app, "window-blinds-closed-de-light")
+            default:
+                any["hp.securityPage.alarm.arm_away"].firstMatch.tap()
+                XCTAssertTrue(any["hp.alarmPad"].firstMatch.waitForExistence(timeout: 5), "arming does not ask for the code")
+                for d in ["1", "2", "3", "4"] { any["hp.alarmPad.key.\(d)"].firstMatch.tap() }
+                any["hp.alarmPad.key.confirm"].firstMatch.tap()
+                XCTAssertTrue(waitFor { !any["hp.alarmPad"].firstMatch.exists }, "the pad stays open")
+                XCTAssertTrue(waitFor { any["hp.securityPage.alarm_panel.state"].firstMatch.label.lowercased().contains("abwesend") }, "not armed")
+                settle()
+                try save(app, "window-alarm-armed-de-light")
+            }
+            app.terminate()
+        }
+    }
+
+    /// The overview's new cards and windows with the largest text size (German, light): nothing cut, nothing above another.
+    @MainActor
+    func testOverviewLargeText() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let large = ["-hp-overview", "on", "-hp-locale", "de", "-hp-scheme", "light", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launchArguments = ["-hp-scene", "shell"] + large
+        app.launch()
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        for (id, name) in [("hp.hero.lights", "hero"), ("hp.climate.raise", "climate"), ("hp.blinds.state", "blinds")] {
+            reveal(any[id].firstMatch, app, swipes: 24)
+            settle()
+            try save(app, "overview-\(name)-de-light-a11y")
+        }
+        app.terminate()
+        for scene in ["weather", "climate", "blinds"] {
+            app.launchArguments = ["-hp-scene", scene] + large
+            app.launch()
+            XCTAssertTrue(any["hp.scene.\(scene)"].waitForExistence(timeout: 20), "no window \(scene)")
+            settle()
+            try save(app, "window-\(scene)-de-light-a11y")
+            app.terminate()
+        }
+    }
+
     /// The detail's one head: its switch turns the light off and the head says so; the lights window's "Alle
     /// ausschalten" in the head turns the rest off and then goes away (German, light). On iPhone and iPad.
     @MainActor
@@ -1665,7 +1817,8 @@ final class ScreenshotTests: XCTestCase {
         let bedroom = app.buttons["hp.roomhead.bedroom"].firstMatch
         reveal(bedroom, app)
         bedroom.press(forDuration: 1.2)
-        let roomOff = app.buttons["Licht ausschalten"].firstMatch
+        // the main room's button has the same words
+        let roomOff = app.buttons.matching(NSPredicate(format: "label == 'Licht ausschalten' AND identifier != 'hp.hero.lights'")).firstMatch
         XCTAssertTrue(roomOff.waitForExistence(timeout: 5), "the room's menu does not turn its lights off")
         try save(app, "menu-room-de-light")
         roomOff.tap()
@@ -2391,7 +2544,7 @@ final class ScreenshotTests: XCTestCase {
     /// Back up the page until `element` can be tapped below the title.
     @MainActor
     private func scrollUp(to element: XCUIElement, _ app: XCUIApplication) {
-        for _ in 0..<6 where !(element.isHittable && element.frame.minY > 100) { app.swipeDown(velocity: .slow) }
+        for _ in 0..<12 where !(element.isHittable && element.frame.minY > 100) { app.swipeDown(velocity: .slow) }
     }
 
     /// Editing the system page (the demo user is an admin): "Bearbeiten" shows a bar on every card; a card moves one place,
@@ -2477,8 +2630,8 @@ final class ScreenshotTests: XCTestCase {
             medium.tap()
             XCTAssertTrue(waitFor { medium.isSelected && security.exists && security.frame.width > narrow * 1.5 }, "M is not two columns")
         }
-        // before the favourites, then before the energy
-        for _ in 0..<2 {
+        // before the blinds, the climate, the favourites and the energy
+        for _ in 0..<4 {
             for _ in 0..<4 where !(back.exists && back.isHittable && back.frame.minY > 120) { app.swipeDown(velocity: .slow) }
             back.tap()
             settle()
@@ -2486,7 +2639,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { security.exists && (!energy.exists || security.frame.minY < energy.frame.minY || security.frame.minX < energy.frame.minX) },
                       "security did not move before the energy")
         let hide = any["hp.home.edit.activity.hide"].firstMatch
-        reveal(hide, app, swipes: 10)
+        reveal(hide, app, swipes: 16)
         hide.tap()
         XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
         XCTAssertTrue(any["hp.activity"].firstMatch.exists, "a hidden card left edit mode")
@@ -2494,24 +2647,24 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "overview-edit-hidden-de-light")
         // the rooms: one card, whose tiles do not switch
         let bar = any["hp.home.edit.rooms"].firstMatch
-        reveal(any["hp.home.edit.rooms.back"].firstMatch, app, swipes: 10)
+        reveal(any["hp.home.edit.rooms.back"].firstMatch, app, swipes: 16)
         XCTAssertTrue(bar.exists, "the rooms have no bar")
         let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 5) && !tile.isEnabled, "a device can be switched while editing")
         settle()
         try save(app, "overview-edit-rooms-de-light")
-        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
+        for _ in 0..<16 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !any["hp.home.edit.security"].firstMatch.exists }, "Fertig left the bars")
-        for _ in 0..<6 { app.swipeDown() }
+        for _ in 0..<10 { app.swipeDown() }
         XCTAssertTrue(waitFor { security.exists && !app.staticTexts["Gerade weicht nichts ab."].firstMatch.exists }, "an empty card stayed")
         settle()
         try save(app, "overview-edited-de-light")
-        for _ in 0..<4 { app.swipeUp() }
+        for _ in 0..<6 { app.swipeUp() }
         XCTAssertFalse(any["hp.activity"].firstMatch.exists, "the hidden card is still shown")
 
         // another page ends it
-        for _ in 0..<6 { app.swipeDown() }
+        for _ in 0..<10 { app.swipeDown() }
         tapEdit(app, edit, menu: "hp.avatar")
         XCTAssertTrue(any["hp.home.edit.hints"].firstMatch.waitForExistence(timeout: 10), "edit mode does not start again")
         app.buttons["Räume"].firstMatch.tap()
@@ -2785,7 +2938,7 @@ final class ScreenshotTests: XCTestCase {
 
     /// Scrolls up until `element` can be tapped above the tab bar.
     @MainActor
-    private func reveal(_ element: XCUIElement, _ app: XCUIApplication, swipes: Int = 6) {
+    private func reveal(_ element: XCUIElement, _ app: XCUIApplication, swipes: Int = 12) {
         for _ in 0..<swipes {
             if element.exists, element.isHittable, element.frame.maxY < app.frame.height - 120 { return }
             app.swipeUp(velocity: .slow)

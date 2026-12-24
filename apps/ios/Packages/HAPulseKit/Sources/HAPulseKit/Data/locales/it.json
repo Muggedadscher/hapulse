@@ -853,7 +853,7 @@
   "glas.blinds.count.one": "{count} tapparella",
   "glas.blinds.count.other": "{count} tapparelle",
   "glas.blinds.openAll": "Apri tutto",
-  "glas.blinds.openOf": "{open} su {count} aperte",
+  "glas.blinds.openOf": "{open} su {total} aperte",
   "glas.blinds.openPercent": "{percent} aperta",
   "glas.blinds.openRoomAria": "Mostra le tapparelle di {room} una per una",
   "glas.blinds.pickAria": "Scegli la stanza delle tapparelle",

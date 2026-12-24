@@ -99,7 +99,7 @@ private struct BlindWords {
     /// "3 von 4 offen"
     func openOf(_ covers: [HAEntity]) -> String {
         let open = covers.count { $0.state != "closed" }
-        return l.t("glas.blinds.openOf", ["open": .number(Double(open)), "count": .number(Double(covers.count))])
+        return l.t("glas.blinds.openOf", ["open": .number(Double(open)), "total": .number(Double(covers.count))])
     }
 }
 

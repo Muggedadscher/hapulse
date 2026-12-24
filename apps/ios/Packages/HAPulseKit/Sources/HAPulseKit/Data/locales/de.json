@@ -853,7 +853,7 @@
   "glas.blinds.count.one": "{count} Rollladen",
   "glas.blinds.count.other": "{count} Rollläden",
   "glas.blinds.openAll": "Alle öffnen",
-  "glas.blinds.openOf": "{open} von {count} offen",
+  "glas.blinds.openOf": "{open} von {total} offen",
   "glas.blinds.openPercent": "{percent} offen",
   "glas.blinds.openRoomAria": "Rollläden in {room} einzeln anzeigen",
   "glas.blinds.pickAria": "Raum für die Rollläden wählen",
