@@ -10,6 +10,8 @@ struct SettingsLookPage: View {
     @Environment(HomeSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var name = ""
+    /// what the field showed before anybody typed: only a change made here is saved
+    @State private var before = ""
     @FocusState private var typing: Bool
 
     /// The symbols, and nil for none.
@@ -25,9 +27,9 @@ struct SettingsLookPage: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .disabled(!session.canEditLayout)
-        .onAppear { name = session.settings.appName ?? "" }
+        .onAppear { show(session.settings.appName) }
         .onChange(of: session.settings.appName) { _, now in
-            if !typing { name = now ?? "" } // changed on another device
+            if !typing || name == before { show(now) } // changed on another device
         }
         .onChange(of: typing) { _, now in
             if !now { save() }
@@ -114,9 +116,20 @@ struct SettingsLookPage: View {
         }
     }
 
+    private func show(_ stored: String?) {
+        name = stored ?? ""
+        before = name
+    }
+
     private func save() {
-        guard typed != session.settings.appName, session.canEditLayout else { return }
-        session.feel(session.setAppName(name) ? .success : .failure)
+        guard name != before else { return }
+        // the web stores what is typed, also "" and a blank at the end: the same name is no change
+        guard typed != HomeManagement.homeName(session.settings.appName ?? ""), session.canEditLayout else {
+            return show(session.settings.appName)
+        }
+        let done = session.setAppName(name)
+        session.feel(done ? .success : .failure)
+        if done { before = name }
     }
 
     // MARK: the colour

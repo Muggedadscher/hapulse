@@ -219,7 +219,7 @@ private struct DeviceRow: View {
         ManageRow(icon: device?.icon ?? "lucide.box", title: item.name, note: note.isEmpty ? nil : note,
                   faded: item.hidden, first: first, open: open) {
             if item.favorite {
-                FavoriteStar(size: 18).accessibilityLabel(l.t("manage.device.favorite"))
+                StarMark(size: 18).accessibilityLabel(l.t("manage.device.favorite"))
             }
             EditEye(hidden: item.hidden, label: l.t(item.hidden ? "settings.entities.showAria" : "settings.entities.hideAria", ["name": .text(item.name)]),
                     place: .row) {

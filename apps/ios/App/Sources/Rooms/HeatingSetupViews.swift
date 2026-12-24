@@ -89,7 +89,7 @@ struct HeatingSetupCard: View {
                 try await session.skipHeatingSetup(room.thermostats, on)
                 session.feel(.tap)
             } catch {
-                session.feel(.failure)
+                session.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
             }
             busy = false
         }
@@ -119,10 +119,15 @@ struct HeatingSetupSheet: View {
     @State private var reached = 0
     @State private var shown = 0
     @State private var outcome: Outcome?
+    @State private var runs = 0
+    /// what the first try asked for: a second one, and what the end shows, must not start from what the plan has set since
+    @State private var request: HeatingSetup.Request?
 
     private enum Phase { case form, running, failed, done }
     private enum Outcome: Equatable { case done, failed(HeatingSetup.Failure) }
     private struct Pace: Hashable {
+        /// a second try counts anew, also when it ends like the first one
+        var run: Int
         var reached: Int
         var ended: Bool
     }
@@ -146,7 +151,7 @@ struct HeatingSetupSheet: View {
             let found = await session.checkHeatingSetup(room.areaId)
             if !Task.isCancelled { problems = found }
         }
-        .task(id: Pace(reached: reached, ended: outcome != nil)) { await follow() }
+        .task(id: Pace(run: runs, reached: reached, ended: outcome != nil)) { await follow() }
     }
 
     // MARK: the form
@@ -357,16 +362,12 @@ struct HeatingSetupSheet: View {
 
     private func run() {
         guard phase != .running else { return }
-        let l = model.localizer, chosen = chosenThermostats(), text = HeatingText(l), word = session.stateWord(l)
-        let prior = HeatingSetup.prior(chosen.compactMap { session.entities[$0] }).map { p in
-            "\(p.name) \(word("climate", p.mode, nil))" + (p.temperature.map { " \(text.temperature($0)) °C" } ?? "")
-        }
-        let request = HeatingSetup.Request(areaId: room.areaId, roomName: room.name, thermostats: chosen,
-                                           contacts: chosenContacts(offeredContacts()), temps: temps(),
-                                           description: l.t("heatingSetup.description", ["room": .text(room.name), "prior": .text(prior.joined(separator: ", "))]))
+        let request = phase == .failed ? request ?? newRequest() : newRequest()
+        self.request = request
         outcome = nil
         reached = 0
         shown = 0
+        runs += 1
         phase = .running
         session.feel(.tap)
         Task {
@@ -379,6 +380,16 @@ struct HeatingSetupSheet: View {
                 outcome = .failed(error)
             }
         }
+    }
+
+    private func newRequest() -> HeatingSetup.Request {
+        let l = model.localizer, chosen = chosenThermostats(), text = HeatingText(l), word = session.stateWord(l)
+        let prior = HeatingSetup.prior(chosen.compactMap { session.entities[$0] }).map { p in
+            "\(p.name) \(word("climate", p.mode, nil))" + (p.temperature.map { " \(text.temperature($0)) °C" } ?? "")
+        }
+        return HeatingSetup.Request(areaId: room.areaId, roomName: room.name, thermostats: chosen,
+                                           contacts: chosenContacts(offeredContacts()), temps: temps(),
+                                           description: l.t("heatingSetup.description", ["room": .text(room.name), "prior": .text(prior.joined(separator: ", "))]))
     }
 
     /// Checks one step after the other, each long enough to be read; then what came of it.
@@ -422,7 +433,7 @@ struct HeatingSetupSheet: View {
                 .background(.glas(.greenSoft), in: Circle())
                 .padding(.bottom, 9)
                 .accessibilityHidden(true)
-            Text("\(text.phase(.eco)) · \(text.temperature(temps().eco)) °C").hpText(.title2).foregroundStyle(.glas(.label))
+            Text("\(text.phase(.eco)) · \(text.temperature((request?.temps ?? temps()).eco)) °C").hpText(.title2).foregroundStyle(.glas(.label))
             Text(l.t("heatingSetup.doneText")).hpText(.subhead).foregroundStyle(.glas(.label2))
         }
         .multilineTextAlignment(.center)

@@ -250,7 +250,7 @@ struct FittedSheet<Content: View>: View {
 }
 
 /// The filled star of a favourite, in the accent's ink.
-struct FavoriteStar: View {
+struct StarMark: View {
     let size: CGFloat
 
     var body: some View {

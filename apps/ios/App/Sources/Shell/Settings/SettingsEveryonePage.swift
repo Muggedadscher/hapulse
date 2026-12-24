@@ -8,28 +8,27 @@ import UniformTypeIdentifiers
 /// the whole home, what new users start with, and the settings as a file. The tokens are shared under "Verbindungen".
 struct SettingsEveryonePage: View {
     @Environment(AppModel.self) private var model
+    @Environment(WindowNav.self) private var nav
     @Environment(HomeSession.self) private var session
     @State private var asking = false
     /// what came of the last thing done, where the page itself does not show it
     @State private var note: Note?
     @State private var sharing = false
     @State private var picking = false
+    /// a file comes from the window of iOS, which is still there
+    @State private var picked = false
     @State private var request: BackupRequest?
-    @State private var loaded: Loaded?
     @State private var undoing = false
 
     private enum Note: Equatable {
-        case otherAdmin, defaultsDone, badFile, nothing, partly, undone, notSaved
+        case otherAdmin, defaultsDone, defaultsFailed, badFile, nothing, partly, undone, notSaved
 
         var isProblem: Bool { self == .badFile || self == .notSaved || self == .partly }
-        var isBackup: Bool { self != .otherAdmin && self != .defaultsDone }
+        var isBackup: Bool { self != .otherAdmin && self != .defaultsDone && self != .defaultsFailed }
     }
 
-    /// A backup that was loaded while this page stands open, and how things were before.
-    private struct Loaded {
-        let backup: HomeSession.LoadedBackup
-        let before: Date
-    }
+    /// The window keeps it: a backup may move the settings between the tab bar and "Mehr", and this page with them.
+    private var loaded: LoadedSettings? { nav.loadedSettings }
 
     var body: some View {
         let l = model.localizer
@@ -49,8 +48,8 @@ struct SettingsEveryonePage: View {
         }
         .sheet(item: $request) { request in
             BackupSheet(request: request) { backup, before in
-                loaded = Loaded(backup: backup, before: before)
-                note = backup.complete ? nil : .partly
+                nav.loadedSettings = LoadedSettings(backup: backup, before: before)
+                note = nil
             }
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.json]) { result in
@@ -92,6 +91,7 @@ struct SettingsEveryonePage: View {
                     .disabled(sharing)
                     .accessibilityIdentifier("hp.manage.all.defaults")
                 }
+                if note == .defaultsFailed { GroupFoot(text(.defaultsFailed, l), ink: .redInk) }
             }
         }
     }
@@ -104,7 +104,7 @@ struct SettingsEveryonePage: View {
             let done = await session.shareUserDefaults()
             session.feel(done ? .success : .failure)
             sharing = false
-            note = done ? .defaultsDone : .notSaved
+            note = done ? .defaultsDone : .defaultsFailed
         }
     }
 
@@ -138,7 +138,7 @@ struct SettingsEveryonePage: View {
                     .accessibilityIdentifier("hp.manage.backup.undo")
                 }
             }
-            if let note, note.isBackup {
+            if let note = note ?? (loaded?.backup.complete == false ? .partly : nil), note.isBackup {
                 GroupFoot(text(note, l), ink: note.isProblem ? .redInk : .greenInk)
                     .accessibilityIdentifier("hp.manage.backup.note")
             }
@@ -153,7 +153,7 @@ struct SettingsEveryonePage: View {
         case .nothing: l.t("manage.backup.nothing")
         case .partly: l.t("manage.backup.partly")
         case .undone: l.t("manage.backup.undone")
-        case .notSaved: l.t("manage.backup.failed")
+        case .notSaved, .defaultsFailed: l.t("manage.backup.failed")
         }
     }
 
@@ -167,6 +167,8 @@ struct SettingsEveryonePage: View {
     }
 
     private func read(_ url: URL) {
+        picked = true
+        defer { picked = false }
         let mine = url.startAccessingSecurityScopedResource()
         defer { if mine { url.stopAccessingSecurityScopedResource() } }
         let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
@@ -190,10 +192,20 @@ struct SettingsEveryonePage: View {
             note = .nothing
             return
         }
-        request = BackupRequest(name: name, saved: saved, change: change, differences: differences)
+        let next = BackupRequest(name: name, saved: saved, change: change, differences: differences)
+        guard picked else {
+            request = next
+            return
+        }
+        // iOS still closes its file window: a window opened on top of it at once would be dropped
+        picked = false
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            request = next
+        }
     }
 
-    private func undo(_ loaded: Loaded) {
+    private func undo(_ loaded: LoadedSettings) {
         guard !undoing else { return }
         undoing = true
         note = nil
@@ -201,7 +213,7 @@ struct SettingsEveryonePage: View {
             let done = await session.undo(loaded.backup)
             session.feel(done ? .success : .failure)
             undoing = false
-            if done { self.loaded = nil }
+            if done { nav.loadedSettings = nil }
             note = done ? .undone : .notSaved
         }
     }

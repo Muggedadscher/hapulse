@@ -441,13 +441,14 @@ struct HeatingTimesSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var store = HeatingWeekStore()
     @State private var held = false
+    @State private var saving = false
 
     var body: some View {
         let l = model.localizer, schedule = session.heatingPlans[areaId]?.schedule
         NavigationStack {
             Group {
                 if let schedule, let week = store.week {
-                    HeatingTimesPage(scheduleId: schedule, start: HeatingPlans.draft(week, nil), store: store, held: $held)
+                    HeatingTimesPage(scheduleId: schedule, start: HeatingPlans.draft(week, nil), store: store, held: $held, saving: $saving)
                 } else if store.failed {
                     ContentUnavailableView(l.t("heatingPlan.noSchedule"), systemImage: "calendar.badge.exclamationmark")
                 } else {
@@ -458,6 +459,7 @@ struct HeatingTimesSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
                         .tint(.primary)
+                        .disabled(saving)
                         .accessibilityLabel(l.t("common.close"))
                 }
             }
@@ -479,6 +481,8 @@ private struct HeatingTimesPage: View {
     let store: HeatingWeekStore
     /// the window must not be swiped away
     @Binding var held: Bool
+    /// the answer is still out: a window that closes now would hide a refusal
+    @Binding var saving: Bool
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.dismiss) private var dismiss
@@ -490,11 +494,12 @@ private struct HeatingTimesPage: View {
     @State private var busy = false
     @State private var failed = false
 
-    init(scheduleId: String, start: HeatingPlans.Draft, store: HeatingWeekStore, held: Binding<Bool>) {
+    init(scheduleId: String, start: HeatingPlans.Draft, store: HeatingWeekStore, held: Binding<Bool>, saving: Binding<Bool> = .constant(false)) {
         self.scheduleId = scheduleId
         self.start = start
         self.store = store
         _held = held
+        _saving = saving
         _days = State(initialValue: start.days)
         _blocks = State(initialValue: start.blocks)
     }
@@ -533,6 +538,7 @@ private struct HeatingTimesPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(busy)
         .onChange(of: edited || busy, initial: true) { _, now in held = now }
+        .onChange(of: busy) { _, now in saving = now }
         .onDisappear { held = false }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

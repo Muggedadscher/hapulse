@@ -69,7 +69,7 @@ struct DeviceEditSheet: View {
             .hpAnimation(HPMotion.snappy, value: shown)
             .overlay(alignment: .topTrailing) {
                 if favorite {
-                    FavoriteStar(size: 15).padding(9)
+                    StarMark(size: 15).padding(9)
                         .transition(.scale.combined(with: .opacity))
                 }
             }

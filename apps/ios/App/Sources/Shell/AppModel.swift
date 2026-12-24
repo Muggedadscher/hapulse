@@ -87,11 +87,16 @@ final class WindowNav {
     /// The settings page beside the list on the iPad; nil: the first one, the account. The phone pushes it as a step, so it
     /// comes along when "Seiten" moves the settings themselves between "Mehr" and the tab bar.
     var settingsPage: SettingsPageID? {
-        didSet { if settingsPage != .devices { deviceScope = nil } }
+        didSet {
+            if settingsPage != .devices { deviceScope = nil }
+            if settingsPage != .everyone { loadedSettings = nil }
+        }
     }
     /// Which devices the settings' page "Geräte" shows: a room's, the hidden ones …; nil: the list to choose from. The phone
     /// pushes them, the iPad shows them in the same column.
     var deviceScope: DeviceList.Scope?
+    /// The backup loaded on the page "Einstellungen für alle", which offers the way back until it is opened anew.
+    var loadedSettings: LoadedSettings?
     /// How the connections are, for the settings' row and their page.
     let connections = ConnectionsStore()
     /// The room pages pushed in the "Rooms" tab.
@@ -275,6 +280,7 @@ final class WindowNav {
     /// Pushes a page of the settings on them (phone).
     func pushSettings(_ page: SettingsPageID) {
         deviceScope = nil
+        loadedSettings = nil
         if selection == moreTabID {
             morePath = morePath.filter { !$0.isSettings } + [.settings(page)]
         } else {
@@ -391,4 +397,10 @@ final class AppModel {
     func adopt(_ settings: SettingsState) {
         if !fixedAccent, accentHue != settings.accentHue { accentHue = settings.accentHue }
     }
+}
+
+/// A backup that was loaded, and when: how things were before.
+struct LoadedSettings {
+    let backup: HomeSession.LoadedBackup
+    let before: Date
 }
