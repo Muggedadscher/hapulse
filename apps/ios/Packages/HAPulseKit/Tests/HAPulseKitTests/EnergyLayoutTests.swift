@@ -22,10 +22,10 @@ struct EnergyLayoutTests {
         let stored = ["hero", "now", "battery", "usage", "solar"]
         #expect(EnergyLayout.moved("battery", by: -1, shown: shown, stored: stored) == ["battery", "hero", "now", "usage", "solar"])
         #expect(EnergyLayout.moved("usage", by: -1, shown: shown, stored: stored) == ["hero", "now", "usage", "battery", "solar"])
-        // an unknown id goes (the web writes only its cards); a known card not set up now ("gas") keeps its place,
-        // which the web ignores while it has no gas
+        // an id the app does not know keeps its place: the web is updated first, so it can be a card newer than this app
+        // (the web itself drops ids it does not know); a known card not set up now ("gas") stays too, the web ignores it
         #expect(EnergyLayout.moved("solar", by: -1, shown: shown, stored: ["foo", "hero", "battery", "usage", "solar"])
-                == ["hero", "battery", "solar", "usage"])
+                == ["foo", "hero", "battery", "solar", "usage"])
         #expect(EnergyLayout.moved("solar", by: -1, shown: shown, stored: ["gas", "hero", "battery", "usage", "solar"])
                 == ["gas", "hero", "battery", "solar", "usage"])
     }
