@@ -61,11 +61,12 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
 | Seiten Energie, System, Sicherheit, Szenen, Automationen und Musik bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen; Musik wie im Web nur mit Ausblenden | – | F98 |
-| Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den Schalter „Bearbeiten“ in den Einstellungen gibt es im Web nicht mehr, die App beachtet einen früher ausgeschalteten noch | F99 | – |
+| Übersicht bearbeiten: Karten ordnen, S/M/L, ausblenden | teils | wie auf den übrigen Seiten; Karten ohne Inhalt sieht man dabei mit einem Satz. Auf dem iPhone steht „Bearbeiten“ wie im Web im Avatar-Menü, sonst bliebe kein Platz für den Namen des Hauses. Die Karte „Geräte“ heißt in der App „Favoriten“. Es fehlen das Fenster „⋯“, die höhere Größe L und das Bearbeiten der Chips | – | F117 |
+| Raumseite und Seitenleiste bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den früheren Schalter „Bearbeiten“ in den Einstellungen beachten Web und App nicht mehr | F99 | – |
 | Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
 | Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; die App zeigt die Einstellungen bisher als eine Seite, ohne zweite Spalte | F104 | – |
 | Haustür-Leiste beim Bearbeiten, Zurück von der Kamera, Zeiger über Zeitplan und Messquellen | nur Web | kleine Fehler der Webseite, in der App gibt es sie nicht | F113 | – |
-| Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
+| Geräte im Menü ausblenden | gleich | Eintrag „Ausblenden“ bei langem Druck, nur für Admins, gilt für alle im Haus; ein Favorit bleibt wie im Web in „Favoriten“ stehen; bei schon ausgeblendeten Geräten steht der Eintrag nicht da. Wieder einblenden im Gerätefenster | – | F117 |
 | Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |
 | Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS; Hell/Dunkel wählt auch im Web jedes Gerät selbst | – | – |
 | Darstellung: nur noch der Stil Glas | gleich | die App kannte „Klassisch“ nie | F88 | F91 |

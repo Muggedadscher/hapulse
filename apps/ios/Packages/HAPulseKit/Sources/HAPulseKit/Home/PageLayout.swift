@@ -1,6 +1,6 @@
 import Foundation
 
-/// Editing a page of cards: what the web's edit mode writes (`pages/Energy.tsx`, `System.tsx`, `Security.tsx`,
+/// Editing a page of cards: what the web's edit mode writes (`pages/Home.tsx`, `Energy.tsx`, `System.tsx`, `Security.tsx`,
 /// `Scenes.tsx` with the Glas bar `glas/edit/useGlasSectionEdit.tsx`, core `sizePresets.ts`). Pure: each change is a patch of the admin's
 /// layout fields, which `HomeSession.updateLayout` saves. Lists and maps are written whole, as the web does; a field
 /// the patch does not name stays.
@@ -26,10 +26,24 @@ public struct PageLayout: Sendable {
     /// Cards the app shows in another width than the web while none is stored: then no size is chosen in the bar, so that
     /// S or M is a choice of its own and not taken for "as it was".
     var ownWidths: Set<String> = []
+    /// Cards that always take the whole width (web `NO_SIZE_PRESETS`): the bar shows no size for them.
+    var fullRows: Set<String> = []
     /// The web only hides cards on this page: no order, no size; it has no fields for them (`order`, `spans`, `heights` empty).
     public var hidesOnly = false
     /// The keys of a card's name and of the web's words "hide …" and "hide … on phones".
     public let nameKey, hideKey, hideMobileKey: @Sendable (String) -> String
+
+    /// The overview. The main room, climate and blinds are not drawn yet, bins and Sentinel only where there are some. The card
+    /// "devices" shows the favourites and is called so in the app.
+    public static let home = PageLayout(
+        page: "home", order: "homeSectionOrder", hidden: "hiddenSections", mobileHidden: "mobileHiddenSections",
+        spans: "homeSectionSpans", heights: "homeSectionHeights",
+        slots: [],
+        cards: HomeSections.ids, undrawn: ["hero", "climate", "blinds", "waste", "nvr"],
+        span: { HomeGrid.span($0, stored: $1) }, ownWidths: ["scenes", "devices"], fullRows: ["hints", "rooms"],
+        nameKey: { $0 == "devices" ? "home.favorites.title" : "glas.edit.card.\($0)" },
+        hideKey: { $0 == "devices" ? "editBadge.hide" : "home.section.hide.\($0)" },
+        hideMobileKey: { $0 == "devices" ? "scenes.section.hideMobileRoom" : "home.section.hideMobile.\($0)" })
 
     public static let energy = PageLayout(
         page: "energy", order: "energySectionOrder", hidden: "hiddenEnergySections", mobileHidden: "mobileHiddenEnergySections",
@@ -127,7 +141,7 @@ public struct PageLayout: Sendable {
         },
         hideKey: { "music.section.hide.\(camel($0))" }, hideMobileKey: { "music.section.hideMobile.\(camel($0))" })
 
-    public static let all: [PageLayout] = [.energy, .system, .security, .scenes, .automations, .music]
+    public static let all: [PageLayout] = [.home, .energy, .system, .security, .scenes, .automations, .music]
 
     private static func isFixed(_ id: String) -> Bool { id == Automations.hero || id == Automations.activity }
 
@@ -225,6 +239,9 @@ public struct PageLayout: Sendable {
 
     // MARK: size
 
+    /// Whether the bar offers a size for this card.
+    public func hasSize(_ id: String) -> Bool { !hidesOnly && !fullRows.contains(id) }
+
     /// What the bar shows as chosen: nil for an own size, and for a card without a stored width where the web's differs.
     public func preset(_ id: String, in customization: JSONObject) -> Preset? {
         ownWidths.contains(id) && HomeGrid.span(customization[spans]?[id]) == nil ? nil : size(id, in: customization).preset
@@ -275,7 +292,7 @@ public struct PageLayout: Sendable {
     /// The patch for S, M or L (web `handlePreset`): the span, no height cap and the tall mark, each map or list
     /// written whole with the other cards' values kept (one that is no number, which web and app read as none, goes).
     public func sizePatch(_ id: String, _ preset: Preset, in customization: JSONObject) -> JSONObject {
-        guard !hidesOnly else { return [:] }
+        guard hasSize(id) else { return [:] }
         let size = Size(preset), key = "\(page):\(id)"
         var spanMap = Self.numbers(spans, in: customization)
         spanMap[id] = .number(Double(size.span))

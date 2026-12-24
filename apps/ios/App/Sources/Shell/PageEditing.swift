@@ -19,7 +19,7 @@ import HAPulseUI
 // (`PageLayout.hidesOnly`, the music page) goes without grid and reorder.
 
 extension View {
-    /// "Bearbeiten" / "Fertig" at the top right, only for an admin with editing switched on (web `EditToggle`). Edit mode
+    /// "Bearbeiten" / "Fertig" at the top right, only for an admin (web `EditToggle`). Edit mode
     /// ends when the page changes or editing is no longer allowed. `available`: there is something to edit.
     func pageEditButton(_ editing: Binding<Bool>, available: Bool = true, scope: String) -> some View {
         modifier(PageEditButton(editing: editing, available: available, scope: scope))
@@ -141,7 +141,7 @@ private struct PageEditBar: View {
         let c = session.settings.customization
         let name = self.name ?? l.t(layout.nameKey(id))
         HStack(spacing: 6) {
-            if !compact, !layout.hidesOnly {
+            if !compact, layout.hasSize(id) {
                 let preset = Binding<PageLayout.Preset?>(get: { layout.preset(id, in: c) }, set: { if let p = $0 { save(layout.sizePatch(id, p, in: session.settings.customization)) } })
                 HPSegment(PageLayout.Preset.allCases.map { HPSegmentOption(Optional($0), title: $0.rawValue, accessibilityLabel: l.t("glas.edit.size\($0.rawValue)")) },
                           selection: preset, label: l.t("glas.edit.size"))

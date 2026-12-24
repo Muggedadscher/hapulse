@@ -58,7 +58,15 @@ private struct EntityMenu: ViewModifier {
             let room = session.visibleRoom(of: id)
             content.contextMenu {
                 ForEach(editing ? [] : actions(entity, room), id: \.self) { action in
-                    MenuEntry(model.localizer.t(action.titleKey), action.symbol) { run(action, room) }
+                    if action == .hide {
+                        // apart and red, as on the web
+                        Divider()
+                        Button(role: .destructive) { run(action, room) } label: {
+                            Label(model.localizer.t(action.titleKey), systemImage: action.symbol)
+                        }
+                    } else {
+                        MenuEntry(model.localizer.t(action.titleKey), action.symbol) { run(action, room) }
+                    }
                 }
             }
         } else {
@@ -71,7 +79,9 @@ private struct EntityMenu: ViewModifier {
         // only what the overview's favourites can show (devices, scenes); the web offers it for every entity
         let pinnable = ShellDevice.favorable.contains(e.domain) || e.domain == "scene"
         return ContextAction.list(entityId: id, state: e.state, favorite: s.favorites.contains(id),
-                                  canFavorite: pinnable && session.canFavorite, roomId: room, currentRoomId: roomOnPage)
+                                  canFavorite: pinnable && session.canFavorite,
+                                  // a hidden one still stands among the favourites and is shown again in its device's window
+                                  canHide: session.canEditLayout && !s.hiddenEntities.contains(id), roomId: room, currentRoomId: roomOnPage)
     }
 
     private func run(_ action: ContextAction, _ room: String?) {
@@ -81,6 +91,7 @@ private struct EntityMenu: ViewModifier {
         case .room: if let room { nav.leaveChipWindow { nav.openRoom(room) } }
         case .turnOn, .turnOff: if let s = action.service(id) { session.run(id, s.domain, s.service, feel: .tap) }
         case .activate, .run, .press: if let s = action.service(id) { session.run(id, s.domain, s.service, feel: .success) }
+        case .hide: withAnimation(.snappy) { _ = session.setHidden([id], true) }
         }
     }
 }
@@ -111,8 +122,7 @@ private struct RoomMenu: ViewModifier {
 extension HomeSession {
     /// Whether this user may change favourites here (web `contextRights`).
     var canFavorite: Bool {
-        canSaveSettings && ContextAction.canFavorite(managed: managed, isAdmin: isAdmin,
-                                                     editingEnabled: settings.customization["editingEnabled"]?.bool ?? true)
+        canSaveSettings && ContextAction.canFavorite(managed: managed, isAdmin: isAdmin)
     }
 
     /// The room of an entity, unless the user hid the room.

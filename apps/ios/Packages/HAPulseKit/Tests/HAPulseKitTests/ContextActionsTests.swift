@@ -9,11 +9,14 @@ import Testing
 @Suite struct ContextActionsTests {
     struct Cases: Decodable {
         struct Action: Decodable {
-            let entityId: String, state: String, favorite: Bool, canFavorite: Bool
+            let entityId: String, state: String, favorite: Bool, canFavorite: Bool, canHide: Bool
             let roomId: String?, currentRoomId: String?
             let out: [String], services: [String?]
         }
-        struct Right: Decodable { let managed: Bool, isAdmin: Bool, editingEnabled: Bool, out: Bool }
+        struct Right: Decodable {
+            struct Out: Decodable { let canFavorite: Bool, canHide: Bool }
+            let managed: Bool, isAdmin: Bool, out: Out
+        }
         let actions: [Action], rights: [Right]
     }
 
@@ -21,7 +24,7 @@ import Testing
         let cases = try Golden.load("context", as: Cases.self).actions
         #expect(cases.count > 700)
         for c in cases {
-            let got = ContextAction.list(entityId: c.entityId, state: c.state, favorite: c.favorite, canFavorite: c.canFavorite,
+            let got = ContextAction.list(entityId: c.entityId, state: c.state, favorite: c.favorite, canFavorite: c.canFavorite, canHide: c.canHide,
                                          roomId: c.roomId, currentRoomId: c.currentRoomId)
             #expect(got.map(\.rawValue) == c.out, "\(c)")
             #expect(got.map { a in a.service(c.entityId).map { "\($0.domain).\($0.service)" } } == c.services, "\(c)")
@@ -30,7 +33,9 @@ import Testing
 
     @Test func rights() throws {
         for c in try Golden.load("context", as: Cases.self).rights {
-            #expect(ContextAction.canFavorite(managed: c.managed, isAdmin: c.isAdmin, editingEnabled: c.editingEnabled) == c.out, "\(c)")
+            #expect(ContextAction.canFavorite(managed: c.managed, isAdmin: c.isAdmin) == c.out.canFavorite, "\(c)")
+            // hiding is the admin's (`HomeSession.canEditLayout`)
+            #expect(c.isAdmin == c.out.canHide, "\(c)")
         }
     }
 

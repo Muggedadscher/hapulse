@@ -251,7 +251,7 @@ struct EnergyLayoutTests {
         await s.stop()
     }
 
-    @Test func onlyAnAdminWithEditingOnMayEdit() async throws {
+    @Test func onlyAnAdminMayEdit() async throws {
         let ha = DemoHA(home: try DemoHome.load())
         await ha.setAdmin(false)
         let s = try session(ha)
@@ -268,9 +268,11 @@ struct EnergyLayoutTests {
                                                                 "customization": .object(["editingEnabled": false])]))
         let s2 = try session(ha2)
         await s2.start()
+        // the former switch "Bearbeiten", once off, counts no more (as on the web since F99)
         try await eventuallyMain("ready") { s2.canSaveSettings && s2.isAdmin }
-        #expect(!s2.canEditLayout)
-        #expect(!s2.updateLayout(["hiddenEnergySections": ["gas"]]))
+        #expect(s2.canEditLayout)
+        #expect(s2.updateLayout(["hiddenEnergySections": ["gas"]]))
+        await s2.flushSettings()
         await s2.stop()
     }
 

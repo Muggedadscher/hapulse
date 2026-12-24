@@ -74,6 +74,8 @@ final class WindowNav {
     var roomsPath: [PageStep] = []
     /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
     var overviewPath: [PageStep] = []
+    /// The overview's edit mode: kept here because on the phone the avatar's menu starts it.
+    var overviewEditing = false
     /// The room pages pushed on every other page that is a tab of its own (scenes, devices, …).
     var pagePaths: [NavPage: [PageStep]] = [:]
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).

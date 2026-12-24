@@ -92,6 +92,7 @@ struct OverviewPage: View {
 
     var body: some View {
         let l = model.localizer
+        @Bindable var nav = nav
         // every minute: hints depend on the time (waste "today", …)
         TimelineView(.everyMinute) { context in
             let now = max(context.date, Date.now)
@@ -118,6 +119,12 @@ struct OverviewPage: View {
         .onChange(of: nav.selection) {
             openBin = nil
         }
+        // on the phone "Bearbeiten" is in the avatar's menu, as on the web: in the bar it leaves no room for the home's name
+        .pageEditButton($nav.overviewEditing, available: session.loaded && (sizeClass != .compact || editing), scope: "hp.home")
+        .onChange(of: nav.overviewPath) { nav.overviewEditing = false }
+        .onChange(of: editing) { _, now in
+            if now { nav.closeWindows() } // on the iPad a detail would stay beside the page, its switch in use
+        }
         .followsSentinel(every: 15)
         // the statistics once an hour (not with the minute above), anew for another period or a new connection
         .task(id: EnergyRequest(period: energyPeriod, connected: connected)) {
@@ -125,6 +132,8 @@ struct OverviewPage: View {
             await energy.run(session, energyPeriod)
         }
     }
+
+    private var editing: Bool { nav.overviewEditing }
 
     private var connected: Bool {
         if case .connected = session.status { true } else { false }
@@ -149,50 +158,76 @@ struct OverviewPage: View {
         let security = SecurityCard.card(session, l, cameras: cameras == nil ? nil : sentinel.cameras)
         let activity = ActivityCard.items(session, l)
         let shownEnergy = energy.shown(energyPeriod, now: now)
+        // while editing every card, the hidden ones and those without content, too
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
                                             mobileHidden: c.strings("mobileHiddenSections"),
                                             compact: sizeClass == .compact, hasRooms: !rooms.isEmpty || !devices.isEmpty,
-                                            hasWaste: !bins.isEmpty, hasNvr: cameras != nil, hasHints: !hints.isEmpty)
+                                            hasWaste: !bins.isEmpty, hasNvr: cameras != nil, hasHints: !hints.isEmpty, editing: editing)
             // only what has something to show: an empty card would still take a place in the grid
             .filter { id in
                 switch id {
                 case "hints", "waste", "rooms", "nvr": true
-                case "scenes": !scenes.isEmpty
-                case "devices": !favorites.isEmpty
-                case "security": security != nil
-                case "activity": !activity.isEmpty
-                case "energy": shownEnergy != nil
+                case "scenes": editing || !scenes.isEmpty
+                case "devices": editing || !favorites.isEmpty
+                case "security": editing || security != nil
+                case "activity": editing || !activity.isEmpty
+                case "energy": editing || shownEnergy != nil
                 default: false
                 }
             }
         return VStack(alignment: .leading, spacing: 20) {
-            // by place, not by content: a hint that comes or goes must not build its block's cards anew
-            ForEach(Array(HomeGrid.blocks(sections).enumerated()), id: \.offset) { _, block in
-                if block == ["rooms"] {
+            // by place, not by content: a hint that comes or goes must not build its block's cards anew. While editing
+            // one block, so a card can go past the rooms
+            ForEach(Array((editing ? [sections] : HomeGrid.blocks(sections)).enumerated()), id: \.offset) { _, block in
+                if block == ["rooms"], !editing {
                     RoomsOverview(rooms: rooms, devices: devices)
                 } else {
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
+                                 spans: block.map { HomeGrid.span($0, stored: c.customization["homeSectionSpans"]) }) {
                         ForEach(block, id: \.self) { id in
-                            Group {
+                            PageEditCard(.home, id, shown: block, editing: editing, scope: "hp.home", acts: Self.acting.contains(id)) {
                                 switch id {
-                                case "hints": HintsCard(hints: hints) { openBin = $0 }
-                                case "scenes": ScenesCard(scenes: scenes)
-                                case "devices": FavoritesSection(devices: favorites)
+                                case "hints":
+                                    if hints.isEmpty {
+                                        emptyCard("hints.title", "lucide.bell", "hints.empty", l)
+                                    } else {
+                                        HintsCard(hints: hints) { openBin = $0 }
+                                    }
+                                case "scenes":
+                                    if scenes.isEmpty {
+                                        emptyCard("home.scenes.title", "lucide.sparkles", "home.scenes.emptyTitle", l)
+                                    } else {
+                                        ScenesCard(scenes: scenes)
+                                    }
+                                case "devices":
+                                    if favorites.isEmpty {
+                                        emptyCard("home.favorites.title", "lucide.star", "home.favorites.empty", l)
+                                    } else {
+                                        FavoritesSection(devices: favorites)
+                                    }
                                 case "security":
                                     if let security {
                                         SecurityCard(card: security) {
                                             nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
                                         }
+                                    } else {
+                                        emptyCard("home.security.title", "lucide.shield", "home.security.notConfigured", l)
                                     }
                                 case "activity":
-                                    ActivityCard(items: activity, now: now, link: l.t("home.activity.details")) {
-                                        nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)
+                                    if activity.isEmpty {
+                                        emptyCard("home.activity.title", "lucide.activity", "entityDetail.activityEmpty", l)
+                                    } else {
+                                        ActivityCard(items: activity, now: now, link: l.t("home.activity.details")) {
+                                            nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)
+                                        }
                                     }
                                 case "energy":
                                     if let shownEnergy {
                                         EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod) {
                                             nav.open(.energy, compact: sizeClass == .compact, more: session.nav.more)
                                         }
+                                    } else {
+                                        emptyCard("home.energy.title", "lucide.zap", "glas.energy.noData", l)
                                     }
                                 case "waste": WasteCard(bins: bins) { openBin = $0 }
                                 case "nvr":
@@ -201,14 +236,32 @@ struct OverviewPage: View {
                                             nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
                                         }
                                     }
+                                case "rooms": // only while editing
+                                    if rooms.isEmpty, devices.isEmpty {
+                                        emptyCard("glas.edit.card.rooms", "lucide.layout-grid", "home.hero.emptyText", l)
+                                    } else {
+                                        RoomsOverview(rooms: rooms, devices: devices)
+                                    }
                                 default: EmptyView()
                                 }
                             }
-                            .layoutValue(key: OverviewGrid.Span.self, value: HomeGrid.span(id, stored: c.customization["homeSectionSpans"]))
                         }
+                        .reorderable()
                     }
+                    .pageReorder(.home, shown: block, editing: editing, session: session)
                 }
             }
+        }
+    }
+
+    /// The cards whose tiles switch or run something on a tap.
+    private static let acting: Set<String> = ["scenes", "devices", "rooms"]
+
+    /// A card with nothing to show now, only there while editing (as on the web).
+    private func emptyCard(_ title: String, _ icon: String, _ text: String, _ l: Localizer) -> some View {
+        HPSection(HPCardHead(l.t(title), icon: icon)) {
+            Text(l.t(text)).hpText(.subhead).foregroundStyle(.glas(.label2))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
