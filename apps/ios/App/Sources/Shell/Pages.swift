@@ -122,6 +122,7 @@ struct OverviewPage: View {
         // on the phone "Bearbeiten" is in the avatar's menu, as on the web: in the bar it leaves no room for the home's name
         .pageEditButton($nav.overviewEditing, available: session.loaded && (sizeClass != .compact || editing), scope: "hp.home")
         .onChange(of: nav.overviewPath) { nav.overviewEditing = false }
+        .onChange(of: nav.morePath) { nav.overviewEditing = false } // the overview can stand under "Mehr"
         .onChange(of: editing) { _, now in
             if now { nav.closeWindows() } // on the iPad a detail would stay beside the page, its switch in use
         }
@@ -240,7 +241,7 @@ struct OverviewPage: View {
                                     if rooms.isEmpty, devices.isEmpty {
                                         emptyCard("glas.edit.card.rooms", "lucide.layout-grid", "home.hero.emptyText", l)
                                     } else {
-                                        RoomsOverview(rooms: rooms, devices: devices)
+                                        RoomsOverview(rooms: rooms, devices: devices, lazy: false)
                                     }
                                 default: EmptyView()
                                 }
@@ -296,7 +297,7 @@ struct DeviceTileCell: View {
                      openLabel: l.t("glas.devices.detailAria", ["name": .text(d.name), "room": .text(d.room ?? ""), "state": .text(state)]),
                      onToggle: d.canSwitch ? { session.toggle(d.id) } : nil, onOpen: { nav.showDetail(d.id, from: zoomID) })
             .hpZoomSource(zoomID)
-            .entityMenu(d.id, source: zoomID)
+            .entityMenu(d.id, source: zoomID, hides: true)
     }
 }
 

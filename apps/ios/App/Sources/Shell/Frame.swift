@@ -51,7 +51,7 @@ struct AvatarMenuButton: View {
 
     /// The phone's overview is on screen, not yet in edit mode ("Fertig" ends that, in the bar).
     private var editsOverview: Bool {
-        !regular && nav.selection == NavPage.overview.rawValue && nav.overviewPath.isEmpty && !nav.overviewEditing
+        !regular && nav.showsOverview && !nav.overviewEditing
             && session.loaded && session.canEditLayout
     }
 

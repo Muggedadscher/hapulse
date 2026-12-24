@@ -10,8 +10,13 @@ extension EnvironmentValues {
 extension View {
     /// The menu on a long press (or a right click) for an entity: what the web offers there, in its order
     /// (`ContextAction`), the same on tiles, rows and hints.
-    /// - Parameter source: the `hpZoomSource` the detail grows out of
-    func entityMenu(_ id: String, source: String? = nil) -> some View { modifier(EntityMenu(id: id, source: source)) }
+    /// - Parameters:
+    ///   - source: the `hpZoomSource` the detail grows out of
+    ///   - hides: also "Ausblenden" for an admin. Only on a device's own tile or card, as on the web: hidden from a hint, a
+    ///     smoke or leak warning would be gone for the whole house.
+    func entityMenu(_ id: String, source: String? = nil, hides: Bool = false) -> some View {
+        modifier(EntityMenu(id: id, source: source, hides: hides))
+    }
 
     /// The menu for a room's card, row or heading: open it, and its lights off while one is on.
     func roomMenu(_ room: Room, open: @escaping () -> Void) -> some View { modifier(RoomMenu(room: room, open: open)) }
@@ -46,6 +51,7 @@ struct MenuEntry: View {
 private struct EntityMenu: ViewModifier {
     let id: String
     let source: String?
+    let hides: Bool
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -80,8 +86,8 @@ private struct EntityMenu: ViewModifier {
         let pinnable = ShellDevice.favorable.contains(e.domain) || e.domain == "scene"
         return ContextAction.list(entityId: id, state: e.state, favorite: s.favorites.contains(id),
                                   canFavorite: pinnable && session.canFavorite,
-                                  // a hidden one still stands among the favourites and is shown again in its device's window
-                                  canHide: session.canEditLayout && !s.hiddenEntities.contains(id), roomId: room, currentRoomId: roomOnPage)
+                                  // a hidden one still stands among the favourites
+                                  canHide: hides && session.canEditLayout && !s.hiddenEntities.contains(id), roomId: room, currentRoomId: roomOnPage)
     }
 
     private func run(_ action: ContextAction, _ room: String?) {

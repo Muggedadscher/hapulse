@@ -18,6 +18,8 @@ public struct PageLayout: Sendable {
     let cards: [String]
     /// Those of them the app does not draw, or not in every home (Sentinel's card only where this device has its token).
     var undrawn: Set<String> = []
+    /// The web writes every card with each move, also those it does not show now (`Home.tsx`); the other pages only the shown ones.
+    var writesAll = false
     /// How the ids of a card per room or category begin. One the app does not show now (another device gave its first scene
     /// the room a moment ago) keeps its stored place; the web drops it.
     var roomPrefix: String?
@@ -39,7 +41,7 @@ public struct PageLayout: Sendable {
         page: "home", order: "homeSectionOrder", hidden: "hiddenSections", mobileHidden: "mobileHiddenSections",
         spans: "homeSectionSpans", heights: "homeSectionHeights",
         slots: [],
-        cards: HomeSections.ids, undrawn: ["hero", "climate", "blinds", "waste", "nvr"],
+        cards: HomeSections.ids, undrawn: ["hero", "climate", "blinds", "waste", "nvr"], writesAll: true,
         span: { HomeGrid.span($0, stored: $1) }, ownWidths: ["scenes", "devices"], fullRows: ["hints", "rooms"],
         nameKey: { $0 == "devices" ? "home.favorites.title" : "glas.edit.card.\($0)" },
         hideKey: { $0 == "devices" ? "editBadge.hide" : "home.section.hide.\($0)" },
@@ -182,17 +184,25 @@ public struct PageLayout: Sendable {
     /// The web writes the cards of edit mode alone. The app can show fewer (energy's "Now", Sentinel's card), so a card
     /// the web knows and the app does not show keeps its stored place instead of falling back to its default slot; with
     /// nothing stored yet, the first change writes the cards the app does not draw (`undrawn`) where the web has them by default
-    /// (the web would put them at the end of an order without them).
+    /// (the web would put them at the end of an order without them), on the overview (`writesAll`) also with a part stored. On a page with fixed cards an id the app does not
+    /// know stays too: a card of a newer web.
     public func moved(_ id: String, by dir: Int, shown: [String], stored: [String]?) -> [String]? {
         guard !hidesOnly, let from = shown.firstIndex(of: id), dir == -1 || dir == 1 else { return nil }
         let to = from + dir
         guard shown.indices.contains(to) else { return nil }
         let target = shown[to]
-        let stored = (stored ?? []).isEmpty && !undrawn.isEmpty ? cards.filter { shown.contains($0) || undrawn.contains($0) } : stored
-        let slotted = slots.reduce(stored) { RoomSections.withDefaultSlot($0, id: $1.id, anchor: $1.anchor) } ?? []
-        // cards the user's stored order holds (not ones only a default slot put in)
-        let kept = (stored ?? []).filter { id in
-            (cards.contains(id) || roomPrefix.map(id.hasPrefix) ?? false) && !shown.contains(id)
+        let own = stored ?? []
+        var slotted = slots.reduce(own) { RoomSections.withDefaultSlot($0, id: $1.id, anchor: $1.anchor) ?? $0 }
+        // the web's order: what is stored, then the missing cards
+        let fills = !undrawn.isEmpty && (own.isEmpty || writesAll)
+        if fills {
+            slotted = RoomSections.applyStoredOrder(
+                cards.filter { shown.contains($0) || undrawn.contains($0) || own.contains($0) } + own.filter { !cards.contains($0) }, slotted)
+        }
+        // not a card that only a default slot put in
+        let kept = slotted.filter { id in
+            guard !shown.contains(id), own.contains(id) || (fills && undrawn.contains(id)) else { return false }
+            return cards.contains(id) || roomPrefix.map(id.hasPrefix) ?? true
         }
         var full = RoomSections.applyStoredOrder(shown + kept, slotted)
         full.removeAll { $0 == id }

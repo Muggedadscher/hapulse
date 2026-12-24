@@ -104,6 +104,34 @@ struct PageLayoutTests {
         #expect(!PageLayout.isValid(["homeChips": ["lights"]]) && !PageLayout.isValid(["entityOrder": [:]]))
     }
 
+    /// Whatever is stored, a move changes only the moved card's place in the order the web shows (`applyStoredOrder`).
+    @Test func aMoveOnTheOverviewLeavesTheWebsOtherCards() throws {
+        let home = PageLayout.home
+        let orders: [[String]] = [
+            [], ["rooms", "hints"], ["security", "activity", "hero", "waste", "devices", "scenes", "hints", "blinds", "climate"],
+            ["hints", "new_card", "hero", "energy", "scenes", "devices", "climate", "blinds", "security", "waste", "nvr", "activity", "rooms"],
+            HomeSections.ids.reversed(),
+        ]
+        for stored in orders {
+            let web = RoomSections.applyStoredOrder(HomeSections.ids, stored)
+            for missing in [["hero", "climate", "blinds"], ["hero", "climate", "blinds", "waste", "nvr"]] {
+                let shown = web.filter { !missing.contains($0) }
+                for id in shown {
+                    for before in shown.filter({ $0 != id }).map(Optional.some) + [nil] {
+                        guard let order = home.dragged(id, before: before, shown: shown, stored: stored) else { continue }
+                        var asked = shown.filter { $0 != id }
+                        asked.insert(id, at: before.flatMap(asked.firstIndex) ?? asked.count)
+                        #expect(order.filter(shown.contains) == asked, "\(stored): \(id) before \(before ?? "the end")")
+                        #expect(RoomSections.applyStoredOrder(HomeSections.ids, order).filter { $0 != id } == web.filter { $0 != id })
+                        #expect(Set(order).isSuperset(of: HomeSections.ids) && Set(order).count == order.count)
+                        // a card of a newer web stays
+                        #expect(order.contains("new_card") == stored.contains("new_card"))
+                    }
+                }
+            }
+        }
+    }
+
     @Test func theSystemPagesFirstChangeStartsFromWhatIsShown() {
         // three columns put the cards in another order until the user has one
         let shown = SystemPage.order(stored: [], columns: 3)
@@ -286,7 +314,16 @@ struct PageLayoutTests {
 
     @Test func theOverviewIsSavedForEverybody() async throws {
         let ha = DemoHA(home: try DemoHome.load())
-        await ha.setSystemData(HomeSession.globalKey, SettingsWriteTests.globalDoc)
+        // a house in use: other fields, other pages' marks and another card's values must survive
+        var doc = try #require(SettingsWriteTests.globalDoc.object)
+        var settings = try #require(doc["settings"]?.object)
+        settings["customization"] = .object([
+            "uiStyle": "glas", "hiddenSections": .array(["blinds"]), "mobileHiddenSections": .array(["activity"]),
+            "homeSectionSpans": .object(["hero": 2]), "tallSections": .array(["energy:usage"]), "hiddenEntities": .array(["light.old"]),
+            "entityOrder": .object(["kitchen": .array(["light.a", "light.b"])]), "roomOrder": .array(["kitchen"]), "futureField": 7,
+        ])
+        doc["settings"] = .object(settings)
+        await ha.setSystemData(HomeSession.globalKey, .object(doc))
         let s = try SettingsWriteTests().session(ha)
         await s.start()
         try await eventuallyMain("managed") { s.canEditLayout && s.managed }
@@ -306,10 +343,12 @@ struct PageLayoutTests {
         #expect(stored["rev"]?.number == (before["rev"]?.number ?? 0) + 5)
         var c = try #require(stored["settings"]?["customization"]?.object)
         #expect(c["homeSectionOrder"]?.array?.compactMap(\.string) == order)
-        #expect(c["hiddenSections"]?.array?.last == "energy")
-        #expect(c["mobileHiddenSections"]?.array?.last == "scenes")
-        #expect(c["homeSectionSpans"]?["security"] == 2)
-        #expect(c["hiddenEntities"]?.array?.contains("light.x") == true)
+        #expect(c["hiddenSections"]?.array?.compactMap(\.string) == ["blinds", "energy"])
+        #expect(c["mobileHiddenSections"]?.array?.compactMap(\.string) == ["activity", "scenes"])
+        #expect(c["homeSectionSpans"] == ["hero": 2, "security": 2])
+        #expect(c["tallSections"]?.array?.compactMap(\.string) == ["energy:usage"])
+        #expect(c["hiddenEntities"]?.array?.compactMap(\.string) == ["light.old", "light.x"])
+        #expect(c["futureField"] == 7)
         // and nothing else changed
         var old = try #require(before["settings"]?["customization"]?.object)
         for key in ["homeSectionOrder", "hiddenSections", "mobileHiddenSections", "homeSectionSpans", "homeSectionHeights", "tallSections", "hiddenEntities"] {

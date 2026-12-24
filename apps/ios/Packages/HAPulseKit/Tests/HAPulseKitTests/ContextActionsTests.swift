@@ -35,7 +35,7 @@ import Testing
         for c in try Golden.load("context", as: Cases.self).rights {
             #expect(ContextAction.canFavorite(managed: c.managed, isAdmin: c.isAdmin) == c.out.canFavorite, "\(c)")
             // hiding is the admin's (`HomeSession.canEditLayout`)
-            #expect(c.isAdmin == c.out.canHide, "\(c)")
+            #expect(c.isAdmin == c.out.canHide, "the web lets others hide: \(c)")
         }
     }
 

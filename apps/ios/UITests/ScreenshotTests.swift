@@ -1643,9 +1643,10 @@ final class ScreenshotTests: XCTestCase {
             let row = any.matching(NSPredicate(format: "label CONTAINS 'Nachttischlampe, an'")).firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 10), "light missing in the window")
             row.press(forDuration: 1.2)
-            for title in ["Details", "Ausschalten", "Zu Favoriten", "Raum öffnen", "Ausblenden"] {
+            for title in ["Details", "Ausschalten", "Zu Favoriten", "Raum öffnen"] {
                 XCTAssertTrue(app.buttons[title].firstMatch.waitForExistence(timeout: 5), "\(title) missing in the light's menu")
             }
+            XCTAssertFalse(app.buttons["Ausblenden"].firstMatch.exists, "a window's row offers to hide")
             settle()
             try save(app, "menu-light-de-\(scheme)")
             app.buttons["Raum öffnen"].firstMatch.tap()
@@ -2508,6 +2509,16 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "overview-edited-de-light")
         for _ in 0..<4 { app.swipeUp() }
         XCTAssertFalse(any["hp.activity"].firstMatch.exists, "the hidden card is still shown")
+
+        // another page ends it
+        for _ in 0..<6 { app.swipeDown() }
+        tapEdit(app, edit, menu: "hp.avatar")
+        XCTAssertTrue(any["hp.home.edit.hints"].firstMatch.waitForExistence(timeout: 10), "edit mode does not start again")
+        app.buttons["Räume"].firstMatch.tap()
+        XCTAssertTrue(any["hp.scene.rooms"].waitForExistence(timeout: 10), "the rooms did not open")
+        app.buttons["Übersicht"].firstMatch.tap()
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 10), "the overview did not come back")
+        XCTAssertFalse(any["hp.home.edit.hints"].firstMatch.waitForExistence(timeout: 2), "edit mode stayed on")
         app.terminate()
     }
 
