@@ -93,7 +93,8 @@ public actor DemoHA: HATransport {
         return states
     }
 
-    /// Refuses the next `times` calls of `domain.service` as Home Assistant refuses a call it cannot carry out (tests).
+    /// Refuses the next `times` calls of `domain.service` as Home Assistant refuses a call it cannot carry out, or the
+    /// list of the automations' categories (tests).
     public func refuse(_ service: String, times: Int = 1) { refusing[service, default: 0] += times }
 
     /// Adds a notification (tests).
@@ -226,6 +227,11 @@ public actor DemoHA: HATransport {
         case "config/entity_registry/list":
             await ok(registries["entities"] ?? .array([]))
         case "config/category_registry/list":
+            if let left = refusing["config/category_registry/list"], left > 0 {
+                refusing["config/category_registry/list"] = left - 1
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_command", "message": "Refused in the demo."])])
+                return
+            }
             // the demo home's automations carry their group as an attribute
             await ok(.array([]))
         case "frontend/subscribe_system_data", "frontend/subscribe_user_data":

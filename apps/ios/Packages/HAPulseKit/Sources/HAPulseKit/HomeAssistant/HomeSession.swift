@@ -66,6 +66,9 @@ public final class HomeSession {
     /// Home Assistant's categories of automations by id (`config/category_registry/list`), after every connect. nil
     /// until the first answer; empty where Home Assistant refuses: the page then groups by name, like the web.
     public private(set) var automationCategories: [String: String]?
+    /// Home Assistant gave the categories. Without them the page groups by name, and an order saved then would replace the
+    /// one of the categories, so the page is not edited meanwhile.
+    public private(set) var automationCategoriesRead = false
 
     private func loadAutomationCategories() {
         categoryTask?.cancel()
@@ -78,6 +81,7 @@ public final class HomeSession {
                     guard let id = c["category_id"]?.string, let name = c["name"]?.string else { return nil }
                     return (id, name)
                 }, uniquingKeysWith: { _, last in last })
+                self?.automationCategoriesRead = true
             } catch {
                 guard !Task.isCancelled else { return }
                 // what an earlier connection answered stays

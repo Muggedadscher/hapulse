@@ -77,12 +77,17 @@ import Testing
         #expect(Automations.sections(groups, order: nil, hidden: ["activity"], mobileHidden: ["cat_pool"], compact: false) == ["hero", "cat_licht", "cat_pool"])
     }
 
-    @Test func columnsAndBlocks() {
-        let rows = ["activity": 5, "a": 1, "b": 1, "c": 12, "d": 2]
-        #expect(Automations.columns(["activity", "a", "b", "c", "d"], into: 3) { rows[$0]! } == [["activity"], ["a", "c"], ["b", "d"]])
-        #expect(Automations.columns(["a"], into: 0) { _ in 1 } == [["a"]])
-        #expect(Automations.blocks(["activity", "hero", "a", "b"]) == [["activity"], ["hero"], ["a", "b"]])
-        #expect(Automations.blocks(["hero", "a"]) == [["hero"], ["a"]] && Automations.blocks([]).isEmpty)
+    @Test func whileEditingHiddenCardsStay() {
+        let groups = Automations.groups([item("a", "Pool"), item("b", "Licht")], locale: Locale(identifier: "de"))
+        #expect(Automations.sections(groups, order: ["cat_pool", "cat_gone", "hero"], hidden: ["hero", "cat_gone"], mobileHidden: ["cat_pool"],
+                                     compact: true, editing: true) == ["cat_pool", "hero", "activity", "cat_licht"])
+    }
+
+    /// Without a stored width the page looks as before editing came: the head across, everything else one column.
+    @Test func widths() {
+        #expect(["hero", "activity", "cat_pool"].map { Automations.span($0, stored: nil) } == [4, 1, 1])
+        let stored: JSONValue = ["hero": 2, "cat_pool": 3, "activity": "x"]
+        #expect(["hero", "activity", "cat_pool"].map { Automations.span($0, stored: stored) } == [2, 1, 3])
     }
 
     @Test func runningAndUnavailable() {
