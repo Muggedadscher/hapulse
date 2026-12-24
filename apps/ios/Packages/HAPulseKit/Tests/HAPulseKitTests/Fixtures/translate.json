@@ -46,58 +46,58 @@
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingSetup.checking",
+    "out": "Checking Home Assistant…"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Daily Forecast"
+    "key": "home.chipmodals.lights.otherLabel",
+    "out": "Other"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Hide Scenes on mobile"
+    "key": "home.section.hide.hints",
+    "out": "Hide Notices"
   },
   {
     "locale": "en",
-    "key": "music.place.move",
-    "out": "Move to"
+    "key": "music.library.prevPage",
+    "out": "Previous page"
   },
   {
     "locale": "en",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "notifications.dismissAllButton",
+    "out": "Dismiss all"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.classic",
-    "out": "Classic"
+    "key": "nvr.settings.appearance",
+    "out": "Appearance"
   },
   {
     "locale": "en",
-    "key": "pool.details.window",
-    "out": "Filter time: details"
+    "key": "pool.battery.off",
+    "out": "Off below"
   },
   {
     "locale": "en",
-    "key": "roomTemp.desc",
-    "out": "Where this room’s temperature comes from. “Automatic” takes the room’s first temperature sensor, otherwise the thermostat."
+    "key": "room.section.dragReorder.sensor",
+    "out": "Drag to reorder Sensors section"
   },
   {
     "locale": "en",
-    "key": "security.section.show.door",
-    "out": "Show Front door"
+    "key": "security.section.hideMobile.cameras",
+    "out": "Hide Cameras on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.entities.loading",
-    "out": "Loading entities…"
+    "key": "settings.connection.disconnect",
+    "out": "Disconnect"
   },
   {
     "locale": "en",
-    "key": "waste.noUpcoming",
-    "out": "No upcoming collections"
+    "key": "system.section.show.batteries",
+    "out": "Show Batteries"
   },
   {
     "locale": "en",
@@ -1361,58 +1361,58 @@
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingSetup.checking",
+    "out": "Home Assistant wird geprüft…"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Tagesvorhersage"
+    "key": "home.chipmodals.lights.otherLabel",
+    "out": "Sonstige"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Szenen auf Mobilgeräten ausblenden"
+    "key": "home.section.hide.hints",
+    "out": "Hinweise ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.place.move",
-    "out": "Umziehen nach"
+    "key": "music.library.prevPage",
+    "out": "Vorherige Seite"
   },
   {
     "locale": "de",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "notifications.dismissAllButton",
+    "out": "Alle schließen"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisch"
+    "key": "nvr.settings.appearance",
+    "out": "Darstellung"
   },
   {
     "locale": "de",
-    "key": "pool.details.window",
-    "out": "Filterzeit: Details"
+    "key": "pool.battery.off",
+    "out": "Aus unter"
   },
   {
     "locale": "de",
-    "key": "roomTemp.desc",
-    "out": "Woher die Temperatur dieses Raums kommt. „Automatisch“ nimmt den ersten Temperatursensor des Raums, sonst das Thermostat."
+    "key": "room.section.dragReorder.sensor",
+    "out": "Ziehen, um den Bereich Sensoren neu anzuordnen"
   },
   {
     "locale": "de",
-    "key": "security.section.show.door",
-    "out": "Haustür einblenden"
+    "key": "security.section.hideMobile.cameras",
+    "out": "Kameras auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "settings.entities.loading",
-    "out": "Entitäten werden geladen…"
+    "key": "settings.connection.disconnect",
+    "out": "Trennen"
   },
   {
     "locale": "de",
-    "key": "waste.noUpcoming",
-    "out": "Keine anstehenden Termine"
+    "key": "system.section.show.batteries",
+    "out": "Batterien einblenden"
   },
   {
     "locale": "de",
@@ -2676,58 +2676,58 @@
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.automation",
-    "out": "Automatización"
+    "key": "heatingSetup.checking",
+    "out": "Comprobando Home Assistant…"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsión diaria"
+    "key": "home.chipmodals.lights.otherLabel",
+    "out": "Otras"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Escenas en móvil"
+    "key": "home.section.hide.hints",
+    "out": "Ocultar Avisos"
   },
   {
     "locale": "es",
-    "key": "music.place.move",
-    "out": "Mover a"
+    "key": "music.library.prevPage",
+    "out": "Página anterior"
   },
   {
     "locale": "es",
-    "key": "nvr.class.person",
-    "out": "Persona"
+    "key": "notifications.dismissAllButton",
+    "out": "Descartar todas"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.classic",
-    "out": "Clásico"
+    "key": "nvr.settings.appearance",
+    "out": "Apariencia"
   },
   {
     "locale": "es",
-    "key": "pool.details.window",
-    "out": "Tiempo de filtrado: detalles"
+    "key": "pool.battery.off",
+    "out": "Apagar por debajo de"
   },
   {
     "locale": "es",
-    "key": "roomTemp.desc",
-    "out": "De dónde viene la temperatura de esta habitación. «Automático» usa el primer sensor de temperatura de la habitación, si no, el termostato."
+    "key": "room.section.dragReorder.sensor",
+    "out": "Arrastra para reordenar la sección Sensores"
   },
   {
     "locale": "es",
-    "key": "security.section.show.door",
-    "out": "Mostrar Puerta principal"
+    "key": "security.section.hideMobile.cameras",
+    "out": "Ocultar Cámaras en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.entities.loading",
-    "out": "Cargando entidades…"
+    "key": "settings.connection.disconnect",
+    "out": "Desconectar"
   },
   {
     "locale": "es",
-    "key": "waste.noUpcoming",
-    "out": "No hay recogidas próximas"
+    "key": "system.section.show.batteries",
+    "out": "Mostrar Baterías"
   },
   {
     "locale": "es",
@@ -3991,58 +3991,58 @@
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.automation",
-    "out": "Automatisation"
+    "key": "heatingSetup.checking",
+    "out": "Vérification de Home Assistant…"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Prévisions journalières"
+    "key": "home.chipmodals.lights.otherLabel",
+    "out": "Autres"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Masquer Scènes sur mobile"
+    "key": "home.section.hide.hints",
+    "out": "Masquer Alertes"
   },
   {
     "locale": "fr",
-    "key": "music.place.move",
-    "out": "Déplacer vers"
+    "key": "music.library.prevPage",
+    "out": "Page précédente"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.person",
-    "out": "Personne"
+    "key": "notifications.dismissAllButton",
+    "out": "Tout effacer"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.classic",
-    "out": "Classique"
+    "key": "nvr.settings.appearance",
+    "out": "Apparence"
   },
   {
     "locale": "fr",
-    "key": "pool.details.window",
-    "out": "Durée de filtration : détails"
+    "key": "pool.battery.off",
+    "out": "Arrêt sous"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.desc",
-    "out": "D’où vient la température de cette pièce. « Automatique » prend le premier capteur de température de la pièce, sinon le thermostat."
+    "key": "room.section.dragReorder.sensor",
+    "out": "Glisser pour réorganiser la section Capteurs"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.door",
-    "out": "Afficher Porte d’entrée"
+    "key": "security.section.hideMobile.cameras",
+    "out": "Masquer Caméras sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.entities.loading",
-    "out": "Chargement des entités…"
+    "key": "settings.connection.disconnect",
+    "out": "Déconnecter"
   },
   {
     "locale": "fr",
-    "key": "waste.noUpcoming",
-    "out": "Aucune collecte à venir"
+    "key": "system.section.show.batteries",
+    "out": "Afficher Batteries"
   },
   {
     "locale": "fr",
@@ -5306,58 +5306,58 @@
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.automation",
-    "out": "Automazione"
+    "key": "heatingSetup.checking",
+    "out": "Verifica di Home Assistant…"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsioni giornaliere"
+    "key": "home.chipmodals.lights.otherLabel",
+    "out": "Altre"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Nascondi Scene su mobile"
+    "key": "home.section.hide.hints",
+    "out": "Nascondi Avvisi"
   },
   {
     "locale": "it",
-    "key": "music.place.move",
-    "out": "Sposta su"
+    "key": "music.library.prevPage",
+    "out": "Pagina precedente"
   },
   {
     "locale": "it",
-    "key": "nvr.class.person",
-    "out": "Persona"
+    "key": "notifications.dismissAllButton",
+    "out": "Ignora tutte"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.classic",
-    "out": "Classico"
+    "key": "nvr.settings.appearance",
+    "out": "Aspetto"
   },
   {
     "locale": "it",
-    "key": "pool.details.window",
-    "out": "Tempo di filtrazione: dettagli"
+    "key": "pool.battery.off",
+    "out": "Spento sotto"
   },
   {
     "locale": "it",
-    "key": "roomTemp.desc",
-    "out": "Da dove viene la temperatura di questa stanza. «Automatica» usa il primo sensore di temperatura della stanza, altrimenti il termostato."
+    "key": "room.section.dragReorder.sensor",
+    "out": "Trascina per riordinare la sezione Sensori"
   },
   {
     "locale": "it",
-    "key": "security.section.show.door",
-    "out": "Mostra Porta d’ingresso"
+    "key": "security.section.hideMobile.cameras",
+    "out": "Nascondi Telecamere su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.entities.loading",
-    "out": "Caricamento entità…"
+    "key": "settings.connection.disconnect",
+    "out": "Disconnetti"
   },
   {
     "locale": "it",
-    "key": "waste.noUpcoming",
-    "out": "Nessuna raccolta in programma"
+    "key": "system.section.show.batteries",
+    "out": "Mostra Batterie"
   },
   {
     "locale": "it",
@@ -6621,58 +6621,58 @@
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.automation",
-    "out": "Automação"
+    "key": "heatingSetup.checking",
+    "out": "A verificar o Home Assistant…"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsão diária"
+    "key": "home.chipmodals.lights.otherLabel",
+    "out": "Outras"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Cenas em dispositivos móveis"
+    "key": "home.section.hide.hints",
+    "out": "Ocultar Avisos"
   },
   {
     "locale": "pt",
-    "key": "music.place.move",
-    "out": "Mover para"
+    "key": "music.library.prevPage",
+    "out": "Página anterior"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.person",
-    "out": "Pessoa"
+    "key": "notifications.dismissAllButton",
+    "out": "Dispensar todas"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.classic",
-    "out": "Clássico"
+    "key": "nvr.settings.appearance",
+    "out": "Aparência"
   },
   {
     "locale": "pt",
-    "key": "pool.details.window",
-    "out": "Tempo de filtragem: detalhes"
+    "key": "pool.battery.off",
+    "out": "Desligar abaixo de"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.desc",
-    "out": "De onde vem a temperatura desta divisão. «Automático» usa o primeiro sensor de temperatura da divisão, senão o termóstato."
+    "key": "room.section.dragReorder.sensor",
+    "out": "Arraste para reordenar a secção Sensores"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.door",
-    "out": "Mostrar Porta de entrada"
+    "key": "security.section.hideMobile.cameras",
+    "out": "Ocultar Câmaras em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.entities.loading",
-    "out": "A carregar entidades…"
+    "key": "settings.connection.disconnect",
+    "out": "Desligar"
   },
   {
     "locale": "pt",
-    "key": "waste.noUpcoming",
-    "out": "Sem recolhas agendadas"
+    "key": "system.section.show.batteries",
+    "out": "Mostrar Baterias"
   },
   {
     "locale": "pt",
@@ -7936,58 +7936,58 @@
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingSetup.checking",
+    "out": "Kontrollerar Home Assistant…"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Dagsprognos"
+    "key": "home.chipmodals.lights.otherLabel",
+    "out": "Övrigt"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Dölj Scener på mobil"
+    "key": "home.section.hide.hints",
+    "out": "Dölj Observera"
   },
   {
     "locale": "sv",
-    "key": "music.place.move",
-    "out": "Flytta till"
+    "key": "music.library.prevPage",
+    "out": "Föregående sida"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "notifications.dismissAllButton",
+    "out": "Avfärda alla"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisk"
+    "key": "nvr.settings.appearance",
+    "out": "Utseende"
   },
   {
     "locale": "sv",
-    "key": "pool.details.window",
-    "out": "Filtertid: detaljer"
+    "key": "pool.battery.off",
+    "out": "Av under"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.desc",
-    "out": "Var rummets temperatur kommer ifrån. ”Automatisk” tar rummets första temperatursensor, annars termostaten."
+    "key": "room.section.dragReorder.sensor",
+    "out": "Dra för att ordna om sektionen Sensorer"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.door",
-    "out": "Visa Ytterdörr"
+    "key": "security.section.hideMobile.cameras",
+    "out": "Dölj Kameror på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.entities.loading",
-    "out": "Laddar entiteter…"
+    "key": "settings.connection.disconnect",
+    "out": "Koppla från"
   },
   {
     "locale": "sv",
-    "key": "waste.noUpcoming",
-    "out": "Inga kommande hämtningar"
+    "key": "system.section.show.batteries",
+    "out": "Visa Batterier"
   },
   {
     "locale": "sv",

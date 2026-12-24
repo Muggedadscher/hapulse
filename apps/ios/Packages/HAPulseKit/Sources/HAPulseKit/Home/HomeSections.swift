@@ -112,10 +112,11 @@ public enum HomeGrid {
     }
 
     /// Columns a section takes (the web's `homeSectionSpans`, set in its edit mode). Hints, scenes and favourites are
-    /// full rows unless the user sized them; hints and rooms always are.
+    /// full rows unless the user sized them, the main room is two columns wide; hints and rooms always are full rows.
     public static func span(_ id: String, stored: JSONValue?) -> Int {
         if id == "hints" || id == "rooms" { return maxColumns }
         if let own = span(stored?[id]) { return own }
+        if id == "hero" { return 2 }
         return id == "scenes" || id == "devices" ? maxColumns : 1
     }
 

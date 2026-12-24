@@ -323,10 +323,11 @@ public final class HomeSession {
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
     /// `managed`: with an admin's settings for everybody.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
-                            system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
+                            overview: Bool = false, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
                             door: DemoDoor.Scene? = nil, managed: Bool = false) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
+        if overview { home = home.withOverview() }
         if let system { home = home.withSystem(busy: system == "busy") }
         if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable)
@@ -649,6 +650,16 @@ public final class HomeSession {
             let stored = c["hiddenEntities"]?.array?.compactMap(\.string) ?? []
             return ["hiddenEntities": .array(Devices.hiding(ids, hide, in: stored).map(JSONValue.string))]
         }
+    }
+
+    /// Chooses where the weather comes from, for everybody (web `WeatherModal`), saved like the layout.
+    @discardableResult
+    public func setWeatherSource(_ id: String) -> Bool {
+        guard canEditLayout, entities[id]?.domain == "weather" else {
+            log.error("weather source not saved: only an admin, once the documents are read, and only a weather entity")
+            return false
+        }
+        return saveAdmin { _ in ["weatherEntity": .string(id)] }
     }
 
     /// Writes a change of the admin's settings. `change` gives the fields to lay over the `customization` it is handed:
