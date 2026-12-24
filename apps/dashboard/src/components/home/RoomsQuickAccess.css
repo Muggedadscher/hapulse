@@ -1,27 +1,7 @@
-/* RoomsQuickAccess — horizontal room summary card grid */
+/* RoomsQuickAccess — [fork] a section per room; looks in styles/glas/home-lists.css */
 
 .rooms-quick-section {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   min-width: 0;
-}
-
-/*
- * Grid: auto-fill so cards wrap naturally.
- * 240px minimum gives enough room for the horizontal layout.
- */
-.rooms-quick-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0.625rem;
-  min-width: 0;
-}
-
-/* ── Responsive ──────────────────────────────────────────── */
-
-@media (max-width: 559px) {
-  .rooms-quick-strip {
-    grid-template-columns: 1fr;
-  }
 }

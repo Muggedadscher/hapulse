@@ -280,6 +280,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -451,6 +452,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -702,6 +704,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -873,6 +876,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -1124,6 +1128,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -1295,6 +1300,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -1546,6 +1552,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -1717,6 +1724,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -1968,6 +1976,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -2139,6 +2148,7 @@
             "image": "https://img.example/1.jpg",
             "media_type": "album",
             "name": "Eins",
+            "subtitle": "Drake, Yebba",
             "uri": "spotify://album/1"
           },
           {
@@ -2226,7 +2236,8 @@
         "position": null,
         "queueId": null,
         "repeat": "off",
-        "shuffle": false
+        "shuffle": false,
+        "titles": null
       }
     },
     {
@@ -2299,19 +2310,24 @@
       "out": {
         "current": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Titel"
+          "name": "Titel",
+          "seconds": 178
         },
         "items": 21,
         "next": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Zwei"
+          "name": "Zwei",
+          "seconds": 178
         },
         "position": 5,
         "queueId": "RINCON_1",
         "repeat": "all",
-        "shuffle": true
+        "shuffle": true,
+        "titles": null
       }
     },
     {
@@ -2384,19 +2400,24 @@
       "out": {
         "current": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Titel"
+          "name": "Titel",
+          "seconds": 178
         },
         "items": 21,
         "next": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Zwei"
+          "name": "Zwei",
+          "seconds": 178
         },
         "position": 5,
         "queueId": "RINCON_1",
         "repeat": "one",
-        "shuffle": false
+        "shuffle": false,
+        "titles": null
       }
     },
     {
@@ -2469,19 +2490,24 @@
       "out": {
         "current": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Titel"
+          "name": "Titel",
+          "seconds": 178
         },
         "items": 21,
         "next": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Zwei"
+          "name": "Zwei",
+          "seconds": 178
         },
         "position": null,
         "queueId": null,
         "repeat": "off",
-        "shuffle": true
+        "shuffle": true,
+        "titles": null
       }
     },
     {
@@ -2506,7 +2532,8 @@
         "position": 1,
         "queueId": "RINCON_1",
         "repeat": "all",
-        "shuffle": true
+        "shuffle": true,
+        "titles": null
       }
     },
     {
@@ -2578,19 +2605,24 @@
       "out": {
         "current": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Titel"
+          "name": "Titel",
+          "seconds": 178
         },
         "items": 21,
         "next": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Eins"
+          "name": "Eins",
+          "seconds": 178
         },
         "position": 5,
         "queueId": "RINCON_1",
         "repeat": "all",
-        "shuffle": true
+        "shuffle": true,
+        "titles": null
       }
     },
     {
@@ -2640,19 +2672,24 @@
       "out": {
         "current": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Titel"
+          "name": "Titel",
+          "seconds": 178
         },
         "items": 21,
         "next": {
           "artist": null,
+          "id": null,
           "image": "https://img.example/2.jpg",
-          "name": "Nur Name"
+          "name": "Nur Name",
+          "seconds": null
         },
         "position": 5,
         "queueId": "RINCON_1",
         "repeat": "all",
-        "shuffle": true
+        "shuffle": true,
+        "titles": null
       }
     },
     {
@@ -2712,19 +2749,24 @@
       "out": {
         "current": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Titel"
+          "name": "Titel",
+          "seconds": 178
         },
         "items": 21,
         "next": {
           "artist": null,
+          "id": "q1",
           "image": "https://img.example/3.jpg",
-          "name": "Titel"
+          "name": "Titel",
+          "seconds": 178
         },
         "position": 5,
         "queueId": "RINCON_1",
         "repeat": "all",
-        "shuffle": true
+        "shuffle": true,
+        "titles": null
       }
     },
     {
@@ -2773,15 +2815,18 @@
       "out": {
         "current": {
           "artist": "Drake, Yebba",
+          "id": "q1",
           "image": "https://img.example/1.jpg",
-          "name": "Titel"
+          "name": "Titel",
+          "seconds": 178
         },
         "items": 21,
         "next": null,
         "position": 5,
         "queueId": "RINCON_1",
         "repeat": "all",
-        "shuffle": true
+        "shuffle": true,
+        "titles": null
       }
     }
   ],

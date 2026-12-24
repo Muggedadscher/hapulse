@@ -1,71 +1,78 @@
 /**
- * RoomsQuickAccess — grid of horizontal room summary cards.
+ * RoomsQuickAccess — [fork] the overview's rooms as in the native app: each room a section with its devices as tiles
+ * (`GlasRoomSection`), last the devices without a room.
  */
 import React from 'react';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
-import { LayoutGrid } from 'lucide-react'; // [fork] Glas title (docs/glas/PLAN-ETAPPE-4.md K83)
-import { roomSummary, withRoomTemperature } from '@hapulse/core'; // [fork] withRoomTemperature
-import { useRoomTemperatureSources } from '../../lib/roomTemperatureSource'; // [fork]
-import type { Room, HassEntityMap } from '@hapulse/core';
-import { roomDisplayIcon } from '../../lib/roomIcon';
-import { SectionLabel } from '../ui/SectionLabel';
-import { useSettingsStore } from '../../stores/settingsStore';
+import { roomSummary, stripRoomName, withRoomTemperature } from '@hapulse/core';
+import type { HassEntityMap, OverviewDevices, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT';
-import { GlasRoomTile } from '../glas/home/GlasRoomTile'; // [fork]
+import { useEntityName } from '../../lib/entityName';
+import { roomDisplayIcon } from '../../lib/roomIcon';
+import { useRoomTemperatureSources } from '../../lib/roomTemperatureSource';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { GlasDeviceItem } from '../glas/home/GlasDeviceItem';
+import { GlasRoomSection } from '../glas/home/GlasRoomSection';
 import './RoomsQuickAccess.css';
 
 interface RoomsQuickAccessProps {
   rooms: Room[];
+  devices: OverviewDevices;
   entities: HassEntityMap;
 }
 
-export function RoomsQuickAccess({ rooms, entities }: RoomsQuickAccessProps) {
+export function RoomsQuickAccess({ rooms, devices, entities }: RoomsQuickAccessProps) {
   const navigate = useNavigate();
   const t = useT();
-  const hiddenEntities = useSettingsStore(
-    useShallow((s) => s.customization.hiddenEntities)
+  const nameOf = useEntityName();
+  const { hiddenEntities, entityOverrides } = useSettingsStore(
+    useShallow((s) => ({ hiddenEntities: s.customization.hiddenEntities, entityOverrides: s.customization.entityOverrides })),
+  );
+  const temperatureSources = useRoomTemperatureSources();
+
+  const tiles = (ids: readonly string[], room?: Room) => (
+    <ul className="g-tiles">
+      {ids.map((id) => {
+        const e = entities[id];
+        if (!e) return null;
+        const fullName = nameOf(e, id.split('.')[1]).replace(/_/g, ' ');
+        // a name the user gave stays as it is
+        const name = room && !entityOverrides[id]?.name ? stripRoomName(fullName, room.name) : fullName;
+        return <GlasDeviceItem key={id} entity={e} name={name} fullName={fullName} roomName={room?.name} />;
+      })}
+    </ul>
   );
 
-  const temperatureSources = useRoomTemperatureSources(); // [fork]
-
-  if (rooms.length === 0) return null;
-
   return (
-    <section className="rooms-quick-section">
-      <SectionLabel style={{ marginBottom: 0 }}><LayoutGrid className="g-rooms__icon" size={18} strokeWidth={2} aria-hidden="true" />{t('home.roomsQuickAccess.sectionLabel')}</SectionLabel>{/* [fork] Glas: symbol */}
-      <div className="rooms-quick-strip" role="list" aria-label={t('home.roomsQuickAccess.listAria')}>
+    <div className="rooms-quick-section card--scroll-body">
+      <div className="rooms-quick-list card-scroll-body">
         {rooms.map((room) => {
-          const summary = withRoomTemperature(roomSummary(room, entities), room, entities, temperatureSources[room.id]); // [fork] chosen source
-          const { iconName, isStatus } = roomDisplayIcon(room, entities, hiddenEntities);
-
-          // Lights: visible (non-hidden) entities only
-          const visibleLightIds = (room.domains['light'] ?? []).filter(
-            (id) => !hiddenEntities.includes(id)
-          );
-          const visibleLightsOn = visibleLightIds.filter(
-            (id) => entities[id]?.state === 'on'
-          ).length;
-
-          const totalDevices = Object.values(room.domains).flat().length;
-
-          // [fork] Glas tile (GLAS-DESIGN §7.17)
+          const summary = withRoomTemperature(roomSummary(room, entities), room, entities, temperatureSources[room.id]);
+          const lights = (room.domains['light'] ?? []).filter((id) => !hiddenEntities.includes(id));
+          const ids = devices.byRoom.get(room.id);
           return (
-            <GlasRoomTile
+            <GlasRoomSection
               key={room.id}
               room={room}
-              iconName={iconName}
-              isStatus={isStatus}
+              {...roomDisplayIcon(room, entities, hiddenEntities)}
               temperature={summary.temperature}
               humidity={summary.humidity}
-              lights={visibleLightIds.length}
-              lightsOn={visibleLightsOn}
-              devices={totalDevices}
+              lights={lights.length}
+              lightsOn={lights.filter((id) => entities[id]?.state === 'on').length}
               onOpen={() => void navigate(`/room/${room.id}`)}
-            />
+            >
+              {ids && tiles(ids, room)}
+            </GlasRoomSection>
           );
         })}
+        {devices.rest.length > 0 && (
+          <section className="g-room">
+            <h2 className="g-room__heading g-room__heading--rest">{t('room.section.label.misc')}</h2>
+            {tiles(devices.rest)}
+          </section>
+        )}
       </div>
-    </section>
+    </div>
   );
 }

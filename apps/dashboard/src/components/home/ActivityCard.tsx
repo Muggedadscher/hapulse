@@ -1,116 +1,33 @@
 /**
- * ActivityCard — feed of the 5 most recently changed notable entities.
+ * ActivityCard — [fork] the five devices that changed last, as in the native app: the system page's rows
+ * (`SystemActivity`), a tap opens the device; "Details" leads to the system page.
  */
 import React from 'react';
-import {
-  Lightbulb, Plug, Fan, Speaker, Lock, Thermometer, Activity,
-  DoorOpen, ShieldAlert, ChevronRight,
-} from 'lucide-react';
+import { Activity, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { useShallow } from 'zustand/react/shallow';
+import { recentChanges } from '@hapulse/core';
+import type { HassEntityMap } from '@hapulse/core';
+import { useT } from '../../i18n/useT';
+import { useEntityStore } from '../../stores/entityStore';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { useUIStore } from '../../stores/uiStore';
+import { ChangeList } from '../system/SystemActivity';
 import { Card } from '../ui/Card';
-import { domainOf } from '@hapulse/core';
-import { isGarageDoor } from '@hapulse/core'; // [fork]
-import { GarageIcon } from '../garage/GarageIcon'; // [fork]
-import type { HassEntityMap, HassEntity } from '@hapulse/core';
-import { useT, useStateLabel } from '../../i18n/useT';
-import { useEntityName } from '../../lib/entityName'; // [fork]
-import type { TFunction, StateLabel } from '../../i18n/useT';
 import './ActivityCard.css';
 
-interface ActivityCardProps {
-  entities: HassEntityMap;
-}
-
-const NOTABLE_DOMAINS = new Set([
-  'light', 'switch', 'fan', 'media_player', 'lock', 'climate',
-  'cover', 'alarm_control_panel', 'vacuum', 'binary_sensor',
-]);
-
-function activityIcon(entity: HassEntity): React.ReactNode {
-  if (isGarageDoor(entity)) return <GarageIcon entity={entity} size={15} />; // [fork]
-  const domain = domainOf(entity.entity_id);
-  const dc = entity.attributes.device_class as string | undefined;
-  switch (domain) {
-    case 'light': return <Lightbulb size={15} strokeWidth={1.75} />;
-    case 'switch': return <Plug size={15} strokeWidth={1.75} />;
-    case 'fan': return <Fan size={15} strokeWidth={1.75} />;
-    case 'media_player': return <Speaker size={15} strokeWidth={1.75} />;
-    case 'lock': return <Lock size={15} strokeWidth={1.75} />;
-    case 'climate': return <Thermometer size={15} strokeWidth={1.75} />;
-    case 'alarm_control_panel': return <ShieldAlert size={15} strokeWidth={1.75} />;
-    case 'binary_sensor':
-      if (dc === 'door' || dc === 'window') return <DoorOpen size={15} strokeWidth={1.75} />;
-      if (dc === 'motion') return <Activity size={15} strokeWidth={1.75} />;
-      return <Activity size={15} strokeWidth={1.75} />;
-    default: return <Activity size={15} strokeWidth={1.75} />;
-  }
-}
-
-/** [fork] also the system page's words for a change */
-export function shortActivityDescription(entity: HassEntity, t: TFunction, sl: StateLabel): string {
-  const domain = domainOf(entity.entity_id);
-  const state = entity.state;
-  switch (domain) {
-    case 'light': return state === 'on' ? t('home.activity.lightOn') : t('home.activity.lightOff');
-    case 'switch': return state === 'on' ? t('home.activity.switchOn') : t('home.activity.switchOff');
-    case 'fan': return state === 'on' ? t('home.activity.fanOn') : t('home.activity.fanOff');
-    case 'media_player':
-      if (state === 'playing') return t('home.activity.playing');
-      if (state === 'paused') return t('home.activity.paused');
-      return sl(domain, state);
-    case 'lock': return state === 'locked' ? t('home.activity.locked') : t('home.activity.unlocked');
-    case 'climate': {
-      const temp = entity.attributes.temperature;
-      if (temp != null) return t('home.activity.setTo', { temp: Math.round(temp as number) });
-      return sl(domain, state);
-    }
-    case 'alarm_control_panel': return sl(domain, state);
-    case 'binary_sensor': {
-      const dc = entity.attributes.device_class as string | undefined;
-      if (dc === 'motion') return state === 'on' ? t('home.activity.motionDetected') : t('home.activity.noMotion');
-      if (dc === 'door') return state === 'on' ? t('home.activity.doorOpened') : t('home.activity.doorClosed');
-      if (dc === 'window') return state === 'on' ? t('home.activity.windowOpened') : t('home.activity.windowClosed');
-      return sl(domain, state, { deviceClass: dc });
-    }
-    default: return sl(domain, state, {
-      deviceClass: entity.attributes.device_class as string | undefined,
-    });
-  }
-}
-
-function formatActivityTime(isoString: string): string {
-  try {
-    const date = new Date(isoString);
-    const hours = date.getHours().toString().padStart(2, '0');
-    const mins = date.getMinutes().toString().padStart(2, '0');
-    return `${hours}:${mins}`;
-  } catch {
-    return '';
-  }
-}
-
-export function ActivityCard({ entities }: ActivityCardProps) { // [fork] the system page has its own card
+export function ActivityCard({ entities }: { entities: HassEntityMap }) {
   const navigate = useNavigate();
-  const nameOf = useEntityName(); // [fork]
   const t = useT();
-  const sl = useStateLabel();
-  const recent = Object.values(entities)
-    .filter((e) => {
-      if (e.state === 'unavailable' || e.state === 'unknown') return false;
-      if (e.attributes.entity_category != null) return false;
-      return NOTABLE_DOMAINS.has(domainOf(e.entity_id));
-    })
-    .sort((a, b) => {
-      const at = new Date(a.last_changed).getTime();
-      const bt = new Date(b.last_changed).getTime();
-      return bt - at;
-    })
-    .slice(0, 5);
+  const registries = useEntityStore((s) => s.registries);
+  const hidden = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
+  const openEntityDetail = useUIStore((s) => s.openEntityDetail);
+  const recent = recentChanges(entities, hidden);
 
   if (recent.length === 0) return null;
 
   return (
-    <Card className="activity-card card--scroll-body">{/* [fork] */}
+    <Card className="activity-card card--scroll-body">
       <div className="activity-card__header">
         <div className="activity-card__title-row">
           <span className="activity-card__icon-chip" aria-hidden="true">
@@ -128,27 +45,7 @@ export function ActivityCard({ entities }: ActivityCardProps) { // [fork] the sy
           <ChevronRight size={14} strokeWidth={2} />
         </button>
       </div>
-
-      <ul className="activity-card__list card-scroll-body" aria-label={t('home.activity.listAria')}>
-        {recent.map((entity) => {
-          const name = nameOf(entity, entity.entity_id.split('.')[1]).replace(/_/g, ' ');
-          const desc = shortActivityDescription(entity, t, sl);
-          const time = formatActivityTime(entity.last_changed);
-
-          return (
-            <li key={entity.entity_id} className="activity-row">
-              <span className="activity-row__icon" aria-hidden="true">{/* [fork] Glas: plain symbols */}
-                {activityIcon(entity)}
-              </span>
-              <div className="activity-row__info">
-                <span className="activity-row__name">{name}</span>
-                <span className="activity-row__desc">{desc}</span>
-              </div>
-              <span className="activity-row__time" aria-label={t('home.activity.atTimeAria', { time })}>{time}</span>
-            </li>
-          );
-        })}
-      </ul>
+      <ChangeList items={recent} registries={registries} onOpen={openEntityDetail} />
     </Card>
   );
 }

@@ -435,7 +435,6 @@ function Menu({ target, closing, onGone }: MenuProps) {
   const run = (action: ContextActionId) => {
     if (closing || !entity) return;
     restoreFocus.current = action !== 'details' && action !== 'room' && action !== 'hide';
-    if (action === 'turnOn' || action === 'turnOff') target.onSwitch?.(action === 'turnOn');
     closeMenu();
     const service = contextService(action, id);
     if (service) {

@@ -56,9 +56,7 @@ import Testing
             let want = h["activity"]?.array ?? []
             #expect(got.map(\.name) == want.map { $0["name"]?.string ?? "" }, "home \(i)")
             #expect(got.map(\.text) == want.map { $0["text"]?.string ?? "" }, "home \(i)")
-            for (a, b) in zip(got, want) where a.icon.hasPrefix("lucide.") {
-                #expect(a.icon == "lucide.\(b["icon"]?.string ?? "")", "home \(i)")
-            }
+            #expect(got.map(\.symbol) == want.map { "lucide.\($0["symbol"]?.string ?? "")" }, "home \(i)")
         }
     }
 
@@ -86,7 +84,7 @@ import Testing
         let now = try #require(ISO8601.parse("2026-12-22T20:15:00Z"))
         let at = ["2026-12-22T20:09:00Z", "2026-12-21T23:30:00Z", "2026-12-21T22:51:00Z", "2026-12-19T08:00:00Z", "2025-12-30T08:00:00Z"]
         let items = try at.enumerated().map { i, t in
-            RecentActivity.Item(id: "\(i)", icon: "", symbol: "", name: "", text: "", at: try #require(ISO8601.parse(t)))
+            RecentActivity.Item(id: "\(i)", symbol: "", name: "", text: "", at: try #require(ISO8601.parse(t)))
         }
         let days = RecentActivity.days(items, calendar: cal)
         #expect(days.map { $0.items.map(\.id) } == [["0", "1"], ["2"], ["3"], ["4"]])

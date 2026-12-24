@@ -93,6 +93,29 @@ const SCENES = {
   } },
   energy: { path: '/energy' },
   music: { path: '/music' },
+  // a pause, a speaker that plays nothing, the windows, a title's menu, a search and what it does not find, all of one kind
+  ...Object.fromEntries(Object.entries({
+    paused: ['.g-mus-bigplay'],
+    quiet: ['.g-mus-row[data-speaker*="kitchen"] .g-mus-row__main'],
+    places: ['.g-mus-row[data-speaker*="bedroom"] .g-mus-row__main', '.g-mus-pill--place'],
+    queue: ['[data-music="queue"] .g-mus-more'],
+    sources: ['.g-mus-pill:not(.g-mus-pill--place)'],
+    menu: ['.g-mus-title__more'],
+    toast: ['.g-mus-tile__play'],
+  }).map(([name, taps]) => [`music-${name}`, { path: '/music', viewport: true, act: async (page) => {
+    let note = '';
+    for (const at of taps) note ||= await tap(page, at);
+    await settleAnimations(page);
+    return note;
+  } }])),
+  ...Object.fromEntries(Object.entries({ search: 'li', none: 'xyz' }).map(([name, text]) => [`music-${name}`, { path: '/music', act: async (page) => {
+    await page.fill('.g-search__input', text);
+    await run(page, 450);
+    await settleAnimations(page);
+    return '';
+  } }])),
+  'music-all': { path: '/music/album' },
+  'music-titles': { path: '/music/track' },
   devices: { path: '/devices' },
   // the rooms as tiles, the devices without a room, the menu, and a device's window: its groups, then "Bearbeiten"
   'devices-tiles': { path: '/devices', storage: { 'hapulse:device': { state: { deviceTiles: true }, version: 0 } } },
@@ -739,13 +762,13 @@ async function stage1Checks(browser, url, out) {
 // ---------------------------------------------------------------------------------------------------- stage 2: frame
 
 /** Every page of the demo, and a room that does not exist (no header actions there). */
-const FRAME_ROUTES = ['/', '/room/living_room', '/room/nope', '/security', '/pool', '/energy', '/music', '/devices',
+const FRAME_ROUTES = ['/', '/room/living_room', '/room/nope', '/security', '/pool', '/energy', '/music', '/music/album', '/devices',
   '/automations', '/scenes', '/system', '/settings', '/nvr'];
 /** Where a route shows "Bearbeiten" and the chips (frameRoutes): no edit on the fixed pages, nor on the phone for a room
- * that does not exist; no chips in the settings, nor on the phone's start page (they are in its summary). */
+ * that does not exist; no chips in the settings and on a page behind another, nor on the phone's start page (they are in its summary). */
 const FRAME_EXPECT = (device, p) => ({
-  edit: !['/pool', '/devices', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
-  chips: p !== '/settings' && !(device === 'phone' && p === '/'),
+  edit: !['/pool', '/music/album', '/devices', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
+  chips: !['/settings', '/music/album'].includes(p) && !(device === 'phone' && p === '/'),
 });
 
 /** Helpers in every document of the frame checks (`window.__g`). Runs in the page. */
@@ -1231,7 +1254,9 @@ async function frameChecks(browser, url, out) {
       } else await page.locator('.g-edit-capsule').click();
       await until(page, (ph) => !!document.querySelector(ph ? '.g-done' : '.g-edit-capsule[aria-pressed="true"]'), phone);
       const rows = [];
-      for (const p of FRAME_ROUTES.filter((r) => r !== '/settings')) {
+      // the page behind another has nothing to edit
+      const routes = FRAME_ROUTES.filter((r) => r !== '/settings' && r !== '/music/album');
+      for (const p of routes) {
         const shown = (await ev(page, () => location.pathname)) === p ? 'same' : await navigate(page, p);
         const early = await ev(page, () => ['.g-avatar__btn', '.g-back', '.g-done', '.app-header-cluster-wrapper']
           .map((s) => document.querySelector(s)).filter(Boolean).flatMap((el) => __g.badAncestors(el)));
@@ -1265,7 +1290,7 @@ async function frameChecks(browser, url, out) {
       await close();
     }
     out.editEverywhere = res;
-    out.editEverywhereOk = Object.values(res).every((x) => x.bad.length === 0 && x.routes === FRAME_ROUTES.length - 1 && x.ended && x.settingsEnd);
+    out.editEverywhereOk = Object.values(res).every((x) => x.bad.length === 0 && x.routes === FRAME_ROUTES.length - 2 && x.ended && x.settingsEnd);
   });
 
   // 10. Opaque (strength "Deckend"; the same as "Transparenz reduzieren"/more contrast): no backdrop-filter anywhere,

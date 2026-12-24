@@ -36,6 +36,15 @@ interface PendingRequest {
 
 const REQUEST_TIMEOUT_MS = 8_000;
 
+/** [fork] What Music Assistant refuses, with its code. */
+export class MARefusedError extends Error {
+  /** the title plays now, or the player already holds it */
+  static readonly NOT_EDITABLE = 12;
+  constructor(readonly code: unknown, details: unknown) {
+    super(`${String(code)}: ${String(details ?? '')}`);
+  }
+}
+
 export class MusicAssistantClient {
   #url: string;
   #token: string;
@@ -98,7 +107,7 @@ export class MusicAssistantClient {
           const p = this.#pending.get(id)!;
           this.#pending.delete(id);
           if (msg['error_code'] != null) {
-            p.reject(new Error(`${String(msg['error_code'])}: ${String(msg['details'] ?? '')}`));
+            p.reject(new MARefusedError(msg['error_code'], msg['details'])); // [fork] with its code
           } else {
             p.resolve(msg['result']);
           }
@@ -146,6 +155,14 @@ export class MusicAssistantClient {
     return parseMAFullQueueItems(result);
   }
 
+  /**
+   * [fork] The first place of the queue, counted from 0, whose title can still be moved or removed: the player holds the
+   * one that plays and mostly the next one, too. Null: the server does not know the queue.
+   */
+  async firstEditable(queueId: string): Promise<number | null> {
+    return parseMAFirstEditable(await this.#request('player_queues/get', { queue_id: queueId }));
+  }
+
   /** Move an item `positionShift` places (negative = up, positive = down). */
   async moveItem(queueId: string, queueItemId: string, positionShift: number): Promise<void> {
     await this.#request('player_queues/move_item', {
@@ -178,6 +195,16 @@ export class MusicAssistantClient {
     this.#ws = null;
     this.#ready = null;
   }
+}
+
+/** [fork] Servers before 2.10 do not name the locked place (`last_locked_index`). */
+export function parseMAFirstEditable(queue: unknown): number | null {
+  if (typeof queue !== 'object' || queue === null) return null;
+  const place = (key: string) => {
+    const v = (queue as Record<string, unknown>)[key];
+    return typeof v === 'number' && Number.isInteger(v) ? v : -1;
+  };
+  return ('last_locked_index' in queue ? place('last_locked_index') : Math.max(place('current_index'), place('index_in_buffer'))) + 1;
 }
 
 /** Artwork for one active queue: what's playing and its (loadable) cover. */
