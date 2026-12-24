@@ -34,6 +34,8 @@ public struct SettingsState: Equatable, Sendable {
     public func ownName(_ id: String) -> String? {
         customization["entityOverrides"]?[id]?["name"]?.string.flatMap { $0.isEmpty ? nil : $0 }
     }
+    /// The Music Assistant player used last (the web's library card).
+    public var libraryPlayerId: String? { customization["libraryPlayerId"]?.string }
     public var hiddenEntities: [String] { strings("hiddenEntities") }
     /// "clear", "tinted" or "opaque"; anything else counts as "clear" (web `normalizeGlassStrength`).
     public var glassStrength: GlasStrength { customization["glassStrength"]?.string.flatMap(GlasStrength.init(rawValue:)) ?? .clear }

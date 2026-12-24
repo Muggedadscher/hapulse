@@ -47,6 +47,17 @@ let moreTabID = "more"
 enum PageStep: Hashable {
     case page(NavPage)
     case room(String)
+    case camera(CameraMoment)
+}
+
+/// A camera, live or at a moment of its recordings (ms; `event` = the event tapped, its trigger time).
+struct CameraMoment: Hashable {
+    let camera: String
+    var at: Double?
+    var event: Double?
+    /// where it was tapped: a camera can stand on two pages of one stack (overview and room), the page grows out of
+    /// the right one
+    var place = ""
 }
 
 /// Navigation of one window: chosen tab, pages pushed in "More", the open detail. Each window (iPad: several) has its
@@ -61,6 +72,8 @@ final class WindowNav {
     var roomsPath: [PageStep] = []
     /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
     var overviewPath: [PageStep] = []
+    /// The room pages pushed on every other page that is a tab of its own (scenes, devices, …).
+    var pagePaths: [NavPage: [PageStep]] = [:]
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
     var detailID: String? {
         didSet { if detailID == nil { detailSource = nil } }
@@ -73,6 +86,8 @@ final class WindowNav {
     func showDetail(_ id: String, from source: String? = nil) {
         detailID = id
         detailSource = source
+        // chosen on the page beside a battery's window: closing the detail must not bring that back
+        if deviceWindow == nil { batteryWindow = nil }
     }
 
     /// The device whose window is open (devices page), beside the page or as a sheet like the detail. The detail of one of
@@ -84,18 +99,112 @@ final class WindowNav {
 
     func showDeviceWindow(_ device: DeviceModel, from source: String? = nil) {
         detailID = nil
+        batteryWindow = nil
+        automationWindow = nil
         deviceWindow = device
         deviceWindowSource = source
     }
 
-    /// Opens a room's page inside the stack in front (overview, rooms, rooms behind "More"), so back leads there again.
+    /// The open window's device as it is now among `devices` (all of the home); with the device gone the window closes.
+    /// One an admin just hid stays open, so hiding can be taken back.
+    func followDevice(in devices: [DeviceModel], _ session: HomeSession, locale: Locale) {
+        guard let open = deviceWindow else { return }
+        var now = devices.first { $0.id == open.id }
+        if now == nil, session.canEditLayout, let registries = session.registries {
+            let entities = session.entities.entities
+            now = Devices.device(open.id, registries, hidden: session.sentinelsCameras, locale: locale) { entities[$0] }
+        }
+        guard now != open else { return }
+        // with its device gone the detail on top closes too, else it would open again as a sheet of its own
+        if now == nil { detailID = nil }
+        deviceWindow = now
+    }
+
+    /// The battery whose half year is open (system page): its sensor. Its device's window (`deviceWindow`) opens on top;
+    /// closing that leads back.
+    var batteryWindow: String? {
+        didSet { if batteryWindow == nil { batteryWindowSource = nil } }
+    }
+    private(set) var batteryWindowSource: String?
+
+    func showBattery(_ id: String, from source: String? = nil) {
+        closeWindows()
+        batteryWindow = id
+        batteryWindowSource = source
+    }
+
+    /// Closes the detail and what lies under it.
+    func closeWindows() {
+        detailID = nil
+        deviceWindow = nil
+        batteryWindow = nil
+        automationWindow = nil
+    }
+
+    /// What the automations page and its window show.
+    let automations = AutomationsModel()
+    /// The automation whose window is open (automations page), beside the page or as a sheet like a device's.
+    var automationWindow: String? {
+        didSet { if automationWindow == nil { automationWindowSource = nil } }
+    }
+    private(set) var automationWindowSource: String?
+
+    /// Opens an automation's window; one that is no longer in Home Assistant (a run of today in the logbook) has none.
+    func showAutomation(_ id: String, from source: String? = nil) {
+        guard automations.item(id) != nil else { return }
+        closeWindows()
+        automationWindow = id
+        automationWindowSource = source
+    }
+
+    /// Opens a room's page inside the stack in front, on the page that is open there, so back leads to it again. In
+    /// "More" itself, without a page, it goes onto the rooms.
     func openRoom(_ id: String) {
-        switch selection {
-        case NavPage.overview.rawValue: overviewPath = [.room(id)]
-        case moreTabID: morePath = [.page(.rooms), .room(id)]
-        default:
-            selection = NavPage.rooms.rawValue
-            roomsPath = [.room(id)]
+        // another page closes what lies beside or over this one, as navigating does in the web
+        closeWindows()
+        if selection == moreTabID {
+            let pages = morePath.filter { if case .page = $0 { true } else { false } }
+            morePath = (pages.isEmpty ? [.page(.rooms)] : pages) + [.room(id)]
+        } else {
+            setPath([.room(id)], of: NavPage(rawValue: selection) ?? .overview)
+        }
+    }
+
+    /// What is pushed on a page that is a tab.
+    func setPath(_ steps: [PageStep], of page: NavPage) {
+        switch page {
+        case .overview: overviewPath = steps
+        case .rooms: roomsPath = steps
+        default: pagePaths[page] = steps
+        }
+    }
+
+    func path(of page: NavPage) -> [PageStep] {
+        switch page {
+        case .overview: overviewPath
+        case .rooms: roomsPath
+        default: pagePaths[page] ?? []
+        }
+    }
+
+    /// A camera's page is what is seen.
+    var cameraInFront: Bool {
+        let steps = selection == moreTabID ? morePath : path(of: NavPage(rawValue: selection) ?? .overview)
+        if case .camera? = steps.last { return true }
+        return false
+    }
+
+    /// Opens a camera's page on top of what is in front (the cameras, the overview, a room, …), so back leads there
+    /// again. A camera page that is open already is replaced.
+    func openCamera(_ moment: CameraMoment) {
+        func onTop(_ steps: [PageStep]) -> [PageStep] {
+            steps.filter { if case .camera = $0 { false } else { true } } + [.camera(moment)]
+        }
+        if selection == moreTabID {
+            morePath = onTop(morePath)
+        } else {
+            let page = NavPage(rawValue: selection) ?? .overview
+            setPath(onTop(path(of: page)), of: page)
         }
     }
 
@@ -134,8 +243,7 @@ final class WindowNav {
     /// A keyboard shortcut chose a page: what lies over the window closes, then the page opens.
     func go(to page: NavPage, more: [NavPage]) {
         notificationsOpen = false
-        detailID = nil
-        deviceWindow = nil
+        closeWindows()
         leaveChipWindow { self.open(page, compact: self.compact, more: more) }
     }
 

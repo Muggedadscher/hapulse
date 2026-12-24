@@ -4,15 +4,13 @@
  */
 import React, { useCallback, useId, useState } from 'react'; // [fork] useId, useState
 import { useNavigate } from 'react-router';
-import {
-  Sparkles, Sun, Moon, Coffee, Tv, Music2, Sunset, PartyPopper, BookOpen, ChevronRight, Star,
-} from 'lucide-react';
+import { ChevronRight, Sparkles, Star } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { Card } from '../ui/Card';
 import type { HassEntityMap } from '@hapulse/core';
-import { activeSceneIds, sceneMembers } from '@hapulse/core'; // [fork] active scene (Glas Etappe 4, K77)
+import { activeSceneIds, sceneMembers, sceneTone } from '@hapulse/core'; // [fork] active scene (Glas Etappe 4, K77)
 import { GlasMenuTarget } from '../glas/GlasMenuTarget'; // [fork] Glas context menu (K81)
-import { glasSceneTone } from '../glas/home/sceneTone'; // [fork]
+import { SceneIcon } from '../scenes/SceneIcon'; // [fork] shared symbols, German names too
 import { SceneRing } from '../glas/home/SceneRing'; // [fork]
 import { callService } from '../../ha/service';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -22,20 +20,6 @@ import './ScenesCard.css';
 
 interface ScenesCardProps {
   entities: HassEntityMap;
-}
-
-/** Pick an icon by scene name keywords */
-function sceneIcon(name: string): React.ReactNode {
-  const n = name.toLowerCase();
-  if (n.includes('morning') || n.includes('sunrise') || n.includes('wake')) return <Sun size={18} strokeWidth={1.75} />;
-  if (n.includes('night') || n.includes('sleep') || n.includes('bed')) return <Moon size={18} strokeWidth={1.75} />;
-  if (n.includes('relax') || n.includes('chill') || n.includes('calm')) return <Sunset size={18} strokeWidth={1.75} />;
-  if (n.includes('movie') || n.includes('cinema') || n.includes('tv')) return <Tv size={18} strokeWidth={1.75} />;
-  if (n.includes('music') || n.includes('party')) return <PartyPopper size={18} strokeWidth={1.75} />;
-  if (n.includes('read') || n.includes('study') || n.includes('focus')) return <BookOpen size={18} strokeWidth={1.75} />;
-  if (n.includes('coffee') || n.includes('breakfast')) return <Coffee size={18} strokeWidth={1.75} />;
-  if (n.includes('concert') || n.includes('audio') || n.includes('sound')) return <Music2 size={18} strokeWidth={1.75} />;
-  return <Sparkles size={18} strokeWidth={1.75} />;
 }
 
 export function ScenesCard({ entities }: ScenesCardProps) {
@@ -95,12 +79,12 @@ export function ScenesCard({ entities }: ScenesCardProps) {
                 aria-label={t('home.scenes.activateAria', { name })}
                 aria-describedby={isActive || members > 0 ? subId : undefined /* [fork] */}
                 data-active={isActive || undefined /* [fork] */}
-                data-tone={glasSceneTone(sceneIcon(haName), i) /* [fork] */}
+                data-tone={sceneTone(haName, i) /* [fork] */}
                 data-swept={tap?.id === scene.entity_id ? (tap.n % 2 ? 'a' : 'b') : undefined /* [fork] */}
                 type="button"
               >
                 <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-                  {sceneIcon(haName) /* [fork] */}
+                  <SceneIcon name={haName} size={18} />
                   {isActive && <SceneRing />}{/* [fork] */}
                 </span>
                 <span className="scene-tile__name">{name}</span>

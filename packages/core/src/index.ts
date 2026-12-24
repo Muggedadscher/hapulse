@@ -82,6 +82,10 @@ export type { HistoryPoint, LogbookEntry } from './history.js';
 export { indexSystemMonitor, pickSystemMetrics } from './systemMonitor.js';
 export type { SystemMonitorIndex, SystemMetricFamily, SystemMetrics } from './systemMonitor.js';
 export { systemMetricNamer, dataSizeBytes, formatDataSize } from './systemMetricDisplay.js'; // [fork]
+export { AUTOMATION_ACTIVITY_MAX, automationUsage } from './automationUsage.js'; // [fork]
+export type { AutomationUsage } from './automationUsage.js'; // [fork]
+export { batterySensors } from './batterySensors.js'; // [fork]
+export type { BatterySensors } from './batterySensors.js'; // [fork]
 
 // Domain helpers
 export { domainOf, isToggleable, formatEntityState, domainIcon, isFavoriteRelevant } from './domain.js';
@@ -195,6 +199,51 @@ export {
   suggestDoorbellCamera,
 } from './doorbell.js';
 export type { DoorbellChime, DoorbellConfig, DoorbellDomain, DoorbellSetting, FoundDoorbell } from './doorbell.js';
+// [fork] Front-door controller: the "Haustür" page (doorController.ts)
+export {
+  DOOR_ENTITY_NAMES,
+  findDoorControllers,
+  nodeNameGuess,
+  doorServiceStem,
+  DOOR_SOURCE_MAX_BYTES,
+  doorOpenSource,
+  doorLockState,
+  DOOR_BUZZ_S,
+  doorBuzzLeft,
+  doorHealth,
+  doorNewestOpening,
+  doorLockout,
+  doorLastOpened,
+  doorPersonName,
+  DOOR_EVENT_KINDS,
+  DOOR_LOG_TEXT,
+  parseDoorLogMessage,
+  doorActivityMatches,
+  splitDoorSource,
+  groupDoorActivity,
+  DOOR_WRONG_MERGE_MS,
+  DOOR_RING_ANSWER_MS,
+  buildDoorActivity,
+  DOOR_ACTIVITY_DAYS,
+  DOOR_LOG_AUTOMATION_PREFIX,
+  doorLogAutomationId,
+  doorLogAutomation,
+  doorRights,
+} from './doorController.js';
+export type {
+  DoorController,
+  DoorEntityRole,
+  DoorLockState,
+  DoorHealth,
+  DoorLockout,
+  DoorEventKind,
+  DoorLogEvent,
+  DoorActivityItem,
+  DoorActivityFilter,
+  DoorActivityRow,
+  RawLogbookRow,
+  DoorRights,
+} from './doorController.js';
 export {
   DOORBELL_GONG_FILE,
   DOORBELL_GONG_MEDIA_ID,
@@ -318,6 +367,10 @@ export { collectHints, DOOR_OPEN_MINUTES } from './hints.js';
 export type { Hint, HintKind, HintSeverity, HintOptions, HintResult } from './hints.js';
 export { activeSceneIds, sceneMembers, ACTIVE_SCENE_GRACE_MS, ACTIVE_SCENE_MAX_AGE_MS } from './activeScene.js';
 export type { ActiveSceneOptions } from './activeScene.js';
+export { SCENE_ACTIVITY_MAX, SCENE_GENERAL, sceneActivatedAt, sceneAreaIds, sceneUsage } from './scenesPage.js';
+export type { SceneUsage } from './scenesPage.js';
+export { sceneIconName, sceneTone } from './sceneLook.js';
+export type { SceneIconName, SceneTone } from './sceneLook.js';
 export {
   glasEnergyWindow,
   glasEnergyBars,

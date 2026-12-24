@@ -13,6 +13,7 @@ public struct HPDetailHeader<Trailing: View>: View {
     let caption: String?
     let tone: HPTone?
     let subtitleLines: Int
+    let closes: Bool
     let closeLabel: String
     let onClose: () -> Void
     let trailing: Trailing
@@ -21,14 +22,16 @@ public struct HPDetailHeader<Trailing: View>: View {
     ///   - caption: a second line under the subtitle (a device's room under its state)
     ///   - tone: lit state colour; nil = off (`fill` / `label2`)
     ///   - subtitleLines: lines the subtitle and the caption may take each
+    ///   - closes: false while editing: "Fertig" in `trailing` stands in the close button's place
     ///   - trailing: the window's action, left of the close button
     public init(icon: String, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone?, subtitleLines: Int = 1,
-                closeLabel: String, onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
+                closes: Bool = true, closeLabel: String, onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.icon = icon
         self.title = title
         self.subtitle = subtitle
         self.tone = tone
         self.subtitleLines = subtitleLines
+        self.closes = closes
         self.closeLabel = closeLabel
         self.onClose = onClose
         self.caption = caption
@@ -50,18 +53,20 @@ public struct HPDetailHeader<Trailing: View>: View {
                     .accessibilityHidden(true)
                 if stacked { Spacer(minLength: 0) } else { texts }
                 trailing
-                Button(action: onClose) {
-                    HPIcon("lucide.x", size: 18, strokeWidth: 2.25)
-                        .foregroundStyle(.glas(.label2))
-                        .frame(width: 32, height: 32)
-                        .background(.glas(.fill), in: Circle())
-                        .frame(width: 44, height: 44)
-                        .contentShape(Circle())
+                if closes {
+                    Button(action: onClose) {
+                        HPIcon("lucide.x", size: 18, strokeWidth: 2.25)
+                            .foregroundStyle(.glas(.label2))
+                            .frame(width: 32, height: 32)
+                            .background(.glas(.fill), in: Circle())
+                            .frame(width: 44, height: 44)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .hpPointer(.circle)
+                    .keyboardShortcut(.cancelAction) // Esc, ⌘.
+                    .accessibilityLabel(closeLabel)
                 }
-                .buttonStyle(.plain)
-                .hpPointer(.circle)
-                .keyboardShortcut(.cancelAction) // Esc, ⌘.
-                .accessibilityLabel(closeLabel)
             }
             if stacked { texts }
         }
@@ -76,7 +81,7 @@ public struct HPDetailHeader<Trailing: View>: View {
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
+            HPWordText(title, style: .headline, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
             if let subtitle {
                 Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines).hpCounting(subtitle)
             }

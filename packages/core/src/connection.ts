@@ -331,6 +331,30 @@ export class HAConnection {
     return result?.response as T;
   }
 
+  /**
+   * [fork] One entity's logbook rows as Home Assistant sends them (`when` in seconds; `logbook.log` lines carry a
+   * `message` and no `state`). The door page reads its activity from them (doorController.ts). Empty on error.
+   */
+  async fetchLogbookRows(entityId: string, start: Date, end: Date): Promise<unknown[]> {
+    try {
+      const res = await this.#conn.sendMessagePromise<unknown[]>({
+        type: 'logbook/get_events',
+        start_time: start.toISOString(),
+        end_time: end.toISOString(),
+        entity_ids: [entityId],
+      });
+      return Array.isArray(res) ? res : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** [fork] The action names of one integration (`get_services`, every signed-in user may read it). */
+  async fetchServiceNames(domain: string): Promise<string[]> {
+    const all = await this.#conn.sendMessagePromise<Record<string, Record<string, unknown>>>({ type: 'get_services' });
+    return Object.keys(all?.[domain] ?? {}).sort();
+  }
+
   async fetchLogbook(entityId: string, start: Date, end: Date): Promise<LogbookEntry[]> {
     try {
       const res = await this.#conn.sendMessagePromise<unknown[]>({

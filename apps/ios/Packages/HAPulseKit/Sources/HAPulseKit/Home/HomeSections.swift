@@ -96,19 +96,25 @@ public enum HomeGrid {
     public static let gap = 20.0
     static let maxColumns = 4
     /// Narrower, the energy figures and the security rows no longer fit on their line.
-    static let minColumnWidth = 290.0
+    public static let minColumnWidth = 290.0
 
-    /// How many columns fit into `width`.
-    public static func columns(_ width: Double) -> Int {
+    /// How many columns of at least `narrowest` fit into `width`.
+    public static func columns(_ width: Double, narrowest: Double = minColumnWidth) -> Int {
         guard width.isFinite else { return 1 }
-        return min(maxColumns, max(1, Int((width + gap) / (minColumnWidth + gap))))
+        return min(maxColumns, max(1, Int((width + gap) / (narrowest + gap))))
+    }
+
+    /// A stored width as columns, 1 to 4; nil when there is none (or no number).
+    static func span(_ stored: JSONValue?) -> Int? {
+        guard let own = stored?.number, own.isFinite else { return nil }
+        return Int(max(1, min(Double(maxColumns), own)))
     }
 
     /// Columns a section takes (the web's `homeSectionSpans`, set in its edit mode). Hints, scenes and favourites are
     /// full rows unless the user sized them; hints and rooms always are.
     public static func span(_ id: String, stored: JSONValue?) -> Int {
         if id == "hints" || id == "rooms" { return maxColumns }
-        if let own = stored?[id]?.number, own.isFinite { return min(maxColumns, max(1, Int(own))) }
+        if let own = span(stored?[id]) { return own }
         return id == "scenes" || id == "devices" ? maxColumns : 1
     }
 

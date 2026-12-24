@@ -54,6 +54,8 @@ public final class AppController {
     public private(set) var tokenTail: String?
 
     private let auth: HAAuth
+    /// this device's own tokens (Sentinel, Music Assistant)
+    private let secrets: any DeviceSecretStore
     private let transport: any HATransport
     private let clientOptions: HAClient.Options
     private let makeDemo: @MainActor () throws -> HomeSession
@@ -61,9 +63,10 @@ public final class AppController {
     private var watcher: Task<Void, Never>?
     private let log = Log("app")
 
-    public init(auth: HAAuth, transport: any HATransport, clientOptions: HAClient.Options = .init(),
+    public init(auth: HAAuth, secrets: any DeviceSecretStore = MemorySecretStore(), transport: any HATransport, clientOptions: HAClient.Options = .init(),
                 makeDemo: @escaping @MainActor () throws -> HomeSession = { try HomeSession.demo(.en) }) {
         self.auth = auth
+        self.secrets = secrets
         self.transport = transport
         self.clientOptions = clientOptions
         self.makeDemo = makeDemo
@@ -212,10 +215,25 @@ public final class AppController {
     public func signOut() async {
         await closeSession()
         problemWay = .page
-        if !isDemo, await !auth.signOut() { problem = .generic }
+        if !isDemo {
+            if await !forgetSecrets() { problem = .generic }
+            if await !auth.signOut() { problem = .generic }
+        }
         isDemo = false
         phase = .signedOut
         log.info("signed out")
+    }
+
+    /// The next user or home on this device does not inherit the cameras.
+    @discardableResult
+    private func forgetSecrets() async -> Bool {
+        for attempt in 1...3 {
+            do { try await secrets.save(nil); return true } catch {
+                log.error("removing the device's tokens failed (\(attempt)/3): \(error)")
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+        return false
     }
 
     // MARK: foreground / background
@@ -262,7 +280,14 @@ public final class AppController {
             return
         }
         let s = HomeSession(client: client)
+        s.secretStore = secrets
         await closeSession()
+        if verify {
+            await forgetSecrets() // a fresh sign-in, maybe somebody else's
+        } else {
+            // unreadable for a moment: the session works without them, a save reads them again
+            do { s.deviceSecrets = try await secrets.load() ?? .init() } catch { log.error("reading the device's tokens failed: \(error)") }
+        }
         // a long-lived token has no refresh token
         let stored = (try? await auth.storedTokens()) ?? nil
         let longLivedNow = stored.map { $0.refreshToken == nil } ?? false
@@ -359,6 +384,7 @@ public final class AppController {
     private func refused() async {
         let longLived = ((try? await auth.storedTokens()) ?? nil).map { $0.refreshToken == nil } ?? false
         await closeSession()
+        await forgetSecrets()
         await auth.signOut() // a refused token is useless; a revoked refresh token is already gone
         isDemo = false
         phase = .signedOut

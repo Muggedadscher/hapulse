@@ -52,6 +52,116 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 109,
+    date: '2026-12-24',
+    title: { de: 'System: Batterien ohne Meldung', en: 'System: batteries that report nothing' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Die Karte „Batterien“ nennt jetzt auch die Batterien, von denen Home Assistant keinen Ladestand bekommt, zum Beispiel „7 ohne Meldung“. Ein Tipp zeigt ihre Namen, ein weiterer den Verlauf',
+            en: 'The Batteries card now also counts the batteries that send Home Assistant no charge, such as “7 not reporting”. A tap shows their names, another one the history',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Tage stehen ausgeschrieben da: „Vor 191 Tagen“ statt „Vor 191T“',
+            en: 'Days are written out: “191 days ago” instead of “191d ago”',
+          },
+          {
+            de: 'Die Batterien heißen so, wie du sie geschrieben hast („iPad“ statt „IPad“), und zeigen ihre eigenen Namen aus den Einstellungen',
+            en: 'Batteries are spelled the way you wrote them (“iPad”, not “IPad”) and show their own names from the settings',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 108,
+    date: '2026-12-23',
+    title: { de: 'Szenen: passende Symbole und Räume zuerst', en: 'Scenes: fitting symbols, rooms first' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Szenen bekommen auch bei deutschen Namen ein passendes Symbol mit Farbe, zum Beispiel „Schlafen“, „Kochen“, „Heimkommen“ oder „Filmabend“',
+            en: 'Scenes get a fitting symbol and colour for German names too, and for more kinds such as cooking, leaving or coming home',
+          },
+          {
+            de: 'Die Seite „Szenen“ zeigt zuerst die Räume mit ihren Szenen und darunter die letzte Aktivität. Eine eigene Reihenfolge bleibt',
+            en: 'The Scenes page shows the rooms with their scenes first and the recent activity below. Your own order stays',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eigene Namen von Szenen stehen jetzt auch auf der Seite „Szenen“',
+            en: 'Your own names for scenes now show on the Scenes page, too',
+          },
+          {
+            de: '„Heute genutzt“ über der letzten Aktivität zählt nur noch die Szenen von heute. Eine nicht erreichbare Szene gilt nicht mehr als genutzt',
+            en: '“Used today” above the recent activity counts only today’s scenes. An unavailable scene no longer counts as used',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 107,
+    date: '2026-12-23',
+    title: { de: 'Haustür: eigene Seite unter „Sicherheit“', en: 'Front door: a page of its own in “Security”' },
+    app: 'later',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Kennt Home Assistant einen Türcontroller mit ESPHome, steht die Haustür auf „Sicherheit“ direkt unter dem Überblick, mit „Öffnen“. Ein Tipp auf die Zeile öffnet ihre Seite',
+            en: 'When Home Assistant knows a door controller running ESPHome, the front door is right below the overview in “Security”, with “Open”. Tapping the row opens its page',
+          },
+          {
+            de: 'Die Seite zeigt das Bild der Klingel, ob verriegelt ist, wer zuletzt geöffnet und wann es geklingelt hat',
+            en: 'The page shows the doorbell picture, whether the door is locked, who opened it last and when the bell rang',
+          },
+          {
+            de: 'Dort stellst du auch ein, wie hell Namensschild und Klingelknopf bei Dunkelheit leuchten. Admins sehen dazu den Zustand der Technik und starten den Controller neu',
+            en: 'It also sets how bright the name plate and the bell button are in the dark. Admins also see the state of the hardware and restart the controller',
+          },
+          {
+            de: 'Ohne Türcontroller ändert sich nichts',
+            en: 'Without a door controller nothing changes',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 106,
+    date: '2026-12-23',
+    title: { de: 'Automationen: „heute ausgeführt“ zählt richtig', en: 'Automations: “ran today” counts correctly' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: '„Heute ausgeführt“ über der letzten Aktivität zählt alle Automationen, die heute gelaufen sind. Bisher zählte es die Zeilen der Liste, also höchstens 8 und auch solche von gestern',
+            en: '“Ran today” above the recent activity counts every automation that ran today. Until now it counted the rows of the list, so 8 at most, including those from yesterday',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 105,
     date: '2026-12-23',
     title: { de: 'Rollläden in Grau', en: 'Blinds in grey' },
@@ -241,7 +351,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 97,
     date: '2026-12-22',
     title: { de: 'Klingeln in der Kamera-Zeitleiste', en: 'Doorbell presses on the camera timeline' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -275,7 +385,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 95,
     date: '2026-12-22',
     title: { de: 'Kamera-Ereignisse öffnen ohne Hänger', en: 'Camera events open without a hang' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -528,7 +638,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 83,
     date: '2026-11-28',
     title: { de: 'Ereignisse starten am Anfang', en: 'Events start at the beginning' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -545,7 +655,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 82,
     date: '2026-11-25',
     title: { de: 'Kamerabilder ohne Flackern', en: 'Camera pictures without flicker' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',

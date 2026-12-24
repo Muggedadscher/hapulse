@@ -51,6 +51,7 @@ struct SentinelTests {
         #expect(cl.eventThumbURL(camera: "33", ts: 1781516460123.5) == x["evthumb"]?.string)
         #expect(cl.eventFrameURL(camera: "33", ts: 17) == x["evframe"]?.string)
         #expect(cl.segmentThumbURL("x/y") == x["thumb"]?.string)
+        #expect(cl.exportFileURL("a/b") == x["exportFile"]?.string)
         #expect(cl.signalingURL(camera: "33") == x["signaling"]?.string)
         #expect(cl.signalingURL(camera: "3 3", params: [("compat", "1"), ("noaudio", "a&b")]) == x["signalingParams"]?.string)
     }
@@ -80,7 +81,7 @@ struct SentinelTests {
         let cams = try await c.cameras(tz: "Europe/Berlin")
         #expect(cams.first?.name == "Hof" && cams.first?.detection?["state"] == "ok")
         #expect(await http.requests.last?.url?.absoluteString == "https://h:10443/endpoint/@local/sentinel-nvr/public/api/cameras?tz=Europe%2FBerlin&token=tok")
-        await #expect(throws: SentinelHTTPError(status: 503, path: "api/stats?tz=UTC", code: "busy")) { try await c.stats(tz: "UTC") }
+        await #expect(throws: SentinelHTTPError(status: 503, path: "api/stats?tz=UTC", code: "busy", body: ["error": "busy"])) { try await c.stats(tz: "UTC") }
         await #expect(throws: SentinelHTTPError(status: 0, path: "api/recent-events?limit=2000", code: nil)) { try await c.recentEvents() }
         #expect(await c.control("api/relay-pos") == false)
         let t = try await SentinelClient.exchangeToken(origin: "https://h:10443", username: "u", password: "p", http: http)

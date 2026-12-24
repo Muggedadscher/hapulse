@@ -13,6 +13,7 @@ public actor DemoHA: HATransport {
     private let ringAfter: TimeInterval?
     private var rang = false
     private let energyPrefs: JSONValue
+    private var music: DemoMusic
     private let now: Date
     private var box: Mailbox?
     private var entitySubs: [Int] = []
@@ -29,20 +30,33 @@ public actor DemoHA: HATransport {
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
 
-    public init(home: DemoHome, ringAfter: TimeInterval? = nil) {
+    public init(home: DemoHome, ringAfter: TimeInterval? = nil, cameraRooms: [String: String] = [:]) {
         self.ringAfter = ringAfter
-        states = home.entities
-        registries = home.registries
+        states = DemoMusic.started(home.entities)
+        registries = DemoMusic.assistant(home.registries)
+        music = DemoMusic(library: home.music)
         energyPrefs = home.energyPrefs
         now = home.now
-        // the demo doorbell opens the front door: the admin's setting, as this user's stored settings (`HomeSession.snapshotKey`)
+        // the admin's settings, as this user's stored ones (`HomeSession.snapshotKey`)
+        var settings: JSONObject = [:]
+        // the demo doorbell opens the front door
         if home.entities[DemoHome.doorbellEntity] != nil {
-            userData["hapulse:settings"] = .object(["customization": .object(["doorbells": .array([.object([
-                "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])])])
+            settings["doorbells"] = .array([.object([
+                "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])
         }
+        if !cameraRooms.isEmpty { settings["nvrCameraRooms"] = .object(cameraRooms.mapValues(JSONValue.string)) }
+        if !settings.isEmpty { userData["hapulse:settings"] = .object(["customization": .object(settings)]) }
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
         let shift = Date().timeIntervalSince(home.now)
+        // the automations too: "heute" on their page, with today's runs in the logbook
+        for (id, e) in states where id.hasPrefix("automation.") {
+            guard var o = e.object, var a = o["attributes"]?.object,
+                  let last = a["last_triggered"]?.string.flatMap(ISO8601.parse) else { continue }
+            a["last_triggered"] = .string(ISO8601.string(last.addingTimeInterval(shift)))
+            o["attributes"] = .object(a)
+            states[id] = .object(o)
+        }
         for n in home.notifications {
             guard var o = n.object, let id = o["notification_id"]?.string else { continue }
             if let at = o["created_at"]?.string.flatMap(ISO8601.parse) {
@@ -50,6 +64,7 @@ public actor DemoHA: HATransport {
             }
             notifications[id] = .object(o)
         }
+        states = Self.shiftScenes(states, by: shift, start: started)
         // the pool's manual run as well: it ends as long after the start as after the demo's clock
         if let e = states[Pool.ID.manualTimer]?.object, let end = e["attributes"]?["finishes_at"]?.string.flatMap(ISO8601.parse) {
             states[Pool.ID.manualTimer] = Self.with(e, ["finishes_at": .string(ISO8601.string(end.addingTimeInterval(shift)))])
@@ -57,7 +72,29 @@ public actor DemoHA: HATransport {
         if let e = states[Pool.ID.mustRunFrom]?.object { states[Pool.ID.mustRunFrom] = Self.with(e, state: Self.mustRunFrom(states, Date())) }
     }
 
-    /// Refuses the next `times` calls of `domain.service` as Home Assistant refuses a call it cannot carry out (tests).
+    /// The scenes' last runs keep their distance to the clock too ("Vor 1h"). Only the last one still holds: the
+    /// members of the others count as changed since, when the demo starts.
+    private static func shiftScenes(_ home: [String: JSONValue], by shift: TimeInterval, start: Date) -> [String: JSONValue] {
+        var states = home
+        let runs = states.filter { $0.key.hasPrefix("scene.") }.compactMapValues { $0["state"]?.string.flatMap(ISO8601.parse) }
+        func members(_ id: String) -> [String] { home[id]?["attributes"]?["entity_id"]?.array?.compactMap(\.string) ?? [] }
+        let last = runs.max { ($0.value, $0.key) < ($1.value, $1.key) }.map { Set(members($0.key)) } ?? []
+        let start = JSONValue.string(ISO8601.string(start))
+        for (id, at) in runs {
+            for m in members(id) where !last.contains(m) {
+                guard var e = states[m]?.object else { continue }
+                e["last_updated"] = start
+                states[m] = .object(e)
+            }
+            guard var e = states[id]?.object else { continue }
+            e["state"] = .string(ISO8601.string(at.addingTimeInterval(shift)))
+            states[id] = .object(e)
+        }
+        return states
+    }
+
+    /// Refuses the next `times` calls of `domain.service` as Home Assistant refuses a call it cannot carry out, or the
+    /// list of the automations' categories (tests).
     public func refuse(_ service: String, times: Int = 1) { refusing[service, default: 0] += times }
 
     /// Adds a notification (tests).
@@ -189,6 +226,14 @@ public actor DemoHA: HATransport {
             await ok(registries["devices"] ?? .array([]))
         case "config/entity_registry/list":
             await ok(registries["entities"] ?? .array([]))
+        case "config/category_registry/list":
+            if let left = refusing["config/category_registry/list"], left > 0 {
+                refusing["config/category_registry/list"] = left - 1
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_command", "message": "Refused in the demo."])])
+                return
+            }
+            // the demo home's automations carry their group as an attribute
+            await ok(.array([]))
         case "frontend/subscribe_system_data", "frontend/subscribe_user_data":
             let scope = m["type"]?.string == "frontend/subscribe_system_data" ? "system" : "user"
             let key = m["key"]?.string ?? ""
@@ -247,6 +292,11 @@ public actor DemoHA: HATransport {
             guard let start = m["start_time"]?.string.flatMap(ISO8601.parse) else { return await ok(.object([:])) }
             let end = m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date()
             let ids = m["statistic_ids"]?.array?.compactMap(\.string) ?? []
+            if m["period"]?.string == "week" {
+                return await ok(DemoBatteries.statistics(ids, start: start, end: end) { [states] in
+                    states[$0]?["state"]?.string.flatMap(Double.init)
+                })
+            }
             await ok(DemoEnergy.statistics(ids, bucket: m["period"]?.string ?? "hour", start: start, end: end))
         case "history/history_during_period":
             var out: JSONObject = [:]
@@ -260,6 +310,11 @@ public actor DemoHA: HATransport {
         case "logbook/get_events":
             var out: [JSONValue] = []
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                if id.hasPrefix("automation."), let start = m["start_time"]?.string.flatMap(ISO8601.parse) {
+                    out += DemoAutomations.runs(id, last: states[id]?["attributes"]?["last_triggered"]?.string.flatMap(ISO8601.parse),
+                                                start: start, end: m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date())
+                    continue
+                }
                 let points = past(id, m)
                 // measured values are not in Home Assistant's logbook; the first stretch only starts with the shown time
                 guard !EntityHistory.isNumeric(points) else { continue }
@@ -294,12 +349,25 @@ public actor DemoHA: HATransport {
             }
             // the states change before the answer, so what reads back after the answer sees them
             var changes = react(m)
+            let played = music.react(m["service"]?.string ?? "", m["domain"]?.string ?? "", targets(m), m["service_data"]?.object ?? [:], states)
+            for (id, new) in played { changes[id] = change(id, new.state, new.attributes) }
             // a schedule switched on sets its running slot at once, as the scheduler integration does
             if m["domain"]?.string == "switch", m["service"]?.string == "turn_on" {
                 for id in targets(m) where id.hasPrefix("switch.schedule_") { changes.merge(runSlot(id)) { $1 } }
             }
             var result: JSONObject = ["context": .object(["id": "demo"])]
-            if m["return_response"]?.bool == true { result["response"] = .object(schedules(targets(m))) }
+            if m["return_response"]?.bool == true {
+                if m["domain"]?.string == MusicAssistant.platform {
+                    guard let answer = music.answer(m["service"]?.string ?? "", targets(m), m["service_data"]?.object ?? [:], states) else {
+                        await send(["id": id, "type": "result", "success": false,
+                                    "error": .object(["code": "home_assistant_error", "message": "No active queue found"])])
+                        return
+                    }
+                    result["response"] = answer
+                } else {
+                    result["response"] = .object(schedules(targets(m)))
+                }
+            }
             await ok(.object(result))
             guard !changes.isEmpty else { return }
             for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changes)])]) }
@@ -387,8 +455,6 @@ public actor DemoHA: HATransport {
             switch (domain, service) {
             case ("media_player", "turn_on"): state = "idle"
             case ("media_player", "toggle"): state = old == "off" ? "idle" : "off"
-            case ("media_player", "media_play_pause"): state = old == "playing" ? "paused" : "playing"
-            case ("media_player", "volume_set"): if let v = data["volume_level"] { attrs["volume_level"] = v }
             case ("vacuum", "start"): state = "cleaning"
             case ("vacuum", "pause"): state = "paused"
             case ("vacuum", "return_to_base"): state = "docked"
@@ -397,6 +463,8 @@ public actor DemoHA: HATransport {
             case ("humidifier", "set_humidity"): if let h = data["humidity"] { attrs["humidity"] = h }
             case ("humidifier", "set_mode"): if let mode = data["mode"] { attrs["mode"] = mode }
             case ("automation", "trigger"): attrs["last_triggered"] = .string(ISO8601.string(Date()))
+            // a scene's state is the time it last ran
+            case ("scene", "turn_on"): state = ISO8601.string(Date())
             // a script has run by the time it answers, a button only keeps when it was pressed
             case ("script", _): attrs["last_triggered"] = .string(ISO8601.string(Date()))
             case ("button", "press"): state = ISO8601.string(Date())
@@ -455,10 +523,11 @@ public actor DemoHA: HATransport {
             plus["lc"] = at
             switched[id, default: (old, [])].changes.append(HistoryPoint(state: state, start: Date(timeIntervalSince1970: at.number ?? 0)))
         }
+        let gone = (e["attributes"]?.object ?? [:]).keys.filter { attrs[$0] == nil }.sorted()
         e["state"] = .string(state)
         e["attributes"] = .object(attrs)
         states[id] = .object(e)
-        return .object(["+": .object(plus)])
+        return .object(gone.isEmpty ? ["+": .object(plus)] : ["+": .object(plus), "-": .object(["a": .array(gone.map(JSONValue.string))])])
     }
 
     private static func climateAction(_ state: String, _ attrs: JSONObject) -> String {

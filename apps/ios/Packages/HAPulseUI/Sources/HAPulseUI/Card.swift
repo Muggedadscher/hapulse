@@ -3,7 +3,8 @@ import HAPulseKit
 
 /// The title row above a card (web `.g-card-head`): at least 44 high, title 600 20/25 `label`, optional icon 18
 /// `label2` and a trailing link 15/20 `label2`, with a chevron when it leads somewhere;
-/// without one it acts here and has the accent of a button.
+/// without one it acts here and has the accent of a button. With an action and no link the title itself leads there,
+/// with a chevron behind it (a card that shows the first rows of a longer list).
 extension EnvironmentValues {
     /// A page in edit mode (cards are moved, not used): the link in a card head ("Details") is hidden and nothing
     /// to tap, like the web (`.overview-grid__cell--editing .en-bat__more { visibility: hidden }`), so the whole head
@@ -17,13 +18,20 @@ public struct HPCardHead: View {
     let icon: String?
     let link: String?
     let chevron: Bool
+    let iconInk: GlasColor
+    let note: Text?
     let action: (() -> Void)?
 
-    public init(_ title: String, icon: String? = nil, link: String? = nil, chevron: Bool = true, action: (() -> Void)? = nil) {
+    /// `iconInk`: another colour for the symbol, only to tell a state (red: something is wrong); `note`: a few words
+    /// behind the title, where there is room for them (iPad).
+    public init(_ title: String, icon: String? = nil, link: String? = nil, chevron: Bool = true, iconInk: GlasColor = .label2,
+                note: Text? = nil, action: (() -> Void)? = nil) {
         self.title = title
         self.icon = icon
         self.link = link
         self.chevron = chevron
+        self.iconInk = iconInk
+        self.note = note
         self.action = action
     }
 
@@ -35,11 +43,13 @@ public struct HPCardHead: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
                 titleRow
+                if let note { note.hpText(.subhead).foregroundStyle(.glas(.label2)) }
                 linkButton
             }
         } else {
             HStack(spacing: 8) {
                 titleRow
+                if let note { note.hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1) }
                 Spacer(minLength: 8)
                 linkButton
             }
@@ -47,14 +57,30 @@ public struct HPCardHead: View {
         }
     }
 
-    private var titleRow: some View {
+    @ViewBuilder private var titleRow: some View {
+        // with the links off no button rather than a disabled one: that would grey the title
+        if link == nil, let action, !linksOff {
+            Button(action: action) { titleText(chevron: true).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .hpPointer(.text)
+        } else {
+            titleText(chevron: link == nil && action != nil)
+        }
+    }
+
+    private func titleText(chevron: Bool) -> some View {
         HStack(spacing: 8) {
             if let icon {
-                HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2))
+                HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(iconInk))
             }
             HPWordText(title, style: .title3, lineLimit: 2)
                 .foregroundStyle(.glas(.label))
                 .accessibilityAddTraits(.isHeader)
+            if chevron {
+                HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.5).foregroundStyle(.glas(.label3))
+                    .padding(.leading, -4)
+                    .accessibilityHidden(true)
+            }
         }
         .frame(minHeight: 44)
     }
@@ -118,7 +144,8 @@ public struct HPListGroup<Content: View>: View {
     public var body: some View {
         VStack(spacing: 0) {
             Group(subviews: content) { rows in
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                // by the row itself, not its place: in a list that sorts anew a switch stays with its device
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     VStack(spacing: 0) {
                         if index > 0 {
                             Rectangle()
@@ -150,6 +177,7 @@ public struct HPListRow<Trailing: View>: View {
     /// Home Assistant does not reach it: the title steps back to `label2`
     let dimmed: Bool
     let trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
                 minHeight: CGFloat = 44, dimmed: Bool = false, @ViewBuilder trailing: () -> Trailing) {
@@ -182,7 +210,9 @@ public struct HPListRow<Trailing: View>: View {
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).hpText(.body).foregroundStyle(dimmed ? .glas(.label2) : .glas(.label))
+                // never broken inside a word, and as many lines as it needs
+                HPWordText(title, style: .body, lineLimit: 10, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8)
+                    .foregroundStyle(dimmed ? .glas(.label2) : .glas(.label))
                 if let subtitle {
                     Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(subtitle)
                 }

@@ -12,7 +12,7 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import {
-  Bell, BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorOpen, Lock, LockOpen, ShieldAlert, Cctv, Trash2,
+  Bell, BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorClosed, DoorOpen, Fingerprint, Lock, LockOpen, ShieldAlert, Cctv, Trash2,
 } from 'lucide-react';
 import { lockUnreachable } from '@hapulse/core';
 import type { Hint, WasteBin } from '@hapulse/core';
@@ -78,6 +78,10 @@ function HintIcon({ kind }: { kind: Hint['kind'] }) {
       return <CalendarClock {...p} />;
     case 'doorbell-missed':
       return <BellRing {...p} />;
+    case 'door-controller-offline':
+      return <DoorClosed {...p} />;
+    case 'door-finger-lockout':
+      return <Fingerprint {...p} />;
     case 'waste-soon':
       return <Trash2 {...p} />;
   }
@@ -149,6 +153,10 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
         return { title: t('hints.heatingMissing'), sub: h.room?.name ?? places };
       case 'doorbell-missed':
         return { title: t('doorbell.hintMissed', { count: h.count }), sub: [doorbellName, h.lastAt ? ringWhen(h.lastAt, locale, t) : ''].filter(Boolean).join(' · ') };
+      case 'door-controller-offline':
+        return { title: t('hints.doorOffline'), sub: names };
+      case 'door-finger-lockout':
+        return { title: t('hints.doorLockout'), sub: t('hints.doorLockoutSub') };
       case 'waste-soon': {
         const b = h.bin;
         const name = b?.name ?? '';
@@ -190,6 +198,10 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
         break;
       case 'doorbell-missed':
         useDoorbellUi.getState().setHistoryOpen(true);
+        break;
+      case 'door-controller-offline':
+      case 'door-finger-lockout':
+        void navigate('/security/door');
         break;
       case 'waste-soon':
         if (h.bin) onOpen({ kind: 'bin', bin: h.bin });

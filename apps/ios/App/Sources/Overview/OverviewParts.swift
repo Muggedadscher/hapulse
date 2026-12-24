@@ -1,6 +1,7 @@
 import SwiftUI
 import HAPulseKit
 import HAPulseUI
+import SentinelKit
 
 extension HomeSession {
     /// The entities without the ones the user hid (`customization.hiddenEntities`), as the chips and hints count them.
@@ -8,14 +9,21 @@ extension HomeSession {
         let hidden = Set(settings.hiddenEntities)
         return hidden.isEmpty ? entities.entities : entities.entities.filter { !hidden.contains($0.key) }
     }
+
+    /// What the chips count. A speaker that Home Assistant knows twice plays once, as in its window.
+    var chipCounts: ChipCounts {
+        var c = ChipCounts.count(visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
+        if c.mediaPlaying > 1 { c.mediaPlaying = musicSpeakers().count { !$0.hidden && $0.isPlaying } }
+        return c
+    }
 }
 
 /// The summary chips at the top of the overview (web `SummaryChips` in Glas, there on every page; the app shows them
 /// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
 /// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
 /// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
-/// or danger also the weight. People, lights, doors, garage, locks and pool open their window; the alarm and media windows
-/// come with a later stage, until then those chips do nothing on a tap.
+/// or danger also the weight. People, lights, doors, garage, locks, pool and media open their window; the alarm window
+/// comes with a later stage, until then its chip does nothing on a tap.
 struct SummaryChipsRow: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -23,7 +31,7 @@ struct SummaryChipsRow: View {
 
     var body: some View {
         let l = model.localizer
-        let c = ChipCounts.count(session.visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
+        let c = session.chipCounts
         let order = session.settings.customization["entityOrder"]?[SummaryChips.orderKey]?.array?.compactMap(\.string)
         let chips = SummaryChips.visible(c, homeChips: session.settings.strings("homeChips"), order: order)
         @Bindable var nav = nav
@@ -92,14 +100,14 @@ struct SummaryChipsRow: View {
 /// "today"/"tomorrow" moves at midnight without an entity update.
 /// The hints of the overview, recomputed by the page's minute timeline (waste "today/tomorrow" and so on).
 enum HintsSection {
-    @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date,
+    @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date, cameras: [SentinelCamera],
                                  doorbellMissed: (rings: [Int64], entityIds: [String])? = nil) -> [Hints.Hint] {
         let locale = Locale(identifier: l.locale.rawValue)
         let visible = session.visibleEntities
         let list = visible.keys.sorted().compactMap { visible[$0] }
         let waste = Waste.bins(list, now: now, locale: locale)
-        // cameras (Sentinel) and missing heating plans (admins) come with their stages
-        return Hints.collect(list, now: now, waste: waste, doorbellMissed: doorbellMissed, locale: locale).hints
+        // missing heating plans (admins) come with their stage
+        return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count, doorbellMissed: doorbellMissed, locale: locale).hints
     }
 }
 
@@ -141,6 +149,7 @@ struct HintsCard: View {
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(DoorbellModel.self) private var doorbell
+    @Environment(SentinelOverviewStore.self) private var sentinel
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -262,7 +271,7 @@ struct HintsCard: View {
             return (count(gone ? "hints.lockUnreachable" : "hints.lockFault"), names)
         case .windowOpen: return (count("hints.windowOpen"), places)
         case .doorOpen: return (count("hints.doorOpen"), places)
-        case .cameraNotRecording: return (count("hints.cameraNotRecording"), "")
+        case .cameraNotRecording: return (count("hints.cameraNotRecording"), Self.nameList(SentinelRooms.notRecording(sentinel.cameras).map(\.name), l))
         case .heatingMissing: return (l.t("hints.heatingMissing"), h.room?.name ?? places)
         case .doorbellMissed:
             // the web names the first doorbell by its own name (`useDoorbellNameOf`), then when it last rang
@@ -353,7 +362,13 @@ struct ScenesCard: View {
     }
 }
 
-/// One scene tile: runs the scene; the subtitle says "Active" or how many devices it sets (`members`).
+extension HPSceneTone {
+    /// The colour of a scene by its name, the plain sparkles by its position in the list.
+    init(name: String, index: Int) { self = HPSceneTone(rawValue: SceneLook.tone(name, index: index)) ?? .yellow }
+}
+
+/// One scene tile: runs the scene; the subtitle says "Active", how many devices it sets (`members`) or that Home
+/// Assistant cannot reach it.
 struct SceneTileCell: View {
     let scene: HAEntity
     let index: Int
@@ -368,15 +383,16 @@ struct SceneTileCell: View {
     var body: some View {
         let l = model.localizer
         // the icon and its colour follow the scene, not the name the user gave it
-        let look = name ?? SceneLook.name(scene)
+        let look = SceneLook.name(scene)
         let shown = name ?? session.settings.ownName(scene.entityId) ?? look
         let zoomID = "scene.\(scene.entityId)"
         let members = ActiveScenes.members(scene).count
-        let subtitle: String? = !showsSubtitle ? nil
-            : isActive ? l.t("home.scenes.active")
+        let available = scene.state != "unavailable"
+        let subtitle: String? = !available ? l.t("entityState.unavailable") : !showsSubtitle ? nil
             : members > 0 ? l.t("home.scenes.members", ["count": .number(Double(members))]) : nil
         HPSceneTile(icon: "lucide.\(SceneLook.icon(look))", name: shown, subtitle: subtitle,
-                    tone: HPSceneTone(rawValue: SceneLook.tone(look, index: index)) ?? .yellow, isActive: isActive,
+                    activeText: showsSubtitle ? l.t("home.scenes.active") : nil, tone: HPSceneTone(name: look, index: index),
+                    isActive: isActive && available, isAvailable: available,
                     // the room page words it as the web's room page does
                     label: l.t(showsSubtitle ? "home.scenes.activateAria" : "room.scene.activate", ["name": .text(shown)])) {
             session.run(scene.entityId, "scene", "turn_on", feel: .success)

@@ -24,6 +24,8 @@ import { NvrSecuritySection } from '../nvr/NvrSecuritySection'; // [fork]
 import { useNvrConfigured } from '../nvr/config'; // [fork]
 import { useCameraSource } from '../nvr/cameraSource'; // [fork]
 import { GarageSectionCard } from '../components/garage/GarageSectionCard'; // [fork]
+import { DoorRow } from '../door/DoorRow'; // [fork]
+import { useDoorController } from '../door/useDoor'; // [fork]
 import { withDefaultSlot } from '../lib/defaultSlot'; // [fork]
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
 import type { HassEntity } from '@hapulse/core';
@@ -46,7 +48,7 @@ function isMotion(e: HassEntity)  { const dc = e.attributes['device_class'] as s
 // Section config
 // ---------------------------------------------------------------------------
 
-const SECTION_IDS = ['security_hero', 'alarm_panel', 'cameras', 'nvr', 'people', 'locks', 'garage', 'doors', 'windows', 'motion'] as const; // [fork] nvr, garage
+const SECTION_IDS = ['security_hero', 'door', 'alarm_panel', 'cameras', 'nvr', 'people', 'locks', 'garage', 'doors', 'windows', 'motion'] as const; // [fork] door, nvr, garage
 type SectionId = typeof SECTION_IDS[number];
 
 type ToggleKeys = { hide: TKey; show: TKey; hideMobile: TKey; showMobile: TKey };
@@ -57,6 +59,12 @@ const SECTION_TOGGLE_KEYS: Record<SectionId, ToggleKeys> = {
     show: 'security.section.show.securityHero',
     hideMobile: 'security.section.hideMobile.securityHero',
     showMobile: 'security.section.showMobile.securityHero',
+  },
+  door: { // [fork] the front-door controller
+    hide: 'security.section.hide.door',
+    show: 'security.section.show.door',
+    hideMobile: 'security.section.hideMobile.door',
+    showMobile: 'security.section.showMobile.door',
   },
   alarm_panel: {
     hide: 'security.section.hide.alarmPanel',
@@ -119,6 +127,7 @@ const SECTION_TOGGLE_KEYS: Record<SectionId, ToggleKeys> = {
 // words as the hide labels above (the hero is their "Overview")
 const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
   security_hero: 'nav.overview',
+  door: 'door.title',
   alarm_panel: 'security.alarmPanel.fallbackName',
   cameras: 'home.security.camerasLabel',
   nvr: 'glas.edit.card.nvr',
@@ -134,6 +143,7 @@ const MAX_COLS = 4;
 
 const DEFAULT_SPANS: Record<string, number> = {
   security_hero: 2,
+  door:          2, // [fork]
   alarm_panel:   2,
   cameras:       4,
   nvr:           4, // [fork]
@@ -283,6 +293,11 @@ export function Security() {
   const cameras = filterVisible(orderedCameras);
   const people  = filterVisible(allPeople);
   const locks   = filterVisible(allLocks);
+  // [fork] the front-door controller has a row and a page of its own: its opener (only that one) is not listed again
+  // among the locks, where "Verriegeln" makes no sense for it; the overview card goes on counting it
+  const door      = useDoorController();
+  const doorLock  = door ? locks.find((e) => e.entity_id === door.lock) : undefined;
+  const listLocks = door ? locks.filter((e) => e.entity_id !== door.lock) : locks;
   const garages = filterVisible(allGarages); // [fork]
   const doors   = filterVisible(allDoors);
   const windows = filterVisible(allWindows);
@@ -292,7 +307,7 @@ export function Security() {
   const hasAlarm   = !!alarm;
   const hasCameras = editMode ? allCameras.length > 0 : cameras.length > 0;
   const hasPeople  = editMode ? allPeople.length > 0  : people.length > 0;
-  const hasLocks   = editMode ? allLocks.length > 0   : locks.length > 0;
+  const hasLocks   = listLocks.length > 0; // [fork] in edit mode `locks` holds the hidden ones too
   const hasGarages = editMode ? allGarages.length > 0 : garages.length > 0; // [fork]
   const hasDoors   = editMode ? allDoors.length > 0   : doors.length > 0;
   const hasWindows = editMode ? allWindows.length > 0  : windows.length > 0;
@@ -300,6 +315,7 @@ export function Security() {
 
   const sectionExists: Record<SectionId, boolean> = {
     security_hero: true, // always show if any data
+    door:          !!doorLock, // [fork]
     alarm_panel:   hasAlarm,
     cameras:       hasCameras,
     nvr:           hasNvr, // [fork]
@@ -315,7 +331,7 @@ export function Security() {
     allDoors.length + allWindows.length + allMotion.length + (alarm ? 1 : 0);
 
   const allSectionIds  = SECTION_IDS.filter((id) => sectionExists[id]) as SectionId[];
-  const orderedIds     = applyStoredOrder(allSectionIds, withDefaultSlot(securitySectionOrder, 'garage', 'locks')) as SectionId[]; // [fork] garage after locks
+  const orderedIds     = applyStoredOrder(allSectionIds, withDefaultSlot(withDefaultSlot(securitySectionOrder, 'garage', 'locks'), 'door', 'security_hero')) as SectionId[]; // [fork] garage after locks, the door after the overview
   const visibleIds     = (editMode
     ? orderedIds
     : orderedIds.filter((id) => !hiddenSecuritySections.includes(id))) as SectionId[];
@@ -395,6 +411,8 @@ export function Security() {
             cameras={cameras}
           />
         );
+      case 'door': // [fork]
+        return door && doorLock ? <DoorRow controller={door} lock={doorLock} /> : null;
       case 'alarm_panel':
         return alarm
           ? <AlarmPanelCard entity={alarm} />
@@ -412,7 +430,7 @@ export function Security() {
       case 'people':
         return <PeopleList people={people} />;
       case 'locks':
-        return <LocksSectionCard locks={locks} rooms={rooms} />;
+        return <LocksSectionCard locks={listLocks} rooms={rooms} />;
       case 'garage': // [fork]
         return <GarageSectionCard garages={garages} rooms={rooms} />;
       case 'doors':

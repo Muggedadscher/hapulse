@@ -6,83 +6,93 @@
   },
   {
     "locale": "en",
-    "key": "cards.climate.decreaseAria",
-    "out": "Decrease temperature"
+    "key": "cameraSource.detail.open",
+    "out": "Open NVR"
   },
   {
     "locale": "en",
-    "key": "devices.row.pressLabel",
-    "out": "Press"
+    "key": "devices.results.none",
+    "out": "No results"
   },
   {
     "locale": "en",
-    "key": "energy.battery.hintModeManual",
-    "out": "The battery follows the times and values set in its app."
+    "key": "doorbell.close",
+    "out": "Close"
   },
   {
     "locale": "en",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.battery.notSaved",
+    "out": "Not saved. Home Assistant didn't accept the change."
   },
   {
     "locale": "en",
-    "key": "entityState.jammed",
-    "out": "Jammed"
+    "key": "energy.section.hide.water",
+    "out": "Hide Water"
   },
   {
     "locale": "en",
-    "key": "glas.strength.opaque",
-    "out": "Opaque"
+    "key": "garage.title",
+    "out": "Garage doors"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.problem.saver",
-    "out": "Home Assistant is missing the automation “Heizplan speichern”. Without it a plan cannot be saved."
+    "key": "glas.strength.tinted",
+    "out": "Tinted"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Daily Forecast"
+    "key": "heatingSetup.skip",
+    "out": "Don’t set up"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.security",
-    "out": "Hide Security on mobile"
+    "key": "home.chipmodals.people.title",
+    "out": "People"
   },
   {
     "locale": "en",
-    "key": "music.queue.empty",
-    "out": "Nothing queued right now."
+    "key": "home.section.hideMobile.rooms",
+    "out": "Hide Rooms on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.date.go",
-    "out": "Show"
+    "key": "music.place.leads",
+    "out": "Leads the group"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.tokenLabel",
-    "out": "Access token"
+    "key": "nvr.class.package",
+    "out": "Package"
   },
   {
     "locale": "en",
-    "key": "pool.reason.minRun",
-    "out": "Minimum runtime"
+    "key": "nvr.settings.style",
+    "out": "Style"
   },
   {
     "locale": "en",
-    "key": "scenes.section.showMobile.activity",
-    "out": "Show Activity on mobile"
+    "key": "pool.details.title",
+    "out": "Details"
   },
   {
     "locale": "en",
-    "key": "settings.accent.custom",
-    "out": "Custom colour"
+    "key": "roomTemp.auto",
+    "out": "Automatic"
   },
   {
     "locale": "en",
-    "key": "settings.search.none",
-    "out": "Nothing found"
+    "key": "security.section.show.cameras",
+    "out": "Show Cameras"
+  },
+  {
+    "locale": "en",
+    "key": "settings.entities.emptySearch",
+    "out": "No entities match your search."
+  },
+  {
+    "locale": "en",
+    "key": "waste.next",
+    "out": "Next collection"
   },
   {
     "locale": "en",
@@ -140,6 +150,15 @@
       "category": 2.5
     },
     "out": "2.5 automations"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.most",
+    "vars": {
+      "hours": 2.5,
+      "name": 2.5
+    },
+    "out": "2.5 · mostly 2.5"
   },
   {
     "locale": "en",
@@ -281,14 +300,6 @@
   },
   {
     "locale": "en",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Show 2.5"
-  },
-  {
-    "locale": "en",
     "key": "assistant.lookups",
     "vars": {
       "count": 0
@@ -366,6 +377,126 @@
       "count": 1000000
     },
     "out": "1000000 ran today"
+  },
+  {
+    "locale": "en",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 active"
+  },
+  {
+    "locale": "en",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 active"
+  },
+  {
+    "locale": "en",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 active"
+  },
+  {
+    "locale": "en",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 active"
+  },
+  {
+    "locale": "en",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 active"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 runs"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 run"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 runs"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 runs"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 runs"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 times"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 time"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 times"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 times"
+  },
+  {
+    "locale": "en",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 times"
   },
   {
     "locale": "en",
@@ -453,7 +584,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0d ago"
+    "out": "0 days ago"
   },
   {
     "locale": "en",
@@ -461,7 +592,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1d ago"
+    "out": "1 day ago"
   },
   {
     "locale": "en",
@@ -469,7 +600,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2d ago"
+    "out": "2 days ago"
   },
   {
     "locale": "en",
@@ -477,7 +608,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5d ago"
+    "out": "5 days ago"
   },
   {
     "locale": "en",
@@ -485,7 +616,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000d ago"
+    "out": "1000000 days ago"
   },
   {
     "locale": "en",
@@ -573,7 +704,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0d ago"
+    "out": "0 days ago"
   },
   {
     "locale": "en",
@@ -581,7 +712,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1d ago"
+    "out": "1 day ago"
   },
   {
     "locale": "en",
@@ -589,7 +720,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2d ago"
+    "out": "2 days ago"
   },
   {
     "locale": "en",
@@ -597,7 +728,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5d ago"
+    "out": "5 days ago"
   },
   {
     "locale": "en",
@@ -605,7 +736,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000d ago"
+    "out": "1000000 days ago"
   },
   {
     "locale": "en",
@@ -846,6 +977,46 @@
       "count": 1000000
     },
     "out": "1000000 rooms"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 attempt"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 attempts"
+  },
+  {
+    "locale": "en",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 attempts"
   },
   {
     "locale": "en",
@@ -1129,166 +1300,6 @@
   },
   {
     "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 new notification. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 new notifications. Open menu"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notifications (0)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notifications (1)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notifications (2)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notifications (5)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notifications (1000000)"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 lights on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 light on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 lights on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 lights on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 lights on"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "en",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1305,83 +1316,93 @@
   },
   {
     "locale": "de",
-    "key": "cards.climate.decreaseAria",
-    "out": "Temperatur verringern"
+    "key": "cameraSource.detail.open",
+    "out": "Zum NVR"
   },
   {
     "locale": "de",
-    "key": "devices.row.pressLabel",
-    "out": "Drücken"
+    "key": "devices.results.none",
+    "out": "Keine Treffer"
   },
   {
     "locale": "de",
-    "key": "energy.battery.hintModeManual",
-    "out": "Die Batterie folgt den Zeiten und Werten aus ihrer App."
+    "key": "doorbell.close",
+    "out": "Schließen"
   },
   {
     "locale": "de",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.battery.notSaved",
+    "out": "Nicht gespeichert. Home Assistant hat die Änderung nicht übernommen."
   },
   {
     "locale": "de",
-    "key": "entityState.jammed",
-    "out": "Verklemmt"
+    "key": "energy.section.hide.water",
+    "out": "Wasser ausblenden"
   },
   {
     "locale": "de",
-    "key": "glas.strength.opaque",
-    "out": "Deckend"
+    "key": "garage.title",
+    "out": "Garagentore"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.problem.saver",
-    "out": "In Home Assistant fehlt die Automation „Heizplan speichern“. Ohne sie lässt sich ein Plan nicht speichern."
+    "key": "glas.strength.tinted",
+    "out": "Getönt"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Tagesvorhersage"
+    "key": "heatingSetup.skip",
+    "out": "Nicht einrichten"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.security",
-    "out": "Sicherheit auf Mobilgeräten ausblenden"
+    "key": "home.chipmodals.people.title",
+    "out": "Personen"
   },
   {
     "locale": "de",
-    "key": "music.queue.empty",
-    "out": "Gerade nichts in der Warteschlange."
+    "key": "home.section.hideMobile.rooms",
+    "out": "Räume auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.date.go",
-    "out": "Anzeigen"
+    "key": "music.place.leads",
+    "out": "Gibt den Ton an"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.tokenLabel",
-    "out": "Zugriffs-Token"
+    "key": "nvr.class.package",
+    "out": "Paket"
   },
   {
     "locale": "de",
-    "key": "pool.reason.minRun",
-    "out": "Mindestlaufzeit"
+    "key": "nvr.settings.style",
+    "out": "Stil"
   },
   {
     "locale": "de",
-    "key": "scenes.section.showMobile.activity",
-    "out": "Aktivität auf Mobilgeräten einblenden"
+    "key": "pool.details.title",
+    "out": "Details"
   },
   {
     "locale": "de",
-    "key": "settings.accent.custom",
-    "out": "Eigene Farbe"
+    "key": "roomTemp.auto",
+    "out": "Automatisch"
   },
   {
     "locale": "de",
-    "key": "settings.search.none",
-    "out": "Nichts gefunden"
+    "key": "security.section.show.cameras",
+    "out": "Kameras einblenden"
+  },
+  {
+    "locale": "de",
+    "key": "settings.entities.emptySearch",
+    "out": "Keine Entitäten entsprechen deiner Suche."
+  },
+  {
+    "locale": "de",
+    "key": "waste.next",
+    "out": "Als Nächstes"
   },
   {
     "locale": "de",
@@ -1439,6 +1460,15 @@
       "category": 2.5
     },
     "out": "Automationen: 2,5"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.most",
+    "vars": {
+      "hours": 2.5,
+      "name": 2.5
+    },
+    "out": "2,5 · meist 2,5"
   },
   {
     "locale": "de",
@@ -1580,14 +1610,6 @@
   },
   {
     "locale": "de",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 einblenden"
-  },
-  {
-    "locale": "de",
     "key": "assistant.lookups",
     "vars": {
       "count": 0
@@ -1665,6 +1687,126 @@
       "count": 1000000
     },
     "out": "1000000 heute ausgeführt"
+  },
+  {
+    "locale": "de",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 aktiv"
+  },
+  {
+    "locale": "de",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 aktiv"
+  },
+  {
+    "locale": "de",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 aktiv"
+  },
+  {
+    "locale": "de",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 aktiv"
+  },
+  {
+    "locale": "de",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 aktiv"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 0
+    },
+    "out": "0-mal ausgeführt"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1
+    },
+    "out": "1-mal ausgeführt"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 2
+    },
+    "out": "2-mal ausgeführt"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 5
+    },
+    "out": "5-mal ausgeführt"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000-mal ausgeführt"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 0
+    },
+    "out": "0-mal"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1
+    },
+    "out": "1-mal"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 2
+    },
+    "out": "2-mal"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 5
+    },
+    "out": "5-mal"
+  },
+  {
+    "locale": "de",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000-mal"
   },
   {
     "locale": "de",
@@ -1752,7 +1894,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Vor 0T"
+    "out": "Vor 0 Tagen"
   },
   {
     "locale": "de",
@@ -1760,7 +1902,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Vor 1T"
+    "out": "Vor 1 Tag"
   },
   {
     "locale": "de",
@@ -1768,7 +1910,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Vor 2T"
+    "out": "Vor 2 Tagen"
   },
   {
     "locale": "de",
@@ -1776,7 +1918,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Vor 5T"
+    "out": "Vor 5 Tagen"
   },
   {
     "locale": "de",
@@ -1784,7 +1926,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Vor 1000000T"
+    "out": "Vor 1000000 Tagen"
   },
   {
     "locale": "de",
@@ -1872,7 +2014,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Vor 0T"
+    "out": "Vor 0 Tagen"
   },
   {
     "locale": "de",
@@ -1880,7 +2022,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Vor 1T"
+    "out": "Vor 1 Tag"
   },
   {
     "locale": "de",
@@ -1888,7 +2030,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Vor 2T"
+    "out": "Vor 2 Tagen"
   },
   {
     "locale": "de",
@@ -1896,7 +2038,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Vor 5T"
+    "out": "Vor 5 Tagen"
   },
   {
     "locale": "de",
@@ -1904,7 +2046,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Vor 1000000T"
+    "out": "Vor 1000000 Tagen"
   },
   {
     "locale": "de",
@@ -2145,6 +2287,46 @@
       "count": 1000000
     },
     "out": "1000000 Räume"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Versuch"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Versuche"
+  },
+  {
+    "locale": "de",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Versuche"
   },
   {
     "locale": "de",
@@ -2428,166 +2610,6 @@
   },
   {
     "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 neue Benachrichtigung. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 neue Benachrichtigungen. Menü öffnen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Benachrichtigungen (0)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Benachrichtigungen (1)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Benachrichtigungen (2)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Benachrichtigungen (5)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Benachrichtigungen (1000000)"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Lichter an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Licht an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Lichter an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Lichter an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Lichter an"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Benachrichtigung"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 Benachrichtigungen"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2604,83 +2626,93 @@
   },
   {
     "locale": "es",
-    "key": "cards.climate.decreaseAria",
-    "out": "Bajar temperatura"
+    "key": "cameraSource.detail.open",
+    "out": "Abrir NVR"
   },
   {
     "locale": "es",
-    "key": "devices.row.pressLabel",
-    "out": "Pulsar"
+    "key": "devices.results.none",
+    "out": "Sin resultados"
   },
   {
     "locale": "es",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batería sigue los horarios y valores de su app."
+    "key": "doorbell.close",
+    "out": "Cerrar"
   },
   {
     "locale": "es",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.battery.notSaved",
+    "out": "No guardado. Home Assistant no aceptó el cambio."
   },
   {
     "locale": "es",
-    "key": "entityState.jammed",
-    "out": "Atascado"
+    "key": "energy.section.hide.water",
+    "out": "Ocultar Agua"
   },
   {
     "locale": "es",
-    "key": "glas.strength.opaque",
-    "out": "Opaco"
+    "key": "garage.title",
+    "out": "Puertas de garaje"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.problem.saver",
-    "out": "En Home Assistant falta la automatización «Heizplan speichern». Sin ella no se puede guardar un plan."
+    "key": "glas.strength.tinted",
+    "out": "Tintado"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsión diaria"
+    "key": "heatingSetup.skip",
+    "out": "No configurar"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.security",
-    "out": "Ocultar Seguridad en móvil"
+    "key": "home.chipmodals.people.title",
+    "out": "Personas"
   },
   {
     "locale": "es",
-    "key": "music.queue.empty",
-    "out": "No hay nada en la cola ahora mismo."
+    "key": "home.section.hideMobile.rooms",
+    "out": "Ocultar Estancias en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.date.go",
-    "out": "Mostrar"
+    "key": "music.place.leads",
+    "out": "Dirige el grupo"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.tokenLabel",
-    "out": "Token de acceso"
+    "key": "nvr.class.package",
+    "out": "Paquete"
   },
   {
     "locale": "es",
-    "key": "pool.reason.minRun",
-    "out": "Tiempo mínimo"
+    "key": "nvr.settings.style",
+    "out": "Estilo"
   },
   {
     "locale": "es",
-    "key": "scenes.section.showMobile.activity",
-    "out": "Mostrar Actividad en móvil"
+    "key": "pool.details.title",
+    "out": "Detalles"
   },
   {
     "locale": "es",
-    "key": "settings.accent.custom",
-    "out": "Color propio"
+    "key": "roomTemp.auto",
+    "out": "Automático"
   },
   {
     "locale": "es",
-    "key": "settings.search.none",
-    "out": "No se ha encontrado nada"
+    "key": "security.section.show.cameras",
+    "out": "Mostrar Cámaras"
+  },
+  {
+    "locale": "es",
+    "key": "settings.entities.emptySearch",
+    "out": "Ninguna entidad coincide con tu búsqueda."
+  },
+  {
+    "locale": "es",
+    "key": "waste.next",
+    "out": "Próxima recogida"
   },
   {
     "locale": "es",
@@ -2738,6 +2770,15 @@
       "category": 2.5
     },
     "out": "Automatizaciones de 2,5"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.most",
+    "vars": {
+      "hours": 2.5,
+      "name": 2.5
+    },
+    "out": "2,5 · sobre todo 2,5"
   },
   {
     "locale": "es",
@@ -2879,14 +2920,6 @@
   },
   {
     "locale": "es",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Mostrar 2,5"
-  },
-  {
-    "locale": "es",
     "key": "assistant.lookups",
     "vars": {
       "count": 0
@@ -2964,6 +2997,126 @@
       "count": 1000000
     },
     "out": "1000000 ejecutadas hoy"
+  },
+  {
+    "locale": "es",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 activas"
+  },
+  {
+    "locale": "es",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 activa"
+  },
+  {
+    "locale": "es",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 activas"
+  },
+  {
+    "locale": "es",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 activas"
+  },
+  {
+    "locale": "es",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 activas"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 ejecuciones"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 ejecución"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 ejecuciones"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 ejecuciones"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 ejecuciones"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 veces"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 vez"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 veces"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 veces"
+  },
+  {
+    "locale": "es",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 veces"
   },
   {
     "locale": "es",
@@ -3051,7 +3204,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Hace 0d"
+    "out": "Hace 0 días"
   },
   {
     "locale": "es",
@@ -3059,7 +3212,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Hace 1d"
+    "out": "Hace 1 día"
   },
   {
     "locale": "es",
@@ -3067,7 +3220,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Hace 2d"
+    "out": "Hace 2 días"
   },
   {
     "locale": "es",
@@ -3075,7 +3228,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Hace 5d"
+    "out": "Hace 5 días"
   },
   {
     "locale": "es",
@@ -3083,7 +3236,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Hace 1000000d"
+    "out": "Hace 1000000 días"
   },
   {
     "locale": "es",
@@ -3171,7 +3324,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Hace 0d"
+    "out": "Hace 0 días"
   },
   {
     "locale": "es",
@@ -3179,7 +3332,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Hace 1d"
+    "out": "Hace 1 día"
   },
   {
     "locale": "es",
@@ -3187,7 +3340,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Hace 2d"
+    "out": "Hace 2 días"
   },
   {
     "locale": "es",
@@ -3195,7 +3348,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Hace 5d"
+    "out": "Hace 5 días"
   },
   {
     "locale": "es",
@@ -3203,7 +3356,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Hace 1000000d"
+    "out": "Hace 1000000 días"
   },
   {
     "locale": "es",
@@ -3444,6 +3597,46 @@
       "count": 1000000
     },
     "out": "1000000 estancias"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 intento"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 intentos"
+  },
+  {
+    "locale": "es",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 intentos"
   },
   {
     "locale": "es",
@@ -3727,166 +3920,6 @@
   },
   {
     "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 notificación nueva. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 notificaciones nuevas. Abrir menú"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notificaciones (0)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notificaciones (1)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notificaciones (2)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notificaciones (5)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notificaciones (1000000)"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 luces encendidas"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 luz encendida"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 luces encendidas"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 luces encendidas"
-  },
-  {
-    "locale": "es",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 luces encendidas"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificación"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificaciones"
-  },
-  {
-    "locale": "es",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificaciones"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3903,83 +3936,93 @@
   },
   {
     "locale": "fr",
-    "key": "cards.climate.decreaseAria",
-    "out": "Baisser la température"
+    "key": "cameraSource.detail.open",
+    "out": "Ouvrir le NVR"
   },
   {
     "locale": "fr",
-    "key": "devices.row.pressLabel",
-    "out": "Appuyer"
-  },
-  {
-    "locale": "fr",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batterie suit les horaires et valeurs de son app."
-  },
-  {
-    "locale": "fr",
-    "key": "energy.now.solar",
-    "out": "Solaire"
-  },
-  {
-    "locale": "fr",
-    "key": "entityState.jammed",
-    "out": "Bloqué"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.strength.opaque",
-    "out": "Opaque"
-  },
-  {
-    "locale": "fr",
-    "key": "heatingSetup.problem.saver",
-    "out": "Il manque dans Home Assistant l’automatisation « Heizplan speichern ». Sans elle, un planning ne peut pas être enregistré."
-  },
-  {
-    "locale": "fr",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Prévisions journalières"
-  },
-  {
-    "locale": "fr",
-    "key": "home.section.hideMobile.security",
-    "out": "Masquer Sécurité sur mobile"
-  },
-  {
-    "locale": "fr",
-    "key": "music.queue.empty",
-    "out": "Rien dans la file pour le moment."
-  },
-  {
-    "locale": "fr",
-    "key": "nvr.date.go",
-    "out": "Afficher"
-  },
-  {
-    "locale": "fr",
-    "key": "nvr.setup.tokenLabel",
-    "out": "Jeton d’accès"
-  },
-  {
-    "locale": "fr",
-    "key": "pool.reason.minRun",
-    "out": "Durée minimale"
-  },
-  {
-    "locale": "fr",
-    "key": "scenes.section.showMobile.activity",
-    "out": "Afficher Activité sur mobile"
-  },
-  {
-    "locale": "fr",
-    "key": "settings.accent.custom",
-    "out": "Couleur personnalisée"
-  },
-  {
-    "locale": "fr",
-    "key": "settings.search.none",
+    "key": "devices.results.none",
     "out": "Aucun résultat"
+  },
+  {
+    "locale": "fr",
+    "key": "doorbell.close",
+    "out": "Fermer"
+  },
+  {
+    "locale": "fr",
+    "key": "energy.battery.notSaved",
+    "out": "Non enregistré. Home Assistant n’a pas accepté la modification."
+  },
+  {
+    "locale": "fr",
+    "key": "energy.section.hide.water",
+    "out": "Masquer Eau"
+  },
+  {
+    "locale": "fr",
+    "key": "garage.title",
+    "out": "Portes de garage"
+  },
+  {
+    "locale": "fr",
+    "key": "glas.strength.tinted",
+    "out": "Teinté"
+  },
+  {
+    "locale": "fr",
+    "key": "heatingSetup.skip",
+    "out": "Ne pas configurer"
+  },
+  {
+    "locale": "fr",
+    "key": "home.chipmodals.people.title",
+    "out": "Personnes"
+  },
+  {
+    "locale": "fr",
+    "key": "home.section.hideMobile.rooms",
+    "out": "Masquer Pièces sur mobile"
+  },
+  {
+    "locale": "fr",
+    "key": "music.place.leads",
+    "out": "Mène le groupe"
+  },
+  {
+    "locale": "fr",
+    "key": "nvr.class.package",
+    "out": "Colis"
+  },
+  {
+    "locale": "fr",
+    "key": "nvr.settings.style",
+    "out": "Style"
+  },
+  {
+    "locale": "fr",
+    "key": "pool.details.title",
+    "out": "Détails"
+  },
+  {
+    "locale": "fr",
+    "key": "roomTemp.auto",
+    "out": "Automatique"
+  },
+  {
+    "locale": "fr",
+    "key": "security.section.show.cameras",
+    "out": "Afficher Caméras"
+  },
+  {
+    "locale": "fr",
+    "key": "settings.entities.emptySearch",
+    "out": "Aucune entité ne correspond à votre recherche."
+  },
+  {
+    "locale": "fr",
+    "key": "waste.next",
+    "out": "Prochaine collecte"
   },
   {
     "locale": "fr",
@@ -4037,6 +4080,15 @@
       "category": 2.5
     },
     "out": "Automatisations 2,5"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.most",
+    "vars": {
+      "hours": 2.5,
+      "name": 2.5
+    },
+    "out": "2,5 · surtout 2,5"
   },
   {
     "locale": "fr",
@@ -4178,14 +4230,6 @@
   },
   {
     "locale": "fr",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Afficher 2,5"
-  },
-  {
-    "locale": "fr",
     "key": "assistant.lookups",
     "vars": {
       "count": 0
@@ -4263,6 +4307,126 @@
       "count": 1000000
     },
     "out": "1000000 exécutions aujourd’hui"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 active"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 active"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 actives"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 actives"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 actives"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 exécution"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 exécution"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 exécutions"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 exécutions"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 exécutions"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fois"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 fois"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fois"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fois"
+  },
+  {
+    "locale": "fr",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fois"
   },
   {
     "locale": "fr",
@@ -4350,7 +4514,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Il y a 0 j"
+    "out": "Il y a 0 jour"
   },
   {
     "locale": "fr",
@@ -4358,7 +4522,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Il y a 1 j"
+    "out": "Il y a 1 jour"
   },
   {
     "locale": "fr",
@@ -4366,7 +4530,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Il y a 2 j"
+    "out": "Il y a 2 jours"
   },
   {
     "locale": "fr",
@@ -4374,7 +4538,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Il y a 5 j"
+    "out": "Il y a 5 jours"
   },
   {
     "locale": "fr",
@@ -4382,7 +4546,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Il y a 1000000 j"
+    "out": "Il y a 1000000 jours"
   },
   {
     "locale": "fr",
@@ -4470,7 +4634,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Il y a 0 j"
+    "out": "Il y a 0 jour"
   },
   {
     "locale": "fr",
@@ -4478,7 +4642,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Il y a 1 j"
+    "out": "Il y a 1 jour"
   },
   {
     "locale": "fr",
@@ -4486,7 +4650,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Il y a 2 j"
+    "out": "Il y a 2 jours"
   },
   {
     "locale": "fr",
@@ -4494,7 +4658,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Il y a 5 j"
+    "out": "Il y a 5 jours"
   },
   {
     "locale": "fr",
@@ -4502,7 +4666,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Il y a 1000000 j"
+    "out": "Il y a 1000000 jours"
   },
   {
     "locale": "fr",
@@ -4743,6 +4907,46 @@
       "count": 1000000
     },
     "out": "1000000 pièces"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 essai"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 essais"
+  },
+  {
+    "locale": "fr",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 essais"
   },
   {
     "locale": "fr",
@@ -5026,166 +5230,6 @@
   },
   {
     "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nouvelle notification. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 nouvelle notification. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nouvelles notifications. Ouvrir le menu"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notifications (0)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notifications (1)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notifications (2)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notifications (5)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notifications (1000000)"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 lumière allumée"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 lumière allumée"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 lumières allumées"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 lumières allumées"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 lumières allumées"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notification"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifications"
-  },
-  {
-    "locale": "fr",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifications"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5202,83 +5246,93 @@
   },
   {
     "locale": "it",
-    "key": "cards.climate.decreaseAria",
-    "out": "Abbassa la temperatura"
+    "key": "cameraSource.detail.open",
+    "out": "Apri NVR"
   },
   {
     "locale": "it",
-    "key": "devices.row.pressLabel",
-    "out": "Premi"
-  },
-  {
-    "locale": "it",
-    "key": "energy.battery.hintModeManual",
-    "out": "La batteria segue orari e valori impostati nella sua app."
-  },
-  {
-    "locale": "it",
-    "key": "energy.now.solar",
-    "out": "Solare"
-  },
-  {
-    "locale": "it",
-    "key": "entityState.jammed",
-    "out": "Inceppato"
-  },
-  {
-    "locale": "it",
-    "key": "glas.strength.opaque",
-    "out": "Opaco"
-  },
-  {
-    "locale": "it",
-    "key": "heatingSetup.problem.saver",
-    "out": "In Home Assistant manca l’automazione “Heizplan speichern”. Senza di essa non si può salvare un programma."
-  },
-  {
-    "locale": "it",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsioni giornaliere"
-  },
-  {
-    "locale": "it",
-    "key": "home.section.hideMobile.security",
-    "out": "Nascondi Sicurezza su mobile"
-  },
-  {
-    "locale": "it",
-    "key": "music.queue.empty",
-    "out": "Al momento non c'è nulla in coda."
-  },
-  {
-    "locale": "it",
-    "key": "nvr.date.go",
-    "out": "Mostra"
-  },
-  {
-    "locale": "it",
-    "key": "nvr.setup.tokenLabel",
-    "out": "Token di accesso"
-  },
-  {
-    "locale": "it",
-    "key": "pool.reason.minRun",
-    "out": "Durata minima"
-  },
-  {
-    "locale": "it",
-    "key": "scenes.section.showMobile.activity",
-    "out": "Mostra Attività su mobile"
-  },
-  {
-    "locale": "it",
-    "key": "settings.accent.custom",
-    "out": "Colore personale"
-  },
-  {
-    "locale": "it",
-    "key": "settings.search.none",
+    "key": "devices.results.none",
     "out": "Nessun risultato"
+  },
+  {
+    "locale": "it",
+    "key": "doorbell.close",
+    "out": "Chiudi"
+  },
+  {
+    "locale": "it",
+    "key": "energy.battery.notSaved",
+    "out": "Non salvato. Home Assistant non ha accettato la modifica."
+  },
+  {
+    "locale": "it",
+    "key": "energy.section.hide.water",
+    "out": "Nascondi Acqua"
+  },
+  {
+    "locale": "it",
+    "key": "garage.title",
+    "out": "Porte del garage"
+  },
+  {
+    "locale": "it",
+    "key": "glas.strength.tinted",
+    "out": "Colorato"
+  },
+  {
+    "locale": "it",
+    "key": "heatingSetup.skip",
+    "out": "Non impostare"
+  },
+  {
+    "locale": "it",
+    "key": "home.chipmodals.people.title",
+    "out": "Persone"
+  },
+  {
+    "locale": "it",
+    "key": "home.section.hideMobile.rooms",
+    "out": "Nascondi Stanze su mobile"
+  },
+  {
+    "locale": "it",
+    "key": "music.place.leads",
+    "out": "Guida il gruppo"
+  },
+  {
+    "locale": "it",
+    "key": "nvr.class.package",
+    "out": "Pacco"
+  },
+  {
+    "locale": "it",
+    "key": "nvr.settings.style",
+    "out": "Stile"
+  },
+  {
+    "locale": "it",
+    "key": "pool.details.title",
+    "out": "Dettagli"
+  },
+  {
+    "locale": "it",
+    "key": "roomTemp.auto",
+    "out": "Automatica"
+  },
+  {
+    "locale": "it",
+    "key": "security.section.show.cameras",
+    "out": "Mostra Telecamere"
+  },
+  {
+    "locale": "it",
+    "key": "settings.entities.emptySearch",
+    "out": "Nessuna entità corrisponde alla ricerca."
+  },
+  {
+    "locale": "it",
+    "key": "waste.next",
+    "out": "Prossima raccolta"
   },
   {
     "locale": "it",
@@ -5336,6 +5390,15 @@
       "category": 2.5
     },
     "out": "Automazioni di 2,5"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.most",
+    "vars": {
+      "hours": 2.5,
+      "name": 2.5
+    },
+    "out": "2,5 · soprattutto 2,5"
   },
   {
     "locale": "it",
@@ -5477,14 +5540,6 @@
   },
   {
     "locale": "it",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Mostra 2,5"
-  },
-  {
-    "locale": "it",
     "key": "assistant.lookups",
     "vars": {
       "count": 0
@@ -5562,6 +5617,126 @@
       "count": 1000000
     },
     "out": "1000000 eseguite oggi"
+  },
+  {
+    "locale": "it",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 attive"
+  },
+  {
+    "locale": "it",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 attiva"
+  },
+  {
+    "locale": "it",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 attive"
+  },
+  {
+    "locale": "it",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 attive"
+  },
+  {
+    "locale": "it",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 attive"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 esecuzioni"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 esecuzione"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 esecuzioni"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 esecuzioni"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 esecuzioni"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 volte"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 volta"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 volte"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 volte"
+  },
+  {
+    "locale": "it",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 volte"
   },
   {
     "locale": "it",
@@ -5649,7 +5824,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0g fa"
+    "out": "0 giorni fa"
   },
   {
     "locale": "it",
@@ -5657,7 +5832,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1g fa"
+    "out": "1 giorno fa"
   },
   {
     "locale": "it",
@@ -5665,7 +5840,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2g fa"
+    "out": "2 giorni fa"
   },
   {
     "locale": "it",
@@ -5673,7 +5848,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5g fa"
+    "out": "5 giorni fa"
   },
   {
     "locale": "it",
@@ -5681,7 +5856,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000g fa"
+    "out": "1000000 giorni fa"
   },
   {
     "locale": "it",
@@ -5769,7 +5944,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0g fa"
+    "out": "0 giorni fa"
   },
   {
     "locale": "it",
@@ -5777,7 +5952,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1g fa"
+    "out": "1 giorno fa"
   },
   {
     "locale": "it",
@@ -5785,7 +5960,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2g fa"
+    "out": "2 giorni fa"
   },
   {
     "locale": "it",
@@ -5793,7 +5968,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5g fa"
+    "out": "5 giorni fa"
   },
   {
     "locale": "it",
@@ -5801,7 +5976,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000g fa"
+    "out": "1000000 giorni fa"
   },
   {
     "locale": "it",
@@ -6042,6 +6217,46 @@
       "count": 1000000
     },
     "out": "1000000 stanze"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativo"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativi"
+  },
+  {
+    "locale": "it",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativi"
   },
   {
     "locale": "it",
@@ -6325,166 +6540,6 @@
   },
   {
     "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 nuova notifica. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nuove notifiche. Apri menu"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notifiche (0)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notifiche (1)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notifiche (2)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notifiche (5)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notifiche (1000000)"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 luci accese"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 luce accesa"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 luci accese"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 luci accese"
-  },
-  {
-    "locale": "it",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 luci accese"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notifica"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notifiche"
-  },
-  {
-    "locale": "it",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notifiche"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6501,83 +6556,93 @@
   },
   {
     "locale": "pt",
-    "key": "cards.climate.decreaseAria",
-    "out": "Baixar a temperatura"
+    "key": "cameraSource.detail.open",
+    "out": "Abrir NVR"
   },
   {
     "locale": "pt",
-    "key": "devices.row.pressLabel",
-    "out": "Premir"
+    "key": "devices.results.none",
+    "out": "Sem resultados"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.hintModeManual",
-    "out": "A bateria segue os horários e valores da sua app."
+    "key": "doorbell.close",
+    "out": "Fechar"
   },
   {
     "locale": "pt",
-    "key": "energy.now.solar",
-    "out": "Solar"
+    "key": "energy.battery.notSaved",
+    "out": "Não guardado. O Home Assistant não aceitou a alteração."
   },
   {
     "locale": "pt",
-    "key": "entityState.jammed",
-    "out": "Encravado"
+    "key": "energy.section.hide.water",
+    "out": "Ocultar Água"
   },
   {
     "locale": "pt",
-    "key": "glas.strength.opaque",
-    "out": "Opaco"
+    "key": "garage.title",
+    "out": "Portões de garagem"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.problem.saver",
-    "out": "No Home Assistant falta a automação “Heizplan speichern”. Sem ela não é possível guardar um plano."
+    "key": "glas.strength.tinted",
+    "out": "Tingido"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsão diária"
+    "key": "heatingSetup.skip",
+    "out": "Não configurar"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.security",
-    "out": "Ocultar Segurança em dispositivos móveis"
+    "key": "home.chipmodals.people.title",
+    "out": "Pessoas"
   },
   {
     "locale": "pt",
-    "key": "music.queue.empty",
-    "out": "Nada na fila neste momento."
+    "key": "home.section.hideMobile.rooms",
+    "out": "Ocultar Divisões em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.go",
-    "out": "Mostrar"
+    "key": "music.place.leads",
+    "out": "Lidera o grupo"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.tokenLabel",
-    "out": "Token de acesso"
+    "key": "nvr.class.package",
+    "out": "Encomenda"
   },
   {
     "locale": "pt",
-    "key": "pool.reason.minRun",
-    "out": "Tempo mínimo"
+    "key": "nvr.settings.style",
+    "out": "Estilo"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.showMobile.activity",
-    "out": "Mostrar Atividade em dispositivos móveis"
+    "key": "pool.details.title",
+    "out": "Detalhes"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.custom",
-    "out": "Cor personalizada"
+    "key": "roomTemp.auto",
+    "out": "Automático"
   },
   {
     "locale": "pt",
-    "key": "settings.search.none",
-    "out": "Nada encontrado"
+    "key": "security.section.show.cameras",
+    "out": "Mostrar Câmaras"
+  },
+  {
+    "locale": "pt",
+    "key": "settings.entities.emptySearch",
+    "out": "Nenhuma entidade corresponde à tua pesquisa."
+  },
+  {
+    "locale": "pt",
+    "key": "waste.next",
+    "out": "Próxima recolha"
   },
   {
     "locale": "pt",
@@ -6635,6 +6700,15 @@
       "category": 2.5
     },
     "out": "Automações de 2,5"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.most",
+    "vars": {
+      "hours": 2.5,
+      "name": 2.5
+    },
+    "out": "2,5 · sobretudo 2,5"
   },
   {
     "locale": "pt",
@@ -6776,14 +6850,6 @@
   },
   {
     "locale": "pt",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Mostrar 2,5"
-  },
-  {
-    "locale": "pt",
     "key": "assistant.lookups",
     "vars": {
       "count": 0
@@ -6861,6 +6927,126 @@
       "count": 1000000
     },
     "out": "1000000 executadas hoje"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 ativa"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 ativa"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 ativas"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 ativas"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 ativas"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 execução"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 execução"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 execuções"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 execuções"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 execuções"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 vez"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 vez"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 vezes"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 vezes"
+  },
+  {
+    "locale": "pt",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 vezes"
   },
   {
     "locale": "pt",
@@ -6948,7 +7134,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Há 0d"
+    "out": "Há 0 dia"
   },
   {
     "locale": "pt",
@@ -6956,7 +7142,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Há 1d"
+    "out": "Há 1 dia"
   },
   {
     "locale": "pt",
@@ -6964,7 +7150,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Há 2d"
+    "out": "Há 2 dias"
   },
   {
     "locale": "pt",
@@ -6972,7 +7158,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Há 5d"
+    "out": "Há 5 dias"
   },
   {
     "locale": "pt",
@@ -6980,7 +7166,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Há 1000000d"
+    "out": "Há 1000000 dias"
   },
   {
     "locale": "pt",
@@ -7068,7 +7254,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Há 0d"
+    "out": "Há 0 dia"
   },
   {
     "locale": "pt",
@@ -7076,7 +7262,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Há 1d"
+    "out": "Há 1 dia"
   },
   {
     "locale": "pt",
@@ -7084,7 +7270,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Há 2d"
+    "out": "Há 2 dias"
   },
   {
     "locale": "pt",
@@ -7092,7 +7278,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Há 5d"
+    "out": "Há 5 dias"
   },
   {
     "locale": "pt",
@@ -7100,7 +7286,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Há 1000000d"
+    "out": "Há 1000000 dias"
   },
   {
     "locale": "pt",
@@ -7341,6 +7527,46 @@
       "count": 1000000
     },
     "out": "1000000 divisões"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 tentativa"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 tentativas"
+  },
+  {
+    "locale": "pt",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 tentativas"
   },
   {
     "locale": "pt",
@@ -7624,166 +7850,6 @@
   },
   {
     "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 notificação nova. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 notificação nova. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 notificações novas. Abrir menu"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Notificações (0)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Notificações (1)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Notificações (2)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Notificações (5)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Notificações (1000000)"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 luz acesa"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 luz acesa"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 luzes acesas"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 luzes acesas"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 luzes acesas"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 notificação"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 notificações"
-  },
-  {
-    "locale": "pt",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 notificações"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7800,83 +7866,93 @@
   },
   {
     "locale": "sv",
-    "key": "cards.climate.decreaseAria",
-    "out": "Sänk temperatur"
+    "key": "cameraSource.detail.open",
+    "out": "Öppna NVR"
   },
   {
     "locale": "sv",
-    "key": "devices.row.pressLabel",
-    "out": "Tryck"
+    "key": "devices.results.none",
+    "out": "Inga träffar"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.hintModeManual",
-    "out": "Batteriet följer tider och värden från sin app."
+    "key": "doorbell.close",
+    "out": "Stäng"
   },
   {
     "locale": "sv",
-    "key": "energy.now.solar",
-    "out": "Sol"
+    "key": "energy.battery.notSaved",
+    "out": "Inte sparat. Home Assistant tog inte emot ändringen."
   },
   {
     "locale": "sv",
-    "key": "entityState.jammed",
-    "out": "Fastnat"
+    "key": "energy.section.hide.water",
+    "out": "Dölj Vatten"
   },
   {
     "locale": "sv",
-    "key": "glas.strength.opaque",
-    "out": "Täckande"
+    "key": "garage.title",
+    "out": "Garageportar"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.problem.saver",
-    "out": "I Home Assistant saknas automationen ”Heizplan speichern”. Utan den går det inte att spara ett schema."
+    "key": "glas.strength.tinted",
+    "out": "Tonat"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Dagsprognos"
+    "key": "heatingSetup.skip",
+    "out": "Skapa inte"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.security",
-    "out": "Dölj Säkerhet på mobil"
+    "key": "home.chipmodals.people.title",
+    "out": "Personer"
   },
   {
     "locale": "sv",
-    "key": "music.queue.empty",
-    "out": "Inget i kön just nu."
+    "key": "home.section.hideMobile.rooms",
+    "out": "Dölj Rum på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.go",
-    "out": "Visa"
+    "key": "music.place.leads",
+    "out": "Leder gruppen"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.tokenLabel",
-    "out": "Åtkomsttoken"
+    "key": "nvr.class.package",
+    "out": "Paket"
   },
   {
     "locale": "sv",
-    "key": "pool.reason.minRun",
-    "out": "Minsta gångtid"
+    "key": "nvr.settings.style",
+    "out": "Stil"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.showMobile.activity",
-    "out": "Visa Aktivitet på mobil"
+    "key": "pool.details.title",
+    "out": "Detaljer"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.custom",
-    "out": "Egen färg"
+    "key": "roomTemp.auto",
+    "out": "Automatisk"
   },
   {
     "locale": "sv",
-    "key": "settings.search.none",
-    "out": "Inget hittades"
+    "key": "security.section.show.cameras",
+    "out": "Visa Kameror"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.entities.emptySearch",
+    "out": "Inga entiteter matchar din sökning."
+  },
+  {
+    "locale": "sv",
+    "key": "waste.next",
+    "out": "Nästa hämtning"
   },
   {
     "locale": "sv",
@@ -7934,6 +8010,15 @@
       "category": 2.5
     },
     "out": "2,5-automatiseringar"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.most",
+    "vars": {
+      "hours": 2.5,
+      "name": 2.5
+    },
+    "out": "2,5 · mest 2,5"
   },
   {
     "locale": "sv",
@@ -8075,14 +8160,6 @@
   },
   {
     "locale": "sv",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Visa 2,5"
-  },
-  {
-    "locale": "sv",
     "key": "assistant.lookups",
     "vars": {
       "count": 0
@@ -8160,6 +8237,126 @@
       "count": 1000000
     },
     "out": "1000000 kördes idag"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 aktiva"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 aktiv"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 aktiva"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 aktiva"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.category.active",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 aktiva"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 körningar"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 körning"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 körningar"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 körningar"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.ran",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 körningar"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 gånger"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 gång"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 gånger"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 gånger"
+  },
+  {
+    "locale": "sv",
+    "key": "automations.day.times",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 gånger"
   },
   {
     "locale": "sv",
@@ -8247,7 +8444,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0d sedan"
+    "out": "0 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8255,7 +8452,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1d sedan"
+    "out": "1 dag sedan"
   },
   {
     "locale": "sv",
@@ -8263,7 +8460,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2d sedan"
+    "out": "2 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8271,7 +8468,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5d sedan"
+    "out": "5 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8279,7 +8476,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000d sedan"
+    "out": "1000000 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8367,7 +8564,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0d sedan"
+    "out": "0 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8375,7 +8572,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1d sedan"
+    "out": "1 dag sedan"
   },
   {
     "locale": "sv",
@@ -8383,7 +8580,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2d sedan"
+    "out": "2 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8391,7 +8588,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5d sedan"
+    "out": "5 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8399,7 +8596,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000d sedan"
+    "out": "1000000 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8640,6 +8837,46 @@
       "count": 1000000
     },
     "out": "1000000 rum"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 försök"
+  },
+  {
+    "locale": "sv",
+    "key": "door.act.tries",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 försök"
   },
   {
     "locale": "sv",
@@ -8920,166 +9157,6 @@
       "count": 1000000
     },
     "out": "1000000 otillgängliga"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 0
-    },
-    "out": "{account}, 0 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1
-    },
-    "out": "{account}, 1 ny avisering. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 2
-    },
-    "out": "{account}, 2 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 5
-    },
-    "out": "{account}, 5 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.labelUnread",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "{account}, 1000000 nya aviseringar. Öppna menyn"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "Aviseringar (0)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "Aviseringar (1)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "Aviseringar (2)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "Aviseringar (5)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.avatar.notificationsCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Aviseringar (1000000)"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 lampa tänd"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.hero.lightsOn",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 lampor tända"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 avisering"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 aviseringar"
-  },
-  {
-    "locale": "sv",
-    "key": "glas.notifications.count",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 aviseringar"
   },
   {
     "locale": "sv",

@@ -191,10 +191,10 @@ describe('routeChunks', () => {
   it("requests the page of each route — the module Router.tsx's lazy() loads for it", () => {
     // Router.tsx: `const Room = lazy(() => import('../pages/Room')…` and `<Route path="/room/:areaId" element={<Room />} />`
     const modules = new Map([...router.matchAll(/const (\w+)\s*=\s*lazy\(\(\) => import\('\.\.\/pages\/(\w+)'\)/g)].map((m) => [m[1]!, m[2]!]));
-    const routes = [...router.matchAll(/<Route path="\/([\w-]*)[^"]*" element=\{<(\w+) \/>\}/g)]
+    const routes = [...router.matchAll(/<Route path="\/([\w-]*(?:\/[\w-]+)*)[^"]*" element=\{<(\w+) \/>\}/g)]
       .filter((m) => modules.has(m[2]!))
       .map((m) => [m[1]!, modules.get(m[2]!)!]);
-    const preloaded = [...chunks.matchAll(/^\s+'?([\w-]*)'?: \(\) => import\('\.\.\/\.\.\/pages\/(\w+)'\)/gm)].map((m) => [m[1]!, m[2]!]);
+    const preloaded = [...chunks.matchAll(/^\s+'?([\w/-]*)'?: \(\) => import\('\.\.\/\.\.\/pages\/(\w+)'\)/gm)].map((m) => [m[1]!, m[2]!]);
     expect(routes.length).toBeGreaterThan(10);
     expect(new Map(preloaded)).toEqual(new Map(routes));
   });

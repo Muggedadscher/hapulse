@@ -4,11 +4,12 @@ import Foundation
 /// tafel at its head (`SecurityTafel.tsx`). The web keeps Home Assistant's order of the entities; the app has none and
 /// goes by entity id, the lists sort like the web over that.
 public enum SecurityPage {
-    /// The cards, in the web's own order (`SECTION_IDS`).
-    public static let sectionIds = ["security_hero", "alarm_panel", "cameras", "nvr", "people", "locks", "garage", "doors", "windows", "motion"]
+    /// The cards, in the web's own order (`SECTION_IDS`). `door` (the front-door controller) the app does not draw yet: its
+    /// opener is a lock like any other.
+    public static let sectionIds = ["security_hero", "door", "alarm_panel", "cameras", "nvr", "people", "locks", "garage", "doors", "windows", "motion"]
 
     static let defaultSpans: [String: Int] = [
-        "security_hero": 2, "alarm_panel": 2, "cameras": 4, "nvr": 4, "people": 1, "locks": 2, "garage": 2,
+        "security_hero": 2, "door": 2, "alarm_panel": 2, "cameras": 4, "nvr": 4, "people": 1, "locks": 2, "garage": 2,
         "doors": 1, "windows": 1, "motion": 1,
     ]
 
@@ -92,7 +93,7 @@ public enum SecurityPage {
 
     /// A card's columns (`securitySectionSpans`, else the web's default), 1 to 4.
     public static func span(_ id: String, stored: JSONValue?) -> Int {
-        if let own = stored?[id]?.number, own.isFinite { return min(HomeGrid.maxColumns, max(1, Int(own))) }
+        if let own = HomeGrid.span(stored?[id]) { return own }
         return defaultSpans[id] ?? 1
     }
 

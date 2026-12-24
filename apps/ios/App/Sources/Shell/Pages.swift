@@ -1,5 +1,6 @@
 import SwiftUI
 import HAPulseKit
+import SentinelKit
 import HAPulseUI
 
 /// A scrolling page on `bg`, the full width, at the same edge as the large title (16 on the phone, 20 on the iPad).
@@ -71,15 +72,16 @@ extension View {
 }
 
 /// Overview (stage 5): the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
-/// columns (`OverviewGrid`). Ported so far: notices, energy, scenes, devices (the favourites), security, waste, activity, rooms
+/// columns (`OverviewGrid`). Ported so far: notices, energy, scenes, devices (the favourites), security, waste, cameras, activity, rooms
 /// (a section per room with its devices, like Apple Home, always a row of its own); the other sections (hero, climate,
-/// blinds, NVR) come with their stages. An empty section is not shown.
+/// blinds) come with their stages. An empty section is not shown.
 /// A device tile's circle switches, the rest opens the detail; a long press shows the context menu.
 struct OverviewPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(DoorbellModel.self) private var doorbell
+    @Environment(SentinelOverviewStore.self) private var sentinel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The bin window, opened by the waste card or a hint: the page keeps it, so it stays when the card goes.
@@ -116,6 +118,7 @@ struct OverviewPage: View {
         .onChange(of: nav.selection) {
             openBin = nil
         }
+        .followsSentinel(every: 15)
         // the statistics once an hour (not with the minute above), anew for another period or a new connection
         .task(id: EnergyRequest(period: energyPeriod, connected: connected)) {
             guard connected else { return }
@@ -134,24 +137,26 @@ struct OverviewPage: View {
 
     private func sections(_ l: Localizer, now: Date) -> some View {
         let doors = doorbell.doorbells(session, locale: Locale(identifier: l.locale.rawValue))
-        let hints = HintsSection.hints(session, l, now: now, doorbellMissed: doorbell.missedForHints(doors))
+        let cameras = NvrAccess.client(session)
+        let hints = HintsSection.hints(session, l, now: now, cameras: cameras == nil ? [] : sentinel.cameras,
+                                       doorbellMissed: doorbell.missedForHints(doors))
         let rooms = RoomsOverview.rooms(session)
         let devices = ShellDevice.list(session)
         let favorites = FavoritesSection.devices(session)
         let scenes = ScenesCard.scenes(session)
         let bins = WasteCard.bins(session, l, now: now)
         let c = session.settings
-        let security = SecurityCard.card(session, l)
+        let security = SecurityCard.card(session, l, cameras: cameras == nil ? nil : sentinel.cameras)
         let activity = ActivityCard.items(session, l)
         let shownEnergy = energy.shown(energyPeriod, now: now)
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
                                             mobileHidden: c.strings("mobileHiddenSections"),
                                             compact: sizeClass == .compact, hasRooms: !rooms.isEmpty || !devices.isEmpty,
-                                            hasWaste: !bins.isEmpty, hasNvr: false, hasHints: !hints.isEmpty)
+                                            hasWaste: !bins.isEmpty, hasNvr: cameras != nil, hasHints: !hints.isEmpty)
             // only what has something to show: an empty card would still take a place in the grid
             .filter { id in
                 switch id {
-                case "hints", "waste", "rooms": true
+                case "hints", "waste", "rooms", "nvr": true
                 case "scenes": !scenes.isEmpty
                 case "devices": !favorites.isEmpty
                 case "security": security != nil
@@ -179,7 +184,10 @@ struct OverviewPage: View {
                                             nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
                                         }
                                     }
-                                case "activity": ActivityCard(items: activity)
+                                case "activity":
+                                    ActivityCard(items: activity, now: now, link: l.t("home.activity.details")) {
+                                        nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)
+                                    }
                                 case "energy":
                                     if let shownEnergy {
                                         EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod) {
@@ -187,6 +195,12 @@ struct OverviewPage: View {
                                         }
                                     }
                                 case "waste": WasteCard(bins: bins) { openBin = $0 }
+                                case "nvr":
+                                    if let cameras {
+                                        NvrHomeCard(client: cameras, now: now.timeIntervalSince1970 * 1000) {
+                                            nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
+                                        }
+                                    }
                                 default: EmptyView()
                                 }
                             }

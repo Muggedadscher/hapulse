@@ -165,5 +165,9 @@
       "sv"
     ],
     "reason": "put after a comma into the chart's description; German capitalises the noun"
+  },
+  "music.on": {
+    "langs": "all",
+    "reason": "put behind the artist of a cover (\"Drake · on Kitchen\")"
   }
 }

@@ -6,6 +6,64 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F109 — 2026-12-24
+
+**System: Batterien ohne Meldung** · _System: batteries that report nothing_
+
+### Neu / Added
+
+- Die Karte „Batterien“ nennt jetzt auch die Batterien, von denen Home Assistant keinen Ladestand bekommt, zum Beispiel „7 ohne Meldung“. Ein Tipp zeigt ihre Namen, ein weiterer den Verlauf  
+  _The Batteries card now also counts the batteries that send Home Assistant no charge, such as “7 not reporting”. A tap shows their names, another one the history_
+
+### Behoben / Fixed
+
+- Tage stehen ausgeschrieben da: „Vor 191 Tagen“ statt „Vor 191T“  
+  _Days are written out: “191 days ago” instead of “191d ago”_
+- Die Batterien heißen so, wie du sie geschrieben hast („iPad“ statt „IPad“), und zeigen ihre eigenen Namen aus den Einstellungen  
+  _Batteries are spelled the way you wrote them (“iPad”, not “IPad”) and show their own names from the settings_
+
+## F108 — 2026-12-23
+
+**Szenen: passende Symbole und Räume zuerst** · _Scenes: fitting symbols, rooms first_
+
+### Geändert / Changed
+
+- Szenen bekommen auch bei deutschen Namen ein passendes Symbol mit Farbe, zum Beispiel „Schlafen“, „Kochen“, „Heimkommen“ oder „Filmabend“  
+  _Scenes get a fitting symbol and colour for German names too, and for more kinds such as cooking, leaving or coming home_
+- Die Seite „Szenen“ zeigt zuerst die Räume mit ihren Szenen und darunter die letzte Aktivität. Eine eigene Reihenfolge bleibt  
+  _The Scenes page shows the rooms with their scenes first and the recent activity below. Your own order stays_
+
+### Behoben / Fixed
+
+- Eigene Namen von Szenen stehen jetzt auch auf der Seite „Szenen“  
+  _Your own names for scenes now show on the Scenes page, too_
+- „Heute genutzt“ über der letzten Aktivität zählt nur noch die Szenen von heute. Eine nicht erreichbare Szene gilt nicht mehr als genutzt  
+  _“Used today” above the recent activity counts only today’s scenes. An unavailable scene no longer counts as used_
+
+## F107 — 2026-12-23
+
+**Haustür: eigene Seite unter „Sicherheit“** · _Front door: a page of its own in “Security”_
+
+### Neu / Added
+
+- Kennt Home Assistant einen Türcontroller mit ESPHome, steht die Haustür auf „Sicherheit“ direkt unter dem Überblick, mit „Öffnen“. Ein Tipp auf die Zeile öffnet ihre Seite  
+  _When Home Assistant knows a door controller running ESPHome, the front door is right below the overview in “Security”, with “Open”. Tapping the row opens its page_
+- Die Seite zeigt das Bild der Klingel, ob verriegelt ist, wer zuletzt geöffnet und wann es geklingelt hat  
+  _The page shows the doorbell picture, whether the door is locked, who opened it last and when the bell rang_
+- Dort stellst du auch ein, wie hell Namensschild und Klingelknopf bei Dunkelheit leuchten. Admins sehen dazu den Zustand der Technik und starten den Controller neu  
+  _It also sets how bright the name plate and the bell button are in the dark. Admins also see the state of the hardware and restart the controller_
+- Ohne Türcontroller ändert sich nichts  
+  _Without a door controller nothing changes_
+
+## F106 — 2026-12-23
+
+**Automationen: „heute ausgeführt“ zählt richtig** · _Automations: “ran today” counts correctly_
+
+### Behoben / Fixed
+
+- „Heute ausgeführt“ über der letzten Aktivität zählt alle Automationen, die heute gelaufen sind. Bisher zählte es die Zeilen der Liste, also höchstens 8 und auch solche von gestern  
+  _“Ran today” above the recent activity counts every automation that ran today. Until now it counted the rows of the list, so 8 at most, including those from yesterday_
+
 ## F105 — 2026-12-23
 
 **Rollläden in Grau** · _Blinds in grey_

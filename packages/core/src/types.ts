@@ -115,6 +115,8 @@ export interface DeviceRegistryEntry {
   config_entries?: string[];
   /** [fork] The device this one reaches Home Assistant through (a Reolink Chime "via" its doorbell, doorbell.ts). */
   via_device_id?: string | null;
+  /** [fork] Firmware version (ESPHome: its version, the door page's "Firmware" row). */
+  sw_version?: string | null;
 }
 
 export interface EntityRegistryEntry {
