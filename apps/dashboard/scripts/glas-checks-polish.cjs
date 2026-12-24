@@ -1685,7 +1685,9 @@ module.exports = function polish(h) {
           res.noApiBack = { y0, top0, top: await top(), ...(await ev(o.page, () => ({ y: Math.round(scrollY),
             transitions: window.__vt.length, names: document.querySelectorAll('[style*="view-transition-name"]').length,
             landing: document.querySelectorAll('[data-g-landing]').length }))) };
-          want(res.noApiBack.y === y0 && Math.abs(res.noApiBack.top - top0) <= 1 && res.noApiBack.transitions === 0
+          // the tile where it was is the promise; the scroll position may differ (a motion burst of the demo in between adds
+          // a line to the security card above it)
+          want(Math.abs(res.noApiBack.top - top0) <= 1 && res.noApiBack.transitions === 0
             && res.noApiBack.names === 0 && res.noApiBack.landing === 0, `no API back ${JSON.stringify(res.noApiBack)}`);
         } finally {
           await o.close();

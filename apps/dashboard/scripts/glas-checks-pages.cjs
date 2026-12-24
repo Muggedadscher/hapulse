@@ -3569,16 +3569,16 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // security: without alarm, cameras, people, locks, garage doors and door, window and motion sensors (the demo's,
-        // read from the core build) the page's empty state in the window's look (§7.31)
+        // security: without alarm, cameras, people, locks, garage doors and door, window and motion sensors the page's
+        // empty state in the window's look (§7.31)
         {
           const { page, close } = await open(device, 'glas', '/security', { mode });
           try {
-            const { DEMO_ENTITIES } = await import(require('url').pathToFileURL(require('path').join(__dirname, '../../../packages/core/dist/demo.js')).href);
             const SENSOR = new Set(['door', 'garage_door', 'window', 'opening', 'motion', 'occupancy', 'presence']);
-            const ids = Object.entries(DEMO_ENTITIES).filter(([id, e]) => /^(camera|person|lock|alarm_control_panel)\./.test(id)
-              || (id.startsWith('cover.') && ['garage', 'gate'].includes(e.attributes.device_class))
-              || (id.startsWith('binary_sensor.') && SENSOR.has(e.attributes.device_class))).map(([id]) => id);
+            const classes = await ev(page, () => window.__hapulseDemo.ids().map((id) => [id, window.__hapulseDemo.entity(id).attributes.device_class]));
+            const ids = classes.filter(([id, dc]) => /^(camera|person|lock|alarm_control_panel)\./.test(id)
+              || (id.startsWith('cover.') && ['garage', 'gate'].includes(dc))
+              || (id.startsWith('binary_sensor.') && SENSOR.has(dc))).map(([id]) => id);
             const drop = () => ev(page, (list) => list.forEach((i) => window.__hapulseDemo.patch(i, null)), ids);
             // a motion burst of the demo writes its snapshot back after 3 s: drop, wait it out, drop again
             await drop();
@@ -3684,9 +3684,10 @@ module.exports = function pages(h) {
         // devices: with every entity hidden and editing off no device is left, the page's empty state in the same look;
         // a search without a match says so in 15/20 `label2`
         {
-          const { DEMO_ENTITIES } = await import(require('url').pathToFileURL(require('path').join(__dirname, '../../../packages/core/dist/demo.js')).href);
-          const { page, close } = await open(device, 'glas', '/devices',
-            { mode, customization: { editingEnabled: false, hiddenEntities: Object.keys(DEMO_ENTITIES) } });
+          const all = await open(device, 'glas', '/devices', { mode });
+          const hiddenEntities = await ev(all.page, () => window.__hapulseDemo.ids());
+          await all.close();
+          const { page, close } = await open(device, 'glas', '/devices', { mode, customization: { editingEnabled: false, hiddenEntities } });
           try {
             await sleep(500);
             await settleAnimations(page);
@@ -3728,8 +3729,7 @@ module.exports = function pages(h) {
           try {
             if (name === 'automations-noMatch') await page.locator('.automations-toolbar__search-input').fill('zzzz');
             else {
-              const { DEMO_ENTITIES } = await import(require('url').pathToFileURL(require('path').join(__dirname, '../../../packages/core/dist/demo.js')).href);
-              const ids = Object.keys(DEMO_ENTITIES).filter((i) => i.startsWith('automation.'));
+              const ids = await ev(page, () => window.__hapulseDemo.ids().filter((i) => i.startsWith('automation.')));
               await ev(page, (list) => list.forEach((i) => window.__hapulseDemo.patch(i, null)), ids);
             }
             await sleep(400);
@@ -3757,8 +3757,7 @@ module.exports = function pages(h) {
         {
           const { page, close } = await open(device, 'glas', '/scenes', { mode });
           try {
-            const { DEMO_ENTITIES } = await import(require('url').pathToFileURL(require('path').join(__dirname, '../../../packages/core/dist/demo.js')).href);
-            const ids = Object.keys(DEMO_ENTITIES).filter((i) => i.startsWith('scene.'));
+            const ids = await ev(page, () => window.__hapulseDemo.ids().filter((i) => i.startsWith('scene.')));
             await ev(page, (list) => list.forEach((i) => window.__hapulseDemo.patch(i, null)), ids);
             await sleep(400);
             await settleAnimations(page);

@@ -9,7 +9,7 @@
  * can give a card more rooms than the demo has (climate, blinds). `openDetail(id)` opens an entity's detail the way a
  * tap does, so a check can reach the detail of an entity without a card for it (a light's brightness control).
  * `entity(id)` reads an entity as the store holds it, so a check can see what a control has sent (a light's brightness
- * only after the key is let go). `calls()` returns the service calls of the demo, newest last, and `clearCalls()`
+ * only after the key is let go), and `ids()` lists them all, also those the web adds to core's demo house (doorDemo.ts). `calls()` returns the service calls of the demo, newest last, and `clearCalls()`
  * empties that list (demoCalls.ts), for the calls the demo does not apply (the pool's mode, threshold and schedule);
  * `failCalls('number.set_value', n)` makes the next n calls of that service fail (the battery window's save, E5b).
  * `energyConfigured(false)` makes the demo's energy "not set up" (demoEnergy.ts) for the pages opened after it,
@@ -42,6 +42,7 @@ interface DemoControl {
   placeOnDevice: (device: { id: string; name: string; areaId?: string | null; viaDeviceId?: string | null }, entities: Record<string, string | null>) => void;
   openDetail: (id: string) => void;
   entity: (id: string) => HassEntity | null;
+  ids: () => string[];
   calls: () => DemoCall[];
   clearCalls: () => void;
   failCalls: (service: string, count?: number) => void;
@@ -121,6 +122,7 @@ export function startDemoControl(conn: { setUrl: (url: string) => void; setAdmin
     entity(id) {
       return useEntityStore.getState().entities[id] ?? null;
     },
+    ids: () => Object.keys(useEntityStore.getState().entities),
     calls: demoCalls,
     clearCalls: clearDemoCalls,
     failCalls: failDemoCalls,

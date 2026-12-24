@@ -147,6 +147,8 @@
     .g-tafel,
     .security-page .alarm-panel-card,
     .pool-layout .pool-hero,
+    .pool-card,
+    .room-page .room-temp-source,
     .music-page .card,
     .settings-page .card
   ):where(.card):hover {
