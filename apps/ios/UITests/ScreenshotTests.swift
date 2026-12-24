@@ -1878,7 +1878,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         let chip = app.buttons["6 an"].firstMatch
         XCTAssertTrue(chip.waitForExistence(timeout: 5), "lights chip missing")
-        let bedroom = app.buttons["hp.roomhead.bedroom"].firstMatch
+        // any type: with its context menu the head reports itself now as a button, now as a pop-up button
+        let bedroom = any["hp.roomhead.bedroom"].firstMatch
         reveal(bedroom, app)
         bedroom.press(forDuration: 1.2)
         // the main room's button has the same words
