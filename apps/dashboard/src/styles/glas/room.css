@@ -274,7 +274,8 @@
 
 /* ---- Edit mode: the badges' place stays free, a target is not set while arranging ---- */
 :root[data-style='glas'] .room-page .edit-item-outline > .g-rtile {
-  padding-right: 24px;
+  gap: 6px;
+  padding-right: 20px;
 }
 
 :root[data-style='glas'] .room-page .edit-item-outline .g-rtile__step {

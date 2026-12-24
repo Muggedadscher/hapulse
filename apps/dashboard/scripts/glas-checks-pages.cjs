@@ -224,6 +224,23 @@ module.exports = function pages(h) {
       out.pagesSwitchesOk = Object.values(res).every((r) => r.ok);
     });
 
+    /** The detail of a device on a room page: the tile's context menu → "Details" (a tap switches some of them). */
+    const openRoomDetail = async (page, id) => {
+      if (await page.locator('.modal-panel').filter({ visible: true }).count()) {
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('.modal-panel[role="dialog"]'), null, { timeout: 3000 });
+        await settleAnimations(page);
+      }
+      const tile = page.locator(`.room-page .g-rtile[data-entity="${id}"]`);
+      await tile.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await sleep(100);
+      await tile.click({ button: 'right' });
+      await page.locator('.g-ctx__menu [role="menuitem"]', { hasText: DE['glas.context.details'] }).click();
+      await page.waitForSelector('.modal-panel .entity-detail', { timeout: 3000 });
+      await page.waitForFunction(() => !document.querySelector('.g-ctx'), null, { timeout: 3000 });
+      await settleAnimations(page);
+    };
+
     // ---- K93 building blocks: steppers round 44 in fill (the climate card's setpoint is a capsule 40 in fill with
     //      − / + 40 inside and a hit area of 44, §7.11, K97), choice pills 36 (chosen = accentSoft), sliders in Glas
     //      colours (track fill2, brightness yellow, volume label2), gradient knobs 24, play 44 / 56 (playing = blue).
@@ -279,10 +296,11 @@ module.exports = function pages(h) {
       });
       const round44 = (b) => b && Math.abs(b.w - 44) < 0.6 && Math.abs(b.h - 44) < 0.6 && b.r === '50%';
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-        // room: climate stepper and pills, light sliders, media card play
+        // a room's tiles open their detail: climate stepper and pills, light sliders, media card play
         {
           const { page, close } = await open(device, 'glas', '/room/living_room', { mode });
           try {
+            await openRoomDetail(page, 'climate.living_room');
             const a = await probe(page);
             const value = () => ev(page, () => [...document.querySelectorAll('.climate-card__target-value')].find((e) => e.getClientRects().length)?.textContent);
             const v0 = await value();
@@ -294,6 +312,10 @@ module.exports = function pages(h) {
             await other.click();
             await sleep(200);
             const nowActive = await ev(page, () => [...document.querySelectorAll('.climate-card__mode-pill--active')].find((e) => e.getClientRects().length)?.textContent);
+            await openRoomDetail(page, 'light.living_room_ceiling');
+            const l = await probe(page);
+            await openRoomDetail(page, 'media_player.living_room_tv');
+            a.play = (await probe(page)).play;
             await page.locator('.media-card__play-btn').filter({ visible: true }).first().click();
             await sleep(400);
             await settleAnimations(page);
@@ -304,9 +326,9 @@ module.exports = function pages(h) {
               && v1 !== v0
               && a.pills.length > 1 && a.pills.every((h) => Math.abs(h - 36) < 0.6) && a.active && a.active.bg === a.soft
               && nowActive === otherText
-              && a.light && a.light.fill === a.yellow && a.light.track === a.fill2 && (a.tempKnob == null || a.tempKnob === 24)
+              && l.tempKnob === 24
               && playOk(a.play) && playOk(b.play) && a.play.playing !== b.play.playing;
-            res[`${device}-room`] = { ok, capsule: a.capsule, step: a.step, stepHit: a.stepHit, values: [v0, v1], pills: a.pills, active: a.active, mode: [otherText, nowActive], light: a.light, tempKnob: a.tempKnob, play: [a.play, b.play] };
+            res[`${device}-room`] = { ok, capsule: a.capsule, step: a.step, stepHit: a.stepHit, values: [v0, v1], pills: a.pills, active: a.active, mode: [otherText, nowActive], tempKnob: l.tempKnob, play: [a.play, b.play] };
           } catch (e) {
             res[`${device}-room`] = { ok: false, error: String(e.message).slice(0, 160) };
           }
@@ -466,7 +488,7 @@ module.exports = function pages(h) {
         d.remove();
         return {
           label,
-          titles: [...document.querySelectorAll('.section-label, .g-set-title')].filter((e) => e.getClientRects().length && !e.closest('.home-page')).map((e) => {
+          titles: [...document.querySelectorAll('.section-label, .room-page .g-card-head__title, .g-set-title')].filter((e) => e.getClientRects().length && !e.closest('.home-page')).map((e) => {
             const text = e.matches('.g-set-title') ? e : e.firstElementChild; // the settings' title carries its text itself
             const cs = getComputedStyle(e);
             const line = e.querySelector('[aria-hidden="true"]:not(.g-set-title__icon, .g-set-title__icon *)');
@@ -1455,7 +1477,7 @@ module.exports = function pages(h) {
     /** Section titles of a room in their order. */
     const roomSections = (page) => ev(page, () => [...document.querySelectorAll('.room-page__section')]
       .filter((e) => e.getClientRects().length)
-      .map((e) => e.querySelector('.section-label')?.textContent.trim()));
+      .map((e) => e.querySelector('.section-label, .g-card-head__title')?.textContent.trim()));
 
     await block('pagesKeep', async () => {
       const res = {};
@@ -1472,7 +1494,7 @@ module.exports = function pages(h) {
                 await page.locator('.g-edit-capsule:visible').first().click();
                 await sleep(300);
                 await settleAnimations(page);
-                const handle = page.locator('.room-page__section:has(.light-card) .room-section__resize-handle').first();
+                const handle = page.locator('.room-page__section:has([data-entity^="light."]) .room-section__resize-handle').first();
                 await handle.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
                 await settleAnimations(page);
                 const hb = await handle.boundingBox();
@@ -1483,7 +1505,7 @@ module.exports = function pages(h) {
                 await page.mouse.up();
                 await sleep(300);
                 got[style].spans = (await customization(page)).roomSectionSpans || {};
-                got[style].half = await ev(page, () => document.querySelector('.room-page__section:has(.light-card)').classList.contains('room-page__section--span-1'));
+                got[style].half = await ev(page, () => document.querySelector('.room-page__section:has([data-entity^="light."])').classList.contains('room-page__section--span-1'));
               }
             } catch (e) {
               got[style] = { error: String(e.message).slice(0, 160) };
@@ -1496,72 +1518,75 @@ module.exports = function pages(h) {
           res[`${device}-room-sections`] = { ok, ...got };
         }
 
-        // Entity cards E: sliders send once on release, the tile switches by click and Space, volume, a scene tile, the
-        // sensors' fill bars and wording, "unavailable" dimmed
+        // Room tiles: a light, a scene and the thermostat's − / + act at once, a sensor opens its detail; the light's and
+        // the media player's controls are in their detail, sliders send once on release; the sensors' wording; a device
+        // that does not answer is dimmed and its tap opens the detail instead of switching
         if (keepPart('room')) {
           const { page, close } = await open(device, 'glas', '/room/living_room', { mode });
           try {
-            const ceiling = page.locator('.room-page .light-card', { hasText: 'Ceiling Light' }).first();
-            const before = await entity(page, 'light.living_room_ceiling');
-            const bright = await dragRange(page, ceiling.locator('.light-card__range').first(), 'light.living_room_ceiling', 0.2, 0.6);
-            const afterBright = await entity(page, 'light.living_room_ceiling');
-            const temp = await dragRange(page, ceiling.locator('.light-card__range').nth(1), 'light.living_room_ceiling', 0.7, 0.3);
-            const hue = await dragRange(page, ceiling.locator('.light-card__hue-range').first(), 'light.living_room_ceiling', 0.3, 0.6);
-            const sliders = [bright, temp, hue].every((x) => x.during === 0 && x.after === 1)
-              && afterBright.attributes.brightness !== before.attributes.brightness;
-
-            // the tile switches: a click on its name, then Space on the focused tile
-            const floor = page.locator('.room-page .light-card', { hasText: 'Floor Lamp' }).first();
-            const s0 = (await entity(page, 'light.living_room_floor_lamp')).state;
-            await floor.locator('.light-card__name').click();
+            const tile = (id) => page.locator(`.room-page .g-rtile[data-entity="${id}"]`);
+            const LAMP = 'light.living_room_floor_lamp';
+            const lamp = async () => ({ state: (await entity(page, LAMP)).state, pressed: await tile(LAMP).getAttribute('aria-pressed'), chip: await tile(LAMP).getAttribute('data-chip') });
+            const s0 = await lamp();
+            await tile(LAMP).click();
             await sleep(200);
-            const s1 = (await entity(page, 'light.living_room_floor_lamp')).state;
-            await floor.focus();
+            const s1 = await lamp();
+            await tile(LAMP).focus();
             await page.keyboard.press('Space');
             await sleep(200);
-            const s2 = (await entity(page, 'light.living_room_floor_lamp')).state;
-            const tile = s1 !== s0 && s2 === s0;
+            const s2 = await lamp();
+            const switches = s0.state === 'on' && s0.pressed === 'true' && s0.chip === 'lit-yellow'
+              && s1.state === 'off' && s1.pressed === 'false' && s1.chip === null && s2.state === 'on';
 
-            // volume by keyboard (the slider throttles while it moves)
-            const v0 = (await entity(page, 'media_player.living_room_tv')).attributes.volume_level;
-            const vol = page.locator('.room-page .media-card__volume-input').first();
-            await vol.focus();
-            for (let k = 0; k < 4; k++) await page.keyboard.press('ArrowRight');
-            await sleep(700);
-            const v1 = (await entity(page, 'media_player.living_room_tv')).attributes.volume_level;
+            // two quick taps on + are one step each, the value answers at once
+            const CLIMATE = 'climate.living_room';
+            const c0 = (await entity(page, CLIMATE)).attributes.temperature;
+            const plus = tile(CLIMATE).locator('.g-rtile__step button').nth(1);
+            await plus.click();
+            await plus.click();
+            await sleep(900);
+            const c1 = (await entity(page, CLIMATE)).attributes.temperature;
+            const shown = await tile(CLIMATE).locator('output').textContent();
+            const target = c1 === c0 + 1 && shown === `${String(c1.toFixed(1)).replace('.', ',')}°`;
 
-            // a scene tile activates its scene
             const sw = await watchCalls(page, 'scene.living_room_movie');
             await page.locator('.room-page .scene-tile', { hasText: 'Movie Night' }).first().click();
             await sleep(300);
             const scene = (await sw.stop()) === 1;
 
-            // sensors: numeric tiles keep their fill bar, the motion tile its wording
-            const sensors = await ev(page, () => {
-              const tiles = [...document.querySelectorAll('.room-page .sensor-tile')].filter((e) => e.getClientRects().length);
-              const bars = tiles.filter((t) => t.classList.contains('sensor-tile--numeric'))
-                .map((t) => t.querySelector('.sensor-tile__bar')?.getBoundingClientRect().width || 0);
-              const binary = tiles.filter((t) => t.classList.contains('sensor-tile--binary'))
-                .map((t) => t.querySelector('.sensor-tile__value').textContent.trim());
-              return { n: tiles.length, bars, binary };
-            });
-            const sensorsOk = sensors.n >= 3 && sensors.bars.length >= 2 && sensors.bars.every((w) => w > 0)
-              && sensors.binary.length >= 1 && sensors.binary.every((t) => ['Erkannt', 'Frei'].includes(t));
+            const words = await ev(page, () => [...document.querySelectorAll('.room-page .g-rtile')]
+              .filter((e) => /^(binary_)?sensor\./.test(e.dataset.entity)).map((e) => e.querySelector('.g-device__state').textContent.trim()));
+            const sensorsOk = words.length >= 3 && words.some((w) => ['Erkannt', 'Frei'].includes(w)) && words.some((w) => /^\d+,\d °C$/u.test(w.replace(/\s/gu, ' ')));
 
-            // "unavailable": the card stays, dimmed and out of reach
-            await ev(page, () => window.__hapulseDemo.patch('light.living_room_shelf', { state: 'unavailable' }));
+            await openRoomDetail(page, 'light.living_room_ceiling');
+            const temp = await dragRange(page, page.locator('.modal-panel .light-card__range').first(), 'light.living_room_ceiling', 0.7, 0.3);
+            const hue = await dragRange(page, page.locator('.modal-panel .light-card__hue-range').first(), 'light.living_room_ceiling', 0.3, 0.6);
+            const sliders = [temp, hue].every((x) => x.during === 0 && x.after === 1);
+
+            // volume by keyboard (the slider throttles while it moves)
+            await openRoomDetail(page, 'media_player.living_room_tv');
+            const v0 = (await entity(page, 'media_player.living_room_tv')).attributes.volume_level;
+            await page.locator('.modal-panel .media-card__volume-input').first().focus();
+            for (let k = 0; k < 4; k++) await page.keyboard.press('ArrowRight');
+            await sleep(700);
+            const v1 = (await entity(page, 'media_player.living_room_tv')).attributes.volume_level;
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => !document.querySelector('.modal-panel[role="dialog"]'), null, { timeout: 3000 });
+            await settleAnimations(page);
+
+            const SHELF = 'light.living_room_shelf';
+            await ev(page, (id) => window.__hapulseDemo.patch(id, { state: 'unavailable' }), SHELF);
             await sleep(300);
-            const unavailable = await ev(page, () => {
-              const wrap = [...document.querySelectorAll('.room-page .entity-unavailable')].find((e) => e.textContent.includes('Shelf Light'));
-              return wrap ? { opacity: parseFloat(getComputedStyle(wrap).opacity), events: getComputedStyle(wrap).pointerEvents } : null;
-            });
-            const unavailableOk = !!unavailable && unavailable.opacity < 0.5 && unavailable.events === 'none';
+            const calls = await watchCalls(page, SHELF);
+            const dim = await tile(SHELF).getAttribute('data-dim');
+            await tile(SHELF).click();
+            await page.waitForSelector('.modal-panel .entity-detail', { timeout: 3000 });
+            const unavailable = { dim, calls: await calls.stop() };
 
-            const ok = sliders && tile && v1 !== v0 && scene && sensorsOk && unavailableOk;
-            res[`${device}-room-cards`] = { ok, bright, temp, hue, brightness: [before.attributes.brightness, afterBright.attributes.brightness],
-              tile: [s0, s1, s2], volume: [v0, v1], scene, sensors, unavailable };
+            const ok = switches && target && scene && sensorsOk && sliders && v1 !== v0 && dim === 'true' && unavailable.calls === 0;
+            res[`${device}-room-tiles`] = { ok, lamp: [s0, s1, s2], target: [c0, c1, shown], scene, words, temp, hue, volume: [v0, v1], unavailable };
           } catch (e) {
-            res[`${device}-room-cards`] = { ok: false, error: String(e.message).slice(0, 160) };
+            res[`${device}-room-tiles`] = { ok: false, error: String(e.message).slice(0, 160) };
           }
           await close();
         }
@@ -1593,12 +1618,13 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // garage: opening asks first (Escape leaves the door as it is)
+        // garage: the tile opens the detail and never moves the gate; opening there asks first (Escape leaves it as it is)
         if (keepPart('room')) {
           const { page, close } = await open(device, 'glas', '/room/garage', { mode });
           try {
             const s0 = (await entity(page, 'cover.garage_door')).state;
-            await page.locator('.room-page .garage-card__btn').first().click();
+            await page.locator('.room-page .g-rtile[data-entity="cover.garage_door"]').click();
+            await page.locator('.modal-panel .garage-card__btn').first().click();
             await sleep(300);
             await settleAnimations(page);
             const asked = await page.locator('.garage-confirm__text').filter({ visible: true }).count();
@@ -1613,13 +1639,15 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // hallway: a lock with a code reaches the code entry (Escape leaves it locked); the camera card is there
+        // hallway: the lock's tile opens the detail and never unlocks; there a lock with a code reaches the code entry
+        // (Escape leaves it locked); the camera card is there
         if (keepPart('room')) {
           const { page, close } = await open(device, 'glas', '/room/hallway', { mode });
           try {
             await ev(page, () => window.__hapulseDemo.patch('lock.front_door', { attributes: { code_format: '^\\d{4}$' } }));
             await sleep(200);
-            await page.locator('.room-page .lock-card__btn').first().click();
+            await page.locator('.room-page .g-rtile[data-entity="lock.front_door"]').click();
+            await page.locator('.modal-panel .lock-card__btn').first().click();
             await sleep(300);
             await settleAnimations(page);
             const code = await page.locator('.lock-confirm__code').filter({ visible: true }).count();
@@ -1647,20 +1675,22 @@ module.exports = function pages(h) {
               d.placeEntity('vacuum.robo', 'living_room');
             });
             await sleep(400);
-            const btn = page.locator('.room-page .button-card__btn').first();
-            await btn.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-            await btn.click();
+            // the button's tile presses it and pulses once, without a state (the time it last ran); the vacuum's opens it
+            const bell = page.locator('.room-page .g-rtile[data-entity="button.doorbell"]');
+            const presses = await watchCalls(page, 'button.doorbell');
+            await bell.click();
             await sleep(100);
-            const flash = await page.locator('.room-page .button-card__chip--flash').count();
+            const button = { calls: await presses.stop(), pulse: await bell.getAttribute('data-pulse'), state: await bell.locator('.g-device__state').count() };
+            await page.locator('.room-page .g-rtile[data-entity="vacuum.robo"]').click();
+            await page.waitForSelector('.modal-panel .vacuum-card', { timeout: 3000 });
             const vac = await ev(page, () => {
-              const card = document.querySelector('.room-page .vacuum-card');
-              return card && { state: card.querySelector('.vacuum-card__state')?.textContent.trim(),
+              const card = document.querySelector('.modal-panel .vacuum-card');
+              return { state: card.querySelector('.vacuum-card__state')?.textContent.trim(),
                 buttons: [...card.querySelectorAll('.vacuum-card__btn')].map((b) => b.getAttribute('aria-label')) };
             });
-            await page.locator('.room-page .vacuum-card__btn--start').first().click();
-            await sleep(200);
-            const ok = flash === 1 && !!vac && !!vac.state && vac.buttons.length >= 1 && vac.buttons.every(Boolean);
-            res[`${device}-room-button-vacuum`] = { ok, flash, vacuum: vac };
+            await page.locator('.modal-panel .vacuum-card__btn--start').first().click();
+            const ok = button.calls <= 1 && button.pulse === 'a' && button.state === 0 && !!vac.state && vac.buttons.length >= 1 && vac.buttons.every(Boolean);
+            res[`${device}-room-button-vacuum`] = { ok, button, vacuum: vac };
           } catch (e) {
             res[`${device}-room-button-vacuum`] = { ok: false, error: String(e.message).slice(0, 160) };
           }

@@ -189,10 +189,12 @@ interface MenuProps {
   onGone: () => void;
 }
 
-/** The card's first focusable element (the card itself on the toggles, `role="button"`), or none. */
+const FOCUSABLE = '[tabindex]:not([tabindex="-1"]), button:not([disabled]), a[href]';
+
+/** The card itself where it is a button (a tile), else its first focusable element, or none. */
 function focusTarget(el: HTMLElement): HTMLElement | null {
   if (!el.isConnected) return null;
-  return el.querySelector<HTMLElement>('[tabindex]:not([tabindex="-1"]), button:not([disabled]), a[href]');
+  return el.matches(FOCUSABLE) ? el : el.querySelector<HTMLElement>(FOCUSABLE);
 }
 
 function Menu({ target, closing, onGone }: MenuProps) {

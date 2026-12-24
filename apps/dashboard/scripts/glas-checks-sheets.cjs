@@ -59,7 +59,7 @@ module.exports = function sheets(h) {
     'win-climate': { act: sel('.climate-card__link') },
     'win-blinds': { customization: { hiddenSections: [] }, act: sel('.blinds-card__link') },
     'win-waste': { act: sel('.waste-hero, .g-waste__row') }, // Glas: the first row of its list (stage 4)
-    'win-detail': { path: '/room/living_room', act: (page, tile = '.sensor-tile') => reach(page, tile) },
+    'win-detail': { path: '/room/living_room', act: (page, tile = '.g-rtile[data-entity^="sensor."]') => reach(page, tile) },
     'win-manual': { act: seq(chip('pool'), sel(POOL_MANUAL)) },
     // the schedule sits in the filter time's "Details" window since #169: its editor is a window on that window
     'win-schedule': { path: '/pool', act: seq(sel('.pool-target .pool-card__link'),
@@ -419,7 +419,7 @@ module.exports = function sheets(h) {
     await block('sheetsGrow', async () => {
       const res = {};
       const cases = [['whatsnew', 'win-whatsnew', '.g-set-tafel [data-tafel="news"]'],
-        ['detail', 'win-detail', '.sensor-tile']];
+        ['detail', 'win-detail', '.g-rtile[data-entity^="sensor."]']];
       for (const [key, name, trigger] of cases) {
         const sc = scenes[name];
         const w = await open('phone', 'glas', sc.path, sc);
@@ -476,9 +476,9 @@ module.exports = function sheets(h) {
       await openWin(k.page, 'win-keypad');
       res.keypad = await ev(k.page, () => __s.stack());
       await k.close();
-      // a confirmation from the card in a detail is a page in the detail: hallway → the lock's card → its button
+      // a confirmation from the card in a detail is a page in the detail: hallway → the lock's tile → its button
       const d = await open('phone', 'glas', '/room/hallway');
-      const note = await scenes['win-detail'].act(d.page, '.lock-card__name');
+      const note = await scenes['win-detail'].act(d.page, '.g-rtile[data-entity="lock.front_door"]');
       if (note) throw new Error('lock detail: ' + note);
       await until(d.page, () => !!__s.panel());
       await settleAnimations(d.page);
@@ -593,7 +593,7 @@ module.exports = function sheets(h) {
       const closeX = (page) => press(page, () => __s.panel().querySelector('.g-sheet-header__close'));
       const cases = [
         ['device', 'win-device', closeX, '.devices-list .g-sys-row'],
-        ['detail', 'win-detail', closeX, '.sensor-tile'],
+        ['detail', 'win-detail', closeX, '.g-rtile[data-entity^="sensor."]'],
         ['confirm', 'win-unlock-security', (page) => press(page, () => [...__s.panel().querySelectorAll('.modal-footer button')]
           .find((b) => !b.className.includes('danger'))), '.locks-row__btn--unlock'],
         ['dragged', 'win-people', async (page) => {

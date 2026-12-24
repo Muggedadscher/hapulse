@@ -1098,6 +1098,7 @@ function applyMediaService(
       break;
     case 'turn_on': state = 'idle'; break;
     case 'turn_off': state = 'off'; break;
+    case 'toggle': state = entity.state === 'off' ? 'idle' : 'off'; break; // [fork]
   }
 
   return { ...entity, state, attributes: attrs, last_updated: now, last_changed: entity.state !== state ? now : entity.last_changed };

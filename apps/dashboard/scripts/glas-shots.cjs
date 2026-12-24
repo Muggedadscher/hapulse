@@ -1166,7 +1166,7 @@ async function frameChecks(browser, url, out) {
     const rows = [];
     const PHONE_HITS = '.app-tabs__item, .g-avatar__btn, .g-back, .g-done, .app-chips-mobile .summary-chip';
     const WIDE_HITS = '.sidebar-nav__item, .app-sidebar__collapse, .home-status-pill, .header-cluster .notifications-trigger, '
-      + '.g-edit-capsule, .header-cluster .user-avatar, .header-cluster__weather--btn, .g-head-back, .header-cluster__chips .summary-chip';
+      + '.g-edit-capsule, .header-cluster .user-avatar, .header-cluster__weather--btn, .header-cluster__chips .summary-chip';
     for (const device of ['phone', 'ipad', 'desktop']) {
       const phone = device === 'phone';
       for (const p of FRAME_ROUTES) {
@@ -1481,7 +1481,7 @@ async function frameChecks(browser, url, out) {
       && has(res.phoneRoom, 'g-avatar__btn') && res.phoneEdit.length > 0 && res.phoneEdit[0].el.includes('g-done')
       && res.phoneEnd.length === 5 && res.phoneEnd.every((s) => s.el.includes('app-tabs__item'))
       && ['sidebar-nav__item', 'app-sidebar__collapse', 'notifications-trigger', 'g-edit-capsule'].every((c) => has(res.desktopHome, c))
-      && has(res.desktopRoom, 'g-head-back');
+      && has(res.desktopRoom, 'g-back');
   });
 
   out.framePageErrors = pageErrors;
