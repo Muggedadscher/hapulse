@@ -81,7 +81,7 @@ extension HomeSession {
             Task { await line.server.close() }
             musicLine = nil
         }
-        guard let access, let server = musicServer(access.address, access.token) else { throw MusicServer.Failure.unreachable }
+        guard !closed, let access, let server = musicServer(access.address, access.token) else { throw MusicServer.Failure.unreachable }
         musicLine = (access.address, access.token, server)
         return server
     }

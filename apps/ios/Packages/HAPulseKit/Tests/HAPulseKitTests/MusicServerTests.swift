@@ -7,13 +7,14 @@ private actor FakeMusic: HATransport {
     private var boxes: [Int: Mailbox] = [:]
     private(set) var opened: [URL] = []
     private(set) var asked: [JSONValue] = []
-    var token = "good", greets = true, reachable = true
+    var token = "good", greets = true, reachable = true, notReady = false
     /// commands that get no answer
     var mute: Set<String> = []
     /// answers by command, instead of `null`
     var answers: [String: [JSONObject]] = [:]
 
-    func set(greets: Bool? = nil, reachable: Bool? = nil, mute: Set<String>? = nil) {
+    func set(greets: Bool? = nil, reachable: Bool? = nil, notReady: Bool? = nil, mute: Set<String>? = nil) {
+        if let notReady { self.notReady = notReady }
         if let greets { self.greets = greets }
         if let reachable { self.reachable = reachable }
         if let mute { self.mute = mute }
@@ -32,6 +33,7 @@ private actor FakeMusic: HATransport {
         let box = Mailbox(), n = opened.count
         boxes[n] = box
         if greets { await box.put(#"{"server_id":"x","server_version":"2.11.1","schema_version":28}"#) }
+        if notReady { await box.put(#"{"message_id":"connection","error_code":503,"details":"Setup required"}"#) }
         return Sock(server: self, box: box, n: n)
     }
 
@@ -66,7 +68,8 @@ private actor FakeMusic: HATransport {
     }
 }
 
-@Suite struct MusicServerTests {
+// one after the other: started together with everything else they wait a minute for a free thread
+@Suite(.serialized) struct MusicServerTests {
     private func server(_ f: FakeMusic, token: String = "good", timeout: Duration = .seconds(5)) throws -> MusicServer {
         try #require(MusicServer(address: "music.example:8095", token: token, transport: f, timeout: timeout))
     }
@@ -105,7 +108,7 @@ private actor FakeMusic: HATransport {
     }
 
     @Test func noLine() async throws {
-        let f = FakeMusic(), s = try server(f, timeout: .milliseconds(50))
+        let f = FakeMusic(), s = try server(f, timeout: .seconds(1))
         await f.set(reachable: false)
         await #expect(throws: MusicServer.Failure.unreachable) { try await s.check() }
         await f.set(greets: false, reachable: true)
@@ -113,10 +116,38 @@ private actor FakeMusic: HATransport {
         await f.set(greets: true)
         try await s.check()
         await s.close()
+        await f.set(notReady: true)
+        await #expect(throws: MusicServer.Failure.refused(503)) { try await s.check() }
+    }
+
+    /// Away from home the server does not answer: going to the background must not wait for it, and nothing is sent later.
+    @Test func closedWhileOpening() async throws {
+        let f = FakeMusic(), s = try server(f, timeout: .seconds(20))
+        await f.set(greets: false)
+        let waiting = Task { try await s.check() }
+        try await eventually("open") { await f.opened.count == 1 }
+        let start = ContinuousClock.now
+        await s.close()
+        await #expect(throws: MusicServer.Failure.unreachable) { try await waiting.value }
+        #expect(ContinuousClock.now - start < .seconds(5))
+        #expect(await f.opened.count == 1)
+        #expect(await f.commands().isEmpty)
+    }
+
+    /// Signed out while a question waits: it is not asked again over a new line.
+    @Test func closedWhileAsking() async throws {
+        let f = FakeMusic(), s = try server(f)
+        try await s.check()
+        await f.set(mute: ["player_queues/get"])
+        let waiting = Task { try await s.firstEditable("q") }
+        try await eventually("asked") { await f.commands().contains("player_queues/get") }
+        await s.close()
+        await #expect(throws: MusicServer.Failure.unreachable) { try await waiting.value }
+        #expect(await f.opened.count == 1)
     }
 
     @Test func aDeadLine() async throws {
-        let f = FakeMusic(), s = try server(f, timeout: .milliseconds(100))
+        let f = FakeMusic(), s = try server(f, timeout: .seconds(1))
         try await s.check()
         await f.drop()
         try await s.check()
@@ -125,6 +156,9 @@ private actor FakeMusic: HATransport {
         await f.set(mute: ["player_queues/delete_item"])
         await #expect(throws: MusicServer.Failure.noAnswer) { try await s.remove("q", "i") }
         #expect(await f.commands().filter { $0 == "player_queues/delete_item" }.count == 1)
+        // nor is that silent line used any longer
+        try await s.check()
+        #expect(await f.opened.count == 3)
         await s.close()
     }
 
@@ -157,6 +191,8 @@ private actor FakeMusic: HATransport {
             await f.answer("player_queues/get", ["result": .object(answer)])
             #expect(try await s.firstEditable("q") == first, "\(answer)")
         }
+        await f.answer("player_queues/get", ["result": .null]) // it does not know the queue
+        #expect(try await s.firstEditable("q") == nil)
         await s.close()
     }
 
@@ -286,6 +322,39 @@ struct MusicConnectionTests {
         #expect(!s.musicConnected)
         #expect(await ha.userValue(HomeSession.snapshotKey)?["customization"]?["maServerUrl"]?.string == nil)
         await s.stop()
+    }
+
+    @Test func theSameServerWithoutAScheme() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, managed(share: false, [:]))
+        let s = try await start(ha, Store(nil))
+        #expect(await s.saveMusic(address: new, token: "n"))
+        // an admin types it in the web as people do
+        await ha.setSystemData(HomeSession.globalKey, managed(share: false, ["maServerUrl": "new.example:8095"]))
+        try await eventuallyMain("read") { s.settings.customization["maServerUrl"]?.string == "new.example:8095" }
+        #expect(s.musicConnected)
+        await ha.setSystemData(HomeSession.globalKey, managed(share: false, ["maServerUrl": "https://new.example:8095"]))
+        try await eventuallyMain("another server") { !s.musicConnected }
+        await s.stop()
+    }
+
+    @Test func aLockedKeychainRemovesNothing() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        let store = Store(nil)
+        let s = try await start(ha, store)
+        #expect(await s.saveMusic(address: new, token: "n"))
+        await store.setBroken()
+        #expect(await !s.removeMusic())
+        #expect(s.musicConnected)
+        await s.stop()
+    }
+
+    @Test func nothingAfterSignOut() async throws {
+        let s = try HomeSession.demo(.de)
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded && s.musicConnected }
+        await s.close()
+        #expect(await s.musicFirstEditable("media_player.bedroom_speaker") == nil)
     }
 
     /// The whole way against the demo's server.

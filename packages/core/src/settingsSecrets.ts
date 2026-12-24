@@ -25,6 +25,15 @@ export function originOf(input: string | null | undefined): string | null {
 }
 
 /**
+ * The origin a Music Assistant token belongs to. The client takes an address without a scheme for `http://`, so here it
+ * is one, too: the same server with and without a written scheme keeps its token.
+ */
+export function maOriginOf(input: string | null | undefined): string | null {
+  const raw = (input ?? '').trim().replace(/^ws(s?):\/\//i, 'http$1://');
+  return originOf(raw === '' || /^https?:\/\//i.test(raw) ? raw : `http://${raw}`);
+}
+
+/**
  * [fork] The address other clients (the iOS app's assistant page) reach this HAPulse server at: the page's own origin,
  * but never a loopback one (a dev server on the admin's computer) and nothing but http(s).
  */
@@ -82,6 +91,6 @@ export function keepDeviceSecrets(
   const explicitMa = typeof incoming.maToken === 'string' && incoming.maToken ? incoming.maToken : null;
   const maToken = explicitMa
     ? explicitMa
-    : originOf(incoming.maServerUrl) !== null && originOf(incoming.maServerUrl) === originOf(cur.maServerUrl) ? cur.maToken : null;
+    : maOriginOf(incoming.maServerUrl) !== null && maOriginOf(incoming.maServerUrl) === maOriginOf(cur.maServerUrl) ? cur.maToken : null;
   return { scryptedToken, maToken };
 }

@@ -17,6 +17,14 @@ public actor MusicServer {
     /// The server's code for a title that plays, is lined up next or was played (`InvalidCommand`).
     static let notEditable = 12
 
+    /// Which server a token belongs to (web `maOriginOf`); the same one with and without a written `http://`.
+    static func origin(_ typed: String?) -> String? {
+        let raw = (typed ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "^ws(s?)://", with: "http$1://", options: [.regularExpression, .caseInsensitive])
+        let hasScheme = raw.range(of: "^https?://", options: [.regularExpression, .caseInsensitive]) != nil
+        return SettingsSecrets.originOf(raw.isEmpty || hasScheme ? raw : "http://" + raw)
+    }
+
     /// The address as typed → the server's base address; like the web, without a scheme it is `http://`. nil: unusable.
     public static func base(_ typed: String) -> String? {
         var raw = typed.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -37,8 +45,13 @@ public actor MusicServer {
     private let timeout: Duration
 
     private var line: Task<any HASocket, any Error>?
+    /// the socket of `line`, from the moment it is open; `ready`: signed in
+    private var socket: (any HASocket)?
+    private var ready = false
     /// Counts the lines: the end of an old one leaves the new one alone.
     private var round = 0
+    /// Counts the calls of `close`.
+    private var closed = 0
     private var pending: [String: CheckedContinuation<JSONValue, any Error>] = [:]
     /// what came of an answer that is sent in several parts
     private var parts: [String: [JSONValue]] = [:]
@@ -60,9 +73,10 @@ public actor MusicServer {
     public func check() async throws { _ = try await read("player_queues/all", [:]) }
 
     /// The first place of the queue, counted from 0, whose title can still be moved or removed: the player holds the
-    /// one that plays and mostly the next one, too.
-    public func firstEditable(_ queueId: String) async throws -> Int {
+    /// one that plays and mostly the next one, too. nil: the server does not know the queue.
+    public func firstEditable(_ queueId: String) async throws -> Int? {
         let q = try await read("player_queues/get", ["queue_id": .string(queueId)])
+        guard q.object != nil else { return nil }
         func place(_ key: String) -> Int? { q[key]?.number.flatMap { Int(exactly: $0) } }
         // servers before 2.10 do not name the locked place
         let locked = q["last_locked_index"] != nil ? place("last_locked_index") : [place("current_index"), place("index_in_buffer")].compactMap(\.self).max()
@@ -94,34 +108,51 @@ public actor MusicServer {
 
     // MARK: the line
 
-    /// Ends the line; the next question opens a new one.
+    /// Ends the line, also one that is still opening; the next question opens a new one.
     public func close() async {
-        let old = line
-        line = nil
-        round += 1
-        failAll()
-        if let socket = try? await old?.value { await socket.close() }
+        closed += 1
+        await hangUp()
     }
 
-    /// A question that changes nothing is asked again when the line turns out to be dead.
+    private func hangUp() async {
+        let old = socket
+        line = nil
+        socket = nil
+        ready = false
+        round += 1
+        failAll()
+        await old?.close()
+    }
+
+    /// A question that changes nothing is asked again when the line it went over turns out to be dead.
     private func read(_ command: String, _ args: JSONObject) async throws -> JSONValue {
-        do { return try await ask(command, args) } catch Failure.unreachable { return try await ask(command, args) }
+        let (hadLine, before) = (ready, closed)
+        do { return try await ask(command, args) } catch Failure.unreachable where hadLine && before == closed {
+            return try await ask(command, args)
+        }
     }
 
     private func ask(_ command: String, _ args: JSONObject) async throws -> JSONValue {
         let socket = try await connected()
+        let mine = round
         asked += 1
         let id = "q\(asked)"
         let text = try HAClient.encode(["message_id": .string(id), "command": .string(command), "args": .object(args)])
         let late = Task { [weak self, timeout] in
             try await Task.sleep(for: timeout)
-            await self?.finish(id, .failure(Failure.noAnswer))
+            await self?.silent(id, mine)
         }
         defer { late.cancel() }
         return try await withCheckedThrowingContinuation { waiting in
             pending[id] = waiting
             Task { do { try await socket.send(text) } catch { finish(id, .failure(Failure.unreachable)) } }
         }
+    }
+
+    /// No answer in time: the line is dead without anybody having said so, the next question gets a new one.
+    private func silent(_ id: String, _ which: Int) async {
+        finish(id, .failure(Failure.noAnswer))
+        if which == round { await hangUp() }
     }
 
     private func connected() async throws -> any HASocket {
@@ -131,7 +162,10 @@ public actor MusicServer {
         let opening = Task { try await open(mine) }
         line = opening
         do { return try await opening.value } catch {
-            if mine == round { line = nil }
+            if mine == round {
+                line = nil
+                socket = nil
+            }
             throw error
         }
     }
@@ -139,6 +173,11 @@ public actor MusicServer {
     private func open(_ mine: Int) async throws -> any HASocket {
         let socket: any HASocket
         do { socket = try await transport.open(url) } catch { throw Failure.unreachable }
+        guard mine == round else { // given up meanwhile: the token goes nowhere
+            await socket.close()
+            throw Failure.unreachable
+        }
+        self.socket = socket
         let late = Task { [timeout] in
             try await Task.sleep(for: timeout)
             await socket.close()
@@ -148,6 +187,11 @@ public actor MusicServer {
             await socket.close()
             throw error as? Failure ?? .unreachable
         }
+        guard mine == round else {
+            await socket.close()
+            throw Failure.unreachable
+        }
+        ready = true
         Task { [weak self] in
             while let text = try? await socket.receive() {
                 guard let self else { break }
@@ -165,8 +209,8 @@ public actor MusicServer {
             let text = try await socket.receive()
             guard let m = try? HAClient.decode(text) else { continue }
             if let code = m["error_code"]?.number {
-                // before the token was sent the server refuses for another reason (it is not set up yet)
-                throw greeted ? Failure.tokenRefused : .refused(Int(exactly: code) ?? 0)
+                // anything but the answer to `auth` has another reason (the server is not set up yet)
+                throw m["message_id"]?.string == "auth" ? Failure.tokenRefused : .refused(Int(exactly: code) ?? 0)
             }
             if !greeted, m["server_version"] != nil || m["server_id"] != nil {
                 greeted = true
@@ -197,6 +241,8 @@ public actor MusicServer {
     private func ended(_ which: Int) {
         guard which == round else { return }
         line = nil
+        socket = nil
+        ready = false
         failAll()
     }
 

@@ -258,7 +258,7 @@ public final class HomeSession {
     private var categoryTask: Task<Void, Never>?
     private var wired = false
     /// set by `close()`: a `.connected` still buffered in the status stream starts nothing any more
-    private var closed = false
+    private(set) var closed = false
 
     /// Everything the subscriptions deliver goes through ONE stream, drained by one task on the main actor: events
     /// arrive in the order Home Assistant sent them (separate tasks per event could swap two entity updates).
@@ -377,8 +377,8 @@ public final class HomeSession {
         registryTask = nil
         categoryTask?.cancel()
         categoryTask = nil
-        await musicLine?.server.close()
         await client.stop()
+        await musicLine?.server.close()
     }
 
     /// Ends the session for good (sign-out): the readers stop too.
@@ -701,17 +701,18 @@ public final class HomeSession {
     /// A server with a token of its own: where the documents and this device keep the two.
     private struct SecretServer {
         let name: String
+        let origin: (String?) -> String?
         let url: String
         let token: String
         /// the pair in use; nil = none
         let set: (inout DeviceSecrets, DeviceSecrets.Spare?) -> Void
         let spare: WritableKeyPath<DeviceSecrets, DeviceSecrets.Spare?>
 
-        @MainActor static let sentinel = SecretServer(name: "Sentinel", url: "scryptedUrl", token: "scryptedToken", set: { s, pair in
+        @MainActor static let sentinel = SecretServer(name: "Sentinel", origin: SettingsSecrets.originOf, url: "scryptedUrl", token: "scryptedToken", set: { s, pair in
             s.sentinelOrigin = pair?.origin
             s.sentinelToken = pair?.token ?? ""
         }, spare: \.sentinelSpare)
-        @MainActor static let music = SecretServer(name: "Music Assistant", url: "maServerUrl", token: "maToken", set: { s, pair in
+        @MainActor static let music = SecretServer(name: "Music Assistant", origin: MusicServer.origin, url: "maServerUrl", token: "maToken", set: { s, pair in
             s.musicOrigin = pair?.origin
             s.musicToken = pair?.token
         }, spare: \.musicSpare)
@@ -755,13 +756,13 @@ public final class HomeSession {
             let stored = try await secretStore?.load() ?? deviceSecrets
             return closed ? nil : stored
         } catch {
-            log.error("\(server.name) not saved: the Keychain cannot be read: \(error)")
+            log.error("\(server.name) unchanged: the Keychain cannot be read: \(error)")
             return nil
         }
     }
 
     private func storeServer(_ server: SecretServer, address: String, token: String) async -> Bool {
-        guard !closed, canSetUpSentinel, let origin = SettingsSecrets.originOf(address), !token.isEmpty,
+        guard !closed, canSetUpSentinel, let origin = server.origin(address), !token.isEmpty,
               SettingsSecrets.splitUrlToken(address).token == nil else {
             log.error("\(server.name) not saved: not allowed or not usable")
             return false
@@ -796,18 +797,19 @@ public final class HomeSession {
     }
 
     /// The address goes first: when that fails, everything stays as it was. When the line broke before the answer the
-    /// token stays, too; without an address it is sent nowhere.
+    /// token stays, too, as when the Keychain refuses to let go of it; without an address it is sent nowhere.
     private func dropServer(_ server: SecretServer) async -> Bool {
         guard !closed, canSetUpSentinel else {
             log.error("\(server.name) not removed: not allowed")
             return false
         }
+        guard var next = await storedSecrets(server) else { return false }
         let (url, key) = (server.url, server.token)
         let outcome = await writeShared(secret: (key, nil)) { c in
             c[url] = .null
             c[key] = nil
         }
-        guard outcome == .saved, var next = await storedSecrets(server) else { return false }
+        guard outcome == .saved, !closed else { return false }
         server.set(&next, nil)
         next[keyPath: server.spare] = nil
         _ = await keep(next)
@@ -1000,10 +1002,11 @@ public final class HomeSession {
         recompute()
     }
 
-    static func bindDeviceToken(_ c: inout JSONObject, url: String, token: String, own: String, origin: String?, empty: JSONValue) {
+    static func bindDeviceToken(_ c: inout JSONObject, url: String, token: String, own: String, origin: String?, empty: JSONValue,
+                                originOf: (String?) -> String? = SettingsSecrets.originOf) {
         guard !own.isEmpty, c[token]?.string == own else { return } // not this device's token (shared or none)
-        let target = SettingsSecrets.originOf(c[url]?.string)
-        if target == nil || target != SettingsSecrets.originOf(origin) { c[token] = empty }
+        let target = originOf(c[url]?.string)
+        if target == nil || target != originOf(origin) { c[token] = empty }
     }
 
     /// Settings from scratch out of the documents we have: the same result whatever order they arrive in.
@@ -1043,9 +1046,9 @@ public final class HomeSession {
         }
         if !shared("maToken") {
             Self.bindDeviceToken(&cc, url: "maServerUrl", token: "maToken", own: deviceSecrets.musicToken ?? "",
-                                 origin: deviceSecrets.musicOrigin, empty: .null)
-            if let spare = deviceSecrets.musicSpare, let target = SettingsSecrets.originOf(cc["maServerUrl"]?.string),
-               target == spare.origin, target != SettingsSecrets.originOf(deviceSecrets.musicOrigin) {
+                                 origin: deviceSecrets.musicOrigin, empty: .null, originOf: MusicServer.origin)
+            if let spare = deviceSecrets.musicSpare, let target = MusicServer.origin(cc["maServerUrl"]?.string),
+               target == spare.origin, target != MusicServer.origin(deviceSecrets.musicOrigin) {
                 cc["maToken"] = .string(spare.token)
             }
         }
