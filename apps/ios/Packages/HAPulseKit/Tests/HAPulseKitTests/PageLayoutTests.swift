@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import HAPulseKit
 
-/// Editing the system and the security page with the energy page's rules (`EnergyLayoutTests` has those): each page's
+/// Editing the system, the security and the scenes page with the energy page's rules (`EnergyLayoutTests` has those): each page's
 /// own fields, texts and cards, and that nothing else can be written.
 @MainActor
 @Suite(.serialized)
@@ -105,6 +105,74 @@ struct PageLayoutTests {
             let patch = page.sizePatch(page.cards[0], .m, in: odd)
             #expect(PageLayout.isValid(patch) && patch[page.spans] == .object([page.cards[0]: 2]))
         }
+    }
+
+    @Test func theScenesPageHasACardPerRoom() {
+        let scenes = PageLayout.scenes
+        // the room's name goes into the web's words; without one (no room) it is "Allgemein"
+        let de = Localizer(locale: .de)
+        #expect(["hero", "room_general", "activity"].map { de.t(scenes.nameKey($0)) } == ["Übersicht", "Allgemein", "Letzte Aktivität"])
+        #expect(de.t(scenes.hideKey("room_office"), ["label": .text("Büro")]) == "Büro ausblenden")
+        #expect(de.t(scenes.hideMobileKey("room_office"), ["label": .text("Büro")]) == "Büro auf Mobilgeräten ausblenden")
+        #expect(de.t(scenes.hideKey("activity"), ["label": .text("Letzte Aktivität")]) == "Aktivität ausblenden")
+        for locale in AppLocale.allCases {
+            let l = Localizer(locale: locale)
+            for key in [scenes.nameKey("room_x"), scenes.hideKey("room_x"), scenes.hideMobileKey("room_x")] {
+                #expect(l.t(key, ["label": .text("X")]) != key, "\(locale.rawValue): \(key)")
+            }
+        }
+
+        // order: rooms and fixed cards alike, written as shown (web `handleReorder`)
+        let shown = ["hero", "room_bedroom", "room_office", "room_general", "activity"]
+        #expect(scenes.moved("room_office", by: -1, shown: shown, stored: []) == ["hero", "room_office", "room_bedroom", "room_general", "activity"])
+        #expect(scenes.dragged("activity", before: "hero", shown: shown, stored: nil) == ["activity", "hero", "room_bedroom", "room_office", "room_general"])
+        #expect(scenes.moved("activity", by: 1, shown: shown, stored: []) == nil)
+        // no scene ran yet: the activity is not there and keeps its place; so does a room not shown now
+        #expect(scenes.moved("room_office", by: -1, shown: ["hero", "room_bedroom", "room_office"],
+                             stored: ["activity", "hero", "room_bedroom", "room_attic", "room_office"])
+                == ["activity", "hero", "room_office", "room_bedroom", "room_attic"])
+        // a room another device just put first stays first
+        #expect(scenes.moved("activity", by: -1, shown: shown, stored: ["room_new", "hero"] + shown.dropFirst() + ["gone"])
+                == ["room_new", "hero", "room_bedroom", "room_office", "activity", "room_general"])
+
+        // sizes: a room is one column wide as on the web, head and activity are not, so nothing is chosen there
+        #expect(scenes.preset("room_office", in: [:]) == .s)
+        #expect(scenes.preset("hero", in: [:]) == nil && scenes.preset("activity", in: [:]) == nil)
+        #expect(scenes.preset("hero", in: ["sceneSectionSpans": ["hero": 1]]) == .s)
+        let patch = scenes.sizePatch("room_office", .l, in: ["sceneSectionSpans": ["hero": 4], "sceneSectionHeights": ["room_office": 2], "tallSections": ["home:energy"]])
+        #expect(patch == ["sceneSectionSpans": ["hero": 4, "room_office": 2], "sceneSectionHeights": ["room_office": 0],
+                          "tallSections": ["home:energy", "scenes:room_office"]])
+        #expect(PageLayout.isValid(patch))
+        #expect(!PageLayout.isValid(["sceneSectionOrder": ["hero"], "systemSectionOrder": ["batteries"]]))
+
+        // hidden cards are there while editing, the ones hidden on phones too
+        #expect(ScenesPage.sections(shown, order: ["activity"], hidden: ["hero"], mobileHidden: ["room_office"], editing: true, compact: true)
+                == ["activity", "hero", "room_bedroom", "room_office", "room_general"])
+    }
+
+    @Test func aScenesPageChangeIsSaved() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, SettingsWriteTests.globalDoc)
+        let s = try SettingsWriteTests().session(ha)
+        await s.start()
+        try await eventuallyMain("managed") { s.canEditLayout && s.managed }
+        let scenes = PageLayout.scenes
+        let shown = ["hero", "room_office", "room_kitchen", "activity"]
+        let order = try #require(scenes.moved("room_kitchen", by: -1, shown: shown, stored: s.settings.strings(scenes.order)))
+        #expect(s.updateLayout([scenes.order: .array(order.map(JSONValue.string))]))
+        #expect(s.updateLayout(scenes.toggled(scenes.hidden, "room_office", in: s.settings.customization)))
+        #expect(s.updateLayout(scenes.toggled(scenes.mobileHidden, "activity", in: s.settings.customization)))
+        #expect(s.updateLayout(scenes.sizePatch("room_kitchen", .m, in: s.settings.customization)))
+        await s.flushSettings()
+        let stored = try #require(await ha.systemValue(HomeSession.globalKey))
+        #expect(stored["rev"] == 7)
+        let c = try #require(stored["settings"]?["customization"]?.object)
+        #expect(c["sceneSectionOrder"] == ["hero", "room_kitchen", "room_office", "activity"])
+        #expect(c["hiddenSceneSections"] == ["room_office"])
+        #expect(c["mobileHiddenSceneSections"] == ["activity"])
+        #expect(c["sceneSectionSpans"]?["room_kitchen"] == 2)
+        #expect(stored["settings"]?["theme"] == "ocean")
+        await s.stop()
     }
 
     @Test func aCategorysCard() {

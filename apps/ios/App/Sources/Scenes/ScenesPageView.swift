@@ -5,7 +5,7 @@ import HAPulseUI
 /// The scenes page (web `pages/Scenes.tsx` in Glas, rules in `Home/ScenesPage.swift`): the tafel with the scene used
 /// last and three counts, a section per room with its scenes, last the scenes used lately; in the user's order
 /// (`sceneSectionOrder`, hidden ones left out, widths `sceneSectionSpans`) on the overview's grid. A tap runs a scene, a
-/// long press shows its menu, a room's heading opens the room. Editing the page comes later.
+/// long press shows its menu, a room's heading opens the room. An admin edits the page (`Shell/PageEditing.swift`).
 struct ScenesPageView: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -13,6 +13,7 @@ struct ScenesPageView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// the page's width: the activity takes one of three columns, but both of two
     @State private var width: CGFloat = 0
+    @State private var editing = false
     /// a letter of a tile's name at 90 %; grows with the text size
     @ScaledMetric(relativeTo: .subheadline) private var letter = 7.3
 
@@ -32,25 +33,33 @@ struct ScenesPageView: View {
                 } else {
                     let usage = ScenesPage.usage(list.items.map(\.scene), now: now)
                     let active = ActiveScenes.ids(list.items.map(\.scene), states: { all[$0] }, now: now)
-                    // the list would only say the tafel once more while there is one scene
+                    // the list would only say the tafel once more while there is one scene; the web shows it, so it can be
+                    // moved and hidden all the same
                     let sections = [ScenesPage.hero] + list.areas.map(ScenesPage.sectionId(area:))
-                        + (list.items.count > 1 && !usage.activated.isEmpty ? [ScenesPage.activity] : [])
+                        + ((editing || list.items.count > 1) && !usage.activated.isEmpty ? [ScenesPage.activity] : [])
                     let ids = ScenesPage.sections(sections, order: c.strings("sceneSectionOrder"), hidden: c.strings("hiddenSceneSections"),
-                                                  mobileHidden: c.strings("mobileHiddenSceneSections"), editing: false, compact: sizeClass == .compact)
+                                                  mobileHidden: c.strings("mobileHiddenSceneSections"), editing: editing, compact: sizeClass == .compact)
                     let columns = HomeGrid.columns(Double(width), narrowest: ScenesPage.minColumnWidth)
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, narrowest: ScenesPage.minColumnWidth) {
+                    let span = { (id: String) in ScenesPage.span(id, stored: c.customization["sceneSectionSpans"], columns: columns) }
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: ids.map(span), narrowest: ScenesPage.minColumnWidth) {
                         ForEach(ids, id: \.self) { id in
-                            let span = ScenesPage.span(id, stored: c.customization["sceneSectionSpans"], columns: columns)
-                            section(id, list, usage: usage, active: active, span: span, columns: columns, now: now)
-                                .layoutValue(key: OverviewGrid.Span.self, value: span)
+                            // the activity only opens details, and switched off its rows would turn grey
+                            PageEditCard(.scenes, id, shown: ids, editing: editing, scope: "hp.scenesPage", acts: id != ScenesPage.activity,
+                                         name: ScenesPage.areaId(section: id).flatMap { list.roomName($0) }) {
+                                section(id, list, usage: usage, active: active, span: span(id), columns: columns, now: now)
+                            }
                         }
+                        .reorderable()
                     }
+                    .pageReorder(.scenes, shown: ids, editing: editing, session: session)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                     // a scene that ran moves up in the list, a new one slides in
                     .hpAnimation(HPMotion.smooth, value: usage.recent.map(\.entityId))
                 }
             }
         }
+        // without the registries every scene is without a room: an order saved then would lose the rooms
+        .pageEditButton($editing, available: session.loaded && session.registries != nil && !list.items.isEmpty, scope: "hp.scenesPage")
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.scenesPage")
     }

@@ -85,7 +85,7 @@ public enum ScenesPage {
     /// A section's columns (`sceneSectionSpans`), 1 to 4. Without an own width the head takes the whole row (the web: two
     /// columns) and the activity one of three columns or both of two.
     public static func span(_ id: String, stored: JSONValue?, columns: Int) -> Int {
-        if let own = stored?[id]?.number, own.isFinite { return min(HomeGrid.maxColumns, max(1, Int(own))) }
+        if let own = HomeGrid.span(stored?[id]) { return own }
         return switch id {
         case hero: HomeGrid.maxColumns
         case activity: columns == 2 ? 2 : 1

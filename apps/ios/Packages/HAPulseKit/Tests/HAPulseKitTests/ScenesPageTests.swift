@@ -104,7 +104,7 @@ import Testing
         #expect(text(3599).lowercased() == "vor 59min")
         #expect(text(3600).lowercased() == "vor 1h")
         #expect(text(86_400) == "Gestern")
-        #expect(text(6.9 * 86_400).lowercased() == "vor 6t")
+        #expect(text(6.9 * 86_400).lowercased() == "vor 6 tagen")
         #expect(text(7 * 86_400) == "15. Dezember 2026")
         #expect(ScenesPage.timeText(de, try #require(JSDate.parse("2025-07-08T22:30:00Z")), now: now, timeZone: berlin) == "9. Juli 2025")
     }

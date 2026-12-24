@@ -1,7 +1,7 @@
 import Foundation
 
-/// Editing a page of cards: what the web's edit mode writes (`pages/Energy.tsx`, `System.tsx`, `Security.tsx` with the
-/// Glas bar `glas/edit/useGlasSectionEdit.tsx`, core `sizePresets.ts`). Pure: each change is a patch of the admin's
+/// Editing a page of cards: what the web's edit mode writes (`pages/Energy.tsx`, `System.tsx`, `Security.tsx`,
+/// `Scenes.tsx` with the Glas bar `glas/edit/useGlasSectionEdit.tsx`, core `sizePresets.ts`). Pure: each change is a patch of the admin's
 /// layout fields, which `HomeSession.updateLayout` saves. Lists and maps are written whole, as the web does; a field
 /// the patch does not name stays.
 ///
@@ -74,6 +74,24 @@ public struct PageLayout: Sendable {
         },
         hideKey: { "security.section.hide.\(camel($0))" }, hideMobileKey: { "security.section.hideMobile.\(camel($0))" })
 
+    /// A card per room besides the two fixed ones: its name is the room's (`PageEditCard(name:)`), "Allgemein" for the
+    /// scenes without a room.
+    public static let scenes = PageLayout(
+        page: "scenes", order: "sceneSectionOrder", hidden: "hiddenSceneSections", mobileHidden: "mobileHiddenSceneSections",
+        spans: "sceneSectionSpans", heights: "sceneSectionHeights",
+        slots: [],
+        cards: [ScenesPage.hero, ScenesPage.activity], roomPrefix: ScenesPage.sectionId(area: ""),
+        span: { ScenesPage.span($0, stored: $1, columns: 2) }, ownWidths: [ScenesPage.hero, ScenesPage.activity],
+        nameKey: { id in
+            switch id {
+            case ScenesPage.hero: "nav.overview"
+            case ScenesPage.activity: "scenes.activity.title"
+            default: "scenes.section.generalLabel"
+            }
+        },
+        hideKey: { ScenesPage.areaId(section: $0) == nil ? "scenes.section.hide.\($0)" : "scenes.section.hideRoom" },
+        hideMobileKey: { ScenesPage.areaId(section: $0) == nil ? "scenes.section.hideMobile.\($0)" : "scenes.section.hideMobileRoom" })
+
     /// A card per category besides the two fixed ones; a category's name is not a text of the app, so the page hands it
     /// to the bar (`PageEditCard(name:)`), and the words around it take it as `label`.
     public static let automations = PageLayout(
@@ -92,7 +110,7 @@ public struct PageLayout: Sendable {
         hideKey: { isFixed($0) ? "automations.section.hide.\($0)" : "automations.section.hideCategory" },
         hideMobileKey: { isFixed($0) ? "automations.section.hideMobile.\($0)" : "automations.section.hideMobileCategory" })
 
-    public static let all: [PageLayout] = [.energy, .system, .security, .automations]
+    public static let all: [PageLayout] = [.energy, .system, .security, .scenes, .automations]
 
     private static func isFixed(_ id: String) -> Bool { id == Automations.hero || id == Automations.activity }
 

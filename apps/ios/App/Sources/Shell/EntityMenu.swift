@@ -90,15 +90,19 @@ private struct RoomMenu: ViewModifier {
     let open: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    /// as in `EntityMenu`: nothing to open or switch in edit mode
+    @Environment(\.hpCardLinksOff) private var editing
 
     func body(content: Content) -> some View {
         let l = model.localizer
         let hidden = Set(session.settings.hiddenEntities)
         let on = (room.domains["light"] ?? []).filter { !hidden.contains($0) && session.entities[$0]?.state == "on" }
         content.contextMenu {
-            MenuEntry(l.t("glas.context.room"), ContextAction.room.symbol, action: open)
-            if !on.isEmpty {
-                MenuEntry(l.t("home.hero.lightsOffAria"), "lightbulb.slash") { session.run(on, "light", "turn_off", feel: .success) }
+            if !editing {
+                MenuEntry(l.t("glas.context.room"), ContextAction.room.symbol, action: open)
+                if !on.isEmpty {
+                    MenuEntry(l.t("home.hero.lightsOffAria"), "lightbulb.slash") { session.run(on, "light", "turn_off", feel: .success) }
+                }
             }
         }
     }
