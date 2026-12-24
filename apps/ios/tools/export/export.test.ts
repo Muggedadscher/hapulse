@@ -815,8 +815,8 @@ describe('iOS export', () => {
           })),
           allNormal: security.includes('security-card__summary"'), calm: security.includes('lucide-shield-check'),
         },
-        activity: activity.split('<li class="activity-row"').slice(1).map((row) => ({
-          icon: icon(row), name: span(row, 'activity-row__name'), text: span(row, 'activity-row__desc'), time: span(row, 'activity-row__time'),
+        activity: activity.split('<li class="g-sys-item"').slice(1).map((row) => ({
+          symbol: icon(row), name: span(row, 'g-sys-row__name'), text: span(row, 'g-sys-row__sub'), time: span(row, 'g-sys-row__value'),
         })),
       });
     }

@@ -263,3 +263,26 @@ extension Door {
         min(enrollSeconds, max(0, Int((Double(enrollSeconds) - now.timeIntervalSince(since)).rounded(.up))))
     }
 }
+
+extension Door {
+    /// The controller's own reasons (`error_message` in the firmware, always German); Home Assistant puts its words around them.
+    private static let refusals = [
+        "Es wird gerade", "gibt es", "Alle Fächer belegt", "Diese Person hat einen anderen Ablauf", "Der Ablauf liegt", "Bitte ",
+        "ließ sich nicht", "Der Fingersensor antwortet nicht", "NICHT gelöscht",
+    ]
+    /// Home Assistant gives these codes also when it could not reach the controller or did not hear from it in time.
+    private static let vagueCodes: Set<String> = ["home_assistant_error", "unknown_error", "timeout"]
+
+    /// Was an action surely not carried out (web core `doorRefused`)? Only when the controller gave its reason, or Home
+    /// Assistant turned the call away itself (`not_found`, `unauthorized`, …). Any other error says nothing about the
+    /// controller: it may have done it.
+    public static func refused(_ error: any Error) -> Bool {
+        guard HAError.refused(error), let e = error as? HAError else { return false }
+        return !vagueCodes.contains(e.code) || refusals.contains { e.message.contains($0) }
+    }
+
+    /// The answer to calling off an enrolment that is over already: no finger is being enrolled at the sensor.
+    public static func nothingToCancel(_ error: any Error) -> Bool {
+        (error as? HAError)?.message.contains("kein Finger angelernt") ?? false
+    }
+}

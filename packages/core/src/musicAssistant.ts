@@ -38,8 +38,10 @@ export interface MAMediaItem {
   favorite: boolean;
   /** Album version / artist disambiguator — often empty. */
   version?: string;
-  /** Secondary line (artist credits on search results). */
+  /** Secondary line: the artists of an album or a title. */
   subtitle?: string;
+  /** [fork] the album of a title */
+  album?: string;
 }
 
 export interface MALibraryPage {
@@ -75,6 +77,30 @@ export function findMusicAssistant(registries: Registries | null | undefined): M
   return { configEntryId, playerIds: players.sort() };
 }
 
+/** [fork] An entry of the library or of a search; the library's too names its artists and the album. */
+function mediaItem(it: Record<string, unknown>, uri: string, name: string, fallbackType: string): MAMediaItem {
+  const filled = (v: unknown) => (typeof v === 'string' && v !== '' ? v : null);
+  const artists = namesOf(it['artists']);
+  const album = filled((it['album'] as Record<string, unknown> | null | undefined)?.['name']);
+  return {
+    media_type: typeof it['media_type'] === 'string' ? it['media_type'] : fallbackType,
+    uri,
+    name,
+    image: filled(it['image']),
+    favorite: it['favorite'] === true,
+    ...(filled(it['version']) ? { version: it['version'] as string } : {}),
+    ...(artists.length > 0 ? { subtitle: artists.join(', ') } : {}),
+    ...(album ? { album } : {}),
+  };
+}
+
+/** [fork] */
+function namesOf(list: unknown): string[] {
+  return (Array.isArray(list) ? (list as unknown[]) : [])
+    .map((a) => (typeof a === 'object' && a !== null ? (a as Record<string, unknown>)['name'] : null))
+    .filter((n): n is string => typeof n === 'string');
+}
+
 /** Parse a `get_library` service response defensively. */
 export function parseMALibraryPage(response: unknown, fallbackType: string): MALibraryPage {
   const empty: MALibraryPage = { items: [], limit: 0, offset: 0, media_type: fallbackType };
@@ -86,14 +112,7 @@ export function parseMALibraryPage(response: unknown, fallbackType: string): MAL
     if (typeof raw !== 'object' || raw === null) continue;
     const it = raw as Record<string, unknown>;
     if (typeof it['uri'] !== 'string' || typeof it['name'] !== 'string') continue;
-    items.push({
-      media_type: typeof it['media_type'] === 'string' ? it['media_type'] : fallbackType,
-      uri: it['uri'],
-      name: it['name'],
-      image: typeof it['image'] === 'string' && it['image'] !== '' ? it['image'] : null,
-      favorite: it['favorite'] === true,
-      ...(typeof it['version'] === 'string' && it['version'] !== '' ? { version: it['version'] } : {}),
-    });
+    items.push(mediaItem(it, it['uri'], it['name'], fallbackType)); // [fork]
   }
   return {
     items,
@@ -183,20 +202,7 @@ export function parseMASearchResults(response: unknown, mediaType: MAMediaType):
     if (typeof raw !== 'object' || raw === null) continue;
     const it = raw as Record<string, unknown>;
     if (typeof it['uri'] !== 'string' || typeof it['name'] !== 'string') continue;
-    const artists = Array.isArray(it['artists'])
-      ? (it['artists'] as unknown[])
-          .map((a) => (typeof a === 'object' && a !== null ? (a as Record<string, unknown>)['name'] : null))
-          .filter((n): n is string => typeof n === 'string')
-      : [];
-    items.push({
-      media_type: typeof it['media_type'] === 'string' ? it['media_type'] : mediaType,
-      uri: it['uri'],
-      name: it['name'],
-      image: typeof it['image'] === 'string' && it['image'] !== '' ? it['image'] : null,
-      favorite: it['favorite'] === true,
-      ...(typeof it['version'] === 'string' && it['version'] !== '' ? { version: it['version'] } : {}),
-      ...(artists.length > 0 ? { subtitle: artists.join(', ') } : {}),
-    });
+    items.push(mediaItem(it, it['uri'], it['name'], mediaType)); // [fork]
   }
   return items;
 }
@@ -207,6 +213,10 @@ export function parseMASearchResults(response: unknown, mediaType: MAMediaType):
 
 /** One queue entry, reduced to what the queue card renders. */
 export interface MAQueueItem {
+  /** [fork] null in the short answer of an older Home Assistant */
+  id?: string | null;
+  /** [fork] length in seconds */
+  seconds?: number | null;
   name: string;
   image: string | null;
   artist: string | null;
@@ -223,6 +233,8 @@ export interface MAQueueSnapshot {
   position: number | null;
   current: MAQueueItem | null;
   next: MAQueueItem | null;
+  /** [fork] The titles asked for with `limit` (Home Assistant 2026.12 and later); null: not asked or not offered. */
+  titles?: MAQueueItem[] | null;
 }
 
 /** Extract a queue item's display fields from whichever nesting MA used. */
@@ -237,12 +249,14 @@ function parseQueueItem(raw: unknown): MAQueueItem | null {
   if (name == null) return null;
   const image = typeof media['image'] === 'string' && media['image'] !== '' ? media['image']
     : typeof it['image'] === 'string' && it['image'] !== '' ? it['image'] : null;
-  const artists = Array.isArray(media['artists'])
-    ? (media['artists'] as unknown[])
-        .map((a) => (typeof a === 'object' && a !== null ? (a as Record<string, unknown>)['name'] : null))
-        .filter((n): n is string => typeof n === 'string')
-    : [];
-  return { name, image, artist: artists.length > 0 ? artists.join(', ') : null };
+  const artists = namesOf(media['artists']); // [fork] with id and length
+  return {
+    name,
+    image,
+    artist: artists.length > 0 ? artists.join(', ') : null,
+    id: typeof it['queue_item_id'] === 'string' && it['queue_item_id'] !== '' ? it['queue_item_id'] : null,
+    seconds: typeof it['duration'] === 'number' ? it['duration'] : null,
+  };
 }
 
 /**
@@ -266,6 +280,7 @@ export function parseMAQueue(response: unknown, entityId: string): MAQueueSnapsh
     position: index != null ? index + 1 : null,
     current: parseQueueItem(r['current_item']),
     next: parseQueueItem(r['next_item']),
+    titles: Array.isArray(r['queue_items']) ? r['queue_items'].map(parseQueueItem).filter((i) => i !== null) : null, // [fork]
   };
 }
 

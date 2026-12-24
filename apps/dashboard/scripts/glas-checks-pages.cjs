@@ -254,9 +254,9 @@ module.exports = function pages(h) {
         const play = vis('.media-card__play-btn');
         const pool = vis('.pool-stepper');
         const poolBtn = vis('.pool-stepper__btn');
-        const np = vis('.now-playing-card__play-btn');
+        const np = vis('.g-mus-bigplay');
         const dot = vis('.g-dots__dot');
-        const music = vis('.now-playing-card__progress, .player-tile__volume, .zone-row__slider');
+        const line = vis('.g-mus-time .g-mus-line');
         return {
           fill: tok('--g-fill'), fill2: tok('--g-fill-2'), yellow: tok('--g-yellow'), blue: tok('--g-blue'),
           soft: tok('--g-accent-soft'),
@@ -273,7 +273,8 @@ module.exports = function pages(h) {
             size: `${dot.offsetWidth}x${dot.offsetHeight} ${getComputedStyle(dot).borderTopLeftRadius}`,
             hit: ['width', 'height'].map((k) => Math.round(parseFloat(getComputedStyle(dot, '::after')[k]))).join('x'),
           },
-          music: music && getComputedStyle(music).backgroundImage.includes(tok('--g-label-2')) && getComputedStyle(music).backgroundImage.includes(tok('--g-fill-2')),
+          prominent: tok('--g-prominent'),
+          line: line && { h: line.offsetHeight, drawn: getComputedStyle(line).backgroundImage.startsWith('linear-gradient') },
         };
       });
       const round44 = (b) => b && Math.abs(b.w - 44) < 0.6 && Math.abs(b.h - 44) < 0.6 && b.r === '50%';
@@ -320,15 +321,15 @@ module.exports = function pages(h) {
             if (name === 'pool') ok = round44(a.poolBtn) && a.pool.h === 44 && a.pool.r === '22px' && a.pool.bg === a.fill;
             else if (name === 'settings') ok = !!a.dots && a.dots.n === 8 && a.dots.chosen === 1 && a.dots.size === '30x30 50%' && a.dots.hit === '40x44';
             else {
-              await page.locator('.now-playing-card__play-btn').filter({ visible: true }).first().click();
+              await page.locator('.g-mus-bigplay').filter({ visible: true }).first().click();
               await sleep(400);
               await settleAnimations(page);
               const b = await probe(page);
-              const npOk = (n) => n && Math.abs(n.w - 56) < 0.6 && n.bg === (n.playing ? a.blue : a.fill);
-              ok = npOk(a.np) && npOk(b.np) && a.np.playing !== b.np.playing && a.music === true;
+              const npOk = (n) => n && Math.abs(n.w - 68) < 0.6 && n.bg === a.prominent; // the page's one accented control
+              ok = npOk(a.np) && npOk(b.np) && a.np.playing !== b.np.playing && !!a.line && a.line.h === 32 && a.line.drawn;
               res[`${device}-${name}-after`] = b.np;
             }
-            res[`${device}-${name}`] = { ok, pool: a.pool, np: a.np, music: a.music, dots: a.dots };
+            res[`${device}-${name}`] = { ok, pool: a.pool, np: a.np, line: a.line, dots: a.dots };
           } catch (e) {
             res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 160) };
           }
@@ -348,7 +349,7 @@ module.exports = function pages(h) {
         ['devices', '/devices', '.g-search__input', '.g-search', 44],
         ['automations', '/automations', '.g-search__input', '.g-search', 44], // a page's head row: a capsule as high as its hit area
         ['settings', '/settings/devices', '.settings-text-input', null],
-        ['library', '/music', '.library-card__search-input', null],
+        ['music', '/music', '.g-search__input', '.g-search', 44],
       ];
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
         for (const [name, p, input, bar, height = 36] of FIELDS) {
@@ -443,8 +444,7 @@ module.exports = function pages(h) {
 
     // ---- K89 card titles on every page: above the surface (the card itself has no background, its ::before surface
     //      starts below the 44-px head + 6-px gap, the title (20, label) sits above it, the first body part 16 px
-    //      inside it, the icon chip is a bare symbol), or in the surface where the head carries a control (pool
-    //      schedule, the music page). Water with one meter and gas carry their figure in the surface. Glas only. ----
+    //      inside it, the icon chip is a bare symbol). Water with one meter and gas carry their figure in the surface. Glas only. ----
     await block('pagesCardTitles', async () => {
       const res = {};
       // [page, card, title, chip, where, list, body, byDevice]: `list` = the body is an inset list (K94) that fills the
@@ -466,10 +466,6 @@ module.exports = function pages(h) {
         ['/energy', '.energy-battery', '.energy-card__title', '.energy-card__icon-chip', 'above'],
         ['/energy', '.energy-water', '.energy-card__title', '.energy-card__icon-chip', 'above', false, ['.energy-kv-list', '.energy-card__sub']],
         ['/pool', '.pool-card', '.pool-card__title', '.pool-card__icon', 'above', true],
-        ['/music', '.other-players-card', '.other-players-card__title', '.other-players-card__icon-chip', 'inside'],
-        ['/music', '.zones-card', '.zones-card__title', '.zones-card__icon-chip', 'inside'],
-        ['/music', '.queue-card', '.queue-card__title', '.queue-card__title-icon', 'inside'],
-        ['/music', '.library-card', '.library-card__title', '.library-card__title-icon', 'inside'],
         ['/system', '.sys-monitor-card', '.sys-monitor-card__title', '.sys-monitor-card__icon-chip', 'above', true],
         ['/system', '.batteries-card', '.batteries-card__title', '.batteries-card__icon-chip', 'above', true],
         ['/system', '.activity-card', '.activity-card__title', '.activity-card__icon-chip', 'above', 6],
@@ -949,12 +945,10 @@ module.exports = function pages(h) {
       // Music (K96, no card grid): the eye and the phone stand at each card's corner and cover nothing of a card (text,
       // controls); they write their fields; a hidden card dims its content, not its badges (the eye inverted); after a
       // reload the same cards are hidden
-      const MUSIC_CARDS = ['now-playing-card', 'zones-card', 'queue-card', 'other-players-card', 'library-card'];
-      const musicCust = (page) => ev(page, () => JSON.parse(localStorage.getItem('hapulse:settings') || '{}').state?.customization || {});
-      const musicLayout = (page) => ev(page, (cards) => [...document.querySelectorAll('.music-page .edit-entity-wrap--editing')].map((w) => {
-        const card = cards.find((c) => w.querySelector(`.edit-item-outline > .${c}`)) || '?';
-        return `${card}:${w.classList.contains('edit-entity-wrap--hidden') ? 'h' : ''}${w.querySelector('.edit-badge__btn--mobile-hidden') ? 'm' : ''}`;
-      }).join(','), MUSIC_CARDS);
+            const musicCust = (page) => ev(page, () => JSON.parse(localStorage.getItem('hapulse:settings') || '{}').state?.customization || {});
+      const musicLayout = (page) => ev(page, () => [...document.querySelectorAll('.music-page .edit-entity-wrap--editing')].map((w) => {
+        return `${w.dataset.section}:${w.classList.contains('edit-entity-wrap--hidden') ? 'h' : ''}${w.querySelector('.edit-badge__btn--mobile-hidden') ? 'm' : ''}`;
+      }).join(','));
       for (const [device, mode] of editPart('music') ? [['desktop', 'light'], ['ipad', 'light'], ['phone', 'dark']] : []) {
         const { page, close } = await open(device, 'glas', '/music', { mode });
         try {
@@ -981,7 +975,7 @@ module.exports = function pages(h) {
                 if (b.width < 1 || b.height < 1) continue;
                 if (btns.some((p) => p.left < b.right - 1 && p.right > b.left + 1 && p.top < b.bottom - 1 && p.bottom > b.top + 1)) {
                   const c = e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className;
-                  hits.push(`${(w.querySelector('.edit-item-outline > *') || {}).className}:${c || e.tagName}`);
+                  hits.push(`${w.dataset.section}:${c || e.tagName}`);
                 }
               }
             }
@@ -991,7 +985,7 @@ module.exports = function pages(h) {
           const r = { look };
           if (device === 'desktop') {
             // eye and phone on the zones card: the stored field, the look of a hidden card, and back
-            const wrap = page.locator('.music-page .edit-entity-wrap--editing', { has: page.locator('.zones-card') });
+            const wrap = page.locator('.music-page .edit-entity-wrap--editing[data-section="zones"]');
             const eye = wrap.locator(':scope > .edit-badge .edit-badge__btn--eye');
             const phone = wrap.locator(':scope > .edit-badge .edit-badge__btn--mobile');
             await eye.click();
@@ -1020,16 +1014,16 @@ module.exports = function pages(h) {
             await enterEdit(page);
             r.reloaded = await musicLayout(page);
             // and back: both toggles off
-            await page.locator('.music-page .edit-entity-wrap--editing', { has: page.locator('.zones-card') }).locator(':scope > .edit-badge .edit-badge__btn--eye').click();
+            await page.locator('.music-page .edit-entity-wrap--editing[data-section="zones"]').locator(':scope > .edit-badge .edit-badge__btn--eye').click();
             await settle();
-            await page.locator('.music-page .edit-entity-wrap--editing', { has: page.locator('.zones-card') }).locator(':scope > .edit-badge .edit-badge__btn--mobile').click();
+            await page.locator('.music-page .edit-entity-wrap--editing[data-section="zones"]').locator(':scope > .edit-badge .edit-badge__btn--mobile').click();
             await settle();
             const c = await musicCust(page);
             r.back = (c.hiddenMusicSections || []).includes('zones') || (c.mobileHiddenMusicSections || []).includes('zones');
           }
           const ok = look.wraps === 5 && look.badges === 5 && look.hits.length === 0
             && (device !== 'desktop' || (r.eye.stored && r.eye.wrap === '1' && r.eye.content === '0.4' && r.eye.badge === '1' && r.eye.inverted
-              && r.phone.stored && r.phone.pressed === 'true' && r.before.includes('zones-card:hm') && r.before === r.reloaded
+              && r.phone.stored && r.phone.pressed === 'true' && r.before.includes('zones:hm') && r.before === r.reloaded
               && r.back === false));
           res[`music-${device}`] = { ok, ...r, look: { ...look, hits: look.hits.slice(0, 6) } };
         } catch (e) {
@@ -1047,7 +1041,7 @@ module.exports = function pages(h) {
     //      and never cut; six options are buttons instead. ----
     await block('pagesSegments', async () => {
       const res = {};
-      // parts: pool, energy, music, devices, settings (`--only pagesSegments:settings`)
+      // parts: pool, energy, devices, settings (`--only pagesSegments:settings`)
       const segPart = (name) => !onlyParts('pagesSegments').length || onlyParts('pagesSegments').includes(name);
       const MODE = 'input_select.modus_poolpumpe';
       const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
@@ -1259,56 +1253,6 @@ module.exports = function pages(h) {
             res[`${device}-energy`] = { ok, look, tap, held, loaded, end: [end.checked, end.figure], home: [home.checked, home.figure] };
           } catch (e) {
             res[`${device}-energy`] = { ok: false, error: String(e.message).slice(0, 200) };
-          }
-          await close();
-        }
-      }
-
-      if (segPart('music')) {
-        // Music: the zones' view is a segment of two symbols (list, grid); a view, so the arrows choose; both views show
-        // the same rooms in the same order
-        for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-          const { page, close } = await open(device, 'glas', '/music', { mode });
-          try {
-            const seg = page.locator('.zones-card .g-seg--view');
-            await seg.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-            await settleAnimations(page);
-            const state = () => seg.evaluate((el) => {
-              const b = el.getBoundingClientRect();
-              return {
-                role: el.getAttribute('role'), label: el.getAttribute('aria-label'),
-                options: [...el.querySelectorAll('.g-seg__opt')].map((o) => `${o.dataset.value}:${o.getAttribute('aria-label')}`),
-                checked: el.querySelector('.g-seg__opt[aria-checked="true"]')?.dataset.value ?? null,
-                focus: document.activeElement?.closest('.g-seg') === el ? document.activeElement.dataset.value : null,
-                h: Math.round(b.height), w: Math.round(b.width),
-                tiles: [...document.querySelectorAll('.zone-grid-card__name')].map((e) => e.textContent.trim()),
-                rows: [...document.querySelectorAll('.zone-row__name')].map((e) => e.textContent.trim()),
-                buttons: document.querySelectorAll('.zones-card__view-btn').length,
-              };
-            });
-            const look = await state();
-            await seg.locator('.g-seg__opt[data-value="list"]').click();
-            await sleep(300);
-            const tap = await state();
-            const keys = {};
-            for (const key of ['ArrowRight', 'Home', 'End', 'ArrowRight']) {
-              await page.keyboard.press(key);
-              await sleep(300);
-              const st = await state();
-              keys[`${Object.keys(keys).length}:${key}`] = { checked: st.checked, focus: st.focus, n: st.checked === 'grid' ? st.tiles.length : st.rows.length };
-            }
-            const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-            const ok = look.tiles.length > 0 && same(tap.rows, look.tiles) && look.role === 'radiogroup'
-              && look.label === DE['music.zones.viewModeAria']
-              && same(look.options, [`list:${DE['music.zones.listView']}`, `grid:${DE['music.zones.gridView']}`])
-              && look.checked === 'grid' && look.h === 44 && look.w === 88 && look.buttons === 0
-              && look.rows.length === 0
-              && tap.checked === 'list' && tap.focus === 'list' && tap.tiles.length === 0
-              && same(Object.values(keys).map((k) => `${k.checked}/${k.focus}/${k.n}`),
-                ['grid', 'list', 'grid', 'list'].map((v) => `${v}/${v}/${look.tiles.length}`));
-            res[`${device}-music`] = { ok, look, tap: [tap.checked, tap.focus, tap.rows.length], keys };
-          } catch (e) {
-            res[`${device}-music`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
           await close();
         }
@@ -2115,105 +2059,102 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // Music: each step sends its call (a range's numbers as the change from its value before) and changes the page —
-        // Now Playing's transport, mute, source, seek and volume (keys); another
-        // player's play/pause and choosing it; a zone's mute and volume; the queue's shuffle, repeat, group, removing
-        // and dragging a track, moving the queue; the library's media types, favourites, search, item menu (Escape) and
-        // play. Then a drag on seek (one call, on release), volume and a zone's volume (calls while
-        // dragging).
+        // Music: each step sends its call and changes the page — the head's transport, mute, source, seek and volume (keys);
+        // another player's play and choosing it, which then has the head; a room's mute and volume; shuffle, repeat, playing
+        // together and moving the music in "Wo soll es spielen?"; the queue's window: removing and dragging a title; the
+        // library's favourites, search, a title's menu (Escape), playing a tile, and all albums with the way back. Then the
+        // three lines dragged: one call each, when the finger lifts.
         if (keepPart('music')) {
           const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
           const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
           const texts = (page, sel) => ev(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length)
             .map((e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
+          const show = async (page, sel, nth = 0) => {
+            const loc = page.locator(sel).filter({ visible: true }).nth(nth);
+            await loc.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await settleAnimations(page);
+            return loc;
+          };
           const runMusic = async (page) => {
             const steps = {};
-            /** A real tap on the visible match (scrolled to the middle). */
-            const tap = async (sel, o = {}) => {
-              const loc = (o.text ? page.locator(sel, { hasText: o.text }) : page.locator(sel)).filter({ visible: true }).nth(o.nth || 0);
-              await loc.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-              await settleAnimations(page);
-              await loc.click({ timeout: 2500 });
+            const tap = async (sel, nth) => {
+              await (await show(page, sel, nth)).click({ timeout: 2500 });
               await sleep(250);
               await settleAnimations(page);
             };
-            /** A range moved by `n` arrow keys; returns its value before. */
             const keys = async (sel, n) => {
-              const loc = page.locator(sel).filter({ visible: true }).first();
-              await loc.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-              const before = Number(await loc.inputValue());
-              await loc.focus();
+              await (await show(page, sel)).focus();
               for (let k = 0; k < n; k++) {
                 await page.keyboard.press('ArrowRight');
                 await sleep(60);
               }
-              await sleep(350);
-              return before;
+              await sleep(250);
+            };
+            const escape = async () => {
+              await page.keyboard.press('Escape');
+              await sleep(250);
+              await settleAnimations(page);
             };
             const step = async (name, fn, dom) => {
               await clear(page);
-              const before = await fn();
-              await sleep(250);
-              const sent = (await calls(page)).map((c) => {
-                const data = {};
-                for (const [k, v] of Object.entries(c.data || {})) {
-                  data[k] = typeof v === 'number' && typeof before === 'number' ? Math.round((v - before) * 1000) / 1000 : v;
-                }
-                return `${c.domain}.${c.service} ${JSON.stringify(c.target || {})} ${JSON.stringify(data)}`;
-              });
+              await fn();
+              const sent = (await calls(page)).map((c) => `${c.service} ${JSON.stringify(c.target || {})} ${JSON.stringify(c.data || {})}`);
               steps[name] = { sent, ...(dom ? { dom: await dom() } : {}) };
             };
-            const np = '.now-playing-card';
-            const hero = () => ev(page, () => ({ room: document.querySelector('.now-playing-card__room-label')?.textContent.trim(),
-              title: document.querySelector('.now-playing-card__title')?.textContent.trim() }));
-            const target = async () => {
-              const id = await page.locator('.library-card__player-native').inputValue();
-              return { id, title: ((await entity(page, id)) || { attributes: {} }).attributes.media_title };
-            };
-            const tiles = () => texts(page, '.library-tile__name');
+            const HEAD = '.g-mus-head';
+            const MENU = '.g-hmenu__item';
+            const QUEUE = '.g-mus-queue .g-mus-section .g-mus-title';
+            const place = async () => (await texts(page, '.g-mus-pill--place'))[0];
+            const title = async () => (await texts(page, `${HEAD} .g-mus-head__title`))[0];
+            const tiles = () => texts(page, '[data-music="playlist"] .g-mus-tile__name');
+            const queued = () => texts(page, `${QUEUE} .g-mus-title__name`);
+            const label = (key) => `${HEAD} [aria-label="${DE[key]}"]`;
 
-            await step('start', async () => {}, async () => {
-              const queue = await texts(page, '.full-queue__name');
-              return { hero: await hero(), tiles: await tiles(), queue: queue.slice(0, 3), queueN: queue.length };
-            });
-            await step('previous', () => tap(`${np} [aria-label="${DE['music.control.previous']}"]`));
-            await step('pause', () => tap(`${np} .now-playing-card__play-btn`), () => page.locator(`${np} .now-playing-card__play-btn`).getAttribute('aria-label'));
-            await step('next', () => tap(`${np} [aria-label="${DE['music.control.next']}"]`));
-            await step('mute', () => tap(`${np} .now-playing-card__mute-btn`));
+            await step('start', async () => {}, async () => ({ place: await place(), title: await title(), tiles: await tiles() }));
+            await step('previous', () => tap(label('music.control.previous')));
+            await step('next', () => tap(label('music.control.next')));
+            await step('pause', () => tap(`${HEAD} .g-mus-bigplay`), () => page.locator(`${HEAD} .g-mus-bigplay`).getAttribute('aria-label'));
+            await step('mute', () => tap(`${HEAD} .g-mus-volume__mute`));
             await step('source', async () => {
-              const sel = page.locator(`${np} .now-playing-card__source-select`);
-              await sel.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-              await sel.selectOption('YouTube');
-            }, () => page.locator(`${np} .now-playing-card__source-select`).inputValue());
-            await step('seek', () => keys(`${np} .now-playing-card__progress`, 2));
-            await step('volume', () => keys(`${np} .now-playing-card__volume-slider`, 2));
-            await step('playerPp', () => tap('.other-player-row__pp'), () => hero());
-            // The first other player becomes the one shown above (playing it paused nothing, the hero may have moved).
-            let picked = null;
-            await step('playerSelect', async () => {
-              picked = (await texts(page, '.other-player-row__name'))[0];
-              await tap('.other-player-row__name');
-            }, async () => ({ picked, hero: await hero(), others: await texts(page, '.other-player-row__name') }));
-            await step('zoneMute', () => tap('.zone-grid-card__mute'));
-            await step('zoneVolume', () => keys('.zone-grid-card__slider', 2));
-            await step('queueShuffle', () => tap('.queue-card__ctl', { nth: 0 }));
-            await step('queueRepeat', () => tap('.queue-card__ctl', { nth: 1 }));
-            await step('group', () => tap('.group-menu__btn'), () => texts(page, '.group-menu__row'));
-            await step('groupRow', () => tap('.group-menu__row'), () => texts(page, '.group-menu__btn'));
-            await step('groupEscape', () => page.keyboard.press('Escape'), () => page.locator('.group-menu__pop').count());
-            await step('queueDelete', () => tap('.full-queue__delete'), async () => {
-              const names = await texts(page, '.full-queue__name');
-              return { first: names.slice(0, 2), n: names.length };
+              await tap('.g-mus-pill:not(.g-mus-pill--place)');
+              await tap(MENU, 1);
             });
-            // the first track dragged by its grip onto the second (the pointer sensor starts after 6 px)
-            await step('queueMove', async () => {
-              const grip = page.locator('.full-queue__grip').filter({ visible: true }).first();
-              await grip.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await step('volume', () => keys(`${HEAD} .g-mus-volume .g-mus-line`, 2));
+            await step('seek', () => keys('.g-mus-time .g-mus-line', 2));
+            await step('playerPlay', () => tap('[data-music="players"] .g-mus-play'), place);
+            await step('zoneMute', () => tap('.g-mus-zone .g-mus-volume__mute'));
+            await step('zoneVolume', () => keys('.g-mus-zone .g-mus-line', 2));
+            let picked = '';
+            await step('playerChosen', async () => {
+              const at = (await texts(page, '[data-music="players"] .g-mus-row__name')).indexOf('Bedroom Speaker');
+              picked = at < 0 ? await place() : 'Bedroom Speaker'; // it may have the head already, since it plays
+              if (at >= 0) await tap('[data-music="players"] .g-mus-row__main', at);
+            }, place);
+            await step('shuffle', () => tap('.g-mus-transport__side', 0), () => page.locator('.g-mus-transport__side').first().getAttribute('aria-pressed'));
+            await step('repeat', () => tap('.g-mus-transport__side', 1), () => page.locator('.g-mus-transport__side').last().getAttribute('aria-pressed'));
+            await step('together', async () => {
+              await tap('.g-mus-pill--place');
+              await tap('.g-mus-places [role="checkbox"]', 1);
+            }, async () => {
+              const on = await page.locator('.g-mus-places [role="checkbox"][aria-checked="true"]').count();
+              await escape();
+              return { on, place: await place() };
+            });
+            await step('queue', () => tap('[data-music="queue"] .g-mus-more'), queued);
+            await step('queueRemove', async () => {
+              const row = await show(page, '.g-mus-title--movable');
+              await row.hover();
+              if (device === 'desktop') await row.locator('.g-mus-title__remove').click({ timeout: 2500 });
+              else await row.locator('.g-mus-title__remove').evaluate((e) => e.click()); // a finger swipes the row (gestures)
+              await sleep(300);
               await settleAnimations(page);
-              const g = await grip.boundingBox();
-              const second = await page.locator('.full-queue__row').nth(1).boundingBox();
+            }, queued);
+            // the first title that can move, dragged by its grip below the next one (the pointer sensor starts after 6 px)
+            await step('queueMove', async () => {
+              const g = await (await show(page, '.g-mus-title__grip')).boundingBox();
+              const next = await page.locator('.g-mus-title--movable').nth(1).boundingBox();
               const [x, y] = [g.x + g.width / 2, g.y + g.height / 2];
-              const ty = second.y + second.height * 0.75;
+              const ty = next.y + next.height * 0.75;
               await page.mouse.move(x, y);
               await page.mouse.down();
               for (let k = 1; k <= 8; k++) {
@@ -2223,33 +2164,42 @@ module.exports = function pages(h) {
               await sleep(150);
               await page.mouse.up();
               await sleep(400);
-            }, async () => (await texts(page, '.full-queue__name')).slice(0, 3));
-            await step('albums', () => tap('.library-card__tab', { text: DE['music.library.type.album'] }), tiles);
-            await step('favourites', () => tap('.library-card__fav-toggle'), tiles);
-            await step('favouritesOff', () => tap('.library-card__fav-toggle'), async () => (await tiles()).length);
-            await step('search', async () => {
-              await page.locator('.library-card__search-input').fill('night');
-              await sleep(500);
-            }, tiles);
-            await step('searchOff', async () => {
-              await page.locator('.library-card__search-input').fill('');
-              await sleep(500);
-            }, async () => (await tiles()).length);
-            await step('menu', () => tap('.library-tile__more'), () => texts(page, '.library-tile__menu-item'));
-            await step('menuEscape', () => page.keyboard.press('Escape'), () => page.locator('.library-tile__menu').count());
-            await step('replace', () => tap('.library-tile__menu-item', { text: DE['music.library.replaceQueue'] }), target);
-            await step('tilePlay', () => tap('.library-tile__play', { nth: 1 }), target);
-            await step('transfer', () => tap('.queue-card__transfer .queue-card__ctl'), () => texts(page, '.queue-card__transfer-row'));
-            await step('transferRow', () => tap('.queue-card__transfer-row'), () => page.locator('.queue-card__player-native').inputValue());
-            return { steps };
+            }, async () => {
+              const names = await queued();
+              await escape();
+              return names;
+            });
+            await step('favourites', () => tap('.g-mus-star'), tiles);
+            await step('favouritesOff', () => tap('.g-mus-star'), tiles);
+            const search = async (text) => {
+              await (await show(page, '.g-search__input')).fill(text);
+              await sleep(700);
+              await settleAnimations(page);
+            };
+            await step('search', () => search('night'), () => texts(page, '.g-mus-shelves :is(.g-mus-tile__name, .g-mus-title__name)'));
+            await step('searchNone', () => search('xyz'), async () => (await texts(page, '.g-mus-shelves')).length);
+            await step('searchOff', () => tap('.g-search__clear'), () => page.locator('.g-mus-head').count());
+            await escape(); // the phone's field lets go
+            await step('menu', () => tap('.g-mus-title__more'), () => texts(page, MENU));
+            await step('menuEscape', escape, () => page.locator(MENU).count());
+            await step('replace', async () => {
+              await tap('.g-mus-title__more');
+              await tap(MENU, 3);
+            }, title);
+            await step('tile', () => tap('[data-music="album"] .g-mus-tile__play', 1), title);
+            await step('all', () => tap('[data-music="album"] .g-mus-more'), async () => ({ path: new URL(page.url()).pathname, n: (await texts(page, '.g-mus-grid .g-mus-tile__name')).length }));
+            await step('back', () => tap('.g-set-sub__back'), async () => new URL(page.url()).pathname);
+            await step('move', async () => {
+              await tap('.g-mus-pill--place');
+              await tap('.g-mus-places .g-mus-plain__row');
+            }, place);
+            return { steps, picked };
           };
-          /** A range dragged from `from` to `to` (fractions of its width) with the mouse: calls while it is down, after
-           *  the release, and the last one. */
+          /** A line dragged from `from` to `to` (fractions of its width): the calls while the finger is down, those after it
+           *  lifted, and the last one. */
           const dragCalls = async (page, sel, from, to) => {
-            const loc = page.locator(sel).filter({ visible: true }).first();
-            await loc.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-            await settleAnimations(page);
-            const b = await loc.boundingBox();
+            const line = await show(page, sel);
+            const b = await line.boundingBox();
             const y = b.y + b.height / 2;
             await clear(page);
             await page.mouse.move(b.x + b.width * from, y);
@@ -2260,56 +2210,59 @@ module.exports = function pages(h) {
             await page.mouse.up();
             await sleep(400);
             const all = await calls(page);
-            return { during, after: all.length - during, last: all.length ? all[all.length - 1].data : null, max: Number(await loc.getAttribute('max')) };
+            return { during, after: all.length - during, last: all.length ? all[all.length - 1].data : null, max: Number(await line.getAttribute('max')) };
           };
 
-          const got = {};
-          for (const style of ['glas']) {
-            const { page, close } = await open(device, style, '/music', { mode });
-            try {
-              got[style] = await runMusic(page);
-            } catch (e) {
-              got[style] = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
+          let got = {};
+          let drags = {};
+          const { page, close } = await open(device, 'glas', '/music', { mode });
+          try {
+            drags = {
+              seek: await dragCalls(page, '.g-mus-time .g-mus-line', 0.2, 0.6),
+              volume: await dragCalls(page, '.g-mus-head .g-mus-volume .g-mus-line', 0.2, 0.7),
+              zone: await dragCalls(page, '.g-mus-zone .g-mus-line', 0.2, 0.7),
+            };
+            await page.reload({ waitUntil: 'load' });
+            await page.waitForFunction(() => document.querySelector('.g-mus-tile'));
+            await sleep(300);
+            await settleAnimations(page);
+            got = await runMusic(page);
+          } catch (e) {
+            got.error = String(e.message).slice(0, 300);
           }
-          let drags;
-          {
-            const { page, close } = await open(device, 'glas', '/music', { mode });
-            try {
-              drags = {
-                seek: await dragCalls(page, '.now-playing-card__progress', 0.2, 0.6),
-                volume: await dragCalls(page, '.now-playing-card__volume-slider', 0.2, 0.7),
-                zone: await dragCalls(page, '.zone-grid-card__slider', 0.2, 0.7),
-              };
-            } catch (e) {
-              drags = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
-          }
-          const g = (got.glas && got.glas.steps) || {};
-          const same = !!got.glas && !got.glas.error; // the steps ran
-          const sends = ['previous', 'pause', 'next', 'mute', 'source', 'playerPp', 'zoneMute', 'queueShuffle', 'queueRepeat', 'groupRow', 'transferRow']
-            .filter((k) => !(g[k] && g[k].sent.length === 1));
-          const twice = ['seek', 'volume'].filter((k) => !(g[k] && g[k].sent.length === 2));
-          const st = g.start ? g.start.dom : {};
-          const fine = same && sends.length === 0 && twice.length === 0 && (g.zoneVolume?.sent.length || 0) >= 2
-            && g.playerSelect.dom.hero.room === g.playerSelect.dom.picked && g.playerSelect.dom.picked !== g.playerPp.dom.room
-            && !g.playerSelect.dom.others.includes(g.playerSelect.dom.picked)
-            && g.queueDelete.dom.first[0] === st.queue[1] && g.queueDelete.dom.n === st.queueN - 1
-            && g.queueMove.dom[0] === g.queueDelete.dom.first[1] && g.queueMove.dom[1] === g.queueDelete.dom.first[0]
-            && g.albums.dom.length > 0 && g.albums.dom[0] !== st.tiles[0]
-            && g.favourites.dom.length > 0 && g.favourites.dom.length < g.albums.dom.length && g.favouritesOff.dom === g.albums.dom.length
-            && g.search.dom.join() === 'Midnight Frequencies' && g.searchOff.dom === g.albums.dom.length
-            && JSON.stringify(g.menu.dom) === JSON.stringify([DE['music.library.playNext'], DE['music.library.addQueue'], DE['music.library.replaceQueue']])
-            && g.replace.dom.title === g.albums.dom[0] && g.tilePlay.dom.title === g.albums.dom[1]
-            && g.transfer.dom.length > 0 && g.transferRow.dom !== g.replace.dom.id && g.group.dom.length > 0;
-          const dragged = !!drags && !drags.error && drags.seek.during === 0 && drags.seek.after === 1
-            && drags.seek.last.seek_position / drags.seek.max > 0.5 && drags.seek.last.seek_position / drags.seek.max < 0.7
-            && drags.volume.during >= 1 && drags.volume.last.volume_level > 0.55 && drags.volume.last.volume_level < 0.8
-            && drags.zone.during >= 1;
-          res[`${device}-music`] = { ok: fine && dragged, same, sends, twice, glas: g, 
-            errors: [got.glas && got.glas.error].filter(Boolean), drags };
+          await close();
+          const g = got.steps || {};
+          const once = { previous: 'media_previous_track', next: 'media_next_track', pause: 'media_', mute: 'volume_mute', source: 'select_source', playerPlay: 'media_',
+            zoneMute: 'volume_mute', shuffle: 'shuffle_set', repeat: 'repeat_set', together: 'join', replace: 'play_media', tile: 'play_media', move: 'transfer_queue' };
+          const sends = Object.entries(once).filter(([k, service]) => !(g[k] && g[k].sent.length === 1 && g[k].sent[0].startsWith(service))).map(([k]) => k);
+          // two keys, two calls; what was muted sounds again with the first
+          const twice = Object.entries({ seek: ['media_seek', 0], volume: ['volume_set', 1], zoneVolume: ['volume_set', 1] }).filter(([k, [service, unmuted]]) => {
+            const names = g[k] ? g[k].sent.map((c) => c.split(' ')[0]) : [];
+            return names.filter((n) => n === service).length !== 2 || names.filter((n) => n === 'volume_mute').length !== unmuted;
+          }).map(([k]) => k);
+          const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+          const rules = got.error ? {} : {
+            pause: g.pause.dom === DE['music.control.play'],
+            chosen: g.playerChosen.dom === got.picked && got.picked !== g.start.dom.place && g.playerChosen.sent.length === 0,
+            pressed: g.shuffle.dom === 'true' && g.repeat.dom === 'true',
+            together: g.together.dom.on === 2 && g.together.dom.place.endsWith('+ 1'),
+            removed: g.queueRemove.dom.length === g.queue.dom.length - 1,
+            moved: g.queueMove.dom.length === g.queueRemove.dom.length && !same(g.queueMove.dom, g.queueRemove.dom)
+              && same([...g.queueMove.dom].sort(), [...g.queueRemove.dom].sort()),
+            favourites: g.favourites.dom.length > 0 && g.favourites.dom.length < g.favouritesOff.dom.length && same(g.favouritesOff.dom, g.start.dom.tiles),
+            search: g.search.dom.length > 0 && g.search.dom.every((n) => /night/i.test(n)) && g.searchNone.dom === 0 && g.searchOff.dom === 1,
+            menu: same(g.menu.dom, ['playNow', 'playNext', 'addQueue', 'replaceQueue'].map((k) => DE[`music.library.${k}`])) && g.menuEscape.dom === 0,
+            played: g.replace.dom !== g.tile.dom && g.tile.dom === 'Paper Planes',
+            all: g.all.dom.path === '/music/album' && g.all.dom.n === 12 && g.back.dom === '/music',
+            move: g.move.dom !== g.together.dom.place,
+          };
+          const share = (d, key) => d.last[key] / (key === 'seek_position' ? d.max : 1);
+          const dragged = !got.error && Object.values(drags).every((d) => d.during === 0 && d.after === 1)
+            && share(drags.seek, 'seek_position') > 0.5 && share(drags.seek, 'seek_position') < 0.7
+            && share(drags.volume, 'volume_level') > 0.6 && share(drags.volume, 'volume_level') < 0.8;
+          const bad = Object.keys(rules).filter((k) => !rules[k]);
+          res[`${device}-music`] = { ok: !got.error && dragged && sends.length + twice.length + bad.length === 0, bad, sends, twice, steps: g,
+            errors: [got.error].filter(Boolean), drags };
         }
 
         // Devices: the rooms as lists and as tiles, search and filters (also without a match, and back), the page of the
@@ -3709,7 +3662,7 @@ module.exports = function pages(h) {
 
       if (menuPart('chips')) {
         for (const [device, mode] of [['phone', 'light'], ['desktop', 'dark']]) {
-          // every chip: its window's subtitle is the chip's label; both starting with a capital in Glas
+          // every chip: its window's subtitle is the chip's label (the pool's window says it in its panel, as in the app); both starting with a capital in Glas
           {
             const { page, close } = await open(device, 'glas', '/', { mode });
             try {
@@ -3722,7 +3675,7 @@ module.exports = function pages(h) {
                 }
                 await reachClick(page, chipSel(id));
                 const h = await head(page);
-                rows[id] = { ok: h.subtitle === label && h.titleCap && h.subCap && h.titleCss === 'none none' && h.subCss === 'none none', label, ...h };
+                rows[id] = { ok: h.subtitle === (id === 'pool' ? null : label) && h.titleCap && h.subCap !== false && h.titleCss === 'none none' && (h.subCss ?? 'none none') === 'none none', label, ...h };
                 await shut(page);
               }
               const counts = rows.lights.label === say('home.summaryChips.lightsCount.other', 6)
@@ -3920,7 +3873,7 @@ module.exports = function pages(h) {
             await settleAnimations(page);
             // the overview's room tiles (Glas): each room's symbol
             const tileIcon = () => ev(page, () => Object.fromEntries([...document.querySelectorAll('.g-room')]
-              .map((t) => [t.querySelector('.g-room__name').textContent.trim(), t.querySelector('.g-room__circle svg')?.innerHTML ?? null])));
+              .filter((t) => t.querySelector('.g-room__name')).map((t) => [t.querySelector('.g-room__name').textContent.trim(), t.querySelector('.g-room__circle svg')?.innerHTML ?? null])));
             const tiles = await tileIcon();
             await click(page, device === 'phone' ? `.app-tabs__item[aria-label="${DE['nav.rooms']}"]` : ".sidebar-nav__item[aria-haspopup='menu']");
             await page.waitForFunction(() => document.querySelector('.rooms-menu--open .rooms-menu__row'), null, { timeout: 3000 });

@@ -62,8 +62,8 @@
 }
 
 /* ---- Masonry outside edit mode (app/glas/useGlasMasonry.ts): every card keeps its own height and the next one closes up
-   below it; the hook sets each cell's row span from its measured height, on the overview from 900 px, on the other pages
-   from their two columns on. Order and widths as before. ---- */
+   below it; the hook sets each cell's row span from its measured height, from the
+   pages' two columns on. Order and widths as before. ---- */
 :root[data-style='glas'] :is(.home-page, .scenes-page, .system-page, .automations-page) .overview-grid[data-g-masonry] {
   --g-mas-row: 4px;
   --g-mas-gap: 20px;
@@ -242,12 +242,11 @@
   white-space: nowrap;
 }
 
-/* link: phone label2, desktop accent ink with a hover area (§4.3) */
+/* link: label2, with a hover area on the desktop (§4.3) */
 :root[data-style='glas']
   .home-page
   :is(
     .scenes-card__link,
-    .devices-card__all-link,
     .climate-card__link,
     .blinds-card__link,
     .security-card__view-link,
@@ -277,7 +276,6 @@
   .home-page
   :is(
     .scenes-card__link,
-    .devices-card__all-link,
     .climate-card__link,
     .blinds-card__link,
     .security-card__view-link,
@@ -291,7 +289,6 @@
   .home-page
   :is(
     .scenes-card__link,
-    .devices-card__all-link,
     .climate-card__link,
     .blinds-card__link,
     .security-card__view-link,
@@ -305,7 +302,6 @@
   .home-page
   :is(
     .scenes-card__link,
-    .devices-card__all-link,
     .climate-card__link,
     .blinds-card__link,
     .security-card__view-link,
@@ -338,16 +334,13 @@
     .home-page
     :is(
       .scenes-card__link,
-      .devices-card__all-link,
-      .climate-card__link,
+        .climate-card__link,
       .blinds-card__link,
       .security-card__view-link,
       .activity-card__see-all,
       .nvr-home__link
     ) {
     padding: 0 8px 0 12px;
-    color: var(--g-accent-ink);
-    font-weight: 500;
   }
 
   @media (hover: hover) {
@@ -355,8 +348,7 @@
       .home-page
       :is(
         .scenes-card__link,
-        .devices-card__all-link,
-        .climate-card__link,
+            .climate-card__link,
         .blinds-card__link,
         .security-card__view-link,
         .activity-card__see-all,
@@ -427,23 +419,18 @@
 
 /* Forced colours (GLAS-DESIGN §3.7, edges visible): the overview's controls whose only edge is their fill get one in
    the text colour. The active scene, lit circles and the lit light pill keep their Highlight outline, a focused control
-   its focus ring; the phone's device tiles too, the desktop's device rows lie in their card. */
+   its focus ring. */
 @media (forced-colors: active) {
   :root[data-style='glas']
     :where(.home-page, .room-page, .header-cluster__chips)
     :where(
       .scene-tile:not([data-active]),
+      .g-device,
+      .hint-row,
       .hero-room-card .hero-pill:not(.hero-pill--lights-on),
       .g-hero-light:not([data-on]) .g-hero-light__circle,
       .summary-chip--clickable
     ):not(:focus-visible) {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
-}
-
-@media (forced-colors: active) and (max-width: 899px) {
-  :root[data-style='glas'] :where(.home-page .g-device):not(:focus-visible) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }

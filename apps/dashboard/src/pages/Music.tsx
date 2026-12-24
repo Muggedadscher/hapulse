@@ -1,257 +1,223 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Music2 } from 'lucide-react';
-import { useShallow } from 'zustand/react/shallow';
-import { useEntityStore } from '../stores/entityStore';
+/**
+ * [fork] The music page, as in the native app: what plays, the rooms, the other speakers, what comes next, the library.
+ * One column on the phone, two beside each other where there is room. A search takes the page for itself. An admin hides
+ * and shows the cards with "Bearbeiten"; their places are fixed. "/music/album" is all of one kind, a page behind this one,
+ * "/music/album/found" what the search found of it. Looks in styles/glas/music.css.
+ */
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { ChevronLeft, Music2 } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router';
+import { MA_MEDIA_TYPES } from '@hapulse/core';
+import type { MAMediaType } from '@hapulse/core';
+import { leaveSubPage, openSubPage } from '../app/glas/subPage';
+import { SearchField } from '../components/glas/SearchField';
+import { MusicHead } from '../components/music/MusicHead';
+import { MusicAll, MusicFound, MusicLibrary, MusicLibraryHead } from '../components/music/MusicLibrary';
+import { MusicPlacesWindow } from '../components/music/MusicPlaces';
+import { MusicQueueWindow, MusicUpNext } from '../components/music/MusicQueue';
+import { MusicPlayers, MusicUnreachableWindow, MusicZones } from '../components/music/MusicSpeakers';
+import { MUSIC_AHEAD, useMusic } from '../components/music/useMusic';
+import { EditBadge } from '../components/ui/EditBadge';
+import { EditToggle } from '../components/ui/EditToggle';
+import { EmptyState } from '../components/ui/EmptyState';
+import { PageHeaderActions } from '../components/ui/PageHeaderActions';
+import { useT } from '../i18n/useT';
+import type { TKey } from '../i18n/useT';
+import { useMediaQuery } from '../lib/useMediaQuery';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
-import { EmptyState } from '../components/ui/EmptyState';
-import { EditToggle } from '../components/ui/EditToggle';
-import { PageHeaderActions } from '../components/ui/PageHeaderActions';
-import { EditBadge } from '../components/ui/EditBadge';
-import { useMusicAssistant } from '../ha/hooks';
-import { useT, type TKey } from '../i18n/useT';
-import { NowPlayingCard } from '../components/music/NowPlayingCard';
-import { LibraryCard } from '../components/music/LibraryCard';
-import { QueueCard } from '../components/music/QueueCard';
-import { OtherPlayersCard } from '../components/music/OtherPlayersCard';
-import { ZonesCard, type ZoneData } from '../components/music/ZonesCard';
-import { roomIconName } from '@hapulse/core';
-import type { HassEntity } from '@hapulse/core';
 import './Page.css';
-import './Music.css';
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+const HOME = '/music';
 
-function pickHeroPlayer(players: HassEntity[]): HassEntity | undefined {
-  return (
-    players.find((p) => p.state === 'playing') ??
-    players.find((p) => p.state === 'paused') ??
-    players[0]
-  );
+/** Each card with the name its texts have; the ids stand in the settings. */
+const SECTIONS = { now_playing: 'nowPlaying', zones: 'zones', other_players: 'otherPlayers', queue: 'queue', library: 'library' } as const;
+type SectionId = keyof typeof SECTIONS;
+
+type Layout = 'column' | 'portrait' | 'side';
+type MusicWindow = 'places' | 'queue' | 'unreachable';
+
+/** By the room the page has, not the window's: beside an open sidebar there is less. */
+function useLayout(): [(el: HTMLElement | null) => void, Layout] {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  const [layout, setLayout] = useState<Layout>('column');
+  useLayoutEffect(() => {
+    if (!el) return undefined;
+    const read = () => {
+      const width = el.clientWidth;
+      setLayout(width >= 1000 && window.innerWidth >= window.innerHeight ? 'side' : width >= 700 ? 'portrait' : 'column');
+    };
+    read();
+    const seen = new ResizeObserver(read);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [el]);
+  return [setEl, layout];
 }
 
-// ── Section IDs ───────────────────────────────────────────────────────────────
-
-type SectionId = 'now_playing' | 'zones' | 'other_players' | 'library' | 'queue'; // [fork] plain union (lint: const was type-only)
-
-type ToggleKeys = { hide: TKey; show: TKey; hideMobile: TKey; showMobile: TKey };
-
-const SECTION_TOGGLE_KEYS: Record<SectionId, ToggleKeys> = {
-  now_playing: {
-    hide: 'music.section.hide.nowPlaying',
-    show: 'music.section.show.nowPlaying',
-    hideMobile: 'music.section.hideMobile.nowPlaying',
-    showMobile: 'music.section.showMobile.nowPlaying',
-  },
-  zones: {
-    hide: 'music.section.hide.zones',
-    show: 'music.section.show.zones',
-    hideMobile: 'music.section.hideMobile.zones',
-    showMobile: 'music.section.showMobile.zones',
-  },
-  other_players: {
-    hide: 'music.section.hide.otherPlayers',
-    show: 'music.section.show.otherPlayers',
-    hideMobile: 'music.section.hideMobile.otherPlayers',
-    showMobile: 'music.section.showMobile.otherPlayers',
-  },
-  library: {
-    hide: 'music.section.hide.library',
-    show: 'music.section.show.library',
-    hideMobile: 'music.section.hideMobile.library',
-    showMobile: 'music.section.showMobile.library',
-  },
-  queue: {
-    hide: 'music.section.hide.queue',
-    show: 'music.section.show.queue',
-    hideMobile: 'music.section.hideMobile.queue',
-    showMobile: 'music.section.showMobile.queue',
-  },
-};
-
-// ── Page ──────────────────────────────────────────────────────────────────────
+function allPage(pathname: string): { kind: MAMediaType; found: boolean } | null {
+  const [, , kind, found] = pathname.split('/');
+  return (MA_MEDIA_TYPES as readonly string[]).includes(kind ?? '') ? { kind: kind as MAMediaType, found: found === 'found' } : null;
+}
 
 export function Music() {
   const t = useT();
-  const allPlayers = useEntityStore(
-    useShallow((s) =>
-      Object.values(s.entities).filter((e) => e.entity_id.startsWith('media_player.'))
-    )
-  );
-  const rooms    = useEntityStore((s) => s.rooms);
+  const navigate = useNavigate();
+  const { pathname, state } = useLocation();
   const editMode = useUIStore((s) => s.editMode);
-  // Music Assistant: when detected (or in demo), the page gains the Library
-  // browser below the player sections. Without it, nothing changes (issue #2).
-  const musicAssistant = useMusicAssistant();
-
-  const hiddenEntities      = useSettingsStore((s) => s.customization.hiddenEntities);
-  const hiddenMusicSections = useSettingsStore(useShallow((s) => s.customization.hiddenMusicSections));
-  const mobileHiddenMusicSections = useSettingsStore(useShallow((s) => s.customization.mobileHiddenMusicSections));
+  const setEditMode = useUIStore((s) => s.setEditMode);
+  const hidden = useSettingsStore((s) => s.customization.hiddenMusicSections);
+  const mobileHidden = useSettingsStore((s) => s.customization.mobileHiddenMusicSections);
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
+  const phone = useMediaQuery('(max-width: 899px)');
+  const [pageRef, layout] = useLayout();
+  const [open, setOpen] = useState<MusicWindow | null>(null);
+  const [typing, setTyping] = useState(false);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const isShown = (id: SectionId) => editMode || !(hidden.includes(id) || (phone && mobileHidden.includes(id)));
+  const music = useMusic({ library: isShown('library'), queue: isShown('queue') });
+  const { head, library, query, setQuery } = music;
+  const searched = query.trim() !== '';
+  // on the phone the field stands in the page, and the page is its own as soon as it is touched
+  const searching = library && !editMode && (searched || (phone && typing));
 
-  // Callback ref so the ResizeObserver attaches the moment the left column
-  // mounts — even if that happens after an async entity load (real HA instance).
-  const [leftHeight, setLeftHeight] = useState<number | undefined>(undefined);
-  const resizeObserverRef = useRef<ResizeObserver | null>(null);
-  const leftColRef = useCallback((el: HTMLDivElement | null) => {
-    resizeObserverRef.current?.disconnect();
-    resizeObserverRef.current = null;
-    if (!el) return;
-    const observer = new ResizeObserver((entries) => {
-      const h = entries[0]?.contentRect.height;
-      if (h !== undefined) setLeftHeight(h);
-    });
-    observer.observe(el);
-    resizeObserverRef.current = observer;
-  }, []);
+  // nothing is searched while editing: typing ends it, and it ends a search
+  useEffect(() => {
+    if (searched) setEditMode(false);
+  }, [searched, setEditMode]);
+  useEffect(() => {
+    if (editMode) setQuery('');
+  }, [editMode, setQuery]);
+  const was = useRef(searching);
+  useEffect(() => {
+    if (was.current !== searching) window.scrollTo({ top: 0 });
+    was.current = searching;
+  }, [searching]);
 
-  const visiblePlayers = allPlayers.filter((p) => !hiddenEntities.includes(p.entity_id));
+  const close = () => setOpen(null);
+  const windows = (
+    <>
+      <MusicPlacesWindow music={music} open={open === 'places'} onClose={close} />
+      <MusicQueueWindow music={music} open={open === 'queue'} onClose={close} />
+      <MusicUnreachableWindow music={music} open={open === 'unreachable'} onClose={close} />
+    </>
+  );
 
-  const autoPick = pickHeroPlayer(visiblePlayers.length > 0 ? visiblePlayers : allPlayers);
-  const hero =
-    selectedId != null
-      ? (visiblePlayers.find((p) => p.entity_id === selectedId) ?? autoPick)
-      : autoPick;
-
-  const otherPlayers = visiblePlayers.filter((p) => p !== hero);
-
-  // Build room-level zones: all rooms that have ≥1 media player (any state)
-  const zones = useMemo<ZoneData[]>(() => {
-    const playerMap = new Map(visiblePlayers.map((p) => [p.entity_id, p]));
-    return rooms
-      .map((room) => {
-        const players = room.entityIds
-          .map((id) => playerMap.get(id))
-          .filter((p): p is HassEntity => p !== undefined);
-        const iconName = roomIconName({
-          name: room.name,
-          ...(room.icon != null && { icon: room.icon }),
-        });
-        return { room, iconName, players };
-      })
-      .filter((z) => z.players.length > 0);
-  }, [rooms, visiblePlayers]);
-
-  const handleToggleHidden = useCallback((id: string) => {
-    const next = hiddenMusicSections.includes(id)
-      ? hiddenMusicSections.filter((s) => s !== id)
-      : [...hiddenMusicSections, id];
-    updateCustomization({ hiddenMusicSections: next });
-  }, [hiddenMusicSections, updateCustomization]);
-
-  const handleToggleMobileHidden = useCallback((id: string) => {
-    const next = mobileHiddenMusicSections.includes(id)
-      ? mobileHiddenMusicSections.filter((s) => s !== id)
-      : [...mobileHiddenMusicSections, id];
-    updateCustomization({ mobileHiddenMusicSections: next });
-  }, [mobileHiddenMusicSections, updateCustomization]);
-
-  const handleSelect = useCallback((entityId: string) => {
-    setSelectedId((prev) => (prev === entityId ? null : entityId));
-  }, []);
-
-  function isHidden(id: string): boolean {
-    return hiddenMusicSections.includes(id);
-  }
-
-  function wrapSection(id: SectionId, content: React.ReactNode) {
-    const hidden = isHidden(id);
-    const mobileHidden = mobileHiddenMusicSections.includes(id);
-    if (!editMode && hidden) return null;
-
-    if (!editMode) {
-      // Mobile-hidden sections still render on desktop; a display:contents
-      // wrapper hides them on mobile without altering the desktop column layout.
-      return mobileHidden
-        ? <div key={id} className="section-mobile-hidden-contents">{content}</div>
-        : <React.Fragment key={id}>{content}</React.Fragment>;
-    }
-
+  const all = allPage(pathname);
+  if (all) {
     return (
-      <div
-        key={id}
-        className={[
-          'edit-entity-wrap',
-          'edit-entity-wrap--editing',
-          hidden ? 'edit-entity-wrap--hidden' : '',
-        ].filter(Boolean).join(' ')}
-        style={{ borderRadius: 'var(--radius-card)' }}
-      >
-        <div className="edit-item-outline" style={{ borderRadius: 'var(--radius-card)' }}>
-          {content}
+      <div key={pathname} className="page settings-page g-set-sub g-mus-all stagger-rise">
+        <div className="g-set-sub__bar">
+          <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={() => leaveSubPage(navigate, state, `${HOME}/${all.kind}`)}>
+            <ChevronLeft size={22} strokeWidth={2} />
+          </button>
+          <h1 className="g-set-sub__title">{t(`music.library.type.${all.kind}`)}</h1>
         </div>
-        <EditBadge
-          hidden={hidden}
-          toggleLabel={hidden ? t(SECTION_TOGGLE_KEYS[id].show) : t(SECTION_TOGGLE_KEYS[id].hide)}
-          onToggleHidden={() => handleToggleHidden(id)}
-          mobileHidden={mobileHidden}
-          onToggleMobileHidden={() => handleToggleMobileHidden(id)}
-          mobileToggleLabel={
-            mobileHidden ? t(SECTION_TOGGLE_KEYS[id].showMobile) : t(SECTION_TOGGLE_KEYS[id].hideMobile)
-          }
-        />
+        <MusicAll kind={all.kind} found={all.found} music={music} />
       </div>
     );
   }
 
-  if (allPlayers.length === 0) {
+  const searchText = t('music.library.searchPlaceholder');
+  const field = library && !editMode && (
+    <SearchField key="search" value={query} onChange={setQuery} placeholder={searchText} label={searchText} clearLabel={t('music.search.clear')} onTyping={setTyping} />
+  );
+  const header = (
+    <div key="header" className="page__header-row g-search-head">
+      <h1 className="page__title">{t('music.title')}</h1>
+      {!phone && field}
+      <PageHeaderActions>{head && <EditToggle />}</PageHeaderActions>
+    </div>
+  );
+  if (!head) {
     return (
       <div className="page music-page stagger-rise">
-        <div className="page__header-row">
-          <h1 className="page__title">{t('music.title')}</h1>
-          <PageHeaderActions />
-        </div>
-        <EmptyState
-          icon={<Music2 size={40} strokeWidth={1.5} />}
-          title={t('music.empty.title')}
-          description={t('music.empty.description')}
-        />
+        {header}
+        <EmptyState icon={<Music2 size={40} strokeWidth={1.5} />} title={t('music.empty.title')} description={t('music.empty.description')} />
       </div>
     );
   }
 
+  const toggle = (list: string[], id: SectionId) => (list.includes(id) ? list.filter((s) => s !== id) : [...list, id]);
+  const card = (id: SectionId, content: ReactNode) => {
+    if (!editMode) return content;
+    const off = hidden.includes(id);
+    const offOnPhone = mobileHidden.includes(id);
+    const words = (what: string) => t(`music.section.${what}.${SECTIONS[id]}` as TKey);
+    return (
+      <div className={`edit-entity-wrap edit-entity-wrap--editing${off ? ' edit-entity-wrap--hidden' : ''}`} data-section={id}>
+        <div className="edit-item-outline">{content}</div>
+        <EditBadge
+          hidden={off}
+          toggleLabel={words(off ? 'show' : 'hide')}
+          onToggleHidden={() => updateCustomization({ hiddenMusicSections: toggle(hidden, id) })}
+          mobileHidden={offOnPhone}
+          onToggleMobileHidden={() => updateCustomization({ mobileHiddenMusicSections: toggle(mobileHidden, id) })}
+          mobileToggleLabel={words(offOnPhone ? 'showMobile' : 'hideMobile')}
+        />
+      </div>
+    );
+  };
+
+  const openAll = (kind: MAMediaType, found: boolean) => openSubPage(navigate, `${HOME}/${kind}${found ? '/found' : ''}`, HOME);
+  // while editing an empty card stands there too, with a line instead of its rows: it can be hidden all the same
+  const { zones, players, unreachable, queue } = music;
+  const playing = isShown('now_playing') && card('now_playing', <MusicHead speaker={head} music={music} onPlaces={() => setOpen('places')} />);
+  const rooms = isShown('zones') && (editMode || zones.length > 0) && card('zones', <MusicZones music={music} />);
+  const others = isShown('other_players') && (editMode || players.length + unreachable.length > 0)
+    && card('other_players', <MusicPlayers music={music} onUnreachable={() => setOpen('unreachable')} />);
+  // without Music Assistant there is no queue
+  const upNext = isShown('queue') && (editMode ? music.configEntryId !== null : queue.upNext.length > 0)
+    && card('queue', <MusicUpNext music={music} count={{ column: 3, portrait: MUSIC_AHEAD, side: 4 }[layout]} onAll={() => setOpen('queue')} />);
+
   return (
-    <div className="page music-page stagger-rise">
-      <div className="page__header-row music-page__header">
-        <h1 className="page__title">{t('music.title')}</h1>
-        <PageHeaderActions><EditToggle /></PageHeaderActions>
-      </div>
-
-      <div className="music-page__layout">
-        {/* Left column: Now Playing + Zones stacked */}
-        <div className="music-page__col-left" ref={leftColRef}>
-          {wrapSection('now_playing',
-            hero
-              ? <NowPlayingCard entity={hero} />
-              : <div className="music-page__no-player">{t('music.noPlayer')}</div>
-          )}
-          {wrapSection('zones', <ZonesCard zones={zones} />)}
-          {musicAssistant && wrapSection('queue', <QueueCard ma={musicAssistant} />)}
-        </div>
-
-        {/* Right column: Other Players — capped to the left column's measured height */}
-        <div
-          className="music-page__col-right"
-          style={leftHeight !== undefined ? { maxHeight: leftHeight } : undefined}
-        >
-          {wrapSection('other_players',
-            <OtherPlayersCard
-              players={otherPlayers}
-              selectedId={selectedId}
-              onSelect={handleSelect}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* Full-width Library row — only with Music Assistant (or the demo). */}
-      {musicAssistant && (
-        <div className="music-page__library-row">
-          {wrapSection('library', <LibraryCard ma={musicAssistant} />)}
-        </div>
+    <div className="page music-page stagger-rise" data-layout={layout} ref={pageRef}>
+      {header}
+      {!searching && <Cards key="cards" layout={layout} playing={playing} rooms={rooms} others={others} upNext={upNext} />}
+      {!searching && library && !editMode && <MusicLibraryHead key="libhead" music={music} />}
+      {phone && field}
+      {searching ? searched && <MusicFound key="found" music={music} onAll={openAll} /> : library && (
+        editMode ? card('library', <div className="g-mus-section"><MusicLibraryHead music={music} /><MusicLibrary music={music} onAll={openAll} /></div>)
+          : <MusicLibrary key="library" music={music} onAll={openAll} />
       )}
+      {windows}
+    </div>
+  );
+}
+
+interface CardsProps {
+  layout: Layout;
+  playing: ReactNode;
+  rooms: ReactNode;
+  others: ReactNode;
+  upNext: ReactNode;
+}
+
+function Cards({ layout, playing, rooms, others, upNext }: CardsProps) {
+  const speakers = (rooms || others) && <div className="g-mus-col g-mus-col--speakers">{rooms}{others}</div>;
+  if (layout === 'column') return <div className="g-mus-col">{playing}{rooms}{others}{upNext}</div>;
+  if (layout === 'side') {
+    return (
+      <div className="g-mus-cards">
+        {(playing || upNext) && <div className="g-mus-col">{playing}{upNext}</div>}
+        {speakers}
+      </div>
+    );
+  }
+  return (
+    <div className="g-mus-col">
+      {playing}
+      <div className="g-mus-cards">
+        {upNext && <div className="g-mus-col">{upNext}</div>}
+        {upNext ? speakers : (
+          <>
+            {rooms && <div className="g-mus-col">{rooms}</div>}
+            {others && <div className="g-mus-col">{others}</div>}
+          </>
+        )}
+      </div>
     </div>
   );
 }

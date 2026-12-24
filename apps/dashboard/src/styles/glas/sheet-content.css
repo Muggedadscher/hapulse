@@ -20,7 +20,6 @@
     .garage-list,
     .locks-list,
     .alarm-panel-card__state-section,
-    .player-tile,
     .weather-modal__hero,
     .weather-modal__stat,
     .weather-modal__forecast-list,
@@ -60,7 +59,6 @@
   :is(
     .lights-modal__group-label,
     .doors-modal__group-label,
-    .media-modal__group-label,
     .weather-modal__forecast-title,
     .waste-modal__section-label
   ) {
@@ -73,14 +71,14 @@
   text-transform: none;
 }
 
-:root[data-style='glas'] .modal-body :is(.doors-modal__group-header, .media-modal__group-header) {
+:root[data-style='glas'] .modal-body .doors-modal__group-header {
   gap: 6px;
   margin: 6px 4px 8px;
   padding: 0;
 }
 
 /* the group's symbol: the title says it (sketch) */
-:root[data-style='glas'] .modal-body :is(.doors-modal__group-icon, .media-modal__group-icon) {
+:root[data-style='glas'] .modal-body .doors-modal__group-icon {
   display: none;
 }
 
@@ -863,143 +861,6 @@
   outline-offset: 2px;
 }
 
-/* "Musikseite öffnen" under the content: accentInk 17/600, centred */
-:root[data-style='glas'] .modal-footer .media-modal__footer-link {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  padding: 0 12px;
-  border-radius: 22px;
-  color: var(--g-accent-ink);
-  font-family: var(--g-font);
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 600;
-}
-
-:root[data-style='glas'] .modal-footer .media-modal__footer-link:hover {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .modal-footer .media-modal__footer-link:hover {
-    background: var(--g-hover);
-  }
-}
-
-:root[data-style='glas'] .modal-footer .media-modal__footer-link:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-}
-
-/* ---- Media: groups "active"/"inactive" with a count, a card per player — cover 52 radius 12, play 44 (playing:
-   blue with white); the volume slider keeps its classic form ---- */
-:root[data-style='glas'] .modal-body .media-modal {
-  gap: 0;
-}
-
-/* between the groups (the group wrapper has no class of its own in a stylesheet) */
-:root[data-style='glas'] .modal-body .media-modal > * + * {
-  margin-top: 14px;
-}
-
-:root[data-style='glas'] .modal-body .media-modal__group-label {
-  flex: 0 1 auto;
-}
-
-:root[data-style='glas'] .modal-body .media-modal__group-count {
-  min-width: 22px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: var(--g-fill);
-  color: var(--text-dim);
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 400;
-  text-align: center;
-}
-
-:root[data-style='glas'] .modal-body .media-modal__list {
-  gap: 8px;
-}
-
-:root[data-style='glas'] .modal-body .player-tile,
-:root[data-style='glas'] .modal-body .player-tile:hover,
-:root[data-style='glas'] .modal-body .player-tile:active {
-  gap: 12px;
-  padding: 12px 12px 10px;
-  border: 0;
-  background: var(--g-group);
-  box-shadow: none;
-  transform: none;
-}
-
-:root[data-style='glas'] .modal-body .player-tile:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] .modal-body .player-tile__artwork {
-  border-radius: 12px;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] .modal-body .player-tile__artwork-fallback {
-  background: var(--g-fill);
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .modal-body .player-tile.card--active .player-tile__artwork-fallback {
-  background: var(--g-blue-soft);
-  color: var(--g-blue-ink);
-}
-
-:root[data-style='glas'] .modal-body .player-tile__body {
-  gap: 2px;
-}
-
-:root[data-style='glas'] .modal-body .player-tile__name {
-  color: var(--g-label);
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 600;
-}
-
-:root[data-style='glas'] .modal-body :is(.player-tile__room, .player-tile__state) {
-  margin-top: 0;
-  color: var(--g-label-2);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-:root[data-style='glas'] .modal-body .player-tile__playpause,
-:root[data-style='glas'] .modal-body .player-tile__playpause:hover {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  background: var(--g-fill);
-  color: var(--g-label);
-  transition: background-color 250ms ease, color 250ms ease, transform 160ms ease-out;
-}
-
-:root[data-style='glas'] .modal-body .player-tile.card--active .player-tile__playpause {
-  background: var(--g-blue);
-  color: var(--g-on-badge);
-}
-
-:root[data-style='glas'] .modal-body .player-tile__playpause:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] .modal-body .player-tile__vol-icon {
-  color: var(--g-label-2);
-}
-
 /* ---- Weather: head 48/54 700, figures 3 × 3 (radius 16), forecast list rows 48 with rain in blueInk; the entity
    choice for editors stays. HAPulse shows hourly and daily forecasts as the same list (no own hour strip). ---- */
 :root[data-style='glas'] .modal-body .weather-modal__picker {
@@ -1408,7 +1269,6 @@
       .garage-list,
       .locks-list,
       .alarm-panel-card__state-section,
-            .player-tile,
       .weather-modal__hero,
       .weather-modal__forecast-list,
       .waste-modal__next,
@@ -1423,7 +1283,6 @@
     :is(
       .lights-modal__group-label,
       .doors-modal__group-label,
-      .media-modal__group-label,
       .weather-modal__forecast-title,
       .waste-modal__section-label,
       .doors-modal__group-count
@@ -1462,7 +1321,6 @@
       .garage-list,
       .locks-list,
       .alarm-panel-card__state-section,
-            .player-tile,
       .weather-modal__hero,
       .weather-modal__stat,
       .weather-modal__forecast-list,

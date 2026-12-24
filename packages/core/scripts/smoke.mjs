@@ -144,7 +144,7 @@ import {
   lockTone,
   activeSceneIds,
   sceneAreaIds,
-  sceneUsage,
+  homeName, nameWithRoom, overviewDevices, overviewFavorites, overviewLook, sceneUsage,
   sceneIconName,
   sceneTone,
   sceneMembers,
@@ -3443,4 +3443,37 @@ console.log('\n── heating plan: set up ──');
   for (const [name, icon] of Object.entries(look)) assertEqual(sceneIconName(name), icon, `scenes: symbol of "${name}"`);
   assertEqual([0, 1, 2, 3, 4].map((i) => sceneTone('Bunt', i)).join(' '), 'yellow purple orange indigo yellow', 'scenes: sparkles by position');
   assertEqual(sceneTone('Schlafen', 0), 'indigo', 'scenes: colour by symbol');
+}
+
+// ── [fork] overview: the home's name, the favourites, the rooms' devices (overviewPage.ts) ──
+{
+  const e = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
+  const map = (...list) => Object.fromEntries(list.map((x) => [x.entity_id, x]));
+  assertEqual(homeName(map(e('zone.home', '1', { friendly_name: ' Zuhause ' })), 'Mein Haus'), 'Zuhause', 'overview: the home is named as in Home Assistant');
+  assertEqual(homeName(map(e('zone.home', '1', { friendly_name: ' ' })), 'Mein Haus'), 'Mein Haus', 'overview: an empty name falls back to the app name');
+  assertEqual(homeName({}, ''), 'HAPulse', 'overview: no name at all');
+
+  const home = map(
+    e('light.desk_lamp', 'on', { brightness: 204 }), e('light.a', 'off'), e('switch.pump', 'on'), e('switch.child_lock', 'on'), e('switch.lost', 'off'),
+    e('fan.x', 'on'), e('media_player.tv', 'idle'), e('media_player.box', 'standby'), e('vacuum.v', 'docked'), e('sensor.t', '20'), e('light.gone', 'unavailable'), e('light.hidden', 'on'),
+  );
+  const look = (id) => { const l = overviewLook(home[id]); return [l.symbol, l.tone, l.on, l.level].join(' '); };
+  assertEqual(look('light.desk_lamp'), 'lamp yellow true 80', 'overview: a dimmed lamp');
+  assertEqual(look('light.a'), 'lightbulb yellow false ', 'overview: a light that is off');
+  assertEqual(look('switch.pump'), 'power green true ', 'overview: yellow means light, a switch is green');
+  assertEqual(look('media_player.tv'), 'tv blue true ', 'overview: an idle player is on');
+  assertEqual(look('media_player.box'), 'tv blue false ', 'overview: a player in standby is off');
+  assertEqual(overviewFavorites(home, ['vacuum.v', 'sensor.t', 'light.gone', 'light.a', 'light.none']).map((x) => x.entity_id).join(' '), 'vacuum.v light.a', 'overview: favourites on or off, in their order');
+
+  assertEqual(nameWithRoom('Decke', 'Bad'), 'Bad Decke', 'overview: the room in front');
+  assertEqual(nameWithRoom('Bad Decke', 'Bad'), 'Bad Decke', 'overview: the room only once');
+  assertEqual(nameWithRoom('bad', 'Bad'), 'bad', 'overview: named like the room');
+  assertEqual(nameWithRoom('Decke', undefined), 'Decke', 'overview: no room');
+
+  const entry = (entity_id, o = {}) => ({ entity_id, area_id: null, device_id: null, entity_category: null, hidden_by: null, disabled_by: null, original_name: null, icon: null, ...o });
+  const rooms = [{ id: 'bad', name: 'Bad', entityIds: [], domains: { light: ['light.desk_lamp', 'light.a', 'light.hidden'], sensor: ['sensor.t'] } }, { id: 'flur', name: 'Flur', entityIds: [], domains: { sensor: ['sensor.t'] } }];
+  const registries = { areas: [], devices: [], entities: [entry('switch.child_lock', { entity_category: 'config' }), entry('switch.pump')] };
+  const { byRoom, rest } = overviewDevices(home, rooms, registries, ['light.hidden']);
+  assertEqual([...byRoom].map(([id, list]) => `${id}: ${list.join(' ')}`).join(), 'bad: light.a light.desk_lamp', 'overview: a room has its own devices, a room without any is left out');
+  assertEqual(rest.join(' '), 'fan.x light.gone media_player.box media_player.tv switch.lost switch.pump', 'overview: without a room, no configuration entity');
 }

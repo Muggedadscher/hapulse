@@ -712,7 +712,8 @@ private struct DoorGuestView: View {
     var body: some View {
         let l = model.localizer, t = DoorText(l)
         let typed = Door.tidyName(name)
-        let problem = Door.nameProblem(typed, taken: DoorNewGuestView.names(session, l, but: guest.name), guest: true)
+        // the name it already has is fine, even if a resident is called the same
+        let problem = typed == guest.name ? nil : Door.nameProblem(typed, taken: DoorNewGuestView.names(session, l, but: guest.name), guest: true)
         let newEnd = extending || end.forever != stored.forever || (!end.forever && !Calendar.current.isDate(end.day, inSameDayAs: stored.day))
         let changed = typed != guest.name || newEnd
         DoorScreen(height: height) {
