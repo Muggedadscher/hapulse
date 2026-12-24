@@ -2600,8 +2600,9 @@ final class ScreenshotTests: XCTestCase {
             if scheme == "dark" { app.terminate() }
         }
         let before = (0..<4).map { row($0).label }
-        row(3).press(forDuration: 1, thenDragTo: row(1))
-        XCTAssertTrue(waitFor { row(1).label == before[3] }, "the title is not where it was dragged: \(row(1).label)")
+        // as a finger does it: slowly, and still for a moment before it lets go
+        row(3).press(forDuration: 1, thenDragTo: row(1), withVelocity: .slow, thenHoldForDuration: 1)
+        XCTAssertTrue(waitFor { row(1).label == before[3] }, "the title is not where it was dragged: \((0..<5).map { row($0).label })")
         XCTAssertEqual(row(0).label, before[0], "the title that is lined up has moved")
         settle()
         try save(app, "music-queue-moved-de-light")
