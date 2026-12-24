@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 120,
+    version: 122,
     date: '2026-12-24',
     title: { de: 'Haustür: Fingerabdrücke, Gäste und Türkontakt', en: 'Front door: fingerprints, guests and door contact' },
     app: 'same',
@@ -80,6 +80,56 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Ohne Verbindung sagt „Öffnen“ das sofort. Vorher konnte die Tür verspätet aufgehen, sobald die Verbindung zurück war',
             en: 'Without a connection, “Open” says so at once. Before, the door could open late, as soon as the connection was back',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 121,
+    date: '2026-12-24',
+    title: { de: 'Wetter: Vorhersage wieder da', en: 'Weather: the forecast is back' },
+    app: 'later',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Das Wetterfenster zeigt wieder die Vorhersage für die nächsten Tage, Home Assistant liefert sie inzwischen auf einem anderen Weg',
+            en: 'The weather window shows the forecast for the next days again, Home Assistant now delivers it in a different way',
+          },
+          {
+            de: 'Niederschlag unter 10 mm steht mit einer Nachkommastelle da, zum Beispiel 0,5 mm',
+            en: 'Precipitation below 10 mm has one decimal, for example 0.5 mm',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 120,
+    date: '2026-12-24',
+    title: { de: 'Sicherheit: wie in der App', en: 'Security: as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Jede Karte ist so hoch wie ihr Inhalt, die nächste rückt nach',
+            en: 'Every card is as tall as its content, the next one moves up',
+          },
+          {
+            de: 'Die Kameras haben eine Überschrift, der Raum steht unter dem Namen',
+            en: 'The cameras have a heading, the room is below the name',
+          },
+          {
+            de: 'Die Zahl neben Türen, Fenstern und Bewegung ist farbig, sobald etwas offen ist oder sich bewegt',
+            en: 'The number beside doors, windows and motion is coloured as soon as something is open or moving',
+          },
+          {
+            de: 'Lange Namen von Türen, Fenstern und Meldern brechen um statt abgeschnitten zu werden',
+            en: 'Long names of doors, windows and detectors wrap instead of being cut off',
           },
         ],
       },

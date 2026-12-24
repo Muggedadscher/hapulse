@@ -34,6 +34,8 @@ import { parseHistoryStates, parseLogbookEntries } from './history.js';
 import type { HistoryPoint, LogbookEntry } from './history.js';
 import type { RawHistoryState } from './sensorHistory.js'; // [fork]
 import { subscribeConfig as libSubscribeConfig, type HassConfig } from 'home-assistant-js-websocket'; // [fork]
+import { parseForecast, type ForecastType } from './weatherForecast.js'; // [fork]
+import type { WeatherForecast } from './types.js'; // [fork]
 
 /** Raw payload shape returned by `auth/current_user` WebSocket message. */
 interface RawCurrentUser {
@@ -505,6 +507,36 @@ export class HAConnection {
       })
       .catch((err: unknown) => {
         console.warn('[HAPulse] frontend/subscribe_user_data subscribe failed:', err);
+      });
+
+    return () => {
+      cancelled = true;
+      unsub?.();
+      unsub = null;
+    };
+  }
+
+  /**
+   * [fork] Live forecast of a weather entity (`weather/subscribe_forecast`), first the current one, then every update.
+   * Only ask for a type the entity supports (weatherForecast.ts), Home Assistant refuses the others.
+   */
+  subscribeWeatherForecast(entityId: string, type: ForecastType, cb: (list: WeatherForecast[]) => void): UnsubscribeFunc {
+    let unsub: (() => void) | null = null;
+    let cancelled = false;
+
+    this.#conn
+      .subscribeMessage<{ forecast?: unknown }>(
+        (msg) => {
+          if (!cancelled) cb(parseForecast(msg?.forecast, type));
+        },
+        { type: 'weather/subscribe_forecast', entity_id: entityId, forecast_type: type }
+      )
+      .then((u) => {
+        if (cancelled) u();
+        else unsub = u;
+      })
+      .catch((err: unknown) => {
+        console.warn('[HAPulse] weather/subscribe_forecast failed:', err);
       });
 
     return () => {

@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo } from 'react';
-import { Shield, DoorOpen, Grid2x2, Activity, Scaling } from 'lucide-react';
+import React, { useCallback, useMemo, useRef } from 'react';
+import { Camera, Shield, DoorOpen, Grid2x2, Activity, Scaling } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { pickAlarmPanel, isGarageDoor } from '@hapulse/core'; // [fork] isGarageDoor
 import { useEntityStore } from '../stores/entityStore';
@@ -28,6 +28,7 @@ import { DoorRow } from '../door/DoorRow'; // [fork]
 import { useDoorController } from '../door/useDoor'; // [fork]
 import { withDefaultSlot } from '../lib/defaultSlot'; // [fork]
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
+import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import './Page.css';
 import './Security.css';
@@ -257,6 +258,8 @@ export function Security() {
   const hasNvr = useNvrConfigured(); // [fork] Sentinel NVR section only with a configured connection
   const cameraSource = useCameraSource(); // [fork] with Sentinel, HA's camera entities are left out
 
+  const pageRef = useRef<HTMLDivElement>(null); // [fork]
+
   const allEntities = useMemo(() => Object.values(entities), [entities]);
 
   // The alarm pick respects hiddenEntities (unlike the raw lists below, which
@@ -379,6 +382,9 @@ export function Security() {
     nameOf: (id) => t(SECTION_NAME_KEYS[id as SectionId]),
   });
 
+  // [fork] cards keep their own height, the next one closes up (as in the app)
+  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')], 632);
+
   // Empty state
   if (totalEntities === 0 && !hasNvr) { // [fork] an NVR alone is enough for the page
     return (
@@ -420,6 +426,11 @@ export function Security() {
       case 'cameras':
         return (
           <div className="security-page__camera-section">
+            {/* [fork] the title, as every other card has one */}
+            <div className="security-page__camera-title">
+              <Camera size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{t('home.security.camerasLabel')}</span>
+            </div>
             <div className="security-page__camera-grid">
               <CameraGrid cameras={cameras} rooms={rooms} motionSensors={allMotion} />
             </div>
@@ -470,7 +481,7 @@ export function Security() {
   }
 
   return (
-    <div className="page security-page stagger-rise">
+    <div className="page security-page stagger-rise" ref={pageRef}>{/* [fork] ref */}
       <div className="page__header-row">
         <h1 className="page__title">{t('security.title')}</h1>
         <PageHeaderActions><EditToggle /></PageHeaderActions>

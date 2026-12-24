@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F120 — 2026-12-24
+## F122 — 2026-12-24
 
 **Haustür: Fingerabdrücke, Gäste und Türkontakt** · _Front door: fingerprints, guests and door contact_
 
@@ -23,6 +23,32 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Ohne Verbindung sagt „Öffnen“ das sofort. Vorher konnte die Tür verspätet aufgehen, sobald die Verbindung zurück war  
   _Without a connection, “Open” says so at once. Before, the door could open late, as soon as the connection was back_
+
+## F121 — 2026-12-24
+
+**Wetter: Vorhersage wieder da** · _Weather: the forecast is back_
+
+### Behoben / Fixed
+
+- Das Wetterfenster zeigt wieder die Vorhersage für die nächsten Tage, Home Assistant liefert sie inzwischen auf einem anderen Weg  
+  _The weather window shows the forecast for the next days again, Home Assistant now delivers it in a different way_
+- Niederschlag unter 10 mm steht mit einer Nachkommastelle da, zum Beispiel 0,5 mm  
+  _Precipitation below 10 mm has one decimal, for example 0.5 mm_
+
+## F120 — 2026-12-24
+
+**Sicherheit: wie in der App** · _Security: as in the app_
+
+### Geändert / Changed
+
+- Jede Karte ist so hoch wie ihr Inhalt, die nächste rückt nach  
+  _Every card is as tall as its content, the next one moves up_
+- Die Kameras haben eine Überschrift, der Raum steht unter dem Namen  
+  _The cameras have a heading, the room is below the name_
+- Die Zahl neben Türen, Fenstern und Bewegung ist farbig, sobald etwas offen ist oder sich bewegt  
+  _The number beside doors, windows and motion is coloured as soon as something is open or moving_
+- Lange Namen von Türen, Fenstern und Meldern brechen um statt abgeschnitten zu werden  
+  _Long names of doors, windows and detectors wrap instead of being cut off_
 
 ## F119 — 2026-12-24
 
