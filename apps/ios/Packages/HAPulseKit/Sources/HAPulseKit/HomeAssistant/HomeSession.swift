@@ -250,7 +250,7 @@ public final class HomeSession {
     /// The conversation with the house assistant: lives as long as this sign-in, so an answer keeps streaming while the
     /// person looks at another page (the web keeps it per tab).
     public let assistantChat = AssistantChat()
-    private let log = Log("session")
+    let log = Log("session")
     private var tasks: [Task<Void, Never>] = []
     private var userTask: Task<Void, Never>?
     private var registryTask: Task<Void, Never>?
@@ -283,6 +283,8 @@ public final class HomeSession {
         public var sentinelSpare: Spare?
         public var musicOrigin: String?
         public var musicToken: String?
+        /// `sentinelSpare` for Music Assistant.
+        public var musicSpare: Spare?
         public init(sentinelOrigin: String? = nil, sentinelToken: String = "", spare: Spare? = nil, musicOrigin: String? = nil, musicToken: String? = nil) {
             self.sentinelOrigin = sentinelOrigin
             self.sentinelToken = sentinelToken
@@ -301,6 +303,8 @@ public final class HomeSession {
     public var deviceSecrets = DeviceSecrets() { didSet { if deviceSecrets != oldValue { recompute() } } }
     /// Where they are kept (the Keychain); nil in the demo.
     @ObservationIgnored public var secretStore: (any DeviceSecretStore)?
+    /// The open line to Music Assistant and the address and token it is for (`musicServer`).
+    @ObservationIgnored var musicLine: (address: String, token: String, server: MusicServer)?
 
     public init(client: HAClient) {
         self.client = client
@@ -320,7 +324,10 @@ public final class HomeSession {
         home = home.unavailable(unavailable)
         let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
-        return HomeSession(client: client)
+        let session = HomeSession(client: client)
+        // like the web's demo, which always shows the queue that can be changed
+        session.deviceSecrets = DeviceSecrets(musicOrigin: DemoMusic.address, musicToken: DemoHA.token)
+        return session
     }
 
     public var isAdmin: Bool { user?.isAdmin == true }
@@ -370,6 +377,7 @@ public final class HomeSession {
         registryTask = nil
         categoryTask?.cancel()
         categoryTask = nil
+        await musicLine?.server.close()
         await client.stop()
     }
 
@@ -379,7 +387,7 @@ public final class HomeSession {
         // signed out or another server: a running answer stops (it carries this sign-in's token)
         assistantChat.reset()
         await stop()
-        await sentinelSave?.value // it ends now that the connection is gone; after it nothing writes to the Keychain
+        await secretSave?.value // it ends now that the connection is gone; after it nothing writes to the Keychain
         for t in tasks { t.cancel() }
         tasks = []
         reconnecting = false
@@ -679,14 +687,35 @@ public final class HomeSession {
         return true
     }
 
-    // MARK: writing the Sentinel connection
+    // MARK: writing the connections to Sentinel and Music Assistant
 
     /// Whether this user may set Sentinel up here (web `useSettingsLocked`): under global management an admin, else
     /// everybody for themselves. Not before the documents are read.
     public var canSetUpSentinel: Bool { canSaveSettings && (!managed || isAdmin) }
+    /// The web has the same rule for Music Assistant.
+    public var canSetUpMusic: Bool { canSetUpSentinel }
 
     /// The admin shares the tokens with everybody (`shareSecrets`): the token then belongs to the house, not to the device.
     public var sharesTokens: Bool { globalDoc?["shareSecrets"]?.bool == true }
+
+    /// A server with a token of its own: where the documents and this device keep the two.
+    private struct SecretServer {
+        let name: String
+        let url: String
+        let token: String
+        /// the pair in use; nil = none
+        let set: (inout DeviceSecrets, DeviceSecrets.Spare?) -> Void
+        let spare: WritableKeyPath<DeviceSecrets, DeviceSecrets.Spare?>
+
+        @MainActor static let sentinel = SecretServer(name: "Sentinel", url: "scryptedUrl", token: "scryptedToken", set: { s, pair in
+            s.sentinelOrigin = pair?.origin
+            s.sentinelToken = pair?.token ?? ""
+        }, spare: \.sentinelSpare)
+        @MainActor static let music = SecretServer(name: "Music Assistant", url: "maServerUrl", token: "maToken", set: { s, pair in
+            s.musicOrigin = pair?.origin
+            s.musicToken = pair?.token
+        }, spare: \.musicSpare)
+    }
 
     /// Saves the connection to Sentinel (web `NvrSetup` `save`): the address in the shared settings (without global
     /// management in the user's own), the token on this device; when the admin shares the tokens, also in the shared
@@ -694,46 +723,66 @@ public final class HomeSession {
     /// everything stays as it was; when the line broke before the answer it may have been saved all the same, and this
     /// device then has the token for it (`DeviceSecrets.Spare`).
     public func saveSentinel(address: String, token: String) async -> Bool {
-        // one after the other from the Keychain to the document: two windows must not mix their halves
-        let previous = sentinelSave
+        await inTurn { await $0.storeServer(.sentinel, address: address, token: token) }
+    }
+
+    /// Saves the direct connection to Music Assistant (web `MAConnectPrompt`), like Sentinel's.
+    public func saveMusic(address: String, token: String) async -> Bool {
+        guard let base = MusicServer.base(address) else { return false }
+        return await inTurn { await $0.storeServer(.music, address: base, token: token) }
+    }
+
+    /// Takes it away again: the address for everybody it was saved for, the token here and where the admin shares it.
+    public func removeMusic() async -> Bool { await inTurn { await $0.dropServer(.music) } }
+
+    /// One after the other from the Keychain to the document: two windows must not mix their halves.
+    private func inTurn(_ work: @escaping @MainActor (HomeSession) async -> Bool) async -> Bool {
+        let previous = secretSave
         let save = Task { [weak self] () -> Bool in
             await previous?.value
-            return await self?.storeSentinel(address: address, token: token) ?? false
+            guard let self else { return false }
+            return await work(self)
         }
-        sentinelSave = Task { _ = await save.value }
+        secretSave = Task { _ = await save.value }
         return await working { await save.value }
     }
 
-    @ObservationIgnored private var sentinelSave: Task<Void, Never>?
+    @ObservationIgnored private var secretSave: Task<Void, Never>?
 
-    private func storeSentinel(address: String, token: String) async -> Bool {
+    /// What is stored now, not what was read at the start: another secret must not get lost.
+    private func storedSecrets(_ server: SecretServer) async -> DeviceSecrets? {
+        do {
+            let stored = try await secretStore?.load() ?? deviceSecrets
+            return closed ? nil : stored
+        } catch {
+            log.error("\(server.name) not saved: the Keychain cannot be read: \(error)")
+            return nil
+        }
+    }
+
+    private func storeServer(_ server: SecretServer, address: String, token: String) async -> Bool {
         guard !closed, canSetUpSentinel, let origin = SettingsSecrets.originOf(address), !token.isEmpty,
               SettingsSecrets.splitUrlToken(address).token == nil else {
-            log.error("Sentinel not saved: not allowed or not usable")
+            log.error("\(server.name) not saved: not allowed or not usable")
             return false
         }
-        // what is stored now, not what was read at the start: another secret must not get lost
-        let stored: DeviceSecrets
-        do { stored = try await secretStore?.load() ?? deviceSecrets } catch {
-            log.error("Sentinel not saved: the Keychain cannot be read: \(error)")
-            return false
-        }
-        guard !closed else { return false }
+        guard let stored = await storedSecrets(server) else { return false }
+        let pair = DeviceSecrets.Spare(origin: origin, token: token)
         var next = stored
-        next.sentinelSpare = .init(origin: origin, token: token)
+        next[keyPath: server.spare] = pair
         guard await keep(next) else { return false }
         deviceSecrets = next
-        let outcome = await writeShared(token: token) { c in
-            c["scryptedUrl"] = .string(address)
-            c["scryptedToken"] = nil // an old web version left one in the user's own settings: it belongs elsewhere
+        let (url, key) = (server.url, server.token)
+        let outcome = await writeShared(secret: (key, token)) { c in
+            c[url] = .string(address)
+            c[key] = nil // an old web version left one in the user's own settings: it belongs elsewhere
         }
         // signed out meanwhile: the tokens go, nothing is put back (`close` waits for this)
         guard !closed else { return false }
         switch outcome {
         case .saved:
-            next.sentinelOrigin = origin
-            next.sentinelToken = token
-            next.sentinelSpare = nil
+            server.set(&next, pair)
+            next[keyPath: server.spare] = nil
             _ = await keep(next) // refused: the Keychain still has it as the spare one
             deviceSecrets = next
             return true
@@ -744,6 +793,26 @@ public final class HomeSession {
         case .unknown:
             return false
         }
+    }
+
+    /// The address goes first: when that fails, everything stays as it was. When the line broke before the answer the
+    /// token stays, too; without an address it is sent nowhere.
+    private func dropServer(_ server: SecretServer) async -> Bool {
+        guard !closed, canSetUpSentinel else {
+            log.error("\(server.name) not removed: not allowed")
+            return false
+        }
+        let (url, key) = (server.url, server.token)
+        let outcome = await writeShared(secret: (key, nil)) { c in
+            c[url] = .null
+            c[key] = nil
+        }
+        guard outcome == .saved, var next = await storedSecrets(server) else { return false }
+        server.set(&next, nil)
+        next[keyPath: server.spare] = nil
+        _ = await keep(next)
+        deviceSecrets = next
+        return true
     }
 
     private func keep(_ secrets: DeviceSecrets) async -> Bool {
@@ -762,7 +831,7 @@ public final class HomeSession {
         }
         if changes.isEmpty { return true }
         return await working {
-            await writeShared(token: nil) { c in
+            await writeShared(secret: nil) { c in
                 var rooms = c["nvrCameraRooms"]?.object ?? [:]
                 for (camera, room) in changes { rooms[camera] = room.map(JSONValue.string) ?? .null }
                 c["nvrCameraRooms"] = .object(rooms)
@@ -771,8 +840,9 @@ public final class HomeSession {
     }
 
     /// One write of customization fields, in line with the others (`writeChain`), laid over a fresh read; the app shows
-    /// it once Home Assistant has it. `token`: Sentinel's, for the shared document while the admin shares the tokens.
-    private func writeShared(token: String?, _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> WriteOutcome {
+    /// it once Home Assistant has it. `secret`: a server's token (nil = none any more) for the shared document while the
+    /// admin shares the tokens.
+    private func writeShared(secret: (key: String, token: String?)?, _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> WriteOutcome {
         guard globalDoc != nil else {
             return await writeOwn(Self.snapshotKey, seed: SettingsWrite.exportable(settings.raw), show: false) { d in
                 var c = d["customization"]?.object ?? [:]
@@ -799,9 +869,9 @@ public final class HomeSession {
                     throw HAError("global_document", "hapulse:global missing or malformed")
                 }
                 var secrets = next["secrets"]?.object ?? [:]
-                let sharesNew = token != nil && next["shareSecrets"]?.bool == true && secrets["scryptedToken"]?.string != token
-                if sharesNew, let token {
-                    secrets["scryptedToken"] = .string(token)
+                let sharesNew = secret.map { next["shareSecrets"]?.bool == true && secrets[$0.key]?.string != $0.token } ?? false
+                if sharesNew, let secret {
+                    secrets[secret.key] = secret.token.map(JSONValue.string) ?? .null
                     next["secrets"] = .object(secrets)
                 }
                 if !patch.isEmpty || sharesNew { // else it is stored like that already
@@ -974,6 +1044,10 @@ public final class HomeSession {
         if !shared("maToken") {
             Self.bindDeviceToken(&cc, url: "maServerUrl", token: "maToken", own: deviceSecrets.musicToken ?? "",
                                  origin: deviceSecrets.musicOrigin, empty: .null)
+            if let spare = deviceSecrets.musicSpare, let target = SettingsSecrets.originOf(cc["maServerUrl"]?.string),
+               target == spare.origin, target != SettingsSecrets.originOf(deviceSecrets.musicOrigin) {
+                cc["maToken"] = .string(spare.token)
+            }
         }
         s.raw["customization"] = .object(cc)
         if s != settings { settings = s }

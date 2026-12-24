@@ -61,7 +61,7 @@ public actor HAClient {
     }
 
     private let url: URL
-    private let transport: any HATransport
+    let transport: any HATransport
     private let token: HATokenProvider
     private let options: Options
     private let log = Log("ha")

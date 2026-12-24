@@ -62,3 +62,57 @@ extension HomeSession {
         try await client.callService(MusicAssistant.platform, service, data: data, target: target, returnResponse: true)["response"]
     }
 }
+
+/// Changing the queue: only over the direct line to Music Assistant (`MusicServer`).
+extension HomeSession {
+    /// Address and token are there; whether the server answers shows only when it is asked.
+    public var musicConnected: Bool { musicAccess != nil }
+
+    private var musicAccess: (address: String, token: String)? {
+        guard let address = settings.customization["maServerUrl"]?.string, MusicServer.base(address) != nil,
+              let token = settings.customization["maToken"]?.string, !token.isEmpty else { return nil }
+        return (address, token)
+    }
+
+    private func musicServer() throws -> MusicServer {
+        let access = musicAccess
+        if let line = musicLine {
+            if let access, line.address == access.address, line.token == access.token { return line.server }
+            Task { await line.server.close() }
+            musicLine = nil
+        }
+        guard let access, let server = musicServer(access.address, access.token) else { throw MusicServer.Failure.unreachable }
+        musicLine = (access.address, access.token, server)
+        return server
+    }
+
+    /// For the test of a connection that is not saved yet.
+    public func musicServer(_ address: String, _ token: String) -> MusicServer? {
+        MusicServer(address: address, token: token, transport: client.transport)
+    }
+
+    /// The first place, counted from 0, whose title can be moved or removed; nil: none, there is no line.
+    public func musicFirstEditable(_ queueId: String) async -> Int? {
+        do { return try await musicServer().firstEditable(queueId) } catch {
+            log.error("Music Assistant does not say what can be changed: \(error)")
+            return nil
+        }
+    }
+
+    /// Titles from the server itself, for a Home Assistant that does not list them.
+    public func musicTitles(_ queueId: String, limit: Int, offset: Int) async throws -> [MusicAssistant.QueueItem] {
+        try await musicServer().titles(queueId, limit: limit, offset: offset)
+    }
+
+    /// Moves a title of the queue; a failure shows its notice. Either way the queue is to be read again after it.
+    public func musicMove(_ queueId: String, _ itemId: String, by: Int) async { await musicChange { try await $0.move(queueId, itemId, by: by) } }
+
+    public func musicRemove(_ queueId: String, _ itemId: String) async { await musicChange { try await $0.remove(queueId, itemId) } }
+
+    private func musicChange(_ change: (MusicServer) async throws -> Void) async {
+        do { try await working { try await change(musicServer()) } } catch {
+            log.error("the queue was not changed: \(error)")
+            notify(error as? MusicServer.Failure == .refused(MusicServer.notEditable) ? "glas.music.queue.locked" : "glas.music.queue.notChanged")
+        }
+    }
+}

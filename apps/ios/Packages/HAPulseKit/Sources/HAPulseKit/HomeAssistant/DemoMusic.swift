@@ -113,6 +113,42 @@ struct DemoMusic {
                 "media_item": .object(["name": .string(name), "image": Self.cover(name), "artists": .array([.object(["name": .string(artist ?? someArtist(name))])])])]
     }
 
+    // MARK: Music Assistant's own line
+
+    /// a documentation address
+    static let address = "http://192.0.2.9:8095"
+
+    struct Refused: Error { let code: Int }
+
+    mutating func server(_ command: String, _ args: JSONObject, _ states: [String: JSONValue]) throws(Refused) -> JSONValue {
+        if command == "player_queues/all" { return .array([]) }
+        guard let id = args["queue_id"]?.string, var q = queue(id, states) else { throw Refused(code: 3) }
+        // as a real player it holds the next title while it plays
+        let locked = min(q.index + (states[id]?["state"]?.string == "playing" ? 1 : 0), q.items.count - 1)
+        func place(_ key: String) throws(Refused) -> Int {
+            guard let at = q.items.firstIndex(where: { $0["queue_item_id"] == args[key] }) else { throw Refused(code: 3) }
+            guard at > locked else { throw Refused(code: MusicServer.notEditable) }
+            return at
+        }
+        switch command {
+        case "player_queues/get":
+            return .object(["queue_id": .string(id), "current_index": .number(Double(q.index)), "last_locked_index": .number(Double(locked))])
+        case "player_queues/items":
+            let limit = Int(args["limit"]?.number ?? 500), offset = Int(args["offset"]?.number ?? 0)
+            return .array(q.items.dropFirst(offset).prefix(limit).map(JSONValue.object))
+        case "player_queues/move_item":
+            let from = try place("queue_item_id"), shift = Int(args["pos_shift"]?.number ?? 1)
+            let to = shift == 0 ? locked + 1 : from + shift
+            guard to > locked, to < q.items.count else { return .null }
+            q.items.insert(q.items.remove(at: from), at: to)
+        case "player_queues/delete_item":
+            q.items.remove(at: try place("item_id_or_index"))
+        default: throw Refused(code: 12)
+        }
+        queues[id] = q
+        return .null
+    }
+
     // MARK: changes
 
     /// What a call changes on the players it names (and on their groups).
