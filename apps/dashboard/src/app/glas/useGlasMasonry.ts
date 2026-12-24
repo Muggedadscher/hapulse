@@ -71,7 +71,12 @@ export function useGlasMasonry(
     });
     mo.observe(grid, { childList: true });
     watch();
-    const onWide = () => layout();
+    // The frame around the page (sidebar) may still be moving here: observe afresh, so the observer reports the cells once
+    // more in the next frame even when they end up at the size it already knew.
+    const onWide = () => {
+      watch();
+      layout();
+    };
     wide.addEventListener("change", onWide);
     layout();
     return () => {

@@ -378,7 +378,7 @@
   opacity: 0.5;
 }
 
-/* ---- Security: the people as overlapping circles 32 (at home green with a dark initial, away `fill`) ---- */
+/* ---- Security: the people as overlapping circles 32 (at home in the accent's soft tone, away `fill`) ---- */
 :root[data-style='glas'] .g-tafel__people {
   display: flex;
   align-items: center;
@@ -409,10 +409,8 @@
 }
 
 :root[data-style='glas'] .g-tafel__face[data-home] {
-  background: var(--g-green);
-  /* home also by shape, not only by colour (a photo covers the circle): a ring 2 around the card's gap */
-  box-shadow: 0 0 0 2px var(--g-green);
-  color: var(--g-glyph-dark);
+  background: linear-gradient(var(--g-accent-soft), var(--g-accent-soft)) var(--bg-card);
+  color: var(--g-accent-ink);
 }
 
 :root[data-style='glas'] .g-tafel__face > img {
@@ -470,7 +468,6 @@
 
   :root[data-style='glas'] .g-tafel__face[data-home] {
     background: Highlight;
-    box-shadow: 0 0 0 2px Highlight;
     color: HighlightText;
   }
 }

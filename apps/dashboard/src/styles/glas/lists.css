@@ -318,8 +318,8 @@
   font: 400 13px / 18px var(--g-font);
 }
 
-/* Doors, windows, motion: rows 62, circle 36 (an open door red, an open window and motion yellow, as in Klassisch),
-   name 17/600 and room 13; on the right the state as a pill 26 — open and motion in the soft tone with the dot, closed
+/* Doors, windows, motion: rows 62, circle 40 (an open door red, an open window and motion yellow, as in Klassisch),
+   name 17/600 in up to two lines and room 13; on the right the state as a pill 26 — open and motion in the soft tone with the dot, closed
    and quiet in `fill` with a green dot — and the time below it */
 :root[data-style='glas'] .security-page .sensor-section-card .motion-list__row {
   gap: 12px;
@@ -329,12 +329,12 @@
 }
 
 :root[data-style='glas'] .security-page .sensor-section-card .motion-list__row + .motion-list__row {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 64px 0 / calc(100% - 64px) 0.5px;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 68px 0 / calc(100% - 68px) 0.5px;
 }
 
 :root[data-style='glas'] .security-page .sensor-section-card .motion-list__icon {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--g-fill);
   color: var(--g-label-2);
@@ -355,8 +355,13 @@
 }
 
 :root[data-style='glas'] .security-page .sensor-section-card .motion-list__name {
+  display: -webkit-box;
   color: var(--g-label);
   font: 600 17px / 22px var(--g-font);
+  overflow-wrap: break-word;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 :root[data-style='glas'] .security-page .sensor-section-card .motion-list__room {
