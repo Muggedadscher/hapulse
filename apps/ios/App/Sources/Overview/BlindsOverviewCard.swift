@@ -238,8 +238,10 @@ struct BlindsWindow: View {
     let onClose: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    @Environment(\.hpWideWindow) private var wide
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Two rows beside each other need room for the names next to three buttons: iPadOS makes this window as wide as a
+    /// form, too narrow for that.
+    @State private var width: CGFloat = 0
 
     /// The rooms' blinds, then those without a room.
     private func groups(_ l: Localizer) -> [BlindRoom] {
@@ -277,7 +279,7 @@ struct BlindsWindow: View {
                             }
                             .foregroundStyle(.glas(.label2))
                             .padding(.horizontal, 4)
-                            HPPairs(items: group.covers.map { BlindRow(entity: $0, roomName: group.name) }, pairs: wide && !typeSize.isAccessibilitySize)
+                            HPPairs(items: group.covers.map { BlindRow(entity: $0, roomName: group.name) }, pairs: width >= 720 && !typeSize.isAccessibilitySize)
                         }
                     }
                 }
@@ -285,6 +287,7 @@ struct BlindsWindow: View {
                 .padding(.bottom, 24)
             }
         }
+        .cardWidth($width)
         .background(.glas(.sheetSolid))
         .presentationDetents([.medium, .large])
         .hpSheetSurface()
@@ -332,8 +335,9 @@ private struct BlindRow: View, Identifiable {
         let e = entity
         let d = ShellDevice.make(e, room: nil, ownName: session.settings.ownName(e.entityId))
         let name = d.named ? d.name : RoomSections.stripRoomName(d.name, roomName)
-        let state = d.stateText(l, session)
         let open = BlindLook.open(e)
+        // in the card's words
+        let state = if e.state == "open", let open, open > 0, open < 100 { BlindWords(l).partly(Int(open.rounded())) } else { d.stateText(l, session) }
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 8))
         layout {
             Button { nav.showDetail(e.entityId) } label: {

@@ -100,6 +100,7 @@ struct WeatherWindow: View {
         .background(.glas(.sheetSolid))
         .presentationDetents([.large])
         .presentationSizing(.page)
+        .presentationDragIndicator(wide ? .automatic : .visible)
         .hpSheetSurface()
     }
 
