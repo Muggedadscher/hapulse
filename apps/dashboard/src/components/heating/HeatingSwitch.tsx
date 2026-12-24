@@ -1,4 +1,6 @@
-/** [fork] The heating plan's switch (card head, window): one button with role switch. */
+/** [fork] The heating plan's switch (card head, window), also in the door's guest window: one button with role switch. */
+
+import './heating.css';
 
 
 /**

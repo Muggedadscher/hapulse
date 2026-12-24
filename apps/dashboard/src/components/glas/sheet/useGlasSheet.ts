@@ -303,11 +303,15 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
       return pickDetent(naturalHeight(panel), window.innerHeight);
     };
 
-    /** A page takes the rectangle of the outermost window and grows upwards when it needs more height (K48). */
+    /**
+     * A page takes the rectangle of the outermost window and grows upwards when it needs more height (K48); a page on a
+     * page that has grown covers that one.
+     */
     const placePage = () => {
       const root = st.parent?.rootPanel();
       if (!root || !root.isConnected) return;
-      const r = layoutRect(root);
+      const under = st.parent?.panel();
+      const r = layoutRect(under?.isConnected ? under : root);
       const radius = getComputedStyle(root).borderRadius;
       Object.assign(panel.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: '', borderRadius: radius });
       const natural = naturalHeight(panel);
@@ -785,7 +789,8 @@ export function useGlasSheet(o: SheetOptions): GlasSheet {
     }
 
     const root = st.pres === 'page' ? st.parent?.rootPanel() : null;
-    const watched = root ? [...parts(panel), root] : parts(panel);
+    const below = parentPanel && parentPanel !== root ? [parentPanel] : [];
+    const watched = root ? [...parts(panel), root, ...below] : parts(panel);
     // A reaction resizes what is watched (the panel's height moves its parts). Seen in the same frame, that would end
     // the frame with an undelivered observation, which the browser reports as a "ResizeObserver loop" error; those
     // elements are watched again from the next frame, and their first observation reports the size the reaction left.
