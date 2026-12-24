@@ -56,48 +56,48 @@
   },
   {
     "locale": "en",
-    "key": "home.roomCard.motionTitle",
-    "out": "Motion detected"
+    "key": "home.roomCard.mediaPlayingTitle",
+    "out": "Media playing"
   },
   {
     "locale": "en",
-    "key": "music.control.previous",
-    "out": "Previous"
+    "key": "music.control.position",
+    "out": "Playback position"
   },
   {
     "locale": "en",
-    "key": "nav.mainNavigation",
-    "out": "Main navigation"
+    "key": "nav.energy",
+    "out": "Energy"
   },
   {
     "locale": "en",
-    "key": "nvr.player.live",
-    "out": "Live …"
+    "key": "nvr.player.fwd15",
+    "out": "15 s forward"
   },
   {
     "locale": "en",
-    "key": "onboarding.tokenGenericError",
-    "out": "Something went wrong. Check the URL and token and try again."
+    "key": "onboarding.tagline",
+    "out": "Your Home Assistant, beautifully simplified"
   },
   {
     "locale": "en",
-    "key": "pool.times.ring",
-    "out": "Run times of the day"
+    "key": "pool.times.retry",
+    "out": "Try again"
   },
   {
     "locale": "en",
-    "key": "security.locks.cancel",
-    "out": "Cancel"
+    "key": "security.hero.windowsClosed",
+    "out": "Windows closed"
   },
   {
     "locale": "en",
-    "key": "settings.backup.error.invalidEntityOverrides",
-    "out": "customization.entityOverrides must be an object."
+    "key": "settings.backup.error.invalidAccentHue",
+    "out": "accentHue must be a number or undefined."
   },
   {
     "locale": "en",
-    "key": "system.hero.chip.ram",
-    "out": "RAM"
+    "key": "system.hero.chip.disk",
+    "out": "Disk"
   },
   {
     "locale": "en",
@@ -1372,48 +1372,48 @@
   },
   {
     "locale": "de",
-    "key": "home.roomCard.motionTitle",
-    "out": "Bewegung erkannt"
+    "key": "home.roomCard.mediaPlayingTitle",
+    "out": "Medienwiedergabe läuft"
   },
   {
     "locale": "de",
-    "key": "music.control.previous",
-    "out": "Zurück"
+    "key": "music.control.position",
+    "out": "Abspielposition"
   },
   {
     "locale": "de",
-    "key": "nav.mainNavigation",
-    "out": "Hauptnavigation"
+    "key": "nav.energy",
+    "out": "Energie"
   },
   {
     "locale": "de",
-    "key": "nvr.player.live",
-    "out": "Live …"
+    "key": "nvr.player.fwd15",
+    "out": "15 s vor"
   },
   {
     "locale": "de",
-    "key": "onboarding.tokenGenericError",
-    "out": "Etwas ist schiefgelaufen. Prüfe URL und Token und versuche es erneut."
+    "key": "onboarding.tagline",
+    "out": "Dein Home Assistant, wunderbar vereinfacht"
   },
   {
     "locale": "de",
-    "key": "pool.times.ring",
-    "out": "Laufzeiten am Tag"
+    "key": "pool.times.retry",
+    "out": "Erneut versuchen"
   },
   {
     "locale": "de",
-    "key": "security.locks.cancel",
-    "out": "Abbrechen"
+    "key": "security.hero.windowsClosed",
+    "out": "Fenster geschlossen"
   },
   {
     "locale": "de",
-    "key": "settings.backup.error.invalidEntityOverrides",
-    "out": "customization.entityOverrides muss ein Objekt sein."
+    "key": "settings.backup.error.invalidAccentHue",
+    "out": "accentHue muss eine Zahl oder undefined sein."
   },
   {
     "locale": "de",
-    "key": "system.hero.chip.ram",
-    "out": "RAM"
+    "key": "system.hero.chip.disk",
+    "out": "Speicher"
   },
   {
     "locale": "de",
@@ -2688,48 +2688,48 @@
   },
   {
     "locale": "es",
-    "key": "home.roomCard.motionTitle",
-    "out": "Movimiento detectado"
+    "key": "home.roomCard.mediaPlayingTitle",
+    "out": "Reproduciendo contenido"
   },
   {
     "locale": "es",
-    "key": "music.control.previous",
-    "out": "Anterior"
+    "key": "music.control.position",
+    "out": "Posición de reproducción"
   },
   {
     "locale": "es",
-    "key": "nav.mainNavigation",
-    "out": "Navegación principal"
+    "key": "nav.energy",
+    "out": "Energía"
   },
   {
     "locale": "es",
-    "key": "nvr.player.live",
-    "out": "En vivo …"
+    "key": "nvr.player.fwd15",
+    "out": "15 s adelante"
   },
   {
     "locale": "es",
-    "key": "onboarding.tokenGenericError",
-    "out": "Algo salió mal. Comprueba la URL y el token e inténtalo de nuevo."
+    "key": "onboarding.tagline",
+    "out": "Tu Home Assistant, bellamente simplificado"
   },
   {
     "locale": "es",
-    "key": "pool.times.ring",
-    "out": "Horas de marcha del día"
+    "key": "pool.times.retry",
+    "out": "Reintentar"
   },
   {
     "locale": "es",
-    "key": "security.locks.cancel",
-    "out": "Cancelar"
+    "key": "security.hero.windowsClosed",
+    "out": "Ventanas cerradas"
   },
   {
     "locale": "es",
-    "key": "settings.backup.error.invalidEntityOverrides",
-    "out": "customization.entityOverrides debe ser un objeto."
+    "key": "settings.backup.error.invalidAccentHue",
+    "out": "accentHue debe ser un número o undefined."
   },
   {
     "locale": "es",
-    "key": "system.hero.chip.ram",
-    "out": "RAM"
+    "key": "system.hero.chip.disk",
+    "out": "Disco"
   },
   {
     "locale": "es",
@@ -4004,48 +4004,48 @@
   },
   {
     "locale": "fr",
-    "key": "home.roomCard.motionTitle",
-    "out": "Mouvement détecté"
+    "key": "home.roomCard.mediaPlayingTitle",
+    "out": "Lecture en cours"
   },
   {
     "locale": "fr",
-    "key": "music.control.previous",
-    "out": "Précédent"
+    "key": "music.control.position",
+    "out": "Position de lecture"
   },
   {
     "locale": "fr",
-    "key": "nav.mainNavigation",
-    "out": "Navigation principale"
+    "key": "nav.energy",
+    "out": "Énergie"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.live",
-    "out": "Direct …"
+    "key": "nvr.player.fwd15",
+    "out": "15 s en avant"
   },
   {
     "locale": "fr",
-    "key": "onboarding.tokenGenericError",
-    "out": "Une erreur est survenue. Vérifiez l’adresse et le jeton, puis réessayez."
+    "key": "onboarding.tagline",
+    "out": "Votre Home Assistant, enfin simple et élégant"
   },
   {
     "locale": "fr",
-    "key": "pool.times.ring",
-    "out": "Plages de fonctionnement de la journée"
+    "key": "pool.times.retry",
+    "out": "Réessayer"
   },
   {
     "locale": "fr",
-    "key": "security.locks.cancel",
-    "out": "Annuler"
+    "key": "security.hero.windowsClosed",
+    "out": "Fenêtres fermées"
   },
   {
     "locale": "fr",
-    "key": "settings.backup.error.invalidEntityOverrides",
-    "out": "customization.entityOverrides doit être un objet."
+    "key": "settings.backup.error.invalidAccentHue",
+    "out": "accentHue doit être un nombre ou undefined."
   },
   {
     "locale": "fr",
-    "key": "system.hero.chip.ram",
-    "out": "RAM"
+    "key": "system.hero.chip.disk",
+    "out": "Disque"
   },
   {
     "locale": "fr",
@@ -5320,48 +5320,48 @@
   },
   {
     "locale": "it",
-    "key": "home.roomCard.motionTitle",
-    "out": "Movimento rilevato"
+    "key": "home.roomCard.mediaPlayingTitle",
+    "out": "Riproduzione in corso"
   },
   {
     "locale": "it",
-    "key": "music.control.previous",
-    "out": "Precedente"
+    "key": "music.control.position",
+    "out": "Posizione di riproduzione"
   },
   {
     "locale": "it",
-    "key": "nav.mainNavigation",
-    "out": "Navigazione principale"
+    "key": "nav.energy",
+    "out": "Energia"
   },
   {
     "locale": "it",
-    "key": "nvr.player.live",
-    "out": "Live …"
+    "key": "nvr.player.fwd15",
+    "out": "15 s avanti"
   },
   {
     "locale": "it",
-    "key": "onboarding.tokenGenericError",
-    "out": "Qualcosa è andato storto. Controlla l'URL e il token e riprova."
+    "key": "onboarding.tagline",
+    "out": "Il tuo Home Assistant, splendidamente semplificato"
   },
   {
     "locale": "it",
-    "key": "pool.times.ring",
-    "out": "Fasce di funzionamento del giorno"
+    "key": "pool.times.retry",
+    "out": "Riprova"
   },
   {
     "locale": "it",
-    "key": "security.locks.cancel",
-    "out": "Annulla"
+    "key": "security.hero.windowsClosed",
+    "out": "Finestre chiuse"
   },
   {
     "locale": "it",
-    "key": "settings.backup.error.invalidEntityOverrides",
-    "out": "customization.entityOverrides deve essere un oggetto."
+    "key": "settings.backup.error.invalidAccentHue",
+    "out": "accentHue deve essere un numero o undefined."
   },
   {
     "locale": "it",
-    "key": "system.hero.chip.ram",
-    "out": "RAM"
+    "key": "system.hero.chip.disk",
+    "out": "Disco"
   },
   {
     "locale": "it",
@@ -6636,48 +6636,48 @@
   },
   {
     "locale": "pt",
-    "key": "home.roomCard.motionTitle",
-    "out": "Movimento detetado"
+    "key": "home.roomCard.mediaPlayingTitle",
+    "out": "Reprodução em curso"
   },
   {
     "locale": "pt",
-    "key": "music.control.previous",
-    "out": "Anterior"
+    "key": "music.control.position",
+    "out": "Posição de reprodução"
   },
   {
     "locale": "pt",
-    "key": "nav.mainNavigation",
-    "out": "Navegação principal"
+    "key": "nav.energy",
+    "out": "Energia"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.live",
-    "out": "Ao vivo …"
+    "key": "nvr.player.fwd15",
+    "out": "15 s à frente"
   },
   {
     "locale": "pt",
-    "key": "onboarding.tokenGenericError",
-    "out": "Algo correu mal. Verifica o URL e o token e tenta novamente."
+    "key": "onboarding.tagline",
+    "out": "O teu Home Assistant, lindamente simplificado"
   },
   {
     "locale": "pt",
-    "key": "pool.times.ring",
-    "out": "Horas de funcionamento do dia"
+    "key": "pool.times.retry",
+    "out": "Tentar novamente"
   },
   {
     "locale": "pt",
-    "key": "security.locks.cancel",
-    "out": "Cancelar"
+    "key": "security.hero.windowsClosed",
+    "out": "Janelas fechadas"
   },
   {
     "locale": "pt",
-    "key": "settings.backup.error.invalidEntityOverrides",
-    "out": "customization.entityOverrides deve ser um objeto."
+    "key": "settings.backup.error.invalidAccentHue",
+    "out": "accentHue deve ser um número ou undefined."
   },
   {
     "locale": "pt",
-    "key": "system.hero.chip.ram",
-    "out": "RAM"
+    "key": "system.hero.chip.disk",
+    "out": "Disco"
   },
   {
     "locale": "pt",
@@ -7952,48 +7952,48 @@
   },
   {
     "locale": "sv",
-    "key": "home.roomCard.motionTitle",
-    "out": "Rörelse upptäckt"
+    "key": "home.roomCard.mediaPlayingTitle",
+    "out": "Media spelas"
   },
   {
     "locale": "sv",
-    "key": "music.control.previous",
-    "out": "Föregående"
+    "key": "music.control.position",
+    "out": "Uppspelningsposition"
   },
   {
     "locale": "sv",
-    "key": "nav.mainNavigation",
-    "out": "Huvudnavigering"
+    "key": "nav.energy",
+    "out": "Energi"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.live",
-    "out": "Live …"
+    "key": "nvr.player.fwd15",
+    "out": "15 s framåt"
   },
   {
     "locale": "sv",
-    "key": "onboarding.tokenGenericError",
-    "out": "Något gick fel. Kontrollera URL och token och försök igen."
+    "key": "onboarding.tagline",
+    "out": "Din Home Assistant, vackert förenklad"
   },
   {
     "locale": "sv",
-    "key": "pool.times.ring",
-    "out": "Körtider under dagen"
+    "key": "pool.times.retry",
+    "out": "Försök igen"
   },
   {
     "locale": "sv",
-    "key": "security.locks.cancel",
-    "out": "Avbryt"
+    "key": "security.hero.windowsClosed",
+    "out": "Fönster stängda"
   },
   {
     "locale": "sv",
-    "key": "settings.backup.error.invalidEntityOverrides",
-    "out": "customization.entityOverrides måste vara ett objekt."
+    "key": "settings.backup.error.invalidAccentHue",
+    "out": "accentHue måste vara ett nummer eller odefinierat."
   },
   {
     "locale": "sv",
-    "key": "system.hero.chip.ram",
-    "out": "RAM"
+    "key": "system.hero.chip.disk",
+    "out": "Disk"
   },
   {
     "locale": "sv",

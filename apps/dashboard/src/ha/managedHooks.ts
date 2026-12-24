@@ -26,7 +26,7 @@ export function useSettingsLocked(): boolean {
 /**
  * An admin has the page in edit mode: only then do hidden entities show (dimmed) and can be renamed, hidden or brought
  * back. The former switch "Bearbeiten" in the settings is gone (Jannick, 2026-12-22); its field `editingEnabled` stays
- * in the model for older versions and the iOS app, the web no longer reads it.
+ * in the model for older versions, web and iOS app no longer read it.
  */
 export function useIsEditing(): boolean {
   const canEdit = useCanEdit();

@@ -1305,6 +1305,7 @@
   "home.entityDetail.attributesLabel": "attributi",
   "home.entityDetail.emptyAttrs": "nessun attributo aggiuntivo",
   "home.favorites.detailsAria": "dettagli di {name}",
+  "home.favorites.empty": "Nessun preferito",
   "home.favorites.listAria": "Entità preferite",
   "home.favorites.title": "Preferiti",
   "home.favorites.toggleAria": "attiva/disattiva {name}",

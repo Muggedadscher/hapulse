@@ -330,9 +330,12 @@ struct RoomPage: View {
     private func head(_ section: RoomSection, _ title: String, _ l: Localizer) -> some View {
         let reachable = section.key == .light ? section.ids.filter { id in session.entities[id].map { $0.state == "on" || $0.state == "off" } == true } : []
         let on = reachable.filter { session.entities[$0]?.state == "on" }
-        return HPCardHead(title, link: reachable.isEmpty ? nil : l.t(on.isEmpty ? "home.hero.lightsOnAria" : "home.hero.lightsOffAria"), chevron: false) {
+        // only the lights act from their head; any other title with an action would show a chevron that does nothing
+        let act: (() -> Void)? = reachable.isEmpty ? nil : {
             session.run(on.isEmpty ? reachable : on, "light", on.isEmpty ? "turn_on" : "turn_off", feel: .success)
         }
+        return HPCardHead(title, link: reachable.isEmpty ? nil : l.t(on.isEmpty ? "home.hero.lightsOnAria" : "home.hero.lightsOffAria"),
+                          chevron: false, action: act)
     }
 }
 
@@ -357,7 +360,7 @@ struct EntityRoomTile: View {
             act(d)
         }
         .hpZoomSource(zoomID)
-        .entityMenu(e.entityId, source: zoomID)
+        .entityMenu(e.entityId, source: zoomID, hides: true)
     }
 
     private func chip(_ d: ShellDevice) -> HPChipTone {

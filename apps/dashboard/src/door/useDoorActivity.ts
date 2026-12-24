@@ -1,6 +1,6 @@
 /**
  * [fork] The door page's activity: the lines the activity automation writes into the lock's logbook, the rings, and the
- * openings without such a line (core `buildDoorActivity`, `groupDoorActivity`). Read again after the lock, "Zuletzt
+ * openings without such a line, and the times the door stood open (core `buildDoorActivity`, `groupDoorActivity`). Read again after the lock, "Zuletzt
  * geöffnet", the lockout or the automation change (a wrong finger changes only the automation's last run).
  */
 
@@ -24,7 +24,7 @@ export interface DoorActivity {
   loaded: boolean;
 }
 
-export function useDoorActivity(controller: DoorController | null, stem: string | null, doorbellId: string | null): DoorActivity {
+export function useDoorActivity(controller: DoorController | null, stem: string | null, doorbellId: string | null, contactId: string | null): DoorActivity {
   const demo = useConnectionStore((s) => s.demo);
   const status = useConnectionStore((s) => s.status);
   // what makes a new line: the lock, "Zuletzt geöffnet", the lockout, the button, the automation
@@ -32,18 +32,22 @@ export function useDoorActivity(controller: DoorController | null, stem: string 
     if (!controller) return '';
     const at = (id: string | undefined) => (id ? (s.entities[id]?.last_updated ?? '') : '');
     return [at(controller.lock), at(controller.lastOpened), at(controller.lockout), at(controller.button),
+      contactId ? (s.entities[contactId]?.last_changed ?? '') : '',
       stem ? (findDoorLogAutomation(s.entities, stem)?.last_updated ?? '') : ''].join('|');
   });
   const doorbellRings = useDoorbellUi((s) => (doorbellId ? (s.rings[doorbellId] ?? EMPTY) : EMPTY));
   const [lockRows, setLockRows] = useState<RawLogbookRow[]>([]);
   const [lastOpenedRows, setLastOpenedRows] = useState<RawLogbookRow[]>([]);
+  const [contactRows, setContactRows] = useState<RawLogbookRow[]>([]);
   const [buttonRings, setButtonRings] = useState<number[]>(EMPTY);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!controller) return;
     if (demo) {
-      setLockRows(doorDemoActivity().lockRows);
+      const rows = doorDemoActivity();
+      setLockRows(rows.lockRows);
+      setContactRows(contactId ? rows.contactRows : []);
       setLoaded(true);
       return;
     }
@@ -60,11 +64,13 @@ export function useDoorActivity(controller: DoorController | null, stem: string 
         !doorbellId && controller.button
           ? conn.fetchSensorHistory(controller.button, start.toISOString()).then((raw) => doorbellRingsFromHistory(controller.button!, raw))
           : Promise.resolve(EMPTY),
-      ]).then(([lock, last, rings]) => {
+        contactId ? conn.fetchLogbookRows(contactId, start, end) : Promise.resolve([]),
+      ]).then(([lock, last, rings, contact]) => {
         if (!alive) return;
         setLockRows(lock as RawLogbookRow[]);
         setLastOpenedRows(last as RawLogbookRow[]);
         setButtonRings(rings);
+        setContactRows(contact as RawLogbookRow[]);
         setLoaded(true);
       }).catch((err: unknown) => {
         console.warn('[HAPulse] door: activity failed:', err);
@@ -78,12 +84,12 @@ export function useDoorActivity(controller: DoorController | null, stem: string 
     };
     // `loaded` only picks the delays, it must not read again
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controller, demo, status, tick, doorbellId]);
+  }, [controller, demo, status, tick, doorbellId, contactId]);
 
   return useMemo(() => {
     const rings = demo ? doorDemoActivity().rings : doorbellId ? doorbellRings : buttonRings;
     const since = Date.now() - DOOR_ACTIVITY_DAYS * 86_400_000;
-    const { items, fromAutomation } = buildDoorActivity({ lockRows, rings, lastOpenedRows, since });
+    const { items, fromAutomation } = buildDoorActivity({ lockRows, rings, lastOpenedRows, contactRows, since });
     return { rows: groupDoorActivity(items), fromAutomation, loaded };
-  }, [demo, doorbellId, doorbellRings, buttonRings, lockRows, lastOpenedRows, loaded]);
+  }, [demo, doorbellId, doorbellRings, buttonRings, lockRows, lastOpenedRows, contactRows, loaded]);
 }

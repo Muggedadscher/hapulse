@@ -1305,6 +1305,7 @@
   "home.entityDetail.attributesLabel": "attribute",
   "home.entityDetail.emptyAttrs": "keine weiteren attribute",
   "home.favorites.detailsAria": "Details zu {name}",
+  "home.favorites.empty": "Keine Favoriten",
   "home.favorites.listAria": "Lieblingsentitäten",
   "home.favorites.title": "Favoriten",
   "home.favorites.toggleAria": "{name} umschalten",

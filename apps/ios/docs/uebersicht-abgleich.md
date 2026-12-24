@@ -41,5 +41,5 @@ Noch nicht in der App:
   nur Kameras aus Home Assistant.
 - **Hinweis „Heizplan fehlt“**: braucht die Abfrage, welche Räume ein Plan abdeckt.
 - **Links „Details“** an den Karten: sobald es die Seiten gibt.
-- **Bearbeiten** der Übersicht (Reihenfolge, Breite, Ausblenden): die App schreibt `hapulse:global` noch nicht. Gespeicherte
-  Höhen gelten in der App nicht, jede Karte ist so hoch wie ihr Inhalt.
+- **Bearbeiten** der Übersicht: seit 24.12.2026 da (Reihenfolge, S/M/L, Ausblenden); offen sind das Fenster „⋯“, die höhere
+  Größe L und die Chips. Gespeicherte Höhen gelten in der App nicht, jede Karte ist so hoch wie ihr Inhalt.

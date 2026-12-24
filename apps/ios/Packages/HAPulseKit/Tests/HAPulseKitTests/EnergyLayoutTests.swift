@@ -22,10 +22,10 @@ struct EnergyLayoutTests {
         let stored = ["hero", "now", "battery", "usage", "solar"]
         #expect(EnergyLayout.moved("battery", by: -1, shown: shown, stored: stored) == ["battery", "hero", "now", "usage", "solar"])
         #expect(EnergyLayout.moved("usage", by: -1, shown: shown, stored: stored) == ["hero", "now", "usage", "battery", "solar"])
-        // an unknown id goes (the web writes only its cards); a known card not set up now ("gas") keeps its place,
-        // which the web ignores while it has no gas
+        // an id the app does not know keeps its place: the web is updated first, so it can be a card newer than this app
+        // (the web itself drops ids it does not know); a known card not set up now ("gas") stays too, the web ignores it
         #expect(EnergyLayout.moved("solar", by: -1, shown: shown, stored: ["foo", "hero", "battery", "usage", "solar"])
-                == ["hero", "battery", "solar", "usage"])
+                == ["foo", "hero", "battery", "solar", "usage"])
         #expect(EnergyLayout.moved("solar", by: -1, shown: shown, stored: ["gas", "hero", "battery", "usage", "solar"])
                 == ["gas", "hero", "battery", "solar", "usage"])
     }
@@ -251,7 +251,7 @@ struct EnergyLayoutTests {
         await s.stop()
     }
 
-    @Test func onlyAnAdminWithEditingOnMayEdit() async throws {
+    @Test func onlyAnAdminMayEdit() async throws {
         let ha = DemoHA(home: try DemoHome.load())
         await ha.setAdmin(false)
         let s = try session(ha)
@@ -268,9 +268,11 @@ struct EnergyLayoutTests {
                                                                 "customization": .object(["editingEnabled": false])]))
         let s2 = try session(ha2)
         await s2.start()
+        // the former switch "Bearbeiten", once off, counts no more (as on the web since F99)
         try await eventuallyMain("ready") { s2.canSaveSettings && s2.isAdmin }
-        #expect(!s2.canEditLayout)
-        #expect(!s2.updateLayout(["hiddenEnergySections": ["gas"]]))
+        #expect(s2.canEditLayout)
+        #expect(s2.updateLayout(["hiddenEnergySections": ["gas"]]))
+        await s2.flushSettings()
         await s2.stop()
     }
 
