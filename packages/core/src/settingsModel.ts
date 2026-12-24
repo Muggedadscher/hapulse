@@ -164,6 +164,8 @@ export interface CustomizationSettings {
   nvrCameraRooms: Record<string, string | null>;
   /** Doorbells (doorbell.ts `DoorbellConfig`; read through `sanitizeDoorbells`). GLOBAL: the admin sets them up. */
   doorbells: unknown[];
+  /** [fork] Front-door controller (HA device id) → its door contact (`binary_sensor.*`), doorController.ts. GLOBAL. */
+  doorContacts: Record<string, string | null>;
   /**
    * HA area id → entity id the room's temperature comes from (a temperature sensor or a thermostat of the room;
    * core `roomTemperature`). Missing = automatic (first temperature sensor, else the thermostat). GLOBAL.
@@ -244,6 +246,7 @@ export const DEFAULT_CUSTOMIZATION: CustomizationSettings = {
   navOrderV2Migrated: false,
   nvrCameraRooms: {},
   doorbells: [],
+  doorContacts: {},
   roomTemperatureSource: {},
   uiStyle: 'glas',
   glassStrength: 'clear',

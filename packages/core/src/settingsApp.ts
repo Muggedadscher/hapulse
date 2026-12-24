@@ -32,7 +32,6 @@ const partial = (why: string): AppUse => ({ state: 'partial', why });
 const later = (why: string): AppUse => ({ state: 'later', why });
 const web = (why: string): AppUse => ({ state: 'web', why });
 
-const MUSIC_CONNECTION = later('direkte Verbindung zu Music Assistant (Warteschlange sortieren)');
 const MUSIC_UNUSED = web('auch das Web liest es nicht: die Musikseite hat eine feste Reihenfolge');
 
 export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
@@ -44,8 +43,8 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   entityOrder: 'read',
   favorites: 'read',
   libraryPlayerId: 'read',
-  maServerUrl: MUSIC_CONNECTION,
-  maToken: MUSIC_CONNECTION,
+  maServerUrl: 'read',
+  maToken: 'read',
   weatherEntity: later('Wetter fehlt in der App noch ganz'),
   homeSectionOrder: 'read',
   hiddenSections: 'read',
@@ -101,6 +100,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   navOrderV2Migrated: 'migration',
   nvrCameraRooms: 'read',
   doorbells: 'read',
+  doorContacts: 'read',
   roomTemperatureSource: 'read',
   uiStyle: web('die App kennt nur Glas'),
   glassStrength: web('regelt iOS'),

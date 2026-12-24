@@ -11,14 +11,13 @@
  * lies above the battery's own charge limit, which the charge then never reaches.
  */
 
-import React from 'react';
-import { BatteryCharging } from 'lucide-react';
+import { Sun } from 'lucide-react';
 import { formatNumber } from '@hapulse/core';
-import { Card } from '../ui/Card';
 import { useEntity } from '../../ha/hooks';
 import { useLocale, useT } from '../../i18n/useT';
 import { setPoolNumber, setSolarThreshold } from '../../ha/pool';
 import { POOL_ENTITIES } from './poolConfig';
+import { PoolCard, PoolLine } from './PoolCard';
 import { PoolGauge } from './PoolGauge';
 import { PoolStepper } from './PoolStepper';
 import { surplusSteps } from './poolPlan';
@@ -38,21 +37,18 @@ export function PoolBatteryCard() {
   const threshold = useEntity(POOL_ENTITIES.solarThreshold);
 
   const socPct = soc ? parseFloat(soc.state) : NaN;
-  const on = onE ? parseFloat(onE.state) : NaN;
-  const off = offE ? parseFloat(offE.state) : NaN;
-  const onStep = num(onE?.attributes['step'], 5);
-  const offStep = num(offE?.attributes['step'], 5);
-  const steps = surplusSteps({
-    on,
-    off,
-    onStep,
-    offStep,
+  const sunNow = power ? parseFloat(power.state) : NaN;
+  const limits = {
+    on: onE ? parseFloat(onE.state) : NaN,
+    off: offE ? parseFloat(offE.state) : NaN,
+    onStep: num(onE?.attributes['step'], 5),
+    offStep: num(offE?.attributes['step'], 5),
     onMin: num(onE?.attributes['min'], 0),
     onMax: num(onE?.attributes['max'], 100),
     offMin: num(offE?.attributes['min'], 0),
     offMax: num(offE?.attributes['max'], 100),
-  });
-  const pct = (v: number) => (isNaN(v) ? '—' : `${formatNumber(v, locale, { maxDecimals: 0 })} %`);
+  };
+  const pct = (v: number) => (Number.isNaN(v) ? '—' : `${formatNumber(v, locale, { maxDecimals: 0 })} %`);
 
   // "the pump may run from the battery" needs both: the surplus state and the zero feed-in (no meter → grid)
   // (a setup without the zero-feed-in helper does not gate the surplus: no hint, the chip says it as HA runs it)
@@ -60,84 +56,71 @@ export function PoolBatteryCard() {
   const surplus = active?.state === 'on';
   const freeRun = surplus && meterOk;
   const limitPct = limit ? parseFloat(limit.state) : NaN;
-  const overLimit = !isNaN(limitPct) && !isNaN(on) && on > limitPct;
+  const overLimit = !Number.isNaN(limitPct) && !Number.isNaN(limits.on) && limits.on > limitPct;
 
-  const powerW = power ? parseFloat(power.state) : NaN;
-  const thresholdW = threshold ? parseFloat(threshold.state) : NaN;
   const tMin = num(threshold?.attributes['min'], 0);
   const tMax = num(threshold?.attributes['max'], 1000);
   const tStep = num(threshold?.attributes['step'], 50);
   const unit = (threshold?.attributes['unit_of_measurement'] as string | undefined) ?? 'W';
-  const watts = (v: number) => (isNaN(v) ? '—' : `${formatNumber(v, locale, { maxDecimals: 0 })} ${unit}`);
-  const moveThreshold = (delta: number) => {
-    if (isNaN(thresholdW)) return;
-    const next = Math.min(tMax, Math.max(tMin, thresholdW + delta));
-    if (next !== thresholdW) void setSolarThreshold(POOL_ENTITIES.solarThreshold, next);
-  };
+  const watts = (v: number) => (Number.isNaN(v) ? '—' : `${formatNumber(v, locale, { maxDecimals: 0 })} ${unit}`);
 
   return (
-    <Card className="pool-card pool-battery">
-      <div className="pool-card__head">
-        <span className="pool-card__icon" aria-hidden="true">
-          <BatteryCharging size={16} strokeWidth={1.75} />
-        </span>
-        <h2 className="pool-card__title">{t('pool.battery.title')}</h2>
-      </div>
-
+    <PoolCard
+      className="pool-battery"
+      icon={Sun}
+      title={t('pool.battery.title')}
+      notes={[!meterOk && t('pool.battery.noMeter'), overLimit && t('pool.battery.overLimit', { limit: pct(limitPct) })]}
+    >
       <div className="pool-split">
-        <PoolGauge
-          value={isNaN(socPct) ? 0 : socPct / 100}
-          color={freeRun ? 'var(--positive)' : 'var(--accent)'}
-          primary={<>{isNaN(socPct) ? '—' : formatNumber(socPct, locale, { maxDecimals: 0 })}<span className="pool-gauge__unit"> %</span></>}
-          secondary={t('pool.battery.soc')}
-        />
-
+        <PoolGauge size={96} tone="green" value={Number.isNaN(socPct) ? 0 : socPct / 100} primary={pct(socPct)} />
         <div className="pool-split__side">
-          <span className={`pool-chip pool-chip--${freeRun ? 'positive' : 'muted'}`}>
+          <span className={`pool-chip${freeRun ? ' pool-chip--positive' : ''}`}>
             {freeRun ? t('pool.battery.surplus') : surplus ? t('pool.battery.full') : t('pool.battery.noSurplus')}
           </span>
-          <PoolStepper
-            label={t('pool.battery.on')}
-            value={pct(on)}
-            stepText={pct(onStep)}
-            canDown={steps.onDown}
-            canUp={steps.onUp}
-            onDown={() => void setPoolNumber(POOL_ENTITIES.surplusOn, on - onStep)}
-            onUp={() => void setPoolNumber(POOL_ENTITIES.surplusOn, on + onStep)}
-          />
-          <PoolStepper
-            label={t('pool.battery.off')}
-            value={pct(off)}
-            stepText={pct(offStep)}
-            canDown={steps.offDown}
-            canUp={steps.offUp}
-            onDown={() => void setPoolNumber(POOL_ENTITIES.surplusOff, off - offStep)}
-            onUp={() => void setPoolNumber(POOL_ENTITIES.surplusOff, off + offStep)}
-          />
+          <span className="pool-split__line">{t('pool.battery.soc')}</span>
         </div>
       </div>
-
+      <PoolLine title={t('pool.battery.on')}>
+        <PoolStepper
+          label={t('pool.battery.on')}
+          stepText={pct(limits.onStep)}
+          value={limits.on}
+          text={pct}
+          next={(on, dir) => {
+            const can = surplusSteps({ ...limits, on });
+            return (dir > 0 ? can.onUp : can.onDown) ? on + dir * limits.onStep : null;
+          }}
+          send={(v) => setPoolNumber(POOL_ENTITIES.surplusOn, v)}
+        />
+      </PoolLine>
+      <PoolLine title={t('pool.battery.off')}>
+        <PoolStepper
+          label={t('pool.battery.off')}
+          stepText={pct(limits.offStep)}
+          value={limits.off}
+          text={pct}
+          next={(off, dir) => {
+            const can = surplusSteps({ ...limits, off });
+            return (dir > 0 ? can.offUp : can.offDown) ? off + dir * limits.offStep : null;
+          }}
+          send={(v) => setPoolNumber(POOL_ENTITIES.surplusOff, v)}
+        />
+      </PoolLine>
       {threshold && (
-        <div className="pool-row">
-          <div className="pool-row__text">
-            <span className="pool-row__label">{t('pool.battery.sun')}</span>
-            <span className="pool-row__desc">{t('pool.battery.sunNow', { power: watts(powerW) })}</span>
-          </div>
+        <PoolLine title={t('pool.battery.sun')} detail={Number.isNaN(sunNow) ? undefined : t('pool.battery.sunNow', { power: watts(sunNow) })}>
           <PoolStepper
-            bare
             label={t('pool.battery.sun')}
-            value={watts(thresholdW)}
             stepText={watts(tStep)}
-            canDown={!isNaN(thresholdW) && thresholdW > tMin}
-            canUp={!isNaN(thresholdW) && thresholdW < tMax}
-            onDown={() => moveThreshold(-tStep)}
-            onUp={() => moveThreshold(tStep)}
+            value={parseFloat(threshold.state)}
+            text={watts}
+            next={(from, dir) => {
+              const to = Math.min(tMax, Math.max(tMin, from + dir * tStep));
+              return to === from ? null : to;
+            }}
+            send={(v) => setSolarThreshold(POOL_ENTITIES.solarThreshold, v)}
           />
-        </div>
+        </PoolLine>
       )}
-
-      {!meterOk && <p className="pool-hint">{t('pool.battery.noMeter')}</p>}
-      {overLimit && <p className="pool-hint pool-hint--warn">{t('pool.battery.overLimit', { limit: pct(limitPct) })}</p>}
-    </Card>
+    </PoolCard>
   );
 }

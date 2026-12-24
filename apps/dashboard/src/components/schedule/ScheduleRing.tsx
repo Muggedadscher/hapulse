@@ -4,7 +4,7 @@
  * midnight at the top, clockwise, the periods as arcs on the track. The chosen period has two knobs, one where it
  * starts and one where it ends (the heating plan: sun and leaf, the pool: on and off); each is a slider (pointer and
  * keys, steps of five minutes, never across its other end or a neighbour: @hapulse/core timePeriods.ts). A tap on
- * another arc chooses that period. The middle shows how long the chosen period lasts.
+ * another arc chooses that period; an arc dragged along the ring moves its period as a whole. The middle shows how long the chosen period lasts.
  *
  * An arc may carry a class of its own (`arcClass`: the battery plan's charging and discharging times).
  *
@@ -17,7 +17,7 @@
 import { useRef } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { movePeriodEdge, periodEdgeRange, periodMinutes, periodRingMinutes } from '@hapulse/core';
+import { movePeriodEdge, periodEdgeRange, periodMinutes, periodRingMinutes, shiftPeriod } from '@hapulse/core';
 import type { PeriodEdge, TimePeriod } from '@hapulse/core';
 import { useLocale } from '../../i18n/useT';
 import { formatPeriodTime, periodDurationParts } from './scheduleFormat';
@@ -77,6 +77,8 @@ export function ScheduleRing<P extends TimePeriod>({ periods: blocks, selected, 
   const knobRefs = useRef<Record<PeriodEdge, HTMLDivElement | null>>({ from: null, to: null });
   // The drag in progress: its pointer, the knob it moves (null until the first move picks one) and where it started
   const drag = useRef<{ id: number; edge: PeriodEdge | null; angle: number } | null>(null);
+  // An arc dragged as a whole: which period, its start when the drag began and how far it has turned since
+  const arcDrag = useRef<{ id: number; index: number; angle: number; turned: number; start: number; moves: boolean } | null>(null);
   const block = blocks[selected];
 
   const setEdge = (edge: PeriodEdge, minutes: number) => {
@@ -84,7 +86,7 @@ export function ScheduleRing<P extends TimePeriod>({ periods: blocks, selected, 
     if (next[selected]![edge] !== blocks[selected]![edge]) onChange(next);
   };
 
-  const pointerAngle = (e: PointerEvent<HTMLDivElement>): number | null => {
+  const pointerAngle = (e: PointerEvent<Element>): number | null => {
     const box = ringRef.current?.getBoundingClientRect();
     if (!box) return null;
     return ringPointerAngle(e.clientX, e.clientY, box.left + box.width / 2, box.top + box.height / 2);
@@ -127,6 +129,39 @@ export function ScheduleRing<P extends TimePeriod>({ periods: blocks, selected, 
 
   const onPointerEnd = (e: PointerEvent<HTMLDivElement>) => {
     if (drag.current?.id === e.pointerId) drag.current = null;
+  };
+
+  const onArcDown = (index: number) => (e: PointerEvent<SVGPathElement>) => {
+    if (disabled || !e.isPrimary || e.button !== 0) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // the pointer is already gone
+    }
+    arcDrag.current = { id: e.pointerId, index, angle: pointerAngle(e) ?? 0, turned: 0, start: periodMinutes(blocks[index]!.from), moves: false };
+  };
+
+  const onArcMove = (e: PointerEvent<SVGPathElement>) => {
+    const d = arcDrag.current;
+    const period = d && blocks[d.index];
+    if (!period || d.id !== e.pointerId) return;
+    const angle = pointerAngle(e);
+    if (angle === null) return;
+    d.turned += ringTurn(d.angle, angle);
+    d.angle = angle;
+    // a tap moves nothing
+    if (!d.moves && Math.abs(d.turned) < PICK_TURN) return;
+    if (!d.moves && d.index !== selected) onSelect(d.index);
+    d.moves = true;
+    const next = shiftPeriod(blocks, d.index, d.start + (d.turned / 360) * DAY);
+    if (next[d.index]!.from !== period.from) onChange(next);
+  };
+
+  const onArcEnd = (e: PointerEvent<SVGPathElement>) => {
+    const d = arcDrag.current;
+    if (d?.id !== e.pointerId) return;
+    arcDrag.current = null;
+    if (e.type === 'pointerup' && !d.moves && d.index !== selected) onSelect(d.index);
   };
 
   const onKeyDown = (edge: PeriodEdge) => (e: KeyboardEvent<HTMLDivElement>) => {
@@ -184,10 +219,14 @@ export function ScheduleRing<P extends TimePeriod>({ periods: blocks, selected, 
           const extra = arcClass?.(i);
           return (
             <path
-              key={`${b.from}-${b.to}`}
+              key={i} // the same element while its period moves: it holds the pointer
               className={`sched-ring__arc${i === selected ? ' sched-ring__arc--selected' : ''}${extra ? ` ${extra}` : ''}`}
               d={ringArcPath(from, Math.min(to, DAY), C, R)}
-              onClick={i === selected || disabled ? undefined : () => onSelect(i)}
+              onPointerDown={onArcDown(i)}
+              onPointerMove={onArcMove}
+              onPointerUp={onArcEnd}
+              onPointerCancel={onArcEnd}
+              onLostPointerCapture={onArcEnd}
             />
           );
         })}

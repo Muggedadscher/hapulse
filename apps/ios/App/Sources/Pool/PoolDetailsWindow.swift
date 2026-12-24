@@ -194,7 +194,7 @@ private struct PoolScheduleCard: View {
         l.t("heatingPlan.sheet.range", ["from": .text(text.time(minutes: TimePeriods.minutes(p.from))), "to": .text(text.time(minutes: TimePeriods.minutes(p.to)))])
     }
 
-    /// "morgen, 12:00" (the web says only the time, also for tomorrow).
+    /// "morgen, 12:00" (web `formatMoment`).
     private static func moment(_ date: Date, _ l: Localizer) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: l.locale.rawValue)

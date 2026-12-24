@@ -1,0 +1,59 @@
+/* [fork] The automations page's cards: layout; looks in styles/glas/automations.css */
+.auto-feed-card,
+.auto-cat-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.auto-feed-card__header,
+.auto-cat-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.auto-feed-card__title,
+.auto-cat-card__title {
+  flex: 1;
+}
+
+.auto-cat-card__count {
+  flex: none;
+}
+
+.auto-cat-card__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auto-cat-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auto-cat-row__open {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.auto-cat-row__name {
+  display: block;
+  overflow-wrap: break-word;
+}
+
+/* the small bars only where the words keep their one line beside them: else they wrap out of the line's 18 px */
+.auto-cat-row__time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  max-height: 18px;
+  overflow: hidden;
+}

@@ -12,7 +12,7 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import {
-  Bell, BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorClosed, DoorOpen, Fingerprint, Lock, LockOpen, ShieldAlert, Cctv, Trash2,
+  Bell, BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorClosed, DoorOpen, Fingerprint, Lock, LockOpen, ShieldAlert, Cctv, Trash2, Users,
 } from 'lucide-react';
 import { lockUnreachable } from '@hapulse/core';
 import type { Hint, WasteBin } from '@hapulse/core';
@@ -82,6 +82,8 @@ function HintIcon({ kind }: { kind: Hint['kind'] }) {
       return <DoorClosed {...p} />;
     case 'door-finger-lockout':
       return <Fingerprint {...p} />;
+    case 'door-guest-expired':
+      return <Users {...p} />;
     case 'waste-soon':
       return <Trash2 {...p} />;
   }
@@ -157,6 +159,8 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
         return { title: t('hints.doorOffline'), sub: names };
       case 'door-finger-lockout':
         return { title: t('hints.doorLockout'), sub: t('hints.doorLockoutSub') };
+      case 'door-guest-expired':
+        return { title: t('hints.doorGuestExpired', { count: h.count }), sub: nameList(h.names ?? [], t) };
       case 'waste-soon': {
         const b = h.bin;
         const name = b?.name ?? '';
@@ -201,6 +205,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
         break;
       case 'door-controller-offline':
       case 'door-finger-lockout':
+      case 'door-guest-expired':
         void navigate('/security/door');
         break;
       case 'waste-soon':

@@ -1,142 +1,99 @@
-/* [fork] Glas — the pool page (plan docs/glas/PLAN-ETAPPE-5.md K92–K94, K99; GLAS-DESIGN §7.18, §7.27–§7.30): the
-   hero like the pool window's head, the rings, the figures as a list and the runtime chart. Only presentation: the
-   contents K1–K10 stay. The card titles, the grid and the schedule card's title in the surface are the frame
-   (pages.css); the mode segment's size is controls.css, its markup components/glas/PoolModeSegment.tsx (page and
-   window); the switches and steppers are controls.css. The schedule's times are the shared period editor
-   (components/pool/PoolTimesPage, styles/glas/schedule.css). */
+/* [fork] Glas — the pool after the native app (GLAS-DESIGN §7.18, §7.27–§7.30; layout components/pool/pool.css): the
+   pump with its water, the rings, lines and rows, the bars of the last days. On the page a surface is a card, in a
+   window (chip, details, run length) one of its groups. The mode segment, the switches and the steppers' buttons are
+   controls.css, the schedule's times schedule.css. */
 
-/* ---- Hero: the pump like the pool window's head — the symbol in a circle 56 (running teal with the dark glyph), the
-   name 13 label2, the state 22/28 700 (running in tealInk); today's runtime as a capsule 32 like the heroes' chips. ---- */
-:root[data-style='glas'] .pool-hero {
-  gap: 16px;
-  padding: 16px;
+:root[data-style='glas'] :is(.pool-layout, .pool-details__cards, .pool-modal, .pool-duration) {
+  --pool-surface: var(--bg-card);
+  --pool-radius: var(--radius-card);
 }
 
-:root[data-style='glas'] .pool-hero__top {
-  gap: 8px 14px;
+:root[data-style='glas'] .modal-body :is(.pool-details__cards, .pool-modal, .pool-duration) {
+  --pool-surface: var(--g-group);
+  --pool-radius: 22px;
 }
 
-:root[data-style='glas'] .pool-hero__icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--g-fill);
+:root[data-style='glas'] :is(.pool-layout, .pool-column, .pool-details__cards) {
+  gap: 20px;
+}
+
+:root[data-style='glas'] .pool-columns {
+  gap: 20px;
+}
+
+:root[data-style='glas'] .pool-modal {
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  :root[data-style='glas'] :is(.pool-layout, .pool-column) {
+    gap: 26px;
+  }
+}
+
+/* ---- Card: the title above its surface like on the other pages (pages.css K89); the body's parts bring their own
+   padding, a hairline from the text on between them ---- */
+:root[data-style='glas'] .pool-card {
+  position: relative;
+  isolation: isolate;
+  background: none;
   box-shadow: none;
+}
+
+:root[data-style='glas'] .pool-card::before {
+  content: '';
+  position: absolute;
+  inset: 50px 0 0;
+  z-index: -1;
+  border-radius: var(--pool-radius);
+  background: var(--pool-surface);
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .pool-layout .pool-card::before {
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-style='glas'] .pool-card__head {
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 6px;
+}
+
+@media (min-width: 900px) {
+  :root[data-style='glas'] .pool-card__head {
+    padding-left: 4px;
+  }
+}
+
+:root[data-style='glas'] .pool-card__icon {
   color: var(--g-label-2);
-  transition:
-    background-color 300ms ease,
-    color 300ms ease;
 }
 
-:root[data-style='glas'] .pool-hero__icon > svg {
-  width: 28px;
-  height: 28px;
-}
-
-:root[data-style='glas'] .pool-hero--running .pool-hero__icon {
-  background: var(--g-teal);
-  box-shadow: none;
-  color: var(--g-glyph-dark);
-}
-
-:root[data-style='glas'] .pool-hero__headings {
-  gap: 0;
-}
-
-:root[data-style='glas'] .pool-hero__title {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
-
-:root[data-style='glas'] .pool-hero__status {
-  color: var(--g-label);
-  font: 700 22px / 28px var(--g-font);
-}
-
-:root[data-style='glas'] .pool-hero--running .pool-hero__status {
-  color: var(--g-teal-ink);
-}
-
-:root[data-style='glas'] .pool-hero__glance {
-  flex-wrap: nowrap;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 12px 0 10px;
-  border-radius: 999px;
-  background: var(--g-fill);
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-  white-space: nowrap;
-}
-
-:root[data-style='glas'] .pool-hero__glance > svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
+:root[data-style='glas'] .pool-card__icon > svg {
+  width: 18px;
+  height: 18px;
   stroke-width: 2;
 }
 
-:root[data-style='glas'] .pool-hero__glance-value {
+:root[data-style='glas'] .pool-card__title {
+  overflow: hidden;
   color: var(--g-label);
-  font-family: var(--g-font);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font: 600 20px / 25px var(--g-font);
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-:root[data-style='glas'] .pool-hero__glance-label {
-  color: var(--g-label-2);
-  font-size: 15px;
-  line-height: 20px;
-}
-
-/* More than five modes keep the classic buttons (K92): the track and the chosen one like the segment, the symbol and
-   the phone's stacking stay classic. */
-:root[data-style='glas'] .pool-hero .pool-mode {
-  gap: 0;
-  padding: 3px;
-  border-radius: 22px;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] .pool-hero .pool-mode__btn {
-  min-height: 38px;
-  border-radius: 19px;
-  color: var(--g-label-2);
-  font-family: var(--g-font);
-  font-weight: 400;
-}
-
-:root[data-style='glas'] .pool-hero .pool-mode__btn--active {
-  background: var(--g-seg);
-  box-shadow: var(--g-seg-shadow);
-  color: var(--g-label);
-  font-weight: 600;
-}
-
-:root[data-style='glas'] .pool-hero .pool-mode__btn:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-}
-
-/* ---- The filter time's "Details" next to its title: like "Details" on the energy page's battery card and the
-   overview's card heads (label2 15, chevron 2.25, 44 high); its window stacks the cards of sun & battery and the schedule
-   with the page's card gap ---- */
 :root[data-style='glas'] .pool-card__link {
-  flex: none;
   gap: 2px;
+  min-height: 44px;
   padding: 0 0 0 12px;
-  border-radius: 999px;
+  border-radius: 22px;
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
-  white-space: nowrap;
-  transition: opacity 0.2s ease;
+  transition: opacity 200ms ease;
   -webkit-tap-highlight-color: transparent;
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .pool-card__link:hover {
-    opacity: 1;
-  }
 }
 
 :root[data-style='glas'] .pool-card__link:active {
@@ -148,56 +105,175 @@
   stroke-width: 2.25;
 }
 
-:root[data-style='glas'] .pool-card__link:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
+:root[data-style='glas'] .pool-card__body {
+  border-radius: var(--pool-radius);
 }
 
-:root[data-style='glas'] .pool-details__cards {
-  gap: 20px;
+:root[data-style='glas'] :is(.pool-card__body, .pool-modal__list) > * + * {
+  background-image: linear-gradient(var(--g-sep), var(--g-sep));
+  background-position: 16px 0;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 16px) 0.5px;
 }
 
-/* ---- Rings (K99): the track fill2 like the climate ring on the desktop, the arc in the colour of what it shows — the
-   sun yellow, above the threshold green, the manual run teal (the pool's colour) — and the value in that colour's ink.
-   PoolGauge paints both inline with the token it is given; Glas re-scopes that token on the two elements. The value
-   22/28 600 like the climate ring, the unit and the line below 13 and 15 label2. ---- */
+:root[data-style='glas'] :is(.pool-card__body, .pool-modal__list) > .pool-row + .pool-row {
+  background-position: 52px 0;
+  background-size: calc(100% - 52px) 0.5px;
+}
+
+/* the explanation under the surface */
+:root[data-style='glas'] .pool-note {
+  margin-top: 8px;
+  padding: 0 16px;
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+/* ---- Pump: the symbol in a circle 56, teal while it runs, with the water moving on by one wave in 3 s ---- */
+:root[data-style='glas'] .pool-hero {
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--pool-radius);
+  background: var(--pool-surface);
+}
+
+:root[data-style='glas'] .pool-modal .pool-hero {
+  box-shadow: none;
+}
+
+:root[data-style='glas'] .pool-hero__top {
+  gap: 14px;
+}
+
+:root[data-style='glas'] .pool-hero__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--g-fill);
+  color: var(--g-label-2);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+:root[data-style='glas'] .pool-hero--running .pool-hero__icon {
+  background: var(--g-teal);
+  color: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .pool-hero__title {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] :is(.pool-hero__status, .pool-hero__today-value) {
+  color: var(--g-label);
+  font: 700 22px / 28px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .pool-hero__today-value {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .pool-hero--running .pool-hero__status {
+  color: var(--g-teal-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='glas'] .pool-hero--running .pool-waves > svg {
+    animation: g-pool-waves 3s linear infinite;
+  }
+
+  :root[data-style='glas'] .pool-gauge__value {
+    animation: g-pool-ring 800ms ease-out;
+  }
+
+  :root[data-style='glas'] .pool-bar__fill {
+    animation: g-pool-bar 500ms ease-out;
+  }
+}
+
+@keyframes g-pool-waves {
+  to {
+    transform: translateX(-11.667px);
+  }
+}
+
+@keyframes g-pool-ring {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+
+@keyframes g-pool-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* more modes than the segment holds: pills like the other choices (controls.css) */
+:root[data-style='glas'] .pool-mode__btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 400 15px / 20px var(--g-font);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .pool-mode__btn[aria-pressed='true'] {
+  background: var(--g-accent-soft);
+  color: var(--g-accent-ink);
+  font-weight: 600;
+}
+
+/* ---- Rings: teal is the pool's colour, green a target reached and the battery's charge ---- */
+:root[data-style='glas'] .pool-gauge {
+  --pool-tone: var(--g-teal);
+  --pool-ink: var(--g-teal-ink);
+}
+
+:root[data-style='glas'] .pool-gauge[data-tone='green'] {
+  --pool-tone: var(--g-green);
+  --pool-ink: var(--g-green-ink);
+}
+
 :root[data-style='glas'] .pool-gauge__track {
   stroke: var(--g-fill-2);
 }
 
-:root[data-style='glas'] .pool-battery .pool-split .pool-gauge__value {
-  --accent: var(--g-yellow);
-  --positive: var(--g-green);
+:root[data-style='glas'] .pool-gauge__value {
+  stroke: var(--pool-tone);
+  transition:
+    stroke-dasharray 500ms ease-out,
+    stroke 300ms ease;
 }
 
-:root[data-style='glas'] .pool-battery .pool-split .pool-gauge__primary {
-  --accent: var(--g-yellow-ink);
-  --positive: var(--g-green-ink);
-}
-
-/* the filter time teal like the manual run (the pool's colour), green once the target is met */
-:root[data-style='glas'] :is(.pool-manual__body, .pool-target .pool-split) .pool-gauge__value {
-  --info: var(--g-teal);
-  --positive: var(--g-green);
-}
-
-:root[data-style='glas'] :is(.pool-manual__body, .pool-target .pool-split) .pool-gauge__primary {
-  --info: var(--g-teal-ink);
-  --positive: var(--g-green-ink);
-}
-
-:root[data-style='glas'] .pool-gauge__center {
-  gap: 0;
+:root[data-style='glas'] .pool-gauge__value--ticking {
+  transition: stroke-dasharray 1s linear;
 }
 
 :root[data-style='glas'] .pool-gauge__primary {
+  color: var(--g-label);
   font: 600 22px / 28px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
 
+:root[data-style='glas'] .pool-manual .pool-gauge__primary {
+  font-size: 28px;
+  line-height: 34px;
+}
+
+:root[data-style='glas'] .pool-gauge__primary--inked {
+  color: var(--pool-ink);
+}
+
 :root[data-style='glas'] .pool-gauge__unit {
-  color: var(--g-label-2);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 400;
 }
 
@@ -207,37 +283,29 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Ring with a side (filter time, sun & battery): the steppers with round 44 buttons (controls.css) ---- */
 :root[data-style='glas'] .pool-split {
-  gap: 16px;
+  gap: 18px;
+  padding: 16px;
 }
 
-/* the filter time's line under the chip 15 label2, the notes at the card's foot 13 label2 (a warning in orangeInk), the
-   pump's reason in the hero 15 label2 */
+:root[data-style='glas'] .pool-split__side {
+  gap: 6px;
+}
+
 :root[data-style='glas'] .pool-split__line {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .pool-hint {
-  margin: 0; /* also in the chip's window, where the page's CSS is not loaded */
   color: var(--g-label-2);
   font: 400 13px / 18px var(--g-font);
 }
 
-:root[data-style='glas'] .pool-hint--warn {
-  color: var(--g-orange-ink);
-}
-
-:root[data-style='glas'] .pool-hero__reason {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
+:root[data-style='glas'] .pool-split__goal {
+  margin-top: 2px;
 }
 
 :root[data-style='glas'] .pool-chip {
-  min-height: 28px;
-  padding: 5px 12px;
-  border-radius: 14px;
+  padding: 4px 10px;
+  border-radius: 13px;
+  background: var(--g-fill);
+  color: var(--g-label-2);
   font: 600 13px / 18px var(--g-font);
 }
 
@@ -246,353 +314,232 @@
   color: var(--g-green-ink);
 }
 
-:root[data-style='glas'] .pool-chip--muted {
-  background: var(--g-fill);
-  color: var(--g-label-2);
-  font-weight: 400;
-}
-
-:root[data-style='glas'] .pool-stepper {
-  gap: 4px;
-}
-
-:root[data-style='glas'] .pool-stepper__label {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
-
-:root[data-style='glas'] .pool-stepper__value {
-  color: var(--g-label);
-  font: 600 20px / 25px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Beside the ring the side can be narrower than the row of 44 buttons with a 70 value (325 inside at 390: 177 for the
-   side, the row 178): the row fills the side up to its own 178, its value takes what is left (at least 64), so "+" ends
-   on the card's edge like the separator below and never reaches into the padding; a wider side keeps the row as it
-   was. Stacked under the ring the row keeps its own width. */
-:root[data-style='glas'] .pool-split__side .pool-stepper__controls {
-  justify-content: space-between;
-  max-width: 178px;
-}
-
-:root[data-style='glas'] .pool-split__side .pool-stepper__value {
-  flex: 1 1 auto;
-  min-width: 64px;
-}
-
-:root[data-style='glas'] .pool-stepper__unit {
-  color: var(--g-label-2);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-/* ---- Manual run: the end time 15 label2; "Stopp" plain 44, "Manuell starten" prominent 48 (the page's one prominent
-   action, only while no run is on); the Siri row below a 0.5 px separator, its name 15/600 and its line 13 label2 ---- */
-:root[data-style='glas'] .pool-manual__body {
+/* ---- Lines and rows (§7.30) ---- */
+:root[data-style='glas'] .pool-line {
   gap: 12px;
+  min-height: 60px;
+  padding: 8px 16px;
 }
 
-:root[data-style='glas'] .pool-manual__until {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] .pool-manual__idle {
-  gap: 10px;
-  padding: 12px 0 4px;
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .pool-manual__idle p {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .pool-manual__idle .pool-hint {
-  font: 400 13px / 18px var(--g-font);
-  text-align: center;
-  text-wrap: balance;
-}
-
-/* the note below is wider than the button: it keeps its own width */
-:root[data-style='glas'] .pool-manual__idle .pool-manual__action {
-  width: auto;
-}
-
-:root[data-style='glas'] .pool-card .pool-manual__action,
-:root[data-style='glas'] .pool-card :is(.pool-schedule__edit, .pool-admin__restart) {
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 22px;
-  font: 600 15px / 20px var(--g-font);
-  transition:
-    background-color 150ms ease,
-    opacity 150ms ease,
-    transform 100ms ease-out;
-  -webkit-tap-highlight-color: transparent;
-}
-
-:root[data-style='glas'] .pool-card :is(.pool-manual__action, .pool-schedule__edit, .pool-admin__restart) > svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  stroke-width: 2;
-}
-
-:root[data-style='glas'] .pool-card :is(.pool-manual__action.btn--ghost, .pool-schedule__edit) {
-  background: var(--g-fill);
-  color: var(--g-label);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .pool-card :is(.pool-manual__action.btn--ghost, .pool-schedule__edit):hover:not(:disabled) {
-    background: var(--g-fill-2);
-    color: var(--g-label);
-  }
-}
-
-:root[data-style='glas'] .pool-card .pool-manual__action.btn--primary {
-  min-height: 48px;
-  border-radius: 24px;
-  font-size: 17px;
-  line-height: 22px;
-}
-
-:root[data-style='glas'] .pool-card .pool-manual__action.btn--primary > svg {
-  width: 18px;
-  height: 18px;
-}
-
-:root[data-style='glas'] .pool-card :is(.pool-manual__action, .pool-schedule__edit, .pool-admin__restart):focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] :is(.pool-manual__siri, .pool-row) {
-  gap: 12px;
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 0.5px solid var(--g-sep);
-}
-
-:root[data-style='glas'] :is(.pool-manual__siri-text, .pool-row__text) {
-  gap: 0;
-}
-
-:root[data-style='glas'] :is(.pool-manual__siri-label, .pool-row__label) {
-  color: var(--g-label);
-  font: 600 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] :is(.pool-manual__siri-desc, .pool-row__desc) {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
-
-:root[data-style='glas'] :is(.pool-manual__siri, .pool-row) .pool-stepper__value {
-  min-width: 64px;
-  font-size: 17px;
-  line-height: 22px;
-}
-
-/* ---- Schedule (title above the surface like the other cards): the switch is the surface's first row with its
-   label 17/22 and a hairline below (iOS lists: a section title carries no control); the next action 20/25 600 with
-   its label 13 label2 and no capitals; the weekdays as capsules 28 (planned: accentSoft with accentInk, the plan is a
-   choice), the on-windows teal like the pump, the edit button plain 44 ---- */
-:root[data-style='glas'] .g-pool-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 0.5px solid var(--g-sep);
-}
-
-:root[data-style='glas'] .g-pool-toggle__label {
-  min-width: 0;
+:root[data-style='glas'] :is(.pool-line__title, .pool-row__title) {
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .pool-schedule__body {
+:root[data-style='glas'] .pool-line__detail {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .pool-row {
   gap: 12px;
-}
-
-:root[data-style='glas'] .pool-schedule__next {
-  gap: 8px;
-}
-
-:root[data-style='glas'] .pool-schedule__next-label {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-:root[data-style='glas'] .pool-schedule__next-value strong {
-  color: var(--g-label);
-  font: 600 20px / 25px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] .pool-schedule__next-action {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .pool-weekchips {
-  gap: 6px;
-}
-
-:root[data-style='glas'] .pool-weekchip {
-  min-width: 36px;
-  min-height: 28px;
-  padding: 0 8px;
-  border-radius: 14px;
-  background: var(--g-fill);
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
-
-:root[data-style='glas'] .pool-weekchip--active {
-  background: var(--g-accent-soft);
-  color: var(--g-accent-ink);
-  font-weight: 600;
-}
-
-:root[data-style='glas'] .pool-windows {
-  gap: 6px 8px;
-}
-
-:root[data-style='glas'] .pool-window-chip {
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: 14px;
-  background: var(--g-teal-soft);
-  color: var(--g-teal-ink);
-  font: 600 13px / 18px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] :is(.pool-schedule__perday, .pool-schedule__empty) {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-/* ---- Figures (K94): a list over the whole surface — rows 52 with the symbol 24 in its column, the name 17 and the
-   value in label2 on the right, a separator 0.5 px from the text, none after the last row; a row that opens the
-   detail carries a chevron ---- */
-:root[data-style='glas'] .pool-layout .pool-tiles {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin: -16px;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-}
-
-:root[data-style='glas'] .pool-layout .pool-tile {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 12px;
   min-height: 52px;
   padding: 0 16px;
-  border-radius: 0;
-  background: transparent;
-  -webkit-tap-highlight-color: transparent;
 }
 
-:root[data-style='glas'] .pool-layout .pool-tile--clickable {
-  grid-template-columns: 24px minmax(0, 1fr) auto 14px;
-  transition: background-color 150ms ease;
-}
-
-:root[data-style='glas'] .pool-layout .pool-tile + .pool-tile {
-  background-image: linear-gradient(var(--g-sep), var(--g-sep));
-  background-position: 52px 0;
-  background-repeat: no-repeat;
-  background-size: calc(100% - 52px) 0.5px;
-}
-
-:root[data-style='glas'] .pool-layout .pool-tile__icon {
-  grid-column: 1;
-  grid-row: 1;
-  justify-content: flex-start;
+:root[data-style='glas'] .pool-row__icon {
+  justify-content: center;
   width: 24px;
-  height: auto;
-  border-radius: 0;
-  background: none;
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .pool-layout .pool-tile__icon > svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 2;
-}
-
-:root[data-style='glas'] .pool-layout .pool-tile__label {
-  grid-column: 2;
-  grid-row: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:root[data-style='glas'] .pool-layout .pool-tile__value {
-  grid-column: 3;
-  grid-row: 1;
+:root[data-style='glas'] .pool-row__value {
   color: var(--g-label-2);
   font: 400 17px / 22px var(--g-font);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
-:root[data-style='glas'] .pool-layout .pool-tile--clickable::after {
-  content: '';
-  grid-column: 4;
-  grid-row: 1;
-  justify-self: end;
-  width: 7px;
-  height: 7px;
-  margin-right: 3px;
-  border-right: 2px solid var(--g-label-3);
-  border-bottom: 2px solid var(--g-label-3);
-  transform: rotate(-45deg);
+:root[data-style='glas'] .pool-row__value[data-tone='green'] {
+  color: var(--g-green-ink);
+}
+
+:root[data-style='glas'] .pool-row__value[data-tone='teal'] {
+  color: var(--g-teal-ink);
+}
+
+:root[data-style='glas'] .pool-row__chevron {
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] .pool-row--danger :is(.pool-row__icon, .pool-row__title) {
+  color: var(--g-red-ink);
+}
+
+:root[data-style='glas'] :is(.pool-row--off, .pool-row:disabled) > :not(.pool-switch) {
+  opacity: 0.45;
+}
+
+:root[data-style='glas'] .pool-schedule__edit {
+  gap: 10px;
+  min-height: 60px;
+  padding: 10px 16px;
+}
+
+:root[data-style='glas'] :is(.pool-row, .pool-schedule__edit):is(button) {
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (hover: hover) {
-  :root[data-style='glas'] .pool-layout .pool-tile--clickable:hover {
+  :root[data-style='glas'] :is(.pool-row, .pool-schedule__edit):is(button):hover:not(:disabled) {
     background-color: var(--g-hover);
   }
 }
 
-:root[data-style='glas'] .pool-layout .pool-tile--clickable:active {
+:root[data-style='glas'] :is(.pool-row, .pool-schedule__edit):is(button):active:not(:disabled) {
   background-color: var(--g-fill);
-  transform: none;
 }
 
-:root[data-style='glas'] .pool-layout .pool-tile--clickable:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
+:root[data-style='glas'] .pool-modal__list {
+  overflow: hidden;
+  border-radius: var(--pool-radius);
+  background: var(--pool-surface);
 }
 
-/* ---- Runtime chart (K99): the bars in the pool's teal — in the light mode with a 1 px edge in tealInk (teal on
-   white is too light, like the yellow solar part of the energy chart) — the shown day full, the others at .35 like
-   the energy chart's dimmed bars; the readout opens the surface like the energy cards' big figure (the day 13 label2
-   above, the value 34/41 600 with its unit 17/22 label2), the days 11 label2 ---- */
-:root[data-style='glas'] .pool-chart > .pool-chart__readout {
-  align-items: flex-start;
-  gap: 0;
-  text-align: left;
+:root[data-style='glas'] .pool-daybar {
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--g-fill-2);
+}
+
+:root[data-style='glas'] .pool-daybar > span {
+  border-radius: 3px;
+  background: var(--g-teal);
+}
+
+:root[data-style='glas'] .pool-daybar--muted > span {
+  background: var(--g-label-3);
+}
+
+/* ---- Stepper: − value + in one capsule ---- */
+:root[data-style='glas'] .pool-stepper {
+  height: 44px;
+  border-radius: 22px;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .pool-stepper__btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--g-label);
+  transition: background-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .pool-stepper__btn:hover:not(:disabled) {
+    background: var(--g-fill);
+  }
+}
+
+:root[data-style='glas'] .pool-stepper__btn:active:not(:disabled) {
+  background: var(--g-fill-2);
+}
+
+:root[data-style='glas'] .pool-stepper__btn:disabled {
+  opacity: 0.35;
+}
+
+:root[data-style='glas'] .pool-stepper__value {
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Manual run ---- */
+:root[data-style='glas'] :is(.pool-manual__run, .pool-manual__idle) {
+  gap: 12px;
+  padding: 16px;
+}
+
+:root[data-style='glas'] :is(.pool-manual__run, .pool-manual__idle) > p {
+  color: var(--g-label-2);
+  font: 400 17px / 22px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .pool-manual__action {
+  gap: 8px;
+  min-height: 50px;
+  border-radius: 25px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .pool-manual__action:hover:not(:disabled) {
+    background: var(--g-fill-2);
+  }
+}
+
+:root[data-style='glas'] .pool-manual__action:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+:root[data-style='glas'] .pool-manual__action:disabled {
+  opacity: 0.45;
+}
+
+/* the window with the run length */
+:root[data-style='glas'] .pool-duration__presets {
+  gap: 8px;
+}
+
+:root[data-style='glas'] .pool-duration__preset {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 22px;
+  background: var(--pool-surface);
+  color: var(--g-label);
+  font: 600 15px / 20px var(--g-font);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .pool-duration__preset:hover {
+    background-image: linear-gradient(var(--g-hover), var(--g-hover));
+  }
+}
+
+:root[data-style='glas'] .pool-duration__preset[aria-pressed='true'] {
+  background: var(--g-accent-soft);
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .pool-duration__free {
+  margin-top: 12px;
+  border-radius: var(--pool-radius);
+  background: var(--pool-surface);
+}
+
+:root[data-style='glas'] .modal-footer .pool-manual-modal__start {
+  width: 100%;
+}
+
+/* ---- Runtime of the last days: the shown day full, the others pale like the energy chart's ---- */
+:root[data-style='glas'] .pool-chart__readout {
+  padding: 16px 16px 0;
+}
+
+:root[data-style='glas'] .pool-chart .pool-chart__readout + .pool-bars {
+  gap: 7px;
+  padding: 12px 16px 14px;
+  background: none;
+}
+
+:root[data-style='glas'] .pool-chart__readout-day {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
 }
 
 :root[data-style='glas'] .pool-chart__readout-value {
@@ -606,18 +553,30 @@
   font: 600 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .pool-chart__readout-day {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
+:root[data-style='glas'] .pool-bar {
+  gap: 6px;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
 }
 
-:root[data-style='glas'] .pool-chart__msg {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
+:root[data-style='glas'] .pool-bar__track {
+  height: 112px;
+  border-bottom: 0.5px solid var(--g-sep);
 }
 
+@media (min-width: 720px) {
+  :root[data-style='glas'] .pool-chart .pool-chart__readout + .pool-bars {
+    gap: 16px;
+  }
+
+  :root[data-style='glas'] .pool-bar__track {
+    height: 130px;
+  }
+}
+
+/* teal on white is pale: an edge in its ink, as at the solar part of the energy chart */
 :root[data-style='glas'] .pool-bar__fill {
-  border-radius: 6px 6px 0 0;
+  border-radius: 5px 5px 0 0;
   background: var(--g-teal);
   box-shadow: inset 0 0 0 1px var(--g-teal-ink);
   opacity: 0.35;
@@ -626,7 +585,7 @@
     opacity 200ms ease;
 }
 
-:root[data-style='glas'] .pool-bar__fill--active {
+:root[data-style='glas'] .pool-bar--active .pool-bar__fill {
   opacity: 1;
 }
 
@@ -640,52 +599,20 @@
   font-weight: 600;
 }
 
-:root[data-style='glas'] .pool-bar:focus-visible .pool-bar__fill {
-  box-shadow:
-    inset 0 0 0 1px var(--g-teal-ink),
-    0 0 0 2px var(--bg-card),
-    0 0 0 4px var(--g-focus);
+/* ---- Focus ---- */
+:root[data-style='glas']
+  :is(.pool-card__link, .pool-mode__btn, .pool-manual__action, .pool-duration__preset, .pool-bar, .pool-stepper__btn):focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
 }
 
-/* ---- Admin: the two switches as list rows 52 over the surface's width (separator from the text, the iOS switch of
-   controls.css), the restart actDel with white (K93) — it still asks first (stage 3) ---- */
-:root[data-style='glas'] .pool-admin__rows {
-  gap: 0;
-  margin: -16px -16px 0;
+:root[data-style='glas'] :is(.pool-row, .pool-schedule__edit):focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
 }
 
-:root[data-style='glas'] .pool-admin__rows:last-child {
-  margin-bottom: -16px;
-}
-
-:root[data-style='glas'] .pool-admin__row {
-  min-height: 52px;
-  padding: 0 16px;
-  border-bottom: 0;
-}
-
-:root[data-style='glas'] .pool-admin__row + .pool-admin__row {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 16px) 0.5px;
-}
-
-:root[data-style='glas'] .pool-admin__row-label {
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-}
-
-:root[data-style='glas'] .pool-hero .pool-mode__btn:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-:root[data-style='glas'] .pool-card .pool-admin__restart.btn--danger {
-  background: var(--g-act-del);
-  color: var(--g-on-badge);
-}
-
-/* Reduced motion: colours and the ring's sweep stay as plain changes. */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style='glas'] .pool-bar__fill {
+  :root[data-style='glas'] :is(.pool-gauge__value, .pool-bar__fill) {
     transition: none;
   }
 }
@@ -700,25 +627,22 @@
     stroke: Highlight;
   }
 
-  :root[data-style='glas'] .pool-bar__fill {
+  :root[data-style='glas'] :is(.pool-bar__fill, .pool-daybar > span) {
     forced-color-adjust: none;
-    background: Highlight;
+    background: GrayText;
     box-shadow: none;
-  }
-
-  :root[data-style='glas'] .pool-bar__fill {
     opacity: 1;
   }
 
-  :root[data-style='glas'] .pool-bar:not(.pool-bar--active) .pool-bar__fill {
-    background: GrayText;
+  :root[data-style='glas'] :is(.pool-bar--active .pool-bar__fill, .pool-daybar > span) {
+    background: Highlight;
   }
 
-  :root[data-style='glas'] :is(.pool-chip, .pool-weekchip, .pool-window-chip) {
-    border: 1px solid CanvasText;
+  :root[data-style='glas'] :is(.pool-chip, .pool-stepper, .pool-manual__action, .pool-duration__preset, .pool-mode__btn) {
+    border: 1px solid ButtonText;
   }
 
-  :root[data-style='glas'] .pool-weekchip--active {
+  :root[data-style='glas'] :is(.pool-duration__preset, .pool-mode__btn)[aria-pressed='true'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

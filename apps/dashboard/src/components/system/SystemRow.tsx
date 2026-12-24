@@ -19,6 +19,8 @@ interface SystemRowProps {
   /** a symbol (20), alone or in a circle 32 (then 18), or a ring (36) before the name */
   icon?: ReactNode;
   round?: boolean;
+  /** the circle in the colour of what the thing does now */
+  tone?: string | undefined;
   ring?: ReactNode;
   name: string;
   sub?: string | undefined;
@@ -31,6 +33,8 @@ interface SystemRowProps {
   bar?: ReactNode;
   /** the row leads to a page or a window of its own (a value's detail has none) */
   chevron?: boolean;
+  /** stepped back: it does not answer, or is hidden */
+  faded?: 'gone' | 'hidden' | undefined;
   /** its window is open beside the page */
   selected?: boolean;
   /** "5 weitere anzeigen" */
@@ -41,13 +45,14 @@ interface SystemRowProps {
   onOpen: () => void;
 }
 
-export function SystemRow({ icon, round, ring, name, sub, subTone, value, valueTone, valueLabel, bar, chevron, selected, action, id, glow, onOpen }: SystemRowProps) {
+export function SystemRow({ icon, round, tone, ring, name, sub, subTone, value, valueTone, valueLabel, bar, chevron, faded, selected, action, id, glow, onOpen }: SystemRowProps) {
   return (
     <li className="g-sys-item" data-lead={ring ? 'ring' : icon ? (round ? 'round' : 'icon') : undefined}>
       <button
         type="button"
         className={action ? 'g-sys-row g-sys-row--action' : 'g-sys-row'}
         data-id={id}
+        data-faded={faded}
         data-selected={selected || undefined}
         aria-expanded={selected || undefined}
         onClick={onOpen}
@@ -55,7 +60,7 @@ export function SystemRow({ icon, round, ring, name, sub, subTone, value, valueT
         {glow && <span key={glow} className="g-sys-row__glow" aria-hidden="true" />}
         <span className="g-sys-row__line">
           {ring}
-          {icon && <span className="g-sys-row__icon" data-round={round || undefined} aria-hidden="true">{icon}</span>}
+          {icon && <span className="g-sys-row__icon" data-round={round || undefined} data-tone={tone} aria-hidden="true">{icon}</span>}
           <span className="g-sys-row__text">
             <span className="g-sys-row__name">{name}</span>
             {sub && <span className="g-sys-row__sub" data-tone={subTone}>{sub}</span>}

@@ -25,7 +25,7 @@ import Testing
         HAEntity(entityId: try #require(v["entity_id"]?.string), state: try #require(v["state"]?.string), attributes: v["attributes"]?.object ?? [:], context: [:], lastChangedMs: 0, lastUpdatedMs: 0)
     }
 
-    private static func check(_ items: [AutomationItem], _ page: Cases.Page, unavailable: Int) {
+    private static func check(_ items: [AutomationItem], _ page: Cases.Page) {
         for (lang, want) in page.groups {
             let got = Automations.groups(items, locale: Locale(identifier: lang))
             #expect(got.map(\.id) == want.map(\.id) && got.map(\.category) == want.map(\.category), "\(lang)")
@@ -34,7 +34,7 @@ import Testing
         }
         let s = Automations.summary(items), t = page.tafel
         // … "Automations", total, "active", n, "disabled", n, "categories", n
-        #expect(t.suffix(8) == ["Automations", "\(s.total)", "active", "\(s.active)", "disabled", "\(s.disabled + unavailable)", s.categories == 1 ? "category" : "categories", "\(s.categories)"])
+        #expect(t.suffix(8) == ["Automations", "\(s.total)", "active", "\(s.active)", "disabled", "\(s.disabled)", s.categories == 1 ? "category" : "categories", "\(s.categories)"])
         if let last = s.last { #expect(t.first == "Last ran" && t.dropFirst().first == last.name) }
         #expect(Automations.recent(items, limit: 8).map(\.name) == page.recent)
     }
@@ -47,7 +47,7 @@ import Testing
             let registries = Registries(areas: home.registries.areas, devices: home.registries.devices, entities: home.registries.entities)
             let entities = Dictionary(uniqueKeysWithValues: try home.entities.map { try Self.entity($0) }.map { ($0.entityId, $0) })
             let items = Automations.items(entities, registries, categoryNames: home.categoryNames)
-            Self.check(items, page, unavailable: items.count { $0.state == .unavailable })
+            Self.check(items, page)
             let en = Locale(identifier: "en")
             let sections = Automations.sections(Automations.groups(items, locale: en), order: home.order, hidden: home.hidden, mobileHidden: [], compact: false)
             #expect(sections == page.sections)
@@ -64,7 +64,7 @@ import Testing
         let items = Automations.items(DemoHomeTests.entities(demo), Registries(
             areas: demo.registries["areas"] ?? .null, devices: demo.registries["devices"] ?? .null, entities: demo.registries["entities"] ?? .null), categoryNames: [:])
         #expect(items.count == 15)
-        Self.check(items, try Golden.load("automations", as: Cases.self).demo, unavailable: 0)
+        Self.check(items, try Golden.load("automations", as: Cases.self).demo)
     }
 
     private func item(_ id: String, _ category: String = "Pool", on: AutomationItem.State = .on) -> AutomationItem {

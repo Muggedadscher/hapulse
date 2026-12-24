@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { automationCategory } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
-import { automationCategory } from '../src/ha/automationCategories';
 
 const auto = (entity_id: string, attributes: Record<string, unknown> = {}) =>
   ({ entity_id, state: 'on', attributes, last_changed: '', last_updated: '', context: { id: '', parent_id: null, user_id: null } }) as HassEntity;

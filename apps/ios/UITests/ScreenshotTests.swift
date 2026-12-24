@@ -273,13 +273,39 @@ final class ScreenshotTests: XCTestCase {
         notify_post("com.apple.BiometricKit.enrollmentChanged")
     }
 
-    /// Waits until `done`, showing a matching face each time (a face shown while nothing asks does nothing).
+    /// Waits until `done`, showing a matching face every 0.2 s from a timer of its own. Shown from inside the wait, a
+    /// face came only between two queries of `done`, and on a page with many elements one query likely takes seconds:
+    /// Face ID then gave up after about 6 s with -1000 and no question (PR 269, testOverviewCards red in 7 and 9 of 10 runs).
     @MainActor
     private func withMatchingFace(_ done: () -> Bool) -> Bool {
-        waitFor(timeout: 15) {
-            notify_post("com.apple.BiometricKit_Sim.pearl.match")
-            return done()
+        let timer = Self.matchingFaces()
+        defer { timer.cancel() }
+        return waitFor(timeout: 15, done)
+    }
+
+    /// Asks (`ask` taps the action and its confirmation) and answers with a matching face until `done`, at most five
+    /// times with a short pause between. The simulated Face ID refuses with -1000 when the system's Face ID window does
+    /// not come up within 5 s (coreauthd: "UI activation timed out after 5 seconds"), which happens under the load of
+    /// two simulators at once (diagnosis in PR 269: twice in a row on both devices in one of three parallel runs). The
+    /// app then simply stays as it was, so asking again is what a person would do.
+    @MainActor
+    private func askWithMatchingFace(_ ask: () -> Void, _ done: () -> Bool) -> Bool {
+        for attempt in 0..<5 {
+            if attempt > 0 { Thread.sleep(forTimeInterval: 2) } // let the load that held the window back pass
+            ask()
+            if withMatchingFace(done) { return true }
         }
+        return false
+    }
+
+    /// Outside the main actor: a handler made inside the test class would inherit its isolation, and Swift stops the
+    /// runner when it then runs on the timer's queue.
+    private nonisolated static func matchingFaces() -> DispatchSourceTimer {
+        let timer = DispatchSource.makeTimerSource(queue: .global(qos: .userInitiated))
+        timer.schedule(deadline: .now(), repeating: .milliseconds(200))
+        timer.setEventHandler { notify_post("com.apple.BiometricKit_Sim.pearl.match") }
+        timer.resume()
+        return timer
     }
 
     /// The "More" page on the phone with its foot "Version … · F…" (German, light and dark). Skipped on the iPad
@@ -413,6 +439,314 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "doorbell-ring-over-detail-de")
         app.buttons["hp.doorbell.close"].firstMatch.tap()
         XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        app.terminate()
+    }
+
+    /// Starts on the security page of the demo home with its front-door controller (`DemoDoor`), a doorbell and a drawn
+    /// Sentinel, and opens the door's page.
+    @MainActor
+    private func launchDoor(_ scene: String = "on", scheme: String = "light", extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "security", "-hp-locale", "de", "-hp-scheme", scheme, "-hp-door", scene, "-hp-doorbell", "on", "-hp-nvr", "busy"] + extra
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func openDoorPage(_ app: XCUIApplication) {
+        let row = app.buttons["hp.securityPage.door.page"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20), "no front door on the security page")
+        row.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["hp.door.hero"].firstMatch.waitForExistence(timeout: 10), "the door's page did not open")
+    }
+
+    /// A row whose words are read as one ("Bob, Finger · …").
+    @MainActor
+    private func doorText(_ app: XCUIApplication, _ start: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+    }
+
+    /// The front door: its row on "Sicherheit", the page with picture and activity, "Öffnen" with its question and
+    /// Face ID, the buzzer until the contact opens; light and dark, then the largest text.
+    @MainActor
+    func testDoorPage() throws {
+        Self.faceID(enrolled: true)
+        defer { Self.faceID(enrolled: false) }
+        var app = launchDoor()
+        var any = app.descendants(matching: .any)
+        let row = any["hp.securityPage.door"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20), "no front door on the security page")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Entriegeln, Gartentor")).firstMatch.exists,
+                       "the controller's lock stands among the locks too")
+        settle()
+        try save(app, "door-row-de-light")
+        openDoorPage(app)
+        XCTAssertTrue(any["hp.door.state"].firstMatch.label.contains("Verriegelt"), "wrong state: \(any["hp.door.state"].firstMatch.label)")
+        XCTAssertTrue(any["hp.door.activity"].firstMatch.waitForExistence(timeout: 10), "no activity")
+        XCTAssertTrue(doorText(app, "Bob").waitForExistence(timeout: 10), "nobody in the activity")
+        settle()
+        try save(app, "door-de-light")
+        // Öffnen asks, "Abbrechen" opens nothing
+        let open = any["hp.door.open"].firstMatch
+        open.tap()
+        XCTAssertTrue(any["hp.question"].firstMatch.waitForExistence(timeout: 5), "Öffnen does not ask")
+        settle()
+        try save(app, "door-open-ask-de-light")
+        any["hp.question.cancel"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.question"].firstMatch.exists }, "the question stayed")
+        XCTAssertTrue(any["hp.door.state"].firstMatch.label.contains("Verriegelt"), "cancelled, still opened")
+        open.tap()
+        XCTAssertTrue(any["hp.question.confirm"].firstMatch.waitForExistence(timeout: 5), "Öffnen does not ask again")
+        any["hp.question.confirm"].firstMatch.tap()
+        XCTAssertTrue(withMatchingFace { any["hp.door.state"].firstMatch.label.contains("Summer läuft") || any["hp.door.state"].firstMatch.label.contains("Tür offen") },
+                      "the door did not open")
+        // Face ID's own picture fades first
+        sleep(1)
+        try save(app, "door-buzzing-de-light")
+        XCTAssertTrue(waitFor(timeout: 15) { any["hp.door.state"].firstMatch.label.contains("Tür offen") }, "the contact does not say open")
+        settle()
+        try save(app, "door-just-open-de-light")
+        // live in the same place, and back
+        scrollUp(to: any["hp.door.live"].firstMatch, app)
+        any["hp.door.live"].firstMatch.tap()
+        XCTAssertTrue(any["hp.door.sound"].firstMatch.waitForExistence(timeout: 10), "no live picture")
+        settle()
+        try save(app, "door-live-de-light")
+        // the parts below, and all of the activity
+        reveal(any["hp.door.guests"].firstMatch.buttons.firstMatch, app)
+        settle()
+        try save(app, "door-people-de-light")
+        reveal(any["hp.door.tech"].firstMatch, app)
+        settle()
+        try save(app, "door-end-de-light")
+        app.terminate()
+
+        app = launchDoor(scheme: "dark")
+        any = app.descendants(matching: .any)
+        openDoorPage(app)
+        settle()
+        try save(app, "door-de-dark")
+        let all = any["hp.door.activity"].firstMatch.buttons.matching(NSPredicate(format: "label CONTAINS 'Alle'")).firstMatch
+        reveal(all, app)
+        all.tap()
+        XCTAssertTrue(any["hp.door.activityWindow"].firstMatch.waitForExistence(timeout: 10), "all of the activity did not open")
+        settle()
+        try save(app, "door-activity-de-dark")
+        XCTAssertTrue(doorText(app, "Falscher Finger").exists, "no wrong finger among all of it")
+        // in the window alone: the page under it shows the newest lines too
+        let wrong = any["hp.door.activityWindow"].firstMatch.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Falscher Finger'")).firstMatch
+        XCTAssertTrue(wrong.exists, "no wrong finger in the window")
+        app.buttons["Geklingelt"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !wrong.exists }, "the filter shows more than rings")
+        settle()
+        try save(app, "door-activity-rings-de-dark")
+        app.terminate()
+
+        app = launchDoor(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
+        any = app.descendants(matching: .any)
+        let large = app.buttons["hp.securityPage.door.page"].firstMatch
+        XCTAssertTrue(large.waitForExistence(timeout: 20), "no front door with large text")
+        reveal(large, app)
+        settle()
+        try save(app, "door-row-de-xl")
+        large.tap()
+        XCTAssertTrue(any["hp.door.hero"].firstMatch.waitForExistence(timeout: 10), "the door's page did not open with large text")
+        settle()
+        try save(app, "door-de-xl")
+        app.swipeUp()
+        settle()
+        try save(app, "door-below-de-xl")
+        app.terminate()
+
+        // the iPad across: three columns beside the sidebar, the windows in the middle
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app = launchDoor()
+        any = app.descendants(matching: .any)
+        openDoorPage(app)
+        settle()
+        try save(app, "door-landscape-de-light")
+        any["hp.door.open"].firstMatch.tap()
+        XCTAssertTrue(any["hp.question.confirm"].firstMatch.waitForExistence(timeout: 5), "Öffnen does not ask")
+        settle()
+        try save(app, "door-open-ask-landscape-de-light")
+        app.terminate()
+    }
+
+    /// The door as it is not every day: open, locked out, not reachable, without contact and activity.
+    @MainActor
+    func testDoorStates() throws {
+        for (scene, state) in [("open", "Tür offen"), ("locked", "Verriegelt"), ("offline", "Nicht erreichbar"), ("bare", "Verriegelt")] {
+            let app = launchDoor(scene)
+            let any = app.descendants(matching: .any)
+            openDoorPage(app)
+            XCTAssertTrue(waitFor { any["hp.door.state"].firstMatch.label.contains(state) }, "\(scene): \(any["hp.door.state"].firstMatch.label)")
+            let open = any["hp.door.open"].firstMatch
+            XCTAssertEqual(open.isEnabled, scene != "offline", "\(scene): Öffnen")
+            settle()
+            try save(app, "door-\(scene)-de-light")
+            if scene == "locked" {
+                let release = any["hp.door.release"].firstMatch
+                XCTAssertTrue(release.waitForExistence(timeout: 5), "no Sperre aufheben")
+                release.tap()
+                XCTAssertTrue(waitFor { !release.exists }, "the lockout stayed")
+            }
+            if scene == "bare" {
+                // the contact is chosen in "Technik", then the page shows the door
+                reveal(any["hp.door.tech"].firstMatch, app)
+                any["hp.door.tech"].firstMatch.tap()
+                let contact = any["hp.door.tech.contact"].firstMatch
+                XCTAssertTrue(contact.waitForExistence(timeout: 10), "no door contact to choose")
+                settle()
+                try save(app, "door-tech-bare-de-light")
+                contact.tap()
+                let choice = app.buttons["Gartentor Kontakt"].firstMatch
+                XCTAssertTrue(choice.waitForExistence(timeout: 5), "the contact is not offered")
+                choice.tap()
+                XCTAssertTrue(waitFor { contact.label.contains("82") }, "the contact was not kept: \(contact.label)")
+            }
+            app.terminate()
+        }
+    }
+
+    /// Fingers: a person's window, a finger's name, enrolling with the circle, deleting; enrolling that fails and is
+    /// tried again.
+    @MainActor
+    func testDoorFingers() throws {
+        var app = launchDoor()
+        var any = app.descendants(matching: .any)
+        openDoorPage(app)
+        let alice = any["hp.door.person.person.alice"].firstMatch
+        XCTAssertTrue(alice.waitForExistence(timeout: 10), "no people")
+        reveal(alice, app)
+        alice.tap()
+        XCTAssertTrue(any["hp.door.personWindow"].firstMatch.waitForExistence(timeout: 10), "the person's window did not open")
+        settle()
+        try save(app, "door-person-de-light")
+        any["hp.door.finger.0"].firstMatch.tap()
+        let name = app.textFields["hp.door.finger.name"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "the finger did not open")
+        settle()
+        try save(app, "door-finger-de-light")
+        name.tap()
+        name.typeText(" neu")
+        let save = app.buttons["hp.door.save"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "nothing to keep the new name with")
+        save.tap()
+        XCTAssertTrue(doorText(app, "Daumen rechts neu").waitForExistence(timeout: 10), "the finger kept its old name")
+        any["hp.door.addFinger"].firstMatch.tap()
+        XCTAssertTrue(any["hp.door.choose.middle"].firstMatch.waitForExistence(timeout: 5), "no choice of fingers")
+        XCTAssertFalse(any["hp.door.choose.index"].firstMatch.isEnabled, "an enrolled finger can be chosen again")
+        any["hp.door.choose.middle"].firstMatch.tap()
+        settle()
+        try self.save(app, "door-choose-finger-de-light")
+        any["hp.door.enroll"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Finger auflegen"].firstMatch.waitForExistence(timeout: 10), "enrolling did not start")
+        try self.save(app, "door-enroll-touch-de-light")
+        XCTAssertTrue(app.staticTexts["Anheben und wieder auflegen"].firstMatch.waitForExistence(timeout: 10), "no second step")
+        try self.save(app, "door-enroll-again-de-light")
+        let done = any["hp.door.enroll.done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 20), "the finger was not stored")
+        settle()
+        try self.save(app, "door-enroll-done-de-light")
+        done.tap()
+        XCTAssertTrue(waitFor { alice.label.contains("3 Finger") }, "the new finger is not counted: \(alice.label)")
+        // delete one again
+        alice.tap()
+        let last = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Mittelfinger rechts'")).firstMatch
+        XCTAssertTrue(last.waitForExistence(timeout: 10), "the new finger is not in the list")
+        last.tap()
+        XCTAssertTrue(any["hp.door.finger.delete"].firstMatch.waitForExistence(timeout: 5), "no Finger löschen")
+        any["hp.door.finger.delete"].firstMatch.tap()
+        XCTAssertTrue(any["hp.question.confirm"].firstMatch.waitForExistence(timeout: 5), "deleting does not ask")
+        settle()
+        try self.save(app, "door-finger-delete-de-light")
+        any["hp.question.confirm"].firstMatch.tap()
+        XCTAssertTrue(waitFor { any["hp.door.personWindow"].firstMatch.exists && !last.exists }, "the finger stayed")
+        app.terminate()
+
+        app = launchDoor("mismatch")
+        any = app.descendants(matching: .any)
+        openDoorPage(app)
+        let bob = any["hp.door.person.person.bob"].firstMatch
+        XCTAssertTrue(bob.waitForExistence(timeout: 10), "no people")
+        reveal(bob, app)
+        bob.tap()
+        XCTAssertTrue(any["hp.door.addFinger"].firstMatch.waitForExistence(timeout: 10), "the person's window did not open")
+        any["hp.door.addFinger"].firstMatch.tap()
+        XCTAssertTrue(any["hp.door.enroll"].firstMatch.waitForExistence(timeout: 5), "no choice of fingers")
+        any["hp.door.enroll"].firstMatch.tap()
+        XCTAssertTrue(any["hp.door.enroll.retry"].firstMatch.waitForExistence(timeout: 20), "a failed enrolment offers no second try")
+        settle()
+        try self.save(app, "door-enroll-failed-de-light")
+        any["hp.door.enroll.retry"].firstMatch.tap()
+        // the second try works in the demo (its first step stands for a second only, too short to wait for)
+        XCTAssertTrue(any["hp.door.enroll.done"].firstMatch.waitForExistence(timeout: 20), "it did not start again")
+        app.terminate()
+    }
+
+    /// Guests: an expired one gets more time, a new one is added with a finger, one is deleted.
+    @MainActor
+    func testDoorGuests() throws {
+        let app = launchDoor()
+        let any = app.descendants(matching: .any)
+        openDoorPage(app)
+        let painter = any["hp.door.guest.Maler Weber"].firstMatch
+        XCTAssertTrue(painter.waitForExistence(timeout: 10), "no guests")
+        XCTAssertTrue(painter.label.contains("Abgelaufen"), "the painter's time is over: \(painter.label)")
+        reveal(painter, app)
+        painter.tap()
+        XCTAssertTrue(any["hp.door.guestWindow"].firstMatch.waitForExistence(timeout: 10), "the guest's window did not open")
+        settle()
+        try save(app, "door-guest-expired-de-light")
+        any["hp.door.guest.extend"].firstMatch.tap()
+        let keep = app.buttons["hp.door.save"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 5), "nothing to keep the longer visit with")
+        settle()
+        try save(app, "door-guest-extend-de-light")
+        keep.tap()
+        XCTAssertTrue(waitFor { !any["hp.door.guestWindow"].firstMatch.exists && painter.label.contains("Darf öffnen bis") }, "the visit was not extended: \(painter.label)")
+        let add = any["hp.door.addGuest"].firstMatch
+        reveal(add, app)
+        add.tap()
+        let name = app.textFields["hp.door.guest.name"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "the new guest's window did not open")
+        XCTAssertFalse(any["hp.door.guest.next"].firstMatch.isEnabled, "a guest without a name")
+        name.tap()
+        name.typeText("Tante Erna\n")
+        settle()
+        try save(app, "door-guest-new-de-light")
+        any["hp.door.term.week"].firstMatch.tap()
+        any["hp.door.guest.next"].firstMatch.tap()
+        XCTAssertTrue(any["hp.door.enroll"].firstMatch.waitForExistence(timeout: 5), "no choice of fingers")
+        any["hp.door.enroll"].firstMatch.tap()
+        XCTAssertTrue(any["hp.door.enroll.more"].firstMatch.waitForExistence(timeout: 25), "the guest's finger was not stored")
+        // another one: the choice again, for the guest who is stored now
+        any["hp.door.enroll.more"].firstMatch.tap()
+        XCTAssertTrue(any["hp.door.choose.index"].firstMatch.waitForExistence(timeout: 10), "no choice for a second finger")
+        XCTAssertTrue(waitFor { !any["hp.door.choose.index"].firstMatch.isEnabled }, "the first finger is offered again")
+        app.navigationBars["Finger hinzufügen"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(any["hp.door.guest.delete"].firstMatch.waitForExistence(timeout: 10), "back does not lead to the guest")
+        settle()
+        try save(app, "door-guest-stored-de-light")
+        // the window is as high as what it shows: nothing to scroll
+        XCTAssertTrue(any["hp.door.guest.delete"].firstMatch.isHittable, "Gast löschen is cut off")
+        any["hp.door.guest.delete"].firstMatch.tap()
+        XCTAssertTrue(any["hp.question.confirm"].firstMatch.waitForExistence(timeout: 5), "deleting does not ask")
+        settle()
+        try save(app, "door-guest-delete-de-light")
+        any["hp.question.confirm"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.door.guestWindow"].firstMatch.exists && !any["hp.door.guest.Tante Erna"].firstMatch.exists }, "the guest stayed")
+        // the technical side, and its restart asks
+        reveal(any["hp.door.tech"].firstMatch, app)
+        any["hp.door.tech"].firstMatch.tap()
+        XCTAssertTrue(any["hp.door.techWindow"].firstMatch.waitForExistence(timeout: 10), "Technik did not open")
+        settle()
+        try save(app, "door-tech-de-light")
+        any["hp.door.tech.restart"].firstMatch.tap()
+        XCTAssertTrue(any["hp.question.confirm"].firstMatch.waitForExistence(timeout: 5), "the restart does not ask")
         app.terminate()
     }
 
@@ -1222,12 +1556,15 @@ final class ScreenshotTests: XCTestCase {
         garage.tap()
         let open = app.buttons["Öffnen: Garagentor"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 10), "the garage window did not open from the security card")
-        open.tap()
         let confirm = app.alerts.buttons["Öffnen"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "opening does not ask")
-        confirm.tap()
         let close = app.buttons["Schließen: Garagentor"].firstMatch
-        XCTAssertTrue(withMatchingFace { close.isEnabled }, "the door did not open")
+        var asked = false
+        XCTAssertTrue(askWithMatchingFace({
+            guard open.isEnabled else { return } // a late answer opened it after all
+            open.tap()
+            if confirm.waitForExistence(timeout: 5) { asked = true; confirm.tap() }
+        }, { close.isEnabled }), "the door did not open")
+        XCTAssertTrue(asked, "opening does not ask")
         settle() // the Face ID mark fades first
         app.buttons["Schließen"].firstMatch.tap() // the window's ✕
         XCTAssertTrue(waitFor { !close.exists }, "the window stayed")
@@ -2148,10 +2485,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(any["hp.securityPage.motion"].firstMatch.exists, "the hidden card is still shown")
         app.terminate()
 
-        // with Sentinel its card has a bar like the others, and its cameras do not open
-        app.launchArguments += ["-hp-nvr", "busy"]
+        // with Sentinel its card has a bar like the others, and its cameras do not open; so does the front door
+        app.launchArguments += ["-hp-nvr", "busy", "-hp-door", "on"]
         app.launch()
         try startEditing(app, scope: "hp.securityPage", first: "security_hero", picture: "security-edit-sentinel-top-de-light")
+        XCTAssertTrue(any["hp.securityPage.edit.door.hide"].firstMatch.exists, "no bar above the front door")
+        XCTAssertFalse(any["hp.securityPage.door.open"].firstMatch.isEnabled, "the front door can open while editing")
         let hideCameras = any["hp.securityPage.edit.nvr.hide"].firstMatch
         reveal(hideCameras, app)
         for _ in 0..<4 where hideCameras.frame.minY > app.frame.height * 0.45 { app.swipeUp(velocity: .slow) }
@@ -2578,6 +2917,45 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "music-landscape-de-\(scheme)")
             app.terminate()
         }
+    }
+
+    /// The queue over the demo's own Music Assistant: a title held and dragged, one swiped away. The next title is
+    /// already lined up at the player and stays where it is.
+    @MainActor
+    func testMusicQueue() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func row(_ n: Int) -> XCUIElement { any["hp.music.queue.row.\(n)"].firstMatch }
+        for scheme in ["dark", "light"] {
+            app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let queue = app.buttons["hp.musicPage.queue.all"].firstMatch
+            XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
+            for _ in 0..<8 where !queue.isHittable { app.swipeUp(velocity: .slow) }
+            queue.tap()
+            XCTAssertTrue(row(3).waitForExistence(timeout: 5), "the queue shows no titles")
+            settle()
+            try save(app, "music-queue-edit-de-\(scheme)")
+            if scheme == "dark" { app.terminate() }
+        }
+        let before = (0..<4).map { row($0).label }
+        // as a finger does it: slowly, and still for a moment before it lets go
+        row(3).press(forDuration: 1, thenDragTo: row(1), withVelocity: .slow, thenHoldForDuration: 1)
+        XCTAssertTrue(waitFor { row(1).label == before[3] }, "the title is not where it was dragged: \((0..<5).map { row($0).label })")
+        XCTAssertEqual(row(0).label, before[0], "the title that is lined up has moved")
+        settle()
+        try save(app, "music-queue-moved-de-light")
+        row(1).swipeLeft()
+        let remove = app.buttons["Entfernen"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "nothing behind the title")
+        settle()
+        try save(app, "music-queue-remove-de-light")
+        remove.tap()
+        XCTAssertTrue(waitFor { row(1).label == before[1] }, "the title is still there: \(row(1).label)")
+        // read again from the server it is still so
+        settle()
+        XCTAssertEqual([row(0).label, row(1).label, row(2).label], Array(before.prefix(3)))
+        app.terminate()
     }
 
     /// Editing the music page: its cards are only hidden, they keep their places as in the web, and nothing plays or

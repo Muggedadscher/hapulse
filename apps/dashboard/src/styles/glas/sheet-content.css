@@ -4,8 +4,8 @@
    Only presentation of the existing markup: the same rows, buttons and texts, in iOS groups. Everything is scoped to
    a window's body (.modal-body): several of these lists also stand on pages. The security page shares the rows of
    the locks and garage doors and the alarm card's head and modes since stage 5 (`:is(.modal-body, .security-page)`;
-   its lists and card in lists.css and security.css); the pool duration picker and the player tiles follow with
-   their pages.
+   its lists and card in lists.css and security.css); the player tiles follow with their page; the pool's windows are
+   pool.css.
    Switches, segments and sliders keep the classic form with Glas colours (stage 5); the cards of "Climate/Blinds
    all" and the content of the entity detail follow in stages 4 and 5. No glass in the content. */
 
@@ -20,9 +20,6 @@
     .garage-list,
     .locks-list,
     .alarm-panel-card__state-section,
-    .pool-modal__status,
-    .pool-modal__glances,
-    .pool-manual__custom,
     .player-tile,
     .weather-modal__hero,
     .weather-modal__stat,
@@ -47,7 +44,6 @@
     .doors-modal__list,
     .garage-list,
     .locks-list,
-    .pool-modal__glances,
     .weather-modal__forecast-list,
     .waste-modal__list,
     .g-notes__list
@@ -102,7 +98,6 @@
     .doors-modal__row,
     .garage-row,
     .locks-row,
-    .pool-modal__glance,
     .weather-modal__forecast-row,
     .waste-modal__row,
     .g-notes__row
@@ -120,7 +115,6 @@
 :root[data-style='glas'] .modal-body .doors-modal__row + .doors-modal__row,
 :root[data-style='glas'] :is(.modal-body, .security-page) .garage-row + .garage-row,
 :root[data-style='glas'] :is(.modal-body, .security-page) .locks-row + .locks-row,
-:root[data-style='glas'] .modal-body .pool-modal__glance + .pool-modal__glance,
 :root[data-style='glas'] .modal-body .weather-modal__forecast-row + .weather-modal__forecast-row,
 :root[data-style='glas'] .modal-body .waste-modal__row + .waste-modal__row,
 :root[data-style='glas'] .modal-body .g-notes__row + .g-notes__row {
@@ -869,129 +863,8 @@
   outline-offset: 2px;
 }
 
-/* ---- Pool: status 22/28 700 tealInk, the modes as the segment with its lens (stage 5, PoolModeSegment; with more than
-   five modes the classic buttons as a capsule row 44), figures as a list ---- */
-:root[data-style='glas'] .modal-body .pool-modal {
-  gap: 12px;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__status {
-  gap: 14px;
-  padding: 16px;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__status-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--g-fill);
-  color: var(--g-label-2);
-  transition: background-color 300ms ease, color 300ms ease;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__status-icon > svg {
-  width: 26px;
-  height: 26px;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__status--running .pool-modal__status-icon {
-  background: var(--g-teal);
-  color: var(--g-glyph-dark);
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__status-text {
-  gap: 0;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__status-label {
-  color: var(--g-label-2);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__status-value {
-  color: var(--g-label);
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 700;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__status--running .pool-modal__status-value {
-  color: var(--g-teal-ink);
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__mode {
-  gap: 0;
-  height: 44px;
-  padding: 3px;
-  border-radius: 22px;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__mode-btn {
-  min-height: 0;
-  height: 38px;
-  padding: 0 8px;
-  border-radius: 19px;
-  color: var(--text-dim);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 400;
-  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__mode-btn:active {
-  transform: none;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__mode-btn.pool-modal__mode-btn--active {
-  background: var(--g-seg);
-  box-shadow: var(--g-seg-shadow);
-  color: var(--g-label);
-  font-weight: 600;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__mode-btn:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__glances {
-  padding: 0;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__glance {
-  --g-row-sep: 52px;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 16px;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__glance-icon {
-  justify-content: center;
-  width: 24px;
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__glance-label {
-  color: var(--g-label);
-  font-size: 17px;
-  line-height: 22px;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__glance-value {
-  color: var(--g-label);
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 600;
-}
-
-:root[data-style='glas'] .modal-body .pool-modal__glance-value--positive {
-  color: var(--g-green-ink);
-}
-
-/* "Poolseite öffnen" / "Musikseite öffnen" under the content: accentInk 17/600, centred */
-:root[data-style='glas'] .modal-footer :is(.pool-modal__footer-link, .media-modal__footer-link) {
+/* "Musikseite öffnen" under the content: accentInk 17/600, centred */
+:root[data-style='glas'] .modal-footer .media-modal__footer-link {
   display: flex;
   justify-content: center;
   gap: 4px;
@@ -1007,135 +880,19 @@
   font-weight: 600;
 }
 
-:root[data-style='glas'] .modal-footer :is(.pool-modal__footer-link, .media-modal__footer-link):hover {
+:root[data-style='glas'] .modal-footer .media-modal__footer-link:hover {
   opacity: 1;
 }
 
 @media (hover: hover) {
-  :root[data-style='glas'] .modal-footer :is(.pool-modal__footer-link, .media-modal__footer-link):hover {
+  :root[data-style='glas'] .modal-footer .media-modal__footer-link:hover {
     background: var(--g-hover);
   }
 }
 
-:root[data-style='glas'] .modal-footer :is(.pool-modal__footer-link, .media-modal__footer-link):focus-visible {
+:root[data-style='glas'] .modal-footer .media-modal__footer-link:focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: -2px;
-}
-
-/* ---- Manual run: presets 44, stepper value 28/34 700 in a group, "Starten" prominent 50 (foot, sheets.css). The
-   layout is complete here: the pool page's stylesheet (pages/Pool.css) is not loaded when the window opens from the
-   home page's pool chip ---- */
-:root[data-style='glas'] .modal-body .pool-duration {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 0;
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__label {
-  margin: 0 4px 10px;
-  color: var(--text-dim);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 400;
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__preset {
-  flex: 1 1 calc((100% - 16px) / 3);
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--g-group);
-  color: var(--g-label);
-  font-family: var(--g-font);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__preset:hover {
-  background: var(--g-group);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .modal-body .pool-manual__preset:hover {
-    background-image: linear-gradient(var(--g-hover), var(--g-hover));
-  }
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__preset.pool-manual__preset--active {
-  background: var(--g-accent-soft);
-  box-shadow: inset 0 0 0 2px var(--g-accent);
-  color: var(--g-accent-ink);
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__preset:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__custom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 14px;
-  padding: 10px 12px;
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__custom .pool-stepper__btn {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--g-fill);
-  color: var(--g-label);
-  cursor: pointer;
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__custom .pool-stepper__btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .modal-body .pool-manual__custom .pool-stepper__btn:hover:not(:disabled) {
-    background: var(--g-fill-2);
-  }
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__custom .pool-stepper__btn:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] .modal-body .pool-manual__custom-value {
-  min-width: 90px;
-  color: var(--g-label);
-  text-align: center;
-  font-size: 28px;
-  line-height: 34px;
-  font-weight: 700;
-}
-
-:root[data-style='glas'] .modal-footer .pool-manual__action {
-  width: 100%;
-  margin-top: 0;
 }
 
 /* ---- Media: groups "active"/"inactive" with a count, a card per player — cover 52 radius 12, play 44 (playing:
@@ -1651,10 +1408,7 @@
       .garage-list,
       .locks-list,
       .alarm-panel-card__state-section,
-      .pool-modal__status,
-      .pool-modal__glances,
-      .pool-manual__custom,
-      .player-tile,
+            .player-tile,
       .weather-modal__hero,
       .weather-modal__forecast-list,
       .waste-modal__next,
@@ -1708,10 +1462,7 @@
       .garage-list,
       .locks-list,
       .alarm-panel-card__state-section,
-      .pool-modal__status,
-      .pool-modal__glances,
-      .pool-manual__custom,
-      .player-tile,
+            .player-tile,
       .weather-modal__hero,
       .weather-modal__stat,
       .weather-modal__forecast-list,
@@ -1723,13 +1474,7 @@
   }
 
   :root[data-style='glas'] .modal-body .lights-modal__header-action > .btn,
-  :root[data-style='glas'] :is(.modal-body, .security-page) :is(.garage-row__btn, .locks-row__btn),
-  :root[data-style='glas'] .modal-body .pool-manual__preset,
-  :root[data-style='glas'] .modal-body .pool-manual__custom .pool-stepper__btn {
+  :root[data-style='glas'] :is(.modal-body, .security-page) :is(.garage-row__btn, .locks-row__btn) {
     border: 1px solid ButtonText;
-  }
-
-  :root[data-style='glas'] .modal-body .pool-manual__preset.pool-manual__preset--active {
-    border: 2px solid Highlight;
   }
 }

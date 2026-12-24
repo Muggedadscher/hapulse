@@ -44,6 +44,8 @@ struct MusicQueueRow: View {
     let item: MusicAssistant.QueueItem
     let base: URL?
     var playing = false
+    /// can be dragged to another place
+    var movable = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -70,6 +72,10 @@ struct MusicQueueRow: View {
             if let seconds = item.seconds, seconds > 0 {
                 Text(verbatim: Music.time(seconds)).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2))
             }
+            if movable {
+                Image(systemName: "line.3.horizontal").hpText(.body).foregroundStyle(.glas(.label3))
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
@@ -79,7 +85,10 @@ struct MusicQueueRow: View {
 }
 
 /// The whole queue as a window. It reads on in steps while it is scrolled; Home Assistant before 2026.12 gives only
-/// the next title, then that is all it shows.
+/// the next title, then that is all it shows without a direct line to Music Assistant.
+///
+/// With that line (`HomeSession.musicConnected`) a title can be held and dragged to another place, and swiped away. The
+/// list changes at once; once Music Assistant has answered it is read again, so a refused change goes back.
 struct MusicQueueSheet: View {
     let model: MusicModel
     let base: URL?
@@ -90,7 +99,30 @@ struct MusicQueueSheet: View {
     /// everything after the one that plays is there
     @State private var complete = false
     @State private var reading = false
+    /// which titles can be changed; nil: none
+    @State private var edit: MusicQueueEdit?
+    /// What `titles` and `edit` belong to: the player, and the place of the title that plays.
+    @State private var shown: Shown?
+    /// changes under way, one after the other, and how many of them
+    @State private var changing: Task<Void, Never>?
+    @State private var changes = 0
     private static let step = 50
+
+    private struct Shown: Equatable {
+        let player: String
+        let position: Int
+    }
+
+    /// A row keeps its identity when it moves; a title without an id of its own never does.
+    private struct Row: Identifiable {
+        let id: String
+        let index: Int
+        let item: MusicAssistant.QueueItem
+    }
+
+    private var rows: [Row] {
+        titles.enumerated().map { Row(id: $1.queueItemId ?? "#\($0)", index: $0, item: $1) }
+    }
 
     /// What the list belongs to: it starts anew when another title plays or the queue has changed.
     private struct Source: Equatable {
@@ -119,9 +151,12 @@ struct MusicQueueSheet: View {
                 }
                 if !titles.isEmpty {
                     Section {
-                        ForEach(Array(titles.enumerated()), id: \.offset) { index, item in
-                            MusicQueueRow(item: item, base: base).musicQueueRow()
-                                .onAppear { if index == titles.count - 1 { readOn() } }
+                        ForEach(rows) { row in
+                            title(row, l)
+                                .onAppear { if row.index == titles.count - 1 { readOn() } }
+                        }
+                        .onMove { from, to in
+                            if let from = from.first { move(from, to) }
                         }
                     } header: {
                         MusicSectionHead(l.t("music.queue.nextLabel"), count: following.map { l.t("music.queue.tracks", ["count": .number(Double($0))]) })
@@ -135,10 +170,13 @@ struct MusicQueueSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
+            // the list's own space above its first group would stand between the head and the title that plays
+            .contentMargins(.top, 4, for: .scrollContent)
             .scrollContentBackground(.hidden)
         }
         .background(.glas(.sheetSolid))
         .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
         .hpSheetSurface()
         .task(id: source) { await start() }
     }
@@ -146,36 +184,96 @@ struct MusicQueueSheet: View {
     /// how many titles come after the one that plays
     private var following: Int? { model.queue.map { max(0, $0.count - ($0.position ?? 0)) } }
 
+    @ViewBuilder
+    private func title(_ row: Row, _ l: Localizer) -> some View {
+        let item = row.item, movable = edit?.allows(row.index, item) == true
+        let name = ["name": I18nArg.text(item.name)]
+        MusicQueueRow(item: item, base: base, movable: movable)
+            .accessibilityActions {
+                if movable {
+                    if edit?.allows(row.index - 1, item) == true {
+                        Button(l.t("settings.rooms.moveUpAria", name)) { move(row.index, row.index - 1) }
+                    }
+                    if row.index < titles.count - 1 {
+                        Button(l.t("settings.rooms.moveDownAria", name)) { move(row.index, row.index + 2) }
+                    }
+                }
+            }
+            .accessibilityIdentifier("hp.music.queue.row.\(row.index)")
+            .hpSwipeAction(l.t("glas.music.queue.remove"), tone: .delete, enabled: movable) { remove(row.index) }
+            .musicQueueRow()
+            .moveDisabled(!movable)
+    }
+
     private func start() async {
-        // what the page knows stands there at once
-        titles = model.upNext
-        complete = false
         guard let player = model.queueOf else {
-            complete = true
+            (titles, edit, shown, complete) = ([], nil, nil, true)
             return
         }
-        let answer = try? await session.musicQueue(player, titles: Self.step, offset: model.queue?.position ?? 0)
-        guard !Task.isCancelled else { return }
-        if let items = answer?.items {
-            titles = items
-            complete = items.count < Self.step
+        // a change is under way: the queue is read once it is done
+        guard changes == 0 else { return }
+        let now = Shown(player: player, position: model.queue?.position ?? 0)
+        if shown != now {
+            // what the page knows stands there at once
+            (titles, edit, shown, complete) = (model.upNext, nil, now, false)
+        }
+        // after a change as many as before, so the list does not jump
+        let count = max(Self.step, titles.count)
+        let answer = await read(now, count, skip: 0)
+        guard changes == 0, !Task.isCancelled else { return }
+        if let answer {
+            withAnimation(.snappy) { titles = answer }
+            complete = answer.count < count
         } else {
             complete = true
         }
+        let first: Int? = if session.musicConnected, let id = model.queue?.queueId { await session.musicFirstEditable(id) } else { nil }
+        guard changes == 0, !Task.isCancelled else { return }
+        edit = first.map { MusicQueueEdit(start: now.position, firstEditable: $0) }
+    }
+
+    /// `count` titles after the one that plays and `skip` more; nil: nobody lists them.
+    private func read(_ from: Shown, _ count: Int, skip: Int) async -> [MusicAssistant.QueueItem]? {
+        let offset = from.position + skip
+        if let items = (try? await session.musicQueue(from.player, titles: count, offset: offset))?.items { return items }
+        guard session.musicConnected, let id = model.queue?.queueId else { return nil }
+        return try? await session.musicTitles(id, limit: count, offset: offset)
     }
 
     private func readOn() {
-        guard !complete, !reading, titles.count >= Self.step, let player = model.queueOf else { return }
+        guard !complete, !reading, changes == 0, titles.count >= Self.step, let now = shown else { return }
         reading = true
-        let from = source
+        let from = source, skip = titles.count
         Task {
             defer { reading = false }
-            let answer = try? await session.musicQueue(player, titles: Self.step, offset: (from.position ?? 0) + titles.count)
-            // the queue went on meanwhile: these titles belong to another count
-            guard from == source else { return }
-            guard let items = answer?.items else { return }
+            let items = await read(now, Self.step, skip: skip)
+            // the queue went on or was changed meanwhile: these titles belong to another count
+            guard from == source, changes == 0, titles.count == skip, let items else { return }
             titles += items
             complete = items.count < Self.step
+        }
+    }
+
+    private func move(_ from: Int, _ to: Int) {
+        guard let edit, let id = model.queue?.queueId, let moved = edit.move(&titles, from: from, to: to) else { return }
+        change { await session.musicMove(id, moved.item, by: moved.by) }
+    }
+
+    private func remove(_ index: Int) {
+        guard let edit, let id = model.queue?.queueId else { return }
+        guard let item = withAnimation(.snappy, { edit.remove(&titles, at: index) }) else { return }
+        session.feel(.tap)
+        change { await session.musicRemove(id, item) }
+    }
+
+    private func change(_ work: @escaping @MainActor () async -> Void) {
+        let before = changing
+        changes += 1
+        changing = Task {
+            await before?.value
+            await work()
+            changes -= 1
+            if changes == 0 { model.queueChanged() }
         }
     }
 }

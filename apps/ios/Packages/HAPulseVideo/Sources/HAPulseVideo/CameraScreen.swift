@@ -100,9 +100,17 @@ final class FrameSink: NSObject, RTCVideoRenderer, @unchecked Sendable {
 
 public struct CameraScreenView: UIViewRepresentable {
     private let screen: CameraScreen
-    public init(_ screen: CameraScreen) { self.screen = screen }
+    private let fills: Bool
+    /// - Parameter fills: the picture covers the view and is cut at its edges, like a still with `scaledToFill`
+    public init(_ screen: CameraScreen, fills: Bool = false) {
+        self.screen = screen
+        self.fills = fills
+    }
 
-    public func makeUIView(context: Context) -> UIView { Host(screen.layer) }
+    public func makeUIView(context: Context) -> UIView {
+        screen.layer.videoGravity = fills ? .resizeAspectFill : .resizeAspect
+        return Host(screen.layer)
+    }
     public func updateUIView(_ view: UIView, context: Context) { (view as? Host)?.take(screen.layer) }
 
     private final class Host: UIView {

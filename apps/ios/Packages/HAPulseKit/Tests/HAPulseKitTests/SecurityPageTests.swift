@@ -115,6 +115,18 @@ import Testing
         #expect(!cards(nil, mobile: ["doors"], compact: true).contains("doors"))
         #expect(!cards(nil, alarmCard: false).contains("alarm_panel"))
         #expect(!cards(nil, nvr: false).contains("nvr"))
+        // the front-door controller: its row after the tafel, also with an order stored before it existed, and its
+        // opener no longer among the locks (the tafel goes on counting it)
+        let door = SecurityPage.lists(Self.home, hidden: [], editing: false, sentinel: false, cameraOrder: nil, door: "lock.front")
+        #expect(door.doorLock?.entityId == "lock.front" && door.listedLocks.isEmpty && door.locks.count == 1)
+        func withDoor(_ l: SecurityPage.Lists, _ order: [String]?) -> [String] {
+            SecurityPage.sections(l, editing: false, nvr: false, alarmCard: true, nvrCard: true, order: order, hidden: [], mobileHidden: [], compact: true)
+        }
+        #expect(withDoor(door, nil).prefix(2) == ["security_hero", "door"] && !withDoor(door, nil).contains("locks"))
+        #expect(withDoor(door, ["motion", "security_hero", "people"]).prefix(4) == ["motion", "security_hero", "door", "people"])
+        #expect(!withDoor(lists, nil).contains("door"))
+        let doorHidden = SecurityPage.lists(Self.home, hidden: ["lock.front"], editing: false, sentinel: false, cameraOrder: nil, door: "lock.front")
+        #expect(!withDoor(doorHidden, nil).contains("door"))
         // spans: stored, else the web's defaults, 1 to 4
         #expect(SecurityPage.span("cameras", stored: nil) == 4)
         #expect(SecurityPage.span("people", stored: ["people": 3]) == 3)

@@ -4,8 +4,7 @@ import Foundation
 /// tafel at its head (`SecurityTafel.tsx`). The web keeps Home Assistant's order of the entities; the app has none and
 /// goes by entity id, the lists sort like the web over that.
 public enum SecurityPage {
-    /// The cards, in the web's own order (`SECTION_IDS`). `door` (the front-door controller) the app does not draw yet: its
-    /// opener is a lock like any other.
+    /// The cards, in the web's own order (`SECTION_IDS`).
     public static let sectionIds = ["security_hero", "door", "alarm_panel", "cameras", "nvr", "people", "locks", "garage", "doors", "windows", "motion"]
 
     static let defaultSpans: [String: Int] = [
@@ -23,6 +22,10 @@ public enum SecurityPage {
         public var people: [HAEntity] = []
         public var cameras: [HAEntity] = []
         public var locks: [HAEntity] = []
+        /// the front-door controller's opener: it has a row and a page of its own, the tafel goes on counting it
+        public var doorLock: HAEntity?
+        /// what the locks' card lists: every other lock
+        public var listedLocks: [HAEntity] { locks.filter { $0.entityId != doorLock?.entityId } }
         public var garages: [HAEntity] = []
         public var doors: [HAEntity] = []
         public var windows: [HAEntity] = []
@@ -35,8 +38,9 @@ public enum SecurityPage {
 
     /// `sentinel`: Sentinel is set up (web `cameraSource === 'sentinel'`), Home Assistant's cameras are left out.
     /// `cameraOrder`: the stored order of the cameras (`entityOrder['__security:cameras']`).
+    /// `door`: the front-door controller's lock.
     public static func lists(_ entities: [String: HAEntity], hidden: [String], editing: Bool, sentinel: Bool,
-                             cameraOrder: [String]?) -> Lists {
+                             cameraOrder: [String]?, door: String? = nil) -> Lists {
         let hiddenSet = Set(hidden)
         let list = entities.keys.sorted().compactMap { entities[$0] }
         func dc(_ e: HAEntity) -> String? { e.attributes["device_class"]?.string }
@@ -53,7 +57,8 @@ public enum SecurityPage {
         let alarm = Alarm.pickPanel(list.filter { !hiddenSet.contains($0.entityId) })
         var out = Lists(alarm: alarm, people: visible(people), cameras: visible(cameras), locks: visible(locks),
                         garages: visible(garages), doors: visible(doors), windows: visible(windows), motion: visible(motion))
-        out.all = ["cameras": cameras.count, "people": people.count, "locks": locks.count, "garage": garages.count,
+        out.doorLock = out.locks.first { $0.entityId == door }
+        out.all = ["cameras": cameras.count, "people": people.count, "locks": out.listedLocks.count, "garage": garages.count,
                    "doors": doors.count, "windows": windows.count, "motion": motion.count]
         out.total = cameras.count + people.count + locks.count + garages.count + doors.count + windows.count + motion.count
             + (alarm == nil ? 0 : 1)
@@ -63,7 +68,8 @@ public enum SecurityPage {
     /// The page has nothing to show (web: no entities and no Sentinel): "Keine Sicherheitsgeräte".
     public static func isEmpty(_ lists: Lists, nvr: Bool) -> Bool { lists.total == 0 && !nvr }
 
-    /// The cards in the user's order (`securitySectionOrder`, the garage after the locks when not stored): a card
+    /// The cards in the user's order (`securitySectionOrder`, the garage after the locks and the door after the tafel
+    /// when not stored): a card
     /// only with something in it (in edit mode also when all of it is hidden); hidden cards only in edit mode, cards
     /// hidden on phones not on a phone (the web hides them below 768 px).
     /// `nvr`: Sentinel's card (web `useNvrConfigured`). `alarmCard`: the app draws the alarm card (it comes with the
@@ -73,18 +79,20 @@ public enum SecurityPage {
         func has(_ id: String, _ shown: [HAEntity]) -> Bool { editing ? (lists.all[id] ?? 0) > 0 : !shown.isEmpty }
         let exists: [String: Bool] = [
             "security_hero": true,
+            "door": lists.doorLock != nil,
             "alarm_panel": lists.alarm != nil && alarmCard,
             "cameras": has("cameras", lists.cameras),
             "nvr": nvr && nvrCard,
             "people": has("people", lists.people),
-            "locks": has("locks", lists.locks),
+            "locks": has("locks", lists.listedLocks),
             "garage": has("garage", lists.garages),
             "doors": has("doors", lists.doors),
             "windows": has("windows", lists.windows),
             "motion": has("motion", lists.motion),
         ]
         let ids = sectionIds.filter { exists[$0] == true }
-        let ordered = RoomSections.applyStoredOrder(ids, RoomSections.withDefaultSlot(order, id: "garage", anchor: "locks"))
+        let ordered = RoomSections.applyStoredOrder(ids, RoomSections.withDefaultSlot(
+            RoomSections.withDefaultSlot(order, id: "garage", anchor: "locks"), id: "door", anchor: "security_hero"))
             .filter { ids.contains($0) }
         if editing { return ordered }
         let hiddenSet = Set(hidden), mobileSet = Set(mobileHidden)

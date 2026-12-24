@@ -13,6 +13,7 @@ public actor DemoHA: HATransport {
     private let ringAfter: TimeInterval?
     private var rang = false
     private let energyPrefs: JSONValue
+    private var door: DemoDoor?
     private var music: DemoMusic
     private let now: Date
     private var box: Mailbox?
@@ -47,6 +48,7 @@ public actor DemoHA: HATransport {
         music = DemoMusic(library: home.music)
         energyPrefs = home.energyPrefs
         now = home.now
+        door = home.door
         // the admin's settings, as this user's stored ones (`HomeSession.snapshotKey`)
         var settings: JSONObject = [:]
         // the demo doorbell opens the front door
@@ -55,6 +57,7 @@ public actor DemoHA: HATransport {
                 "entityId": .string(DemoHome.doorbellEntity), "enabled": true, "lockEntity": .string(DemoHome.doorbellLock)])])
         }
         if !cameraRooms.isEmpty { settings["nvrCameraRooms"] = .object(cameraRooms.mapValues(JSONValue.string)) }
+        if let door = home.door, door.scene != .bare { settings["doorContacts"] = .object([DemoDoor.device: .string(DemoDoor.ID.contact)]) }
         if !settings.isEmpty { userData["hapulse:settings"] = .object(["customization": .object(settings)]) }
         // the notifications keep their distance to the demo's clock, counted from the real start: "vor 1h" in the
         // sheet instead of the months since the fixed day of the demo home
@@ -152,6 +155,7 @@ public actor DemoHA: HATransport {
     }
 
     public nonisolated func open(_ url: URL) async throws -> any HASocket {
+        if url.path == "/ws" { return await DemoMusicSocket(server: self) }
         let box = await connect()
         return DemoSocket(server: self, box: box)
     }
@@ -290,6 +294,8 @@ public actor DemoHA: HATransport {
             dataSubs.removeAll { $0.id == sub }
             notificationSubs.removeAll { $0 == sub }
             await ok()
+        case "get_services":
+            await ok(.object(door == nil ? [:] : ["esphome": .object(Dictionary(uniqueKeysWithValues: DemoDoor.actions.map { ("\(DemoDoor.stem)_\($0)", .object([:])) }))]))
         case "get_config":
             await ok(.object(["unit_system": .object(["temperature": "°C"]), "currency": "EUR"]))
         case "energy/get_prefs":
@@ -313,6 +319,7 @@ public actor DemoHA: HATransport {
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
                 if id == "sensor.demo_battery_soc" { out[id] = batteryPast(m); continue }
                 if id == DemoHome.doorbellEntity { out[id] = doorbellPast(); continue }
+                if door != nil, id == DemoDoor.ID.button { out[id] = doorButtonPast(); continue }
                 if id == Pool.ID.runtimeToday { out[id] = runtimePast(m); continue }
                 out[id] = .array(past(id, m).map { .object(["s": .string($0.state), "lu": .number($0.start.timeIntervalSince1970)]) })
             }
@@ -320,6 +327,7 @@ public actor DemoHA: HATransport {
         case "logbook/get_events":
             var out: [JSONValue] = []
             for id in m["entity_ids"]?.array?.compactMap(\.string) ?? [] {
+                if let rows = doorLogbook(id) { out += rows; continue }
                 if id.hasPrefix("automation."), let start = m["start_time"]?.string.flatMap(ISO8601.parse) {
                     out += DemoAutomations.runs(id, last: states[id]?["attributes"]?["last_triggered"]?.string.flatMap(ISO8601.parse),
                                                 start: start, end: m["end_time"]?.string.flatMap(ISO8601.parse) ?? Date())
@@ -343,6 +351,7 @@ public actor DemoHA: HATransport {
                             "error": .object(["code": "home_assistant_error", "message": "Refused in the demo."])])
                 return
             }
+            if await doorCall(m, id) { return }
             if m["domain"]?.string == "persistent_notification" {
                 await ok(.object(["context": .object(["id": "demo"])]))
                 await notificationCall(m["service"]?.string ?? "", m["service_data"]?.object ?? [:])
@@ -792,6 +801,148 @@ extension DemoHA {
     }
 }
 
+// MARK: front-door controller
+
+extension DemoHA {
+    private typealias DoorID = DemoDoor.ID
+
+    /// Sets a state as if the device had sent it.
+    private func report(_ id: String, _ state: String) async {
+        guard let e = states[id]?.object else { return }
+        let c = change(id, state, e["attributes"]?.object ?? [:])
+        for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object([id: c])])]) }
+    }
+
+    /// The controller's actions, and its lock like the real one's: every opening goes the same way. false = not one of
+    /// them.
+    fileprivate func doorCall(_ m: JSONValue, _ id: JSONValue) async -> Bool {
+        guard door != nil else { return false }
+        let domain = m["domain"]?.string ?? "", service = m["service"]?.string ?? "", data = m["service_data"]?.object ?? [:]
+        func ok(_ response: JSONValue? = nil) async {
+            var result: JSONObject = ["context": .object(["id": "demo"])]
+            if let response { result["response"] = response }
+            await send(["id": id, "type": "result", "success": true, "result": .object(result)])
+        }
+        func refuse(_ message: String) async {
+            await send(["id": id, "type": "result", "success": false, "error": .object(["code": "home_assistant_error", "message": .string(message)])])
+        }
+        if domain == "lock", service != "lock", targets(m) == [DoorID.lock] {
+            await openDoor("Home Assistant")
+            await ok()
+            return true
+        }
+        guard domain == "esphome", service.hasPrefix(DemoDoor.stem + "_") else { return false }
+        if states[DoorID.lock]?["state"]?.string == "unavailable" {
+            await refuse("The device is not connected.")
+            return true
+        }
+        let action = String(service.dropFirst(DemoDoor.stem.count + 1))
+        switch action {
+        case "tuer_oeffnen":
+            await openDoor(data["quelle"]?.string ?? "Home Assistant")
+            await ok()
+        case "sperre_aufheben":
+            await report(DoorID.lockout, "off")
+            await report(DoorID.lockoutUntil, "unknown")
+            await ok()
+        case "finger_liste": await ok(door?.list)
+        case "finger_anlernen":
+            if door?.enrolling != nil { await refuse("Es wird gerade ein Finger angelernt"); return true }
+            await ok()
+            enroll(data)
+        case "anlernen_abbrechen":
+            await ok()
+            guard door?.enrolling != nil else { return true }
+            door?.enrolling = nil
+            await report(DoorID.enroll, "abgebrochen")
+            await report(DoorID.enroll, "bereit")
+        default:
+            if let reason = door?.change(action, data) { await refuse(reason); return true }
+            await report(DoorID.count, String(door?.fingerCount ?? 0))
+            await ok()
+        }
+        return true
+    }
+
+    /// The buzzer runs until the door opens (3 s here); it stands open for a while and is closed again.
+    private func openDoor(_ who: String) async {
+        guard states[DoorID.lock]?["state"]?.string == "locked" else { return }
+        await report(DoorID.lock, "unlocked")
+        await report(DoorID.lastOpened, who)
+        if door?.scene != .bare { door?.lines.append((Date(), DemoDoor.line(.geoeffnet, who))) }
+        guard states[DoorID.contact]?["state"]?.string == "off" else {
+            later(4) { await $0.report(DoorID.lock, "locked") }
+            return
+        }
+        later(3) {
+            await $0.report(DoorID.contact, "on")
+            await $0.report(DoorID.lock, "locked")
+        }
+        later(11) { await $0.report(DoorID.contact, "off") }
+    }
+
+    private func later(_ seconds: Double, _ then: @escaping @Sendable (isolated DemoHA) async -> Void) {
+        let pace = door?.pace ?? 1
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds * pace))
+            if let self { await then(self) }
+        }
+    }
+
+    private func enroll(_ data: JSONObject) {
+        guard var d = door else { return }
+        d.runs += 1
+        d.enrolling = d.runs
+        door = d
+        let run = d.runs, steps = d.steps(), pace = d.pace
+        Task { [weak self] in
+            for s in steps {
+                try? await Task.sleep(for: .seconds(s.wait * pace))
+                guard await self?.enrollStep(run, s.state, s.percent, data) == true else { return }
+            }
+        }
+    }
+
+    private func enrollStep(_ run: Int, _ state: String, _ percent: Double, _ data: JSONObject) async -> Bool {
+        guard door?.runs == run, door?.enrolling == run || state == "bereit" else { return false }
+        if state == "fertig" {
+            door?.add(data, now: Date())
+            let person = data["person"]?.string ?? ""
+            door?.lines.append((Date(), DemoDoor.line(.angelernt, states[person]?["attributes"]?["friendly_name"]?.string ?? person, data["finger"]?.string ?? "")))
+        }
+        if !["auflegen", "abheben", "nochmal_auflegen"].contains(state) { door?.enrolling = nil }
+        // the percentage first, so the step finds it
+        await report(DoorID.progress, HANumber.stateText(percent))
+        await report(DoorID.enroll, state)
+        if state == "fertig" { await report(DoorID.count, String(door?.fingerCount ?? 0)) }
+        return true
+    }
+
+    /// The logbook of the controller's entities, nil for every other one.
+    private func doorLogbook(_ id: String) -> [JSONValue]? {
+        guard let door else { return nil }
+        func row(_ at: Date, _ key: String, _ text: String) -> JSONValue {
+            .object(["entity_id": .string(id), "when": .number(at.timeIntervalSince1970), key: .string(text)])
+        }
+        let since = (switched[id]?.changes ?? []).map { row($0.start, "state", $0.state) }
+        switch id {
+        case DoorID.lock: return door.lines.map { row($0.at, "message", $0.text) } + since
+        case DoorID.contact: return door.contactRows.map { row($0.at, "state", $0.state) } + since
+        case DoorID.lastOpened: return since
+        default: return nil
+        }
+    }
+
+    /// The button's past: presses 54 min, 140 min and two days before the start.
+    private func doorButtonPast() -> JSONValue {
+        let start = started.timeIntervalSince1970
+        return .array([3001, 140, 54].map { ago in
+            let t = start - Double(ago) * 60
+            return .object(["s": .string(ISO8601.string(Date(timeIntervalSince1970: t))), "lu": .number(t), "lc": .number(t)])
+        })
+    }
+}
+
 extension DemoHA {
     /// `persistent_notification.dismiss` / `dismiss_all`: removed, and the subscribers told so (like Home Assistant).
     private func notificationCall(_ service: String, _ data: JSONObject) async {
@@ -814,6 +965,49 @@ extension DemoHA {
 enum HANumber {
     /// Number as Home Assistant states show it (integers without `.0`).
     static func stateText(_ d: Double) -> String { d == d.rounded() && abs(d) < 1e15 ? String(Int64(d)) : String(d) }
+}
+
+extension DemoHA {
+    /// The demo's Music Assistant: what it answers to a question over its own line.
+    fileprivate func musicAnswer(_ command: String, _ args: JSONObject) -> JSONObject {
+        do { return ["result": try music.server(command, args, states)] } catch {
+            return ["error_code": .number(Double(error.code)), "details": "Not in the demo."]
+        }
+    }
+}
+
+/// The line to the demo's Music Assistant; as with a real one, only its token opens it.
+actor DemoMusicSocket: HASocket {
+    private let server: DemoHA
+    private let box = Mailbox()
+    private var signedIn = false
+
+    init(server: DemoHA) async {
+        self.server = server
+        await box.put(#"{"server_id":"demo","server_version":"2.11.1"}"#)
+    }
+
+    func send(_ text: String) async throws {
+        let m = try HAClient.decode(text)
+        var answer: JSONObject
+        if m["command"]?.string == "auth" {
+            signedIn = m["args"]?["token"]?.string == DemoHA.token
+            answer = signedIn ? ["result": .object(["authenticated": true])] : ["error_code": 23, "details": "Invalid token"]
+        } else if signedIn {
+            answer = await server.musicAnswer(m["command"]?.string ?? "", m["args"]?.object ?? [:])
+        } else {
+            answer = ["error_code": 20, "details": "Authentication required"]
+        }
+        answer["message_id"] = m["message_id"]
+        await box.put(try HAClient.encode(answer))
+    }
+
+    func receive() async throws -> String {
+        guard let s = await box.take() else { throw HAError("closed", "demo connection closed") }
+        return s
+    }
+
+    func close() async { await box.put(nil) }
 }
 
 struct DemoSocket: HASocket {

@@ -69,6 +69,22 @@ export function movePeriodEdge<T extends TimePeriod>(periods: readonly T[], inde
 }
 
 /**
+ * Periods with period `index` moved as a whole so that it starts at `start` minutes (snapped): it keeps its length and
+ * stops at midnight and at its neighbours. `periods` must be sorted; the result keeps the order.
+ */
+export function shiftPeriod<T extends TimePeriod>(periods: readonly T[], index: number, start: number): T[] {
+  const period = periods[index]!;
+  const from = periodMinutes(period.from);
+  const to = periodMinutes(period.to);
+  const prev = periods[index - 1];
+  const next = periods[index + 1];
+  const min = Math.min(0, (prev ? periodMinutes(prev.to) : 0) - from);
+  const max = Math.max(0, (next ? periodMinutes(next.from) : DAY) - to);
+  const by = Math.min(max, Math.max(min, snapPeriodMinutes(start) - from));
+  return periods.map((p, i) => (i === index ? { ...p, from: periodTimeOf(from + by), to: periodTimeOf(to + by) } : p));
+}
+
+/**
  * The ring's answer for a pointer at `angle` degrees (0 = midnight at the top, clockwise): the minutes of that angle,
  * taken on the side of midnight closest to `current`, so dragging past the top runs into the end of the day instead of
  * jumping to its start.

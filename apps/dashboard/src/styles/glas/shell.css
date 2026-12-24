@@ -1047,6 +1047,21 @@
   }
 }
 
+/* a head menu whose choice narrows the page (components/glas/HeaderMenu.tsx `active`): filled with the accent */
+:root[data-style='glas'] .g-hmenu__btn[data-active] {
+  color: var(--g-on-prominent);
+}
+
+:root[data-style='glas'] .g-hmenu__btn[data-active] > .g-hmenu__glass {
+  background: var(--g-prominent);
+}
+
+@media (min-width: 900px) {
+  :root[data-style='glas'] .g-hmenu__btn[data-active] {
+    background: var(--g-prominent);
+  }
+}
+
 /* Forced colours: the "⋯" from 900 px keeps an edge (its fill turns into the page colour; the phone's glass circle
    gets one from material.css) */
 @media (forced-colors: active) and (min-width: 900px) {

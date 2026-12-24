@@ -165,7 +165,7 @@ const RUNTIME_CLASSES = new Set<string>([...FILLED_ICONS, ...MARKER_ICONS].map((
 describe('Glas stylesheets', () => {
   it('exist', () => {
     expect(glasCss.map((f) => f.name).sort()).toEqual([
-      'styles/glas/accent.css', 'styles/glas/assistant.css', 'styles/glas/base.css', 'styles/glas/cards.css', 'styles/glas/controls.css', 'styles/glas/detail.css',
+      'styles/glas/accent.css', 'styles/glas/assistant.css', 'styles/glas/automations.css', 'styles/glas/base.css', 'styles/glas/cards.css', 'styles/glas/controls.css', 'styles/glas/detail.css',
       'styles/glas/devices.css', 'styles/glas/door.css', 'styles/glas/doorbell.css',
       'styles/glas/edit.css', 'styles/glas/energy.css', 'styles/glas/feedback.css', 'styles/glas/gestures.css', 'styles/glas/heating.css', 'styles/glas/home-cards.css',
       'styles/glas/home-lists.css',
@@ -262,7 +262,9 @@ describe('Glas stylesheets', () => {
     expect(names.filter((n) => !n.startsWith('g-'))).toEqual([]);
   });
 
-  it('only target classes that Klassisch (or the Sentinel package) still defines — g-* are Glas-own', () => {
+  // a part that has only a look and no layout of its own (a tone, a text) is set in a component and styled here alone
+  it('only target classes that a stylesheet, a component or the Sentinel package still has — g-* are Glas-own', () => {
+    const components = files(SRC, /\.tsx$/).map((p) => readFileSync(p, 'utf8')).join('\n');
     const otherCss = [
       ...files(SRC, /\.css$/).filter((p) => !p.startsWith(GLAS)).map((p) => readFileSync(p, 'utf8')),
       readFileSync(PACKAGE_CSS, 'utf8'),
@@ -273,7 +275,8 @@ describe('Glas stylesheets', () => {
     const used = new Set(
       glasCss.flatMap((f) => styleRules(f.css).flatMap((r) => r.selectors.flatMap((s) => [...s.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]!)))),
     );
-    const missing = [...used].filter((c) => !c.startsWith('g-') && !defined.has(c) && !RUNTIME_CLASSES.has(c));
+    const missing = [...used].filter((c) => !c.startsWith('g-') && !defined.has(c) && !RUNTIME_CLASSES.has(c)
+      && !new RegExp(`(?<![\\w-])${c}(?![\\w-])`).test(components));
     expect(missing).toEqual([]);
   });
 });

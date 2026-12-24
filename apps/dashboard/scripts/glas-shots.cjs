@@ -74,10 +74,66 @@ const SCENES = {
   bath: { path: '/room/bathroom' }, // the demo bathroom: thermostat-less "Klima" with the dehumidifier (HumidifierCard)
   security: { path: '/security' },
   pool: { path: '/pool' },
+  // no run on, the pump away; the filter time's details
+  'pool-away': { path: '/pool', act: async (page) => {
+    await page.evaluate(() => {
+      const d = window.__hapulseDemo;
+      d.patch('switch.esppoolpumpe_poolpumpe', { state: 'unavailable' });
+      d.patch('timer.poolpumpe_manuell', { state: 'idle' });
+      d.patch('input_select.modus_poolpumpe', { state: 'Aus' });
+    });
+    await settleAnimations(page);
+    return '';
+  } },
+  'pool-details': { path: '/pool', viewport: true, act: async (page) => {
+    const note = await tap(page, '.pool-target .pool-card__link');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
   energy: { path: '/energy' },
   music: { path: '/music' },
   devices: { path: '/devices' },
+  // the rooms as tiles, the devices without a room, the menu, and a device's window: its groups, then "Bearbeiten"
+  'devices-tiles': { path: '/devices', storage: { 'hapulse:device': { state: { deviceTiles: true }, version: 0 } } },
+  'devices-unassigned': { path: '/devices/unassigned' },
+  'devices-menu': { path: '/devices', viewport: true, act: (page) => tap(page, '.g-hmenu__btn') },
+  'devices-window': { path: '/devices/unassigned', viewport: true, act: async (page) => {
+    const note = await tap(page, '.devices-list .g-sys-row:has-text("Garden Gate")');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
+  'devices-window-edit': { path: '/devices/unassigned', viewport: true, act: async (page) => {
+    const note = (await tap(page, '.devices-list .g-sys-row:has-text("Garden Gate")')) || (await tap(page, '.g-head-btn'));
+    await settleAnimations(page);
+    return note;
+  } },
   automations: { path: '/automations' },
+  // the page behind the activity, an automation's window, a chosen hour, the filter's menu, one room only
+  'automations-activity': { path: '/automations/activity' },
+  'automations-window': { path: '/automations', viewport: true, act: async (page) => {
+    const note = await tap(page, '.auto-feed-card .g-sys-row');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
+  'automations-hour': { path: '/automations', viewport: true, act: async (page) => {
+    await page.focus('.g-hours__bars');
+    for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowRight');
+    await settleAnimations(page);
+    return '';
+  } },
+  'automations-menu': { path: '/automations', viewport: true, act: (page) => tap(page, '.g-hmenu__btn') },
+  'automations-filter': { path: '/automations', viewport: true, act: async (page) =>
+    (await tap(page, '.g-hmenu__btn')) || (await tap(page, '.g-hmenu__item[data-key="room"]'))
+      || tap(page, '.g-hmenu__item[role="menuitemradio"][aria-checked="false"]') },
+  'automations-edit': { path: '/automations', act: (page) => SCENES.edit.act(page) },
+  'automations-none': { path: '/automations', viewport: true, act: async (page) => {
+    await page.fill('.g-search__input', 'xyz');
+    await run(page, 300);
+    return '';
+  } },
   scenes: { path: '/scenes' },
   // a scene just tapped: "Aktiv" on its tile and in the tafel
   'scenes-active': { path: '/scenes', act: async (page) => {
@@ -425,7 +481,7 @@ async function shoot() {
         const sc = SCENES[scene];
         if (!sc) throw new Error('unknown scene ' + scene);
         const ctx = await newContext(browser, device, { demo: sc.demo !== false, mode, style, strength, reduce, contrast, forcedColors,
-          customization: sc.customization, ...(lang ? { locale: LANG_LOCALES[lang], state: { language: lang } } : {}) });
+          customization: sc.customization, storage: sc.storage, ...(lang ? { locale: LANG_LOCALES[lang], state: { language: lang } } : {}) });
         if (sc.media && !NVR.haveMedia()) {
           // without the stand-in's pictures a comparison would be equal by default: fail unless asked to skip
           const name = [style, mode, device, scene].join('-');
@@ -688,7 +744,7 @@ const FRAME_ROUTES = ['/', '/room/living_room', '/room/nope', '/security', '/poo
 /** Where a route shows "Bearbeiten" and the chips (frameRoutes): no edit on the fixed pages, nor on the phone for a room
  * that does not exist; no chips in the settings, nor on the phone's start page (they are in its summary). */
 const FRAME_EXPECT = (device, p) => ({
-  edit: !['/pool', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
+  edit: !['/pool', '/devices', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
   chips: p !== '/settings' && !(device === 'phone' && p === '/'),
 });
 

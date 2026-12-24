@@ -1,188 +1,79 @@
+/* [fork] A device's window: layout; looks in styles/glas/devices.css. */
 .device-modal {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-.device-modal__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.device-modal__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text-dim);
-  background: var(--bg-subtle);
-  border: 1px solid var(--line);
-  padding: 0.3125rem 0.625rem;
-  border-radius: var(--radius-pill);
-}
-
-.device-modal__chip--muted {
-  color: var(--text-faint);
-}
-
-/* Toolbar: favorite + hide-all */
-.device-modal__toolbar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
 .device-modal__hide-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4375rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  padding: 0.4375rem 0.875rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
-  color: var(--text-dim);
-  cursor: pointer;
-  margin-left: auto;
-  transition: background 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
-}
-
-.device-modal__hide-all:hover {
-  background: var(--bg-card-hover);
-  color: var(--text);
-}
-
-.device-modal__hide-all:active {
-  transform: scale(0.97);
-}
-
-.device-modal__section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.device-modal__section-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-.device-modal__section-count {
-  font-family: var(--font-data);
-  font-size: 0.6875rem;
-  color: var(--text-faint);
-  background: var(--bg-subtle);
-  padding: 0.0625rem 0.4375rem;
-  border-radius: var(--radius-pill);
-}
-
-/* Entities as a list, grouped per category */
-.device-modal__list {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.device-entity-row {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 0.875rem;
-  border-bottom: 1px solid var(--line);
-  min-height: 52px;
+  text-align: left;
+  cursor: pointer;
 }
 
-.device-entity-row:last-child {
-  border-bottom: none;
+.device-modal__section {
+  min-width: 0;
 }
 
-/* Dimmed hidden entity (shown in edit mode so it can be unhidden) */
-.device-entity-row--hidden {
-  opacity: 0.45;
+.device-modal__list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
 }
 
-.device-entity-row__icon {
+/* a control that does not fit beside its name goes below it */
+.device-entity-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  flex-shrink: 0;
-  background: var(--bg-subtle);
-  color: var(--text-dim);
+  justify-content: flex-end;
+  gap: 0 0.5rem;
 }
 
+.device-entity-row__open {
+  display: flex;
+  flex: 1 1 130px;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* the name keeps its longest word; a long value wraps instead */
 .device-entity-row__name {
   flex: 1;
-  min-width: 0;
-  font-size: 0.9375rem;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.device-entity-row__control {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-/* Per-entity favorite + hide buttons (shown when editing is enabled). */
-.device-entity-row__edit {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--line);
-}
-
-.device-row-fav--on {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.device-row-fav--on:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
+  min-width: min-content;
+  max-width: 75%;
+  margin-right: auto;
+  overflow-wrap: break-word;
 }
 
 .device-entity-row__value {
-  font-family: var(--font-data);
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-dim);
-  text-transform: capitalize;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
-/* Compact switch */
+.device-entity-row__chevron {
+  flex: none;
+}
+
+.device-entity-row__edit,
+.device-transport,
+.device-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
 .device-toggle {
   position: relative;
-  width: 40px;
-  height: 24px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: var(--line);
+  flex: none;
   cursor: pointer;
-  padding: 0;
-  flex-shrink: 0;
-  transition: background 160ms ease-out;
 }
 
 .device-toggle--on {
@@ -191,125 +82,38 @@
 
 .device-toggle__knob {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 160ms ease-out;
 }
 
-.device-toggle--on .device-toggle__knob {
-  transform: translateX(16px);
-}
-
-/* Compact icon button (transport / stepper) */
-.device-icon-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  color: var(--text-dim);
+.device-icon-btn,
+.device-edit-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: background 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
-}
-
-.device-icon-btn:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.device-icon-btn:active {
-  transform: scale(0.92);
-}
-
-/* [fork] disabled (garage door already there / moving) */
-.device-icon-btn:disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
-  background: var(--bg-subtle);
-  color: var(--text-dim);
-  transform: none;
-}
-
-/* Stepper (climate / number) */
-.device-stepper {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .device-stepper__value {
   min-width: 3rem;
   text-align: center;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
 }
 
-/* Transport (cover / media / vacuum) */
-.device-transport {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-/* Action button (button / scene / script) */
 .device-row-action {
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  padding: 0.4375rem 0.875rem;
-  border-radius: var(--radius-pill);
+  flex: none;
   cursor: pointer;
-  transition: background 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
 }
 
-.device-row-action:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-soft);
-  color: var(--accent);
-}
-
-.device-row-action:active {
-  transform: scale(0.97);
-}
-
-/* Select (select / input_select) */
 .device-row-select {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-}
-
-.device-row-select select {
-  appearance: none;
-  -webkit-appearance: none;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  padding: 0.4375rem 1.875rem 0.4375rem 0.75rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  color: var(--text);
-  cursor: pointer;
-  max-width: 11rem;
+  max-width: 60%;
 }
 
 .device-row-select__chevron {
   position: absolute;
-  right: 0.625rem;
+  right: 0;
   pointer-events: none;
-  color: var(--text-faint);
 }

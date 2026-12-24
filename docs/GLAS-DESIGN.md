@@ -1138,8 +1138,8 @@ Fensterrand; die Seite endet am unteren Rand (Bildhöhe = Fenster − 224, `nvr.
 ### 7.34 Kopf-Tafel (die Karte oben auf einer Seite)
 
 Geräte, System, Energie, Sicherheit, NVR, Automationen und Szenen tragen oben dieselbe Tafel (User-Entscheid
-2026-10-11, GLAS-PLAN §7.3 E18; Code `components/glas/tafel/`, `styles/glas/tafel.css`). Die Pool-Karte bleibt, wie sie
-war (User 2026-10-12). Die Tafel zeigt dieselben Fakten wie der klassische Hero, nur anders angeordnet. Die Karte ist schlicht `card` (kein Verlauf, kein Schleier, kein Hover),
+2026-10-11, GLAS-PLAN §7.3 E18; Code `components/glas/tafel/`, `styles/glas/tafel.css`). Die Pool-Karte blieb, wie sie
+war (User 2026-10-12; seit F117 wie in der App, siehe unten). Die Tafel zeigt dieselben Fakten wie der klassische Hero, nur anders angeordnet. Die Karte ist schlicht `card` (kein Verlauf, kein Schleier, kein Hover),
 Innenabstand 16, Abstand der Teile 16.
 
 - **Kopf:** Symbol 28 in einem Kreis 56 (Zustand: `<ton>Soft` + Ink, sonst `fill` + `label2`), daneben eine Zeile 13/18
@@ -1155,12 +1155,31 @@ Innenabstand 16, Abstand der Teile 16.
 - **Farbe nur, wo etwas abweicht** (§2.2, wie die Status-Chips K87): Zählwerte, Geschlossenes, Verriegeltes und Ruhe
   `label2`; offene Türen und Fenster, Bewegung, Störungen und die nicht erreichbare Aufbewahrung (NVR) `warnInk`, offene
   Schlösser und Garagentore `redInk`, jeweils an Symbol und Wert; Solar behält seine Diagrammfarbe am Symbol (§2.4).
+- **Automationen** (seit F114 wie in der App): neben dem Kopf (ab 560 der Tafel, sonst darunter) die Läufe von heute als 24
+  Balken in `--g-chart-netz`, Marken 0, 6, 12, 18, 24 Uhr in 12/16 `label2`, darüber „Heute“ und die Summe. Die gewählte
+  Stunde ist `prominent` (Tipp, Wischen oder Pfeiltasten), die Zeile darüber nennt sie, die häufigste Automation und die
+  Zahl in der Akzent-Ink. Dieselben Balken stehen im Fenster einer Automation und klein (62 × 15) in ihrer Zeile
+  (`components/glas/HourBars.tsx`).
 - **System** (seit F112 wie in der App): über dem Zustand die Version von Home Assistant; CPU, RAM und Speicher als Ringe
   72 (Spur `fill`, Bogen 7 in der Vollfarbe der Schwelle: grün, gelb, rot; Wert 17/22 600 in der Mitte, Name 13/18 600
   `label2` darunter), jeder ein Knopf zum Verlauf; darunter Hinweiszeilen min. 52 mit Haarlinie bis an den Kartenrand
   (Symbol 20, bei schwachen Batterien `orangeInk`, sonst `label2`; Text 17/22, zweite Zeile 13/18 `label2`, Chevron), die zu
   ihrer Seite führen. Der gelbe Bogen hat wenig Kontrast; er ist nicht die einzige Angabe (die Zahl steht im Ring). Ab zwei
   Spalten beginnt die Fläche der Tafel auf der Linie der Karte daneben.
+- **Geräte** (seit F115 wie in der App): unter der Tafel je Raum ein Titel 20/25 600 mit Anzahl und eine Liste; Zeile min.
+  56 mit Kreis 32, Name 17/22, Zusatz 13/18 `label2`. Der Kreis trägt die Vollfarbe dessen, was das Gerät gerade tut
+  (`--g-tone`: Gelb, Orange, Blau, Türkis, Grün, Rot), sonst `fill`. Kacheln: Radius 22, min. 72, Name 15/20 600, am Telefon
+  zwei je Zeile, sonst ab 210. Im Fenster eines Geräts sein Symbol 52 (Radius 14) im Kopf; Zeilen min. 48 mit Bedienung
+  rechts: Symbole ohne Kreis (Trefferfläche 44), − und + in einer Kapsel um den Wert, Aktionen als Kapsel 36, Zustände
+  `label2` mit Chevron. Was nicht passt, bricht der Wert um, nie der Name mitten im Wort.
+- **Pool** (seit F117 wie in der App; `components/pool/`, `styles/glas/pool.css`): der Kreis 56 der Pumpe, solange sie
+  läuft in Türkis mit ziehendem Wasser (eine Welle in 3 s, bei reduzierter Bewegung still), rechts „Heute“ 13/18 und die
+  Laufzeit 22/28 600, darunter das Segment. Karten mit Titel über der Fläche; Zeilen min. 60 mit − Wert + in einer Kapsel 44
+  (`fill`, Radius 22), Listen 52 mit Symbol, Wert `label2` und Chevron, breite Knöpfe 50 in `fill`; Erklärungen 13/18
+  `label2` unter der Fläche, 16 eingerückt. Ringe mit Strich 11 (Filterzeit 128, manueller Lauf 148, Akku 96), Spur
+  `fill2`: Türkis ist der Pool, Grün ein erreichtes Ziel und der Ladestand. Balken 112 hoch (breit 130), der gezeigte Tag
+  voll, die anderen .35. Ab zwei Spalten links Filterzeit und Verbrauch, rechts manueller Betrieb und Admin, das
+  Balkenbild darunter über die ganze Breite.
 - **Sicherheit:** unter dem Kopf die Personen als überlappende Kreise 32 (zu Hause grün mit dunklem Buchstaben, sonst
   `fillSolid`) und ein Satz 15/20 `label2`, dann das Raster aus Wörtern.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.

@@ -63,9 +63,9 @@ module.exports = function sheets(h) {
     'win-manual': { act: seq(chip('pool'), sel(POOL_MANUAL)) },
     // the schedule sits in the filter time's "Details" window since #169: its editor is a window on that window
     'win-schedule': { path: '/pool', act: seq(sel('.pool-target .pool-card__link'),
-      sel(`.pool-details .pool-card .btn:has-text("${DE['pool.schedule.edit']}")`)) },
+      sel('.pool-details .pool-schedule__edit')) },
     'win-whatsnew': { path: '/settings', act: sel('.g-set-tafel [data-tafel="news"]') },
-    'win-device': { path: '/devices', act: sel('.device-card') },
+    'win-device': { path: '/devices', act: sel('.devices-list .g-sys-row') },
     'win-unlock': { act: seq(chip('locks'), sel('.modal-body .locks-row__btn--unlock')) },
     'win-unlock-security': { path: '/security', act: sel('.locks-row__btn--unlock') },
     'win-garage-open': { act: seq(chip('garage'), sel('.modal-body .garage-row__btn--open')) },
@@ -74,7 +74,7 @@ module.exports = function sheets(h) {
     'win-nvr-rooms': { path: '/nvr', ...NVR, act: nvrHead('glas.nvr.menu.rooms') },
     'win-keypad': { act: seq(chip('alarm'), sel('.modal-body .alarm-btn--away')) },
     'win-keypad-security': { path: '/security', act: sel('.alarm-btn--away') },
-    'win-pool-restart': { path: '/pool', act: sel('.pool-admin__restart') },
+    'win-pool-restart': { path: '/pool', act: sel('.pool-row--danger') },
     // the heating plan of the demo living room (Etappe 2a): its window and the question before switching off
     'win-heating': { path: '/room/living_room', act: sel('.heating-card__open') },
     'win-heating-off': { path: '/room/living_room', act: sel('.heating-card__head .heating-switch') },
@@ -504,7 +504,7 @@ module.exports = function sheets(h) {
       const mid = await ev(w.page, () => ({ panels: __s.panels().length, ghosts: document.querySelectorAll('.g-sheet-ghost').length }));
       await settleAnimations(w.page);
       const end = await ev(w.page, () => ({ panels: __s.panels().length, ghosts: document.querySelectorAll('.g-sheet-ghost').length,
-        manual: !!(__s.panel() && __s.panel().querySelector('.pool-manual, .pool-duration')) }));
+        manual: !!(__s.panel() && __s.panel().querySelector('.pool-duration')) }));
       await w.close();
       out.sheetsHandoff = { mid, end };
       out.sheetsHandoffOk = mid.panels === 1 && end.panels === 1 && end.ghosts === 0 && end.manual;
@@ -592,7 +592,7 @@ module.exports = function sheets(h) {
       const res = {};
       const closeX = (page) => press(page, () => __s.panel().querySelector('.g-sheet-header__close'));
       const cases = [
-        ['device', 'win-device', closeX, '.device-card'],
+        ['device', 'win-device', closeX, '.devices-list .g-sys-row'],
         ['detail', 'win-detail', closeX, '.sensor-tile'],
         ['confirm', 'win-unlock-security', (page) => press(page, () => [...__s.panel().querySelectorAll('.modal-footer button')]
           .find((b) => !b.className.includes('danger'))), '.locks-row__btn--unlock'],

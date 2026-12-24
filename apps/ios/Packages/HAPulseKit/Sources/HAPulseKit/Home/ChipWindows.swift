@@ -99,11 +99,17 @@ extension Locks {
         service != .lock || entities.contains(where: needsCode)
     }
 
+    /// Whether Home Assistant knows the lock's state right now; without it nothing was opened and nothing locked.
+    public static func reachable(_ fresh: HAEntity?) -> Bool {
+        guard let state = fresh?.state else { return false }
+        return state != "unavailable" && state != "unknown"
+    }
+
     /// Whether a lock still needs the call once the question and Face ID are through: not when it is already there or
     /// on its way (a second `open` is a second impulse to the door), nor when it is gone or unreachable. A lock in
     /// another state (jammed, the opposite) keeps the call the user asked for.
     public static func stillNeeds(_ fresh: HAEntity?, _ service: Service) -> Bool {
-        guard let state = fresh?.state, state != "unavailable", state != "unknown" else { return false }
+        guard reachable(fresh), let state = fresh?.state else { return false }
         switch service {
         case .lock: return state != "locked" && state != "locking"
         case .unlock: return state != "unlocked" && state != "unlocking" && state != "open" && state != "opening"

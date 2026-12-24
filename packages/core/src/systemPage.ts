@@ -1,12 +1,13 @@
 /**
  * [fork] The system page's rules, as in the native app (HAPulseKit `SystemPage`, `BatteryTrend`, `RecentActivity`,
- * `DeviceLook`): the server's health with its three figures, the System Monitor's values, the batteries with their
+ * `DeviceLook.symbol`): the server's health with its three figures, the System Monitor's values, the batteries with their
  * names and half year, what does not answer, and the last changes. DOM-free; the words come from the caller.
  */
 
 import { domainOf } from './domain.js';
 import { buildDeviceModels } from './devices.js';
 import type { DeviceModel } from './devices.js';
+import { deviceLook } from './devicesPage.js';
 import { isGarageDoor } from './garage.js';
 import { indexSystemMonitor, pickSystemMetrics } from './systemMonitor.js';
 import type { SystemMetricFamily } from './systemMonitor.js';
@@ -507,34 +508,18 @@ export function changeSymbol(e: HassEntity, hasCamera = false): string {
   }
 }
 
-/** What a device is, the most telling part first. A switch, a number or a button says little about it. */
-const MAIN_PARTS = [
-  'alarm_control_panel', 'lock', 'climate', 'humidifier', 'vacuum', 'cover', 'media_player', 'fan', 'light', 'camera', 'weather', 'person',
-];
-const PART_SYMBOL: Record<string, string> = {
-  light: 'lightbulb', switch: 'plug', fan: 'fan', climate: 'thermometer', humidifier: 'droplets', cover: 'blinds', lock: 'lock',
-  media_player: 'speaker', camera: 'video', sensor: 'gauge', binary_sensor: 'gauge', alarm_control_panel: 'shield-check',
-  scene: 'sparkles', person: 'user', weather: 'cloud-sun', sun: 'sun', button: 'circle-dot',
-};
-
 /**
  * A device's symbol where many small ones stand under each other (batteries, what does not answer): its main part
  * decides, and a sensor says what it watches instead of all being a gauge.
  */
 export function deviceSymbol(device: DeviceModel, entities: HassEntityMap): string {
-  // its settings and diagnoses do not make a device (the status light of a loudspeaker)
-  const own = device.entities.filter((r) => r.category === 'controls' || r.category === 'sensors');
+  const symbol = deviceLook(device, (id) => entities[id]).icon;
   const live = device.entities.flatMap((r) => entities[r.entity_id] ?? []);
   const has = (domain: string, deviceClass: string) =>
     live.some((e) => domainOf(e.entity_id) === domain && e.attributes.device_class === deviceClass);
-  const part = MAIN_PARTS.find((p) => own.some((r) => r.domain === p));
 
-  if (part === 'cover' && own.some((r) => r.domain === 'cover' && isGarageDoor(entities[r.entity_id]))) return 'warehouse';
-  if (part === 'media_player' && has('media_player', 'tv')) return 'tv';
-  if (!part && device.integrations.includes('mobile_app')) {
-    return /ipad|tablet/i.test(`${device.model ?? ''} ${device.name}`) ? 'tablet' : 'smartphone';
-  }
-  const symbol = PART_SYMBOL[part ?? device.primaryDomain ?? ''] ?? 'cpu';
+  if (symbol === 'speaker' && has('media_player', 'tv')) return 'tv';
+  if (symbol === 'smartphone' && /ipad|tablet/i.test(`${device.model ?? ''} ${device.name}`)) return 'tablet';
   if (symbol !== 'gauge' && symbol !== 'cpu' && symbol !== 'plug') return symbol;
   for (const kind of ['motion', 'occupancy', 'garage_door', 'door', 'window', 'opening', 'moisture']) {
     if (has('binary_sensor', kind)) return sensorSymbol(kind) ?? symbol;

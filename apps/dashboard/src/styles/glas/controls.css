@@ -307,7 +307,7 @@
 
 /* Hit area 64 × 44 around the capsule (§7.28) without moving anything: a transparent ::before belongs to the label or
    button, so a tap on it switches. The automations' label is already 44 high and only grows sideways. */
-:root[data-style='glas'] :is(.admin-toggle, .device-toggle, .lights-modal__toggle, .pool-switch)::before {
+:root[data-style='glas'] :is(.admin-toggle, .device-toggle, .lights-modal__toggle)::before {
   content: '';
   position: absolute;
   inset: -6.5px;
@@ -525,9 +525,9 @@
 }
 
 /* ---- Steppers (K93, GLAS-DESIGN §7.29): − and + round 44 in `fill` with the glyph in `label`, a touch darker under
-   the pointer. The pressed scale and the disabled look stay classic. The window of the pool's manual run has its own
-   rule with the same look (sheet-content.css); the climate card puts its two in the target capsule (cards.css, K97). ---- */
-:root[data-style='glas'] :is(.climate-card__step-btn, .pool-stepper__btn) {
+   the pointer. The pressed scale and the disabled look stay classic. The pool's steppers
+   are capsules of their own (pool.css); the climate card puts its two in the target capsule (cards.css, K97). ---- */
+:root[data-style='glas'] .climate-card__step-btn {
   width: 44px;
   min-width: 44px;
   height: 44px;
@@ -540,20 +540,19 @@
   transition: background-color 200ms ease, transform 160ms ease-out;
 }
 
-/* the pool page's classic hover is as specific as the rule above and may load after it, the overview card's classic
-   hover dims the button: a touch's sticky hover keeps the resting look, the tint only with a pointer that hovers */
-:root[data-style='glas'] :is(.climate-card__step-btn, .pool-stepper__btn):hover:not(:disabled) {
+/* the overview card's classic hover dims the button: a touch's sticky hover keeps the resting look, the tint only with a pointer that hovers */
+:root[data-style='glas'] .climate-card__step-btn:hover:not(:disabled) {
   background: var(--g-fill);
   opacity: 1;
 }
 
 @media (hover: hover) {
-  :root[data-style='glas'] :is(.climate-card__step-btn, .pool-stepper__btn):hover:not(:disabled) {
+  :root[data-style='glas'] .climate-card__step-btn:hover:not(:disabled) {
     background: var(--g-fill-2);
   }
 }
 
-:root[data-style='glas'] :is(.climate-card__step-btn, .pool-stepper__btn):focus-visible {
+:root[data-style='glas'] .climate-card__step-btn:focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 2px;
 }
@@ -594,7 +593,7 @@
 }
 
 @media (forced-colors: active) {
-  :root[data-style='glas'] :is(.climate-card__step-btn, .pool-stepper__btn, .climate-card__mode-pill, .library-card__tab) {
+  :root[data-style='glas'] :is(.climate-card__step-btn, .climate-card__mode-pill, .library-card__tab) {
     border: 1px solid ButtonText;
   }
 
@@ -852,5 +851,92 @@
 
   :root[data-style='glas'] .g-ring:is([data-tone='orange'], [data-tone='red']) .g-ring__arc {
     stroke: Highlight;
+  }
+}
+
+/* ---- The hours of a day (components/glas/HourBars.tsx, the app's HPHourBars): grey bars from one line, the chosen hour in
+   the accent, a small line where nothing was; sideways a finger chooses, up and down the page scrolls ---- */
+:root[data-style='glas'] .g-hours__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  border-bottom: 0.5px solid var(--g-sep);
+  border-radius: 4px 4px 0 0;
+  outline-offset: 4px;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-hours__bars:focus-visible {
+  outline: 2px solid var(--g-focus);
+}
+
+:root[data-style='glas'] .g-hours__bars > span {
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--g-chart-netz);
+  transition: height var(--g-d-smooth) var(--g-spring-smooth);
+}
+
+:root[data-style='glas'] .g-hours__bars > span[data-empty] {
+  height: 2px;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-hours__bars > span[data-selected] {
+  background: var(--g-prominent);
+}
+
+/* 0, 6, 12, 18 under their hours, the end at the right */
+:root[data-style='glas'] .g-hours__marks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 4px;
+  color: var(--g-label-2);
+  font: 400 12px / 16px var(--g-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-hours__marks > span {
+  grid-row: 1;
+}
+
+:root[data-style='glas'] .g-hours__marks > span:nth-child(4) {
+  grid-column: 4;
+}
+
+:root[data-style='glas'] .g-hours__marks > span:last-child {
+  grid-column: 4;
+  justify-self: end;
+}
+
+:root[data-style='glas'] .g-hour-spark {
+  flex: none;
+  align-self: center;
+}
+
+:root[data-style='glas'] .g-hour-spark > rect {
+  fill: var(--g-chart-netz);
+}
+
+:root[data-style='glas'] .g-hour-spark > rect[data-empty] {
+  fill: var(--g-sep-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-hours__bars > span {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-style='glas'] .g-hours__bars > span {
+    background: CanvasText;
+  }
+
+  :root[data-style='glas'] .g-hours__bars > span[data-selected] {
+    background: Highlight;
   }
 }

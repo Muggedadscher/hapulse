@@ -72,7 +72,7 @@ apps/ios/scripts/mac-check.sh          # Kit, Generator, xcodegen, UI-Tests iPho
 apps/ios/scripts/mac-check.sh --post   # dazu Commit-Status „Mac: iOS 27“ auf GitHub (sauberer Stand, Commit gepusht)
 apps/ios/scripts/mac-check.sh --only testEnergyPage,testDoorbell --device iphone   # Zwischenstand: nur diese Tests, ohne Status
 apps/ios/scripts/mac-check.sh --parallel   # iPhone und iPad gleichzeitig (einmal bauen), notiert den knappsten freien Speicher
-apps/ios/scripts/mac-check.sh --erase-sims # unter 30 GB frei die zwei Test-Simulatoren vor dem Lauf leeren (nur auf Jannicks Mac)
+apps/ios/scripts/mac-check.sh --erase-sims # unter 30 GB frei die zwei Test-Simulatoren vor dem Lauf leeren und wie von Hand eingerichtet vorbelegen (Tastatur-Einführungen gesehen, iPad mit Apps im Vollbild; nur auf Jannicks Mac)
 ```
 
 Ergebnis, Logs, Bildschirmfotos und Ergebnis-Bundles liegen in `apps/ios/screenshots/mac/<commit>/` (nicht im Repo),
@@ -88,6 +88,14 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
 - Den vollen Lauf mit `--post` gibt es erst auf dem Head, den der Thread der Seite nach dem Bildvergleich freigegeben hat.
 - PRs mit freigegebenen Bildern, die nur noch auf den vollen Lauf warten, dürfen in einen Sammelzweig und bekommen dort
   zusammen einen Lauf. Gemergt wird genau der geprüfte Stand. Ein PR ohne Bild-OK kommt nicht in die Gruppe.
+- Der Sammelzweig bekommt einen eigenen PR, der Mac merged ihn mit `sha=<Head>`, die enthaltenen PRs schließen sich
+  dann als gemergt. Hat der Zweig mit main zwei gemeinsame Vorfahren (ein enthaltener PR kam schon über einen anderen
+  Weg auf main), zeigt GitHub ihn als nicht mergebar, obwohl nichts kollidiert: main einmal einmischen, mit
+  `git rev-parse HEAD^{tree}` prüfen, dass der Inhalt gleich blieb, und den vollen Lauf auf dem neuen Head machen
+  (24.12.2026, PR 277).
+- Web-PRs, die unter `apps/ios` nur erzeugte Dateien, Prüffälle oder Tests ändern, brauchen den Status auch und kommen
+  in den nächsten Sammelzweig. Die F-Nummer nimmt, wer zuerst auf main kommt; die Nummern sind lückenlos
+  (`forkChangelog.test.ts`), der Spätere zählt beim Einmischen hoch.
 
 ## Regeln
 
@@ -215,7 +223,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
-    („Jetzt“, Sentinel und „Haustür“ auf „Sicherheit“), behalten beim Verschieben ihren Platz. Die Breiten bekommt
+    („Jetzt“, Sentinel, die Haustür ohne ihren Controller), behalten beim Verschieben ihren Platz. Die Breiten bekommt
     das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. L schreibt wie im Web „höher“
     (`tallSections`), die App zeigt L wie M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt. S, M und L heben eine im
     Web gesetzte Höhengrenze auf (wie dort). Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
@@ -253,6 +261,13 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs; dann mit
     zwei Schnellantworten und der Haustür als Schloss (gespeicherte Einstellungen des Demo-Servers). „Öffnen“ geht über
     `LockRequest` (eigene Wörter, `onDone`) und fragt immer, `Locks.Service.open` nur, wo das Schloss selbst öffnet.
+  - Haustür (`Sources/Door`, Abgleich: `docs/haustuer-abgleich.md`): Seite des Türcontrollers (ESPHome), erreichbar über
+    ihre Karte auf „Sicherheit“ (`PageStep.door`, kein Menüpunkt). Regeln in `Door*` (Kit), Zustand und Aufrufe in
+    `DoorService`; ohne Controller in Home Assistant erscheint nichts, ohne Türkontakt fehlt nur, was ihn braucht. Das
+    Schloss des Controllers steht dann nicht mehr bei den Schlössern. „Öffnen“, Finger und Gäste gehen über
+    `HomeSession.call`/`send`, Öffnen immer über `.lockRequests` (Blatt mit Rückfrage, dann Face ID). Demo-Haus:
+    `DemoDoor`, in Szenen nur mit `-hp-door on|open|locked|offline|waiting|mismatch|timeout|bare`, in der Demo der
+    Anmeldung immer.
   - Assistent (`Sources/Assistant`, Vorlage `pages/Assistant.tsx`): Der Dienst läuft neben HAPulse unter
     `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld in den Einstellungen
     (`UserDefaults` `hp.assistantUrl`), sonst aus `customization.hapulseUrl` der Admin-Einstellungen (trägt der Browser

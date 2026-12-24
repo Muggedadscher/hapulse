@@ -45,20 +45,22 @@ struct PageLayoutTests {
     }
 
     @Test func cardsTheAppDoesNotDrawKeepTheirPlace() {
-        // Sentinel's card and the front door: nothing stored yet, the first change writes them where the web has them
+        // Sentinel's card: nothing stored yet, the first change writes it where the web has it
         let shown = ["security_hero", "alarm_panel", "people", "locks", "garage", "doors"]
         #expect(PageLayout.security.moved("doors", by: -1, shown: shown, stored: [])
-                == ["security_hero", "door", "alarm_panel", "nvr", "people", "locks", "doors", "garage"])
+                == ["security_hero", "alarm_panel", "nvr", "people", "locks", "doors", "garage"])
         #expect(PageLayout.security.dragged("doors", before: "people", shown: shown, stored: nil)
-                == ["security_hero", "door", "alarm_panel", "nvr", "doors", "people", "locks", "garage"])
+                == ["security_hero", "alarm_panel", "nvr", "doors", "people", "locks", "garage"])
         // with Sentinel set up its card is one of the shown and moves like the others
         #expect(PageLayout.security.moved("nvr", by: 1, shown: ["security_hero", "alarm_panel", "nvr", "people", "locks"], stored: [])
-                == ["security_hero", "door", "alarm_panel", "people", "nvr", "locks"])
+                == ["security_hero", "alarm_panel", "people", "nvr", "locks"])
         // stored: where it is; an older order without the garage has it after the locks
         #expect(PageLayout.security.moved("people", by: 1, shown: shown,
                                           stored: ["nvr", "security_hero", "alarm_panel", "people", "locks", "doors"])
                 == ["nvr", "security_hero", "alarm_panel", "locks", "people", "garage", "doors"])
-        // the front door where the user put it, not back at its default place after the head
+        // the front door (only in a home with its controller) moves like the others; without it, it stays where the user put it
+        #expect(PageLayout.security.moved("door", by: 1, shown: ["security_hero", "door", "alarm_panel", "people"], stored: [])
+                == ["security_hero", "alarm_panel", "door", "nvr", "people"])
         #expect(PageLayout.security.moved("people", by: 1, shown: shown,
                                           stored: ["security_hero", "alarm_panel", "people", "locks", "door", "garage", "doors"])
                 == ["security_hero", "alarm_panel", "locks", "people", "door", "garage", "doors"])

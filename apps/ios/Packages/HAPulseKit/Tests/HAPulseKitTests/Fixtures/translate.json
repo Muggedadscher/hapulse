@@ -16,83 +16,88 @@
   },
   {
     "locale": "en",
-    "key": "doorbell.close",
-    "out": "Close"
+    "key": "door.fingerWith.little_right",
+    "out": "the right little finger"
   },
   {
     "locale": "en",
-    "key": "energy.battery.notSaved",
-    "out": "Not saved. Home Assistant didn't accept the change."
+    "key": "doorbell.lockUnavailable",
+    "out": "Not ready"
   },
   {
     "locale": "en",
-    "key": "energy.section.hide.water",
-    "out": "Hide Water"
+    "key": "energy.battery.planOff",
+    "out": "Switch schedule off"
   },
   {
     "locale": "en",
-    "key": "garage.title",
-    "out": "Garage doors"
+    "key": "energy.section.hideMobile.now",
+    "out": "Hide Now on mobile"
   },
   {
     "locale": "en",
-    "key": "glas.strength.tinted",
-    "out": "Tinted"
+    "key": "glas.blinds.closeAll",
+    "out": "Close all"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.skip",
-    "out": "Don’t set up"
+    "key": "glas.style.groupAria",
+    "out": "Interface style"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.people.title",
-    "out": "People"
+    "key": "heatingSetup.step.automation",
+    "out": "Automation"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Hide Rooms on mobile"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Daily Forecast"
   },
   {
     "locale": "en",
-    "key": "music.place.leads",
-    "out": "Leads the group"
+    "key": "home.section.hideMobile.security",
+    "out": "Hide Security on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.class.package",
-    "out": "Package"
+    "key": "music.place.moveHint",
+    "out": "The track and the queue carry on there, the music stops here."
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style",
-    "out": "Style"
+    "key": "nvr.class.ring",
+    "out": "Doorbell"
   },
   {
     "locale": "en",
-    "key": "pool.details.title",
-    "out": "Details"
+    "key": "nvr.settings.style.glas",
+    "out": "Glass"
   },
   {
     "locale": "en",
-    "key": "roomTemp.auto",
-    "out": "Automatic"
+    "key": "pool.manual.durationTitle",
+    "out": "Choose duration"
   },
   {
     "locale": "en",
-    "key": "security.section.show.cameras",
-    "out": "Show Cameras"
+    "key": "roomTemp.gone",
+    "out": "Source no longer in this room, automatic"
   },
   {
     "locale": "en",
-    "key": "settings.entities.emptySearch",
-    "out": "No entities match your search."
+    "key": "security.section.show.doors",
+    "out": "Show Doors"
   },
   {
     "locale": "en",
-    "key": "waste.next",
-    "out": "Next collection"
+    "key": "settings.entities.searchAria",
+    "out": "Search entities"
+  },
+  {
+    "locale": "en",
+    "key": "waste.title",
+    "out": "Waste collection"
   },
   {
     "locale": "en",
@@ -1020,6 +1025,126 @@
   },
   {
     "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 seconds left"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 second left"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 seconds left"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 seconds left"
+  },
+  {
+    "locale": "en",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 seconds left"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fingers"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 finger"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fingers"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fingers"
+  },
+  {
+    "locale": "en",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fingers"
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fingers are deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "The finger is deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fingers are deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fingers are deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fingers are deleted from the sensor. The entries in the activity stay."
+  },
+  {
+    "locale": "en",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -1180,126 +1305,6 @@
   },
   {
     "locale": "en",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 0
-    },
-    "out": "Open all 0 garage doors?"
-  },
-  {
-    "locale": "en",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1
-    },
-    "out": "Open 1 garage door?"
-  },
-  {
-    "locale": "en",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 2
-    },
-    "out": "Open all 2 garage doors?"
-  },
-  {
-    "locale": "en",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 5
-    },
-    "out": "Open all 5 garage doors?"
-  },
-  {
-    "locale": "en",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Open all 1000000 garage doors?"
-  },
-  {
-    "locale": "en",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 open"
-  },
-  {
-    "locale": "en",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 open"
-  },
-  {
-    "locale": "en",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 open"
-  },
-  {
-    "locale": "en",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 open"
-  },
-  {
-    "locale": "en",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 open"
-  },
-  {
-    "locale": "en",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 unavailable"
-  },
-  {
-    "locale": "en",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 unavailable"
-  },
-  {
-    "locale": "en",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 unavailable"
-  },
-  {
-    "locale": "en",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 unavailable"
-  },
-  {
-    "locale": "en",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 unavailable"
-  },
-  {
-    "locale": "en",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -1326,83 +1331,88 @@
   },
   {
     "locale": "de",
-    "key": "doorbell.close",
-    "out": "Schließen"
+    "key": "door.fingerWith.little_right",
+    "out": "dem rechten kleinen Finger"
   },
   {
     "locale": "de",
-    "key": "energy.battery.notSaved",
-    "out": "Nicht gespeichert. Home Assistant hat die Änderung nicht übernommen."
+    "key": "doorbell.lockUnavailable",
+    "out": "Nicht bereit"
   },
   {
     "locale": "de",
-    "key": "energy.section.hide.water",
-    "out": "Wasser ausblenden"
+    "key": "energy.battery.planOff",
+    "out": "Zeitplan aus"
   },
   {
     "locale": "de",
-    "key": "garage.title",
-    "out": "Garagentore"
+    "key": "energy.section.hideMobile.now",
+    "out": "Jetzt auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "glas.strength.tinted",
-    "out": "Getönt"
+    "key": "glas.blinds.closeAll",
+    "out": "Alle schließen"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.skip",
-    "out": "Nicht einrichten"
+    "key": "glas.style.groupAria",
+    "out": "Stil der Oberfläche"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.people.title",
-    "out": "Personen"
+    "key": "heatingSetup.step.automation",
+    "out": "Automation"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Räume auf Mobilgeräten ausblenden"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Tagesvorhersage"
   },
   {
     "locale": "de",
-    "key": "music.place.leads",
-    "out": "Gibt den Ton an"
+    "key": "home.section.hideMobile.security",
+    "out": "Sicherheit auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.class.package",
-    "out": "Paket"
+    "key": "music.place.moveHint",
+    "out": "Titel und Warteschlange laufen dort weiter, hier hört die Musik auf."
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style",
-    "out": "Stil"
+    "key": "nvr.class.ring",
+    "out": "Klingel"
   },
   {
     "locale": "de",
-    "key": "pool.details.title",
-    "out": "Details"
+    "key": "nvr.settings.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "de",
-    "key": "roomTemp.auto",
-    "out": "Automatisch"
+    "key": "pool.manual.durationTitle",
+    "out": "Laufzeit wählen"
   },
   {
     "locale": "de",
-    "key": "security.section.show.cameras",
-    "out": "Kameras einblenden"
+    "key": "roomTemp.gone",
+    "out": "Quelle nicht mehr im Raum, automatisch"
   },
   {
     "locale": "de",
-    "key": "settings.entities.emptySearch",
-    "out": "Keine Entitäten entsprechen deiner Suche."
+    "key": "security.section.show.doors",
+    "out": "Türen einblenden"
   },
   {
     "locale": "de",
-    "key": "waste.next",
-    "out": "Als Nächstes"
+    "key": "settings.entities.searchAria",
+    "out": "Entitäten suchen"
+  },
+  {
+    "locale": "de",
+    "key": "waste.title",
+    "out": "Müllabholung"
   },
   {
     "locale": "de",
@@ -2330,6 +2340,126 @@
   },
   {
     "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Noch 0 Sekunden"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Noch 1 Sekunde"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Noch 2 Sekunden"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Noch 5 Sekunden"
+  },
+  {
+    "locale": "de",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Noch 1000000 Sekunden"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Finger"
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 Finger werden aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "Der Finger wird aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 Finger werden aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 Finger werden aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 Finger werden aus dem Sensor gelöscht. Die Einträge in der Aktivität bleiben."
+  },
+  {
+    "locale": "de",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -2490,126 +2620,6 @@
   },
   {
     "locale": "de",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 0
-    },
-    "out": "Alle 0 Tore öffnen?"
-  },
-  {
-    "locale": "de",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 Tor öffnen?"
-  },
-  {
-    "locale": "de",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 2
-    },
-    "out": "Alle 2 Tore öffnen?"
-  },
-  {
-    "locale": "de",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 5
-    },
-    "out": "Alle 5 Tore öffnen?"
-  },
-  {
-    "locale": "de",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Alle 1000000 Tore öffnen?"
-  },
-  {
-    "locale": "de",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 offen"
-  },
-  {
-    "locale": "de",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 offen"
-  },
-  {
-    "locale": "de",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 offen"
-  },
-  {
-    "locale": "de",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 offen"
-  },
-  {
-    "locale": "de",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 offen"
-  },
-  {
-    "locale": "de",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 nicht erreichbar"
-  },
-  {
-    "locale": "de",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 nicht erreichbar"
-  },
-  {
-    "locale": "de",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 nicht erreichbar"
-  },
-  {
-    "locale": "de",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 nicht erreichbar"
-  },
-  {
-    "locale": "de",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 nicht erreichbar"
-  },
-  {
-    "locale": "de",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -2636,83 +2646,88 @@
   },
   {
     "locale": "es",
-    "key": "doorbell.close",
-    "out": "Cerrar"
+    "key": "door.fingerWith.little_right",
+    "out": "el meñique derecho"
   },
   {
     "locale": "es",
-    "key": "energy.battery.notSaved",
-    "out": "No guardado. Home Assistant no aceptó el cambio."
+    "key": "doorbell.lockUnavailable",
+    "out": "No disponible"
   },
   {
     "locale": "es",
-    "key": "energy.section.hide.water",
-    "out": "Ocultar Agua"
+    "key": "energy.battery.planOff",
+    "out": "Desactivar programación"
   },
   {
     "locale": "es",
-    "key": "garage.title",
-    "out": "Puertas de garaje"
+    "key": "energy.section.hideMobile.now",
+    "out": "Ocultar Ahora en móvil"
   },
   {
     "locale": "es",
-    "key": "glas.strength.tinted",
-    "out": "Tintado"
+    "key": "glas.blinds.closeAll",
+    "out": "Cerrar todo"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.skip",
-    "out": "No configurar"
+    "key": "glas.style.groupAria",
+    "out": "Estilo de la interfaz"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.people.title",
-    "out": "Personas"
+    "key": "heatingSetup.step.automation",
+    "out": "Automatización"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Ocultar Estancias en móvil"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsión diaria"
   },
   {
     "locale": "es",
-    "key": "music.place.leads",
-    "out": "Dirige el grupo"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Seguridad en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.class.package",
-    "out": "Paquete"
+    "key": "music.place.moveHint",
+    "out": "La canción y la cola siguen allí, aquí se detiene la música."
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style",
-    "out": "Estilo"
+    "key": "nvr.class.ring",
+    "out": "Timbre"
   },
   {
     "locale": "es",
-    "key": "pool.details.title",
-    "out": "Detalles"
+    "key": "nvr.settings.style.glas",
+    "out": "Cristal"
   },
   {
     "locale": "es",
-    "key": "roomTemp.auto",
-    "out": "Automático"
+    "key": "pool.manual.durationTitle",
+    "out": "Elegir duración"
   },
   {
     "locale": "es",
-    "key": "security.section.show.cameras",
-    "out": "Mostrar Cámaras"
+    "key": "roomTemp.gone",
+    "out": "La fuente ya no está en la habitación, automático"
   },
   {
     "locale": "es",
-    "key": "settings.entities.emptySearch",
-    "out": "Ninguna entidad coincide con tu búsqueda."
+    "key": "security.section.show.doors",
+    "out": "Mostrar Puertas"
   },
   {
     "locale": "es",
-    "key": "waste.next",
-    "out": "Próxima recogida"
+    "key": "settings.entities.searchAria",
+    "out": "Buscar entidades"
+  },
+  {
+    "locale": "es",
+    "key": "waste.title",
+    "out": "Recogida de residuos"
   },
   {
     "locale": "es",
@@ -3640,6 +3655,126 @@
   },
   {
     "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Quedan 0 segundos"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Queda 1 segundo"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Quedan 2 segundos"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Quedan 5 segundos"
+  },
+  {
+    "locale": "es",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Quedan 1000000 segundos"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dedos"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 dedo"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dedos"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dedos"
+  },
+  {
+    "locale": "es",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dedos"
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dedos se eliminan del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "El dedo se elimina del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dedos se eliminan del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dedos se eliminan del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dedos se eliminan del sensor. Las entradas de la actividad se conservan."
+  },
+  {
+    "locale": "es",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -3800,126 +3935,6 @@
   },
   {
     "locale": "es",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 0
-    },
-    "out": "¿Abrir las 0 puertas de garaje?"
-  },
-  {
-    "locale": "es",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1
-    },
-    "out": "¿Abrir 1 puerta de garaje?"
-  },
-  {
-    "locale": "es",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 2
-    },
-    "out": "¿Abrir las 2 puertas de garaje?"
-  },
-  {
-    "locale": "es",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 5
-    },
-    "out": "¿Abrir las 5 puertas de garaje?"
-  },
-  {
-    "locale": "es",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "¿Abrir las 1000000 puertas de garaje?"
-  },
-  {
-    "locale": "es",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 abiertas"
-  },
-  {
-    "locale": "es",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 abierta"
-  },
-  {
-    "locale": "es",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 abiertas"
-  },
-  {
-    "locale": "es",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 abiertas"
-  },
-  {
-    "locale": "es",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 abiertas"
-  },
-  {
-    "locale": "es",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 no disponibles"
-  },
-  {
-    "locale": "es",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 no disponible"
-  },
-  {
-    "locale": "es",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 no disponibles"
-  },
-  {
-    "locale": "es",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 no disponibles"
-  },
-  {
-    "locale": "es",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 no disponibles"
-  },
-  {
-    "locale": "es",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -3946,83 +3961,88 @@
   },
   {
     "locale": "fr",
-    "key": "doorbell.close",
-    "out": "Fermer"
+    "key": "door.fingerWith.little_right",
+    "out": "l’auriculaire droit"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.notSaved",
-    "out": "Non enregistré. Home Assistant n’a pas accepté la modification."
+    "key": "doorbell.lockUnavailable",
+    "out": "Pas prête"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hide.water",
-    "out": "Masquer Eau"
+    "key": "energy.battery.planOff",
+    "out": "Désactiver le planning"
   },
   {
     "locale": "fr",
-    "key": "garage.title",
-    "out": "Portes de garage"
+    "key": "energy.section.hideMobile.now",
+    "out": "Masquer Maintenant sur mobile"
   },
   {
     "locale": "fr",
-    "key": "glas.strength.tinted",
-    "out": "Teinté"
+    "key": "glas.blinds.closeAll",
+    "out": "Tout fermer"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.skip",
-    "out": "Ne pas configurer"
+    "key": "glas.style.groupAria",
+    "out": "Style de l’interface"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.people.title",
-    "out": "Personnes"
+    "key": "heatingSetup.step.automation",
+    "out": "Automatisation"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Masquer Pièces sur mobile"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Prévisions journalières"
   },
   {
     "locale": "fr",
-    "key": "music.place.leads",
-    "out": "Mène le groupe"
+    "key": "home.section.hideMobile.security",
+    "out": "Masquer Sécurité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.package",
-    "out": "Colis"
+    "key": "music.place.moveHint",
+    "out": "Le titre et la file continuent là-bas, la musique s'arrête ici."
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style",
-    "out": "Style"
+    "key": "nvr.class.ring",
+    "out": "Sonnette"
   },
   {
     "locale": "fr",
-    "key": "pool.details.title",
-    "out": "Détails"
+    "key": "nvr.settings.style.glas",
+    "out": "Verre"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.auto",
-    "out": "Automatique"
+    "key": "pool.manual.durationTitle",
+    "out": "Choisir la durée"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.cameras",
-    "out": "Afficher Caméras"
+    "key": "roomTemp.gone",
+    "out": "La source n’est plus dans la pièce, automatique"
   },
   {
     "locale": "fr",
-    "key": "settings.entities.emptySearch",
-    "out": "Aucune entité ne correspond à votre recherche."
+    "key": "security.section.show.doors",
+    "out": "Afficher Portes"
   },
   {
     "locale": "fr",
-    "key": "waste.next",
-    "out": "Prochaine collecte"
+    "key": "settings.entities.searchAria",
+    "out": "Rechercher des entités"
+  },
+  {
+    "locale": "fr",
+    "key": "waste.title",
+    "out": "Collecte des déchets"
   },
   {
     "locale": "fr",
@@ -4950,6 +4970,126 @@
   },
   {
     "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Encore 0 seconde"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Encore 1 seconde"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Encore 2 secondes"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Encore 5 secondes"
+  },
+  {
+    "locale": "fr",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Encore 1000000 secondes"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 doigt"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 doigt"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 doigts"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 doigts"
+  },
+  {
+    "locale": "fr",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 doigts"
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "Le doigt est supprimé du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "Le doigt est supprimé du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 doigts sont supprimés du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 doigts sont supprimés du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 doigts sont supprimés du capteur. Les entrées de l’activité restent."
+  },
+  {
+    "locale": "fr",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -5110,126 +5250,6 @@
   },
   {
     "locale": "fr",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 0
-    },
-    "out": "Ouvrir 0 porte de garage ?"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1
-    },
-    "out": "Ouvrir 1 porte de garage ?"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 2
-    },
-    "out": "Ouvrir les 2 portes de garage ?"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 5
-    },
-    "out": "Ouvrir les 5 portes de garage ?"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Ouvrir les 1000000 portes de garage ?"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 ouverte"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 ouverte"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 ouvertes"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 ouvertes"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 ouvertes"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 indisponible"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 indisponible"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 indisponibles"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 indisponibles"
-  },
-  {
-    "locale": "fr",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 indisponibles"
-  },
-  {
-    "locale": "fr",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -5256,83 +5276,88 @@
   },
   {
     "locale": "it",
-    "key": "doorbell.close",
-    "out": "Chiudi"
+    "key": "door.fingerWith.little_right",
+    "out": "il mignolo destro"
   },
   {
     "locale": "it",
-    "key": "energy.battery.notSaved",
-    "out": "Non salvato. Home Assistant non ha accettato la modifica."
+    "key": "doorbell.lockUnavailable",
+    "out": "Non pronta"
   },
   {
     "locale": "it",
-    "key": "energy.section.hide.water",
-    "out": "Nascondi Acqua"
+    "key": "energy.battery.planOff",
+    "out": "Disattiva programma"
   },
   {
     "locale": "it",
-    "key": "garage.title",
-    "out": "Porte del garage"
+    "key": "energy.section.hideMobile.now",
+    "out": "Nascondi Adesso su mobile"
   },
   {
     "locale": "it",
-    "key": "glas.strength.tinted",
-    "out": "Colorato"
+    "key": "glas.blinds.closeAll",
+    "out": "Chiudi tutto"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.skip",
-    "out": "Non impostare"
+    "key": "glas.style.groupAria",
+    "out": "Stile dell'interfaccia"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.people.title",
-    "out": "Persone"
+    "key": "heatingSetup.step.automation",
+    "out": "Automazione"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Nascondi Stanze su mobile"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsioni giornaliere"
   },
   {
     "locale": "it",
-    "key": "music.place.leads",
-    "out": "Guida il gruppo"
+    "key": "home.section.hideMobile.security",
+    "out": "Nascondi Sicurezza su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.class.package",
-    "out": "Pacco"
+    "key": "music.place.moveHint",
+    "out": "Il brano e la coda proseguono lì, qui la musica si ferma."
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style",
-    "out": "Stile"
+    "key": "nvr.class.ring",
+    "out": "Campanello"
   },
   {
     "locale": "it",
-    "key": "pool.details.title",
-    "out": "Dettagli"
+    "key": "nvr.settings.style.glas",
+    "out": "Vetro"
   },
   {
     "locale": "it",
-    "key": "roomTemp.auto",
-    "out": "Automatica"
+    "key": "pool.manual.durationTitle",
+    "out": "Scegli la durata"
   },
   {
     "locale": "it",
-    "key": "security.section.show.cameras",
-    "out": "Mostra Telecamere"
+    "key": "roomTemp.gone",
+    "out": "La fonte non è più nella stanza, automatica"
   },
   {
     "locale": "it",
-    "key": "settings.entities.emptySearch",
-    "out": "Nessuna entità corrisponde alla ricerca."
+    "key": "security.section.show.doors",
+    "out": "Mostra Porte"
   },
   {
     "locale": "it",
-    "key": "waste.next",
-    "out": "Prossima raccolta"
+    "key": "settings.entities.searchAria",
+    "out": "Cerca entità"
+  },
+  {
+    "locale": "it",
+    "key": "waste.title",
+    "out": "Raccolta rifiuti"
   },
   {
     "locale": "it",
@@ -6260,6 +6285,126 @@
   },
   {
     "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Ancora 0 secondi"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Ancora 1 secondo"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Ancora 2 secondi"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Ancora 5 secondi"
+  },
+  {
+    "locale": "it",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Ancora 1000000 secondi"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dita"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 dito"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dita"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dita"
+  },
+  {
+    "locale": "it",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dita"
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dita vengono eliminate dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "Il dito viene eliminato dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dita vengono eliminate dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dita vengono eliminate dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dita vengono eliminate dal sensore. Le voci nell’attività restano."
+  },
+  {
+    "locale": "it",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -6420,126 +6565,6 @@
   },
   {
     "locale": "it",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 0
-    },
-    "out": "Aprire tutte le 0 porte del garage?"
-  },
-  {
-    "locale": "it",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1
-    },
-    "out": "Aprire 1 porta del garage?"
-  },
-  {
-    "locale": "it",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 2
-    },
-    "out": "Aprire tutte le 2 porte del garage?"
-  },
-  {
-    "locale": "it",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 5
-    },
-    "out": "Aprire tutte le 5 porte del garage?"
-  },
-  {
-    "locale": "it",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Aprire tutte le 1000000 porte del garage?"
-  },
-  {
-    "locale": "it",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aperte"
-  },
-  {
-    "locale": "it",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 aperta"
-  },
-  {
-    "locale": "it",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 aperte"
-  },
-  {
-    "locale": "it",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 aperte"
-  },
-  {
-    "locale": "it",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 aperte"
-  },
-  {
-    "locale": "it",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 non disponibili"
-  },
-  {
-    "locale": "it",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 non disponibile"
-  },
-  {
-    "locale": "it",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 non disponibili"
-  },
-  {
-    "locale": "it",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 non disponibili"
-  },
-  {
-    "locale": "it",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 non disponibili"
-  },
-  {
-    "locale": "it",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -6566,83 +6591,88 @@
   },
   {
     "locale": "pt",
-    "key": "doorbell.close",
-    "out": "Fechar"
+    "key": "door.fingerWith.little_right",
+    "out": "o mindinho direito"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.notSaved",
-    "out": "Não guardado. O Home Assistant não aceitou a alteração."
+    "key": "doorbell.lockUnavailable",
+    "out": "Não disponível"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hide.water",
-    "out": "Ocultar Água"
+    "key": "energy.battery.planOff",
+    "out": "Desligar agendamento"
   },
   {
     "locale": "pt",
-    "key": "garage.title",
-    "out": "Portões de garagem"
+    "key": "energy.section.hideMobile.now",
+    "out": "Ocultar Agora no telemóvel"
   },
   {
     "locale": "pt",
-    "key": "glas.strength.tinted",
-    "out": "Tingido"
+    "key": "glas.blinds.closeAll",
+    "out": "Fechar tudo"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.skip",
-    "out": "Não configurar"
+    "key": "glas.style.groupAria",
+    "out": "Estilo da interface"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.people.title",
-    "out": "Pessoas"
+    "key": "heatingSetup.step.automation",
+    "out": "Automação"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Ocultar Divisões em dispositivos móveis"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Previsão diária"
   },
   {
     "locale": "pt",
-    "key": "music.place.leads",
-    "out": "Lidera o grupo"
+    "key": "home.section.hideMobile.security",
+    "out": "Ocultar Segurança em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.package",
-    "out": "Encomenda"
+    "key": "music.place.moveHint",
+    "out": "A faixa e a fila continuam lá, aqui a música para."
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style",
-    "out": "Estilo"
+    "key": "nvr.class.ring",
+    "out": "Campainha"
   },
   {
     "locale": "pt",
-    "key": "pool.details.title",
-    "out": "Detalhes"
+    "key": "nvr.settings.style.glas",
+    "out": "Vidro"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.auto",
-    "out": "Automático"
+    "key": "pool.manual.durationTitle",
+    "out": "Escolher duração"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.cameras",
-    "out": "Mostrar Câmaras"
+    "key": "roomTemp.gone",
+    "out": "A fonte já não está na divisão, automático"
   },
   {
     "locale": "pt",
-    "key": "settings.entities.emptySearch",
-    "out": "Nenhuma entidade corresponde à tua pesquisa."
+    "key": "security.section.show.doors",
+    "out": "Mostrar Portas"
   },
   {
     "locale": "pt",
-    "key": "waste.next",
-    "out": "Próxima recolha"
+    "key": "settings.entities.searchAria",
+    "out": "Procurar entidades"
+  },
+  {
+    "locale": "pt",
+    "key": "waste.title",
+    "out": "Recolha de lixo"
   },
   {
     "locale": "pt",
@@ -7570,6 +7600,126 @@
   },
   {
     "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "Falta 0 segundo"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "Falta 1 segundo"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "Faltam 2 segundos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "Faltam 5 segundos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "Faltam 1000000 segundos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 dedo"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 dedo"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dedos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dedos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dedos"
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "O dedo é eliminado do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "O dedo é eliminado do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 dedos são eliminados do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 dedos são eliminados do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 dedos são eliminados do sensor. As entradas na atividade ficam."
+  },
+  {
+    "locale": "pt",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -7730,126 +7880,6 @@
   },
   {
     "locale": "pt",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 0
-    },
-    "out": "Abrir 0 portão de garagem?"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1
-    },
-    "out": "Abrir 1 portão de garagem?"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 2
-    },
-    "out": "Abrir os 2 portões de garagem?"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 5
-    },
-    "out": "Abrir os 5 portões de garagem?"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Abrir os 1000000 portões de garagem?"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 aberto"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 aberto"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 abertos"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 abertos"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 abertos"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 indisponível"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 indisponível"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 indisponíveis"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 indisponíveis"
-  },
-  {
-    "locale": "pt",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 indisponíveis"
-  },
-  {
-    "locale": "pt",
     "key": "ios.does.not.exist",
     "out": "ios.does.not.exist"
   },
@@ -7876,83 +7906,88 @@
   },
   {
     "locale": "sv",
-    "key": "doorbell.close",
-    "out": "Stäng"
+    "key": "door.fingerWith.little_right",
+    "out": "högra lillfingret"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.notSaved",
-    "out": "Inte sparat. Home Assistant tog inte emot ändringen."
+    "key": "doorbell.lockUnavailable",
+    "out": "Inte redo"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hide.water",
-    "out": "Dölj Vatten"
+    "key": "energy.battery.planOff",
+    "out": "Stäng av schemat"
   },
   {
     "locale": "sv",
-    "key": "garage.title",
-    "out": "Garageportar"
+    "key": "energy.section.hideMobile.now",
+    "out": "Dölj Just nu på mobil"
   },
   {
     "locale": "sv",
-    "key": "glas.strength.tinted",
-    "out": "Tonat"
+    "key": "glas.blinds.closeAll",
+    "out": "Stäng alla"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.skip",
-    "out": "Skapa inte"
+    "key": "glas.style.groupAria",
+    "out": "Gränssnittets stil"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.people.title",
-    "out": "Personer"
+    "key": "heatingSetup.step.automation",
+    "out": "Automation"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Dölj Rum på mobil"
+    "key": "home.chipmodals.weather.dailyForecast",
+    "out": "Dagsprognos"
   },
   {
     "locale": "sv",
-    "key": "music.place.leads",
-    "out": "Leder gruppen"
+    "key": "home.section.hideMobile.security",
+    "out": "Dölj Säkerhet på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.package",
-    "out": "Paket"
+    "key": "music.place.moveHint",
+    "out": "Låten och kön fortsätter där, här slutar musiken."
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style",
-    "out": "Stil"
+    "key": "nvr.class.ring",
+    "out": "Dörrklocka"
   },
   {
     "locale": "sv",
-    "key": "pool.details.title",
-    "out": "Detaljer"
+    "key": "nvr.settings.style.glas",
+    "out": "Glas"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.auto",
-    "out": "Automatisk"
+    "key": "pool.manual.durationTitle",
+    "out": "Välj körtid"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.cameras",
-    "out": "Visa Kameror"
+    "key": "roomTemp.gone",
+    "out": "Källan finns inte längre i rummet, automatisk"
   },
   {
     "locale": "sv",
-    "key": "settings.entities.emptySearch",
-    "out": "Inga entiteter matchar din sökning."
+    "key": "security.section.show.doors",
+    "out": "Visa Dörrar"
   },
   {
     "locale": "sv",
-    "key": "waste.next",
-    "out": "Nästa hämtning"
+    "key": "settings.entities.searchAria",
+    "out": "Sök entiteter"
+  },
+  {
+    "locale": "sv",
+    "key": "waste.title",
+    "out": "Sophämtning"
   },
   {
     "locale": "sv",
@@ -8880,6 +8915,126 @@
   },
   {
     "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 sekunder kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 sekund kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 sekunder kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 sekunder kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.enroll.left",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 sekunder kvar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fingrar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1
+    },
+    "out": "1 finger"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fingrar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fingrar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.fp.count",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fingrar"
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 0
+    },
+    "out": "0 fingrar tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1
+    },
+    "out": "Fingret tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 2
+    },
+    "out": "2 fingrar tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 5
+    },
+    "out": "5 fingrar tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
+    "key": "door.guest.deleteQuestion",
+    "vars": {
+      "count": 1000000
+    },
+    "out": "1000000 fingrar tas bort ur sensorn. Posterna i aktiviteten finns kvar."
+  },
+  {
+    "locale": "sv",
     "key": "doorbell.hintMissed",
     "vars": {
       "count": 0
@@ -9037,126 +9192,6 @@
       "count": 1000000
     },
     "out": "1000000 tider"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 0
-    },
-    "out": "Öppna alla 0 garageportar?"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1
-    },
-    "out": "Öppna 1 garageport?"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 2
-    },
-    "out": "Öppna alla 2 garageportar?"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 5
-    },
-    "out": "Öppna alla 5 garageportar?"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.confirmOpenAll",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "Öppna alla 1000000 garageportar?"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 öppna"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 öppen"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 öppna"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 öppna"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.openCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 öppna"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 0
-    },
-    "out": "0 otillgängliga"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1
-    },
-    "out": "1 otillgänglig"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 2
-    },
-    "out": "2 otillgängliga"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 5
-    },
-    "out": "5 otillgängliga"
-  },
-  {
-    "locale": "sv",
-    "key": "garage.unavailableCount",
-    "vars": {
-      "count": 1000000
-    },
-    "out": "1000000 otillgängliga"
   },
   {
     "locale": "sv",

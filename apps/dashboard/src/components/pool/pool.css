@@ -1,0 +1,302 @@
+/* [fork] The pool's parts (page, chip window, details, run length): layout. Looks: styles/glas/pool.css. */
+
+.pool-layout,
+.pool-column,
+.pool-block,
+.pool-details__cards,
+.pool-modal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pool-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+/* ---- Card: title, body ---- */
+.pool-card__head,
+.pool-card__icon,
+.pool-card__link {
+  display: flex;
+  align-items: center;
+}
+
+.pool-card__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.pool-card__link {
+  flex: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pool-card__body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pool-note {
+  margin: 0;
+}
+
+/* ---- Lines: a name with its control, a symbol with its value ---- */
+.pool-line,
+.pool-row,
+.pool-schedule__edit {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.pool-line__text,
+.pool-schedule__times {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:is(.pool-row, .pool-schedule__edit):is(button) {
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pool-row__icon,
+.pool-row__value,
+.pool-row__chevron {
+  flex: none;
+}
+
+.pool-row__icon {
+  display: flex;
+}
+
+.pool-row__title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Pump ---- */
+.pool-hero {
+  display: flex;
+  flex-direction: column;
+}
+
+.pool-hero__top {
+  display: flex;
+  align-items: center;
+}
+
+.pool-hero__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.pool-hero__headings {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pool-hero__today {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.pool-waves {
+  display: block;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+}
+
+.pool-waves > svg {
+  display: block;
+  width: auto;
+  height: 28px;
+}
+
+.pool-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Ring ---- */
+.pool-gauge {
+  position: relative;
+  flex: none;
+}
+
+.pool-gauge__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.pool-split {
+  display: flex;
+  align-items: center;
+}
+
+.pool-split__side {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* ---- Stepper, switch ---- */
+.pool-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.pool-stepper__btn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+}
+
+.pool-stepper__value {
+  min-width: 48px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pool-switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+/* reaches 6.5 px beyond the capsule: 64 × 44 to tap */
+.pool-switch input {
+  position: absolute;
+  inset: -6.5px;
+  z-index: 1;
+  width: calc(100% + 13px);
+  height: calc(100% + 13px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pool-switch__track {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---- Manual run ---- */
+.pool-manual__run,
+.pool-manual__idle {
+  display: flex;
+  flex-direction: column;
+}
+
+.pool-manual__run {
+  align-items: center;
+}
+
+:is(.pool-manual__run, .pool-manual__idle) > p {
+  margin: 0;
+}
+
+.pool-manual__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+}
+
+.pool-duration__presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pool-duration__preset {
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---- Schedule: the day as a thin bar ---- */
+.pool-daybar {
+  position: relative;
+  height: 5px;
+  overflow: hidden;
+}
+
+.pool-daybar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+/* ---- Runtime of the last days ---- */
+.pool-chart__readout {
+  display: flex;
+  flex-direction: column;
+}
+
+/* a finger drawn across chooses the day, up and down still scrolls */
+.pool-bars {
+  display: flex;
+  touch-action: pan-y;
+}
+
+.pool-bar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pool-bar__track {
+  display: flex;
+  align-items: flex-end;
+}
+
+.pool-bar__fill {
+  flex: 1;
+  transform-origin: bottom;
+}
+
+.pool-bar__label {
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+}
+
+:is(.pool-stepper__btn, .pool-manual__action, .pool-duration__preset, .pool-row, .pool-schedule__edit, .pool-mode__btn):disabled {
+  cursor: default;
+}

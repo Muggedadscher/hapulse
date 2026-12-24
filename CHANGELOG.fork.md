@@ -6,6 +6,86 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F117 — 2026-12-24
+
+**Pool: die Seite wie in der App** · _Pool: the page as in the app_
+
+### Neu / Added
+
+- Am Ring eines Zeitplans lässt sich eine ganze Laufzeit verschieben, auch bei Heizung und Akku  
+  _On the ring of a schedule a whole period can be moved, also for the heating and the battery_
+- Laufzeit pro Tag: mit dem Finger über die Balken fahren zeigt jeden Tag  
+  _Runtime per day: a finger drawn across the bars shows each day_
+
+### Geändert / Changed
+
+- Läuft die Pumpe, bewegt sich das Wasser in ihrem Symbol, und daneben steht die Laufzeit von heute  
+  _While the pump runs, the water in its symbol moves, with today's runtime beside it_
+- Werte ändern überall mit − und + in einer Kapsel, Erklärungen stehen unter der Karte  
+  _Values change with − and + in one capsule everywhere, explanations stand below the card_
+- Zeitplan auf einen Blick: Tage, Zeiten und ein Balken für den Tag, ein Tipp öffnet ihn zum Bearbeiten  
+  _The schedule at a glance: days, times and a bar for the day, a tap opens it for editing_
+- Auf Tablet und Desktop zwei Spalten, die Laufzeit pro Tag darunter über die ganze Breite  
+  _Two columns on tablet and desktop, the runtime per day below across the full width_
+- Ist die Pumpe in 14 Tagen nicht gelaufen, entfällt das leere Diagramm  
+  _When the pump has not run for 14 days, the empty chart is gone_
+
+## F116 — 2026-12-24
+
+**Geteilte Zugänge bleiben aktuell** · _Shared logins stay up to date_
+
+### Behoben / Fixed
+
+- Ersetzt oder entfernt ein Admin den geteilten Zugang zu Music Assistant oder Sentinel, stellt ein noch offenes Browserfenster eines Admins den alten nicht mehr wieder her  
+  _When an admin replaces or removes the shared login for Music Assistant or Sentinel, an admin’s browser window that is still open no longer puts the old one back_
+
+## F115 — 2026-12-24
+
+**Geräte: die Seite wie in der App** · _Devices: the page as in the app_
+
+### Neu / Added
+
+- Im Gerätefenster öffnet ein Tipp auf den Namen die Details mit Verlauf  
+  _In a device's window a tap on a name opens the details with their history_
+- Ein Gerät, von dem nichts erreichbar ist, zeigt „Nicht verfügbar“. Ausgeblendete Geräte lassen sich über das Menü oben rechts wieder zeigen  
+  _A device that does not answer at all says "Unavailable". Hidden devices can be shown again from the menu at the top right_
+
+### Geändert / Changed
+
+- Die Geräte stehen je Raum in einer Liste, auf Wunsch als Kacheln. Geräte ohne Raum haben eine eigene Seite, die Suche findet sie trotzdem  
+  _The devices are listed by room, or as tiles. Devices without a room have a page of their own, the search still finds them_
+- Symbol und Farbe zeigen, was das Gerät ist und gerade tut: Licht gelb, Heizen orange, Wiedergabe blau, offenes Schloss rot  
+  _Symbol and colour show what the device is and does: light yellow, heating orange, playing blue, an open lock red_
+- Das Gerätefenster ist aufgeräumt: Namen ohne den Gerätenamen davor, Favorit und Ausblenden erst nach „Bearbeiten“  
+  _The device's window is tidier: names without the device's in front, favourite and hide only after "Edit"_
+
+## F114 — 2026-12-24
+
+**Automationen: die Seite wie in der App** · _Automations: the page as in the app_
+
+### Neu / Added
+
+- Der heutige Tag als Balken: wie oft in jeder Stunde etwas gelaufen ist. Ein Tipp auf eine Stunde nennt die häufigste Automation  
+  _Today as bars: how much ran in every hour. A tap on an hour names the busiest automation_
+- Letzte Aktivität sagt in Worten, was eine Automation ausgelöst hat. „Alle“ zeigt jeden Lauf des Tages nach Stunden  
+  _Recent activity says in words what started an automation. "All" shows every run of the day by the hour_
+- Ein Tipp auf eine Automation öffnet ihr Fenster mit Schalter, Tagesverlauf, Auslösern und den letzten Läufen  
+  _A tap on an automation opens its window with the switch, its day, its triggers and the latest runs_
+
+### Geändert / Changed
+
+- Suche und Filter stehen im Seitenkopf. In ihrer eigenen Kategorie steht eine Automation ohne deren Namen davor, mit Uhrzeit statt „vor 5 Min.“  
+  _Search and filter are in the page head. Within its own category an automation drops that name in front and shows a time instead of "5m ago"_
+- Eine Automation, die Home Assistant nicht laden konnte, heißt „Nicht verfügbar“ und zählt nicht mehr als deaktiviert  
+  _An automation Home Assistant could not load says "Unavailable" and no longer counts as disabled_
+- Karten sind eine Spalte breit und stehen ohne Lücken untereinander, solange niemand die Seite anders eingerichtet hat  
+  _Cards are one column wide and stack without gaps as long as nobody arranged the page otherwise_
+
+### Behoben / Fixed
+
+- Szenen auf einem Tablet im Hochformat: keine Lücken mehr unter kürzeren Räumen  
+  _Scenes on an upright tablet: no more gaps below shorter rooms_
+
 ## F113 — 2026-12-24
 
 **Sicherheit bearbeiten und Zurück von der Kamera** · _Editing security and the way back from a camera_

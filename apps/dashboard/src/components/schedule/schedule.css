@@ -197,12 +197,16 @@
   stroke-width: 38;
   stroke-linecap: round;
   opacity: 0.4;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sched-ring__arc:active {
+  cursor: grabbing;
 }
 
 .sched-ring__arc--selected {
   opacity: 1;
-  cursor: default;
 }
 
 .sched-ring__tick {
