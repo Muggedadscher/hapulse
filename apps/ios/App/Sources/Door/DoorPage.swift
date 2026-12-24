@@ -25,6 +25,7 @@ struct DoorPage: View {
     @Environment(DoorbellModel.self) private var doorbell
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var phase
     @State private var request: LockRequest?
     @State private var window: DoorWindow?
     @State private var width: CGFloat = 0
@@ -40,8 +41,10 @@ struct DoorPage: View {
         .lockRequests($request)
         // a window belongs to this page: another tab in front closes it
         .onChange(of: nav.selection) { window = nil }
+        .task(id: "\(phase == .active)|\(window != nil)") { if phase == .active { await session.refreshDoorFingers() } }
         .sheet(item: $window, onDismiss: { Task { await session.closeEnroll() } }) { w in
-            DoorWindowView(window: w, camera: camera) { window = nil }
+            // an answer that comes late closes its own window, not the one opened after it
+            DoorWindowView(window: w, camera: camera) { if window == w { window = nil } }
                 .hpZoomTarget(w.zoomID)
                 // also when the page is taken away under it
                 .onDisappear { Task { await session.closeEnroll() } }
