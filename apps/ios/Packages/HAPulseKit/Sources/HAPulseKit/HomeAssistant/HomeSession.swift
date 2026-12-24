@@ -639,6 +639,20 @@ public final class HomeSession {
         return saveAdmin { _ in patch }
     }
 
+    /// Saves one step of editing a room, the overview's chips or the pages (`LayoutEdit`), like the layout; the step is
+    /// done again on what Home Assistant holds when it is written, so another room's entries and what another admin changed
+    /// meanwhile stay (the web writes its whole map). false = not allowed or nothing to change.
+    @discardableResult
+    public func updateLayout(_ edit: LayoutEdit) -> Bool {
+        guard canEditLayout else {
+            log.error("layout not saved: only an admin, once the documents are read")
+            return false
+        }
+        let shown = globalDoc?["settings"]?["customization"]?.object ?? settings.customization
+        guard !edit.patch(shown).isEmpty else { return false }
+        return saveAdmin { edit.patch($0) }
+    }
+
     /// Hides entities everywhere in HAPulse, for everybody, or shows them again (web `DeviceDetailsModal`), saved like the
     /// layout. With global management the list is changed as Home Assistant holds it when it is written, so what another
     /// admin hid meanwhile stays hidden (the web writes its whole list).

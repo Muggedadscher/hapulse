@@ -143,6 +143,14 @@ public struct PageLayout: Sendable {
         },
         hideKey: { "music.section.hide.\(camel($0))" }, hideMobileKey: { "music.section.hideMobile.\(camel($0))" })
 
+    /// A room page's sections, for their order alone (`LayoutEdit.moveSection`; the web keeps one per room). The first change
+    /// writes the sections the room does not have too, so one that comes later finds its usual place.
+    static let room = PageLayout(
+        page: "room", order: "", hidden: "", mobileHidden: "", spans: "", heights: "",
+        slots: [(RoomSectionKey.garage.rawValue, RoomSectionKey.cover.rawValue)],
+        cards: RoomSections.displayOrder.map(\.rawValue), undrawn: Set(RoomSections.displayOrder.map(\.rawValue)),
+        span: { _, _ in 1 }, nameKey: { $0 }, hideKey: { $0 }, hideMobileKey: { $0 })
+
     public static let all: [PageLayout] = [.home, .energy, .system, .security, .scenes, .automations, .music]
 
     private static func isFixed(_ id: String) -> Bool { id == Automations.hero || id == Automations.activity }
