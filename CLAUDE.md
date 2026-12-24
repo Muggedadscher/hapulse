@@ -182,7 +182,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   eingecheckt. Neues Symbol in `APP_ICON_ALTERNATES` → beide Skripte erneut laufen lassen.
 - **Pool-Seite**: native Poolpumpen-Steuerung im HAPulse-Stil (ersetzt das
   Lovelace-`dashboard-pool`). Route `/pool`, `apps/dashboard/src/pages/Pool.tsx`,
-  Karten und Grund-CSS unter `apps/dashboard/src/components/pool/*` (seit F116 wie in der App), Entity-Wiring in
+  Karten und Grund-CSS unter `apps/dashboard/src/components/pool/*` (seit F117 wie in der App), Entity-Wiring in
   `poolConfig.ts`, Service-Facade `apps/dashboard/src/ha/pool.ts`. Enthält
   Hero-Pumpenstatus + Modus-Umschalter, Filterzeit-Karte (Tagesziel, „Details ›“ öffnet Sonne & Akku und den Zeitplan),
   Manuell-Timer-Ring, Laufzeit/Verbrauch (Kacheln öffnen Upstreams

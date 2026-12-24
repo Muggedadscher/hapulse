@@ -51,6 +51,7 @@ struct SettingsTests {
         for c in list("secrets") {
             let input = c["input"]?.string ?? ""
             #expect(SettingsSecrets.originOf(input).map(JSONValue.string) ?? .null == c["origin"], "origin \(input)")
+            #expect(MusicServer.origin(input).map(JSONValue.string) ?? .null == c["music"], "music \(input)")
             let s = SettingsSecrets.splitUrlToken(input)
             #expect(JSONValue.object(["url": .string(s.url), "token": s.token.map(JSONValue.string) ?? .null]) == c["split"], "split \(input)")
         }

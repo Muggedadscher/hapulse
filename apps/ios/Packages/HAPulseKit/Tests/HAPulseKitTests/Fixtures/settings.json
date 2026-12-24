@@ -3554,6 +3554,7 @@
   "secrets": [
     {
       "input": "",
+      "music": null,
       "origin": null,
       "split": {
         "token": null,
@@ -3562,6 +3563,7 @@
     },
     {
       "input": "nvr.example.com",
+      "music": "http://nvr.example.com",
       "origin": "https://nvr.example.com",
       "split": {
         "token": null,
@@ -3570,6 +3572,7 @@
     },
     {
       "input": "https://NVR.Example.com:10443/x?token=a",
+      "music": "https://nvr.example.com:10443",
       "origin": "https://nvr.example.com:10443",
       "split": {
         "token": "a",
@@ -3578,6 +3581,7 @@
     },
     {
       "input": "http://192.0.2.4:8095",
+      "music": "http://192.0.2.4:8095",
       "origin": "http://192.0.2.4:8095",
       "split": {
         "token": null,
@@ -3586,6 +3590,7 @@
     },
     {
       "input": "not a url",
+      "music": null,
       "origin": null,
       "split": {
         "token": null,
@@ -3594,6 +3599,7 @@
     },
     {
       "input": "  https://a.b  ",
+      "music": "https://a.b",
       "origin": "https://a.b",
       "split": {
         "token": null,
@@ -3602,6 +3608,7 @@
     },
     {
       "input": "https://h/p?token=abc",
+      "music": "https://h",
       "origin": "https://h",
       "split": {
         "token": "abc",
@@ -3610,6 +3617,7 @@
     },
     {
       "input": "https://h/p?x=1&token=a%20b&y=2#frag",
+      "music": "https://h",
       "origin": "https://h",
       "split": {
         "token": "a b",
@@ -3618,6 +3626,7 @@
     },
     {
       "input": "https://h/p?token=&y=1",
+      "music": "https://h",
       "origin": "https://h",
       "split": {
         "token": null,
@@ -3626,10 +3635,29 @@
     },
     {
       "input": "https://h/?a=1&token=t",
+      "music": "https://h",
       "origin": "https://h",
       "split": {
         "token": "t",
         "url": "https://h/?a=1"
+      }
+    },
+    {
+      "input": "192.0.2.4:8095",
+      "music": "http://192.0.2.4:8095",
+      "origin": "https://192.0.2.4:8095",
+      "split": {
+        "token": null,
+        "url": "192.0.2.4:8095"
+      }
+    },
+    {
+      "input": "wss://ma.example/x",
+      "music": "https://ma.example",
+      "origin": "https://wss",
+      "split": {
+        "token": null,
+        "url": "wss://ma.example/x"
       }
     }
   ],

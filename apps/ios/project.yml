@@ -62,7 +62,7 @@ targets:
         # (NSAllowsArbitraryLoads alone: next to NSAllowsLocalNetworking iOS would ignore it.)
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
-        NSLocalNetworkUsageDescription: HAPulse verbindet sich mit Home Assistant und Sentinel in deinem Heimnetz.
+        NSLocalNetworkUsageDescription: HAPulse verbindet sich mit Home Assistant, Sentinel und Music Assistant in deinem Heimnetz.
         NSPhotoLibraryAddUsageDescription: HAPulse sichert Clips und Schnappschüsse deiner Kameras in Fotos, wenn du das auswählst.
         # a camera in picture in picture goes on when the app is left
         UIBackgroundModes: [audio]

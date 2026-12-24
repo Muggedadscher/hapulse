@@ -129,6 +129,9 @@ final class MusicModel {
 
     // MARK: queue
 
+    /// The window has changed the queue: page and window read it again.
+    func queueChanged() { queueChanges += 1 }
+
     /// Reads the queue of `player`; nil = it has none to show. A failure keeps what is shown for the same player.
     func readQueue(_ player: String?, _ session: HomeSession) async {
         guard let player else {

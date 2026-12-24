@@ -2518,8 +2518,8 @@ describe('iOS export', () => {
     ].map((c) => ({ cur: secretsCur, ...c, out: core.sharedSecretsFor(secretsCur, c.secrets as core.SharedSecrets | null, c.keepOwn) }));
 
     const urls = ['', 'nvr.example.com', 'https://NVR.Example.com:10443/x?token=a', 'http://192.0.2.4:8095', 'not a url', '  https://a.b  ',
-      'https://h/p?token=abc', 'https://h/p?x=1&token=a%20b&y=2#frag', 'https://h/p?token=&y=1', 'https://h/?a=1&token=t'];
-    const secrets = urls.map((u) => ({ input: u, origin: core.originOf(u), split: core.splitUrlToken(u) }));
+      'https://h/p?token=abc', 'https://h/p?x=1&token=a%20b&y=2#frag', 'https://h/p?token=&y=1', 'https://h/?a=1&token=t', '192.0.2.4:8095', 'wss://ma.example/x'];
+    const secrets = urls.map((u) => ({ input: u, origin: core.originOf(u), music: core.maOriginOf(u), split: core.splitUrlToken(u) }));
 
     const st: core.ScopedState = { ...curMigrated, userName: 'Jan', language: 'de', customization: { ...curMigrated.customization, maToken: 'm' } };
     const ex = core.extractGlobal(st);

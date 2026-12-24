@@ -36,63 +36,63 @@
   },
   {
     "locale": "en",
-    "key": "glas.strength.tinted",
-    "out": "Tinted"
+    "key": "glas.strength.groupAria",
+    "out": "How strongly the glass is tinted"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.skip",
-    "out": "Don’t set up"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant refuses the setup. It needs an account with admin rights."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.people.title",
-    "out": "People"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Add person entities in Home Assistant to track who's home."
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Hide Rooms on mobile"
+    "key": "home.section.hideMobile.hero",
+    "out": "Hide Hero Room on mobile"
   },
   {
     "locale": "en",
-    "key": "music.place.leads",
-    "out": "Leads the group"
+    "key": "music.noRoom",
+    "out": "No room"
   },
   {
     "locale": "en",
-    "key": "nvr.class.package",
-    "out": "Package"
+    "key": "nvr.class.bike",
+    "out": "Bike"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style",
-    "out": "Style"
+    "key": "nvr.settings.mode.light",
+    "out": "Light"
   },
   {
     "locale": "en",
-    "key": "pool.details.title",
-    "out": "Details"
+    "key": "pool.data.runtimeToday",
+    "out": "Runtime today"
   },
   {
     "locale": "en",
-    "key": "roomTemp.auto",
-    "out": "Automatic"
+    "key": "room.section.label.sensor",
+    "out": "Sensors"
   },
   {
     "locale": "en",
-    "key": "security.section.show.cameras",
-    "out": "Show Cameras"
+    "key": "security.section.label.motion",
+    "out": "Motion"
   },
   {
     "locale": "en",
-    "key": "settings.entities.emptySearch",
-    "out": "No entities match your search."
+    "key": "settings.entities.cancelRename",
+    "out": "Cancel rename"
   },
   {
     "locale": "en",
-    "key": "waste.next",
-    "out": "Next collection"
+    "key": "system.unavailable.roomsPartly",
+    "out": "Partly offline in rooms"
   },
   {
     "locale": "en",
@@ -1346,63 +1346,63 @@
   },
   {
     "locale": "de",
-    "key": "glas.strength.tinted",
-    "out": "Getönt"
+    "key": "glas.strength.groupAria",
+    "out": "Wie stark das Glas getönt ist"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.skip",
-    "out": "Nicht einrichten"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant lehnt die Einrichtung ab. Dafür braucht es ein Konto mit Admin-Rechten."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.people.title",
-    "out": "Personen"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Füge Personen-Entitäten in Home Assistant hinzu, um zu sehen, wer zu Hause ist."
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Räume auf Mobilgeräten ausblenden"
+    "key": "home.section.hideMobile.hero",
+    "out": "Hauptraum auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.place.leads",
-    "out": "Gibt den Ton an"
+    "key": "music.noRoom",
+    "out": "Ohne Raum"
   },
   {
     "locale": "de",
-    "key": "nvr.class.package",
-    "out": "Paket"
+    "key": "nvr.class.bike",
+    "out": "Zweirad"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style",
-    "out": "Stil"
+    "key": "nvr.settings.mode.light",
+    "out": "Hell"
   },
   {
     "locale": "de",
-    "key": "pool.details.title",
-    "out": "Details"
+    "key": "pool.data.runtimeToday",
+    "out": "Laufzeit heute"
   },
   {
     "locale": "de",
-    "key": "roomTemp.auto",
-    "out": "Automatisch"
+    "key": "room.section.label.sensor",
+    "out": "Sensoren"
   },
   {
     "locale": "de",
-    "key": "security.section.show.cameras",
-    "out": "Kameras einblenden"
+    "key": "security.section.label.motion",
+    "out": "Bewegung"
   },
   {
     "locale": "de",
-    "key": "settings.entities.emptySearch",
-    "out": "Keine Entitäten entsprechen deiner Suche."
+    "key": "settings.entities.cancelRename",
+    "out": "Umbenennen abbrechen"
   },
   {
     "locale": "de",
-    "key": "waste.next",
-    "out": "Als Nächstes"
+    "key": "system.unavailable.roomsPartly",
+    "out": "In Räumen teilweise"
   },
   {
     "locale": "de",
@@ -2656,63 +2656,63 @@
   },
   {
     "locale": "es",
-    "key": "glas.strength.tinted",
-    "out": "Tintado"
+    "key": "glas.strength.groupAria",
+    "out": "Cuánto se tiñe el cristal"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.skip",
-    "out": "No configurar"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant rechaza la configuración. Hace falta una cuenta con permisos de administrador."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.people.title",
-    "out": "Personas"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Añade entidades de persona en Home Assistant para saber quién está en casa."
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Ocultar Estancias en móvil"
+    "key": "home.section.hideMobile.hero",
+    "out": "Ocultar Sala destacada en móvil"
   },
   {
     "locale": "es",
-    "key": "music.place.leads",
-    "out": "Dirige el grupo"
+    "key": "music.noRoom",
+    "out": "Sin habitación"
   },
   {
     "locale": "es",
-    "key": "nvr.class.package",
-    "out": "Paquete"
+    "key": "nvr.class.bike",
+    "out": "Bicicleta"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style",
-    "out": "Estilo"
+    "key": "nvr.settings.mode.light",
+    "out": "Claro"
   },
   {
     "locale": "es",
-    "key": "pool.details.title",
-    "out": "Detalles"
+    "key": "pool.data.runtimeToday",
+    "out": "Marcha hoy"
   },
   {
     "locale": "es",
-    "key": "roomTemp.auto",
-    "out": "Automático"
+    "key": "room.section.label.sensor",
+    "out": "Sensores"
   },
   {
     "locale": "es",
-    "key": "security.section.show.cameras",
-    "out": "Mostrar Cámaras"
+    "key": "security.section.label.motion",
+    "out": "Movimiento"
   },
   {
     "locale": "es",
-    "key": "settings.entities.emptySearch",
-    "out": "Ninguna entidad coincide con tu búsqueda."
+    "key": "settings.entities.cancelRename",
+    "out": "Cancelar cambio de nombre"
   },
   {
     "locale": "es",
-    "key": "waste.next",
-    "out": "Próxima recogida"
+    "key": "system.unavailable.roomsPartly",
+    "out": "Parcialmente en las habitaciones"
   },
   {
     "locale": "es",
@@ -3966,63 +3966,63 @@
   },
   {
     "locale": "fr",
-    "key": "glas.strength.tinted",
-    "out": "Teinté"
+    "key": "glas.strength.groupAria",
+    "out": "Intensité de la teinte du verre"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.skip",
-    "out": "Ne pas configurer"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant refuse la configuration. Il faut un compte avec des droits d’administrateur."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.people.title",
-    "out": "Personnes"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Ajoutez des entités person dans Home Assistant pour savoir qui est à la maison."
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Masquer Pièces sur mobile"
+    "key": "home.section.hideMobile.hero",
+    "out": "Masquer Pièce principale sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.place.leads",
-    "out": "Mène le groupe"
+    "key": "music.noRoom",
+    "out": "Sans pièce"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.package",
-    "out": "Colis"
+    "key": "nvr.class.bike",
+    "out": "Deux-roues"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style",
-    "out": "Style"
+    "key": "nvr.settings.mode.light",
+    "out": "Clair"
   },
   {
     "locale": "fr",
-    "key": "pool.details.title",
-    "out": "Détails"
+    "key": "pool.data.runtimeToday",
+    "out": "Durée aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.auto",
-    "out": "Automatique"
+    "key": "room.section.label.sensor",
+    "out": "Capteurs"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.cameras",
-    "out": "Afficher Caméras"
+    "key": "security.section.label.motion",
+    "out": "Mouvement"
   },
   {
     "locale": "fr",
-    "key": "settings.entities.emptySearch",
-    "out": "Aucune entité ne correspond à votre recherche."
+    "key": "settings.entities.cancelRename",
+    "out": "Annuler le renommage"
   },
   {
     "locale": "fr",
-    "key": "waste.next",
-    "out": "Prochaine collecte"
+    "key": "system.unavailable.roomsPartly",
+    "out": "Partiellement dans les pièces"
   },
   {
     "locale": "fr",
@@ -5276,63 +5276,63 @@
   },
   {
     "locale": "it",
-    "key": "glas.strength.tinted",
-    "out": "Colorato"
+    "key": "glas.strength.groupAria",
+    "out": "Quanto è colorato il vetro"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.skip",
-    "out": "Non impostare"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant rifiuta l’impostazione. Serve un account con diritti di amministratore."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.people.title",
-    "out": "Persone"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Aggiungi entità persona in Home Assistant per sapere chi è in casa."
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Nascondi Stanze su mobile"
+    "key": "home.section.hideMobile.hero",
+    "out": "Nascondi Stanza principale su mobile"
   },
   {
     "locale": "it",
-    "key": "music.place.leads",
-    "out": "Guida il gruppo"
+    "key": "music.noRoom",
+    "out": "Senza stanza"
   },
   {
     "locale": "it",
-    "key": "nvr.class.package",
-    "out": "Pacco"
+    "key": "nvr.class.bike",
+    "out": "Bici"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style",
-    "out": "Stile"
+    "key": "nvr.settings.mode.light",
+    "out": "Chiaro"
   },
   {
     "locale": "it",
-    "key": "pool.details.title",
-    "out": "Dettagli"
+    "key": "pool.data.runtimeToday",
+    "out": "Durata oggi"
   },
   {
     "locale": "it",
-    "key": "roomTemp.auto",
-    "out": "Automatica"
+    "key": "room.section.label.sensor",
+    "out": "Sensori"
   },
   {
     "locale": "it",
-    "key": "security.section.show.cameras",
-    "out": "Mostra Telecamere"
+    "key": "security.section.label.motion",
+    "out": "Movimento"
   },
   {
     "locale": "it",
-    "key": "settings.entities.emptySearch",
-    "out": "Nessuna entità corrisponde alla ricerca."
+    "key": "settings.entities.cancelRename",
+    "out": "Annulla rinomina"
   },
   {
     "locale": "it",
-    "key": "waste.next",
-    "out": "Prossima raccolta"
+    "key": "system.unavailable.roomsPartly",
+    "out": "In parte nelle stanze"
   },
   {
     "locale": "it",
@@ -6586,63 +6586,63 @@
   },
   {
     "locale": "pt",
-    "key": "glas.strength.tinted",
-    "out": "Tingido"
+    "key": "glas.strength.groupAria",
+    "out": "Quanto o vidro é tingido"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.skip",
-    "out": "Não configurar"
+    "key": "heatingSetup.problem.denied",
+    "out": "O Home Assistant recusa a configuração. É preciso uma conta com direitos de administrador."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.people.title",
-    "out": "Pessoas"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Adiciona entidades de pessoa no Home Assistant para saberes quem está em casa."
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Ocultar Divisões em dispositivos móveis"
+    "key": "home.section.hideMobile.hero",
+    "out": "Ocultar Divisão principal em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.place.leads",
-    "out": "Lidera o grupo"
+    "key": "music.noRoom",
+    "out": "Sem divisão"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.package",
-    "out": "Encomenda"
+    "key": "nvr.class.bike",
+    "out": "Bicicleta"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style",
-    "out": "Estilo"
+    "key": "nvr.settings.mode.light",
+    "out": "Claro"
   },
   {
     "locale": "pt",
-    "key": "pool.details.title",
-    "out": "Detalhes"
+    "key": "pool.data.runtimeToday",
+    "out": "Funcionamento hoje"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.auto",
-    "out": "Automático"
+    "key": "room.section.label.sensor",
+    "out": "Sensores"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.cameras",
-    "out": "Mostrar Câmaras"
+    "key": "security.section.label.motion",
+    "out": "Movimento"
   },
   {
     "locale": "pt",
-    "key": "settings.entities.emptySearch",
-    "out": "Nenhuma entidade corresponde à tua pesquisa."
+    "key": "settings.entities.cancelRename",
+    "out": "Cancelar mudança de nome"
   },
   {
     "locale": "pt",
-    "key": "waste.next",
-    "out": "Próxima recolha"
+    "key": "system.unavailable.roomsPartly",
+    "out": "Parcialmente nas divisões"
   },
   {
     "locale": "pt",
@@ -7896,63 +7896,63 @@
   },
   {
     "locale": "sv",
-    "key": "glas.strength.tinted",
-    "out": "Tonat"
+    "key": "glas.strength.groupAria",
+    "out": "Hur starkt glaset är tonat"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.skip",
-    "out": "Skapa inte"
+    "key": "heatingSetup.problem.denied",
+    "out": "Home Assistant nekar installationen. Den kräver ett konto med administratörsrättigheter."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.people.title",
-    "out": "Personer"
+    "key": "home.chipmodals.people.emptyDescription",
+    "out": "Lägg till personentiteter i Home Assistant för att se vem som är hemma."
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.rooms",
-    "out": "Dölj Rum på mobil"
+    "key": "home.section.hideMobile.hero",
+    "out": "Dölj Huvudrum på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.place.leads",
-    "out": "Leder gruppen"
+    "key": "music.noRoom",
+    "out": "Inget rum"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.package",
-    "out": "Paket"
+    "key": "nvr.class.bike",
+    "out": "Cykel"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style",
-    "out": "Stil"
+    "key": "nvr.settings.mode.light",
+    "out": "Ljust"
   },
   {
     "locale": "sv",
-    "key": "pool.details.title",
-    "out": "Detaljer"
+    "key": "pool.data.runtimeToday",
+    "out": "Drifttid idag"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.auto",
-    "out": "Automatisk"
+    "key": "room.section.label.sensor",
+    "out": "Sensorer"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.cameras",
-    "out": "Visa Kameror"
+    "key": "security.section.label.motion",
+    "out": "Rörelse"
   },
   {
     "locale": "sv",
-    "key": "settings.entities.emptySearch",
-    "out": "Inga entiteter matchar din sökning."
+    "key": "settings.entities.cancelRename",
+    "out": "Avbryt namnbyte"
   },
   {
     "locale": "sv",
-    "key": "waste.next",
-    "out": "Nästa hämtning"
+    "key": "system.unavailable.roomsPartly",
+    "out": "Delvis i rummen"
   },
   {
     "locale": "sv",

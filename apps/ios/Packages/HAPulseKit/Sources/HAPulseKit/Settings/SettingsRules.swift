@@ -345,9 +345,9 @@ public enum SettingsSecrets {
         let scryptedToken = explicitNvr
             ?? (nvrOrigin != nil && nvrOrigin == originOf(cur["scryptedUrl"]?.string) ? cur["scryptedToken"]?.string ?? "" : "")
         let explicitMa = incoming["maToken"]?.string.flatMap { $0.isEmpty ? nil : $0 }
-        let maOrigin = originOf(incoming["maServerUrl"]?.string)
+        let maOrigin = MusicServer.origin(incoming["maServerUrl"]?.string)
         let maToken = explicitMa
-            ?? (maOrigin != nil && maOrigin == originOf(cur["maServerUrl"]?.string) ? cur["maToken"]?.string : nil)
+            ?? (maOrigin != nil && maOrigin == MusicServer.origin(cur["maServerUrl"]?.string) ? cur["maToken"]?.string : nil)
         return (scryptedToken, maToken)
     }
 }

@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F116 — 2026-12-24
+## F117 — 2026-12-24
 
 **Pool: die Seite wie in der App** · _Pool: the page as in the app_
 
@@ -29,6 +29,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
   _Two columns on tablet and desktop, the runtime per day below across the full width_
 - Ist die Pumpe in 14 Tagen nicht gelaufen, entfällt das leere Diagramm  
   _When the pump has not run for 14 days, the empty chart is gone_
+
+## F116 — 2026-12-24
+
+**Geteilte Zugänge bleiben aktuell** · _Shared logins stay up to date_
+
+### Behoben / Fixed
+
+- Ersetzt oder entfernt ein Admin den geteilten Zugang zu Music Assistant oder Sentinel, stellt ein noch offenes Browserfenster eines Admins den alten nicht mehr wieder her  
+  _When an admin replaces or removes the shared login for Music Assistant or Sentinel, an admin’s browser window that is still open no longer puts the old one back_
 
 ## F115 — 2026-12-24
 

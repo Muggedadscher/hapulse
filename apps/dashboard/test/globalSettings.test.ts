@@ -213,6 +213,21 @@ describe('managed, non-admin', () => {
     expect(useSettingsStore.getState().customization.scryptedToken).toBe('');
   });
 
+  it('an open admin tab takes a token the app replaced or removed instead of putting its old one back', async () => {
+    ha = fakeHA(true);
+    ha.system.set(G.GLOBAL_KEY, doc());
+    await startAs(ADMIN);
+    // the app writes the keys in the other order
+    for (const [i, maToken] of (['N1', 'N2', null] as const).entries()) {
+      ha.remoteSystem(G.GLOBAL_KEY, doc({ rev: 2 + i, secrets: { maToken, scryptedToken: 'SHARED' } }));
+      await tick(); await tick();
+      await G.flushGlobalPush();
+      expect(useSettingsStore.getState().customization.maToken).toBe(maToken);
+      expect((ha.system.get(G.GLOBAL_KEY) as { secrets: { maToken: string | null } }).secrets.maToken).toBe(maToken);
+    }
+    expect(ha.systemWrites).toHaveLength(0);
+  });
+
   it('a failed read keeps the last known mode and the local values', async () => {
     ha = fakeHA(false);
     useGlobalSettingsStore.getState().setMeta({ ...EMPTY_GLOBAL_META, managed: true, rev: 4 });

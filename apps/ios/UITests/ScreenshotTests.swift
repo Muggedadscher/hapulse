@@ -2580,6 +2580,44 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The queue over the demo's own Music Assistant: a title held and dragged, one swiped away. The next title is
+    /// already lined up at the player and stays where it is.
+    @MainActor
+    func testMusicQueue() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func row(_ n: Int) -> XCUIElement { any["hp.music.queue.row.\(n)"].firstMatch }
+        for scheme in ["dark", "light"] {
+            app.launchArguments = ["-hp-scene", "music", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let queue = app.buttons["hp.musicPage.queue.all"].firstMatch
+            XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
+            for _ in 0..<8 where !queue.isHittable { app.swipeUp(velocity: .slow) }
+            queue.tap()
+            XCTAssertTrue(row(3).waitForExistence(timeout: 5), "the queue shows no titles")
+            settle()
+            try save(app, "music-queue-edit-de-\(scheme)")
+            if scheme == "dark" { app.terminate() }
+        }
+        let before = (0..<4).map { row($0).label }
+        row(3).press(forDuration: 1, thenDragTo: row(1))
+        XCTAssertTrue(waitFor { row(1).label == before[3] }, "the title is not where it was dragged: \(row(1).label)")
+        XCTAssertEqual(row(0).label, before[0], "the title that is lined up has moved")
+        settle()
+        try save(app, "music-queue-moved-de-light")
+        row(1).swipeLeft()
+        let remove = app.buttons["Entfernen"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "nothing behind the title")
+        settle()
+        try save(app, "music-queue-remove-de-light")
+        remove.tap()
+        XCTAssertTrue(waitFor { row(1).label == before[1] }, "the title is still there: \(row(1).label)")
+        // read again from the server it is still so
+        settle()
+        XCTAssertEqual([row(0).label, row(1).label, row(2).label], Array(before.prefix(3)))
+        app.terminate()
+    }
+
     /// Editing the music page: its cards are only hidden, they keep their places as in the web, and nothing plays or
     /// pauses meanwhile. (German)
     @MainActor

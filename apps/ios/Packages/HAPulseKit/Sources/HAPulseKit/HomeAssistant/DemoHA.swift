@@ -152,6 +152,7 @@ public actor DemoHA: HATransport {
     }
 
     public nonisolated func open(_ url: URL) async throws -> any HASocket {
+        if url.path == "/ws" { return await DemoMusicSocket(server: self) }
         let box = await connect()
         return DemoSocket(server: self, box: box)
     }
@@ -814,6 +815,49 @@ extension DemoHA {
 enum HANumber {
     /// Number as Home Assistant states show it (integers without `.0`).
     static func stateText(_ d: Double) -> String { d == d.rounded() && abs(d) < 1e15 ? String(Int64(d)) : String(d) }
+}
+
+extension DemoHA {
+    /// The demo's Music Assistant: what it answers to a question over its own line.
+    fileprivate func musicAnswer(_ command: String, _ args: JSONObject) -> JSONObject {
+        do { return ["result": try music.server(command, args, states)] } catch {
+            return ["error_code": .number(Double(error.code)), "details": "Not in the demo."]
+        }
+    }
+}
+
+/// The line to the demo's Music Assistant; as with a real one, only its token opens it.
+actor DemoMusicSocket: HASocket {
+    private let server: DemoHA
+    private let box = Mailbox()
+    private var signedIn = false
+
+    init(server: DemoHA) async {
+        self.server = server
+        await box.put(#"{"server_id":"demo","server_version":"2.11.1"}"#)
+    }
+
+    func send(_ text: String) async throws {
+        let m = try HAClient.decode(text)
+        var answer: JSONObject
+        if m["command"]?.string == "auth" {
+            signedIn = m["args"]?["token"]?.string == DemoHA.token
+            answer = signedIn ? ["result": .object(["authenticated": true])] : ["error_code": 23, "details": "Invalid token"]
+        } else if signedIn {
+            answer = await server.musicAnswer(m["command"]?.string ?? "", m["args"]?.object ?? [:])
+        } else {
+            answer = ["error_code": 20, "details": "Authentication required"]
+        }
+        answer["message_id"] = m["message_id"]
+        await box.put(try HAClient.encode(answer))
+    }
+
+    func receive() async throws -> String {
+        guard let s = await box.take() else { throw HAError("closed", "demo connection closed") }
+        return s
+    }
+
+    func close() async { await box.put(nil) }
 }
 
 struct DemoSocket: HASocket {

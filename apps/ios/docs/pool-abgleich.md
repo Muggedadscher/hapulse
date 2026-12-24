@@ -1,6 +1,6 @@
 # Pool: Abgleich Web und App
 
-**Seit F116 (24.12.2026) folgt das Web der App.** Was unten als Unterschied steht, war der Stand davor; was heute noch
+**Seit F117 (24.12.2026) folgt das Web der App.** Was unten als Unterschied steht, war der Stand davor; was heute noch
 anders ist, steht in `docs/GLEICHSTAND.md` → „Pool“.
 
 Stand: Web `main` 4d45578 (F98). Quelle im Web: `apps/dashboard/src/pages/Pool.tsx`, `components/pool/*`,

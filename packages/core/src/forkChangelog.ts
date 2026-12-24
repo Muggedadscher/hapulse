@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 116,
+    version: 117,
     date: '2026-12-24',
     title: { de: 'Pool: die Seite wie in der App', en: 'Pool: the page as in the app' },
     app: 'same',
@@ -92,6 +92,23 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Ist die Pumpe in 14 Tagen nicht gelaufen, entfällt das leere Diagramm',
             en: 'When the pump has not run for 14 days, the empty chart is gone',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 116,
+    date: '2026-12-24',
+    title: { de: 'Geteilte Zugänge bleiben aktuell', en: 'Shared logins stay up to date' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ersetzt oder entfernt ein Admin den geteilten Zugang zu Music Assistant oder Sentinel, stellt ein noch offenes Browserfenster eines Admins den alten nicht mehr wieder her',
+            en: 'When an admin replaces or removes the shared login for Music Assistant or Sentinel, an admin’s browser window that is still open no longer puts the old one back',
           },
         ],
       },

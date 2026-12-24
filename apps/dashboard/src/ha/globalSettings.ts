@@ -50,6 +50,9 @@ let _debounce: ReturnType<typeof setTimeout> | null = null;
 let _pushing: Promise<void> | null = null;
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+/** By value: the app writes the same tokens with their keys in another order. */
+const sameSecrets = (a: SharedSecrets, b: SharedSecrets | null | undefined): boolean =>
+  (a.scryptedToken || '') === (b?.scryptedToken || '') && (a.maToken || null) === (b?.maToken || null);
 const isAdmin = (): boolean => _user?.is_admin === true;
 const userRef = (): GlobalUserRef => ({ id: _user?.id ?? '', name: _user?.name ?? '' });
 
@@ -86,7 +89,7 @@ function applyDoc(doc: GlobalSettingsDoc): void {
   const local = isAdmin() && _base ? diffGlobal(_base, extractGlobal(state)) : {};
   // An admin who just connected Sentinel/MA anew keeps that token until it is pushed.
   const localSecretsPending =
-    isAdmin() && prev?.shareSecrets === true && doc.shareSecrets && !same(extractSecrets(state), prev.secrets);
+    isAdmin() && prev?.shareSecrets === true && doc.shareSecrets && !sameSecrets(extractSecrets(state), prev.secrets);
 
   _doc = doc;
   _lastRemoteJson = JSON.stringify(doc);
@@ -146,7 +149,7 @@ async function pushNow(): Promise<void> {
   const state = useSettingsStore.getState();
   const changes = diffGlobal(_base, extractGlobal(state));
   const secrets: SharedSecrets = extractSecrets(state);
-  const secretsChanged = _doc.shareSecrets && !same(secrets, _doc.secrets);
+  const secretsChanged = _doc.shareSecrets && !sameSecrets(secrets, _doc.secrets);
   if (!hasChanges(changes) && !secretsChanged) return;
 
   const store = useGlobalSettingsStore.getState();

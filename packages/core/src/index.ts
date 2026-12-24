@@ -692,7 +692,7 @@ export type {
   GlobalSettingsDoc,
   ScopedPatch,
 } from './settingsScope.js';
-export { originOf, ownHapulseAddress, splitUrlToken, migrateUrlToken, keepDeviceSecrets } from './settingsSecrets.js';
+export { originOf, maOriginOf, ownHapulseAddress, splitUrlToken, migrateUrlToken, keepDeviceSecrets } from './settingsSecrets.js';
 export type { DeviceSecretsFields } from './settingsSecrets.js';
 // [fork] room page sections (moved from apps/dashboard Room.tsx, lib/order.ts, lib/defaultSlot.ts)
 export {
