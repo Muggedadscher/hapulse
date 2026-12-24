@@ -13,7 +13,7 @@
  * Run: npx vitest run --config apps/ios/tools/export/vitest.config.mts (from the repo root). See apps/ios/README.md.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -2287,6 +2287,92 @@ describe('iOS export', () => {
       { supported_features: 'x' }, { supported_features: -1 }, { supported_features: 2 }, { supported_features: null }, { supported_features: 4294967297 }]
       .map((a) => ({ attributes: a ?? null, service: core.doorbellOpenService(a === undefined ? undefined : ({ attributes: a } as never)) }));
     writeText(join(FIX, 'doorbell.json'), `{"homes": [\n${homes.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"live": ${JSON.stringify(live)},\n"history": ${JSON.stringify(history)},\n"locks": ${JSON.stringify(locks)}}\n`);
+  });
+
+  it('golden: doorbell settings', () => {
+    // core doorbell.ts and doorbellSpeakers.ts: the chime of a doorbell, the stored choices and a change of one, the
+    // locks to choose from, the speakers that can announce, and the automation that plays the gong on them
+    let seed = 77;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
+    const ent = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) =>
+      ({ entity_id, state, attributes, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'c' } });
+    const areas = [{ area_id: 'kueche', name: 'Küche' }, { area_id: 'bad', name: 'Bad' }, { area_id: 'flur', name: 'Flur' }];
+    const homes: unknown[] = [];
+    for (let k = 0; k < 120; k++) {
+      const entities: Record<string, unknown>[] = [];
+      const regs: Record<string, unknown>[] = [];
+      const devices: Record<string, unknown>[] = [];
+      const reg = (entity_id: string, device_id: string | null, more: Record<string, unknown> = {}) => regs.push({
+        entity_id, device_id, area_id: r(3) ? null : pick(['kueche', 'bad', 'weg']), disabled_by: r(9) ? null : 'user', hidden_by: r(9) ? null : 'user', ...more });
+      for (let d = 0, n = 1 + r(2); d < n; d++) {
+        devices.push({ id: `bell${d}`, name: `Klingel ${d}`, name_by_user: null, area_id: null });
+        entities.push(ent(`event.klingel_${d}`, 'unknown', { device_class: 'doorbell' }));
+        regs.push({ entity_id: `event.klingel_${d}`, device_id: `bell${d}`, translation_key: 'visitor' });
+        for (let c = 0, m = r(4); c < m; c++) {
+          const dev = `chime${d}_${c}`;
+          devices.push({ id: dev, name: pick(['Gong Flur', 'Gong Bad', '', 'Gong Flur']), name_by_user: r(4) ? null : pick(['', ' Diele ']), area_id: null,
+            via_device_id: r(6) ? `bell${d}` : pick([null, 'hub']) });
+          if (r(6)) {
+            entities.push(ent(`select.${dev}_ton`, 'originaltune'));
+            reg(`select.${dev}_ton`, dev, { translation_key: r(5) ? 'visitor_tone' : 'motion_tone' });
+          }
+          if (r(3)) {
+            if (r(6)) entities.push(ent(`number.${dev}_volume`, '3', { min: 0, max: 4 }));
+            reg(`number.${dev}_volume`, dev, { translation_key: r(5) ? 'volume' : null });
+          }
+        }
+      }
+      for (let i = 0, n = r(7); i < n; i++) {
+        const id = `media_player.box_${i}`;
+        const dev = r(3) ? `box${i}` : null;
+        if (dev) devices.push({ id: dev, name: 'Box', area_id: r(3) ? pick(['kueche', 'bad', 'flur']) : null });
+        entities.push(ent(id, pick(['idle', 'playing', 'unavailable', 'unknown', 'off']), {
+          ...(r(6) ? { supported_features: pick([1049088, 1049088, 1049088, 512, 1048576, 0, 837693, '1049088', null, 'x', 4294967296 + 1049088]) } : {}),
+          ...(r(6) ? { friendly_name: pick(['Sonos Küche', 'Sonos Bad', 'Ecke', ' Übung ', '', 'ecke']) } : {}),
+        }));
+        if (r(8)) reg(id, dev, { platform: pick(['sonos', 'music_assistant', 'music_assistant', 'cast', null]), unique_id: r(5) ? pick(['RINCON_1', 'RINCON_2', 'x']) : null });
+      }
+      for (let i = 0, n = r(5); i < n; i++) {
+        entities.push(ent(`lock.${pick(['haustuer', 'tor', 'garage', 'front_door'])}_${i}`, 'locked', r(5) ? { friendly_name: pick(['Haustür', 'Tor', 'Keller', 'Front Door', 'Ärger', 'Tresor']) } : {}));
+      }
+      const registries = r(8) ? { areas, devices, entities: regs } : null;
+      homes.push({ entities, registries, chimes: Object.fromEntries(core.findDoorbells(entities as never, registries as never, []).map((f) => [f.entityId, f.chime])),
+        speakers: core.findDoorbellSpeakers(entities as never, registries as never), locks: core.lockCandidates(entities as never) });
+    }
+    const field = {
+      enabled: [true, false, null, 'no'], lockEntity: ['lock.a', '', null, 'switch.x', 3], wallSound: [true, false, 0], wallVolume: [0, 33.5, 100, 140, -3, '50', null],
+      otherSound: [true, false], chimeTone: ['citybird', 'off', '', null, 4], speakers: [[], ['media_player.a', 'media_player.b', 'media_player.a', 'light.x', 5], 'media_player.a', null],
+      speakerVolume: [0, 5, 42.5, 100, 101, 'x', null],
+    } as const;
+    const some = () => Object.fromEntries(Object.entries(field).filter(() => r(2)).map(([k, v]) => [k, pick(v as readonly unknown[])]));
+    const settings: unknown[] = [undefined, null, {}, 'x', []].map((raw) => ({ raw: raw ?? null, list: core.sanitizeDoorbellSettings(raw) }));
+    for (let k = 0; k < 160; k++) {
+      const raw = [...Array(r(4))].map(() => (r(9) ? { entityId: pick(['event.a', 'binary_sensor.b', 'button.c', 'sensor.d', '', 7]), ...some() } : pick([null, 'x', [], 3])));
+      const id = pick(['event.a', 'binary_sensor.b', 'button.new']);
+      const patch = { [pick(['wallVolume', 'speakerVolume'])]: pick([0, 55, 100]), speakers: pick([['media_player.b'], []]), enabled: pick([true, false]), chimeTone: pick([null, 'pianokey']) };
+      settings.push({ raw, list: core.sanitizeDoorbellSettings(raw), id, patch, next: core.setDoorbellSetting(raw, id, patch as never) });
+    }
+    const automations = ['binary_sensor.klingel_besucher', 'event.Klingel-JaJo', 'button.tür__klingel_', 'input_button.a'].flatMap((doorbellEntityId) =>
+      [[1, ['media_player.a']], [0, ['media_player.a', 'media_player.b']], [100, []], [45, ['media_player.x']]].map(([volume, speakers]) => {
+        const input = { doorbellEntityId, alias: 'Klingel', description: 'Text', speakers: speakers as string[], volume: volume as number };
+        const config = core.doorbellSpeakerAutomation(input);
+        return { input, id: core.doorbellSpeakerAutomationId(doorbellEntityId), config, read: core.readDoorbellSpeakerAutomation(config) };
+      }));
+    const step = (id: unknown, volume?: unknown) => ({ target: { entity_id: id }, data: { extra: { volume } } });
+    const read = [null, {}, { actions: [] }, { actions: [{}] }, { actions: [{ parallel: 'x' }] }, { actions: [{ parallel: [] }] }, { actions: [{ parallel: [step('a', '12.5'), step(['b'], 40.4)] }] },
+      { actions: [{ parallel: [step('a', 'x'), {}, step('b')] }] }, { actions: { parallel: [] } }].map((config) => ({ config, read: core.readDoorbellSpeakerAutomation(config) }));
+    const tones = ['off', 'on', '', 'unavailable', 'unknown', 'citybird'].map((state) => ({ state, ...core.chimeTone({ state }) }));
+    const volumes = ([['3', { min: 0, max: 4 }], ['9', { min: 0, max: 4 }], ['-1', { min: 0, max: 4 }], ['unavailable', { min: 0, max: 4 }], ['', {}], ['2', {}], ['2', { min: 4, max: 4 }],
+      ['2', { min: '1', max: '3' }], ['2', { min: null, max: 4 }], ['2', { min: 'x' }]] as const)
+      .map(([state, attributes]) => ({ state, attributes, volume: core.chimeVolume({ state, attributes } as never) }));
+    writeText(join(FIX, 'doorbellSettings.json'), `{"homes": [\n${homes.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"settings": [\n${settings
+      .map((c) => JSON.stringify(c)).join(',\n')}\n],\n"automations": ${JSON.stringify(automations)},\n"read": ${JSON.stringify(read)},\n"tones": ${JSON.stringify(tones)},\n"volumes": ${JSON.stringify(volumes)}}\n`);
+    // the gong the setup uploads to Home Assistant, the same file as the web's
+    copyFileSync(join(ROOT, 'apps/dashboard/public/sounds/klingel.mp3'), join(RES, 'klingel.mp3'));
   });
 
   it('golden: door controller', () => {

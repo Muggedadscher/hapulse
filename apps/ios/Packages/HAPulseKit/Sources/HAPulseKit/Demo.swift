@@ -32,6 +32,9 @@ public struct DemoHome: Sendable {
     /// its quick replies; the admin's setting gives it the front door's lock (`DemoHA`)
     public static let doorbellReplies = "select.demo_klingel_schnellantwort"
     public static let doorbellLock = "lock.front_door"
+    /// the chime in the hallway that rings with it
+    public static let chimeTone = "select.demo_gong_klingelton"
+    public static let chimeVolume = "number.demo_gong_lautstaerke"
 
     public func withDoorbell(name: String = "Klingel Haustür") -> DemoHome {
         var home = self
@@ -48,14 +51,36 @@ public struct DemoHome: Sendable {
                                    "options": ["off", "Komme gleich", "Bitte vor die Tür stellen"]]),
             "last_changed": at, "last_updated": at,
         ])
+        home.entities[Self.chimeTone] = .object([
+            "entity_id": .string(Self.chimeTone), "state": "originaltune",
+            "attributes": .object(["friendly_name": "Gong Flur Klingelton", "options": ["off", "citybird", "originaltune", "pianokey"]]),
+            "last_changed": at, "last_updated": at,
+        ])
+        home.entities[Self.chimeVolume] = .object([
+            "entity_id": .string(Self.chimeVolume), "state": "3",
+            "attributes": .object(["friendly_name": "Gong Flur Lautstärke", "min": 0, "max": 4, "step": 1]),
+            "last_changed": at, "last_updated": at,
+        ])
+        // the two loudspeakers can play an announcement (PLAY_MEDIA, MEDIA_ANNOUNCE); the TV cannot
+        for id in ["media_player.kitchen_speaker", "media_player.bedroom_speaker"] {
+            guard var e = home.entities[id]?.object, var a = e["attributes"]?.object, let f = a["supported_features"]?.number else { continue }
+            a["supported_features"] = .number(Double(Int64(f) | DoorbellSpeakers.playMedia | DoorbellSpeakers.announce))
+            e["attributes"] = .object(a)
+            home.entities[id] = .object(e)
+        }
         var r = registries.object ?? [:]
         r["devices"] = .array((r["devices"]?.array ?? []) + [.object([
-            "id": "dev_doorbell", "area_id": "hallway", "name": .string(name), "manufacturer": "Reolink", "model": "Video Doorbell"])])
+            "id": "dev_doorbell", "area_id": "hallway", "name": .string(name), "manufacturer": "Reolink", "model": "Video Doorbell"]), .object([
+            "id": "dev_doorbell_chime", "area_id": "hallway", "name": "Gong Flur", "manufacturer": "Reolink", "model": "Chime", "via_device_id": "dev_doorbell"])])
         r["entities"] = .array((r["entities"]?.array ?? []) + [.object([
             "entity_id": .string(Self.doorbellEntity), "device_id": "dev_doorbell", "area_id": .null, "disabled_by": .null,
             "entity_category": .null, "hidden_by": .null, "platform": "reolink", "translation_key": "visitor"]), .object([
             "entity_id": .string(Self.doorbellReplies), "device_id": "dev_doorbell", "area_id": .null, "disabled_by": .null,
-            "entity_category": "config", "hidden_by": .null, "platform": "reolink", "translation_key": "play_quick_reply_message"])])
+            "entity_category": "config", "hidden_by": .null, "platform": "reolink", "translation_key": "play_quick_reply_message"]), .object([
+            "entity_id": .string(Self.chimeTone), "device_id": "dev_doorbell_chime", "area_id": .null, "disabled_by": .null,
+            "entity_category": "config", "hidden_by": .null, "platform": "reolink", "translation_key": "visitor_tone"]), .object([
+            "entity_id": .string(Self.chimeVolume), "device_id": "dev_doorbell_chime", "area_id": .null, "disabled_by": .null,
+            "entity_category": "config", "hidden_by": .null, "platform": "reolink", "translation_key": "volume"])])
         home.registries = .object(r)
         return home
     }

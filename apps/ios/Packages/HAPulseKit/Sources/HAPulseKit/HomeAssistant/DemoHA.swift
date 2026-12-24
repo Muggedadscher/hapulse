@@ -28,6 +28,12 @@ public actor DemoHA: HATransport {
     /// Service calls the demo refuses, by `domain.service` and how many times more (tests of a failed save).
     private var refusing: [String: Int] = [:]
     private var refusalWords: [String: String] = [:]
+    /// The configs written over REST, by the automation's id, and the names of the uploaded sounds.
+    public private(set) var automationConfigs: [String: JSONValue] = [:]
+    public private(set) var uploads: [String] = []
+    /// REST calls (method and path), and the status they get instead of the usual one (tests).
+    public private(set) var restCalls: [String] = []
+    private var restStatus: [String: Int] = [:]
     /// The made-up past of the devices ends when the demo starts; what is switched after that is kept.
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
@@ -113,6 +119,9 @@ public actor DemoHA: HATransport {
         refusing[service, default: 0] += times
         refusalWords[service] = words
     }
+
+    /// Every REST call `method` gets `status` (tests); nil = answered as usual.
+    public func setRestStatus(_ method: String, _ status: Int?) { restStatus[method] = status }
 
     /// Adds a notification (tests).
     public func addNotification(_ id: String, _ value: JSONObject) async {
@@ -292,6 +301,12 @@ public actor DemoHA: HATransport {
             await ok(.object(["value": systemData[m["key"]?.string ?? ""] ?? .null]))
         case "frontend/get_user_data":
             await ok(.object(["value": userData[m["key"]?.string ?? ""] ?? .null]))
+        case "media_source/browse_media":
+            let files = uploads.map { JSONValue.object(["title": .string($0), "media_content_id": .string("media-source://media_source/local/\($0)")]) }
+            await ok(.object(["title": "My media", "media_content_id": m["media_content_id"] ?? .null, "children": .array(files)]))
+        case "validate_config":
+            let fine: JSONValue = .object(["valid": true, "error": .null])
+            await ok(.object(["triggers": fine, "conditions": fine, "actions": fine]))
         case "unsubscribe_events":
             let sub = Int(m["subscription"]?.number ?? -1)
             entitySubs.removeAll { $0 == sub }
@@ -1026,4 +1041,34 @@ struct DemoSocket: HASocket {
     }
 
     func close() async { await server.close(box) }
+}
+
+// MARK: REST
+
+extension DemoHA: HARest {
+    /// The automations' configs and the upload to the media, as Home Assistant answers them. Nothing is played.
+    public func send(_ method: String, _ path: String, at base: URL, token: String, type: String?, body: Data?) async throws -> (status: Int, body: Data) {
+        restCalls.append("\(method) \(path)")
+        func say(_ status: Int, _ message: String) -> (status: Int, body: Data) { (status, Data(#"{"message":"\#(message)"}"#.utf8)) }
+        if let status = restStatus[method] { return say(status, "Refused in the demo.") }
+        guard token == Self.token else { return say(401, "Unauthorized") }
+        let configs = "api/config/automation/config/"
+        if path == "api/media_source/local_source/upload", method == "POST" {
+            uploads.append(DoorbellSpeakers.gongFile)
+            return say(200, "ok")
+        }
+        guard path.hasPrefix(configs) else { return say(404, "Not found") }
+        let id = String(path.dropFirst(configs.count))
+        switch method {
+        case "POST":
+            guard let body, let config = try? JSONDecoder().decode(JSONValue.self, from: body) else { return say(400, "Malformed") }
+            automationConfigs[id] = config
+            return say(200, "ok")
+        case "DELETE":
+            return automationConfigs.removeValue(forKey: id) == nil ? say(400, "Resource not found") : say(200, "ok")
+        default:
+            guard let config = automationConfigs[id] else { return say(404, "Resource not found") }
+            return (200, try JSONEncoder().encode(config))
+        }
+    }
 }

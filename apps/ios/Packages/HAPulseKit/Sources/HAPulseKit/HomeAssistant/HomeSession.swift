@@ -315,6 +315,17 @@ public final class HomeSession {
     /// The open line to Music Assistant and the address and token it is for (`musicServer`).
     @ObservationIgnored var musicLine: (address: String, token: String, server: MusicServer)?
 
+    /// Home Assistant's REST API (the demo answers itself).
+    @ObservationIgnored var rest: any HARest = URLSessionRest()
+
+    /// Doorbell choices being saved, shown until Home Assistant has them, and how many writes are under way.
+    var doorbellDrafts: [String: (setting: Doorbell.Setting, writes: Int)] = [:]
+    /// Per doorbell: whether Home Assistant plays the gong on the chosen speakers.
+    public internal(set) var doorbellSpeakers: [String: DoorbellSpeakers.Status] = [:]
+    /// The newest choice of speakers on its way, and its save.
+    @ObservationIgnored var speakerWrites: [String: DoorbellSpeakers.Plan] = [:]
+    @ObservationIgnored var doorbellSaves: [String: Task<Bool, Never>] = [:]
+
     public init(client: HAClient) {
         self.client = client
         (inbox, inboxIn) = AsyncStream<Incoming>.makeStream()
@@ -336,6 +347,7 @@ public final class HomeSession {
         let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         let session = HomeSession(client: client)
+        session.rest = ha
         // like the web's demo, which always shows the queue that can be changed
         session.deviceSecrets = DeviceSecrets(musicOrigin: DemoMusic.address, musicToken: DemoHA.token)
         return session
@@ -851,6 +863,11 @@ public final class HomeSession {
                 c["nvrCameraRooms"] = .object(rooms)
             }
         } == .saved
+    }
+
+    /// One write of customization fields for everybody (admins; the callers check that). false = not saved, or unknown.
+    func writeCustomization(_ change: @escaping @Sendable (inout JSONObject) -> Void) async -> Bool {
+        await writeShared(secret: nil, change) == .saved
     }
 
     /// Saves which sensor tells whether the controller's door is open (`doorContacts`, admins only); nil = none.
