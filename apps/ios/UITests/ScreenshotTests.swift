@@ -489,8 +489,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'öffnen?'")).firstMatch.exists, "the wrong question")
         settle()
         try save(app, "doorbell-open-ask-de")
-        alert.buttons["Öffnen"].tap()
-        XCTAssertTrue(withMatchingFace { open.label.contains("Geöffnet") }, "the button did not say Geöffnet: \(open.label)")
+        // the video runs on behind the question, as at a real ring; the simulator's Face ID can refuse under that load
+        XCTAssertTrue(askWithMatchingFace({
+            guard !open.label.contains("Geöffnet") else { return } // a late answer opened it after all
+            if !alert.exists { open.tap() }
+            if alert.waitForExistence(timeout: 5) { alert.buttons["Öffnen"].tap() }
+        }, { open.label.contains("Geöffnet") }), "the button did not say Geöffnet: \(open.label)")
         settle()
         try save(app, "doorbell-opened-de")
         app.buttons["hp.doorbell.close"].firstMatch.tap()
