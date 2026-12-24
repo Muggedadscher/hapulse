@@ -997,13 +997,22 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(rest.waitForExistence(timeout: 5) && rest.isSelected, "the steering does not rest")
         let reserve = app.sliders["hp.battery.reserve"].firstMatch
         for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
-        // a drag lands near 20 only roughly (with the Mac busy it skipped 20 for good, jumping 15 to 25): then step one
-        // stop at a time, as VoiceOver does (a tenth of the range, less than one stop here)
-        reserve.adjust(toNormalizedSliderPosition: 0.3)
-        for _ in 0..<20 {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
-            guard let said = (reserve.value as? String).flatMap({ Int($0.filter(\.isNumber)) }), said != 20 else { break }
-            if said < 20 { reserve.increment() } else { reserve.decrement() }
+        // the demo's reserve has ten stops, 5 to 50 %: 20 sits in the middle of the fourth (3 of 9). With the Mac busy a drag
+        // lands off now and then and the value shows late, so: wait until it is still, then aim again by what it says
+        // (XCUIElement has no increment() on iOS)
+        let reading = { (reserve.value as? String).flatMap { Int($0.filter(\.isNumber)) } }
+        var position: CGFloat = 3.0 / 9.0
+        for _ in 0..<6 {
+            reserve.adjust(toNormalizedSliderPosition: position)
+            var still: Int?
+            for _ in 0..<10 {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+                let now = reading()
+                if now != nil, now == still { break }
+                still = now
+            }
+            guard let value = still, value != 20 else { break }
+            position = min(1, max(0, position + CGFloat(20 - value) / 5 / 9 * 0.8))
         }
         XCTAssertTrue(waitFor { (reserve.value as? String)?.contains("20") == true }, "the reserve says \(reserve.value ?? "-")")
         for _ in 0..<6 where !manual.isHittable { window.swipeDown() }
