@@ -21,28 +21,42 @@ import Testing
         #expect(Weather.entity([:], preferred: nil) == nil)
     }
 
-    /// An event as Home Assistant sends it: times with an offset, days without some values, null without a forecast.
-    @Test func forecastEvent() {
-        let list = Weather.entries(["type": "hourly", "forecast": [
-            ["datetime": "2026-12-24T21:00:00+00:00", "condition": "rainy", "temperature": 6.5, "precipitation": 0.4],
-            ["datetime": "2026-12-24T20:00:00+00:00", "condition": "cloudy", "temperature": 7],
-            ["datetime": "kaputt", "temperature": 7],
-            ["temperature": 7],
-        ]])
-        #expect(list.map(\.temperature) == [7, 6.5])
-        #expect(list.last?.date == at("2026-12-24T21:00:00.000Z") && list.last?.precipitation == 0.4)
-        #expect(Weather.entries(["type": "daily", "forecast": .null]).isEmpty && Weather.entries(nil).isEmpty)
-    }
-
-    @Test func offeredKinds() {
-        let both = entity("weather.a", "sunny", ["supported_features": 3])
-        #expect(Weather.offers(both, .daily) && Weather.offers(both, .hourly))
-        #expect(!Weather.offers(entity("weather.a", "sunny", ["supported_features": 1]), .hourly))
-        #expect(!Weather.offers(entity("weather.a", "sunny"), .daily))
+    /// Reading Home Assistant's forecast against the web (`Fixtures/weatherForecast.json`).
+    @Test func forecastLikeTheWeb() throws {
+        let g = try Golden.load("weatherForecast", as: JSONValue.self)
+        let features = try #require(g["features"]?.array)
+        for c in features {
+            let e = entity("weather.a", "sunny", c["attributes"]?.object ?? [:])
+            #expect(Weather.ForecastKind.allCases.filter { Weather.offers(e, $0) }.map(\.rawValue).sorted() == (c["offers"]?.array ?? []).compactMap(\.string), "\(c)")
+            // the web falls back to hours in its one list; the app has a list of its own for them
+            let web = c["preferred"]?.string
+            #expect(Weather.daysKind(e)?.rawValue == (web == "hourly" ? nil : web), "\(c)")
+        }
+        var utc = berlin
+        utc.timeZone = .gmt // the generator runs in UTC
+        let now = at(try #require(g["now"]?.string))
+        func same(_ got: [Weather.Entry], _ want: JSONValue?, _ note: String) {
+            let want = want?.array ?? []
+            #expect(got.map { ($0.date.timeIntervalSince1970 * 1000).rounded() } == want.map { $0["ms"]?.number }, "\(note)")
+            #expect(got.map(\.temperature) == want.map { $0["temperature"]?.number }, "\(note)")
+            #expect(got.map(\.low) == want.map { $0["templow"]?.number }, "\(note)")
+            #expect(got.map(\.precipitation) == want.map { $0["precipitation"]?.number }, "\(note)")
+            #expect(got.map { $0.condition ?? "" } == want.map { $0["condition"]?.string }, "\(note)")
+        }
+        let lists = try #require(g["lists"]?.array)
+        #expect(lists.count > 100)
+        for (i, c) in lists.enumerated() {
+            let kind = try #require(c["type"]?.string.flatMap(Weather.ForecastKind.init))
+            let list = Weather.entries(["type": .string(kind.rawValue), "forecast": c["raw"] ?? .null], kind)
+            same(list, c["parsed"], "list \(i)")
+            let upcoming = kind == .hourly ? Weather.hours(list, from: now, count: 999) : Weather.days(list, from: now, calendar: utc, count: 999)
+            same(upcoming, c["upcoming"], "upcoming \(i)")
+        }
+        #expect(Weather.entries(nil, .daily).isEmpty)
     }
 
     private func hours(_ conditions: [String]) -> [Weather.Entry] {
-        conditions.enumerated().map { .init(date: at("2026-12-24T12:00:00.000Z").addingTimeInterval(Double($0.offset) * 3600), condition: $0.element) }
+        conditions.enumerated().map { .init(date: at("2026-12-24T12:00:00.000Z").addingTimeInterval(Double($0.offset) * 3600), condition: $0.element, temperature: 7) }
     }
 
     @Test func nextChange() {
@@ -64,7 +78,7 @@ import Testing
         let shown = Weather.hours(h, from: at("2026-12-24T14:20:00.000Z"))
         #expect(shown.count == 24 && shown.first?.date == at("2026-12-24T14:00:00.000Z"))
         // days start at local midnight or at noon, depending on the source
-        let days = [at("2026-12-23T11:00:00.000Z"), at("2026-12-23T23:00:00.000Z"), at("2026-12-25T11:00:00.000Z")].map { Weather.Entry(date: $0) }
+        let days = [at("2026-12-23T11:00:00.000Z"), at("2026-12-23T23:00:00.000Z"), at("2026-12-25T11:00:00.000Z")].map { Weather.Entry(date: $0, temperature: 7) }
         #expect(Weather.days(days, from: at("2026-12-24T12:00:00.000Z"), calendar: berlin).count == 2)
     }
 
@@ -75,7 +89,7 @@ import Testing
         // colder now than forecast: the span grows, the marker stays on it
         #expect(Weather.bars(days, current: -5).first! == .init(from: 0.5, to: 0.75, now: 0))
         #expect(Weather.bars([.init(date: d, temperature: 4, low: 4)], current: nil) == [.init(from: 0.5, to: 0.5, now: nil)])
-        #expect(Weather.bars([.init(date: d)], current: 3) == [nil])
+        #expect(Weather.bars([.init(date: d, temperature: 4)], current: 3) == [nil])
         #expect(Weather.bars([], current: 3).isEmpty)
     }
 

@@ -3,7 +3,8 @@ import Foundation
 /// The weather of the overview: its entity, what it says now, and Home Assistant's forecast.
 ///
 /// The forecast does not come with the entity: Home Assistant removed the `forecast` attribute, so it is asked for
-/// (`weather/subscribe_forecast`, one subscription for hours and one for days).
+/// (`weather/subscribe_forecast`, one subscription for hours and one for days). Reading it is a port of
+/// `weatherForecast.ts`.
 public enum Weather {
     /// The admin's choice (`customization.weatherEntity`), else the first `weather.*` (web `useWeatherEntity`; the web
     /// takes the first one it was sent, the app the first by id, so that it stays the same one).
@@ -45,18 +46,30 @@ public enum Weather {
         }
     }
 
-    public enum ForecastKind: String, Sendable { case hourly, daily }
+    /// The kinds of forecast, with Home Assistant's `WeatherEntityFeature` flags.
+    public enum ForecastKind: String, CaseIterable, Sendable {
+        case daily, hourly
+        case twiceDaily = "twice_daily"
+
+        var flag: Int {
+            switch self {
+            case .daily: 1
+            case .hourly: 2
+            case .twiceDaily: 4
+            }
+        }
+    }
 
     /// One hour or one day of the forecast.
     public struct Entry: Equatable, Sendable {
         public var date: Date
         public var condition: String?
-        public var temperature: Double?
+        public var temperature: Double
         public var low: Double?
         /// Amount in the entity's precipitation unit.
         public var precipitation: Double?
 
-        public init(date: Date, condition: String? = nil, temperature: Double? = nil, low: Double? = nil, precipitation: Double? = nil) {
+        public init(date: Date, condition: String? = nil, temperature: Double, low: Double? = nil, precipitation: Double? = nil) {
             self.date = date
             self.condition = condition
             self.temperature = temperature
@@ -65,8 +78,8 @@ public enum Weather {
         }
 
         init?(_ v: JSONValue) {
-            guard let text = v["datetime"]?.string, let date = ISO8601.parse(text) else { return nil }
-            self.init(date: date, condition: v["condition"]?.string, temperature: v["temperature"]?.number,
+            guard let text = v["datetime"]?.string, let date = ISO8601.parse(text), let temperature = v["temperature"]?.number else { return nil }
+            self.init(date: date, condition: v["condition"]?.string, temperature: temperature,
                       low: v["templow"]?.number, precipitation: v["precipitation"]?.number)
         }
     }
@@ -76,15 +89,30 @@ public enum Weather {
         ["type": "weather/subscribe_forecast", "entity_id": .string(entityId), "forecast_type": .string(kind.rawValue)]
     }
 
-    /// The forecast in one of its events (`{type, forecast}`), by time. `forecast` is null while the source has none.
-    public static func entries(_ event: JSONValue?) -> [Entry] {
-        (event?["forecast"]?.array ?? []).compactMap(Entry.init).sorted { $0.date < $1.date }
+    /// The forecast in one of its events (`{type, forecast}`; null while the source has none). Entries without a valid
+    /// time or temperature are dropped; of day and night the days stay, with the following night's temperature as the low.
+    public static func entries(_ event: JSONValue?, _ kind: ForecastKind) -> [Entry] {
+        var out: [Entry] = []
+        for v in event?["forecast"]?.array ?? [] {
+            guard let e = Entry(v) else { continue }
+            if kind == .twiceDaily, v["is_daytime"]?.bool == false {
+                if let day = out.indices.last, out[day].low == nil { out[day].low = e.temperature }
+                continue
+            }
+            out.append(e)
+        }
+        return out
     }
 
-    /// The kinds of forecast the entity offers (`WeatherEntityFeature`: 1 daily, 2 hourly).
+    /// Whether the entity delivers this kind; Home Assistant refuses to be asked for another.
     public static func offers(_ e: HAEntity, _ kind: ForecastKind) -> Bool {
         guard let f = e.attributes["supported_features"]?.number, let bits = Int(exactly: f) else { return false }
-        return bits & (kind == .daily ? 1 : 2) != 0
+        return bits & kind.flag != 0
+    }
+
+    /// The kind the list of days is made from: daily, else day and night.
+    public static func daysKind(_ e: HAEntity) -> ForecastKind? {
+        [.daily, .twiceDaily].first { offers(e, $0) }
     }
 
     // MARK: what comes next
@@ -125,13 +153,10 @@ public enum Weather {
         public var now: Double?
     }
 
-    /// One bar per day, nil for a day without both temperatures. `current` marks the first day and widens the span:
+    /// One bar per day, nil for a day without a low. `current` marks the first day and widens the span:
     /// it can be colder now than the day's forecast says.
     public static func bars(_ days: [Entry], current: Double?) -> [Bar?] {
-        let ranges = days.map { d -> (Double, Double)? in
-            guard let a = d.low, let b = d.temperature else { return nil }
-            return (Swift.min(a, b), Swift.max(a, b))
-        }
+        let ranges = days.map { d in d.low.map { (Swift.min($0, d.temperature), Swift.max($0, d.temperature)) } }
         let marked = ranges.first.flatMap { $0 } != nil ? current : nil
         let all = ranges.compactMap { $0 }.flatMap { [$0.0, $0.1] } + (marked.map { [$0] } ?? [])
         guard let lo = all.min(), let hi = all.max() else { return days.map { _ in nil } }
