@@ -1206,6 +1206,17 @@
   border-radius: 20px;
 }
 
+/* the ring follows the list's own corners at its first and last row */
+:root[data-style='glas'] .g-mus-list > :first-child .g-mus-plain__row:focus-visible {
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+}
+
+:root[data-style='glas'] .g-mus-list > :last-child .g-mus-plain__row:focus-visible {
+  border-bottom-right-radius: 26px;
+  border-bottom-left-radius: 26px;
+}
+
 /* ---- Phone: a shelf runs to the screen's edges ---- */
 @media (max-width: 899px) {
   :root[data-style='glas'] .music-page .g-mus-shelf {
