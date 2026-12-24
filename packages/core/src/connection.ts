@@ -613,6 +613,26 @@ export class HAConnection {
   }
 
   /**
+   * [fork] Asks Home Assistant for a sign of life. Without one the line is dead: it is dropped and set up again, so what
+   * still waits in it fails (`ERR_CONNECTION_LOST`) instead of being carried out much later. true = dropped.
+   */
+  async dropIfDead(limitMs: number): Promise<boolean> {
+    if (!this.#conn.connected) return false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const alive = await Promise.race([
+      this.#conn.ping().then(() => true, () => false),
+      new Promise<boolean>((resolve) => {
+        timer = setTimeout(() => resolve(false), limitMs);
+      }),
+    ]);
+    clearTimeout(timer);
+    // lost by itself meanwhile: it is being set up again already
+    if (alive || !this.#conn.connected) return false;
+    this.#conn.reconnect(true);
+    return true;
+  }
+
+  /**
    * Suspend the connection for mobile background handling.
    *
    * Closes the socket without tearing the connection down: hajsw's internal

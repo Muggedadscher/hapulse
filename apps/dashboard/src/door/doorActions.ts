@@ -5,7 +5,7 @@
  */
 
 import {
-  doorbellOpenService, doorLogAutomation, doorLogAutomationId, doorOpenSource, doorServiceStem, findDoorControllers, mergeDoorFingerParts,
+  doorbellOpenService, doorLockState, doorLogAutomation, doorLogAutomationId, doorOpenSource, doorServiceStem, findDoorControllers, mergeDoorFingerParts,
   parseDoorFingerPart,
 } from '@hapulse/core';
 import type { DoorController, DoorFingerList, DoorFingerPart, HAConnection, HassEntity } from '@hapulse/core';
@@ -29,7 +29,7 @@ useConnectionStore.subscribe((s, before) => {
 function esphomeActions(conn: HAConnection): Promise<string[]> {
   let p = actionNames.get(conn);
   if (!p) {
-    p = conn.fetchServiceNames('esphome').catch((err: unknown) => {
+    p = within(5_000, conn.fetchServiceNames('esphome')).catch((err: unknown) => {
       console.warn('[HAPulse] door: get_services failed:', err);
       actionNames.delete(conn);
       return [];
@@ -82,11 +82,6 @@ export class DoorNotConnected extends Error {
   }
 }
 
-/** Home Assistant answered and said no (its errors carry a word as `code`; a lost connection has a number). */
-export function doorRefused(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && typeof (err as { code?: unknown }).code === 'string';
-}
-
 /**
  * While HAPulse reconnects, the connection keeps a call and sends it once it is back. A door must not open and nothing
  * must be enrolled minutes after somebody tapped: the call fails right away instead.
@@ -97,11 +92,38 @@ function needConnection(): void {
   throw new DoorNotConnected();
 }
 
+/** How long an answer may take, and then the sign of life of the line. */
+const ANSWER_MS = 10_000;
+const ALIVE_MS = 5_000;
+
+/**
+ * `callService` with a limit. A call without an answer may still wait in a dead line and open the door once the network
+ * is back: such a line is dropped, the call then fails for good.
+ */
+async function callInTime(...what: Parameters<typeof callService>): Promise<void> {
+  const [domain, service] = what;
+  const conn = getLiveConnection();
+  const call = callService(...what);
+  if (isDemo() || !conn) return call;
+  try {
+    await within(ANSWER_MS, call);
+  } catch (err) {
+    if (!(err instanceof NoAnswer)) throw err;
+    // dropped: the call rejects with its own notice
+    if (await conn.dropIfDead(ALIVE_MS)) return call;
+    // the line is fine; the answer may have come meanwhile
+    await Promise.race([call, Promise.reject(err)]).catch((e: unknown) => {
+      if (e === err) useToastStore.getState().push('toast.serviceFailed', { domain, service, message: err.message });
+      throw e;
+    });
+  }
+}
+
 async function action(stem: string, name: string, data: Record<string, unknown> = {}): Promise<void> {
   needConnection();
   const service = `${stem}_${name}`;
   try {
-    await callService('esphome', service, data);
+    await callInTime('esphome', service, data);
   } catch (err) {
     throw isDemo() ? Object.assign(new Error('refused'), { code: 'demo' }) : err;
   }
@@ -114,21 +136,31 @@ async function action(stem: string, name: string, data: Record<string, unknown> 
 
 /**
  * Opens the door: with the controller's action and the opener's name when its actions are known ("Zuletzt geöffnet"
- * and the activity then say who), else with the lock like the ring window does.
+ * and the activity then say who), else with the lock like the ring window does. Only a door that is locked gets the call:
+ * one whose buzzer runs is being opened already, and one that cannot be reached is not opened later.
  */
 export async function openDoor(controller: DoorController, stem: string | null, source: string): Promise<void> {
-  if (stem) {
-    await action(stem, 'tuer_oeffnen', { quelle: source });
-    return;
-  }
   needConnection();
   const lock = useEntityStore.getState().entities[controller.lock];
-  await callService('lock', doorbellOpenService(lock), {}, { entity_id: controller.lock });
+  const state = doorLockState(lock);
+  if (state === 'buzzing') return;
+  if (state !== 'locked') {
+    useToastStore.getState().push('toast.notConnected');
+    throw new DoorNotConnected();
+  }
+  if (stem) await action(stem, 'tuer_oeffnen', { quelle: source });
+  else await callInTime('lock', doorbellOpenService(lock), {}, { entity_id: controller.lock });
+}
+
+class NoAnswer extends Error {
+  constructor() {
+    super('Home Assistant did not answer in time');
+  }
 }
 
 function within<T>(ms: number, p: Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
-    const id = setTimeout(() => reject(new Error('timeout')), ms);
+    const id = setTimeout(() => reject(new NoAnswer()), ms);
     p.then(resolve, reject).finally(() => clearTimeout(id));
   });
 }
@@ -154,7 +186,7 @@ export async function readDoorFingers(controller: DoorController): Promise<DoorF
     const conn = getLiveConnection();
     if (!stem || (!demo && (!conn || useConnectionStore.getState().status !== 'connected'))) throw new DoorNotConnected();
     if (demo && takeDemoFailure('esphome', `${stem}_finger_liste`)) throw new Error('demo: no answer');
-    const raw: unknown = demo ? doorDemoFingers() : await within(10_000, conn!.callServiceWithResponse('esphome', `${stem}_finger_liste`, { teil: n }));
+    const raw: unknown = demo ? doorDemoFingers() : await within(ANSWER_MS, conn!.callServiceWithResponse('esphome', `${stem}_finger_liste`, { teil: n }));
     const part = fingerPart(raw);
     if (!part) throw new Error('finger list: unexpected answer');
     parts.push(part);

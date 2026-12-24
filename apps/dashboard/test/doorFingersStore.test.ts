@@ -1,7 +1,7 @@
 // [fork] Fingers, guests and enrolling at the front door (door/doorFingersStore.ts, doorActions.ts): what is sent, what counts as
 // done, and that nothing keeps waiting at the sensor. Same rules as the app's `DoorServiceTests.swift`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEMO_REGISTRIES, findDoorControllers } from '@hapulse/core';
+import { DEMO_REGISTRIES, doorNothingToCancel, doorRefused, findDoorControllers } from '@hapulse/core';
 import type { HAConnection } from '@hapulse/core';
 import { doorDemoFingers, withDoorDemoEntities, withDoorDemoRegistries } from '../src/door/doorDemo';
 import {
@@ -23,11 +23,17 @@ const STEM = 'garden_gate';
 const FINGER = 'Mittelfinger rechts';
 /** Home Assistant says no (a word as code) and a line that broke (a number). */
 const refusal = () => Object.assign(new Error('Es wird gerade ein Finger angelernt'), { code: 'service_validation_error' });
+/** Home Assistant's own words when the controller's link is down: the same code as a refusal, but nobody knows what happened. */
+const vague = () => Object.assign(new Error('Failed to execute the action call tuer on Garden gate: Not connected'), { code: 'home_assistant_error' });
+/** A reason of the controller as Home Assistant hands it on. */
+const reason = (text: string) => Object.assign(new Error(`Failed to execute the action call x on Garden gate: ${text}`), { code: 'home_assistant_error' });
 const broken = () => Object.assign(new Error('Connection lost'), { code: 3 });
 
 interface Part { teil: number; teile: number; personen: { name: string; bis: number; finger: { name: string; fach: number; angelernt: number }[] }[] }
 
 const calls: [string, Record<string, unknown>][] = [];
+let dropped = 0;
+let onAlive: () => boolean = () => false;
 let onCall: (name: string) => Promise<void> = async () => {};
 let onList: (part: number) => Promise<unknown> = async () => doorDemoFingers();
 const named = (name: string) => calls.filter(([n]) => n === name);
@@ -46,9 +52,15 @@ beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-24T08:00:00Z') });
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   calls.length = 0;
+  dropped = 0;
+  onAlive = () => false;
   onCall = async () => {};
   onList = async () => doorDemoFingers();
   live.conn = {
+    dropIfDead: async () => {
+      dropped++;
+      return onAlive();
+    },
     fetchServiceNames: async () => ['tuer_oeffnen', 'sperre_aufheben', 'finger_liste', 'finger_anlernen'].map((n) => `${STEM}_${n}`),
     callService: (_domain: string, service: string, data: Record<string, unknown> = {}) => {
       const name = service.slice(STEM.length + 1);
@@ -128,6 +140,70 @@ describe('without a connection', () => {
   });
 });
 
+describe('what an error says', () => {
+  it('only the controller\'s reason or a call turned away counts as refused', () => {
+    expect(doorRefused(reason('Alle Fächer belegt, bitte zuerst einen Finger löschen'))).toBe(true);
+    expect(doorRefused(reason('Diesen Finger gibt es bei dieser Person schon'))).toBe(true);
+    expect(doorRefused(Object.assign(new Error('Action not found'), { code: 'not_found' }))).toBe(true);
+    expect(doorRefused(vague())).toBe(false);
+    expect(doorRefused(broken())).toBe(false);
+    expect(doorRefused(undefined)).toBe(false);
+  });
+  it('nothing to call off is the controller\'s word alone', () => {
+    expect(doorNothingToCancel(reason('Es wird gerade kein Finger angelernt'))).toBe(true);
+    expect(doorNothingToCancel(reason('Es wird gerade ein Finger angelernt'))).toBe(false);
+    expect(doorNothingToCancel(vague())).toBe(false);
+  });
+});
+
+describe('opening', () => {
+  const door = () => findDoorControllers(useEntityStore.getState().registries)[0]!;
+  const lockIs = (state: string) => {
+    const { entities, setEntities } = useEntityStore.getState();
+    setEntities({ ...entities, [door().lock]: { ...entities[door().lock]!, state } });
+  };
+
+  it('only a locked door gets the call', async () => {
+    lockIs('unlocked');
+    await openDoor(door(), STEM, 'Alice (HAPulse)');
+    expect(calls).toEqual([]);
+    for (const state of ['unavailable', 'unknown']) {
+      lockIs(state);
+      await expect(openDoor(door(), STEM, 'Alice (HAPulse)')).rejects.toBeInstanceOf(DoorNotConnected);
+    }
+    expect(calls).toEqual([]);
+    lockIs('locked');
+    await openDoor(door(), STEM, 'Alice (HAPulse)');
+    expect(calls).toEqual([['tuer_oeffnen', { quelle: 'Alice (HAPulse)' }]]);
+  });
+
+  it('a dead line is dropped after 10 s, so the door does not open later', async () => {
+    let fail: (e: unknown) => void = () => {};
+    onCall = () => new Promise((_, reject) => {
+      fail = reject;
+    });
+    onAlive = () => {
+      fail(broken());
+      return true;
+    };
+    const opened = openDoor(door(), STEM, 'Alice (HAPulse)').then(() => 'open', () => 'failed');
+    await vi.advanceTimersByTimeAsync(9_900);
+    expect(dropped).toBe(0);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(await opened).toBe('failed');
+    expect(dropped).toBe(1);
+    expect(useToastStore.getState().toasts).toHaveLength(1);
+  });
+
+  it('a slow answer on a line that lives: an error with its notice, the line stays', async () => {
+    onCall = () => new Promise(() => {});
+    const opened = openDoor(door(), STEM, 'Alice (HAPulse)').then(() => 'open', () => 'failed');
+    await vi.advanceTimersByTimeAsync(10_100);
+    expect(await opened).toBe('failed');
+    expect(useToastStore.getState().toasts).toHaveLength(1);
+  });
+});
+
 describe('enrolling', () => {
   const run = () => startDoorEnroll('person.alice', FINGER, 0);
 
@@ -156,6 +232,61 @@ describe('enrolling', () => {
     expect(step()).toMatchObject({ step: 'failed', reason: 'failed' });
     await closeDoorEnroll();
     expect(named('anlernen_abbrechen')).toEqual([]);
+  });
+
+  it('an error that says nothing about the sensor leaves the start open, and closing calls it off', async () => {
+    onCall = async () => {
+      throw vague();
+    };
+    await run();
+    expect(step()?.step).toBe('start');
+    // the sensor took it all the same
+    followDoorEnroll('auflegen', 0);
+    expect(step()?.step).toBe('touch');
+    onCall = async () => {};
+    await closeDoorEnroll();
+    expect(named('anlernen_abbrechen')).toHaveLength(1);
+  });
+
+  it('a start that never came through fails after 5 s, and closing still calls it off', async () => {
+    onCall = async () => {
+      throw vague();
+    };
+    await run();
+    await settleDoorEnroll();
+    expect(step()?.step).toBe('start');
+    await vi.advanceTimersByTimeAsync(6_000);
+    await settleDoorEnroll();
+    expect(step()).toMatchObject({ step: 'failed', reason: 'failed' });
+    onCall = async () => {};
+    await closeDoorEnroll();
+    expect(named('anlernen_abbrechen')).toHaveLength(1);
+  });
+
+  it('the end of another device\'s finger is not taken for this one', async () => {
+    onCall = async () => {
+      throw broken();
+    };
+    await run();
+    followDoorEnroll('auflegen', 0);
+    followDoorEnroll('fertig', 100);
+    expect(step()?.step).toBe('touch');
+    await settleDoorEnroll();
+    expect(step()).toMatchObject({ step: 'failed' });
+  });
+
+  it('calling off goes on while Home Assistant cannot reach the controller, and ends when none runs', async () => {
+    await run();
+    followDoorEnroll('auflegen', 0);
+    let tries = 0;
+    onCall = async (name) => {
+      if (name !== 'anlernen_abbrechen') return;
+      throw ++tries < 3 ? vague() : reason('Es wird gerade kein Finger angelernt');
+    };
+    const closed = closeDoorEnroll();
+    await vi.advanceTimersByTimeAsync(5_000);
+    await closed;
+    expect(tries).toBe(3);
   });
 
   it('closing the window calls it off at the sensor, again until the controller answers', async () => {

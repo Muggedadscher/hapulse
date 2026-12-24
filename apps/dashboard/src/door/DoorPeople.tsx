@@ -4,7 +4,7 @@
  * enrolled. The window is one for all of it: a finger and the choice are pages on it, enrolling takes its place.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Check, ChevronRight, CircleAlert, Clock, Fingerprint, LoaderCircle, Plus, Trash2, Users } from 'lucide-react';
@@ -28,7 +28,7 @@ import { useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
 import { doorInitial } from './DoorActivityList';
 import {
-  closeDoorEnroll, deleteDoorFinger, deleteDoorGuest, renameDoorFinger, renameDoorGuest, setDoorGuestEnd, startDoorEnroll, useDoorFingers,
+  closeDoorEnroll, deleteDoorFinger, deleteDoorGuest, loadDoorFingers, renameDoorFinger, renameDoorGuest, setDoorGuestEnd, startDoorEnroll, useDoorFingers,
 } from './doorFingersStore';
 import type { DoorEnrolling } from './doorFingersStore';
 import { doorDate, doorEnrolledText, doorEnrollText, doorFingerCount, doorFingerName, doorFingerToStore, doorUntilText } from './doorText';
@@ -114,6 +114,12 @@ function useResidents(): DoorResident[] {
   return useMemo(() => doorResidents(list, persons, new Set(hiddenEntities), user), [list, persons, hiddenEntities, user]);
 }
 
+/** Not while a finger is enrolled (the enrolment reads the list itself when it needs it) and not without a connection (`DoorWatcher` reads it once it is back). */
+function refreshList(): void {
+  const { demo, status } = useConnectionStore.getState();
+  if ((demo || status === 'connected') && !useDoorFingers.getState().enrolling) void loadDoorFingers();
+}
+
 export function DoorPeople({ c }: { c: DoorController }) {
   const t = useT();
   const locale = useLocale();
@@ -123,6 +129,13 @@ export function DoorPeople({ c }: { c: DoorController }) {
   const residents = useResidents();
   const guests = doorGuests(list, now);
   const [subject, setSubject] = useState<Subject | null>(null);
+  /** every opening is a window of its own, also for the same person: nothing of the one before is left in it */
+  const opening = useRef(0);
+  const openWindow = (s: Subject) => {
+    opening.current++;
+    refreshList();
+    setSubject(s);
+  };
   const full = !!list && list.used >= list.slots;
   const note = t(offline || listFailed ? 'door.fp.unreadable' : 'door.loading');
 
@@ -134,6 +147,16 @@ export function DoorPeople({ c }: { c: DoorController }) {
       window.removeEventListener('pagehide', leave);
       leave();
     };
+  }, []);
+
+  // a name or an end may have been changed on another device: that shows in no entity
+  useEffect(() => {
+    const seen = () => {
+      if (!document.hidden) refreshList();
+    };
+    seen();
+    document.addEventListener('visibilitychange', seen);
+    return () => document.removeEventListener('visibilitychange', seen);
   }, []);
 
   return (
@@ -149,7 +172,7 @@ export function DoorPeople({ c }: { c: DoorController }) {
                 lead={<Avatar name={p.name} />}
                 title={p.me ? t('door.fp.you', { name: p.name }) : p.name}
                 sub={doorFingerCount(p.fingers.length, t)}
-                onClick={p.canEdit ? () => setSubject({ kind: 'resident', id: p.id }) : undefined}
+                onClick={p.canEdit ? () => openWindow({ kind: 'resident', id: p.id }) : undefined}
               />
             ))}
         </SettingsGroup>
@@ -175,14 +198,15 @@ export function DoorPeople({ c }: { c: DoorController }) {
               title={g.name}
               sub={doorUntilText(g, now, t, locale)}
               warn={g.expired}
-              onClick={() => setSubject({ kind: 'guest', name: g.name })}
+              onClick={() => openWindow({ kind: 'guest', name: g.name })}
             />
           ))}
-          <AddRow id="add-guest" title={t('door.guest.add')} disabled={full} onClick={() => setSubject({ kind: 'new' })} />
+          <AddRow id="add-guest" title={t('door.guest.add')} disabled={full} onClick={() => openWindow({ kind: 'new' })} />
         </SettingsGroup>
       )}
       {subject && (
         <PeopleWindow
+          key={opening.current}
           subject={subject}
           onSubject={setSubject}
           residents={residents}
@@ -250,21 +274,33 @@ function PeopleWindow({ subject, onSubject, residents, guests, full, onClose }: 
     if (lost) setStep(null);
   }, [lost]);
 
+  // an answer that comes after the window was closed must not touch the one opened after it
+  const shown = useRef(false);
+  useEffect(() => {
+    shown.current = true;
+    return () => {
+      shown.current = false;
+    };
+  }, []);
+  const ifShown = useCallback((then: () => void) => () => {
+    if (shown.current) then();
+  }, []);
+
   /** Its notice stands over the window when it fails; the window then stays as it is. */
   const run = (change: () => Promise<void>, then: () => void) => {
     if (saving) return;
     setSaving(true);
-    change().then(then, () => undefined).finally(() => setSaving(false));
+    change().then(ifShown(then), () => undefined).finally(() => setSaving(false));
   };
 
   /** "Weiteren Finger anlernen": the choice again, for the same person; a new guest is one of the list by now. */
   const more = (e: DoorEnrolling) => {
     setSaving(true);
-    void closeDoorEnroll().finally(() => {
+    void closeDoorEnroll().finally(ifShown(() => {
       if (subject.kind === 'new') onSubject({ kind: 'guest', name: e.person });
       setStep({ kind: 'add' });
       setSaving(false);
-    });
+    }));
   };
 
   // ---- the guest's own changes ----
@@ -275,7 +311,8 @@ function PeopleWindow({ subject, onSubject, residents, guests, full, onClose }: 
   const day = edit.day ?? storedDay;
   const typed = tidyDoorName(edit.name ?? guest?.name ?? '');
   const takenNames = [...guests.map((g) => g.name).filter((n) => n !== guest?.name), ...residents.map((r) => r.name)];
-  const problem = doorNameProblem(typed, takenNames, true);
+  // the name it already has is fine, even if a resident is called the same
+  const problem = typed === guest?.name ? null : doorNameProblem(typed, takenNames, true);
   const newEnd = !!edit.extending || forever !== storedForever || (!forever && new Date(day).toDateString() !== new Date(storedDay).toDateString());
   const changed = !!guest && (typed !== guest.name || newEnd);
   const draftName = tidyDoorName(draft.name);
@@ -529,7 +566,13 @@ const isoDay = (at: number) => {
 };
 
 /** A day as a chip; the browser's own date picker opens over it. From today to ten years on (the controller's number ends in 2038). */
-function DayField({ value, label, onChange }: { value: number; label: string; onChange: (at: number) => void }) {
+function DayField({ value, label, onChange, onPick }: {
+  value: number;
+  label: string;
+  onChange: (at: number) => void;
+  /** it was tapped: the picker says nothing when the day stays as it is */
+  onPick?: () => void;
+}) {
   const locale = useLocale();
   const today = new Date();
   const min = isoDay(today.getTime());
@@ -548,6 +591,7 @@ function DayField({ value, label, onChange }: { value: number; label: string; on
         required
         aria-label={label}
         onClick={(e) => {
+          onPick?.();
           try {
             e.currentTarget.showPicker?.();
           } catch {
@@ -562,6 +606,10 @@ function DayField({ value, label, onChange }: { value: number; label: string; on
             const [y, m, d] = v.split('-').map(Number);
             onChange(new Date(y!, m! - 1, d!, 12).getTime());
           }
+        }}
+        onKeyDown={(e) => {
+          // its own keys, not those of the choice around it (`useRadioKeys`)
+          if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') e.stopPropagation();
         }}
         onBlur={() => setTyped(iso)}
       />
@@ -589,7 +637,7 @@ function Terms({ term, day, onChange }: { term: DoorGuestTerm; day: number; onCh
             >
               <span className="g-set-row__label">{t(`door.guest.term.${x}`)}</span>
             </button>
-            {x === 'date' && <DayField value={day} label={t('door.guest.term.date')} onChange={(d) => onChange('date', d)} />}
+            {x === 'date' && <DayField value={day} label={t('door.guest.term.date')} onChange={(d) => onChange('date', d)} onPick={() => onChange('date', day)} />}
             {x === term && <Check className="g-set-row__check" size={20} strokeWidth={2.4} aria-hidden="true" />}
           </div>
         ))}

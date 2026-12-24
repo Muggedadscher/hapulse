@@ -5,10 +5,10 @@
  */
 
 import { create } from 'zustand';
-import { DOOR_ENROLL_S, doorEnrollNext, findDoorControllers, sameDoorName } from '@hapulse/core';
+import { DOOR_ENROLL_S, doorEnrollNext, doorNothingToCancel, doorRefused, findDoorControllers, sameDoorName } from '@hapulse/core';
 import type { DoorController, DoorEnroll, DoorEnrollReason, DoorFingerList } from '@hapulse/core';
 import { useEntityStore } from '../stores/entityStore';
-import { cancelDoorEnroll, doorFingerAction, DoorNotConnected, doorRefused, readDoorFingers } from './doorActions';
+import { cancelDoorEnroll, doorFingerAction, DoorNotConnected, readDoorFingers } from './doorActions';
 
 export interface DoorEnrolling {
   /** as the controller stores them */
@@ -23,8 +23,8 @@ export interface DoorEnrolling {
   /** It has ended, how was not seen: what it counts as when the controller's list lacks the finger. */
   unsure: DoorEnrollReason | null;
   unsureSince: number;
-  /** The controller took the start. */
-  accepted: boolean;
+  /** The answer to the start: still waiting, taken by the controller, or nobody knows (the sensor may wait all the same). */
+  answer: 'open' | 'taken' | 'lost';
   run: number;
 }
 
@@ -133,7 +133,7 @@ export async function startDoorEnroll(person: string, finger: string, until: num
   leaveLoose();
   set({
     enrolling: {
-      person, finger, until, since: Date.now(), state: { step: 'start', progress: 0 }, over: false, unsure: null, unsureSince: 0, accepted: false, run,
+      person, finger, until, since: Date.now(), state: { step: 'start', progress: 0 }, over: false, unsure: null, unsureSince: 0, answer: 'open', run,
     },
   });
   // one that was left behind would refuse this one
@@ -142,12 +142,12 @@ export async function startDoorEnroll(person: string, finger: string, until: num
   if (get().enrolling?.run !== run) return;
   try {
     await doorFingerAction(c, 'finger_anlernen', { person, finger, bis: until });
-    patch(run, { accepted: true });
+    patch(run, { answer: 'taken' });
   } catch (err) {
-    // refused with a reason (the notice shows it); without an answer the states tell how it went, and a line that broke
-    // may have carried it over
+    // refused with a reason (the notice shows it); else the start may have come through: the states and the list tell
     if (doorRefused(err)) end(run, 'failed', true);
     else if (err instanceof DoorNotConnected) end(run, 'offline', false);
+    else patch(run, { answer: 'lost' });
   }
 }
 
@@ -161,6 +161,8 @@ export function followDoorEnroll(state: string | undefined, percent: number | nu
   if (next.step === e.state.step && next.progress === e.state.progress) return;
   // an end nobody saw stays open until the controller's list tells (`settleDoorEnroll`)
   if (next.reason === 'unseen') wonder(e, 'failed');
+  // the controller never said it took this one: the steps may be those of another device's finger, the list decides
+  else if (next.step === 'done' && e.answer !== 'taken') wonder(e, 'failed');
   else patch(e.run, { state: next, over: isOver(next) && next.reason !== 'offline' });
 }
 
@@ -173,8 +175,8 @@ export async function settleDoorEnroll(): Promise<void> {
   if (!seen || isOver(seen.state)) return;
   const age = Date.now() - seen.since;
   if (age > ENROLL_MAX_MS) wonder(seen, 'timeout');
-  // taken a while ago, and still not one of its steps: all of it went by unseen
-  else if (seen.state.step === 'start' && seen.accepted && age > 5_000) wonder(seen, 'failed');
+  // sent a while ago, and still not one of its steps: all of it went by unseen, or it never came through
+  else if (seen.state.step === 'start' && seen.answer !== 'open' && age > 5_000) wonder(seen, 'failed');
   const e = get().enrolling;
   const guess = e?.unsure;
   if (!e || !guess) return;
@@ -185,7 +187,8 @@ export async function settleDoorEnroll(): Promise<void> {
   if (!listFailed && list) {
     const there = list.persons.some((p) => sameDoorName(p.name, e.person) && p.fingers.some((f) => sameDoorName(f.name, e.finger)));
     if (there) patch(e.run, { state: { step: 'done', progress: 1 }, over: true });
-    else end(e.run, guess, true);
+    // a start that may have got lost may as well still wait there: it is called off to be sure
+    else end(e.run, guess, enrolling.answer === 'taken');
   } else if (Date.now() - e.unsureSince > 10_000) {
     // nobody knows: neither stored nor failed
     end(e.run, 'offline', false);
@@ -194,7 +197,7 @@ export async function settleDoorEnroll(): Promise<void> {
 
 /**
  * Ends an enrolment at the sensor that nobody follows any more: else the next finger there would be stored for this
- * person. Tried again until the controller answers or its own limit is over.
+ * person. Tried again until the controller has called it off, says that none runs, or its own limit is over.
  */
 async function callOffLoose(tries = Infinity): Promise<void> {
   for (let n = 1; loose !== null; n++) {
@@ -209,8 +212,8 @@ async function callOffLoose(tries = Infinity): Promise<void> {
       if (loose === since) loose = null;
       return;
     } catch (err) {
-      // refused: it ended this very moment
-      if (doorRefused(err)) {
+      // it ended this very moment. Any other error, also one of Home Assistant's, does not say that it is over
+      if (doorNothingToCancel(err)) {
         if (loose === since) loose = null;
         return;
       }

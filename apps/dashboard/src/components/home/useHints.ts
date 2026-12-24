@@ -89,7 +89,8 @@ export function useHints(): HomeHints {
     if (result.recheckAt === null) return undefined;
     const id = setTimeout(() => setNow(Date.now()), Math.min(MAX_WAIT_MS, Math.max(0, result.recheckAt - Date.now()) + 50));
     return () => clearTimeout(id);
-  }, [result.recheckAt]);
+    // `now`: a time more than a day ahead stays the same, the next part of the wait begins
+  }, [result.recheckAt, now]);
 
   return useMemo(() => ({ hints: result.hints, cameraNames: camerasKey ? camerasKey.split('\n') : [] }), [result.hints, camerasKey]);
 }
