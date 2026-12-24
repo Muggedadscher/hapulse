@@ -2092,7 +2092,10 @@ final class ScreenshotTests: XCTestCase {
                 app.swipeDown(velocity: .slow)
                 continue
             }
-            bedroom.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
+            // press the point where it stood, without looking the head up again: if it is gone for the query just then,
+            // pressing the element itself fails the test at once
+            let mid = CGVector(dx: bedroom.frame.midX, dy: bedroom.frame.midY)
+            app.coordinate(withNormalizedOffset: .zero).withOffset(mid).press(forDuration: 1.2)
             _ = roomOff.waitForExistence(timeout: 5)
         }
         XCTAssertTrue(roomOff.exists, "the room's menu does not turn its lights off")
