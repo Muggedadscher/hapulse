@@ -52,6 +52,44 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 115,
+    date: '2026-12-24',
+    title: { de: 'Geräte: die Seite wie in der App', en: 'Devices: the page as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Im Gerätefenster öffnet ein Tipp auf den Namen die Details mit Verlauf',
+            en: 'In a device\'s window a tap on a name opens the details with their history',
+          },
+          {
+            de: 'Ein Gerät, von dem nichts erreichbar ist, zeigt „Nicht verfügbar“. Ausgeblendete Geräte lassen sich über das Menü oben rechts wieder zeigen',
+            en: 'A device that does not answer at all says "Unavailable". Hidden devices can be shown again from the menu at the top right',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Die Geräte stehen je Raum in einer Liste, auf Wunsch als Kacheln. Geräte ohne Raum haben eine eigene Seite, die Suche findet sie trotzdem',
+            en: 'The devices are listed by room, or as tiles. Devices without a room have a page of their own, the search still finds them',
+          },
+          {
+            de: 'Symbol und Farbe zeigen, was das Gerät ist und gerade tut: Licht gelb, Heizen orange, Wiedergabe blau, offenes Schloss rot',
+            en: 'Symbol and colour show what the device is and does: light yellow, heating orange, playing blue, an open lock red',
+          },
+          {
+            de: 'Das Gerätefenster ist aufgeräumt: Namen ohne den Gerätenamen davor, Favorit und Ausblenden erst nach „Bearbeiten“',
+            en: 'The device\'s window is tidier: names without the device\'s in front, favourite and hide only after "Edit"',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 114,
     date: '2026-12-24',
     title: { de: 'Automationen: die Seite wie in der App', en: 'Automations: the page as in the app' },

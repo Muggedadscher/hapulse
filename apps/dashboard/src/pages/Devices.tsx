@@ -72,6 +72,7 @@ function DevicesPage({ unassigned, showHidden, onShowHidden, openId, onOpen }: D
   const navigate = useNavigate();
   const { pathname, state: from } = useLocation();
   const { state, progress, devices: all, summary, hidden } = useDevices(showHidden);
+  const editMode = useUIStore((s) => s.editMode);
   const tiles = useDeviceStore((s) => s.deviceTiles);
   const setTiles = useDeviceStore((s) => s.setDeviceTiles);
   const hiddenEntities = useSettingsStore((s) => s.customization.hiddenEntities);
@@ -186,7 +187,8 @@ function DevicesPage({ unassigned, showHidden, onShowHidden, openId, onOpen }: D
       label={t('devices.toolbar.searchAria')}
     />
   );
-  const actions = (
+  // the phone's "Fertig" of another page's editing takes the menu's place
+  const actions = editMode ? null : (
     <PageHeaderActions>
       <HeaderMenu
         label={t('devices.toolbar.filterAria')}

@@ -34,12 +34,11 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: var(--g-fill);
+  background: var(--g-tone, var(--g-fill));
   color: var(--g-label-2);
 }
 
 :root[data-style='glas'] :is(.g-dev-symbol, .g-sys-row__icon)[data-tone] {
-  background: var(--g-tone);
   color: var(--g-glyph-dark);
   transition: background-color 300ms ease;
 }

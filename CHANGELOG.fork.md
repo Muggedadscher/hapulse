@@ -6,6 +6,26 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F115 — 2026-12-24
+
+**Geräte: die Seite wie in der App** · _Devices: the page as in the app_
+
+### Neu / Added
+
+- Im Gerätefenster öffnet ein Tipp auf den Namen die Details mit Verlauf  
+  _In a device's window a tap on a name opens the details with their history_
+- Ein Gerät, von dem nichts erreichbar ist, zeigt „Nicht verfügbar“. Ausgeblendete Geräte lassen sich über das Menü oben rechts wieder zeigen  
+  _A device that does not answer at all says "Unavailable". Hidden devices can be shown again from the menu at the top right_
+
+### Geändert / Changed
+
+- Die Geräte stehen je Raum in einer Liste, auf Wunsch als Kacheln. Geräte ohne Raum haben eine eigene Seite, die Suche findet sie trotzdem  
+  _The devices are listed by room, or as tiles. Devices without a room have a page of their own, the search still finds them_
+- Symbol und Farbe zeigen, was das Gerät ist und gerade tut: Licht gelb, Heizen orange, Wiedergabe blau, offenes Schloss rot  
+  _Symbol and colour show what the device is and does: light yellow, heating orange, playing blue, an open lock red_
+- Das Gerätefenster ist aufgeräumt: Namen ohne den Gerätenamen davor, Favorit und Ausblenden erst nach „Bearbeiten“  
+  _The device's window is tidier: names without the device's in front, favourite and hide only after "Edit"_
+
 ## F114 — 2026-12-24
 
 **Automationen: die Seite wie in der App** · _Automations: the page as in the app_

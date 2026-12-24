@@ -44,14 +44,16 @@
   cursor: pointer;
 }
 
+/* the name keeps its longest word; a long value wraps instead */
 .device-entity-row__name {
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
+  max-width: 75%;
+  margin-right: auto;
   overflow-wrap: break-word;
 }
 
 .device-entity-row__value {
-  max-width: 60%;
   overflow-wrap: anywhere;
   text-align: right;
 }

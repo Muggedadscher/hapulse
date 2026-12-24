@@ -181,7 +181,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--g-fill);
+  background: var(--g-tone, var(--g-fill));
 }
 
 /* what does not answer, and what is hidden, steps back */

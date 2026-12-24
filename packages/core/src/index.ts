@@ -94,7 +94,7 @@ export type {
 // [fork] the devices page and a device's window
 export {
   deviceColumns, deviceGroups, deviceHidden, deviceLook, deviceModel, deviceRowControl, deviceRowName, deviceSearch, deviceSections,
-  deviceUnavailable, hideEntities, stepNumber,
+  deviceUnavailable, hideEntities, numberStep, stepNumber,
 } from './devicesPage.js';
 export type { DeviceFilter, DeviceLook, DeviceOption, DeviceRowControl, DeviceSection, DeviceTone, NumberStep } from './devicesPage.js';
 // [fork] the system page

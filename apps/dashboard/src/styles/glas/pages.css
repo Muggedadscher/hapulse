@@ -150,6 +150,7 @@
     .pool-card,
     .room-page .room-temp-source,
     .music-page .card,
+    .devices-list,
     .settings-page .card
   ):where(.card):hover {
   background-color: var(--bg-card);

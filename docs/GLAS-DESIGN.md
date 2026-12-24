@@ -1166,6 +1166,12 @@ Innenabstand 16, Abstand der Teile 16.
   (Symbol 20, bei schwachen Batterien `orangeInk`, sonst `label2`; Text 17/22, zweite Zeile 13/18 `label2`, Chevron), die zu
   ihrer Seite führen. Der gelbe Bogen hat wenig Kontrast; er ist nicht die einzige Angabe (die Zahl steht im Ring). Ab zwei
   Spalten beginnt die Fläche der Tafel auf der Linie der Karte daneben.
+- **Geräte** (seit F115 wie in der App): unter der Tafel je Raum ein Titel 20/25 600 mit Anzahl und eine Liste; Zeile min.
+  56 mit Kreis 32, Name 17/22, Zusatz 13/18 `label2`. Der Kreis trägt die Vollfarbe dessen, was das Gerät gerade tut
+  (`--g-tone`: Gelb, Orange, Blau, Türkis, Grün, Rot), sonst `fill`. Kacheln: Radius 22, min. 72, Name 15/20 600, am Telefon
+  zwei je Zeile, sonst ab 210. Im Fenster eines Geräts sein Symbol 52 (Radius 14) im Kopf; Zeilen min. 48 mit Bedienung
+  rechts: Symbole ohne Kreis (Trefferfläche 44), − und + in einer Kapsel um den Wert, Aktionen als Kapsel 36, Zustände
+  `label2` mit Chevron. Was nicht passt, bricht der Wert um, nie der Name mitten im Wort.
 - **Sicherheit:** unter dem Kopf die Personen als überlappende Kreise 32 (zu Hause grün mit dunklem Buchstaben, sonst
   `fillSolid`) und ein Satz 15/20 `label2`, dann das Raster aus Wörtern.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.

@@ -103,6 +103,12 @@
   gap: 0.625rem;
 }
 
+@media (min-width: 600px) {
+  .devices-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+}
+
 .device-card {
   display: flex;
   align-items: center;
