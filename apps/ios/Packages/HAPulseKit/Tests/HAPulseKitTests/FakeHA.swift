@@ -60,7 +60,7 @@ actor FakeHA: HATransport {
     private func checkReachable() throws { if unreachable { throw HAError("unreachable", "Could not connect to the server.") } }
     func pushRaw(_ text: String) async { await boxes[connections]?.put(text) }
 
-    nonisolated func open(_ url: URL) async throws -> any HASocket {
+    nonisolated func open(_ url: URL, headers: [String: String]) async throws -> any HASocket {
         try await checkReachable()
         let (n, box) = await connect()
         return FakeSocket(inbox: box, server: self, connection: n)

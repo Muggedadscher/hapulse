@@ -71,10 +71,9 @@ extension View {
     }
 }
 
-/// Overview (stage 5): the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
-/// columns (`OverviewGrid`). Ported so far: notices, energy, scenes, devices (the favourites), security, waste, cameras, activity, rooms
-/// (a section per room with its devices, like Apple Home, always a row of its own); the other sections (hero, climate,
-/// blinds) come with their stages. An empty section is not shown.
+/// Overview (stage 5): the weather in a line, the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
+/// columns (`OverviewGrid`). The rooms (a section per room with its devices, like Apple Home) are always a row of their
+/// own. An empty section is not shown.
 /// A device tile's circle switches, the rest opens the detail; a long press shows the context menu.
 struct OverviewPage: View {
     @Environment(AppModel.self) private var model
@@ -98,8 +97,12 @@ struct OverviewPage: View {
             let now = max(context.date, Date.now)
             PageScroll {
                 if session.loaded {
-                    SummaryChipsRow()
-                        .accessibilityIdentifier("hp.scene.shell")
+                    VStack(alignment: .leading, spacing: 8) {
+                        // right under the home's name
+                        WeatherLine(now: now).padding(.top, -10)
+                        SummaryChipsRow()
+                            .accessibilityIdentifier("hp.scene.shell")
+                    }
                     sections(l, now: now)
                 } else {
                     LoadingCard()
@@ -154,6 +157,8 @@ struct OverviewPage: View {
         let devices = ShellDevice.list(session)
         let favorites = FavoritesSection.devices(session)
         let scenes = ScenesCard.scenes(session)
+        let climate = ClimateOverviewCard.Content(session, rooms)
+        let blinds = BlindsOverviewCard.rooms(session, rooms)
         let bins = WasteCard.bins(session, l, now: now)
         let c = session.settings
         let security = SecurityCard.card(session, l, cameras: cameras == nil ? nil : sentinel.cameras)
@@ -168,6 +173,9 @@ struct OverviewPage: View {
             .filter { id in
                 switch id {
                 case "hints", "waste", "rooms", "nvr": true
+                case "hero": editing || !rooms.isEmpty
+                case "climate": editing || !climate.isEmpty
+                case "blinds": editing || !blinds.isEmpty
                 case "scenes": editing || !scenes.isEmpty
                 case "devices": editing || !favorites.isEmpty
                 case "security": editing || security != nil
@@ -193,6 +201,24 @@ struct OverviewPage: View {
                                         emptyCard("hints.title", "lucide.bell", "hints.empty", l)
                                     } else {
                                         HintsCard(hints: hints) { openBin = $0 }
+                                    }
+                                case "hero":
+                                    if rooms.isEmpty {
+                                        emptyCard("glas.hero.main", "lucide.house", "home.hero.emptyText", l)
+                                    } else {
+                                        MainRoomCard(rooms: rooms)
+                                    }
+                                case "climate":
+                                    if climate.isEmpty {
+                                        emptyCard("home.climate.title", "lucide.thermometer", "home.climate.emptyTitle", l)
+                                    } else {
+                                        ClimateOverviewCard(content: climate)
+                                    }
+                                case "blinds":
+                                    if blinds.isEmpty {
+                                        emptyCard("home.blinds.title", "lucide.blinds", "home.blinds.emptyTitle", l)
+                                    } else {
+                                        BlindsOverviewCard(rooms: blinds)
                                     }
                                 case "scenes":
                                     if scenes.isEmpty {
@@ -256,7 +282,7 @@ struct OverviewPage: View {
     }
 
     /// The cards whose tiles switch or run something on a tap.
-    private static let acting: Set<String> = ["scenes", "devices", "rooms"]
+    private static let acting: Set<String> = ["hero", "climate", "blinds", "scenes", "devices", "rooms"]
 
     /// A card with nothing to show now, only there while editing (as on the web).
     private func emptyCard(_ title: String, _ icon: String, _ text: String, _ l: Localizer) -> some View {

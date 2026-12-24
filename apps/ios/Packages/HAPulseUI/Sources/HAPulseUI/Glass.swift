@@ -75,13 +75,18 @@ private struct HPSheetSurface: ViewModifier {
 /// A content card of the style Glas: opaque `card` surface (the web uses glass only for the functional layer), radius
 /// 26, padding 16.
 public struct HPCard<Content: View>: View {
+    /// `group` in a window: in the dark a `card` has the window's own colour
+    let surface: GlasColor
     let content: Content
-    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+    public init(surface: GlasColor = .card, @ViewBuilder content: () -> Content) {
+        self.surface = surface
+        self.content = content()
+    }
 
     public var body: some View {
         content
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(.glas(surface), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }

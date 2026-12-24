@@ -6,6 +6,7 @@ struct SettingsNavTests {
         "settings.page.account": "Konto und Verbindung", "nav.assistant": "Assistent", "settings.page.about": "Über HAPulse",
         "settings.connection.signOut": "Abmelden", "settings.connection.row.status": "Status",
         "assistant.address.label": "Adresse des Assistenten", "settings.tafel.version": "Version",
+        "settings.page.connections": "Verbindungen", "cameraSource.room.title": "Kameras",
     ]
     private func text(_ key: String) -> String { words[key] ?? key }
 
@@ -16,10 +17,20 @@ struct SettingsNavTests {
     }
 
     @Test func assistantStandsUnderHome() {
-        let groups = SettingsNav.groups(assistant: true, admin: true, pad: false)
-        #expect(groups.map(\.id) == [.you, .home]) // "Verwaltung" without pages yet is left out
-        #expect(groups[1].pages == [.doorbell, .assistant])
-        #expect(SettingsNav.pages(assistant: true, admin: true, pad: false) == [.doorbell, .assistant, .account, .about])
+        let groups = SettingsNav.groups(assistant: true, admin: false, pad: false)
+        #expect(groups.map(\.id) == [.you, .home])
+        #expect(groups[1].pages == [.assistant])
+        #expect(SettingsNav.pages(assistant: true, admin: false, pad: false) == [.assistant, .account, .about])
+    }
+
+    @Test func onlyAdminsSeeTheConnections() {
+        let groups = SettingsNav.groups(assistant: false, admin: true, pad: false)
+        #expect(groups.map(\.id) == [.you, .home, .admin])
+        #expect(groups[2].pages == [.connections])
+        let pages = SettingsNav.pages(assistant: false, admin: true, pad: false)
+        #expect(pages == [.doorbell, .connections, .account, .about])
+        #expect(SettingsNav.search("kamera", pages: pages, text: text) == [SettingsHit(page: .connections, key: "cameraSource.room.title")])
+        #expect(SettingsNav.search("kamera", pages: SettingsNav.pages(assistant: true, admin: false, pad: false), text: text).isEmpty)
     }
 
     @Test func onlyAdminsSetUpTheDoorbell() {

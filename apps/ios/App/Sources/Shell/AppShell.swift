@@ -106,6 +106,16 @@ struct AppShell: View {
         .sheet(item: $nav.chipWindow, onDismiss: nav.chipWindowClosed) { chip in
             ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
         }
+        .sheet(item: $nav.overviewWindow, onDismiss: nav.chipWindowClosed) { window in
+            Group {
+                switch window {
+                case .weather: WeatherWindow { nav.overviewWindow = nil }
+                case .climate: ClimateWindow { nav.overviewWindow = nil }
+                case .blinds: BlindsWindow { nav.overviewWindow = nil }
+                }
+            }
+            .hpFeedback()
+        }
         // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
             NotificationsSheet()
@@ -324,6 +334,7 @@ extension View {
             case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
             case .door: DoorPage()
             case .settings(let page): SettingsPushedPage(page: page)
+            case .connections: ConnectionsPage()
             }
         }
     }

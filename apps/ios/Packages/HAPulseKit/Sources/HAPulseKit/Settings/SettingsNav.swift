@@ -11,8 +11,10 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
     case device
     /// the doorbells and where they ring (admins; web: the same page)
     case doorbell
-    /// the house assistant's address (only the app: the web notes its own address)
+    /// the house assistant's address, for whoever is no admin (only the app: the web notes its own address)
     case assistant
+    /// what HAPulse is connected to, for admins (`ConnectionsPage`)
+    case connections
     /// version and source (web: the same page)
     case about
 
@@ -25,6 +27,7 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
         case .device: "device.settings.section"
         case .doorbell: "doorbell.settings.section"
         case .assistant: "nav.assistant"
+        case .connections: "settings.page.connections"
         case .about: "settings.page.about"
         }
     }
@@ -40,6 +43,8 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
             ["doorbell.settings.chime", "doorbell.settings.lock", "doorbell.settings.walls", "doorbell.settings.phones",
              "doorbell.settings.speakers", "doorbell.settings.test"]
         case .assistant: ["assistant.address.label"]
+        case .connections:
+            ["cameraSource.room.title", "nav.music", "nav.assistant", "connections.share", "connections.ownServer", "assistant.address.label"]
         case .about: ["settings.tafel.version", "settings.about.source"]
         }
     }
@@ -65,13 +70,14 @@ public struct SettingsHit: Hashable, Sendable {
 }
 
 public enum SettingsNav {
-    /// The groups and their pages for this person. `assistant`: the house assistant is offered on this device (not in
-    /// the demo); `admin`: Home Assistant admin; `pad`: an iPad, which can hang on a wall. "Für dich" holds the language row too, which is no page, so it stands
+    /// The groups and their pages for this person. `assistant`: this person can enter the house assistant's address on
+    /// this device (not in the demo, and not an admin, who has it with the connections); `admin`: Home Assistant admin;
+    /// `pad`: an iPad, which can hang on a wall. "Für dich" holds the language row too, which is no page, so it stands
     /// even when it lists none; an empty group is left out.
     public static func groups(assistant: Bool, admin: Bool, pad: Bool) -> [SettingsGroup] {
         let home: [SettingsPageID] = (admin ? [.doorbell] : []) + (assistant ? [.assistant] : [])
-        // "Verwaltung" gets its pages with the admin pages of the app (rooms, devices, settings for everyone)
-        let manage: [SettingsPageID] = admin ? [] : []
+        // the app's further admin pages follow here (rooms, devices, settings for everyone)
+        let manage: [SettingsPageID] = admin ? [.connections] : []
         let all = [SettingsGroup(id: .you, pages: pad ? [.device] : []), SettingsGroup(id: .home, pages: home),
                    SettingsGroup(id: .admin, pages: manage)]
         return all.filter { $0.id == .you || !$0.pages.isEmpty }

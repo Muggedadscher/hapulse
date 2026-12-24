@@ -106,7 +106,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 121,
     date: '2026-12-24',
     title: { de: 'Wetter: Vorhersage wieder da', en: 'Weather: the forecast is back' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',

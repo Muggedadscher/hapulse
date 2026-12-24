@@ -13,6 +13,8 @@ struct SettingsPage: View {
     @Environment(DoorbellModel.self) private var doorbell
     @Environment(DeviceMode.self) private var device
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// at the accessibility text sizes a row's value stands below its name, not in what is left beside it
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// the page open on the iPhone (pushed)
     @State private var pushed: SettingsPageID?
     /// the page beside the list on the iPad; nil: the first one, the account
@@ -20,6 +22,10 @@ struct SettingsPage: View {
     @State private var query = ""
     /// the assistant's address entered on this device, for the row's value
     @AppStorage(AssistantAddress.key) private var assistantAddress = ""
+    /// the assistant's row stays while its field is empty for a moment
+    @State private var hadAddress = UserDefaults.standard.string(forKey: AssistantAddress.key)?.isEmpty == false
+    /// how the connections are, for the row's value; their page goes on from there
+    @State private var connections = ConnectionsStore()
 
     var body: some View {
         let l = model.localizer
@@ -27,13 +33,13 @@ struct SettingsPage: View {
             if sizeClass == .regular {
                 HStack(alignment: .top, spacing: 0) {
                     list(l).frame(width: 400)
-                    SettingsDetail(page: chosen ?? .account, title: true)
+                    SettingsDetail(page: chosen ?? .account, title: true, connections: connections)
                         .frame(maxWidth: .infinity)
                         .id(chosen ?? .account)
                 }
             } else {
                 list(l)
-                    .navigationDestination(item: $pushed) { SettingsPushedPage(page: $0) }
+                    .navigationDestination(item: $pushed) { SettingsPushedPage(page: $0, connections: connections) }
             }
         }
         .searchable(text: $query, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .automatic) : .toolbar,
@@ -42,7 +48,10 @@ struct SettingsPage: View {
         .accessibilityIdentifier("hp.scene.settings")
     }
 
-    private var assistantOffered: Bool { !app.isDemo }
+    /// An admin has the address with the connections; everybody else can enter one where none was found.
+    private var assistantOffered: Bool {
+        !app.isDemo && !session.isAdmin && (session.settings.hapulseURL.isEmpty || hadAddress || !assistantAddress.isEmpty)
+    }
     /// only an iPad hangs on a wall
     private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
@@ -67,6 +76,8 @@ struct SettingsPage: View {
                 results(l)
             }
         }
+        // beside the list the page asks by itself
+        .followsConnections(connections, active: session.isAdmin && !isChosen(.connections))
     }
 
     @ViewBuilder
@@ -99,9 +110,10 @@ struct SettingsPage: View {
         Button {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         } label: {
-            HPListRow(l.t("settings.language.label"), icon: "lucide.languages", bare: true) {
+            let below = typeSize.isAccessibilitySize
+            HPListRow(l.t("settings.language.label"), subtitle: below ? l.locale.label : nil, icon: "lucide.languages", bare: true) {
                 HStack(spacing: 6) {
-                    Text(l.locale.label).hpText(.subhead).foregroundStyle(.glas(.label2))
+                    if !below { Text(l.locale.label).hpText(.subhead).foregroundStyle(.glas(.label2)) }
                     Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
                 }
             }
@@ -113,12 +125,13 @@ struct SettingsPage: View {
     }
 
     private func pageRow(_ page: SettingsPageID, _ l: Localizer) -> some View {
-        let chosen = isChosen(page)
+        let chosen = isChosen(page), state = value(page, l) ?? "", below = typeSize.isAccessibilitySize
         return Button { open(page) } label: {
-            HPListRow(l.t(page.titleKey), icon: pageIcon(page), symbol: pageSymbol(page), tone: chosen ? .accent : nil, bare: true) {
+            HPListRow(l.t(page.titleKey), subtitle: below && !state.isEmpty ? state : nil,
+                      icon: pageIcon(page), symbol: pageSymbol(page), tone: chosen ? .accent : nil, bare: true) {
                 HStack(spacing: 6) {
-                    if let value = value(page, l) {
-                        Text(verbatim: value).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(value)
+                    if !below, !state.isEmpty {
+                        Text(verbatim: state).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(state)
                     }
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
                 }
@@ -139,6 +152,7 @@ struct SettingsPage: View {
         case .device: "lucide.monitor-smartphone"
         case .doorbell: "lucide.bell"
         case .assistant: nil
+        case .connections: "lucide.cable"
         case .about: "lucide.info"
         }
     }
@@ -155,6 +169,7 @@ struct SettingsPage: View {
             return url.isEmpty ? nil : (URL(string: url)?.host() ?? url)
         case .device: return l.t(device.wallDisplay ? "device.settings.wallDisplay" : "settings.device.normal")
         case .doorbell: return l.number(Double(doorbell.found(session, locale: Locale(identifier: l.locale.rawValue)).count), maxDecimals: 0)
+        case .connections: return Connections.summary(session.connectionStates(connections), l)
         default: return nil
         }
     }
@@ -195,10 +210,11 @@ struct SettingsPage: View {
 /// A settings page on its own, with the way back: pushed from the list on the iPhone, or from another page.
 struct SettingsPushedPage: View {
     let page: SettingsPageID
+    var connections = ConnectionsStore()
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        SettingsDetail(page: page, title: false)
+        SettingsDetail(page: page, title: false, connections: connections)
             .pageTitle(model.localizer.t(page.titleKey), pushed: true)
             .hpPageToolbar()
     }
@@ -209,6 +225,7 @@ struct SettingsPushedPage: View {
 struct SettingsDetail: View {
     let page: SettingsPageID
     let title: Bool
+    let connections: ConnectionsStore
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -223,6 +240,7 @@ struct SettingsDetail: View {
             case .device: SettingsDevicePage()
             case .doorbell: SettingsDoorbellPage()
             case .assistant: SettingsAssistantPage()
+            case .connections: ConnectionsPage(store: connections, titled: false)
             case .about: SettingsAboutPage()
             }
         }

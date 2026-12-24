@@ -14,6 +14,8 @@ public struct DemoHome: Sendable {
     var door: DemoDoor?
     /// Music Assistant's library of the demo by kind (`DEMO_MA_LIBRARY`)
     public var music: JSONValue = .null
+    /// What the demo's user has changed in the settings (`customization`)
+    var customization: JSONObject = [:]
 
     public static func load() throws -> DemoHome {
         guard let url = Resources.url("demo.json") else { throw CocoaErrorShim.missing("demo.json") }
@@ -113,6 +115,59 @@ public struct DemoHome: Sendable {
         var r = registries.object ?? [:]
         r["devices"] = .array((r["devices"]?.array ?? []) + [.object([
             "id": "dev_air_filter", "area_id": "living_room", "name": .string(device), "manufacturer": "Demo", "model": "Air 400"])])
+        r["entities"] = .array((r["entities"]?.array ?? []) + entries)
+        home.registries = .object(r)
+        return home
+    }
+
+    /// A home whose overview has something to show in every card (`-hp-overview on`, screenshots and UI tests): heating in
+    /// more rooms, one of them without a connection, blinds at different heights, a second dehumidifier, cool weather with
+    /// two sources.
+    public func withOverview() -> DemoHome {
+        var home = self
+        // the blinds card is hidden until somebody shows it (web `DEFAULT_CUSTOMIZATION`)
+        home.customization["hiddenSections"] = .array([])
+        home.customization["weatherEntity"] = "weather.home"
+        let at = JSONValue.string(ISO8601.string(now))
+        var devices: [JSONValue] = [], entries: [JSONValue] = []
+        func set(_ id: String, _ state: String, _ attributes: JSONObject) {
+            let old = home.entities[id]?["attributes"]?.object ?? [:]
+            home.entities[id] = .object(["entity_id": .string(id), "state": .string(state),
+                                         "attributes": .object(old.merging(attributes) { $1 }), "last_changed": at, "last_updated": at])
+        }
+        func add(_ id: String, _ name: String, area: String, _ state: String, _ attributes: JSONObject) {
+            let device = "dev_" + id.replacing(".", with: "_")
+            set(id, state, attributes.merging(["friendly_name": .string(name)]) { $1 })
+            devices.append(.object(["id": .string(device), "area_id": .string(area), "name": .string(name), "manufacturer": "Demo", "model": "Demo"]))
+            entries.append(.object(["entity_id": .string(id), "device_id": .string(device), "area_id": .null, "disabled_by": .null,
+                                    "entity_category": .null, "hidden_by": .null, "platform": "demo"]))
+        }
+        func heating(_ id: String, _ name: String, area: String, now: Double, to: Double, _ action: String, state: String = "heat") {
+            add("climate." + id, name, area: area, state, [
+                "current_temperature": .number(now), "temperature": .number(to), "hvac_action": .string(action), "hvac_modes": ["off", "heat"],
+                "min_temp": 5, "max_temp": 30, "target_temp_step": 0.5])
+        }
+        heating("demo_kitchen", "Thermostat Küche", area: "kitchen", now: 20.6, to: 21, "heating")
+        heating("demo_office", "Thermostat Büro", area: "office", now: 20.1, to: 20, "idle")
+        heating("demo_bathroom", "Thermostat Bad", area: "bathroom", now: 22.4, to: 23, "heating")
+        heating("demo_hallway", "Thermostat Flur", area: "hallway", now: 18, to: 18, "idle", state: "unavailable")
+        func blind(_ id: String, _ name: String, area: String, _ position: Double) {
+            add("cover." + id, name, area: area, position > 0 ? "open" : "closed",
+                ["device_class": "shutter", "current_position": .number(position), "supported_features": 15])
+        }
+        blind("demo_living_left", "Rollladen links", area: "living_room", 100)
+        blind("demo_living_right", "Rollladen rechts", area: "living_room", 60)
+        blind("demo_living_door", "Rollladen Terrassentür", area: "living_room", 100)
+        blind("demo_kitchen", "Rollladen Küche", area: "kitchen", 35)
+        blind("demo_office", "Rollladen Büro", area: "office", 0)
+        set("cover.bedroom_blinds", "closed", ["supported_features": 15])
+        add("humidifier.demo_office", "Luftentfeuchter Büro", area: "office", "off",
+            ["device_class": "dehumidifier", "current_humidity": 54, "humidity": 55, "min_humidity": 30, "max_humidity": 80])
+        set("weather.home", "cloudy", ["friendly_name": "Deutscher Wetterdienst", "temperature": 8, "humidity": 79, "wind_speed": 27,
+                                       "wind_gust_speed": 46, "dew_point": 4.5, "pressure": 1028, "visibility": 47, "uv_index": 1])
+        add("weather.demo_other", "Forecast Zuhause", area: "hallway", "partlycloudy", ["temperature": 9, "temperature_unit": "°C", "humidity": 74, "wind_speed": 21])
+        var r = registries.object ?? [:]
+        r["devices"] = .array((r["devices"]?.array ?? []) + devices)
         r["entities"] = .array((r["entities"]?.array ?? []) + entries)
         home.registries = .object(r)
         return home

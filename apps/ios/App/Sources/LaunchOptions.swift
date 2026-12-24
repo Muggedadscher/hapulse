@@ -25,6 +25,9 @@ struct LaunchOptions {
     /// `-hp-airfilter on`: the demo home gets an air filter with switches, choices and numbers (the web's demo has no
     /// device with these), for the devices page's window.
     var airFilter: String?
+    /// `-hp-overview on`: the demo home gets more thermostats and blinds, a dehumidifier and a second weather source, for
+    /// the overview's cards and windows.
+    var overview = false
     /// `-hp-door on|open|locked|offline|waiting|mismatch|timeout|bare`: how the demo home's front-door controller is
     /// (`DemoDoor.Scene`). The sign-in demo always has it, a screenshot scene only with this option.
     var door: String?
@@ -58,7 +61,7 @@ struct LaunchOptions {
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
                              doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
                              nvr: value("-hp-nvr"),
-                             airFilter: value("-hp-airfilter"), door: value("-hp-door"), system: value("-hp-system"),
+                             airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
                              managed: value("-hp-managed") != nil, wall: value("-hp-wall") != nil)
     }

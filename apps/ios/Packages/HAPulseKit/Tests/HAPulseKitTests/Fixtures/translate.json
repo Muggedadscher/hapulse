@@ -11,93 +11,93 @@
   },
   {
     "locale": "en",
-    "key": "devices.results.none",
-    "out": "No results"
+    "key": "connections.viaHome",
+    "out": "Through Home Assistant"
   },
   {
     "locale": "en",
-    "key": "door.fingerWith.little_right",
-    "out": "the right little finger"
+    "key": "door.contactClosed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "doorbell.lockUnavailable",
-    "out": "Not ready"
+    "key": "door.resetLockout",
+    "out": "Lift lockout"
   },
   {
     "locale": "en",
-    "key": "energy.battery.planOff",
-    "out": "Switch schedule off"
+    "key": "energy.battery.controlTitle",
+    "out": "Control"
   },
   {
     "locale": "en",
-    "key": "energy.section.hideMobile.now",
-    "out": "Hide Now on mobile"
+    "key": "energy.now.say.gridBattery",
+    "out": "The grid powers the home and charges the battery."
   },
   {
     "locale": "en",
-    "key": "glas.blinds.closeAll",
-    "out": "Close all"
+    "key": "entityState.armed_away",
+    "out": "Armed away"
   },
   {
     "locale": "en",
-    "key": "glas.style.groupAria",
-    "out": "Interface style"
+    "key": "glas.nav.group.system",
+    "out": "System"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingPlan.noSchedule",
+    "out": "Schedule unavailable"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Daily Forecast"
+    "key": "home.activity.switchOff",
+    "out": "Switched off"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Hide Scenes on mobile"
+    "key": "home.favorites.title",
+    "out": "Favorites"
   },
   {
     "locale": "en",
-    "key": "music.place.move",
-    "out": "Move to"
+    "key": "home.summaryChips.doorsClosed",
+    "out": "Doors & windows shut"
   },
   {
     "locale": "en",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "music.state.loading",
+    "out": "Loading…"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.classic",
-    "out": "Classic"
+    "key": "nvr.hero.retention",
+    "out": "Retention"
   },
   {
     "locale": "en",
-    "key": "pool.details.window",
-    "out": "Filter time: details"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Zoom out"
   },
   {
     "locale": "en",
-    "key": "roomTemp.desc",
-    "out": "Where this room’s temperature comes from. “Automatic” takes the room’s first temperature sensor, otherwise the thermostat."
+    "key": "pool.target.missed",
+    "out": "Out of reach today"
   },
   {
     "locale": "en",
-    "key": "security.section.show.door",
-    "out": "Show Front door"
+    "key": "security.alarmPanel.fallbackName",
+    "out": "Alarm Panel"
   },
   {
     "locale": "en",
-    "key": "settings.entities.loading",
-    "out": "Loading entities…"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flame"
   },
   {
     "locale": "en",
-    "key": "waste.noUpcoming",
-    "out": "No upcoming collections"
+    "key": "settings.title",
+    "out": "Settings"
   },
   {
     "locale": "en",
@@ -281,6 +281,15 @@
   },
   {
     "locale": "en",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2.5 of 2.5 connected"
+  },
+  {
+    "locale": "en",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -294,14 +303,6 @@
       "name": 2.5
     },
     "out": "Hide 2.5"
-  },
-  {
-    "locale": "en",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Lock 2.5"
   },
   {
     "locale": "en",
@@ -1326,93 +1327,93 @@
   },
   {
     "locale": "de",
-    "key": "devices.results.none",
-    "out": "Keine Treffer"
+    "key": "connections.viaHome",
+    "out": "Über Home Assistant"
   },
   {
     "locale": "de",
-    "key": "door.fingerWith.little_right",
-    "out": "dem rechten kleinen Finger"
+    "key": "door.contactClosed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "doorbell.lockUnavailable",
-    "out": "Nicht bereit"
+    "key": "door.resetLockout",
+    "out": "Sperre aufheben"
   },
   {
     "locale": "de",
-    "key": "energy.battery.planOff",
-    "out": "Zeitplan aus"
+    "key": "energy.battery.controlTitle",
+    "out": "Steuerung"
   },
   {
     "locale": "de",
-    "key": "energy.section.hideMobile.now",
-    "out": "Jetzt auf Mobilgeräten ausblenden"
+    "key": "energy.now.say.gridBattery",
+    "out": "Das Netz versorgt das Haus und lädt die Batterie."
   },
   {
     "locale": "de",
-    "key": "glas.blinds.closeAll",
-    "out": "Alle schließen"
+    "key": "entityState.armed_away",
+    "out": "Scharf (abwesend)"
   },
   {
     "locale": "de",
-    "key": "glas.style.groupAria",
-    "out": "Stil der Oberfläche"
+    "key": "glas.nav.group.system",
+    "out": "System"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingPlan.noSchedule",
+    "out": "Zeitplan nicht verfügbar"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Tagesvorhersage"
+    "key": "home.activity.switchOff",
+    "out": "Ausgeschaltet"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Szenen auf Mobilgeräten ausblenden"
+    "key": "home.favorites.title",
+    "out": "Favoriten"
   },
   {
     "locale": "de",
-    "key": "music.place.move",
-    "out": "Umziehen nach"
+    "key": "home.summaryChips.doorsClosed",
+    "out": "Türen & Fenster zu"
   },
   {
     "locale": "de",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "music.state.loading",
+    "out": "Lädt …"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisch"
+    "key": "nvr.hero.retention",
+    "out": "Aufbewahrung"
   },
   {
     "locale": "de",
-    "key": "pool.details.window",
-    "out": "Filterzeit: Details"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Herauszoomen"
   },
   {
     "locale": "de",
-    "key": "roomTemp.desc",
-    "out": "Woher die Temperatur dieses Raums kommt. „Automatisch“ nimmt den ersten Temperatursensor des Raums, sonst das Thermostat."
+    "key": "pool.target.missed",
+    "out": "Heute nicht mehr zu schaffen"
   },
   {
     "locale": "de",
-    "key": "security.section.show.door",
-    "out": "Haustür einblenden"
+    "key": "security.alarmPanel.fallbackName",
+    "out": "Alarmzentrale"
   },
   {
     "locale": "de",
-    "key": "settings.entities.loading",
-    "out": "Entitäten werden geladen…"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flamme"
   },
   {
     "locale": "de",
-    "key": "waste.noUpcoming",
-    "out": "Keine anstehenden Termine"
+    "key": "settings.title",
+    "out": "Einstellungen"
   },
   {
     "locale": "de",
@@ -1596,6 +1597,15 @@
   },
   {
     "locale": "de",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 von 2,5 verbunden"
+  },
+  {
+    "locale": "de",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -1609,14 +1619,6 @@
       "name": 2.5
     },
     "out": "2,5 ausblenden"
-  },
-  {
-    "locale": "de",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 verriegeln"
   },
   {
     "locale": "de",
@@ -2641,93 +2643,93 @@
   },
   {
     "locale": "es",
-    "key": "devices.results.none",
-    "out": "Sin resultados"
+    "key": "connections.viaHome",
+    "out": "A través de Home Assistant"
   },
   {
     "locale": "es",
-    "key": "door.fingerWith.little_right",
-    "out": "el meñique derecho"
+    "key": "door.contactClosed",
+    "out": "Cerrada"
   },
   {
     "locale": "es",
-    "key": "doorbell.lockUnavailable",
-    "out": "No disponible"
+    "key": "door.resetLockout",
+    "out": "Quitar bloqueo"
   },
   {
     "locale": "es",
-    "key": "energy.battery.planOff",
-    "out": "Desactivar programación"
+    "key": "energy.battery.controlTitle",
+    "out": "Control"
   },
   {
     "locale": "es",
-    "key": "energy.section.hideMobile.now",
-    "out": "Ocultar Ahora en móvil"
+    "key": "energy.now.say.gridBattery",
+    "out": "La red abastece la casa y carga la batería."
   },
   {
     "locale": "es",
-    "key": "glas.blinds.closeAll",
-    "out": "Cerrar todo"
+    "key": "entityState.armed_away",
+    "out": "Armada ausente"
   },
   {
     "locale": "es",
-    "key": "glas.style.groupAria",
-    "out": "Estilo de la interfaz"
+    "key": "glas.nav.group.system",
+    "out": "Sistema"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.automation",
-    "out": "Automatización"
+    "key": "heatingPlan.noSchedule",
+    "out": "Horario no disponible"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsión diaria"
+    "key": "home.activity.switchOff",
+    "out": "Apagado"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Escenas en móvil"
+    "key": "home.favorites.title",
+    "out": "Favoritos"
   },
   {
     "locale": "es",
-    "key": "music.place.move",
-    "out": "Mover a"
+    "key": "home.summaryChips.doorsClosed",
+    "out": "Puertas y ventanas cerradas"
   },
   {
     "locale": "es",
-    "key": "nvr.class.person",
-    "out": "Persona"
+    "key": "music.state.loading",
+    "out": "Cargando…"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.classic",
-    "out": "Clásico"
+    "key": "nvr.hero.retention",
+    "out": "Retención"
   },
   {
     "locale": "es",
-    "key": "pool.details.window",
-    "out": "Tiempo de filtrado: detalles"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Alejar"
   },
   {
     "locale": "es",
-    "key": "roomTemp.desc",
-    "out": "De dónde viene la temperatura de esta habitación. «Automático» usa el primer sensor de temperatura de la habitación, si no, el termostato."
+    "key": "pool.target.missed",
+    "out": "Hoy ya no se alcanza"
   },
   {
     "locale": "es",
-    "key": "security.section.show.door",
-    "out": "Mostrar Puerta principal"
+    "key": "security.alarmPanel.fallbackName",
+    "out": "Panel de alarma"
   },
   {
     "locale": "es",
-    "key": "settings.entities.loading",
-    "out": "Cargando entidades…"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Llama"
   },
   {
     "locale": "es",
-    "key": "waste.noUpcoming",
-    "out": "No hay recogidas próximas"
+    "key": "settings.title",
+    "out": "Ajustes"
   },
   {
     "locale": "es",
@@ -2911,6 +2913,15 @@
   },
   {
     "locale": "es",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 de 2,5 conectadas"
+  },
+  {
+    "locale": "es",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -2924,14 +2935,6 @@
       "name": 2.5
     },
     "out": "Ocultar 2,5"
-  },
-  {
-    "locale": "es",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Bloquear 2,5"
   },
   {
     "locale": "es",
@@ -3956,93 +3959,93 @@
   },
   {
     "locale": "fr",
-    "key": "devices.results.none",
-    "out": "Aucun résultat"
+    "key": "connections.viaHome",
+    "out": "Via Home Assistant"
   },
   {
     "locale": "fr",
-    "key": "door.fingerWith.little_right",
-    "out": "l’auriculaire droit"
+    "key": "door.contactClosed",
+    "out": "Fermée"
   },
   {
     "locale": "fr",
-    "key": "doorbell.lockUnavailable",
-    "out": "Pas prête"
+    "key": "door.resetLockout",
+    "out": "Lever le blocage"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.planOff",
-    "out": "Désactiver le planning"
+    "key": "energy.battery.controlTitle",
+    "out": "Pilotage"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hideMobile.now",
-    "out": "Masquer Maintenant sur mobile"
+    "key": "energy.now.say.gridBattery",
+    "out": "Le réseau alimente la maison et charge la batterie."
   },
   {
     "locale": "fr",
-    "key": "glas.blinds.closeAll",
-    "out": "Tout fermer"
+    "key": "entityState.armed_away",
+    "out": "Activée (absent)"
   },
   {
     "locale": "fr",
-    "key": "glas.style.groupAria",
-    "out": "Style de l’interface"
+    "key": "glas.nav.group.system",
+    "out": "Système"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.automation",
-    "out": "Automatisation"
+    "key": "heatingPlan.noSchedule",
+    "out": "Planning indisponible"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Prévisions journalières"
+    "key": "home.activity.switchOff",
+    "out": "Désactivé"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Masquer Scènes sur mobile"
+    "key": "home.favorites.title",
+    "out": "Favoris"
   },
   {
     "locale": "fr",
-    "key": "music.place.move",
-    "out": "Déplacer vers"
+    "key": "home.summaryChips.doorsClosed",
+    "out": "Portes et fenêtres fermées"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.person",
-    "out": "Personne"
+    "key": "music.state.loading",
+    "out": "Chargement…"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.classic",
-    "out": "Classique"
+    "key": "nvr.hero.retention",
+    "out": "Rétention"
   },
   {
     "locale": "fr",
-    "key": "pool.details.window",
-    "out": "Durée de filtration : détails"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Zoom arrière"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.desc",
-    "out": "D’où vient la température de cette pièce. « Automatique » prend le premier capteur de température de la pièce, sinon le thermostat."
+    "key": "pool.target.missed",
+    "out": "Plus atteignable aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.door",
-    "out": "Afficher Porte d’entrée"
+    "key": "security.alarmPanel.fallbackName",
+    "out": "Centrale d’alarme"
   },
   {
     "locale": "fr",
-    "key": "settings.entities.loading",
-    "out": "Chargement des entités…"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Flamme"
   },
   {
     "locale": "fr",
-    "key": "waste.noUpcoming",
-    "out": "Aucune collecte à venir"
+    "key": "settings.title",
+    "out": "Réglages"
   },
   {
     "locale": "fr",
@@ -4226,6 +4229,15 @@
   },
   {
     "locale": "fr",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 sur 2,5 connectées"
+  },
+  {
+    "locale": "fr",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -4239,14 +4251,6 @@
       "name": 2.5
     },
     "out": "Masquer 2,5"
-  },
-  {
-    "locale": "fr",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Verrouiller 2,5"
   },
   {
     "locale": "fr",
@@ -5271,93 +5275,93 @@
   },
   {
     "locale": "it",
-    "key": "devices.results.none",
-    "out": "Nessun risultato"
+    "key": "connections.viaHome",
+    "out": "Tramite Home Assistant"
   },
   {
     "locale": "it",
-    "key": "door.fingerWith.little_right",
-    "out": "il mignolo destro"
+    "key": "door.contactClosed",
+    "out": "Chiusa"
   },
   {
     "locale": "it",
-    "key": "doorbell.lockUnavailable",
-    "out": "Non pronta"
+    "key": "door.resetLockout",
+    "out": "Rimuovi blocco"
   },
   {
     "locale": "it",
-    "key": "energy.battery.planOff",
-    "out": "Disattiva programma"
+    "key": "energy.battery.controlTitle",
+    "out": "Controllo"
   },
   {
     "locale": "it",
-    "key": "energy.section.hideMobile.now",
-    "out": "Nascondi Adesso su mobile"
+    "key": "energy.now.say.gridBattery",
+    "out": "La rete alimenta la casa e carica la batteria."
   },
   {
     "locale": "it",
-    "key": "glas.blinds.closeAll",
-    "out": "Chiudi tutto"
+    "key": "entityState.armed_away",
+    "out": "Inserito fuori casa"
   },
   {
     "locale": "it",
-    "key": "glas.style.groupAria",
-    "out": "Stile dell'interfaccia"
+    "key": "glas.nav.group.system",
+    "out": "Sistema"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.automation",
-    "out": "Automazione"
+    "key": "heatingPlan.noSchedule",
+    "out": "Programma non disponibile"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsioni giornaliere"
+    "key": "home.activity.switchOff",
+    "out": "Spento"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Nascondi Scene su mobile"
+    "key": "home.favorites.title",
+    "out": "Preferiti"
   },
   {
     "locale": "it",
-    "key": "music.place.move",
-    "out": "Sposta su"
+    "key": "home.summaryChips.doorsClosed",
+    "out": "Porte e finestre chiuse"
   },
   {
     "locale": "it",
-    "key": "nvr.class.person",
-    "out": "Persona"
+    "key": "music.state.loading",
+    "out": "Caricamento…"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.classic",
-    "out": "Classico"
+    "key": "nvr.hero.retention",
+    "out": "Conservazione"
   },
   {
     "locale": "it",
-    "key": "pool.details.window",
-    "out": "Tempo di filtrazione: dettagli"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Riduci"
   },
   {
     "locale": "it",
-    "key": "roomTemp.desc",
-    "out": "Da dove viene la temperatura di questa stanza. «Automatica» usa il primo sensore di temperatura della stanza, altrimenti il termostato."
+    "key": "pool.target.missed",
+    "out": "Oggi non più raggiungibile"
   },
   {
     "locale": "it",
-    "key": "security.section.show.door",
-    "out": "Mostra Porta d’ingresso"
+    "key": "security.alarmPanel.fallbackName",
+    "out": "Centrale allarme"
   },
   {
     "locale": "it",
-    "key": "settings.entities.loading",
-    "out": "Caricamento entità…"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Fiamma"
   },
   {
     "locale": "it",
-    "key": "waste.noUpcoming",
-    "out": "Nessuna raccolta in programma"
+    "key": "settings.title",
+    "out": "Impostazioni"
   },
   {
     "locale": "it",
@@ -5541,6 +5545,15 @@
   },
   {
     "locale": "it",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 di 2,5 connesse"
+  },
+  {
+    "locale": "it",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -5554,14 +5567,6 @@
       "name": 2.5
     },
     "out": "Nascondi 2,5"
-  },
-  {
-    "locale": "it",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Blocca 2,5"
   },
   {
     "locale": "it",
@@ -6586,93 +6591,93 @@
   },
   {
     "locale": "pt",
-    "key": "devices.results.none",
-    "out": "Sem resultados"
+    "key": "connections.viaHome",
+    "out": "Através do Home Assistant"
   },
   {
     "locale": "pt",
-    "key": "door.fingerWith.little_right",
-    "out": "o mindinho direito"
+    "key": "door.contactClosed",
+    "out": "Fechada"
   },
   {
     "locale": "pt",
-    "key": "doorbell.lockUnavailable",
-    "out": "Não disponível"
+    "key": "door.resetLockout",
+    "out": "Levantar bloqueio"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.planOff",
-    "out": "Desligar agendamento"
+    "key": "energy.battery.controlTitle",
+    "out": "Controlo"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hideMobile.now",
-    "out": "Ocultar Agora no telemóvel"
+    "key": "energy.now.say.gridBattery",
+    "out": "A rede abastece a casa e carrega a bateria."
   },
   {
     "locale": "pt",
-    "key": "glas.blinds.closeAll",
-    "out": "Fechar tudo"
+    "key": "entityState.armed_away",
+    "out": "Armado ausente"
   },
   {
     "locale": "pt",
-    "key": "glas.style.groupAria",
-    "out": "Estilo da interface"
+    "key": "glas.nav.group.system",
+    "out": "Sistema"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.automation",
-    "out": "Automação"
+    "key": "heatingPlan.noSchedule",
+    "out": "Horário indisponível"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsão diária"
+    "key": "home.activity.switchOff",
+    "out": "Desligado"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Cenas em dispositivos móveis"
+    "key": "home.favorites.title",
+    "out": "Favoritos"
   },
   {
     "locale": "pt",
-    "key": "music.place.move",
-    "out": "Mover para"
+    "key": "home.summaryChips.doorsClosed",
+    "out": "Portas e janelas fechadas"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.person",
-    "out": "Pessoa"
+    "key": "music.state.loading",
+    "out": "A carregar…"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.classic",
-    "out": "Clássico"
+    "key": "nvr.hero.retention",
+    "out": "Retenção"
   },
   {
     "locale": "pt",
-    "key": "pool.details.window",
-    "out": "Tempo de filtragem: detalhes"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Afastar"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.desc",
-    "out": "De onde vem a temperatura desta divisão. «Automático» usa o primeiro sensor de temperatura da divisão, senão o termóstato."
+    "key": "pool.target.missed",
+    "out": "Hoje já não é possível"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.door",
-    "out": "Mostrar Porta de entrada"
+    "key": "security.alarmPanel.fallbackName",
+    "out": "Painel de alarme"
   },
   {
     "locale": "pt",
-    "key": "settings.entities.loading",
-    "out": "A carregar entidades…"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Chama"
   },
   {
     "locale": "pt",
-    "key": "waste.noUpcoming",
-    "out": "Sem recolhas agendadas"
+    "key": "settings.title",
+    "out": "Definições"
   },
   {
     "locale": "pt",
@@ -6856,6 +6861,15 @@
   },
   {
     "locale": "pt",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 de 2,5 ligadas"
+  },
+  {
+    "locale": "pt",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -6869,14 +6883,6 @@
       "name": 2.5
     },
     "out": "Ocultar 2,5"
-  },
-  {
-    "locale": "pt",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Trancar 2,5"
   },
   {
     "locale": "pt",
@@ -7901,93 +7907,93 @@
   },
   {
     "locale": "sv",
-    "key": "devices.results.none",
-    "out": "Inga träffar"
+    "key": "connections.viaHome",
+    "out": "Via Home Assistant"
   },
   {
     "locale": "sv",
-    "key": "door.fingerWith.little_right",
-    "out": "högra lillfingret"
+    "key": "door.contactClosed",
+    "out": "Stängd"
   },
   {
     "locale": "sv",
-    "key": "doorbell.lockUnavailable",
-    "out": "Inte redo"
+    "key": "door.resetLockout",
+    "out": "Häv spärren"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.planOff",
-    "out": "Stäng av schemat"
+    "key": "energy.battery.controlTitle",
+    "out": "Styrning"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hideMobile.now",
-    "out": "Dölj Just nu på mobil"
+    "key": "energy.now.say.gridBattery",
+    "out": "Elnätet försörjer hemmet och laddar batteriet."
   },
   {
     "locale": "sv",
-    "key": "glas.blinds.closeAll",
-    "out": "Stäng alla"
+    "key": "entityState.armed_away",
+    "out": "Larmat borta"
   },
   {
     "locale": "sv",
-    "key": "glas.style.groupAria",
-    "out": "Gränssnittets stil"
+    "key": "glas.nav.group.system",
+    "out": "System"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingPlan.noSchedule",
+    "out": "Schemat är inte tillgängligt"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Dagsprognos"
+    "key": "home.activity.switchOff",
+    "out": "Slogs av"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Dölj Scener på mobil"
+    "key": "home.favorites.title",
+    "out": "Favoriter"
   },
   {
     "locale": "sv",
-    "key": "music.place.move",
-    "out": "Flytta till"
+    "key": "home.summaryChips.doorsClosed",
+    "out": "Dörrar & fönster stängda"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "music.state.loading",
+    "out": "Laddar…"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisk"
+    "key": "nvr.hero.retention",
+    "out": "Lagringstid"
   },
   {
     "locale": "sv",
-    "key": "pool.details.window",
-    "out": "Filtertid: detaljer"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Zooma ut"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.desc",
-    "out": "Var rummets temperatur kommer ifrån. ”Automatisk” tar rummets första temperatursensor, annars termostaten."
+    "key": "pool.target.missed",
+    "out": "Hinns inte i dag"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.door",
-    "out": "Visa Ytterdörr"
+    "key": "security.alarmPanel.fallbackName",
+    "out": "Larmpanel"
   },
   {
     "locale": "sv",
-    "key": "settings.entities.loading",
-    "out": "Laddar entiteter…"
+    "key": "settings.appearance.appIcon.flame",
+    "out": "Låga"
   },
   {
     "locale": "sv",
-    "key": "waste.noUpcoming",
-    "out": "Inga kommande hämtningar"
+    "key": "settings.title",
+    "out": "Inställningar"
   },
   {
     "locale": "sv",
@@ -8171,6 +8177,15 @@
   },
   {
     "locale": "sv",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 av 2,5 anslutna"
+  },
+  {
+    "locale": "sv",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -8184,14 +8199,6 @@
       "name": 2.5
     },
     "out": "Dölj 2,5"
-  },
-  {
-    "locale": "sv",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Lås 2,5"
   },
   {
     "locale": "sv",

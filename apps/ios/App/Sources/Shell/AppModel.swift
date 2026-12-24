@@ -52,6 +52,8 @@ enum PageStep: Hashable {
     case door
     /// a page of the settings on its own, so back leads to where it was opened
     case settings(SettingsPageID)
+    /// what HAPulse is connected to, under the settings (admins)
+    case connections
 }
 
 /// A camera, live or at a moment of its recordings (ms; `event` = the event tapped, its trigger time).
@@ -62,6 +64,12 @@ struct CameraMoment: Hashable {
     /// where it was tapped: a camera can stand on two pages of one stack (overview and room), the page grows out of
     /// the right one
     var place = ""
+}
+
+/// The windows the overview's weather line and cards open.
+enum OverviewWindow: String, Identifiable {
+    case weather, climate, blinds
+    var id: String { rawValue }
 }
 
 /// Navigation of one window: chosen tab, pages pushed in "More", the open detail. Each window (iPad: several) has its
@@ -88,12 +96,15 @@ final class WindowNav {
     /// page twice (favourites and its room), so the place belongs to the id.
     private(set) var detailSource: String?
 
-    /// Opens an entity's detail, out of the tile `source`.
+    /// Opens an entity's detail, out of the tile `source`. Out of a window of the overview (its thermostats, its blinds)
+    /// that window closes first.
     func showDetail(_ id: String, from source: String? = nil) {
-        detailID = id
-        detailSource = source
-        // chosen on the page beside a battery's window: closing the detail must not bring that back
-        if deviceWindow == nil { batteryWindow = nil }
+        leaveChipWindow { [self] in
+            detailID = id
+            detailSource = source
+            // chosen on the page beside a battery's window: closing the detail must not bring that back
+            if deviceWindow == nil { batteryWindow = nil }
+        }
     }
 
     /// The device whose window is open (devices page), beside the page or as a sheet like the detail. The detail of one of
@@ -221,12 +232,17 @@ final class WindowNav {
 
     /// Opens the front door's page on top of what is in front (the security page, the overview's hint), so back leads
     /// there again.
-    func openDoor() {
+    func openDoor() { push(.door) }
+
+    /// The connections, from a page that needs one (NVR): back leads there again.
+    func openConnections() { push(.connections) }
+
+    private func push(_ step: PageStep) {
         if selection == moreTabID {
-            morePath = morePath.filter { $0 != .door } + [.door]
+            morePath = morePath.filter { $0 != step } + [step]
         } else {
             let page = NavPage(rawValue: selection) ?? .overview
-            setPath(path(of: page).filter { $0 != .door } + [.door], of: page)
+            setPath(path(of: page).filter { $0 != step } + [step], of: page)
         }
     }
 
@@ -244,17 +260,24 @@ final class WindowNav {
     var chipWindow: SummaryChips.Chip?
     @ObservationIgnored private var afterChipWindow: (() -> Void)?
 
-    /// Runs `action` with no chip window in the way: an open one closes first (two sheets at once clash).
+    /// The window of one of the overview's own cards that is open, a sheet like a chip's.
+    var overviewWindow: OverviewWindow?
+    /// The forecast, for the weather line and the weather window.
+    let forecast = WeatherForecastStore()
+
+    /// Runs `action` with no chip window and none of the overview's in the way: an open one closes first (two sheets at
+    /// once clash).
     func leaveChipWindow(then action: @escaping () -> Void) {
-        if chipWindow == nil {
+        if chipWindow == nil, overviewWindow == nil {
             action()
         } else {
             afterChipWindow = action
             chipWindow = nil
+            overviewWindow = nil
         }
     }
 
-    /// The chip window has closed (`onDismiss`).
+    /// The chip's or the overview's window has closed (`onDismiss`).
     func chipWindowClosed() {
         let action = afterChipWindow
         afterChipWindow = nil

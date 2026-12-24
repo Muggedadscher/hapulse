@@ -30,6 +30,7 @@ struct HAPulseApp: App {
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
                                                                                     airFilter: options.airFilter != nil,
+                                                                                    overview: options.overview,
                                                                                     system: options.system, unavailable: options.unavailable,
                                                                                     cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:],
                                                                                     door: options.door.flatMap(DemoDoor.Scene.init(rawValue:)) ?? (options.scene == nil ? DemoDoor.Scene.on : nil),

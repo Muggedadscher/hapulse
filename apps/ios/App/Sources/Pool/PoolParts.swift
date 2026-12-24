@@ -22,7 +22,7 @@ struct PoolCard<Content: View>: View {
 }
 
 extension EnvironmentValues {
-    /// The pool's cards stand in a window, not on a page.
+    /// The cards (pool, thermostats, alarm) stand in a window, not on a page.
     @Entry var poolInWindow = false
 }
 

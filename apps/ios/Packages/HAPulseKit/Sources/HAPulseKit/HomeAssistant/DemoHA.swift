@@ -15,9 +15,15 @@ public actor DemoHA: HATransport {
     private let energyPrefs: JSONValue
     private var door: DemoDoor?
     private var music: DemoMusic
+    static let musicPath = "/api/hassio_ingress/demo/"
+    /// The apps of Home Assistant that are Music Assistant.
+    private var musicApps = [(slug: MusicApp.official, state: "started", path: DemoHA.musicPath)]
+    func setMusicApps(_ apps: [(slug: String, state: String, path: String)]) { musicApps = apps }
     private let now: Date
     private var box: Mailbox?
     private var entitySubs: [Int] = []
+    /// open forecasts (tests)
+    private(set) var forecastSubs: [Int] = []
     private var dataSubs: [(id: Int, scope: String, key: String)] = []
     private var notificationSubs: [Int] = []
     /// The demo's notifications by id (web `DEMO_NOTIFICATIONS`).
@@ -57,7 +63,7 @@ public actor DemoHA: HATransport {
         now = home.now
         door = home.door
         // the admin's settings, as this user's stored ones (`HomeSession.snapshotKey`)
-        var settings: JSONObject = [:]
+        var settings = home.customization
         // the demo doorbell opens the front door
         if home.entities[DemoHome.doorbellEntity] != nil {
             settings["doorbells"] = .array([.object([
@@ -88,6 +94,11 @@ public actor DemoHA: HATransport {
         // the pool's manual run as well: it ends as long after the start as after the demo's clock
         if let e = states[Pool.ID.manualTimer]?.object, let end = e["attributes"]?["finishes_at"]?.string.flatMap(ISO8601.parse) {
             states[Pool.ID.manualTimer] = Self.with(e, ["finishes_at": .string(ISO8601.string(end.addingTimeInterval(shift)))])
+        }
+        // the forecast comes by subscription, as from Home Assistant since 2024.4, counted from the real clock
+        for (id, e) in states where id.hasPrefix("weather.") {
+            guard let o = e.object else { continue }
+            states[id] = DemoWeather.entity(o)
         }
         if let e = states[Pool.ID.mustRunFrom]?.object { states[Pool.ID.mustRunFrom] = Self.with(e, state: Self.mustRunFrom(states, Date())) }
     }
@@ -132,8 +143,10 @@ public actor DemoHA: HATransport {
     }
 
     /// Settings documents, e.g. `hapulse:global` for a "managed" demo.
-    public func setSystemData(_ key: String, _ value: JSONValue) async {
+    /// `quiet`: the subscribers have not heard of it yet.
+    public func setSystemData(_ key: String, _ value: JSONValue, quiet: Bool = false) async {
         systemData[key] = value
+        if quiet { return }
         for s in dataSubs where s.scope == "system" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
     }
 
@@ -167,8 +180,12 @@ public actor DemoHA: HATransport {
         for s in dataSubs where s.scope == "user" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
     }
 
-    public nonisolated func open(_ url: URL) async throws -> any HASocket {
-        if url.path == "/ws" { return await DemoMusicSocket(server: self) }
+    public nonisolated func open(_ url: URL, headers: [String: String]) async throws -> any HASocket {
+        if url.path == Self.musicPath + "ws" {
+            // as the real one: without the session the socket opens and closes again
+            return await DemoMusicSocket(server: self, open: headers["Cookie"] == "ingress_session=" + Self.token)
+        }
+        guard url.path == "/api/websocket" else { throw HAError("unreachable", "the demo has no other server") }
         let box = await connect()
         return DemoSocket(server: self, box: box)
     }
@@ -178,6 +195,7 @@ public actor DemoHA: HATransport {
         let b = Mailbox()
         box = b
         entitySubs = []
+        forecastSubs = []
         dataSubs = []
         notificationSubs = []
         await b.put(#"{"type":"auth_required","ha_version":"2026.11.2"}"#)
@@ -307,12 +325,34 @@ public actor DemoHA: HATransport {
         case "validate_config":
             let fine: JSONValue = .object(["valid": true, "error": .null])
             await ok(.object(["triggers": fine, "conditions": fine, "actions": fine]))
+        case "weather/subscribe_forecast":
+            guard let e = states[m["entity_id"]?.string ?? ""],
+                  let forecast = DemoWeather.forecast(m["forecast_type"]?.string ?? "", of: e, at: Date()) else {
+                await send(["id": id, "type": "result", "success": false,
+                            "error": .object(["code": "forecast_not_supported", "message": "The weather entity does not support this forecast."])])
+                return
+            }
+            forecastSubs.append(Int(id.number ?? 0))
+            await ok()
+            await send(["id": id, "type": "event", "event": forecast])
         case "unsubscribe_events":
             let sub = Int(m["subscription"]?.number ?? -1)
+            forecastSubs.removeAll { $0 == sub }
             entitySubs.removeAll { $0 == sub }
             dataSubs.removeAll { $0.id == sub }
             notificationSubs.removeAll { $0 == sub }
             await ok()
+        case "supervisor/ingress/info", "supervisor/ingress/session":
+            guard let app = musicApps.first(where: { .string($0.slug) == m["slug"] }) else {
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_error", "message": "App is not installed"])])
+                return
+            }
+            await ok(.object(m["type"]?.string == "supervisor/ingress/info"
+                ? ["slug": .string(app.slug), "state": .string(app.state), "ingress_url": .string(app.path)] : ["session": .string(Self.token)]))
+        case "get_panels":
+            await ok(.object(Dictionary(uniqueKeysWithValues: musicApps.map {
+                ($0.slug, .object(["component_name": "app", "config": .object(["addon": .string($0.slug)])]))
+            }).merging(["lovelace": .object(["component_name": "lovelace", "config": .null])]) { a, _ in a }))
         case "get_services":
             await ok(.object(door == nil ? [:] : ["esphome": .object(Dictionary(uniqueKeysWithValues: DemoDoor.actions.map { ("\(DemoDoor.stem)_\($0)", .object([:])) }))]))
         case "get_config":
@@ -777,8 +817,9 @@ extension DemoHA {
     }
 
     /// The demo schedules follow the real clock, not the demo's fixed day: state and `next_event` as Home Assistant
-    /// reports them.
+    /// reports them. Sunrise and sunset too.
     private func followClock() {
+        if let sun = states["sun.sun"]?.object { states["sun.sun"] = Self.with(sun, DemoWeather.sunTimes(Date())) }
         for id in states.keys where id.hasPrefix("schedule.") {
             guard let week = demoWeek(id), var e = states[id]?.object, var a = e["attributes"]?.object else { continue }
             let (state, next) = Self.scheduleState(week, Date())
@@ -995,28 +1036,19 @@ extension DemoHA {
     }
 }
 
-/// The line to the demo's Music Assistant; as with a real one, only its token opens it.
+/// The line to the demo's Music Assistant through Home Assistant, which says who asks.
 actor DemoMusicSocket: HASocket {
     private let server: DemoHA
     private let box = Mailbox()
-    private var signedIn = false
 
-    init(server: DemoHA) async {
+    init(server: DemoHA, open: Bool) async {
         self.server = server
-        await box.put(#"{"server_id":"demo","server_version":"2.11.1"}"#)
+        await box.put(open ? #"{"server_id":"demo","server_version":"2.11.1"}"# : nil)
     }
 
     func send(_ text: String) async throws {
         let m = try HAClient.decode(text)
-        var answer: JSONObject
-        if m["command"]?.string == "auth" {
-            signedIn = m["args"]?["token"]?.string == DemoHA.token
-            answer = signedIn ? ["result": .object(["authenticated": true])] : ["error_code": 23, "details": "Invalid token"]
-        } else if signedIn {
-            answer = await server.musicAnswer(m["command"]?.string ?? "", m["args"]?.object ?? [:])
-        } else {
-            answer = ["error_code": 20, "details": "Authentication required"]
-        }
+        var answer = await server.musicAnswer(m["command"]?.string ?? "", m["args"]?.object ?? [:])
         answer["message_id"] = m["message_id"]
         await box.put(try HAClient.encode(answer))
     }

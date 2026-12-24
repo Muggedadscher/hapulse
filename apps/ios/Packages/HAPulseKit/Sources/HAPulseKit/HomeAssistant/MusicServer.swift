@@ -2,16 +2,27 @@ import Foundation
 
 /// The direct line to Music Assistant (port of `maClient.ts`): Home Assistant shows the queue but cannot change its
 /// order. It connects with the first question and again after a drop. The protocol: the server greets, `auth` with the
-/// token, then `{message_id, command, args}` and an answer with the same id.
+/// token (not through Home Assistant, which says itself who asks: `MusicApp`), then `{message_id, command, args}` and
+/// an answer with the same id.
 public actor MusicServer {
     public enum Failure: Error, Equatable, Sendable {
         /// no line, or it broke
         case unreachable
+        /// Home Assistant runs none, or not for this user (`MusicApp`)
+        case absent
         case tokenRefused
         /// the server said no: its error code (`notEditable` among them)
         case refused(Int)
         /// it may have been done all the same
         case noAnswer
+    }
+
+    /// Where a line opens.
+    struct Door: Sendable {
+        let url: URL
+        var headers: [String: String] = [:]
+        /// nil: the server knows already who asks
+        var token: String?
     }
 
     /// The server's code for a title that plays, is lined up next or was played (`InvalidCommand`).
@@ -39,15 +50,20 @@ public actor MusicServer {
         return c.string
     }
 
-    private let url: URL
-    private let token: String
+    /// asked anew for every line
+    private let door: @Sendable () async throws -> Door
     private let transport: any HATransport
     private let timeout: Duration
+    /// The server reports everything that happens in the house: without questions the line is closed after this long.
+    private let idle: Duration
+    private var resting: Task<Void, Never>?
 
     private var line: Task<any HASocket, any Error>?
     /// the socket of `line`, from the moment it is open; `ready`: signed in
     private var socket: (any HASocket)?
     private var ready = false
+    /// the version the server greeted with
+    private var greeting: String?
     /// Counts the lines: the end of an old one leaves the new one alone.
     private var round = 0
     /// Counts the calls of `close`.
@@ -61,16 +77,26 @@ public actor MusicServer {
     public init?(address: String, token: String, transport: any HATransport, timeout: Duration = .seconds(8)) {
         guard let base = Self.base(address), let url = URL(string: base.replacingOccurrences(of: "^http", with: "ws", options: .regularExpression) + "/ws")
         else { return nil }
-        self.url = url
-        self.token = token
+        self.init(transport: transport, timeout: timeout) { Door(url: url, token: token) }
+    }
+
+    init(transport: any HATransport, timeout: Duration = .seconds(8), idle: Duration = .seconds(60), door: @escaping @Sendable () async throws -> Door) {
+        self.door = door
         self.transport = transport
         self.timeout = timeout
+        self.idle = idle
     }
 
     // MARK: questions
 
     /// The token is right and may read the queues.
     public func check() async throws { _ = try await read("player_queues/all", [:]) }
+
+    /// The server's version, after the same check; nil: it does not say.
+    public func version() async throws -> String? {
+        try await check()
+        return greeting
+    }
 
     /// The first place of the queue, counted from 0, whose title can still be moved or removed: the player holds the
     /// one that plays and mostly the next one, too. nil: the server does not know the queue.
@@ -126,17 +152,21 @@ public actor MusicServer {
 
     /// A question that changes nothing is asked again when the line it went over turns out to be dead.
     private func read(_ command: String, _ args: JSONObject) async throws -> JSONValue {
-        let (hadLine, before) = (ready, closed)
+        let (hadLine, before, which) = (ready, closed, round)
         do { return try await ask(command, args) } catch Failure.unreachable where hadLine && before == closed {
+            // sending can fail before the end of the line is noticed
+            if which == round, ready { await hangUp() }
             return try await ask(command, args)
         }
     }
 
     private func ask(_ command: String, _ args: JSONObject) async throws -> JSONValue {
-        let socket = try await connected()
-        let mine = round
         asked += 1
         let id = "q\(asked)"
+        resting?.cancel()
+        defer { rest() }
+        let socket = try await connected()
+        let mine = round
         let text = try HAClient.encode(["message_id": .string(id), "command": .string(command), "args": .object(args)])
         let late = Task { [weak self, timeout] in
             try await Task.sleep(for: timeout)
@@ -145,8 +175,25 @@ public actor MusicServer {
         defer { late.cancel() }
         return try await withCheckedThrowingContinuation { waiting in
             pending[id] = waiting
-            Task { do { try await socket.send(text) } catch { finish(id, .failure(Failure.unreachable)) } }
+            Task { do { try await socket.send(text) } catch { await broken(id, mine) } }
         }
+    }
+
+    private func rest() {
+        guard pending.isEmpty else { return }
+        let last = asked
+        resting = Task { [weak self, idle] in
+            try? await Task.sleep(for: idle)
+            if !Task.isCancelled { await self?.leave(last) }
+        }
+    }
+
+    private func leave(_ last: Int) async { if last == asked { await hangUp() } }
+
+    /// The line took no question: it is dead even if its end has not arrived yet, so a question asked again gets a new one.
+    private func broken(_ id: String, _ which: Int) async {
+        finish(id, .failure(Failure.unreachable))
+        if which == round { await hangUp() }
     }
 
     /// No answer in time: the line is dead without anybody having said so, the next question gets a new one.
@@ -171,8 +218,12 @@ public actor MusicServer {
     }
 
     private func open(_ mine: Int) async throws -> any HASocket {
-        let socket: any HASocket
-        do { socket = try await transport.open(url) } catch { throw Failure.unreachable }
+        let door: Door, socket: any HASocket
+        do {
+            door = try await self.door()
+            guard mine == round else { throw Failure.unreachable }
+            socket = try await transport.open(door.url, headers: door.headers)
+        } catch { throw error as? Failure == .absent ? Failure.absent : .unreachable }
         guard mine == round else { // given up meanwhile: the token goes nowhere
             await socket.close()
             throw Failure.unreachable
@@ -183,7 +234,7 @@ public actor MusicServer {
             await socket.close()
         }
         defer { late.cancel() }
-        do { try await signIn(socket) } catch {
+        do { try await signIn(socket, door.token) } catch {
             await socket.close()
             throw error as? Failure ?? .unreachable
         }
@@ -203,7 +254,7 @@ public actor MusicServer {
         return socket
     }
 
-    private func signIn(_ socket: any HASocket) async throws {
+    private func signIn(_ socket: any HASocket, _ token: String?) async throws {
         var greeted = false
         while true {
             let text = try await socket.receive()
@@ -213,6 +264,8 @@ public actor MusicServer {
                 throw m["message_id"]?.string == "auth" ? Failure.tokenRefused : .refused(Int(exactly: code) ?? 0)
             }
             if !greeted, m["server_version"] != nil || m["server_id"] != nil {
+                greeting = m["server_version"]?.string
+                guard let token else { return }
                 greeted = true
                 try await socket.send(HAClient.encode(["message_id": "auth", "command": "auth", "args": .object(["token": .string(token)])]))
             } else if greeted, m["message_id"]?.string == "auth" {
