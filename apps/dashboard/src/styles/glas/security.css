@@ -28,9 +28,30 @@
   gap: 14px;
 }
 
-/* ---- "Alle verriegeln", "Alle schließen / öffnen" (K93): plain 44 — fill, label, 15/20 600. The
-   confirmation of stage 3 stays. The classic line below them falls away: the rows' own separators start at the
-   text. ---- */
+/* ---- "Alle verriegeln", "Alle schließen / öffnen" (K93): plain 44 — fill, label, 15/20 600, on the page between the
+   title and the rows' surface (in the surface while the cell is capped). The confirmation of stage 3 stays. The
+   classic line below them falls away: the rows' own separators start at the text. ---- */
+:root[data-style='glas']
+  .security-page
+  .overview-grid__cell:not([class*='section-h-'])
+  :is(.locks-section-card, .garage-section-card)::before {
+  top: calc(var(--g-card-head) + var(--g-card-gap) + 54px);
+}
+
+:root[data-style='glas']
+  .security-page
+  .overview-grid__cell:not([class*='section-h-'])
+  :is(.locks-section-card__header, .garage-section-card__title-row) {
+  margin-bottom: calc(var(--g-card-gap) - 12px);
+}
+
+:root[data-style='glas']
+  .security-page
+  .overview-grid__cell:not([class*='section-h-'])
+  :is(.locks-section-card__controls, .garage-section-card__controls) {
+  margin: 0 -16px -2px;
+}
+
 :root[data-style='glas'] .security-page :is(.locks-section-card__controls, .garage-section-card__controls) {
   gap: 8px;
 }
@@ -82,7 +103,8 @@
   display: none;
 }
 
-/* ---- Camera tiles (K90): radius 18, no frame line, the name 15/20 600 under the picture, the room 13 label2; the
+/* ---- Camera tiles (K90): the title like the other cards', radius 18, no frame line, the name 15/20 600 under the
+   picture, the room 13 label2 below it; the
    placeholder in `fill`. "Bewegung" is a capsule in actDel with white text (Klassisch: white on --danger, 2.8:1 in
    the dark), sentence case. ---- */
 :root[data-style='glas'] .security-page .camera-tile {
@@ -97,8 +119,32 @@
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .security-page .camera-tile__footer {
+:root[data-style='glas'] .security-page__camera-title {
+  display: flex;
   align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 6px;
+  color: var(--g-label);
+  font: 600 20px / 25px var(--g-font);
+}
+
+:root[data-style='glas'] .security-page__camera-title > svg {
+  flex: none;
+  color: var(--g-label-2);
+}
+
+@media (min-width: 900px) {
+  :root[data-style='glas'] .security-page__camera-title {
+    padding-left: 4px;
+  }
+}
+
+:root[data-style='glas'] .security-page .camera-tile__footer {
+  flex-direction: column;
+  gap: 0;
+  align-items: flex-start;
+  justify-content: center;
   min-height: 44px;
   padding: 10px 16px;
   border-top: 0;

@@ -6,6 +6,21 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F120 — 2026-12-24
+
+**Sicherheit: wie in der App** · _Security: as in the app_
+
+### Geändert / Changed
+
+- Jede Karte ist so hoch wie ihr Inhalt, die nächste rückt nach  
+  _Every card is as tall as its content, the next one moves up_
+- Die Kameras haben eine Überschrift, der Raum steht unter dem Namen  
+  _The cameras have a heading, the room is below the name_
+- Die Zahl neben Türen, Fenstern und Bewegung ist farbig, sobald etwas offen ist oder sich bewegt  
+  _The number beside doors, windows and motion is coloured as soon as something is open or moving_
+- Lange Namen von Türen, Fenstern und Meldern brechen um statt abgeschnitten zu werden  
+  _Long names of doors, windows and detectors wrap instead of being cut off_
+
 ## F119 — 2026-12-24
 
 **Übersicht: wie in der App** · _Overview: as in the app_

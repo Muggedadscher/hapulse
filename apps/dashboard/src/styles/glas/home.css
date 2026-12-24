@@ -64,7 +64,7 @@
 /* ---- Masonry outside edit mode (app/glas/useGlasMasonry.ts): every card keeps its own height and the next one closes up
    below it; the hook sets each cell's row span from its measured height, from the
    pages' two columns on. Order and widths as before. ---- */
-:root[data-style='glas'] :is(.home-page, .scenes-page, .system-page, .automations-page) .overview-grid[data-g-masonry] {
+:root[data-style='glas'] :is(.home-page, .scenes-page, .system-page, .automations-page, .security-page) .overview-grid[data-g-masonry] {
   --g-mas-row: 4px;
   --g-mas-gap: 20px;
   grid-auto-rows: var(--g-mas-row);
@@ -76,14 +76,14 @@
 }
 
 :root[data-style='glas']
-  :is(.home-page, .scenes-page, .system-page, .automations-page)
+  :is(.home-page, .scenes-page, .system-page, .automations-page, .security-page)
   .overview-grid[data-g-masonry]
   > .overview-grid__cell {
   align-self: start;
 }
 
 @media (min-width: 900px) {
-  :root[data-style='glas'] :is(.home-page, .scenes-page, .system-page, .automations-page) .overview-grid[data-g-masonry] {
+  :root[data-style='glas'] :is(.home-page, .scenes-page, .system-page, .automations-page, .security-page) .overview-grid[data-g-masonry] {
     --g-mas-gap: 26px;
   }
 }

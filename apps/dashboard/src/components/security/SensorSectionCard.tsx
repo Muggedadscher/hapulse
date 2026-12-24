@@ -33,13 +33,18 @@ export function SensorSectionCard({
       : alertCount > 0 ? 'sensor-section-card__icon-chip--danger'
       : unavailable > 0 ? 'sensor-section-card__icon-chip--warn' : 'sensor-section-card__icon-chip--ok'; // [fork]
 
+  // [fork] the count in the colour of its rows: an open door red, an open window, motion and a missing connection amber
+  const countClass =
+    alertCount > 0 ? (type === 'door' ? ' sensor-section-card__count--danger' : ' sensor-section-card__count--warn')
+    : unavailable > 0 ? ' sensor-section-card__count--warn' : '';
+
   return (
     <Card className="sensor-section-card">
       <div className="sensor-section-card__header">
         <div className="sensor-section-card__title-row">
           <span className={`sensor-section-card__icon-chip ${chipClass}`}>{icon}</span>
           <span className="sensor-section-card__title">{title}</span>
-          <span className={`sensor-section-card__count${alertCount === 0 && unavailable > 0 ? ' sensor-section-card__count--warn' : ''}`}>{/* [fork] */}
+          <span className={`sensor-section-card__count${countClass}`}>{/* [fork] */}
             {alertCount > 0
               ? type === 'motion'
                 ? t('security.sensorSection.detected', { count: alertCount })
