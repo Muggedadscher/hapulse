@@ -32,21 +32,50 @@ public final class HomeSession {
 
     /// Home Assistant's own state words in the UI language (`frontend/get_translations`), empty until loaded.
     public private(set) var stateTranslations: EntityDisplay.StateTranslations = [:]
-    private var translationsLanguage: String?
+    /// The first answer about the state words is in, or failed: until then a word Home Assistant has would show in
+    /// English for a moment.
+    public private(set) var stateWordsAsked = false
+    /// the language the UI speaks, and the one the words are in
+    private var wantedWords: String?
+    private var loadedWords: String?
+    private var wordsTask: Task<Void, Never>?
 
     /// Loads Home Assistant's state words for `language` (an `AppLocale` code). Once per language; a failure leaves
-    /// the words empty (the app's own words and the humanized state stand in, like the web).
+    /// the words as they are (the app's own words and the humanized state stand in, like the web), and they are asked
+    /// for again, also after the next connect. Returns when the words are in or asking again would not help.
     public func loadStateTranslations(language: String) async {
-        guard translationsLanguage != language else { return }
-        translationsLanguage = language
-        do {
-            let r = try await client.command(["type": "frontend/get_translations", "language": .string(language),
-                                              "category": "entity_component"])
-            guard translationsLanguage == language else { return }
-            stateTranslations = (r["resources"]?.object ?? [:]).compactMapValues(\.string)
-        } catch {
-            if translationsLanguage == language { translationsLanguage = nil }
-            log.error("state translations failed: \(error)")
+        if wantedWords != language {
+            wantedWords = language
+            loadStateWords()
+        }
+        await wordsTask?.value
+    }
+
+    private func loadStateWords() {
+        wordsTask?.cancel()
+        guard let language = wantedWords, loadedWords != language else { return }
+        wordsTask = Task { [weak self] in
+            var pause = 1
+            while !Task.isCancelled {
+                guard let client = self?.client else { return }
+                do {
+                    let r = try await client.command(["type": "frontend/get_translations", "language": .string(language),
+                                                      "category": "entity_component"])
+                    guard !Task.isCancelled, let self else { return }
+                    self.stateTranslations = (r["resources"]?.object ?? [:]).compactMapValues(\.string)
+                    self.loadedWords = language
+                    self.stateWordsAsked = true
+                    return
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    self?.stateWordsAsked = true
+                    self?.log.error("state translations failed: \(error)")
+                    // refused: asking again would not help; disconnected: the next connect asks again
+                    guard (error as? HAError)?.code == HAError.timeout.code else { return }
+                }
+                try? await Task.sleep(for: .seconds(pause))
+                pause = min(pause * 2, 30)
+            }
         }
     }
 
@@ -347,15 +376,16 @@ public final class HomeSession {
 
     /// A session against the built-in demo home, its names in the app's language.
     /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
-    /// filter; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
+    /// filter; `alarm`: the alarm's state, see `withAlarm`; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
     /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
-                            overview: Bool = false, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
+                            overview: Bool = false, alarm: String? = nil, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
                             door: DemoDoor.Scene? = nil, managed: Bool = false, heating: DemoHA.HeatingScene? = nil) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
         if overview { home = home.withOverview() }
+        if let alarm { home = home.withAlarm(alarm) }
         if let system { home = home.withSystem(busy: system == "busy") }
         if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable)
@@ -393,6 +423,7 @@ public final class HomeSession {
                         self.loadConfig()
                         self.loadRegistries()
                         self.loadAutomationCategories()
+                        self.loadStateWords()
                     } else {
                         self.userTask?.cancel()
                         self.configTask?.cancel()
@@ -400,6 +431,7 @@ public final class HomeSession {
                         self.coverageTask?.cancel()
                         self.door.connectionLost()
                         self.categoryTask?.cancel()
+                        self.wordsTask?.cancel()
                     }
                 }
             })
@@ -419,6 +451,8 @@ public final class HomeSession {
         categoryTask = nil
         coverageTask?.cancel()
         coverageTask = nil
+        wordsTask?.cancel()
+        wordsTask = nil
         await client.stop()
         await musicLine?.server.close()
     }

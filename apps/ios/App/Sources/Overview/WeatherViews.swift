@@ -27,7 +27,8 @@ struct WeatherLine: View {
             if let e = session.weatherEntity {
                 let text = WeatherText(l, session.stateTranslations)
                 let temperature = text.temperature(e)
-                let condition = text.condition(e.state)
+                // not "Sunny" for a moment before Home Assistant's words are in
+                let condition = session.stateWordsAsked ? text.condition(e.state) : nil
                 let next = text.next(e, nav.forecast.hourly, now: now)
                 Button { nav.overviewWindow = .weather } label: {
                     HStack(spacing: 7) {
@@ -46,7 +47,7 @@ struct WeatherLine: View {
                 .buttonStyle(.plain)
                 .hpPointer(.text)
                 .accessibilityLabel(l.t("nav.weatherGlance.ariaLabel", [
-                    "condition": .text(condition), "tempPart": .text(([temperature, next].compactMap { $0 }).map { ", " + $0 }.joined()),
+                    "condition": .text(condition ?? ""), "tempPart": .text(([temperature, next].compactMap { $0 }).map { ", " + $0 }.joined()),
                 ]))
                 .accessibilityIdentifier("hp.weather.line")
             }

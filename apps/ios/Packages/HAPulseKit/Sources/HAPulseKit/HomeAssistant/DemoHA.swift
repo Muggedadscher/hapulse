@@ -142,6 +142,10 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     /// Every REST call `method` gets `status` (tests); nil = answered as usual.
     public func setRestStatus(_ method: String, _ status: Int?) { restStatus[method] = status }
 
+    /// The next `times` questions of this type get no answer (tests).
+    public func loseAnswers(_ type: String, times: Int = 1) { losing[type, default: 0] += times }
+    private var losing: [String: Int] = [:]
+
     /// Adds a notification (tests).
     public func addNotification(_ id: String, _ value: JSONObject) async {
         var o = value
@@ -278,6 +282,10 @@ public actor DemoHA: HATransport, HAConfigHTTP {
             await ok()
             await send(["id": id, "type": "event", "event": .object(["type": "current", "notifications": .object(notifications)])])
         case "frontend/get_translations":
+            if let left = losing["frontend/get_translations"], left > 0 {
+                losing["frontend/get_translations"] = left - 1
+                return
+            }
             // Home Assistant's own words for the states, under its own keys
             var words = DemoHome.Words.load(m["language"]?.string ?? "en").states
             // the demo doorbell's press sensor has no device class: Home Assistant's general "An"/"Aus", which the

@@ -12,6 +12,26 @@ extension View {
     /// its own iOS 27.2 puts a sheet at the lower edge of the iPad.)
     /// - Parameter height: nil = not measured yet
     func hpWindowHeight(_ height: CGFloat?, pulled: Binding<Bool>? = nil) -> some View { modifier(WindowHeight(height: height, pulled: pulled)) }
+
+    /// A window for lists: full height on the phone; on the iPad as wide as a page, in the middle, and only as high as
+    /// what it shows.
+    /// - Parameter height: nil = not measured yet
+    func hpPageWindow(_ height: CGFloat?) -> some View { modifier(PageWindow(height: height)) }
+}
+
+private struct PageWindow: ViewModifier {
+    let height: CGFloat?
+    @Environment(\.hpWideWindow) private var wide
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if wide {
+            content
+                .frame(idealHeight: height ?? 640)
+                .presentationSizing(.page.fitted(horizontal: false, vertical: true))
+        } else {
+            content.presentationDetents([.large]).presentationDragIndicator(.visible)
+        }
+    }
 }
 
 private struct WindowHeight: ViewModifier {

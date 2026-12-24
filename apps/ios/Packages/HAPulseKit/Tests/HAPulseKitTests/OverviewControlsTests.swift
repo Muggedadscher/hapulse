@@ -93,6 +93,15 @@ import Testing
         #expect(state(entity("cover.1", "open", ["current_position": 50]), entity("cover.2", "open", ["current_position": 51])) == .partly(50))
     }
 
+    /// The only blind of a room goes by the room's name; one without a connection still counts, a garage door does not.
+    @Test func aRoomsOnlyBlind() {
+        let states = lookup([entity("cover.1", "open"), entity("cover.off", "unavailable"), entity("cover.garage", "open", ["device_class": "garage"])])
+        #expect(BlindRoom.isAlone(room("a", ["cover": ["cover.1"]]), states))
+        #expect(BlindRoom.isAlone(room("a", ["cover": ["cover.1", "cover.garage", "cover.gone"]]), states))
+        #expect(!BlindRoom.isAlone(room("a", ["cover": ["cover.1", "cover.off"]]), states))
+        #expect(!BlindRoom.isAlone(room("a", [:]), states))
+    }
+
     @Test func whatABlindCanStillDo() {
         func room(_ covers: HAEntity...) -> BlindRoom { BlindRoom(id: "x", name: "x", covers: covers) }
         func at(_ id: String, _ p: Double, _ state: String = "open", _ features: Double = 15) -> HAEntity {

@@ -280,19 +280,23 @@ struct ClimateWindow: View {
     @Environment(WindowNav.self) private var nav
     @Environment(\.hpWideWindow) private var wide
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var headHeight: CGFloat = 0
+    @State private var listHeight: CGFloat = 0
 
     private struct Row: View, Identifiable {
         let entity: HAEntity
         let title: String
+        let current: String?
         let plan: (room: Room, entities: HeatingPlanEntities)?
         nonisolated var id: String { entity.entityId }
 
-        var body: some View { ClimateTile(entity: entity, roomName: "", title: title, plan: plan, fills: true) }
+        var body: some View { ClimateTile(entity: entity, roomName: "", title: title, current: current, plan: plan, fills: true) }
     }
 
     private func rows(_ l: Localizer) -> [Row] {
         let rooms = session.rooms
         let plans = session.heatingPlans
+        let sources = session.settings.customization["roomTemperatureSource"]
         return session.entities.entities.values.filter { $0.domain == "climate" }.map { e in
             let room = rooms.first { $0.domains["climate"]?.contains(e.entityId) == true }
             let own = session.settings.ownName(e.entityId)
@@ -302,7 +306,12 @@ struct ClimateWindow: View {
             // the plan stands under the room's first thermostat only
             let first = room?.domains["climate"]?.first == e.entityId
             let line = first ? room.flatMap { r in plan.map { (room: r, entities: $0) } } : nil
-            return Row(entity: e, title: own ?? (alone ? room?.name : nil) ?? session.name(of: e), plan: line)
+            // and says the room's temperature like the card, not what the thermostat measures at the radiator
+            let warm = alone ? room.flatMap { r in RoomGlance.temperature(r, source: sources?[r.id]?.string) { session.entities[$0] } } : nil
+            var current = warm.map { l.number($0.value, maxDecimals: 1, minDecimals: 1) + "\u{00A0}" + ($0.unit ?? session.temperatureUnit?.rawValue ?? "°C") }
+            // the sensor the admin chose says nothing: neither does the card
+            if alone, current == nil, e.attributes["current_temperature"]?.number != nil { current = "–" }
+            return Row(entity: e, title: own ?? (alone ? room?.name : nil) ?? session.name(of: e), current: current, plan: line)
         }
         .sorted {
             let order = $0.title.compare($1.title, options: [.caseInsensitive, .numeric], locale: Locale(identifier: l.locale.rawValue))
@@ -319,6 +328,7 @@ struct ClimateWindow: View {
                            subtitle: rows.isEmpty ? nil : subtitle(rows.map(\.entity), l),
                            closeLabel: l.t("common.close"), onClose: onClose)
                 .accessibilityIdentifier("hp.scene.climate")
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if rows.isEmpty, humidifiers.isEmpty {
@@ -337,13 +347,12 @@ struct ClimateWindow: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
             }
         }
         .environment(\.poolInWindow, true)
         .background(.glas(.sheetSolid))
-        .presentationDetents([.large])
-        .presentationSizing(.page)
-        .presentationDragIndicator(wide ? .automatic : .visible)
+        .hpPageWindow(headHeight > 0 && listHeight > 0 ? headHeight + listHeight : nil)
         .hpSheetSurface()
     }
 

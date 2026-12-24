@@ -176,6 +176,22 @@ struct HomeSessionTests {
         await s.stop()
     }
 
+    @Test func stateTranslationsAreAskedAgain() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        o.commandTimeout = .milliseconds(500)
+        let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token }, options: o))
+        // asked before the connection is up: the connect asks again
+        await s.loadStateTranslations(language: "de")
+        #expect(s.stateTranslations.isEmpty && s.stateWordsAsked)
+        // and the first answer gets lost
+        await ha.loseAnswers("frontend/get_translations")
+        await s.start()
+        try await eventuallyMain("words") { EntityDisplay.lookup(s.stateTranslations, domain: "weather", state: "sunny") == "Sonnig" }
+        await s.stop()
+    }
+
     @Test func serviceCallsChangeTheDemo() async throws {
         let home = try DemoHome.load()
         let light = try #require(home.entities.keys.sorted().first { $0.hasPrefix("light.") })

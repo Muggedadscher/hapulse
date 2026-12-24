@@ -2,73 +2,121 @@ import SwiftUI
 import HAPulseKit
 import HAPulseUI
 
-/// The alarm card (web `AlarmPanelCard` in Glas): the panel's state in a circle 56 (armed green, arming and entry delay
-/// amber, triggered red with a red ring round the card), its name and state 22 bold, then the modes the panel offers in
-/// two columns, 52 high; the active mode in `accentSoft` with an accent ring, "Unscharf" on a line of its own when it
-/// would stand alone. A mode without a code is sent at once like the web; with a `code_format` the code pad opens.
+/// An alarm panel: its modes as one list (symbol, name, a tick at the one that is on), as high in the window behind the
+/// alarm chip as on the security page. The row that stands out glides along: grey while disarmed, green while armed; as
+/// long as the panel arms, waits for the code or has gone off, disarming is the one prominent row. Above it the state,
+/// where nothing else says it. A mode without a code is sent at once like the web; with a `code_format` the code pad opens.
 struct AlarmPanelCard: View {
     let panel: HAEntity
+    let place: Place
+    /// What the code pad is open for. It belongs to the page or window (`alarmCodePad`), not to the card: the card may show
+    /// another (more severe) panel meanwhile, or be laid out anew when the window changes its width, and the pad stays
+    /// open for the panel it was opened for (web `pendingAction`).
+    @Binding var pad: AlarmCodeRequest?
     @Environment(\.poolInWindow) private var inWindow
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    /// The pad remembers which panel it was opened for: the page may show another (more severe) one meanwhile, and the
-    /// code must not go there (web `pendingAction`).
-    @State private var pad: AlarmCodeRequest?
     /// The call without a code that is on its way, so that a quick second tap does not send it twice. Every other mode
     /// stays open: disarming never waits for an answer.
     @State private var running: String?
+    @Namespace private var rows
+
+    enum Place: Equatable {
+        /// the window's only panel: a big shield with the state below it
+        case alone
+        /// one of several in the window: its name and state in a line
+        case named
+        /// the security page: the tafel at its top has the state; `named` with several panels, since the page shows the
+        /// most severe one and may change to another
+        case page(named: Bool)
+    }
 
     var body: some View {
         let l = model.localizer
         let state = panel.state
-        let tone = Alarm.stateTone(state)
         let actions = Alarm.actions(panel)
-        HPCard(surface: inWindow ? .group : .card) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 14) {
-                    HPIcon(Alarm.stateIcon(state), size: 28, strokeWidth: 1.5)
-                        .foregroundStyle(tone.ink)
-                        .frame(width: 56, height: 56)
-                        .background(tone.soft, in: Circle())
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(session.name(of: panel))
-                            .hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1)
-                        Text(EntityDisplay.label(l, session.stateTranslations, domain: "alarm_control_panel", state: state))
-                            .hpText(.title2).foregroundStyle(.glas(.label))
-                            .lineLimit(2).minimumScaleFactor(0.8)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("hp.securityPage.alarm_panel.state")
-                // two columns; a mode alone in the last row ("Unscharf", always last) takes the row (web `nth-child(odd)`)
-                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                    ForEach(Array(stride(from: 0, to: actions.count, by: 2)), id: \.self) { i in
-                        GridRow {
-                            mode(actions[i], state: state, l)
-                                .gridCellColumns(i + 1 < actions.count ? 1 : 2)
-                            if i + 1 < actions.count { mode(actions[i + 1], state: state, l) }
+        let marked = Alarm.marked(state, actions)
+        VStack(alignment: .leading, spacing: place == .alone ? 20 : 10) {
+            head(state, ticked: marked?.targetState == state, l)
+            VStack(spacing: 0) {
+                ForEach(Array(actions.enumerated()), id: \.element) { i, action in
+                    mode(action, marked: action == marked, state: state, l)
+                        .overlay(alignment: .top) {
+                            // the row that stands out has no lines
+                            if i > 0, action != marked, actions[i - 1] != marked {
+                                Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 50).padding(.trailing, 8)
+                            }
                         }
-                    }
                 }
             }
-        }
-        .overlay {
-            if tone == .triggered {
-                RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.glas(.red), lineWidth: 2)
-            }
-        }
-        .sheet(item: $pad) { request in
-            // a late answer of an earlier pad must not close a newer one; the pad shows its notices itself
-            AlarmCodePad(request: request) { if pad?.id == request.id { pad = nil } }.hpFeedback()
+            .padding(6)
+            .background(.glas(inWindow ? .group : .card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .hpAnimation(HPMotion.snappy, value: state)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.securityPage.alarm_panel")
     }
 
-    private func mode(_ action: Alarm.Action, state: String, _ l: Localizer) -> some View {
+    @ViewBuilder
+    private func head(_ state: String, ticked: Bool, _ l: Localizer) -> some View {
+        let tone = Alarm.stateTone(state)
+        let words = EntityDisplay.label(l, session.stateTranslations, domain: "alarm_control_panel", state: state)
+        let name = session.name(of: panel)
+        // green and grey are said by the words; amber and red also colour them
+        let ink = tone == .warning || tone == .triggered ? tone.ink : nil
+        switch place {
+        case .alone:
+            VStack(spacing: 10) {
+                shield(state, tone, circle: 84, icon: 42, strokeWidth: 1.5)
+                Text(words).hpText(.title2).foregroundStyle(tone == .triggered ? tone.ink : AnyShapeStyle(.glas(.label)))
+                    .multilineTextAlignment(.center)
+                    .hpCounting(words)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 6)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(name), \(words)")
+            .accessibilityIdentifier("hp.securityPage.alarm_panel.state")
+        case .named:
+            HStack(spacing: 12) {
+                shield(state, tone, circle: 40, icon: 21, strokeWidth: 1.75)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: name).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
+                    Text(words).hpText(.subhead).foregroundStyle(ink ?? AnyShapeStyle(.glas(.label2))).hpCounting(words)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 4)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("hp.securityPage.alarm_panel.state")
+        case .page(let named):
+            // the tick says the state; what has none is said here, too, should the tafel be hidden
+            SecurityHead(icon: "lucide.shield", title: named ? name : l.t("home.chipmodals.alarm.title"), count: ticked ? nil : words,
+                         countStyle: ink ?? AnyShapeStyle(.glas(.label2)))
+        }
+    }
+
+    private func shield(_ state: String, _ tone: Alarm.StateTone, circle: CGFloat, icon: CGFloat, strokeWidth: CGFloat) -> some View {
+        HPIcon(Alarm.stateIcon(state), size: icon, strokeWidth: strokeWidth)
+            .foregroundStyle(tone.ink)
+            .id(Alarm.stateIcon(state))
+            .transition(.scale(scale: 0.6).combined(with: .opacity))
+            .hpBreathe(tone == .warning || tone == .triggered)
+            .frame(width: circle, height: circle)
+            .background(tone.soft, in: Circle())
+            .background {
+                if tone == .triggered { Circle().fill(tone.soft).opacity(0.55).padding(-circle * 0.11) }
+            }
+            .hpAnimation(HPMotion.bouncy, value: state)
+            .accessibilityHidden(true)
+    }
+
+    private func mode(_ action: Alarm.Action, marked: Bool, state: String, _ l: Localizer) -> some View {
         let active = state == action.targetState
         let disabled = Alarm.isDisabled(state, action)
+        let urged = marked && !active
+        let ink = urged ? AnyShapeStyle(.accentPart(.onProminent)) : active && action != .disarm ? AnyShapeStyle(.glas(.greenInk)) : AnyShapeStyle(.glas(.label))
         return Button {
             if Alarm.needsCode(panel) {
                 // a second quick tap must not replace the open pad
@@ -78,22 +126,29 @@ struct AlarmPanelCard: View {
                 switchTo(action)
             }
         } label: {
-            Text(l.t(action.labelKey))
-                .hpText(.subhead, weight: .semibold)
-                .foregroundStyle(active ? AnyShapeStyle(.accentPart(.accentInk)) : AnyShapeStyle(.glas(.label)))
-                .lineLimit(2)
-                .padding(.horizontal, 14)
-                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                .background(active ? AnyShapeStyle(.accentPart(.accentSoft)) : AnyShapeStyle(.glas(.fill)),
-                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay {
-                    if active {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.accentPart(.accent), lineWidth: 2)
-                    }
+            HStack(spacing: 14) {
+                HPIcon(action.icon, size: 22, strokeWidth: 1.75)
+                    .foregroundStyle(marked ? ink : AnyShapeStyle(.glas(.label2)))
+                Text(l.t(action.labelKey))
+                    .hpText(.body, weight: marked ? .semibold : nil)
+                    .foregroundStyle(ink)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if active { HPIcon("lucide.check", size: 20, strokeWidth: 2.25).foregroundStyle(ink).transition(.opacity) }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background {
+                if marked {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(urged ? AnyShapeStyle(.accentPart(.prominent)) : action == .disarm ? AnyShapeStyle(.glas(.fill)) : AnyShapeStyle(.glas(.greenSoft)))
+                        .matchedGeometryEffect(id: "marked", in: rows)
                 }
-                .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .buttonStyle(HPPressButtonStyle())
+        .buttonStyle(HPPressButtonStyle(pointer: .row))
         .disabled(disabled)
         .opacity(disabled && !active ? 0.45 : 1)
         .accessibilityAddTraits(active ? .isSelected : [])
@@ -111,6 +166,16 @@ struct AlarmPanelCard: View {
                 session.feel(.success)
             }
             if running == call { running = nil }
+        }
+    }
+}
+
+extension View {
+    /// Shows the code pad for the mode set in `request`.
+    func alarmCodePad(_ request: Binding<AlarmCodeRequest?>) -> some View {
+        sheet(item: request) { r in
+            // a late answer of an earlier pad must not close a newer one; the pad shows its notices itself
+            AlarmCodePad(request: r) { if request.wrappedValue?.id == r.id { request.wrappedValue = nil } }.hpFeedback()
         }
     }
 }

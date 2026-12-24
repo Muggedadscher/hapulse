@@ -1910,10 +1910,13 @@ final class ScreenshotTests: XCTestCase {
                 other.tap()
                 XCTAssertTrue(waitFor { any["hp.weather.source"].firstMatch.label.contains("Forecast Zuhause") }, "the source did not change")
             case "climate":
+                // the room's temperature as on the card, not the thermostat's own 22,4
+                XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Badezimmer' AND label CONTAINS '20,5'")).firstMatch.exists, "not the room's temperature")
                 app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Küche'")).firstMatch.tap()
                 XCTAssertTrue(any["hp.scene.sheet"].firstMatch.waitForExistence(timeout: 10), "the thermostat's detail did not open")
                 XCTAssertFalse(any["hp.scene.climate"].exists, "the window stayed over the detail")
             case "blinds":
+                XCTAssertTrue(any["hp.blinds.row.cover.demo_office"].firstMatch.label.contains("Büro"), "a room's only blind is not called like the room")
                 app.buttons["hp.blinds.closeAll"].firstMatch.tap()
                 XCTAssertTrue(waitFor { any.matching(NSPredicate(format: "label CONTAINS '0 von 6 offen'")).firstMatch.exists }, "not all blinds closed")
                 settle()
@@ -1932,6 +1935,41 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The alarm window while the panel arms, once it has gone off, and with two panels (German); the security page with
+    /// two panels, where the one that has gone off stands with its name. Disarming is what is left to do and asks for the code. On iPhone and iPad.
+    @MainActor
+    func testAlarmStates() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        for (state, scheme) in [("arming", "light"), ("triggered", "light"), ("triggered", "dark"), ("two", "light")] {
+            app.launchArguments = ["-hp-scene", "alarmchip", "-hp-alarm", state, "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            XCTAssertTrue(any["hp.window.alarm"].firstMatch.waitForExistence(timeout: 20), "no alarm window")
+            settle(4)
+            try save(app, "window-alarm-\(state)-de-\(scheme)")
+            let off = any["hp.securityPage.alarm.disarm"].firstMatch
+            XCTAssertTrue(off.isEnabled && off.isHittable, "\(state): cannot be disarmed")
+            XCTAssertEqual(any["hp.securityPage.alarm.arm_away"].firstMatch.isEnabled, state != "arming", state)
+            if state == "arming" {
+                off.tap()
+                XCTAssertTrue(any["hp.alarmPad"].firstMatch.waitForExistence(timeout: 5), "disarming does not ask for the code")
+                for d in ["1", "2", "3", "4"] { any["hp.alarmPad.key.\(d)"].firstMatch.tap() }
+                any["hp.alarmPad.key.confirm"].firstMatch.tap()
+                XCTAssertTrue(waitFor { !any["hp.alarmPad"].firstMatch.exists }, "the pad stays open")
+                XCTAssertTrue(waitFor { any["hp.securityPage.alarm_panel.state"].firstMatch.label.lowercased().contains("unscharf") }, "not disarmed")
+            }
+            if state == "two" { XCTAssertEqual(any.matching(identifier: "hp.securityPage.alarm_panel.state").count, 2, "not both panels") }
+            app.terminate()
+        }
+        app.launchArguments = ["-hp-scene", "security", "-hp-alarm", "two", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let off = any["hp.securityPage.alarm.disarm"].firstMatch
+        XCTAssertTrue(off.waitForExistence(timeout: 20), "no alarm on the security page")
+        reveal(off, app)
+        settle(2)
+        try save(app, "security-alarm-triggered-de-light")
+    }
+
     /// The overview's new cards and windows with the largest text size (German, light): nothing cut, nothing above another.
     @MainActor
     func testOverviewLargeText() throws {
@@ -1947,10 +1985,10 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "overview-\(name)-de-light-a11y")
         }
         app.terminate()
-        for scene in ["weather", "climate", "blinds"] {
+        for scene in ["weather", "climate", "blinds", "alarmchip"] {
             app.launchArguments = ["-hp-scene", scene] + large
             app.launch()
-            XCTAssertTrue(any["hp.scene.\(scene)"].waitForExistence(timeout: 20), "no window \(scene)")
+            XCTAssertTrue(any[scene == "alarmchip" ? "hp.window.alarm" : "hp.scene.\(scene)"].firstMatch.waitForExistence(timeout: 20), "no window \(scene)")
             settle()
             try save(app, "window-\(scene)-de-light-a11y")
             app.terminate()

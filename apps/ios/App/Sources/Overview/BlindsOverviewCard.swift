@@ -259,6 +259,11 @@ struct BlindsWindow: View {
         let words = BlindWords(l)
         let groups = groups(l)
         let all = groups.flatMap(\.covers)
+        // a room with one blind is one row with the room's name; those stand first, the rooms with several below them
+        let alone = Set(session.rooms.filter { BlindRoom.isAlone($0) { session.entities[$0] } }.map(\.id))
+        let singles = groups.count > 1 ? groups.filter { alone.contains($0.id) } : []
+        let several = groups.filter { g in !singles.contains { $0.id == g.id } }
+        let pairs = width >= 720 && !typeSize.isAccessibilitySize
         VStack(spacing: 0) {
             HPDetailHeader(title: l.t("home.blinds.title"), subtitle: all.isEmpty ? nil : words.openOf(all),
                            closeLabel: l.t("common.close"), onClose: onClose)
@@ -271,16 +276,22 @@ struct BlindsWindow: View {
                     } else {
                         everything(all.map(\.entityId), l)
                     }
-                    ForEach(groups) { group in
+                    if !singles.isEmpty {
+                        HPPairs(items: singles.map { room in
+                            BlindRow(entity: room.covers[0], roomName: room.name, title: session.settings.ownName(room.covers[0].entityId) ?? room.name)
+                        }, pairs: pairs)
+                    }
+                    ForEach(several) { group in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(spacing: 8) {
                                 Text(verbatim: group.name).hpText(.subhead, weight: .semibold).accessibilityAddTraits(.isHeader)
                                 Spacer(minLength: 0)
-                                Text(verbatim: words.openOf(group.covers)).hpText(.subhead)
+                                // the window's head counts the same when it is the only room
+                                if groups.count > 1 { Text(verbatim: words.openOf(group.covers)).hpText(.subhead) }
                             }
                             .foregroundStyle(.glas(.label2))
                             .padding(.horizontal, 4)
-                            HPPairs(items: group.covers.map { BlindRow(entity: $0, roomName: group.name) }, pairs: width >= 720 && !typeSize.isAccessibilitySize)
+                            HPPairs(items: group.covers.map { BlindRow(entity: $0, roomName: group.name) }, pairs: pairs)
                         }
                     }
                 }
@@ -324,6 +335,8 @@ struct BlindsWindow: View {
 private struct BlindRow: View, Identifiable {
     let entity: HAEntity
     let roomName: String
+    /// the only blind of its room is called like the room
+    var title: String?
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -335,7 +348,7 @@ private struct BlindRow: View, Identifiable {
         let l = model.localizer
         let e = entity
         let d = ShellDevice.make(e, room: nil, ownName: session.settings.ownName(e.entityId))
-        let name = d.named ? d.name : RoomSections.stripRoomName(d.name, roomName)
+        let name = title ?? (d.named ? d.name : RoomSections.stripRoomName(d.name, roomName))
         let open = BlindLook.open(e)
         // in the card's words
         let state = if e.state == "open", let open, open > 0, open < 100 { BlindWords(l).partly(Int(open.rounded())) } else { d.stateText(l, session) }
