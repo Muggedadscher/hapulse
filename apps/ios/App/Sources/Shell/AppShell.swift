@@ -110,6 +110,8 @@ struct AppShell: View {
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
             NotificationsSheet()
         }
+        // for every sheet above and on the pages
+        .environment(\.hpWideWindow, sizeClass == .regular)
     }
 
     /// Turning the iPad builds the bar anew and with it the pages: a camera would start again somewhere else, so it waits
@@ -320,6 +322,7 @@ extension View {
             case .page(let page): PageContent(page: page, pushed: true)
             case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
             case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
+            case .door: DoorPage()
             }
         }
     }

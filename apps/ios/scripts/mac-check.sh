@@ -94,17 +94,36 @@ STOP_FREE_GB=${STOP_FREE_GB:-3}
 if [ $PARALLEL = 1 ]; then MIN_FREE_GB=${MIN_FREE_GB:-20}; else MIN_FREE_GB=${MIN_FREE_GB:-15}; fi
 FREE=$(freegb)
 TEST_SIMS=("iPhone 17 Pro" "iPad Pro 13-inch (M5)")
+# A fresh simulator asks things a person answered once: the keyboard's introductions to swipe typing and its gestures
+# pop up at the first tap, and since iPadOS 26 an erased iPad runs apps as windows (app name in the status bar, a
+# handle at the corner), which changes every iPad picture. These are the answers a person gave on Jannick's Mac
+# (24.12.2026, read back from the simulators' preferences).
+presetsim() { # udid name
+  local udid=$1 name=$2 key
+  xcrun simctl boot "$udid" 2>/dev/null
+  xcrun simctl bootstatus "$udid" > /dev/null 2>&1
+  for key in DidShowContinuousPathIntroduction KeyboardDidShowProductivityTutorial DidShowGestureKeyboardIntroduction; do
+    xcrun simctl spawn "$udid" defaults write com.apple.Preferences "$key" -bool true
+  done
+  if [[ $name == iPad* ]]; then # Settings → Multitasking & Gestures → "Full Screen Apps"
+    for key in SBMedusaMultitaskingEnabled SBChamoisWindowingEnabled SBFlexibleWindowingPreviouslyEnabledAutomaticStageCreation; do
+      xcrun simctl spawn "$udid" defaults write com.apple.springboard "$key" -bool false
+    done
+  fi
+  xcrun simctl shutdown "$udid" 2>/dev/null # SpringBoard reads its preferences again at the next boot
+}
 erasesims() { # shutdown and erase exactly the two simulators the run uses, then wait up to 3 min for the space
   local name udid before=$FREE
   for name in "${TEST_SIMS[@]}"; do
     udid=$(simulator "$name") || { note "warning disk: no simulator $name"; continue; }
     xcrun simctl shutdown "$udid" 2>/dev/null
-    xcrun simctl erase "$udid" || note "warning disk: could not erase $name ($udid)"
+    if xcrun simctl erase "$udid"; then presetsim "$udid" "$name"; else note "warning disk: could not erase $name ($udid)"; fi
   done
-  # APFS hands the space back over a minute or two
+  # APFS hands the space back over several minutes (24.12.2026: 29 GB right after, 76 GB ten minutes later), so the
+  # wait ends at the warning level, not at the bare minimum
   local waited=0
-  while FREE=$(freegb); [ "$FREE" -lt "$MIN_FREE_GB" ] && [ $waited -lt 180 ]; do sleep 15; waited=$((waited + 15)); done
-  note "erased  the test simulators (${(j:, :)TEST_SIMS}): $before GB free before, $FREE GB after"
+  while FREE=$(freegb); [ "$FREE" -lt "$WARN_FREE_GB" ] && [ $waited -lt 180 ]; do sleep 15; waited=$((waited + 15)); done
+  note "erased  the test simulators (${(j:, :)TEST_SIMS}): $before GB free before, $FREE GB after ${waited} s (APFS may hand back more later)"
 }
 if [ $ERASE_SIMS = 1 ] && [ "$FREE" -lt "$WARN_FREE_GB" ]; then
   if pgrep -f "xcodebuild.*test" > /dev/null; then

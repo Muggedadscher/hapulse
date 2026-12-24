@@ -58,6 +58,10 @@ public final class HomeSession {
     /// The rooms' heating plans by area id, found anew with the registries.
     public private(set) var heatingPlans: [String: HeatingPlanEntities] = [:]
 
+    /// The front-door controllers by name, found anew with the registries. The first one has the row on "Sicherheit"
+    /// and the page (a house has one front door).
+    public private(set) var doorControllers: [Door.Controller] = []
+
     /// Home Assistant's temperature unit (`get_config`, after every connect); nil while unknown.
     public private(set) var temperatureUnit: TemperatureUnit?
     /// Home Assistant's currency (`get_config`, as the web asks for the energy page's cost); nil while unknown.
@@ -250,6 +254,8 @@ public final class HomeSession {
     /// The conversation with the house assistant: lives as long as this sign-in, so an answer keeps streaming while the
     /// person looks at another page (the web keeps it per tab).
     public let assistantChat = AssistantChat()
+    /// What the front-door controller told: its actions, fingers, activity, and an enrolment under way.
+    public let door = DoorStore()
     let log = Log("session")
     private var tasks: [Task<Void, Never>] = []
     private var userTask: Task<Void, Never>?
@@ -314,13 +320,15 @@ public final class HomeSession {
     /// A session against the built-in demo home, its names in the app's language.
     /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
     /// filter; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
-    /// `cameraRooms`: Sentinel cameras (id) and their rooms; `managed`: with an admin's settings for everybody.
+    /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
+    /// `managed`: with an admin's settings for everybody.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
                             system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
-                            managed: Bool = false) throws -> HomeSession {
+                            door: DemoDoor.Scene? = nil, managed: Bool = false) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
         if let system { home = home.withSystem(busy: system == "busy") }
+        if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable)
         let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
@@ -359,6 +367,7 @@ public final class HomeSession {
                         self.userTask?.cancel()
                         self.configTask?.cancel()
                         self.registryTask?.cancel()
+                        self.door.connectionLost()
                         self.categoryTask?.cancel()
                     }
                 }
@@ -841,6 +850,21 @@ public final class HomeSession {
         } == .saved
     }
 
+    /// Saves which sensor tells whether the controller's door is open (`doorContacts`, admins only); nil = none.
+    public func saveDoorContact(_ deviceId: String, _ entityId: String?) async -> Bool {
+        guard !closed, canSaveSettings, isAdmin else {
+            log.error("door contact not saved: not allowed")
+            return false
+        }
+        return await working {
+            await writeShared(secret: nil) { c in
+                var contacts = c["doorContacts"]?.object ?? [:]
+                contacts[deviceId] = entityId.map(JSONValue.string) ?? .null
+                c["doorContacts"] = .object(contacts)
+            }
+        } == .saved
+    }
+
     /// One write of customization fields, in line with the others (`writeChain`), laid over a fresh read; the app shows
     /// it once Home Assistant has it. `secret`: a server's token (nil = none any more) for the shared document while the
     /// admin shares the tokens.
@@ -949,6 +973,7 @@ public final class HomeSession {
                     if self.registries != r {
                         self.registries = r
                         self.heatingPlans = HeatingPlans.find(r)
+                        self.doorControllers = Door.find(r)
                         self.rebuildRooms()
                     }
                     self.registryFetches += 1
