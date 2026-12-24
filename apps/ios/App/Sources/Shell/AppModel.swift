@@ -50,11 +50,10 @@ enum PageStep: Hashable {
     case camera(CameraMoment)
     /// the front door's page, under "Sicherheit"
     case door
-    /// a page of the settings on its own, so back leads to where it was opened
-    case settings(SettingsPageID)
     /// what HAPulse is connected to, under the settings (admins)
     case connections
-    /// a page of the settings on the phone; the iPad shows it beside the list (`WindowNav.settingsPage`)
+    /// a page of the settings on its own: on the phone from the list (the iPad shows it beside the list,
+    /// `WindowNav.settingsPage`), and from another page, so back leads to where it was opened
     case settings(SettingsPageID)
 }
 
