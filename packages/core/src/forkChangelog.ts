@@ -52,6 +52,36 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 121,
+    date: '2026-12-24',
+    title: { de: 'Energie: Werte im Diagramm ablesen', en: 'Energy: read values off the charts' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Mit dem Finger seitlich über ein Diagramm fahren oder die Maus darauf halten zeigt Zeitpunkt und Wert, bei Verbrauch, Solar und Ladezustand',
+            en: 'Drawing a finger sideways over a chart or pointing the mouse at it shows the time and the value, for consumption, solar and the charge level',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Jede Karte ist so hoch wie ihr Inhalt, die nächste rückt nach',
+            en: 'Every card is as tall as its content, the next one moves up',
+          },
+          {
+            de: 'Gerätenamen haben mehr Platz, und ihre Balken beginnen alle an derselben Stelle',
+            en: 'Device names have more room, and their bars all start at the same place',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 120,
     date: '2026-12-24',
     title: { de: 'Sicherheit: wie in der App', en: 'Security: as in the app' },

@@ -124,8 +124,22 @@
 }
 
 :root[data-style='glas'] .energy-page .energy-device {
-  grid-template-columns: minmax(96px, 1fr) minmax(48px, 1.4fr) auto;
+  grid-template-columns: minmax(96px, 1fr) minmax(48px, 1fr) auto;
   gap: 12px;
+}
+
+/* names, bars and values of all rows in the same columns (as in the app); without subgrid each row measures itself */
+@supports (grid-template-columns: subgrid) {
+  :root[data-style='glas'] .energy-page .energy-devices__list {
+    display: grid;
+    grid-template-columns: minmax(96px, auto) minmax(48px, 1fr) auto; /* the longest name whole, where it fits */
+    column-gap: 12px;
+  }
+
+  :root[data-style='glas'] .energy-page .energy-device {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
 }
 
 :root[data-style='glas'] .energy-page .energy-device__name {
@@ -319,9 +333,8 @@
 }
 
 /* ---- Consumption and Solar after draft v5 (components/energy/fork/EnergyOrigin.tsx; plan
-   glas/energie-neu/umsetzung): the big share 34/41 600 with its words 17/22 600 label2, the shares 13/18 label2 with
-   the value 600 label on the right, the chart in the overview's look with the battery green between grid and solar
-   (light mode with its 1-px edge like solar, GLAS-DESIGN §2.4). ---- */
+   glas/energie-neu/umsetzung): the big share 34/41 600 with its words 17/22 600 label2, the shares 13/18 label2, the chart in the overview's look
+   with the battery green between grid and solar (light mode with its 1-px edge like solar, GLAS-DESIGN §2.4). ---- */
 :root[data-style='glas'] .energy-page .en-card {
   --en-solar: var(--g-chart-solar);
   --en-battery: var(--g-chart-battery);
@@ -356,9 +369,22 @@
 }
 
 :root[data-style='glas'] .energy-page .en-shares__value {
-  color: var(--g-label);
-  font: 600 13px / 18px var(--g-font);
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
   font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .energy-page .en-chart__area {
+  min-height: 150px;
+}
+
+/* the others while one bar shows its value (components/glas/ChartScrub.tsx) */
+:root[data-style='glas'] .energy-page .en-chart__bar {
+  transition: opacity 0.2s ease;
+}
+
+:root[data-style='glas'] .energy-page .en-chart__bar--dim {
+  opacity: 0.35;
 }
 
 :root[data-style='glas'] .energy-page :is(.en-dot--solar, .en-chart__part--solar) {
