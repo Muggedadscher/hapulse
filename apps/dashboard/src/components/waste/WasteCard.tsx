@@ -1,17 +1,13 @@
 /**
  * [fork] WasteCard — the Home overview's "Waste collection" card.
  *
- * A hero row highlights the very next pickup ("Next up: Papiertonne · in 4 days"),
- * mirroring the summary tile the user had on their Home Assistant dashboard, in
- * HAPulse's Daylight style. The remaining bins follow as compact tiles. Every
- * row is tappable and opens {@link WasteBinModal} with that bin's upcoming dates.
+ * A row per bin with its colour dot, name and date and the countdown, the next
+ * pickup first and stressed (docs/GLAS-DESIGN.md §7.14). Every row opens
+ * {@link WasteBinModal} with that bin's upcoming dates. Looks in styles/glas/home-lists.css.
  *
  * The card is intentionally thin — detection/de-duplication happens in
  * `@hapulse/core` (`detectWasteBins`) and is passed in as `bins`; Home hides the
  * whole section when there are none, so this component never renders empty.
- *
- * Glas (docs/GLAS-DESIGN.md §7.14, plan docs/glas/PLAN-ETAPPE-4.md K83): one list, a row per bin with its colour dot,
- * the next pickup first and stressed (desktop: "Als Nächstes" above it); styles/glas/home-lists.css.
  */
 
 import React, { useState } from 'react';
@@ -59,14 +55,12 @@ export function WasteCard({ bins }: WasteCardProps) {
               >
                 <span className="g-waste__dot" data-tone={wasteTone(bin.name, bin.icon)} aria-hidden="true" />
                 <span className="g-waste__line">
-                  <span className="g-waste__text">
-                    {i === 0 && <span className="g-waste__over">{t('waste.next')}</span>}
-                    <span className="g-waste__name">{bin.name}</span>
-                    {date && <span className="g-waste__date">{date}</span>}
-                  </span>
-                  <span className="g-waste__when">
+                  <span className="g-waste__body">
+                    <span className="g-waste__text">
+                      <span className="g-waste__name">{bin.name}</span>
+                      {date && <span className="g-waste__date">{date}</span>}
+                    </span>
                     {countdown && <span className="g-waste__count">{countdown}</span>}
-                    {date && <span className="g-waste__date g-waste__date--end">{date}</span>}
                   </span>
                   <ChevronRight className="g-waste__chev" size={16} strokeWidth={2.25} aria-hidden="true" />
                 </span>

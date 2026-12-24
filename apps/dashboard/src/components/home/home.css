@@ -2,51 +2,6 @@
    Home page components
    ========================================================= */
 
-/* ---------- Greeting Block ---------- */
-.greeting {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-/* Flex row: greeting phrase left, UserAvatar right — aligned to the text baseline */
-.greeting__header-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.greeting__text {
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 3vw, 1.625rem);
-  font-weight: 500;
-  color: var(--text-dim);
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  text-transform: lowercase;
-  /* Let text shrink before avatar does */
-  min-width: 0;
-  flex: 1;
-}
-
-.greeting__clock {
-  font-family: var(--font-data);
-  font-size: clamp(56px, 10vw, 96px);
-  font-variant-numeric: tabular-nums;
-  font-weight: 400;
-  color: var(--text);
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.greeting__date {
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  color: var(--text-faint);
-  margin-top: 0.25rem;
-}
-
 /* ---------- Weather Hero ---------- */
 .weather-hero {
   position: relative;
@@ -454,34 +409,4 @@
 }
 .room-card__icon--status {
   color: var(--accent);
-}
-
-/* Overview greeting (v2 redesign) */
-.greeting {
-  margin-bottom: 0.5rem;
-}
-.greeting__title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.5rem, 3vw, 1.9rem);
-  letter-spacing: -0.02em;
-  color: var(--text);
-  line-height: 1.15;
-}
-.greeting__subtitle {
-  margin-top: 0.35rem;
-  color: var(--text-dim);
-  font-size: 0.95rem;
-}
-
-/* Mobile: shrink the greeting so it stays on one line next to the actions. */
-@media (max-width: 559px) {
-  .greeting__title {
-    font-size: 1.05rem;
-    line-height: 1.2;
-  }
-  .greeting__subtitle {
-    margin-top: 0.15rem;
-    font-size: 0.8rem;
-  }
 }

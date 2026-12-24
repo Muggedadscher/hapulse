@@ -1,4 +1,4 @@
-/** [fork] The last changes: a few on the system page's card, fifty by days on the page behind it. A tap opens the device. */
+/** [fork] The last changes: a few on the overview's and the system page's card, fifty by days on the page behind it. A tap opens the device. */
 
 import { Activity } from 'lucide-react';
 import { changeDays, changeSymbol, recentChanges } from '@hapulse/core';
@@ -7,10 +7,11 @@ import { useMemo, useState } from 'react';
 import { useLocale, useStateLabel, useT } from '../../i18n/useT';
 import { useEntityName } from '../../lib/entityName';
 import { useMinute } from '../../lib/useMinute';
-import { shortActivityDescription } from '../home/ActivityCard';
+import { shortActivityDescription } from '../home/activityText';
 import { Card } from '../ui/Card';
 import { SystemIcon } from './SystemIcon';
 import { SystemCardTitle, SystemList, SystemRow } from './SystemRow';
+import '../home/ActivityCard.css';
 import { SystemGroup } from './SystemGroup';
 import { changeTime, dayTitle } from './systemText';
 
@@ -69,17 +70,25 @@ function ChangeRows({ items, registries, newSince, underDay, onOpen }: ChangeRow
   ));
 }
 
+/** The rows of a card. */
+export function ChangeList({ items, registries, onOpen }: Pick<ChangeRowsProps, 'items' | 'registries' | 'onOpen'>) {
+  const t = useT();
+  const newSince = useNewSince(items);
+  return (
+    <SystemList label={t('home.activity.listAria')}>
+      <ChangeRows items={items} registries={registries} newSince={newSince} onOpen={onOpen} />
+    </SystemList>
+  );
+}
+
 export function SystemActivityCard({ entities, registries, hidden, limit, onOpen, onAll }: SystemActivityProps & { limit: number; onAll: () => void }) {
   const t = useT();
   const items = recentChanges(entities, hidden, limit);
-  const newSince = useNewSince(items);
   if (items.length === 0) return null;
   return (
     <Card className="activity-card card--scroll-body">
       <SystemCardTitle block="activity-card" icon={<Activity size={18} strokeWidth={2} />} title={t('home.activity.title')} onOpen={onAll} />
-      <SystemList label={t('home.activity.listAria')}>
-        <ChangeRows items={items} registries={registries} newSince={newSince} onOpen={onOpen} />
-      </SystemList>
+      <ChangeList items={items} registries={registries} onOpen={onOpen} />
     </Card>
   );
 }

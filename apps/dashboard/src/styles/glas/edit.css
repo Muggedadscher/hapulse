@@ -8,12 +8,12 @@
    - from 900 px between the title and the surface (the sketch): 36 high, 2 px into the 44-px title row, 10 above the
      surface — the cards' title gap (--g-card-gap, 6) grows by 38 to 44. Hit areas 44 (the visible parts 36).
    - above the card where the title is inside the surface (a capped cell without its own scroll body, see home.css)
-     and above the hints while they are a row of capsules.
+     and above the rooms, which have a heading each.
    - below 900 px only the eye and the phone, at the right end of the title row (the link is hidden in edit mode);
      the main room has its title inside the card there, so its bar sits above it.
-   - above a card without a title (the security hero, alarm, cameras and NVR) and above the heroes (tafeln) of the
-     energy, automations, scenes and system pages — from 900 px, where such a
-     card keeps the lane of its titled neighbours (pages.css), in that lane on the line of their bars.
+   - above a security card without a title (hero, front door, alarm, NVR), above the cameras, whose title belongs to
+     the section, and above the heroes (tafeln) of the energy, automations, scenes and system pages — from 900 px,
+     where such a card keeps the lane of its titled neighbours (pages.css), in that lane on the line of their bars.
    L ("taller", core sizePresets.ts) = a minimum height of 470 px for the cell from 900 px; Klassisch and the phone
    ignore it. */
 
@@ -59,7 +59,7 @@
   opacity: 0.4;
 }
 
-/* a security card without a title (hero, front door, alarm, cameras, NVR) and the heroes (tafeln) of the energy, automations,
+/* a security card without a title (hero, front door, alarm, NVR), the cameras and the heroes (tafeln) of the energy, automations,
    scenes and system pages: the bar above it — from 900 px in a shared row it moves into
    the card's lane instead (below) */
 :root[data-style='glas']
@@ -87,7 +87,6 @@
   .overview-grid__cell--editing
   :is(
     .scenes-card__link,
-    .devices-card__all-link,
     .climate-card__link,
     .blinds-card__link,
     .security-card__view-link,
@@ -222,7 +221,7 @@
       .hints-card__header,
       .g-card-head
     ),
-  :root[data-style='glas'] .home-page .overview-grid__cell--editing .rooms-quick-section > .section-label,
+  :root[data-style='glas'] .home-page .overview-grid__cell--editing .rooms-quick-list > :first-child > .g-room__heading,
   :root[data-style='glas']
     .security-page
     .overview-grid__cell--editing
@@ -379,24 +378,12 @@
     margin-bottom: 44px;
   }
 
-  :root[data-style='glas'] .home-page .overview-grid__cell--editing:not([class*='section-h-']) .rooms-quick-section {
-    gap: 60px;
-  }
-
-  :root[data-style='glas']
-    .home-page
-    .overview-grid__cell--editing:not([class*='section-h-'])
-    .rooms-quick-section::before {
-    inset: 88px 0 0;
-  }
-
-  /* title inside the surface (capped, no own scroll body), the hints as a row of capsules or no title at all: the bar
-     above */
+  /* title inside the surface (capped, no own scroll body), the rooms or no title at all: the bar above */
   :root[data-style='glas']
     .home-page
     .overview-grid__cell--editing:is(
       [class*='section-h-']:not(:has(.card-scroll-body)),
-      :has(.hints-card__list)
+      :has(.rooms-quick-section)
     )
     > .g-size-bar,
   :root[data-style='glas']
@@ -431,7 +418,7 @@
     .home-page
     .overview-grid__cell--editing:is(
       [class*='section-h-']:not(:has(.card-scroll-body)),
-      :has(.hints-card__list)
+      :has(.rooms-quick-section)
     )
     > .edit-section-outline,
   :root[data-style='glas']
@@ -501,7 +488,6 @@
     max-height: none;
   }
 
-  :root[data-style='glas'] .home-page .g-tall .devices-card__list--scrollable,
   :root[data-style='glas'] .scenes-page .g-tall .scene-feed-card__list,
   :root[data-style='glas'] :is(.system-page, .automations-page) .g-tall :is(.g-sys-list, .auto-cat-card__list) {
     flex: 1 1 0;

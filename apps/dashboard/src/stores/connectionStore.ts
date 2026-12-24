@@ -22,7 +22,7 @@ import {
   HAConnectionError,
   oauthCallbackMatches, // [fork]
 } from '@hapulse/core';
-import type { HAConnection, AuthData, UnsubscribeFunc, HAUser, HassEntityMap } from '@hapulse/core';
+import type { HAConnection, AuthData, UnsubscribeFunc, HAUser, HassEntity, HassEntityMap } from '@hapulse/core';
 import { useEntityStore } from './entityStore';
 import { onboardingRedirectUrl } from '../app/basename';
 import { startHASettingsSync, stopHASettingsSync } from '../ha/settingsSync';
@@ -36,6 +36,12 @@ import { startAutomationCategories, stopAutomationCategories } from '../ha/autom
 // ---------------------------------------------------------------------------
 // Module-scope connection state (not in Zustand state — mutable references)
 // ---------------------------------------------------------------------------
+
+// [fork] core's demo home has no name of its own
+const DEMO_ZONE: HassEntity = {
+  entity_id: 'zone.home', state: '1', attributes: { friendly_name: 'Demo Home', icon: 'mdi:home' },
+  last_changed: new Date().toISOString(), last_updated: new Date().toISOString(), context: { id: 'demo', parent_id: null, user_id: null },
+};
 
 let _conn: HAConnection | null = null;
 let _unsubEntities: UnsubscribeFunc | null = null;
@@ -387,7 +393,7 @@ export const useConnectionStore = create<ConnectionState & ConnectionActions>()(
       teardown();
       // [fork] + the door controller "Garden Gate" (door/doorDemo.ts; not in core's demo, the app's check cases use it)
       useEntityStore.getState().setRegistries(withDoorDemoRegistries(DEMO_REGISTRIES));
-      useEntityStore.getState().setEntities(withDoorDemoEntities(DEMO_ENTITIES));
+      useEntityStore.getState().setEntities(withDoorDemoEntities({ ...DEMO_ENTITIES, 'zone.home': DEMO_ZONE }));
       // [fork] lab checks: setUrl = the energy page's setup link, setAdmin = the settings as a non-admin sees them
       startDemoControl({
         setUrl: (url) => set({ url }),

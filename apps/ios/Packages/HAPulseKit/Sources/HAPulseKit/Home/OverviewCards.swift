@@ -102,9 +102,6 @@ public enum SecurityOverview {
 public enum RecentActivity {
     public struct Item: Equatable, Sendable, Identifiable {
         public var id: String
-        /// the web's symbol
-        public var icon: String
-        /// what the app draws: the web's has one wave line for everything that is no switch
         public var symbol: String
         public var name: String
         public var text: String
@@ -121,8 +118,7 @@ public enum RecentActivity {
     static let domains: Set<String> = ["light", "switch", "fan", "media_player", "lock", "climate", "cover", "alarm_control_panel",
                                        "vacuum", "binary_sensor"]
 
-    /// The web takes hidden entities too; the app leaves them out like everywhere else on the overview (the caller).
-    /// A switch in a state of its own (a schedule's "triggered") is left out: the web calls it switched off.
+    /// The caller leaves out hidden entities. A switch in a state of its own (a schedule's "triggered") is left out too.
     /// `hasCamera`: the entity belongs to a camera, whose motion gets the camera's symbol.
     public static func list(_ entities: [HAEntity], _ l: Localizer, _ res: EntityDisplay.StateTranslations, limit: Int = 5,
                             name: (HAEntity) -> String? = { $0.friendlyName }, hasCamera: (HAEntity) -> Bool = { _ in false }) -> [Item] {
@@ -135,7 +131,7 @@ public enum RecentActivity {
         .sorted { $0.lastChangedMs != $1.lastChangedMs ? $0.lastChangedMs > $1.lastChangedMs : $0.entityId < $1.entityId }
         .prefix(limit)
         .map { e in
-            Item(id: e.entityId, icon: icon(e), symbol: symbol(e, hasCamera: hasCamera),
+            Item(id: e.entityId, symbol: symbol(e, hasCamera: hasCamera),
                  name: (name(e) ?? String(e.entityId.drop { $0 != "." }.dropFirst())).replacingOccurrences(of: "_", with: " "),
                  text: text(e, l, res), at: e.lastChanged)
         }

@@ -88,7 +88,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/room/:areaId" element={<Room />} />
-                    <Route path="/music" element={<Music />} />
+                    <Route path="/music/*" element={<Music />} /> {/* [fork] /*: all of one kind */}
                     <Route path="/security" element={<Security />} />
                     <Route path="/security/door" element={<Door />} /> {/* [fork] the front door, a page below Security */}
                     <Route path="/nvr/*" element={<Nvr />} /> {/* [fork] overview + /nvr/:cameraId */}

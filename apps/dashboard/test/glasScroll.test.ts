@@ -210,8 +210,9 @@ describe('route helpers', () => {
     expect(roomIdOf('/')).toBeNull();
   });
 
-  it('edgeTitle: room name on a room page, nav label elsewhere, else the h1', () => {
-    expect(edgeTitle({ pathname: '/', navLabel: 'Übersicht', roomName: null, h1: 'Guten Abend, Jan' })).toBe('Übersicht');
+  it('edgeTitle: the home\'s name on the overview, room name on a room page, nav label elsewhere, else the h1', () => {
+    expect(edgeTitle({ pathname: '/', navLabel: 'Übersicht', roomName: null, h1: 'Zuhause' })).toBe('Zuhause');
+    expect(edgeTitle({ pathname: '/', navLabel: 'Übersicht', roomName: null, h1: null })).toBe('Übersicht');
     expect(edgeTitle({ pathname: '/room/kitchen', navLabel: null, roomName: 'Küche', h1: null })).toBe('Küche');
     expect(edgeTitle({ pathname: '/room/gone', navLabel: null, roomName: null, h1: null })).toBe('');
     expect(edgeTitle({ pathname: '/scenes', navLabel: 'Szenen', roomName: null, h1: 'Szenen' })).toBe('Szenen');

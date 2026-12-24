@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Scaling } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import { GreetingBlock } from '../components/home/GreetingBlock';
+import { HomeTitle } from '../components/home/HomeTitle';
 import { ScenesCard } from '../components/home/ScenesCard';
 import { HeroRoomCard } from '../components/home/HeroRoomCard';
 import { DevicesCard } from '../components/home/DevicesCard';
@@ -32,9 +32,9 @@ import { useT, type TKey } from '../i18n/useT';
 import {
   useRooms,
   useEntityMap,
-  useDisplayName,
 } from '../ha/hooks';
-import { detectWasteBins } from '@hapulse/core'; // [fork]
+import { detectWasteBins, overviewDevices } from '@hapulse/core'; // [fork]
+import { useEntityStore } from '../stores/entityStore'; // [fork]
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { applyStoredOrder } from '../lib/order';
@@ -47,7 +47,9 @@ const MAX_COLS = 4;
 
 /** Sections that default to more than 1 column when no stored span exists. */
 const DEFAULT_SPANS: Partial<Record<string, number>> = {
-  hints: 4, // [fork] a full row
+  hints: 4, // [fork] a full row, like the scenes and the favourites
+  scenes: 4,
+  devices: 4,
   hero: 2,
   rooms: 4,
 };
@@ -263,7 +265,7 @@ export function Home() {
   const t = useT();
   const rooms = useRooms();
   const entities = useEntityMap();
-  const displayName = useDisplayName();
+  const registries = useEntityStore((s) => s.registries); // [fork]
 
   // Select customization fields individually to avoid object-literal selector
   const homeSectionOrder = useSettingsStore(
@@ -321,6 +323,12 @@ export function Home() {
   const hasNvr = useNvrConfigured(); // [fork] NVR card only when a Sentinel connection is configured
   const { hints, cameraNames } = useHints(); // [fork] the hints card renders only while there is one
 
+  // [fork] The rooms' devices as tiles
+  const devices = useMemo(
+    () => overviewDevices(entities, rooms, registries, hiddenEntities),
+    [entities, rooms, registries, hiddenEntities]
+  );
+
   // Compute display order from stored order
   const orderedIds = applyStoredOrder([...SECTION_IDS], homeSectionOrder);
 
@@ -331,7 +339,7 @@ export function Home() {
     ? orderedIds
     : orderedIds.filter((id) => {
         if (hiddenSections.includes(id)) return false;
-        if (id === 'rooms' && roomsWithDevices.length === 0) return false;
+        if (id === 'rooms' && roomsWithDevices.length === 0 && devices.rest.length === 0) return false; // [fork] rest
         return true;
       })
   ).filter((id) => id !== 'waste' || hasWaste) // [fork] hide the waste card when no bins exist
@@ -468,7 +476,7 @@ export function Home() {
           />
         );
       case 'security':
-        return <SecurityCard entities={entities} />;
+        return <SecurityCard entities={entities} onOpen={setHintWindow} />; // [fork] onOpen
       case 'waste': // [fork]
         return <WasteCard bins={wasteBins} />;
       case 'nvr': // [fork]
@@ -479,12 +487,12 @@ export function Home() {
         return <ActivityCard entities={entities} />;
       case 'rooms':
         return (
-          <RoomsQuickAccess rooms={roomsWithDevices} entities={entities} />
+          <RoomsQuickAccess rooms={roomsWithDevices} devices={devices} entities={entities} />
         );
     }
   }
 
-  // [fork] Glas renders the chips after the greeting, so the tab order follows the page (K86).
+  // [fork] Glas renders the chips after the title, so the tab order follows the page (K86).
   const chipsBar = (
     <SummaryChipsBar
       className={`home-chips-mobile${editMode ? ' home-chips-mobile--edit' : ''}`}
@@ -492,21 +500,21 @@ export function Home() {
     />
   );
 
-  // [fork] Glas: masonry outside edit mode (cards keep their own height, the next one closes up)
+  // [fork] Glas: masonry outside edit mode (from the page's two columns on: cards keep their own height, the next one closes up)
   const pageRef = useRef<HTMLDivElement>(null);
-  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')]);
+  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')], 480);
 
   return (
     <div ref={pageRef} className="page home-page stagger-rise">
-      {/* Greeting row: text + (mobile) bell/avatar + edit toggle.
+      {/* Title row: the home's name + (mobile) bell/avatar + edit toggle.
           Uses the shared PageHeaderActions so the placement matches every other page. */}
       <div className="home-page__header">
-        <GreetingBlock userName={displayName} />
+        <HomeTitle entities={entities} />
         <PageHeaderActions>
           <EditToggle className="home-page__edit-toggle" />
         </PageHeaderActions>
       </div>
-      {chipsBar}{/* [fork] Glas: the summary chips below the greeting */}
+      {chipsBar}{/* [fork] Glas: the summary chips below the title */}
 
       {/* Sortable overview grid */}
       <SortableGrid

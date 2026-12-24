@@ -141,9 +141,47 @@ import Testing
         #expect(s.door.enrolling?.state.step == .start)
         await s.closeEnroll()
         #expect(await Self.services(ha).contains("esphome.garden_gate_anlernen_abbrechen"))
-        await ha.refuse("esphome.garden_gate_finger_anlernen")
+        await ha.refuse("esphome.garden_gate_finger_anlernen", saying: "Failed to execute the action call x: Diesen Finger gibt es bei dieser Person schon")
         await s.startEnroll(person: "person.bob", finger: "Kleiner Finger links", until: 0)
-        #expect(s.door.enrolling?.state.reason == .failed)
+        #expect(s.door.enrolling?.state.reason == .failed && s.door.enrolling?.over == true)
+        await s.stop()
+    }
+
+    /// Home Assistant's error says the same code for "the controller said no" and "I cannot reach it".
+    @Test func whatAnErrorSays() {
+        func error(_ text: String, _ code: String = "home_assistant_error") -> HAError { HAError(code, "Failed to execute the action call x: \(text)") }
+        #expect(Door.refused(error("Alle Fächer belegt, bitte zuerst einen Finger löschen")) && Door.refused(error("Action not found", "not_found")))
+        for e in [error("Not connected"), HAError.timeout, .notConnected] { #expect(!Door.refused(e)) }
+        #expect(Door.nothingToCancel(error("Es wird gerade kein Finger angelernt")))
+        for e in [error("Es wird gerade ein Finger angelernt"), error("Not connected"), .timeout] { #expect(!Door.nothingToCancel(e)) }
+    }
+
+    @Test func aStartThatMayHaveGotLostIsCalledOff() async throws {
+        let (s, ha) = try await Self.start(pace: 100)
+        await ha.refuse("esphome.garden_gate_finger_anlernen")
+        await s.startEnroll(person: "person.bob", finger: "x", until: 0)
+        // the sensor may wait all the same; the end of another device's finger is not taken for this one
+        #expect(s.door.enrolling?.state.step == .start)
+        s.door.follow("auflegen", percent: 0)
+        s.door.follow("fertig", percent: 100)
+        #expect(s.door.enrolling?.state.step == .touch)
+        await s.settleEnroll()
+        #expect(s.door.enrolling?.state.reason == .failed && s.door.enrolling?.over == false)
+        // Home Assistant cannot reach the controller at first: tried again
+        await ha.refuse("esphome.garden_gate_anlernen_abbrechen")
+        await s.closeEnroll()
+        #expect(await Self.services(ha).filter { $0.hasSuffix("_anlernen_abbrechen") }.count == 2)
+        await s.stop()
+    }
+
+    @Test func theListIsReadAgainButNotWhileEnrolling() async throws {
+        let (s, ha) = try await Self.start(pace: 100)
+        func reads() async -> Int { await Self.services(ha).filter { $0.hasSuffix("_finger_liste") }.count }
+        await s.refreshDoorFingers()
+        #expect(await reads() == 1 && s.door.list != nil)
+        await s.startEnroll(person: "person.bob", finger: "x", until: 0)
+        await s.refreshDoorFingers()
+        #expect(await reads() == 1)
         await s.stop()
     }
 

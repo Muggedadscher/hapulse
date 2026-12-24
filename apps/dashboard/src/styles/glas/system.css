@@ -11,19 +11,13 @@
   list-style: none;
 }
 
-:root[data-style='glas'] :is(.system-page, .automations-page) .g-sys-list {
+:root[data-style='glas'] :is(.home-page, .system-page, .automations-page) .g-sys-list {
   margin: -16px;
   border-radius: var(--radius-card);
 }
 
-/* the overview's card is capped at 400 px (home/ActivityCard.css), this one ends with its rows */
-:root[data-style='glas'] .system-page .activity-card {
-  max-height: none;
-  overflow: visible;
-}
-
 /* a capped card scrolls its list below the title */
-:root[data-style='glas'] :is(.system-page, .automations-page) .overview-grid__cell[class*='section-h-'] .g-sys-list {
+:root[data-style='glas'] :is(.home-page, .system-page, .automations-page) .overview-grid__cell[class*='section-h-'] .g-sys-list {
   overflow: hidden auto;
 }
 
@@ -54,21 +48,21 @@
   left: 64px;
 }
 
-/* ---- The grid's columns as in the app (the automations page too): at least 290 wide, so below 632 px one (the wall
+/* ---- The grid's columns as in the app (the automations and the security page too): at least 290 wide, so below 632 px one (the wall
    tablet's 601 too); in two columns the last card does not take the whole row (Page.css), the cards close up ---- */
 @media (max-width: 631px) {
-  :root[data-style='glas'] :is(.system-page, .automations-page) > .overview-grid {
+  :root[data-style='glas'] :is(.system-page, .automations-page, .security-page) > .overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :root[data-style='glas'] :is(.system-page, .automations-page) > .overview-grid > .overview-grid__cell {
+  :root[data-style='glas'] :is(.system-page, .automations-page, .security-page) > .overview-grid > .overview-grid__cell {
     grid-column: 1 / -1;
   }
 }
 
 @media (632px <= width < 900px) {
   :root[data-style='glas']
-    :is(.system-page, .automations-page)
+    :is(.system-page, .automations-page, .security-page)
     > .overview-grid
     > .overview-grid__cell:not([class*='--span-']):last-child {
     grid-column: auto;
@@ -296,8 +290,11 @@
 }
 
 /* ---- The pages behind the cards ---- */
-:root[data-style='glas'] .settings-page.g-sys-page {
-  max-width: 700px;
+/* below 900 px they use the whole width, like every settings page (settings.css) */
+@media (min-width: 900px) {
+  :root[data-style='glas'] .settings-page.g-sys-page {
+    max-width: 700px;
+  }
 }
 
 :root[data-style='glas'] .g-sys-group__head {

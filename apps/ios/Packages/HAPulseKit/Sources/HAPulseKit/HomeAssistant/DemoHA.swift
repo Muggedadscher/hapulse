@@ -31,6 +31,7 @@ public actor DemoHA: HATransport {
     public private(set) var calls: [JSONValue] = []
     /// Service calls the demo refuses, by `domain.service` and how many times more (tests of a failed save).
     private var refusing: [String: Int] = [:]
+    private var refusalWords: [String: String] = [:]
     /// The made-up past of the devices ends when the demo starts; what is switched after that is kept.
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
@@ -111,8 +112,11 @@ public actor DemoHA: HATransport {
     }
 
     /// Refuses the next `times` calls of `domain.service` as Home Assistant refuses a call it cannot carry out, or the
-    /// list of the automations' categories (tests).
-    public func refuse(_ service: String, times: Int = 1) { refusing[service, default: 0] += times }
+    /// list of the automations' categories (tests). `saying`: the words of the error.
+    public func refuse(_ service: String, times: Int = 1, saying words: String? = nil) {
+        refusing[service, default: 0] += times
+        refusalWords[service] = words
+    }
 
     /// Adds a notification (tests).
     public func addNotification(_ id: String, _ value: JSONObject) async {
@@ -369,7 +373,7 @@ public actor DemoHA: HATransport {
             if let left = refusing[key], left > 0 {
                 refusing[key] = left - 1
                 await send(["id": id, "type": "result", "success": false,
-                            "error": .object(["code": "home_assistant_error", "message": "Refused in the demo."])])
+                            "error": .object(["code": "home_assistant_error", "message": .string(refusalWords[key] ?? "Refused in the demo.")])])
                 return
             }
             if await doorCall(m, id) { return }

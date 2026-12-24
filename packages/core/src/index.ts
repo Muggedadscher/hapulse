@@ -53,7 +53,8 @@ export {
   DEMO_MA_LIBRARY,
   demoLibraryPage,
 } from './musicAssistant.js';
-export { MusicAssistantClient, parseMAFullQueueItems, parseMAQueuesArtwork } from './maClient.js';
+export * from './music.js'; // [fork]
+export { MARefusedError, MusicAssistantClient, parseMAFirstEditable, parseMAFullQueueItems, parseMAQueuesArtwork } from './maClient.js'; // [fork] + refused, first editable
 export type { MAFullQueueItem, MAQueueArtwork } from './maClient.js';
 
 export type {
@@ -106,6 +107,10 @@ export type {
   BatteryDrop, BatteryLevel, BatteryTrendPoint, BatteryWeek, DeviceBattery, SystemGauge, SystemLevel, SystemLoad, SystemMetric,
   SystemMetricValue, SystemTafelFacts, UnavailableDevice, UnavailableReport,
 } from './systemPage.js';
+
+// [fork] The overview's title and device tiles
+export { homeName, nameWithRoom, overviewDevices, overviewFavorites, overviewLook } from './overviewPage.js';
+export type { OverviewDevices, OverviewLook, OverviewTone } from './overviewPage.js';
 
 // Domain helpers
 export { domainOf, isToggleable, formatEntityState, domainIcon, isFavoriteRelevant } from './domain.js';
