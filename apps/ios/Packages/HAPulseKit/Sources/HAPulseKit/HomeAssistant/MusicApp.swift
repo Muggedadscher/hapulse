@@ -17,10 +17,10 @@ actor MusicApp {
 
     /// A new session and the socket's address. Both open the server to whoever has them: they are never logged.
     func door() async throws -> MusicServer.Door {
-        if let noneUntil, noneUntil > .now { throw MusicServer.Failure.unreachable }
+        if let noneUntil, noneUntil > .now { throw MusicServer.Failure.absent }
         guard let app = try await running() else {
             noneUntil = .now + .seconds(600)
-            throw MusicServer.Failure.unreachable
+            throw MusicServer.Failure.absent
         }
         let answer = try await client.command(["type": "supervisor/ingress/session", "slug": .string(app.slug)], timeout: Self.wait)
         guard let session = answer["session"]?.string, session.range(of: "^[A-Za-z0-9._~-]+$", options: .regularExpression) != nil,

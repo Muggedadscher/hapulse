@@ -94,6 +94,35 @@ extension HomeSession {
         return server
     }
 
+    /// How the app reaches Music Assistant.
+    public enum MusicLink: Equatable, Sendable {
+        /// `own`: with a saved address, else through Home Assistant
+        case on(version: String?, own: Bool)
+        /// Home Assistant does not run it, and there is no server of one's own
+        case none
+        case failed
+    }
+
+    /// Asks Music Assistant itself. "None" from a moment ago does not count: somebody may just have added it.
+    public func musicLink() async -> MusicLink {
+        if musicAccess == nil, let line = musicLine, line.address == nil, musicAbsent {
+            musicLine = nil
+            await line.server.close()
+        }
+        do {
+            let server = try musicServer()
+            let own = musicAccess != nil
+            let version = try await server.version()
+            musicAbsent = false
+            return .on(version: version, own: own)
+        } catch {
+            musicAbsent = error as? MusicServer.Failure == .absent
+            if musicAbsent { return .none }
+            log.error("Music Assistant cannot be reached: \(error)")
+            return .failed
+        }
+    }
+
     /// For the test of a connection that is not saved yet.
     public func musicServer(_ address: String, _ token: String) -> MusicServer? {
         MusicServer(address: address, token: token, transport: client.transport)

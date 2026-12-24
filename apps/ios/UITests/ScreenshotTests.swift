@@ -3213,7 +3213,11 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(begin.waitForExistence(timeout: 20), "no way to set Sentinel up")
         settle()
         try save(app, "cameras-setup-start-de")
+        // an admin gets to the connections, where everything is set up
         begin.tap()
+        let setUp = app.buttons["hp.connections.cameras.setup"].firstMatch
+        XCTAssertTrue(setUp.waitForExistence(timeout: 10), "the connections did not open")
+        setUp.tap()
         let address = app.textFields["hp.nvr.setup.address"].firstMatch, connect = app.buttons["hp.nvr.setup.save"].firstMatch
         XCTAssertTrue(address.waitForExistence(timeout: 10), "the window did not open")
         XCTAssertFalse(connect.isEnabled, "an empty form can be saved")
@@ -3241,6 +3245,9 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "cameras-setup-ok-de")
         connect.tap()
+        let cameras = app.buttons["hp.connections.cameras"].firstMatch
+        XCTAssertTrue(waitFor { cameras.exists && cameras.label.contains("4 Kameras") }, "saved, but not connected")
+        app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(any["hp.nvr.tafel"].firstMatch.waitForExistence(timeout: 20), "saved, but no cameras")
 
         app.buttons["hp.nvr.menu"].firstMatch.tap()
@@ -3267,6 +3274,81 @@ final class ScreenshotTests: XCTestCase {
             reveal(tile, app)
             settle()
             try save(app, "cameras-room-de-\(scheme)")
+            app.terminate()
+        }
+    }
+
+    /// "Verbindungen" in the settings, for admins: everything connected, one part missing, the switch for the whole house,
+    /// each part's page and the window for a Music Assistant of one's own.
+    @MainActor
+    func testConnections() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let head = any["hp.connections.head"].firstMatch
+        func start(_ scheme: String, _ more: [String]) {
+            app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", scheme] + more
+            app.launch()
+            let row = app.buttons["hp.settings.connections"].firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 20), "no way to the connections")
+            for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+            settle()
+        }
+        func open() {
+            app.buttons["hp.settings.connections"].firstMatch.tap()
+            XCTAssertTrue(head.waitForExistence(timeout: 10), "the connections did not open")
+        }
+        func back() { app.navigationBars.buttons.firstMatch.tap() }
+        let all = ["-hp-managed", "on", "-hp-nvr", "busy", "-hp-assistant", "on"]
+
+        for scheme in ["light", "dark"] {
+            start(scheme, all)
+            XCTAssertTrue(waitFor { app.buttons["hp.settings.connections"].firstMatch.label.contains("Alle aktiv") }, "the row does not say how they are")
+            try save(app, "connections-settings-de-\(scheme)")
+            open()
+            XCTAssertTrue(waitFor { head.label.contains("Alles verbunden") }, "the head says \(head.label)")
+            settle()
+            try save(app, "connections-de-\(scheme)")
+            if scheme == "light" { app.terminate() }
+        }
+        let share = app.switches["hp.connections.share"].firstMatch
+        XCTAssertTrue(share.exists, "an admin cannot share the connections")
+        let before = share.value as? String
+        for tap in 1...2 {
+            let inner = share.switches.firstMatch
+            (inner.exists ? inner : share).tap()
+            XCTAssertTrue(waitFor { (share.value as? String == before) == (tap == 2) && share.isEnabled }, "tap \(tap) was not saved")
+        }
+        for part in ["home", "cameras", "music", "assistant"] {
+            app.buttons["hp.connections.\(part)"].firstMatch.tap()
+            let tafel = any["hp.connections.tafel"].firstMatch
+            XCTAssertTrue(tafel.waitForExistence(timeout: 10), "no page for \(part)")
+            XCTAssertTrue(tafel.label.contains("Verbunden"), "\(part) says \(tafel.label)")
+            settle()
+            try save(app, "connections-\(part)-de-dark")
+            if part == "music" {
+                app.buttons["hp.connections.change"].firstMatch.tap()
+                let address = app.textFields["hp.music.setup.address"].firstMatch
+                XCTAssertTrue(address.waitForExistence(timeout: 10), "the window did not open")
+                XCTAssertFalse(app.buttons["hp.music.setup.save"].firstMatch.isEnabled, "an empty form can be saved")
+                settle()
+                try save(app, "connections-music-own-de-dark")
+                app.buttons["Schließen"].firstMatch.tap()
+                XCTAssertTrue(waitFor { !address.exists }, "the window did not close")
+            }
+            back()
+            XCTAssertTrue(head.waitForExistence(timeout: 10), "no way back from \(part)")
+        }
+        app.terminate()
+
+        // Sentinel is not set up yet: its line is dotted and only it has a button
+        for (scheme, more) in [("light", []), ("dark", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXL"])] {
+            start(scheme, ["-hp-managed", "on", "-hp-nvr", "setup", "-hp-assistant", "on"] + more)
+            open()
+            XCTAssertTrue(app.buttons["hp.connections.cameras.setup"].firstMatch.waitForExistence(timeout: 10), "nothing to set the cameras up")
+            XCTAssertFalse(app.buttons["hp.connections.music.setup"].firstMatch.exists, "the music connects by itself")
+            XCTAssertTrue(waitFor { !head.label.contains("Verbinde") }, "the head says \(head.label)")
+            settle()
+            try save(app, more.isEmpty ? "connections-missing-de-light" : "connections-missing-large-de-dark")
             app.terminate()
         }
     }

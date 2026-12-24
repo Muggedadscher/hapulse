@@ -492,9 +492,9 @@ struct MusicConnectionTests {
         #expect(s.notices.isEmpty)
         // none is remembered for a while, a found one is not
         let app = MusicApp(s.client)
-        await #expect(throws: MusicServer.Failure.unreachable) { try await app.door() }
+        await #expect(throws: MusicServer.Failure.absent) { try await app.door() }
         await ha.setMusicApps([(slug: MusicApp.official, state: "started", path: good)])
-        await #expect(throws: MusicServer.Failure.unreachable) { try await app.door() }
+        await #expect(throws: MusicServer.Failure.absent) { try await app.door() }
         await s.stop()
     }
 

@@ -8,6 +8,8 @@ public actor MusicServer {
     public enum Failure: Error, Equatable, Sendable {
         /// no line, or it broke
         case unreachable
+        /// Home Assistant runs none, or not for this user (`MusicApp`)
+        case absent
         case tokenRefused
         /// the server said no: its error code (`notEditable` among them)
         case refused(Int)
@@ -60,6 +62,8 @@ public actor MusicServer {
     /// the socket of `line`, from the moment it is open; `ready`: signed in
     private var socket: (any HASocket)?
     private var ready = false
+    /// the version the server greeted with
+    private var greeting: String?
     /// Counts the lines: the end of an old one leaves the new one alone.
     private var round = 0
     /// Counts the calls of `close`.
@@ -87,6 +91,12 @@ public actor MusicServer {
 
     /// The token is right and may read the queues.
     public func check() async throws { _ = try await read("player_queues/all", [:]) }
+
+    /// The server's version, after the same check; nil: it does not say.
+    public func version() async throws -> String? {
+        try await check()
+        return greeting
+    }
 
     /// The first place of the queue, counted from 0, whose title can still be moved or removed: the player holds the
     /// one that plays and mostly the next one, too. nil: the server does not know the queue.
@@ -207,7 +217,7 @@ public actor MusicServer {
             door = try await self.door()
             guard mine == round else { throw Failure.unreachable }
             socket = try await transport.open(door.url, headers: door.headers)
-        } catch { throw Failure.unreachable }
+        } catch { throw error as? Failure == .absent ? Failure.absent : .unreachable }
         guard mine == round else { // given up meanwhile: the token goes nowhere
             await socket.close()
             throw Failure.unreachable
@@ -248,6 +258,7 @@ public actor MusicServer {
                 throw m["message_id"]?.string == "auth" ? Failure.tokenRefused : .refused(Int(exactly: code) ?? 0)
             }
             if !greeted, m["server_version"] != nil || m["server_id"] != nil {
+                greeting = m["server_version"]?.string
                 guard let token else { return }
                 greeted = true
                 try await socket.send(HAClient.encode(["message_id": "auth", "command": "auth", "args": .object(["token": .string(token)])]))

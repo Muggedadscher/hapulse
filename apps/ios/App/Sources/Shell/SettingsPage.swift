@@ -3,7 +3,7 @@ import HAPulseKit
 import HAPulseUI
 
 /// Settings, stage 2 part: the language (a row into the app's iOS settings) and the connection (who is connected,
-/// sign out). Light/dark, glass and transparency follow iOS, the accent is set in the web; further sections follow
+/// sign out), for admins the way to the connections (`ConnectionsPage`). Light/dark, glass and transparency follow iOS, the accent is set in the web; further sections follow
 /// with their stages.
 struct SettingsPage: View {
     @Environment(AppModel.self) private var model
@@ -11,6 +11,7 @@ struct SettingsPage: View {
     @Environment(HomeSession.self) private var session
     /// The assistant's address entered on this device (empty: the one from the admin settings).
     @AppStorage(AssistantAddress.key) private var assistantAddress = ""
+    @State private var connections = ConnectionsStore()
 
     var body: some View {
         let l = model.localizer
@@ -40,9 +41,35 @@ struct SettingsPage: View {
 
             connectionSection(l)
 
-            if !app.isDemo { assistantSection(l) }
+            if session.isAdmin {
+                adminSection(l)
+            } else if !app.isDemo, session.settings.hapulseURL.isEmpty || !assistantAddress.isEmpty {
+                // an admin has the address with the connections; for everybody else only where none was found
+                assistantSection(l)
+            }
 
             aboutSection(l)
+        }
+        .followsConnections(connections, active: session.isAdmin)
+    }
+
+    // MARK: administration
+
+    private func adminSection(_ l: Localizer) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            header(l.t("settings.group.admin"))
+            HPListGroup(separatorInset: 52, surface: .card) {
+                NavigationLink(value: PageStep.connections) {
+                    SettingsRow(icon: "lucide.cable", title: l.t("settings.page.connections")) {
+                        Text(Connections.summary(session.connectionStates(connections), l)).hpText(.body).foregroundStyle(.glas(.label2))
+                        RowChevron()
+                    }
+                }
+                .buttonStyle(.plain)
+                .hpPointer(.row)
+                .accessibilityIdentifier("hp.settings.connections")
+            }
+            footnote(l.t("settings.group.adminFoot"))
         }
     }
 

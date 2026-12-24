@@ -50,6 +50,8 @@ enum PageStep: Hashable {
     case camera(CameraMoment)
     /// the front door's page, under "Sicherheit"
     case door
+    /// what HAPulse is connected to, under the settings (admins)
+    case connections
 }
 
 /// A camera, live or at a moment of its recordings (ms; `event` = the event tapped, its trigger time).
@@ -212,12 +214,17 @@ final class WindowNav {
 
     /// Opens the front door's page on top of what is in front (the security page, the overview's hint), so back leads
     /// there again.
-    func openDoor() {
+    func openDoor() { push(.door) }
+
+    /// The connections, from a page that needs one (NVR): back leads there again.
+    func openConnections() { push(.connections) }
+
+    private func push(_ step: PageStep) {
         if selection == moreTabID {
-            morePath = morePath.filter { $0 != .door } + [.door]
+            morePath = morePath.filter { $0 != step } + [step]
         } else {
             let page = NavPage(rawValue: selection) ?? .overview
-            setPath(path(of: page).filter { $0 != .door } + [.door], of: page)
+            setPath(path(of: page).filter { $0 != step } + [step], of: page)
         }
     }
 

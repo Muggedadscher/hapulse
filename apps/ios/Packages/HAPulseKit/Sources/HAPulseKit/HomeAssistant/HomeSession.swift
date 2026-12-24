@@ -311,6 +311,8 @@ public final class HomeSession {
     @ObservationIgnored public var secretStore: (any DeviceSecretStore)?
     /// The open line to Music Assistant and the address and token it is for (`musicServer`); nil: through Home Assistant.
     @ObservationIgnored var musicLine: (address: String?, token: String?, server: MusicServer)?
+    /// The last look found no Music Assistant in Home Assistant (`musicLink`).
+    @ObservationIgnored var musicAbsent = false
 
     public init(client: HAClient) {
         self.client = client
@@ -742,6 +744,40 @@ public final class HomeSession {
     /// Takes it away again: the address for everybody it was saved for, the token here and where the admin shares it.
     public func removeMusic() async -> Bool { await inTurn { await $0.dropServer(.music) } }
 
+    /// Whether this user may choose that everybody in the house uses the connections set up here.
+    public var canShareTokens: Bool { canSaveSettings && managed && isAdmin }
+
+    /// Everybody uses the tokens set up here (web `setShareSecrets`), or no longer. Unlike the web, this device keeps
+    /// them when the sharing ends, also those that came from another admin. false = not saved.
+    public func setSharesTokens(_ share: Bool) async -> Bool {
+        await inTurn { await $0.storeShare(share) }
+    }
+
+    private func storeShare(_ share: Bool) async -> Bool {
+        guard !closed, canShareTokens else {
+            log.error("sharing the tokens not changed: not allowed")
+            return false
+        }
+        guard share != sharesTokens else { return true }
+        let c = settings.customization
+        var tokens: JSONObject = [:]
+        for server in [SecretServer.sentinel, .music] {
+            if let token = c[server.token]?.string, !token.isEmpty { tokens[server.token] = .string(token) }
+        }
+        if !share {
+            // first into the Keychain: once they are out of the document nobody has them any more
+            guard var next = await storedSecrets(.sentinel) else { return false }
+            for server in [SecretServer.sentinel, .music] {
+                if let token = tokens[server.token]?.string, let origin = server.origin(c[server.url]?.string) {
+                    server.set(&next, .init(origin: origin, token: token))
+                }
+            }
+            guard await keep(next), !closed else { return false }
+            deviceSecrets = next
+        }
+        return await writeShared(secret: nil, share: (share, tokens)) { _ in } == .saved
+    }
+
     /// One after the other from the Keychain to the document: two windows must not mix their halves.
     private func inTurn(_ work: @escaping @MainActor (HomeSession) async -> Bool) async -> Bool {
         let previous = secretSave
@@ -864,8 +900,8 @@ public final class HomeSession {
 
     /// One write of customization fields, in line with the others (`writeChain`), laid over a fresh read; the app shows
     /// it once Home Assistant has it. `secret`: a server's token (nil = none any more) for the shared document while the
-    /// admin shares the tokens.
-    private func writeShared(secret: (key: String, token: String?)?, _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> WriteOutcome {
+    /// admin shares the tokens. `share`: starts sharing these tokens, or ends it.
+    private func writeShared(secret: (key: String, token: String?)?, share: (on: Bool, tokens: JSONObject)? = nil, _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> WriteOutcome {
         guard globalDoc != nil else {
             return await writeOwn(Self.snapshotKey, seed: SettingsWrite.exportable(settings.raw), show: false) { d in
                 var c = d["customization"]?.object ?? [:]
@@ -897,7 +933,12 @@ public final class HomeSession {
                     secrets[secret.key] = secret.token.map(JSONValue.string) ?? .null
                     next["secrets"] = .object(secrets)
                 }
-                if !patch.isEmpty || sharesNew { // else it is stored like that already
+                let switched = share.map { ($0.on) != (next["shareSecrets"]?.bool == true) } ?? false
+                if switched, let share {
+                    next["shareSecrets"] = .bool(share.on)
+                    next["secrets"] = share.on ? .object(share.tokens) : nil
+                }
+                if !patch.isEmpty || sharesNew || switched { // else it is stored like that already
                     sent = true
                     _ = try await client.command(["type": "frontend/set_system_data", "key": .string(key), "value": .object(next)])
                     // the echo, or another admin's newer document, may have come first (as in `updateLayout`)
