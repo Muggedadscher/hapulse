@@ -37,7 +37,6 @@ import {
   Bot, // [fork] Haus-Assistent
 } from 'lucide-react';
 import { PulseLogo } from '../components/ui/PulseLogo';
-import { IconButton } from '../components/ui/IconButton';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { EditToggle } from '../components/ui/EditToggle';
 import { RoomsMenu } from '../components/nav/RoomsMenu';
@@ -257,17 +256,15 @@ function WeatherGlance({ onClick }: WeatherGlanceProps) {
 
 /** [fork] The settings and their pages show no summary chips (Jannick 2026-12-22, draft "Einstellungen"), nor does the
  *  front door, a page of its own below "Sicherheit" (Jannick 2026-12-23, draft 3 "Haustür"), nor the pages
- *  behind "System", "Automationen", "Geräte" and "Musik". */
+ *  behind "System", "Automationen", "Geräte" and "Musik" and the rooms, as in the native app. */
 const inSettings = (pathname: string) =>
-  pathname === '/security/door' || pathname === '/settings' || /^\/(settings|system|automations|devices|music)\//.test(pathname);
+  pathname === '/security/door' || pathname === '/settings' || /^\/(settings|system|automations|devices|music|room)\//.test(pathname);
 
 /* =========================================================
    Right-aligned header cluster (chips + weather + bell + avatar)
    ========================================================= */
 function HeaderCluster() {
-  const t = useT();
   const location = useLocation();
-  const navigate = useNavigate();
   const avatarInfo = useCurrentUserAvatar();
   const editMode = useUIStore((s) => s.editMode);
   const canEditHere = useCanEditHere(); // [fork]
@@ -280,19 +277,6 @@ function HeaderCluster() {
 
   return (
     <div className="header-cluster-wrapper">
-      {/* Back button on room pages */}
-      {isRoom && (
-        <IconButton
-          label={t('common.back')}
-          size={48} // [fork] Glas: 48
-          variant="ghost"
-          className="g-head-back" // [fork]
-          onClick={() => void navigate(-1)}
-        >
-          <ChevronLeft size={20} strokeWidth={1.75} />
-        </IconButton>
-      )}
-
       {/* Summary chips — desktop header, on every route. Suppressed only on the
           home route in edit mode, where the page shows an editable chips bar. */}
       {!(isHome && editMode) && !isSettings && (

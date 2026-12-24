@@ -210,14 +210,13 @@ describe('route helpers', () => {
     expect(roomIdOf('/')).toBeNull();
   });
 
-  it('edgeTitle: the home\'s name on the overview, room name on a room page, nav label elsewhere, else the h1', () => {
-    expect(edgeTitle({ pathname: '/', navLabel: 'Übersicht', roomName: null, h1: 'Zuhause' })).toBe('Zuhause');
-    expect(edgeTitle({ pathname: '/', navLabel: 'Übersicht', roomName: null, h1: null })).toBe('Übersicht');
-    expect(edgeTitle({ pathname: '/room/kitchen', navLabel: null, roomName: 'Küche', h1: null })).toBe('Küche');
-    expect(edgeTitle({ pathname: '/room/gone', navLabel: null, roomName: null, h1: null })).toBe('');
-    expect(edgeTitle({ pathname: '/scenes', navLabel: 'Szenen', roomName: null, h1: 'Szenen' })).toBe('Szenen');
-    expect(edgeTitle({ pathname: '/unknown', navLabel: null, roomName: null, h1: 'Seite' })).toBe('Seite');
-    expect(edgeTitle({ pathname: '/settings', navLabel: 'Einstellungen', roomName: null, h1: 'Einstellungen' })).toBe('Einstellungen');
-    expect(edgeTitle({ pathname: '/settings/rooms', navLabel: 'Einstellungen', roomName: null, h1: 'Räume' })).toBe(''); // has its own title row
+  it('edgeTitle: the home\'s name on the overview, nav label elsewhere, else the h1', () => {
+    expect(edgeTitle({ pathname: '/', navLabel: 'Übersicht', h1: 'Zuhause' })).toBe('Zuhause');
+    expect(edgeTitle({ pathname: '/', navLabel: 'Übersicht', h1: null })).toBe('Übersicht');
+    expect(edgeTitle({ pathname: '/room/kitchen', navLabel: null, h1: 'Küche' })).toBe(''); // has its own title row
+    expect(edgeTitle({ pathname: '/scenes', navLabel: 'Szenen', h1: 'Szenen' })).toBe('Szenen');
+    expect(edgeTitle({ pathname: '/unknown', navLabel: null, h1: 'Seite' })).toBe('Seite');
+    expect(edgeTitle({ pathname: '/settings', navLabel: 'Einstellungen', h1: 'Einstellungen' })).toBe('Einstellungen');
+    expect(edgeTitle({ pathname: '/settings/rooms', navLabel: 'Einstellungen', h1: 'Räume' })).toBe(''); // has its own title row
   });
 });

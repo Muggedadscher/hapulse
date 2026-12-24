@@ -48,21 +48,21 @@
   left: 64px;
 }
 
-/* ---- The grid's columns as in the app (the automations and the security page too): at least 290 wide, so below 632 px one (the wall
+/* ---- The grid's columns as in the app (the automations, the security, the energy and the room page too): at least 290 wide, so below 632 px one (the wall
    tablet's 601 too); in two columns the last card does not take the whole row (Page.css), the cards close up ---- */
 @media (max-width: 631px) {
-  :root[data-style='glas'] :is(.system-page, .automations-page, .security-page, .energy-page) > .overview-grid {
+  :root[data-style='glas'] :is(.system-page, .automations-page, .security-page, .energy-page, .room-page) > .overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :root[data-style='glas'] :is(.system-page, .automations-page, .security-page, .energy-page) > .overview-grid > .overview-grid__cell {
+  :root[data-style='glas'] :is(.system-page, .automations-page, .security-page, .energy-page, .room-page) > .overview-grid > .overview-grid__cell {
     grid-column: 1 / -1;
   }
 }
 
 @media (632px <= width < 900px) {
   :root[data-style='glas']
-    :is(.system-page, .automations-page, .security-page, .energy-page)
+    :is(.system-page, .automations-page, .security-page, .energy-page, .room-page)
     > .overview-grid
     > .overview-grid__cell:not([class*='--span-']):last-child {
     grid-column: auto;

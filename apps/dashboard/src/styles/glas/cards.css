@@ -1,7 +1,7 @@
 /* [fork] Glas — the entity cards (plan docs/glas/PLAN-ETAPPE-5.md K95, K97, K91, K93; GLAS-DESIGN §7.10–§7.12, §7.28,
    §7.29, §7.31).
 
-   The EntityCard family (components/cards/*, classic cards.css) wherever it stands: the room's tiles, the cards of
+   The EntityCard family (components/cards/*, classic cards.css) wherever it stands: the room's blinds and HA cameras (its other tiles: room.css), the cards of
    "Klima alle" / "Rollläden alle" (.all-modal__grid) and the control card in the detail (.entity-detail__control,
    whose surface stays detail.css's group). The symbol sits in a circle 36 in the colour of its state like the device
    tiles (§7.10: lights and switches yellow, fans teal, vacuums green, climate in what it does; locks, gates and binary
@@ -10,12 +10,9 @@
    (controls.css); a little blind 40 with its slats down to the position (`--g-pos` from CoverCard), the position
    15/20 600, buttons 40. Sliders and play are the shared ones (controls.css).
 
-   Only in the room: the tiles are opaque `card` without a border, radius 22; the light and switch tiles switch as a
-   whole (tap, Enter, Space), their pill stays in the DOM and is hidden, the line under the name says the state
-   (LightCard, ToggleCard: K91). A tile that does something on a tap gives under the finger (0.97) and rises a little
-   under the pointer. Scene tiles look like the overview's (home-cards.css). Half/full width and dragging stay as in
-   Klassisch (K95); the grips, the width dots, the handle and the badges get the Glas look, the dashed outline falls
-   away like on the overview. */
+   Only in the room: the cards are opaque `card` without a border, radius 22, and give under the finger (0.97) and rise a
+   little under the pointer. In edit mode half/full width and dragging stay (K95); the grips, the width dots, the
+   handle and the badges get the Glas look, the dashed outline falls away like on the overview. */
 
 /* ---- Sections: title row 44 (type in pages.css), 6 to the tiles, 20 between sections (from 900 px 26 / 20) ---- */
 
@@ -33,28 +30,11 @@
   min-height: 44px;
 }
 
-:root[data-style='glas'] :is(.room-page__card-grid, .room-page__wide-card-grid, .room-page__sensor-grid, .room-page__scene-grid) {
+:root[data-style='glas'] :is(.room-page__card-grid, .room-page__wide-card-grid, .room-page__scene-grid) {
   gap: 10px;
 }
 
-/* the sensors a little wider than in Klassisch (130): a word like "Geschlossen" fits its tile */
-:root[data-style='glas'] .room-page__sensor-grid {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-}
-
-@media (max-width: 899px) {
-  /* the scenes in two columns like on the overview */
-  :root[data-style='glas'] .room-page__scene-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (min-width: 900px) {
-  /* the scene tiles lie across: symbol, name beside it */
-  :root[data-style='glas'] .room-page__scene-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  }
-
   :root[data-style='glas'] .room-page__sections {
     gap: 26px 20px;
   }
@@ -106,7 +86,7 @@
   /* the tiles that do something on a tap (switch, open the detail) give under the finger; not while editing */
   :root[data-style='glas']
     .room-page
-    :is(.entity-card-press--tappable > .card, .entity-card-press > :is(.light-card, .toggle-card)):not(
+    .entity-card-press--tappable > .card:not(
       .edit-item-outline *
     ):active:not([data-g-lifted], :has(:is(input, button, select, textarea, a, label, [role='slider']):active)) {
     transform: scale(0.97);
@@ -117,7 +97,7 @@
 @media (min-width: 900px) and (hover: hover) {
   :root[data-style='glas']
     .room-page
-    :is(.entity-card-press--tappable > .card, .entity-card-press > :is(.light-card, .toggle-card)):not(
+    .entity-card-press--tappable > .card:not(
       .edit-item-outline *
     ):hover:not([data-g-lifted]) {
     box-shadow: var(--g-shadow-card-hover);
@@ -127,21 +107,11 @@
 @media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
   :root[data-style='glas']
     .room-page
-    :is(.entity-card-press--tappable > .card, .entity-card-press > :is(.light-card, .toggle-card)):not(
+    .entity-card-press--tappable > .card:not(
       .edit-item-outline *
     ):hover:not([data-g-lifted]) {
     translate: 0 -1px;
   }
-}
-
-/* no switch on a tile (§7.28): the tile switches, the state is the circle and the line under the name */
-:root[data-style='glas'] .room-page .entity-card-press .pill-toggle {
-  display: none;
-}
-
-/* in the detail the switch stands beside the name and says it */
-:root[data-style='glas'] .entity-detail__control .g-tile-state {
-  display: none;
 }
 
 /* ---- The circle 36 (§7.10): `fill` with the glyph in `label2`; a state sets --g-chip / --g-chip-glyph ---- */
@@ -229,7 +199,7 @@
 
 :root[data-style='glas']
   :is(.room-page, .all-modal__grid, .entity-detail__control)
-  :is(.light-card__subtitle, .g-tile-state, .lock-card__state, .garage-card__state, .vacuum-card__state, .media-card__artist) {
+  :is(.light-card__subtitle, .lock-card__state, .garage-card__state, .vacuum-card__state, .media-card__artist) {
   overflow: hidden;
   margin-top: 0;
   color: var(--g-label-2);
@@ -311,86 +281,8 @@
   color: var(--g-on-prominent);
 }
 
-/* ---- Rows: switch, lock, gate, button (one line, 70 high). A card too narrow for symbol, name and button (below
-   about 290) gives the button a line of its own across the card instead of squeezing the name: the name grows 999 times
-   as fast as the button, so the button only takes the space when it is alone on its line ---- */
-
-:root[data-style='glas'] .room-page .entity-card-press > :is(.lock-card, .garage-card, .button-card) {
-  flex-wrap: wrap;
-  gap: 12px;
-  min-height: 70px;
-  padding: 13px 13px 13px 16px;
-}
-
-:root[data-style='glas']
-  .room-page
-  .entity-card-press
-  > .card
-  > :is(.lock-card__info, .garage-card__info, .button-card__name) {
-  flex: 999 1 96px;
-  min-width: 96px;
-}
-
-:root[data-style='glas'] .room-page .entity-card-press > .card > :is(.lock-card__btn, .garage-card__btn, .button-card__btn) {
-  flex: 1 0 auto;
-}
-
-:root[data-style='glas'] .room-page .entity-card-press > .toggle-card {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  column-gap: 12px;
-  align-content: center;
-  min-height: 70px;
-  padding: 16px;
-}
-
-:root[data-style='glas'] .room-page .entity-card-press > .toggle-card > .toggle-card__chip {
-  grid-row: 1 / span 2;
-}
-
-:root[data-style='glas'] .room-page .entity-card-press > .toggle-card > :is(.toggle-card__name, .g-tile-state) {
-  grid-column: 2;
-}
-
 :root[data-style='glas'] :is(.lock-card__info, .garage-card__info, .vacuum-card__info, .media-card__info) {
   min-width: 0;
-}
-
-:root[data-style='glas'] .room-page .lock-card__info,
-:root[data-style='glas'] .room-page .garage-card__info,
-:root[data-style='glas'] .room-page .vacuum-card__info {
-  gap: 0;
-}
-
-/* ---- Light (room): the head, then the sliders while it is on (K93) ---- */
-
-:root[data-style='glas'] .room-page .light-card {
-  gap: 14px;
-  padding: 16px;
-}
-
-:root[data-style='glas'] .room-page .light-card__header {
-  gap: 12px;
-}
-
-:root[data-style='glas'] .room-page .light-card__text {
-  gap: 0;
-}
-
-:root[data-style='glas'] .room-page .light-card__sliders {
-  gap: 10px;
-}
-
-:root[data-style='glas'] .room-page .light-card__slider-row {
-  gap: 6px;
-}
-
-:root[data-style='glas'] .room-page .light-card__slider-label {
-  color: var(--g-label-2);
-  font: 600 13px / 18px var(--g-font);
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 /* ---- Climate (§7.11, K97): the circle in the colour of what it does, the action in its ink, "Ist" 22/28 700, the
@@ -653,48 +545,6 @@
 
 /* ---- Sensors (room): circle, value 20/25 600 (a word, i.e. a tile without a fill bar, 17/22 on the same line), name
    13/18; a value too wide for its tile ends in an ellipsis; a binary sensor that is on reads its value in its ink ---- */
-
-:root[data-style='glas'] .room-page .entity-card-press > .sensor-tile {
-  gap: 0;
-  padding: 14px;
-}
-
-:root[data-style='glas'] .room-page .sensor-tile__value {
-  min-width: 0;
-  margin-top: 8px;
-  overflow: hidden;
-  color: var(--g-label);
-  font: 600 20px / 25px var(--g-font);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:root[data-style='glas'] .room-page .sensor-tile:not(:has(> .sensor-tile__bar)) > .sensor-tile__value {
-  margin-top: 11px;
-  font-size: 17px;
-  line-height: 22px;
-}
-
-:root[data-style='glas'] .room-page .sensor-tile__value--binary-danger {
-  color: var(--g-red-ink);
-}
-
-:root[data-style='glas'] .room-page .sensor-tile__value--binary-positive {
-  color: var(--g-green-ink);
-}
-
-:root[data-style='glas'] .room-page .sensor-tile__value--binary-info {
-  color: var(--g-warn-ink);
-}
-
-:root[data-style='glas'] .room-page .sensor-tile__value--binary-accent {
-  color: var(--g-blue-ink);
-}
-
-:root[data-style='glas'] .room-page .sensor-tile__name {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
 
 /* ---- Cameras (room): radius 22 from the section, the placeholder in `fill` ---- */
 

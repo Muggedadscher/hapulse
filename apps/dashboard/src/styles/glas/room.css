@@ -1,0 +1,299 @@
+/* [fork] Glas — the room page as in the native app (docs/GLAS-DESIGN.md §7.34): temperature and humidity under the title,
+   the sections in the overview's columns, every device and sensor a tile that is one button, a wide tile with − / + for
+   thermostats and humidifiers (components/glas/room/). The blinds keep their card (cards.css), the scenes the
+   overview's tile (home-cards.css); circle, name and state of a tile are the device tile's (home-cards.css). */
+
+/* ---- Under the title ---- */
+:root[data-style='glas'] .room-page__glance:empty {
+  display: none;
+}
+
+:root[data-style='glas'] .room-page__glance > .hero-room-card__glance {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+}
+
+:root[data-style='glas'] .room-page .g-set-sub__title {
+  display: block;
+  overflow: hidden;
+  line-height: 44px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  /* beside "Fertig" */
+  :root[data-style='glas'] .room-page[data-editing] .g-set-sub__title {
+    right: 148px;
+  }
+}
+
+/* avatar and "Fertig" are fixed on the phone, the desktop has them in the header: they take no place here */
+:root[data-style='glas'] .room-page > .g-set-sub__bar > .page-header-actions {
+  position: absolute;
+}
+
+@media (min-width: 900px) {
+  :root[data-style='glas'] .room-page > .g-set-sub__bar > .page-header-actions {
+    display: none;
+  }
+}
+
+/* ---- The tiles' columns: two on the phone, from the page's two columns on at least 210 wide, and a section with fewer
+   tiles than fit gives them its whole width (the app's rule) ---- */
+:root[data-style='glas'] .room-page .room-page__card-grid,
+:root[data-style='glas'] .room-page .room-page__scene-grid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+:root[data-style='glas'] .room-page .room-page__wide-card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 632px) {
+  :root[data-style='glas'] .room-page .room-page__card-grid,
+  :root[data-style='glas'] .room-page .room-page__scene-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  }
+}
+
+/* the heating plan is one card, not a tile */
+:root[data-style='glas'] .room-page__wide-card-grid > .heating-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 600px;
+}
+
+/* an HA camera keeps its picture and takes the row */
+:root[data-style='glas'] .room-page__card-grid > .entity-card-press {
+  grid-column: 1 / -1;
+  max-width: 420px;
+}
+
+/* ---- The tile: `card`, radius 22, 76 high, circle 36, name 15/20 600 (two lines), state 13/18 ---- */
+:root[data-style='glas'] .g-rtile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+  transition:
+    background-color 350ms ease,
+    box-shadow 350ms ease,
+    scale var(--g-d-smooth) var(--g-spring-smooth);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] button.g-rtile {
+  cursor: pointer;
+}
+
+:root[data-style='glas'] button.g-rtile:active {
+  scale: 0.97;
+  transition-duration: 120ms;
+}
+
+/* lifted by the context menu: the lift takes the press over, as on the device tiles */
+:root[data-style='glas'] .g-rtile[data-g-lifted] {
+  scale: none;
+  transform: scale(1.04);
+  transition-property: background-color, box-shadow;
+}
+
+/* not the quiet focus the context menu gives back after a finger (gestures.css) */
+:root[data-style='glas'] :is(button.g-rtile, .g-rtile__open):focus-visible:not([data-g-quiet-focus]) {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] button.g-rtile:hover {
+    background: var(--g-card-hover);
+  }
+}
+
+/* the circle: the full colour of what is on, the soft tone of a state */
+:root[data-style='glas'] .g-rtile .g-device__circle {
+  background: var(--g-chip, var(--g-fill));
+  color: var(--g-chip-glyph, var(--g-label-2));
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='lit-yellow'] {
+  --g-chip: var(--g-yellow);
+  --g-chip-glyph: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='lit-green'] {
+  --g-chip: var(--g-green);
+  --g-chip-glyph: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='lit-teal'] {
+  --g-chip: var(--g-teal);
+  --g-chip-glyph: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='lit-orange'] {
+  --g-chip: var(--g-orange);
+  --g-chip-glyph: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='lit-blue'] {
+  --g-chip: var(--g-blue);
+  --g-chip-glyph: var(--g-on-badge);
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='soft-green'] {
+  --g-chip: var(--g-green-soft);
+  --g-chip-glyph: var(--g-green-ink);
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='soft-red'] {
+  --g-chip: var(--g-red-soft);
+  --g-chip-glyph: var(--g-red-ink);
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='soft-blue'] {
+  --g-chip: var(--g-blue-soft);
+  --g-chip-glyph: var(--g-blue-ink);
+}
+
+:root[data-style='glas'] .g-rtile[data-chip='warn'] {
+  --g-chip: var(--g-warn-soft);
+  --g-chip-glyph: var(--g-warn-ink);
+}
+
+:root[data-style='glas'] .g-rtile[data-pulse='a'] .g-device__circle {
+  animation: g-pulse-a 700ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+:root[data-style='glas'] .g-rtile[data-pulse='b'] .g-device__circle {
+  animation: g-pulse-b 700ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* Home Assistant does not reach the device: symbol and name step back, the word that says why stays readable */
+:root[data-style='glas'] .g-rtile[data-dim] :is(.g-device__circle, .g-device__name) {
+  opacity: 0.6;
+}
+
+/* ---- Thermostat, humidifier: the tile beside its target ---- */
+:root[data-style='glas'] .g-rtile__open {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-rtile__open:active {
+  opacity: 0.55;
+}
+
+/* one capsule 36 in `fill`, − and + 44 wide (hit area 44 high), like the heating plan's stepper */
+:root[data-style='glas'] .g-rtile__step {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-rtile__step > button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--g-label);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-rtile__step > button::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+:root[data-style='glas'] .g-rtile__step > button:disabled {
+  color: var(--g-label-3);
+  cursor: default;
+}
+
+:root[data-style='glas'] .g-rtile__step > button:active:not(:disabled) {
+  background: var(--g-hover);
+}
+
+:root[data-style='glas'] .g-rtile__step > button:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-rtile__step > button:hover:not(:disabled) {
+    background: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] .g-rtile__step > output {
+  min-width: 48px;
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---- Edit mode: the badges' place stays free, a target is not set while arranging ---- */
+:root[data-style='glas'] .room-page .edit-item-outline > .g-rtile {
+  padding-right: 24px;
+}
+
+:root[data-style='glas'] .room-page .edit-item-outline .g-rtile__step {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-rtile:is(:active, [data-g-lifted]) {
+    scale: none;
+  }
+
+  :root[data-style='glas'] .g-rtile[data-g-lifted] {
+    transform: none;
+  }
+}
+
+/* Forced colours: a coloured circle keeps an outline. */
+@media (forced-colors: active) {
+  :root[data-style='glas'] .g-rtile[data-chip] .g-device__circle {
+    outline: 2px solid Highlight;
+  }
+}

@@ -1,7 +1,7 @@
 /**
  * [fork] HeroGlance — the main room's temperature and humidity as capsules in Glas (docs/GLAS-DESIGN.md §7.8, plan
  * docs/glas/PLAN-ETAPPE-4.md K83). The values `roomSummary` shows (core `roomGlances`), each a button that opens the
- * detail of the entity it comes from. Clicks and keys stay here: the card around
+ * detail of the entity it comes from. Also under a room page's title. Clicks and keys stay here: the card around
  * them opens the room.
  */
 
@@ -12,6 +12,7 @@ import type { HassEntityMap, Room } from '@hapulse/core';
 import { useRoomTemperatureSources } from '../../../lib/roomTemperatureSource';
 import { useUIStore } from '../../../stores/uiStore';
 import { useLocale, useT } from '../../../i18n/useT';
+import '../../home/HeroRoomCard.css';
 
 interface HeroGlanceProps {
   room: Room;

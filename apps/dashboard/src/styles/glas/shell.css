@@ -83,11 +83,6 @@
     padding-top: 12px;
   }
 
-  /* the room page's header row only holds fixed buttons: take its gap away */
-  :root[data-style='glas'] .room-page__header {
-    margin-bottom: -1.5rem;
-  }
-
   /* ---- Avatar (components/glas/AvatarMenu.tsx): 44 button, 40 glass circle; a page head's "⋯"
      (components/glas/HeaderMenu.tsx, stage 7 N2) the same circle, left of the avatar ---- */
   :root[data-style='glas'] :is(.g-avatar__btn, .g-hmenu__btn) {
@@ -670,20 +665,6 @@
   :root[data-style='glas'] .g-hmenu__btn:focus-visible {
     outline: 2px solid var(--g-focus);
     outline-offset: 2px;
-  }
-
-  /* back on room pages: round, filled, no glass (K32) */
-  :root[data-style='glas'] .g-head-back,
-  :root[data-style='glas'] .g-head-back:hover {
-    border-radius: 50%;
-    background: var(--g-fill);
-    color: var(--g-label);
-  }
-
-  @media (hover: hover) {
-    :root[data-style='glas'] .g-head-back:hover {
-      background: var(--g-fill-2);
-    }
   }
 
   /* chips: scroll with a soft mask at the edges (K37); room above and below for their shadow. A chip the keyboard

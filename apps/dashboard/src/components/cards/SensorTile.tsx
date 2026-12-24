@@ -47,7 +47,7 @@ const BINARY_ON_DANGER   = new Set(['moisture', 'smoke', 'gas', 'carbon_monoxide
 const BINARY_ON_POSITIVE = new Set(['presence', 'occupancy', 'connectivity', 'plug']);
 const BINARY_ON_INFO     = new Set(['door', 'window', 'motion', 'vibration']);
 
-function binaryLabel(deviceClass: string | undefined, on: boolean, t: TFunction): string {
+export function binaryLabel(/* [fork] exported: the room's tiles */ deviceClass: string | undefined, on: boolean, t: TFunction): string {
   switch (deviceClass) {
     case 'door':
     case 'window':
@@ -70,7 +70,7 @@ function binaryLabel(deviceClass: string | undefined, on: boolean, t: TFunction)
   }
 }
 
-function binaryOnType(deviceClass: string | undefined): 'danger' | 'positive' | 'info' | 'accent' {
+export function binaryOnType(/* [fork] exported, as above */ deviceClass: string | undefined): 'danger' | 'positive' | 'info' | 'accent' {
   if (!deviceClass) return 'accent';
   if (BINARY_ON_DANGER.has(deviceClass))   return 'danger';
   if (BINARY_ON_POSITIVE.has(deviceClass)) return 'positive';

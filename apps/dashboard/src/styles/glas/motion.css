@@ -52,13 +52,13 @@
 /* Header rows hold fixed elements (avatar, back): a transform on an ancestor would move them along and its opacity
    would cut the glass off from the page (backdrop root, §3.7). So the row itself does not rise, only its children —
    without the header actions, whatever holds them (NVR overview: .nvr-actions) and the back button (plan K35). */
-:root[data-style='glas'] .stagger-rise > :is(.page__header-row, .home-page__header, .room-page__header) {
+:root[data-style='glas'] .stagger-rise > :is(.page__header-row, .home-page__header) {
   animation-name: none;
 }
 
 :root[data-style='glas']
   .stagger-rise
-  > :is(.page__header-row, .home-page__header, .room-page__header)
+  > :is(.page__header-row, .home-page__header)
   > :not(.page-header-actions, :has(.page-header-actions), .g-back) {
   animation: g-rise 420ms var(--g-spring-smooth) backwards;
   animation-delay: inherit;
@@ -71,7 +71,7 @@
 
   :root[data-style='glas']
     .stagger-rise
-    > :is(.page__header-row, .home-page__header, .room-page__header)
+    > :is(.page__header-row, .home-page__header)
     > :not(.page-header-actions, :has(.page-header-actions), .g-back) {
     animation: none;
   }
@@ -177,12 +177,12 @@
   :root[data-style='glas'] .stagger-rise[data-g-entry] > *,
   :root[data-style='glas']
     .stagger-rise[data-g-entry]
-    > :is(.page__header-row, .home-page__header, .room-page__header)
+    > :is(.page__header-row, .home-page__header)
     > :not(.page-header-actions, :has(.page-header-actions), .g-back) {
     animation: g-vt-rise var(--g-d-smooth) var(--g-spring-smooth) backwards;
   }
 
-  :root[data-style='glas'] .stagger-rise[data-g-entry] > :is(.page__header-row, .home-page__header, .room-page__header) {
+  :root[data-style='glas'] .stagger-rise[data-g-entry] > :is(.page__header-row, .home-page__header) {
     animation-name: none;
   }
 }

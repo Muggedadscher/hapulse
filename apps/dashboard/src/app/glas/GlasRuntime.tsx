@@ -31,7 +31,6 @@ import {
   hasEdge,
   navEntryFor,
   nextTabsMin,
-  roomIdOf,
   titleY,
   type TabsMinState,
 } from './glasScroll';
@@ -41,7 +40,6 @@ import { ContextMenu } from '../../components/glas/ContextMenu';
 import { DoneCapsule } from '../../components/glas/DoneCapsule';
 import { forgetOrigin, noteOrigin, peekOrigin } from '../../components/glas/sheet/origin';
 import { hasInspector, installEscape } from '../../components/glas/sheet/sheetHost';
-import { useRooms } from '../../ha/hooks';
 import { useUIStore } from '../../stores/uiStore';
 import { useGlasUiStore } from '../../stores/glasUiStore';
 import { setImmersiveThemeColor } from '../../theme/glasAppearance';
@@ -103,7 +101,6 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
   const { pathname, search, state } = useLocation();
   // back from a camera keeps the page where it was (Router.tsx ScrollToTop): the tab bar's anchor is that position
   const kept = keptScrollY(state, useNavigationType());
-  const rooms = useRooms();
   const editMode = useUIStore((s) => s.editMode);
   const [desktop, setDesktop] = useState(() => window.matchMedia(DESKTOP).matches);
   const [h1, setH1] = useState<string | null>(null);
@@ -344,11 +341,9 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
 
   const showEdge = hasEdge(pathname);
   const entry = navEntryFor(pathname, nav);
-  const roomId = roomIdOf(pathname);
   const title = edgeTitle({
     pathname,
     navLabel: entry ? t(entry.labelKey) : null,
-    roomName: roomId ? (rooms.find((r) => r.id === roomId)?.name ?? null) : null,
     h1,
   });
 

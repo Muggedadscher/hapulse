@@ -1025,7 +1025,7 @@
   padding-top: 2px;
 }
 
-:root[data-style='glas'] .hero-room-card .hero-room-card__glance-chip {
+:root[data-style='glas'] :is(.hero-room-card, .room-page__glance) .hero-room-card__glance-chip {
   gap: 5px;
   height: 32px;
   padding: 0 11px 0 9px;
@@ -1045,7 +1045,7 @@
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .hero-room-card .hero-room-card__glance-chip:active {
+:root[data-style='glas'] :is(.hero-room-card, .room-page__glance) .hero-room-card__glance-chip:active {
   scale: 0.97;
   transition-duration: 90ms;
 }
@@ -1337,7 +1337,7 @@
     padding: 0;
   }
 
-  :root[data-style='glas'] .hero-room-card .hero-room-card__glance-chip {
+  :root[data-style='glas'] :is(.hero-room-card, .room-page__glance) .hero-room-card__glance-chip {
     gap: 6px;
     height: 36px;
     padding: 0 12px 0 10px;

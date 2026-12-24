@@ -6,30 +6,6 @@
   padding-bottom: 2.5rem;
 }
 
-/* ── Mobile-only top bar (back + edit toggle) ───────────── */
-/* Hidden on desktop where AppLayout's header cluster handles these */
-.room-page__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.25rem;
-}
-
-.room-page__edit-toggle {
-  flex-shrink: 0;
-}
-
-@media (min-width: 900px) {
-  .room-page__header {
-    display: none;
-  }
-}
-
-/* ── Hero card ──────────────────────────────────────────── */
-.room-page .hero-room-card {
-  margin-bottom: 0.25rem;
-}
-
 /* ── Sections ───────────────────────────────────────────── */
 /* Mobile / narrow: single column stack (default). */
 .room-page__sections {
@@ -182,18 +158,10 @@
   gap: 0.625rem;
 }
 
-/* Sensor tile grid — denser */
-.room-page__sensor-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 0.625rem;
-}
-
 /* Let grid items shrink below their content's min-size so a long entity name
    can't widen its card past the column (which caused right-edge overflow). */
 .room-page__card-grid > *,
 .room-page__wide-card-grid > *,
-.room-page__sensor-grid > *,
 .room-page__scene-grid > * {
   min-width: 0;
 }
@@ -246,10 +214,6 @@
   /* The wide grid's 300px min track overflows very narrow phones — go single-col. */
   .room-page__wide-card-grid {
     grid-template-columns: 1fr;
-  }
-
-  .room-page__sensor-grid {
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   }
 
   .room-page__scene-grid {
