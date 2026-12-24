@@ -108,6 +108,10 @@ export type {
   SystemMetricValue, SystemTafelFacts, UnavailableDevice, UnavailableReport,
 } from './systemPage.js';
 
+// [fork] The overview's title and device tiles
+export { homeName, nameWithRoom, overviewDevices, overviewFavorites, overviewLook } from './overviewPage.js';
+export type { OverviewDevices, OverviewLook, OverviewTone } from './overviewPage.js';
+
 // Domain helpers
 export { domainOf, isToggleable, formatEntityState, domainIcon, isFavoriteRelevant } from './domain.js';
 

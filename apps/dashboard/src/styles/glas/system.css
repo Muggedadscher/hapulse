@@ -11,19 +11,13 @@
   list-style: none;
 }
 
-:root[data-style='glas'] :is(.system-page, .automations-page) .g-sys-list {
+:root[data-style='glas'] :is(.home-page, .system-page, .automations-page) .g-sys-list {
   margin: -16px;
   border-radius: var(--radius-card);
 }
 
-/* the overview's card is capped at 400 px (home/ActivityCard.css), this one ends with its rows */
-:root[data-style='glas'] .system-page .activity-card {
-  max-height: none;
-  overflow: visible;
-}
-
 /* a capped card scrolls its list below the title */
-:root[data-style='glas'] :is(.system-page, .automations-page) .overview-grid__cell[class*='section-h-'] .g-sys-list {
+:root[data-style='glas'] :is(.home-page, .system-page, .automations-page) .overview-grid__cell[class*='section-h-'] .g-sys-list {
   overflow: hidden auto;
 }
 

@@ -66,7 +66,7 @@ const SHEEN: readonly (readonly [press: string, glass: string | null])[] = [
   ['.g-edit-capsule', null],
 ];
 /** What titles.css fades with `--g-y`: the large title and the lines below it. */
-const GLAS_TITLES = '.app-main :is(.page__title, .greeting__title, .greeting__subtitle, .g-weather-line)';
+const GLAS_TITLES = '.app-main :is(.page__title, .home-title__name, .g-weather-line)';
 const MENU_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
 
 export function GlasRuntime({ nav }: { nav: readonly GlasNavItem[] }) {

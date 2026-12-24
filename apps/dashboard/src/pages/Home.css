@@ -7,7 +7,7 @@
 }
 
 /* =========================================================
-   Header row: greeting + edit toggle
+   Header row: title + edit toggle
    ========================================================= */
 .home-page__header {
   display: flex;
@@ -22,7 +22,7 @@
   margin-top: 0.25rem;
 }
 
-/* Mobile: tighten the greeting row (bell/avatar/edit come from PageHeaderActions). */
+/* Mobile: tighten the title row (bell/avatar/edit come from PageHeaderActions). */
 @media (max-width: 559px) {
   .home-page__header {
     gap: 0.625rem;

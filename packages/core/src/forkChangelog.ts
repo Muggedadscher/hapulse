@@ -52,6 +52,48 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 119,
+    date: '2026-12-24',
+    title: { de: 'Übersicht: wie in der App', en: 'Overview: as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Jeder Raum ist ein Abschnitt mit seinen Lichtern, Schaltern, Lüftern und Medien als Kacheln: links schalten, rechts öffnen',
+            en: 'Every room is a section with its lights, switches, fans and players as tiles: switch on the left, open on the right',
+          },
+          {
+            de: 'Favoriten: alle deine Favoriten, auch die ausgeschalteten',
+            en: 'Favourites: all of your favourites, also those that are off',
+          },
+          {
+            de: 'Sicherheit: Schlösser, Garage, Fenster und Türen öffnen ihr Fenster',
+            en: 'Security: locks, garage, windows and doors open their window',
+          },
+          {
+            de: 'Aktivität: ein Tipp öffnet das Gerät',
+            en: 'Activity: a tap opens the device',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Oben steht der Name deines Zuhauses statt der Begrüßung',
+            en: "The top shows your home's name instead of the greeting",
+          },
+          {
+            de: 'Hinweise, Sicherheit, Müllabholung und Aktivität sehen auf Handy, Tablet und Desktop gleich aus',
+            en: 'Hints, security, waste collection and activity look the same on phone, tablet and desktop',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 118,
     date: '2026-12-24',
     title: { de: 'Musik: die Seite wie in der App', en: 'Music: the page as in the app' },

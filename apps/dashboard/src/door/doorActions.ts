@@ -9,7 +9,7 @@ import type { DoorController, HAConnection, HassEntity } from '@hapulse/core';
 import { callService } from '../ha/service';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
-import { linkedPersonName } from '../components/home/greeting';
+import { linkedPersonName } from '../lib/personName';
 import { applyDoorDemo, applyDoorDemoEntity, DOOR_DEMO_STEM } from './doorDemo';
 
 /**

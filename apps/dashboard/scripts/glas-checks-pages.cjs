@@ -3662,7 +3662,7 @@ module.exports = function pages(h) {
 
       if (menuPart('chips')) {
         for (const [device, mode] of [['phone', 'light'], ['desktop', 'dark']]) {
-          // every chip: its window's subtitle is the chip's label; both starting with a capital in Glas
+          // every chip: its window's subtitle is the chip's label (the pool's window says it in its panel, as in the app); both starting with a capital in Glas
           {
             const { page, close } = await open(device, 'glas', '/', { mode });
             try {
@@ -3675,7 +3675,7 @@ module.exports = function pages(h) {
                 }
                 await reachClick(page, chipSel(id));
                 const h = await head(page);
-                rows[id] = { ok: h.subtitle === label && h.titleCap && h.subCap && h.titleCss === 'none none' && h.subCss === 'none none', label, ...h };
+                rows[id] = { ok: h.subtitle === (id === 'pool' ? null : label) && h.titleCap && h.subCap !== false && h.titleCss === 'none none' && (h.subCss ?? 'none none') === 'none none', label, ...h };
                 await shut(page);
               }
               const counts = rows.lights.label === say('home.summaryChips.lightsCount.other', 6)
@@ -3873,7 +3873,7 @@ module.exports = function pages(h) {
             await settleAnimations(page);
             // the overview's room tiles (Glas): each room's symbol
             const tileIcon = () => ev(page, () => Object.fromEntries([...document.querySelectorAll('.g-room')]
-              .map((t) => [t.querySelector('.g-room__name').textContent.trim(), t.querySelector('.g-room__circle svg')?.innerHTML ?? null])));
+              .filter((t) => t.querySelector('.g-room__name')).map((t) => [t.querySelector('.g-room__name').textContent.trim(), t.querySelector('.g-room__circle svg')?.innerHTML ?? null])));
             const tiles = await tileIcon();
             await click(page, device === 'phone' ? `.app-tabs__item[aria-label="${DE['nav.rooms']}"]` : ".sidebar-nav__item[aria-haspopup='menu']");
             await page.waitForFunction(() => document.querySelector('.rooms-menu--open .rooms-menu__row'), null, { timeout: 3000 });

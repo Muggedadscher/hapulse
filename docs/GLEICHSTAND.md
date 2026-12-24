@@ -28,7 +28,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
-| Übersicht: Karten Hinweise, Szenen, Geräte, Räume, Sicherheit, Müllabholung, Aktivität | gleich | Aufbau wie Apple Home (Favoriten, je Raum ein Abschnitt); auf dem iPad in Spalten; ein Tipp auf eine Aktivität öffnet das Gerät (im Web nicht), das Symbol zeigt die Art des Geräts; „nicht erreichbar“ statt „geschlossen“ wie im Web | F81, F101 | F101 |
+| Übersicht: Titel, Karten Hinweise, Szenen, Favoriten, Räume, Sicherheit, Müllabholung, Aktivität | gleich | seit F119 folgt das Web der App: Name des Zuhauses als Titel, Favoriten und je Raum ein Abschnitt mit Gerätekacheln, dieselben Listen. Anders: das iPad im Hochformat hat in der App drei Spalten, im Web zwei; ein zu langer Tonnenname setzt im Web den Countdown darunter, in der App wird er kleiner | F81, F101, F119 | F119 |
 | Übersicht: Karten Klima, Rollläden, Hauptraum | fehlt | eigene Karten folgen; Klima und Rollläden bedient man bis dahin im Raum | – | F87 |
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F105 |
 | Übersicht: Karte Kameras (Sentinel) | gleich | auf dem iPad endet die Bilderreihe am Rand der Karte | – | F97 |

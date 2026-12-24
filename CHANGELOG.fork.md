@@ -6,6 +6,28 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F119 — 2026-12-24
+
+**Übersicht: wie in der App** · _Overview: as in the app_
+
+### Neu / Added
+
+- Jeder Raum ist ein Abschnitt mit seinen Lichtern, Schaltern, Lüftern und Medien als Kacheln: links schalten, rechts öffnen  
+  _Every room is a section with its lights, switches, fans and players as tiles: switch on the left, open on the right_
+- Favoriten: alle deine Favoriten, auch die ausgeschalteten  
+  _Favourites: all of your favourites, also those that are off_
+- Sicherheit: Schlösser, Garage, Fenster und Türen öffnen ihr Fenster  
+  _Security: locks, garage, windows and doors open their window_
+- Aktivität: ein Tipp öffnet das Gerät  
+  _Activity: a tap opens the device_
+
+### Geändert / Changed
+
+- Oben steht der Name deines Zuhauses statt der Begrüßung  
+  _The top shows your home's name instead of the greeting_
+- Hinweise, Sicherheit, Müllabholung und Aktivität sehen auf Handy, Tablet und Desktop gleich aus  
+  _Hints, security, waste collection and activity look the same on phone, tablet and desktop_
+
 ## F118 — 2026-12-24
 
 **Musik: die Seite wie in der App** · _Music: the page as in the app_

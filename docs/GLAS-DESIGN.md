@@ -34,7 +34,7 @@ Wo eine Apple-Regel eine HAPulse-Funktion entfernen würde, **gewinnt HAPulse**.
 | # | Entscheidung | Quelle |
 |---|---|---|
 | D1 | Handy-Tabs wie HAPulse-Fork: **Übersicht · Räume · NVR · Pool · Mehr**; „Räume“ öffnet das Räume-Menü (Sheet, keine Seite), „Mehr“ das Mehr-Sheet | SPEC4 |
-| D2 | Begrüßung „Guten Morgen, Anna“ (ohne Emoji); Untertitel „Das passiert gerade in deinem Zuhause.“ nur Desktop | SPEC4, SPEC5-1 |
+| D2 | (bis F119, seitdem der Name des Zuhauses) Begrüßung „Guten Morgen, Anna“ (ohne Emoji); Untertitel „Das passiert gerade in deinem Zuhause.“ nur Desktop | SPEC4, SPEC5-1 |
 | D3 | Logo (PulseLogo in Akzent-Kachel) + App-Name bleiben (Seitenleiste oben) | SPEC4 |
 | D4 | **Keine Suche** | SPEC4 |
 | D5 | Tab-Leiste = schwebende Glas-Kapsel, **minimiert beim Runterscrollen**, fährt beim Hochscrollen aus | SPEC4 (1) |
@@ -470,8 +470,8 @@ Backdrop-Root-Falle: kein Vorfahre eines Glas-Elements mit `opacity < 1`, `filte
 
 | Stil | Größe/Zeile | Gewicht | Tracking | Einsatz in Glas |
 |---|---|---|---|---|
-| Large Title | 34/41 | 700 | .37 px | Seitentitel, Begrüßung Desktop |
-| Begrüßung Handy | 30/36 | 700 | .2 px | „Guten Morgen, Anna“ in einer Zeile bei 390 px |
+| Large Title | 34/41 | 700 | .37 px | Seitentitel |
+| Titel der Übersicht | 30/36 | 700 | .2 px | Name des Zuhauses |
 | Title 1 | 28/34 | 700 | .2 px | Hauptraum-Name (Handy), Inspector-Zustand (.36 px), Tonnen-Countdown, Pool-Dauer |
 | Title 2 | 22/28 | 700 (600 für Zahlen) | — | Detail-Zustand, Alarm-/Pool-Status, Klima-Soll (Handy) |
 | Title 3 | 20/25 | 600 | — | Kartentitel über der Karte, Abschnittstitel in Sheets; Wortmarke 20/700 |
@@ -696,7 +696,8 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
 
 ### 7.4 Kopf Handy
 
-- **Begrüßung:** h1 30/36 700 (.2 px), eine Zeile; darunter **Wetterzeile** als Knopf (min. 44, Rand −6 0): Wettersymbol +
+- **Titel (seit F119 wie in der App):** der Name des Zuhauses aus Home Assistant (`zone.home`, sonst App-Name), h1 30/36
+  700 (.2 px); keine Begrüßung mehr, auch nicht auf Tablet und Desktop. Darunter **Wetterzeile** als Knopf (min. 44, Rand −6 0): Wettersymbol +
   „14 °C · teilweise bewölkt“ 17/22 `label2` + Chevron → Wetter-Sheet. Danach Chips (Abstand 14), Hinweise, Rest.
 - **Avatar:** Knopf 44 (`top 8`, `right 14`), Glas-Kreis 40 (Tönung .6), Initiale 17/22 600; **roter Punkt** 11 × 11
   `#D70015` mit 2-px-Ring in `bg` (`top 4`, `right 4`) bei Mitteilungen.
@@ -723,11 +724,13 @@ Personen · Licht · Türen & Fenster · Garage · Schlösser · Alarm · Pool �
 
 ### 7.6 Hinweise (neu, nur Abweichungen)
 
-- **Handy:** Abschnitt „Hinweise“ (Titelzeile wie §4.3, Glocke einfarbig), Listenkarte Radius 26; Zeile min. 60, Symbol
-  24 (Spalte, Abstand 16), Titel 17 + Unterzeile 15 `label2`, Chevron `label3`; Trennlinie ab Textbeginn.
-- **Desktop:** Reihe unter der Begrüßung (Abstand 20): Label „Hinweise“ 15/600 `label2`, dann Kapseln 52 hoch (`card` +
-  Schatten, Innenabstand 0 14 0 16, Abstand 12): Symbol 20 + Titel 15/600 + Unterzeile 13 `label2` + Chevron 14.
-- **Farbe:** Symbole einfarbig `label2`; nur **kritisch** (Garage offen, Schloss offen, Alarm ausgelöst, Wasser/Rauch) mit `redInk`.
+Seit F119 wie in der App, auf jeder Breite gleich (`HintsCard`, `styles/glas/home-lists.css`).
+
+- **Bis 599 px:** Abschnitt „Hinweise“ (Titelzeile wie §4.3, Glocke einfarbig), Listenkarte Radius 26; Zeile min. 60, Kreis 32
+  mit Symbol, Abstand 12, Titel 17 + Orte 13 `label2`, Chevron `label3`; Trennlinie ab Textbeginn (60).
+- **Ab 600 px:** je Hinweis eine Kachel, nebeneinander ab 290 px Breite.
+- **Farbe:** Kreis voll in der Farbe des Hinweises: Orange, **kritisch** (Garage offen, Schloss offen, Alarm ausgelöst,
+  Wasser/Rauch) Rot, reine Information („Heizplan fehlt“) Blau.
 - **Inhalt/Logik:** Plan §2.11 (Tabelle der Arten, Tür ≥ 10 min); leer → **keine** Karte; Tipp öffnet das passende Sheet
   („Tippen zum Schließen“). Beispiel: „2 Fenster offen · Schlafzimmer, Bad“, „Restmüll morgen · Di., 7. Okt.“.
 
@@ -789,19 +792,18 @@ Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schli
   `aria-label` „14–15 Uhr (läuft noch): 1,2 kWh, davon 0,8 kWh Solar“, `aria-pressed`.
 - **Leer/nicht eingerichtet:** HAPulse-Einrichtungs-Hinweis bleibt (Leerzustand §7.31).
 
-### 7.10 Geräte (aktive Favoriten)
+### 7.10 Favoriten
 
-- **Handy – Kachel (Home-App):** 2 Spalten, Abstand 10; Kachel 76 hoch, Radius 22, Innenabstand links 6. Links
-  Schaltfläche 44 mit Kreis 36 (an: Gelb + `glyphDark`; aus: `fill` + `label2`) = **Schalten**; rechts Textknopf
-  (Innenabstand 0 10 0 6): Raum 12/16 `label2`, Name 15/20 600 (an `label`, aus `label2`), Zustand 13/18 `label2`
-  („An · 80 %“) = **Detail**. Fläche an `tileOn` + `tileLift`, aus `tileOff`.
-- **Desktop – Zeile mit Schalter:** Liste in der Karte (Innenabstand 6 0), 1 Spalte (S) / 2 (M/L); Zeile min. 60:
-  Einzug 16, Kreis 36 (Spalte 50), Name 17/22 (an `label`, aus `label2`), Unterzeile 13 „Wohnzimmer · An · 80 %“;
-  **Schalter** rechts (Trefferfläche 64 × 44, `right 12`) – Zeile = Detail/Inspector, Schalter = Umschalten (Klick stoppt
-  Weitergabe). Trennlinie oben ab 66.
-- **Zustände:** Puls beim Umschalten; Langdruck 550 ms → Kontextmenü; „aus“ bleibt in der Sitzung sichtbar (keptOff).
-  Zwei Leerzustände wie HAPulse („Alle deine Favoriten sind gerade aus.“ / Anleitung Stern).
-- Kopf: „Geräte“ + Meta „4 an“ (Desktop) + „Alle Geräte ›“.
+Seit F119 wie in der App: Die Karte „Geräte“ heißt „Favoriten“ und zeigt alle Favoriten, auch die ausgeschalteten
+(ausgenommen nicht erreichbare), auf jeder Breite als Kacheln (`DevicesCard`, `GlasDeviceItem`, `styles/glas/home-cards.css`).
+Dieselbe Kachel steht in den Räumen (§7.17). Welche Geräte vorkommen und wie sie aussehen, regelt Core `overviewPage.ts`.
+
+- **Raster:** ohne Karte dahinter, Abstand 10, so viele Spalten wie passen: ab 150 px je Kachel, ab 600 px Fenster ab 210.
+- **Kachel:** min. 76 hoch, Radius 22, `card`. Links Schaltfläche 44 mit Kreis 36 = **Schalten**; daneben Name 15/20 600
+  (höchstens zwei Zeilen, mit dem Raumnamen davor) und Zustand 13/18 `label2` („An · 80 %“) = **Detail**. An: `tileOn` + `tileLift`,
+  Kreis in der Farbe der Art: Licht Gelb, Schalter und Saugroboter Grün, Lüfter Türkis, Medien Blau.
+- **Zustände:** Puls beim Umschalten; Langdruck 550 ms → Kontextmenü. Ohne Favoriten die Anleitung mit dem Stern.
+- Kopf: „Favoriten“ + „Alle Geräte ›“ (`label2`).
 
 ### 7.11 Klima-Karte
 
@@ -835,21 +837,21 @@ Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schli
 
 ### 7.13 Sicherheit-Liste
 
-- **Inhalt (7 Zeilen):** Alarm, Schlösser, Garage, Fenster, Türen, Bewegung, Kameras – jede Zeile öffnet ihr Sheet/Ziel.
-- **Handy:** Listenkarte; Zeile min. 52, Symbol 22 (Spalte 24, Abstand 16), Titel 17, Wert rechts, Chevron `label3`.
-  Normal: Symbol und Wert `label2`; **Warnung** (Fenster offen, wird scharf): Warn-Symbol, Wert `warnInk` 600;
-  **Alarm** (Schloss/Tor offen): Symbol + Wert `redInk` 600. Alles OK → Fußnote „Alle Sensoren normal“ 13 `label2`.
-- **Desktop:** Zeile min. 48, Symbol-Spalte 36, Titel 17, Wert 15; Problemzeilen mit Fläche `redSoft`/`yellowSoft` und
-  ohne Trennlinien daneben; Symbol/Wert in Ink.
-- Link „Details ›“ → Sicherheit.
+Seit F119 wie in der App, auf jeder Breite dieselbe Liste.
+
+- **Inhalt (7 Zeilen):** Alarm, Schlösser, Garage, Fenster, Türen, Bewegung, Kameras. Schlösser, Garage, Fenster und Türen
+  öffnen ihr Fenster und haben einen Chevron, die übrigen zeigen nur ihren Wert.
+- **Zeile:** min. 52, Symbol 22 (Spalte 24, Abstand 16), Titel und Wert 17/22, Chevron `label3`; passt der Wert nicht neben den
+  Titel, steht er darunter. Normal: Symbol und Wert `label2`. **Warnung** (Fenster oder Tür offen, wird scharf, Schloss
+  oder Tor nicht erreichbar, Kamera nimmt nicht auf): `warnInk`, Wert 600. **Alarm** (Schloss oder Tor offen, Alarm
+  ausgelöst): `redInk`, Wert 600. **Bewegung:** `blueInk`. Keine farbigen Flächen.
+- Alles OK → Fußnote „Alle Sensoren normal“ 13 `label2` unter der Karte. Link „Details ›“ → Sicherheit.
 
 ### 7.14 Müll-Karte
 
-- **Handy:** Listenkarte; Zeile min. 60: Tonnenpunkt 14 (Tonnenfarbe, Ring `inset 0 0 0 .5px sep`) in Spalte 24 + 16,
-  Name 17 (nächste 600) + Datum 15 `label2`, rechts Countdown (nächste `label` 600, sonst `label2`), Chevron. Nächste Tonne
-  zuerst.
-- **Desktop:** erste Zeile betont (min. 64): „Als Nächstes“ 13 `label2` + Name 17/600, rechts Countdown 17/600
-  `orangeInk` + Datum 13; weitere Zeilen min. 52, Punkt 12, Name 17, Countdown 15 + Datum 13 `label2`.
+- **Liste (seit F119 auf jeder Breite gleich):** Zeile min. 60: Tonnenpunkt 14 (Tonnenfarbe, Ring `inset 0 0 0 .5px sep`)
+  in Spalte 24 + 16, Name 17 + Datum 15 `label2`, rechts Countdown 17 `label2`, Chevron. Die nächste Tonne steht oben, ihr
+  Name und Countdown 600 in `label`. Passt der Countdown nicht neben den Namen, steht er unter dem Datum.
 - **Tonnen-Sheet:** Kopf-Gruppe (Kachel 56 Radius 18 in Tonnen-Soft + Ink, Countdown 28/34 700 – heute/morgen `warnInk`
   –, Datum 15), „Nächste Termine“ (Liste min. 48, Datum + „ (verlegt)“ 600 `warnInk`, Countdown `label2`).
 
@@ -875,22 +877,21 @@ Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schli
 
 ### 7.16 Aktivität
 
-- **Handy:** Listenkarte, **ohne Farbsymbole**; Zeile min. 60 (Innenabstand 8 16 8 0, Einzug 16): Titel 17 (eine Zeile) +
-  Unterzeile 15 `label2`, Zeit 15 `label2` rechts.
-- **Desktop:** Zeile min. 56, Symbol einfarbig `label2` (Spalte 36), Titel 15/600, Unterzeile 13, Zeit 15 `label2`;
-  Zeile → Detail/Inspector.
-- Fünf Zeilen, „Details ›“.
+Seit F119 die Liste der System-Seite (§7.30, `ChangeList` aus `components/system/SystemActivity.tsx`), auf jeder Breite gleich:
+Symbol der Geräteart einfarbig im Kreis, Name (umbricht, wird nie gekürzt), darunter was passiert ist, Zeit rechts. Eine
+neue Änderung leuchtet kurz auf. Ein Tipp öffnet das Gerät. Fünf Zeilen, „Details ›“ → System.
 
-### 7.17 Räume-Kacheln
+### 7.17 Räume
 
-- **Handy:** 2 Spalten, Abstand 10; Kachel min. 96, Radius 22, Innenabstand 13 12 12 16, `card`; oben Name 17/22 600;
-  unten Statuskreis 26 + zwei Zeilen 13/18: „21,5° · 48 %“ `label2` und Lichtzeile („Licht 3 an“; Statuszeile 600 `label`).
-- **Desktop:** `auto-fill minmax(208px, 1fr)`, Abstand 10; Kachel min. 76, Radius 22, Innenabstand 10 14, `card2`
-  (an/Status: `tileOn` + `tileOnDesktop`); Kreis 36, Name 15/600, zwei Zeilen 13.
-- **Statussymbol-Override (HAPulse):** Fenster/Tür offen → Fenster-Symbol, Kreis `warnSoft` + `warnInk`, Zeile „Fenster offen“
-  600; Tor offen → Auto-Symbol, `redSoft` + `redInk`; Wasser/Rauch analog Alarm. Sonst: Licht an → Kreis Gelb + `glyphDark`;
-  Pool läuft (Garten) → Türkis + `glyphDark`; sonst `fill` + `label2`. Handy-Skizze: Kachel mit Status zusätzlich Ring
-  `inset 0 0 0 1.5px` Soft.
+Seit F119 wie in der App: je Raum ein Abschnitt mit seinen Geräten als Kacheln (`GlasRoomSection`), Abstand 20.
+
+- **Überschrift** (min. 44, ganze Zeile öffnet den Raum): Kreis 26 mit Raumsymbol, Name 20/25 600, Chevron `label3`, rechts
+  „21,5° · 48 %“ 15 `label2`.
+- **Status:** Fenster/Tür offen → Fenster-Symbol, Kreis `warnSoft` + `warnInk`, darunter „Fenster offen“ 13 600; Tor offen →
+  Auto-Symbol, `redSoft` + `redInk`; Wasser/Rauch wie Alarm. Licht an → Kreis Gelb + `glyphDark`. Sonst `fill` + `label2`.
+- **Kacheln:** wie §7.10, Lichter, Schalter, Lüfter und Medien des Raums, der Name ohne den Raumnamen. Ausgeblendete Geräte und
+  Einstellungen eines Geräts (z. B. Kindersicherung) fehlen.
+- Geräte ohne Raum stehen am Ende unter „Sonstiges“.
 
 ### 7.18 Sheet (Handy, alle Modals)
 
