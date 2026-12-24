@@ -933,7 +933,7 @@ Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schli
 ### 7.19 Desktop-Dialog (900–1099 auch für Detail)
 
 - Zentriert, Breite je Inhalt (Personen 440, Wetter 500, Licht 480, Türen 460, Garage/Schlösser 560, Alarm 460, Pool 480,
-  Medien 500, Klima alle 760, Rollläden alle 780, Müll 440), max. Höhe 900, Radius **34**, Füllung wie das Sheet
+  Medien 480, Klima alle 760, Rollläden alle 780, Müll 440), max. Höhe 900, Radius **34**, Füllung wie das Sheet
   (`sheetFill`, seit Etappe 7, K109: auf dem Glas t .68 fiel farbige Schrift über dem Scrim auf 3,9:1), Weichzeichner
   des Glases (Tönung .68), Schatten `dialog`; Scrim `scrimDesktop` (.22 / .45).
 - Kopf `44px 1fr 44px`, Innenabstand 12 12 6: Schließen 44/32, Titel 17/600 mit Symbol + Untertitel 13 `glassLabel2`;

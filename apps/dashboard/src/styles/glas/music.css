@@ -102,7 +102,7 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  color: var(--g-accent-ink);
+  color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
