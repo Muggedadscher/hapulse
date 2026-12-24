@@ -11,6 +11,8 @@ struct SettingsPage: View {
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// at the accessibility text sizes a row's value stands below its name, not in what is left beside it
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// the page open on the iPhone (pushed)
     @State private var pushed: SettingsPageID?
     /// the page beside the list on the iPad; nil: the first one, the account
@@ -108,9 +110,10 @@ struct SettingsPage: View {
         Button {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         } label: {
-            HPListRow(l.t("settings.language.label"), icon: "lucide.languages", bare: true) {
+            let below = typeSize.isAccessibilitySize
+            HPListRow(l.t("settings.language.label"), subtitle: below ? l.locale.label : nil, icon: "lucide.languages", bare: true) {
                 HStack(spacing: 6) {
-                    Text(l.locale.label).hpText(.subhead).foregroundStyle(.glas(.label2))
+                    if !below { Text(l.locale.label).hpText(.subhead).foregroundStyle(.glas(.label2)) }
                     Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
                 }
             }
@@ -122,12 +125,13 @@ struct SettingsPage: View {
     }
 
     private func pageRow(_ page: SettingsPageID, _ l: Localizer) -> some View {
-        let chosen = isChosen(page)
+        let chosen = isChosen(page), state = value(page, l) ?? "", below = typeSize.isAccessibilitySize
         return Button { open(page) } label: {
-            HPListRow(l.t(page.titleKey), icon: pageIcon(page), symbol: pageSymbol(page), tone: chosen ? .accent : nil, bare: true) {
+            HPListRow(l.t(page.titleKey), subtitle: below && !state.isEmpty ? state : nil,
+                      icon: pageIcon(page), symbol: pageSymbol(page), tone: chosen ? .accent : nil, bare: true) {
                 HStack(spacing: 6) {
-                    if let value = value(page, l) {
-                        Text(verbatim: value).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(value)
+                    if !below, !state.isEmpty {
+                        Text(verbatim: state).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(state)
                     }
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
                 }

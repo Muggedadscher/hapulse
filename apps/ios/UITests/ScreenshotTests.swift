@@ -3509,6 +3509,12 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(waitFor { !head.label.contains("Verbinde") }, "the head says \(head.label)")
             settle()
             try save(app, more.isEmpty ? "connections-missing-de-light" : "connections-missing-large-de-dark")
+            if !more.isEmpty {
+                // the rows, at the largest text
+                app.swipeUp(velocity: .slow)
+                settle()
+                try save(app, "connections-missing-large-rows-de-dark")
+            }
             app.terminate()
         }
     }

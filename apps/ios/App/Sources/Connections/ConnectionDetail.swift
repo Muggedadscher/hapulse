@@ -10,6 +10,7 @@ struct ConnectionDetail: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AssistantAddress.key) private var assistantAddress = ""
     @State private var sheet: ConnectionSheet?
     /// what is being typed: used once it is complete, else the sign-in would go to every address on the way there
@@ -114,10 +115,10 @@ struct ConnectionDetail: View {
         let noted = session.settings.hapulseURL
         return VStack(alignment: .leading, spacing: 8) {
             HPListGroup(surface: .card) {
-                SettingsRow(icon: "lucide.hash", title: l.t("assistant.address.label")) {
+                SettingsRow(icon: "lucide.hash", title: l.t("assistant.address.label"), stacks: true) {
                     TextField(l.t("assistant.address.label"), text: $typed, prompt: Text(verbatim: noted.isEmpty ? "https://" : noted))
                         .hpText(.subhead)
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                         .keyboardType(.URL)
                         .textContentType(.URL)
                         .textInputAutocapitalization(.never)

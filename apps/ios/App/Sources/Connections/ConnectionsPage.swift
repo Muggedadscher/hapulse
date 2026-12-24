@@ -55,9 +55,9 @@ struct ConnectionsPage: View {
     private func row(_ part: Connections.Part, _ state: Connections.State, _ l: Localizer) -> some View {
         let note = Connections.note(state, l)
         if state == .missing, let window = ConnectionSheet(part) {
-            SettingsRow(icon: part.icon, title: part.title(l), note: note) {
+            SettingsRow(icon: part.icon, title: part.title(l), note: note, stacks: true) {
                 Button { sheet = window } label: {
-                    Text(l.t("glas.nvr.setup.start")).hpText(.subhead, weight: .semibold)
+                    HPWordText(l.t("glas.nvr.setup.start"), style: .subhead, weight: .semibold, lineLimit: 1, smallest: 0.5)
                         .foregroundStyle(.accentPart(.onProminent))
                         .padding(.horizontal, 14)
                         .frame(minHeight: 34)
@@ -241,21 +241,30 @@ struct SettingsRow<Trailing: View>: View {
     var note: String?
     /// something is wrong: the note says so in colour
     var warns = false
+    /// what stands at the end is wide (a button, a field): at the accessibility text sizes it moves below the name
+    var stacks = false
     @ViewBuilder let trailing: () -> Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let below = stacks && typeSize.isAccessibilitySize
         HStack(spacing: 14) {
             HPIcon(icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).hpText(.body).foregroundStyle(.glas(.label))
-                if let note {
-                    Text(note).hpText(.footnote).foregroundStyle(.glas(warns ? .warnInk : .label2))
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    // never broken inside a word
+                    HPWordText(title, style: .body, lineLimit: 10, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8)
+                        .foregroundStyle(.glas(.label))
+                    if let note {
+                        Text(note).hpText(.footnote).foregroundStyle(.glas(warns ? .warnInk : .label2))
+                    }
                 }
+                .multilineTextAlignment(.leading)
+                .accessibilityElement(children: .combine)
+                if below { trailing() }
             }
-            .multilineTextAlignment(.leading)
-            .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
-            trailing()
+            if !below { trailing() }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
