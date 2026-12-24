@@ -596,13 +596,17 @@ module.exports = function pages(h) {
                   d: mate ? Math.round(h.getBoundingClientRect().top - (mate.getBoundingClientRect().top + 50)) : null,
                   top: Math.round(h.getBoundingClientRect().top - top) });
               }
-              return { cols, wide, overflow: document.documentElement.scrollWidth > innerWidth + 0.5, pairs };
+              // security, three columns: people fill the column beside hero and alarm, above the full-width cameras
+              const top = (sel) => document.querySelector(sel)?.getBoundingClientRect().top;
+              const people = top('.security-page .people-list-card'), cams = top('.security-page__camera-section');
+              const gap = cols === 3 && people !== undefined && cams !== undefined && people > cams;
+              return { cols, wide, gap, overflow: document.documentElement.scrollWidth > innerWidth + 0.5, pairs };
             });
             // a column of the scenes page holds two tiles, at least 330 wide: three at 1920 (as in the app)
             const want = p === '/pool' ? null : p === '/scenes' ? Math.min(3, WANT[w][0]) : WANT[w][got.wide ? 1 : 0];
             // with a mate the surface sits on its line; alone in its row (or full width) it keeps its place
             const pairOk = got.pairs.every((x) => (x.mate ? Math.abs(x.d) <= 1 : x.top === 0 || !x.full));
-            const ok = (want === null || got.cols === want) && !got.overflow && pairOk;
+            const ok = (want === null || got.cols === want) && !got.overflow && !got.gap && pairOk;
             const aligned = got.pairs.filter((x) => x.mate).map((x) => x.h);
             res[`cols-${w}${p}`] = { ok, cols: got.cols, ...(got.wide ? { wide: true } : {}), aligned, ...(ok ? {} : got) };
           } catch (e) {

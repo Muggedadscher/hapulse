@@ -299,6 +299,8 @@ export {
   DOOR_ENROLL_S,
   doorEnrollNext,
   doorEnrollLeft,
+  doorRefused,
+  doorNothingToCancel,
 } from './doorFingers.js'; // [fork] fingerprints and guests of the front-door controller
 export type {
   DoorFingerName,

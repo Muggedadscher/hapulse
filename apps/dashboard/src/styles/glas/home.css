@@ -75,6 +75,12 @@
   align-items: start;
 }
 
+/* Security keeps Page.css's dense: hero, front door and alarm are two columns wide and the cameras a full row, sparse left
+   the third column beside them empty (1440 px); people, doors and windows fill it. */
+:root[data-style='glas'] .security-page .overview-grid[data-g-masonry] {
+  grid-auto-flow: row dense;
+}
+
 :root[data-style='glas']
   :is(.home-page, .scenes-page, .system-page, .automations-page, .security-page)
   .overview-grid[data-g-masonry]

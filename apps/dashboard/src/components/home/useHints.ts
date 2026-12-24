@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { collectHints, detectWasteBins } from '@hapulse/core';
+import { collectHints, detectWasteBins, doorGuests } from '@hapulse/core';
 import type { Hint } from '@hapulse/core';
 import { sentinelRecordingState } from '@sentinel-nvr/web/api';
 import { useCustomization, useEntityMap } from '../../ha/hooks';
@@ -14,6 +14,10 @@ import { useSentinelCameras } from '../../nvr/cameraSource';
 import { useHeatingSetupRooms } from '../heating/useHeatingSetup';
 import { useDoorbells, useMissedRings } from '../../doorbell/useDoorbells';
 import { useDoorControllers } from '../../door/useDoor';
+import { useDoorFingers } from '../../door/doorFingersStore';
+
+/** A timer takes at most 24.8 days; a guest may stay for years. */
+const MAX_WAIT_MS = 86_400_000;
 
 export interface HomeHints {
   hints: Hint[];
@@ -42,6 +46,9 @@ export function useHints(): HomeHints {
   const controllers = useDoorControllers();
   const doorControllers = useMemo(() => controllers.map((c) => ({ lock: c.lock, lockout: c.lockout })), [controllers]);
 
+  // guests of the front door whose time is over; again when the next one's ends (the list alone does not change then)
+  const doorList = useDoorFingers((s) => s.list);
+
   // Offline or stalled; a camera whose recording is switched off is not a deviation.
   const notRecording = useMemo(
     () =>
@@ -60,6 +67,7 @@ export function useHints(): HomeHints {
   const result = useMemo(() => {
     const at = Math.max(now, Date.now());
     const waste = detectWasteBins(entities, { hidden: hiddenEntities, nowMs: at });
+    const guests = doorGuests(doorList, at);
     const r = collectHints(Object.values(entities), {
       now: at,
       hidden: hiddenEntities,
@@ -68,18 +76,21 @@ export function useHints(): HomeHints {
       heatingMissing,
       doorbellMissed,
       doorControllers,
+      doorGuestsExpired: guests.filter((g) => g.expired).map((g) => g.name),
     });
     // a bin's day moves at local midnight, also without an entity update (a sensor without its own `daysTo`)
     const midnight = waste.length > 0 ? new Date(at).setHours(24, 0, 0, 0) : null;
-    const recheckAt = r.recheckAt === null ? midnight : midnight === null ? r.recheckAt : Math.min(r.recheckAt, midnight);
+    const soon = [r.recheckAt, midnight, ...guests.map((g) => (g.expired ? null : g.until))].filter((x) => x !== null);
+    const recheckAt = soon.length > 0 ? Math.min(...soon) : null;
     return { hints: r.hints, recheckAt };
-  }, [entities, hiddenEntities, now, camerasKey, heatingMissing, doorbellMissed, doorControllers]);
+  }, [entities, hiddenEntities, now, camerasKey, heatingMissing, doorbellMissed, doorControllers, doorList]);
 
   useEffect(() => {
     if (result.recheckAt === null) return undefined;
-    const id = setTimeout(() => setNow(Date.now()), Math.max(0, result.recheckAt - Date.now()) + 50);
+    const id = setTimeout(() => setNow(Date.now()), Math.min(MAX_WAIT_MS, Math.max(0, result.recheckAt - Date.now()) + 50));
     return () => clearTimeout(id);
-  }, [result.recheckAt]);
+    // `now`: a time more than a day ahead stays the same, the next part of the wait begins
+  }, [result.recheckAt, now]);
 
   return useMemo(() => ({ hints: result.hints, cameraNames: camerasKey ? camerasKey.split('\n') : [] }), [result.hints, camerasKey]);
 }
