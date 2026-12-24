@@ -3,7 +3,7 @@
    with the door camera's picture; here stands only what the door adds. */
 
 /* lists, no controls: no tint of the whole card under the pointer (the classic `.card:hover`; pages.css, K108) */
-:root[data-style='glas'] :is(.security-page .g-door-one, .g-door-page .g-door-hero, .g-door-page .settings-card, .g-door-w .settings-card).card:hover {
+:root[data-style='glas'] :is(.security-page .g-door-one, .g-door-page .g-door-hero, .g-door-page .settings-card).card:hover {
   background: var(--bg-card);
 }
 
@@ -444,7 +444,9 @@
   gap: 12px;
 }
 
+/* a group in a window, like the schedule's (schedule.css): in dark a step lighter than the window */
 :root[data-style='glas'] .g-door-w .card.settings-card {
+  background: var(--g-group);
   gap: 0;
   padding: 0;
   overflow: hidden;
@@ -584,8 +586,8 @@
 :root[data-style='glas'] .g-door-day {
   position: relative;
   flex: none;
-  padding: 7px 12px;
-  border-radius: 18px;
+  padding: 5px 10px;
+  border-radius: 10px;
   background: var(--g-fill);
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
@@ -595,7 +597,7 @@
 /* the browser's field lies over the chip, 44 px high */
 :root[data-style='glas'] .g-door-day > input {
   position: absolute;
-  inset: -4px 0;
+  inset: -6px 0;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -652,7 +654,7 @@
 }
 
 :root[data-style='glas'] .g-door-enroll__ring > svg > circle {
-  stroke: var(--g-accent-soft);
+  stroke: var(--g-fill);
 }
 
 :root[data-style='glas'] .g-door-enroll__ring > svg > circle + circle {
@@ -663,10 +665,6 @@
 /* a round cap would leave a dot at the top */
 :root[data-style='glas'] .g-door-enroll__ring > svg > circle[data-empty] {
   stroke: none;
-}
-
-:root[data-style='glas'] .g-door-enroll[data-step='failed'] .g-door-enroll__ring > svg > circle:not([data-empty]) {
-  stroke: var(--g-fill);
 }
 
 :root[data-style='glas'] .g-door-enroll[data-step='failed'] .g-door-enroll__ring {

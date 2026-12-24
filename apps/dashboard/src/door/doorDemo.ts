@@ -199,10 +199,15 @@ function patch(id: string, state: string): void {
   setEntities({ ...entities, [id]: { ...cur, state, last_changed: cur.state === state ? cur.last_changed : at, last_updated: at } });
 }
 
+/** The result of an enrolment stands for 10 s; by then the sensor is free again. */
+function enrolling(): boolean {
+  return enrollTimers.length > 0 && useEntityStore.getState().entities[E.enroll]?.state !== 'fertig';
+}
+
 /** A change to the fingers; the controller's own words when it refuses one, else null. */
 function changeFingers(action: string, data: Record<string, unknown>): string | null {
   const text = (key: string) => String(data[key] ?? '');
-  if (enrollTimers.length > 0) return 'Es wird gerade ein Finger angelernt';
+  if (enrolling()) return 'Es wird gerade ein Finger angelernt';
   const p = persons.find((x) => sameDoorName(x.name, text('person')));
   if (!p) return 'Diese Person gibt es nicht';
   if (action === 'person_loeschen') persons = persons.filter((x) => x !== p);
@@ -236,8 +241,7 @@ function endEnroll(): void {
 }
 
 function enroll(data: Record<string, unknown>): string | null {
-  // the result of the one before stands for 10 s, a new one may start then
-  if (enrollTimers.length > 0 && useEntityStore.getState().entities[E.enroll]?.state !== 'fertig') return 'Es wird gerade ein Finger angelernt';
+  if (enrolling()) return 'Es wird gerade ein Finger angelernt';
   endEnroll();
   let wait = 0;
   enrollTimers = ENROLL_STEPS.map(([seconds, state, percent]) => {

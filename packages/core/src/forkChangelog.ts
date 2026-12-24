@@ -52,6 +52,40 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 118,
+    date: '2026-12-24',
+    title: { de: 'Haustür: Fingerabdrücke, Gäste und Türkontakt', en: 'Front door: fingerprints, guests and door contact' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Fingerabdrücke je Person ansehen, umbenennen, löschen und neu anlernen. Beim Anlernen füllt sich ein Kreis mit jedem Auflegen, wie der Ring am Sensor',
+            en: 'See, rename, delete and enrol fingerprints for each person. While enrolling, a circle fills with every touch, like the ring at the sensor',
+          },
+          {
+            de: 'Gäste mit Ablaufdatum: bis heute Abend, eine Woche, bis zu einem Tag oder ohne Ende. Läuft einer ab, erscheint ein Hinweis auf der Übersicht',
+            en: 'Guests with an end date: until tonight, one week, until a day or without an end. When one runs out, the overview shows a hint',
+          },
+          {
+            de: 'Mit einem Türkontakt zeigt die Seite „Tür offen“, und der Summer läuft, bis die Tür aufgeht. Den Kontakt wählst du unter „Technik“',
+            en: 'With a door contact the page shows “Door open”, and the buzzer runs until the door opens. You choose the contact under “Technical”',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ohne Verbindung sagt „Öffnen“ das sofort. Vorher konnte die Tür verspätet aufgehen, sobald die Verbindung zurück war',
+            en: 'Without a connection, “Open” says so at once. Before, the door could open late, as soon as the connection was back',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 117,
     date: '2026-12-24',
     title: { de: 'Pool: die Seite wie in der App', en: 'Pool: the page as in the app' },
