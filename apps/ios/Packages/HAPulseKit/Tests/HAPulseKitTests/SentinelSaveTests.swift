@@ -245,7 +245,8 @@ struct SentinelSaveTests {
         try await eventuallyMainAsync("held") { await line.held == 1 }
         await line.next("frontend/set_user_data", .refuse)
         let save = Task { await s.saveSentinel(address: a, token: "newtok") }
-        try await Task.sleep(for: .milliseconds(50))
+        // its write waits behind the held one (not a fixed 50 ms: on a busy runner the save came after the next favourite)
+        try await eventuallyMain("save queued") { s.pendingWrites(HomeSession.snapshotKey) == 2 }
         #expect(s.settings.sentinelURL == old && s.settings.sentinelToken == "oldtok") // shown once it is saved
         s.toggleFavorite("light.c")
         await line.release()

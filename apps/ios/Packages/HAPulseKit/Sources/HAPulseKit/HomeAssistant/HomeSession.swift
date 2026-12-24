@@ -1372,6 +1372,9 @@ public final class HomeSession {
     /// Own writes to the document for everybody are on their way: what is shown can be older than what is stored.
     var globalWritePending: Bool { pending[Self.globalKey, default: 0] > 0 }
 
+    /// How many own writes to this document are on their way (tests: a save waits behind another one).
+    func pendingWrites(_ key: String) -> Int { pending[key, default: 0] }
+
     /// `auth/current_user` after every connect, retried while connected: without it an admin would lose the tokens
     /// that only admins keep. Runs on its own so the status reader is never blocked.
     private func loadUser() {
