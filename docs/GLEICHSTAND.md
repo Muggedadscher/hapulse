@@ -33,7 +33,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F105 |
 | Übersicht: Karte Kameras (Sentinel) | gleich | auf dem iPad endet die Bilderreihe am Rand der Karte | – | F97 |
 | Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser, Garage, Pool und Medien öffnen ihr Fenster; Alarm noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F101 |
-| Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
+| Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter; Regeln für die Vorhersage in Core `weatherForecast.ts` | F121 | – |
 | Hinweise | teils | „Heizplan fehlt“ kommt mit dem Einrichten des Heizplans | – | F87 |
 | Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web und die zugeordneten Kameras; Rollläden als Karte mit kleinem Fenster und Knöpfen (F105), ohne gemeldete Stellung mit Symbol; Bearbeiten und das Einrichten des Heizplans fehlen | – | F105 |
 | Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector, auch dort × links; im Web auf breiten Bildschirmen rechts), der Schalter steht neben dem Zustand; Stern wie im Web nur bei Einstellungen für alle; Rollläden grau wie im Web | F85, F105, F111 | F111 |
@@ -62,8 +62,8 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 |---|---|---|---|---|
 | Seiten Energie, System, Sicherheit, Szenen, Automationen und Musik bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen; Musik wie im Web nur mit Ausblenden | – | F98 |
 | Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den Schalter „Bearbeiten“ in den Einstellungen gibt es im Web nicht mehr, die App beachtet einen früher ausgeschalteten noch | F99 | – |
-| Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
-| Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; die App zeigt die Einstellungen bisher als eine Seite, ohne zweite Spalte | F104 | – |
+| Einstellungen: Aufbau | teils | Liste mit Tafel, Suche, Gruppen und Unterseiten wie im Web, auf dem iPad die Liste links und die Seite rechts; Seiten „Konto und Verbindung“, „Über HAPulse“, „Verbindungen“ (nur Admins, nur App) und „Assistent“ (nur App, für alle, die keine Admins sind). Es fehlen die Seiten „Räume“, „Geräte“, „Klingel“, „Einstellungen für alle“, „Name und Symbol“, „App-Symbol“, „Dieses Gerät“ (folgen mit ihren Funktionen) und in der Tafel „Neuerungen“ (siehe „Was ist neu“). Hell und Dunkel, Sprache und Transparenz regelt iOS, „Sicherung“ gibt es nur im Web | F99 | F99 |
+| Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; in der App bleibt die Liste auf dem iPad von Anfang an stehen | F104 | – |
 | Haustür-Leiste beim Bearbeiten, Zurück von der Kamera, Zeiger über Zeitplan und Messquellen | nur Web | kleine Fehler der Webseite, in der App gibt es sie nicht | F113 | – |
 | Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
 | Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |

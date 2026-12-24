@@ -9,7 +9,9 @@ import SwiftUI
 struct ConnectionsPage: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    @State private var store = ConnectionsStore()
+    @State private var store: ConnectionsStore
+    /// false where the settings give the page its title (`SettingsDetail`)
+    private let titled: Bool
     @State private var part: Connections.Part?
     @State private var sheet: ConnectionSheet?
     /// the switch while its change is being saved
@@ -17,10 +19,23 @@ struct ConnectionsPage: View {
     /// whose token this device does not have, so that nothing can be shared
     @State private var unshared: Connections.Part?
 
+    init(store: ConnectionsStore = ConnectionsStore(), titled: Bool = true) {
+        _store = State(initialValue: store)
+        self.titled = titled
+    }
+
     var body: some View {
+        if titled {
+            page.pageTitle(model.localizer.t("settings.page.connections"), pushed: true).hpPageToolbar()
+        } else {
+            page
+        }
+    }
+
+    private var page: some View {
         let l = model.localizer
         let states = session.connectionStates(store)
-        PageScroll(readableWidth: 700) {
+        return PageScroll(readableWidth: 700) {
             ConnectionsHead(states: states, shared: session.sharesTokens)
             HPListGroup(separatorInset: 52, surface: .card) {
                 ForEach(Connections.shown(states)) { row($0, states[$0] ?? .checking, l) }
@@ -32,8 +47,6 @@ struct ConnectionsPage: View {
             ConnectionDetail(part: part, store: store).pageTitle(part.title(l), pushed: true).hpPageToolbar()
         }
         .connectionSheet($sheet)
-        .pageTitle(l.t("settings.page.connections"), pushed: true)
-        .hpPageToolbar()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.connections")
     }
