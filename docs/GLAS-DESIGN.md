@@ -1072,6 +1072,9 @@ Ring `inset 0 0 0 2px accent` (Klima-Modi 1,5 px). Labels: Verb, Satzschreibung.
 - Trennlinie **0,5 px `sep`**, beginnt am Textanfang (z. B. 16, 56, 60, 66), keine nach der letzten Zeile, keine neben
   getönten Problemzeilen.
 - Rechts: Wert `label2`, Chevron 14–18 `label3`; Auswahl = Häkchen `accentInk`; Navigation = Chevron.
+- Ring um ein Symbol (`.g-ring`, Bauteil `components/glas/Ring.tsx`): 36 mit Strich 3 in einer Zeile, 52 mit Strich 4 im
+  Fensterkopf. Er füllt sich oben beginnend im Uhrzeigersinn, zeichnet sich beim Erscheinen und steht bei reduzierter
+  Bewegung sofort da. Die Zahl steht immer daneben.
 - Gruppentitel über der Gruppe: 15/20 600 `label2` (Sheets) bzw. 13/18 600 (Desktop-Dialog), Satzschreibung.
 
 ### 7.31 Leere Zustände
@@ -1152,10 +1155,12 @@ Innenabstand 16, Abstand der Teile 16.
 - **Farbe nur, wo etwas abweicht** (§2.2, wie die Status-Chips K87): Zählwerte, Geschlossenes, Verriegeltes und Ruhe
   `label2`; offene Türen und Fenster, Bewegung, Störungen und die nicht erreichbare Aufbewahrung (NVR) `warnInk`, offene
   Schlösser und Garagentore `redInk`, jeweils an Symbol und Wert; Solar behält seine Diagrammfarbe am Symbol (§2.4).
-- **System:** CPU, RAM und Speicher als Ringe 64 (Spur `fill`, Bogen 7 in der Vollfarbe der klassischen Schwelle: grün,
-  gelb, rot; Wert 15/20 600 in der Mitte, Name darunter), darunter Hinweiszeilen 44 mit Haarlinie (Symbol 18 `warnInk`,
-  Text 15/20 600 `label`) für schwache Batterien und nicht verfügbare Geräte. Der gelbe Bogen hat wenig Kontrast; er
-  ist, wie die Balken des Systemmonitors darunter, nicht die einzige Angabe (die Zahl steht im Ring).
+- **System** (seit F112 wie in der App): über dem Zustand die Version von Home Assistant; CPU, RAM und Speicher als Ringe
+  72 (Spur `fill`, Bogen 7 in der Vollfarbe der Schwelle: grün, gelb, rot; Wert 17/22 600 in der Mitte, Name 13/18 600
+  `label2` darunter), jeder ein Knopf zum Verlauf; darunter Hinweiszeilen min. 52 mit Haarlinie bis an den Kartenrand
+  (Symbol 20, bei schwachen Batterien `orangeInk`, sonst `label2`; Text 17/22, zweite Zeile 13/18 `label2`, Chevron), die zu
+  ihrer Seite führen. Der gelbe Bogen hat wenig Kontrast; er ist nicht die einzige Angabe (die Zahl steht im Ring). Ab zwei
+  Spalten beginnt die Fläche der Tafel auf der Linie der Karte daneben.
 - **Sicherheit:** unter dem Kopf die Personen als überlappende Kreise 32 (zu Hause grün mit dunklem Buchstaben, sonst
   `fillSolid`) und ein Satz 15/20 `label2`, dann das Raster aus Wörtern.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.

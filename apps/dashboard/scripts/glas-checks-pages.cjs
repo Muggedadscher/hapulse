@@ -2903,15 +2903,12 @@ module.exports = function pages(h) {
             errors: [got.glas && got.glas.error].filter(Boolean), look, wide };
         }
 
-        // System R1–R5, under fixed values: the hero's state, gauges with their
-        // bands and the alerts (low batteries, unavailable), the monitor's groups, values and bar bands, the batteries with
-        // their bands and the count of low ones. Then the hero's rings in their band's colour, the alerts' symbol
-        // in warnInk (a fault, not the system's health: the head says that), the text 600 `label`; the
-        // monitor's group titles 600 15/20 `label2` without a symbol, tiles in `fill` radius 12 without a border, bars 6
-        // high in green / yellow / red, the groups scrolling 400 high up to the surface's edges; the batteries as an inset
-        // list (rows 52, circle 32 in `fill`, text and separators from 60, none above the first, bands green / yellow /
-        // orange / red, the symbol green, from 25 % orange, at 10 % red, the percentage low orangeInk, critical redInk,
-        // the badge in the orange's soft tone); the activity looks like the overview's.
+        // System (as in the native app), under fixed values: the tafel's state, its three rings with their bands (values
+        // in `label`, the arc in the band's full colour) and the rows that lead to the batteries and to what does not
+        // answer; the monitor without what the rings say; the batteries by need, each with its device's name, its room
+        // where the name does not say it and its charge as a ring in the band's colour, low ones in their ink; one kind of
+        // row on all cards, its hairline from the name on. Then the ways: a ring opens the value's detail, a note and a
+        // title their page with a way back, a battery its window with the sensor's device.
         if (keepPart('system')) {
           const PATCHES = [
             ['sensor.front_door_lock_battery', { state: '5' }],
@@ -2919,6 +2916,7 @@ module.exports = function pages(h) {
             ['sensor.bedroom_sensor_battery', { state: '40' }],
             ['sensor.garden_sensor_battery', { state: '80', attributes: { device_class: 'battery', unit_of_measurement: '%',
               state_class: 'measurement', friendly_name: 'Garden Sensor Battery' } }],
+            ['sensor.gate_battery', { state: 'unavailable', attributes: { device_class: 'battery', friendly_name: 'Gate Battery' } }],
             ['sensor.processor_use', { state: '82' }],
             ['sensor.memory_use_percent', { state: '93' }],
             ['light.living_room_shelf', { state: 'unavailable' }],
@@ -2937,27 +2935,16 @@ module.exports = function pages(h) {
           };
           const content = (page) => ev(page, () => {
             const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
-            const cls = (e, base) => (e ? ([...e.classList].find((c) => c.startsWith(`${base}--`)) || '').slice(base.length + 2) : '');
+            const rows = (card) => [...document.querySelectorAll(`.system-page .${card} .g-sys-row`)];
             return {
-              // the hero's facts: the state; the rings with their threshold band (ok, warn, critical); the alerts' words
               status: txt(document.querySelector('.system-page .system-hero-card .g-tafel__title')),
-              gauges: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__ring')]
-                .map((r) => `${{ danger: 'critical' }[r.dataset.tone] || r.dataset.tone}:${txt(r.querySelector('.g-tafel__ring-label'))}`
-                  + txt(r.querySelector('.g-tafel__ring-value')).replace(/\s/g, '')),
-              alerts: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__note')].map(txt),
-              groups: [...document.querySelectorAll('.system-page .sys-monitor-group')].map((g) => [txt(g.querySelector('.sys-monitor-group__label')),
-                ...[...g.querySelectorAll('.sys-metric-tile')].map((t) => {
-                  const f = t.querySelector('.sys-metric-bar__fill');
-                  return `${txt(t.querySelector('.sys-metric-tile__name'))}|${txt(t.querySelector('.sys-metric-tile__value'))}`
-                    + (f ? `|${cls(f, 'sys-metric-bar__fill')} ${f.style.width}` : '');
-                })].join(' / ')),
-              batteries: [...document.querySelectorAll('.system-page .bat-row')].map((r) => {
-                const f = r.querySelector('.bat-row__bar-fill');
-                return [txt(r.querySelector('.bat-row__name')), txt(r.querySelector('.bat-row__pct')), `${cls(f, 'bat-row__bar-fill')} ${f.style.width}`,
-                  cls(r.querySelector('.bat-row__icon'), 'bat-row__icon'), cls(r.querySelector('.bat-row__pct'), 'bat-row__pct')].join('|');
-              }),
-              badge: txt(document.querySelector('.system-page .batteries-card__low-badge')),
-              activity: document.querySelectorAll('.system-page .activity-row').length,
+              gauges: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__ring')].map((r) =>
+                `${r.querySelector('.g-ring').dataset.tone}:${txt(r.querySelector('.g-tafel__ring-label'))}${txt(r.querySelector('.g-tafel__ring-value')).replace(/\s/g, '')}`),
+              notes: [...document.querySelectorAll('.system-page .system-hero-card .g-tafel__note')].map((n) => txt(n.querySelector('.g-tafel__note-text'))),
+              monitor: rows('sys-monitor-card').map((r) => `${txt(r.querySelector('.g-sys-row__name'))}|${txt(r.querySelector('.g-sys-row__value'))}`),
+              batteries: rows('batteries-card').map((r) => [txt(r.querySelector('.g-sys-row__name')), txt(r.querySelector('.g-sys-row__value')) || '',
+                r.querySelector('.g-ring') ? r.querySelector('.g-ring').dataset.tone : ''].join('|')),
+              activity: rows('activity-card').length,
             };
           });
           const systemLook = (page) => ev(page, () => {
@@ -2969,176 +2956,104 @@ module.exports = function pages(h) {
               d.remove();
               return v;
             };
-            const bg = (n) => tok(n, 'backgroundColor');
-            const bw = (el, side) => parseFloat(getComputedStyle(el)[`border${side}Width`]);
             const font = (el) => {
               const c = getComputedStyle(el);
               return `${c.fontWeight} ${c.fontSize}/${c.lineHeight}`;
             };
-            /** left, right and bottom edge of a body to its card, and whether its top is the surface's top */
-            const edges = (body, card) => {
-              const cb = card.getBoundingClientRect();
-              const b = body.getBoundingClientRect();
-              return { edges: [b.left - cb.left - bw(card, 'Left'), cb.right - b.right - bw(card, 'Right'), cb.bottom - b.bottom - bw(card, 'Bottom')]
-                .map(Math.round).join(), top: Math.round(b.top - cb.top - bw(card, 'Top')) === Math.round(parseFloat(getComputedStyle(card, '::before').top)) };
+            const BAND = { green: '--g-green', yellow: '--g-yellow', orange: '--g-orange', red: '--g-red' };
+            const arcs = [...document.querySelectorAll('.system-page .g-ring')];
+            const card = (name) => {
+              const c = document.querySelector(`.system-page .${name}`);
+              const list = c.querySelector('.g-sys-list');
+              const items = [...list.querySelectorAll('.g-sys-item')];
+              const cb = c.getBoundingClientRect();
+              const lb = list.getBoundingClientRect();
+              return {
+                // the list is the card's whole surface (inside its border)
+                edges: [lb.left - cb.left, cb.right - lb.right, cb.bottom - lb.bottom].map(Math.round).join(),
+                rows: items.every((i) => i.getBoundingClientRect().height >= 50),
+                // the hairline above a row starts with its name; none above the first
+                seps: getComputedStyle(items[0], '::before').content === 'none' && items.slice(1).every((i) =>
+                  Math.abs(parseFloat(getComputedStyle(i, '::before').left)
+                    - (i.querySelector('.g-sys-row__name').getBoundingClientRect().left - i.getBoundingClientRect().left)) < 1),
+                name: font(items[0].querySelector('.g-sys-row__name')), cut: items.some((i) => i.scrollWidth > i.clientWidth),
+              };
             };
-            /** an alert in the hero's tafel: its symbol's ink and size, the text's colour and weight */
-            const alert = (key, ink) => {
-              const c = document.querySelector(`.system-page .system-hero-card .g-tafel__note[data-tafel="${key}"]`);
-              if (!c) return null;
-              const s = c.querySelector('svg');
-              const sb = s.getBoundingClientRect();
-              const span = getComputedStyle(c.querySelector('span'));
-              return `${getComputedStyle(s).color === tok(ink)} ${Math.round(sb.width)}x${Math.round(sb.height)} ${span.color === tok('--g-label')} ${span.fontWeight}`;
-            };
-            const mon = document.querySelector('.system-page .sys-monitor-card');
-            const groups = mon.querySelector('.sys-monitor-card__groups');
-            const label = groups.querySelector('.sys-monitor-group__label');
-            const tiles = [...groups.querySelectorAll('.sys-metric-tile')];
-            const tile = tiles[0];
-            const tcs = getComputedStyle(tile);
-            const tname = tile.querySelector('.sys-metric-tile__name');
-            const tval = tile.querySelector('.sys-metric-tile__value');
-            const bar = groups.querySelector('.sys-metric-bar');
-            const BAND = { ok: bg('--g-green'), warn: bg('--g-yellow'), critical: bg('--g-red') };
-            const band = (f, base) => ['ok', 'medium', 'low', 'warn', 'critical'].find((k) => f.classList.contains(`${base}--${k}`));
-            const fills = [...groups.querySelectorAll('.sys-metric-bar__fill')];
-            const bat = document.querySelector('.system-page .batteries-card');
-            const list = bat.querySelector('.bat-list');
-            const rows = [...list.querySelectorAll('.bat-row')];
-            const row = (n) => rows.find((r) => r.querySelector('.bat-row__name').textContent.trim() === n);
-            const ic = rows[0].querySelector('.bat-row__icon');
-            const icb = ic.getBoundingClientRect();
-            const name0 = rows[0].querySelector('.bat-row__name');
-            const BAT = { 'Front Door Lock': ['--g-red-ink', '--g-red', '--g-red-ink', '600'], 'Hallway Motion': ['--g-orange-ink', '--g-orange', '--g-orange-ink', '600'],
-              'Bedroom Sensor': ['--g-green-ink', '--g-yellow', '--g-label-2', '400'], 'Garden Sensor': ['--g-green-ink', '--g-green', '--g-label-2', '400'] };
-            const bbar = rows[0].querySelector('.bat-row__bar');
-            const pct = getComputedStyle(row('Garden Sensor').querySelector('.bat-row__pct'));
-            const badge = bat.querySelector('.batteries-card__low-badge');
-            const bcs = getComputedStyle(badge);
-            /** a gauge's ring: the arc in its band's full colour, the value in `label` */
-            const value = (key, full) => {
-              const r = document.querySelector(`.system-page .system-hero-card .g-tafel__ring[data-tafel="${key}"]`);
-              if (!r) return null;
-              const v = getComputedStyle(r.querySelector('.g-tafel__ring-value'));
-              return `${getComputedStyle(r.querySelector('.g-tafel__ring-arc')).stroke === tok(full)} ${v.color === tok('--g-label')} ${v.fontWeight}`;
+            const value = (id) => {
+              const v = getComputedStyle(document.querySelector(`.system-page .g-sys-row[data-id="${id}"] .g-sys-row__value`));
+              return [['--g-red-ink', '--g-orange-ink', '--g-label-2'].find((n) => tok(n) === v.color), v.fontWeight].join(' ');
             };
             return {
-              warn: alert('battery', '--g-warn-ink'), critical: alert('unavailable', '--g-warn-ink'),
-              dots: [value('cpu', '--g-yellow'), value('ram', '--g-red'), value('disk', '--g-green')],
-              // F68: one list like the batteries, no group titles, no tiles; hairlines from the text (16), none above
-              // the first row, also between two groups
-              label: getComputedStyle(label).display,
-              tile: `${tcs.borderTopLeftRadius} ${tcs.borderTopWidth} ${tcs.backgroundColor}`,
-              tname: `${font(tname)} ${getComputedStyle(tname).color === tok('--g-label')} ${getComputedStyle(tname).whiteSpace}`,
-              tval: `${font(tval)} ${getComputedStyle(tval).color === tok('--g-label-2')} ${getComputedStyle(tval).fontVariantNumeric}`,
-              mrows: Math.round(Math.min(...tiles.map((t) => t.getBoundingClientRect().height))),
-              msep: tiles.map((t) => `${getComputedStyle(t).backgroundImage.slice(0, 15)} ${getComputedStyle(t).backgroundPosition}`)
-                .every((x, i) => (i === 0 ? x.startsWith('none ') : x === 'linear-gradient 16px 0px')),
-              bar: `${Math.round(bar.getBoundingClientRect().height)} ${getComputedStyle(bar).backgroundColor === bg('--g-fill')}`,
-              bands: fills.every((f) => getComputedStyle(f).backgroundColor === BAND[band(f, 'sys-metric-bar__fill')]),
-              bandSet: [...new Set(fills.map((f) => band(f, 'sys-metric-bar__fill')))].sort().join(),
-              groups: { ...edges(groups, mon), h: Math.round(groups.getBoundingClientRect().height), scrolls: groups.scrollHeight > groups.clientHeight,
-                gap: getComputedStyle(groups).rowGap },
-              rows: Math.round(Math.min(...rows.map((r) => r.getBoundingClientRect().height))),
-              circle: `${Math.round(icb.width)}x${Math.round(icb.height)} ${getComputedStyle(ic).borderRadius} ${getComputedStyle(ic).backgroundColor === bg('--g-fill')}`,
-              textStart: Math.round(name0.getBoundingClientRect().left - rows[0].getBoundingClientRect().left),
-              name: `${font(name0)} ${getComputedStyle(name0).color === tok('--g-label')}`,
-              sep: `${getComputedStyle(rows[1]).backgroundImage.slice(0, 15)} ${getComputedStyle(rows[1]).backgroundPosition}`,
-              firstSep: getComputedStyle(rows[0]).backgroundImage, borders: rows.every((r) => getComputedStyle(r).borderBottomWidth === '0px'),
-              list: edges(list, bat),
-              states: Object.entries(BAT).map(([n, [icon, fill, text, weight]]) => {
-                const r = row(n);
-                if (!r) return `${n}: missing`;
-                const p = getComputedStyle(r.querySelector('.bat-row__pct'));
-                return [getComputedStyle(r.querySelector('.bat-row__icon')).color === tok(icon),
-                  getComputedStyle(r.querySelector('.bat-row__bar-fill')).backgroundColor === bg(fill), p.color === tok(text), p.fontWeight === weight].join();
-              }),
-              bbar: `${Math.round(bbar.getBoundingClientRect().height)} ${getComputedStyle(bbar).backgroundColor === bg('--g-fill')}`,
-              pct: `${font(row('Garden Sensor').querySelector('.bat-row__pct'))} ${pct.fontVariantNumeric}`,
-              badge: `${bcs.backgroundColor === bg('--g-orange-soft')} ${bcs.color === tok('--g-orange-ink')} ${font(badge)} ${Math.round(badge.getBoundingClientRect().height)} ${bcs.borderTopLeftRadius}`,
+              arcs: arcs.length, bands: arcs.every((a) => getComputedStyle(a.querySelector('.g-ring__arc') || a.querySelector('.g-ring__track')).stroke
+                === tok(a.querySelector('.g-ring__arc') ? BAND[a.dataset.tone] : '--g-fill')),
+              ringValues: [...document.querySelectorAll('.system-page .g-tafel__ring-value')].every((v) => getComputedStyle(v).color === tok('--g-label')),
+              monitor: card('sys-monitor-card'), batteries: card('batteries-card'), activity: card('activity-card'),
+              values: ['sensor.front_door_lock_battery', 'sensor.hallway_motion_battery', 'sensor.bedroom_sensor_battery'].map(value),
             };
           });
-          /** The activity card's look, without what depends on the card's width. */
-          const activityLook = (page, root) => ev(page, (r) => {
-            const card = document.querySelector(`${r} .activity-card`);
-            const list = card.querySelector('.activity-card__list');
-            const rows = [...list.querySelectorAll('.activity-row')];
-            const f = (el) => {
-              const c = getComputedStyle(el);
-              return `${c.fontWeight} ${c.fontSize}/${c.lineHeight} ${c.color} ${c.fontVariantNumeric}`;
-            };
-            const sep = (el) => {
-              const c = getComputedStyle(el);
-              const b = getComputedStyle(el, '::before');
-              return `${c.borderTopWidth} ${c.borderTopColor} ${b.content} ${b.left} ${b.height} ${b.backgroundColor}`;
-            };
-            const ic = rows[0].querySelector('.activity-row__icon');
-            const cb = card.getBoundingClientRect();
-            const lb = list.getBoundingClientRect();
-            return {
-              rows: Math.round(Math.min(...rows.map((x) => x.getBoundingClientRect().height))),
-              icon: getComputedStyle(ic).display === 'none' ? 'none' : `${Math.round(ic.getBoundingClientRect().width)} ${getComputedStyle(ic).color}`,
-              name: f(rows[0].querySelector('.activity-row__name')), desc: f(rows[0].querySelector('.activity-row__desc')),
-              time: f(rows[0].querySelector('.activity-row__time')),
-              textStart: Math.round(rows[0].querySelector('.activity-row__info').getBoundingClientRect().left - cb.left),
-              first: sep(rows[0]), second: sep(rows[1]),
-              rowEdges: [rows[0].getBoundingClientRect().left - cb.left, cb.right - rows[0].getBoundingClientRect().right].map(Math.round).join(),
-              listTop: Math.round(lb.top - cb.top) - Math.round(parseFloat(getComputedStyle(card, '::before').top)),
-            };
-          }, root);
-          const got = {};
-          let look = null;
-          let act = null;
-          for (const style of ['glas']) {
-            const { page, close } = await open(device, style, '/system', { mode });
+          const ways = async (page) => {
+            const at = () => ev(page, () => location.pathname);
+            const shown = (sel) => page.locator(sel).filter({ visible: true }).count();
+            const wait = async () => { await sleep(700); await settleAnimations(page); };
+            const back = async () => { await page.goBack(); await wait(); };
+            const out = {};
+            await page.locator('.system-page .g-tafel__ring').first().click();
+            await wait();
+            out.ring = await shown('[role="dialog"], .g-inspector');
+            await page.keyboard.press('Escape');
+            await wait();
+            for (const [key, sel] of [['unavailable', '.g-tafel__note[data-tafel="unavailable"]'], ['batteries', '.batteries-card .g-sys-link'], ['activity', '.activity-card .g-sys-link']]) {
+              await page.locator(`.system-page ${sel}`).click();
+              await wait();
+              out[key] = [await at(), await shown('.g-sys-page .g-sys-row') > 0].join(' ');
+              await back();
+              out[`${key}Back`] = await at();
+            }
+            await page.locator('.system-page .g-sys-row[data-id="sensor.hallway_motion_battery"]').click();
+            await wait();
+            out.battery = [await shown('.g-bat-window__value'), await shown('.g-bat-trend'), await shown('.g-bat-window__device')].join();
+            await page.locator('.g-bat-window__device').click();
+            await wait();
+            out.device = await shown('.device-modal');
+            await page.keyboard.press('Escape');
+            await wait();
+            out.again = [await shown('.device-modal'), await shown('.g-bat-window__value')].join();
+            await page.keyboard.press('Escape');
+            await wait();
+            out.closed = await shown('.g-bat-window__value');
+            return out;
+          };
+          let got = {};
+          let look = {};
+          let ways_ = {};
+          {
+            const { page, close } = await open(device, 'glas', '/system', { mode });
             try {
               await prep(page);
-              got[style] = await content(page);
+              got = await content(page);
               look = await systemLook(page);
-              act = { system: await activityLook(page, '.system-page') };
+              ways_ = await ways(page);
             } catch (e) {
-              got[style] = { error: String(e.message).slice(0, 200) };
+              ways_.error = String(e.message).slice(0, 200);
             }
             await close();
           }
-          {
-            const { page, close } = await open(device, 'glas', '/', { mode });
-            try {
-              act = { ...act, home: await activityLook(page, '.home-page') };
-            } catch (e) {
-              act = { ...act, home: { error: String(e.message).slice(0, 200) } };
-            }
-            await close();
-          }
-          const g = got.glas || {};
-          // F68: sizes in decimal GB (formatDataSize), not in HA's unit
-          const sizes = !g.error && !!g.groups && g.groups.some((x) => x.includes('Memory free|3,8 GB'))
-            && g.groups.some((x) => x.includes('Disk free (/)|26,6 GB'));
-          const fine = sizes && g.status === DE['system.hero.status.critical']
-            && g.gauges.join() === ['warn:CPU82%', 'critical:RAM93%', 'ok:Speicher61%'].join()
-            && g.alerts.join() === [DE['system.hero.lowBatteryCount.other'].replace('{count}', '2'),
-              DE['system.hero.unavailableCount.one'].replace('{count}', '1')].join()
-            && g.groups[0] === `${DE['system.monitor.group.processor']} / Processor use|82 %|warn 82% / Processor temperature|47 °C`
-            && g.groups[1].startsWith(`${DE['system.monitor.group.memory']} / Memory use|93 %|critical 93% / `)
-            && g.groups[2].startsWith(`${DE['system.monitor.group.disk']} / Disk use (/)|61 %|ok 61% / `)
-            && g.batteries.join(' // ') === ['Front Door Lock|5%|critical 5%|warn|critical', 'Hallway Motion|18%|low 18%|warn|low',
-              'Bedroom Sensor|40%|medium 40%|ok|', 'Garden Sensor|80%|ok 80%|ok|'].join(' // ')
-            && g.badge === DE['system.batteries.lowCount.other'].replace('{count}', '2') && g.activity > 1;
-          const L = look || {};
-          const measured = !!look && !look.error && L.warn === 'true 18x18 true 600' && L.critical === 'true 18x18 true 600'
-            && L.dots.join() === ['true true 600', 'true true 600', 'true true 600'].join()
-            && L.label === 'none' && L.tile === '0px 0px rgba(0, 0, 0, 0)' && L.tname === '400 17px/22px true normal'
-            && L.tval === '400 15px/20px true tabular-nums' && L.mrows >= 52 && L.msep && L.bar === '6 true' && L.bands && L.bandSet === 'critical,ok,warn'
-            && L.groups.edges === '0,0,0' && L.groups.top && L.groups.h === 432 && L.groups.scrolls && L.groups.gap === '0px'
-            && L.rows === 52 && L.circle === '32x32 50% true' && L.textStart === 60 && L.name === '400 17px/22px true'
-            && L.sep === 'linear-gradient 60px 0px' && L.firstSep === 'none' && L.borders && L.list.edges === '0,0,0' && L.list.top
-            && L.states.every((s) => s === 'true,true,true,true') && L.bbar === '6 true' && L.pct === '400 15px/20px tabular-nums'
-            && L.badge === 'true true 600 13px/18px 26 999px';
-          const likeHome = !!act && !!act.system && !!act.home && !act.system.error && !act.home.error
-            && JSON.stringify(act.system) === JSON.stringify(act.home);
-          res[`${device}-system`] = { ok: fine && measured && likeHome, glas: g, look, likeHome,
-            ...(likeHome ? {} : { act }) };
+          const fine = got.status === DE['system.hero.status.critical']
+            && got.gauges.join() === ['yellow:CPU82%', 'red:RAM93%', 'green:Speicher61%'].join()
+            && got.notes.length === 2 && got.notes[0] === DE['system.hero.lowBatteryCount.other'].replace('{count}', '2')
+            && got.notes[1].startsWith(DE['system.hero.unavailableCount.other'].replace('{count}', '2'))
+            // sizes in decimal GB (formatDataSize); nothing the rings say already
+            && got.monitor.includes('Memory free|3,8 GB') && got.monitor.includes('Disk free (/)|26,6 GB')
+            && !got.monitor.some((x) => /Processor use|Memory use|Disk use/.test(x))
+            && got.batteries.join(' // ') === ['Front Door Lock|5 %|red', 'Hallway Motion|18 %|orange', 'Bedroom Sensor|40 %|yellow', 'Garden Sensor|80 %|green',
+              `${DE['system.batteries.silentCount.one'].replace('{count}', '1')}||`].join(' // ')
+            && got.activity >= 5;
+          const cardOk = (c) => !!c && c.edges === '1,1,1' && c.rows && c.seps && !c.cut && c.name === '400 17px/22px';
+          const measured = look.arcs === 7 && look.bands && look.ringValues && [look.monitor, look.batteries, look.activity].every(cardOk)
+            && look.values.join() === ['--g-red-ink 600', '--g-orange-ink 600', '--g-label-2 400'].join();
+          const led = !ways_.error && ways_.ring > 0 && ways_.battery === '1,1,1' && ways_.device === 1 && ways_.again === '0,1' && ways_.closed === 0
+            && ['unavailable', 'batteries', 'activity'].every((k) => ways_[k] === `/system/${k} true` && ways_[`${k}Back`] === '/system');
+          res[`${device}-system`] = { ok: fine && measured && led, ...(fine && measured && led ? {} : { fine, measured, led }), got, look, ways: ways_ };
         }
         // Settings (since 2026-12-22 a list with a page per row): the rows and their order, the search, every page does
         // what it should and leaves its setting behind — app name, app symbol, light/dark of this device, language,

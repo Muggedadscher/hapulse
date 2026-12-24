@@ -88,6 +88,21 @@ const SCENES = {
   } },
   'scenes-edit': { path: '/scenes', act: (page) => SCENES.edit.act(page) },
   system: { path: '/system' },
+  // the pages behind its cards, and a battery's window (a sheet, from 1100 px beside the page)
+  'system-activity': { path: '/system/activity' },
+  'system-batteries': { path: '/system/batteries' },
+  'system-unavailable': { path: '/system/unavailable', act: async (page) => {
+    await page.evaluate(() => ['light.bedroom_ceiling', 'light.bedroom_nightstand', 'binary_sensor.bedroom_window', 'sensor.bedroom_sensor_battery',
+      'media_player.living_room_tv', 'light.living_room_shelf', 'sensor.memory_free', 'sensor.disk_free'].forEach((id) => window.__hapulseDemo.patch(id, { state: 'unavailable' })));
+    await run(page, 300);
+    return '';
+  } },
+  'system-battery': { path: '/system', viewport: true, act: async (page) => {
+    const note = await tap(page, '.batteries-card .g-sys-row[data-id="sensor.hallway_motion_battery"]');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
   settings: { path: '/settings' },
   ...Object.fromEntries(['account', 'appearance', 'language', 'device', 'rooms', 'devices', 'doorbell', 'everyone', 'name', 'backup',
     'about'].map((id) => [`settings-${id}`, { path: `/settings/${id}` }])),

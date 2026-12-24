@@ -1,6 +1,28 @@
 {
   "homes": [
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3",
@@ -24,28 +46,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "processor use",
           "System Monitor cpu pressure some",
@@ -75,9 +75,9 @@
           "100 %",
           "1,1 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
-          "Vor 0h",
+          "Vor 0 Std.",
           "1.200 rpm"
         ]
       },
@@ -88,28 +88,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "processor use",
           "System Monitor cpu pressure some",
@@ -139,9 +117,9 @@
           "100 %",
           "1.1 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
-          "0h ago",
+          "0 hr ago",
           "1,200 rpm"
         ]
       },
@@ -394,6 +372,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -423,20 +415,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature x",
           "System Monitor",
@@ -458,7 +436,7 @@
           "0,0 %",
           "1,0 TB",
           "31 %",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "0,4",
           "1.200 rpm"
@@ -471,20 +449,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature x",
           "System Monitor",
@@ -506,7 +470,7 @@
           "0.0 %",
           "1.0 TB",
           "31 %",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "0.4",
           "1,200 rpm"
@@ -729,6 +693,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 12.5
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3",
@@ -756,20 +734,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 12.5
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "cpu pressure some x",
           "Server processor use",
@@ -788,9 +752,9 @@
           "13 %",
           "3,4 GB",
           "100 %",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "5T 3h"
+          "Vor 5 Tagen, 3 Std."
         ]
       },
       "editing": [
@@ -800,20 +764,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 12.5
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "cpu pressure some x",
           "Server processor use",
@@ -832,9 +782,9 @@
           "13 %",
           "3.4 GB",
           "100 %",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "5d 3h"
+          "5 days, 3 hr ago"
         ]
       },
       "entities": {
@@ -1015,6 +965,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 76
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -1027,24 +995,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature",
@@ -1070,8 +1020,8 @@
           "0,0 %",
           "129 GB",
           "1,2 GB",
-          "192",
-          "Vor 5h",
+          "192.0.2.7",
+          "Vor 5 Std.",
           "–"
         ]
       },
@@ -1081,24 +1031,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature",
@@ -1124,8 +1056,8 @@
           "0.0 %",
           "129 GB",
           "1.2 GB",
-          "192",
-          "5h ago",
+          "192.0.2.7",
+          "5 hr ago",
           "–"
         ]
       },
@@ -1331,6 +1263,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_6",
@@ -1360,20 +1306,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "processor use x",
           "Server memory free",
@@ -1405,20 +1337,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "processor use x",
           "Server memory free",
@@ -1643,6 +1561,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 76
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -1662,20 +1594,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "System Monitor",
           "System Monitor processor temperature x",
@@ -1704,7 +1622,7 @@
           "–",
           "1,4 MB/s",
           "12",
-          "Vor 5h",
+          "Vor 5 Std.",
           "–"
         ]
       },
@@ -1715,20 +1633,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "System Monitor",
           "System Monitor processor temperature x",
@@ -1757,7 +1661,7 @@
           "–",
           "1.4 MB/s",
           "12",
-          "5h ago",
+          "5 hr ago",
           "–"
         ]
       },
@@ -1974,6 +1878,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -1986,20 +1904,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "processor temperature x",
           "processor use",
@@ -2025,8 +1929,8 @@
           "28,6 GB",
           "100 %",
           "1,4 MB/s",
-          "192",
-          "Vor 5h",
+          "192.0.2.7",
+          "Vor 5 Std.",
           "1.200 rpm"
         ]
       },
@@ -2036,20 +1940,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "processor temperature x",
           "processor use",
@@ -2075,8 +1965,8 @@
           "28.6 GB",
           "100 %",
           "1.4 MB/s",
-          "192",
-          "5h ago",
+          "192.0.2.7",
+          "5 hr ago",
           "1,200 rpm"
         ]
       },
@@ -2267,6 +2157,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "critical",
+          "width": 90.5
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2"
@@ -2288,24 +2196,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "cpu pressure some",
           "Server processor temperature",
@@ -2333,7 +2223,7 @@
           "–",
           "1,4 MB/s",
           "–",
-          "Vor 0h",
+          "Vor 0 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -2345,24 +2235,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "cpu pressure some",
           "Server processor temperature",
@@ -2390,7 +2262,7 @@
           "–",
           "1.4 MB/s",
           "–",
-          "0h ago",
+          "0 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -2618,19 +2490,33 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_4",
           "sensor.akku_1",
-          "sensor.akku_5",
           "sensor.akku_3",
+          "sensor.akku_5",
           "sensor.akku_2"
         ],
         "names": [
           "Hallway Motion",
           "akku 1",
-          "Hallway Motion",
           "Akku Tür",
+          "Hallway Motion",
           "level x"
         ],
         "percents": [
@@ -2653,20 +2539,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature x",
           "server memory use percent",
@@ -2689,8 +2561,8 @@
           "100 %",
           "1,2 GB",
           "31 %",
-          "192",
-          "Vor 5h",
+          "192.0.2.7",
+          "Vor 5 Std.",
           "0,4",
           "1.200 rpm"
         ]
@@ -2702,20 +2574,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature x",
           "server memory use percent",
@@ -2738,8 +2596,8 @@
           "100 %",
           "1.2 GB",
           "31 %",
-          "192",
-          "5h ago",
+          "192.0.2.7",
+          "5 hr ago",
           "0.4",
           "1,200 rpm"
         ]
@@ -2965,6 +2823,12 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_4",
@@ -2998,12 +2862,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "processor temperature",
           "System Monitor",
@@ -3026,7 +2884,7 @@
           "3,4 GB",
           "1,0 TB",
           "262 kB",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "0,4",
           "1.200 rpm"
         ]
@@ -3038,12 +2896,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "processor temperature",
           "System Monitor",
@@ -3066,7 +2918,7 @@
           "3.4 GB",
           "1.0 TB",
           "262 kB",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "0.4",
           "1,200 rpm"
         ]
@@ -3291,6 +3143,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -3316,16 +3178,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "Server processor use",
           "server memory use percent",
@@ -3354,16 +3206,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "Server processor use",
           "server memory use percent",
@@ -3536,6 +3378,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 76
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -3557,20 +3413,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "System Monitor processor use x",
           "server memory use percent",
@@ -3594,10 +3436,10 @@
           "537 MB",
           "100 %",
           "1,4 MB/s",
-          "192",
+          "192.0.2.7",
           "262 kB",
           "0,4",
-          "Vor 0h",
+          "Vor 0 Std.",
           "1.200 rpm"
         ]
       },
@@ -3608,20 +3450,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "System Monitor processor use x",
           "server memory use percent",
@@ -3645,10 +3473,10 @@
           "537 MB",
           "100 %",
           "1.4 MB/s",
-          "192",
+          "192.0.2.7",
           "262 kB",
           "0.4",
-          "0h ago",
+          "0 hr ago",
           "1,200 rpm"
         ]
       },
@@ -3842,6 +3670,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3",
@@ -3874,16 +3712,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "processor temperature",
@@ -3910,7 +3738,7 @@
           "–",
           "–",
           "–",
-          "Vor 0h",
+          "Vor 0 Std.",
           "0,4",
           "1.200 rpm"
         ]
@@ -3922,16 +3750,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "processor temperature",
@@ -3958,7 +3776,7 @@
           "–",
           "–",
           "–",
-          "0h ago",
+          "0 hr ago",
           "0.4",
           "1,200 rpm"
         ]
@@ -4208,6 +4026,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -4232,16 +4060,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor cpu pressure some x",
           "system monitor processor temperature",
@@ -4258,9 +4076,9 @@
           "1,1 %",
           "–",
           "80 %",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "Vor 5h"
+          "Vor 5 Std."
         ]
       },
       "editing": [
@@ -4270,16 +4088,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor cpu pressure some x",
           "system monitor processor temperature",
@@ -4296,9 +4104,9 @@
           "1.1 %",
           "–",
           "80 %",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "5h ago"
+          "5 hr ago"
         ]
       },
       "entities": {
@@ -4470,6 +4278,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 76
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -4495,20 +4317,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some x",
           "Server processor temperature",
@@ -4538,7 +4346,7 @@
           "–",
           "–",
           "89 MB/s",
-          "Vor 5h",
+          "Vor 5 Std.",
           "–",
           "1.200 rpm"
         ]
@@ -4550,20 +4358,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some x",
           "Server processor temperature",
@@ -4593,7 +4387,7 @@
           "–",
           "–",
           "89 MB/s",
-          "5h ago",
+          "5 hr ago",
           "–",
           "1,200 rpm"
         ]
@@ -4835,20 +4629,30 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3",
           "sensor.akku_4",
-          "sensor.akku_6",
           "sensor.akku_2",
+          "sensor.akku_6",
           "sensor.akku_1",
           "sensor.akku_5"
         ],
         "names": [
           "akku_3",
           "Akku Tür",
-          "My batteryless thing",
           "akku 2",
+          "My batteryless thing",
           "akku 1",
           "akku_5"
         ],
@@ -4876,16 +4680,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature",
           "server memory free",
@@ -4907,10 +4701,10 @@
           "3,4 GB",
           "100 %",
           "31 %",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "1,4 MB/s",
-          "Vor 5h",
+          "Vor 5 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -4922,16 +4716,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature",
           "server memory free",
@@ -4953,10 +4737,10 @@
           "3.4 GB",
           "100 %",
           "31 %",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "1.4 MB/s",
-          "5h ago",
+          "5 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -5202,6 +4986,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -5213,28 +5019,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use x",
@@ -5274,28 +5058,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use x",
@@ -5534,16 +5296,30 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_5",
           "sensor.akku_4",
+          "sensor.akku_5",
           "sensor.akku_1",
           "sensor.akku_6"
         ],
         "names": [
-          "My batteryless thing",
           "akku 4",
+          "My batteryless thing",
           "Hallway Motion",
           "Akku Tür"
         ],
@@ -5567,20 +5343,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "System Monitor",
           "System Monitor processor use",
@@ -5606,7 +5368,7 @@
           "100 %",
           "–",
           "1,4 MB/s",
-          "Vor 0h",
+          "Vor 0 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -5618,20 +5380,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "System Monitor",
           "System Monitor processor use",
@@ -5657,7 +5405,7 @@
           "100 %",
           "–",
           "1.4 MB/s",
-          "0h ago",
+          "0 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -5905,14 +5653,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 12.5
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_3",
-          "sensor.akku_2"
+          "sensor.akku_2",
+          "sensor.akku_3"
         ],
         "names": [
-          "akku_3",
-          "akku 2"
+          "akku 2",
+          "akku_3"
         ],
         "percents": [
           20,
@@ -5928,20 +5690,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 12.5
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "System Monitor",
           "Server cpu pressure some",
@@ -5968,8 +5716,8 @@
           "1,1 TB",
           "100 %",
           "89 MB/s",
-          "192",
-          "5T 3h",
+          "192.0.2.7",
+          "Vor 5 Tagen, 3 Std.",
           "0,4",
           "1.200 rpm"
         ]
@@ -5981,20 +5729,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 12.5
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "System Monitor",
           "Server cpu pressure some",
@@ -6021,8 +5755,8 @@
           "1.1 TB",
           "100 %",
           "89 MB/s",
-          "192",
-          "5d 3h",
+          "192.0.2.7",
+          "5 days, 3 hr ago",
           "0.4",
           "1,200 rpm"
         ]
@@ -6264,6 +5998,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 91
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -6275,28 +6031,6 @@
         "system_hero"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "server cpu pressure some",
           "processor use x",
@@ -6326,7 +6060,7 @@
           "1,1 TB",
           "1,3 GB",
           "–",
-          "Vor 0h",
+          "Vor 0 Std.",
           "1.200 rpm"
         ]
       },
@@ -6336,28 +6070,6 @@
         "system_hero"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "server cpu pressure some",
           "processor use x",
@@ -6387,7 +6099,7 @@
           "1.1 TB",
           "1.3 GB",
           "–",
-          "0h ago",
+          "0 hr ago",
           "1,200 rpm"
         ]
       },
@@ -6601,6 +6313,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "critical",
+          "width": 90.5
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -6630,28 +6364,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use x",
@@ -6682,9 +6394,9 @@
           "1,2 GB",
           "31 %",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "–",
-          "Vor 0h",
+          "Vor 0 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -6696,28 +6408,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use x",
@@ -6748,9 +6438,9 @@
           "1.2 GB",
           "31 %",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "–",
-          "0h ago",
+          "0 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -7013,6 +6703,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -7034,24 +6742,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "cpu pressure some",
           "server memory free",
@@ -7079,7 +6769,7 @@
           "100 %",
           "–",
           "1,4 MB/s",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -7091,24 +6781,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "cpu pressure some",
           "server memory free",
@@ -7136,7 +6808,7 @@
           "100 %",
           "–",
           "1.4 MB/s",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -7370,17 +7042,27 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 90.5
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_5",
           "sensor.akku_2",
+          "sensor.akku_5",
           "sensor.akku_1",
           "sensor.akku_4",
           "sensor.akku_3"
         ],
         "names": [
-          "Akku Tür",
           "akku 2",
+          "Akku Tür",
           "Akku Tür",
           "Hallway Motion",
           "level x"
@@ -7405,16 +7087,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "memory use percent",
           "server disk use",
@@ -7433,9 +7105,9 @@
           "91 %",
           "1,2 GB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1,4 MB/s",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "1.200 rpm"
         ]
       },
@@ -7446,16 +7118,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "memory use percent",
           "server disk use",
@@ -7474,9 +7136,9 @@
           "91 %",
           "1.2 GB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1.4 MB/s",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "1,200 rpm"
         ]
       },
@@ -7665,6 +7327,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 76
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -7685,16 +7357,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          }
-        ],
         "names": [
           "processor use",
           "System Monitor",
@@ -7716,7 +7378,7 @@
           "3,4 GB",
           "81 %",
           "262 kB",
-          "192",
+          "192.0.2.7",
           "–",
           "–"
         ]
@@ -7728,16 +7390,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          }
-        ],
         "names": [
           "processor use",
           "System Monitor",
@@ -7759,7 +7411,7 @@
           "3.4 GB",
           "81 %",
           "262 kB",
-          "192",
+          "192.0.2.7",
           "–",
           "–"
         ]
@@ -7929,6 +7581,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 76
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -7954,20 +7620,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "Server processor use",
           "Server processor temperature",
@@ -7992,7 +7644,7 @@
           "0 B",
           "129 GB",
           "31 %",
-          "192",
+          "192.0.2.7",
           "0,4",
           "1.200 rpm"
         ]
@@ -8004,20 +7656,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "Server processor use",
           "Server processor temperature",
@@ -8042,7 +7680,7 @@
           "0 B",
           "129 GB",
           "31 %",
-          "192",
+          "192.0.2.7",
           "0.4",
           "1,200 rpm"
         ]
@@ -8244,6 +7882,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 90
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -8263,28 +7923,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 90
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use",
@@ -8315,8 +7953,8 @@
           "1,1 TB",
           "1,2 GB",
           "31 %",
-          "192",
-          "Vor 0h",
+          "192.0.2.7",
+          "Vor 0 Std.",
           "1.200 rpm"
         ]
       },
@@ -8327,28 +7965,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 90
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use",
@@ -8379,8 +7995,8 @@
           "1.1 TB",
           "1.2 GB",
           "31 %",
-          "192",
-          "0h ago",
+          "192.0.2.7",
+          "0 hr ago",
           "1,200 rpm"
         ]
       },
@@ -8618,14 +8234,32 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_2",
-          "sensor.akku_1"
+          "sensor.akku_1",
+          "sensor.akku_2"
         ],
         "names": [
-          "akku_2",
-          "Akku Tür"
+          "Akku Tür",
+          "akku_2"
         ],
         "percents": [
           51,
@@ -8643,24 +8277,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          }
-        ],
         "names": [
           "server processor temperature",
           "System Monitor",
@@ -8686,10 +8302,10 @@
           "0,0 %",
           "46 %",
           "1,1 TB",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "12",
-          "Vor 5h",
+          "Vor 5 Std.",
           "1.200 rpm"
         ]
       },
@@ -8700,24 +8316,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          }
-        ],
         "names": [
           "server processor temperature",
           "System Monitor",
@@ -8743,10 +8341,10 @@
           "0.0 %",
           "46 %",
           "1.1 TB",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "12",
-          "5h ago",
+          "5 hr ago",
           "1,200 rpm"
         ]
       },
@@ -8974,6 +8572,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2"
@@ -8995,20 +8607,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "System Monitor",
           "memory use percent",
@@ -9042,20 +8640,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "System Monitor",
           "memory use percent",
@@ -9262,6 +8846,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 75.4
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -9287,28 +8893,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use",
@@ -9338,7 +8922,7 @@
           "0 B",
           "129 GB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "–",
           "89 MB/s",
           "–",
@@ -9353,28 +8937,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use",
@@ -9404,7 +8966,7 @@
           "0 B",
           "129 GB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "–",
           "89 MB/s",
           "–",
@@ -9661,6 +9223,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_4"
@@ -9680,24 +9260,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor cpu pressure some x",
           "System Monitor processor use",
@@ -9733,24 +9295,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor cpu pressure some x",
           "System Monitor processor use",
@@ -9993,6 +9537,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 91
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -10005,24 +9567,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "server cpu pressure some",
           "processor temperature x",
@@ -10049,7 +9593,7 @@
           "81 %",
           "100 %",
           "1,1 TB",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "1.200 rpm"
         ]
@@ -10060,24 +9604,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "server cpu pressure some",
           "processor temperature x",
@@ -10104,7 +9630,7 @@
           "81 %",
           "100 %",
           "1.1 TB",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "1,200 rpm"
         ]
@@ -10296,6 +9822,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 90.5
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -10315,20 +9855,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "memory use percent",
           "system monitor swap use percent",
@@ -10364,20 +9890,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "memory use percent",
           "system monitor swap use percent",
@@ -10590,15 +10102,25 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_3",
           "sensor.akku_1",
+          "sensor.akku_3",
           "sensor.akku_2"
         ],
         "names": [
-          "My batteryless thing",
           "level x",
+          "My batteryless thing",
           "Akku Tür"
         ],
         "percents": [
@@ -10617,16 +10139,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor temperature",
           "memory use percent",
@@ -10643,8 +10155,8 @@
           "-3,0 °C",
           "46 %",
           "80 %",
-          "192",
-          "5T 3h"
+          "192.0.2.7",
+          "Vor 5 Tagen, 3 Std."
         ]
       },
       "editing": [
@@ -10654,16 +10166,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor temperature",
           "memory use percent",
@@ -10680,8 +10182,8 @@
           "-3.0 °C",
           "46 %",
           "80 %",
-          "192",
-          "5d 3h"
+          "192.0.2.7",
+          "5 days, 3 hr ago"
         ]
       },
       "entities": {
@@ -10821,6 +10323,12 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 90.5
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3",
@@ -10850,12 +10358,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          }
-        ],
         "names": [
           "memory use percent",
           "memory free",
@@ -10875,7 +10377,7 @@
           "0 B",
           "28,6 GB",
           "1,2 GB",
-          "192",
+          "192.0.2.7",
           "–",
           "0,4",
           "1.200 rpm"
@@ -10888,12 +10390,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          }
-        ],
         "names": [
           "memory use percent",
           "memory free",
@@ -10913,7 +10409,7 @@
           "0 B",
           "28.6 GB",
           "1.2 GB",
-          "192",
+          "192.0.2.7",
           "–",
           "0.4",
           "1,200 rpm"
@@ -11096,18 +10592,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_6",
           "sensor.akku_2",
+          "sensor.akku_6",
           "sensor.akku_1",
           "sensor.akku_4",
           "sensor.akku_3",
           "sensor.akku_5"
         ],
         "names": [
-          "Hallway Motion",
           "akku_2",
+          "Hallway Motion",
           "akku 1",
           "akku_4",
           "Hallway Motion",
@@ -11137,12 +10639,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          }
-        ],
         "names": [
           "System Monitor processor use",
           "System Monitor processor temperature x",
@@ -11163,7 +10659,7 @@
           "0 B",
           "28,6 GB",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "0,4",
           "1.200 rpm"
         ]
@@ -11175,12 +10671,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          }
-        ],
         "names": [
           "System Monitor processor use",
           "System Monitor processor temperature x",
@@ -11201,7 +10691,7 @@
           "0 B",
           "28.6 GB",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "0.4",
           "1,200 rpm"
         ]
@@ -11423,6 +10913,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -11448,24 +10956,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor",
           "cpu pressure some",
@@ -11492,7 +10982,7 @@
           "107 GB",
           "1,0 TB",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "1.200 rpm"
         ]
       },
@@ -11503,24 +10993,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor",
           "cpu pressure some",
@@ -11547,7 +11019,7 @@
           "107 GB",
           "1.0 TB",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "1,200 rpm"
         ]
       },
@@ -11753,6 +11225,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "critical",
+          "width": 90.5
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -11765,24 +11255,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "Server processor use",
@@ -11812,7 +11284,7 @@
           "80 %",
           "1,3 GB",
           "1,4 MB/s",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "1.200 rpm"
         ]
       },
@@ -11822,24 +11294,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "Server processor use",
@@ -11869,7 +11323,7 @@
           "80 %",
           "1.3 GB",
           "1.4 MB/s",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "1,200 rpm"
         ]
       },
@@ -12087,6 +11541,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3",
@@ -12112,24 +11584,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "cpu pressure some",
           "System Monitor",
@@ -12158,10 +11612,10 @@
           "107 GB",
           "1,2 GB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "89 MB/s",
-          "Vor 0h",
+          "Vor 0 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -12173,24 +11627,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "cpu pressure some",
           "System Monitor",
@@ -12219,10 +11655,10 @@
           "107 GB",
           "1.2 GB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "89 MB/s",
-          "0h ago",
+          "0 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -12489,6 +11925,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -12510,24 +11964,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "System Monitor",
@@ -12553,9 +11989,9 @@
           "0,0 %",
           "28,6 GB",
           "1,2 GB",
-          "192",
+          "192.0.2.7",
           "1,4 MB/s",
-          "Vor 0h"
+          "Vor 0 Std."
         ]
       },
       "editing": [
@@ -12565,24 +12001,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "System Monitor",
@@ -12608,9 +12026,9 @@
           "0.0 %",
           "28.6 GB",
           "1.2 GB",
-          "192",
+          "192.0.2.7",
           "1.4 MB/s",
-          "0h ago"
+          "0 hr ago"
         ]
       },
       "entities": {
@@ -12809,6 +12227,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -12832,16 +12260,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "server cpu pressure some",
           "System Monitor processor temperature x",
@@ -12867,7 +12285,7 @@
           "1,0 TB",
           "1,3 GB",
           "–",
-          "Vor 5h",
+          "Vor 5 Std.",
           "1.200 rpm"
         ]
       },
@@ -12878,16 +12296,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "server cpu pressure some",
           "System Monitor processor temperature x",
@@ -12913,7 +12321,7 @@
           "1.0 TB",
           "1.3 GB",
           "–",
-          "5h ago",
+          "5 hr ago",
           "1,200 rpm"
         ]
       },
@@ -13131,6 +12539,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -13156,28 +12586,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature x",
@@ -13205,7 +12613,7 @@
           "0,0 %",
           "80 %",
           "28,6 GB",
-          "192",
+          "192.0.2.7",
           "262 kB",
           "12",
           "1.200 rpm"
@@ -13218,28 +12626,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature x",
@@ -13267,7 +12653,7 @@
           "0.0 %",
           "80 %",
           "28.6 GB",
-          "192",
+          "192.0.2.7",
           "262 kB",
           "12",
           "1,200 rpm"
@@ -13494,6 +12880,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 90.5
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3"
@@ -13514,20 +12914,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "processor temperature",
           "memory free",
@@ -13554,7 +12940,7 @@
           "1,0 TB",
           "100 %",
           "1,4 MB/s",
-          "Vor 0h",
+          "Vor 0 Std.",
           "0,4"
         ]
       },
@@ -13565,20 +12951,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "processor temperature",
           "memory free",
@@ -13605,7 +12977,7 @@
           "1.0 TB",
           "100 %",
           "1.4 MB/s",
-          "0h ago",
+          "0 hr ago",
           "0.4"
         ]
       },
@@ -13829,6 +13201,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -13862,24 +13252,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "system monitor processor temperature",
@@ -13919,24 +13291,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "system monitor processor temperature",
@@ -14212,6 +13566,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 91
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_6",
@@ -14248,20 +13616,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature",
@@ -14289,9 +13643,9 @@
           "1,2 GB",
           "–",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "262 kB",
-          "Vor 0h"
+          "Vor 0 Std."
         ]
       },
       "editing": [
@@ -14301,20 +13655,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature",
@@ -14342,9 +13682,9 @@
           "1.2 GB",
           "–",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "262 kB",
-          "0h ago"
+          "0 hr ago"
         ]
       },
       "entities": {
@@ -14610,6 +13950,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -14647,24 +14005,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use x",
@@ -14693,7 +14033,7 @@
           "46 %",
           "31 %",
           "–",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "262 kB",
           "12",
@@ -14707,24 +14047,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use x",
@@ -14753,7 +14075,7 @@
           "46 %",
           "31 %",
           "–",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "262 kB",
           "12",
@@ -15033,16 +14355,30 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 75.4
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_3",
           "sensor.akku_2",
           "sensor.akku_1",
+          "sensor.akku_3",
           "sensor.akku_4"
         ],
         "names": [
-          "level x",
           "akku 2",
+          "level x",
           "level x",
           "My batteryless thing"
         ],
@@ -15065,20 +14401,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature",
@@ -15108,7 +14430,7 @@
           "31 %",
           "262 kB",
           "1,4 MB/s",
-          "Vor 5h",
+          "Vor 5 Std.",
           "0,4",
           "1.200 rpm"
         ]
@@ -15120,20 +14442,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature",
@@ -15163,7 +14471,7 @@
           "31 %",
           "262 kB",
           "1.4 MB/s",
-          "5h ago",
+          "5 hr ago",
           "0.4",
           "1,200 rpm"
         ]
@@ -15425,6 +14733,12 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 0
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -15450,12 +14764,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "System Monitor processor temperature",
           "memory free",
@@ -15480,9 +14788,9 @@
           "0,0 %",
           "–",
           "262 kB",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "Vor 0h",
+          "Vor 0 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -15494,12 +14802,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 0
-          }
-        ],
         "names": [
           "System Monitor processor temperature",
           "memory free",
@@ -15524,9 +14826,9 @@
           "0.0 %",
           "–",
           "262 kB",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "0h ago",
+          "0 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -15749,6 +15051,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -15778,28 +15102,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "cpu pressure some x",
           "processor use",
@@ -15826,7 +15128,7 @@
           "0,0 %",
           "31 %",
           "–",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "–",
           "1.200 rpm"
         ]
@@ -15838,28 +15140,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "cpu pressure some x",
           "processor use",
@@ -15886,7 +15166,7 @@
           "0.0 %",
           "31 %",
           "–",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "–",
           "1,200 rpm"
         ]
@@ -16102,17 +15382,27 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_6",
           "sensor.akku_2",
+          "sensor.akku_6",
           "sensor.akku_3",
           "sensor.akku_4",
           "sensor.akku_5"
         ],
         "names": [
-          "level x",
           "Akku Tür",
+          "level x",
           "akku_3",
           "akku_4",
           "Akku Tür"
@@ -16139,16 +15429,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor",
           "System Monitor processor temperature",
@@ -16187,16 +15467,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor",
           "System Monitor processor temperature",
@@ -16489,14 +15759,32 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_2",
-          "sensor.akku_1"
+          "sensor.akku_1",
+          "sensor.akku_2"
         ],
         "names": [
-          "Hallway Motion",
-          "akku_1"
+          "akku_1",
+          "Hallway Motion"
         ],
         "percents": [
           5,
@@ -16514,24 +15802,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "Server processor temperature",
           "processor use",
@@ -16562,7 +15832,7 @@
           "1,1 TB",
           "1,0 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1,4 MB/s",
           "1,3 GB",
           "–",
@@ -16576,24 +15846,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "Server processor temperature",
           "processor use",
@@ -16624,7 +15876,7 @@
           "1.1 TB",
           "1.0 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1.4 MB/s",
           "1.3 GB",
           "–",
@@ -16886,6 +16138,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -16907,20 +16173,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          }
-        ],
         "names": [
           "Server processor use",
           "System Monitor",
@@ -16944,7 +16196,7 @@
           "46 %",
           "1,0 TB",
           "1,3 GB",
-          "Vor 0h",
+          "Vor 0 Std.",
           "–",
           "1.200 rpm"
         ]
@@ -16956,20 +16208,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          }
-        ],
         "names": [
           "Server processor use",
           "System Monitor",
@@ -16993,7 +16231,7 @@
           "46 %",
           "1.0 TB",
           "1.3 GB",
-          "0h ago",
+          "0 hr ago",
           "–",
           "1,200 rpm"
         ]
@@ -17188,6 +16426,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 91
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -17200,20 +16452,6 @@
         "system_hero"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "Server processor temperature",
@@ -17238,9 +16476,9 @@
           "80 %",
           "100 %",
           "262 kB",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "0,4"
         ]
       },
@@ -17250,20 +16488,6 @@
         "system_hero"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "Server processor temperature",
@@ -17288,9 +16512,9 @@
           "80 %",
           "100 %",
           "262 kB",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "0.4"
         ]
       },
@@ -17481,6 +16705,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3",
@@ -17506,24 +16748,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "system monitor processor temperature",
@@ -17554,7 +16778,7 @@
           "1,0 TB",
           "28,6 GB",
           "100 %",
-          "192",
+          "192.0.2.7",
           "–",
           "12",
           "–"
@@ -17567,24 +16791,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "system monitor processor temperature",
@@ -17615,7 +16821,7 @@
           "1.0 TB",
           "28.6 GB",
           "100 %",
-          "192",
+          "192.0.2.7",
           "–",
           "12",
           "–"
@@ -17883,6 +17089,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -17920,20 +17140,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor temperature",
           "System Monitor",
@@ -17958,7 +17164,7 @@
           "–",
           "80 %",
           "107 GB",
-          "192",
+          "192.0.2.7",
           "–",
           "89 MB/s",
           "1.200 rpm"
@@ -17971,20 +17177,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor temperature",
           "System Monitor",
@@ -18009,7 +17201,7 @@
           "–",
           "80 %",
           "107 GB",
-          "192",
+          "192.0.2.7",
           "–",
           "89 MB/s",
           "1,200 rpm"
@@ -18260,6 +17452,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -18271,16 +17473,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "processor use",
           "system monitor processor temperature",
@@ -18301,9 +17493,9 @@
           "10,0 °C",
           "100 %",
           "28,6 GB",
-          "192",
+          "192.0.2.7",
           "262 kB",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "0,4",
           "1.200 rpm"
         ]
@@ -18314,16 +17506,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "processor use",
           "system monitor processor temperature",
@@ -18344,9 +17526,9 @@
           "10.0 °C",
           "100 %",
           "28.6 GB",
-          "192",
+          "192.0.2.7",
           "262 kB",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "0.4",
           "1,200 rpm"
         ]
@@ -18516,19 +17698,33 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 75.4
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 90.5
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_5",
-          "sensor.akku_2",
           "sensor.akku_1",
+          "sensor.akku_2",
           "sensor.akku_6",
           "sensor.akku_3",
           "sensor.akku_4"
         ],
         "names": [
           "akku 5",
-          "level x",
           "Hallway Motion",
+          "level x",
           "akku 6",
           "Hallway Motion",
           "Akku Tür"
@@ -18557,20 +17753,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          }
-        ],
         "names": [
           "System Monitor processor use x",
           "cpu pressure some",
@@ -18597,10 +17779,10 @@
           "91 %",
           "129 GB",
           "1,2 GB",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "1,4 MB/s",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "0,4",
           "1.200 rpm"
         ]
@@ -18612,20 +17794,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          }
-        ],
         "names": [
           "System Monitor processor use x",
           "cpu pressure some",
@@ -18652,10 +17820,10 @@
           "91 %",
           "129 GB",
           "1.2 GB",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "1.4 MB/s",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "0.4",
           "1,200 rpm"
         ]
@@ -18933,6 +18101,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 12.5
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -18952,24 +18138,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 12.5
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor",
           "memory free",
@@ -18997,7 +18165,7 @@
           "1,2 GB",
           "1,1 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "1,4 MB/s",
           "1.200 rpm"
@@ -19010,24 +18178,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 12.5
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor",
           "memory free",
@@ -19055,7 +18205,7 @@
           "1.2 GB",
           "1.1 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "1.4 MB/s",
           "1,200 rpm"
@@ -19276,6 +18426,12 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -19297,12 +18453,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor use",
           "Server processor temperature",
@@ -19337,12 +18487,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor use",
           "Server processor temperature",
@@ -19558,6 +18702,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 91
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -19569,24 +18731,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "system monitor processor temperature",
@@ -19617,7 +18761,7 @@
           "129 GB",
           "1,3 GB",
           "–",
-          "192",
+          "192.0.2.7",
           "12",
           "–"
         ]
@@ -19628,24 +18772,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "system monitor processor temperature",
@@ -19676,7 +18802,7 @@
           "129 GB",
           "1.3 GB",
           "–",
-          "192",
+          "192.0.2.7",
           "12",
           "–"
         ]
@@ -19900,6 +19026,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 91
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_4",
@@ -19936,20 +19076,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "processor use",
           "processor temperature",
@@ -19974,7 +19100,7 @@
           "100 %",
           "262 kB",
           "–",
-          "Vor 0h",
+          "Vor 0 Std.",
           "12"
         ]
       },
@@ -19985,20 +19111,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "processor use",
           "processor temperature",
@@ -20023,7 +19135,7 @@
           "100 %",
           "262 kB",
           "–",
-          "0h ago",
+          "0 hr ago",
           "12"
         ]
       },
@@ -20247,6 +19359,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -20274,20 +19400,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor processor temperature",
           "cpu pressure some",
@@ -20309,7 +19421,7 @@
           "0,0 %",
           "80 %",
           "1,1 TB",
-          "Vor 5h",
+          "Vor 5 Std.",
           "1.200 rpm"
         ]
       },
@@ -20320,20 +19432,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor processor temperature",
           "cpu pressure some",
@@ -20355,7 +19453,7 @@
           "0.0 %",
           "80 %",
           "1.1 TB",
-          "5h ago",
+          "5 hr ago",
           "1,200 rpm"
         ]
       },
@@ -20573,6 +19671,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -20594,20 +19706,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor use x",
           "system monitor processor temperature",
@@ -20637,7 +19735,7 @@
           "1,0 TB",
           "89 MB/s",
           "1,3 GB",
-          "Vor 0h",
+          "Vor 0 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -20649,20 +19747,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "processor use x",
           "system monitor processor temperature",
@@ -20692,7 +19776,7 @@
           "1.0 TB",
           "89 MB/s",
           "1.3 GB",
-          "0h ago",
+          "0 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -20928,6 +20012,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 91
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -20953,20 +20051,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor processor use x",
           "System Monitor swap use percent",
@@ -20987,7 +20071,7 @@
           "100 %",
           "1,0 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "262 kB",
           "0,4",
           "–"
@@ -21000,20 +20084,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 91
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor processor use x",
           "System Monitor swap use percent",
@@ -21034,7 +20104,7 @@
           "100 %",
           "1.0 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "262 kB",
           "0.4",
           "–"
@@ -21219,6 +20289,12 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -21244,12 +20320,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "memory use percent",
           "disk free",
@@ -21264,7 +20334,7 @@
         "values": [
           "80 %",
           "–",
-          "192",
+          "192.0.2.7",
           "262 kB",
           "–"
         ]
@@ -21276,12 +20346,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "memory use percent",
           "disk free",
@@ -21296,7 +20360,7 @@
         "values": [
           "80 %",
           "–",
-          "192",
+          "192.0.2.7",
           "262 kB",
           "–"
         ]
@@ -21424,6 +20488,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_5",
@@ -21461,24 +20543,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor",
           "processor use x",
@@ -21507,9 +20571,9 @@
           "28,6 GB",
           "80 %",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "262 kB",
-          "Vor 0h",
+          "Vor 0 Std.",
           "1.200 rpm"
         ]
       },
@@ -21520,24 +20584,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "System Monitor",
           "processor use x",
@@ -21566,9 +20612,9 @@
           "28.6 GB",
           "80 %",
           "89 MB/s",
-          "192",
+          "192.0.2.7",
           "262 kB",
-          "0h ago",
+          "0 hr ago",
           "1,200 rpm"
         ]
       },
@@ -21837,6 +20883,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2"
@@ -21857,16 +20913,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "System Monitor",
           "memory free x",
@@ -21885,7 +20931,7 @@
           "537 MB",
           "80 %",
           "1,0 TB",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "12"
         ]
@@ -21897,16 +20943,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "System Monitor",
           "memory free x",
@@ -21925,7 +20961,7 @@
           "537 MB",
           "80 %",
           "1.0 TB",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "12"
         ]
@@ -22092,6 +21128,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -22116,20 +21166,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "Server processor temperature",
@@ -22154,10 +21190,10 @@
           "1,1 TB",
           "1,2 GB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "–",
           "12",
-          "Vor 5h",
+          "Vor 5 Std.",
           "1.200 rpm"
         ]
       },
@@ -22168,20 +21204,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "cpu pressure some",
           "Server processor temperature",
@@ -22206,10 +21228,10 @@
           "1.1 TB",
           "1.2 GB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "–",
           "12",
-          "5h ago",
+          "5 hr ago",
           "1,200 rpm"
         ]
       },
@@ -22448,6 +21470,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 76
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -22471,24 +21511,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          }
-        ],
         "names": [
           "server cpu pressure some",
           "processor temperature",
@@ -22516,7 +21538,7 @@
           "81 %",
           "1,1 TB",
           "1,2 GB",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "–"
         ]
@@ -22528,24 +21550,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 76
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          }
-        ],
         "names": [
           "server cpu pressure some",
           "processor temperature",
@@ -22573,7 +21577,7 @@
           "81 %",
           "1.1 TB",
           "1.2 GB",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "–"
         ]
@@ -22803,6 +21807,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -22824,16 +21838,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "System Monitor",
           "swap use percent x",
@@ -22859,7 +21863,7 @@
           "–",
           "1,4 MB/s",
           "0,4",
-          "Vor 5h",
+          "Vor 5 Std.",
           "1.200 rpm"
         ]
       },
@@ -22870,16 +21874,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "System Monitor",
           "swap use percent x",
@@ -22905,7 +21899,7 @@
           "–",
           "1.4 MB/s",
           "0.4",
-          "5h ago",
+          "5 hr ago",
           "1,200 rpm"
         ]
       },
@@ -23102,6 +22096,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2"
@@ -23123,20 +22131,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "processor temperature x",
@@ -23164,7 +22158,7 @@
           "–",
           "–",
           "31 %",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "1,4 MB/s",
           "0,4",
@@ -23178,20 +22172,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "processor temperature x",
@@ -23219,7 +22199,7 @@
           "–",
           "–",
           "31 %",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "1.4 MB/s",
           "0.4",
@@ -23465,6 +22445,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 90.5
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2"
@@ -23486,20 +22480,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "cpu pressure some",
           "System Monitor processor temperature",
@@ -23525,9 +22505,9 @@
           "31 %",
           "107 GB",
           "1,0 TB",
-          "192",
+          "192.0.2.7",
           "262 kB",
-          "Vor 0h"
+          "Vor 0 Std."
         ]
       },
       "editing": [
@@ -23537,20 +22517,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "cpu pressure some",
           "System Monitor processor temperature",
@@ -23576,9 +22542,9 @@
           "31 %",
           "107 GB",
           "1.0 TB",
-          "192",
+          "192.0.2.7",
           "262 kB",
-          "0h ago"
+          "0 hr ago"
         ]
       },
       "entities": {
@@ -23799,6 +22765,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -23823,20 +22803,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "processor temperature x",
           "server processor use",
@@ -23861,10 +22827,10 @@
           "100 %",
           "129 GB",
           "1,2 GB",
-          "192",
+          "192.0.2.7",
           "1,4 MB/s",
           "262 kB",
-          "Vor 0h",
+          "Vor 0 Std.",
           "–"
         ]
       },
@@ -23875,20 +22841,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "processor temperature x",
           "server processor use",
@@ -23913,10 +22865,10 @@
           "100 %",
           "129 GB",
           "1.2 GB",
-          "192",
+          "192.0.2.7",
           "1.4 MB/s",
           "262 kB",
-          "0h ago",
+          "0 hr ago",
           "–"
         ]
       },
@@ -24140,6 +23092,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -24151,20 +23117,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "system monitor processor temperature",
@@ -24194,10 +23146,10 @@
           "107 GB",
           "–",
           "–",
-          "192",
+          "192.0.2.7",
           "1,3 GB",
           "1,4 MB/s",
-          "Vor 0h",
+          "Vor 0 Std.",
           "–",
           "1.200 rpm"
         ]
@@ -24208,20 +23160,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "Server cpu pressure some",
           "system monitor processor temperature",
@@ -24251,10 +23189,10 @@
           "107 GB",
           "–",
           "–",
-          "192",
+          "192.0.2.7",
           "1.3 GB",
           "1.4 MB/s",
-          "0h ago",
+          "0 hr ago",
           "–",
           "1,200 rpm"
         ]
@@ -24511,6 +23449,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 12.5
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -24535,16 +23483,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 12.5
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use x",
@@ -24566,9 +23504,9 @@
           "13 %",
           "–",
           "80 %",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "Vor 5h",
+          "Vor 5 Std.",
           "–",
           "–"
         ]
@@ -24580,16 +23518,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 12.5
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use x",
@@ -24611,9 +23539,9 @@
           "13 %",
           "–",
           "80 %",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
-          "5h ago",
+          "5 hr ago",
           "–",
           "–"
         ]
@@ -24802,6 +23730,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 90
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -24813,20 +23755,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 90
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "System Monitor processor use x",
           "system monitor processor temperature",
@@ -24861,20 +23789,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 90
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "System Monitor processor use x",
           "system monitor processor temperature",
@@ -25073,6 +23987,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "critical",
+          "width": 90.5
+        },
+        {
+          "tone": "ok",
+          "width": 31
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_5",
@@ -25110,24 +24042,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "System Monitor",
           "swap use percent",
@@ -25152,7 +24066,7 @@
           "107 GB",
           "31 %",
           "0,4",
-          "Vor 0h",
+          "Vor 0 Std.",
           "1.200 rpm"
         ]
       },
@@ -25163,24 +24077,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          },
-          {
-            "tone": "ok",
-            "width": 31
-          }
-        ],
         "names": [
           "System Monitor",
           "swap use percent",
@@ -25205,7 +24101,7 @@
           "107 GB",
           "31 %",
           "0.4",
-          "0h ago",
+          "0 hr ago",
           "1,200 rpm"
         ]
       },
@@ -25424,6 +24320,12 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 90
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -25435,12 +24337,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 90
-          }
-        ],
         "names": [
           "processor temperature x",
           "processor use",
@@ -25467,7 +24363,7 @@
           "107 GB",
           "1,3 GB",
           "89 MB/s",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -25478,12 +24374,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 90
-          }
-        ],
         "names": [
           "processor temperature x",
           "processor use",
@@ -25510,7 +24400,7 @@
           "107 GB",
           "1.3 GB",
           "89 MB/s",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -25729,6 +24619,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -25752,16 +24652,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "processor temperature x",
           "cpu pressure some",
@@ -25787,7 +24677,7 @@
           "1,2 GB",
           "100 %",
           "1,4 MB/s",
-          "192",
+          "192.0.2.7",
           "–",
           "12",
           "1.200 rpm"
@@ -25800,16 +24690,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "processor temperature x",
           "cpu pressure some",
@@ -25835,7 +24715,7 @@
           "1.2 GB",
           "100 %",
           "1.4 MB/s",
-          "192",
+          "192.0.2.7",
           "–",
           "12",
           "1,200 rpm"
@@ -26071,6 +24951,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 90
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -26103,24 +25001,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 90
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature x",
@@ -26149,7 +25029,7 @@
           "100 %",
           "1,2 GB",
           "–",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "12",
           "–"
@@ -26162,24 +25042,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 90
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor temperature x",
@@ -26208,7 +25070,7 @@
           "100 %",
           "1.2 GB",
           "–",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "12",
           "–"
@@ -26492,6 +25354,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -26504,24 +25384,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use",
@@ -26551,7 +25413,7 @@
           "28,6 GB",
           "1,0 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1,4 MB/s",
           "262 kB",
           "0,4",
@@ -26564,24 +25426,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use",
@@ -26611,7 +25455,7 @@
           "28.6 GB",
           "1.0 TB",
           "80 %",
-          "192",
+          "192.0.2.7",
           "1.4 MB/s",
           "262 kB",
           "0.4",
@@ -26855,15 +25699,25 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 75
+        },
+        {
+          "tone": "critical",
+          "width": 90.5
+        }
+      ],
       "batteries": {
         "ids": [
-          "sensor.akku_4",
           "sensor.akku_3",
+          "sensor.akku_4",
           "sensor.akku_2"
         ],
         "names": [
-          "level x",
           "akku 3",
+          "level x",
           "My batteryless thing"
         ],
         "percents": [
@@ -26882,16 +25736,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use",
@@ -26916,7 +25760,7 @@
           "3,4 GB",
           "–",
           "1,0 TB",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "12",
           "1.200 rpm"
@@ -26929,16 +25773,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 75
-          },
-          {
-            "tone": "critical",
-            "width": 90.5
-          }
-        ],
         "names": [
           "processor temperature",
           "processor use",
@@ -26963,7 +25797,7 @@
           "3.4 GB",
           "–",
           "1.0 TB",
-          "192",
+          "192.0.2.7",
           "89 MB/s",
           "12",
           "1,200 rpm"
@@ -27203,17 +26037,31 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "ok",
+          "width": 45.7
+        },
+        {
+          "tone": "warning",
+          "width": 80.2
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
-          "sensor.akku_4",
           "sensor.akku_3",
+          "sensor.akku_4",
           "sensor.akku_1"
         ],
         "names": [
           "My batteryless thing",
-          "Hallway Motion",
           "Akku Tür",
+          "Hallway Motion",
           "My batteryless thing"
         ],
         "percents": [
@@ -27234,20 +26082,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "cpu pressure some",
           "server swap use percent",
@@ -27283,20 +26117,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "ok",
-            "width": 45.7
-          },
-          {
-            "tone": "warn",
-            "width": 80.2
-          }
-        ],
         "names": [
           "cpu pressure some",
           "server swap use percent",
@@ -27535,6 +26355,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 75.4
+        },
+        {
+          "tone": "warning",
+          "width": 81
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_5",
@@ -27558,20 +26392,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use",
@@ -27605,20 +26425,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "warn",
-            "width": 81
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use",
@@ -27857,6 +26663,12 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "critical",
+          "width": 91
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -27869,12 +26681,6 @@
         "system_hero"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 91
-          }
-        ],
         "names": [
           "processor use",
           "disk use x",
@@ -27898,12 +26704,6 @@
         "system_hero"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "critical",
-            "width": 91
-          }
-        ],
         "names": [
           "processor use",
           "disk use x",
@@ -28011,6 +26811,16 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -28023,16 +26833,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "System Monitor",
           "system monitor cpu pressure some",
@@ -28057,7 +26857,7 @@
           "1,2 GB",
           "–",
           "262 kB",
-          "5T 3h",
+          "Vor 5 Tagen, 3 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -28068,16 +26868,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          }
-        ],
         "names": [
           "System Monitor",
           "system monitor cpu pressure some",
@@ -28102,7 +26892,7 @@
           "1.2 GB",
           "–",
           "262 kB",
-          "5d 3h",
+          "5 days, 3 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -28304,6 +27094,20 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 75.4
+        },
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1"
@@ -28325,20 +27129,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "processor use",
           "system monitor cpu pressure some",
@@ -28360,7 +27150,7 @@
           "1,1 TB",
           "1,0 TB",
           "262 kB",
-          "Vor 5h"
+          "Vor 5 Std."
         ]
       },
       "editing": [
@@ -28370,20 +27160,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 75.4
-          },
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "processor use",
           "system monitor cpu pressure some",
@@ -28405,7 +27181,7 @@
           "1.1 TB",
           "1.0 TB",
           "262 kB",
-          "5h ago"
+          "5 hr ago"
         ]
       },
       "entities": {
@@ -28555,6 +27331,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 90
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_1",
@@ -28579,24 +27373,6 @@
         "batteries"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 90
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "processor use",
           "Server memory free",
@@ -28624,7 +27400,7 @@
           "80 %",
           "–",
           "1,3 GB",
-          "Vor 5h",
+          "Vor 5 Std.",
           "0,4"
         ]
       },
@@ -28635,24 +27411,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 90
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          }
-        ],
         "names": [
           "processor use",
           "Server memory free",
@@ -28680,7 +27438,7 @@
           "80 %",
           "–",
           "1.3 GB",
-          "5h ago",
+          "5 hr ago",
           "0.4"
         ]
       },
@@ -28898,6 +27656,24 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "critical",
+          "width": 100
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_2",
@@ -28921,24 +27697,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "System Monitor",
           "system monitor cpu pressure some",
@@ -28971,8 +27729,8 @@
           "100 %",
           "1,3 GB",
           "1,4 MB/s",
-          "192",
-          "Vor 5h",
+          "192.0.2.7",
+          "Vor 5 Std.",
           "12",
           "1.200 rpm"
         ]
@@ -28984,24 +27742,6 @@
         "batteries"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "critical",
-            "width": 100
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "System Monitor",
           "system monitor cpu pressure some",
@@ -29034,8 +27774,8 @@
           "100 %",
           "1.3 GB",
           "1.4 MB/s",
-          "192",
-          "5h ago",
+          "192.0.2.7",
+          "5 hr ago",
           "12",
           "1,200 rpm"
         ]
@@ -29316,6 +28056,12 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "warning",
+          "width": 81
+        }
+      ],
       "batteries": {
         "ids": [],
         "names": [],
@@ -29328,12 +28074,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 81
-          }
-        ],
         "names": [
           "System Monitor",
           "system monitor cpu pressure some",
@@ -29360,7 +28100,7 @@
           "1,4 MB/s",
           "262 kB",
           "12",
-          "5T 3h"
+          "Vor 5 Tagen, 3 Std."
         ]
       },
       "editing": [
@@ -29369,12 +28109,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "warn",
-            "width": 81
-          }
-        ],
         "names": [
           "System Monitor",
           "system monitor cpu pressure some",
@@ -29401,7 +28135,7 @@
           "1.4 MB/s",
           "262 kB",
           "12",
-          "5d 3h"
+          "5 days, 3 hr ago"
         ]
       },
       "entities": {
@@ -29599,6 +28333,28 @@
       }
     },
     {
+      "bars": [
+        {
+          "tone": "ok",
+          "width": 1.05
+        },
+        {
+          "tone": "ok",
+          "width": 1
+        },
+        {
+          "tone": "warning",
+          "width": 80
+        },
+        {
+          "tone": "ok",
+          "width": 0
+        },
+        {
+          "tone": "critical",
+          "width": 99.6
+        }
+      ],
       "batteries": {
         "ids": [
           "sensor.akku_3",
@@ -29626,28 +28382,6 @@
         "system_monitor"
       ],
       "de": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use",
@@ -29678,7 +28412,7 @@
           "1,2 GB",
           "–",
           "89 MB/s",
-          "Vor 0h",
+          "Vor 0 Std.",
           "–",
           "1.200 rpm"
         ]
@@ -29690,28 +28424,6 @@
         "system_monitor"
       ],
       "en": {
-        "bars": [
-          {
-            "tone": "ok",
-            "width": 1.05
-          },
-          {
-            "tone": "ok",
-            "width": 1
-          },
-          {
-            "tone": "warn",
-            "width": 80
-          },
-          {
-            "tone": "ok",
-            "width": 0
-          },
-          {
-            "tone": "critical",
-            "width": 99.6
-          }
-        ],
         "names": [
           "cpu pressure some",
           "processor use",
@@ -29742,7 +28454,7 @@
           "1.2 GB",
           "–",
           "89 MB/s",
-          "0h ago",
+          "0 hr ago",
           "–",
           "1,200 rpm"
         ]

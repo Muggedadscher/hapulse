@@ -1,89 +1,88 @@
 /**
- * [fork] The system page's head in Glas (plan docs/glas/PLAN-TAFELN.md): the health as the head, CPU,
- * memory and disk as rings coloured by thresholds (warn above 75/80 %, critical above
- * 90 %), low batteries and unavailable devices as note rows.
+ * [fork] The system page's head in Glas, as in the native app: the server's health with Home Assistant's version, CPU,
+ * memory and disk as rings (core `systemTafel` has the thresholds), weak batteries and what does not answer as rows
+ * that lead to their pages.
  */
 
 import React from 'react';
-import { Battery, WifiOff } from 'lucide-react';
-import { pickSystemMetrics } from '@hapulse/core';
-import type { HassEntity, SystemMonitorIndex } from '@hapulse/core';
+import { BatteryLow, CloudOff } from 'lucide-react';
+import type { SystemGauge, SystemLoad, SystemTafelFacts, UnavailableReport } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { useLocale, useT } from '../../../i18n/useT';
+import type { TKey } from '../../../i18n/useT';
+import { percentText } from '../../system/systemText';
+import type { RingTone } from '../Ring';
 import { TafelHead, TafelNotes, TafelRings } from './Tafel';
-import type { TafelGauge, TafelNote } from './Tafel';
+import type { TafelNote } from './Tafel';
 import { HealthIcon, healthTone } from './health';
 
+const LOAD_TONE: Record<SystemLoad, RingTone> = { ok: 'green', warning: 'yellow', critical: 'red' };
+const GAUGE_NAME: Record<SystemGauge['kind'], TKey> = {
+  cpu: 'system.hero.chip.cpu',
+  ram: 'system.hero.chip.ram',
+  disk: 'system.hero.chip.disk',
+};
+
 interface SystemTafelProps {
-  systemMonitorEntities: HassEntity[];
-  systemMonitorIndex: SystemMonitorIndex;
-  lowBatteryCount: number;
-  unavailableCount: number;
+  tafel: SystemTafelFacts;
+  /** Home Assistant's, where the connection has said it */
+  version: string | undefined;
+  lowBatteries: number;
+  unavailable: Pick<UnavailableReport, 'count' | 'devicesOut'>;
+  onGauge: (entityId: string) => void;
+  onBatteries: () => void;
+  onUnavailable: () => void;
 }
 
-type SystemHealth = 'healthy' | 'warning' | 'critical' | 'unknown';
-
-function deriveHealth(
-  cpu: HassEntity | undefined,
-  mem: HassEntity | undefined,
-  disk: HassEntity | undefined,
-): SystemHealth {
-  const c = cpu ? parseFloat(cpu.state) : NaN;
-  const m = mem ? parseFloat(mem.state) : NaN;
-  const d = disk ? parseFloat(disk.state) : NaN;
-
-  if (isNaN(c) && isNaN(m) && isNaN(d)) return 'unknown';
-
-  if ((!isNaN(c) && c > 90) || (!isNaN(m) && m > 90) || (!isNaN(d) && d > 90)) return 'critical';
-  if ((!isNaN(c) && c > 75) || (!isNaN(m) && m > 80) || (!isNaN(d) && d > 80)) return 'warning';
-  return 'healthy';
-}
-
-function gaugeTone(value: number, warnAt: number, critAt: number): TafelGauge['tone'] {
-  if (value > critAt) return 'danger';
-  if (value > warnAt) return 'warn';
-  return 'ok';
-}
-
-export function SystemTafel({ systemMonitorEntities, systemMonitorIndex, lowBatteryCount, unavailableCount }: SystemTafelProps) {
+export function SystemTafel({ tafel, version, lowBatteries, unavailable, onGauge, onBatteries, onUnavailable }: SystemTafelProps) {
   const t = useT();
   const locale = useLocale();
-  const { cpu, memory, disk } = pickSystemMetrics(systemMonitorEntities, systemMonitorIndex);
-  const health = deriveHealth(cpu, memory, disk);
-  const value = (e: HassEntity | undefined) => (e ? parseFloat(e.state) : NaN);
-  // the percent sign as the UI language writes it (German "82 %", English "82%")
-  const pct = (v: number) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(Math.round(v) / 100);
-
-  const gauges: TafelGauge[] = [];
-  const metrics: [string, HassEntity | undefined, 'system.hero.chip.cpu' | 'system.hero.chip.ram' | 'system.hero.chip.disk', number, number][] = [
-    ['cpu', cpu, 'system.hero.chip.cpu', 75, 90],
-    ['ram', memory, 'system.hero.chip.ram', 80, 90],
-    ['disk', disk, 'system.hero.chip.disk', 80, 90],
-  ];
-  for (const [key, entity, label, warnAt, critAt] of metrics) {
-    const v = value(entity);
-    if (!isNaN(v)) gauges.push({ key, label: t(label), value: pct(v), pct: v, tone: gaugeTone(v, warnAt, critAt) });
-  }
+  const { level, gauges } = tafel;
 
   const notes: TafelNote[] = [];
-  if (lowBatteryCount > 0) {
-    notes.push({ key: 'battery', tone: 'warn', icon: <Battery size={18} strokeWidth={2} />, text: t('system.hero.lowBatteryCount', { count: lowBatteryCount }) });
+  if (lowBatteries > 0) {
+    notes.push({
+      key: 'battery',
+      tone: 'warn',
+      icon: <BatteryLow size={20} strokeWidth={2} aria-hidden="true" />,
+      text: t('system.hero.lowBatteryCount', { count: lowBatteries }),
+      onOpen: onBatteries,
+    });
   }
-  if (unavailableCount > 0) {
-    notes.push({ key: 'unavailable', tone: 'warn', icon: <WifiOff size={18} strokeWidth={2} />, text: t('system.hero.unavailableCount', { count: unavailableCount }) });
+  if (unavailable.count > 0) {
+    notes.push({
+      key: 'unavailable',
+      tone: 'none',
+      icon: <CloudOff size={20} strokeWidth={2} aria-hidden="true" />,
+      text: t('system.hero.unavailableCount', { count: unavailable.count }),
+      sub: unavailable.devicesOut > 0 ? t('system.unavailable.devicesOut', { count: unavailable.devicesOut }) : undefined,
+      onOpen: onUnavailable,
+    });
   }
-
-  const status =
-    health === 'healthy' ? t('system.hero.status.healthy') :
-    health === 'warning' ? t('system.hero.status.warning') :
-    health === 'critical' ? t('system.hero.status.critical') : t('system.hero.status.unknown');
 
   return (
-    <Card className="system-hero-card g-tafel" data-health={health}>
-      <TafelHead icon={<HealthIcon health={health} />} tone={healthTone(health)} title={status} />
-      <TafelRings items={gauges} />
+    <Card className="system-hero-card g-tafel" data-health={level}>
+      <TafelHead
+        icon={<HealthIcon health={level} />}
+        tone={healthTone(level)}
+        kicker={version ? `Home Assistant ${version}` : 'Home Assistant'}
+        title={t(`system.hero.status.${level}`)}
+      />
+      {gauges.length > 0 ? (
+        <TafelRings
+          items={gauges.map((g) => ({
+            key: g.kind,
+            label: t(GAUGE_NAME[g.kind]),
+            value: percentText(g.value, locale),
+            pct: g.value,
+            tone: LOAD_TONE[g.load],
+            onOpen: () => onGauge(g.entityId),
+          }))}
+        />
+      ) : (
+        <p className="g-tafel__empty">{t('system.hero.noMetrics')}</p>
+      )}
       <TafelNotes items={notes} />
-      {gauges.length === 0 && notes.length === 0 && <p className="g-tafel__empty">{t('system.hero.noMetrics')}</p>}
     </Card>
   );
 }

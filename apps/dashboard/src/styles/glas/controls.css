@@ -780,3 +780,77 @@
     border: 1px solid ButtonText;
   }
 }
+
+/* ---- Ring (components/glas/Ring.tsx, the app's HPRing): track `fill`, the arc in the tone's full colour; it draws
+   itself when it appears ---- */
+:root[data-style='glas'] .g-ring {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+:root[data-style='glas'] .g-ring > svg {
+  position: absolute;
+  inset: 0;
+}
+
+:root[data-style='glas'] .g-ring__middle {
+  display: grid;
+  place-items: center;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-ring circle {
+  fill: none;
+}
+
+:root[data-style='glas'] .g-ring__track {
+  stroke: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-ring__arc {
+  stroke: var(--g-green);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--g-d-smooth) var(--g-spring-smooth);
+  animation: g-ring-draw 700ms var(--g-spring-smooth) backwards;
+}
+
+:root[data-style='glas'] .g-ring[data-tone='yellow'] .g-ring__arc {
+  stroke: var(--g-yellow);
+}
+
+:root[data-style='glas'] .g-ring[data-tone='orange'] .g-ring__arc {
+  stroke: var(--g-orange);
+}
+
+:root[data-style='glas'] .g-ring[data-tone='red'] .g-ring__arc {
+  stroke: var(--g-red);
+}
+
+@keyframes g-ring-draw {
+  from {
+    stroke-dashoffset: var(--g-ring-empty);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-ring__arc {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-style='glas'] .g-ring__track {
+    stroke: GrayText;
+  }
+
+  :root[data-style='glas'] .g-ring__arc {
+    stroke: CanvasText;
+  }
+
+  :root[data-style='glas'] .g-ring:is([data-tone='orange'], [data-tone='red']) .g-ring__arc {
+    stroke: Highlight;
+  }
+}
