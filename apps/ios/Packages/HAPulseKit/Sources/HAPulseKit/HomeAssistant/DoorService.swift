@@ -47,8 +47,9 @@ public final class DoorStore {
         /// It has ended, how was not seen: what it counts as when the controller's list lacks the finger.
         public fileprivate(set) var unsure: Door.Enroll.Reason?
         fileprivate var unsureSince: Date?
-        /// The controller took the start.
-        fileprivate var accepted = false
+        /// The answer to the start: still waiting, taken by the controller, or nobody knows (the sensor may wait all the same).
+        fileprivate var answer = Answer.open
+        fileprivate enum Answer: Sendable { case open, taken, lost }
         fileprivate var run: Int
     }
 
@@ -124,7 +125,7 @@ public final class DoorStore {
         enrolling?.over = true
     }
 
-    fileprivate func accepted(_ run: Int) { if enrolling?.run == run { enrolling?.accepted = true } }
+    fileprivate func answered(_ run: Int, _ answer: Enrolling.Answer) { if enrolling?.run == run { enrolling?.answer = answer } }
 
     fileprivate func wonder(_ reason: Door.Enroll.Reason, now: Date) {
         guard enrolling?.unsure == nil else { return }
@@ -141,7 +142,8 @@ public final class DoorStore {
         if ["auflegen", "abheben", "nochmal_auflegen"].contains(state) { enrolling?.unsure = nil }
         let next = e.next(state, percent: percent)
         guard next != e else { return nil }
-        if next.reason == .unseen {
+        // an end nobody saw; or the controller never said it took this one: the steps may be those of another device's finger
+        if next.reason == .unseen || (next.step == .done && enrolling?.answer != .taken) {
             wonder(.failed, now: now)
             return nil
         }
@@ -281,6 +283,13 @@ extension HomeSession {
 
     // MARK: fingers and guests
 
+    /// Reads them again when the page or one of its windows opens: a name or an end changed on another device shows in
+    /// no entity. Not while a finger is enrolled (the enrolment reads the list itself when it needs it).
+    public func refreshDoorFingers() async {
+        guard case .connected = status, let c = doorController, door.enrolling == nil, Door.lockState(entities[c.lock]) != .offline else { return }
+        await loadDoorFingers()
+    }
+
     /// Reads the fingers and guests from the controller (at most 50 fingers per answer).
     public func loadDoorFingers() async {
         guard let c = doorController else { return }
@@ -367,12 +376,12 @@ extension HomeSession {
         guard door.enrolling?.run == run else { return }
         do {
             try await doorAction("finger_anlernen", ["person": .string(person), "finger": .string(finger), "bis": .number(Double(until))])
-            door.accepted(run)
+            door.answered(run, .taken)
         } catch {
-            // refused with a reason (the notice shows it); without an answer the states tell how it went, and a line
-            // that broke may have carried it over
-            if HAError.refused(error) { door.end(run, .failed, over: true) }
+            // refused with a reason (the notice shows it); else the start may have come through: the states and the list tell
+            if Door.refused(error) { door.end(run, .failed, over: true) }
             else if (error as? HAError) == .notConnected { door.end(run, .offline, over: false) }
+            else { door.answered(run, .lost) }
         }
     }
 
@@ -380,15 +389,16 @@ extension HomeSession {
     /// door), the controller's list tells whether the finger was stored.
     public func settleEnroll(now: Date = .now) async {
         door.checkEnrollTime(now: now)
-        // taken a while ago, and still not one of its steps: all of it went by unseen
-        if let e = door.enrolling, e.state.step == .start, e.accepted, now.timeIntervalSince(e.since) > 5 { door.wonder(.failed, now: now) }
+        // sent a while ago, and still not one of its steps: all of it went by unseen, or it never came through
+        if let e = door.enrolling, e.state.step == .start, e.answer != .open, now.timeIntervalSince(e.since) > 5 { door.wonder(.failed, now: now) }
         guard let e = door.enrolling, !e.state.ended, let guess = e.unsure else { return }
         await loadDoorFingers()
         // its steps came in meanwhile
         guard door.enrolling?.run == e.run, door.enrolling?.unsure == guess else { return }
         if !door.listFailed, let list = door.list {
             let there = list.persons.contains { p in Door.sameName(p.name, e.person) && p.fingers.contains { Door.sameName($0.name, e.finger) } }
-            if there { door.stored(e.run) } else { door.end(e.run, guess, over: true) }
+            // a start that may have got lost may as well still wait there: it is called off to be sure
+            if there { door.stored(e.run) } else { door.end(e.run, guess, over: door.enrolling?.answer == .taken) }
         } else if let since = e.unsureSince, now.timeIntervalSince(since) > 10 {
             // nobody knows: neither stored nor failed
             door.end(e.run, .offline, over: false)
@@ -396,7 +406,7 @@ extension HomeSession {
     }
 
     /// Ends an enrolment at the sensor that nobody follows any more: else the next finger there would be stored for
-    /// this person. Tried again until the controller answers or its own limit is over.
+    /// this person. Tried again until the controller has called it off, says that none runs, or its own limit is over.
     private func callOffLooseEnroll(tries: Int = .max) async {
         var n = 0
         while let since = door.loose {
@@ -414,8 +424,8 @@ extension HomeSession {
                 if door.loose == since { door.loose = nil }
                 return
             } catch {
-                // refused: it ended this very moment
-                if HAError.refused(error) {
+                // it ended this very moment. Any other error, also one of Home Assistant's, does not say that it is over
+                if Door.nothingToCancel(error) {
                     if door.loose == since { door.loose = nil }
                     return
                 }
