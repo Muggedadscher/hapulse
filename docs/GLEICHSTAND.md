@@ -33,7 +33,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Übersicht: Karte Energie | gleich | ohne eingerichtete Energie keine Karte (das Web zeigt den Einrichtungs-Hinweis); der Wert unter dem Finger wandert beim Ziehen mit (nur App) | F92 | F105 |
 | Übersicht: Karte Kameras (Sentinel) | gleich | auf dem iPad endet die Bilderreihe am Rand der Karte | – | F97 |
 | Übersicht: Chips mit Fenster | teils | Personen, Licht, Türen & Fenster, Schlösser, Garage, Pool und Medien öffnen ihr Fenster; Alarm noch nicht (neue Schreibzugriffe, eigene Prüfung). Chips stehen in der App nur auf der Übersicht | – | F101 |
-| Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter | – | – |
+| Übersicht: Wetter | fehlt | die App zeigt noch kein Wetter; Regeln für die Vorhersage in Core `weatherForecast.ts` | F120 | – |
 | Hinweise | teils | „Heizplan fehlt“ kommt mit dem Einrichten des Heizplans | – | F87 |
 | Räume und Raumseite | teils | Abschnitte, Bedienung je Gerät und Temperaturquelle wie im Web und die zugeordneten Kameras; Rollläden als Karte mit kleinem Fenster und Knöpfen (F105), ohne gemeldete Stellung mit Symbol; Bearbeiten und das Einrichten des Heizplans fehlen | – | F105 |
 | Gerätedetail mit Verlauf und Aktivität | gleich | Form nach iOS (Blatt, auf dem iPad Inspector, auch dort × links; im Web auf breiten Bildschirmen rechts), der Schalter steht neben dem Zustand; Stern wie im Web nur bei Einstellungen für alle; Rollläden grau wie im Web | F85, F105, F111 | F111 |

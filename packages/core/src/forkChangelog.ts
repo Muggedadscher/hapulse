@@ -52,6 +52,27 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 120,
+    date: '2026-12-24',
+    title: { de: 'Wetter: Vorhersage wieder da', en: 'Weather: the forecast is back' },
+    app: 'later',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Das Wetterfenster zeigt wieder die Vorhersage für die nächsten Tage, Home Assistant liefert sie inzwischen auf einem anderen Weg',
+            en: 'The weather window shows the forecast for the next days again, Home Assistant now delivers it in a different way',
+          },
+          {
+            de: 'Niederschlag unter 10 mm steht mit einer Nachkommastelle da, zum Beispiel 0,5 mm',
+            en: 'Precipitation below 10 mm has one decimal, for example 0.5 mm',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 119,
     date: '2026-12-24',
     title: { de: 'Übersicht: wie in der App', en: 'Overview: as in the app' },

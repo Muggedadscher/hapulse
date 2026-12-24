@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F120 — 2026-12-24
+
+**Wetter: Vorhersage wieder da** · _Weather: the forecast is back_
+
+### Behoben / Fixed
+
+- Das Wetterfenster zeigt wieder die Vorhersage für die nächsten Tage, Home Assistant liefert sie inzwischen auf einem anderen Weg  
+  _The weather window shows the forecast for the next days again, Home Assistant now delivers it in a different way_
+- Niederschlag unter 10 mm steht mit einer Nachkommastelle da, zum Beispiel 0,5 mm  
+  _Precipitation below 10 mm has one decimal, for example 0.5 mm_
+
 ## F119 — 2026-12-24
 
 **Übersicht: wie in der App** · _Overview: as in the app_
