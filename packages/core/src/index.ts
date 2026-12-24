@@ -754,3 +754,6 @@ export type { RoomSectionKey, RoomSection, RoomSectionsInput, RoomSections } fro
 // [fork] the settings' accent colours
 export { ACCENT_PRESETS, accentPresetOf } from './accentPresets.js';
 export type { AccentPreset, AccentPresetId } from './accentPresets.js';
+// [fork] weather forecasts (weather/subscribe_forecast)
+export { supportsForecast, preferredForecastType, parseForecast, upcomingForecast } from './weatherForecast.js';
+export type { ForecastType } from './weatherForecast.js';
