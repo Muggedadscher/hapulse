@@ -2079,14 +2079,23 @@ final class ScreenshotTests: XCTestCase {
         let bedroom = any["hp.roomhead.bedroom"].firstMatch
         // by its place, not `isHittable`: with the type changing the iPad says no although the head stands in the middle of
         // the screen; whether it takes the finger shows the menu below
-        for _ in 0..<12 where !(bedroom.exists && bedroom.frame.minY > 120 && bedroom.frame.maxY < app.frame.height - 120) {
-            app.swipeUp(velocity: .slow)
-        }
-        settle()
-        bedroom.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
+        func headInView() -> Bool { bedroom.exists && bedroom.frame.minY > 120 && bedroom.frame.maxY < app.frame.height - 120 }
         // the main room's button has the same words
         let roomOff = app.buttons.matching(NSPredicate(format: "label == 'Licht ausschalten' AND identifier != 'hp.hero.lights'")).firstMatch
-        XCTAssertTrue(roomOff.waitForExistence(timeout: 5), "the room's menu does not turn its lights off")
+        // up to three tries: on the iPad the head was once gone for the query just when it was pressed (its type changes)
+        for _ in 0..<3 where !roomOff.exists {
+            for _ in 0..<12 where !headInView() {
+                app.swipeUp(velocity: .slow)
+            }
+            settle()
+            guard waitFor(timeout: 5, headInView) else {
+                app.swipeDown(velocity: .slow)
+                continue
+            }
+            bedroom.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
+            _ = roomOff.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(roomOff.exists, "the room's menu does not turn its lights off")
         try save(app, "menu-room-de-light")
         roomOff.tap()
         XCTAssertTrue(app.buttons["5 an"].firstMatch.waitForExistence(timeout: 10), "the room's light stayed on")
