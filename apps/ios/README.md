@@ -215,7 +215,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
-    („Jetzt“, Sentinel und „Haustür“ auf „Sicherheit“), behalten beim Verschieben ihren Platz. Die Breiten bekommt
+    („Jetzt“, Sentinel, die Haustür ohne ihren Controller), behalten beim Verschieben ihren Platz. Die Breiten bekommt
     das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. L schreibt wie im Web „höher“
     (`tallSections`), die App zeigt L wie M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt. S, M und L heben eine im
     Web gesetzte Höhengrenze auf (wie dort). Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
@@ -253,6 +253,13 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs; dann mit
     zwei Schnellantworten und der Haustür als Schloss (gespeicherte Einstellungen des Demo-Servers). „Öffnen“ geht über
     `LockRequest` (eigene Wörter, `onDone`) und fragt immer, `Locks.Service.open` nur, wo das Schloss selbst öffnet.
+  - Haustür (`Sources/Door`, Abgleich: `docs/haustuer-abgleich.md`): Seite des Türcontrollers (ESPHome), erreichbar über
+    ihre Karte auf „Sicherheit“ (`PageStep.door`, kein Menüpunkt). Regeln in `Door*` (Kit), Zustand und Aufrufe in
+    `DoorService`; ohne Controller in Home Assistant erscheint nichts, ohne Türkontakt fehlt nur, was ihn braucht. Das
+    Schloss des Controllers steht dann nicht mehr bei den Schlössern. „Öffnen“, Finger und Gäste gehen über
+    `HomeSession.call`/`send`, Öffnen immer über `.lockRequests` (Blatt mit Rückfrage, dann Face ID). Demo-Haus:
+    `DemoDoor`, in Szenen nur mit `-hp-door on|open|locked|offline|waiting|mismatch|timeout|bare`, in der Demo der
+    Anmeldung immer.
   - Assistent (`Sources/Assistant`, Vorlage `pages/Assistant.tsx`): Der Dienst läuft neben HAPulse unter
     `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld in den Einstellungen
     (`UserDefaults` `hp.assistantUrl`), sonst aus `customization.hapulseUrl` der Admin-Einstellungen (trägt der Browser

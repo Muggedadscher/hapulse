@@ -60,7 +60,7 @@ public struct PageLayout: Sendable {
         page: "security", order: "securitySectionOrder", hidden: "hiddenSecuritySections", mobileHidden: "mobileHiddenSecuritySections",
         spans: "securitySectionSpans", heights: "securitySectionHeights",
         slots: [("garage", "locks"), ("door", "security_hero")],
-        cards: SecurityPage.sectionIds, undrawn: ["nvr", "door"],
+        cards: SecurityPage.sectionIds, undrawn: ["nvr"],
         span: { SecurityPage.span($0, stored: $1) },
         nameKey: { id in
             switch id {

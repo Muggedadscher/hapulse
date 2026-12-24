@@ -107,7 +107,8 @@ enum HintsSection {
         let list = visible.keys.sorted().compactMap { visible[$0] }
         let waste = Waste.bins(list, now: now, locale: locale)
         // missing heating plans (admins) come with their stage
-        return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count, doorbellMissed: doorbellMissed, locale: locale).hints
+        return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count, doorbellMissed: doorbellMissed,
+                             doorControllers: session.doorControllers, doorGuestsExpired: session.expiredDoorGuests(now: now), locale: locale).hints
     }
 }
 
@@ -207,6 +208,9 @@ struct HintsCard: View {
         case .cameraNotRecording: "lucide.cctv"
         case .heatingMissing: "lucide.calendar-clock"
         case .doorbellMissed: "lucide.bell-ring"
+        case .doorControllerOffline: "lucide.wifi-off"
+        case .doorFingerLockout: "lucide.fingerprint-pattern"
+        case .doorGuestExpired: "lucide.users"
         case .wasteSoon: "lucide.trash-2"
         }
     }
@@ -279,6 +283,9 @@ struct HintsCard: View {
                 .first { $0.entityId == h.entityIds.first }?.name
             let when = h.lastAt.map { Self.ringWhen($0, l) }
             return (count("doorbell.hintMissed"), [door, when].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+        case .doorControllerOffline: return (l.t("hints.doorOffline"), names)
+        case .doorFingerLockout: return (l.t("hints.doorLockout"), l.t("hints.doorLockoutSub"))
+        case .doorGuestExpired: return (count("hints.doorGuestExpired"), Self.nameList(h.names ?? [], l))
         case .wasteSoon:
             let bin = h.bin
             let title = l.t(bin?.daysTo == 0 ? "hints.wasteToday" : "hints.wasteTomorrow", ["name": .text(bin?.name ?? "")])
@@ -301,6 +308,7 @@ struct HintsCard: View {
             if let room = h.room { nav.openRoom(room.areaId) }
         case .doorbellMissed:
             doorbell.state.historyOpen = true
+        case .doorControllerOffline, .doorFingerLockout, .doorGuestExpired: nav.openDoor()
         case .leak, .smoke, .alarmTriggered, .alarmPending:
             if let id = h.entityIds.first { nav.showDetail(id, from: "hint.\(h.id)") }
         }

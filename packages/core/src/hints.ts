@@ -29,7 +29,8 @@ export type HintKind =
   | 'waste-soon'
   | 'doorbell-missed'
   | 'door-controller-offline'
-  | 'door-finger-lockout';
+  | 'door-finger-lockout'
+  | 'door-guest-expired';
 
 export type HintSeverity = 'critical' | 'warning' | 'info';
 
@@ -48,6 +49,8 @@ export interface Hint {
   room?: { areaId: string; name: string } | undefined;
   /** Doorbell missed: time of the newest missed ring (epoch ms). */
   lastAt?: number | undefined;
+  /** Door guests whose time is over: their names. */
+  names?: string[] | undefined;
 }
 
 export interface HintOptions {
@@ -70,6 +73,8 @@ export interface HintOptions {
    * no open lock; unavailable = "Türcontroller nicht erreichbar", the finger lockout = "Fingersensor gesperrt".
    */
   doorControllers?: readonly { lock: string; lockout?: string | undefined }[] | undefined;
+  /** Names of door guests whose time is over (`doorGuests`): to be extended or deleted. */
+  doorGuestsExpired?: readonly string[] | undefined;
 }
 
 export interface HintResult {
@@ -93,7 +98,7 @@ const KIND_ORDER: readonly HintKind[] = [
   'alarm-triggered', 'leak', 'smoke', 'garage-open', 'lock-open',
   'garage-fault', 'lock-fault', 'window-open', 'door-open', 'alarm-pending', 'camera-not-recording',
   'door-controller-offline', 'door-finger-lockout',
-  'doorbell-missed', 'heating-missing', 'waste-soon',
+  'doorbell-missed', 'door-guest-expired', 'heating-missing', 'waste-soon',
 ];
 
 const SEVERITY: Record<HintKind, HintSeverity> = {
@@ -113,6 +118,7 @@ const SEVERITY: Record<HintKind, HintSeverity> = {
   'doorbell-missed': 'info',
   'door-controller-offline': 'warning',
   'door-finger-lockout': 'warning',
+  'door-guest-expired': 'info',
 };
 
 function deviceClass(e: HassEntity): string | undefined {
@@ -191,6 +197,10 @@ export function collectHints(entities: readonly HassEntity[], opts: HintOptions)
       id: 'doorbell-missed', kind: 'doorbell-missed', severity: SEVERITY['doorbell-missed'], count: rang.rings.length,
       entityIds: [...rang.entityIds].sort(), lastAt: Math.max(...rang.rings),
     });
+  }
+  const guests = opts.doorGuestsExpired ?? [];
+  if (guests.length > 0) {
+    hints.push({ id: 'door-guest-expired', kind: 'door-guest-expired', severity: 'info', count: guests.length, entityIds: [], names: [...guests] });
   }
   for (const room of opts.heatingMissing ?? []) {
     const ids = room.thermostats.filter((id) => !hidden.has(id)).sort();

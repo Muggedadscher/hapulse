@@ -24,6 +24,9 @@ struct LockRequest: Equatable {
         let title: String
         let question: String
         let confirm: String
+        /// asks in a half sheet of its own instead of the alert (the front door); a lock with a code keeps the alert
+        /// with its field
+        var sheet = false
     }
 
     init(service: Locks.Service, entities: [HAEntity], words: Words? = nil, onDone: (@MainActor () -> Void)? = nil) {
@@ -70,6 +73,21 @@ enum DeviceOwner {
         }
         return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
     }
+
+    /// What `confirm` is going to ask with; nil = nothing (no code set).
+    enum Method { case faceID, touchID, code }
+
+    @MainActor
+    static var method: Method? {
+        let context = LAContext()
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return nil }
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return .code }
+        return switch context.biometryType {
+        case .faceID: .faceID
+        case .touchID: .touchID
+        default: .code
+        }
+    }
 }
 
 extension View {
@@ -87,7 +105,15 @@ private struct LockRequests: ViewModifier {
     /// The last request; kept while the alert closes, so its title and buttons stay.
     @State private var pending: LockRequest?
     @State private var asking = false
+    /// The same question in a half sheet (`Words.sheet`).
+    @State private var sheet: SheetQuestion?
     @State private var code = ""
+
+    private struct SheetQuestion: Identifiable {
+        let id = UUID()
+        let request: LockRequest
+        let words: LockRequest.Words
+    }
 
     func body(content: Content) -> some View {
         let l = model.localizer
@@ -112,6 +138,9 @@ private struct LockRequests: ViewModifier {
             } message: { r in
                 Text(question(r, l))
             }
+            .sheet(item: $sheet) { q in
+                QuestionSheet(title: q.words.title, question: q.words.question, confirm: q.words.confirm, asksOwner: true) { run(q.request, code: "") }
+            }
     }
 
     private func question(_ r: LockRequest, _ l: Localizer) -> String {
@@ -125,6 +154,10 @@ private struct LockRequests: ViewModifier {
     }
 
     private func ask(_ r: LockRequest) {
+        if let words = r.words, words.sheet, !r.entities.contains(where: Locks.needsCode) {
+            sheet = SheetQuestion(request: r, words: words)
+            return
+        }
         code = ""
         pending = r
         asking = true
@@ -142,6 +175,12 @@ private struct LockRequests: ViewModifier {
                 return
             }
             let locks = r.entities.filter { Locks.stillNeeds(session.entities[$0.entityId], r.service) }
+            // gone while the question stood open: nothing is sent, and nothing was opened
+            if locks.isEmpty, r.entities.contains(where: { !Locks.reachable(session.entities[$0.entityId]) }) {
+                session.feel(.failure)
+                session.notify("toast.notConnected")
+                return
+            }
             guard !locks.isEmpty else {
                 // all there already (the doorbell's door counts as done)
                 session.feel(.success)
@@ -152,10 +191,10 @@ private struct LockRequests: ViewModifier {
             // one task per lock, all started before the first is awaited (a task group here trips the region-based
             // isolation checker of Xcode 27.2: "pattern … does not understand", 22.12.2026)
             let calls = locks.map { e in
-                let data: [String: JSONValue]? = Locks.needsCode(e) ? ["code": .string(code)] : nil
+                let own = Locks.needsCode(e) ? code : nil
                 return (e, Task { @MainActor () -> Error? in
                     do {
-                        try await session.call("lock", r.service.rawValue, data: data, target: ["entity_id": .string(e.entityId)])
+                        try await session.callLock(r.service, e, code: own)
                         return nil
                     } catch { return error }
                 })
@@ -173,7 +212,7 @@ private struct LockRequests: ViewModifier {
                 // a quick refusal can land while the alert still closes; wait for that first. A question that is
                 // open by then is for another lock and stays
                 try? await Task.sleep(for: .milliseconds(400))
-                if !asking { ask(LockRequest(service: r.service, entities: refused, words: r.words, onDone: r.onDone)) }
+                if !asking, sheet == nil { ask(LockRequest(service: r.service, entities: refused, words: r.words, onDone: r.onDone)) }
             }
         }
     }

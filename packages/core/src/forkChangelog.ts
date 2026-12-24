@@ -407,7 +407,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 107,
     date: '2026-12-23',
     title: { de: 'Haustür: eigene Seite unter „Sicherheit“', en: 'Front door: a page of its own in “Security”' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',
