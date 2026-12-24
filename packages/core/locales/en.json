@@ -2320,5 +2320,16 @@
   "security.section.hide.door": "Hide Front door",
   "security.section.hideMobile.door": "Hide Front door on mobile",
   "security.section.show.door": "Show Front door",
-  "security.section.showMobile.door": "Show Front door on mobile"
+  "security.section.showMobile.door": "Show Front door on mobile",
+  "glas.edit.width": "Width",
+  "glas.edit.widthHalf": "Half",
+  "glas.edit.widthFull": "Full",
+  "room.edit.allHidden": "Everything in this section is hidden. It only appears while editing.",
+  "room.empty.devices": "No devices",
+  "room.empty.devicesHint": "Devices appear here as soon as you assign them in Home Assistant.",
+  "roomTemp.foot": "This temperature is shown at the top of the room and on the room cards.",
+  "settings.page.pages": "Pages",
+  "settings.pages.bar": "In the bar at the bottom",
+  "settings.pages.more": "Under “{more}”",
+  "settings.pages.phoneFoot": "On the iPhone, the first four are in the bar at the bottom, the others under “{more}”."
 }

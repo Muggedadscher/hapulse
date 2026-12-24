@@ -127,6 +127,11 @@ public enum SettingsRules {
         return addChip(x, "locks", marker: "locksChipMigrated")
     }
 
+    /// What says that `migrateChips` and `migrateNavOrderV2` are done: written along with a changed `homeChips` or `navOrder`,
+    /// so the next reading does not migrate the new list again.
+    static let chipMarks: JSONObject = ["poolChipMigrated": true, "garageChipMigrated": true, "locksChipMigrated": true]
+    static let navMarks: JSONObject = ["navOrderV2Migrated": true]
+
     static func migrateNavOrderV2(_ c: JSONObject) -> JSONObject {
         if marker(c, "navOrderV2Migrated") { return c }
         var out = c

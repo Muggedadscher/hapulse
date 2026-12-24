@@ -41,63 +41,63 @@
   },
   {
     "locale": "en",
-    "key": "glas.style.groupAria",
-    "out": "Interface style"
+    "key": "glas.strength.tinted",
+    "out": "Tinted"
   },
   {
     "locale": "en",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingSetup.skip",
+    "out": "Don’t set up"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Daily Forecast"
+    "key": "home.chipmodals.people.homeLabel",
+    "out": "Home"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Hide Scenes on mobile"
+    "key": "home.section.hideMobile.hints",
+    "out": "Hide Notices on mobile"
   },
   {
     "locale": "en",
-    "key": "music.place.move",
-    "out": "Move to"
+    "key": "music.place.choose",
+    "out": "Another speaker"
   },
   {
     "locale": "en",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "nvr.class.car",
+    "out": "Vehicle"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.classic",
-    "out": "Classic"
+    "key": "nvr.settings.reduceTransparency",
+    "out": "Reduce transparency"
   },
   {
     "locale": "en",
-    "key": "pool.details.window",
-    "out": "Filter time: details"
+    "key": "pool.data.title",
+    "out": "Usage & runtime"
   },
   {
     "locale": "en",
-    "key": "roomTemp.desc",
-    "out": "Where this room’s temperature comes from. “Automatic” takes the room’s first temperature sensor, otherwise the thermostat."
+    "key": "room.section.label.misc",
+    "out": "Other"
   },
   {
     "locale": "en",
-    "key": "security.section.show.door",
-    "out": "Show Front door"
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Hide Overview on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.entities.loading",
-    "out": "Loading entities…"
+    "key": "settings.connection.row.url",
+    "out": "URL"
   },
   {
     "locale": "en",
-    "key": "waste.noUpcoming",
-    "out": "No upcoming collections"
+    "key": "system.section.showMobile.systemMonitor",
+    "out": "Show System Monitor on mobile"
   },
   {
     "locale": "en",
@@ -1356,63 +1356,63 @@
   },
   {
     "locale": "de",
-    "key": "glas.style.groupAria",
-    "out": "Stil der Oberfläche"
+    "key": "glas.strength.tinted",
+    "out": "Getönt"
   },
   {
     "locale": "de",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingSetup.skip",
+    "out": "Nicht einrichten"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Tagesvorhersage"
+    "key": "home.chipmodals.people.homeLabel",
+    "out": "Zu Hause"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Szenen auf Mobilgeräten ausblenden"
+    "key": "home.section.hideMobile.hints",
+    "out": "Hinweise auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.place.move",
-    "out": "Umziehen nach"
+    "key": "music.place.choose",
+    "out": "Anderer Lautsprecher"
   },
   {
     "locale": "de",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "nvr.class.car",
+    "out": "Fahrzeug"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisch"
+    "key": "nvr.settings.reduceTransparency",
+    "out": "Transparenz reduzieren"
   },
   {
     "locale": "de",
-    "key": "pool.details.window",
-    "out": "Filterzeit: Details"
+    "key": "pool.data.title",
+    "out": "Verbrauch & Laufzeit"
   },
   {
     "locale": "de",
-    "key": "roomTemp.desc",
-    "out": "Woher die Temperatur dieses Raums kommt. „Automatisch“ nimmt den ersten Temperatursensor des Raums, sonst das Thermostat."
+    "key": "room.section.label.misc",
+    "out": "Sonstiges"
   },
   {
     "locale": "de",
-    "key": "security.section.show.door",
-    "out": "Haustür einblenden"
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Übersicht auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "settings.entities.loading",
-    "out": "Entitäten werden geladen…"
+    "key": "settings.connection.row.url",
+    "out": "URL"
   },
   {
     "locale": "de",
-    "key": "waste.noUpcoming",
-    "out": "Keine anstehenden Termine"
+    "key": "system.section.showMobile.systemMonitor",
+    "out": "Systemmonitor auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
@@ -2671,63 +2671,63 @@
   },
   {
     "locale": "es",
-    "key": "glas.style.groupAria",
-    "out": "Estilo de la interfaz"
+    "key": "glas.strength.tinted",
+    "out": "Tintado"
   },
   {
     "locale": "es",
-    "key": "heatingSetup.step.automation",
-    "out": "Automatización"
+    "key": "heatingSetup.skip",
+    "out": "No configurar"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsión diaria"
+    "key": "home.chipmodals.people.homeLabel",
+    "out": "En casa"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Escenas en móvil"
+    "key": "home.section.hideMobile.hints",
+    "out": "Ocultar Avisos en móvil"
   },
   {
     "locale": "es",
-    "key": "music.place.move",
-    "out": "Mover a"
+    "key": "music.place.choose",
+    "out": "Otro altavoz"
   },
   {
     "locale": "es",
-    "key": "nvr.class.person",
-    "out": "Persona"
+    "key": "nvr.class.car",
+    "out": "Vehículo"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.classic",
-    "out": "Clásico"
+    "key": "nvr.settings.reduceTransparency",
+    "out": "Reducir transparencia"
   },
   {
     "locale": "es",
-    "key": "pool.details.window",
-    "out": "Tiempo de filtrado: detalles"
+    "key": "pool.data.title",
+    "out": "Consumo y tiempo de marcha"
   },
   {
     "locale": "es",
-    "key": "roomTemp.desc",
-    "out": "De dónde viene la temperatura de esta habitación. «Automático» usa el primer sensor de temperatura de la habitación, si no, el termostato."
+    "key": "room.section.label.misc",
+    "out": "Otros"
   },
   {
     "locale": "es",
-    "key": "security.section.show.door",
-    "out": "Mostrar Puerta principal"
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Ocultar Resumen en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.entities.loading",
-    "out": "Cargando entidades…"
+    "key": "settings.connection.row.url",
+    "out": "URL"
   },
   {
     "locale": "es",
-    "key": "waste.noUpcoming",
-    "out": "No hay recogidas próximas"
+    "key": "system.section.showMobile.systemMonitor",
+    "out": "Mostrar Monitor del sistema en móvil"
   },
   {
     "locale": "es",
@@ -3986,63 +3986,63 @@
   },
   {
     "locale": "fr",
-    "key": "glas.style.groupAria",
-    "out": "Style de l’interface"
+    "key": "glas.strength.tinted",
+    "out": "Teinté"
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.step.automation",
-    "out": "Automatisation"
+    "key": "heatingSetup.skip",
+    "out": "Ne pas configurer"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Prévisions journalières"
+    "key": "home.chipmodals.people.homeLabel",
+    "out": "Présent"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Masquer Scènes sur mobile"
+    "key": "home.section.hideMobile.hints",
+    "out": "Masquer Alertes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.place.move",
-    "out": "Déplacer vers"
+    "key": "music.place.choose",
+    "out": "Autre enceinte"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.person",
-    "out": "Personne"
+    "key": "nvr.class.car",
+    "out": "Véhicule"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.classic",
-    "out": "Classique"
+    "key": "nvr.settings.reduceTransparency",
+    "out": "Réduire la transparence"
   },
   {
     "locale": "fr",
-    "key": "pool.details.window",
-    "out": "Durée de filtration : détails"
+    "key": "pool.data.title",
+    "out": "Consommation et durée"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.desc",
-    "out": "D’où vient la température de cette pièce. « Automatique » prend le premier capteur de température de la pièce, sinon le thermostat."
+    "key": "room.section.label.misc",
+    "out": "Autres"
   },
   {
     "locale": "fr",
-    "key": "security.section.show.door",
-    "out": "Afficher Porte d’entrée"
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Masquer Aperçu sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.entities.loading",
-    "out": "Chargement des entités…"
+    "key": "settings.connection.row.url",
+    "out": "Adresse"
   },
   {
     "locale": "fr",
-    "key": "waste.noUpcoming",
-    "out": "Aucune collecte à venir"
+    "key": "system.section.showMobile.systemMonitor",
+    "out": "Afficher Moniteur système sur mobile"
   },
   {
     "locale": "fr",
@@ -5301,63 +5301,63 @@
   },
   {
     "locale": "it",
-    "key": "glas.style.groupAria",
-    "out": "Stile dell'interfaccia"
+    "key": "glas.strength.tinted",
+    "out": "Colorato"
   },
   {
     "locale": "it",
-    "key": "heatingSetup.step.automation",
-    "out": "Automazione"
+    "key": "heatingSetup.skip",
+    "out": "Non impostare"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsioni giornaliere"
+    "key": "home.chipmodals.people.homeLabel",
+    "out": "In casa"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Nascondi Scene su mobile"
+    "key": "home.section.hideMobile.hints",
+    "out": "Nascondi Avvisi su mobile"
   },
   {
     "locale": "it",
-    "key": "music.place.move",
-    "out": "Sposta su"
+    "key": "music.place.choose",
+    "out": "Altro altoparlante"
   },
   {
     "locale": "it",
-    "key": "nvr.class.person",
-    "out": "Persona"
+    "key": "nvr.class.car",
+    "out": "Veicolo"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.classic",
-    "out": "Classico"
+    "key": "nvr.settings.reduceTransparency",
+    "out": "Riduci trasparenza"
   },
   {
     "locale": "it",
-    "key": "pool.details.window",
-    "out": "Tempo di filtrazione: dettagli"
+    "key": "pool.data.title",
+    "out": "Consumo e durata"
   },
   {
     "locale": "it",
-    "key": "roomTemp.desc",
-    "out": "Da dove viene la temperatura di questa stanza. «Automatica» usa il primo sensore di temperatura della stanza, altrimenti il termostato."
+    "key": "room.section.label.misc",
+    "out": "Altro"
   },
   {
     "locale": "it",
-    "key": "security.section.show.door",
-    "out": "Mostra Porta d’ingresso"
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Nascondi Panoramica su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.entities.loading",
-    "out": "Caricamento entità…"
+    "key": "settings.connection.row.url",
+    "out": "URL"
   },
   {
     "locale": "it",
-    "key": "waste.noUpcoming",
-    "out": "Nessuna raccolta in programma"
+    "key": "system.section.showMobile.systemMonitor",
+    "out": "Mostra Monitor di sistema su mobile"
   },
   {
     "locale": "it",
@@ -6616,63 +6616,63 @@
   },
   {
     "locale": "pt",
-    "key": "glas.style.groupAria",
-    "out": "Estilo da interface"
+    "key": "glas.strength.tinted",
+    "out": "Tingido"
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.step.automation",
-    "out": "Automação"
+    "key": "heatingSetup.skip",
+    "out": "Não configurar"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Previsão diária"
+    "key": "home.chipmodals.people.homeLabel",
+    "out": "Em casa"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Ocultar Cenas em dispositivos móveis"
+    "key": "home.section.hideMobile.hints",
+    "out": "Ocultar Avisos em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.place.move",
-    "out": "Mover para"
+    "key": "music.place.choose",
+    "out": "Outra coluna"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.person",
-    "out": "Pessoa"
+    "key": "nvr.class.car",
+    "out": "Veículo"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.classic",
-    "out": "Clássico"
+    "key": "nvr.settings.reduceTransparency",
+    "out": "Reduzir transparência"
   },
   {
     "locale": "pt",
-    "key": "pool.details.window",
-    "out": "Tempo de filtragem: detalhes"
+    "key": "pool.data.title",
+    "out": "Consumo e tempo de funcionamento"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.desc",
-    "out": "De onde vem a temperatura desta divisão. «Automático» usa o primeiro sensor de temperatura da divisão, senão o termóstato."
+    "key": "room.section.label.misc",
+    "out": "Outros"
   },
   {
     "locale": "pt",
-    "key": "security.section.show.door",
-    "out": "Mostrar Porta de entrada"
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Ocultar Visão geral em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.entities.loading",
-    "out": "A carregar entidades…"
+    "key": "settings.connection.row.url",
+    "out": "URL"
   },
   {
     "locale": "pt",
-    "key": "waste.noUpcoming",
-    "out": "Sem recolhas agendadas"
+    "key": "system.section.showMobile.systemMonitor",
+    "out": "Mostrar Monitor do sistema em dispositivos móveis"
   },
   {
     "locale": "pt",
@@ -7931,63 +7931,63 @@
   },
   {
     "locale": "sv",
-    "key": "glas.style.groupAria",
-    "out": "Gränssnittets stil"
+    "key": "glas.strength.tinted",
+    "out": "Tonat"
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.step.automation",
-    "out": "Automation"
+    "key": "heatingSetup.skip",
+    "out": "Skapa inte"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.dailyForecast",
-    "out": "Dagsprognos"
+    "key": "home.chipmodals.people.homeLabel",
+    "out": "Hemma"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.scenes",
-    "out": "Dölj Scener på mobil"
+    "key": "home.section.hideMobile.hints",
+    "out": "Dölj Observera på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.place.move",
-    "out": "Flytta till"
+    "key": "music.place.choose",
+    "out": "Annan högtalare"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.person",
-    "out": "Person"
+    "key": "nvr.class.car",
+    "out": "Fordon"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.classic",
-    "out": "Klassisk"
+    "key": "nvr.settings.reduceTransparency",
+    "out": "Minska genomskinlighet"
   },
   {
     "locale": "sv",
-    "key": "pool.details.window",
-    "out": "Filtertid: detaljer"
+    "key": "pool.data.title",
+    "out": "Förbrukning och drifttid"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.desc",
-    "out": "Var rummets temperatur kommer ifrån. ”Automatisk” tar rummets första temperatursensor, annars termostaten."
+    "key": "room.section.label.misc",
+    "out": "Övrigt"
   },
   {
     "locale": "sv",
-    "key": "security.section.show.door",
-    "out": "Visa Ytterdörr"
+    "key": "security.section.hideMobile.securityHero",
+    "out": "Dölj Översikt på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.entities.loading",
-    "out": "Laddar entiteter…"
+    "key": "settings.connection.row.url",
+    "out": "URL"
   },
   {
     "locale": "sv",
-    "key": "waste.noUpcoming",
-    "out": "Inga kommande hämtningar"
+    "key": "system.section.showMobile.systemMonitor",
+    "out": "Visa Systemövervakning på mobil"
   },
   {
     "locale": "sv",

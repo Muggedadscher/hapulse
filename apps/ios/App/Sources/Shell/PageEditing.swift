@@ -28,12 +28,7 @@ extension View {
     /// A card dragged to its place while editing, saved like the arrows (those stay for VoiceOver and the keyboard).
     @MainActor
     func pageReorder(_ layout: PageLayout, shown: [String], editing: Bool, session: HomeSession) -> some View {
-        reorderContainer(for: String.self, itemID: \.self, isEnabled: editing) { difference in
-            guard let id = difference.sources.first else { return }
-            let before: String? = switch difference.destination.position {
-            case .before(let other): other
-            case .end: nil
-            }
+        dragReorder(editing) { id, before in
             session.saveOrder(layout, layout.dragged(id, before: before, shown: shown, stored: session.settings.strings(layout.order)))
         }
     }
@@ -178,22 +173,9 @@ private struct PageEditBar: View {
         session.saveOrder(layout, layout.moved(id, by: dir, shown: shown, stored: session.settings.strings(layout.order)))
     }
 
-    /// A round glass button of the bar; `pressed` (hidden) draws it inverted and reads as selected (web `aria-pressed`).
     private func button(_ icon: String, label: String, id: String, disabled: Bool = false, pressed: Bool = false,
                         action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HPIcon(icon, size: 17, strokeWidth: 2)
-                .foregroundStyle(pressed ? AnyShapeStyle(.glas(.bg)) : AnyShapeStyle(.glas(.label)))
-                .frame(width: 36, height: 36)
-                .background(pressed ? AnyShapeStyle(.glas(.label)) : AnyShapeStyle(.glas(.fill)), in: Circle())
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-        }
-        .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))
-        .disabled(disabled)
-        .opacity(disabled ? 0.35 : 1)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(pressed ? .isSelected : [])
-        .accessibilityIdentifier("\(scope).edit.\(self.id).\(id)")
+        EditBarButton(icon: icon, label: label, disabled: disabled, pressed: pressed, action: action)
+            .accessibilityIdentifier("\(scope).edit.\(self.id).\(id)")
     }
 }

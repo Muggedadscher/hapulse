@@ -11,8 +11,7 @@ struct SettingsPage: View {
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
-    /// the page open on the iPhone (pushed)
-    @State private var pushed: SettingsPageID?
+    @Environment(WindowNav.self) private var nav
     /// the page beside the list on the iPad; nil: the first one, the account
     @State private var chosen: SettingsPageID?
     @State private var query = ""
@@ -21,6 +20,8 @@ struct SettingsPage: View {
 
     var body: some View {
         let l = model.localizer
+        // the page open on the iPhone (pushed)
+        @Bindable var nav = nav
         Group {
             if sizeClass == .regular {
                 HStack(alignment: .top, spacing: 0) {
@@ -31,7 +32,7 @@ struct SettingsPage: View {
                 }
             } else {
                 list(l)
-                    .navigationDestination(item: $pushed) { page in
+                    .navigationDestination(item: $nav.settingsPage) { page in
                         SettingsDetail(page: page, title: false)
                             .pageTitle(l.t(page.titleKey), pushed: true)
                             .hpPageToolbar()
@@ -47,7 +48,7 @@ struct SettingsPage: View {
     private var assistantOffered: Bool { !app.isDemo }
 
     private func open(_ page: SettingsPageID) {
-        if sizeClass == .regular { chosen = page } else { pushed = page }
+        if sizeClass == .regular { chosen = page } else { nav.settingsPage = page }
     }
 
     private func isChosen(_ page: SettingsPageID) -> Bool {
@@ -137,6 +138,7 @@ struct SettingsPage: View {
         switch page {
         case .account: "lucide.user-round"
         case .assistant: nil
+        case .pages: "lucide.panel-bottom"
         case .about: "lucide.info"
         }
     }
@@ -151,6 +153,7 @@ struct SettingsPage: View {
         case .assistant:
             let url = assistantAddress.isEmpty ? session.settings.hapulseURL : assistantAddress
             return url.isEmpty ? nil : (URL(string: url)?.host() ?? url)
+        case .pages: return l.number(Double(session.nav.visible.count))
         default: return nil
         }
     }
@@ -205,6 +208,7 @@ struct SettingsDetail: View {
             switch page {
             case .account: SettingsAccountPage()
             case .assistant: SettingsAssistantPage()
+            case .pages: SettingsPagesPage()
             case .about: SettingsAboutPage()
             }
         }

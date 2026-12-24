@@ -2320,5 +2320,16 @@
   "security.section.hide.door": "Dölj Ytterdörr",
   "security.section.hideMobile.door": "Dölj Ytterdörr på mobil",
   "security.section.show.door": "Visa Ytterdörr",
-  "security.section.showMobile.door": "Visa Ytterdörr på mobil"
+  "security.section.showMobile.door": "Visa Ytterdörr på mobil",
+  "glas.edit.width": "Bredd",
+  "glas.edit.widthHalf": "Halv",
+  "glas.edit.widthFull": "Hel",
+  "room.edit.allHidden": "Allt i det här avsnittet är dolt. Det visas bara när du redigerar.",
+  "room.empty.devices": "Inga enheter",
+  "room.empty.devicesHint": "Enheter visas här så snart du tilldelar dem i Home Assistant.",
+  "roomTemp.foot": "Den här temperaturen visas högst upp i rummet och på rumskorten.",
+  "settings.page.pages": "Sidor",
+  "settings.pages.bar": "I fältet längst ner",
+  "settings.pages.more": "Under ”{more}”",
+  "settings.pages.phoneFoot": "På iPhone finns de fyra första i fältet längst ner och resten under ”{more}”."
 }

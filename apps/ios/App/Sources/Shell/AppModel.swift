@@ -69,13 +69,20 @@ struct CameraMoment: Hashable {
 final class WindowNav {
     var selection: String = NavPage.overview.rawValue
     /// The pages pushed in the "More" tab (compact width); rooms can be one of them, with a room on top.
-    var morePath: [PageStep] = []
+    var morePath: [PageStep] = [] {
+        didSet { if !morePath.contains(.page(.settings)) { settingsPage = nil } }
+    }
+    /// The page pushed on the phone's settings: kept here, because "Seiten" can move the settings themselves between "Mehr" and
+    /// the tab bar.
+    var settingsPage: SettingsPageID?
     /// The room pages pushed in the "Rooms" tab.
     var roomsPath: [PageStep] = []
     /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
     var overviewPath: [PageStep] = []
     /// The overview's edit mode: kept here because on the phone the avatar's menu starts it.
     var overviewEditing = false
+    /// The room whose page is in edit mode (as `overviewEditing`).
+    var roomEditing: String?
     /// The room pages pushed on every other page that is a tab of its own (scenes, devices, …).
     var pagePaths: [NavPage: [PageStep]] = [:]
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
@@ -196,11 +203,21 @@ final class WindowNav {
         }
     }
 
+    /// What lies on top of the page in front.
+    private var frontStep: PageStep? {
+        (selection == moreTabID ? morePath : path(of: NavPage(rawValue: selection) ?? .overview)).last
+    }
+
     /// A camera's page is what is seen.
     var cameraInFront: Bool {
-        let steps = selection == moreTabID ? morePath : path(of: NavPage(rawValue: selection) ?? .overview)
-        if case .camera? = steps.last { return true }
+        if case .camera? = frontStep { return true }
         return false
+    }
+
+    /// The room whose page is what is seen.
+    var roomInFront: String? {
+        if case .room(let id)? = frontStep { return id }
+        return nil
     }
 
     /// Opens a camera's page on top of what is in front (the cameras, the overview, a room, …), so back leads there

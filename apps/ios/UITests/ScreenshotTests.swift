@@ -2582,6 +2582,173 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Where a tile, chip or row stands: by its eye, at (or near) its right end.
+    @MainActor
+    private func placeOf(_ eye: XCUIElement) -> CGPoint { CGPoint(x: eye.frame.midX, y: eye.frame.midY) }
+
+    /// Reading order: a row further down, or in the same row further right.
+    private func isBefore(_ a: CGPoint, _ b: CGPoint) -> Bool { abs(a.y - b.y) > 20 ? a.y < b.y : a.x < b.x }
+
+    /// Editing a room (the demo user is an admin): on the phone "Bearbeiten" is in the avatar's menu, on the iPad in the bar.
+    /// Every device has an eye and does not act; a hidden one stays, pale; a light is dragged to the front of its section; the
+    /// sections move with their arrows, on the iPad they are half or all of the page wide; the row on top chooses the source of the
+    /// temperature; "Fertig" shows the room as it now is. (German, light and dark)
+    @MainActor
+    func testRoomEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "room", "-hp-room", "living_room", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        XCTAssertTrue(any["hp.scene.room"].waitForExistence(timeout: 20), "the room did not appear")
+        let pad = app.windows.firstMatch.frame.width > 700
+        let edit = try startEditing(app, scope: "hp.room", menu: "hp.avatar", first: "scene", picture: "room-edit-de-light")
+        switchScheme(to: "dark")
+        try save(app, "room-edit-de-dark")
+        switchScheme(to: "light")
+
+        // the source of the temperature
+        let source = any["hp.room.temperature"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: 5), "no row for the room's temperature")
+        XCTAssertTrue(source.label.contains("Automatisch"), "not automatic at first: \(source.label)")
+        source.tap()
+        let climate = any["hp.room.temperature.climate.living_room"].firstMatch
+        XCTAssertTrue(climate.waitForExistence(timeout: 10), "the thermostat is no source")
+        settle()
+        try save(app, "room-edit-temperature-de-light")
+        climate.tap()
+        XCTAssertTrue(waitFor { climate.isSelected }, "the thermostat is not chosen")
+        app.buttons["Schließen"].firstMatch.tap()
+        XCTAssertTrue(waitFor { source.exists && source.isHittable && !source.label.contains("Automatisch") }, "the row still says automatic")
+
+        // a light to the front of its section, held and dragged
+        let lights = ["ceiling", "floor_lamp", "shelf"].map { any["hp.room.eye.light.living_room_\($0)"].firstMatch }
+        for eye in lights { reveal(eye, app) }
+        settle()
+        let ordered = lights.sorted { isBefore(placeOf($0), placeOf($1)) }
+        let first = ordered[0], last = ordered[2]
+        // its tile does not switch: the clear layer over it takes the tap
+        last.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -70, dy: 40)).tap()
+        XCTAssertFalse(any["hp.detail.switch"].firstMatch.waitForExistence(timeout: 1), "a tap opened a device while editing")
+        last.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -70, dy: 40))
+            .press(forDuration: 1, thenDragTo: first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -110, dy: 40)),
+                   withVelocity: .slow, thenHoldForDuration: 1)
+        XCTAssertTrue(waitFor { first.exists && last.exists && isBefore(placeOf(last), placeOf(first)) }, "the light did not land at the front")
+        settle()
+        try save(app, "room-edit-dragged-de-light")
+
+        // hidden it stays, until "Fertig"
+        last.tap()
+        XCTAssertTrue(waitFor { last.exists && last.isSelected }, "the eye is not pressed")
+        settle()
+        try save(app, "room-edit-hidden-de-light")
+
+        // the lights before the scenes
+        let up = any["hp.room.edit.light.back"].firstMatch
+        for _ in 0..<4 where !(up.exists && up.isHittable && up.frame.minY > 120) { app.swipeDown(velocity: .slow) }
+        up.tap()
+        XCTAssertTrue(waitFor { any["hp.room.edit.light"].firstMatch.exists && !up.isEnabled }, "the lights are not first")
+        if pad {
+            let width = any["hp.room.edit.width.light"].firstMatch
+            XCTAssertTrue(width.waitForExistence(timeout: 5), "no width on the iPad")
+            let bar = any["hp.room.edit.light"].firstMatch
+            width.buttons["Ganz"].tap()
+            XCTAssertTrue(waitFor { bar.exists && bar.frame.width > app.frame.width * 0.6 }, "\"Ganz\" is not the whole page")
+            let whole = bar.frame.width
+            width.buttons["Halb"].tap()
+            XCTAssertTrue(waitFor { bar.exists && bar.frame.width < whole * 0.55 }, "\"Halb\" is not half the page")
+            any["hp.room.edit.width.scene"].firstMatch.buttons["Halb"].tap()
+            settle()
+            try save(app, "room-edit-half-de-light")
+        }
+        for _ in 0..<6 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !any["hp.room.edit.light"].firstMatch.exists }, "Fertig left the bars")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.room.eye.'")).firstMatch.exists, "Fertig left the eyes")
+        settle()
+        try save(app, "room-edited-de-light")
+        app.terminate()
+    }
+
+    /// Editing the overview's chips: all in rows, each with an eye; a hidden one stays, pale, and is gone after "Fertig"; one is
+    /// dragged to the front. (German, light and dark)
+    @MainActor
+    func testChipsEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let edit = try startEditing(app, scope: "hp.home", menu: "hp.avatar", first: "hints", picture: "chips-edit-de-light")
+        let people = any["hp.chip.people.eye"].firstMatch, media = any["hp.chip.media.eye"].firstMatch, lights = any["hp.chip.lights.eye"].firstMatch
+        XCTAssertTrue(media.waitForExistence(timeout: 5) && media.isHittable, "the last chip is out of sight")
+        media.tap()
+        XCTAssertTrue(waitFor { media.isSelected }, "the eye is not pressed")
+        // by its words, left of the eye
+        lights.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -45, dy: 0))
+            .press(forDuration: 1, thenDragTo: people.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -110, dy: 0)),
+                   withVelocity: .slow, thenHoldForDuration: 1)
+        XCTAssertTrue(waitFor { lights.exists && people.exists && isBefore(placeOf(lights), placeOf(people)) }, "the chip did not land at the front")
+        settle()
+        try save(app, "chips-edit-changed-de-light")
+        switchScheme(to: "dark")
+        try save(app, "chips-edit-changed-de-dark")
+        switchScheme(to: "light")
+        edit.tap()
+        XCTAssertTrue(waitFor { !people.exists }, "Fertig left the eyes")
+        XCTAssertFalse(any["hp.chip.media"].firstMatch.exists, "the hidden chip is still shown")
+        settle()
+        try save(app, "chips-edited-de-light")
+        app.terminate()
+    }
+
+    /// Settings → "Seiten": a page hidden and shown again, one dragged from "Mehr" into the bar; with five pages left the
+    /// settings are in the bar themselves and the page stays open. (German, light and dark)
+    @MainActor
+    func testNavigationPages() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let row = any["hp.settings.row.pages"].firstMatch
+        XCTAssertTrue(any["hp.scene.settings"].waitForExistence(timeout: 20) && row.waitForExistence(timeout: 10), "no row \"Seiten\" for the admin")
+        reveal(row, app)
+        settle()
+        try save(app, "settings-list-admin-de-light")
+        row.tap()
+        XCTAssertTrue(any["hp.settings.page.pages"].waitForExistence(timeout: 10), "the page did not open")
+        settle()
+        try save(app, "settings-pages-de-light")
+        switchScheme(to: "dark")
+        try save(app, "settings-pages-de-dark")
+        switchScheme(to: "light")
+        func eye(_ page: String) -> XCUIElement { any["hp.settings.pages.\(page).eye"].firstMatch }
+        XCTAssertFalse(eye("overview").exists, "the overview can be hidden")
+        let bar = any["hp.settings.pages.bar"].firstMatch
+        func inBar(_ page: String) -> Bool { bar.exists && any["hp.settings.pages.\(page)"].firstMatch.exists && bar.frame.contains(placeOf(any["hp.settings.pages.\(page)"].firstMatch)) }
+        XCTAssertTrue(inBar("rooms") && !inBar("devices"), "the bar's pages are not on top")
+
+        // from "Mehr" onto the bar's second page
+        eye("devices").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -120, dy: 0))
+            .press(forDuration: 1, thenDragTo: eye("rooms").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).withOffset(CGVector(dx: -120, dy: 0)),
+                   withVelocity: .slow, thenHoldForDuration: 1)
+        XCTAssertTrue(waitFor { inBar("devices") }, "the page did not move into the bar")
+        settle()
+        try save(app, "settings-pages-dragged-de-light")
+
+        // five pages left: no "Mehr"
+        for page in ["automations", "energy", "security", "music", "scenes", "assistant", "system", "pool"] {
+            let button = eye(page)
+            if button.exists, button.isSelected { continue }
+            reveal(button, app)
+            button.tap()
+            XCTAssertTrue(waitFor { button.exists && button.isSelected }, "\(page) is not hidden")
+        }
+        XCTAssertTrue(waitFor { !any["hp.settings.pages.more"].firstMatch.exists }, "\"Mehr\" is still listed")
+        XCTAssertTrue(any["hp.settings.page.pages"].waitForExistence(timeout: 5), "the page closed when the settings moved into the bar")
+        settle()
+        try save(app, "settings-pages-few-de-light")
+        app.terminate()
+    }
+
     /// "Ausblenden", the last entry of a device's menu: the tile leaves its room. (German, light)
     @MainActor
     func testHideFromMenu() throws {

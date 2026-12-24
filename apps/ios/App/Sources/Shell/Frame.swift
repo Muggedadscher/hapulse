@@ -36,8 +36,8 @@ private struct PageToolbar: ViewModifier {
 }
 
 /// The signed-in user's avatar with the menu "Benachrichtigungen", "Einstellungen" (web `AvatarMenu`); a dot while
-/// Home Assistant holds notifications. On the phone's overview also "Bearbeiten" for an admin (as on the web): beside the avatar
-/// it would leave no room for the home's name. The host's account menu exists only in the web's SaaS build.
+/// Home Assistant holds notifications. On the phone's overview and room pages also "Bearbeiten" for an admin (as on the web):
+/// beside the avatar it would leave no room for the title. The host's account menu exists only in the web's SaaS build.
 struct AvatarMenuButton: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
@@ -49,10 +49,15 @@ struct AvatarMenuButton: View {
 
     private var regular: Bool { sizeClass == .regular }
 
-    /// The phone's overview is on screen, not yet in edit mode ("Fertig" ends that, in the bar).
-    private var editsOverview: Bool {
-        !regular && nav.showsOverview && !nav.overviewEditing
-            && session.loaded && session.canEditLayout
+    /// Starts the edit mode of the phone's overview or room page while one is on screen; nil while it runs ("Fertig" ends it,
+    /// in the bar) and everywhere else.
+    private var edit: (() -> Void)? {
+        guard !regular, session.loaded, session.canEditLayout else { return nil }
+        if nav.showsOverview, !nav.overviewEditing { return { nav.overviewEditing = true } }
+        if let room = nav.roomInFront, nav.roomEditing != room, session.rooms.contains(where: { $0.id == room }) {
+            return { nav.roomEditing = room }
+        }
+        return nil
     }
 
     var body: some View {
@@ -80,8 +85,8 @@ struct AvatarMenuButton: View {
                 if count > 0 { Text(l.t("glas.notifications.unread", ["count": .number(Double(count))])) }
             }
             .accessibilityIdentifier("hp.avatar.notifications")
-            if editsOverview {
-                Button { withAnimation(.snappy) { nav.overviewEditing = true } } label: {
+            if let edit {
+                Button { withAnimation(.snappy) { edit() } } label: {
                     Label(l.t("glas.avatar.edit"), systemImage: "pencil")
                 }
                 .accessibilityHint(l.t("editToggle.editTitle"))

@@ -2320,5 +2320,16 @@
   "security.section.hide.door": "Masquer Porte d’entrée",
   "security.section.hideMobile.door": "Masquer Porte d’entrée sur mobile",
   "security.section.show.door": "Afficher Porte d’entrée",
-  "security.section.showMobile.door": "Afficher Porte d’entrée sur mobile"
+  "security.section.showMobile.door": "Afficher Porte d’entrée sur mobile",
+  "glas.edit.width": "Largeur",
+  "glas.edit.widthHalf": "Moitié",
+  "glas.edit.widthFull": "Entière",
+  "room.edit.allHidden": "Tout est masqué dans cette section. Elle n’apparaît que lors de la modification.",
+  "room.empty.devices": "Aucun appareil",
+  "room.empty.devicesHint": "Les appareils apparaîtront ici dès que vous les attribuerez dans Home Assistant.",
+  "roomTemp.foot": "Cette température s’affiche en haut de la pièce et sur les cartes des pièces.",
+  "settings.page.pages": "Pages",
+  "settings.pages.bar": "Dans la barre du bas",
+  "settings.pages.more": "Sous « {more} »",
+  "settings.pages.phoneFoot": "Sur l’iPhone, les quatre premières sont dans la barre du bas, les autres sous « {more} »."
 }

@@ -119,6 +119,7 @@ public struct HPRoomTile: View {
     let chip: HPChipTone
     let dimmed: Bool
     let action: () -> Void
+    @Environment(\.hpTileCorner) private var corner
 
     /// - Parameter dimmed: Home Assistant does not reach the device
     public init(icon: String, name: String, state: String, chip: HPChipTone = .neutral, dimmed: Bool = false, action: @escaping () -> Void) {
@@ -157,7 +158,8 @@ public struct HPRoomTile: View {
             }
             // symbol and name step back, the words that say why stay readable on the undimmed surface
             .opacity(dimmed ? 0.6 : 1)
-            .padding(.horizontal, 10)
+            .padding(.leading, 10)
+            .padding(.trailing, corner ? 26 : 10)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: tileMinHeight, alignment: .leading)
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -167,6 +169,11 @@ public struct HPRoomTile: View {
         .hpAnimation(.easeInOut(duration: 0.35), value: chip)
         .accessibilityElement(children: .combine)
     }
+}
+
+extension EnvironmentValues {
+    /// A button sits on the tile's top right corner (edit mode): its text keeps clear of it.
+    @Entry public var hpTileCorner = false
 }
 
 /// The grid of tiles: as many columns of at least 160 (iPad 210) as fit (2 on the phone, more on the iPad), gap 10; with the

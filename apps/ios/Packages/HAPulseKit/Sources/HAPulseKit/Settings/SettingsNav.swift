@@ -9,6 +9,8 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
     case account
     /// the house assistant's address (only the app: the web notes its own address)
     case assistant
+    /// which pages the navigation has and in which order (the web does it in its own sidebar; iOS draws the bar itself)
+    case pages
     /// version and source (web: the same page)
     case about
 
@@ -19,6 +21,7 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
         switch self {
         case .account: "settings.page.account"
         case .assistant: "nav.assistant"
+        case .pages: "settings.page.pages"
         case .about: "settings.page.about"
         }
     }
@@ -30,6 +33,7 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
             ["settings.connection.row.status", "settings.connection.row.url", "settings.connection.row.token",
              "settings.connection.row.data", "settings.connection.signOut", "settings.connection.disconnect"]
         case .assistant: ["assistant.address.label"]
+        case .pages: ["settings.pages.bar"]
         case .about: ["settings.tafel.version", "settings.about.source"]
         }
     }
@@ -60,8 +64,8 @@ public enum SettingsNav {
     /// even when it lists none; an empty group is left out.
     public static func groups(assistant: Bool, admin: Bool) -> [SettingsGroup] {
         let home: [SettingsPageID] = assistant ? [.assistant] : []
-        // "Verwaltung" gets its pages with the admin pages of the app (rooms, devices, settings for everyone)
-        let manage: [SettingsPageID] = admin ? [] : []
+        // more pages come with the app's other admin pages (rooms, devices, settings for everyone)
+        let manage: [SettingsPageID] = admin ? [.pages] : []
         let all = [SettingsGroup(id: .you, pages: []), SettingsGroup(id: .home, pages: home),
                    SettingsGroup(id: .admin, pages: manage)]
         return all.filter { $0.id == .you || !$0.pages.isEmpty }

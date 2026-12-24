@@ -20,6 +20,7 @@ struct CoverTile: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    @Environment(\.hpTileCorner) private var corner
 
     var body: some View {
         let l = model.localizer
@@ -44,7 +45,7 @@ struct CoverTile: View {
                         Text(name).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(2)
                         Text(state).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(state)
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: corner ? 16 : 0)
                 }
                 .opacity(d.reachable ? 1 : 0.6)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

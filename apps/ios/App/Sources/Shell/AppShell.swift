@@ -79,10 +79,26 @@ struct AppShell: View {
         .onChange(of: layout.visible) { _, visible in
             if let page = NavPage(rawValue: nav.selection) {
                 if !visible.contains(page) { nav.selection = (visible.first ?? .overview).rawValue }
-                else if compact { nav.open(page, compact: true, more: layout.more) }
+                else if compact, layout.more.contains(page) {
+                    // a tab until now: under "Mehr" with what is on top of it
+                    let steps = nav.path(of: page), settings = nav.settingsPage
+                    nav.selection = moreTabID
+                    nav.morePath = [.page(page)] + steps
+                    nav.setPath([], of: page)
+                    nav.settingsPage = settings
+                }
             } else if nav.selection == moreTabID {
-                if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) { nav.morePath = [] }
-                if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
+                if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) {
+                    let steps = Array(nav.morePath.dropFirst()), settings = nav.settingsPage
+                    nav.morePath = []
+                    if visible.contains(page) {
+                        // it got a place in the bar: stay on it
+                        nav.setPath(steps, of: page)
+                        nav.selection = page.rawValue
+                        nav.settingsPage = settings
+                    }
+                }
+                if layout.more.isEmpty, nav.selection == moreTabID { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
         // Portrait or landscape from the UIWindow, not from SwiftUI's size: the on-screen keyboard shrinks the whole

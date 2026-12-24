@@ -49,7 +49,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   homeSectionOrder: 'read',
   hiddenSections: 'read',
   roomSectionOrder: 'read',
-  roomSectionSpans: later('Bearbeiten der Raumseite'),
+  roomSectionSpans: 'read',
   navOrder: 'read',
   hiddenNav: 'read',
   homeSectionSpans: 'read',

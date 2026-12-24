@@ -2320,5 +2320,16 @@
   "security.section.hide.door": "Haustür ausblenden",
   "security.section.hideMobile.door": "Haustür auf Mobilgeräten ausblenden",
   "security.section.show.door": "Haustür einblenden",
-  "security.section.showMobile.door": "Haustür auf Mobilgeräten einblenden"
+  "security.section.showMobile.door": "Haustür auf Mobilgeräten einblenden",
+  "glas.edit.width": "Breite",
+  "glas.edit.widthHalf": "Halb",
+  "glas.edit.widthFull": "Ganz",
+  "room.edit.allHidden": "Alles in diesem Abschnitt ist ausgeblendet. Er erscheint nur beim Bearbeiten.",
+  "room.empty.devices": "Keine Geräte",
+  "room.empty.devicesHint": "Sobald du in Home Assistant Geräte zuweist, erscheinen sie hier.",
+  "roomTemp.foot": "Diese Temperatur steht oben im Raum und auf den Raumkarten.",
+  "settings.page.pages": "Seiten",
+  "settings.pages.bar": "Unten in der Leiste",
+  "settings.pages.more": "Unter „{more}“",
+  "settings.pages.phoneFoot": "Auf dem iPhone stehen die ersten vier unten in der Leiste, die übrigen unter „{more}“."
 }

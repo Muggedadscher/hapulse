@@ -18,8 +18,15 @@ public struct HPStatusChip: View {
     let text: String
     let state: HPChipState
     let action: (() -> Void)?
+    let dimmed: Bool
+    let accessory: AnyView?
 
-    public init(icon: String, text: String, state: HPChipState = .normal, action: (() -> Void)? = nil) {
+    /// `accessory`: a button of its own at the chip's end, 44 high (edit mode's eye); `dimmed`: icon and text step back, it
+    /// does not.
+    public init(icon: String, text: String, state: HPChipState = .normal, dimmed: Bool = false, accessory: AnyView? = nil,
+                action: (() -> Void)? = nil) {
+        self.dimmed = dimmed
+        self.accessory = accessory
         self.icon = icon
         self.text = text
         self.state = state
@@ -52,15 +59,24 @@ public struct HPStatusChip: View {
                 .hpCounting(text)
         }
         .padding(.leading, 13)
-        .padding(.trailing, 16)
+        .padding(.trailing, accessory == nil ? 16 : 1)
+        .opacity(dimmed ? 0.4 : 1)
         .frame(minHeight: 44)
-        .background(.glas(.card), in: Capsule())
-        .contentShape(Capsule())
 
-        if let action {
-            Button(action: action) { label }.buttonStyle(HPPressButtonStyle())
+        if let accessory {
+            HStack(spacing: 0) {
+                label.accessibilityElement(children: .combine)
+                accessory
+            }
+            .background { Capsule().fill(.glas(.card)).opacity(dimmed ? 0.4 : 1) }
+            .contentShape(Capsule())
         } else {
-            label.accessibilityElement(children: .combine)
+            let chip = label.background(.glas(.card), in: Capsule()).contentShape(Capsule())
+            if let action {
+                Button(action: action) { chip }.buttonStyle(HPPressButtonStyle())
+            } else {
+                chip.accessibilityElement(children: .combine)
+            }
         }
     }
 }

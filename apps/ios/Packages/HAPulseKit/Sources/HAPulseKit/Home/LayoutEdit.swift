@@ -64,13 +64,13 @@ public enum LayoutEdit: Equatable, Sendable {
             let next = stored.filter { $0 != chip.rawValue } + (show ? [chip.rawValue] : [])
             // an empty list means "all"
             guard !next.isEmpty, stored.contains(chip.rawValue) != show else { return [:] }
-            return ["homeChips": Self.list(next), "poolChipMigrated": true, "garageChipMigrated": true, "locksChipMigrated": true]
+            return SettingsRules.chipMarks.merging(["homeChips": Self.list(next)]) { $1 }
 
         case let .movePage(id, part, before):
             let x = SettingsRules.migrateNavOrderV2(c)
             let edit = NavEdit(navOrder: Self.strings(x["navOrder"]) ?? [], hiddenNav: Self.strings(x["hiddenNav"]) ?? [])
             guard let order = edit.moved(id, to: part, before: before) else { return [:] }
-            return ["navOrder": Self.list(Self.keeping(order, from: Self.strings(x["navOrder"]) ?? [])), "navOrderV2Migrated": true]
+            return SettingsRules.navMarks.merging(["navOrder": Self.list(Self.keeping(order, from: Self.strings(x["navOrder"]) ?? []))]) { $1 }
 
         case let .showPage(id, show):
             guard show || NavEdit.canHide(id) else { return [:] }

@@ -2320,5 +2320,16 @@
   "security.section.hide.door": "Ocultar Porta de entrada",
   "security.section.hideMobile.door": "Ocultar Porta de entrada em dispositivos móveis",
   "security.section.show.door": "Mostrar Porta de entrada",
-  "security.section.showMobile.door": "Mostrar Porta de entrada em dispositivos móveis"
+  "security.section.showMobile.door": "Mostrar Porta de entrada em dispositivos móveis",
+  "glas.edit.width": "Largura",
+  "glas.edit.widthHalf": "Metade",
+  "glas.edit.widthFull": "Inteira",
+  "room.edit.allHidden": "Tudo nesta secção está oculto. Só aparece ao editar.",
+  "room.empty.devices": "Sem dispositivos",
+  "room.empty.devicesHint": "Os dispositivos aparecem aqui assim que os atribuir no Home Assistant.",
+  "roomTemp.foot": "Esta temperatura aparece no topo da divisão e nos cartões das divisões.",
+  "settings.page.pages": "Páginas",
+  "settings.pages.bar": "Na barra inferior",
+  "settings.pages.more": "Em “{more}”",
+  "settings.pages.phoneFoot": "No iPhone, as quatro primeiras estão na barra inferior e as restantes em “{more}”."
 }

@@ -233,6 +233,14 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `PageLayout.dragged` setzt den Zug aus den
     Einzelschritten der Pfeile zusammen, er endet also dort, wo ebenso viele ‹ › hinführen. Die Pfeile bleiben für
     VoiceOver und Tastatur.
+  - Bearbeiten von Raumseite, Chips und Leiste: jeder Schritt ist ein `LayoutEdit` (`Home/LayoutEdit.swift`), der auf dem gezeigten und
+    noch einmal auf dem frisch gelesenen Stand rechnet (`HomeSession.updateLayout(_ edit:)`); er ändert nur den Eintrag des einen
+    Raums und behält gespeicherte Einträge, die die App gerade nicht zeigt. Raumseite: `WindowNav.roomEditing`, Leiste je Abschnitt
+    in `RoomPage`, Kacheln mit `EditTile` (Auge an der Ecke, `Shell/EditParts.swift`), Ziehen je Abschnitt mit `dragReorder`.
+    Breite `roomSectionSpans` (1 = halb, 2 = ganz) rechnet `RoomWidth` in einem Raster mit doppelt so vielen Spalten
+    (`OverviewGrid(halves:)`), damit es die Hälfte von drei Spalten gibt. Chips: `SummaryChipsRow`, solange `overviewEditing` an ist.
+    Leiste: Einstellungen → „Seiten“ (`SettingsPagesPage`, Regeln in `NavEdit`); rutschen die Einstellungen dabei selbst zwischen
+    „Mehr“ und der Leiste, bleibt die Seite offen (`WindowNav.settingsPage`).
   - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
     findet Ladegrenze, Reserve, Modus und Leistungs-Sollwert über die Registry, rechnet aus dem Entwurf die Aufrufe
     (`saveCalls`, die Grenzen in sicherer Reihenfolge, der Modus zuletzt, mit Sollwert auch Plan aus/an) und, was ✓ im

@@ -5,7 +5,7 @@ struct SettingsNavTests {
     private let words: [String: String] = [
         "settings.page.account": "Konto und Verbindung", "nav.assistant": "Assistent", "settings.page.about": "Über HAPulse",
         "settings.connection.signOut": "Abmelden", "settings.connection.row.status": "Status",
-        "assistant.address.label": "Adresse des Assistenten", "settings.tafel.version": "Version",
+        "assistant.address.label": "Adresse des Assistenten", "settings.page.pages": "Seiten", "settings.pages.bar": "Unten in der Leiste", "settings.tafel.version": "Version",
     ]
     private func text(_ key: String) -> String { words[key] ?? key }
 
@@ -16,10 +16,19 @@ struct SettingsNavTests {
     }
 
     @Test func assistantStandsUnderHome() {
-        let groups = SettingsNav.groups(assistant: true, admin: true)
-        #expect(groups.map(\.id) == [.you, .home]) // "Verwaltung" without pages yet is left out
+        let groups = SettingsNav.groups(assistant: true, admin: false)
+        #expect(groups.map(\.id) == [.you, .home])
         #expect(groups[1].pages == [.assistant])
-        #expect(SettingsNav.pages(assistant: true, admin: true) == [.assistant, .account, .about])
+        #expect(SettingsNav.pages(assistant: true, admin: false) == [.assistant, .account, .about])
+    }
+
+    @Test func onlyAnAdminManages() {
+        let groups = SettingsNav.groups(assistant: true, admin: true)
+        #expect(groups.map(\.id) == [.you, .home, .admin])
+        #expect(groups[2].pages == [.pages])
+        let pages = SettingsNav.pages(assistant: true, admin: true)
+        #expect(SettingsNav.search("leiste", pages: pages, text: text) == [SettingsHit(page: .pages, key: "settings.pages.bar")])
+        #expect(SettingsNav.search("leiste", pages: SettingsNav.pages(assistant: true, admin: false), text: text).isEmpty)
     }
 
     @Test func titlesComeBeforeTexts() {

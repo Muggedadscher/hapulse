@@ -11,6 +11,7 @@ struct ClimateTile: View {
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpTileCorner) private var corner
 
     var body: some View {
         let l = model.localizer
@@ -51,7 +52,8 @@ struct ClimateTile: View {
                     .accessibilityIdentifier("hp.setpoint.\(e.entityId)")
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.leading, 10)
+        .padding(.trailing, corner ? 26 : 10)
         .padding(.vertical, 8)
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .hpZoomSource(zoomID)
