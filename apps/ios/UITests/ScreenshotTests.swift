@@ -2077,8 +2077,13 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(chip.waitForExistence(timeout: 5), "lights chip missing")
         // any type: with its context menu the head reports itself now as a button, now as a pop-up button
         let bedroom = any["hp.roomhead.bedroom"].firstMatch
-        reveal(bedroom, app)
-        bedroom.press(forDuration: 1.2)
+        // by its place, not `isHittable`: with the type changing the iPad says no although the head stands in the middle of
+        // the screen; whether it takes the finger shows the menu below
+        for _ in 0..<12 where !(bedroom.exists && bedroom.frame.minY > 120 && bedroom.frame.maxY < app.frame.height - 120) {
+            app.swipeUp(velocity: .slow)
+        }
+        settle()
+        bedroom.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
         // the main room's button has the same words
         let roomOff = app.buttons.matching(NSPredicate(format: "label == 'Licht ausschalten' AND identifier != 'hp.hero.lights'")).firstMatch
         XCTAssertTrue(roomOff.waitForExistence(timeout: 5), "the room's menu does not turn its lights off")
@@ -2974,6 +2979,12 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(waitFor { !window.exists }, "the window stays open")
             settle()
         }
+        /// Nothing of the window is cut off, wherever its button stands: from the title to the switch.
+        func whole() {
+            let title = app.staticTexts["Größe anpassen"].firstMatch, phones = app.switches["hp.home.size.phones"].firstMatch
+            XCTAssertTrue(title.exists && title.isHittable, "the window's title is cut off")
+            XCTAssertTrue(phones.exists && phones.isHittable, "the window's switch is cut off")
+        }
         /// The limit is 280 with the title (50): the surface scrolls in 230. The card's own element also counts what it
         /// scrolls out of sight.
         func limited(_ card: XCUIElement) -> Bool {
@@ -2999,6 +3010,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(window.waitForExistence(timeout: 10), "no window")
         settle()
         try save(app, "card-window-de-light")
+        whole()
         let columns = any["hp.home.size.columns"].firstMatch.buttons
         columns.element(boundBy: 0).tap()
         XCTAssertTrue(waitFor { says("eine von 3") }, "not one column")
@@ -3016,6 +3028,7 @@ final class ScreenshotTests: XCTestCase {
         settle()
         XCTAssertTrue(window.exists, "the window closed with the limit")
         try save(app, "card-window-limited-de-light")
+        whole()
         switchScheme(to: "dark")
         try save(app, "card-window-limited-de-dark")
         switchScheme(to: "light")
