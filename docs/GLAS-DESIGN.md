@@ -1180,6 +1180,14 @@ Innenabstand 16, Abstand der Teile 16.
   `fill2`: Türkis ist der Pool, Grün ein erreichtes Ziel und der Ladestand. Balken 112 hoch (breit 130), der gezeigte Tag
   voll, die anderen .35. Ab zwei Spalten links Filterzeit und Verbrauch, rechts manueller Betrieb und Admin, das
   Balkenbild darunter über die ganze Breite.
+- **Musik** (seit F118 wie in der App; `components/music/`, `styles/glas/music.css`): der Kopf ist eine Karte mit dem
+  unscharfen Cover als Grund, höchstens 34 % hell und 50 % dunkel und nur so stark, dass Nebentext 4,5:1 behält
+  (`backdropOpacity`). Cover zentriert, in der Pause kleiner; ab 700 px Platz 264 neben der Bedienung. Der einzige
+  Akzent ist der Knopf 68 (`--g-prominent`), daneben Zurück und Weiter 48, Zufall und Wiederholen 44 (an: `accentInk` mit
+  Punkt). Linien 6 hoch in `label` .62 auf .14, Trefferfläche 32, beim Ziehen 12; gesendet wird beim Loslassen. Darunter
+  zwei Kapseln: Lautsprecher und „Quelle“. Ohne Titel der kleine Kopf mit Symbol. Zonen als Kacheln zu zweit, Listen mit
+  Cover 40 und bewegten Balken bei allem, was spielt; Bibliothek als Regale, Künstler rund. Eine Spalte unter 700 px Platz,
+  dann Kopf über zwei Spalten, auf dem Desktop die Lautsprecher rechts (höchstens 360).
 - **Sicherheit:** unter dem Kopf die Personen als überlappende Kreise 32 (zu Hause grün mit dunklem Buchstaben, sonst
   `fillSolid`) und ein Satz 15/20 `label2`, dann das Raster aus Wörtern.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.

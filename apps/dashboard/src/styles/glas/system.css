@@ -296,8 +296,11 @@
 }
 
 /* ---- The pages behind the cards ---- */
-:root[data-style='glas'] .settings-page.g-sys-page {
-  max-width: 700px;
+/* below 900 px they use the whole width, like every settings page (settings.css) */
+@media (min-width: 900px) {
+  :root[data-style='glas'] .settings-page.g-sys-page {
+    max-width: 700px;
+  }
 }
 
 :root[data-style='glas'] .g-sys-group__head {
