@@ -86,6 +86,10 @@ public enum DoorbellSpeakers {
         public var speakers: [String]
         /// 0–100
         public var volume: Int
+        /// also switches the doorbell on or off; nil leaves that as it is
+        var enabled: Bool?
+        /// nothing is to ring: no automation
+        var silent: Bool { speakers.isEmpty || enabled == false }
         public init(doorbell: String, alias: String, description: String, speakers: [String], volume: Int) {
             self.doorbell = doorbell; self.alias = alias; self.description = description; self.speakers = speakers; self.volume = volume
         }

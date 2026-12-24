@@ -28,7 +28,8 @@ extension HomeSession {
             let saved = await working {
                 await writeCustomization { c in c["doorbells"] = Doorbell.setting(c["doorbells"], id, change) }
             }
-            if let d = doorbellDrafts[id] { doorbellDrafts[id] = d.writes > 1 ? (d.setting, d.writes - 1) : nil }
+            // the shared document is shown again only after all writes to it: until then the draft stands in (`settleGlobal`)
+            if let d = doorbellDrafts[id] { doorbellDrafts[id] = d.writes > 1 || (saved && globalWritePending) ? (d.setting, d.writes - 1) : nil }
             return saved
         }
     }
@@ -58,18 +59,35 @@ extension HomeSession {
 
     // MARK: the speakers
 
-    /// Whether Home Assistant has the automation that is stored here: asked when the page opens.
+    /// Whether Home Assistant has the automation that is stored here: asked when the page opens. Without a speaker it
+    /// must have none: one left behind (its removal failed) would go on ringing.
     public func checkDoorbellSpeakers(_ id: String) async {
         let want = doorbellSetting(id)
-        guard isAdmin, !want.speakers.isEmpty, speakerWrites[id] == nil else { return }
-        doorbellSpeakers[id] = .checking
+        guard isAdmin, speakerWrites[id] == nil else { return }
+        let none = want.speakers.isEmpty
+        doorbellSpeakers[id] = none ? .idle : .checking
         let result: DoorbellSpeakers.Status
         do throws(DoorbellSpeakers.Failure) {
-            let now = try await readSpeakerAutomation(id)
-            result = now.map { Set($0.speakers) == Set(want.speakers) && $0.volume == want.speakerVolume } == true ? .saved : .missing
-        } catch { result = .failed(error) }
+            let there = try await hasSpeakerAutomation(id) { now in
+                Set(now.speakers) == Set(want.speakers) && now.volume == want.speakerVolume
+            }
+            result = none ? (there == nil ? .idle : .missing) : there == true ? .saved : .missing
+        } catch { result = none ? .idle : .failed(error) }
         // a change meanwhile tells its own state
-        if speakerWrites[id] == nil, doorbellSpeakers[id] == .checking { doorbellSpeakers[id] = result }
+        let now = doorbellSetting(id)
+        if speakerWrites[id] == nil, now.speakers == want.speakers, now.speakerVolume == want.speakerVolume { doorbellSpeakers[id] = result }
+    }
+
+    /// Switches a doorbell on or off for everybody. Off, its speakers fall silent too: their automation goes and comes
+    /// back with the doorbell.
+    public func setDoorbell(_ on: Bool, _ plan: DoorbellSpeakers.Plan) {
+        guard !plan.speakers.isEmpty else {
+            _ = startSaving(plan.doorbell) { $0.enabled = on }
+            return
+        }
+        var p = plan
+        p.enabled = on
+        setDoorbellSpeakers(p)
     }
 
     /// The speakers that play the gong and their volume: saved for everybody, then written to Home Assistant. Changes in
@@ -80,23 +98,31 @@ extension HomeSession {
         doorbellSpeakers[id] = .saving
         let first = speakerWrites[id] == nil
         speakerWrites[id] = plan
-        let (speakers, volume) = (plan.speakers, plan.volume)
-        doorbellSaves[id] = startSaving(id) { $0.speakers = speakers; $0.speakerVolume = volume }
+        doorbellSaves[id] = startSaving(id) {
+            $0.speakers = plan.speakers
+            $0.speakerVolume = plan.volume
+            if let on = plan.enabled { $0.enabled = on }
+        }
         guard first else { return }
         Task {
             await working {
                 var result = DoorbellSpeakers.Status.idle
-                while true {
+                while !closed {
                     guard let next = speakerWrites[id], let save = doorbellSaves[id] else { break }
                     // what is not stored is not set up either: Home Assistant would ring where HAPulse shows nothing
                     if await save.value {
-                        guard speakerWrites[id] == next else { continue }
+                        guard doorbellSaves[id] == save else { continue }
                         do throws(DoorbellSpeakers.Failure) {
                             try await writeSpeakerAutomation(next)
-                            result = next.speakers.isEmpty ? .idle : .saved
-                        } catch { result = .failed(error) }
+                            result = next.silent ? .idle : .saved
+                        } catch {
+                            result = .failed(error)
+                            // a doorbell that is off has no line that could say it
+                            if next.enabled == false { notify("energy.battery.notSaved") }
+                        }
                     } else { result = .failed(.init(.offline)) }
-                    if speakerWrites[id] == next { break }
+                    // the newest choice, stored and carried out; the same one chosen again is stored anew
+                    if doorbellSaves[id] == save { break }
                 }
                 speakerWrites[id] = nil
                 doorbellSaves[id] = nil
@@ -105,18 +131,19 @@ extension HomeSession {
         }
     }
 
-    private func readSpeakerAutomation(_ id: String) async throws(DoorbellSpeakers.Failure) -> (speakers: [String], volume: Int)? {
+    /// nil: Home Assistant has no automation of this doorbell; else whether it is as wanted.
+    private func hasSpeakerAutomation(_ id: String, _ wanted: ((speakers: [String], volume: Int)) -> Bool) async throws(DoorbellSpeakers.Failure) -> Bool? {
         let r = try await rest("GET", Self.automationPath(id))
         if r.status == 404 { return nil }
         guard (200..<300).contains(r.status) else { throw .init(.offline, "HTTP \(r.status)") }
-        return DoorbellSpeakers.read(try? JSONDecoder().decode(JSONValue.self, from: r.body))
+        return DoorbellSpeakers.read(try? JSONDecoder().decode(JSONValue.self, from: r.body)).map(wanted) ?? false
     }
 
     /// The gong into Home Assistant's media, the automation checked, then saved. Each step looks first whether its part
     /// is there, so another press finishes what stopped halfway.
     private func writeSpeakerAutomation(_ p: DoorbellSpeakers.Plan) async throws(DoorbellSpeakers.Failure) {
         let path = Self.automationPath(p.doorbell)
-        if p.speakers.isEmpty {
+        if p.silent {
             let r = try await rest("DELETE", path)
             // Home Assistant answers 400 "Resource not found" to an id it does not have
             guard (200..<300).contains(r.status) || r.status == 404 || (r.status == 400 && Self.words(r.body).contains("not found")) else {
@@ -172,7 +199,11 @@ extension HomeSession {
     private func rest(_ method: String, _ path: String, type: String? = nil, body: Data? = nil) async throws(DoorbellSpeakers.Failure) -> (status: Int, body: Data) {
         let answer: (status: Int, body: Data)
         do {
-            answer = try await rest.send(method, path, at: client.baseURL, token: await client.accessToken(), type: type, body: body)
+            // signed out meanwhile: the token would be the next sign-in's, maybe of another home
+            guard !closed else { throw HAError.notConnected }
+            let token = try await client.accessToken()
+            guard !closed else { throw HAError.notConnected }
+            answer = try await rest.send(method, path, at: client.baseURL, token: token, type: type, body: body)
         } catch {
             log.error("doorbell speakers: \(method) got no answer: \(error)")
             throw .init(.offline)

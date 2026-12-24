@@ -57,7 +57,8 @@ private struct DoorbellFoundRow: View {
         let sub = [found.area, found.cameraId == nil ? l.t("doorbell.settings.noCamera") : nil].compactMap { $0 }.joined(separator: " · ")
         SettingSwitchRow(title: found.name, subtitle: sub.isEmpty ? nil : sub, id: "hp.settings.doorbell.enabled",
                          on: session.doorbellSetting(found.entityId).enabled) { on in
-            Task { await session.saveDoorbell(found.entityId) { $0.enabled = on } }
+            let setting = session.doorbellSetting(found.entityId)
+            session.setDoorbell(on, speakerPlan(found, setting.speakers, setting.speakerVolume, l))
         } lead: {
             if let client, let camera = found.cameraId {
                 RingThumb(client: client, camera: camera, at: nil, size: CGSize(width: 64, height: 48), radius: 12)
@@ -200,6 +201,13 @@ private struct DoorbellSoundSection: View {
     }
 }
 
+/// The automation in the words of this app's language.
+@MainActor
+private func speakerPlan(_ found: Doorbell.Found, _ speakers: [String], _ volume: Int, _ l: Localizer) -> DoorbellSpeakers.Plan {
+    .init(doorbell: found.entityId, alias: l.t("doorbell.speakers.alias", ["name": .text(found.name)]),
+          description: l.t("doorbell.speakers.description"), speakers: speakers, volume: volume)
+}
+
 /// The speakers that play the gong, by an automation in Home Assistant, so also when no HAPulse is open (web
 /// `SpeakerRows`): a switch for each that can announce, one volume for all, and whether Home Assistant has it.
 private struct DoorbellSpeakerSection: View {
@@ -242,7 +250,8 @@ private struct DoorbellSpeakerSection: View {
             .hpAnimation(HPMotion.smooth, value: setting.speakers.isEmpty)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("hp.settings.doorbell.speakers")
-            .task(id: id) { await session.checkDoorbellSpeakers(id) }
+            // again when another admin changes them
+            .task(id: "\(id)|\(setting.speakers)|\(setting.speakerVolume)") { await session.checkDoorbellSpeakers(id) }
         }
     }
 
@@ -253,8 +262,7 @@ private struct DoorbellSpeakerSection: View {
     }
 
     private func apply(_ speakers: [String], _ volume: Int, _ l: Localizer) {
-        session.setDoorbellSpeakers(.init(doorbell: found.entityId, alias: l.t("doorbell.speakers.alias", ["name": .text(found.name)]),
-                                          description: l.t("doorbell.speakers.description"), speakers: speakers, volume: volume))
+        session.setDoorbellSpeakers(speakerPlan(found, speakers, volume, l))
     }
 }
 
@@ -475,6 +483,8 @@ struct VolumeLine<Extra: View>: View {
     @Environment(HomeSession.self) private var session
     /// what the finger chose, until Home Assistant reports it
     @State private var held: Double?
+    /// what was sent and is not reported yet
+    @State private var sent: Double?
     @State private var dragging = false
     @State private var release: Task<Void, Never>?
 
@@ -518,7 +528,10 @@ struct VolumeLine<Extra: View>: View {
         .padding(.leading, SettingLine.inset).padding(.trailing, 16)
         .frame(minHeight: 46)
         .padding(.bottom, 4)
-        .onChange(of: value) { if !dragging { held = nil } }
+        .onChange(of: value) { _, new in
+            // an earlier choice reported late does not move the slider back
+            if !dragging, sent == nil || new == sent { settle() }
+        }
         .transition(.opacity)
     }
 
@@ -535,14 +548,20 @@ struct VolumeLine<Extra: View>: View {
     }
 
     private func commit() {
-        guard let v = held, v != value else { return }
+        guard let v = held, v != sent ?? value else { return }
+        sent = v
         send(v)
         release?.cancel()
         // refused, or no answer: back to what Home Assistant has
         release = Task {
             try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled, !dragging { held = nil }
+            if !Task.isCancelled { settle() }
         }
+    }
+
+    private func settle() {
+        sent = nil
+        if !dragging { held = nil }
     }
 }
 

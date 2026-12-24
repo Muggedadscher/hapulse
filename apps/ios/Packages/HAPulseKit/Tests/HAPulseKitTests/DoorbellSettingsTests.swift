@@ -188,6 +188,81 @@ import Testing
         await s.stop()
     }
 
+    /// Another doorbell's save behind this one's: the choice stays shown, and the next one builds on it.
+    @MainActor @Test func aSaveBehindItDoesNotHideAChoice() async throws {
+        let (s, ha, bell) = try await Self.start(managed: true)
+        let id = bell.entityId
+        s.setDoorbellSpeakers(Self.plan(id, ["media_player.kitchen_speaker"]))
+        let others = Task { @MainActor in
+            for v in 1...6 { _ = await s.saveDoorbell("event.other") { $0.wallVolume = v } }
+        }
+        for _ in 0..<400 where s.doorbellSpeakers[id] != .saved {
+            #expect(s.doorbellSetting(id).speakers == ["media_player.kitchen_speaker"])
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(s.doorbellSetting(id).speakers == ["media_player.kitchen_speaker"])
+        await others.value
+        #expect(s.doorbellDrafts.isEmpty && s.doorbellSetting(id).speakers.count == 1 && s.doorbellSetting("event.other").wallVolume == 6)
+        let stored = Doorbell.settings(await ha.systemValue("hapulse:global")?["settings"]?["customization"]?["doorbells"])
+        #expect(stored.first { $0.entityId == id }?.speakers == ["media_player.kitchen_speaker"])
+        await s.stop()
+    }
+
+    /// Switched off, the doorbell is silent on the speakers as well; on again, they ring as before.
+    @MainActor @Test func offSilencesTheSpeakers() async throws {
+        let (s, ha, bell) = try await Self.start(managed: true)
+        let id = bell.entityId, automation = DoorbellSpeakers.automationId(id), plan = Self.plan(id, ["media_player.kitchen_speaker"])
+        s.setDoorbellSpeakers(plan)
+        try await eventuallyMain("saved") { s.doorbellSpeakers[id] == .saved }
+        s.setDoorbell(false, plan)
+        #expect(!s.doorbellSetting(id).enabled)
+        try await eventuallyMain("silent") { s.doorbellSpeakers[id] == .idle }
+        #expect(await ha.automationConfigs[automation] == nil)
+        #expect(!s.doorbellSetting(id).enabled && s.doorbellSetting(id).speakers == plan.speakers)
+        s.setDoorbell(true, plan)
+        try await eventuallyMain("rings again") { s.doorbellSpeakers[id] == .saved }
+        #expect(await ha.automationConfigs[automation] != nil)
+        #expect(s.doorbellSetting(id).enabled)
+        await s.stop()
+    }
+
+    /// An automation left behind is found although no speaker is chosen, and can be removed; no "saved" without one.
+    @MainActor @Test func aLeftoverAutomationIsFound() async throws {
+        let (s, ha, bell) = try await Self.start()
+        let id = bell.entityId
+        s.setDoorbellSpeakers(Self.plan(id, ["media_player.kitchen_speaker"]))
+        try await eventuallyMain("saved") { s.doorbellSpeakers[id] == .saved }
+        await ha.setRestStatus("DELETE", 500)
+        s.setDoorbellSpeakers(Self.plan(id, []))
+        try await eventuallyMain("failed") { s.doorbellSpeakers[id] == .failed(.init(.offline, "HTTP 500")) }
+        await ha.setRestStatus("DELETE", nil)
+        await s.checkDoorbellSpeakers(id)
+        #expect(s.doorbellSpeakers[id] == .missing)
+        s.setDoorbellSpeakers(Self.plan(id, []))
+        try await eventuallyMain("gone") { s.doorbellSpeakers[id] == .idle }
+        await s.checkDoorbellSpeakers(id)
+        #expect(s.doorbellSpeakers[id] == .idle)
+        await s.stop()
+    }
+
+    /// After signing out nothing goes to the home any more, whatever was still to do.
+    @MainActor @Test func nothingIsSentAfterSigningOut() async throws {
+        let (s, ha, bell) = try await Self.start()
+        await s.close()
+        let before = await ha.restCalls.count
+        await s.checkDoorbellSpeakers(bell.entityId)
+        s.setDoorbellSpeakers(Self.plan(bell.entityId, ["media_player.kitchen_speaker"]))
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(await ha.restCalls.count == before)
+    }
+
+    /// Fields a newer HAPulse stores per doorbell survive a change made here.
+    @Test func newerFieldsStay() {
+        let raw: JSONValue = .array([.object(["entityId": "event.a", "later": "x"]), .object(["entityId": "event.b", "later": "y"])])
+        let next = Doorbell.setting(raw, "event.a") { $0.enabled = false }
+        #expect(next.array?.map { $0["later"]?.string } == ["x", "y"] && next.array?.first?["enabled"] == false)
+    }
+
     @MainActor @Test func speakerProblems() async throws {
         let (s, ha, bell) = try await Self.start()
         let id = bell.entityId

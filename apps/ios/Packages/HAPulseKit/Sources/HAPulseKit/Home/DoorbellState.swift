@@ -91,7 +91,9 @@ extension Doorbell {
         change(&next)
         next = Setting(next.json) ?? next // checked like what comes from outside
         if i < list.endIndex { list[i] = next } else { list.append(next) }
-        return .array(list.map(\.json))
+        // over what is stored: a newer HAPulse may keep more per doorbell than this app knows
+        let stored = Dictionary((raw?.array ?? []).compactMap { e in e["entityId"]?.string.map { ($0, e.object ?? [:]) } }, uniquingKeysWith: { a, _ in a })
+        return .array(list.map { s in .object((stored[s.entityId] ?? [:]).merging(s.json.object ?? [:]) { _, new in new }) })
     }
 
     /// The doorbells in use: the found ones the admin did not switch off, with their lock (core `resolveDoorbells`).

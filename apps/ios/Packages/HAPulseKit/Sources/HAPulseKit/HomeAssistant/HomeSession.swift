@@ -943,12 +943,17 @@ public final class HomeSession {
     /// Once no own write is on its way: the document as Home Assistant last sent it (another admin's newer fields
     /// included).
     private func settleGlobal() {
-        guard pending[Self.globalKey, default: 0] == 0, let remoteGlobal, globalDoc != nil else { return }
+        guard !globalWritePending else { return }
+        doorbellDrafts = doorbellDrafts.filter { $0.value.writes > 0 }
+        guard let remoteGlobal, globalDoc != nil else { return }
         if globalDoc != remoteGlobal {
             globalDoc = remoteGlobal
             recompute()
         }
     }
+
+    /// Own writes to the document for everybody are on their way: what is shown can be older than what is stored.
+    var globalWritePending: Bool { pending[Self.globalKey, default: 0] > 0 }
 
     /// `auth/current_user` after every connect, retried while connected: without it an admin would lose the tokens
     /// that only admins keep. Runs on its own so the status reader is never blocked.
