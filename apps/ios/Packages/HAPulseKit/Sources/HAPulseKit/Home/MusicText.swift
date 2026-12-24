@@ -7,9 +7,9 @@ extension Music {
         case nowPlaying = "now_playing", zones, otherPlayers = "other_players", queue, library
     }
 
-    /// The cards that are not hidden in the settings, on the phone also those hidden there only.
-    public static func sections(hidden: [String], mobileHidden: [String], compact: Bool) -> Set<Section> {
-        Set(Section.allCases.filter { !hidden.contains($0.rawValue) && !(compact && mobileHidden.contains($0.rawValue)) })
+    /// The cards that are not hidden in the settings, on the phone also those hidden there only; all of them while editing.
+    public static func sections(hidden: [String], mobileHidden: [String], compact: Bool, editing: Bool = false) -> Set<Section> {
+        editing ? Set(Section.allCases) : Set(Section.allCases.filter { !hidden.contains($0.rawValue) && !(compact && mobileHidden.contains($0.rawValue)) })
     }
 
     // MARK: words

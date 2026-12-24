@@ -12,20 +12,30 @@
 #   --device iphone|ipad only this simulator (intermediate states, like --only; never with --post)
 #   --parallel           build once, then iPhone and iPad at the same time (two simulators). Measured first
 #                        (22.12.2026): in 2026 two at once once overloaded the MacBook; the summary notes the memory.
+#   --erase-sims         below WARN_FREE_GB, erase the two test simulators (iPhone 17 Pro, iPad Pro 13-inch (M5))
+#                        before the run, unless a UI test is running. Deletes everything in them; off by default so
+#                        the script never deletes anything on its own (on Jannick's Mac allowed since 23.12.2026).
 #
 # Screenshots, accessibility dumps, logs and result bundles: apps/ios/screenshots/mac/<commit>/ (not checked in).
 # The Mac stays awake while the check runs (caffeinate); closing the lid still stops it.
+#
+# Disk: the check needs room for DerivedData, result bundles, screenshots and the simulators, whose data grows with
+# every boot (mostly the iOS wallpaper store, about 15 GB a day on 23.12.2026). It refuses to start below
+# MIN_FREE_GB (20 GB for --parallel, 15 GB otherwise), warns below WARN_FREE_GB (30 GB), and stops the simulators
+# when the free space falls below STOP_FREE_GB (3 GB) during the run. Each can be set in the environment.
 set -u
 POST=0
 ONLY=""
 DEVICE=""
 PARALLEL=0
+ERASE_SIMS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --post) POST=1 ;;
     --only) shift; ONLY=${1:-} ;;
     --device) shift; DEVICE=${1:-} ;;
     --parallel) PARALLEL=1 ;;
+    --erase-sims) ERASE_SIMS=1 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -50,6 +60,64 @@ SUMMARY="$OUT/summary.txt"
 CONTEXT="Mac: iOS 27"
 
 note() { print -r -- "$*" | tee -a "$SUMMARY"; }
+
+# the udid of the newest-iOS simulator with this name (created if missing); the run and --erase-sims use it
+simulator() { # device type name
+  xcrun simctl list -j | python3 -c '
+import json, re, subprocess, sys
+name = sys.argv[1]
+data = json.load(sys.stdin)
+def version(rid):
+    m = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", rid)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+found = [(version(rid), d["udid"]) for rid, ds in data["devices"].items() if version(rid)
+         for d in ds if d["name"] == name and d.get("isAvailable", True)]
+if found:
+    print(max(found)[1]); sys.exit(0)
+general = [r for r in data["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)
+           and re.fullmatch(r".*SimRuntime\.iOS-\d+-\d+", r["identifier"])]
+if not general:
+    sys.exit("no iOS runtime")
+runtime = max(general, key=lambda r: version(r["identifier"]))["identifier"]
+types = {t["name"]: t["identifier"] for t in data["devicetypes"]}
+print(subprocess.check_output(["xcrun", "simctl", "create", name, types[name], runtime], text=True).strip())
+' "$1"
+}
+
+# free GB on the data volume (the repo, ~/Library/Developer and the swap all live there)
+freegb() { df -k /System/Volumes/Data | awk 'NR == 2 { print int($4 / 1048576) }'; }
+simsize() { # the data of the two test simulators, in GB
+  du -sk ~/Library/Developer/CoreSimulator/Devices 2>/dev/null | awk '{ print int($1 / 1048576) }'
+}
+WARN_FREE_GB=${WARN_FREE_GB:-30}
+STOP_FREE_GB=${STOP_FREE_GB:-3}
+if [ $PARALLEL = 1 ]; then MIN_FREE_GB=${MIN_FREE_GB:-20}; else MIN_FREE_GB=${MIN_FREE_GB:-15}; fi
+FREE=$(freegb)
+TEST_SIMS=("iPhone 17 Pro" "iPad Pro 13-inch (M5)")
+erasesims() { # shutdown and erase exactly the two simulators the run uses, then wait up to 3 min for the space
+  local name udid before=$FREE
+  for name in "${TEST_SIMS[@]}"; do
+    udid=$(simulator "$name") || { note "warning disk: no simulator $name"; continue; }
+    xcrun simctl shutdown "$udid" 2>/dev/null
+    xcrun simctl erase "$udid" || note "warning disk: could not erase $name ($udid)"
+  done
+  # APFS hands the space back over a minute or two
+  local waited=0
+  while FREE=$(freegb); [ "$FREE" -lt "$MIN_FREE_GB" ] && [ $waited -lt 180 ]; do sleep 15; waited=$((waited + 15)); done
+  note "erased  the test simulators (${(j:, :)TEST_SIMS}): $before GB free before, $FREE GB after"
+}
+if [ $ERASE_SIMS = 1 ] && [ "$FREE" -lt "$WARN_FREE_GB" ]; then
+  if pgrep -f "xcodebuild.*test" > /dev/null; then
+    note "warning disk: $FREE GB free, but a UI test is running, so the simulators stay"
+  else
+    erasesims
+  fi
+fi
+if [ "$FREE" -lt "$MIN_FREE_GB" ]; then
+  note "FAILED  disk: $FREE GB free, needs $MIN_FREE_GB GB (simulators hold $(simsize) GB; xcrun simctl erase frees them)"
+  exit 3
+fi
+[ "$FREE" -lt "$WARN_FREE_GB" ] && note "warning disk: $FREE GB free, simulators hold $(simsize) GB"
 
 caffeinate -i -w $$ &
 
@@ -86,6 +154,21 @@ post pending "running on the Mac"
 
 step kit swift test --package-path apps/ios/Packages/HAPulseKit
 
+# The generator reads the web code and its packages (e.g. @sentinel-nvr/web): after a change to package-lock.json the
+# installed modules are stale and the generated files differ for no reason (PR 238, 22.12.2026). So `npm ci` and the
+# core build run again whenever the lock file differs from the last run's.
+deps() {
+  local stamp="$(git rev-parse --git-dir)/hp-mac-check-lock" now
+  now=$(shasum -a 256 package-lock.json | cut -d' ' -f1)
+  if [ -d node_modules ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$now" ]; then
+    print -r -- "package-lock.json unchanged, modules kept"; return 0
+  fi
+  npm ci --no-audit --no-fund || return 1
+  npm run build -w @hapulse/core || return 1
+  print -r -- "$now" > "$stamp"
+}
+step deps deps
+
 generated() {
   TZ=UTC npx vitest run --config apps/ios/tools/export/vitest.config.mts || return 1
   local changed
@@ -101,27 +184,6 @@ step xcodegen zsh -c 'cd apps/ios && xcodegen generate'
 
 # a simulator of the type on the newest iOS runtime that has one (reused); created once on the newest general iOS
 # runtime if there is none (Xcode adds device-specific runtimes such as "iOS-27-2-iPhone19-4" too)
-simulator() { # device type name
-  xcrun simctl list -j | python3 -c '
-import json, re, subprocess, sys
-name = sys.argv[1]
-data = json.load(sys.stdin)
-def version(rid):
-    m = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", rid)
-    return (int(m.group(1)), int(m.group(2))) if m else None
-found = [(version(rid), d["udid"]) for rid, ds in data["devices"].items() if version(rid)
-         for d in ds if d["name"] == name and d.get("isAvailable", True)]
-if found:
-    print(max(found)[1]); sys.exit(0)
-general = [r for r in data["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)
-           and re.fullmatch(r".*SimRuntime\.iOS-\d+-\d+", r["identifier"])]
-if not general:
-    sys.exit("no iOS runtime")
-runtime = max(general, key=lambda r: version(r["identifier"]))["identifier"]
-types = {t["name"]: t["identifier"] for t in data["devicetypes"]}
-print(subprocess.check_output(["xcrun", "simctl", "create", name, types[name], runtime], text=True).strip())
-' "$1"
-}
 
 summarize() { # folder name: the test cases of that device's log into the summary
   grep -E "Test Case .*(passed|failed|skipped)" "$OUT/$1.log" 2>/dev/null \
@@ -171,16 +233,24 @@ parallel() {
   uitestsbuilt "iPhone 17 Pro" iphone "$phone" > "$OUT/iphone.log" 2>&1 & local p1=$!
   uitestsbuilt "iPad Pro 13-inch (M5)" ipad "$pad" > "$OUT/ipad.log" 2>&1 & local p2=$!
   # memory while both run: the lowest free share in percent, once a minute (memory_pressure ends with it)
-  local low=100
+  local low=100 lowdisk=$(freegb)
   while kill -0 $p1 2>/dev/null || kill -0 $p2 2>/dev/null; do
-    local free
+    local free disk
     free=$(memory_pressure 2>/dev/null | sed -nE 's/.*free percentage: ([0-9]+)%.*/\1/p')
     [ -n "$free" ] && [ "$free" -lt "$low" ] && low=$free
+    disk=$(freegb)
+    [ "$disk" -lt "$lowdisk" ] && lowdisk=$disk
+    if [ "$disk" -lt "$STOP_FREE_GB" ]; then
+      note "FAILED  disk: only $disk GB free, stopping both simulators"
+      xcrun simctl shutdown "$phone" 2>/dev/null; xcrun simctl shutdown "$pad" 2>/dev/null
+      FAILED+=(disk)
+      break
+    fi
     sleep 15
   done
   wait $p1; local r1=$?
   wait $p2; local r2=$?
-  note "        both simulators: $((SECONDS - start)) s, lowest free memory $low %"
+  note "        both simulators: $((SECONDS - start)) s, lowest free memory $low %, lowest free disk $lowdisk GB"
   for d in iphone ipad; do
     local r=$r1; [ $d = ipad ] && r=$r2
     if [ $r = 0 ]; then note "ok      $d"; else note "FAILED  $d, log: $OUT/$d.log"; FAILED+=("$d"); fi
