@@ -114,9 +114,9 @@ export const APP_DOORBELL: Record<keyof DoorbellSetting, AppUse> = {
   wallSound: partial('gelesen, aber ohne Wirkung, bis die App einen Wand-Display-Modus hat'),
   wallVolume: partial('gelesen, aber ohne Wirkung, bis die App einen Wand-Display-Modus hat'),
   otherSound: 'read',
-  chimeTone: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein'),
-  speakers: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein, klingeln lässt sie Home Assistant'),
-  speakerVolume: later('Klingel-Einstellungen; bis dahin stellt sie nur das Web ein'),
+  chimeTone: partial('gelesen und gespeichert, einstellen lässt es sich in der App erst mit der Seite „Klingel“'),
+  speakers: partial('gelesen und gespeichert, einstellen lässt es sich in der App erst mit der Seite „Klingel“'),
+  speakerVolume: partial('gelesen und gespeichert, einstellen lässt es sich in der App erst mit der Seite „Klingel“'),
 };
 
 /** Settings beside `customization`. */
