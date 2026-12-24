@@ -371,6 +371,20 @@ struct HeatingSetupTests {
         await s.stop()
     }
 
+    /// The demo's scenes show a radiator, chosen in advance as in the design; the demo home itself has an air conditioner.
+    @Test func theDemoSceneHasARadiator() async throws {
+        let plain = try await start(home())
+        #expect(HeatingSetup.canCool(plain.entities["climate.bedroom"]))
+        await plain.stop()
+        let ha = try home()
+        await ha.stage(.open)
+        let s = try await start(ha)
+        let thermostat = s.entities["climate.bedroom"]
+        #expect(HeatingSetup.canHeat(thermostat) && !HeatingSetup.canCool(thermostat))
+        #expect(s.heatingMissing.map(\.areaId) == ["bedroom"])
+        await s.stop()
+    }
+
     // MARK: "Nicht nötig"
 
     @Test func skippingKeepsOtherLabels() async throws {

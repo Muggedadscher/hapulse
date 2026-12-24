@@ -545,6 +545,10 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     }
 
     func stage(_ scene: HeatingScene) {
+        // the demo's bedroom has an air conditioner, which is not chosen in advance; here it is a radiator
+        if let e = states["climate.bedroom"]?.object {
+            states["climate.bedroom"] = Self.with(e, ["hvac_modes": .array(["off", "heat", "auto"].map(JSONValue.string))])
+        }
         switch scene {
         case .blocked: registry.blueprints = []
         case .fails: refusing["schedule/create"] = 1
