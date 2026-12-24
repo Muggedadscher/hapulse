@@ -88,6 +88,14 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
 - Den vollen Lauf mit `--post` gibt es erst auf dem Head, den der Thread der Seite nach dem Bildvergleich freigegeben hat.
 - PRs mit freigegebenen Bildern, die nur noch auf den vollen Lauf warten, dürfen in einen Sammelzweig und bekommen dort
   zusammen einen Lauf. Gemergt wird genau der geprüfte Stand. Ein PR ohne Bild-OK kommt nicht in die Gruppe.
+- Der Sammelzweig bekommt einen eigenen PR, der Mac merged ihn mit `sha=<Head>`, die enthaltenen PRs schließen sich
+  dann als gemergt. Hat der Zweig mit main zwei gemeinsame Vorfahren (ein enthaltener PR kam schon über einen anderen
+  Weg auf main), zeigt GitHub ihn als nicht mergebar, obwohl nichts kollidiert: main einmal einmischen, mit
+  `git rev-parse HEAD^{tree}` prüfen, dass der Inhalt gleich blieb, und den vollen Lauf auf dem neuen Head machen
+  (24.12.2026, PR 277).
+- Web-PRs, die unter `apps/ios` nur erzeugte Dateien, Prüffälle oder Tests ändern, brauchen den Status auch und kommen
+  in den nächsten Sammelzweig. Die F-Nummer nimmt, wer zuerst auf main kommt; die Nummern sind lückenlos
+  (`forkChangelog.test.ts`), der Spätere zählt beim Einmischen hoch.
 
 ## Regeln
 
