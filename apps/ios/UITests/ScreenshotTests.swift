@@ -2613,8 +2613,9 @@ final class ScreenshotTests: XCTestCase {
         let more = any["hp.home.edit.energy.more"].firstMatch, window = any["hp.home.size"].firstMatch
         let card = any["hp.energy"].firstMatch
         func says(_ text: String) -> Bool { any.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.exists }
+        // the left edge: at the top the status bar takes the tap, on the right the window can reach the edge
         func close() {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.02)).tap()
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.6)).tap()
             XCTAssertTrue(waitFor { !window.exists }, "the window stays open")
             settle()
         }
@@ -2639,7 +2640,7 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "card-window-de-light")
         let columns = any["hp.home.size.columns"].firstMatch.buttons
         columns.element(boundBy: 0).tap()
-        XCTAssertTrue(waitFor { says("eine von") }, "not one column")
+        XCTAssertTrue(waitFor { says("eine von 3") }, "not one column")
         settle()
         XCTAssertTrue(window.exists, "the window closed when the card changed")
         try save(app, "card-window-one-de-light")

@@ -51,7 +51,7 @@ struct CoverTile: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HPSteadyButtonStyle())
             .hpPointer(.row)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("hp.cover.\(e.entityId)")

@@ -59,6 +59,15 @@ public struct HPPressButtonStyle: ButtonStyle {
     }
 }
 
+/// Like `.plain`, but a disabled button keeps its colours: a page in edit mode disables its tiles, and pale means hidden there.
+public struct HPSteadyButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
 // MARK: - Motion that shows a state
 
 extension EnvironmentValues {

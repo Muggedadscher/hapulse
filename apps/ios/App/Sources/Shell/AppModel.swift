@@ -50,6 +50,12 @@ enum PageStep: Hashable {
     case camera(CameraMoment)
     /// the front door's page, under "Sicherheit"
     case door
+    /// a page of the settings on the phone; the iPad shows it beside the list (`WindowNav.settingsPage`)
+    case settings(SettingsPageID)
+}
+
+extension PageStep {
+    fileprivate var isSettings: Bool { if case .settings = self { true } else { false } }
 }
 
 /// A camera, live or at a moment of its recordings (ms; `event` = the event tapped, its trigger time).
@@ -69,11 +75,9 @@ struct CameraMoment: Hashable {
 final class WindowNav {
     var selection: String = NavPage.overview.rawValue
     /// The pages pushed in the "More" tab (compact width); rooms can be one of them, with a room on top.
-    var morePath: [PageStep] = [] {
-        didSet { if oldValue.contains(.page(.settings)), !morePath.contains(.page(.settings)) { settingsPage = nil } }
-    }
-    /// The page pushed on the phone's settings: kept here, because "Seiten" can move the settings themselves between "Mehr" and
-    /// the tab bar.
+    var morePath: [PageStep] = []
+    /// The settings page beside the list on the iPad; nil: the first one, the account. The phone pushes it as a step, so it
+    /// comes along when "Seiten" moves the settings themselves between "Mehr" and the tab bar.
     var settingsPage: SettingsPageID?
     /// The room pages pushed in the "Rooms" tab.
     var roomsPath: [PageStep] = []
@@ -243,6 +247,23 @@ final class WindowNav {
             let page = NavPage(rawValue: selection) ?? .overview
             setPath(path(of: page).filter { $0 != .door } + [.door], of: page)
         }
+    }
+
+    /// Pushes a page of the settings on them (phone).
+    func pushSettings(_ page: SettingsPageID) {
+        if selection == moreTabID {
+            morePath = morePath.filter { !$0.isSettings } + [.settings(page)]
+        } else {
+            setPath(path(of: .settings).filter { !$0.isSettings } + [.settings(page)], of: .settings)
+        }
+    }
+
+    /// The window became wide: a pushed settings page now stands beside the list.
+    func settingsBeside() {
+        let steps = path(of: .settings)
+        guard case .settings(let page)? = steps.last(where: \.isSettings) else { return }
+        settingsPage = page
+        setPath(steps.filter { !$0.isSettings }, of: .settings)
     }
 
     /// The summary chip whose window is open (a sheet over the window).

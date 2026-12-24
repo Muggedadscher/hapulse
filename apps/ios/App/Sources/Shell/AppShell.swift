@@ -74,6 +74,7 @@ struct AppShell: View {
                 }
                 nav.morePath = []
             }
+            if !isCompact { nav.settingsBeside() }
         }
         // the page was hidden or moved (settings changed elsewhere): stay on something that exists
         .onChange(of: layout.visible) { _, visible in
@@ -81,21 +82,19 @@ struct AppShell: View {
                 if !visible.contains(page) { nav.selection = (visible.first ?? .overview).rawValue }
                 else if compact, layout.more.contains(page) {
                     // a tab until now: under "Mehr" with what is on top of it
-                    let steps = nav.path(of: page), settings = nav.settingsPage
+                    let steps = nav.path(of: page)
                     nav.selection = moreTabID
                     nav.morePath = [.page(page)] + steps
                     nav.setPath([], of: page)
-                    nav.settingsPage = settings
                 }
             } else if nav.selection == moreTabID {
                 if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) {
-                    let steps = Array(nav.morePath.dropFirst()), settings = nav.settingsPage
+                    let steps = Array(nav.morePath.dropFirst())
                     nav.morePath = []
                     if visible.contains(page) {
                         // it got a place in the bar: stay on it
                         nav.setPath(steps, of: page)
                         nav.selection = page.rawValue
-                        nav.settingsPage = settings
                     }
                 }
                 if layout.more.isEmpty, nav.selection == moreTabID { nav.selection = (visible.first ?? .overview).rawValue }
@@ -339,6 +338,7 @@ extension View {
             case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
             case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
             case .door: DoorPage()
+            case .settings(let page): PushedSettingsPage(page: page)
             }
         }
     }

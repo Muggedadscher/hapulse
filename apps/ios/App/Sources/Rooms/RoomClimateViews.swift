@@ -42,18 +42,20 @@ struct ClimateTile: View {
                 .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HPSteadyButtonStyle())
             .hpPointer(.row)
             .accessibilityElement(children: .combine)
             if let stepper {
                 stepper
+                    // in edit mode it does nothing
+                    .opacity(corner ? 0.5 : 1)
                     // a room can have several thermostats
                     .accessibilityLabel("\(name), \(l.t("cards.climate.target"))")
                     .accessibilityIdentifier("hp.setpoint.\(e.entityId)")
             }
         }
         .padding(.leading, 10)
-        .padding(.trailing, corner ? 26 : 10)
+        .padding(.trailing, corner ? 14 : 10)
         .padding(.vertical, 8)
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .hpZoomSource(zoomID)

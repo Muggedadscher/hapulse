@@ -289,7 +289,11 @@ private struct PageSizeWindow: View {
                                  set: { on in save { [layout, id] in layout.listed(layout.mobileHidden, id, !on, in: $0) } })) {
                 Text(l.t("glas.edit.onPhones")).hpText(.body).foregroundStyle(.glas(.label))
             }
-            .padding(.top, 12)
+            .hpSwitch()
+            // its track lies in a hit area of 64 × 44: at the edge and as high as the rows above
+            .padding(.trailing, -6)
+            .padding(.top, 6)
+            .padding(.bottom, -6)
             .accessibilityIdentifier("\(scope).size.phones")
         }
         .padding(18)

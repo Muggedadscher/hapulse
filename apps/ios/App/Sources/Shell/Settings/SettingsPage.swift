@@ -12,31 +12,22 @@ struct SettingsPage: View {
     @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(WindowNav.self) private var nav
-    /// the page beside the list on the iPad; nil: the first one, the account
-    @State private var chosen: SettingsPageID?
     @State private var query = ""
     /// the assistant's address entered on this device, for the row's value
     @AppStorage(AssistantAddress.key) private var assistantAddress = ""
 
     var body: some View {
         let l = model.localizer
-        // the page open on the iPhone (pushed)
-        @Bindable var nav = nav
         Group {
             if sizeClass == .regular {
                 HStack(alignment: .top, spacing: 0) {
                     list(l).frame(width: 400)
-                    SettingsDetail(page: chosen ?? .account, title: true)
+                    SettingsDetail(page: nav.settingsPage ?? .account, title: true)
                         .frame(maxWidth: .infinity)
-                        .id(chosen ?? .account)
+                        .id(nav.settingsPage ?? .account)
                 }
             } else {
                 list(l)
-                    .navigationDestination(item: $nav.settingsPage) { page in
-                        SettingsDetail(page: page, title: false)
-                            .pageTitle(l.t(page.titleKey), pushed: true)
-                            .hpPageToolbar()
-                    }
             }
         }
         .searchable(text: $query, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .automatic) : .toolbar,
@@ -48,11 +39,11 @@ struct SettingsPage: View {
     private var assistantOffered: Bool { !app.isDemo }
 
     private func open(_ page: SettingsPageID) {
-        if sizeClass == .regular { chosen = page } else { nav.settingsPage = page }
+        if sizeClass == .regular { nav.settingsPage = page } else { nav.pushSettings(page) }
     }
 
     private func isChosen(_ page: SettingsPageID) -> Bool {
-        sizeClass == .regular && (chosen ?? .account) == page
+        sizeClass == .regular && (nav.settingsPage ?? .account) == page
     }
 
     // MARK: the list
@@ -188,6 +179,18 @@ struct SettingsPage: View {
 
     private func footnote(_ text: String) -> some View {
         Text(text).hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.horizontal, 16)
+    }
+}
+
+/// A settings page the phone pushed (`PageStep.settings`).
+struct PushedSettingsPage: View {
+    let page: SettingsPageID
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        SettingsDetail(page: page, title: false)
+            .pageTitle(model.localizer.t(page.titleKey), pushed: true)
+            .hpPageToolbar()
     }
 }
 

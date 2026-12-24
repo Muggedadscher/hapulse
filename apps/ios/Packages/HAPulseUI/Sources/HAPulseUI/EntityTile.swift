@@ -47,7 +47,7 @@ public struct HPDeviceTile: View {
                 } label: {
                     circle
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HPSteadyButtonStyle())
                 .hpPointer(.circle)
                 .accessibilityLabel(toggleLabel)
                 .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
@@ -67,7 +67,7 @@ public struct HPDeviceTile: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HPSteadyButtonStyle())
             .accessibilityLabel(openLabel)
         }
         .padding(.leading, 6)

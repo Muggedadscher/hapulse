@@ -243,7 +243,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     Breite `roomSectionSpans` (1 = halb, 2 = ganz) rechnet `RoomWidth` in einem Raster mit doppelt so vielen Spalten
     (`OverviewGrid(halves:)`), damit es die Hälfte von drei Spalten gibt. Chips: `SummaryChipsRow`, solange `overviewEditing` an ist.
     Leiste: Einstellungen → „Seiten“ (`SettingsPagesPage`, Regeln in `NavEdit`); rutschen die Einstellungen dabei selbst zwischen
-    „Mehr“ und der Leiste, bleibt die Seite offen (`WindowNav.settingsPage`).
+    „Mehr“ und der Leiste, bleibt die Seite offen (`PageStep.settings`; auf dem iPad `WindowNav.settingsPage` neben der Liste).
   - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
     findet Ladegrenze, Reserve, Modus und Leistungs-Sollwert über die Registry, rechnet aus dem Entwurf die Aufrufe
     (`saveCalls`, die Grenzen in sicherer Reihenfolge, der Modus zuletzt, mit Sollwert auch Plan aus/an) und, was ✓ im
