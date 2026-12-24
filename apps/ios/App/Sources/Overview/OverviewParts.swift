@@ -22,8 +22,7 @@ extension HomeSession {
 /// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
 /// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
 /// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
-/// or danger also the weight. People, lights, doors, garage, locks, pool and media open their window; the alarm window
-/// comes with a later stage, until then its chip does nothing on a tap.
+/// or danger also the weight. A tap opens the chip's window.
 ///
 /// While the overview is edited all chips in rows instead of one that scrolls, the hidden ones faded: each with an eye and
 /// dragged to its place (web `SummaryChipsBar`). The last one shown cannot be hidden: no chip at all would mean "all".
@@ -50,7 +49,7 @@ struct SummaryChipsRow: View {
                 ForEach(chips, id: \.self) { chip in
                     let look = Self.look(chip, c, l, session.stateTranslations)
                     HPStatusChip(icon: look.icon, text: look.text, state: look.state,
-                                 action: chip.hasWindow ? { nav.chipWindow = chip } : nil)
+                                 action: { nav.chipWindow = chip })
                         .modifier(LightsChipMenu(on: chip == .lights && c.lightsOn > 0))
                         .accessibilityIdentifier("hp.chip.\(chip.rawValue)")
                 }
@@ -343,7 +342,7 @@ struct HintsCard: View {
     }
 
     /// What a hint opens, as in the web: the garage, locks or doors window, the bin, the room without a heating plan;
-    /// a sensor's detail. The alarm window comes with the security page, until then the panel's detail stands in.
+    /// a sensor's detail.
     private func act(_ h: Hints.Hint) {
         switch h.kind {
         case .garageOpen, .garageFault: nav.chipWindow = .garage
@@ -358,7 +357,8 @@ struct HintsCard: View {
         case .doorbellMissed:
             doorbell.state.historyOpen = true
         case .doorControllerOffline, .doorFingerLockout, .doorGuestExpired: nav.openDoor()
-        case .leak, .smoke, .alarmTriggered, .alarmPending:
+        case .alarmTriggered, .alarmPending: nav.chipWindow = .alarm
+        case .leak, .smoke:
             if let id = h.entityIds.first { nav.showDetail(id, from: "hint.\(h.id)") }
         }
     }

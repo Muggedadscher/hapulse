@@ -191,18 +191,20 @@ public struct HPLightCapsule: View {
 /// A round button (web `.climate-card__step-btn`): 44 circle in `fill`, glyph `label`.
 public struct HPRoundButton: View {
     let icon: String
+    let iconSize: CGFloat
     let label: String
     let action: () -> Void
 
-    public init(icon: String, label: String, action: @escaping () -> Void) {
+    public init(icon: String, iconSize: CGFloat = 20, label: String, action: @escaping () -> Void) {
         self.icon = icon
+        self.iconSize = iconSize
         self.label = label
         self.action = action
     }
 
     public var body: some View {
         Button(action: action) {
-            HPIcon(icon, size: 20, strokeWidth: 2)
+            HPIcon(icon, size: iconSize, strokeWidth: 2)
                 .foregroundStyle(.glas(.label))
                 .frame(width: 44, height: 44)
                 .background(.glas(.fill), in: Circle())

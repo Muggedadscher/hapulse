@@ -37,13 +37,13 @@ public struct PageLayout: Sendable {
     /// The keys of a card's name and of the web's words "hide …" and "hide … on phones".
     public let nameKey, hideKey, hideMobileKey: @Sendable (String) -> String
 
-    /// The overview. The main room, climate and blinds are not drawn yet, bins and Sentinel only where there are some. The card
-    /// "devices" shows the favourites and is called so in the app.
+    /// The overview. Bins and Sentinel are only drawn where there are some. The card "devices" shows the favourites and is
+    /// called so in the app.
     public static let home = PageLayout(
         page: "home", order: "homeSectionOrder", hidden: "hiddenSections", mobileHidden: "mobileHiddenSections",
         spans: "homeSectionSpans", heights: "homeSectionHeights",
         slots: [],
-        cards: HomeSections.ids, undrawn: ["hero", "climate", "blinds", "waste", "nvr"], writesAll: true,
+        cards: HomeSections.ids, undrawn: ["waste", "nvr"], writesAll: true,
         span: { HomeGrid.span($0, stored: $1) }, ownWidths: ["scenes", "devices"], fullRows: ["hints", "rooms"],
         nameKey: { $0 == "devices" ? "home.favorites.title" : "glas.edit.card.\($0)" },
         hideKey: { $0 == "devices" ? "editBadge.hide" : "home.section.hide.\($0)" },

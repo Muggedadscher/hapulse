@@ -63,10 +63,11 @@ extension HomeSession {
     }
 }
 
-/// Changing the queue: only over the direct line to Music Assistant (`MusicServer`).
+/// Changing the queue: only over the direct line to Music Assistant (`MusicServer`). It needs no setting up where Music
+/// Assistant runs as an app of Home Assistant (`MusicApp`); a saved address and token go first.
 extension HomeSession {
-    /// Address and token are there; whether the server answers shows only when it is asked.
-    public var musicConnected: Bool { musicAccess != nil }
+    /// Address and token of a server of one's own are saved.
+    public var hasOwnMusicServer: Bool { musicAccess != nil }
 
     private var musicAccess: (address: String, token: String)? {
         guard let address = settings.customization["maServerUrl"]?.string, MusicServer.base(address) != nil,
@@ -77,13 +78,49 @@ extension HomeSession {
     private func musicServer() throws -> MusicServer {
         let access = musicAccess
         if let line = musicLine {
-            if let access, line.address == access.address, line.token == access.token { return line.server }
+            if line.address == access?.address, line.token == access?.token, !closed { return line.server }
             Task { await line.server.close() }
             musicLine = nil
         }
-        guard !closed, let access, let server = musicServer(access.address, access.token) else { throw MusicServer.Failure.unreachable }
-        musicLine = (access.address, access.token, server)
+        guard !closed else { throw MusicServer.Failure.unreachable }
+        let server: MusicServer
+        if let access {
+            guard let own = musicServer(access.address, access.token) else { throw MusicServer.Failure.unreachable }
+            server = own
+        } else {
+            server = MusicServer(transport: client.transport) { [app = MusicApp(client)] in try await app.door() }
+        }
+        musicLine = (access?.address, access?.token, server)
         return server
+    }
+
+    /// How the app reaches Music Assistant.
+    public enum MusicLink: Equatable, Sendable {
+        /// `own`: with a saved address, else through Home Assistant
+        case on(version: String?, own: Bool)
+        /// Home Assistant does not run it, and there is no server of one's own
+        case none
+        case failed
+    }
+
+    /// Asks Music Assistant itself. "None" from a moment ago does not count: somebody may just have added it.
+    public func musicLink() async -> MusicLink {
+        if musicAccess == nil, let line = musicLine, line.address == nil, musicAbsent {
+            musicLine = nil
+            await line.server.close()
+        }
+        do {
+            let server = try musicServer()
+            let own = musicAccess != nil
+            let version = try await server.version()
+            musicAbsent = false
+            return .on(version: version, own: own)
+        } catch {
+            musicAbsent = error as? MusicServer.Failure == .absent
+            if musicAbsent { return .none }
+            log.error("Music Assistant cannot be reached: \(error)")
+            return .failed
+        }
     }
 
     /// For the test of a connection that is not saved yet.
@@ -94,6 +131,7 @@ extension HomeSession {
     /// The first place, counted from 0, whose title can be moved or removed; nil: none, there is no line.
     public func musicFirstEditable(_ queueId: String) async -> Int? {
         do { return try await musicServer().firstEditable(queueId) } catch {
+            musicAbsent = error as? MusicServer.Failure == .absent
             log.error("Music Assistant does not say what can be changed: \(error)")
             return nil
         }
@@ -101,7 +139,10 @@ extension HomeSession {
 
     /// Titles from the server itself, for a Home Assistant that does not list them.
     public func musicTitles(_ queueId: String, limit: Int, offset: Int) async throws -> [MusicAssistant.QueueItem] {
-        try await musicServer().titles(queueId, limit: limit, offset: offset)
+        do { return try await musicServer().titles(queueId, limit: limit, offset: offset) } catch {
+            musicAbsent = error as? MusicServer.Failure == .absent
+            throw error
+        }
     }
 
     /// Moves a title of the queue; a failure shows its notice. Either way the queue is to be read again after it.
@@ -111,6 +152,7 @@ extension HomeSession {
 
     private func musicChange(_ change: (MusicServer) async throws -> Void) async {
         do { try await working { try await change(musicServer()) } } catch {
+            musicAbsent = error as? MusicServer.Failure == .absent
             log.error("the queue was not changed: \(error)")
             notify(error as? MusicServer.Failure == .refused(MusicServer.notEditable) ? "glas.music.queue.locked" : "glas.music.queue.notChanged")
         }

@@ -11,93 +11,93 @@
   },
   {
     "locale": "en",
-    "key": "devices.results.none",
-    "out": "No results"
+    "key": "connections.viaHome",
+    "out": "Through Home Assistant"
   },
   {
     "locale": "en",
-    "key": "door.fingerWith.little_right",
-    "out": "the right little finger"
+    "key": "door.contactClosed",
+    "out": "Closed"
   },
   {
     "locale": "en",
-    "key": "doorbell.lockUnavailable",
-    "out": "Not ready"
+    "key": "door.resetLockout",
+    "out": "Lift lockout"
   },
   {
     "locale": "en",
-    "key": "energy.battery.planOff",
-    "out": "Switch schedule off"
+    "key": "energy.battery.controlTitle",
+    "out": "Control"
   },
   {
     "locale": "en",
-    "key": "energy.section.hideMobile.now",
-    "out": "Hide Now on mobile"
+    "key": "energy.now.say.gridBattery",
+    "out": "The grid powers the home and charges the battery."
   },
   {
     "locale": "en",
-    "key": "glas.blinds.closeAll",
-    "out": "Close all"
+    "key": "entityState.armed_away",
+    "out": "Armed away"
   },
   {
     "locale": "en",
-    "key": "glas.strength.label",
-    "out": "Glass strength"
+    "key": "glas.music.queue.locked",
+    "out": "This title is up next and can no longer be changed."
   },
   {
     "locale": "en",
-    "key": "heatingSetup.problem.offline",
-    "out": "No connection to Home Assistant."
+    "key": "heatingPlan.detail.off",
+    "out": "Thermostat set by hand"
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.people.emptyDescription",
-    "out": "Add person entities in Home Assistant to track who's home."
+    "key": "home.activity.locked",
+    "out": "Locked"
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.energy",
-    "out": "Hide Energy on mobile"
+    "key": "home.energy.titleToday",
+    "out": "Energy Today"
   },
   {
     "locale": "en",
-    "key": "music.noPlayer",
-    "out": "No player available"
+    "key": "home.security.notConfigured",
+    "out": "Not configured"
   },
   {
     "locale": "en",
-    "key": "nvr.class.animal",
-    "out": "Animal"
+    "key": "music.section.showMobile.library",
+    "out": "Show Library on mobile"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.mode.dark",
-    "out": "Dark"
+    "key": "nvr.events.title",
+    "out": "Events"
   },
   {
     "locale": "en",
-    "key": "pool.data.consumptionWeek",
-    "out": "This week"
+    "key": "nvr.tab.events",
+    "out": "Events"
   },
   {
     "locale": "en",
-    "key": "room.section.label.light",
-    "out": "Lights"
+    "key": "pool.schedule.turnsOn",
+    "out": "turns on"
   },
   {
     "locale": "en",
-    "key": "security.section.hideMobile.nvr",
-    "out": "Hide Sentinel NVR on mobile"
+    "key": "security.alarmCard.codeAria",
+    "out": "Alarm code"
   },
   {
     "locale": "en",
-    "key": "settings.connection.row.status",
-    "out": "Status"
+    "key": "settings.accent.red",
+    "out": "Red"
   },
   {
     "locale": "en",
-    "key": "system.section.showMobile.batteries",
-    "out": "Show Batteries on mobile"
+    "key": "settings.section.connection",
+    "out": "Connection"
   },
   {
     "locale": "en",
@@ -281,6 +281,15 @@
   },
   {
     "locale": "en",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2.5 of 2.5 connected"
+  },
+  {
+    "locale": "en",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -294,14 +303,6 @@
       "name": 2.5
     },
     "out": "Hide 2.5"
-  },
-  {
-    "locale": "en",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Lock 2.5"
   },
   {
     "locale": "en",
@@ -1326,93 +1327,93 @@
   },
   {
     "locale": "de",
-    "key": "devices.results.none",
-    "out": "Keine Treffer"
+    "key": "connections.viaHome",
+    "out": "Über Home Assistant"
   },
   {
     "locale": "de",
-    "key": "door.fingerWith.little_right",
-    "out": "dem rechten kleinen Finger"
+    "key": "door.contactClosed",
+    "out": "Geschlossen"
   },
   {
     "locale": "de",
-    "key": "doorbell.lockUnavailable",
-    "out": "Nicht bereit"
+    "key": "door.resetLockout",
+    "out": "Sperre aufheben"
   },
   {
     "locale": "de",
-    "key": "energy.battery.planOff",
-    "out": "Zeitplan aus"
+    "key": "energy.battery.controlTitle",
+    "out": "Steuerung"
   },
   {
     "locale": "de",
-    "key": "energy.section.hideMobile.now",
-    "out": "Jetzt auf Mobilgeräten ausblenden"
+    "key": "energy.now.say.gridBattery",
+    "out": "Das Netz versorgt das Haus und lädt die Batterie."
   },
   {
     "locale": "de",
-    "key": "glas.blinds.closeAll",
-    "out": "Alle schließen"
+    "key": "entityState.armed_away",
+    "out": "Scharf (abwesend)"
   },
   {
     "locale": "de",
-    "key": "glas.strength.label",
-    "out": "Glas-Stärke"
+    "key": "glas.music.queue.locked",
+    "out": "Dieser Titel läuft gleich und lässt sich nicht mehr ändern."
   },
   {
     "locale": "de",
-    "key": "heatingSetup.problem.offline",
-    "out": "Keine Verbindung zu Home Assistant."
+    "key": "heatingPlan.detail.off",
+    "out": "Thermostat von Hand"
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.people.emptyDescription",
-    "out": "Füge Personen-Entitäten in Home Assistant hinzu, um zu sehen, wer zu Hause ist."
+    "key": "home.activity.locked",
+    "out": "Verriegelt"
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.energy",
-    "out": "Energie auf Mobilgeräten ausblenden"
+    "key": "home.energy.titleToday",
+    "out": "Energie heute"
   },
   {
     "locale": "de",
-    "key": "music.noPlayer",
-    "out": "Kein Player verfügbar"
+    "key": "home.security.notConfigured",
+    "out": "Nicht konfiguriert"
   },
   {
     "locale": "de",
-    "key": "nvr.class.animal",
-    "out": "Tier"
+    "key": "music.section.showMobile.library",
+    "out": "Bibliothek auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.mode.dark",
-    "out": "Dunkel"
+    "key": "nvr.events.title",
+    "out": "Ereignisse"
   },
   {
     "locale": "de",
-    "key": "pool.data.consumptionWeek",
-    "out": "Diese Woche"
+    "key": "nvr.tab.events",
+    "out": "Ereignisse"
   },
   {
     "locale": "de",
-    "key": "room.section.label.light",
-    "out": "Licht"
+    "key": "pool.schedule.turnsOn",
+    "out": "schaltet ein"
   },
   {
     "locale": "de",
-    "key": "security.section.hideMobile.nvr",
-    "out": "Sentinel NVR auf Mobilgeräten ausblenden"
+    "key": "security.alarmCard.codeAria",
+    "out": "Alarmcode"
   },
   {
     "locale": "de",
-    "key": "settings.connection.row.status",
-    "out": "Status"
+    "key": "settings.accent.red",
+    "out": "Rot"
   },
   {
     "locale": "de",
-    "key": "system.section.showMobile.batteries",
-    "out": "Batterien auf Mobilgeräten einblenden"
+    "key": "settings.section.connection",
+    "out": "Verbindung"
   },
   {
     "locale": "de",
@@ -1596,6 +1597,15 @@
   },
   {
     "locale": "de",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 von 2,5 verbunden"
+  },
+  {
+    "locale": "de",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -1609,14 +1619,6 @@
       "name": 2.5
     },
     "out": "2,5 ausblenden"
-  },
-  {
-    "locale": "de",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 verriegeln"
   },
   {
     "locale": "de",
@@ -2641,93 +2643,93 @@
   },
   {
     "locale": "es",
-    "key": "devices.results.none",
-    "out": "Sin resultados"
+    "key": "connections.viaHome",
+    "out": "A través de Home Assistant"
   },
   {
     "locale": "es",
-    "key": "door.fingerWith.little_right",
-    "out": "el meñique derecho"
+    "key": "door.contactClosed",
+    "out": "Cerrada"
   },
   {
     "locale": "es",
-    "key": "doorbell.lockUnavailable",
-    "out": "No disponible"
+    "key": "door.resetLockout",
+    "out": "Quitar bloqueo"
   },
   {
     "locale": "es",
-    "key": "energy.battery.planOff",
-    "out": "Desactivar programación"
+    "key": "energy.battery.controlTitle",
+    "out": "Control"
   },
   {
     "locale": "es",
-    "key": "energy.section.hideMobile.now",
-    "out": "Ocultar Ahora en móvil"
+    "key": "energy.now.say.gridBattery",
+    "out": "La red abastece la casa y carga la batería."
   },
   {
     "locale": "es",
-    "key": "glas.blinds.closeAll",
-    "out": "Cerrar todo"
+    "key": "entityState.armed_away",
+    "out": "Armada ausente"
   },
   {
     "locale": "es",
-    "key": "glas.strength.label",
-    "out": "Intensidad del cristal"
+    "key": "glas.music.queue.locked",
+    "out": "Este título es el siguiente y ya no se puede cambiar."
   },
   {
     "locale": "es",
-    "key": "heatingSetup.problem.offline",
-    "out": "Sin conexión con Home Assistant."
+    "key": "heatingPlan.detail.off",
+    "out": "Termostato en manual"
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.people.emptyDescription",
-    "out": "Añade entidades de persona en Home Assistant para saber quién está en casa."
+    "key": "home.activity.locked",
+    "out": "Bloqueada"
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.energy",
-    "out": "Ocultar Energía en móvil"
+    "key": "home.energy.titleToday",
+    "out": "Energía de hoy"
   },
   {
     "locale": "es",
-    "key": "music.noPlayer",
-    "out": "Ningún reproductor disponible"
+    "key": "home.security.notConfigured",
+    "out": "Sin configurar"
   },
   {
     "locale": "es",
-    "key": "nvr.class.animal",
-    "out": "Animal"
+    "key": "music.section.showMobile.library",
+    "out": "Mostrar Biblioteca en móvil"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.mode.dark",
-    "out": "Oscuro"
+    "key": "nvr.events.title",
+    "out": "Eventos"
   },
   {
     "locale": "es",
-    "key": "pool.data.consumptionWeek",
-    "out": "Esta semana"
+    "key": "nvr.tab.events",
+    "out": "Eventos"
   },
   {
     "locale": "es",
-    "key": "room.section.label.light",
-    "out": "Luces"
+    "key": "pool.schedule.turnsOn",
+    "out": "se enciende"
   },
   {
     "locale": "es",
-    "key": "security.section.hideMobile.nvr",
-    "out": "Ocultar Sentinel NVR en el móvil"
+    "key": "security.alarmCard.codeAria",
+    "out": "Código de alarma"
   },
   {
     "locale": "es",
-    "key": "settings.connection.row.status",
-    "out": "Estado"
+    "key": "settings.accent.red",
+    "out": "Rojo"
   },
   {
     "locale": "es",
-    "key": "system.section.showMobile.batteries",
-    "out": "Mostrar Baterías en móvil"
+    "key": "settings.section.connection",
+    "out": "Conexión"
   },
   {
     "locale": "es",
@@ -2911,6 +2913,15 @@
   },
   {
     "locale": "es",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 de 2,5 conectadas"
+  },
+  {
+    "locale": "es",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -2924,14 +2935,6 @@
       "name": 2.5
     },
     "out": "Ocultar 2,5"
-  },
-  {
-    "locale": "es",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Bloquear 2,5"
   },
   {
     "locale": "es",
@@ -3956,93 +3959,93 @@
   },
   {
     "locale": "fr",
-    "key": "devices.results.none",
-    "out": "Aucun résultat"
+    "key": "connections.viaHome",
+    "out": "Via Home Assistant"
   },
   {
     "locale": "fr",
-    "key": "door.fingerWith.little_right",
-    "out": "l’auriculaire droit"
+    "key": "door.contactClosed",
+    "out": "Fermée"
   },
   {
     "locale": "fr",
-    "key": "doorbell.lockUnavailable",
-    "out": "Pas prête"
+    "key": "door.resetLockout",
+    "out": "Lever le blocage"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.planOff",
-    "out": "Désactiver le planning"
+    "key": "energy.battery.controlTitle",
+    "out": "Pilotage"
   },
   {
     "locale": "fr",
-    "key": "energy.section.hideMobile.now",
-    "out": "Masquer Maintenant sur mobile"
+    "key": "energy.now.say.gridBattery",
+    "out": "Le réseau alimente la maison et charge la batterie."
   },
   {
     "locale": "fr",
-    "key": "glas.blinds.closeAll",
-    "out": "Tout fermer"
+    "key": "entityState.armed_away",
+    "out": "Activée (absent)"
   },
   {
     "locale": "fr",
-    "key": "glas.strength.label",
-    "out": "Intensité du verre"
+    "key": "glas.music.queue.locked",
+    "out": "Ce titre est le prochain et ne peut plus être modifié."
   },
   {
     "locale": "fr",
-    "key": "heatingSetup.problem.offline",
-    "out": "Pas de connexion à Home Assistant."
+    "key": "heatingPlan.detail.off",
+    "out": "Thermostat réglé à la main"
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.people.emptyDescription",
-    "out": "Ajoutez des entités person dans Home Assistant pour savoir qui est à la maison."
+    "key": "home.activity.locked",
+    "out": "Verrouillé"
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.energy",
-    "out": "Masquer Énergie sur mobile"
+    "key": "home.energy.titleToday",
+    "out": "Énergie du jour"
   },
   {
     "locale": "fr",
-    "key": "music.noPlayer",
-    "out": "Aucun lecteur disponible"
+    "key": "home.security.notConfigured",
+    "out": "Non configuré"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.animal",
-    "out": "Animal"
+    "key": "music.section.showMobile.library",
+    "out": "Afficher Bibliothèque sur mobile"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.mode.dark",
-    "out": "Sombre"
+    "key": "nvr.events.title",
+    "out": "Événements"
   },
   {
     "locale": "fr",
-    "key": "pool.data.consumptionWeek",
-    "out": "Cette semaine"
+    "key": "nvr.tab.events",
+    "out": "Événements"
   },
   {
     "locale": "fr",
-    "key": "room.section.label.light",
-    "out": "Lumières"
+    "key": "pool.schedule.turnsOn",
+    "out": "s’active"
   },
   {
     "locale": "fr",
-    "key": "security.section.hideMobile.nvr",
-    "out": "Masquer Sentinel NVR sur mobile"
+    "key": "security.alarmCard.codeAria",
+    "out": "Code de l’alarme"
   },
   {
     "locale": "fr",
-    "key": "settings.connection.row.status",
-    "out": "Statut"
+    "key": "settings.accent.red",
+    "out": "Rouge"
   },
   {
     "locale": "fr",
-    "key": "system.section.showMobile.batteries",
-    "out": "Afficher Batteries sur mobile"
+    "key": "settings.section.connection",
+    "out": "Connexion"
   },
   {
     "locale": "fr",
@@ -4226,6 +4229,15 @@
   },
   {
     "locale": "fr",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 sur 2,5 connectées"
+  },
+  {
+    "locale": "fr",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -4239,14 +4251,6 @@
       "name": 2.5
     },
     "out": "Masquer 2,5"
-  },
-  {
-    "locale": "fr",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Verrouiller 2,5"
   },
   {
     "locale": "fr",
@@ -5271,93 +5275,93 @@
   },
   {
     "locale": "it",
-    "key": "devices.results.none",
-    "out": "Nessun risultato"
+    "key": "connections.viaHome",
+    "out": "Tramite Home Assistant"
   },
   {
     "locale": "it",
-    "key": "door.fingerWith.little_right",
-    "out": "il mignolo destro"
+    "key": "door.contactClosed",
+    "out": "Chiusa"
   },
   {
     "locale": "it",
-    "key": "doorbell.lockUnavailable",
-    "out": "Non pronta"
+    "key": "door.resetLockout",
+    "out": "Rimuovi blocco"
   },
   {
     "locale": "it",
-    "key": "energy.battery.planOff",
-    "out": "Disattiva programma"
+    "key": "energy.battery.controlTitle",
+    "out": "Controllo"
   },
   {
     "locale": "it",
-    "key": "energy.section.hideMobile.now",
-    "out": "Nascondi Adesso su mobile"
+    "key": "energy.now.say.gridBattery",
+    "out": "La rete alimenta la casa e carica la batteria."
   },
   {
     "locale": "it",
-    "key": "glas.blinds.closeAll",
-    "out": "Chiudi tutto"
+    "key": "entityState.armed_away",
+    "out": "Inserito fuori casa"
   },
   {
     "locale": "it",
-    "key": "glas.strength.label",
-    "out": "Intensità del vetro"
+    "key": "glas.music.queue.locked",
+    "out": "Questo brano è il prossimo e non si può più modificare."
   },
   {
     "locale": "it",
-    "key": "heatingSetup.problem.offline",
-    "out": "Nessuna connessione a Home Assistant."
+    "key": "heatingPlan.detail.off",
+    "out": "Termostato regolato a mano"
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.people.emptyDescription",
-    "out": "Aggiungi entità persona in Home Assistant per sapere chi è in casa."
+    "key": "home.activity.locked",
+    "out": "Bloccata"
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.energy",
-    "out": "Nascondi Energia su mobile"
+    "key": "home.energy.titleToday",
+    "out": "Energia di oggi"
   },
   {
     "locale": "it",
-    "key": "music.noPlayer",
-    "out": "Nessun lettore disponibile"
+    "key": "home.security.notConfigured",
+    "out": "Non configurato"
   },
   {
     "locale": "it",
-    "key": "nvr.class.animal",
-    "out": "Animale"
+    "key": "music.section.showMobile.library",
+    "out": "Mostra Libreria su mobile"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.mode.dark",
-    "out": "Scuro"
+    "key": "nvr.events.title",
+    "out": "Eventi"
   },
   {
     "locale": "it",
-    "key": "pool.data.consumptionWeek",
-    "out": "Questa settimana"
+    "key": "nvr.tab.events",
+    "out": "Eventi"
   },
   {
     "locale": "it",
-    "key": "room.section.label.light",
-    "out": "Luci"
+    "key": "pool.schedule.turnsOn",
+    "out": "si accende"
   },
   {
     "locale": "it",
-    "key": "security.section.hideMobile.nvr",
-    "out": "Nascondi Sentinel NVR su mobile"
+    "key": "security.alarmCard.codeAria",
+    "out": "Codice allarme"
   },
   {
     "locale": "it",
-    "key": "settings.connection.row.status",
-    "out": "Stato"
+    "key": "settings.accent.red",
+    "out": "Rosso"
   },
   {
     "locale": "it",
-    "key": "system.section.showMobile.batteries",
-    "out": "Mostra Batterie su mobile"
+    "key": "settings.section.connection",
+    "out": "Connessione"
   },
   {
     "locale": "it",
@@ -5541,6 +5545,15 @@
   },
   {
     "locale": "it",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 di 2,5 connesse"
+  },
+  {
+    "locale": "it",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -5554,14 +5567,6 @@
       "name": 2.5
     },
     "out": "Nascondi 2,5"
-  },
-  {
-    "locale": "it",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Blocca 2,5"
   },
   {
     "locale": "it",
@@ -6586,93 +6591,93 @@
   },
   {
     "locale": "pt",
-    "key": "devices.results.none",
-    "out": "Sem resultados"
+    "key": "connections.viaHome",
+    "out": "Através do Home Assistant"
   },
   {
     "locale": "pt",
-    "key": "door.fingerWith.little_right",
-    "out": "o mindinho direito"
+    "key": "door.contactClosed",
+    "out": "Fechada"
   },
   {
     "locale": "pt",
-    "key": "doorbell.lockUnavailable",
-    "out": "Não disponível"
+    "key": "door.resetLockout",
+    "out": "Levantar bloqueio"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.planOff",
-    "out": "Desligar agendamento"
+    "key": "energy.battery.controlTitle",
+    "out": "Controlo"
   },
   {
     "locale": "pt",
-    "key": "energy.section.hideMobile.now",
-    "out": "Ocultar Agora no telemóvel"
+    "key": "energy.now.say.gridBattery",
+    "out": "A rede abastece a casa e carrega a bateria."
   },
   {
     "locale": "pt",
-    "key": "glas.blinds.closeAll",
-    "out": "Fechar tudo"
+    "key": "entityState.armed_away",
+    "out": "Armado ausente"
   },
   {
     "locale": "pt",
-    "key": "glas.strength.label",
-    "out": "Intensidade do vidro"
+    "key": "glas.music.queue.locked",
+    "out": "Este título é o próximo e já não pode ser alterado."
   },
   {
     "locale": "pt",
-    "key": "heatingSetup.problem.offline",
-    "out": "Sem ligação ao Home Assistant."
+    "key": "heatingPlan.detail.off",
+    "out": "Termóstato ajustado à mão"
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.people.emptyDescription",
-    "out": "Adiciona entidades de pessoa no Home Assistant para saberes quem está em casa."
+    "key": "home.activity.locked",
+    "out": "Trancada"
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.energy",
-    "out": "Ocultar Energia em dispositivos móveis"
+    "key": "home.energy.titleToday",
+    "out": "Energia de hoje"
   },
   {
     "locale": "pt",
-    "key": "music.noPlayer",
-    "out": "Nenhum leitor disponível"
+    "key": "home.security.notConfigured",
+    "out": "Não configurado"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.animal",
-    "out": "Animal"
+    "key": "music.section.showMobile.library",
+    "out": "Mostrar Biblioteca em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.mode.dark",
-    "out": "Escuro"
+    "key": "nvr.events.title",
+    "out": "Eventos"
   },
   {
     "locale": "pt",
-    "key": "pool.data.consumptionWeek",
-    "out": "Esta semana"
+    "key": "nvr.tab.events",
+    "out": "Eventos"
   },
   {
     "locale": "pt",
-    "key": "room.section.label.light",
-    "out": "Luzes"
+    "key": "pool.schedule.turnsOn",
+    "out": "liga"
   },
   {
     "locale": "pt",
-    "key": "security.section.hideMobile.nvr",
-    "out": "Ocultar Sentinel NVR no telemóvel"
+    "key": "security.alarmCard.codeAria",
+    "out": "Código do alarme"
   },
   {
     "locale": "pt",
-    "key": "settings.connection.row.status",
-    "out": "Estado"
+    "key": "settings.accent.red",
+    "out": "Vermelho"
   },
   {
     "locale": "pt",
-    "key": "system.section.showMobile.batteries",
-    "out": "Mostrar Baterias em dispositivos móveis"
+    "key": "settings.section.connection",
+    "out": "Ligação"
   },
   {
     "locale": "pt",
@@ -6856,6 +6861,15 @@
   },
   {
     "locale": "pt",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 de 2,5 ligadas"
+  },
+  {
+    "locale": "pt",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -6869,14 +6883,6 @@
       "name": 2.5
     },
     "out": "Ocultar 2,5"
-  },
-  {
-    "locale": "pt",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Trancar 2,5"
   },
   {
     "locale": "pt",
@@ -7901,93 +7907,93 @@
   },
   {
     "locale": "sv",
-    "key": "devices.results.none",
-    "out": "Inga träffar"
+    "key": "connections.viaHome",
+    "out": "Via Home Assistant"
   },
   {
     "locale": "sv",
-    "key": "door.fingerWith.little_right",
-    "out": "högra lillfingret"
+    "key": "door.contactClosed",
+    "out": "Stängd"
   },
   {
     "locale": "sv",
-    "key": "doorbell.lockUnavailable",
-    "out": "Inte redo"
+    "key": "door.resetLockout",
+    "out": "Häv spärren"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.planOff",
-    "out": "Stäng av schemat"
+    "key": "energy.battery.controlTitle",
+    "out": "Styrning"
   },
   {
     "locale": "sv",
-    "key": "energy.section.hideMobile.now",
-    "out": "Dölj Just nu på mobil"
+    "key": "energy.now.say.gridBattery",
+    "out": "Elnätet försörjer hemmet och laddar batteriet."
   },
   {
     "locale": "sv",
-    "key": "glas.blinds.closeAll",
-    "out": "Stäng alla"
+    "key": "entityState.armed_away",
+    "out": "Larmat borta"
   },
   {
     "locale": "sv",
-    "key": "glas.strength.label",
-    "out": "Glasets styrka"
+    "key": "glas.music.queue.locked",
+    "out": "Den här låten är näst på tur och kan inte längre ändras."
   },
   {
     "locale": "sv",
-    "key": "heatingSetup.problem.offline",
-    "out": "Ingen anslutning till Home Assistant."
+    "key": "heatingPlan.detail.off",
+    "out": "Termostaten ställs för hand"
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.people.emptyDescription",
-    "out": "Lägg till personentiteter i Home Assistant för att se vem som är hemma."
+    "key": "home.activity.locked",
+    "out": "Låst"
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.energy",
-    "out": "Dölj Energi på mobil"
+    "key": "home.energy.titleToday",
+    "out": "Energi idag"
   },
   {
     "locale": "sv",
-    "key": "music.noPlayer",
-    "out": "Ingen spelare tillgänglig"
+    "key": "home.security.notConfigured",
+    "out": "Ej konfigurerad"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.animal",
-    "out": "Djur"
+    "key": "music.section.showMobile.library",
+    "out": "Visa Bibliotek på mobil"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.mode.dark",
-    "out": "Mörkt"
+    "key": "nvr.events.title",
+    "out": "Händelser"
   },
   {
     "locale": "sv",
-    "key": "pool.data.consumptionWeek",
-    "out": "Denna vecka"
+    "key": "nvr.tab.events",
+    "out": "Händelser"
   },
   {
     "locale": "sv",
-    "key": "room.section.label.light",
-    "out": "Belysning"
+    "key": "pool.schedule.turnsOn",
+    "out": "slås på"
   },
   {
     "locale": "sv",
-    "key": "security.section.hideMobile.nvr",
-    "out": "Dölj Sentinel NVR på mobil"
+    "key": "security.alarmCard.codeAria",
+    "out": "Larmkod"
   },
   {
     "locale": "sv",
-    "key": "settings.connection.row.status",
-    "out": "Status"
+    "key": "settings.accent.red",
+    "out": "Röd"
   },
   {
     "locale": "sv",
-    "key": "system.section.showMobile.batteries",
-    "out": "Visa Batterier på mobil"
+    "key": "settings.section.connection",
+    "out": "Anslutning"
   },
   {
     "locale": "sv",
@@ -8171,6 +8177,15 @@
   },
   {
     "locale": "sv",
+    "key": "connections.count",
+    "vars": {
+      "on": 2.5,
+      "total": 2.5
+    },
+    "out": "2,5 av 2,5 anslutna"
+  },
+  {
+    "locale": "sv",
     "key": "devices.row.favoriteLabel",
     "vars": {
       "name": 2.5
@@ -8184,14 +8199,6 @@
       "name": 2.5
     },
     "out": "Dölj 2,5"
-  },
-  {
-    "locale": "sv",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Lås 2,5"
   },
   {
     "locale": "sv",

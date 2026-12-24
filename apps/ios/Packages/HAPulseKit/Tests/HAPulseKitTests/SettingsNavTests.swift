@@ -5,7 +5,9 @@ struct SettingsNavTests {
     private let words: [String: String] = [
         "settings.page.account": "Konto und Verbindung", "nav.assistant": "Assistent", "settings.page.about": "Über HAPulse",
         "settings.connection.signOut": "Abmelden", "settings.connection.row.status": "Status",
-        "assistant.address.label": "Adresse des Assistenten", "settings.page.pages": "Seiten", "settings.pages.bar": "Unten in der Leiste", "settings.tafel.version": "Version",
+        "assistant.address.label": "Adresse des Assistenten", "settings.tafel.version": "Version",
+        "settings.page.connections": "Verbindungen", "cameraSource.room.title": "Kameras",
+        "settings.page.pages": "Seiten", "settings.pages.bar": "Unten in der Leiste",
     ]
     private func text(_ key: String) -> String { words[key] ?? key }
 
@@ -23,12 +25,14 @@ struct SettingsNavTests {
     }
 
     @Test func onlyAnAdminManages() {
-        let groups = SettingsNav.groups(assistant: true, admin: true)
-        #expect(groups.map(\.id) == [.you, .home, .admin])
-        #expect(groups[2].pages == [.pages])
-        let pages = SettingsNav.pages(assistant: true, admin: true)
+        let groups = SettingsNav.groups(assistant: false, admin: true)
+        #expect(groups.map(\.id) == [.you, .admin])
+        #expect(groups[1].pages == [.connections, .pages])
+        let pages = SettingsNav.pages(assistant: false, admin: true), others = SettingsNav.pages(assistant: true, admin: false)
+        #expect(pages == [.connections, .pages, .account, .about])
+        #expect(SettingsNav.search("kamera", pages: pages, text: text) == [SettingsHit(page: .connections, key: "cameraSource.room.title")])
         #expect(SettingsNav.search("leiste", pages: pages, text: text) == [SettingsHit(page: .pages, key: "settings.pages.bar")])
-        #expect(SettingsNav.search("leiste", pages: SettingsNav.pages(assistant: true, admin: false), text: text).isEmpty)
+        #expect(SettingsNav.search("kamera", pages: others, text: text).isEmpty && SettingsNav.search("leiste", pages: others, text: text).isEmpty)
     }
 
     @Test func titlesComeBeforeTexts() {

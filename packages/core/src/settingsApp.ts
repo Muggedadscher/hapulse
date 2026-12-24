@@ -45,7 +45,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   libraryPlayerId: 'read',
   maServerUrl: 'read',
   maToken: 'read',
-  weatherEntity: later('Wetter fehlt in der App noch ganz'),
+  weatherEntity: 'read',
   homeSectionOrder: 'read',
   hiddenSections: 'read',
   roomSectionOrder: 'read',

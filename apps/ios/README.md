@@ -229,7 +229,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     („Jetzt“, Sentinel, die Haustür ohne ihren Controller), behalten beim Verschieben ihren Platz. Die Breiten bekommt
     das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. L schreibt wie im Web „höher“
     (`tallSections`); in der App zeigt die Karte dann mehr (`hpCardTall`: Diagramme doppelt so hoch, Listen doppelt so
-    lang), nie leere Fläche. Auf dem iPad öffnet „⋯“ das Fenster `PageSizeWindow` (Spalten 1–4, Höhe begrenzen, auf
+    lang, Leisten zum Wischen als Reihen), nie leere Fläche. Auf dem iPad öffnet „⋯“ das Fenster `PageSizeWindow` (Spalten 1–4, Höhe begrenzen, auf
     Telefonen zeigen) mit dem Raster in klein; die Höhe gilt für die Fläche unter dem Titel (`PageLayout.surfaceCap`,
     `hpCardCap`): `HPCard` und `HPListGroup` halten sie selbst ein und scrollen, **eine Karte aus Kacheln oder mit eigener Fläche braucht
     `hpCapped()`**. Beides gibt es nur auf dem iPad. S, M und L heben eine Höhengrenze auf. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
@@ -283,13 +283,19 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     `DemoDoor`, in Szenen nur mit `-hp-door on|open|locked|offline|waiting|mismatch|timeout|bare`, in der Demo der
     Anmeldung immer.
   - Assistent (`Sources/Assistant`, Vorlage `pages/Assistant.tsx`): Der Dienst läuft neben HAPulse unter
-    `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld in den Einstellungen
+    `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld unter „Verbindungen“
     (`UserDefaults` `hp.assistantUrl`), sonst aus `customization.hapulseUrl` der Admin-Einstellungen (trägt der Browser
     eines Admins selbst ein, nur mit globaler Verwaltung). `AssistantHTTP` schickt bei jedem Aufruf ein frisches
     Home-Assistant-Token nur an diese Adresse und folgt keiner Weiterleitung. Regeln, Stream (`AssistantSSE`) und
     Markdown (`AssistantMarkdown`) im Kit mit Prüffällen aus dem Web (`Fixtures/assistant.json`); das Gespräch
     (`AssistantChat`) hängt an der Sitzung, läuft also beim Seitenwechsel weiter. Das Demo-Haus zeigt den Assistenten
     wie das Web als nicht eingerichtet, mit `-hp-assistant on` antwortet `DemoAssistant` (Bilder, UI-Test).
+  - Verbindungen (`Sources/Connections`, Einstellungen → Verwaltung, nur Admins): die eine Stelle für Zugänge. Zustand je
+    Teil und Texte im Kit (`Connections`, `ConnectionsStore`), gefragt wird erst, wenn die Seite oder die Einstellungen
+    offen sind (`followsConnections`). Ein Teil, den das Haus nicht hat, erscheint nicht. Nur was sich nicht selbst
+    verbindet, hat „Einrichten“. „Für alle im Haus“ (`HomeSession.setSharesTokens`) legt die Zugänge in
+    `hapulse:global` oder nimmt sie dort heraus, vorher kommen sie in den Schlüsselbund dieses Geräts. Neue Zugänge
+    gehören hierher, nicht auf die Seite, die sie braucht. Bilder: `testConnections`.
   - Raumseite (Abgleich mit dem Web: `docs/raumseite-abgleich.md`): oben Temperatur und Luftfeuchte (`RoomGlanceRow`,
     Tipp öffnet die Quelle), an der Überschrift „Licht“ der Knopf für alle Lichter, in „Klima“ breite Kacheln mit − +
     (`ClimateTile`) und darunter der Heizplan (`HeatingPlanCard`). Alles andere wird im Detail bedient:

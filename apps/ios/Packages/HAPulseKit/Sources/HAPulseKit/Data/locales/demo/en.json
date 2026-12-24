@@ -32,6 +32,12 @@
     "component.media_player.entity_component._.state.playing": "Playing",
     "component.person.entity_component._.state.home": "Home",
     "component.person.entity_component._.state.not_home": "Away",
+    "component.weather.entity_component._.state.clear-night": "Clear, night",
+    "component.weather.entity_component._.state.cloudy": "Cloudy",
+    "component.weather.entity_component._.state.lightning-rainy": "Lightning, rainy",
+    "component.weather.entity_component._.state.partlycloudy": "Partly cloudy",
+    "component.weather.entity_component._.state.rainy": "Rainy",
+    "component.weather.entity_component._.state.snowy": "Snowy",
     "component.weather.entity_component._.state.sunny": "Sunny"
   }
 }
