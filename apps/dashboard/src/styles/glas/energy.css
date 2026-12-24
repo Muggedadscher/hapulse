@@ -132,7 +132,7 @@
 @supports (grid-template-columns: subgrid) {
   :root[data-style='glas'] .energy-page .energy-devices__list {
     display: grid;
-    grid-template-columns: minmax(96px, 1fr) minmax(48px, 1fr) auto;
+    grid-template-columns: minmax(96px, auto) minmax(48px, 1fr) auto; /* the longest name whole, where it fits */
     column-gap: 12px;
   }
 
