@@ -1,1234 +1,1258 @@
-/* [fork] Glas — the music page (plan docs/glas/PLAN-ETAPPE-5.md K92–K96, §7.12; GLAS-DESIGN §3.6, §5.2, §5.3, §7.27,
-   §7.29–§7.31): the gaps of the layout, Now Playing (no wash, artwork 16, title 22/28, transport, the source), the
-   zones as tiles and as rows, the other players and the queue as inset lists, the transfer and group popovers, the
-   Music Assistant connection and the library (media types as choice pills, favourites, the tiles with play, more,
-   star and their menu). Only presentation: the contents M1–M11 stay. The card titles in the surface and the hover rule
-   are the frame (pages.css); grid | list is `g-seg--view` (controls.css), its markup the [fork] switch in
-   components/music/ZonesCard.tsx; the play buttons, the slider colours and the media types' pills are controls.css;
-   the search and token fields lists.css; the edit badges cards.css. A playing player is blue as in the media window
-   (sheet-content.css); the accent marks only a choice (§2.3). The popovers are opaque `group` surfaces: no new
-   backdrop-filter on the pages (plan §5). */
+/* [fork] Glas — the music page, its windows and the window "Medien", as in the native app (App/Sources/Music). Layout and
+   looks; the parts are in components/music. The page's columns follow the room it has (`data-layout`, pages/Music.tsx).
+   The accent marks play and what is chosen; volume and time are `label`. */
 
-/* ---- Layout: the gaps of the other pages (20, from 900 px rows 26); the library row lies in the page's column, whose
-   gap (24) its margin tops up or takes back ---- */
-:root[data-style='glas'] .music-page__layout {
-  gap: 20px;
-}
-
-:root[data-style='glas'] .music-page__col-left {
-  gap: 20px;
-}
-
-:root[data-style='glas'] .music-page__library-row {
-  margin-top: -4px;
-}
-
-@media (min-width: 900px) {
-  :root[data-style='glas'] .music-page__col-left {
-    gap: 26px;
-  }
-
-  :root[data-style='glas'] .music-page__library-row {
-    margin-top: 2px;
+@keyframes g-mus-fade {
+  from {
+    opacity: 0;
   }
 }
 
-:root[data-style='glas'] .music-page__no-player {
-  padding: 32px 24px;
-  border: 0;
-  background: var(--bg-card);
-  box-shadow: var(--shadow-card);
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
+@keyframes g-mus-bar {
+  from {
+    transform: scaleY(0.3);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
 }
 
-/* ---- Now Playing: a plain card (K90, a hero without a state loses its wash); the blurred artwork behind a playing
-   track stays (§3.6). Artwork 16 (a large thumbnail), its stand-in `fill` with the note in `label2`, blue while it
-   plays. The name of the player 13/18 `label2` without capitals, the title 22/28 700, the artist 15/20 `label2`. ---- */
-:root[data-style='glas'] .now-playing-card {
-  padding: 24px;
+@keyframes g-mus-sign {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
 }
 
-:root[data-style='glas'] .now-playing-card--gradient {
-  --hero-grad: none;
+/* ---- Layout ---- */
+:root[data-style='glas'] .music-page {
+  gap: 20px;
 }
 
-:root[data-style='glas'] .now-playing-card__inner {
+:root[data-style='glas'] .g-mus-cards {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+:root[data-style='glas'] :is(.g-mus-col, .g-mus-places, .g-mus-queue) {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+:root[data-style='glas'] .g-mus-cards > .g-mus-col {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .music-page[data-layout='side'] .g-mus-col--speakers {
+  max-width: 360px;
+}
+
+:root[data-style='glas'] .g-mus-shelves {
+  display: flex;
+  flex-direction: column;
   gap: 24px;
 }
 
-:root[data-style='glas'] .now-playing-card__artwork-wrap {
-  border-radius: 16px;
-  background: var(--g-fill);
+/* ---- Heading over a list; "Alle ›" and the star keep 44 to touch ---- */
+:root[data-style='glas'] .g-mus-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 25px;
+  margin: 0 4px 10px;
 }
 
-:root[data-style='glas'] .now-playing-card__artwork-fallback {
-  background: var(--g-fill);
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .now-playing-card:has(.now-playing-card__play-btn > .lucide-pause) .now-playing-card__artwork-fallback {
-  background: var(--g-blue-soft);
-  color: var(--g-blue-ink);
-}
-
-:root[data-style='glas'] .now-playing-card__controls {
-  gap: 16px;
-}
-
-:root[data-style='glas'] .now-playing-card__room-label {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-:root[data-style='glas'] .now-playing-card__meta {
-  gap: 2px;
-}
-
-:root[data-style='glas'] .now-playing-card__title {
+:root[data-style='glas'] .g-mus-heading__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   color: var(--g-label);
-  font: 700 22px / 28px var(--g-font);
-  letter-spacing: normal;
+  font: 600 20px / 25px var(--g-font);
 }
 
-:root[data-style='glas'] .now-playing-card__title.now-playing-card__title--state {
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .now-playing-card__artist {
+:root[data-style='glas'] .g-mus-heading__count {
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
-}
-
-/* the times 12/16 `label2` just below the line (its hit area reaches 11 below it) */
-:root[data-style='glas'] .now-playing-card__progress-wrap {
-  gap: 0;
-}
-
-:root[data-style='glas'] .now-playing-card__time-row {
-  margin-top: -4px;
-  color: var(--g-label-2);
-  font: 400 12px / 16px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-style='glas'] .now-playing-card__time-remaining {
-  opacity: 1;
-}
-
-/* The thin lines keep their thickness (Now Playing 6, zone rows 5, zone tiles 4) and get a hit area of 28 (§5.3): the
-   line is the padding box between two transparent borders, its ends round (outer radius 3 / 14 → 3 inside). The
-   colours and the growing under the finger are controls.css. */
-:root[data-style='glas'] :is(.now-playing-card__progress, .now-playing-card__volume-slider) {
-  height: 28px;
-  border-block: 11px solid transparent;
-  border-radius: 3px / 14px;
-  background-clip: padding-box;
-}
-
-:root[data-style='glas'] .zone-row__slider {
-  min-width: 0;
-  height: 27px;
-  border-block: 11px solid transparent;
-  border-radius: 2.5px / 13.5px;
-  background-clip: padding-box;
-}
-
-:root[data-style='glas'] .zone-grid-card__slider {
-  min-width: 0;
-  height: 28px;
-  border-block: 12px solid transparent;
-  border-radius: 2px / 14px;
-  background-clip: padding-box;
-}
-
-/* transport: round 44 without a surface, the glyphs in `label`; shuffle and repeat, when on, `accentSoft` with
-   `accentInk` (a mode the user chose, like a choice pill); play 56 is controls.css */
-:root[data-style='glas'] .now-playing-card__transport {
-  gap: 12px;
-}
-
-:root[data-style='glas'] .now-playing-card__transport-btn {
-  border-radius: 50%;
-  color: var(--g-label);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .now-playing-card__transport-btn:hover {
-    background: var(--g-hover);
-    color: var(--g-label);
-  }
-}
-
-/* under a finger the buttons and rows of the music page keep their resting look after a tap (K108) */
-@media (hover: none) {
-  :root[data-style='glas'] .now-playing-card__transport-btn:hover {
-    background: transparent;
-  }
-}
-
-:root[data-style='glas'] .now-playing-card__transport-btn.now-playing-card__transport-btn--active,
-:root[data-style='glas'] .now-playing-card__transport-btn.now-playing-card__transport-btn--active:hover {
-  background: var(--g-accent-soft);
-  color: var(--g-accent-ink);
-}
-
-/* volume: mute 44 (its glyph on the line of the text above), the line between two glyphs in `label2` */
-:root[data-style='glas'] .now-playing-card__volume-row {
-  gap: 6px;
-}
-
-:root[data-style='glas'] .now-playing-card__mute-btn {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  margin-left: -13px;
-  border-radius: 50%;
-  color: var(--g-label-2);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .now-playing-card__mute-btn:hover {
-    background: var(--g-hover);
-    color: var(--g-label);
-  }
-}
-
-@media (hover: none) {
-  :root[data-style='glas'] .now-playing-card__mute-btn:hover {
-    background: transparent;
-  }
-}
-
-:root[data-style='glas'] .now-playing-card__vol-high {
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] :is(.now-playing-card__transport-btn, .now-playing-card__mute-btn):focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-@media (max-width: 640px) {
-  :root[data-style='glas'] .now-playing-card {
-    padding: 20px 16px 16px;
-  }
-
-  :root[data-style='glas'] .now-playing-card__inner {
-    gap: 20px;
-  }
-}
-
-/* ---- The choices of a player (Now Playing's source, the queue's and the library's player): a capsule 36 in `fill`
-   inside a hit area of 44 (transparent border above and below, corners 18 / 22 → 18 at the visible edge), 15/20
-   `label`, the chevron `label2`. ---- */
-:root[data-style='glas'] :is(.now-playing-card__source-select, .queue-card__player-native, .library-card__player-native) {
-  max-width: 200px;
-  min-height: 44px;
-  padding: 0 34px 0 14px;
-  border: 0;
-  border-block: 4px solid transparent;
-  border-radius: 18px / 22px;
-  background: var(--g-fill);
-  background-clip: padding-box;
-  color: var(--g-label);
-  font: 400 15px / 20px var(--g-font);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas']
-    :is(.now-playing-card__source-select, .queue-card__player-native, .library-card__player-native):hover {
-    background-image: linear-gradient(var(--g-hover), var(--g-hover));
-  }
-}
-
-:root[data-style='glas']
-  :is(.now-playing-card__source-select, .queue-card__player-native, .library-card__player-native):focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-}
-
-:root[data-style='glas']
-  :is(.now-playing-card__source-chevron, .queue-card__player-chevron, .library-card__player-chevron) {
-  right: 14px;
-  width: 14px;
-  height: 14px;
-  color: var(--g-label-2);
-}
-
-/* ---- Zones (M3, M4): tiles in `fill` without a border, radius 18; rows as an inset list. A zone that does not play
-   is not dimmed (.45 would fall below the contrast minimum): it says so in `label2`, the one that plays has its symbol
-   in blue and the volume. The small room symbol beside the name falls away, the art shows it. The grid's columns may
-   shrink (minmax 0): the volume line's minimum width pushed the tiles out of the card on a phone (Klassisch: side
-   finding 21). ---- */
-:root[data-style='glas'] .zones-card__header-right {
-  gap: 8px;
-}
-
-:root[data-style='glas'] .zones-card__empty {
-  padding: 4px 0;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .zones-card__grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-@container (max-width: 499px) {
-  :root[data-style='glas'] .zones-card__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (max-width: 319px) {
-  :root[data-style='glas'] .zones-card__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-:root[data-style='glas'] .zone-grid-card {
-  gap: 6px;
-  padding: 12px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] :is(.zone-grid-card--inactive, .zone-row--inactive) {
-  opacity: 1;
-}
-
-:root[data-style='glas'] .zone-grid-card__top {
+:root[data-style='glas'] .g-mus-more {
+  display: flex;
   align-items: center;
-  gap: 12px;
-}
-
-:root[data-style='glas'] :is(.zone-row__art, .zone-grid-card__art) {
-  border-radius: 10px;
-  background: var(--g-fill);
-}
-
-/* the tile is `fill` already: its art lies on the card colour */
-:root[data-style='glas'] .zone-grid-card__art {
-  background: var(--bg-card);
-}
-
-:root[data-style='glas'] :is(.zone-row__art-fallback, .zone-grid-card__art-fallback) {
+  gap: 2px;
+  min-height: 44px;
+  margin: -12px -4px -12px 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 12px;
   background: none;
+  color: var(--g-accent-ink);
+  font: 400 15px / 20px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] :is(.g-mus-note, .g-mus-foot, .g-mus-libhead__note) {
+  margin: 0 4px;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] :is(.g-mus-foot, .g-mus-libhead__note) {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+:root[data-style='glas'] .g-mus-foot {
+  margin-top: 8px;
+}
+
+/* ---- Covers ---- */
+:root[data-style='glas'] .g-mus-cover {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--g-fill);
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .zone-row:not(.zone-row--inactive) .zone-row__art-fallback,
-:root[data-style='glas'] .zone-grid-card:not(.zone-grid-card--inactive) .zone-grid-card__art-fallback {
-  background: var(--g-blue-soft);
-  color: var(--g-blue-ink);
+:root[data-style='glas'] .g-mus-cover--speaker {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
 }
 
-:root[data-style='glas'] :is(.zone-row__icon, .zone-grid-card__room-icon) {
+:root[data-style='glas'] .g-mus-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:root[data-style='glas'] .g-mus-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: color-mix(in srgb, black 36%, transparent);
+}
+
+:root[data-style='glas'] .g-mus-bars > i {
+  width: 3px;
+  height: 14px;
+  border-radius: 1.5px;
+  background: white;
+  animation: g-mus-bar 520ms ease-in-out infinite alternate;
+}
+
+:root[data-style='glas'] .g-mus-bars > i:nth-child(2) {
+  animation-duration: 380ms;
+}
+
+:root[data-style='glas'] .g-mus-bars > i:nth-child(3) {
+  animation-duration: 640ms;
+}
+
+/* ---- The line: volume and the place in a title. 6 high, 10 while it is held; the thumb is only its hold ---- */
+:root[data-style='glas'] .g-mus-line {
+  --g-mus-h: 6px;
+
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  border-radius: 8px;
+  outline: none;
+  background: linear-gradient(
+      to right,
+      var(--g-label) calc(var(--g-mus-at) * 100%),
+      var(--g-fill-2) calc(var(--g-mus-at) * 100%)
+    )
+    center / 100% var(--g-mus-h) no-repeat;
+  /* the ends of the drawn line are round */
+  clip-path: inset(calc(50% - var(--g-mus-h) / 2) 0 round calc(var(--g-mus-h) / 2));
+  cursor: pointer;
+  opacity: 0.8;
+  appearance: none;
+  touch-action: pan-y;
+  transition: clip-path 200ms ease, opacity 200ms ease;
+}
+
+:root[data-style='glas'] .g-mus-line::-webkit-slider-thumb {
+  width: 24px;
+  height: 32px;
+  opacity: 0;
+  appearance: none;
+}
+
+:root[data-style='glas'] .g-mus-line::-moz-range-thumb {
+  width: 24px;
+  height: 32px;
+  border: 0;
+  opacity: 0;
+}
+
+:root[data-style='glas'] .g-mus-line:active:not(:disabled) {
+  --g-mus-h: 10px;
+
+  opacity: 1;
+}
+
+:root[data-style='glas'] .g-mus-line:focus-visible {
+  --g-mus-h: 10px;
+
+  box-shadow: inset 0 0 0 2px var(--g-focus);
+  opacity: 1;
+  clip-path: inset(9px 0 round 7px);
+}
+
+:root[data-style='glas'] .g-mus-line:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+:root[data-style='glas'] .g-mus-volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-mus-volume > svg {
+  flex: none;
+}
+
+/* 44 to touch, drawn in the line's 32 */
+:root[data-style='glas'] .g-mus-volume__mute {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -13px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+}
+
+/* ---- What plays ---- */
+:root[data-style='glas'] .g-mus-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 26px;
+  background: var(--g-card-solid);
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .g-mus-head[data-big] {
+  gap: 16px;
+  padding: 20px 18px 14px;
+}
+
+:root[data-style='glas'] .g-mus-head__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: var(--g-mus-backdrop-light);
+}
+
+:root[data-style='glas'][data-mode='dark'] .g-mus-head__backdrop {
+  opacity: var(--g-mus-backdrop-dark);
+}
+
+:root[data-style='glas'][data-glass='opaque'] .g-mus-head__backdrop,
+:root[data-style='glas'][data-contrast='more'] .g-mus-head__backdrop {
   display: none;
 }
 
-:root[data-style='glas'] :is(.zone-row__name-row, .zone-grid-card__name-row) {
-  gap: 6px;
+:root[data-style='glas'] .g-mus-head__backdrop > img {
+  position: absolute;
+  inset: -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 120px);
+  object-fit: cover;
+  filter: blur(46px) saturate(1.3);
+  animation: g-mus-fade 800ms ease;
 }
 
-:root[data-style='glas'] :is(.zone-row__info, .zone-grid-card__info) {
-  gap: 0;
+:root[data-style='glas'] .g-mus-head__cover {
+  display: grid;
+  flex: none;
+  place-items: center;
 }
 
-:root[data-style='glas'] .zone-row__name {
+:root[data-style='glas'] .g-mus-cover--head {
+  width: 252px;
+  height: 252px;
+  border-radius: 18px;
+  background: var(--g-card-solid);
+  box-shadow: 0 6px 16px color-mix(in srgb, black 16%, transparent);
+  transform: scale(0.825);
+  transition: transform 500ms var(--g-spring-snappy), box-shadow 400ms ease;
+}
+
+:root[data-style='glas'] .g-mus-head[data-playing] .g-mus-cover--head {
+  box-shadow: 0 18px 38px color-mix(in srgb, black 26%, transparent);
+  transform: none;
+}
+
+:root[data-style='glas'] .g-mus-cover--head > img {
+  animation: g-mus-fade 350ms ease;
+}
+
+:root[data-style='glas'] .g-mus-head__controls {
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-mus-head__title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
   color: var(--g-label);
-  font: 600 17px / 22px var(--g-font);
+  font: 700 22px / 28px var(--g-font);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-:root[data-style='glas'] .zone-grid-card__name {
+:root[data-style='glas'] .g-mus-head__controls > .g-mus-head__title {
+  animation: g-mus-fade 350ms ease;
+}
+
+:root[data-style='glas'] .g-mus-head__under {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font: 400 15px / 20px var(--g-font);
+  opacity: 0.68;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* over the cover's colours grey would sink: the text is the label, thinned */
+:root[data-style='glas'] .g-mus-head[data-big] :is(.g-mus-volume, .g-mus-pill) {
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .g-mus-time {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+
+:root[data-style='glas'] .g-mus-time__words {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -4px;
+  font: 400 13px / 18px var(--g-font);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.68;
+}
+
+:root[data-style='glas'] .g-mus-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 14px;
+}
+
+:root[data-style='glas'] .g-mus-transport > button:not(.g-mus-bigplay) {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--g-label);
+  transition: transform var(--g-d-snappy) var(--g-spring-snappy), background-color 200ms ease;
+}
+
+:root[data-style='glas'] .g-mus-transport > .g-mus-transport__skip:not(.g-mus-bigplay) {
+  width: 48px;
+  height: 48px;
+}
+
+:root[data-style='glas'] .g-mus-transport > button:active:not(:disabled) {
+  transform: scale(0.88);
+}
+
+:root[data-style='glas'] .g-mus-transport > button:disabled {
+  opacity: 0.3;
+}
+
+:root[data-style='glas'] .g-mus-transport > .g-mus-transport__side[aria-pressed='true']:not(.g-mus-bigplay) {
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .g-mus-transport__side[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+:root[data-style='glas'] .g-mus-bigplay {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--g-prominent);
+  color: var(--g-on-prominent);
+  transition: transform var(--g-d-snappy) var(--g-spring-snappy);
+}
+
+:root[data-style='glas'] .g-mus-bigplay:active {
+  transform: scale(0.92);
+}
+
+:root[data-style='glas'] :is(.g-mus-bigplay, .g-mus-play__disc) > svg {
+  animation: g-mus-sign 260ms var(--g-spring-snappy);
+}
+
+:root[data-style='glas'] .g-mus-head__quiet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+:root[data-style='glas'] .g-mus-head__quiet > .g-mus-bigplay {
+  width: 52px;
+  height: 52px;
+}
+
+:root[data-style='glas'] .g-mus-head__quiet > .g-mus-bigplay > svg {
+  width: 22px;
+  height: 22px;
+}
+
+:root[data-style='glas'] .g-mus-head__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--g-fill);
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-mus-head__words {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-mus-head__state {
+  margin: 0;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+}
+
+/* the speaker and its sources: 40 high, 44 to touch */
+:root[data-style='glas'] .g-mus-pills {
+  display: flex;
+  gap: 8px;
+}
+
+:root[data-style='glas'] .g-mus-head[data-big] .g-mus-pills {
+  padding-top: 12px;
+}
+
+:root[data-style='glas'] .g-mus-pill {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 2px solid transparent;
+  border-width: 2px 0;
+  border-radius: 22px;
+  background: var(--g-fill) padding-box;
   color: var(--g-label);
   font: 600 15px / 20px var(--g-font);
 }
 
-:root[data-style='glas'] :is(.zone-row__sub, .zone-grid-card__sub) {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
+:root[data-style='glas'] .g-mus-pill--place {
+  flex: 1;
 }
 
-/* the number of players that play in the room; on a tile the card lies under its blue (`blueInk` on `blueSoft` over
-   the tile's `fill` stays below 4.5:1 in light mode) */
-:root[data-style='glas'] :is(.zone-row__badge, .zone-grid-card__badge) {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: var(--g-blue-soft);
-  color: var(--g-blue-ink);
-  font: 600 12px / 16px var(--g-font);
+:root[data-style='glas'] .g-mus-pill > svg {
+  flex: none;
+}
+
+:root[data-style='glas'] .g-mus-pill__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* from 700 px of room on the cover stands beside the controls */
+:root[data-style='glas'] .music-page:not([data-layout='column']) .g-mus-head[data-big] {
+  flex-direction: row;
+  align-items: center;
+  gap: 26px;
+  padding: 22px 24px;
+}
+
+:root[data-style='glas'] .music-page:not([data-layout='column']) .g-mus-cover--head {
+  width: 264px;
+  height: 264px;
+}
+
+:root[data-style='glas'] .music-page:not([data-layout='column']) .g-mus-head__controls {
+  flex: 1;
+}
+
+:root[data-style='glas'] .g-mus-menu__gap {
+  height: 8px;
+  background: var(--g-fill);
+}
+
+/* ---- Rooms ---- */
+:root[data-style='glas'] .g-mus-zones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-style='glas'] .g-mus-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 26px;
+  background: var(--g-card-solid);
+}
+
+:root[data-style='glas'] .g-mus-zone__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  margin: -12px;
+  padding: 12px;
+  border: 0;
+  border-radius: 26px;
+  background: none;
+  color: var(--g-label);
+  text-align: left;
+}
+
+:root[data-style='glas'] .g-mus-zone .g-mus-cover--speaker {
+  width: 40px;
+  height: 40px;
+}
+
+:root[data-style='glas'] .g-mus-zone__name {
+  overflow: hidden;
+  color: var(--g-label);
+  font: 600 15px / 20px var(--g-font);
+  text-overflow: ellipsis;
+  hyphens: manual;
+}
+
+/* ---- Lists: the rows are the card's whole surface, hairlines from the text on ---- */
+:root[data-style='glas'] .g-mus-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--g-card-solid);
+  list-style: none;
+}
+
+:root[data-style='glas'] .g-mus-window .g-mus-list {
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] :is(.g-mus-row, .g-mus-plain, .g-mus-title) {
+  position: relative;
+}
+
+:root[data-style='glas'] .g-mus-list > li + li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 68px;
+  height: 0.5px;
+  background: var(--g-sep);
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-mus-list > .g-mus-row + li::before {
+  left: 74px;
+}
+
+:root[data-style='glas'] .g-mus-list > .g-mus-plain + .g-mus-plain::before {
+  left: 50px;
+}
+
+:root[data-style='glas'] .g-mus-row__top {
+  display: flex;
+  align-items: center;
+}
+
+:root[data-style='glas'] .g-mus-row__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px 9px 16px;
+  border: 0;
+  background: none;
+  color: var(--g-label);
+  text-align: left;
+}
+
+:root[data-style='glas'] .g-mus-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:root[data-style='glas'] :is(.g-mus-row__name, .g-mus-plain__name, .g-mus-title__name) {
+  overflow: hidden;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+  text-overflow: ellipsis;
+}
+
+:root[data-style='glas'] .g-mus-title__name {
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-mus-row__line {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+:root[data-style='glas'] .g-mus-title .g-mus-row__line {
+  -webkit-line-clamp: 1;
+}
+
+:root[data-style='glas'] .g-mus-row > .g-mus-volume {
+  margin: -4px 16px 8px 74px;
+}
+
+:root[data-style='glas'] .g-mus-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .g-mus-play__disc {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--g-fill);
+}
+
+/* ---- A row with a symbol, a name and what it leads to ---- */
+:root[data-style='glas'] .g-mus-plain__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 16px;
+  border: 0;
+  background: none;
+  color: var(--g-label);
+  text-align: left;
+}
+
+:root[data-style='glas'] .g-mus-plain__icon {
+  display: flex;
+  flex: none;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-mus-list > .g-mus-row + .g-mus-plain .g-mus-plain__icon {
+  justify-content: center;
+  width: 44px;
+}
+
+:root[data-style='glas'] .g-mus-plain__value {
+  color: var(--g-label-2);
+  font: 400 17px / 22px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-style='glas'] .zone-grid-card__badge {
-  background: linear-gradient(var(--g-blue-soft), var(--g-blue-soft)), var(--bg-card);
-}
-
-/* the volume: mute 44 round without a surface (its glyph 18 `label2`), the line beside it */
-:root[data-style='glas'] .zone-row__volume {
-  gap: 2px;
-  width: clamp(140px, 30%, 200px);
-}
-
-:root[data-style='glas'] .zone-grid-card__volume {
-  gap: 2px;
-  margin: 0 0 -6px -13px;
-}
-
-:root[data-style='glas'] :is(.zone-row__mute, .zone-grid-card__mute) {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--g-label-2);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] :is(.zone-row__mute, .zone-grid-card__mute):hover {
-    background: var(--g-hover);
-    color: var(--g-label);
-  }
-}
-
-@media (hover: none) {
-  :root[data-style='glas'] :is(.zone-row__mute, .zone-grid-card__mute):hover {
-    background: transparent;
-  }
-}
-
-:root[data-style='glas'] :is(.zone-row__mute, .zone-grid-card__mute):focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-}
-
-:root[data-style='glas'] :is(.zone-row__mute, .zone-grid-card__mute) > svg {
-  width: 18px;
-  height: 18px;
-}
-
-/* the list: from edge to edge of the surface, rows 64 with their own inset 16, the separator from the text */
-:root[data-style='glas'] .zones-card__list {
-  margin: 0 -16px -6px;
-}
-
-:root[data-style='glas'] .zone-row,
-:root[data-style='glas'] .zone-row:first-child,
-:root[data-style='glas'] .zone-row:last-child {
-  gap: 12px;
-  min-height: 64px;
-  padding: 10px 16px;
-  border-bottom: 0;
-}
-
-:root[data-style='glas'] .zone-row + .zone-row {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 72px 0 / calc(100% - 72px) 0.5px;
-}
-
-/* ---- Other players (M5): an inset list over the surface's width (it scrolls in its column), rows 60, art 40 with
-   radius 10, name 17/22 600, state 13/18 `label2`. The chosen one (it fills Now Playing) `accentSoft`, its state
-   `label` (`label2` on `accentSoft` falls below 4.5:1 for some accents in dark mode). A playing
-   player: the dot on its art and its play button blue, the stand-in of its art blue. Play/pause 32 in a hit area
-   of 44. ---- */
-:root[data-style='glas'] .other-players-card__empty {
-  padding: 4px 0;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .other-players-card__list {
-  margin: 0 -16px -16px;
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
-}
-
-:root[data-style='glas'] .other-player-row {
-  gap: 12px;
-  min-height: 60px;
-  padding: 8px 16px;
-  border-radius: 0;
-}
-
-:root[data-style='glas'] .other-player-row + .other-player-row {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 68px 0 / calc(100% - 68px) 0.5px;
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .other-player-row:hover {
-    background-color: var(--g-hover);
-  }
-}
-
-/* the colour only: the line between the rows is the background's picture */
-@media (hover: none) {
-  :root[data-style='glas'] .other-player-row:hover {
-    background-color: transparent;
-  }
-}
-
-:root[data-style='glas'] .other-player-row.other-player-row--selected,
-:root[data-style='glas'] .other-player-row.other-player-row--selected:hover {
-  background: var(--g-accent-soft);
-}
-
-:root[data-style='glas'] .other-player-row.other-player-row--selected + .other-player-row {
-  background-image: none;
-}
-
-:root[data-style='glas'] .other-player-row:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-}
-
-:root[data-style='glas'] .other-player-row__art {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  overflow: visible;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] :is(.other-player-row__art-img, .other-player-row__art-fallback) {
-  border-radius: inherit;
-}
-
-:root[data-style='glas'] .other-player-row__art-fallback {
-  background: none;
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .other-player-row:has(.other-player-row__playing-dot) .other-player-row__art-fallback {
-  background: var(--g-blue-soft);
-  color: var(--g-blue-ink);
-}
-
-:root[data-style='glas'] .other-player-row__playing-dot {
-  right: -2px;
-  bottom: -2px;
-  width: 10px;
-  height: 10px;
-  border: 0;
-  background: var(--g-blue);
-  box-shadow: 0 0 0 2px var(--bg-card);
-}
-
-:root[data-style='glas'] .other-player-row__info {
-  gap: 0;
-}
-
-:root[data-style='glas'] .other-player-row__name {
-  color: var(--g-label);
-  font: 600 17px / 22px var(--g-font);
-}
-
-:root[data-style='glas'] .other-player-row__state {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
-
-:root[data-style='glas'] .other-player-row--selected .other-player-row__state {
-  color: var(--g-label);
-}
-
-:root[data-style='glas'] .other-player-row__pp,
-:root[data-style='glas'] .other-player-row__pp:hover {
-  position: relative;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  margin-right: -2px;
-  background: var(--g-fill);
-  color: var(--g-label);
-  transition: background-color 250ms ease, color 250ms ease, transform 160ms ease-out;
-}
-
-:root[data-style='glas'] .other-player-row__pp::after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-}
-
-:root[data-style='glas'] .other-player-row:has(.other-player-row__playing-dot) .other-player-row__pp {
-  background: var(--g-blue);
-  color: var(--g-on-badge);
-}
-
-:root[data-style='glas'] .other-player-row__pp:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-/* ---- Queue (M6–M8): the head wraps before its title is cut (on a phone the player choice moves to a line of its
-   own). The full list from edge to edge (it scrolls as in Klassisch), rows 60: grip 44 (`label3`), art 40, the track
-   17/22 with the artist 13/18 `label2`, the length 15/20 `label2`, remove 44 (`label3`, `redInk` under the pointer);
-   the current track's name in `blueInk` 600 and its stand-in blue; the dragged row lifts as a card. Without the full
-   list "now" and "next" as rows; below, the count and the controls with a hairline. ---- */
-:root[data-style='glas'] .music-page :is(.queue-card__header, .library-card__header) {
-  flex-wrap: wrap;
-}
-
-:root[data-style='glas']
-  .music-page
-  :is(.queue-card, .library-card)
-  > :is(.queue-card__header, .library-card__header)
-  > :is(.queue-card__title-wrap, .library-card__title-wrap) {
-  flex: 1 0 auto;
-}
-
-/* the group menu opens from the actions, not from its 44-px button: at their right edge, or at their left where it would
-   leave the card (components/glas/keepInCard.ts) */
-:root[data-style='glas'] .queue-card__header-actions {
-  position: relative;
-  min-width: 0;
-  gap: 8px;
-}
-
-:root[data-style='glas'] .queue-card__header-actions > .group-menu {
-  position: static;
-}
-
-:root[data-style='glas'] :is(.queue-card__empty, .library-card__status) {
-  padding: 24px 0;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .full-queue {
-  margin: 0 -16px;
-  padding-right: 0;
-}
-
-:root[data-style='glas'] .full-queue__row {
-  gap: 12px;
-  min-height: 60px;
-  padding: 0 2px 0 0;
-  border-radius: 0;
-  background: none;
-}
-
-:root[data-style='glas'] .full-queue__row + .full-queue__row {
-  border-top: 0;
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 96px 0 / calc(100% - 96px) 0.5px;
-}
-
-:root[data-style='glas'] .full-queue__row.full-queue__row--dragging {
-  border-radius: 14px;
-  background: var(--bg-card);
-  box-shadow: var(--shadow-elevated);
-}
-
-:root[data-style='glas'] .full-queue__grip {
-  width: 44px;
-  height: 44px;
-  margin-right: -12px;
-  border-radius: 12px;
+:root[data-style='glas'] .g-mus-plain__end {
+  display: flex;
+  flex: none;
   color: var(--g-label-3);
 }
 
-:root[data-style='glas'] :is(.full-queue__art, .queue-row__art) {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--g-fill);
+/* who plays along */
+:root[data-style='glas'] .g-mus-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--g-label-3);
+  color: transparent;
+  transition: background-color 200ms ease, transform var(--g-d-snappy) var(--g-spring-snappy);
+}
+
+:root[data-style='glas'] [aria-checked='true'] > .g-mus-check {
+  background: var(--g-prominent);
+  box-shadow: none;
+  color: var(--g-on-prominent);
+}
+
+:root[data-style='glas'] .g-mus-row__main[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* ---- Titles: of the queue and of the library ---- */
+:root[data-style='glas'] :is(.g-mus-title:not(.g-mus-title--movable, .g-mus-title--library), .g-mus-title__row, .g-mus-title__play) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+}
+
+:root[data-style='glas'] .g-mus-title__time {
+  flex: none;
   color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  font-variant-numeric: tabular-nums;
 }
 
-:root[data-style='glas'] :is(.full-queue__art, .queue-row__art) > svg {
-  width: 18px;
-  height: 18px;
-}
-
-:root[data-style='glas'] :is(.full-queue__row--current .full-queue__art, .queue-row--active .queue-row__art) {
-  background: var(--g-blue-soft);
-  color: var(--g-blue-ink);
-}
-
-:root[data-style='glas'] :is(.full-queue__main, .queue-row__main) {
-  gap: 0;
-}
-
-:root[data-style='glas'] :is(.full-queue__name, .queue-row__name) {
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-}
-
-:root[data-style='glas'] .full-queue__row--current .full-queue__name {
-  color: var(--g-blue-ink);
+:root[data-style='glas'] [data-playing] > .g-mus-title__name {
+  color: var(--g-accent-ink);
   font-weight: 600;
 }
 
-:root[data-style='glas'] :is(.full-queue__artist, .queue-row__artist) {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
+:root[data-style='glas'] .g-mus-title--movable[data-dragging] {
+  z-index: 2;
+  border-radius: 14px;
+  background: var(--g-card-solid);
+  box-shadow: 0 8px 24px color-mix(in srgb, black 24%, transparent);
 }
 
-:root[data-style='glas'] .full-queue__duration {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-  font-variant-numeric: tabular-nums;
+:root[data-style='glas'] .g-mus-title--movable[data-dragging]::before,
+:root[data-style='glas'] .g-mus-title--movable[data-dragging] + li::before {
+  display: none;
 }
 
-:root[data-style='glas'] .full-queue__delete {
+:root[data-style='glas'] .g-mus-title__row {
+  padding-right: 4px;
+}
+
+:root[data-style='glas'] :is(.g-mus-title__grip, .g-mus-title__remove, .g-mus-title__more) {
+  display: grid;
+  flex: none;
+  place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: -8px;
+  margin: -2px 0 -2px -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
   color: var(--g-label-3);
 }
 
-@media (hover: hover) {
-  :root[data-style='glas'] .full-queue__delete:hover {
-    background: var(--g-hover);
-    color: var(--g-red-ink);
-  }
+:root[data-style='glas'] .g-mus-title__grip {
+  cursor: grab;
+  touch-action: none;
 }
 
-:root[data-style='glas'] :is(.full-queue__grip, .full-queue__delete):focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -4px;
-}
-
-:root[data-style='glas'] .queue-card__items {
-  margin: 0 -16px;
-}
-
-:root[data-style='glas'] .queue-row {
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 16px;
-}
-
-:root[data-style='glas'] .queue-row + .queue-row {
-  border-top: 0;
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 68px 0 / calc(100% - 68px) 0.5px;
-}
-
-:root[data-style='glas'] .queue-row__label {
+:root[data-style='glas'] :is(.g-mus-title__remove, .g-mus-title__more) {
   color: var(--g-label-2);
-  font: 600 12px / 16px var(--g-font);
-  letter-spacing: normal;
-  text-transform: none;
 }
 
-:root[data-style='glas'] .queue-row--active .queue-row__label {
-  color: var(--g-blue-ink);
+/* with a pointer the × comes with it; a finger swipes the row, which shows "Entfernen" */
+:root[data-style='glas'] .g-mus-title__remove {
+  opacity: 0;
 }
 
-/* the count and the controls: shuffle, repeat and move as circles 36 in `fill` (hit area 44), on = `accentSoft` */
-:root[data-style='glas'] .queue-card__footer {
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 0;
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 0 0 / 100% 0.5px;
+:root[data-style='glas'] .g-mus-title__remove:focus-visible,
+:root[data-style='glas'] .g-mus-title__row:has(.g-mus-title__grip:focus-visible) > .g-mus-title__remove {
+  opacity: 1;
 }
 
-:root[data-style='glas'] .queue-card__count {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] .queue-card__controls {
-  gap: 8px;
-}
-
-:root[data-style='glas'] :is(.queue-card__ctl, .library-card__pager-btn, .library-card__fav-toggle) {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--g-fill);
-  color: var(--g-label);
-}
-
-:root[data-style='glas'] :is(.queue-card__ctl, .library-card__pager-btn, .library-card__fav-toggle)::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] :is(.queue-card__ctl, .library-card__fav-toggle):hover,
-  :root[data-style='glas'] .library-card__pager-btn:hover:not(:disabled) {
-    background: var(--g-fill-2);
-    color: var(--g-label);
-  }
-}
-
-/* under a finger the pager keeps its fill after a tap: the upstream hover (LibraryCard.css, same specificity, loaded
-   later with the music page) would paint it in the card's hover colour (K108) */
 @media (hover: none) {
-  :root[data-style='glas'] .library-card__pager-btn:hover:not(:disabled) {
-    background: var(--g-fill);
+  :root[data-style='glas'] .g-mus-title__remove:not(:focus-visible) {
+    position: absolute;
+    pointer-events: none;
   }
 }
 
-:root[data-style='glas'] .queue-card__ctl.queue-card__ctl--active,
-:root[data-style='glas'] .queue-card__ctl.queue-card__ctl--active:hover {
-  background: var(--g-accent-soft);
-  color: var(--g-accent-ink);
+:root[data-style='glas'] .g-mus-title--library {
+  display: flex;
+  align-items: center;
 }
 
-:root[data-style='glas'] :is(.queue-card__ctl, .library-card__pager-btn, .library-card__fav-toggle) > svg {
-  width: 18px;
-  height: 18px;
-}
-
-:root[data-style='glas'] :is(.queue-card__ctl, .library-card__pager-btn, .library-card__fav-toggle):focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-/* ---- The popovers (move the queue, play together, a library item's menu): opaque `group`, radius 22, inset 6, the
-   lifted shadow; a title 13/18 600 `label2` without capitals, entries 44 (radius 14, 17/22 `label`), the hover
-   `hover`. Grouped speakers carry a check in `accentInk` (a choice), without a box. ---- */
-:root[data-style='glas'] :is(.queue-card__transfer-pop, .group-menu__pop, .library-tile__menu) {
-  padding: 6px;
+:root[data-style='glas'] .g-mus-title__play {
+  flex: 1;
+  min-width: 0;
   border: 0;
-  border-radius: 22px;
-  background: var(--g-group);
-  box-shadow: var(--shadow-elevated);
-}
-
-/* as wide as their entries: anchored to a 36-px button, the move menu otherwise wrapped its title */
-:root[data-style='glas'] :is(.queue-card__transfer-pop, .group-menu__pop) {
-  width: max-content;
-  max-width: 280px;
-}
-
-:root[data-style='glas'] .queue-card__transfer-pop {
-  bottom: calc(100% + 6px);
-  min-width: 220px;
-}
-
-:root[data-style='glas'] .group-menu__pop {
-  top: calc(100% + 2px);
-  min-width: 240px;
-}
-
-/* where it would leave the card (the head wrapped on a phone: the actions start at the left), from the left */
-:root[data-style='glas'] .group-menu__pop[data-g-flip] {
-  right: auto;
-  left: 0;
-}
-
-:root[data-style='glas'] :is(.queue-card__transfer-title, .group-menu__pop-title) {
-  padding: 8px 12px 4px;
-  color: var(--g-label-2);
-  font: 600 13px / 18px var(--g-font);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-:root[data-style='glas'] :is(.queue-card__transfer-row, .group-menu__row, .library-tile__menu-item) {
-  min-height: 44px;
-  padding: 11px 12px;
-  border-radius: 14px;
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] :is(.queue-card__transfer-row, .group-menu__row, .library-tile__menu-item):hover {
-    background: var(--g-hover);
-  }
-}
-
-/* under a finger a tapped row keeps its resting look: the group menu stays open after a tap, and the upstream hover
-   would leave the row filled (K108) */
-@media (hover: none) {
-  :root[data-style='glas'] :is(.queue-card__transfer-row, .group-menu__row, .library-tile__menu-item):hover {
-    background: none;
-  }
-}
-
-:root[data-style='glas'] :is(.queue-card__transfer-row, .group-menu__row, .library-tile__menu-item):focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-}
-
-:root[data-style='glas'] .group-menu__row {
-  gap: 8px;
-  padding-block: 0;
-}
-
-:root[data-style='glas'] :is(.group-menu__check, .group-menu__check--on) {
-  width: 22px;
-  height: 22px;
-  border: 0;
-  border-radius: 0;
   background: none;
-  color: var(--g-accent-ink);
-}
-
-:root[data-style='glas'] .group-menu__check > svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 2.5;
-}
-
-/* the speaker button: a capsule 36 in `fill` (hit area 44), grouped = blue (the speakers play together) */
-:root[data-style='glas'] .group-menu__btn,
-:root[data-style='glas'] .group-menu__btn:hover {
-  position: relative;
-  gap: 4px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--g-fill);
   color: var(--g-label);
+  text-align: left;
 }
 
-:root[data-style='glas'] .group-menu__btn::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 22px;
+:root[data-style='glas'] .g-mus-title__more {
+  margin: 0 4px 0 -12px;
 }
 
-:root[data-style='glas'] .group-menu__btn.group-menu__btn--active {
-  background: var(--g-blue-soft);
-  color: var(--g-blue-ink);
-}
-
-:root[data-style='glas'] .group-menu__btn > svg {
-  width: 18px;
-  height: 18px;
-}
-
-:root[data-style='glas'] .group-menu__count {
-  font: 600 15px / 20px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] .group-menu__btn:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-/* ---- Connect Music Assistant (below the queue without the full list): a hairline, the prompt as a link in
-   `accentInk` at least 44 high (on a phone it wraps, its symbol stays on the first line), the fields lists.css, saving
-   prominent 48. ---- */
-:root[data-style='glas'] .queue-card__connect {
-  padding-top: 2px;
-  border-top: 0;
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 0 0 / 100% 0.5px;
-}
-
-:root[data-style='glas'] .queue-card__connect-toggle,
-:root[data-style='glas'] .queue-card__connect-toggle:hover {
-  align-items: flex-start;
+/* the address of Music Assistant */
+:root[data-style='glas'] .g-mus-connect__toggle {
+  display: flex;
+  align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 12px 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
   color: var(--g-accent-ink);
   font: 400 15px / 20px var(--g-font);
   text-align: left;
 }
 
-:root[data-style='glas'] .queue-card__connect-toggle > svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
+:root[data-style='glas'] .g-mus-connect__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
 }
 
-:root[data-style='glas'] .queue-card__connect-toggle:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-  border-radius: 10px;
-}
-
-:root[data-style='glas'] .queue-card__connect-form {
-  gap: 8px;
-  margin-top: 0;
-  padding-bottom: 4px;
-}
-
-:root[data-style='glas'] .queue-card__connect-hint {
+:root[data-style='glas'] .g-mus-connect__hint {
+  margin: 0 4px;
   color: var(--g-label-2);
   font: 400 13px / 18px var(--g-font);
 }
 
-:root[data-style='glas'] .queue-card__connect-save {
-  min-height: 48px;
-  margin-top: 4px;
-  padding: 0 22px;
-  border-radius: 24px;
-  font: 600 17px / 22px var(--g-font);
+:root[data-style='glas'] .g-mus-connect__input {
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
 }
 
-/* ---- Library (M9, M10): the media types as choice pills (controls.css) in a row that scrolls, favourites a circle 36
-   (on: `yellowSoft` with a filled star in `yellowInk`), the search fills the rest of its line up to 320, the pager
-   circles 36. Tiles: art radius 12 (artists round) on `fill`, the name 15/20, the line below 13/18 `label2`. Over the
-   art: play a white circle 36 with the dark glyph and the knob's shadow, more a circle 32 in `fillSolid`, the star of a
-   favourite 22 in `fillSolid` with `yellowInk` — they appear as in Klassisch (under the pointer, always on touch). The
-   art no longer clips: its menu shows whole, and where it would leave the card on the right it opens to the left
-   (`data-g-flip` from components/glas/keepInCard.ts; Klassisch clips it, side finding 23). ---- */
-:root[data-style='glas'] .library-card__toolbar {
-  gap: 8px 12px;
-}
-
-/* the media types keep their width and the row scrolls (shrunk, they lost their symbols on a phone); the row runs to
-   the card's edges and leaves room for the focus ring */
-:root[data-style='glas'] .library-card__tabs {
-  gap: 8px;
-  margin: -4px -16px;
-  padding: 4px 16px;
-  scroll-padding-inline: 16px;
-}
-
-:root[data-style='glas'] .library-card__tab {
-  flex: none;
-  gap: 6px;
-}
-
-:root[data-style='glas'] .library-card__tab > svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
-:root[data-style='glas'] .library-card__filters {
-  flex: 1 1 240px;
-  gap: 8px;
-  margin-left: 0;
-}
-
-:root[data-style='glas'] .library-card__fav-toggle {
-  flex: none;
+:root[data-style='glas'] .g-mus-connect__input::placeholder {
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .library-card__fav-toggle.library-card__fav-toggle--active,
-:root[data-style='glas'] .library-card__fav-toggle.library-card__fav-toggle--active:hover {
-  background: var(--g-yellow-soft);
-  color: var(--g-yellow-ink);
+:root[data-style='glas'] .g-mus-connect__input:focus {
+  box-shadow: inset 0 0 0 2px var(--g-focus);
 }
 
-:root[data-style='glas'] .library-card__fav-toggle--active > svg {
-  fill: currentColor;
+/* ---- Library ---- */
+:root[data-style='glas'] .g-mus-libhead {
+  margin-bottom: -10px;
 }
 
-:root[data-style='glas'] .library-card__search {
-  flex: 1 1 auto;
+:root[data-style='glas'] .g-mus-libhead > .g-mus-heading {
+  min-height: 36px;
+  margin-bottom: 0;
+}
+
+:root[data-style='glas'] .g-mus-libhead .g-mus-heading__title {
+  font: 700 22px / 28px var(--g-font);
+}
+
+:root[data-style='glas'] .g-mus-star {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -4px -8px -4px 0;
+  padding: 0;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  background: var(--g-fill) padding-box;
+  color: var(--g-label);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+:root[data-style='glas'] .g-mus-star[aria-pressed='true'] {
+  background-color: var(--g-accent-soft);
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .g-mus-shelf {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--g-sep) transparent;
+  scrollbar-width: thin;
+}
+
+:root[data-style='glas'] .g-mus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 18px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-style='glas'] .g-mus-grid[data-kind='artist'] {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+:root[data-style='glas'] .g-mus-tile {
+  position: relative;
   min-width: 0;
-  max-width: 320px;
+  -webkit-touch-callout: none;
 }
 
-:root[data-style='glas'] .library-card__search-input {
+:root[data-style='glas'] .g-mus-shelf > .g-mus-tile {
+  flex: none;
+  width: 146px;
+}
+
+:root[data-style='glas'] .g-mus-shelf > .g-mus-tile[data-kind='artist'] {
+  width: 104px;
+}
+
+:root[data-style='glas'] .g-mus-tile__play {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  padding-left: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--g-label);
+  text-align: left;
+  user-select: none;
 }
 
-:root[data-style='glas'] .library-card__search-icon {
-  left: 12px;
-  width: 16px;
-  height: 16px;
+:root[data-style='glas'] .g-mus-tile__play:disabled {
+  opacity: 0.6;
 }
 
-:root[data-style='glas'] .library-card__pager {
+:root[data-style='glas'] .g-mus-tile .g-mus-cover {
+  width: 100%;
+  height: auto;
+  margin-bottom: 7px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  transition: transform var(--g-d-snappy) var(--g-spring-snappy);
+}
+
+:root[data-style='glas'] .g-mus-tile[data-kind='artist'] .g-mus-cover {
+  border-radius: 50%;
+}
+
+:root[data-style='glas'] .g-mus-tile__play:active:not(:disabled) > .g-mus-cover {
+  transform: scale(0.97);
+}
+
+:root[data-style='glas'] .g-mus-tile__name {
+  overflow: hidden;
+  color: var(--g-label);
+  font: 400 15px / 20px var(--g-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-mus-tile[data-kind='artist'] .g-mus-tile__name {
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+:root[data-style='glas'] .g-mus-tile .g-mus-row__line {
+  -webkit-line-clamp: 1;
+}
+
+/* on the picture: dark glass that reads on every cover */
+:root[data-style='glas'] :is(.g-mus-tile__sign, .g-mus-tile__more) {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, black 52%, transparent);
+  color: white;
+}
+
+:root[data-style='glas'] .g-mus-tile__sign {
+  right: 8px;
+  bottom: 8px;
+}
+
+:root[data-style='glas'] .g-mus-tile__star {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  color: white;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, black 70%, transparent));
+}
+
+/* the long press opens it too, so under a finger the picture stays clear */
+:root[data-style='glas'] .g-mus-tile__more {
+  top: 8px;
+  right: 8px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+:root[data-style='glas'] .g-mus-tile[data-kind='artist'] .g-mus-tile__more {
+  top: 0;
+  right: 0;
+}
+
+:root[data-style='glas'] .g-mus-tile__more:is(:focus-visible, [aria-expanded='true']) {
+  opacity: 1;
+}
+
+:root[data-style='glas'] .g-mus-choice {
+  display: flex;
   gap: 8px;
 }
 
-:root[data-style='glas'] .library-card__pager-label {
+:root[data-style='glas'] .g-mus-wait {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+}
+
+:root[data-style='glas'] .g-mus-wait__ring {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid var(--g-fill-2);
+  border-top-color: var(--g-label-2);
+  border-radius: 50%;
+  animation: g-spin 800ms linear infinite;
+}
+
+:root[data-style='glas'] .g-mus-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+:root[data-style='glas'] .g-mus-failed > button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--g-accent-ink);
+  font: 600 15px / 20px var(--g-font);
+}
+
+/* ---- The window "Medien" ---- */
+:root[data-style='glas'] .g-mus-media {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+:root[data-style='glas'] .g-mus-media__head {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 4px 8px;
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-style='glas'] .library-card__grid {
-  gap: 20px 16px;
+:root[data-style='glas'] .g-mus-media__head > h3 {
+  margin: 0;
+  font: 600 15px / 20px var(--g-font);
 }
 
-@media (max-width: 640px) {
-  :root[data-style='glas'] .library-card__grid {
-    gap: 16px 10px;
-  }
-}
-
-:root[data-style='glas'] .library-tile {
-  gap: 6px;
-}
-
-:root[data-style='glas'] .library-tile__art {
-  border-radius: 12px;
-  overflow: visible;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] .library-tile__art.library-tile__art--round {
-  border-radius: 50%;
-}
-
-:root[data-style='glas'] :is(.library-tile__img, .library-tile__placeholder) {
-  border-radius: inherit;
-}
-
-:root[data-style='glas'] .library-tile__play {
-  right: 6px;
-  bottom: 6px;
-  width: 36px;
-  height: 36px;
-  padding-left: 2px;
-  background: var(--g-knob);
-  box-shadow: var(--g-shadow-knob);
-  color: var(--g-glyph-dark);
-}
-
-:root[data-style='glas'] .library-tile__more {
-  left: 6px;
-  bottom: 8px;
-  width: 32px;
-  height: 32px;
-  background: var(--g-fill-solid);
-  box-shadow: var(--g-shadow-knob);
-  color: var(--g-label);
-}
-
-:root[data-style='glas'] :is(.library-tile__play, .library-tile__more)::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-}
-
-:root[data-style='glas'] .library-tile__more::after {
-  inset: -6px;
-}
-
-:root[data-style='glas'] .library-tile__play > svg {
-  width: 18px;
-  height: 18px;
-}
-
-:root[data-style='glas'] .library-tile__more > svg {
-  width: 18px;
-  height: 18px;
-}
-
-:root[data-style='glas'] :is(.library-tile__play, .library-tile__more):focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] .library-tile__fav {
-  top: 6px;
-  right: 6px;
-  width: 22px;
-  height: 22px;
-  background: var(--g-fill-solid);
-  box-shadow: var(--g-shadow-knob);
-  color: var(--g-yellow-ink);
-}
-
-:root[data-style='glas'] .library-tile__fav > svg {
-  width: 12px;
-  height: 12px;
-}
-
-/* the item's menu above its more button; opens to the left where it would leave the card */
-:root[data-style='glas'] .library-tile__menu {
-  left: 0;
-  bottom: 46px;
-  width: max-content;
-  min-width: 200px;
-  max-width: 280px;
-}
-
-:root[data-style='glas'] .library-tile__menu[data-g-flip] {
-  right: 0;
-  left: auto;
-}
-
-:root[data-style='glas'] .library-tile__menu-item {
-  white-space: nowrap;
-}
-
-:root[data-style='glas'] .library-tile__name {
-  color: var(--g-label);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .library-tile__sub {
-  margin-top: -6px;
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
-
-/* ---- Editing (K96): the eye and the phone stand at the card's corner as in Klassisch (cards.css); a card's head keeps
-   its count, segment and player choice clear of them ---- */
-:root[data-style='glas']
-  .music-page
-  .edit-entity-wrap--editing
-  :is(.zones-card__header, .queue-card__header, .other-players-card__header, .library-card__header) {
-  padding-right: 14px;
-}
-
-/* ---- Forced colours: the surfaces' colours are gone, the controls keep an edge; the player choices drop their
-   transparent hit borders like the fields (lists.css); a grouped speaker and a chosen player in the system
-   highlight ---- */
-@media (forced-colors: active) {
+/* ---- Pointer and keyboard ---- */
+@media (hover: hover) {
   :root[data-style='glas']
     :is(
-      .queue-card__ctl,
-      .library-card__pager-btn,
-      .library-card__fav-toggle,
-      .other-player-row__pp,
-      .group-menu__btn,
-      .library-tile__play,
-      .library-tile__more,
-      .zone-grid-card
-    ),
-  :root[data-style='glas'] .group-menu__btn:hover {
-    border: 1px solid ButtonText;
+      button.g-mus-row__main:not([aria-disabled='true']),
+      button.g-mus-plain__row,
+      .g-mus-zone__main,
+      .g-mus-title__play,
+      .g-mus-more,
+      .g-mus-volume__mute,
+      .g-mus-title__more,
+      .g-mus-title__remove,
+      .g-mus-title__grip,
+      .g-mus-connect__toggle,
+      .g-mus-failed > button,
+      .g-mus-transport__side:not(:disabled),
+      .g-mus-transport__skip:not(:disabled)
+    ):hover {
+    background-color: var(--g-hover);
   }
 
-  :root[data-style='glas'] :is(.now-playing-card__source-select, .queue-card__player-native, .library-card__player-native) {
-    min-height: 36px;
-    margin-block: 4px;
-    border: 1px solid ButtonText;
-    border-radius: 18px;
+  :root[data-style='glas'] :is(.g-mus-pill, .g-mus-star, .g-mus-play__disc):hover {
+    background-image: linear-gradient(var(--g-hover), var(--g-hover));
   }
 
-  :root[data-style='glas'] :is(.queue-card__transfer-pop, .group-menu__pop, .library-tile__menu) {
+  :root[data-style='glas'] .g-mus-title__row:hover > .g-mus-title__remove {
+    opacity: 1;
+  }
+
+  :root[data-style='glas'] .g-mus-tile:hover > .g-mus-tile__more {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+:root[data-style='glas'] .g-mus-tile__more[aria-expanded='true'] {
+  pointer-events: auto;
+}
+
+:root[data-style='glas']
+  :is(
+    .g-mus-more,
+    .g-mus-star,
+    .g-mus-pill,
+    .g-mus-play,
+    .g-mus-bigplay,
+    .g-mus-transport > button,
+    .g-mus-volume__mute,
+    .g-mus-title__grip,
+    .g-mus-title__remove,
+    .g-mus-title__more,
+    .g-mus-tile__more,
+    .g-mus-tile__play,
+    .g-mus-connect__toggle,
+    .g-mus-failed > button
+  ):focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 0;
+}
+
+/* a list and a shelf clip what stands out */
+:root[data-style='glas'] :is(.g-mus-row__main, .g-mus-plain__row, .g-mus-zone__main, .g-mus-title__play, .g-mus-shelf .g-mus-tile__play):focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+  border-radius: 20px;
+}
+
+/* ---- Phone: a shelf runs to the screen's edges ---- */
+@media (max-width: 899px) {
+  :root[data-style='glas'] .music-page .g-mus-shelf {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas']
+    :is(
+      .g-mus-bars > i,
+      .g-mus-head__backdrop > img,
+      .g-mus-cover--head > img,
+      .g-mus-head__title,
+      .g-mus-bigplay > svg,
+      .g-mus-play__disc > svg
+    ) {
+    animation: none;
+  }
+
+  :root[data-style='glas'] .g-mus-head :is(.g-mus-cover--head, .g-mus-bigplay, .g-mus-transport > button),
+  :root[data-style='glas'] :is(.g-mus-check, .g-mus-line, .g-mus-tile .g-mus-cover) {
+    transition: none;
+  }
+
+  :root[data-style='glas'] .g-mus-bars > i {
+    transform: scaleY(0.6);
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-style='glas'] .g-mus-line {
+    forced-color-adjust: none;
+    background-image: linear-gradient(
+      to right,
+      Highlight calc(var(--g-mus-at) * 100%),
+      GrayText calc(var(--g-mus-at) * 100%)
+    );
+  }
+
+  :root[data-style='glas']
+    :is(.g-mus-head, .g-mus-zone, .g-mus-list, .g-mus-pill, .g-mus-bigplay, .g-mus-play__disc, .g-mus-star, .g-mus-chip, .g-mus-check) {
     border: 1px solid CanvasText;
   }
 
-  /* as specific as the active rules above (with their hover), which come first */
-  :root[data-style='glas']
-    :is(
-      .queue-card__ctl.queue-card__ctl--active,
-      .group-menu__btn.group-menu__btn--active,
-      .library-card__fav-toggle.library-card__fav-toggle--active,
-      .other-player-row.other-player-row--selected,
-      .now-playing-card__transport-btn.now-playing-card__transport-btn--active
-    ),
-  :root[data-style='glas']
-    :is(
-      .queue-card__ctl.queue-card__ctl--active,
-      .group-menu__btn.group-menu__btn--active,
-      .library-card__fav-toggle.library-card__fav-toggle--active,
-      .other-player-row.other-player-row--selected,
-      .now-playing-card__transport-btn.now-playing-card__transport-btn--active
-    ):hover {
+  :root[data-style='glas'] [aria-checked='true'] > .g-mus-check {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
-  }
-
-  /* the chosen player's row holds more than a glyph: its content takes the system's colours again, the text the
-     highlight's */
-  :root[data-style='glas'] .other-player-row.other-player-row--selected > * {
-    forced-color-adjust: auto;
   }
 }

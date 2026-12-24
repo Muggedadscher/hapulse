@@ -53,7 +53,8 @@ export {
   DEMO_MA_LIBRARY,
   demoLibraryPage,
 } from './musicAssistant.js';
-export { MusicAssistantClient, parseMAFullQueueItems, parseMAQueuesArtwork } from './maClient.js';
+export * from './music.js'; // [fork]
+export { MARefusedError, MusicAssistantClient, parseMAFirstEditable, parseMAFullQueueItems, parseMAQueuesArtwork } from './maClient.js'; // [fork] + refused, first editable
 export type { MAFullQueueItem, MAQueueArtwork } from './maClient.js';
 
 export type {

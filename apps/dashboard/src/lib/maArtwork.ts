@@ -21,7 +21,7 @@
 
 import { useSyncExternalStore } from 'react';
 import type { HassEntity, MAQueueArtwork } from '@hapulse/core';
-import { hasDirectMA, getMAQueuesArtwork } from '../ha/service';
+import { hasDirectMA, getMAQueuesArtwork } from '../ha/music';
 
 const POLL_MS = 15_000;
 
