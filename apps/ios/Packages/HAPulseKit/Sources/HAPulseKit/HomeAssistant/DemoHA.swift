@@ -522,9 +522,10 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     }
 
     func stage(_ scene: HeatingScene) {
-        // the demo's bedroom has an air conditioner, which is not chosen in advance; here it is a radiator
+        // the demo's bedroom has an air conditioner, which is not chosen in advance and off; here it is a radiator that heats
         if let e = states["climate.bedroom"]?.object {
-            states["climate.bedroom"] = Self.with(e, ["hvac_modes": .array(["off", "heat", "auto"].map(JSONValue.string))])
+            states["climate.bedroom"] = Self.with(e, state: "heat", ["hvac_modes": .array(["off", "heat", "auto"].map(JSONValue.string)),
+                                                                          "temperature": .number(21), "hvac_action": "heating"])
         }
         switch scene {
         case .blocked: registry.blueprints = []
