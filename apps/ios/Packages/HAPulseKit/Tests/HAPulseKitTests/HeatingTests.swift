@@ -352,7 +352,7 @@ struct HeatingServiceTests {
         let ha = FakeHA()
         var o = HAClient.Options()
         o.pingInterval = .seconds(3600)
-        o.commandTimeout = .milliseconds(150)
+        o.commandTimeout = .seconds(2) // room for a busy machine: the news below has to arrive within it
         let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { "good" }, options: o))
         await s.start()
         try await eventuallyMain("connected") { if case .connected = s.status { true } else { false } }
@@ -366,7 +366,7 @@ struct HeatingServiceTests {
         await ha.setHoldOnly("trigger")
         await #expect(throws: HomeSession.HeatingPlanNotApplied.self) { try await s.setHeatingPlan(Self.automation, on: true) }
         async let on: Void = s.setHeatingPlan(Self.automation, on: true)
-        try await Task.sleep(for: .milliseconds(40))
+        try await eventuallyMainAsync("started again") { await ha.received.filter { $0["service"]?.string == "trigger" }.count == 2 }
         await push("2026-12-16T11:00:00+00:00")
         try await on
         await s.stop()
