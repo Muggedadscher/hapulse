@@ -55,7 +55,7 @@ struct ClimateTile: View {
         .padding(.vertical, 8)
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .hpZoomSource(zoomID)
-        .entityMenu(e.entityId, source: zoomID)
+        .entityMenu(e.entityId, source: zoomID, hides: true)
     }
 }
 
@@ -79,7 +79,7 @@ struct RoomGlanceRow: View {
                     HPStatusChip(icon: warm ? "lucide.thermometer" : "lucide.droplets", text: text) { nav.showDetail(g.entityId, from: source) }
                         .accessibilityLabel(l.t(warm ? "glas.hero.temperatureAria" : "glas.hero.humidityAria", ["value": .text(text)]))
                         .hpZoomSource(source)
-                        .entityMenu(g.entityId, source: source)
+                        .entityMenu(g.entityId, source: source, hides: true)
                 }
             }
             .accessibilityElement(children: .contain)

@@ -2770,11 +2770,11 @@ describe('iOS export', () => {
     const actions = [];
     for (const domain of domains) {
       for (const state of ['on', 'off', 'unknown', 'unavailable']) {
-        for (const [favorite, canFavorite] of [[false, false], [false, true], [true, true]] as const) {
+        for (const [favorite, canFavorite, canHide] of [[false, false, false], [false, true, false], [true, true, true], [false, false, true]] as const) {
           for (const [roomId, currentRoomId] of [[null, null], ['bath', null], ['bath', 'bath'], ['bath', 'kitchen']] as const) {
             const entityId = `${domain}.x`;
-            const out = contextActions({ entityId, state, favorite, canFavorite, canHide: false, roomId, currentRoomId });
-            actions.push({ entityId, state, favorite, canFavorite, roomId, currentRoomId, out,
+            const out = contextActions({ entityId, state, favorite, canFavorite, canHide, roomId, currentRoomId });
+            actions.push({ entityId, state, favorite, canFavorite, canHide, roomId, currentRoomId, out,
               services: out.map((a) => contextService(a, entityId)?.join('.') ?? null) });
           }
         }
@@ -2783,9 +2783,7 @@ describe('iOS export', () => {
     const rights = [];
     for (const managed of [false, true]) {
       for (const isAdmin of [false, true]) {
-        for (const editingEnabled of [false, true]) {
-          rights.push({ managed, isAdmin, editingEnabled, out: contextRights({ managed, isAdmin, editingEnabled }).canFavorite });
-        }
+        rights.push({ managed, isAdmin, out: contextRights({ managed, isAdmin }) });
       }
     }
     writeJson(join(FIX, 'context.json'), { actions, rights });

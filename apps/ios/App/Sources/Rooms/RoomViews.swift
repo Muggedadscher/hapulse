@@ -357,7 +357,7 @@ struct EntityRoomTile: View {
             act(d)
         }
         .hpZoomSource(zoomID)
-        .entityMenu(e.entityId, source: zoomID)
+        .entityMenu(e.entityId, source: zoomID, hides: true)
     }
 
     private func chip(_ d: ShellDevice) -> HPChipTone {

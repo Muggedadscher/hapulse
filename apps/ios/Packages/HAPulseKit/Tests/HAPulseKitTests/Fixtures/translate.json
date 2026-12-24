@@ -56,48 +56,48 @@
   },
   {
     "locale": "en",
-    "key": "home.section.hideMobile.security",
-    "out": "Hide Security on mobile"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Hide Scenes on mobile"
   },
   {
     "locale": "en",
-    "key": "music.place.moveHint",
-    "out": "The track and the queue carry on there, the music stops here."
+    "key": "music.place.move",
+    "out": "Move to"
   },
   {
     "locale": "en",
-    "key": "nvr.class.ring",
-    "out": "Doorbell"
+    "key": "nvr.class.person",
+    "out": "Person"
   },
   {
     "locale": "en",
-    "key": "nvr.settings.style.glas",
-    "out": "Glass"
+    "key": "nvr.settings.style.classic",
+    "out": "Classic"
   },
   {
     "locale": "en",
-    "key": "pool.manual.durationTitle",
-    "out": "Choose duration"
+    "key": "pool.details.window",
+    "out": "Filter time: details"
   },
   {
     "locale": "en",
-    "key": "roomTemp.gone",
-    "out": "Source no longer in this room, automatic"
+    "key": "roomTemp.desc",
+    "out": "Where this room’s temperature comes from. “Automatic” takes the room’s first temperature sensor, otherwise the thermostat."
   },
   {
     "locale": "en",
-    "key": "security.section.show.doors",
-    "out": "Show Doors"
+    "key": "security.section.show.door",
+    "out": "Show Front door"
   },
   {
     "locale": "en",
-    "key": "settings.entities.searchAria",
-    "out": "Search entities"
+    "key": "settings.entities.loading",
+    "out": "Loading entities…"
   },
   {
     "locale": "en",
-    "key": "waste.title",
-    "out": "Waste collection"
+    "key": "waste.noUpcoming",
+    "out": "No upcoming collections"
   },
   {
     "locale": "en",
@@ -1371,48 +1371,48 @@
   },
   {
     "locale": "de",
-    "key": "home.section.hideMobile.security",
-    "out": "Sicherheit auf Mobilgeräten ausblenden"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Szenen auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "music.place.moveHint",
-    "out": "Titel und Warteschlange laufen dort weiter, hier hört die Musik auf."
+    "key": "music.place.move",
+    "out": "Umziehen nach"
   },
   {
     "locale": "de",
-    "key": "nvr.class.ring",
-    "out": "Klingel"
+    "key": "nvr.class.person",
+    "out": "Person"
   },
   {
     "locale": "de",
-    "key": "nvr.settings.style.glas",
-    "out": "Glas"
+    "key": "nvr.settings.style.classic",
+    "out": "Klassisch"
   },
   {
     "locale": "de",
-    "key": "pool.manual.durationTitle",
-    "out": "Laufzeit wählen"
+    "key": "pool.details.window",
+    "out": "Filterzeit: Details"
   },
   {
     "locale": "de",
-    "key": "roomTemp.gone",
-    "out": "Quelle nicht mehr im Raum, automatisch"
+    "key": "roomTemp.desc",
+    "out": "Woher die Temperatur dieses Raums kommt. „Automatisch“ nimmt den ersten Temperatursensor des Raums, sonst das Thermostat."
   },
   {
     "locale": "de",
-    "key": "security.section.show.doors",
-    "out": "Türen einblenden"
+    "key": "security.section.show.door",
+    "out": "Haustür einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.entities.searchAria",
-    "out": "Entitäten suchen"
+    "key": "settings.entities.loading",
+    "out": "Entitäten werden geladen…"
   },
   {
     "locale": "de",
-    "key": "waste.title",
-    "out": "Müllabholung"
+    "key": "waste.noUpcoming",
+    "out": "Keine anstehenden Termine"
   },
   {
     "locale": "de",
@@ -2686,48 +2686,48 @@
   },
   {
     "locale": "es",
-    "key": "home.section.hideMobile.security",
-    "out": "Ocultar Seguridad en móvil"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Ocultar Escenas en móvil"
   },
   {
     "locale": "es",
-    "key": "music.place.moveHint",
-    "out": "La canción y la cola siguen allí, aquí se detiene la música."
+    "key": "music.place.move",
+    "out": "Mover a"
   },
   {
     "locale": "es",
-    "key": "nvr.class.ring",
-    "out": "Timbre"
+    "key": "nvr.class.person",
+    "out": "Persona"
   },
   {
     "locale": "es",
-    "key": "nvr.settings.style.glas",
-    "out": "Cristal"
+    "key": "nvr.settings.style.classic",
+    "out": "Clásico"
   },
   {
     "locale": "es",
-    "key": "pool.manual.durationTitle",
-    "out": "Elegir duración"
+    "key": "pool.details.window",
+    "out": "Tiempo de filtrado: detalles"
   },
   {
     "locale": "es",
-    "key": "roomTemp.gone",
-    "out": "La fuente ya no está en la habitación, automático"
+    "key": "roomTemp.desc",
+    "out": "De dónde viene la temperatura de esta habitación. «Automático» usa el primer sensor de temperatura de la habitación, si no, el termostato."
   },
   {
     "locale": "es",
-    "key": "security.section.show.doors",
-    "out": "Mostrar Puertas"
+    "key": "security.section.show.door",
+    "out": "Mostrar Puerta principal"
   },
   {
     "locale": "es",
-    "key": "settings.entities.searchAria",
-    "out": "Buscar entidades"
+    "key": "settings.entities.loading",
+    "out": "Cargando entidades…"
   },
   {
     "locale": "es",
-    "key": "waste.title",
-    "out": "Recogida de residuos"
+    "key": "waste.noUpcoming",
+    "out": "No hay recogidas próximas"
   },
   {
     "locale": "es",
@@ -4001,48 +4001,48 @@
   },
   {
     "locale": "fr",
-    "key": "home.section.hideMobile.security",
-    "out": "Masquer Sécurité sur mobile"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Masquer Scènes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.place.moveHint",
-    "out": "Le titre et la file continuent là-bas, la musique s'arrête ici."
+    "key": "music.place.move",
+    "out": "Déplacer vers"
   },
   {
     "locale": "fr",
-    "key": "nvr.class.ring",
-    "out": "Sonnette"
+    "key": "nvr.class.person",
+    "out": "Personne"
   },
   {
     "locale": "fr",
-    "key": "nvr.settings.style.glas",
-    "out": "Verre"
+    "key": "nvr.settings.style.classic",
+    "out": "Classique"
   },
   {
     "locale": "fr",
-    "key": "pool.manual.durationTitle",
-    "out": "Choisir la durée"
+    "key": "pool.details.window",
+    "out": "Durée de filtration : détails"
   },
   {
     "locale": "fr",
-    "key": "roomTemp.gone",
-    "out": "La source n’est plus dans la pièce, automatique"
+    "key": "roomTemp.desc",
+    "out": "D’où vient la température de cette pièce. « Automatique » prend le premier capteur de température de la pièce, sinon le thermostat."
   },
   {
     "locale": "fr",
-    "key": "security.section.show.doors",
-    "out": "Afficher Portes"
+    "key": "security.section.show.door",
+    "out": "Afficher Porte d’entrée"
   },
   {
     "locale": "fr",
-    "key": "settings.entities.searchAria",
-    "out": "Rechercher des entités"
+    "key": "settings.entities.loading",
+    "out": "Chargement des entités…"
   },
   {
     "locale": "fr",
-    "key": "waste.title",
-    "out": "Collecte des déchets"
+    "key": "waste.noUpcoming",
+    "out": "Aucune collecte à venir"
   },
   {
     "locale": "fr",
@@ -5316,48 +5316,48 @@
   },
   {
     "locale": "it",
-    "key": "home.section.hideMobile.security",
-    "out": "Nascondi Sicurezza su mobile"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Nascondi Scene su mobile"
   },
   {
     "locale": "it",
-    "key": "music.place.moveHint",
-    "out": "Il brano e la coda proseguono lì, qui la musica si ferma."
+    "key": "music.place.move",
+    "out": "Sposta su"
   },
   {
     "locale": "it",
-    "key": "nvr.class.ring",
-    "out": "Campanello"
+    "key": "nvr.class.person",
+    "out": "Persona"
   },
   {
     "locale": "it",
-    "key": "nvr.settings.style.glas",
-    "out": "Vetro"
+    "key": "nvr.settings.style.classic",
+    "out": "Classico"
   },
   {
     "locale": "it",
-    "key": "pool.manual.durationTitle",
-    "out": "Scegli la durata"
+    "key": "pool.details.window",
+    "out": "Tempo di filtrazione: dettagli"
   },
   {
     "locale": "it",
-    "key": "roomTemp.gone",
-    "out": "La fonte non è più nella stanza, automatica"
+    "key": "roomTemp.desc",
+    "out": "Da dove viene la temperatura di questa stanza. «Automatica» usa il primo sensore di temperatura della stanza, altrimenti il termostato."
   },
   {
     "locale": "it",
-    "key": "security.section.show.doors",
-    "out": "Mostra Porte"
+    "key": "security.section.show.door",
+    "out": "Mostra Porta d’ingresso"
   },
   {
     "locale": "it",
-    "key": "settings.entities.searchAria",
-    "out": "Cerca entità"
+    "key": "settings.entities.loading",
+    "out": "Caricamento entità…"
   },
   {
     "locale": "it",
-    "key": "waste.title",
-    "out": "Raccolta rifiuti"
+    "key": "waste.noUpcoming",
+    "out": "Nessuna raccolta in programma"
   },
   {
     "locale": "it",
@@ -6631,48 +6631,48 @@
   },
   {
     "locale": "pt",
-    "key": "home.section.hideMobile.security",
-    "out": "Ocultar Segurança em dispositivos móveis"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Ocultar Cenas em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.place.moveHint",
-    "out": "A faixa e a fila continuam lá, aqui a música para."
+    "key": "music.place.move",
+    "out": "Mover para"
   },
   {
     "locale": "pt",
-    "key": "nvr.class.ring",
-    "out": "Campainha"
+    "key": "nvr.class.person",
+    "out": "Pessoa"
   },
   {
     "locale": "pt",
-    "key": "nvr.settings.style.glas",
-    "out": "Vidro"
+    "key": "nvr.settings.style.classic",
+    "out": "Clássico"
   },
   {
     "locale": "pt",
-    "key": "pool.manual.durationTitle",
-    "out": "Escolher duração"
+    "key": "pool.details.window",
+    "out": "Tempo de filtragem: detalhes"
   },
   {
     "locale": "pt",
-    "key": "roomTemp.gone",
-    "out": "A fonte já não está na divisão, automático"
+    "key": "roomTemp.desc",
+    "out": "De onde vem a temperatura desta divisão. «Automático» usa o primeiro sensor de temperatura da divisão, senão o termóstato."
   },
   {
     "locale": "pt",
-    "key": "security.section.show.doors",
-    "out": "Mostrar Portas"
+    "key": "security.section.show.door",
+    "out": "Mostrar Porta de entrada"
   },
   {
     "locale": "pt",
-    "key": "settings.entities.searchAria",
-    "out": "Procurar entidades"
+    "key": "settings.entities.loading",
+    "out": "A carregar entidades…"
   },
   {
     "locale": "pt",
-    "key": "waste.title",
-    "out": "Recolha de lixo"
+    "key": "waste.noUpcoming",
+    "out": "Sem recolhas agendadas"
   },
   {
     "locale": "pt",
@@ -7946,48 +7946,48 @@
   },
   {
     "locale": "sv",
-    "key": "home.section.hideMobile.security",
-    "out": "Dölj Säkerhet på mobil"
+    "key": "home.section.hideMobile.scenes",
+    "out": "Dölj Scener på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.place.moveHint",
-    "out": "Låten och kön fortsätter där, här slutar musiken."
+    "key": "music.place.move",
+    "out": "Flytta till"
   },
   {
     "locale": "sv",
-    "key": "nvr.class.ring",
-    "out": "Dörrklocka"
+    "key": "nvr.class.person",
+    "out": "Person"
   },
   {
     "locale": "sv",
-    "key": "nvr.settings.style.glas",
-    "out": "Glas"
+    "key": "nvr.settings.style.classic",
+    "out": "Klassisk"
   },
   {
     "locale": "sv",
-    "key": "pool.manual.durationTitle",
-    "out": "Välj körtid"
+    "key": "pool.details.window",
+    "out": "Filtertid: detaljer"
   },
   {
     "locale": "sv",
-    "key": "roomTemp.gone",
-    "out": "Källan finns inte längre i rummet, automatisk"
+    "key": "roomTemp.desc",
+    "out": "Var rummets temperatur kommer ifrån. ”Automatisk” tar rummets första temperatursensor, annars termostaten."
   },
   {
     "locale": "sv",
-    "key": "security.section.show.doors",
-    "out": "Visa Dörrar"
+    "key": "security.section.show.door",
+    "out": "Visa Ytterdörr"
   },
   {
     "locale": "sv",
-    "key": "settings.entities.searchAria",
-    "out": "Sök entiteter"
+    "key": "settings.entities.loading",
+    "out": "Laddar entiteter…"
   },
   {
     "locale": "sv",
-    "key": "waste.title",
-    "out": "Sophämtning"
+    "key": "waste.noUpcoming",
+    "out": "Inga kommande hämtningar"
   },
   {
     "locale": "sv",

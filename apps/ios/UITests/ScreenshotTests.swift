@@ -1646,6 +1646,7 @@ final class ScreenshotTests: XCTestCase {
             for title in ["Details", "Ausschalten", "Zu Favoriten", "Raum öffnen"] {
                 XCTAssertTrue(app.buttons[title].firstMatch.waitForExistence(timeout: 5), "\(title) missing in the light's menu")
             }
+            XCTAssertFalse(app.buttons["Ausblenden"].firstMatch.exists, "a window's row offers to hide")
             settle()
             try save(app, "menu-light-de-\(scheme)")
             app.buttons["Raum öffnen"].firstMatch.tap()
@@ -2441,6 +2442,104 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.activity"].firstMatch.exists && any["hp.system.tafel"].firstMatch.exists, "a card is gone")
         settle()
         try save(app, "system-edited-de-light")
+        app.terminate()
+    }
+
+    /// Editing the overview (the demo user is an admin): on the phone "Bearbeiten" is in the avatar's menu, on the iPad in
+    /// the bar. Every card has a bar, those without content say so; hints and rooms have no size; security moves before
+    /// the energy, the activity hides; nothing opens or switches meanwhile; "Fertig" shows the new page. (German, light and dark)
+    @MainActor
+    func testOverviewEdit() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "dark"]
+        app.launch()
+        try startEditing(app, scope: "hp.home", menu: "hp.avatar", first: "hints", picture: "overview-edit-de-dark")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let edit = try startEditing(app, scope: "hp.home", menu: "hp.avatar", first: "hints", picture: "overview-edit-de-light")
+        XCTAssertTrue(app.staticTexts["Gerade weicht nichts ab."].firstMatch.exists, "the card without a notice does not say so")
+        XCTAssertFalse(any["hp.home.edit.size.hints"].firstMatch.exists, "the notices have a size")
+        let security = any["hp.security"].firstMatch, energy = any["hp.energy"].firstMatch
+        let back = any["hp.home.edit.security.back"].firstMatch
+        reveal(back, app)
+        // a card is moved, not used
+        let garage = any["hp.security.garage"].firstMatch
+        reveal(garage, app)
+        garage.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(app.buttons["Öffnen: Garagentor"].firstMatch.waitForExistence(timeout: 2), "a tap opened a window while editing")
+        if app.windows.firstMatch.frame.width > 700 {
+            let medium = any["hp.home.edit.size.security"].firstMatch.buttons.element(boundBy: 1)
+            XCTAssertTrue(medium.waitForExistence(timeout: 5), "no sizes on the iPad")
+            let narrow = security.frame.width
+            medium.tap()
+            XCTAssertTrue(waitFor { medium.isSelected && security.exists && security.frame.width > narrow * 1.5 }, "M is not two columns")
+        }
+        // before the favourites, then before the energy
+        for _ in 0..<2 {
+            for _ in 0..<4 where !(back.exists && back.isHittable && back.frame.minY > 120) { app.swipeDown(velocity: .slow) }
+            back.tap()
+            settle()
+        }
+        XCTAssertTrue(waitFor { security.exists && (!energy.exists || security.frame.minY < energy.frame.minY || security.frame.minX < energy.frame.minX) },
+                      "security did not move before the energy")
+        let hide = any["hp.home.edit.activity.hide"].firstMatch
+        reveal(hide, app, swipes: 10)
+        hide.tap()
+        XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
+        XCTAssertTrue(any["hp.activity"].firstMatch.exists, "a hidden card left edit mode")
+        settle()
+        try save(app, "overview-edit-hidden-de-light")
+        // the rooms: one card, whose tiles do not switch
+        let bar = any["hp.home.edit.rooms"].firstMatch
+        reveal(any["hp.home.edit.rooms.back"].firstMatch, app, swipes: 10)
+        XCTAssertTrue(bar.exists, "the rooms have no bar")
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 5) && !tile.isEnabled, "a device can be switched while editing")
+        settle()
+        try save(app, "overview-edit-rooms-de-light")
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
+        edit.tap()
+        XCTAssertTrue(waitFor { !any["hp.home.edit.security"].firstMatch.exists }, "Fertig left the bars")
+        for _ in 0..<6 { app.swipeDown() }
+        XCTAssertTrue(waitFor { security.exists && !app.staticTexts["Gerade weicht nichts ab."].firstMatch.exists }, "an empty card stayed")
+        settle()
+        try save(app, "overview-edited-de-light")
+        for _ in 0..<4 { app.swipeUp() }
+        XCTAssertFalse(any["hp.activity"].firstMatch.exists, "the hidden card is still shown")
+
+        // another page ends it
+        for _ in 0..<6 { app.swipeDown() }
+        tapEdit(app, edit, menu: "hp.avatar")
+        XCTAssertTrue(any["hp.home.edit.hints"].firstMatch.waitForExistence(timeout: 10), "edit mode does not start again")
+        app.buttons["Räume"].firstMatch.tap()
+        XCTAssertTrue(any["hp.scene.rooms"].waitForExistence(timeout: 10), "the rooms did not open")
+        app.buttons["Übersicht"].firstMatch.tap()
+        XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 10), "the overview did not come back")
+        XCTAssertFalse(any["hp.home.edit.hints"].firstMatch.waitForExistence(timeout: 2), "edit mode stayed on")
+        app.terminate()
+    }
+
+    /// "Ausblenden", the last entry of a device's menu: the tile leaves its room. (German, light)
+    @MainActor
+    func testHideFromMenu() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
+        reveal(tile, app)
+        tile.press(forDuration: 1.2)
+        let hide = app.buttons["Ausblenden"].firstMatch
+        XCTAssertTrue(hide.waitForExistence(timeout: 10), "the admin's menu does not offer to hide")
+        settle()
+        try save(app, "menu-hide-de-light")
+        hide.tap()
+        // a tap in the very moment the minute changes can get lost (`testFavorites`)
+        if !waitFor(timeout: 3, { !hide.exists }) { hide.tap() }
+        XCTAssertTrue(waitFor { !tile.exists }, "the device is still in its room")
         app.terminate()
     }
 

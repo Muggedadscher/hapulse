@@ -1267,6 +1267,7 @@
   "home.entityDetail.attributesLabel": "attribut",
   "home.entityDetail.emptyAttrs": "inga ytterligare attribut",
   "home.favorites.detailsAria": "{name} detaljer",
+  "home.favorites.empty": "Inga favoriter",
   "home.favorites.listAria": "Favoritenheter",
   "home.favorites.title": "Favoriter",
   "home.favorites.toggleAria": "växla {name}",
