@@ -3314,9 +3314,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(share.exists, "an admin cannot share the connections")
         let before = share.value as? String
         for tap in 1...2 {
-            let inner = share.switches.firstMatch
-            (inner.exists ? inner : share).tap()
-            XCTAssertTrue(waitFor { (share.value as? String == before) == (tap == 2) && share.isEnabled }, "tap \(tap) was not saved")
+            // the element is the whole row with its label; only the switch at its right end (64 pt) takes a tap
+            share.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -32, dy: 0)).tap()
+            XCTAssertTrue(waitFor { (share.value as? String == before) == (tap == 2) && share.isEnabled },
+                          "tap \(tap) was not saved: value \(share.value ?? "-"), enabled \(share.isEnabled), problem \(any["hp.connections.share.problem"].exists)")
         }
         for part in ["home", "cameras", "music", "assistant"] {
             app.buttons["hp.connections.\(part)"].firstMatch.tap()

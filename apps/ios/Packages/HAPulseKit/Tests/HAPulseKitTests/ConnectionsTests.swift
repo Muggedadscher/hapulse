@@ -152,6 +152,17 @@ struct ConnectionsTests {
         await s.stop()
     }
 
+    /// the demo home the UI test runs in
+    @Test func theManagedDemo() async throws {
+        let s = try await start(DemoHA(home: try DemoHome.load(), managed: true), Store())
+        #expect(s.canShareTokens)
+        let before = s.sharesTokens
+        #expect(await s.setSharesTokens(!before) == .saved)
+        #expect(s.sharesTokens != before)
+        #expect(await s.setSharesTokens(before) == .saved)
+        await s.stop()
+    }
+
     // the tokens came from another admin: when the sharing ends this device must not lose them
     @Test func theEndLeavesThemHere() async throws {
         let ha = DemoHA(home: try DemoHome.load())
