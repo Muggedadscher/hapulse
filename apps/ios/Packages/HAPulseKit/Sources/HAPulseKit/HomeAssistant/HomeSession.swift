@@ -32,21 +32,50 @@ public final class HomeSession {
 
     /// Home Assistant's own state words in the UI language (`frontend/get_translations`), empty until loaded.
     public private(set) var stateTranslations: EntityDisplay.StateTranslations = [:]
-    private var translationsLanguage: String?
+    /// The first answer about the state words is in, or failed: until then a word Home Assistant has would show in
+    /// English for a moment.
+    public private(set) var stateWordsAsked = false
+    /// the language the UI speaks, and the one the words are in
+    private var wantedWords: String?
+    private var loadedWords: String?
+    private var wordsTask: Task<Void, Never>?
 
     /// Loads Home Assistant's state words for `language` (an `AppLocale` code). Once per language; a failure leaves
-    /// the words empty (the app's own words and the humanized state stand in, like the web).
+    /// the words as they are (the app's own words and the humanized state stand in, like the web), and they are asked
+    /// for again, also after the next connect. Returns when the words are in or asking again would not help.
     public func loadStateTranslations(language: String) async {
-        guard translationsLanguage != language else { return }
-        translationsLanguage = language
-        do {
-            let r = try await client.command(["type": "frontend/get_translations", "language": .string(language),
-                                              "category": "entity_component"])
-            guard translationsLanguage == language else { return }
-            stateTranslations = (r["resources"]?.object ?? [:]).compactMapValues(\.string)
-        } catch {
-            if translationsLanguage == language { translationsLanguage = nil }
-            log.error("state translations failed: \(error)")
+        if wantedWords != language {
+            wantedWords = language
+            loadStateWords()
+        }
+        await wordsTask?.value
+    }
+
+    private func loadStateWords() {
+        wordsTask?.cancel()
+        guard let language = wantedWords, loadedWords != language else { return }
+        wordsTask = Task { [weak self] in
+            var pause = 1
+            while !Task.isCancelled {
+                guard let client = self?.client else { return }
+                do {
+                    let r = try await client.command(["type": "frontend/get_translations", "language": .string(language),
+                                                      "category": "entity_component"])
+                    guard !Task.isCancelled, let self else { return }
+                    self.stateTranslations = (r["resources"]?.object ?? [:]).compactMapValues(\.string)
+                    self.loadedWords = language
+                    self.stateWordsAsked = true
+                    return
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    self?.stateWordsAsked = true
+                    self?.log.error("state translations failed: \(error)")
+                    // refused: asking again would not help; disconnected: the next connect asks again
+                    guard (error as? HAError)?.code == HAError.timeout.code else { return }
+                }
+                try? await Task.sleep(for: .seconds(pause))
+                pause = min(pause * 2, 30)
+            }
         }
     }
 
@@ -367,12 +396,14 @@ public final class HomeSession {
                         self.loadConfig()
                         self.loadRegistries()
                         self.loadAutomationCategories()
+                        self.loadStateWords()
                     } else {
                         self.userTask?.cancel()
                         self.configTask?.cancel()
                         self.registryTask?.cancel()
                         self.door.connectionLost()
                         self.categoryTask?.cancel()
+                        self.wordsTask?.cancel()
                     }
                 }
             })
@@ -390,6 +421,8 @@ public final class HomeSession {
         registryTask = nil
         categoryTask?.cancel()
         categoryTask = nil
+        wordsTask?.cancel()
+        wordsTask = nil
         await client.stop()
         await musicLine?.server.close()
     }
