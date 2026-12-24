@@ -370,9 +370,12 @@ struct HomeManagementTests {
     @Test func nothingIsLostWhileActivating() async throws {
         let ha = DemoHA(home: try DemoHome.load())
         let s = try await ready(ha)
+        // the demo answers faster than a test can look
+        await ha.holdSystemReads()
         let run = Task { await s.activateManagement() }
         try await eventuallyMain("under way") { !s.canSaveSettings }
         #expect(!s.setRoomHidden("office", true) && !s.canEditLayout)
+        await ha.releaseSystemReads()
         #expect(await run.value == .activated)
         #expect(s.setRoomHidden("office", true))
         await s.flushSettings()

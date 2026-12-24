@@ -167,6 +167,17 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     public func injectAfterSystemWrite(_ doc: JSONValue) { afterSystemWrite = doc }
     public func refuseNextSystemWrites(_ count: Int) { refuseSystemWrites = count }
 
+    /// Reads of the system data wait until `releaseSystemReads` (tests): what holds meanwhile can be looked at.
+    func holdSystemReads() { heldSystemReads = [] }
+
+    func releaseSystemReads() {
+        let waiting = heldSystemReads ?? []
+        heldSystemReads = nil
+        waiting.forEach { $0.resume() }
+    }
+
+    private var heldSystemReads: [CheckedContinuation<Void, Never>]?
+
     private func broadcastSystem(_ key: String, _ value: JSONValue) async {
         for sub in dataSubs where sub.scope == "system" && sub.key == key {
             await send(["id": .number(Double(sub.id)), "type": "event", "event": .object(["value": value])])
@@ -310,6 +321,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
                 if let other { await broadcastSystem(key, other) }
             }
         case "frontend/get_system_data":
+            if heldSystemReads != nil { await withCheckedContinuation { heldSystemReads?.append($0) } }
             await ok(.object(["value": systemData[m["key"]?.string ?? ""] ?? .null]))
         case "frontend/get_user_data":
             await ok(.object(["value": userData[m["key"]?.string ?? ""] ?? .null]))
