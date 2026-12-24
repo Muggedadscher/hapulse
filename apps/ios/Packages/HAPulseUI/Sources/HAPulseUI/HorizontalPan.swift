@@ -6,6 +6,8 @@ struct HPPanValue {
     let phase: Phase
     let location: CGPoint
     let translation: CGFloat
+    /// `ended` because the system took the touch away (a call, the control centre), not because the finger lifted
+    var cancelled = false
 }
 
 #if os(iOS)
@@ -29,7 +31,7 @@ struct HPHorizontalPan: UIGestureRecognizerRepresentable {
         let dx = recognizer.translation(in: recognizer.view).x
         switch recognizer.state {
         case .began, .changed: action(HPPanValue(phase: .changed, location: location, translation: dx))
-        case .ended, .cancelled, .failed: action(HPPanValue(phase: .ended, location: location, translation: dx))
+        case .ended, .cancelled, .failed: action(HPPanValue(phase: .ended, location: location, translation: dx, cancelled: recognizer.state != .ended))
         default: break
         }
     }

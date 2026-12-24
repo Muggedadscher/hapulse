@@ -41,6 +41,7 @@ public struct HPHeadSymbol: View {
 /// 40 (radius 12) stands before the title: only where it says something, a device or a bin in its colour.
 public struct HPDetailHeader<Trailing: View>: View {
     let icon: String?
+    let mark: AnyView?
     let title: String
     let subtitle: String?
     let caption: String?
@@ -53,14 +54,16 @@ public struct HPDetailHeader<Trailing: View>: View {
 
     /// - Parameters:
     ///   - icon: the state tile's symbol; nil = no tile
+    ///   - mark: a view of its own in place of the tile (a battery's ring), about 44 high
     ///   - caption: a second line under the subtitle
     ///   - tone: lit state colour; nil = off (`fill` / `label2`)
     ///   - subtitleLines: lines the subtitle and the caption may take each
     ///   - closes: false while editing: the ✓ in `trailing` ends it, there is no ×
     ///   - trailing: one round button (`HPHeadSymbol`), 44 wide
-    public init(icon: String? = nil, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
+    public init(icon: String? = nil, mark: AnyView? = nil, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
                 closes: Bool = true, closeLabel: String, onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.icon = icon
+        self.mark = mark
         self.title = title
         self.subtitle = subtitle
         self.tone = tone
@@ -90,7 +93,7 @@ public struct HPDetailHeader<Trailing: View>: View {
                     }
                 }
                 HStack(spacing: 10) {
-                    if let icon { tile(icon) }
+                    if let mark { mark } else if let icon { tile(icon) }
                     if !stacked { texts }
                 }
                 .frame(maxWidth: .infinity)
@@ -115,7 +118,7 @@ public struct HPDetailHeader<Trailing: View>: View {
 
     private var texts: some View {
         // beside the tile on one left edge, else each line in the middle
-        let beside = icon != nil && !typeSize.isAccessibilitySize
+        let beside = (icon != nil || mark != nil) && !typeSize.isAccessibilitySize
         return VStack(alignment: beside ? .leading : .center, spacing: 0) {
             HPWordText(title, style: .headline, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
             if let subtitle {
@@ -132,9 +135,9 @@ public struct HPDetailHeader<Trailing: View>: View {
 }
 
 extension HPDetailHeader where Trailing == EmptyView {
-    public init(icon: String? = nil, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
+    public init(icon: String? = nil, mark: AnyView? = nil, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
                 closeLabel: String, onClose: @escaping () -> Void) {
-        self.init(icon: icon, title: title, subtitle: subtitle, caption: caption, tone: tone, subtitleLines: subtitleLines,
+        self.init(icon: icon, mark: mark, title: title, subtitle: subtitle, caption: caption, tone: tone, subtitleLines: subtitleLines,
                   closeLabel: closeLabel, onClose: onClose) { EmptyView() }
     }
 }

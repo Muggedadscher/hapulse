@@ -18,15 +18,15 @@ public struct PageLayout: Sendable {
     let cards: [String]
     /// Those of them the app does not draw, or not in every home (Sentinel's card only where this device has its token).
     var undrawn: Set<String> = []
-    /// How the ids of a card per room begin. One the app does not show now (another device gave its first scene the room a
-    /// moment ago) keeps its stored place; the web drops it.
+    /// How the ids of a card per room or category begin. One the app does not show now (another device gave its first scene
+    /// the room a moment ago) keeps its stored place; the web drops it.
     var roomPrefix: String?
     /// A card's columns from the stored map (the page's own defaults).
     let span: @Sendable (String, JSONValue?) -> Int
-    /// Cards the app shows in another width than the web while none is stored (narrower on the system page): then no size
-    /// is chosen in the bar, so S is a choice of its own and not taken for "as it was".
+    /// Cards the app shows in another width than the web while none is stored: then no size is chosen in the bar, so that
+    /// S or M is a choice of its own and not taken for "as it was".
     var ownWidths: Set<String> = []
-    /// The keys of a card's name and of the web's words "hide …" and "hide … on phones" (`{label}`: the name).
+    /// The keys of a card's name and of the web's words "hide …" and "hide … on phones".
     public let nameKey, hideKey, hideMobileKey: @Sendable (String) -> String
 
     public static let energy = PageLayout(
@@ -92,7 +92,27 @@ public struct PageLayout: Sendable {
         hideKey: { ScenesPage.areaId(section: $0) == nil ? "scenes.section.hide.\($0)" : "scenes.section.hideRoom" },
         hideMobileKey: { ScenesPage.areaId(section: $0) == nil ? "scenes.section.hideMobile.\($0)" : "scenes.section.hideMobileRoom" })
 
-    public static let all: [PageLayout] = [.energy, .system, .security, .scenes]
+    /// A card per category besides the two fixed ones; a category's name is not a text of the app, so the page hands it
+    /// to the bar (`PageEditCard(name:)`), and the words around it take it as `label`.
+    public static let automations = PageLayout(
+        page: "automations", order: "automationSectionOrder", hidden: "hiddenAutomationSections", mobileHidden: "mobileHiddenAutomationSections",
+        spans: "automationSectionSpans", heights: "automationSectionHeights",
+        slots: [],
+        cards: [Automations.hero, Automations.activity], undrawn: [Automations.activity], roomPrefix: "cat_",
+        span: { Automations.span($0, stored: $1) }, ownWidths: [Automations.hero, Automations.activity],
+        nameKey: { id in
+            switch id {
+            case Automations.hero: "nav.overview"
+            case Automations.activity: "automations.activity.title"
+            default: "automations.toolbar.category"
+            }
+        },
+        hideKey: { isFixed($0) ? "automations.section.hide.\($0)" : "automations.section.hideCategory" },
+        hideMobileKey: { isFixed($0) ? "automations.section.hideMobile.\($0)" : "automations.section.hideMobileCategory" })
+
+    public static let all: [PageLayout] = [.energy, .system, .security, .scenes, .automations]
+
+    private static func isFixed(_ id: String) -> Bool { id == Automations.hero || id == Automations.activity }
 
     /// The card "usage" is "consumption" in the web's texts.
     private static func consumption(_ id: String) -> String { id == "usage" ? "consumption" : id }

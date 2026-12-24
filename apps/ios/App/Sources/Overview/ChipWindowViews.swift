@@ -15,10 +15,10 @@ extension HomeSession {
     }
 }
 
-/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage, pool.
-/// The others (alarm, media) follow.
+/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage, pool, media.
+/// The alarm window follows.
 extension SummaryChips.Chip {
-    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .pool].contains(self) }
+    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .pool, .media].contains(self) }
 
     /// The window's title.
     var windowTitleKey: String {
@@ -28,6 +28,7 @@ extension SummaryChips.Chip {
         case .garage: "garage.title"
         case .pool: "pool.title"
         case .people: "home.chipmodals.people.title"
+        case .media: "home.chipmodals.media.title"
         default: "home.chipmodals.doors.title"
         }
     }
@@ -43,7 +44,7 @@ struct ChipWindowSheet: View {
 
     var body: some View {
         let l = model.localizer
-        let c = ChipCounts.count(session.visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
+        let c = session.chipCounts
         let look = SummaryChipsRow.look(chip, c, l, session.stateTranslations)
         ScrollView {
             VStack(spacing: 0) {
@@ -57,6 +58,7 @@ struct ChipWindowSheet: View {
                     case .locks: LocksWindowBody()
                     case .garage: GarageWindowBody()
                     case .people: PeopleWindowBody()
+                    case .media: MediaWindowBody()
                     // the pump's state stands in the window's first card
                     case .pool: PoolWindowBody()
                     default: DoorsWindowBody()

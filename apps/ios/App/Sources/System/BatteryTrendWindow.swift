@@ -66,40 +66,17 @@ struct BatteryTrendWindow: View {
         if case .connected = session.status { true } else { false }
     }
 
-    /// Like `HPDetailHeader`, with the charge as a ring in place of the state's tile.
+    /// The charge as a ring in place of the state's tile.
     private func head(_ b: SystemPage.Battery, _ l: Localizer) -> some View {
-        HStack(spacing: 12) {
-            HPRing(fraction: Double(b.percent ?? 0) / 100, tone: b.level?.tone ?? .green, size: 52, lineWidth: 4) {
-                HPIcon(b.charge == nil ? "lucide.cloud-off" : home.icon(b.deviceId, else: "battery"), size: 22, strokeWidth: 1.75)
-                    .foregroundStyle(.glas(.label2))
-            }
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: b.name).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2)
-                Text(verbatim: [b.room, l.t("energy.battery.title")].compactMap { $0 }.joined(separator: " · "))
-                    .hpText(.footnote).foregroundStyle(.glas(.label2))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            Button { nav.batteryWindow = nil } label: {
-                HPIcon("lucide.x", size: 18, strokeWidth: 2.25)
-                    .foregroundStyle(.glas(.label2))
-                    .frame(width: 32, height: 32)
-                    .background(.glas(.fill), in: Circle())
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .hpPointer(.circle)
-            .keyboardShortcut(.cancelAction) // Esc, ⌘.
-            .accessibilityLabel(l.t("common.close"))
-            .accessibilityIdentifier("hp.system.battery.close")
+        let ring = HPRing(fraction: Double(b.percent ?? 0) / 100, tone: b.level?.tone ?? .green, size: 44, lineWidth: 4) {
+            HPIcon(b.charge == nil ? "lucide.cloud-off" : home.icon(b.deviceId, else: "battery"), size: 20, strokeWidth: 1.75)
+                .foregroundStyle(.glas(.label2))
         }
-        .padding(.top, 16)
-        .padding(.leading, 16)
-        .padding(.trailing, 10)
-        .padding(.bottom, 14)
+        .accessibilityHidden(true)
+        return HPDetailHeader(mark: AnyView(ring), title: b.name,
+                              subtitle: [b.room, l.t("energy.battery.title")].compactMap { $0 }.joined(separator: " · "),
+                              closeLabel: l.t("common.close"), onClose: { nav.batteryWindow = nil })
+            .accessibilityIdentifier("hp.system.battery.head")
     }
 
     private func card(_ b: SystemPage.Battery, _ l: Localizer) -> some View {

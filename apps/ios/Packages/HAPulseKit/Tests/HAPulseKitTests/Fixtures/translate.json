@@ -56,38 +56,43 @@
   },
   {
     "locale": "en",
-    "key": "music.queue.connect.tokenLabel",
-    "out": "API token"
+    "key": "music.place.leads",
+    "out": "Leads the group"
   },
   {
     "locale": "en",
-    "key": "nvr.clip.to",
-    "out": "To"
+    "key": "nvr.class.package",
+    "out": "Package"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.testUnreachable",
-    "out": "Not reachable — check the URL, https and that the certificate is trusted in this browser"
+    "key": "nvr.settings.style",
+    "out": "Style"
   },
   {
     "locale": "en",
-    "key": "pool.pump.unreachable",
-    "out": "The pump is not responding. In automatic mode it carries on by itself as soon as it is back."
+    "key": "pool.details.title",
+    "out": "Details"
   },
   {
     "locale": "en",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Hide Activity on mobile"
+    "key": "roomTemp.auto",
+    "out": "Automatic"
   },
   {
     "locale": "en",
-    "key": "security.sensor.closed",
-    "out": "Closed"
+    "key": "security.section.show.cameras",
+    "out": "Show Cameras"
   },
   {
     "locale": "en",
-    "key": "settings.rooms.empty",
-    "out": "No rooms found — add areas in Home Assistant to organise entities."
+    "key": "settings.entities.emptySearch",
+    "out": "No entities match your search."
+  },
+  {
+    "locale": "en",
+    "key": "waste.next",
+    "out": "Next collection"
   },
   {
     "locale": "en",
@@ -1361,38 +1366,43 @@
   },
   {
     "locale": "de",
-    "key": "music.queue.connect.tokenLabel",
-    "out": "API-Token"
+    "key": "music.place.leads",
+    "out": "Gibt den Ton an"
   },
   {
     "locale": "de",
-    "key": "nvr.clip.to",
-    "out": "Bis"
+    "key": "nvr.class.package",
+    "out": "Paket"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.testUnreachable",
-    "out": "Nicht erreichbar — URL, https und ob das Zertifikat in diesem Browser akzeptiert ist prüfen"
+    "key": "nvr.settings.style",
+    "out": "Stil"
   },
   {
     "locale": "de",
-    "key": "pool.pump.unreachable",
-    "out": "Die Pumpe antwortet nicht. Im Modus Automatik geht es von selbst weiter, sobald sie wieder da ist."
+    "key": "pool.details.title",
+    "out": "Details"
   },
   {
     "locale": "de",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Aktivität auf Mobilgeräten ausblenden"
+    "key": "roomTemp.auto",
+    "out": "Automatisch"
   },
   {
     "locale": "de",
-    "key": "security.sensor.closed",
-    "out": "Geschlossen"
+    "key": "security.section.show.cameras",
+    "out": "Kameras einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.rooms.empty",
-    "out": "Keine Räume gefunden — füge Bereiche in Home Assistant hinzu, um Entitäten zu organisieren."
+    "key": "settings.entities.emptySearch",
+    "out": "Keine Entitäten entsprechen deiner Suche."
+  },
+  {
+    "locale": "de",
+    "key": "waste.next",
+    "out": "Als Nächstes"
   },
   {
     "locale": "de",
@@ -2666,38 +2676,43 @@
   },
   {
     "locale": "es",
-    "key": "music.queue.connect.tokenLabel",
-    "out": "Token de API"
+    "key": "music.place.leads",
+    "out": "Dirige el grupo"
   },
   {
     "locale": "es",
-    "key": "nvr.clip.to",
-    "out": "Hasta"
+    "key": "nvr.class.package",
+    "out": "Paquete"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.testUnreachable",
-    "out": "No accesible — comprueba la URL, https y que el certificado sea de confianza en este navegador"
+    "key": "nvr.settings.style",
+    "out": "Estilo"
   },
   {
     "locale": "es",
-    "key": "pool.pump.unreachable",
-    "out": "La bomba no responde. En modo automático continúa por sí sola en cuanto vuelva."
+    "key": "pool.details.title",
+    "out": "Detalles"
   },
   {
     "locale": "es",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Ocultar Actividad en móvil"
+    "key": "roomTemp.auto",
+    "out": "Automático"
   },
   {
     "locale": "es",
-    "key": "security.sensor.closed",
-    "out": "Cerrada"
+    "key": "security.section.show.cameras",
+    "out": "Mostrar Cámaras"
   },
   {
     "locale": "es",
-    "key": "settings.rooms.empty",
-    "out": "No se encontraron estancias — añade áreas en Home Assistant para organizar las entidades."
+    "key": "settings.entities.emptySearch",
+    "out": "Ninguna entidad coincide con tu búsqueda."
+  },
+  {
+    "locale": "es",
+    "key": "waste.next",
+    "out": "Próxima recogida"
   },
   {
     "locale": "es",
@@ -3971,38 +3986,43 @@
   },
   {
     "locale": "fr",
-    "key": "music.queue.connect.tokenLabel",
-    "out": "Jeton d'API"
+    "key": "music.place.leads",
+    "out": "Mène le groupe"
   },
   {
     "locale": "fr",
-    "key": "nvr.clip.to",
-    "out": "À"
+    "key": "nvr.class.package",
+    "out": "Colis"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.testUnreachable",
-    "out": "Injoignable — vérifie l’URL, https et que le certificat est approuvé dans ce navigateur"
+    "key": "nvr.settings.style",
+    "out": "Style"
   },
   {
     "locale": "fr",
-    "key": "pool.pump.unreachable",
-    "out": "La pompe ne répond pas. En mode automatique, elle reprend d’elle-même dès qu’elle est de retour."
+    "key": "pool.details.title",
+    "out": "Détails"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Masquer Activité sur mobile"
+    "key": "roomTemp.auto",
+    "out": "Automatique"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.closed",
-    "out": "Fermée"
+    "key": "security.section.show.cameras",
+    "out": "Afficher Caméras"
   },
   {
     "locale": "fr",
-    "key": "settings.rooms.empty",
-    "out": "Aucune pièce trouvée — ajoutez des zones dans Home Assistant pour organiser vos entités."
+    "key": "settings.entities.emptySearch",
+    "out": "Aucune entité ne correspond à votre recherche."
+  },
+  {
+    "locale": "fr",
+    "key": "waste.next",
+    "out": "Prochaine collecte"
   },
   {
     "locale": "fr",
@@ -5276,38 +5296,43 @@
   },
   {
     "locale": "it",
-    "key": "music.queue.connect.tokenLabel",
-    "out": "Token API"
+    "key": "music.place.leads",
+    "out": "Guida il gruppo"
   },
   {
     "locale": "it",
-    "key": "nvr.clip.to",
-    "out": "A"
+    "key": "nvr.class.package",
+    "out": "Pacco"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.testUnreachable",
-    "out": "Non raggiungibile — controlla URL, https e che il certificato sia attendibile in questo browser"
+    "key": "nvr.settings.style",
+    "out": "Stile"
   },
   {
     "locale": "it",
-    "key": "pool.pump.unreachable",
-    "out": "La pompa non risponde. In modalità automatica riprende da sola appena torna disponibile."
+    "key": "pool.details.title",
+    "out": "Dettagli"
   },
   {
     "locale": "it",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Nascondi Attività su mobile"
+    "key": "roomTemp.auto",
+    "out": "Automatica"
   },
   {
     "locale": "it",
-    "key": "security.sensor.closed",
-    "out": "Chiusa"
+    "key": "security.section.show.cameras",
+    "out": "Mostra Telecamere"
   },
   {
     "locale": "it",
-    "key": "settings.rooms.empty",
-    "out": "Nessuna stanza trovata — aggiungi delle aree in Home Assistant per organizzare le entità."
+    "key": "settings.entities.emptySearch",
+    "out": "Nessuna entità corrisponde alla ricerca."
+  },
+  {
+    "locale": "it",
+    "key": "waste.next",
+    "out": "Prossima raccolta"
   },
   {
     "locale": "it",
@@ -6581,38 +6606,43 @@
   },
   {
     "locale": "pt",
-    "key": "music.queue.connect.tokenLabel",
-    "out": "Token de API"
+    "key": "music.place.leads",
+    "out": "Lidera o grupo"
   },
   {
     "locale": "pt",
-    "key": "nvr.clip.to",
-    "out": "Até"
+    "key": "nvr.class.package",
+    "out": "Encomenda"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.testUnreachable",
-    "out": "Inacessível — verifica o URL, https e se o certificado é confiável neste browser"
+    "key": "nvr.settings.style",
+    "out": "Estilo"
   },
   {
     "locale": "pt",
-    "key": "pool.pump.unreachable",
-    "out": "A bomba não responde. No modo automático, continua sozinha assim que voltar."
+    "key": "pool.details.title",
+    "out": "Detalhes"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Ocultar Atividade em dispositivos móveis"
+    "key": "roomTemp.auto",
+    "out": "Automático"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.closed",
-    "out": "Fechada"
+    "key": "security.section.show.cameras",
+    "out": "Mostrar Câmaras"
   },
   {
     "locale": "pt",
-    "key": "settings.rooms.empty",
-    "out": "Nenhuma divisão encontrada — adiciona áreas no Home Assistant para organizares as entidades."
+    "key": "settings.entities.emptySearch",
+    "out": "Nenhuma entidade corresponde à tua pesquisa."
+  },
+  {
+    "locale": "pt",
+    "key": "waste.next",
+    "out": "Próxima recolha"
   },
   {
     "locale": "pt",
@@ -7886,38 +7916,43 @@
   },
   {
     "locale": "sv",
-    "key": "music.queue.connect.tokenLabel",
-    "out": "API-token"
+    "key": "music.place.leads",
+    "out": "Leder gruppen"
   },
   {
     "locale": "sv",
-    "key": "nvr.clip.to",
-    "out": "Till"
+    "key": "nvr.class.package",
+    "out": "Paket"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.testUnreachable",
-    "out": "Kan inte nås — kontrollera URL, https och att certifikatet är betrott i den här webbläsaren"
+    "key": "nvr.settings.style",
+    "out": "Stil"
   },
   {
     "locale": "sv",
-    "key": "pool.pump.unreachable",
-    "out": "Pumpen svarar inte. I automatiskt läge fortsätter den av sig själv så snart den är tillbaka."
+    "key": "pool.details.title",
+    "out": "Detaljer"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Dölj Aktivitet på mobil"
+    "key": "roomTemp.auto",
+    "out": "Automatisk"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.closed",
-    "out": "Stängd"
+    "key": "security.section.show.cameras",
+    "out": "Visa Kameror"
   },
   {
     "locale": "sv",
-    "key": "settings.rooms.empty",
-    "out": "Inga rum hittades — lägg till områden i Home Assistant för att organisera entiteter."
+    "key": "settings.entities.emptySearch",
+    "out": "Inga entiteter matchar din sökning."
+  },
+  {
+    "locale": "sv",
+    "key": "waste.next",
+    "out": "Nästa hämtning"
   },
   {
     "locale": "sv",

@@ -165,7 +165,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 106,
     date: '2026-12-23',
     title: { de: 'Automationen: „heute ausgeführt“ zählt richtig', en: 'Automations: “ran today” counts correctly' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
