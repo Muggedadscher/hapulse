@@ -177,6 +177,27 @@ struct PageLayoutTests {
         await s.stop()
     }
 
+    @Test func aCategorysCard() {
+        let page = PageLayout.automations, de = Localizer(locale: .de)
+        // its name comes from the page and goes into the words
+        #expect(de.t(page.hideKey("cat_pool"), ["label": "Pool"]) == "Pool ausblenden")
+        #expect(de.t(page.hideMobileKey("cat_pool"), ["label": "Pool"]) == "Pool auf Mobilgeräten ausblenden")
+        #expect(["hero", "activity"].map { de.t(page.hideKey($0), ["label": "x"]) } == ["Übersicht ausblenden", "Aktivität ausblenden"])
+        // it moves among the others; a category the app does not know yet and the activity (nothing ran) keep their place
+        let shown = ["hero", "cat_licht", "cat_pool", "cat_pool_2"]
+        #expect(page.moved("cat_pool", by: -1, shown: shown, stored: []) == ["hero", "activity", "cat_pool", "cat_licht", "cat_pool_2"])
+        #expect(page.dragged("cat_pool_2", before: "hero", shown: shown, stored: ["hero", "activity", "cat_gone", "cat_licht", "cat_pool"])
+                == ["cat_pool_2", "hero", "activity", "cat_gone", "cat_licht", "cat_pool"])
+        // a category is as wide here as on the web, the head and the activity are not until they have a width
+        #expect(page.preset("cat_pool", in: [:]) == .s)
+        #expect(page.preset("hero", in: [:]) == nil && page.preset("activity", in: [:]) == nil)
+        #expect(page.preset("hero", in: ["automationSectionSpans": ["hero": 2]]) == .m)
+        let patch = page.sizePatch("cat_pool", .l, in: ["automationSectionSpans": ["hero": 1], "tallSections": ["system:activity"]])
+        #expect(patch == ["automationSectionSpans": ["hero": 1, "cat_pool": 2], "automationSectionHeights": ["cat_pool": 0],
+                          "tallSections": ["system:activity", "automations:cat_pool"]])
+        #expect(PageLayout.isValid(patch))
+    }
+
     @Test func theMonitorCardCanBeEditedWhenTheRingsSayItAll() {
         let gauge = SystemPage.Gauge(kind: .cpu, entityId: "sensor.cpu", value: 5, load: .ok)
         let metric = SystemPage.Metric(id: "sensor.cpu", family: .processor, name: "Processor use", value: .missing, percent: nil)
@@ -186,6 +207,25 @@ struct PageLayoutTests {
     }
 
     // MARK: saving
+
+    /// Without Home Assistant's categories the page groups by name; an order saved then would replace theirs.
+    @Test func automationsAreEditedOnlyWithTheirCategories() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.refuse("config/category_registry/list")
+        let s = try SettingsWriteTests().session(ha)
+        await s.start()
+        try await eventuallyMain("the refusal") { s.automationCategories != nil }
+        #expect(!s.automationCategoriesRead)
+        await s.stop()
+        let t = try SettingsWriteTests().session(ha)
+        await t.start()
+        try await eventuallyMain("the categories") { t.automationCategoriesRead }
+        try await eventuallyMain("may edit") { t.canEditLayout }
+        #expect(t.updateLayout(PageLayout.automations.toggled("hiddenAutomationSections", "cat_pool", in: t.settings.customization)))
+        await t.flushSettings()
+        #expect(t.settings.strings("hiddenAutomationSections") == ["cat_pool"])
+        await t.stop()
+    }
 
     @Test func bothPagesGoIntoTheAdminDocument() async throws {
         let ha = DemoHA(home: try DemoHome.load())

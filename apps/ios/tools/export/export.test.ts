@@ -120,6 +120,7 @@ describe('iOS export', () => {
       entities: core.DEMO_ENTITIES,
       notifications: core.DEMO_NOTIFICATIONS,
       energyPrefs: core.DEMO_ENERGY_PREFS,
+      music: core.DEMO_MA_LIBRARY,
     });
   });
 
@@ -2741,6 +2742,40 @@ describe('iOS export', () => {
       }
     }
     writeJson(join(FIX, 'context.json'), { actions, rights });
+  });
+
+  it('golden: music', () => {
+    // Music Assistant's answers through the web's parsers (musicAssistant.ts): whole, broken and older ones
+    const media = (o: Record<string, unknown> = {}) => ({ media_type: 'album', uri: 'spotify://album/1', name: 'Eins', version: '', image: 'https://img.example/1.jpg', favorite: true, ...o });
+    const artists = [{ media_type: 'artist', uri: 'a', name: 'Drake' }, { name: 7 }, null, { name: 'Yebba' }];
+    const raws: unknown[] = [
+      media(), media({ image: '' }), media({ image: null, favorite: null }), media({ media_type: undefined }), media({ version: 'Deluxe' }), media({ artists }),
+      media({ artists: [] }), media({ artists: 'x' }), media({ uri: undefined }), media({ name: 3 }), null, 'x', 4,
+    ];
+    const pageIn: unknown[] = [
+      null, 'x', [], {}, { items: 'x' }, { items: raws }, { items: raws, limit: 36, offset: 72, media_type: 'artist' }, { items: [media()], limit: '36', offset: null },
+    ];
+    const pages = core.MA_MEDIA_TYPES.flatMap((type) => pageIn.map((input) => ({ type, input, out: core.parseMALibraryPage(input, type) })));
+    const searchIn: unknown[] = [
+      null, [], {}, { albums: 'x' },
+      { artists: [media({ media_type: 'artist' })], albums: raws, tracks: raws.slice(3), playlists: [], radio: [media({ media_type: 'radio' })], audiobooks: [], podcasts: [] },
+    ];
+    const searches = core.MA_MEDIA_TYPES.flatMap((type) => searchIn.map((input) => ({ type, input, out: core.parseMASearchResults(input, type) })));
+    const item = (o: Record<string, unknown> = {}) => ({ queue_item_id: 'q1', name: 'Titel', duration: 178, media_item: media({ media_type: 'track', artists }), ...o });
+    const queue = (o: Record<string, unknown> = {}) => ({ 'media_player.x': { queue_id: 'RINCON_1', active: true, name: 'Küche', items: 21, shuffle_enabled: true, repeat_mode: 'all', current_index: 4, elapsed_time: 12, current_item: item(), next_item: item({ name: 'Zwei' }), ...o } });
+    const queues = [
+      null, {}, { 'media_player.y': {} }, { 'media_player.x': null }, { 'media_player.x': {} }, queue(), queue({ repeat_mode: 'one', shuffle_enabled: null }),
+      queue({ repeat_mode: 'x', current_index: null, queue_id: null }), queue({ current_item: null, next_item: 'x', items: 0, current_index: 0 }),
+      queue({ next_item: item({ name: undefined }) }), queue({ next_item: { name: 'Nur Name', image: 'https://img.example/2.jpg' } }),
+      queue({ next_item: item({ media_item: media({ image: '', name: 'Medium' }), image: 'https://img.example/3.jpg' }) }), queue({ next_item: { duration: 3 } }),
+    ].map((input) => ({ input, out: core.parseMAQueue(input, 'media_player.x') }));
+    const entry = (entity_id: string, platform: string | null, config_entry_id: string | null) => ({ entity_id, platform, config_entry_id });
+    const found = [
+      [], [entry('media_player.b', 'music_assistant', 'E1'), entry('media_player.a', 'music_assistant', 'E2'), entry('media_player.c', 'sonos', 'S')],
+      [entry('media_player.a', 'music_assistant', null)], [entry('media_player.b', 'music_assistant', null), entry('media_player.a', 'music_assistant', 'E2')],
+      [entry('button.a', 'music_assistant', 'E1')], [entry('media_player.a', 'sonos', 'S')],
+    ].map((entities) => ({ entities, out: core.findMusicAssistant({ areas: [], devices: [], entities } as never) }));
+    writeJson(join(FIX, 'music.json'), { pages, searches, queues, found });
   });
 
   it('golden: automations page', async () => {

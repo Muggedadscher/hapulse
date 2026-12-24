@@ -61,38 +61,43 @@
   },
   {
     "locale": "en",
-    "key": "music.queue.nowLabel",
-    "out": "Now playing"
+    "key": "music.players.empty",
+    "out": "No other players"
   },
   {
     "locale": "en",
-    "key": "nvr.date.prevDay",
-    "out": "Previous day"
+    "key": "nvr.clip.close",
+    "out": "Close"
   },
   {
     "locale": "en",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.settings.theme",
+    "out": "Theme"
   },
   {
     "locale": "en",
-    "key": "pool.reason.target",
-    "out": "Filter time"
+    "key": "pool.manual.leftMinutes",
+    "out": "min left"
   },
   {
     "locale": "en",
-    "key": "scenes.section.showMobile.hero",
-    "out": "Show Overview on mobile"
+    "key": "roomTemp.noValue",
+    "out": "No value"
   },
   {
     "locale": "en",
-    "key": "settings.about.tagline",
-    "out": "Made for Home Assistant — open source, self-hosted."
+    "key": "security.section.show.motion",
+    "out": "Show Motion"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Drag the handle to sort. The eye hides a room."
+    "key": "settings.foot.device",
+    "out": "Applies to this device."
+  },
+  {
+    "locale": "en",
+    "key": "waste.upcoming",
+    "out": "Upcoming collections"
   },
   {
     "locale": "en",
@@ -1371,38 +1376,43 @@
   },
   {
     "locale": "de",
-    "key": "music.queue.nowLabel",
-    "out": "Läuft gerade"
+    "key": "music.players.empty",
+    "out": "Keine weiteren Player"
   },
   {
     "locale": "de",
-    "key": "nvr.date.prevDay",
-    "out": "Vortag"
+    "key": "nvr.clip.close",
+    "out": "Schließen"
   },
   {
     "locale": "de",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.settings.theme",
+    "out": "Design"
   },
   {
     "locale": "de",
-    "key": "pool.reason.target",
-    "out": "Filterzeit"
+    "key": "pool.manual.leftMinutes",
+    "out": "Min. übrig"
   },
   {
     "locale": "de",
-    "key": "scenes.section.showMobile.hero",
-    "out": "Übersicht auf Mobilgeräten einblenden"
+    "key": "roomTemp.noValue",
+    "out": "Kein Wert"
   },
   {
     "locale": "de",
-    "key": "settings.about.tagline",
-    "out": "Gemacht für Home Assistant — Open Source, selbst gehostet."
+    "key": "security.section.show.motion",
+    "out": "Bewegung einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Zum Sortieren am Griff ziehen. Das Auge blendet einen Raum aus."
+    "key": "settings.foot.device",
+    "out": "Gilt für dieses Gerät."
+  },
+  {
+    "locale": "de",
+    "key": "waste.upcoming",
+    "out": "Nächste Termine"
   },
   {
     "locale": "de",
@@ -2681,38 +2691,43 @@
   },
   {
     "locale": "es",
-    "key": "music.queue.nowLabel",
-    "out": "Sonando ahora"
+    "key": "music.players.empty",
+    "out": "No hay otros reproductores"
   },
   {
     "locale": "es",
-    "key": "nvr.date.prevDay",
-    "out": "Día anterior"
+    "key": "nvr.clip.close",
+    "out": "Cerrar"
   },
   {
     "locale": "es",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.settings.theme",
+    "out": "Tema"
   },
   {
     "locale": "es",
-    "key": "pool.reason.target",
-    "out": "Tiempo de filtrado"
+    "key": "pool.manual.leftMinutes",
+    "out": "min restantes"
   },
   {
     "locale": "es",
-    "key": "scenes.section.showMobile.hero",
-    "out": "Mostrar Resumen en móvil"
+    "key": "roomTemp.noValue",
+    "out": "Sin valor"
   },
   {
     "locale": "es",
-    "key": "settings.about.tagline",
-    "out": "Hecho para Home Assistant — código abierto, autoalojado."
+    "key": "security.section.show.motion",
+    "out": "Mostrar Movimiento"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Arrastra el tirador para ordenar. El ojo oculta una habitación."
+    "key": "settings.foot.device",
+    "out": "Se aplica a este dispositivo."
+  },
+  {
+    "locale": "es",
+    "key": "waste.upcoming",
+    "out": "Próximas recogidas"
   },
   {
     "locale": "es",
@@ -3991,38 +4006,43 @@
   },
   {
     "locale": "fr",
-    "key": "music.queue.nowLabel",
-    "out": "En cours"
+    "key": "music.players.empty",
+    "out": "Aucun autre lecteur"
   },
   {
     "locale": "fr",
-    "key": "nvr.date.prevDay",
-    "out": "Jour précédent"
+    "key": "nvr.clip.close",
+    "out": "Fermer"
   },
   {
     "locale": "fr",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.settings.theme",
+    "out": "Thème"
   },
   {
     "locale": "fr",
-    "key": "pool.reason.target",
-    "out": "Durée de filtration"
+    "key": "pool.manual.leftMinutes",
+    "out": "min restantes"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.showMobile.hero",
-    "out": "Afficher Aperçu sur mobile"
+    "key": "roomTemp.noValue",
+    "out": "Aucune valeur"
   },
   {
     "locale": "fr",
-    "key": "settings.about.tagline",
-    "out": "Conçu pour Home Assistant — open source, auto-hébergé."
+    "key": "security.section.show.motion",
+    "out": "Afficher Mouvement"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Faites glisser la poignée pour trier. L’œil masque une pièce."
+    "key": "settings.foot.device",
+    "out": "S’applique à cet appareil."
+  },
+  {
+    "locale": "fr",
+    "key": "waste.upcoming",
+    "out": "Prochaines collectes"
   },
   {
     "locale": "fr",
@@ -5301,38 +5321,43 @@
   },
   {
     "locale": "it",
-    "key": "music.queue.nowLabel",
-    "out": "In riproduzione"
+    "key": "music.players.empty",
+    "out": "Nessun altro lettore"
   },
   {
     "locale": "it",
-    "key": "nvr.date.prevDay",
-    "out": "Giorno precedente"
+    "key": "nvr.clip.close",
+    "out": "Chiudi"
   },
   {
     "locale": "it",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.settings.theme",
+    "out": "Tema"
   },
   {
     "locale": "it",
-    "key": "pool.reason.target",
-    "out": "Tempo di filtrazione"
+    "key": "pool.manual.leftMinutes",
+    "out": "min rimanenti"
   },
   {
     "locale": "it",
-    "key": "scenes.section.showMobile.hero",
-    "out": "Mostra Panoramica su mobile"
+    "key": "roomTemp.noValue",
+    "out": "Nessun valore"
   },
   {
     "locale": "it",
-    "key": "settings.about.tagline",
-    "out": "Fatto per Home Assistant — open source, self-hosted."
+    "key": "security.section.show.motion",
+    "out": "Mostra Movimento"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Trascina la maniglia per ordinare. L’occhio nasconde una stanza."
+    "key": "settings.foot.device",
+    "out": "Vale per questo dispositivo."
+  },
+  {
+    "locale": "it",
+    "key": "waste.upcoming",
+    "out": "Prossime raccolte"
   },
   {
     "locale": "it",
@@ -6611,38 +6636,43 @@
   },
   {
     "locale": "pt",
-    "key": "music.queue.nowLabel",
-    "out": "A tocar agora"
+    "key": "music.players.empty",
+    "out": "Sem outros leitores"
   },
   {
     "locale": "pt",
-    "key": "nvr.date.prevDay",
-    "out": "Dia anterior"
+    "key": "nvr.clip.close",
+    "out": "Fechar"
   },
   {
     "locale": "pt",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.settings.theme",
+    "out": "Tema"
   },
   {
     "locale": "pt",
-    "key": "pool.reason.target",
-    "out": "Tempo de filtragem"
+    "key": "pool.manual.leftMinutes",
+    "out": "min restantes"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.showMobile.hero",
-    "out": "Mostrar Visão geral em dispositivos móveis"
+    "key": "roomTemp.noValue",
+    "out": "Sem valor"
   },
   {
     "locale": "pt",
-    "key": "settings.about.tagline",
-    "out": "Feito para o Home Assistant — código aberto, auto-alojado."
+    "key": "security.section.show.motion",
+    "out": "Mostrar Movimento"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Arraste a pega para ordenar. O olho oculta uma divisão."
+    "key": "settings.foot.device",
+    "out": "Aplica-se a este dispositivo."
+  },
+  {
+    "locale": "pt",
+    "key": "waste.upcoming",
+    "out": "Próximas recolhas"
   },
   {
     "locale": "pt",
@@ -7921,38 +7951,43 @@
   },
   {
     "locale": "sv",
-    "key": "music.queue.nowLabel",
-    "out": "Spelas nu"
+    "key": "music.players.empty",
+    "out": "Inga andra spelare"
   },
   {
     "locale": "sv",
-    "key": "nvr.date.prevDay",
-    "out": "Föregående dag"
+    "key": "nvr.clip.close",
+    "out": "Stäng"
   },
   {
     "locale": "sv",
-    "key": "nvr.setup.urlPlaceholder",
-    "out": "https://192.168.1.50:10443"
+    "key": "nvr.settings.theme",
+    "out": "Tema"
   },
   {
     "locale": "sv",
-    "key": "pool.reason.target",
-    "out": "Filtertid"
+    "key": "pool.manual.leftMinutes",
+    "out": "min kvar"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.showMobile.hero",
-    "out": "Visa Översikt på mobil"
+    "key": "roomTemp.noValue",
+    "out": "Inget värde"
   },
   {
     "locale": "sv",
-    "key": "settings.about.tagline",
-    "out": "Gjord för Home Assistant — öppen källkod, självhostad."
+    "key": "security.section.show.motion",
+    "out": "Visa Rörelse"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Dra i handtaget för att sortera. Ögat döljer ett rum."
+    "key": "settings.foot.device",
+    "out": "Gäller den här enheten."
+  },
+  {
+    "locale": "sv",
+    "key": "waste.upcoming",
+    "out": "Kommande hämtningar"
   },
   {
     "locale": "sv",

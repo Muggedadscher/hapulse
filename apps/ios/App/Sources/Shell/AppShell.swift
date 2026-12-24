@@ -304,6 +304,7 @@ struct PageContent: View {
             case .scenes: ScenesPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .system: SystemPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .assistant: AssistantPage().pageTitle(l.t(page.labelKey), pushed: pushed)
+            case .music: MusicPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .nvr: NvrOverviewPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .pool: PoolPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
             default: PlaceholderPage(page: page).pageTitle(l.t(page.labelKey), pushed: pushed)
@@ -375,7 +376,7 @@ struct MorePage: View {
 
 /// Reports whether the window is taller than wide, read from the `UIWindow`'s bounds (the keyboard leaves them alone).
 /// It sits behind the tab view, so it is laid out again whenever the window turns or is resized.
-private struct WindowPortraitReader: UIViewRepresentable {
+struct WindowPortraitReader: UIViewRepresentable {
     let changed: @MainActor (Bool) -> Void
     func makeUIView(context: Context) -> Probe { Probe(changed: changed) }
     func updateUIView(_ uiView: Probe, context: Context) { uiView.changed = changed }

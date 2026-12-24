@@ -212,5 +212,9 @@
       "fr"
     ],
     "reason": "starts with the name iOS"
+  },
+  "music.on": {
+    "langs": "all",
+    "reason": "put behind the artist of a cover (\"Drake · on Kitchen\")"
   }
 }
