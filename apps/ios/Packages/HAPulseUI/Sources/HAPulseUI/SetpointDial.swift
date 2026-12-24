@@ -16,7 +16,7 @@ public struct HPSetpointDial: View {
     let onChange: (Double) -> Void
     let onCommit: (Double) -> Void
     let onCancel: () -> Void
-    /// The finger's distance from the knob's middle when it came down, so the knob does not jump under it.
+    /// The finger's distance from the knob's middle when the drag began, so the knob does not jump under it.
     @State private var grip: CGSize?
     @State private var dragged: Double?
     /// Back to false on its own when iOS takes the finger away (a call, a system gesture): then nothing is sent.
@@ -111,6 +111,8 @@ public struct HPSetpointDial: View {
             .updating($touching) { _, on, _ in on = true }
             .onChanged { g in
                 guard let limits, let shown = dragged ?? value else { return }
+                // a touch, or the start of a scroll, is not a new target; from here on the knob goes with the finger
+                guard grip != nil || hypot(g.translation.width, g.translation.height) >= 5 else { return }
                 let knob = OnRing.offset(ring.fraction(shown), radius)
                 let finger = CGSize(width: g.location.x - size / 2, height: g.location.y - size / 2)
                 let hold = grip ?? CGSize(width: finger.width - knob.width, height: finger.height - knob.height)
@@ -148,7 +150,7 @@ public struct HPSetpointDial: View {
     private struct OnRing: ViewModifier, Animatable {
         var at: Double
         let radius: CGFloat
-        var animatableData: Double {
+        nonisolated var animatableData: Double {
             get { at }
             set { at = newValue }
         }

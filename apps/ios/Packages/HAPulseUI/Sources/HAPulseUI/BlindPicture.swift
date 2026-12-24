@@ -93,10 +93,11 @@ public struct HPBlindPicture: View {
         DragGesture(minimumDistance: 0, coordinateSpace: .named("hp.blind"))
             .updating($touching) { _, on, _ in on = true }
             .onChanged { g in
+                // a touch, or a finger that trembles, does not move a real blind
+                guard grip != nil || abs(g.translation.height) >= 5 else { return }
                 let shown = dragged ?? open
                 let hold = grip ?? g.location.y - down(shown)
                 if grip == nil { grip = hold }
-                guard g.translation.height != 0 || dragged != nil else { return }
                 let to = g.location.y - hold
                 let at = to <= Self.rail ? 100 : min(100, max(0, (100 - to / size.height * 100).rounded()))
                 if at != shown {

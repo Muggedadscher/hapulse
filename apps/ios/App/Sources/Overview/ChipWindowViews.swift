@@ -95,10 +95,13 @@ extension View {
 private struct AlarmWindowBody: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    /// The order the window opened with: a panel that changes its state must not slide under the finger.
+    @State private var order: [String] = []
 
     var body: some View {
         let l = model.localizer
-        let panels = Alarm.sortPanels(Array(session.visibleEntities.values))
+        let sorted = Alarm.sortPanels(Array(session.visibleEntities.values))
+        let panels = order.compactMap { id in sorted.first { $0.entityId == id } } + sorted.filter { !order.contains($0.entityId) }
         VStack(spacing: 10) {
             if panels.isEmpty {
                 ChipWindowEmpty(icon: "lucide.shield-alert", title: l.t("home.chipmodals.alarm.emptyTitle"),
@@ -107,6 +110,7 @@ private struct AlarmWindowBody: View {
                 ForEach(panels, id: \.entityId) { AlarmPanelCard(panel: $0) }
             }
         }
+        .onChange(of: panels.map(\.entityId), initial: true) { _, now in order = now }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.window.alarm")
     }

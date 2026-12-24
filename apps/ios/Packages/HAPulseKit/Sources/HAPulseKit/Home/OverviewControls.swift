@@ -64,8 +64,10 @@ public struct SetpointRing: Equatable, Sendable {
         let was = fraction(from)
         var f = turn / Self.sweep
         if f > 1 || abs(f - was) > 0.5 { f = was < 0.5 ? 0 : 1 }
-        // an end of the ring is not the thermostat's end: a target beyond it stays unless the finger leaves the end
-        if (f == 0 && from < low) || (f == 1 && from > high) { return from }
+        // an end of the ring is not the thermostat's end: a target beyond it stays until the finger is half a step away
+        // from the end
+        let near = sp.step / 2 / (high - low)
+        if (from < low && f < near) || (from > high && f > 1 - near) { return from }
         let raw = low + f * (high - low)
         let grid = (raw / sp.step + 0.5).rounded(.down) * sp.step
         return (Swift.min(sp.max, Swift.max(sp.min, grid)) * 100).rounded() / 100
@@ -112,6 +114,21 @@ public struct BlindRoom: Equatable, Sendable, Identifiable {
         if covers.contains(where: { $0.state == "opening" || $0.state == "closing" }) { return .moving }
         return open >= 100 ? .open : open <= 0 ? .closed : .partly(open)
     }
+
+    /// Whether "Open" and "Close" can still do something: a blind that does not say how far it is open may stand anywhere
+    /// unless it is closed.
+    public var canOpen: Bool { state == .moving || !covers.allSatisfy { Self.position($0) == 100 } }
+    public var canClose: Bool {
+        state == .moving || !covers.allSatisfy { Self.position($0).map { $0 == 0 } ?? ($0.state == "closed") }
+    }
+
+    /// Every blind that takes a position already stands there, and none is on its way.
+    public func stands(at position: Int) -> Bool {
+        let ids = positionable
+        return state != .moving && covers.allSatisfy { !ids.contains($0.entityId) || Self.position($0) == Double(position) }
+    }
+
+    private static func position(_ e: HAEntity) -> Double? { e.attributes["current_position"]?.number }
 
     /// The blinds that take a position (`CoverEntityFeature.SET_POSITION` = 4): dragging moves only these.
     public var positionable: [String] {

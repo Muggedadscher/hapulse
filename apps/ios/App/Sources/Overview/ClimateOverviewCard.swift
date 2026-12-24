@@ -35,7 +35,7 @@ struct ClimateOverviewCard: View {
             VStack(alignment: .leading, spacing: 14) {
                 if let room {
                     ClimateControl(room: room, narrow: width > 0 && width < 340)
-                        .id(room.id) // a new room is a new value, not a step
+                        .id(room.entity.entityId) // another thermostat is a new value, not a step
                         .padding(.horizontal, 16)
                     if content.rooms.count > 1 {
                         OverviewStrip(items: content.rooms, selected: room.id, label: l.t("glas.climate.pickAria"), id: "hp.climate.room",

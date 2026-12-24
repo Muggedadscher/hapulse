@@ -13,6 +13,9 @@ struct AlarmPanelCard: View {
     /// The pad remembers which panel it was opened for: the page may show another (more severe) one meanwhile, and the
     /// code must not go there (web `pendingAction`).
     @State private var pad: AlarmCodeRequest?
+    /// The call without a code that is on its way, so that a quick second tap does not send it twice. Every other mode
+    /// stays open: disarming never waits for an answer.
+    @State private var running: String?
 
     var body: some View {
         let l = model.localizer
@@ -71,7 +74,7 @@ struct AlarmPanelCard: View {
                 guard pad == nil else { return }
                 pad = AlarmCodeRequest(action: action, entityId: panel.entityId, name: session.name(of: panel))
             } else {
-                session.send("alarm_control_panel", action.service, target: ["entity_id": .string(panel.entityId)], feel: .success)
+                switchTo(action)
             }
         } label: {
             Text(l.t(action.labelKey))
@@ -94,6 +97,20 @@ struct AlarmPanelCard: View {
         .opacity(disabled && !active ? 0.45 : 1)
         .accessibilityAddTraits(active ? .isSelected : [])
         .accessibilityIdentifier("hp.securityPage.alarm.\(action.rawValue)")
+    }
+
+    private func switchTo(_ action: Alarm.Action) {
+        let id = panel.entityId
+        let call = "\(id) \(action.rawValue)"
+        guard running != call else { return }
+        running = call
+        Task { @MainActor in
+            // a refusal shows its notice (`HomeSession.call`)
+            if (try? await session.call("alarm_control_panel", action.service, target: ["entity_id": .string(id)])) != nil {
+                session.feel(.success)
+            }
+            if running == call { running = nil }
+        }
     }
 }
 

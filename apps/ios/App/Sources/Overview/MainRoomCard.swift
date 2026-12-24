@@ -130,7 +130,7 @@ struct MainRoomCard: View {
             }
         }
         // one thermostat's pending value is not another's
-        .id(room.id)
+        .id("\(room.id) \(climate?.entityId ?? "")")
     }
 
     private func lightsButton(_ ids: [String], on: Int, room: Room, _ l: Localizer) -> some View {

@@ -66,6 +66,9 @@ import Testing
         #expect(value(0.02, from: 29) == 30 && value(0.98, from: 11) == 10)
         // a target beyond the ring (frost guard at 5°) stays while the finger is at the end
         #expect(value(0, from: 5) == 5 && value(0.1, from: 5) == 12)
+        #expect(value(0.01, from: 5) == 5 && value(0.03, from: 5) == 10.5)
+        let hot = ClimateSetpoint(["temperature": 32, "min_temp": 5, "max_temp": 35, "target_temp_step": 0.5], unit: .celsius)
+        #expect(value(1, from: 32, hot) == 32 && value(0.99, from: 32, hot) == 32 && value(0.9, from: 32, hot) == 28)
         // the thermostat's own limits win
         let narrow = ClimateSetpoint(["temperature": 21, "min_temp": 16, "max_temp": 25], unit: .celsius)
         #expect(value(0.05, from: 17, narrow) == 16 && value(0.95, from: 24, narrow) == 25)
@@ -88,5 +91,23 @@ import Testing
         #expect(state(entity("cover.1", "closed")) == .closed)
         #expect(state(entity("cover.1", "open", ["current_position": 100]), entity("cover.2", "closing", ["current_position": 100])) == .moving)
         #expect(state(entity("cover.1", "open", ["current_position": 50]), entity("cover.2", "open", ["current_position": 51])) == .partly(50))
+    }
+
+    @Test func whatABlindCanStillDo() {
+        func room(_ covers: HAEntity...) -> BlindRoom { BlindRoom(id: "x", name: "x", covers: covers) }
+        func at(_ id: String, _ p: Double, _ state: String = "open", _ features: Double = 15) -> HAEntity {
+            entity(id, state, ["current_position": .number(p), "supported_features": .number(features)])
+        }
+        #expect(!room(at("cover.1", 100)).canOpen && room(at("cover.1", 100)).canClose)
+        #expect(room(at("cover.1", 0, "closed")).canOpen && !room(at("cover.1", 0, "closed")).canClose)
+        #expect(room(at("cover.1", 100, "opening")).canOpen)
+        // without a position "open" can mean halfway
+        #expect(room(entity("cover.1", "open")).canOpen && room(entity("cover.1", "open")).canClose)
+        #expect(room(entity("cover.1", "unknown")).canOpen && room(entity("cover.1", "unknown")).canClose)
+        #expect(!room(entity("cover.1", "closed")).canClose)
+        // one up and one down are 50 on average, but neither stands there
+        #expect(!room(at("cover.1", 0, "closed"), at("cover.2", 100)).stands(at: 50))
+        #expect(room(at("cover.1", 50), at("cover.2", 100, "open", 3)).stands(at: 50))
+        #expect(!room(at("cover.1", 50, "closing")).stands(at: 50))
     }
 }

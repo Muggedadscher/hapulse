@@ -166,7 +166,7 @@ private struct BlindControl: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("hp.blinds.state")
                 HStack(spacing: narrow ? 6 : 8) {
-                    BlindButtons(open: shown, moving: moving) { service in
+                    BlindButtons(canOpen: room.canOpen, canClose: room.canClose) { service in
                         hold?.cancel()
                         target = nil
                         session.run(ids, "cover", service, feel: .tap)
@@ -185,7 +185,8 @@ private struct BlindControl: View {
     }
 
     private func move(_ ids: [String], to position: Int) {
-        guard position != room.open else { return }
+        // a blind still on its way elsewhere is sent back, even to where it was last reported
+        guard target != nil || !room.stands(at: position) else { return }
         target = position
         session.feel(.tap)
         hold?.cancel()
@@ -208,8 +209,8 @@ private struct BlindControl: View {
 
 /// Open, Stop, Close as round buttons; what a blind already is cannot be asked again.
 private struct BlindButtons: View {
-    let open: Int
-    let moving: Bool
+    let canOpen: Bool
+    let canClose: Bool
     /// where several blinds stand below each other: VoiceOver says which one
     var name: String?
     let run: (String) -> Void
@@ -217,9 +218,9 @@ private struct BlindButtons: View {
 
     var body: some View {
         let l = model.localizer
-        button("lucide.chevron-up", 22, name == nil ? "home.blinds.openAria" : "cards.cover.open", "open_cover", enabled: moving || open < 100, l)
+        button("lucide.chevron-up", 22, name == nil ? "home.blinds.openAria" : "cards.cover.open", "open_cover", enabled: canOpen, l)
         button("lucide.square", 15, name == nil ? "home.blinds.stopAria" : "cards.cover.stop", "stop_cover", enabled: true, l)
-        button("lucide.chevron-down", 22, name == nil ? "home.blinds.closeAria" : "cards.cover.close", "close_cover", enabled: moving || open > 0, l)
+        button("lucide.chevron-down", 22, name == nil ? "home.blinds.closeAria" : "cards.cover.close", "close_cover", enabled: canClose, l)
     }
 
     private func button(_ icon: String, _ size: CGFloat, _ key: String, _ service: String, enabled: Bool, _ l: Localizer) -> some View {
@@ -356,8 +357,8 @@ private struct BlindRow: View, Identifiable {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("hp.blinds.row.\(e.entityId)")
             HStack(spacing: 8) {
-                BlindButtons(open: open.map { Int($0.rounded()) } ?? (e.state == "closed" ? 0 : 50),
-                             moving: e.state == "opening" || e.state == "closing", name: name) { service in
+                let one = BlindRoom(id: "", name: "", covers: [e])
+                BlindButtons(canOpen: one.canOpen, canClose: one.canClose, name: name) { service in
                     session.run(e.entityId, "cover", service, feel: .tap)
                 }
             }
