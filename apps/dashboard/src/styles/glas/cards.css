@@ -50,6 +50,11 @@
 }
 
 @media (min-width: 900px) {
+  /* the scene tiles lie across: symbol, name beside it */
+  :root[data-style='glas'] .room-page__scene-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+
   :root[data-style='glas'] .room-page__sections {
     gap: 26px 20px;
   }

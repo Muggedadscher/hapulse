@@ -12,7 +12,6 @@ import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
 import { EntityCard } from '../components/cards/EntityCard';
 import { HeroRoomCard } from '../components/home/HeroRoomCard';
-import { callService } from '../ha/service';
 import { useRoom, useEntityMap, useCustomization } from '../ha/hooks';
 import { useUIStore } from '../stores/uiStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -21,8 +20,8 @@ import './Page.css';
 import './Room.css';
 import { useAreaCameraIds, useCameraSource } from '../nvr/cameraSource'; // [fork]
 import { NvrRoomCameras } from '../nvr/NvrRoomCameras'; // [fork]
-import { roomSections, combinedEntityOrder, sceneTone, stripRoomName, type RoomSectionKey } from '@hapulse/core'; // [fork] room page rules
-import { SceneIcon } from '../components/scenes/SceneIcon'; // [fork] scene tiles like the overview (K95)
+import { activeSceneIds, roomSections, combinedEntityOrder, stripRoomName, type RoomSectionKey } from '@hapulse/core'; // [fork] room page rules
+import { SceneTile } from '../components/scenes/SceneTile'; // [fork]
 import { HeatingPlanCard } from '../components/heating/HeatingPlanCard'; // [fork] heating plan per room (docs/HEIZPLAN.md)
 import { useAreaHasHeatingPlan } from '../components/heating/useHeatingPlan'; // [fork]
 import { HeatingSetupCard } from '../components/heating/HeatingSetupCard'; // [fork] set up a plan with one button (docs/HEIZPLAN.md)
@@ -223,6 +222,7 @@ export function Room() {
   const navigate = useNavigate();
   const room = useRoom(areaId ?? '');
   const entities = useEntityMap();
+  const activeScenes = activeSceneIds(Object.values(entities), entities, Date.now()); // [fork] "Aktiv" on the scene tiles
   const customization = useCustomization();
   const editMode = useUIStore((s) => s.editMode);
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
@@ -329,22 +329,16 @@ export function Room() {
       if (isSensor) return <EntityCard key={entityId} entity={entity} name={name} />;
       if (key === 'scene') {
         const displayName = name.replace(/_/g, ' ');
-        // [fork] the look follows the scene, not the name the user gave it
-        const haName = (entity.attributes.friendly_name ?? entityId.split('.')[1]!).replace(/_/g, ' ');
-        return (
-          <button
+        return ( // [fork] the overview's tile (components/scenes/SceneTile.tsx)
+          <SceneTile
             key={entityId}
-            className={['scene-tile', 'scene-tile--compact', isHidden && editMode ? 'scene-tile--hidden' : ''].filter(Boolean).join(' ')}
-            onClick={() => void callService('scene', 'turn_on', {}, { entity_id: entityId })}
-            aria-label={t('room.scene.activate', { name: displayName })}
-            data-tone={sceneTone(haName, idx) /* [fork] the overview's look (K88, K95) */}
-            type="button"
-          >
-            <span className="scene-tile__icon" aria-hidden="true">{/* [fork] Glas: colours by CSS */}
-              <SceneIcon name={haName} size={16} />
-            </span>
-            <span className="scene-tile__name">{displayName}</span>
-          </button>
+            scene={entity}
+            name={displayName}
+            index={idx}
+            isActive={activeScenes.has(entityId)}
+            label={t('room.scene.activate', { name: displayName })}
+            className={isHidden && editMode ? 'scene-tile--hidden' : undefined}
+          />
         );
       }
       return <EntityCard key={entityId} entity={entity} name={name} />;

@@ -15,7 +15,9 @@ export const TAFEL_ICON = 15;
 
 export interface TafelHeadProps {
   /** the symbol, 28 */
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
+  /** the whole symbol circle instead of `icon` in a circle of the state's colour (scenes have colours of their own) */
+  badge?: React.ReactNode;
   tone: TafelTone;
   /** small line above the state */
   kicker?: string | undefined;
@@ -24,19 +26,33 @@ export interface TafelHeadProps {
   sub?: React.ReactNode;
   /** native tooltip of the state (e.g. the storage problem's text) */
   titleHint?: string | undefined;
+  /** a short word at the end of the state's line ("Aktiv") */
+  pill?: string | undefined;
 }
 
-export function TafelHead({ icon, tone, kicker, title, sub, titleHint }: TafelHeadProps) {
+export function TafelHead({ icon, badge, tone, kicker, title, sub, titleHint, pill }: TafelHeadProps) {
+  const titleLine = (
+    <p className="g-tafel__title" data-tone={tone} title={titleHint}>
+      {title}
+    </p>
+  );
   return (
     <div className="g-tafel__head">
-      <span className="g-tafel__badge" data-tone={tone} aria-hidden="true">
-        {icon}
-      </span>
+      {badge ?? (
+        <span className="g-tafel__badge" data-tone={tone} aria-hidden="true">
+          {icon}
+        </span>
+      )}
       <div className="g-tafel__head-text">
         {kicker && <p className="g-tafel__kicker">{kicker}</p>}
-        <p className="g-tafel__title" data-tone={tone} title={titleHint}>
-          {title}
-        </p>
+        {pill ? (
+          <div className="g-tafel__title-row">
+            {titleLine}
+            <span className="g-tafel__pill">{pill}</span>
+          </div>
+        ) : (
+          titleLine
+        )}
         {sub && <p className="g-tafel__sub">{sub}</p>}
       </div>
     </div>
@@ -45,7 +61,7 @@ export function TafelHead({ icon, tone, kicker, title, sub, titleHint }: TafelHe
 
 export interface TafelFigure {
   key: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   label: string;
   value: string;
   unit?: string | undefined;
@@ -57,8 +73,9 @@ interface TafelGridProps {
   items: TafelFigure[];
   /** `number`: values 28/34 600 (counts, amounts); `text`: 17/22 600 (states as words) */
   kind?: 'number' | 'text';
-  /** a cell's minimum width (px) and the most columns in a row; tafel.css knows the two columns' widths for 130 and 140 */
-  min?: 130 | 140;
+  /** a cell's minimum width (px) and the most columns in a row; tafel.css knows the two columns' widths for 130 and 140;
+   *  88 keeps three short counts in one row on the phone (labels may wrap) */
+  min?: 88 | 130 | 140;
   max?: number;
 }
 

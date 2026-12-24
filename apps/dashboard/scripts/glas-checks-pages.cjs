@@ -486,7 +486,7 @@ module.exports = function pages(h) {
         ['/automations', '.auto-feed-card', '.auto-feed-card__title', '.auto-feed-card__icon-chip', 'above', true],
         ['/automations', '.auto-cat-card', '.auto-cat-card__title', '.auto-cat-card__icon-chip', 'above', true],
         ['/scenes', '.scene-feed-card', '.scene-feed-card__title', '.scene-feed-card__icon-chip', 'above', true],
-        ['/scenes', '.scene-room-card', '.scene-room-card__title', '.scene-room-card__icon-chip', 'above', false, null, { phone: 'bare' }],
+        ['/scenes', '.scene-room-card', '.scene-room-card__title', '.scene-room-card__icon-chip', 'bare', false],
       ];
       const PAGES = [...new Set(CARDS.map((c) => c[0]))];
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
@@ -600,7 +600,8 @@ module.exports = function pages(h) {
               }
               return { cols, wide, overflow: document.documentElement.scrollWidth > innerWidth + 0.5, pairs };
             });
-            const want = p === '/pool' ? null : WANT[w][got.wide ? 1 : 0];
+            // a column of the scenes page holds two tiles, at least 330 wide: three at 1920 (as in the app)
+            const want = p === '/pool' ? null : p === '/scenes' ? Math.min(3, WANT[w][0]) : WANT[w][got.wide ? 1 : 0];
             // with a mate the surface sits on its line; alone in its row (or full width) it keeps its place
             const pairOk = got.pairs.every((x) => (x.mate ? Math.abs(x.d) <= 1 : x.top === 0 || !x.full));
             const ok = (want === null || got.cols === want) && !got.overflow && pairOk;
@@ -653,7 +654,7 @@ module.exports = function pages(h) {
         && t.cells.every((c) => !c.cut && (
           c.tone === 'warn' ? c.svg === tk['--g-warn-ink'] && c.value === tk['--g-warn-ink'] :
           c.tone === 'danger' ? c.svg === tk['--g-red-ink'] && c.value === tk['--g-red-ink'] :
-          c.tone === 'solar' ? c.svg === tk['--g-yellow-ink'] : c.svg === tk['--g-label-2'] && c.value === tk['--g-label']));
+          c.tone === 'solar' ? c.svg === tk['--g-yellow-ink'] : (c.svg === null || c.svg === tk['--g-label-2']) && c.value === tk['--g-label']));
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
         // security: disarmed, armed (green), triggered (red); the camera section
         {
@@ -2732,10 +2733,10 @@ module.exports = function pages(h) {
         }
 
         // Scenes Q1–Q4: the hero's figures, the activity, the rooms with their
-        // tiles; a tile activates its scene by tap, Enter and Space, and no tile says "Aktiv" (K88: the overview only).
-        // Then the tiles in the overview's look (radius 22, circle 36 / from 900 px 40, name 15/20 600, the glyph
-        // in the ink of its tone, no inline colour), two columns (four in a card two columns wide), on the phone on the
-        // page background; the activity like the automations' (K94); nothing in the hero's tafel cut.
+        // tiles; a tile activates its scene by tap, Enter and Space, then it and the hero say "Aktiv" (as in the app), the
+        // others name their devices. Then the tiles in the overview's look (radius 22, at least 64 high, circle 36, name
+        // 15/20 600, the glyph in the ink of its tone, no inline colour), two columns (four in a card two columns wide),
+        // on the page background; the activity's rows with the room below the name, all in view; nothing in the hero cut.
         if (keepPart('scenes')) {
           const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
           const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
@@ -2751,19 +2752,19 @@ module.exports = function pages(h) {
             const view = () => ev(page, () => {
               const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
               const vis = (s, root = document) => [...root.querySelectorAll(s)].filter((e) => e.getClientRects().length);
-              const parts = (e) => (e ? [...e.children].map(txt).filter(Boolean).join(' ') : null);
               const hero = document.querySelector('.scene-hero-card');
               // the hero's facts: the tafel's cells and head (as the automations')
               const cell = (k) => hero.querySelector(`.g-tafel__cell[data-tafel="${k}"]`);
               const fig = (c) => `${txt(c.querySelector('.g-tafel__value'))} ${txt(c.querySelector('.g-tafel__label'))}`;
               return {
                 hero: hero && { total: txt(cell('total').querySelector('.g-tafel__value')),
-                  lastUsed: hero.querySelector('.g-tafel__sub') ? parts(hero.querySelector('.g-tafel__head-text')) : null,
+                  lastUsed: ['kicker', 'title', 'pill', 'sub'].map((k) => txt(hero.querySelector(`.g-tafel__${k}`))).filter(Boolean).join(' '),
                   stats: ['today', 'rooms'].map((k) => fig(cell(k))) },
                 feed: vis('.scene-feed-row').map((r) => ['name', 'room', 'time'].map((k) => txt(r.querySelector(`.scene-feed-row__${k}`))).join('|')),
                 rooms: vis('.scene-room-card').map((c) => [txt(c.querySelector('.scene-room-card__title')), txt(c.querySelector('.scene-room-card__count')),
                   ...vis('.scene-tile', c).map((t) => txt(t.querySelector('.scene-tile__name'))
-                    + (t.hasAttribute('data-active') || t.querySelector('.scene-tile__sub') ? ' +' : ''))].join(' / ')),
+                    + (t.hasAttribute('data-active') ? ` + ${txt(t.querySelector('.scene-tile__sub'))}` : ''))].join(' / ')),
+                subs: vis('.scene-room-card .scene-tile:not([data-active]) .scene-tile__sub').map(txt),
               };
             });
             const tile = (name) => page.locator('.scene-room-card .scene-tile', { hasText: name }).first();
@@ -2811,7 +2812,7 @@ module.exports = function pages(h) {
             const fname = feedRows[0].querySelector('.scene-feed-row__name');
             const froom = getComputedStyle(feedRows[0].querySelector('.scene-feed-row__room'));
             return {
-              radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, bg: cs.backgroundColor === tok('--g-tile-off', 'backgroundColor'),
+              radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, bg: cs.backgroundColor === tok('--bg-card', 'backgroundColor'),
               h: Math.round(t0.getBoundingClientRect().height),
               circle: `${Math.round(icb.width)}x${Math.round(icb.height)}`, name: `${name.fontWeight} ${name.fontSize}/${name.lineHeight}`,
               tones: tiles.every((t) => !!t.dataset.tone && !t.querySelector('.scene-tile__icon').getAttribute('style')
@@ -2821,8 +2822,8 @@ module.exports = function pages(h) {
               gridTop: Math.round(grid.getBoundingClientRect().top - card.getBoundingClientRect().top - bw(card, 'Top')),
               feedRows: Math.round(Math.min(...feedRows.map((r) => r.getBoundingClientRect().height))),
               feedTextStart: Math.round(fname.getBoundingClientRect().left - feedRows[0].getBoundingClientRect().left),
-              sep: `${getComputedStyle(feedRows[1]).backgroundImage.slice(0, 15)} ${getComputedStyle(feedRows[1]).backgroundPosition}`,
-              firstSep: getComputedStyle(feedRows[0]).backgroundImage,
+              sep: `${getComputedStyle(feedRows[1].parentElement).backgroundImage.slice(0, 15)} ${getComputedStyle(feedRows[1].parentElement).backgroundPosition}`,
+              firstSep: getComputedStyle(feedRows[0].parentElement).backgroundImage,
               edges: [flb.left - fcb.left - bw(fcard, 'Left'), fcb.right - flb.right - bw(fcard, 'Right'),
                 fcb.bottom - flb.bottom - bw(fcard, 'Bottom')].map(Math.round),
               top: Math.round(flb.top - fcb.top - bw(fcard, 'Top')) === Math.round(parseFloat(getComputedStyle(fcard, '::before').top)),
@@ -2870,11 +2871,13 @@ module.exports = function pages(h) {
           const same = !!got.glas && !got.glas.error; // the steps ran
           const st = g.start ? g.start.dom : {};
           const first = (step) => (step && step.dom && step.dom.feed[0]) || '';
-          const lastUsed = (step, n) => !!step && !!step.dom && !!step.dom.hero && step.dom.hero.lastUsed === `${DE['scenes.hero.lastUsed']} ${n} ${DE['scenes.time.justNow']}`;
+          const ROOM_OF = { 'Relax Mode': 'Living Room', Meeting: 'Office', 'Away Mode': 'Hallway' };
+          const lastUsed = (step, n) => !!step && !!step.dom && !!step.dom.hero && step.dom.hero.lastUsed === `${DE['scenes.hero.lastUsed']} ${n} ${DE['home.scenes.active']} ${ROOM_OF[n]} · ${DE['scenes.time.justNow']}`
+            && step.dom.rooms.some((x) => x.includes(`${n} + ${DE['home.scenes.active']}`));
           const hourAgo = DE['scenes.time.hoursAgo.one'].replace('{count}', '1');
           const usedToday = DE['scenes.hero.statUsedToday'];
           const fine = same && !!st.hero && st.hero.total === '11'
-            && st.hero.lastUsed === `${DE['scenes.hero.lastUsed']} Cooking Mode ${hourAgo}`
+            && st.hero.lastUsed === `${DE['scenes.hero.lastUsed']} Cooking Mode Kitchen · ${hourAgo}`
             && st.hero.stats.length === 2 && /^\d+ /.test(st.hero.stats[0]) && st.hero.stats[0].replace(/^\d+ /, '') === usedToday
             && st.hero.stats[1] === `5 ${DE['scenes.hero.roomLabel.other']}`
             && st.feed.map((f) => f.split('|')[0]).join() === 'Cooking Mode,Movie Night,Focus Mode,Bright Mode,Welcome Home,Wake Up,Morning Coffee,Sleep'
@@ -2887,13 +2890,13 @@ module.exports = function pages(h) {
             && first(g.enter).startsWith('Meeting|Office|')
             && g.space.sent.join() === 'scene.turn_on {"entity_id":"scene.hallway_away"} {}' && lastUsed(g.space, 'Away Mode')
             && first(g.space).startsWith('Away Mode|Hallway|')
-            && ['start', 'tap', 'enter', 'space'].every((k) => g[k].dom.rooms.every((r) => !r.includes(' +')));
+            && st.subs.length === 11 && st.subs.every((x) => /^\d+ Geräte?$/.test(x));
           const phone = device === 'phone';
           const measured = !!look && !look.error && look.radius === '22px' && look.border === '0px' && look.bg
-            && look.h === (phone ? 64 : 116) && look.circle === (phone ? '36x36' : '40x40') && look.name === '600 15px/20px' && look.tones
-            && look.cols === 2 && (phone ? look.surface === 'none' && look.gridTop === 50 : look.surface !== 'none' && look.gridTop === 66)
-            && look.feedRows >= 52 && look.feedTextStart === 60 && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none'
-            && look.edges.join() === '0,0,0' && look.top && look.feedH === 260 && look.feedScrolls && look.feedName
+            && look.h >= 64 && look.circle === '36x36' && look.name === '600 15px/20px' && look.tones
+            && look.cols === 2 && look.surface === 'none' && look.gridTop === 50
+            && look.feedRows >= 56 && look.feedTextStart === 60 && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none'
+            && look.edges.join() === '0,0,0' && look.top && !look.feedScrolls && look.feedName
             && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedRoom) && look.statsCut === 0
             && (phone || wide === 4);
           res[`${device}-scenes`] = { ok: fine && measured, same, glas: g, 
@@ -3835,8 +3838,7 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // scenes: none at all (no empty state of its own either: the hero counts 0, the activity says none was
-        // activated yet, no room is left); the text 15/20 `label2`
+        // scenes: none at all: the page's empty state instead of a tafel with zeros (as in the app); its text 15/20 `label2`
         {
           const { page, close } = await open(device, 'glas', '/scenes', { mode });
           try {
@@ -3851,13 +3853,13 @@ module.exports = function pages(h) {
               document.body.appendChild(d);
               const want = getComputedStyle(d).color;
               d.remove();
-              const e = document.querySelector('.scene-feed-card__empty');
+              const e = document.querySelector('.scenes-page .empty-state__description');
               const cs = getComputedStyle(e);
               return { text: e.textContent.trim(), font: `${cs.fontSize}/${cs.lineHeight}`, color: cs.color === want,
-                cards: document.querySelectorAll('.scene-room-card').length, total: document.querySelector('.scene-hero-card__total, .scene-hero-card .g-tafel__cell[data-tafel="total"] .g-tafel__value')?.textContent.trim() };
+                cards: document.querySelectorAll('.scene-room-card').length, title: document.querySelector('.scenes-page .empty-state__title').textContent, tafel: !!document.querySelector('.scene-hero-card') };
             });
-            res[`${device}-scenes-none`] = { ok: got.text === DE['scenes.activity.empty'] && got.font === '15px/20px' && got.color && got.cards === 0
-              && got.total === '0', ...got };
+            res[`${device}-scenes-none`] = { ok: got.text === DE['scenes.empty.description'] && got.title === DE['scenes.empty.title'] && got.font === '15px/20px'
+              && got.color && got.cards === 0 && !got.tafel, ...got };
           } catch (e) {
             res[`${device}-scenes-none`] = { ok: false, error: String(e.message).slice(0, 200) };
           }

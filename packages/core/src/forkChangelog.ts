@@ -52,6 +52,53 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 110,
+    date: '2026-12-24',
+    title: { de: 'Szenen: die Seite wie in der App', en: 'Scenes: the page as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Die Seite „Szenen“ zeigt, welche Szene gerade „Aktiv“ ist und wie viele Geräte jede schaltet. Die Tafel nennt die letzte Szene mit Farbe, Raum und Zeit',
+            en: 'The Scenes page shows which scene is “Active” and how many devices each one switches. The head names the last scene with its colour, room and time',
+          },
+          {
+            de: 'Ein Tipp auf den Raumnamen öffnet den Raum, ein Tipp auf einen Eintrag der letzten Aktivität die Details der Szene',
+            en: 'A tap on the room name opens the room, a tap on an entry of the recent activity the details of the scene',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Szenen sehen auf der Übersicht, im Raum und auf ihrer Seite gleich aus. Der Raumname steht nicht mehr doppelt im Namen, lange Namen gehen über zwei Zeilen',
+            en: 'Scenes look the same on the overview, in a room and on their page. The room is no longer repeated in the name, and long names take two lines',
+          },
+          {
+            de: 'Räume stehen ohne Lücken untereinander, und nach einer Woche steht das Datum statt der Zahl der Tage',
+            en: 'Rooms stack without gaps, and after a week the date replaces the number of days',
+          },
+          {
+            de: 'Ohne Szenen steht dort, wie man welche anlegt, statt einer Tafel mit Nullen',
+            en: 'Without scenes the page says how to add some instead of showing zeros',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine Szene, die nicht verfügbar ist, sagt das und lässt sich nicht mehr auslösen',
+            en: 'A scene that is unavailable says so and can no longer be activated',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 109,
     date: '2026-12-24',
     title: { de: 'System: Batterien ohne Meldung', en: 'System: batteries that report nothing' },

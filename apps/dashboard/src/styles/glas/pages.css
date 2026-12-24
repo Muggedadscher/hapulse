@@ -286,7 +286,7 @@
     .energy-page .energy-card__header .energy-card__sub,
     .music-page :is(.other-players-card__count, .zones-card__count),
     .automations-page :is(.auto-feed-card__sub, .auto-cat-card__count),
-    .scenes-page :is(.scene-feed-card__sub, .scene-room-card__count)
+    .scenes-page .scene-room-card__count
   ) {
   flex: none;
   color: var(--g-label-2);
@@ -300,7 +300,7 @@
   font-weight: 600;
 }
 
-/* a phrase beside the title (the activities' "8 heute ausgeführt") gives way before the title where the head is short
+/* a phrase beside the title (the activity's "8 heute ausgeführt") gives way before the title where the head is short
    (a phone in edit mode, the bar's two buttons beside it): the title keeps its width (at most the line, then it ends
    with "…" itself), the phrase takes what is left and ends with "…"; a count keeps its width. Not by shrink weights:
    a title shrunk by a fraction of a pixel already shows its "…". */
@@ -313,11 +313,7 @@
   max-width: 100%;
 }
 
-:root[data-style='glas']
-  :is(
-    .automations-page .auto-feed-card__header .auto-feed-card__sub,
-    .scenes-page .scene-feed-card__header .scene-feed-card__sub
-  ) {
+:root[data-style='glas'] .automations-page .auto-feed-card__header .auto-feed-card__sub {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -456,6 +452,45 @@
     > .overview-grid
     > :is(.overview-grid__cell--span-2, .overview-grid__cell--span-3) {
     grid-column: 1 / -1;
+  }
+}
+
+/* The scenes page's columns as in the app: one holds two tiles with their names at full size, so it is at least 330 wide
+   (with the gaps of 20: three from 1030, four from 1380), and below 900 px one column up to 700 (the wall tablet's 601
+   would cut the names in two). The activity without an own width takes both of two columns. */
+:root[data-style='glas'] .scenes-page > .overview-grid > .g-scenes-activity {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 719px) {
+  :root[data-style='glas'] .scenes-page > .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root[data-style='glas'] .scenes-page > .overview-grid > .overview-grid__cell {
+    grid-column: 1 / -1;
+  }
+}
+
+@container g-page (900px <= width < 1030px) {
+  :root[data-style='glas'] .scenes-page > .overview-grid.overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container g-page (1030px <= width < 1380px) {
+  :root[data-style='glas'] .scenes-page > .overview-grid.overview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :root[data-style='glas'] .scenes-page > .overview-grid > .overview-grid__cell--span-3 {
+    grid-column: 1 / -1;
+  }
+}
+
+@container g-page (min-width: 1030px) {
+  :root[data-style='glas'] .scenes-page > .overview-grid > .g-scenes-activity {
+    grid-column: auto;
   }
 }
 

@@ -12,6 +12,7 @@ import type { HassEntity, HeatingPlanEntities, HeatingPlanStatus, HeatingWeek, R
 import { useEntityStore } from '../../stores/entityStore';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { getHeatingWeek } from '../../ha/heatingPlan';
+import { useMinute } from '../../lib/useMinute';
 
 export interface HeatingHelper {
   id: string;
@@ -40,23 +41,6 @@ export interface HeatingPlanView {
   /** The thermostat does not hold what the plan wants (heatingThermostatDeviates). */
   deviates: boolean;
   now: Date;
-}
-
-/** Re-renders at each new minute (the status line and the "now" mark). */
-function useMinute(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    let timer = 0;
-    const arm = () => {
-      timer = window.setTimeout(() => {
-        setNow(new Date());
-        arm();
-      }, 60_000 - (Date.now() % 60_000) + 50);
-    };
-    arm();
-    return () => window.clearTimeout(timer);
-  }, []);
-  return now;
 }
 
 function helper(id: string | null, entity: HassEntity | undefined): HeatingHelper | null {
