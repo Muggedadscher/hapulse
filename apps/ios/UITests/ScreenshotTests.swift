@@ -983,7 +983,12 @@ final class ScreenshotTests: XCTestCase {
         let manual = any["hp.battery.mode.manual"].firstMatch
         XCTAssertTrue(manual.waitForExistence(timeout: 5), "no manual mode")
         for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
-        manual.tap()
+        // on the iPad the row can peek out at the window's lower edge: hittable for XCTest, but the tap does nothing
+        for _ in 0..<3 {
+            manual.tap()
+            if waitFor(timeout: 3, { manual.isSelected }) { break }
+            window.swipeUp()
+        }
         XCTAssertTrue(waitFor { manual.isSelected }, "Manual is not chosen")
         // with Manual the steering shows (editable since part 2): permanent, resting, as the demo's setpoint is 0
         let control = any["hp.battery.how"].firstMatch
@@ -992,14 +997,13 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(rest.waitForExistence(timeout: 5) && rest.isSelected, "the steering does not rest")
         let reserve = app.sliders["hp.battery.reserve"].firstMatch
         for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
-        // a drag lands a stop off now and then while the Mac is busy (two simulators at once): nudge until it says 20
-        var position: CGFloat = 0.3
-        reserve.adjust(toNormalizedSliderPosition: position)
+        // a drag lands near 20 only roughly (with the Mac busy it skipped 20 for good, jumping 15 to 25): then step one
+        // stop at a time, as VoiceOver does (a tenth of the range, less than one stop here)
+        reserve.adjust(toNormalizedSliderPosition: 0.3)
         for _ in 0..<20 {
             RunLoop.current.run(until: Date().addingTimeInterval(0.3))
             guard let said = (reserve.value as? String).flatMap({ Int($0.filter(\.isNumber)) }), said != 20 else { break }
-            position += said < 20 ? 0.01 : -0.01
-            reserve.adjust(toNormalizedSliderPosition: position)
+            if said < 20 { reserve.increment() } else { reserve.decrement() }
         }
         XCTAssertTrue(waitFor { (reserve.value as? String)?.contains("20") == true }, "the reserve says \(reserve.value ?? "-")")
         for _ in 0..<6 where !manual.isHittable { window.swipeDown() }
