@@ -7,6 +7,10 @@ import Foundation
 public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendable {
     /// who is signed in, the connection, signing out (web: the same page)
     case account
+    /// whether this iPad is a Wand-Display (web: the same page, on every device)
+    case device
+    /// the doorbells and where they ring (admins; web: the same page)
+    case doorbell
     /// the house assistant's address (only the app: the web notes its own address)
     case assistant
     /// version and source (web: the same page)
@@ -18,6 +22,8 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
     public var titleKey: String {
         switch self {
         case .account: "settings.page.account"
+        case .device: "device.settings.section"
+        case .doorbell: "doorbell.settings.section"
         case .assistant: "nav.assistant"
         case .about: "settings.page.about"
         }
@@ -29,6 +35,10 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
         case .account:
             ["settings.connection.row.status", "settings.connection.row.url", "settings.connection.row.token",
              "settings.connection.row.data", "settings.connection.signOut", "settings.connection.disconnect"]
+        case .device: ["device.settings.wallDisplay"]
+        case .doorbell:
+            ["doorbell.settings.chime", "doorbell.settings.lock", "doorbell.settings.walls", "doorbell.settings.phones",
+             "doorbell.settings.speakers", "doorbell.settings.test"]
         case .assistant: ["assistant.address.label"]
         case .about: ["settings.tafel.version", "settings.about.source"]
         }
@@ -56,21 +66,21 @@ public struct SettingsHit: Hashable, Sendable {
 
 public enum SettingsNav {
     /// The groups and their pages for this person. `assistant`: the house assistant is offered on this device (not in
-    /// the demo); `admin`: Home Assistant admin. "Für dich" holds the language row too, which is no page, so it stands
+    /// the demo); `admin`: Home Assistant admin; `pad`: an iPad, which can hang on a wall. "Für dich" holds the language row too, which is no page, so it stands
     /// even when it lists none; an empty group is left out.
-    public static func groups(assistant: Bool, admin: Bool) -> [SettingsGroup] {
-        let home: [SettingsPageID] = assistant ? [.assistant] : []
+    public static func groups(assistant: Bool, admin: Bool, pad: Bool) -> [SettingsGroup] {
+        let home: [SettingsPageID] = (admin ? [.doorbell] : []) + (assistant ? [.assistant] : [])
         // "Verwaltung" gets its pages with the admin pages of the app (rooms, devices, settings for everyone)
         let manage: [SettingsPageID] = admin ? [] : []
-        let all = [SettingsGroup(id: .you, pages: []), SettingsGroup(id: .home, pages: home),
+        let all = [SettingsGroup(id: .you, pages: pad ? [.device] : []), SettingsGroup(id: .home, pages: home),
                    SettingsGroup(id: .admin, pages: manage)]
         return all.filter { $0.id == .you || !$0.pages.isEmpty }
     }
 
     /// Every page this person can open: the groups' pages, then the account (the head card leads there) and "About"
     /// (the version in the head card), the order the search lists them in.
-    public static func pages(assistant: Bool, admin: Bool) -> [SettingsPageID] {
-        groups(assistant: assistant, admin: admin).flatMap(\.pages) + [.account, .about]
+    public static func pages(assistant: Bool, admin: Bool, pad: Bool) -> [SettingsPageID] {
+        groups(assistant: assistant, admin: admin, pad: pad).flatMap(\.pages) + [.account, .about]
     }
 
     /// The search (web `searchSettings`): titles first in the order of the list, then texts on the pages; letters

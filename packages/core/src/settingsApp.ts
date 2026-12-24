@@ -111,12 +111,12 @@ export const APP_DOORBELL: Record<keyof DoorbellSetting, AppUse> = {
   entityId: 'read',
   enabled: 'read',
   lockEntity: 'read',
-  wallSound: partial('gelesen, aber ohne Wirkung, bis die App einen Wand-Display-Modus hat'),
-  wallVolume: partial('gelesen, aber ohne Wirkung, bis die App einen Wand-Display-Modus hat'),
+  wallSound: 'read',
+  wallVolume: 'read',
   otherSound: 'read',
-  chimeTone: partial('gelesen und gespeichert, einstellen lässt es sich in der App erst mit der Seite „Klingel“'),
-  speakers: partial('gelesen und gespeichert, einstellen lässt es sich in der App erst mit der Seite „Klingel“'),
-  speakerVolume: partial('gelesen und gespeichert, einstellen lässt es sich in der App erst mit der Seite „Klingel“'),
+  chimeTone: 'read',
+  speakers: 'read',
+  speakerVolume: 'read',
 };
 
 /** Settings beside `customization`. */

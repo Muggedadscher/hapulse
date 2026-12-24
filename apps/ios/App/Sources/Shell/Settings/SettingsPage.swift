@@ -10,6 +10,8 @@ struct SettingsPage: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
+    @Environment(DoorbellModel.self) private var doorbell
+    @Environment(DeviceMode.self) private var device
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// the page open on the iPhone (pushed)
     @State private var pushed: SettingsPageID?
@@ -31,11 +33,7 @@ struct SettingsPage: View {
                 }
             } else {
                 list(l)
-                    .navigationDestination(item: $pushed) { page in
-                        SettingsDetail(page: page, title: false)
-                            .pageTitle(l.t(page.titleKey), pushed: true)
-                            .hpPageToolbar()
-                    }
+                    .navigationDestination(item: $pushed) { SettingsPushedPage(page: $0) }
             }
         }
         .searchable(text: $query, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .automatic) : .toolbar,
@@ -45,6 +43,8 @@ struct SettingsPage: View {
     }
 
     private var assistantOffered: Bool { !app.isDemo }
+    /// only an iPad hangs on a wall
+    private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     private func open(_ page: SettingsPageID) {
         if sizeClass == .regular { chosen = page } else { pushed = page }
@@ -60,7 +60,7 @@ struct SettingsPage: View {
         PageScroll(readableWidth: sizeClass == .regular ? nil : 700) {
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
                 SettingsTafelCard(chosen: isChosen(.account), versionChosen: isChosen(.about), open: open)
-                ForEach(SettingsNav.groups(assistant: assistantOffered, admin: session.isAdmin)) { group in
+                ForEach(SettingsNav.groups(assistant: assistantOffered, admin: session.isAdmin, pad: pad)) { group in
                     section(group.id, group.pages, l)
                 }
             } else {
@@ -136,6 +136,8 @@ struct SettingsPage: View {
     private func pageIcon(_ page: SettingsPageID) -> String? {
         switch page {
         case .account: "lucide.user-round"
+        case .device: "lucide.monitor-smartphone"
+        case .doorbell: "lucide.bell"
         case .assistant: nil
         case .about: "lucide.info"
         }
@@ -151,6 +153,8 @@ struct SettingsPage: View {
         case .assistant:
             let url = assistantAddress.isEmpty ? session.settings.hapulseURL : assistantAddress
             return url.isEmpty ? nil : (URL(string: url)?.host() ?? url)
+        case .device: return l.t(device.wallDisplay ? "device.settings.wallDisplay" : "settings.device.normal")
+        case .doorbell: return l.number(Double(doorbell.found(session, locale: Locale(identifier: l.locale.rawValue)).count), maxDecimals: 0)
         default: return nil
         }
     }
@@ -159,7 +163,7 @@ struct SettingsPage: View {
 
     @ViewBuilder
     private func results(_ l: Localizer) -> some View {
-        let pages = SettingsNav.pages(assistant: assistantOffered, admin: session.isAdmin)
+        let pages = SettingsNav.pages(assistant: assistantOffered, admin: session.isAdmin, pad: pad)
         let hits = SettingsNav.search(query, pages: pages) { l.t($0) }
         if hits.isEmpty {
             Text(l.t("settings.search.none")).hpText(.body).foregroundStyle(.glas(.label2))
@@ -188,6 +192,18 @@ struct SettingsPage: View {
     }
 }
 
+/// A settings page on its own, with the way back: pushed from the list on the iPhone, or from another page.
+struct SettingsPushedPage: View {
+    let page: SettingsPageID
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        SettingsDetail(page: page, title: false)
+            .pageTitle(model.localizer.t(page.titleKey), pushed: true)
+            .hpPageToolbar()
+    }
+}
+
 /// One settings page, pushed on the iPhone or beside the list on the iPad (there with its title on top, as the iOS
 /// Settings app shows it in the right column).
 struct SettingsDetail: View {
@@ -204,6 +220,8 @@ struct SettingsDetail: View {
             }
             switch page {
             case .account: SettingsAccountPage()
+            case .device: SettingsDevicePage()
+            case .doorbell: SettingsDoorbellPage()
             case .assistant: SettingsAssistantPage()
             case .about: SettingsAboutPage()
             }
