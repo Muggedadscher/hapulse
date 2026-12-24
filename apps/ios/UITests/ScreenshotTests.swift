@@ -281,12 +281,15 @@ final class ScreenshotTests: XCTestCase {
         return waitFor(timeout: 15, done)
     }
 
-    /// Asks (`ask` taps the action and its confirmation) and answers with a matching face until `done`, at most three
-    /// times. The simulated Face ID still refuses now and then with -1000 and no question (5802cf0: 3 of 10 runs of
-    /// testOverviewCards), the app then simply stays as it was, so asking again is what a person would do.
+    /// Asks (`ask` taps the action and its confirmation) and answers with a matching face until `done`, at most five
+    /// times with a short pause between. The simulated Face ID refuses with -1000 when the system's Face ID window does
+    /// not come up within 5 s (coreauthd: "UI activation timed out after 5 seconds"), which happens under the load of
+    /// two simulators at once (diagnosis in PR 269: twice in a row on both devices in one of three parallel runs). The
+    /// app then simply stays as it was, so asking again is what a person would do.
     @MainActor
     private func askWithMatchingFace(_ ask: () -> Void, _ done: () -> Bool) -> Bool {
-        for _ in 0..<3 {
+        for attempt in 0..<5 {
+            if attempt > 0 { Thread.sleep(forTimeInterval: 2) } // let the load that held the window back pass
             ask()
             if withMatchingFace(done) { return true }
         }
