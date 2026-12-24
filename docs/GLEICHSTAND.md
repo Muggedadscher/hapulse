@@ -66,6 +66,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
 | Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; die App zeigt die Einstellungen bisher als eine Seite, ohne zweite Spalte | F104 | – |
 | Haustür-Leiste beim Bearbeiten, Zurück von der Kamera, Zeiger über Zeitplan und Messquellen | nur Web | kleine Fehler der Webseite, in der App gibt es sie nicht | F113 | – |
+| Sicherheit: Karten füllen die Lücke neben Tafel und Alarm | nur Web | Fehler der Webseite bei drei Spalten; die App hält auf breiten iPads die Reihenfolge ein und lässt den Platz frei | F122 | F122 |
 | Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
 | Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |
 | Darstellung: Hell/Dunkel, Glas-Stärke, Transparenz, Sprache | nur Web | das alles regelt iOS; Hell/Dunkel wählt auch im Web jedes Gerät selbst | – | – |

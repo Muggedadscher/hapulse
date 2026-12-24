@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 122,
+    date: '2026-12-24',
+    title: { de: 'Sicherheit: keine Lücke mehr am Desktop', en: 'Security: no gap on the desktop any more' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Personen, Türen und Fenster stehen auf breiten Bildschirmen wieder neben dem Alarm statt erst unter den Kameras',
+            en: 'On wide screens people, doors and windows are beside the alarm again instead of below the cameras',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 121,
     date: '2026-12-24',
     title: { de: 'Wetter: Vorhersage wieder da', en: 'Weather: the forecast is back' },
