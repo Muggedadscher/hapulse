@@ -1,4 +1,6 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ChevronLeft } from 'lucide-react'; // [fork]
+import { useLocation, useNavigate } from 'react-router'; // [fork]
 import { Scaling } from 'lucide-react'; // [fork] unused Monitor removed (lint)
 import { useShallow } from 'zustand/react/shallow';
 import { useEntityStore } from '../stores/entityStore';
@@ -7,17 +9,29 @@ import { useUIStore } from '../stores/uiStore';
 import { EditToggle } from '../components/ui/EditToggle';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { EditBadge } from '../components/ui/EditBadge';
-import { useT, type TKey } from '../i18n/useT';
+import { useLocale, useT, type TKey } from '../i18n/useT';
 import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
 import { HeightHandle, HeightDots, heightClass, getHeightLevel } from '../components/ui/SectionResize';
-import { ActivityCard } from '../components/home/ActivityCard';
-import { SystemTafel } from '../components/glas/tafel/SystemTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
+// [fork] the page follows the native app (docs/GLEICHSTAND.md "System")
+import { SystemTafel } from '../components/glas/tafel/SystemTafel';
 import { SystemMonitorCard } from '../components/system/SystemMonitorCard';
-import { BatteriesCard } from '../components/system/BatteriesCard';
+import { SystemActivityCard, SystemActivityPage } from '../components/system/SystemActivity';
+import { BatteriesCard, BatteriesPage } from '../components/system/SystemBatteries';
+import { BatteryWindow } from '../components/system/BatteryWindow';
+import { IntegrationPage, UnavailablePage } from '../components/system/SystemUnavailable';
+import { integrationPath, leaveSystemPage, openSystemPage, systemRoute, SYSTEM_ACTIVITY, SYSTEM_BATTERIES, SYSTEM_UNAVAILABLE } from '../components/system/systemNav';
+import { integrationLabel } from '../components/devices/deviceMeta';
+import { useBatteryTrends } from '../ha/batteryTrends';
+import { useDeviceModels, useHiddenEverywhere } from '../ha/useDevices';
+import { useGlasMasonry } from '../app/glas/useGlasMasonry';
+import { useGridColumns } from '../lib/useGridColumns';
+import { useMediaQuery } from '../lib/useMediaQuery';
+import { useMinute } from '../lib/useMinute';
+import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { applyStoredOrder } from '../lib/order';
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
-import { batterySensors, indexSystemMonitor, systemMetricNamer } from '@hapulse/core'; // [fork] batterySensors, systemMetricNamer
+import { deviceBatteries, deviceSymbol, monitorRows, systemCardOrder, systemMetrics, systemTafel, unavailableReport } from '@hapulse/core'; // [fork]
 import './Page.css';
 import './System.css';
 
@@ -68,15 +82,9 @@ const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
 
 const MAX_COLS = 4;
 
-const DEFAULT_SPANS: Record<string, number> = {
-  system_hero:    2,
-  activity:       2,
-  system_monitor: 2,
-  batteries:      2,
-};
-
+// [fork] without an own width every card takes one column, as in the app
 function getSpan(id: string, stored: Record<string, number>): number {
-  return stored[id] ?? DEFAULT_SPANS[id] ?? 1;
+  return stored[id] ?? 1;
 }
 
 function spanClass(span: number): string {
@@ -159,10 +167,14 @@ function ResizeHandle({
 // Page
 // ---------------------------------------------------------------------------
 
-const LOW_BATTERY_THRESHOLD = 20;
+/** [fork] The demo house has no server that says its version. */
+const DEMO_VERSION = '2026.11.2';
 
 export function System() {
   const t = useT();
+  const locale = useLocale(); // [fork]
+  const navigate = useNavigate(); // [fork]
+  const { pathname, state } = useLocation(); // [fork]
   const { entities, registries } = useEntityStore(
     useShallow((s) => ({ entities: s.entities, registries: s.registries }))
   );
@@ -176,46 +188,72 @@ export function System() {
   const updateCustomization    = useSettingsStore((s) => s.updateCustomization);
   const editMode               = useUIStore((s) => s.editMode);
 
-  const allEntities = useMemo(() => Object.values(entities), [entities]);
+  // [fork] from here to the sections: what the cards and the pages behind them show, by the app's rules (core systemPage.ts)
+  const entityOverrides = useSettingsStore((s) => s.customization.entityOverrides);
+  const openEntityDetail = useUIStore((s) => s.openEntityDetail);
+  const closeEntityDetail = useUIStore((s) => s.closeEntityDetail);
+  const connected = useConnectionStore((s) => s.status === 'connected');
+  const demo = useConnectionStore((s) => s.demo);
+  const version = demo ? DEMO_VERSION : connected ? getLiveConnection()?.haVersion : undefined;
+  const minute = useMinute().getTime();
+  const wide = useMediaQuery('(min-width: 900px)');
+  const pageRef = useRef<HTMLDivElement>(null);
+  const route = systemRoute(pathname);
+  const columns = useGridColumns(pageRef, route.page === 'cards');
 
-  // System Monitor entities — identified via entity registry platform field
-  const systemMonitorIndex = useMemo(() => indexSystemMonitor(registries), [registries]);
-  const systemMetricName = useMemo(() => systemMetricNamer(registries), [registries]); // [fork] names without "System Monitor"
+  const hiddenEverywhere = useHiddenEverywhere();
+  const devices = useDeviceModels(hiddenEverywhere);
+  const deviceOf = useMemo(() => new Map(devices.map((d) => [d.id, d])), [devices]);
+  // the symbols read the entities' kinds, which do not change with their states
+  const entityCount = Object.keys(entities).length;
+  const symbols = useMemo(
+    () => new Map(devices.map((d) => [d.id, deviceSymbol(d, useEntityStore.getState().entities)])),
+    [devices, entityCount], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const batterySymbol = (id: string | null) => (id ? symbols.get(id) : undefined) ?? 'battery';
 
-  const systemMonitorEntities = useMemo(
-    () => allEntities.filter((e) => systemMonitorIndex.ids.has(e.entity_id)),
-    [allEntities, systemMonitorIndex]
+  const tafel = useMemo(() => systemTafel(entities, registries), [entities, registries]);
+  const metrics = useMemo(() => systemMetrics(entities, registries, minute), [entities, registries, minute]);
+  const batteries = useMemo(
+    () => deviceBatteries(entities, registries, { hidden: editMode ? [] : hiddenEntities, locale, ownName: (id) => entityOverrides[id]?.name }),
+    [entities, registries, hiddenEntities, editMode, locale, entityOverrides],
+  );
+  const { weeks, loaded: trendsLoaded } = useBatteryTrends(batteries.filter((b) => b.charge !== null).map((b) => b.id));
+  const unavailable = useMemo(
+    () => unavailableReport(entities, registries, hiddenEverywhere, devices),
+    [entities, registries, hiddenEverywhere, devices],
   );
 
-  // [fork] battery sensors: with a charge (lowest first) and without one, which the card names below its list
-  const { known: batteries, silent: silentBatteries } = useMemo(
-    () => batterySensors(allEntities, editMode ? [] : hiddenEntities),
-    [allEntities, hiddenEntities, editMode]
-  );
-
-  // Counts for the hero card
-  const lowBatteryCount = useMemo(
-    () => batteries.filter((e) => parseFloat(e.state) <= LOW_BATTERY_THRESHOLD).length,
-    [batteries]
-  );
-
-  const unavailableCount = useMemo(
-    () =>
-      allEntities.filter(
-        (e) => e.state === 'unavailable' && !hiddenEntities.includes(e.entity_id)
-      ).length,
-    [allEntities, hiddenEntities]
-  );
+  const [batteryWindow, setBatteryWindow] = useState<{ id: string; request: number } | null>(null);
+  const shownBattery = batteryWindow && batteries.find((b) => b.id === batteryWindow.id);
+  // the inspector has room for one window
+  const openDetail = (id: string) => {
+    setBatteryWindow(null);
+    openEntityDetail(id);
+  };
+  const openBattery = (id: string) => {
+    closeEntityDetail();
+    setBatteryWindow((w) => ({ id, request: (w?.request ?? 0) + 1 }));
+  };
+  const openPage = (to: string) => {
+    setBatteryWindow(null);
+    openSystemPage(navigate, to, pathname);
+  };
+  const batteryList = { batteries, weeks, symbolOf: batterySymbol, selected: shownBattery?.id ?? null, onOpen: openBattery };
+  const limit = wide ? 10 : 5;
 
   // Section visibility
+  const tafelShown = editMode || (!hiddenSystemSections.includes('system_hero') && (wide || !mobileHiddenSystemSections.includes('system_hero')));
+  const rows = monitorRows(metrics, tafel.gauges, tafelShown, editMode);
   const sectionExists: Record<SectionId, boolean> = {
     system_hero:    true,
     activity:       true,
-    system_monitor: editMode ? systemMonitorEntities.length > 0 : systemMonitorEntities.filter((e) => e.state !== 'unavailable').length > 0,
-    batteries:      batteries.length + silentBatteries.length > 0, // [fork]
+    system_monitor: rows.length > 0,
+    batteries:      batteries.length > 0,
   };
 
-  const allSectionIds  = SECTION_IDS.filter((id) => sectionExists[id]) as SectionId[];
+  // [fork] without an order of its own: filled so that the short cards pair up
+  const allSectionIds  = (systemSectionOrder.length ? [...SECTION_IDS] : (systemCardOrder(columns) as SectionId[])).filter((id) => sectionExists[id]);
   const orderedIds     = applyStoredOrder(allSectionIds, systemSectionOrder) as SectionId[];
   const visibleIds     = (
     editMode ? orderedIds : orderedIds.filter((id) => !hiddenSystemSections.includes(id))
@@ -265,28 +303,83 @@ export function System() {
     nameOf: (id) => t(SECTION_NAME_KEYS[id as SectionId]),
   });
 
-  function renderWidget(id: SectionId): React.ReactNode {
+  // [fork]
+  useGlasMasonry(pageRef, route.page === 'cards' && !editMode, [visibleIds.join(), route.page]);
+
+  function renderWidget(id: SectionId): React.ReactNode { // [fork]
     switch (id) {
       case 'system_hero':
         return (
           <SystemTafel
-            systemMonitorEntities={systemMonitorEntities}
-            systemMonitorIndex={systemMonitorIndex}
-            lowBatteryCount={lowBatteryCount}
-            unavailableCount={unavailableCount}
+            tafel={tafel}
+            version={version}
+            lowBatteries={batteries.filter((b) => b.low).length}
+            unavailable={unavailable}
+            onGauge={openDetail}
+            onBatteries={() => openPage(SYSTEM_BATTERIES)}
+            onUnavailable={() => openPage(SYSTEM_UNAVAILABLE)}
           />
         );
       case 'activity':
-        return <ActivityCard entities={entities} hideSeeAll />;
+        return (
+          <SystemActivityCard
+            entities={entities}
+            registries={registries}
+            hidden={hiddenEverywhere}
+            limit={limit}
+            onOpen={openDetail}
+            onAll={() => openPage(SYSTEM_ACTIVITY)}
+          />
+        );
       case 'system_monitor':
-        return <SystemMonitorCard entities={systemMonitorEntities} index={systemMonitorIndex} nameOf={systemMetricName} />; // [fork] nameOf
+        return <SystemMonitorCard rows={rows} onOpen={openDetail} />;
       case 'batteries':
-        return <BatteriesCard batteries={batteries} silent={silentBatteries} />; // [fork] silent
+        return <BatteriesCard {...batteryList} limit={limit} onAll={() => openPage(SYSTEM_BATTERIES)} />;
     }
   }
 
+  // [fork] a battery's window, over the cards as over the page with all of them
+  const windowOf = shownBattery && (
+    <BatteryWindow
+      battery={shownBattery}
+      device={(shownBattery.deviceId && deviceOf.get(shownBattery.deviceId)) || null}
+      symbol={batterySymbol(shownBattery.deviceId)}
+      weeks={weeks[shownBattery.id]}
+      loaded={trendsLoaded}
+      request={batteryWindow!.request}
+      onClose={() => setBatteryWindow(null)}
+    />
+  );
+
+  if (route.page !== 'cards') { // [fork] the pages behind the cards, framed like the settings'
+    const title =
+      route.page === 'activity' ? t('home.activity.title')
+      : route.page === 'batteries' ? t('system.batteries.title')
+      : route.page === 'integration' ? integrationLabel(t, route.platform)
+      : t('entityState.unavailable');
+    return (
+      <div key={pathname} className="page settings-page g-set-sub g-sys-page stagger-rise">
+        <div className="g-set-sub__bar">
+          <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={() => leaveSystemPage(navigate, state, pathname)}>
+            <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <h1 className="g-set-sub__title">{title}</h1>
+        </div>
+        {route.page === 'activity' && <SystemActivityPage entities={entities} registries={registries} hidden={hiddenEverywhere} onOpen={openDetail} />}
+        {route.page === 'batteries' && <BatteriesPage {...batteryList} />}
+        {route.page === 'unavailable' && (
+          <UnavailablePage report={unavailable} symbolOf={(id) => (id ? symbols.get(id) : undefined) ?? 'cpu'} onIntegration={(platform) => openPage(integrationPath(platform))} />
+        )}
+        {route.page === 'integration' && (
+          <IntegrationPage ids={unavailable.elsewhere.find((i) => i.platform === route.platform)?.entityIds ?? []} entities={entities} onOpen={openDetail} />
+        )}
+        {windowOf}
+      </div>
+    );
+  }
+
   return (
-    <div className="page system-page stagger-rise">
+    <div key="cards" className="page system-page stagger-rise" ref={pageRef}>{/* [fork] key, ref */}
       <div className="page__header-row">
         <h1 className="page__title">{t('system.title')}</h1>
         <PageHeaderActions><EditToggle /></PageHeaderActions>
@@ -362,6 +455,7 @@ export function System() {
         })}
       </SortableGrid>
       {glasEdit.sheet}{/* [fork] Glas "⋯": the classic values of one card (K96) */}
+      {windowOf}{/* [fork] */}
     </div>
   );
 }

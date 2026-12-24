@@ -287,10 +287,6 @@
     .overview-grid__cell--editing[class*='section-h-']:has(
       > .edit-section-outline > :is(.scene-feed-card, .scene-room-card)
     )
-    > .g-size-bar,
-  :root[data-style='glas']
-    .system-page
-    .overview-grid__cell--editing[class*='section-h-']:has(> .edit-section-outline > .batteries-card)
     > .g-size-bar {
     top: 6px;
     right: 12px;
@@ -324,8 +320,7 @@
       .auto-feed-card,
       .auto-cat-card,
       .scene-feed-card,
-      .scene-room-card,
-      .batteries-card
+      .scene-room-card
     ):not(.card--scroll-body)
     > :first-child {
     padding-right: 100px;
@@ -503,15 +498,14 @@
   :root[data-style='glas']
     .security-page
     .g-tall
-    :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
-  :root[data-style='glas'] .system-page .g-tall .activity-card {
+    :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card) {
     max-height: none;
   }
 
   :root[data-style='glas'] .home-page .g-tall .devices-card__list--scrollable,
   :root[data-style='glas'] .automations-page .g-tall :is(.auto-cat-card__list, .auto-feed-card__list),
   :root[data-style='glas'] .scenes-page .g-tall .scene-feed-card__list,
-  :root[data-style='glas'] .system-page .g-tall :is(.sys-monitor-card__groups, .bat-list) {
+  :root[data-style='glas'] .system-page .g-tall .g-sys-list {
     flex: 1 1 0;
     min-height: 0;
     max-height: none;

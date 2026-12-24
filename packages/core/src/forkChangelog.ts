@@ -52,6 +52,53 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 112,
+    date: '2026-12-24',
+    title: { de: 'System: die Seite wie in der App', en: 'System: the page as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Aktivität, Batterien und nicht verfügbare Geräte haben eigene Seiten hinter ihren Karten. Was nicht verfügbar ist, steht dort nach Raum und nach Integration',
+            en: 'Activity, batteries and unavailable devices have pages of their own behind their cards. What is unavailable is listed there by room and by integration',
+          },
+          {
+            de: 'Jede Batterie zeigt ihren Verlauf über ein halbes Jahr und meldet, wenn sie ungewöhnlich schnell leer wird',
+            en: 'Every battery shows its last half year and says so when it empties unusually fast',
+          },
+          {
+            de: 'Die Tafel nennt die Version von Home Assistant, ein Tipp auf CPU, RAM oder Speicher öffnet den Verlauf',
+            en: 'The head names the Home Assistant version, and a tap on CPU, RAM or storage opens its history',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Batterien heißen nach ihrem Gerät und zeigen die Ladung als Ring. CPU, RAM und Speicher stehen nur noch in der Tafel',
+            en: 'Batteries are named after their device and show their charge as a ring. CPU, RAM and storage are only in the head now',
+          },
+          {
+            de: 'Karten sind eine Spalte breit und stehen ohne Lücken untereinander, solange niemand die Seite anders eingerichtet hat',
+            en: 'Cards are one column wide and stack without gaps unless someone arranged the page differently',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Der Systemmonitor zeigt IP-Adressen ganz und den letzten Start in Worten',
+            en: 'The system monitor shows whole IP addresses and the last start in words',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 110,
     date: '2026-12-24',
     title: { de: 'Szenen: die Seite wie in der App', en: 'Scenes: the page as in the app' },

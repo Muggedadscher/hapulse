@@ -4,3 +4,29 @@
 .system-page {
   padding-bottom: 2.5rem;
 }
+
+/* [fork] the two cards of this page (the activity's frame is home/ActivityCard.css); their Glas looks: styles/glas/pages.css */
+.sys-monitor-card,
+.batteries-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.sys-monitor-card__header,
+.batteries-card__header,
+.batteries-card__title-row {
+  display: flex;
+  align-items: center;
+}
+
+.sys-monitor-card__icon-chip,
+.batteries-card__icon-chip {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.sys-monitor-card__title,
+.batteries-card__title {
+  color: var(--text);
+  font-weight: 600;
+}

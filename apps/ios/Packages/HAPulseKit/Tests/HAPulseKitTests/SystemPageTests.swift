@@ -21,16 +21,6 @@ import Testing
 
     private static func strings(_ v: JSONValue?) -> [String] { (v?.array ?? []).compactMap(\.string) }
 
-    private static func text(_ v: SystemPage.Metric.Value, _ l: Localizer) -> String {
-        switch v {
-        case .missing: "–"
-        case .text(let s): s
-        // the web's short form; the app words it itself
-        case .started(let d, let h): d > 0 ? l.t("system.monitor.uptimeDaysHours", ["days": .number(Double(d)), "hours": .number(Double(h))])
-            : l.t("system.monitor.uptimeHoursAgo", ["hours": .number(Double(h))])
-        }
-    }
-
     // MARK: Like the web
 
     @Test func tafelLikeTheWeb() throws {
@@ -56,11 +46,10 @@ import Testing
                 let l = Localizer(locale: lang), want = c[lang.rawValue]
                 let metrics = SystemPage.metrics(entities, registries, l, now: Self.now)
                 #expect(metrics.map(\.name) == Self.strings(want?["names"]))
-                // the one deliberate difference: the web cuts an address to its first number
-                #expect(metrics.map { Self.text($0.value, l) } == Self.strings(want?["values"]).map { $0 == "192" ? "192.0.2.7" : $0 })
+                #expect(metrics.map { $0.text(l) } == Self.strings(want?["values"]))
                 let bars = metrics.filter { $0.percent != nil }
-                #expect(bars.map(\.percent) == want?["bars"]?.array?.map { $0["width"]?.number })
-                #expect(bars.map { $0.load == .warning ? "warn" : $0.load.rawValue } == want?["bars"]?.array?.compactMap { $0["tone"]?.string })
+                #expect(bars.map(\.percent) == c["bars"]?.array?.map { $0["width"]?.number })
+                #expect(bars.map(\.load.rawValue) == c["bars"]?.array?.compactMap { $0["tone"]?.string })
             }
         }
     }
@@ -74,10 +63,9 @@ import Testing
             let want = c["batteries"]
             #expect(known.compactMap(\.percent).map(Double.init) == want?["percents"]?.array?.compactMap(\.number))
             #expect(known.compactMap(\.level?.rawValue) == Self.strings(want?["tones"]))
-            // equal charges: the web keeps Home Assistant's order, the app sorts by name
+            // equal charges stand by name, which Linux and iOS may collate differently
             #expect(known.map { "\($0.id) \($0.name)" }.sorted() == zip(Self.strings(want?["ids"]), Self.strings(want?["names"])).map { "\($0) \($1)" }.sorted())
             #expect(Double(list.filter(\.isLow).count) == c["low"]?.number)
-            // the rest is what the web leaves out
             #expect(list.dropFirst(known.count).allSatisfy { $0.charge == nil })
             #expect(list.count == entities.values.filter { $0.attributes["device_class"] == "battery" && !hidden.contains($0.entityId) }.count)
         }
@@ -89,8 +77,7 @@ import Testing
             let (entities, registries) = Self.home(c)
             let metrics = SystemPage.metrics(entities, registries, l, now: Self.now)
             let batteries = SystemPage.batteries(entities, registries, hidden: Set(Self.strings(c["hidden"]))).contains { $0.charge != nil }
-            // the web shows the card for a metric that is "unknown", too
-            let monitor = metrics.contains { entities[$0.id]?.state != "unavailable" }
+            let monitor = metrics.contains { $0.value != .missing }
             func cards(editing: Bool) -> [String] {
                 SystemPage.sections(monitor: monitor, batteries: batteries, order: c["order"]?.array?.compactMap(\.string),
                                     hidden: Self.strings(c["hiddenCards"]), mobileHidden: [], compact: true, editing: editing)

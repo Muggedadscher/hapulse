@@ -14,7 +14,7 @@ module.exports = function polish(h) {
 
   /** The pages of the hover sweep (the NVR overview and a camera page with the Sentinel stand-in). */
   const ROUTES = ['/', '/room/living_room', '/security', '/pool', '/energy', '/music', '/devices', '/automations', '/scenes',
-    '/system', '/settings', '/settings/appearance', '/settings/rooms', '/settings/name', '/settings/devices', '/nvr', '/nvr/1'];
+    '/system', '/system/activity', '/system/batteries', '/system/unavailable', '/settings', '/settings/appearance', '/settings/rooms', '/settings/name', '/settings/devices', '/nvr', '/nvr/1'];
   /** The windows of the hover sweep and of the edges in forced colours (scenes of glas-checks-sheets.cjs). */
   const WINDOWS = ['win-people', 'win-lights', 'win-doors', 'win-garage', 'win-locks', 'win-alarm', 'win-pool', 'win-media',
     'win-weather', 'win-climate', 'win-blinds', 'win-waste', 'win-detail', 'win-manual', 'win-schedule', 'win-whatsnew',

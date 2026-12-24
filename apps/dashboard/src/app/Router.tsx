@@ -99,7 +99,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
                     <Route path="/automations" element={<Automations />} />
                     <Route path="/energy" element={<Energy />} />
                     <Route path="/scenes" element={<Scenes />} />
-                    <Route path="/system" element={<System />} />
+                    <Route path="/system/*" element={<System />} /> {/* [fork] /*: its pages (components/system/systemNav.ts) */}
                   </Routes>
                 </Suspense>
                 </PageErrorBoundary>

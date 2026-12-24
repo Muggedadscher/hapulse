@@ -1,5 +1,8 @@
 # Seite „System“: Web gegen App (22.12.2026)
 
+**Seit F112 folgt das Web der App**; die Tabelle zeigt den Stand davor. Die Regeln stehen in
+`packages/core/src/systemPage.ts`, die Prüffälle der App kommen daraus.
+
 Vorlage: `apps/dashboard/src/pages/System.tsx`, `components/system/*`, Web-Stand F98. Aufbau und Bedienung nach Apple
 (Batterien-Widget, Einstellungen → Batterie, Kategorie-Seiten in Home), Aussehen aus HAPulse.
 

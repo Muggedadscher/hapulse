@@ -6,6 +6,31 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F112 — 2026-12-24
+
+**System: die Seite wie in der App** · _System: the page as in the app_
+
+### Neu / Added
+
+- Aktivität, Batterien und nicht verfügbare Geräte haben eigene Seiten hinter ihren Karten. Was nicht verfügbar ist, steht dort nach Raum und nach Integration  
+  _Activity, batteries and unavailable devices have pages of their own behind their cards. What is unavailable is listed there by room and by integration_
+- Jede Batterie zeigt ihren Verlauf über ein halbes Jahr und meldet, wenn sie ungewöhnlich schnell leer wird  
+  _Every battery shows its last half year and says so when it empties unusually fast_
+- Die Tafel nennt die Version von Home Assistant, ein Tipp auf CPU, RAM oder Speicher öffnet den Verlauf  
+  _The head names the Home Assistant version, and a tap on CPU, RAM or storage opens its history_
+
+### Geändert / Changed
+
+- Batterien heißen nach ihrem Gerät und zeigen die Ladung als Ring. CPU, RAM und Speicher stehen nur noch in der Tafel  
+  _Batteries are named after their device and show their charge as a ring. CPU, RAM and storage are only in the head now_
+- Karten sind eine Spalte breit und stehen ohne Lücken untereinander, solange niemand die Seite anders eingerichtet hat  
+  _Cards are one column wide and stack without gaps unless someone arranged the page differently_
+
+### Behoben / Fixed
+
+- Der Systemmonitor zeigt IP-Adressen ganz und den letzten Start in Worten  
+  _The system monitor shows whole IP addresses and the last start in words_
+
 ## F110 — 2026-12-24
 
 **Szenen: die Seite wie in der App** · _Scenes: the page as in the app_

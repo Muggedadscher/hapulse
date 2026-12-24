@@ -1,11 +1,14 @@
 /**
  * [fork] Tafel — the building blocks of the pages' head cards in Glas (plan docs/glas/PLAN-TAFELN.md,
  * docs/GLAS-DESIGN.md §7.34): the head (symbol in a circle 56, a small line above, the state in its ink), the figures
- * as a grid with hairlines between the cells, rings for gauges and note rows for faults. Colour only for states
+ * as a grid with hairlines between the cells, rings for gauges and note rows for what needs a look. Colour only for states
  * (GLAS-DESIGN §2.2): a count's symbol stays `label2`. Looks in styles/glas/tafel.css.
  */
 
 import React from 'react';
+import { ChevronRight } from 'lucide-react';
+import { Ring } from '../Ring';
+import type { RingTone } from '../Ring';
 import './Tafel.css';
 
 /** A state's colour family; `none` = no state (counts, a neutral head). */
@@ -112,62 +115,52 @@ export interface TafelGauge {
   value: string;
   /** 0–100 */
   pct: number;
-  tone: 'ok' | 'warn' | 'danger';
+  tone: RingTone;
+  onOpen: () => void;
 }
 
-const R = 26;
-const C = 2 * Math.PI * R;
-
-/** Gauges as rings (like the pool's solar ring): track `fill`, arc in the state's colour. */
+/** Gauges as rings (like the pool's solar ring), each opens what it shows. */
 export function TafelRings({ items }: { items: TafelGauge[] }) {
   if (items.length === 0) return null;
   return (
-    <dl className="g-tafel__rings">
-      {items.map((g) => {
-        const pct = Math.max(0, Math.min(100, g.pct));
-        return (
-          <div key={g.key} className="g-tafel__ring" data-tone={g.tone} data-tafel={g.key}>
-            {/* the label below the ring (tafel.css `order`); in the list the term comes first */}
-            <dt className="g-tafel__ring-label">{g.label}</dt>
-            <dd className="g-tafel__ring-pic">
-              <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
-                <circle cx="32" cy="32" r={R} className="g-tafel__ring-track" />
-                {pct > 0 && (
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r={R}
-                    className="g-tafel__ring-arc"
-                    strokeDasharray={`${(C * pct) / 100} ${C}`}
-                    transform="rotate(-90 32 32)"
-                  />
-                )}
-              </svg>
-              <span className="g-tafel__ring-value">{g.value}</span>
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+    <div className="g-tafel__rings">
+      {items.map((g) => (
+        <button key={g.key} type="button" className="g-tafel__ring" data-tone={g.tone} data-tafel={g.key} aria-label={`${g.label}: ${g.value}`} onClick={g.onOpen}>
+          <Ring fraction={g.pct / 100} tone={g.tone} size={72} lineWidth={7}>
+            <span className="g-tafel__ring-value">{g.value}</span>
+          </Ring>
+          <span className="g-tafel__ring-label">{g.label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
 export interface TafelNote {
   key: string;
   icon: React.ReactNode;
-  tone: 'warn' | 'danger';
+  /** `warn`: something to do (the symbol in orange ink) */
+  tone: 'none' | 'warn';
   text: string;
+  sub?: string | undefined;
+  onOpen: () => void;
 }
 
-/** Faults below the figures: the symbol in its ink, the text 600 `label`, a hairline above each. */
+/** What needs a look, below the figures: a row each that leads to its page. */
 export function TafelNotes({ items }: { items: TafelNote[] }) {
   if (items.length === 0) return null;
   return (
     <ul className="g-tafel__notes">
       {items.map((n) => (
-        <li key={n.key} className="g-tafel__note" data-tone={n.tone} data-tafel={n.key}>
-          {n.icon}
-          <span>{n.text}</span>
+        <li key={n.key}>
+          <button type="button" className="g-tafel__note" data-tone={n.tone} data-tafel={n.key} onClick={n.onOpen}>
+            {n.icon}
+            <span className="g-tafel__note-text">
+              {n.text}
+              {n.sub && <span className="g-tafel__note-sub">{n.sub}</span>}
+            </span>
+            <ChevronRight className="g-tafel__note-chevron" size={16} strokeWidth={2.25} aria-hidden="true" />
+          </button>
         </li>
       ))}
     </ul>
