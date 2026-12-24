@@ -52,6 +52,39 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 122,
+    date: '2026-12-24',
+    title: { de: 'Räume: jedes Gerät eine Kachel', en: 'Rooms: a tile for every device' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Jedes Gerät im Raum ist eine Kachel wie auf der Übersicht: Tippen schaltet, gedrückt halten oder Rechtsklick öffnet das Menü mit den Details',
+            en: 'Every device in a room is a tile like on the overview: a tap switches it, a long press or right click opens the menu with the details',
+          },
+          {
+            de: 'Helligkeit, Farbe, Heizmodus, Lautstärke und Wiedergabe stehen in den Details, die Zieltemperatur weiter direkt auf der Kachel',
+            en: 'Brightness, colour, heating mode, volume and playback are in the details, the target temperature stays on the tile',
+          },
+          {
+            de: 'Schlösser und Garagentore öffnen erst die Details, dort wird wie bisher nachgefragt',
+            en: 'Locks and garage doors open their details first, where the question before opening stays',
+          },
+          {
+            de: 'Oben steht der Raumname mit Temperatur und Feuchte, das Licht des Raums schaltet man neben der Überschrift „Licht“',
+            en: 'The room name stands at the top with temperature and humidity, the lights of the room are switched beside the "Lights" heading',
+          },
+          {
+            de: 'Kurze Abschnitte stehen auf Tablet und Desktop nebeneinander, die Chips oben nur noch auf den Hauptseiten',
+            en: 'Short sections stand side by side on tablet and desktop, the chips at the top only on the main pages',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 121,
     date: '2026-12-24',
     title: { de: 'Energie: Werte im Diagramm ablesen', en: 'Energy: read values off the charts' },

@@ -1200,6 +1200,13 @@ Innenabstand 16, Abstand der Teile 16.
   §7.9 (Zeitpunkt 12/16 `label2`, Wert 15/20 600, Grund `card2`, Radius 10), die 22 über dem Diagramm beginnt und seitlich
   darin bleibt; die übrigen Balken Deckkraft .35, bei Kurven Linie 1 `--line` und Punkt 10 am nächsten Messwert. Der
   Finger zeigt ihn erst beim seitlichen Ziehen, senkrecht scrollt die Seite.
+- **Raumseite** (seit F122 wie in der App, ohne Tafel; `components/glas/room/`, `styles/glas/room.css`): Zurück-Knopf und
+  der Raumname 17/22 600 in der Mitte, darunter Temperatur und Feuchte als Chips. Abschnittstitel 20/25 600, bei „Licht“
+  daneben „Licht aus-/einschalten“. Je Gerät eine Kachel (§7.10): `card`, Radius 22, min. 76, Kreis 36, Name 15/20 600, Zustand
+  13/18 `label2`; die ganze Kachel ist ein Knopf. Vollfarbe im Kreis für Geräte, die an sind, der weiche Ton für Schloss,
+  Tor und Sensor; nicht erreichbar gedimmt. Klima über zwei Spalten mit − Zielwert + rechts. Am Telefon zwei Kacheln je
+  Zeile; ab 632 px Platz stehen kurze Abschnitte nebeneinander und rücken nach (eine Spalte je Kachel, zwei je breiter,
+  höchstens vier; eine im Bearbeiten-Modus gewählte Breite gilt weiter). Rollläden und HA-Kameras bleiben Karten.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.
 - **Kontrast erzwungen:** Abweichungen in `Highlight`, Ringe in Systemfarben, der Kreis mit Rand.
 

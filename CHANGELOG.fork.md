@@ -6,6 +6,23 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F122 — 2026-12-24
+
+**Räume: jedes Gerät eine Kachel** · _Rooms: a tile for every device_
+
+### Geändert / Changed
+
+- Jedes Gerät im Raum ist eine Kachel wie auf der Übersicht: Tippen schaltet, gedrückt halten oder Rechtsklick öffnet das Menü mit den Details  
+  _Every device in a room is a tile like on the overview: a tap switches it, a long press or right click opens the menu with the details_
+- Helligkeit, Farbe, Heizmodus, Lautstärke und Wiedergabe stehen in den Details, die Zieltemperatur weiter direkt auf der Kachel  
+  _Brightness, colour, heating mode, volume and playback are in the details, the target temperature stays on the tile_
+- Schlösser und Garagentore öffnen erst die Details, dort wird wie bisher nachgefragt  
+  _Locks and garage doors open their details first, where the question before opening stays_
+- Oben steht der Raumname mit Temperatur und Feuchte, das Licht des Raums schaltet man neben der Überschrift „Licht“  
+  _The room name stands at the top with temperature and humidity, the lights of the room are switched beside the "Lights" heading_
+- Kurze Abschnitte stehen auf Tablet und Desktop nebeneinander, die Chips oben nur noch auf den Hauptseiten  
+  _Short sections stand side by side on tablet and desktop, the chips at the top only on the main pages_
+
 ## F121 — 2026-12-24
 
 **Energie: Werte im Diagramm ablesen** · _Energy: read values off the charts_

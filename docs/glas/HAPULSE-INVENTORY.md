@@ -205,7 +205,7 @@ Common behaviour:
 
 ## G. Room page (`pages/Room.tsx`, route `/room/:areaId`)
 
-1. **Room hero card** · The same HeroRoomCard (C5) for this room: picture or gradient, device count, temperature and humidity chips, lights / climate / media pills. *Why: room status and main controls at the top.*
+1. **Room name, temperature and humidity** · Since F122 as in the native app: the name as the title, two chips below it; the lights are switched beside the "Lights" heading. *Why: room status and main controls at the top.*
 2. **Mobile header** · A back chevron, plus bell, avatar and edit toggle. *Why: works well on phones.*
 3. **Auto-built sections** · In this order:
    - Scenes
