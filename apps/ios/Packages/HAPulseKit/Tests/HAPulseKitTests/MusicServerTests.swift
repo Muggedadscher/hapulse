@@ -349,6 +349,36 @@ struct MusicConnectionTests {
         await s.stop()
     }
 
+    @Test func theForm() async throws {
+        let f = FakeMusic(), form = MusicSetupForm()
+        let server = { MusicServer(address: $0, token: $1, transport: f, timeout: .seconds(5)) }
+        #expect(!form.complete)
+        form.address = "music.example:8095"
+        form.token = " bad "
+        #expect(form.complete)
+        await form.test(server)
+        #expect(form.probe == .failed(.tokenRefused))
+        form.token = " good "
+        #expect(form.probe == .idle) // the answer was for another token
+        await form.test(server)
+        #expect(form.probe == .ok)
+        var saved: [String] = []
+        #expect(await form.save { saved = [$0, $1]; return true })
+        #expect(saved == ["music.example:8095", "good"])
+        await f.set(reachable: false)
+        await form.test(server)
+        #expect(form.probe == .failed(.unreachable))
+    }
+
+    @Test func theUsualAddress() {
+        func at(_ s: String) -> String { MusicSetupForm.suggestion(homeAssistant: URL(string: s)) }
+        #expect(at("http://192.168.1.10:8123") == "http://192.168.1.10:8095")
+        #expect(at("http://homeassistant.local:8123") == "http://homeassistant.local:8095")
+        #expect(at("https://172.20.0.4") == "http://172.20.0.4:8095")
+        for away in ["https://home.example", "http://172.32.0.4", "http://8.8.8.8"] { #expect(at(away) == "", "\(away)") }
+        #expect(MusicSetupForm.suggestion(homeAssistant: nil) == "")
+    }
+
     @Test func nothingAfterSignOut() async throws {
         let s = try HomeSession.demo(.de)
         await s.start()
