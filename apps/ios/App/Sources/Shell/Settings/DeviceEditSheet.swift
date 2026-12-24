@@ -121,7 +121,7 @@ struct DeviceEditSheet: View {
 /// A switch as a row of a group.
 private struct SwitchRow: ViewModifier {
     func body(content: Content) -> some View {
-        content.hpSwitch().hpText(.body).foregroundStyle(.glas(.label))
+        content.toggleStyle(HPSwitchStyle()).hpText(.body).foregroundStyle(.glas(.label))
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
             .frame(minHeight: 52)
