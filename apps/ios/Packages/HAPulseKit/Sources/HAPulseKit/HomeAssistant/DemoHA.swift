@@ -22,6 +22,8 @@ public actor DemoHA: HATransport {
     private let now: Date
     private var box: Mailbox?
     private var entitySubs: [Int] = []
+    /// open forecasts (tests)
+    private(set) var forecastSubs: [Int] = []
     private var dataSubs: [(id: Int, scope: String, key: String)] = []
     private var notificationSubs: [Int] = []
     /// The demo's notifications by id (web `DEMO_NOTIFICATIONS`).
@@ -55,7 +57,7 @@ public actor DemoHA: HATransport {
         now = home.now
         door = home.door
         // the admin's settings, as this user's stored ones (`HomeSession.snapshotKey`)
-        var settings: JSONObject = [:]
+        var settings = home.customization
         // the demo doorbell opens the front door
         if home.entities[DemoHome.doorbellEntity] != nil {
             settings["doorbells"] = .array([.object([
@@ -86,6 +88,11 @@ public actor DemoHA: HATransport {
         // the pool's manual run as well: it ends as long after the start as after the demo's clock
         if let e = states[Pool.ID.manualTimer]?.object, let end = e["attributes"]?["finishes_at"]?.string.flatMap(ISO8601.parse) {
             states[Pool.ID.manualTimer] = Self.with(e, ["finishes_at": .string(ISO8601.string(end.addingTimeInterval(shift)))])
+        }
+        // the forecast comes by subscription, as from Home Assistant since 2024.4, counted from the real clock
+        for (id, e) in states where id.hasPrefix("weather.") {
+            guard let o = e.object else { continue }
+            states[id] = DemoWeather.entity(o)
         }
         if let e = states[Pool.ID.mustRunFrom]?.object { states[Pool.ID.mustRunFrom] = Self.with(e, state: Self.mustRunFrom(states, Date())) }
     }
@@ -179,6 +186,7 @@ public actor DemoHA: HATransport {
         let b = Mailbox()
         box = b
         entitySubs = []
+        forecastSubs = []
         dataSubs = []
         notificationSubs = []
         await b.put(#"{"type":"auth_required","ha_version":"2026.11.2"}"#)
@@ -302,8 +310,19 @@ public actor DemoHA: HATransport {
             await ok(.object(["value": systemData[m["key"]?.string ?? ""] ?? .null]))
         case "frontend/get_user_data":
             await ok(.object(["value": userData[m["key"]?.string ?? ""] ?? .null]))
+        case "weather/subscribe_forecast":
+            guard let e = states[m["entity_id"]?.string ?? ""],
+                  let forecast = DemoWeather.forecast(m["forecast_type"]?.string ?? "", of: e, at: Date()) else {
+                await send(["id": id, "type": "result", "success": false,
+                            "error": .object(["code": "forecast_not_supported", "message": "The weather entity does not support this forecast."])])
+                return
+            }
+            forecastSubs.append(Int(id.number ?? 0))
+            await ok()
+            await send(["id": id, "type": "event", "event": forecast])
         case "unsubscribe_events":
             let sub = Int(m["subscription"]?.number ?? -1)
+            forecastSubs.removeAll { $0 == sub }
             entitySubs.removeAll { $0 == sub }
             dataSubs.removeAll { $0.id == sub }
             notificationSubs.removeAll { $0 == sub }
@@ -783,8 +802,9 @@ extension DemoHA {
     }
 
     /// The demo schedules follow the real clock, not the demo's fixed day: state and `next_event` as Home Assistant
-    /// reports them.
+    /// reports them. Sunrise and sunset too.
     private func followClock() {
+        if let sun = states["sun.sun"]?.object { states["sun.sun"] = Self.with(sun, DemoWeather.sunTimes(Date())) }
         for id in states.keys where id.hasPrefix("schedule.") {
             guard let week = demoWeek(id), var e = states[id]?.object, var a = e["attributes"]?.object else { continue }
             let (state, next) = Self.scheduleState(week, Date())

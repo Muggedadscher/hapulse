@@ -79,13 +79,13 @@ struct PageLayoutTests {
 
         // what the app does not draw, or not in this home, gets the web's place with the first change
         let shown = HomeSections.visible(order: [], hidden: [], mobileHidden: [], compact: false, hasRooms: true, hasWaste: false,
-                                         hasNvr: false, hasHints: false, editing: true).filter { !["hero", "climate", "blinds"].contains($0) }
-        #expect(shown == ["hints", "scenes", "energy", "devices", "security", "activity", "rooms"])
+                                         hasNvr: false, hasHints: false, editing: true)
+        #expect(shown == ["hints", "scenes", "hero", "energy", "devices", "climate", "blinds", "security", "activity", "rooms"])
         #expect(home.moved("security", by: -1, shown: shown, stored: [])
-                == ["hints", "scenes", "hero", "energy", "security", "devices", "climate", "blinds", "waste", "nvr", "activity", "rooms"])
+                == ["hints", "scenes", "hero", "energy", "devices", "climate", "security", "blinds", "waste", "nvr", "activity", "rooms"])
         // past the rooms and back, the others where they were
         let stored = ["hints", "hero", "energy", "scenes", "devices", "climate", "blinds", "security", "waste", "nvr", "activity", "rooms"]
-        let sorted = ["hints", "energy", "scenes", "devices", "security", "activity", "rooms"]
+        let sorted = stored.filter { !["waste", "nvr"].contains($0) }
         #expect(home.dragged("rooms", before: "hints", shown: sorted, stored: stored) == ["rooms"] + stored.dropLast())
         #expect(home.dragged("hints", before: nil, shown: sorted, stored: stored) == stored.dropFirst() + ["hints"])
         #expect(home.moved("rooms", by: 1, shown: sorted, stored: stored) == nil)
@@ -114,7 +114,7 @@ struct PageLayoutTests {
         ]
         for stored in orders {
             let web = RoomSections.applyStoredOrder(HomeSections.ids, stored)
-            for missing in [["hero", "climate", "blinds"], ["hero", "climate", "blinds", "waste", "nvr"]] {
+            for missing in [[], ["waste", "nvr"]] {
                 let shown = web.filter { !missing.contains($0) }
                 for id in shown {
                     for before in shown.filter({ $0 != id }).map(Optional.some) + [nil] {

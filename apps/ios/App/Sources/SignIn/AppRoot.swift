@@ -13,7 +13,7 @@ struct AppRoot: View {
     @Environment(AppController.self) private var app
 
     /// Scenes that show the frame on the demo home (`signin` and no scene start normally).
-    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "assistant", "devices", "automations", "security", "scenes", "system", "nvr", "music"]
+    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "alarmchip", "weather", "climate", "blinds", "assistant", "devices", "automations", "security", "scenes", "system", "nvr", "music"]
 
     var body: some View {
         Group {
@@ -147,6 +147,8 @@ struct ShellRoot: View {
         case "sheet": nav.detailID = LaunchOptions.current.detail ?? ShellDevice.list(session).first { $0.isOn }?.id
         case "chip": nav.chipWindow = .lights
         case "poolchip": nav.chipWindow = .pool
+        case "alarmchip": nav.chipWindow = .alarm
+        case "weather", "climate", "blinds": nav.overviewWindow = OverviewWindow(rawValue: scene ?? "")
         case "notifications": nav.notificationsOpen = true
         case "more": if sizeClass == .compact, !session.nav.more.isEmpty { nav.selection = moreTabID }
         default: break
