@@ -693,7 +693,7 @@ Klick-Fuzz:
       (`homeKeep`; Glas hält den Raum 1 min nach einer Aktion in der Karte, PLAN-ETAPPE-4 §7)
 - [x] Energie: kWh groß, Balken, „Details ›“, Einrichtungs-Hinweis (C6) · Geräte: nur aktive Favoriten, zwei Leerzustände (C7)
       (`homeEnergy`, Bilder; ohne Einrichtung zeigt Glas die klassische Karte mit dem Hinweis; Leerzustände `homeKeep`;
-      ein in der Karte ausgeschaltetes Gerät bleibt bis zum Neuladen als „Aus“ stehen, K83, `homeKeptOff`)
+      seit F119 stehen alle Favoriten da, auch ausgeschaltete, `homeFavorites`)
 - [x] Klima: Bogen mit Farbe nach Aktion, Stepper mit Schrittweite/min/max, schnelle Tipps addieren, **Raumliste wählbar**,
       „Alle ›“ (C8) · Rollläden: Bogen, **Zu/Stopp/Auf**, Raumliste, Garagen ausgeschlossen, „Alle ›“ (C10)
       (`homeKeep`; Schritt, Grenzen und schnelle Tipps bleiben in `ClimateCard`, die Garagen-Regel in `BlindsCard`)

@@ -132,7 +132,7 @@ export const APP_TOP: Record<
   appIcon: 'read',
   appIconHidden: 'read',
   language: web('Sprache regelt iOS'),
-  userName: web('die App begrüßt niemanden mit Namen, der Titel der Übersicht ist der Name des Zuhauses'),
+  userName: web('Name aus der alten Begrüßung, seit F119 auch im Web ohne Wirkung; der Titel der Übersicht ist der Name des Zuhauses'),
   sidebarCollapsed: web('die Seitenleiste der App ist die von iPadOS'),
   lastSeenVersion: later('Fenster „Was ist neu“'),
   modeOverride: web('Hell/Dunkel regelt iOS'),

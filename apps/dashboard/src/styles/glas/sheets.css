@@ -128,8 +128,7 @@
   max-width: 460px;
 }
 
-:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel:has(.weather-modal__content),
-:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel:has(.media-modal) {
+:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel:has(.weather-modal__content) {
   max-width: 500px;
 }
 

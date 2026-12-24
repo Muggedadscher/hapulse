@@ -10,7 +10,6 @@ import { useConnectionStore } from '../stores/connectionStore';
 import { findMusicAssistant } from '@hapulse/core';
 import type { HassEntity, Room, MusicAssistantInfo } from '@hapulse/core';
 import type { StoreStatus } from '../stores/connectionStore';
-import { firstPersonName as firstPersonNameOf, linkedPersonName as linkedPersonNameOf, pickDisplayName } from '../components/home/greeting'; // [fork]
 
 /**
  * Get a single entity by ID.
@@ -140,33 +139,6 @@ export function useSunEntity(): HassEntity | undefined {
  */
 export function useEntityMap(): Record<string, HassEntity> {
   return useEntityStore((s) => s.entities);
-}
-
-/**
- * Get the display name for greetings.
- *
- * Priority order (per spec):
- *  1. settingsStore.userName (manual override)
- *  2. Linked person entity's friendly_name (person whose user_id === currentUser.id)
- *  3. currentUser.name (raw HA account name)
- *  4. First person entity's friendly_name
- *  5. undefined
- */
-export function useDisplayName(): string | undefined {
-  const userName = useSettingsStore((s) => s.userName);
-  const currentUser = useConnectionStore((s) => s.currentUser);
-
-  // Select the linked person name and first-person name in a single entity-store pass
-  // [fork] the rules live in components/home/greeting.ts (the iOS app takes them over with golden cases)
-  const linkedPersonName = useEntityStore(
-    useShallow((s) => (currentUser ? linkedPersonNameOf(Object.values(s.entities), currentUser.id) : undefined))
-  );
-
-  const firstPersonName = useEntityStore(
-    useShallow((s) => firstPersonNameOf(Object.values(s.entities)))
-  );
-
-  return pickDisplayName(userName, linkedPersonName, currentUser?.name, firstPersonName);
 }
 
 // ---------------------------------------------------------------------------

@@ -2,8 +2,8 @@
    docs/glas/PLAN-ETAPPE-2.md §3.4, §3.5, §5.2, §5.3, K21, K26, K27, K37).
    Only the frame's text styles change in stage 2; everything else keeps the Klassisch sizes until its stage. */
 
-/* ---- Large title (page titles; the greeting on the desktop) ---- */
-:root[data-style='glas'] :is(.page__title, .greeting__title) {
+/* ---- Large title (page titles; the home's name on the overview) ---- */
+:root[data-style='glas'] :is(.page__title, .home-title__name) {
   font-size: 34px;
   line-height: 41px;
   font-weight: 700;
@@ -11,16 +11,11 @@
   color: var(--g-label);
 }
 
-/* the greeting without the waving hand (GLAS-DESIGN §7.4) */
-:root[data-style='glas'] .greeting__title > span[aria-hidden='true'] {
-  display: none;
-}
-
-:root[data-style='glas'] .greeting {
+:root[data-style='glas'] .home-title {
   margin-bottom: 0;
 }
 
-/* The weather line belongs to the phone; the desktop shows the subtitle and the header's weather pill. */
+/* The weather line belongs to the phone; the desktop has the header's weather pill. */
 :root[data-style='glas'] .g-weather-line {
   display: none;
 }
@@ -133,18 +128,14 @@
 
 /* ---- Phone ---- */
 @media (max-width: 899px) {
-  /* greeting: one line, 30/36 (GLAS-DESIGN §4.2 "Begrüßung Handy") */
-  :root[data-style='glas'] .greeting__title {
+  /* the home's name: one line, 30/36 (GLAS-DESIGN §4.2) */
+  :root[data-style='glas'] .home-title__name {
     font-size: 30px;
     line-height: 36px;
     letter-spacing: 0.2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  :root[data-style='glas'] .greeting:has(.g-weather-line) .greeting__subtitle {
-    display: none;
   }
 
   :root[data-style='glas'] .g-weather-line {
@@ -190,7 +181,7 @@
   /* Coupled to the scroll (GLAS-DESIGN §6.3): the large title runs under the edge and hands over to the small title
      there. --g-y comes from GlasRuntime on these elements themselves (K22), unitless px 0–64; a new element that
      reads it here goes into GLAS_TITLES there. */
-  :root[data-style='glas'] .app-main :is(.page__title, .greeting__title) {
+  :root[data-style='glas'] .app-main :is(.page__title, .home-title__name) {
     opacity: calc(1 - var(--g-y, 0) / 40);
     scale: calc(1 - 0.05 * min(var(--g-y, 0) / 48, 1));
     transform-origin: 0 100%;
@@ -199,12 +190,12 @@
       scale 140ms linear;
   }
 
-  :root[data-style='glas'] .app-main :is(.greeting__subtitle, .g-weather-line) {
+  :root[data-style='glas'] .app-main .g-weather-line {
     opacity: calc(1 - var(--g-y, 0) / 28);
     transition: opacity 140ms linear;
   }
 
-  /* Overview: greeting → weather line → chips (K26, in the markup since stage 4, K86). Chips 14 below the weather
+  /* Overview: name → weather line → chips (K26, in the markup since stage 4, K86). Chips 14 below the weather
      line, the row runs to the screen edges. */
   :root[data-style='glas'] .home-page__header {
     margin-bottom: -10px;
@@ -245,7 +236,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style='glas'] .app-main :is(.page__title, .greeting__title) {
+  :root[data-style='glas'] .app-main :is(.page__title, .home-title__name) {
     scale: none;
   }
 }

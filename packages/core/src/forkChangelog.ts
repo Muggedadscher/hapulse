@@ -52,6 +52,115 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 119,
+    date: '2026-12-24',
+    title: { de: 'Übersicht: wie in der App', en: 'Overview: as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Jeder Raum ist ein Abschnitt mit seinen Lichtern, Schaltern, Lüftern und Medien als Kacheln: links schalten, rechts öffnen',
+            en: 'Every room is a section with its lights, switches, fans and players as tiles: switch on the left, open on the right',
+          },
+          {
+            de: 'Favoriten: alle deine Favoriten, auch die ausgeschalteten',
+            en: 'Favourites: all of your favourites, also those that are off',
+          },
+          {
+            de: 'Sicherheit: Schlösser, Garage, Fenster und Türen öffnen ihr Fenster',
+            en: 'Security: locks, garage, windows and doors open their window',
+          },
+          {
+            de: 'Aktivität: ein Tipp öffnet das Gerät',
+            en: 'Activity: a tap opens the device',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Oben steht der Name deines Zuhauses statt der Begrüßung',
+            en: "The top shows your home's name instead of the greeting",
+          },
+          {
+            de: 'Hinweise, Sicherheit, Müllabholung und Aktivität sehen auf Handy, Tablet und Desktop gleich aus',
+            en: 'Hints, security, waste collection and activity look the same on phone, tablet and desktop',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 118,
+    date: '2026-12-24',
+    title: { de: 'Musik: die Seite wie in der App', en: 'Music: the page as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: '„Wo soll es spielen?“: Lautsprecher zusammen spielen lassen oder die Musik samt Warteschlange umziehen',
+            en: '"Where should it play?": let speakers play together or move the music with its queue',
+          },
+          {
+            de: 'Die ganze Warteschlange auch ohne direkte Verbindung zu Music Assistant (ab Home Assistant 2026.12)',
+            en: 'The whole queue even without a direct connection to Music Assistant (Home Assistant 2026.12 and later)',
+          },
+          {
+            de: 'Die Suche findet Künstler, Alben, Titel, Playlists und Radio zugleich',
+            en: 'The search finds artists, albums, titles, playlists and radio at once',
+          },
+          {
+            de: 'Unter Alben und Titeln steht, von wem sie sind',
+            en: 'Albums and titles show who they are by',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Der Kopf trägt die Farben des Covers, das in der Pause kleiner wird; die Bibliothek steht in Regalen, „Alle“ öffnet eine eigene Seite',
+            en: 'The head takes the colours of the cover, which shrinks in a pause; the library stands in shelves, "All" opens a page of its own',
+          },
+          {
+            de: 'Musik steht im Kopf vor dem Fernsehton, und wen man gerade bedient, der bleibt dort',
+            en: 'Music goes before the television\'s sound in the head, and the speaker you are using stays there',
+          },
+          {
+            de: 'Die Lautstärke eines Raums behält den Unterschied zwischen seinen Lautsprechern; wer sie verstellt, hebt die Stummschaltung auf',
+            en: 'The volume of a room keeps the difference between its speakers; changing it ends the muting',
+          },
+          {
+            de: 'Pausierte Musik bleibt beim Umziehen pausiert',
+            en: 'Paused music stays paused when it moves',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Lautsprecher, den Home Assistant über Sonos und über Music Assistant kennt, steht nur noch einmal da',
+            en: 'A speaker that Home Assistant knows through Sonos and through Music Assistant is listed only once',
+          },
+          {
+            de: 'Titel, die der Lautsprecher schon festhält, lassen sich nicht mehr ziehen und springen nicht mehr zurück',
+            en: 'Titles the speaker already holds can no longer be dragged and no longer jump back',
+          },
+          {
+            de: 'System: „Nicht verfügbar“, „Batterien“ und „Aktivität“ nutzen auf dem Tablet im Hochformat die ganze Breite',
+            en: 'System: "Unavailable", "Batteries" and "Activity" use the full width on an upright tablet',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 117,
     date: '2026-12-24',
     title: { de: 'Pool: die Seite wie in der App', en: 'Pool: the page as in the app' },

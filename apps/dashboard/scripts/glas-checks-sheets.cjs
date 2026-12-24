@@ -254,7 +254,7 @@ module.exports = function sheets(h) {
       res.ipad = await openWin(ipad.page, 'win-people');
       await ipad.close();
       const widths = { 'win-people': 440, 'win-weather': 500, 'win-lights': 480, 'win-doors': 460, 'win-garage': 560, 'win-locks': 560,
-        'win-alarm': 460, 'win-pool': 480, 'win-media': 500, 'win-climate': 760, 'win-blinds': 780, 'win-waste': 440,
+        'win-alarm': 460, 'win-pool': 480, 'win-media': 480, 'win-climate': 760, 'win-blinds': 780, 'win-waste': 440,
         'win-heating': 780 };
       res.desktop = {};
       for (const [name, want] of Object.entries(widths)) {

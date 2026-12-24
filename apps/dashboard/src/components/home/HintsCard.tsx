@@ -6,7 +6,7 @@
  * for a room without a heating plan (admins only), the room.
  * The windows live in Home (`HintWindows`), outside the grid: when an action in a window resolves the last hint, the
  * card goes away but the window stays open.
- * A list card on the phone, a row of capsules from 900 px (styles/glas/home.css).
+ * A list card on the phone, side by side as tiles from 600 px (styles/glas/home-lists.css).
  */
 
 import React, { useMemo } from 'react';
@@ -51,7 +51,7 @@ function ringWhen(at: number, locale: string, t: TFunction): string {
 }
 
 function HintIcon({ kind }: { kind: Hint['kind'] }) {
-  const p = { size: 20, strokeWidth: 1.75 };
+  const p = { size: 18, strokeWidth: 2 };
   switch (kind) {
     case 'alarm-triggered':
     case 'alarm-pending':
@@ -61,9 +61,9 @@ function HintIcon({ kind }: { kind: Hint['kind'] }) {
     case 'smoke':
       return <Flame {...p} />;
     case 'garage-open':
-      return <GarageSummaryIcon tone="open" size={20} />;
+      return <GarageSummaryIcon tone="open" size={18} />;
     case 'garage-fault':
-      return <GarageSummaryIcon tone="unavailable" size={20} />;
+      return <GarageSummaryIcon tone="unavailable" size={18} />;
     case 'lock-open':
       return <LockOpen {...p} />;
     case 'lock-fault':
@@ -215,7 +215,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
   };
 
   return (
-    <Card className={`hints-card${editMode ? ' hints-card--edit' : ''}`}>
+    <Card className={`hints-card${editMode && hints.length === 0 ? ' hints-card--edit' : ''}`}>
       <div className="hints-card__header">
         <span className="hints-card__icon-chip" aria-hidden="true">
           <Bell size={16} strokeWidth={1.75} />
@@ -232,7 +232,8 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
               <li key={h.id} className="hints-card__item">
                 <button
                   type="button"
-                  className={`hint-row hint-row--${h.severity}`}
+                  className="hint-row"
+                  data-severity={h.severity}
                   data-kind={h.kind}
                   onClick={() => act(h)}
                   aria-haspopup={h.kind === 'camera-not-recording' || h.kind === 'heating-missing' ? undefined : 'dialog'}

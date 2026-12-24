@@ -8,8 +8,9 @@
 import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import { Check, Layers, Palette, SunMoon } from 'lucide-react';
-import { ACCENT_PRESETS, accentPresetOf, glasAccent, glasCssVars } from '@hapulse/core';
+import { ACCENT_PRESETS, accentPresetOf, glasAccent, glasCssVars, homeName } from '@hapulse/core';
 import type { AccentPresetId, GlasStrength } from '@hapulse/core';
+import { useEntityStore } from '../../stores/entityStore';
 import { effectiveMode, useSettingsStore } from '../../stores/settingsStore';
 import { useCanEdit } from '../../ha/hooks';
 import { useSettingsLocked } from '../../ha/managedHooks';
@@ -55,12 +56,13 @@ export function AppearancePage() {
   );
 }
 
-/** The overview in small: greeting, chips, a card with an accent button, a second card and the glass tab bar over it. */
+/** The overview in small: the home's name, chips, a card with an accent button, a second card and the glass tab bar over it. */
 function MiniOverview({ vars, strength }: { vars: Record<string, string>; strength: GlasStrength }) {
-  const t = useT();
+  const appName = useSettingsStore((s) => s.appName);
+  const name = useEntityStore((s) => homeName(s.entities, appName));
   return (
     <span className="g-mini" data-strength={strength} style={vars as CSSProperties}>
-      <span className="g-mini__hello">{t('home.greeting.evening')}</span>
+      <span className="g-mini__hello">{name}</span>
       <span className="g-mini__chips"><i /><i /></span>
       <span className="g-mini__card"><i className="g-mini__line" /><i className="g-mini__accent" /></span>
       <span className="g-mini__card g-mini__card--low"><i className="g-mini__accent" /></span>
