@@ -192,7 +192,8 @@ private struct PageEditBar: View {
             button(hidden ? "lucide.eye-off" : "lucide.eye", label: l.t(layout.hideKey(id), ["label": .text(name)]), id: "hide", pressed: hidden) { toggle(layout.hidden) }
             if !compact, layout.hasSize(id) {
                 button("lucide.ellipsis", label: l.t("glas.edit.customize"), id: "more", pressed: sizing) { sizing = true }
-                    .popover(isPresented: $sizing, arrowEdge: .top) {
+                    // no `arrowEdge`: iOS keeps to a named one even without room there and cuts the window off
+                    .popover(isPresented: $sizing) {
                         PageSizeWindow(layout: layout, id: id, name: name, index: shown.firstIndex(of: id) ?? 0, scope: scope)
                     }
             } else {
@@ -248,7 +249,12 @@ private struct PageSizeWindow: View {
         if typeSize.isAccessibilitySize {
             ScrollView { content }.scrollBounceBehavior(.basedOnSize).frame(width: 480)
         } else {
-            content.frame(width: 330)
+            // a low iPad window can have no side with room for all of it
+            ViewThatFits(in: .vertical) {
+                content
+                ScrollView { content }
+            }
+            .frame(width: 330)
         }
     }
 
