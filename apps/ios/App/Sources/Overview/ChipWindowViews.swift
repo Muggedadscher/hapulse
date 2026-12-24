@@ -40,6 +40,7 @@ struct ChipWindowSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @State private var height: CGFloat = 0
+    @State private var safeBottom: CGFloat = 0
     @State private var pulled = false
     @State private var alarmPad: AlarmCodeRequest?
 
@@ -67,10 +68,11 @@ struct ChipWindowSheet: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, chip == .alarm ? HPWindowFoot.padding(safeBottom: safeBottom) : 24)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
+        .hpSafeBottom($safeBottom)
         .scrollBounceBehavior(chip == .alarm ? .basedOnSize : .automatic)
         .swipeActionsContainer()
         .environment(\.poolInWindow, true)
@@ -129,6 +131,8 @@ private struct AlarmWindowBody: View {
                 ForEach(panels, id: \.entityId) { AlarmPanelCard(panel: $0, place: panels.count == 1 ? .alone : .named, pad: $pad) }
             }
         }
+        // the big shield has its own room, a panel's name would stand right below the window's title
+        .padding(.top, panels.count > 1 ? 14 : 0)
         .onChange(of: panels.map(\.entityId), initial: true) { _, now in order = now }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.window.alarm")

@@ -281,6 +281,7 @@ struct ClimateWindow: View {
     @Environment(\.hpWideWindow) private var wide
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var headHeight: CGFloat = 0
+    @State private var safeBottom: CGFloat = 0
     @State private var listHeight: CGFloat = 0
 
     private struct Row: View, Identifiable {
@@ -346,9 +347,10 @@ struct ClimateWindow: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, HPWindowFoot.padding(safeBottom: safeBottom))
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
             }
+            .hpSafeBottom($safeBottom)
         }
         .environment(\.poolInWindow, true)
         .background(.glas(.sheetSolid))
