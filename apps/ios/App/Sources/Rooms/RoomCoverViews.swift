@@ -60,7 +60,7 @@ struct CoverTile: View {
         .padding(12)
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .hpZoomSource(zoomID)
-        .entityMenu(e.entityId, source: zoomID)
+        .entityMenu(e.entityId, source: zoomID, hides: true)
     }
 }
 

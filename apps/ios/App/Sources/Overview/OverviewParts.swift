@@ -406,7 +406,8 @@ struct SceneTileCell: View {
             session.run(scene.entityId, "scene", "turn_on", feel: .success)
         }
         .hpZoomSource(zoomID)
-        .entityMenu(scene.entityId, source: zoomID)
+        // hiding takes a scene off its room's page only (as on the web), so it is offered there
+        .entityMenu(scene.entityId, source: zoomID, hides: !showsSubtitle)
     }
 }
 
@@ -443,6 +444,8 @@ struct FavoritesSection: View {
 struct RoomsOverview: View {
     let rooms: [Room]
     let devices: [ShellDevice]
+    /// false inside the edit grid, which measures its cards: a lazy stack would only estimate its height.
+    var lazy = true
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -458,23 +461,32 @@ struct RoomsOverview: View {
     var body: some View {
         let l = model.localizer
         let byRoom = Dictionary(grouping: devices, by: \.roomId)
-        // lazy: a house can have many rooms with many tiles
-        LazyVStack(alignment: .leading, spacing: 20) {
-            ForEach(rooms) { room in
-                VStack(alignment: .leading, spacing: 6) {
-                    head(room, l)
-                    if let list = byRoom[room.id] { grid(list) }
-                }
-            }
-            if let rest = byRoom[nil] {
-                VStack(alignment: .leading, spacing: 6) {
-                    HPCardHead(l.t("room.section.label.misc"))
-                    grid(rest)
-                }
+        Group {
+            // lazy: a house can have many rooms with many tiles
+            if lazy {
+                LazyVStack(alignment: .leading, spacing: 20) { list(byRoom, l) }
+            } else {
+                VStack(alignment: .leading, spacing: 20) { list(byRoom, l) }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.rooms")
+    }
+
+    @ViewBuilder
+    private func list(_ byRoom: [String?: [ShellDevice]], _ l: Localizer) -> some View {
+        ForEach(rooms) { room in
+            VStack(alignment: .leading, spacing: 6) {
+                head(room, l)
+                if let list = byRoom[room.id] { grid(list) }
+            }
+        }
+        if let rest = byRoom[nil] {
+            VStack(alignment: .leading, spacing: 6) {
+                HPCardHead(l.t("room.section.label.misc"))
+                grid(rest)
+            }
+        }
     }
 
     private func grid(_ list: [ShellDevice]) -> some View {

@@ -80,7 +80,7 @@ export interface CustomizationSettings {
   securitySectionSpans: Record<string, number>;
   /** Per-section max-height level on the security grid (0 = no cap, 1–4). */
   securitySectionHeights: Record<string, number>;
-  /** The former switch "Bearbeiten": no effect on the web since 2026-12-22, the iOS app still reads it. */
+  /** The former switch "Bearbeiten": no effect since 2026-12-22, kept for older versions. */
   editingEnabled: boolean;
   /** Ordered System page section ids. */
   systemSectionOrder: string[];
