@@ -231,7 +231,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     (`tallSections`); in der App zeigt die Karte dann mehr (`hpCardTall`: Diagramme doppelt so hoch, Listen doppelt so
     lang), nie leere Fläche. Auf dem iPad öffnet „⋯“ das Fenster `PageSizeWindow` (Spalten 1–4, Höhe begrenzen, auf
     Telefonen zeigen) mit dem Raster in klein; die Höhe gilt für die Fläche unter dem Titel (`PageLayout.surfaceCap`,
-    `hpCardCap`): `HPCard` und `HPListGroup` halten sie selbst ein und scrollen, **eine Karte aus Kacheln braucht
+    `hpCardCap`): `HPCard` und `HPListGroup` halten sie selbst ein und scrollen, **eine Karte aus Kacheln oder mit eigener Fläche braucht
     `hpCapped()`**. Beides gibt es nur auf dem iPad. S, M und L heben eine Höhengrenze auf. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
     **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `PageLayout.dragged` setzt den Zug aus den
     Einzelschritten der Pfeile zusammen, er endet also dort, wo ebenso viele ‹ › hinführen. Die Pfeile bleiben für

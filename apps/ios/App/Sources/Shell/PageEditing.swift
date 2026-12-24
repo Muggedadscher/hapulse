@@ -173,7 +173,7 @@ private struct PageEditBar: View {
         let name = self.name ?? l.t(layout.nameKey(id))
         HStack(spacing: 6) {
             if !compact, layout.hasSize(id) {
-                let preset = Binding<PageLayout.Preset?>(get: { layout.preset(id, in: c) }, set: { if let p = $0 { save(layout.sizePatch(id, p, in: session.settings.customization)) } })
+                let preset = Binding<PageLayout.Preset?>(get: { layout.preset(id, in: c) }, set: { if let p = $0 { session.updateLayout { [layout, id] in layout.sizePatch(id, p, in: $0) } } })
                 HPSegment(PageLayout.Preset.allCases.map { HPSegmentOption(Optional($0), title: $0.rawValue, accessibilityLabel: l.t("glas.edit.size\($0.rawValue)")) },
                           selection: preset, label: l.t("glas.edit.size"))
                     .frame(maxWidth: 150)
@@ -192,7 +192,7 @@ private struct PageEditBar: View {
             button(hidden ? "lucide.eye-off" : "lucide.eye", label: l.t(layout.hideKey(id), ["label": .text(name)]), id: "hide", pressed: hidden) { toggle(layout.hidden) }
             if !compact, layout.hasSize(id) {
                 button("lucide.ellipsis", label: l.t("glas.edit.customize"), id: "more", pressed: sizing) { sizing = true }
-                    .popover(isPresented: $sizing, arrowEdge: .bottom) {
+                    .popover(isPresented: $sizing, arrowEdge: .top) {
                         PageSizeWindow(layout: layout, id: id, name: name, index: shown.firstIndex(of: id) ?? 0, scope: scope)
                     }
             } else {
@@ -209,9 +209,10 @@ private struct PageEditBar: View {
 
     // each change starts from what is saved now, not from what the bar was drawn with
 
-    private func save(_ patch: JSONObject) { session.updateLayout(patch) }
-
-    private func toggle(_ field: String) { save(layout.toggled(field, id, in: session.settings.customization)) }
+    private func toggle(_ field: String) {
+        let on = !session.settings.strings(field).contains(id)
+        session.updateLayout { [layout, id] in layout.listed(field, id, on, in: $0) }
+    }
 
     private func move(_ dir: Int) {
         session.saveOrder(layout, layout.moved(id, by: dir, shown: shown, stored: session.settings.strings(layout.order)))
@@ -240,13 +241,23 @@ private struct PageSizeWindow: View {
     @State private var held: Int?
     @State private var dragging = false
     @State private var settle: Task<Void, Never>?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // with the largest letters the window can be higher than the screen
+        if typeSize.isAccessibilitySize {
+            ScrollView { content }.scrollBounceBehavior(.basedOnSize).frame(width: 480)
+        } else {
+            content.frame(width: 330)
+        }
+    }
+
+    private var content: some View {
         let l = model.localizer
         let c = session.settings.customization
         let level = held ?? layout.size(id, in: c).height
         let span = grid.spans.indices.contains(index) ? grid.spans[index] : layout.size(id, in: c).span
-        VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 1) {
                 Text(l.t("glas.edit.customize")).hpText(.headline).foregroundStyle(.glas(.label))
                     .accessibilityAddTraits(.isHeader)
@@ -258,7 +269,7 @@ private struct PageSizeWindow: View {
                 .padding(.top, 14)
             row(l.t("glas.edit.columns"), width(span, l)).padding(.top, 16)
             HPSegment((1...HomeGrid.maxColumns).map { HPSegmentOption($0, title: l.number(Double($0), maxDecimals: 0)) },
-                      selection: Binding(get: { span }, set: { n in save { layout.columnsPatch(id, n, in: $0) } }),
+                      selection: Binding(get: { span }, set: { n in save { [layout, id] in layout.columnsPatch(id, n, in: $0) } }),
                       label: l.t("glas.edit.columns"))
                 .padding(.top, 6)
                 .accessibilityIdentifier("\(scope).size.columns")
@@ -269,26 +280,23 @@ private struct PageSizeWindow: View {
                 dragging = now
                 if !now { commit(after: .zero) }
             }
-            .tint(.accentPart(.prominent))
+            .tint(AccentStyle(.prominent))
             .sensoryFeedback(.selection, trigger: level)
             .accessibilityValue(height(level, l))
             .accessibilityIdentifier("\(scope).size.height")
             Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.top, 12).accessibilityHidden(true)
             Toggle(isOn: Binding(get: { !session.settings.strings(layout.mobileHidden).contains(id) },
-                                 set: { on in save { c in on == strings(c).contains(id) ? layout.toggled(layout.mobileHidden, id, in: c) : [:] } })) {
+                                 set: { on in save { [layout, id] in layout.listed(layout.mobileHidden, id, !on, in: $0) } })) {
                 Text(l.t("glas.edit.onPhones")).hpText(.body).foregroundStyle(.glas(.label))
             }
             .padding(.top, 12)
             .accessibilityIdentifier("\(scope).size.phones")
         }
         .padding(18)
-        .frame(width: 330)
         .onDisappear { commit(after: .zero) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("\(scope).size")
     }
-
-    private func strings(_ c: JSONObject) -> [String] { c[layout.mobileHidden]?.array?.compactMap(\.string) ?? [] }
 
     private func row(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -327,15 +335,12 @@ private struct PageSizeWindow: View {
 
     private func write() {
         guard let level = held else { return }
-        if level != layout.size(id, in: session.settings.customization).height { save { layout.capPatch(id, level, in: $0) } }
+        if level != layout.size(id, in: session.settings.customization).height { save { [layout, id] in layout.capPatch(id, level, in: $0) } }
         held = nil
     }
 
-    /// From what is saved now, not from what the window was drawn with.
-    private func save(_ patch: (JSONObject) -> JSONObject) {
-        let patch = patch(session.settings.customization)
-        guard !patch.isEmpty else { return }
-        withAnimation(.snappy) { _ = session.updateLayout(patch) }
+    private func save(_ change: @escaping @Sendable (JSONObject) -> JSONObject) {
+        withAnimation(.snappy) { _ = session.updateLayout(change) }
     }
 }
 

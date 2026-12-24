@@ -312,6 +312,41 @@ struct PageLayoutTests {
         await t.stop()
     }
 
+    /// A second admin limits another card while our first change is on its way: ours, worked out from what is shown here,
+    /// must not take theirs back.
+    @Test func aCardAnotherAdminChangedMeanwhileStays() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, SettingsWriteTests.globalDoc)
+        let s = try SettingsWriteTests().session(ha)
+        await s.start()
+        try await eventuallyMain("managed") { s.canEditLayout && s.managed }
+        let home = PageLayout.home
+        var other = try #require(SettingsWriteTests.globalDoc.object)
+        other["rev"] = 99
+        other["settings"] = .object(SettingsRules.mergeGlobal(other["settings"]?.object ?? [:], ["customization": [
+            "homeSectionHeights": ["security": 1], "homeSectionSpans": ["security": 3], "tallSections": ["energy:usage"],
+            "hiddenSections": ["waste"], "mobileHiddenSections": ["scenes"],
+        ]]))
+        await ha.injectAfterSystemWrite(.object(other))
+        #expect(s.updateLayout { home.columnsPatch("activity", 2, in: $0) })
+        #expect(s.updateLayout { home.sizePatch("scenes", .l, in: $0) })
+        #expect(s.updateLayout { home.capPatch("energy", 2, in: $0) })
+        #expect(s.updateLayout { home.listed(home.hidden, "waste", true, in: $0) })
+        #expect(s.updateLayout { home.listed(home.mobileHidden, "activity", true, in: $0) })
+        // nothing to change, or not a layout change
+        #expect(!s.updateLayout { home.listed(home.mobileHidden, "activity", true, in: $0) })
+        #expect(!s.updateLayout { home.capPatch("hints", 2, in: $0) })
+        #expect(!s.updateLayout { _ in ["scryptedToken": "x"] })
+        await s.flushSettings()
+        let c = try #require(await ha.systemValue(HomeSession.globalKey)?["settings"]?["customization"]?.object)
+        #expect(c["homeSectionHeights"] == ["security": 1, "scenes": 0, "energy": 2])
+        #expect(c["homeSectionSpans"]?["security"] == 3)
+        #expect(c["tallSections"] == ["energy:usage", "home:scenes"])
+        #expect(c["hiddenSections"] == ["waste"])
+        #expect(c["mobileHiddenSections"] == ["scenes", "activity"])
+        await s.stop()
+    }
+
     @Test func theOverviewIsSavedForEverybody() async throws {
         let ha = DemoHA(home: try DemoHome.load())
         // a house in use: other fields, other pages' marks and another card's values must survive

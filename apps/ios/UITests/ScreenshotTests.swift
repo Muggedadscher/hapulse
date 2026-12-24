@@ -2609,41 +2609,62 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "card-size-tall-de-light")
 
-        // the window
+        // the window; what the card behind it does is measured once it is closed (iOS can hide what lies behind a popover)
         let more = any["hp.home.edit.energy.more"].firstMatch, window = any["hp.home.size"].firstMatch
+        let card = any["hp.energy"].firstMatch
+        func says(_ text: String) -> Bool { any.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.exists }
+        func close() {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.02)).tap()
+            XCTAssertTrue(waitFor { !window.exists }, "the window stays open")
+            settle()
+        }
+        /// The slider at 280 points, the middle; a drag can land a stop off.
+        func limit() {
+            let height = app.sliders["hp.home.size.height"].firstMatch
+            var position: CGFloat = 0.5
+            height.adjust(toNormalizedSliderPosition: position)
+            for _ in 0..<10 {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+                let said = (height.value as? String).flatMap { Int($0.filter(\.isNumber)) } ?? 0
+                if said == 280 { break }
+                position += said < 280 ? 0.04 : -0.04
+                height.adjust(toNormalizedSliderPosition: position)
+            }
+            XCTAssertTrue((height.value as? String)?.contains("280") == true, "the slider says \(String(describing: height.value))")
+        }
         for _ in 0..<4 where !(more.isHittable && more.frame.minY > 120) { app.swipeDown(velocity: .slow) }
         more.tap()
         XCTAssertTrue(window.waitForExistence(timeout: 10), "no window")
         settle()
         try save(app, "card-window-de-light")
-        let card = any["hp.energy"].firstMatch, wide = card.frame.width
         let columns = any["hp.home.size.columns"].firstMatch.buttons
         columns.element(boundBy: 0).tap()
-        XCTAssertTrue(waitFor { card.exists && card.frame.width < wide * 0.7 }, "the card did not get narrower")
+        XCTAssertTrue(waitFor { says("eine von") }, "not one column")
         settle()
         XCTAssertTrue(window.exists, "the window closed when the card changed")
         try save(app, "card-window-one-de-light")
+        close()
+        let narrow = card.frame.width
+        for _ in 0..<4 where !(more.isHittable && more.frame.minY > 120) { app.swipeDown(velocity: .slow) }
+        more.tap()
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "no window the second time")
         columns.element(boundBy: 3).tap()
-        XCTAssertTrue(waitFor { app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'volle Breite'")).firstMatch.exists }, "four columns are not the full width")
-
-        // limited to 280 points
-        let height = app.sliders["hp.home.size.height"].firstMatch
-        height.adjust(toNormalizedSliderPosition: 0.5)
-        XCTAssertTrue(waitFor { (height.value as? String)?.contains("280") == true }, "the slider says \(String(describing: height.value))")
-        XCTAssertTrue(waitFor { card.exists && card.frame.height < 290 }, "the card is \(card.frame.height) high")
-        XCTAssertFalse(sizes.element(boundBy: 2).isSelected, "a limited card is still L")
+        XCTAssertTrue(waitFor { says("volle Breite") }, "four columns are not the full width")
+        limit()
         settle()
         XCTAssertTrue(window.exists, "the window closed with the limit")
         try save(app, "card-window-limited-de-light")
         switchScheme(to: "dark")
         try save(app, "card-window-limited-de-dark")
         switchScheme(to: "light")
-        let phones = any["hp.home.size.phones"].firstMatch
+        let phones = app.switches["hp.home.size.phones"].firstMatch
         XCTAssertEqual(phones.value as? String, "1")
-        app.switches["hp.home.size.phones"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        phones.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         XCTAssertTrue(waitFor { phones.value as? String == "0" }, "the switch did not move")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.02)).tap()
-        XCTAssertTrue(waitFor { !window.exists }, "the window stays open")
+        close()
+        XCTAssertGreaterThan(card.frame.width, narrow * 1.5, "four columns are no wider than one")
+        XCTAssertLessThan(card.frame.height, 290, "the limited card is \(card.frame.height) high")
+        XCTAssertFalse(sizes.element(boundBy: 2).isSelected, "a limited card is still L")
         for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !more.exists }, "Fertig left the bars")
@@ -2653,7 +2674,7 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "card-limited-de-light")
         app.terminate()
 
-        // ten changes instead of five on the overview
+        // the changes: ten instead of five in L, and a limit holds there too (the list has a surface of its own)
         app.launch()
         tapEdit(app, any["hp.home.edit"].firstMatch, menu: "hp.avatar")
         let activity = any["hp.activity"].firstMatch, l = any["hp.home.edit.size.activity"].firstMatch.buttons
@@ -2665,6 +2686,14 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { activity.exists && activity.frame.height > five * 1.4 }, "L shows no more changes")
         settle()
         try save(app, "card-size-activity-de-light")
+        let moreActivity = any["hp.home.edit.activity.more"].firstMatch
+        for _ in 0..<4 where !(moreActivity.isHittable && moreActivity.frame.minY > 120) { app.swipeDown(velocity: .slow) }
+        moreActivity.tap()
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "no window at the changes")
+        limit()
+        close()
+        XCTAssertLessThan(activity.frame.height, 290, "the limited changes are \(activity.frame.height) high")
+        try save(app, "card-limited-activity-de-light")
         app.terminate()
     }
 

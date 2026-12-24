@@ -202,6 +202,7 @@ private struct SystemTafelCard: View {
         // each line at its full height: else the head gives way to the lines below when both wrap at the largest text sizes
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .hpCapped()
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .contain)

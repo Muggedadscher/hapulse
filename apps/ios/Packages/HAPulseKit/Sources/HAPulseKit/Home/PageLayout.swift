@@ -258,6 +258,11 @@ public struct PageLayout: Sendable {
         return [field: .array(next.map(JSONValue.string))]
     }
 
+    /// The same for a wanted state, empty when it is so already: a card another admin hid meanwhile is not shown again.
+    public func listed(_ field: String, _ id: String, _ on: Bool, in customization: JSONObject) -> JSONObject {
+        Self.strings(field, in: customization).contains(id) == on ? [:] : toggled(field, id, in: customization)
+    }
+
     // MARK: size
 
     /// Whether the bar offers a size for this card.

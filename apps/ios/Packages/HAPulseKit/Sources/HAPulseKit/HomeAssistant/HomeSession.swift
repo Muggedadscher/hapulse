@@ -639,6 +639,27 @@ public final class HomeSession {
         return saveAdmin { _ in patch }
     }
 
+    /// The same for a change worked out from the stored fields (a card's size, whether it is hidden): it is worked out again
+    /// on what Home Assistant holds when it is written, so a card another admin changed meanwhile stays as they left it (the
+    /// web writes its whole map). false = not allowed or nothing to change.
+    @discardableResult
+    public func updateLayout(_ change: @escaping @Sendable (JSONObject) -> JSONObject) -> Bool {
+        guard canEditLayout else {
+            log.error("layout not saved: only an admin, once the documents are read")
+            return false
+        }
+        let patch = change(globalDoc?["settings"]?["customization"]?.object ?? settings.customization)
+        guard !patch.isEmpty else { return false }
+        guard PageLayout.isValid(patch) else {
+            log.error("layout not saved: not a layout patch \(patch.keys.sorted())")
+            return false
+        }
+        return saveAdmin { c in
+            let patch = change(c)
+            return PageLayout.isValid(patch) ? patch : [:]
+        }
+    }
+
     /// Saves one step of editing a room, the overview's chips or the pages (`LayoutEdit`), like the layout; the step is
     /// done again on what Home Assistant holds when it is written, so another room's entries and what another admin changed
     /// meanwhile stay (the web writes its whole map). false = not allowed or nothing to change.
