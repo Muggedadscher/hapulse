@@ -72,12 +72,22 @@ apps/ios/scripts/mac-check.sh          # Kit, Generator, xcodegen, UI-Tests iPho
 apps/ios/scripts/mac-check.sh --post   # dazu Commit-Status „Mac: iOS 27“ auf GitHub (sauberer Stand, Commit gepusht)
 apps/ios/scripts/mac-check.sh --only testEnergyPage,testDoorbell --device iphone   # Zwischenstand: nur diese Tests, ohne Status
 apps/ios/scripts/mac-check.sh --parallel   # iPhone und iPad gleichzeitig (einmal bauen), notiert den knappsten freien Speicher
+apps/ios/scripts/mac-check.sh --erase-sims # unter 30 GB frei die zwei Test-Simulatoren vor dem Lauf leeren (nur auf Jannicks Mac)
 ```
 
 Ergebnis, Logs, Bildschirmfotos und Ergebnis-Bundles liegen in `apps/ios/screenshots/mac/<commit>/` (nicht im Repo),
-die Zusammenfassung in `summary.txt`. Die Simulatoren laufen nacheinander, nie zwei gleichzeitig. Ein PR, der `apps/ios`
+die Zusammenfassung in `summary.txt`. Seit PR 242 ist `--parallel` der Normalfall. Ein PR, der `apps/ios`
 ändert, wird erst gemergt, wenn sein letzter Commit den grünen Status „Mac: iOS 27“ trägt. Eine Cloud-Sitzung kann
 iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
+
+Reihenfolge der Läufe (Jannick, 23.12.2026, „Ja, gemeinsam prüfen“). Ein voller Lauf dauert parallel 30 bis 37 Minuten,
+und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
+
+- Ein neuer Stand wird zuerst nur gebaut. Zwischenstände und Bilder für den Vergleich mit dem Entwurf kommen aus
+  `--only` mit den Tests der Seite.
+- Den vollen Lauf mit `--post` gibt es erst auf dem Head, den der Thread der Seite nach dem Bildvergleich freigegeben hat.
+- PRs mit freigegebenen Bildern, die nur noch auf den vollen Lauf warten, dürfen in einen Sammelzweig und bekommen dort
+  zusammen einen Lauf. Gemergt wird genau der geprüfte Stand. Ein PR ohne Bild-OK kommt nicht in die Gruppe.
 
 ## Regeln
 
