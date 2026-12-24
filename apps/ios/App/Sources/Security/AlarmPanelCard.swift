@@ -9,24 +9,26 @@ import HAPulseUI
 struct AlarmPanelCard: View {
     let panel: HAEntity
     let place: Place
+    /// What the code pad is open for. It belongs to the page or window (`alarmCodePad`), not to the card: the card may show
+    /// another (more severe) panel meanwhile, or be laid out anew when the window changes its width, and the pad stays
+    /// open for the panel it was opened for (web `pendingAction`).
+    @Binding var pad: AlarmCodeRequest?
     @Environment(\.poolInWindow) private var inWindow
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
-    /// The pad remembers which panel it was opened for: the page may show another (more severe) one meanwhile, and the
-    /// code must not go there (web `pendingAction`).
-    @State private var pad: AlarmCodeRequest?
     /// The call without a code that is on its way, so that a quick second tap does not send it twice. Every other mode
     /// stays open: disarming never waits for an answer.
     @State private var running: String?
     @Namespace private var rows
 
-    enum Place {
+    enum Place: Equatable {
         /// the window's only panel: a big shield with the state below it
         case alone
         /// one of several in the window: its name and state in a line
         case named
-        /// the security page: the tafel at its top has the state
-        case page
+        /// the security page: the tafel at its top has the state; `named` with several panels, since the page shows the
+        /// most severe one and may change to another
+        case page(named: Bool)
     }
 
     var body: some View {
@@ -50,10 +52,6 @@ struct AlarmPanelCard: View {
             .padding(6)
             .background(.glas(inWindow ? .group : .card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .hpAnimation(HPMotion.snappy, value: state)
-        }
-        .sheet(item: $pad) { request in
-            // a late answer of an earlier pad must not close a newer one; the pad shows its notices itself
-            AlarmCodePad(request: request) { if pad?.id == request.id { pad = nil } }.hpFeedback()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.securityPage.alarm_panel")
@@ -92,9 +90,9 @@ struct AlarmPanelCard: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("hp.securityPage.alarm_panel.state")
-        case .page:
+        case .page(let named):
             // the tick says the state; what has none is said here, too, should the tafel be hidden
-            SecurityHead(icon: "lucide.shield", title: l.t("home.chipmodals.alarm.title"), count: ticked ? nil : words,
+            SecurityHead(icon: "lucide.shield", title: named ? name : l.t("home.chipmodals.alarm.title"), count: ticked ? nil : words,
                          countStyle: ink ?? AnyShapeStyle(.glas(.label2)))
         }
     }
@@ -168,6 +166,16 @@ struct AlarmPanelCard: View {
                 session.feel(.success)
             }
             if running == call { running = nil }
+        }
+    }
+}
+
+extension View {
+    /// Shows the code pad for the mode set in `request`.
+    func alarmCodePad(_ request: Binding<AlarmCodeRequest?>) -> some View {
+        sheet(item: request) { r in
+            // a late answer of an earlier pad must not close a newer one; the pad shows its notices itself
+            AlarmCodePad(request: r) { if request.wrappedValue?.id == r.id { request.wrappedValue = nil } }.hpFeedback()
         }
     }
 }

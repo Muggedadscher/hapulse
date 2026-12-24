@@ -1784,7 +1784,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The alarm window while the panel arms, once it has gone off, and with two panels (German); the security page with
-    /// a triggered alarm. Disarming is what is left to do and asks for the code. On iPhone and iPad.
+    /// two panels, where the one that has gone off stands with its name. Disarming is what is left to do and asks for the code. On iPhone and iPad.
     @MainActor
     func testAlarmStates() throws {
         let app = XCUIApplication()
@@ -1809,7 +1809,7 @@ final class ScreenshotTests: XCTestCase {
             if state == "two" { XCTAssertEqual(any.matching(identifier: "hp.securityPage.alarm_panel.state").count, 2, "not both panels") }
             app.terminate()
         }
-        app.launchArguments = ["-hp-scene", "security", "-hp-alarm", "triggered", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launchArguments = ["-hp-scene", "security", "-hp-alarm", "two", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         let off = any["hp.securityPage.alarm.disarm"].firstMatch
         XCTAssertTrue(off.waitForExistence(timeout: 20), "no alarm on the security page")

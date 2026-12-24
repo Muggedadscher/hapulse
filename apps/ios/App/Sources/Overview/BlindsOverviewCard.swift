@@ -259,7 +259,8 @@ struct BlindsWindow: View {
         let groups = groups(l)
         let all = groups.flatMap(\.covers)
         // a room with one blind is one row with the room's name; those stand first, the rooms with several below them
-        let singles = groups.count > 1 ? groups.filter { $0.covers.count == 1 && !$0.id.isEmpty } : []
+        let alone = Set(session.rooms.filter { BlindRoom.isAlone($0) { session.entities[$0] } }.map(\.id))
+        let singles = groups.count > 1 ? groups.filter { alone.contains($0.id) } : []
         let several = groups.filter { g in !singles.contains { $0.id == g.id } }
         let pairs = width >= 720 && !typeSize.isAccessibilitySize
         VStack(spacing: 0) {

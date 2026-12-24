@@ -307,7 +307,9 @@ struct ClimateWindow: View {
             let line = first ? room.flatMap { r in plan.map { (room: r, entities: $0) } } : nil
             // and says the room's temperature like the card, not what the thermostat measures at the radiator
             let warm = alone ? room.flatMap { r in RoomGlance.temperature(r, source: sources?[r.id]?.string) { session.entities[$0] } } : nil
-            let current = warm.map { l.number($0.value, maxDecimals: 1, minDecimals: 1) + "\u{00A0}" + ($0.unit ?? session.temperatureUnit?.rawValue ?? "°C") }
+            var current = warm.map { l.number($0.value, maxDecimals: 1, minDecimals: 1) + "\u{00A0}" + ($0.unit ?? session.temperatureUnit?.rawValue ?? "°C") }
+            // the sensor the admin chose says nothing: neither does the card
+            if alone, current == nil, e.attributes["current_temperature"]?.number != nil { current = "–" }
             return Row(entity: e, title: own ?? (alone ? room?.name : nil) ?? session.name(of: e), current: current, plan: line)
         }
         .sorted {

@@ -19,6 +19,7 @@ struct SecurityPageView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var lockRequest: LockRequest?
     @State private var doorRequest: DoorRequest?
+    @State private var alarmPad: AlarmCodeRequest?
     @State private var editing = false
 
     var body: some View {
@@ -55,6 +56,7 @@ struct SecurityPageView: View {
         .followsSentinel(every: 10)
         .lockRequests($lockRequest)
         .doorRequests($doorRequest)
+        .alarmCodePad($alarmPad)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.securityPage")
     }
@@ -72,7 +74,11 @@ struct SecurityPageView: View {
                                                         model.localizer, session.stateTranslations,
                                                         name: { session.settings.ownName($0.entityId) ?? $0.friendlyName }),
                               people: lists.people, base: app.isDemo ? nil : app.address)
-        case "alarm_panel": if let alarm = lists.alarm { AlarmPanelCard(panel: alarm, place: .page) }
+        case "alarm_panel":
+            if let alarm = lists.alarm {
+                AlarmPanelCard(panel: alarm, place: .page(named: Alarm.sortPanels(Array(session.visibleEntities.values)).count > 1),
+                               pad: unlessEditing($alarmPad))
+            }
         case "cameras": SecurityCamerasCard(cameras: lists.cameras, motion: lists.motion, base: app.isDemo ? nil : app.address)
         case "nvr":
             if let client {

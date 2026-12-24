@@ -41,6 +41,7 @@ struct ChipWindowSheet: View {
     @Environment(HomeSession.self) private var session
     @State private var height: CGFloat = 0
     @State private var pulled = false
+    @State private var alarmPad: AlarmCodeRequest?
 
     var body: some View {
         let l = model.localizer
@@ -61,7 +62,7 @@ struct ChipWindowSheet: View {
                     case .media: MediaWindowBody()
                     // the pump's state stands in the window's first card, the alarm's above its modes
                     case .pool: PoolWindowBody()
-                    case .alarm: AlarmWindowBody()
+                    case .alarm: AlarmWindowBody(pad: $alarmPad)
                     case .doors: DoorsWindowBody()
                     }
                 }
@@ -77,6 +78,8 @@ struct ChipWindowSheet: View {
         .background(.glas(.sheetSolid))
         .modifier(ChipWindowSize(fits: chip == .alarm, height: height > 0 ? height : nil, pulled: $pulled))
         .hpSheetSurface()
+        // outside the size: that lays the window out anew when an iPad window becomes narrow, and the pad must stay
+        .alarmCodePad($alarmPad)
     }
 
     /// The chip has room for the open doors only, the window also names the ones without a connection.
@@ -108,6 +111,7 @@ private struct ChipWindowSize: ViewModifier {
 /// Every alarm panel that is not hidden, the most severe first (web `AlarmModal`): a home can have one for the house and
 /// one per area. Their modes and the code pad are the security page's.
 private struct AlarmWindowBody: View {
+    @Binding var pad: AlarmCodeRequest?
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     /// The order the window opened with: a panel that changes its state must not slide under the finger.
@@ -122,7 +126,7 @@ private struct AlarmWindowBody: View {
                 ChipWindowEmpty(icon: "lucide.shield-alert", title: l.t("home.chipmodals.alarm.emptyTitle"),
                                 text: l.t("home.chipmodals.alarm.emptyDescription"))
             } else {
-                ForEach(panels, id: \.entityId) { AlarmPanelCard(panel: $0, place: panels.count == 1 ? .alone : .named) }
+                ForEach(panels, id: \.entityId) { AlarmPanelCard(panel: $0, place: panels.count == 1 ? .alone : .named, pad: $pad) }
             }
         }
         .onChange(of: panels.map(\.entityId), initial: true) { _, now in order = now }

@@ -99,6 +99,12 @@ public struct BlindRoom: Equatable, Sendable, Identifiable {
         }
     }
 
+    /// Whether the room has one blind only, counting those without a connection, which `covers` leaves out: then it can go by
+    /// the room's name.
+    public static func isAlone(_ room: Room, _ entity: (String) -> HAEntity?) -> Bool {
+        (room.domains["cover"] ?? []).compactMap(entity).count { !Garage.isGarageDoor($0) } == 1
+    }
+
     /// Percent open on average; a blind without a position counts as open unless it is closed.
     public var open: Int {
         guard !covers.isEmpty else { return 0 }
