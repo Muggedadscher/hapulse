@@ -171,6 +171,7 @@ struct HeatingSetupTests {
         let ha = try home()
         await ha.editRegistry { $0.automationDelay = 2 }
         let s = try await start(ha)
+        s.heatingRegistryWait = .seconds(15) // as in the app: two looks take 0.8 s, more on a busy machine
         try await s.setUpHeating(request)
         #expect(await entry(ha, "automation.advanced_heating_kuche")?["area_id"] == "bedroom")
         await s.stop()
