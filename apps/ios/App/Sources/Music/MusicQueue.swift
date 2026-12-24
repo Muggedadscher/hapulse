@@ -170,10 +170,13 @@ struct MusicQueueSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
+            // the list's own space above its first group would stand between the head and the title that plays
+            .contentMargins(.top, 4, for: .scrollContent)
             .scrollContentBackground(.hidden)
         }
         .background(.glas(.sheetSolid))
         .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
         .hpSheetSurface()
         .task(id: source) { await start() }
     }
