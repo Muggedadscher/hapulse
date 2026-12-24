@@ -847,6 +847,11 @@
   text-decoration: none;
 }
 
+/* in edit mode only as high as its text: the edit bar stands right above it */
+:root[data-style='glas'] .scenes-page .overview-grid__cell--editing .g-scene-room__link {
+  min-height: 0;
+}
+
 :root[data-style='glas'] .scenes-page .g-scene-room__chevron {
   flex: none;
   margin-left: -4px;
