@@ -353,8 +353,9 @@ struct DoorbellRingView: View {
                     touch()
                     repliesOpen = true
                 }
-                // a popover at the button on the iPad, a half sheet on the iPhone
-                .popover(isPresented: $repliesOpen, arrowEdge: .top) {
+                // a popover at the button on the iPad, a half sheet on the iPhone; no `arrowEdge`: iOS keeps to a named one
+                // even without room there, and this button sits low in the window
+                .popover(isPresented: $repliesOpen) {
                     replies(l)
                         .frame(idealWidth: 360, idealHeight: CGFloat(replyOptions.count) * 52 + 150)
                         .hpFeedback()
