@@ -77,6 +77,22 @@ const SCENES = {
   energy: { path: '/energy' },
   music: { path: '/music' },
   devices: { path: '/devices' },
+  // the rooms as tiles, the devices without a room, the menu, and a device's window: its groups, then "Bearbeiten"
+  'devices-tiles': { path: '/devices', store: { 'hapulse-devices': { state: { deviceTiles: true }, version: 0 } } },
+  'devices-unassigned': { path: '/devices/unassigned' },
+  'devices-menu': { path: '/devices', viewport: true, act: (page) => tap(page, '.g-hmenu__btn') },
+  'devices-window': { path: '/devices', viewport: true, act: async (page) => {
+    const note = await tap(page, '.devices-list .g-sys-row');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
+  'devices-window-edit': { path: '/devices', viewport: true, act: async (page) => {
+    const note = (await tap(page, '.devices-list .g-sys-row')) || (await run(page, 600), await tap(page, '.g-head-btn'));
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
   automations: { path: '/automations' },
   // the page behind the activity, an automation's window, a chosen hour, the filter's menu, one room only
   'automations-activity': { path: '/automations/activity' },

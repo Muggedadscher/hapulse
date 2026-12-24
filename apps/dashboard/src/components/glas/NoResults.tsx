@@ -1,4 +1,4 @@
-/** [fork] A search or filter that finds nothing, and the way out of it. Looks in styles/glas/automations.css. */
+/** [fork] A search or filter that finds nothing, and the way out of it. Looks in styles/glas/lists.css. */
 
 import { SearchX } from 'lucide-react';
 import { useT } from '../../i18n/useT';

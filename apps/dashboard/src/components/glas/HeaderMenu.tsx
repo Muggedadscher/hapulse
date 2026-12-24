@@ -8,13 +8,14 @@
  * and closing as the avatar menu (useGlasMenu); the menu follows its button when the page scrolls (from 900 px the
  * button scrolls with the head row) or the window changes size. A single item is no menu: the circle shows its symbol
  * and is that action. A choice (a filter) is an item with `checked`: a check mark in front instead of the symbol behind,
- * under its `group`'s heading; while one of them narrows the page (`active`) the circle is filled with the accent. Looks: the circle in styles/glas/shell.css, the menu in menus.css.
+ * under its `group`'s heading, or alone as a switch. A choice of many (rooms) is one row with what is chosen (`value`);
+ * its `items` open in the menu's place, with the way back on top. While one of them narrows the page (`active`) the circle is filled with the accent. Looks: the circle in styles/glas/shell.css, the menu in menus.css.
  */
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import ReactDOM from 'react-dom';
-import { Check, Ellipsis } from 'lucide-react';
+import ReactDOM, { flushSync } from 'react-dom';
+import { Check, ChevronLeft, ChevronRight, Ellipsis } from 'lucide-react';
 import { useGlasMenu } from '../../app/glas/useGlasMenu';
 
 const DESKTOP = '(min-width: 900px)';
@@ -27,13 +28,25 @@ export interface HeaderMenuItem {
   key: string;
   label: string;
   icon?: ReactNode;
-  /** one of its group's choices, and whether it is the one taken */
+  /** one of its group's choices, and whether it is the one taken; without a group: on or off */
   checked?: boolean | undefined;
   /** the heading above the first item with it */
   group?: string | undefined;
+  /** a choice of many: opens in the menu's place */
+  items?: HeaderMenuItem[] | undefined;
+  /** what is chosen of `items` */
+  value?: string | undefined;
   /** a link: opens in a new tab */
   href?: string | undefined;
   onSelect?: (() => void) | undefined;
+}
+
+/** A choice of many as one row of the menu; `options`' first lifts it. */
+export function menuChoice(
+  key: string, icon: ReactNode, label: string, options: { id: string; label: string }[], chosen: string, onChoose: (id: string) => void,
+): HeaderMenuItem {
+  const items = options.map((o) => ({ key: o.id, label: o.label, checked: o.id === chosen, onSelect: () => onChoose(o.id) }));
+  return { key, icon, label, value: (options.find((o) => o.id === chosen) ?? options[0])?.label, items };
 }
 
 interface HeaderMenuProps {
@@ -59,6 +72,9 @@ export function HeaderMenu({ label, items, icon = <Ellipsis size={20} strokeWidt
   const menu = useGlasMenu();
   const { phase, open, close, dismiss, buttonRef, menuRef } = menu;
   const desktop = useSyncExternalStore(subscribeDesktop, isDesktop);
+  /** the key of the choice whose items are open */
+  const [inner, setInner] = useState<string | null>(null);
+  const choice = items.find((i) => i.key === inner && i.items);
 
   const setButton = useCallback(
     (el: HTMLButtonElement | null) => {
@@ -89,7 +105,23 @@ export function HeaderMenu({ label, items, icon = <Ellipsis size={20} strokeWidt
   // before the first paint of the open menu
   useLayoutEffect(() => {
     if (open) place();
-  }, [open, place]);
+  }, [open, inner, place]);
+
+  // the menu opens on its first level
+  useEffect(() => {
+    if (phase === 'closed') setInner(null);
+  }, [phase]);
+
+  // into a choice: the focus on the item taken, which may be far down; back: on the choice's row
+  const swap = (key: string | null) => {
+    const from = inner;
+    flushSync(() => setInner(key));
+    const el = key
+      ? menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')
+      : menuRef.current?.querySelector<HTMLElement>(`[data-key="${from}"]`);
+    el?.focus();
+    el?.scrollIntoView({ block: 'nearest' });
+  };
 
   // a change between phone and desktop (an iPad turned) changes the button: the menu goes at once
   useEffect(() => {
@@ -120,6 +152,10 @@ export function HeaderMenu({ label, items, icon = <Ellipsis size={20} strokeWidt
   // The focus goes back to the button first: after a link the page continues there, and a window an item opens takes
   // it back there when it closes (the item is gone by then).
   const choose = (item: HeaderMenuItem) => {
+    if (item.items) {
+      swap(item.key);
+      return;
+    }
     close(true);
     item.onSelect?.();
   };
@@ -151,8 +187,19 @@ export function HeaderMenu({ label, items, icon = <Ellipsis size={20} strokeWidt
       {item.checked !== undefined && (
         <span className="g-hmenu__check" aria-hidden="true">{item.checked && <Check size={18} strokeWidth={2.5} />}</span>
       )}
-      <span className="g-hmenu__text">{item.label}</span>
-      {item.icon && <span className="g-hmenu__icon" aria-hidden="true">{item.icon}</span>}
+      {item.items ? (
+        <>
+          <span className="g-hmenu__check" aria-hidden="true">{item.icon}</span>
+          <span className="g-hmenu__text">
+            {item.label}
+            <span className="g-hmenu__value">{item.value}</span>
+          </span>
+          <ChevronRight className="g-hmenu__chevron" size={16} strokeWidth={2.25} aria-hidden="true" />
+        </>
+      ) : (
+        <span className="g-hmenu__text">{item.label}</span>
+      )}
+      {item.icon && !item.items && <span className="g-hmenu__icon" aria-hidden="true">{item.icon}</span>}
     </>
   );
 
@@ -189,10 +236,17 @@ export function HeaderMenu({ label, items, icon = <Ellipsis size={20} strokeWidt
               onKeyDown={menu.onMenuKeyDown}
               onAnimationEnd={menu.onMenuAnimationEnd}
             >
-              <div className="g-hmenu__content">
-                {items.map((item, i) => (
+              {/* key: the inner list fades in at its top */}
+              <div className="g-hmenu__content" key={choice?.key ?? ''} data-inner={choice ? true : undefined}>
+                {choice && (
+                  <button type="button" role="menuitem" className="g-hmenu__item g-hmenu__back" onClick={() => swap(null)}>
+                    <span className="g-hmenu__check" aria-hidden="true"><ChevronLeft size={18} strokeWidth={2.25} /></span>
+                    <span className="g-hmenu__text">{choice.label}</span>
+                  </button>
+                )}
+                {(choice?.items ?? items).map((item, i, list) => (
                   <Fragment key={item.key}>
-                    {item.group && item.group !== items[i - 1]?.group && (
+                    {item.group && item.group !== list[i - 1]?.group && (
                       <p className="g-hmenu__group" role="presentation">{item.group}</p>
                     )}
                     {item.href ? (
@@ -201,8 +255,15 @@ export function HeaderMenu({ label, items, icon = <Ellipsis size={20} strokeWidt
                         {body(item)}
                       </a>
                     ) : (
-                      <button type="button" role={item.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={item.checked}
-                        className="g-hmenu__item" onClick={() => choose(item)}>
+                      <button
+                        type="button"
+                        role={item.checked === undefined ? 'menuitem' : choice || item.group ? 'menuitemradio' : 'menuitemcheckbox'}
+                        aria-checked={item.checked}
+                        aria-haspopup={item.items ? 'menu' : undefined}
+                        data-key={item.items ? item.key : undefined}
+                        className="g-hmenu__item"
+                        onClick={() => choose(item)}
+                      >
                         {body(item)}
                       </button>
                     )}

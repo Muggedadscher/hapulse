@@ -184,6 +184,15 @@
   background: var(--g-fill);
 }
 
+/* what does not answer, and what is hidden, steps back */
+:root[data-style='glas'] .g-sys-row[data-faded] .g-sys-row__name {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-sys-row[data-faded='hidden'] > .g-sys-row__line {
+  opacity: 0.5;
+}
+
 :root[data-style='glas'] .g-sys-row__text {
   flex: 1;
   min-width: 0;

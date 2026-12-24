@@ -1,4 +1,4 @@
-/** [fork] A page's search in its head row. Looks in styles/glas/lists.css (field) and the page's own file (place). */
+/** [fork] A page's search in its head row. Looks in styles/glas/lists.css. */
 
 import { Search } from 'lucide-react';
 

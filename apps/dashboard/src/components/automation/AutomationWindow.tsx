@@ -69,7 +69,7 @@ function Today({ runs }: { runs: AutomationRun[] }) {
   const marks = hourMarks(t, locale);
   return (
     <section>
-      <div className="g-auto-window__head">
+      <div className="g-list-head">
         <h3>{title}</h3>
         <span>{count}</span>
       </div>
@@ -90,7 +90,7 @@ function Triggers({ runs }: { runs: AutomationRun[] }) {
   if (!most) return null;
   return (
     <section>
-      <div className="g-auto-window__head"><h3>{t('automations.window.triggers')}</h3></div>
+      <div className="g-list-head"><h3>{t('automations.window.triggers')}</h3></div>
       <ul className="g-auto-window__card">
         {found.map(({ trigger, count }) => {
           const { icon, text } = triggerOf(trigger);
@@ -118,7 +118,7 @@ function Runs({ item, runs, failed, now }: { item: AutomationItem; runs: Automat
   const [all, setAll] = useState(false);
   return (
     <section>
-      <div className="g-auto-window__head">
+      <div className="g-list-head">
         <h3>{t('automations.window.runs')}</h3>
         {runs.length > FEW && !all && (
           <button type="button" className="g-card-head__link" onClick={() => setAll(true)}>

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ListFilter, Scaling } from 'lucide-react'; // [fork]
+import { ChevronLeft, DoorOpen, ListFilter, Scaling, Tag } from 'lucide-react'; // [fork]
 import { useLocation, useNavigate } from 'react-router'; // [fork]
 import { useShallow } from 'zustand/react/shallow';
 import { AutomationsTafel } from '../components/glas/tafel/AutomationsTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
@@ -8,7 +8,7 @@ import { AutomationActivityCard, AutomationActivityPage } from '../components/au
 import { AutomationGroupCard } from '../components/automation/AutomationGroupCard';
 import { AutomationWindow } from '../components/automation/AutomationWindow';
 import { groupText } from '../components/automation/automationText';
-import { HeaderMenu, type HeaderMenuItem } from '../components/glas/HeaderMenu';
+import { HeaderMenu, menuChoice, type HeaderMenuItem } from '../components/glas/HeaderMenu';
 import { NoResults } from '../components/glas/NoResults';
 import { SearchField } from '../components/glas/SearchField';
 import { leaveSubPage, openSubPage } from '../app/glas/subPage';
@@ -344,18 +344,14 @@ export function Automations() {
   }
 
   // [fork] one menu for both choices
-  const choice = (key: 'room' | 'category', title: string, all: string, options: { id: string; name: string }[]): HeaderMenuItem[] =>
-    [{ id: '', name: all }, ...options].map(({ id, name }) => ({
-      key: `${key} ${id}`,
-      group: title,
-      label: name,
-      checked: filter[key] === id,
-      onSelect: () => setFilter((f) => ({ ...f, [key]: id })),
-    }));
+  const choice = (key: 'room' | 'category', icon: React.ReactNode, title: string, all: string, options: { id: string; name: string }[]): HeaderMenuItem =>
+    menuChoice(key, icon, title, [{ id: '', label: all }, ...options.map(({ id, name }) => ({ id, label: name }))], filter[key], (id) =>
+      setFilter((f) => ({ ...f, [key]: id })),
+    );
 
   return (
     <div key="cards" className="page automations-page stagger-rise" ref={pageRef}>{/* [fork] key, ref */}
-      <div className="page__header-row automations-page__header">
+      <div className="page__header-row g-search-head">
         <h1 className="page__title">{t('automations.title')}</h1>
         {!editMode && ( // [fork]
           <SearchField
@@ -372,8 +368,8 @@ export function Automations() {
               icon={<ListFilter size={20} strokeWidth={2} />}
               active={filter.room !== '' || filter.category !== ''}
               items={[
-                ...choice('room', t('devices.toolbar.room'), t('automations.toolbar.allRooms'), rooms),
-                ...choice('category', t('automations.toolbar.category'), t('automations.toolbar.allCategories'),
+                choice('room', <DoorOpen size={18} strokeWidth={2} />, t('devices.toolbar.room'), t('automations.toolbar.allRooms'), rooms),
+                choice('category', <Tag size={18} strokeWidth={2} />, t('automations.toolbar.category'), t('automations.toolbar.allCategories'),
                   groups.map((g) => ({ id: g.category, name: groupText(g.category, t) }))),
               ]}
             />

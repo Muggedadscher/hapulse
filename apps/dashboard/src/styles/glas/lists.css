@@ -37,23 +37,27 @@
   padding-left: 12px;
 }
 
-:root[data-style='glas'] :is(.devices-toolbar__search, .g-search) {
+/* a page's search (components/glas/SearchField.tsx): the capsule iOS draws for it */
+:root[data-style='glas'] .g-search {
+  display: flex;
+  align-items: center;
   gap: 6px;
-  height: 36px;
-  margin-block: 4px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
   background: var(--g-fill);
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] :is(.devices-toolbar__search-input, .g-search__input) {
+:root[data-style='glas'] .g-search__input {
+  flex: 1;
+  min-width: 0;
   height: 44px;
-  margin-block: -4px;
+  border: 0;
+  outline: none;
+  background: none;
   color: var(--g-label);
-  font-size: 17px;
-  line-height: 22px;
+  font: 400 17px / 22px var(--g-font);
 }
 
 :root[data-style='glas'] .library-card__search-icon {
@@ -64,7 +68,6 @@
     .settings-text-input,
     .onboarding__input,
     .library-card__search-input,
-    .devices-toolbar__search-input,
     .g-search__input,
     .queue-card__connect-input
   )::placeholder {
@@ -77,63 +80,95 @@
     .library-card__search-input,
     .queue-card__connect-input
   ):focus,
-:root[data-style='glas'] :is(.devices-toolbar__search, .g-search):focus-within {
+:root[data-style='glas'] .g-search:focus-within {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--g-focus);
 }
 
-/* a search in a page's head row (components/glas/SearchField.tsx): the capsule iOS draws for it */
-:root[data-style='glas'] .g-search {
-  height: 44px;
-  margin-block: 0;
-  padding: 0 14px;
-  border-radius: 22px;
+/* ---- Head row: title, search, filter, edit; on the phone the search takes a row of its own below the title and the
+   filter stands beside the avatar (shell.css) ---- */
+:root[data-style='glas'] :is(.g-search-head, .g-search-row) > .g-search {
+  flex: 0 1 320px;
+  margin-left: auto;
 }
 
-:root[data-style='glas'] .g-search__input {
-  margin-block: 0;
+/* a page behind another one has its title in the bar above */
+:root[data-style='glas'] .g-search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-/* ---- Toolbar choices (devices O3; also the room of each Sentinel camera, K105): capsules 36 in `fill`
-   in a hit area of 44 like the music page's player choice, 15/20, the chevron `label2`. ---- */
-:root[data-style='glas'] .devices-toolbar {
-  gap: 4px 10px;
+:root[data-style='glas'] .g-search-row > .g-search {
+  flex-grow: 1;
 }
 
-:root[data-style='glas'] .devices-toolbar__filters {
-  gap: 8px;
-}
+@media (max-width: 899px) {
+  :root[data-style='glas'] :is(.g-search-head, .g-search-row) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
 
-:root[data-style='glas'] .devices-select__native {
-  max-width: 200px;
-  min-height: 44px;
-  padding: 0 34px 0 14px;
-  border: 0;
-  border-block: 4px solid transparent;
-  border-radius: 18px / 22px;
-  background: var(--g-fill);
-  background-clip: padding-box;
-  color: var(--g-label);
-  font: 400 15px / 20px var(--g-font);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .devices-select__native:hover {
-    background-image: linear-gradient(var(--g-hover), var(--g-hover));
+  :root[data-style='glas'] :is(.g-search-head, .g-search-row) > .g-search {
+    flex: 1 0 100%;
+    order: 1;
   }
 }
 
-/* the ring inside the visible capsule like the fields' (the transparent border above and below is hit area) */
-:root[data-style='glas'] .devices-select__native:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--g-focus);
+/* ---- Nothing found ---- */
+:root[data-style='glas'] .g-no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 48px;
+  color: var(--g-label-2);
+  font: 400 17px / 22px var(--g-font);
+  text-align: center;
 }
 
-:root[data-style='glas'] .devices-select__chevron {
-  right: 14px;
-  width: 14px;
-  height: 14px;
+:root[data-style='glas'] .g-no-results > strong {
+  margin-top: 8px;
+  color: var(--g-label);
+  font: 700 22px / 28px var(--g-font);
+}
+
+:root[data-style='glas'] .g-no-results > button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--g-accent-ink);
+  font: 600 17px / 22px var(--g-font);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-no-results > button:active {
+  opacity: 0.55;
+}
+
+:root[data-style='glas'] .g-no-results > button:focus-visible {
+  outline: 2px solid var(--g-focus);
+}
+
+/* ---- A list's title with its count ---- */
+:root[data-style='glas'] .g-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
   color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .g-list-head > :is(h2, h3) {
+  margin: 0;
+  color: var(--g-label);
+  font: 600 20px / 25px var(--g-font);
 }
 
 @media (forced-colors: active) {
@@ -150,15 +185,8 @@
     border-radius: 10px;
   }
 
-  :root[data-style='glas'] :is(.devices-toolbar__search, .g-search) {
+  :root[data-style='glas'] .g-search {
     border: 1px solid CanvasText;
-  }
-
-  :root[data-style='glas'] .devices-select__native {
-    min-height: 36px;
-    margin-block: 4px;
-    border: 1px solid ButtonText;
-    border-radius: 18px;
   }
 
   /* forced colours drop the inset ring */
@@ -168,8 +196,7 @@
     .library-card__search-input,
     .queue-card__connect-input
   ):focus,
-  :root[data-style='glas'] :is(.devices-toolbar__search, .g-search):focus-within,
-  :root[data-style='glas'] .devices-select__native:focus-visible {
+  :root[data-style='glas'] .g-search:focus-within {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }

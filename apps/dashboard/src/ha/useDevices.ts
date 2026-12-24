@@ -10,11 +10,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { buildDeviceModels, summarizeDevices } from '@hapulse/core';
+import { buildDeviceModels, deviceHidden, summarizeDevices } from '@hapulse/core'; // [fork] deviceHidden
 import type { DeviceModel, DevicesSummary } from '@hapulse/core';
 import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { useIsEditing } from './managedHooks'; // [fork]
+import { useCanEdit } from './hooks'; // [fork]
 import { isHaCameraEntity, useCameraSource } from '../nvr/cameraSource'; // [fork]
 
 const EMPTY_SUMMARY: DevicesSummary = { integrations: 0, devices: 0, entities: 0, rooms: 0 };
@@ -25,6 +25,8 @@ export interface UseDevicesResult {
   progress: number;
   devices: DeviceModel[];
   summary: DevicesSummary;
+  /** [fork] The devices all of whose entities the user hid; none for who may not bring them back. */
+  hidden: DeviceModel[];
 }
 
 /** [fork] What is hidden everywhere: by hand (not while editing), and Home Assistant's cameras while Sentinel is the source. */
@@ -50,10 +52,18 @@ export function useDeviceModels(hidden: string[]): DeviceModel[] {
   );
 }
 
-export function useDevices(): UseDevicesResult {
+/** [fork] `showHidden`: with what the user hid (who may edit only). */
+export function useDevices(showHidden = false): UseDevicesResult {
   const registries = useEntityStore((s) => s.registries);
-  const editing = useIsEditing(); // [fork] hidden devices show in edit mode only
-  const devices = useDeviceModels(useHiddenEverywhere(editing)); // [fork]
+  const canEdit = useCanEdit(); // [fork]
+  const every = useDeviceModels(useHiddenEverywhere(true)); // [fork]
+  const shown = useDeviceModels(useHiddenEverywhere()); // [fork]
+  const devices = showHidden && canEdit ? every : shown; // [fork]
+  const hiddenEntities = useSettingsStore((s) => s.customization.hiddenEntities); // [fork]
+  const hidden = useMemo(() => { // [fork]
+    const ids = new Set(hiddenEntities);
+    return canEdit ? every.filter((d) => deviceHidden(d, ids)) : [];
+  }, [canEdit, every, hiddenEntities]);
 
   const summary = useMemo(() => summarizeDevices(devices), [devices]);
 
@@ -61,7 +71,7 @@ export function useDevices(): UseDevicesResult {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    // [fork] only the registries' arrival loads: hiding a device or entering edit mode keeps the list on screen
+    // [fork] only the registries' arrival loads: hiding a device or showing the hidden ones keeps the list on screen
     // Registries not loaded yet — stay at the start of the bar.
     if (registries == null) {
       setReady(false);
@@ -85,5 +95,6 @@ export function useDevices(): UseDevicesResult {
     progress,
     devices,
     summary: registries ? summary : EMPTY_SUMMARY,
+    hidden, // [fork]
   };
 }

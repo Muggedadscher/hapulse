@@ -91,6 +91,12 @@ export {
 export type {
   AutomationFilter, AutomationGroup, AutomationHour, AutomationHourRow, AutomationItem, AutomationRun, AutomationSummary, AutomationTrigger,
 } from './automationsPage.js';
+// [fork] the devices page and a device's window
+export {
+  deviceColumns, deviceGroups, deviceHidden, deviceLook, deviceModel, deviceRowControl, deviceRowName, deviceSearch, deviceSections,
+  deviceUnavailable, hideEntities, stepNumber,
+} from './devicesPage.js';
+export type { DeviceFilter, DeviceLook, DeviceOption, DeviceRowControl, DeviceSection, DeviceTone, NumberStep } from './devicesPage.js';
 // [fork] the system page
 export {
   BATTERY_WEEKS, batteryTrendLines, batteryTrendStart, changeDays, changeSymbol, demoBatteryWeeks, deviceBatteries, deviceSymbol,

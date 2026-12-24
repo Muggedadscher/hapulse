@@ -95,7 +95,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
                     <Route path="/pool" element={<Pool />} /> {/* [fork] */}
                     <Route path="/assistant" element={<Assistant />} /> {/* [fork] Haus-Assistent */}
                     <Route path="/settings/*" element={<Settings />} /> {/* [fork] a page of its own per row */}
-                    <Route path="/devices" element={<Devices />} />
+                    <Route path="/devices/*" element={<Devices />} />
                     <Route path="/automations/*" element={<Automations />} /> {/* [fork] /*: the day's runs */}
                     <Route path="/energy" element={<Energy />} />
                     <Route path="/scenes" element={<Scenes />} />
