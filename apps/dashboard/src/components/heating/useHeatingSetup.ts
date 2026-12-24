@@ -13,12 +13,15 @@ import { useConnectionStore } from '../../stores/connectionStore';
 import { loadHeatingCoverage } from '../../ha/heatingSetup';
 
 const coverageCache = new WeakMap<Registries, Promise<Set<string> | null>>();
+/** The answers that have arrived: a page that opens again shows its hint at once instead of growing a frame later. */
+const coverageKnown = new WeakMap<Registries, Set<string> | null>();
 
 function coverageOf(registries: Registries): Promise<Set<string> | null> {
   let p = coverageCache.get(registries);
   if (!p) {
     p = loadHeatingCoverage(registries);
     coverageCache.set(registries, p);
+    void p.then((covered) => coverageKnown.set(registries, covered));
   }
   return p;
 }
@@ -29,7 +32,9 @@ function coverageOf(registries: Registries): Promise<Set<string> | null> {
  */
 function useHeatingCoverage(registries: Registries | null, admin: boolean): Set<string> | null {
   const connected = useConnectionStore((s) => s.status === 'connected' || s.demo);
-  const [loaded, setLoaded] = useState<{ registries: Registries; covered: Set<string> | null } | null>(null);
+  const [loaded, setLoaded] = useState<{ registries: Registries; covered: Set<string> | null } | null>(() =>
+    registries && coverageKnown.has(registries) ? { registries, covered: coverageKnown.get(registries) ?? null } : null,
+  );
   useEffect(() => {
     if (!admin || !connected || !registries) return;
     let live = true;
