@@ -62,8 +62,8 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 |---|---|---|---|---|
 | Seiten Energie, System, Sicherheit, Szenen, Automationen und Musik bearbeiten | teils | es fehlen das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) und die höhere Größe L; Karten lassen sich zusätzlich ziehen; Musik wie im Web nur mit Ausblenden | – | F98 |
 | Übersicht, Raumseite und übrige Seiten bearbeiten | fehlt | gespeicherte Reihenfolge, Breite und Ausblenden aus dem Web gelten in der App schon, ändern geht nur im Web. Den Schalter „Bearbeiten“ in den Einstellungen gibt es im Web nicht mehr, die App beachtet einen früher ausgeschalteten noch | F99 | – |
-| Einstellungen: Aufbau | fehlt | kurze Liste mit Unterseiten, Tafel, Suche und auf dem iPad geteilte Ansicht wie im Web, mit Bausteinen und Haptik von iOS | F99 | – |
-| Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; die App zeigt die Einstellungen bisher als eine Seite, ohne zweite Spalte | F104 | – |
+| Einstellungen: Aufbau | teils | Liste mit Tafel, Suche, Gruppen und Unterseiten wie im Web, auf dem iPad die Liste links und die Seite rechts; Seiten „Konto und Verbindung“, „Über HAPulse“ und „Assistent“ (nur App). Es fehlen die Seiten „Räume“, „Geräte“, „Klingel“, „Einstellungen für alle“, „Name und Symbol“, „App-Symbol“, „Dieses Gerät“ (folgen mit ihren Funktionen) und in der Tafel „Neuerungen“ (siehe „Was ist neu“). Hell und Dunkel, Sprache und Transparenz regelt iOS, „Sicherung“ gibt es nur im Web | F99 | F99 |
+| Einstellungen: Liste bleibt neben der Seite stehen | nur Web | Fehler der geteilten Ansicht im Web; in der App bleibt die Liste auf dem iPad von Anfang an stehen | F104 | – |
 | Haustür-Leiste beim Bearbeiten, Zurück von der Kamera, Zeiger über Zeitplan und Messquellen | nur Web | kleine Fehler der Webseite, in der App gibt es sie nicht | F113 | – |
 | Geräte im Menü ausblenden | fehlt | Eintrag „Ausblenden“ bei langem Druck | – | – |
 | Verbindung und Anmeldung | gleich | Abmelden, Status und Umfang der Daten wie im Web | – | F87 |

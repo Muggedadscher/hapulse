@@ -176,12 +176,15 @@ public struct HPListRow<Trailing: View>: View {
     let minHeight: CGFloat
     /// Home Assistant does not reach it: the title steps back to `label2`
     let dimmed: Bool
+    /// the symbol as a plain line, without the circle behind it (settings list, draft 2: one-colour line symbols)
+    let bare: Bool
     let trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
-                minHeight: CGFloat = 44, dimmed: Bool = false, @ViewBuilder trailing: () -> Trailing) {
+                minHeight: CGFloat = 44, dimmed: Bool = false, bare: Bool = false, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.bare = bare
         self.subtitle = subtitle
         self.icon = icon
         self.symbol = symbol
@@ -195,12 +198,12 @@ public struct HPListRow<Trailing: View>: View {
         HStack(spacing: 12) {
             if icon != nil || symbol != nil {
                 ZStack {
-                    Circle().fill(tone?.fill ?? AnyShapeStyle(.glas(.fill)))
+                    if !bare { Circle().fill(tone?.fill ?? AnyShapeStyle(.glas(.fill))) }
                     Group {
                         if let symbol {
-                            Image(systemName: symbol).font(.system(size: 15, weight: .medium))
+                            Image(systemName: symbol).font(.system(size: bare ? 19 : 15, weight: bare ? .regular : .medium))
                         } else if let icon {
-                            HPIcon(icon, size: 18, strokeWidth: 2)
+                            HPIcon(icon, size: bare ? 22 : 18, strokeWidth: bare ? 1.75 : 2)
                                 .hpSymbolFade(icon)
                         }
                     }
@@ -229,7 +232,7 @@ public struct HPListRow<Trailing: View>: View {
 
 extension HPListRow where Trailing == EmptyView {
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
-                minHeight: CGFloat = 44) {
-        self.init(title, subtitle: subtitle, icon: icon, symbol: symbol, tone: tone, minHeight: minHeight) { EmptyView() }
+                minHeight: CGFloat = 44, bare: Bool = false) {
+        self.init(title, subtitle: subtitle, icon: icon, symbol: symbol, tone: tone, minHeight: minHeight, bare: bare) { EmptyView() }
     }
 }

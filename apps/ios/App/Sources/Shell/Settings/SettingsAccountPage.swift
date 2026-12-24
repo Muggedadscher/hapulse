@@ -2,74 +2,20 @@ import SwiftUI
 import HAPulseKit
 import HAPulseUI
 
-/// Settings, stage 2 part: the language (a row into the app's iOS settings) and the connection (who is connected,
-/// sign out). Light/dark, glass and transparency follow iOS, the accent is set in the web; further sections follow
-/// with their stages.
-struct SettingsPage: View {
+/// Settings → "Konto und Verbindung" (web `AccountPage`): who is connected, the connection, how much of the home the
+/// app sees, and signing out (or, in the demo, connecting one's own home).
+struct SettingsAccountPage: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
-    /// The assistant's address entered on this device (empty: the one from the admin settings).
-    @AppStorage(AssistantAddress.key) private var assistantAddress = ""
 
     var body: some View {
         let l = model.localizer
         PageScroll(readableWidth: 700) {
-            // Apple-like: no chips here, and what iOS already settles (light/dark, transparency, language) is not
-            // asked again. The app follows the system; the language is chosen in the iOS settings of the app.
-            VStack(alignment: .leading, spacing: 8) {
-                HPListGroup {
-                    Button {
-                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                    } label: {
-                        HPListRow(l.t("settings.language.label"), icon: "lucide.languages", tone: .accent) {
-                            HStack(spacing: 6) {
-                                Text(l.locale.label).hpText(.subhead).foregroundStyle(.glas(.label2))
-                                HPIcon("lucide.external-link", size: 16, strokeWidth: 1.75).foregroundStyle(.glas(.label3))
-                            }
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .hpPointer(.row)
-                    .accessibilityIdentifier("hp.settings.language")
-                }
-                footnote(l.t("settings.language.systemHint"))
-            }
-            .accessibilityIdentifier("hp.scene.settings")
-
             connectionSection(l)
-
-            if !app.isDemo { assistantSection(l) }
-
-            aboutSection(l)
         }
-    }
-
-    // MARK: assistant
-
-    /// Where the app asks the house assistant: an admin's browser notes HAPulse's address in the admin settings; a
-    /// device can enter another one (from outside, or without global management).
-    private func assistantSection(_ l: Localizer) -> some View {
-        let noted = session.settings.hapulseURL
-        return VStack(alignment: .leading, spacing: 8) {
-            header(l.t("nav.assistant"))
-            HPListGroup {
-                HPListRow(l.t("assistant.address.label"), icon: "lucide.hash", tone: .accent) {
-                    TextField(noted.isEmpty ? "https://" : noted, text: $assistantAddress)
-                        .hpText(.subhead)
-                        .multilineTextAlignment(.trailing)
-                        .keyboardType(.URL)
-                        .textContentType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.done)
-                        .accessibilityLabel(l.t("assistant.address.label"))
-                        .accessibilityIdentifier("hp.settings.assistantAddress")
-                }
-            }
-            footnote(noted.isEmpty ? l.t("assistant.address.none") : l.t("assistant.address.fromAdmin", ["address": .text(noted)]))
-        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.settings.page.account")
     }
 
     // MARK: connection
@@ -83,7 +29,6 @@ struct SettingsPage: View {
             : (demo ? l.t("settings.connection.demoHome") : "Home Assistant")
         let locale = l.locale.rawValue
         VStack(alignment: .leading, spacing: 8) {
-            header(l.t("settings.section.connection"))
             HPListGroup {
                 HStack(spacing: 12) {
                     HPAvatar(initial: demo ? UserAvatar.initial(of: name) : (avatar?.initial ?? UserAvatar.initial(of: name)),
@@ -103,7 +48,7 @@ struct SettingsPage: View {
                 .padding(.vertical, 10)
                 .accessibilityElement(children: .combine)
 
-                HPListRow(l.t("settings.connection.row.status"), icon: "lucide.wifi", tone: .accent) {
+                HPListRow(l.t("settings.connection.row.status"), icon: "lucide.wifi", bare: true) {
                     HStack(spacing: 6) {
                         Circle().fill(statusColor).frame(width: 8, height: 8).accessibilityHidden(true)
                         Text(statusText(l)).hpText(.subhead).foregroundStyle(statusInk)
@@ -112,17 +57,17 @@ struct SettingsPage: View {
                 .accessibilityIdentifier("hp.session.status")
 
                 if !demo, let address = app.address {
-                    HPListRow(l.t("settings.connection.row.url"), icon: "lucide.hash", tone: .accent) {
+                    HPListRow(l.t("settings.connection.row.url"), icon: "lucide.hash", bare: true) {
                         Text(address.absoluteString).hpText(.subhead).foregroundStyle(.glas(.label2))
                             .lineLimit(1).truncationMode(.middle)
                     }
                 }
                 if !demo, app.connection == .token {
-                    HPListRow(l.t("settings.connection.row.token"), icon: "lucide.hash", tone: .accent) {
+                    HPListRow(l.t("settings.connection.row.token"), icon: "lucide.hash", bare: true) {
                         Text("••••••••" + (app.tokenTail ?? "")).hpText(.subhead).foregroundStyle(.glas(.label2))
                     }
                 }
-                HPListRow(l.t("settings.connection.row.data"), icon: "lucide.layout-grid", tone: .accent) {
+                HPListRow(l.t("settings.connection.row.data"), icon: "lucide.layout-grid", bare: true) {
                     Text("\(NumberFormat.format(Double(session.rooms.count), locale: locale, maxDecimals: 0)) \(l.t("settings.connection.rooms")) · \(NumberFormat.format(Double(session.entities.entities.count), locale: locale, maxDecimals: 0)) \(l.t("settings.connection.entities"))")
                         .hpText(.subhead).foregroundStyle(.glas(.label2))
                 }
@@ -191,56 +136,6 @@ struct SettingsPage: View {
         case .disconnected: AnyShapeStyle(.glas(.warnInk))
         default: AnyShapeStyle(.glas(.label2))
         }
-    }
-
-    // MARK: about
-
-    private func aboutSection(_ l: Localizer) -> some View {
-        let info = Bundle.main.infoDictionary
-        let version = (info?["CFBundleShortVersionString"] as? String) ?? "–"
-        let build = (info?["CFBundleVersion"] as? String).map { " (\($0))" } ?? ""
-        return VStack(alignment: .leading, spacing: 8) {
-            header(l.t("settings.section.about"))
-            HPListGroup {
-                HStack(spacing: 12) {
-                    HPLogo(size: 36)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("HAPulse").hpText(.headline).foregroundStyle(.glas(.label))
-                        Text(l.t("settings.about.version", ["version": .text(version + build)]))
-                            .hpText(.footnote).foregroundStyle(.glas(.label2))
-                    }
-                    Spacer(minLength: 8)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("hp.settings.about")
-                Text(l.t("settings.about.tagline")).hpText(.footnote).foregroundStyle(.glas(.label2))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                if let link = URL(string: "https://github.com/Muggedadscher/hapulse") {
-                    Link(destination: link) {
-                        HPListRow("github.com/Muggedadscher/hapulse", icon: "lucide.folder-git-2", tone: .accent) {
-                            HPIcon("lucide.external-link", size: 16, strokeWidth: 1.75).foregroundStyle(.glas(.label3))
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .hpPointer(.row)
-                }
-            }
-        }
-    }
-
-    private func header(_ text: String) -> some View {
-        Text(text).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
-            .padding(.horizontal, 16)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private func footnote(_ text: String) -> some View {
-        Text(text).hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.horizontal, 16)
     }
 
     private func statusText(_ l: Localizer) -> String {

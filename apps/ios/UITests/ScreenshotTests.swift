@@ -116,12 +116,72 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.scene.settings"].waitForExistence(timeout: 20), "settings did not appear")
+        // the iPad shows "Konto und Verbindung" beside the list, the iPhone opens it from the head card
         let signOut = any["hp.session.signout"]
+        if !signOut.waitForExistence(timeout: 3) { any["hp.settings.account"].firstMatch.tap() }
         XCTAssertTrue(signOut.waitForExistence(timeout: 10), "sign-out button missing")
         for _ in 0..<8 where !signOut.isHittable { app.swipeUp() }
         signOut.tap()
         XCTAssertTrue(any["hp.scene.signin"].waitForExistence(timeout: 20), "sign-in page did not come back after signing out")
         try save(app, "flow-signout-de-light")
+        app.terminate()
+    }
+
+    /// The settings as a list with pages (draft "Einstellungen" version 2), German, light and dark: the list with its
+    /// head card, a page (pushed on the iPhone, beside the list on the iPad), the search with a word from inside a page,
+    /// and nothing found.
+    @MainActor
+    func testSettingsPages() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        XCTAssertTrue(any["hp.scene.settings"].waitForExistence(timeout: 20), "settings did not appear")
+        XCTAssertTrue(any["hp.settings.tafel"].waitForExistence(timeout: 10), "head card missing")
+        XCTAssertTrue(any["hp.settings.language"].exists, "language row missing")
+        XCTAssertFalse(any["hp.settings.row.assistant"].exists, "the demo offers no assistant")
+        try save(app, "settings-list-de-light")
+        switchScheme(to: "dark")
+        try save(app, "settings-list-de-dark")
+        switchScheme(to: "light")
+
+        // the version leads to "Über HAPulse"
+        any["hp.settings.version"].firstMatch.tap()
+        XCTAssertTrue(any["hp.settings.about"].waitForExistence(timeout: 10), "about page did not open")
+        try save(app, "settings-about-de-light")
+        if !pad { app.navigationBars.buttons.element(boundBy: 0).tap() }
+
+        // the head card leads to "Konto und Verbindung"
+        let head = any["hp.settings.account"].firstMatch
+        XCTAssertTrue(head.waitForExistence(timeout: 10), "head card is gone after going back")
+        head.tap()
+        XCTAssertTrue(any["hp.session.signout"].waitForExistence(timeout: 10), "account page did not open")
+        XCTAssertTrue(any["hp.session.status"].exists, "connection status missing")
+        try save(app, "settings-account-de-light")
+        switchScheme(to: "dark")
+        try save(app, "settings-account-de-dark")
+        switchScheme(to: "light")
+        if !pad { app.navigationBars.buttons.element(boundBy: 0).tap() }
+
+        // the search finds a word inside a page ("Abmelden" → the account) and says when nothing matches
+        XCTAssertTrue(any["hp.settings.tafel"].waitForExistence(timeout: 10), "list is gone after going back")
+        if !pad { app.swipeDown() } // the search field sits collapsed above the list on the iPhone
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "search field missing")
+        field.tap()
+        field.typeText("abmel")
+        XCTAssertTrue(any["hp.settings.hit.account"].waitForExistence(timeout: 10), "search does not find the sign-out")
+        try save(app, "settings-search-de-light")
+        any["hp.settings.hit.account"].firstMatch.tap()
+        XCTAssertTrue(any["hp.session.signout"].waitForExistence(timeout: 10), "the hit does not open its page")
+        if !pad { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        let field2 = app.searchFields.firstMatch
+        XCTAssertTrue(field2.waitForExistence(timeout: 10), "search field gone")
+        field2.tap()
+        field2.typeText("xyz")
+        XCTAssertTrue(any["hp.settings.search.none"].waitForExistence(timeout: 10), "no 'Nichts gefunden'")
+        try save(app, "settings-search-none-de-light")
         app.terminate()
     }
 
