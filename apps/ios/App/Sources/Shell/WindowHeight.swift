@@ -21,7 +21,11 @@ private struct WindowHeight: ViewModifier {
 
     @ViewBuilder func body(content: Content) -> some View {
         if wide {
-            content.presentationSizing(FittedSheet(height: height))
+            // the ideal height is what `fitted` asks for, and the window follows when it changes; a `PresentationSizing` of
+            // one's own that only returns the measured height is asked once, when the sheet comes up
+            content
+                .frame(idealHeight: height ?? 420)
+                .presentationSizing(.form.fitted(horizontal: false, vertical: true))
         } else {
             let fitting = height.map { PresentationDetent.height($0) } ?? .medium
             if let pulled {
@@ -33,14 +37,5 @@ private struct WindowHeight: ViewModifier {
                 content.presentationDetents([fitting]).presentationDragIndicator(.visible)
             }
         }
-    }
-}
-
-/// The width of iOS's form sheet, the height of the content.
-private struct FittedSheet: PresentationSizing {
-    let height: CGFloat?
-
-    func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext) -> ProposedViewSize {
-        ProposedViewSize(width: 540, height: height ?? 420)
     }
 }
