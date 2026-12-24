@@ -88,7 +88,7 @@ extension HomeSession {
             guard let own = musicServer(access.address, access.token) else { throw MusicServer.Failure.unreachable }
             server = own
         } else {
-            server = MusicServer(transport: client.transport) { [client] in try await MusicApp.door(client) }
+            server = MusicServer(transport: client.transport) { [app = MusicApp(client)] in try await app.door() }
         }
         musicLine = (access?.address, access?.token, server)
         return server

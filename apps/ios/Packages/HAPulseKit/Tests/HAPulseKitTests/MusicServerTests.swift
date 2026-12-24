@@ -6,6 +6,7 @@ import Testing
 private actor FakeMusic: HATransport {
     private var boxes: [Int: Mailbox] = [:]
     private(set) var opened: [URL] = []
+    var open: Int { boxes.count }
     private(set) var cookies: [String?] = []
     private(set) var asked: [JSONValue] = []
     var token = "good", greets = true, reachable = true, notReady = false
@@ -198,6 +199,18 @@ private actor FakeMusic: HATransport {
     private actor Counter {
         private var n = 0
         func next() -> Int { n += 1; return n }
+    }
+
+    /// Nobody asks any more: the line closes, and the next question opens a new one.
+    @Test func restsWhenNobodyAsks() async throws {
+        let f = FakeMusic()
+        let s = MusicServer(transport: f, timeout: .seconds(5), idle: .milliseconds(200)) { .init(url: URL(string: "wss://home.example/ws")!) }
+        try await s.check()
+        try await eventually("closed") { await f.open == 0 }
+        try await s.remove("q", "i")
+        #expect(await f.opened.count == 2)
+        #expect(await f.commands() == ["player_queues/all", "player_queues/delete_item"])
+        await s.close()
     }
 
     /// Given up while Home Assistant is still asked for the way: no socket opens afterwards.
@@ -471,12 +484,17 @@ struct MusicConnectionTests {
             ([], nil),
         ] as [([(String, String, String)], String?)] {
             await ha.setMusicApps(apps.map { (slug: $0.0, state: $0.1, path: $0.2) })
-            let door = try? await MusicApp.door(s.client)
+            let door = try? await MusicApp(s.client).door()
             #expect(door?.url.absoluteString == path.map { "wss://demo.invalid\($0)ws" }, "\(apps)")
             #expect(door?.token == nil && door?.headers == path.map { _ in ["Cookie": "ingress_session=" + DemoHA.token] }, "\(apps)")
         }
         #expect(await s.musicFirstEditable("media_player.bedroom_speaker") == nil) // the list is only read then
         #expect(s.notices.isEmpty)
+        // none is remembered for a while, a found one is not
+        let app = MusicApp(s.client)
+        await #expect(throws: MusicServer.Failure.unreachable) { try await app.door() }
+        await ha.setMusicApps([(slug: MusicApp.official, state: "started", path: good)])
+        await #expect(throws: MusicServer.Failure.unreachable) { try await app.door() }
         await s.stop()
     }
 

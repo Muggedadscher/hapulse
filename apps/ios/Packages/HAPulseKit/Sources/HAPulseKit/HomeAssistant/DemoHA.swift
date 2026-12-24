@@ -163,6 +163,7 @@ public actor DemoHA: HATransport {
             // as the real one: without the session the socket opens and closes again
             return await DemoMusicSocket(server: self, open: headers["Cookie"] == "ingress_session=" + Self.token)
         }
+        guard url.path == "/api/websocket" else { throw HAError("unreachable", "the demo has no other server") }
         let box = await connect()
         return DemoSocket(server: self, box: box)
     }

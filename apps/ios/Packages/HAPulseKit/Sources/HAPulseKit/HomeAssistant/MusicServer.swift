@@ -52,6 +52,9 @@ public actor MusicServer {
     private let door: @Sendable () async throws -> Door
     private let transport: any HATransport
     private let timeout: Duration
+    /// The server reports everything that happens in the house: without questions the line is closed after this long.
+    private let idle: Duration
+    private var resting: Task<Void, Never>?
 
     private var line: Task<any HASocket, any Error>?
     /// the socket of `line`, from the moment it is open; `ready`: signed in
@@ -73,10 +76,11 @@ public actor MusicServer {
         self.init(transport: transport, timeout: timeout) { Door(url: url, token: token) }
     }
 
-    init(transport: any HATransport, timeout: Duration = .seconds(8), door: @escaping @Sendable () async throws -> Door) {
+    init(transport: any HATransport, timeout: Duration = .seconds(8), idle: Duration = .seconds(60), door: @escaping @Sendable () async throws -> Door) {
         self.door = door
         self.transport = transport
         self.timeout = timeout
+        self.idle = idle
     }
 
     // MARK: questions
@@ -138,17 +142,21 @@ public actor MusicServer {
 
     /// A question that changes nothing is asked again when the line it went over turns out to be dead.
     private func read(_ command: String, _ args: JSONObject) async throws -> JSONValue {
-        let (hadLine, before) = (ready, closed)
+        let (hadLine, before, which) = (ready, closed, round)
         do { return try await ask(command, args) } catch Failure.unreachable where hadLine && before == closed {
+            // sending can fail before the end of the line is noticed
+            if which == round, ready { await hangUp() }
             return try await ask(command, args)
         }
     }
 
     private func ask(_ command: String, _ args: JSONObject) async throws -> JSONValue {
-        let socket = try await connected()
-        let mine = round
         asked += 1
         let id = "q\(asked)"
+        resting?.cancel()
+        defer { rest() }
+        let socket = try await connected()
+        let mine = round
         let text = try HAClient.encode(["message_id": .string(id), "command": .string(command), "args": .object(args)])
         let late = Task { [weak self, timeout] in
             try await Task.sleep(for: timeout)
@@ -160,6 +168,17 @@ public actor MusicServer {
             Task { do { try await socket.send(text) } catch { finish(id, .failure(Failure.unreachable)) } }
         }
     }
+
+    private func rest() {
+        guard pending.isEmpty else { return }
+        let last = asked
+        resting = Task { [weak self, idle] in
+            try? await Task.sleep(for: idle)
+            if !Task.isCancelled { await self?.leave(last) }
+        }
+    }
+
+    private func leave(_ last: Int) async { if last == asked { await hangUp() } }
 
     /// No answer in time: the line is dead without anybody having said so, the next question gets a new one.
     private func silent(_ id: String, _ which: Int) async {

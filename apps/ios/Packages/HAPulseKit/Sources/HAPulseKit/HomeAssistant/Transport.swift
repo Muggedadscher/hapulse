@@ -66,7 +66,7 @@ public struct URLSessionHATransport: HATransport {
         c.httpShouldSetCookies = false
         c.httpCookieAcceptPolicy = .never
         c.httpCookieStorage = nil
-        return URLSession(configuration: c)
+        return URLSession(configuration: c, delegate: SameHost(), delegateQueue: nil)
     }()
 
     public init() {}
@@ -78,6 +78,14 @@ public struct URLSessionHATransport: HATransport {
         task.maximumMessageSize = 64 << 20 // the first subscribe_entities answer of a big home is several MB
         task.resume()
         return URLSessionHASocket(task: task)
+    }
+}
+
+/// The session cookie of `bare` never follows a redirect to another host.
+private final class SameHost: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        request.url?.host() == task.originalRequest?.url?.host() ? request : nil
     }
 }
 
