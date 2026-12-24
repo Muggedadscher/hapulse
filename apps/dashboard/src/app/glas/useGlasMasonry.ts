@@ -1,5 +1,5 @@
-// [fork] Glas: the overview's cards keep their own height and close up below each other ("masonry") from 900 px, outside
-// edit mode. CSS grid places the cards as before (order, widths); this hook only tells each cell how many of the
+// [fork] Glas: a page's cards keep their own height and close up below each other ("masonry") from 900 px (or from the
+// page's own two columns on), outside edit mode. CSS grid places the cards as before (order, widths); this hook only tells each cell how many of the
 // grid's small rows (--g-mas-row) it covers, measured from its content. Order and widths as before; placement is sparse
 // (home.css), so a card never moves above one that comes before it. Without the hook (edit mode, phone) the
 // grid keeps rows of equal height.
@@ -16,12 +16,13 @@ export function useGlasMasonry(
   root: RefObject<HTMLElement | null>,
   on: boolean,
   deps: unknown[],
+  from = 900,
 ): void {
   useLayoutEffect(() => {
     const host = root.current;
     const grid = host?.querySelector<HTMLElement>(".overview-grid");
     if (!on || !grid) return undefined;
-    const wide = window.matchMedia("(min-width: 900px)");
+    const wide = window.matchMedia(`(min-width: ${from}px)`);
     let pinned = 0;
     const cells = () => Array.from(grid.children) as HTMLElement[];
     const unpin = () => {
@@ -36,7 +37,7 @@ export function useGlasMasonry(
     };
     /** `observed`: called from the ResizeObserver, see there. */
     const layout = (observed = false) => {
-      // below 900 px the media query's change event (before the observers in a frame) already cleared: nothing changes here
+      // below it the media query's change event (before the observers in a frame) already cleared: nothing changes here
       if (!wide.matches) return clear();
       grid.setAttribute("data-g-masonry", "");
       const cs = getComputedStyle(grid);
@@ -80,5 +81,5 @@ export function useGlasMasonry(
       clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [on, ...deps]);
+  }, [on, from, ...deps]);
 }

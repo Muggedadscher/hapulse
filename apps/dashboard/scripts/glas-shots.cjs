@@ -78,6 +78,29 @@ const SCENES = {
   music: { path: '/music' },
   devices: { path: '/devices' },
   automations: { path: '/automations' },
+  // the page behind the activity, an automation's window, a chosen hour, the filter's menu, one room only
+  'automations-activity': { path: '/automations/activity' },
+  'automations-window': { path: '/automations', viewport: true, act: async (page) => {
+    const note = await tap(page, '.auto-feed-card .g-sys-row');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
+  'automations-hour': { path: '/automations', viewport: true, act: async (page) => {
+    await page.focus('.g-hours__bars');
+    for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowRight');
+    await settleAnimations(page);
+    return '';
+  } },
+  'automations-menu': { path: '/automations', viewport: true, act: (page) => tap(page, '.g-hmenu__btn') },
+  'automations-filter': { path: '/automations', viewport: true, act: async (page) =>
+    (await tap(page, '.g-hmenu__btn')) || tap(page, '.g-hmenu__item[role="menuitemradio"][aria-checked="false"]') },
+  'automations-edit': { path: '/automations', act: (page) => SCENES.edit.act(page) },
+  'automations-none': { path: '/automations', viewport: true, act: async (page) => {
+    await page.fill('.g-search__input', 'xyz');
+    await run(page, 300);
+    return '';
+  } },
   scenes: { path: '/scenes' },
   // a scene just tapped: "Aktiv" on its tile and in the tafel
   'scenes-active': { path: '/scenes', act: async (page) => {

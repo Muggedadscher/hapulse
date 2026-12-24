@@ -1,74 +1,53 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { Scaling } from 'lucide-react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ListFilter, Scaling } from 'lucide-react'; // [fork]
+import { useLocation, useNavigate } from 'react-router'; // [fork]
 import { useShallow } from 'zustand/react/shallow';
 import { AutomationsTafel } from '../components/glas/tafel/AutomationsTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
-import { AutomationActivityFeed } from '../components/automation/AutomationActivityFeed';
-import { AutomationCategoryCard } from '../components/automation/AutomationCategoryCard';
+// [fork] the page follows the native app (docs/GLEICHSTAND.md "Automationen")
+import { AutomationActivityCard, AutomationActivityPage } from '../components/automation/AutomationActivity';
+import { AutomationGroupCard } from '../components/automation/AutomationGroupCard';
+import { AutomationWindow } from '../components/automation/AutomationWindow';
+import { groupText } from '../components/automation/automationText';
+import { HeaderMenu, type HeaderMenuItem } from '../components/glas/HeaderMenu';
+import { NoResults } from '../components/glas/NoResults';
+import { SearchField } from '../components/glas/SearchField';
+import { leaveSubPage, openSubPage } from '../app/glas/subPage';
+import { useGlasMasonry } from '../app/glas/useGlasMasonry';
+import { useAutomationRuns } from '../ha/automationRuns';
+import { useMinute } from '../lib/useMinute';
 import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
 import { EditBadge } from '../components/ui/EditBadge';
 import { HeightHandle, HeightDots, heightClass, getHeightLevel } from '../components/ui/SectionResize';
 import { EditToggle } from '../components/ui/EditToggle';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
-import { useT, useLocale, type TKey, type TFunction } from '../i18n/useT';
+import { useT, useLocale, type TKey } from '../i18n/useT';
 import { useEntitiesByDomain } from '../ha/hooks';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { useEntityStore } from '../stores/entityStore';
-import { AutomationsToolbar, type FilterOption } from '../components/automation/AutomationsToolbar';
 import { applyStoredOrder } from '../lib/order';
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
-import type { HassEntity } from '@hapulse/core';
-import { automationCategory, useAutomationCategoryNames } from '../ha/automationCategories'; // [fork] HA categories
+import { automationGroups, automationItems, automationRooms, automationSummary, matchAutomations, recentAutomations } from '@hapulse/core'; // [fork]
+import type { AutomationRun } from '@hapulse/core'; // [fork]
+import { useAutomationCategoryNames } from '../ha/automationCategories'; // [fork] HA categories
 import './Page.css';
 import './Automations.css';
 
-// ── Category helpers ──────────────────────────────────────────────────────────
+// [fork] The categories, their section ids and what the cards show: @hapulse/core automationsPage.ts, shared with the app.
 
-// [fork] getCategory moved to ha/automationCategories.ts (automationCategory): HA's own categories come first.
-
-function categoryToId(cat: string): string {
-  return `cat_${cat.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '')}`;
-}
-
-function idToCategory(sectionId: string, sectionIds: Map<string, string>): string { // [fork] unique ids (below)
-  const slug = sectionId.slice('cat_'.length);
-  return (
-    [...sectionIds].find(([, id]) => id === sectionId)?.[0] ?? // [fork]
-    (slug.charAt(0).toUpperCase() + slug.slice(1))
-  );
-}
-
-/** [fork] Category → section id. HA category names are free text, so two of them can share a slug ("Heizung alt",
- *  "Heizung (alt)", any two emoji-only names): later ones get `_2`, `_3`, … in the (sorted) list order. */
-function categorySectionIds(categories: string[]): Map<string, string> {
-  const ids = new Map<string, string>();
-  const used = new Set<string>();
-  for (const c of categories) {
-    const base = categoryToId(c);
-    let id = base;
-    for (let n = 2; used.has(id); n++) id = `${base}_${n}`;
-    used.add(id);
-    ids.set(c, id);
-  }
-  return ids;
-}
-
-/** Display-only translation of the `'General'` fallback category. The raw
- *  `'General'` string is what `categoryToId()` persists as a section id, so it
- *  must stay untranslated at the source — only render call sites go through
- *  this helper (mirrors Scenes.tsx's `scenes.section.generalLabel`). */
-function categoryDisplayLabel(t: TFunction, category: string): string {
-  return category === 'General' ? t('automations.section.generalLabel') : category;
-}
+/** [fork] All runs of the day, behind the activity's "Alle". */
+const ACTIVITY = '/automations/activity';
+/** [fork] Rows on the activity card. */
+const RECENT = 5;
+const NO_FILTER = { text: '', room: '', category: '' }; // [fork]
 
 // ── Column-span system (mirrors Home.tsx) ─────────────────────────────────────
 
 const MAX_COLS = 4;
 
 const DEFAULT_SPANS: Record<string, number> = {
-  hero:     2,
-  activity: 2,
+  hero:     4, // [fork] as in the app: the tafel takes the row, the activity one column
 };
 
 function getSpan(id: string, stored: Record<string, number>): number {
@@ -206,77 +185,49 @@ export function Automations() {
   );
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
 
-  // [fork] Group by HA's categories (entity registry + category registry), else as upstream (ha/automationCategories.ts)
+  // [fork] from here to the sections: what the cards show, by the app's rules
+  const navigate = useNavigate();
+  const { pathname, state } = useLocation();
+  const onActivity = pathname === ACTIVITY;
+  const pageRef = useRef<HTMLDivElement>(null);
+  const closeEntityDetail = useUIStore((s) => s.closeEntityDetail);
+  const now = useMinute().getTime();
   const categoryNames = useAutomationCategoryNames();
-  const getCategory = useMemo(() => {
-    const entById = new Map((registries?.entities ?? []).map((e) => [e.entity_id, e]));
-    return (entity: HassEntity) => automationCategory(entity, entById.get(entity.entity_id), categoryNames);
-  }, [registries, categoryNames]);
+  const items = useMemo(() => automationItems(automations, registries, categoryNames), [automations, registries, categoryNames]);
+  const groups = useMemo(() => automationGroups(items, locale), [items, locale]);
+  const rooms = useMemo(() => automationRooms(items, registries, locale), [items, registries, locale]);
+  const recent = recentAutomations(items, RECENT, locale);
+  const day = useAutomationRuns(automations);
+  const runsOf = useMemo(() => {
+    const byId = new Map<string, AutomationRun[]>();
+    for (const run of day.runs ?? []) byId.set(run.id, [...(byId.get(run.id) ?? []), run]);
+    return byId;
+  }, [day.runs]);
+  const nameOf = (id: string) => items.find((a) => a.id === id)?.name ?? id;
 
-  // Derive categories from live automation entities
-  const categories = [...new Set(automations.map(getCategory))].sort((a, b) => a.localeCompare(b, locale)); // [fork] locale order (HA names)
-  const sectionIdOf = categorySectionIds(categories); // [fork] unique ids
-  const categoryIds = categories.map((c) => sectionIdOf.get(c) ?? categoryToId(c)); // [fork]
+  const [filter, setFilter] = useState(NO_FILTER);
+  const filtering = !editMode && (filter.text.trim() !== '' || filter.room !== '' || filter.category !== '');
+  const found = filtering ? automationGroups(matchAutomations(items, filter), locale) : [];
 
-  // ── Search / filter state ─────────────────────────────────────────────────
-  const [search, setSearch]               = useState('');
-  const [roomFilter, setRoomFilter]       = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
+  const [shown, setShown] = useState<{ id: string; request: number } | null>(null);
+  const shownItem = shown && !editMode ? items.find((a) => a.id === shown.id) : undefined;
+  // the inspector has room for one window
+  const openWindow = (id: string) => {
+    closeEntityDetail();
+    setShown((w) => ({ id, request: (w?.request ?? 0) + 1 }));
+  };
+  const list = { runsOf, now, openId: shownItem?.id ?? null, onOpen: openWindow };
 
-  // Build automation→area mapping and room dropdown options from registries
-  const { roomOptions, automationArea } = useMemo(() => {
-    const areaName  = new Map((registries?.areas   ?? []).map((a) => [a.area_id, a.name]));
-    const deviceArea = new Map((registries?.devices ?? []).map((d) => [d.id, d.area_id ?? null]));
-    const entById   = new Map((registries?.entities ?? []).map((e) => [e.entity_id, e]));
-
-    const areaOf = (id: string): string | null => {
-      const re = entById.get(id);
-      if (!re) return null;
-      return re.area_id ?? (re.device_id ? (deviceArea.get(re.device_id) ?? null) : null);
-    };
-
-    const map: Record<string, string | null> = {};
-    const present = new Set<string>();
-    for (const a of automations) {
-      const ar = areaOf(a.entity_id);
-      map[a.entity_id] = ar;
-      if (ar) present.add(ar);
-    }
-
-    const opts: FilterOption[] = [...present]
-      .map((id) => ({ value: id, label: areaName.get(id) ?? id }))
-      .sort((x, y) => x.label.localeCompare(y.label, locale));
-
-    return { roomOptions: opts, automationArea: map };
-  }, [registries, automations, locale]);
-
-  // Category dropdown options derived from the existing `categories` array
-  const categoryOptions: FilterOption[] = categories.map((c) => ({ value: c, label: categoryDisplayLabel(t, c) }));
-
-  // Whether any filter is active (controls flat-list vs. section grid)
-  const filterActive = search.trim() !== '' || roomFilter !== '' || categoryFilter !== '';
-
-  // Filtered automation list used when filterActive && !editMode
-  const filteredAutomations = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return automations.filter((a) => {
-      if (categoryFilter && getCategory(a) !== categoryFilter) return false;
-      if (roomFilter && automationArea[a.entity_id] !== roomFilter) return false;
-      if (q) {
-        const name = (a.attributes.friendly_name as string | undefined) ?? a.entity_id;
-        const hay = `${name} ${a.entity_id} ${getCategory(a)}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [automations, search, roomFilter, categoryFilter, automationArea, getCategory]); // [fork] getCategory
-
-  const allSectionIds = ['hero', 'activity', ...categoryIds];
+  const allSectionIds = ['hero', ...(recent.length > 0 ? ['activity'] : []), ...groups.map((g) => g.id)]; // [fork]
   const orderedIds    = applyStoredOrder(allSectionIds, automationSectionOrder);
 
   const visibleIds = editMode
     ? orderedIds
     : orderedIds.filter((id) => !hiddenAutomationSections.includes(id));
+
+  useGlasMasonry(pageRef, !onActivity && !editMode, [visibleIds.join(), filtering && found.length > 0, onActivity], 632); // [fork]
+
+  const labelOf = (id: string) => groupText(groups.find((g) => g.id === id)?.category ?? id, t); // [fork]
 
   function handleToggleHidden(id: string) {
     const next = hiddenAutomationSections.includes(id)
@@ -333,7 +284,7 @@ export function Automations() {
         ? t('nav.overview')
         : id === 'activity'
           ? t('automations.activity.title')
-          : categoryDisplayLabel(t, idToCategory(id, sectionIdOf)),
+          : labelOf(id),
   });
 
   function getToggleLabels(id: string) {
@@ -346,7 +297,7 @@ export function Automations() {
         showMobile: t(fixed.showMobile),
       };
     }
-    const label = categoryDisplayLabel(t, idToCategory(id, sectionIdOf));
+    const label = labelOf(id);
     return {
       hide: t('automations.section.hideCategory', { label }),
       show: t('automations.section.showCategory', { label }),
@@ -355,49 +306,90 @@ export function Automations() {
     };
   }
 
-  function renderWidget(id: string) {
-    if (id === 'hero') {
-      return <AutomationsTafel automations={automations} categories={categories} />;
-    }
+  function renderWidget(id: string) { // [fork]
+    if (id === 'hero') return <AutomationsTafel summary={automationSummary(items, locale)} day={day} nameOf={nameOf} now={now} />;
     if (id === 'activity') {
-      return <AutomationActivityFeed automations={automations} />;
+      return <AutomationActivityCard {...list} recent={recent} onAll={() => openSubPage(navigate, ACTIVITY, pathname)} />;
     }
-    const catName  = idToCategory(id, sectionIdOf);
-    const catAutos = automations.filter((e) => getCategory(e) === catName);
-    return <AutomationCategoryCard category={categoryDisplayLabel(t, catName)} automations={catAutos} />;
+    const group = groups.find((g) => g.id === id);
+    return group && <AutomationGroupCard {...list} group={group} />;
   }
 
+  // [fork] an automation's window, over the cards as over the page of the day's runs
+  const windowOf = shownItem && (
+    <AutomationWindow
+      item={shownItem}
+      room={registries?.areas?.find((a) => a.area_id === shownItem.areaId)?.name}
+      runs={runsOf.get(shownItem.id) ?? []}
+      failed={day.failed && !day.runs}
+      now={now}
+      request={shown!.request}
+      onClose={() => setShown(null)}
+    />
+  );
+
+  if (onActivity) { // [fork] framed like the pages behind the system's cards
+    return (
+      <div key="activity" className="page settings-page g-set-sub g-sys-page stagger-rise">
+        <div className="g-set-sub__bar">
+          <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={() => leaveSubPage(navigate, state, pathname)}>
+            <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <h1 className="g-set-sub__title">{t('automations.activity.title')}</h1>
+        </div>
+        <AutomationActivityPage day={day} nameOf={nameOf} openId={list.openId} onOpen={openWindow} />
+        {windowOf}
+      </div>
+    );
+  }
+
+  // [fork] one menu for both choices
+  const choice = (key: 'room' | 'category', title: string, all: string, options: { id: string; name: string }[]): HeaderMenuItem[] =>
+    [{ id: '', name: all }, ...options].map(({ id, name }) => ({
+      key: `${key} ${id}`,
+      group: title,
+      label: name,
+      checked: filter[key] === id,
+      onSelect: () => setFilter((f) => ({ ...f, [key]: id })),
+    }));
+
   return (
-    <div className="page automations-page stagger-rise">
+    <div key="cards" className="page automations-page stagger-rise" ref={pageRef}>{/* [fork] key, ref */}
       <div className="page__header-row automations-page__header">
         <h1 className="page__title">{t('automations.title')}</h1>
-        <PageHeaderActions><EditToggle /></PageHeaderActions>
+        {!editMode && ( // [fork]
+          <SearchField
+            value={filter.text}
+            onChange={(text) => setFilter((f) => ({ ...f, text }))}
+            placeholder={t('automations.toolbar.searchPlaceholder')}
+            label={t('automations.toolbar.searchAria')}
+          />
+        )}
+        <PageHeaderActions>
+          {!editMode && ( // [fork]
+            <HeaderMenu
+              label={t('automations.toolbar.filterAria')}
+              icon={<ListFilter size={20} strokeWidth={2} />}
+              active={filter.room !== '' || filter.category !== ''}
+              items={[
+                ...choice('room', t('devices.toolbar.room'), t('automations.toolbar.allRooms'), rooms),
+                ...choice('category', t('automations.toolbar.category'), t('automations.toolbar.allCategories'),
+                  groups.map((g) => ({ id: g.category, name: groupText(g.category, t) }))),
+              ]}
+            />
+          )}
+          <EditToggle />
+        </PageHeaderActions>
       </div>
 
-      {!editMode && (
-        <AutomationsToolbar
-          search={search}
-          onSearchChange={setSearch}
-          rooms={roomOptions}
-          room={roomFilter}
-          onRoomChange={setRoomFilter}
-          categories={categoryOptions}
-          category={categoryFilter}
-          onCategoryChange={setCategoryFilter}
-        />
-      )}
-
-      {!editMode && filterActive ? (
-        filteredAutomations.length === 0 ? (
-          <p className="automations-empty-filter">{t('automations.emptyFilter')}</p>
+      {filtering ? ( // [fork]
+        found.length === 0 ? (
+          <NoResults text={t('automations.emptyFilter')} onReset={() => setFilter(NO_FILTER)} />
         ) : (
           <div className="overview-grid">
-            {[...new Set(filteredAutomations.map(getCategory))].sort().map((cat) => (
-              <div key={cat} className="overview-grid__cell overview-grid__cell--span-2">
-                <AutomationCategoryCard
-                  category={categoryDisplayLabel(t, cat)}
-                  automations={filteredAutomations.filter((a) => getCategory(a) === cat)}
-                />
+            {found.map((group) => (
+              <div key={group.id} className="overview-grid__cell">
+                <AutomationGroupCard {...list} group={group} />
               </div>
             ))}
           </div>
@@ -475,6 +467,7 @@ export function Automations() {
           })}
         </SortableGrid>
       )}
+      {windowOf}{/* [fork] */}
       {glasEdit.sheet}{/* [fork] Glas "⋯": the classic values of one card (K96) */}
     </div>
   );

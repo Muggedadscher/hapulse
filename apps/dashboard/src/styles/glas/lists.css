@@ -37,7 +37,7 @@
   padding-left: 12px;
 }
 
-:root[data-style='glas'] :is(.devices-toolbar__search, .automations-toolbar__search) {
+:root[data-style='glas'] :is(.devices-toolbar__search, .g-search) {
   gap: 6px;
   height: 36px;
   margin-block: 4px;
@@ -48,7 +48,7 @@
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] :is(.devices-toolbar__search-input, .automations-toolbar__search-input) {
+:root[data-style='glas'] :is(.devices-toolbar__search-input, .g-search__input) {
   height: 44px;
   margin-block: -4px;
   color: var(--g-label);
@@ -65,7 +65,7 @@
     .onboarding__input,
     .library-card__search-input,
     .devices-toolbar__search-input,
-    .automations-toolbar__search-input,
+    .g-search__input,
     .queue-card__connect-input
   )::placeholder {
   color: var(--g-label-2);
@@ -77,22 +77,34 @@
     .library-card__search-input,
     .queue-card__connect-input
   ):focus,
-:root[data-style='glas'] :is(.devices-toolbar__search, .automations-toolbar__search):focus-within {
+:root[data-style='glas'] :is(.devices-toolbar__search, .g-search):focus-within {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--g-focus);
 }
 
-/* ---- Toolbar choices (devices O3, automations P4; also the room of each Sentinel camera, K105): capsules 36 in `fill`
+/* a search in a page's head row (components/glas/SearchField.tsx): the capsule iOS draws for it */
+:root[data-style='glas'] .g-search {
+  height: 44px;
+  margin-block: 0;
+  padding: 0 14px;
+  border-radius: 22px;
+}
+
+:root[data-style='glas'] .g-search__input {
+  margin-block: 0;
+}
+
+/* ---- Toolbar choices (devices O3; also the room of each Sentinel camera, K105): capsules 36 in `fill`
    in a hit area of 44 like the music page's player choice, 15/20, the chevron `label2`. ---- */
-:root[data-style='glas'] :is(.devices-toolbar, .automations-toolbar) {
+:root[data-style='glas'] .devices-toolbar {
   gap: 4px 10px;
 }
 
-:root[data-style='glas'] :is(.devices-toolbar__filters, .automations-toolbar__filters) {
+:root[data-style='glas'] .devices-toolbar__filters {
   gap: 8px;
 }
 
-:root[data-style='glas'] :is(.devices-select__native, .automations-select__native) {
+:root[data-style='glas'] .devices-select__native {
   max-width: 200px;
   min-height: 44px;
   padding: 0 34px 0 14px;
@@ -106,18 +118,18 @@
 }
 
 @media (hover: hover) {
-  :root[data-style='glas'] :is(.devices-select__native, .automations-select__native):hover {
+  :root[data-style='glas'] .devices-select__native:hover {
     background-image: linear-gradient(var(--g-hover), var(--g-hover));
   }
 }
 
 /* the ring inside the visible capsule like the fields' (the transparent border above and below is hit area) */
-:root[data-style='glas'] :is(.devices-select__native, .automations-select__native):focus-visible {
+:root[data-style='glas'] .devices-select__native:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--g-focus);
 }
 
-:root[data-style='glas'] :is(.devices-select__chevron, .automations-select__chevron) {
+:root[data-style='glas'] .devices-select__chevron {
   right: 14px;
   width: 14px;
   height: 14px;
@@ -138,11 +150,11 @@
     border-radius: 10px;
   }
 
-  :root[data-style='glas'] :is(.devices-toolbar__search, .automations-toolbar__search) {
+  :root[data-style='glas'] :is(.devices-toolbar__search, .g-search) {
     border: 1px solid CanvasText;
   }
 
-  :root[data-style='glas'] :is(.devices-select__native, .automations-select__native) {
+  :root[data-style='glas'] .devices-select__native {
     min-height: 36px;
     margin-block: 4px;
     border: 1px solid ButtonText;
@@ -156,8 +168,8 @@
     .library-card__search-input,
     .queue-card__connect-input
   ):focus,
-  :root[data-style='glas'] :is(.devices-toolbar__search, .automations-toolbar__search):focus-within,
-  :root[data-style='glas'] :is(.devices-select__native, .automations-select__native):focus-visible {
+  :root[data-style='glas'] :is(.devices-toolbar__search, .g-search):focus-within,
+  :root[data-style='glas'] .devices-select__native:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
@@ -375,58 +387,27 @@
   }
 }
 
-/* ---- Automations (P2, P3, K94) and scenes (Q2): a category's list and the activities reach their surface's edges and
-   scroll there as in Klassisch, clipped at its rounded corners, with as many whole rows as there: an activity 5 (260,
-   Klassisch 5 rows in 220), a category 7 (420, Klassisch 400); an L card (edit.css) and a capped card set their own
-   height. Rows with their own inset 16: the symbol in a circle 32 (`fill`; `label2`, a disabled automation `label3`),
-   separators 0.5 px from the text start (60), none after the last row. A category's rows have two lines (60): the name
-   17/22, the last run 13/18 `label2`, the switch on the right (controls.css; its hit area stays inside the row). A
-   disabled automation is not dimmed below the contrast minimum (Klassisch: .5): its name turns `label2`, the switch
-   says it. An activity's rows have one line (52): the name 17/22, beside it the category or the room as plain text
-   13/18 `label2` (Klassisch: a capsule; in a list it stays secondary), the time 15/20 `label2`. Where the line is short
-   the category or room gives way first (ellipsis), then the name. A capped card scrolls whole under its pinned title
-   (Page.css, pages.css): there the list starts below the title. ---- */
-:root[data-style='glas']
-  :is(.automations-page :is(.auto-cat-card__list, .auto-feed-card__list), .scenes-page .scene-feed-card__list) {
+/* ---- The scenes' activity (Q2, K94): the list reaches its surface's edges and scrolls there, clipped at its rounded
+   corners; an L card (edit.css) and a capped card set their own height. Rows with their own inset 16: the symbol in a
+   circle 32 (`fill`), separators 0.5 px from the text start (60), none after the last row; two lines like the app's: the
+   name 17/22, below it the room 13/18 `label2`, the time 15/20 `label2`. A capped card scrolls whole under its pinned
+   title (Page.css, pages.css): there the list starts below the title. ---- */
+:root[data-style='glas'] .scenes-page .scene-feed-card__list {
   margin: -16px;
   padding: 0;
   border-radius: var(--radius-card);
 }
 
-:root[data-style='glas'] .automations-page .auto-feed-card__list {
-  max-height: 260px;
-}
-
-:root[data-style='glas'] .automations-page .auto-cat-card__list {
-  max-height: 420px;
-}
-
-:root[data-style='glas']
-  :is(.automations-page, .scenes-page)
-  .overview-grid__cell[class*='section-h-']
-  :is(.auto-cat-card__list, .auto-feed-card__list, .scene-feed-card__list) {
+:root[data-style='glas'] .scenes-page .overview-grid__cell[class*='section-h-'] .scene-feed-card__list {
   margin-top: 0;
   border-radius: 0 0 var(--radius-card) var(--radius-card);
 }
 
-:root[data-style='glas'] :is(.automations-page :is(.auto-cat-row, .auto-feed-row), .scenes-page .scene-feed-row) {
-  gap: 12px;
-  padding: 8px 16px;
-  border-bottom: 0;
-}
-
-:root[data-style='glas'] .automations-page .auto-cat-row {
-  min-height: 60px;
-}
-
-:root[data-style='glas'] .automations-page .auto-feed-row {
-  min-height: 52px;
-}
-
-/* the scenes' activity has two lines like the app's: the name, below it the room */
 :root[data-style='glas'] .scenes-page .scene-feed-row {
+  gap: 12px;
   min-height: 56px;
   padding: 6px 16px;
+  border-bottom: 0;
   color: var(--g-label);
 }
 
@@ -438,70 +419,30 @@
   color: var(--g-label-3);
 }
 
-:root[data-style='glas']
-  :is(
-    .automations-page :is(.auto-cat-row + .auto-cat-row, .auto-feed-row + .auto-feed-row),
-    .scenes-page .scene-feed-card__list > li + li
-  ) {
+:root[data-style='glas'] .scenes-page .scene-feed-card__list > li + li {
   background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 60px 0 / calc(100% - 60px) 0.5px;
 }
 
-:root[data-style='glas']
-  :is(.automations-page :is(.auto-cat-row__icon, .auto-feed-row__icon), .scenes-page .scene-feed-row__icon) {
+:root[data-style='glas'] .scenes-page .scene-feed-row__icon {
   width: 32px;
   height: 32px;
   border-radius: 50%;
   background: var(--g-fill);
-  color: var(--g-label-3);
-}
-
-:root[data-style='glas'] .automations-page :is(.auto-cat-row__icon--on, .auto-feed-row__icon--on) {
-  background: var(--g-fill);
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .scenes-page .scene-feed-row__icon {
   color: var(--g-scene-ink);
 }
 
-:root[data-style='glas']
-  :is(.automations-page :is(.auto-cat-row__icon, .auto-feed-row__icon), .scenes-page .scene-feed-row__icon)
-  > svg {
+:root[data-style='glas'] .scenes-page .scene-feed-row__icon > svg {
   width: 18px;
   height: 18px;
   stroke-width: 2;
 }
 
-:root[data-style='glas'] .automations-page .auto-cat-row__info {
-  gap: 0;
-}
-
-:root[data-style='glas']
-  :is(.automations-page :is(.auto-cat-row__name, .auto-feed-row__name), .scenes-page .scene-feed-row__name) {
+:root[data-style='glas'] .scenes-page .scene-feed-row__name {
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] .automations-page .auto-cat-row--disabled {
-  opacity: 1;
-}
-
-:root[data-style='glas'] .automations-page .auto-cat-row--disabled .auto-cat-row__name {
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .automations-page .auto-cat-row__time {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] .automations-page .auto-feed-row__info {
-  align-items: baseline;
-  gap: 8px;
-}
-
-:root[data-style='glas'] :is(.automations-page .auto-feed-row__cat, .scenes-page .scene-feed-row__room) {
+:root[data-style='glas'] .scenes-page .scene-feed-row__room {
   flex: 0 1000 auto;
   min-width: 0;
   overflow: hidden;
@@ -514,21 +455,14 @@
   text-overflow: ellipsis;
 }
 
-:root[data-style='glas'] :is(.automations-page .auto-feed-row__time, .scenes-page .scene-feed-row__time) {
+:root[data-style='glas'] .scenes-page .scene-feed-row__time {
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-style='glas']
-  .automations-page :is(.auto-feed-card__empty, .automations-empty-filter) {
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
 @media (forced-colors: active) {
-  :root[data-style='glas']
-    :is(.automations-page :is(.auto-cat-row__icon, .auto-feed-row__icon), .scenes-page .scene-feed-row__icon) {
+  :root[data-style='glas'] .scenes-page .scene-feed-row__icon {
     border: 1px solid CanvasText;
   }
 }

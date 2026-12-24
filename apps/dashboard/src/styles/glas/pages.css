@@ -169,7 +169,6 @@
     .music-page
       :is(.other-players-card__title-row, .zones-card__title-row, .queue-card__title-wrap, .library-card__title-wrap),
     .system-page :is(.batteries-card__title-row, .activity-card__title-row),
-    .automations-page :is(.auto-feed-card__title-row, .auto-cat-card__title-row),
     .scenes-page :is(.scene-feed-card__title-row, .scene-room-card__title-row)
   ) {
   gap: 8px;
@@ -184,7 +183,6 @@
     .music-page
       :is(.other-players-card__title-row, .zones-card__title-row, .queue-card__title-wrap, .library-card__title-wrap),
     .system-page :is(.batteries-card__title-row, .activity-card__title-row),
-    .automations-page :is(.auto-feed-card__title-row, .auto-cat-card__title-row),
     .scenes-page :is(.scene-feed-card__title-row, .scene-room-card__title-row)
   ) {
   flex: 1;
@@ -210,7 +208,6 @@
         .library-card__title-icon
       ),
     .system-page :is(.sys-monitor-card__icon-chip, .batteries-card__icon-chip, .activity-card__icon-chip),
-    .automations-page :is(.auto-feed-card__icon-chip, .auto-cat-card__icon-chip),
     .scenes-page :is(.scene-feed-card__icon-chip, .scene-room-card__icon-chip)
   ) {
   flex: none;
@@ -240,7 +237,6 @@
         .library-card__title-icon
       ),
     .system-page :is(.sys-monitor-card__icon-chip, .batteries-card__icon-chip, .activity-card__icon-chip),
-    .automations-page :is(.auto-feed-card__icon-chip, .auto-cat-card__icon-chip),
     .scenes-page :is(.scene-feed-card__icon-chip, .scene-room-card__icon-chip)
   )
   > svg {
@@ -287,7 +283,7 @@
       ),
     .energy-page .energy-card__header .energy-card__sub,
     .music-page :is(.other-players-card__count, .zones-card__count),
-    .automations-page :is(.auto-feed-card__sub, .auto-cat-card__count),
+    .automations-page .auto-cat-card__count,
     .scenes-page .scene-room-card__count
   ) {
   flex: none;
@@ -306,20 +302,9 @@
    (a phone in edit mode, the bar's two buttons beside it): the title keeps its width (at most the line, then it ends
    with "…" itself), the phrase takes what is left and ends with "…"; a count keeps its width. Not by shrink weights:
    a title shrunk by a fraction of a pixel already shows its "…". */
-:root[data-style='glas']
-  :is(
-    .automations-page .auto-feed-card__header > .auto-feed-card__title-row,
-    .scenes-page .scene-feed-card__header > .scene-feed-card__title-row
-  ) {
+:root[data-style='glas'] .scenes-page .scene-feed-card__header > .scene-feed-card__title-row {
   flex: none;
   max-width: 100%;
-}
-
-:root[data-style='glas'] .automations-page .auto-feed-card__header .auto-feed-card__sub {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* the sources' legend above the chart: Footnote in label2 */
@@ -471,6 +456,13 @@
 
   :root[data-style='glas'] .scenes-page > .overview-grid > .overview-grid__cell {
     grid-column: 1 / -1;
+  }
+}
+
+/* the cards close up in two columns (home.css): a last one alone keeps its column (Page.css gives it the row) */
+@media (720px <= width < 900px) {
+  :root[data-style='glas'] .scenes-page > .overview-grid > .overview-grid__cell:not([class*='--span-'], .g-scenes-activity):last-child {
+    grid-column: auto;
   }
 }
 

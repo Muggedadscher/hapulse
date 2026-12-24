@@ -7,13 +7,14 @@
  * out of the circle. An item: its text, its symbol on the right; with `href` a link that opens a new tab. Keys, focus
  * and closing as the avatar menu (useGlasMenu); the menu follows its button when the page scrolls (from 900 px the
  * button scrolls with the head row) or the window changes size. A single item is no menu: the circle shows its symbol
- * and is that action. Looks: the circle in styles/glas/shell.css, the menu in menus.css.
+ * and is that action. A choice (a filter) is an item with `checked`: a check mark in front instead of the symbol behind,
+ * under its `group`'s heading; while one of them narrows the page (`active`) the circle is filled with the accent. Looks: the circle in styles/glas/shell.css, the menu in menus.css.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import ReactDOM from 'react-dom';
-import { Ellipsis } from 'lucide-react';
+import { Check, Ellipsis } from 'lucide-react';
 import { useGlasMenu } from '../../app/glas/useGlasMenu';
 
 const DESKTOP = '(min-width: 900px)';
@@ -25,7 +26,11 @@ const EDGE = 16;
 export interface HeaderMenuItem {
   key: string;
   label: string;
-  icon: ReactNode;
+  icon?: ReactNode;
+  /** one of its group's choices, and whether it is the one taken */
+  checked?: boolean | undefined;
+  /** the heading above the first item with it */
+  group?: string | undefined;
   /** a link: opens in a new tab */
   href?: string | undefined;
   onSelect?: (() => void) | undefined;
@@ -35,6 +40,10 @@ interface HeaderMenuProps {
   /** the button's and the menu's name ("Weitere Aktionen") */
   label: string;
   items: HeaderMenuItem[];
+  /** instead of "⋯" */
+  icon?: ReactNode;
+  /** a choice in the menu is in effect */
+  active?: boolean;
   /** the ⋯ button, for a window an item opens to give the focus back to (Modal `returnFocus`) */
   buttonRef?: RefObject<HTMLButtonElement | null> | undefined;
 }
@@ -46,7 +55,7 @@ const subscribeDesktop = (onChange: () => void) => {
 };
 const isDesktop = () => window.matchMedia(DESKTOP).matches;
 
-export function HeaderMenu({ label, items, buttonRef: outerRef }: HeaderMenuProps) {
+export function HeaderMenu({ label, items, icon = <Ellipsis size={20} strokeWidth={2} />, active, buttonRef: outerRef }: HeaderMenuProps) {
   const menu = useGlasMenu();
   const { phase, open, close, dismiss, buttonRef, menuRef } = menu;
   const desktop = useSyncExternalStore(subscribeDesktop, isDesktop);
@@ -139,10 +148,11 @@ export function HeaderMenu({ label, items, buttonRef: outerRef }: HeaderMenuProp
   const closing = phase === 'closing';
   const body = (item: HeaderMenuItem) => (
     <>
+      {item.checked !== undefined && (
+        <span className="g-hmenu__check" aria-hidden="true">{item.checked && <Check size={18} strokeWidth={2.5} />}</span>
+      )}
       <span className="g-hmenu__text">{item.label}</span>
-      <span className="g-hmenu__icon" aria-hidden="true">
-        {item.icon}
-      </span>
+      {item.icon && <span className="g-hmenu__icon" aria-hidden="true">{item.icon}</span>}
     </>
   );
 
@@ -155,16 +165,15 @@ export function HeaderMenu({ label, items, buttonRef: outerRef }: HeaderMenuProp
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label}
+        data-active={active || undefined}
         title={desktop ? label : undefined}
         onClick={menu.toggle}
         onKeyDown={menu.onButtonKeyDown}
       >
         {desktop ? (
-          <Ellipsis size={20} strokeWidth={2} aria-hidden="true" />
+          icon
         ) : (
-          <span className="g-hmenu__glass" aria-hidden="true">
-            <Ellipsis size={20} strokeWidth={2} />
-          </span>
+          <span className="g-hmenu__glass" aria-hidden="true">{icon}</span>
         )}
       </button>
 
@@ -181,25 +190,24 @@ export function HeaderMenu({ label, items, buttonRef: outerRef }: HeaderMenuProp
               onAnimationEnd={menu.onMenuAnimationEnd}
             >
               <div className="g-hmenu__content">
-                {items.map((item) =>
-                  item.href ? (
-                    <a
-                      key={item.key}
-                      role="menuitem"
-                      className="g-hmenu__item"
-                      href={item.href}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      onClick={() => choose(item)}
-                    >
-                      {body(item)}
-                    </a>
-                  ) : (
-                    <button key={item.key} type="button" role="menuitem" className="g-hmenu__item" onClick={() => choose(item)}>
-                      {body(item)}
-                    </button>
-                  ),
-                )}
+                {items.map((item, i) => (
+                  <Fragment key={item.key}>
+                    {item.group && item.group !== items[i - 1]?.group && (
+                      <p className="g-hmenu__group" role="presentation">{item.group}</p>
+                    )}
+                    {item.href ? (
+                      <a role="menuitem" className="g-hmenu__item" href={item.href} target="_blank" rel="noreferrer noopener"
+                        onClick={() => choose(item)}>
+                        {body(item)}
+                      </a>
+                    ) : (
+                      <button type="button" role={item.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={item.checked}
+                        className="g-hmenu__item" onClick={() => choose(item)}>
+                        {body(item)}
+                      </button>
+                    )}
+                  </Fragment>
+                ))}
               </div>
             </div>
           </>,
