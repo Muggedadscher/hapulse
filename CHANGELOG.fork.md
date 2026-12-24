@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F123 — 2026-12-24
+
+**Sicherheit: keine Lücke mehr am Desktop** · _Security: no gap on the desktop any more_
+
+### Behoben / Fixed
+
+- Personen, Türen und Fenster stehen auf breiten Bildschirmen wieder neben dem Alarm statt erst unter den Kameras  
+  _On wide screens people, doors and windows are beside the alarm again instead of below the cameras_
+
 ## F122 — 2026-12-24
 
 **Haustür: Fingerabdrücke, Gäste und Türkontakt** · _Front door: fingerprints, guests and door contact_
