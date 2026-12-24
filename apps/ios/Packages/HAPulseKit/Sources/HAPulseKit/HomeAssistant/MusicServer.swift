@@ -175,7 +175,7 @@ public actor MusicServer {
         defer { late.cancel() }
         return try await withCheckedThrowingContinuation { waiting in
             pending[id] = waiting
-            Task { do { try await socket.send(text) } catch { finish(id, .failure(Failure.unreachable)) } }
+            Task { do { try await socket.send(text) } catch { await broken(id, mine) } }
         }
     }
 
@@ -189,6 +189,12 @@ public actor MusicServer {
     }
 
     private func leave(_ last: Int) async { if last == asked { await hangUp() } }
+
+    /// The line took no question: it is dead even if its end has not arrived yet, so a question asked again gets a new one.
+    private func broken(_ id: String, _ which: Int) async {
+        finish(id, .failure(Failure.unreachable))
+        if which == round { await hangUp() }
+    }
 
     /// No answer in time: the line is dead without anybody having said so, the next question gets a new one.
     private func silent(_ id: String, _ which: Int) async {

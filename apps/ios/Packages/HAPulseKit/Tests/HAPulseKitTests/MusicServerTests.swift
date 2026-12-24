@@ -26,6 +26,12 @@ private actor FakeMusic: HATransport {
         for b in boxes.values { await b.put(nil) }
         boxes = [:]
     }
+    /// The line dies, but its end has not arrived yet: only the next question finds out.
+    func cut() {
+        unnoticed += Array(boxes.values)
+        boxes = [:]
+    }
+    private var unnoticed: [Mailbox] = []
     func commands() -> [String] { asked.compactMap { $0["command"]?.string } }
 
     nonisolated func open(_ url: URL, headers: [String: String]) async throws -> any HASocket { try await connect(url, headers) }
@@ -162,6 +168,16 @@ private actor FakeMusic: HATransport {
         // nor is that silent line used any longer
         try await s.check()
         #expect(await f.opened.count == 3)
+        await s.close()
+    }
+
+    /// The question that finds a line dead is asked again over a new one, not over the dead line a second time.
+    @Test func aLineThatDiedUnnoticed() async throws {
+        let f = FakeMusic(), s = try server(f)
+        try await s.check()
+        await f.cut()
+        try await s.check()
+        #expect(await f.opened.count == 2)
         await s.close()
     }
 
