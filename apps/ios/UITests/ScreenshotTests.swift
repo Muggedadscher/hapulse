@@ -2247,8 +2247,12 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-hp-scene", "room", "-hp-room", "bedroom", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         let blind = app.buttons["hp.cover.cover.bedroom_blinds"].firstMatch
-        XCTAssertTrue(blind.waitForExistence(timeout: 20), "the bedroom shows no blind")
+        // on the phone the blind can stand below the screen's edge (the card about the heating plan comes first), and a
+        // list builds only what is on screen: wait for the page, then scroll to it
+        XCTAssertTrue(waitFor(timeout: 20) { blind.exists || any["hp.heating.setup.card"].exists }, "the bedroom did not open")
+        settle()
         reveal(blind, app)
+        XCTAssertTrue(blind.exists, "the bedroom shows no blind")
         XCTAssertTrue(blind.label.contains("Geschlossen"), "the blind says \(blind.label)")
         settle()
         try save(app, "blind-closed-de-light")
