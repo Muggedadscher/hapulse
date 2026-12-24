@@ -262,7 +262,9 @@ describe('Glas stylesheets', () => {
     expect(names.filter((n) => !n.startsWith('g-'))).toEqual([]);
   });
 
-  it('only target classes that Klassisch (or the Sentinel package) still defines — g-* are Glas-own', () => {
+  // a part that has only a look and no layout of its own (a tone, a text) is set in a component and styled here alone
+  it('only target classes that a stylesheet, a component or the Sentinel package still has — g-* are Glas-own', () => {
+    const components = files(SRC, /\.tsx$/).map((p) => readFileSync(p, 'utf8')).join('\n');
     const otherCss = [
       ...files(SRC, /\.css$/).filter((p) => !p.startsWith(GLAS)).map((p) => readFileSync(p, 'utf8')),
       readFileSync(PACKAGE_CSS, 'utf8'),
@@ -273,7 +275,8 @@ describe('Glas stylesheets', () => {
     const used = new Set(
       glasCss.flatMap((f) => styleRules(f.css).flatMap((r) => r.selectors.flatMap((s) => [...s.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]!)))),
     );
-    const missing = [...used].filter((c) => !c.startsWith('g-') && !defined.has(c) && !RUNTIME_CLASSES.has(c));
+    const missing = [...used].filter((c) => !c.startsWith('g-') && !defined.has(c) && !RUNTIME_CLASSES.has(c)
+      && !new RegExp(`(?<![\\w-])${c}(?![\\w-])`).test(components));
     expect(missing).toEqual([]);
   });
 });

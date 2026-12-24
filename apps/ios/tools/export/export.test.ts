@@ -2001,7 +2001,7 @@ describe('iOS export', () => {
     };
     const pick = <T,>(a: readonly T[]): T => a[r(a.length)]!;
     type Call = { domain: string; service: string; data?: unknown; target?: unknown };
-    type Stepper = { label: string; value: string; stepText: string; canDown: boolean; canUp: boolean; onDown: () => void; onUp: () => void };
+    type Stepper = { label: string; stepText: string; value: number; text: (v: number) => string; next: (from: number, dir: 1 | -1) => number | null; send: (v: number) => unknown };
     let calls: Call[] = [];
     let steppers: Stepper[] = [];
     let map: Record<string, unknown> = {};
@@ -2027,7 +2027,7 @@ describe('iOS export', () => {
     const { poolDayLength, poolTimesChanged } = await import('../../../dashboard/src/components/pool/PoolTimesPage');
     const service = await import('../../../dashboard/src/ha/pool');
     const cards = {
-      hero: (await import('../../../dashboard/src/components/pool/PumpHeroCard')).PumpHeroCard,
+      hero: (await import('../../../dashboard/src/components/pool/PumpPanel')).PumpPanel,
       target: (await import('../../../dashboard/src/components/pool/PoolTargetCard')).PoolTargetCard,
       battery: (await import('../../../dashboard/src/components/pool/PoolBatteryCard')).PoolBatteryCard,
       schedule: (await import('../../../dashboard/src/components/pool/ScheduleCard')).ScheduleCard,
@@ -2083,20 +2083,29 @@ describe('iOS export', () => {
       for (const [name, card] of Object.entries(cards)) {
         steppers = [];
         html[name] = renderToStaticMarkup(createElement(card as never));
-        const press = (f: () => void) => { calls = []; f(); return calls[0] ?? null; };
-        steps[name] = steppers.map((s) => ({ label: s.label, value: s.value, step: s.stepText, down: s.canDown ? press(s.onDown) : null, up: s.canUp ? press(s.onUp) : null }));
+        const press = (s: Stepper, dir: 1 | -1) => {
+          const to = Number.isNaN(s.value) ? null : s.next(s.value, dir);
+          calls = [];
+          if (to !== null) s.send(to);
+          return calls[0] ?? null;
+        };
+        steps[name] = steppers.map((s) => ({ label: s.label, value: Number.isNaN(s.value) ? '—' : s.text(s.value), step: s.stepText, down: press(s, -1), up: press(s, 1) }));
       }
-      const perDay = /<span class="pool-schedule__perday">(.*?)<\/span>/.exec(html.schedule!)?.[1] ?? null;
+      const model = core.parseScheduleAttributes((map[P.scheduleSwitch] as { attributes: Record<string, unknown> }).attributes);
+      const next = / (\d\d:\d\d)(?: · (.*))?$/.exec(one(html.schedule!, 'p', 'pool-note') ?? '');
+      const perDay = one(html.schedule!, 'span', 'pool-row__value');
       homes.push({
         tz: process.env.TZ, now, entities: Object.values(map),
-        hero: { status: one(html.hero!, 'span', 'pool-hero__status'), reason: one(html.hero!, 'span', 'pool-hero__reason') },
-        target: { chip: one(html.target!, 'span', 'pool-chip'), line: one(html.target!, 'span', 'pool-split__line'), hint: one(html.target!, 'p', 'pool-hint'), steps: steps.target },
-        battery: { chip: one(html.battery!, 'span', 'pool-chip'), now: one(html.battery!, 'span', 'pool-row__desc'), hints: all(html.battery!, 'p', 'pool-hint'), steps: steps.battery },
-        schedule: { next: one(html.schedule!, 'strong', 'data-font'), action: one(html.schedule!, 'span', 'pool-schedule__next-action'),
-          days: [...html.schedule!.matchAll(/class="pool-weekchip( pool-weekchip--active)?"/g)].map((m) => m[1] !== undefined),
-          windows: all(html.schedule!, 'span', 'pool-window-chip'), perDay },
-        manual: { until: one(html.manual!, 'p', 'pool-manual__until'), ring: /class="pool-gauge__primary"[^>]*><span class="data-font">([^<]*)</.exec(html.manual!)?.[1] ?? null,
-          unit: one(html.manual!, 'span', 'pool-gauge__secondary'), stop: /pool-manual__action"( disabled="")?/.exec(html.manual!)?.[1] === undefined },
+        hero: { status: one(html.hero!, 'span', 'pool-hero__status'), reason: all(html.hero!, 'span', 'pool-hero__title').find((x) => x.startsWith(de['pool.reason.label']!.split('{')[0]!)) ?? null },
+        target: { chip: one(html.target!, 'span', 'pool-chip'), line: all(html.target!, 'span', 'pool-split__line').find((x) => x !== de['pool.target.goal']) ?? null, hint: one(html.target!, 'p', 'pool-note'), steps: steps.target },
+        battery: { chip: one(html.battery!, 'span', 'pool-chip'), now: one(html.battery!, 'span', 'pool-line__detail'), hints: all(html.battery!, 'p', 'pool-note'), steps: steps.battery },
+        // the days as such: their wording is the heating plan's (`golden: heating`)
+        schedule: { next: next?.[1] ?? null, action: next?.[2] ?? null, days: core.POOL_WEEKDAYS.map((d) => model.weekdays.includes(d)),
+          windows: all(html.schedule!, 'span', 'pool-line__detail').filter((x) => x !== de['pool.schedule.noWindows']),
+          perDay: perDay && core.translate(de, de, 'de', 'pool.times.perDay', { duration: perDay }) },
+        manual: { until: /<p>([^<]*)<\/p><button/.exec(html.manual!.split('pool-manual__run')[1] ?? '')?.[1] ?? null,
+          ring: html.manual!.includes('pool-manual__run') ? one(html.manual!, 'span', 'pool-gauge__primary') : null,
+          unit: one(html.manual!, 'span', 'pool-gauge__secondary'), stop: !/pool-manual__action" disabled=""/.test(html.manual!) },
       });
     }
 

@@ -211,19 +211,19 @@ import Testing
                                        Self.call(Pool.ID.solarThreshold, sun.next(up: false)), Self.call(Pool.ID.solarThreshold, sun.next(up: true))))
             }
             #expect(.array(steps) == web?["steps"], "home \(i)")
-            #expect(Self.s(p.sun.map { de.t("pool.battery.sunNow", ["power": .text(t.power($0.power, unit: $0.unit))]) }) == web?["now"], "home \(i)")
+            #expect(Self.s(p.sun.flatMap { sun in sun.power.map { de.t("pool.battery.sunNow", ["power": .text(t.power($0, unit: sun.unit))]) } }) == web?["now"], "home \(i)")
 
             let plan = try #require(p.schedule), sched = h["schedule"]
             #expect(Self.s(plan.next.map { t.time($0.at) }) == sched?["next"] && Self.s(plan.next.flatMap(t.action)) == sched?["action"], "home \(i)")
             #expect(JSONValue.array(HeatingWeekday.allCases.map { .bool(plan.plan.days.contains($0)) }) == sched?["days"], "home \(i)")
-            // the web's card writes the end of the day as 00:00
-            #expect(JSONValue.array(plan.plan.periods.map { .string(t.range($0).replacingOccurrences(of: "24:00", with: "00:00")) }) == sched?["windows"], "home \(i)")
+            let spans = plan.plan.periods.map { de.t("heatingPlan.sheet.range", ["from": .text(t.plan.time($0.from)), "to": .text(t.plan.time($0.to))]) }
+            #expect(JSONValue.array(spans.map(JSONValue.string)) == sched?["windows"], "home \(i)")
             #expect(Self.s(plan.plan.periods.isEmpty ? nil : t.perDay(plan.plan.periods)) == sched?["perDay"], "home \(i)")
 
             let ring = p.timer.state == .idle ? nil : t.countdown(p.timer.remaining(now))
             #expect(Self.s(ring?.value) == h["manual"]?["ring"] && Self.s(ring?.unit) == h["manual"]?["unit"], "home \(i)")
             #expect(Self.s(p.timer.finishesAt.map { t.runsUntil($0, now: now) }) == h["manual"]?["until"], "home \(i)")
-            if ring != nil { #expect((p.mode.option(.auto) != nil) == h["manual"]?["stop"]?.bool, "home \(i)") }
+            if ring != nil { #expect((p.mode.option(.auto) != nil && p.mode.tone == .manual) == h["manual"]?["stop"]?.bool, "home \(i)") }
         }
         #expect(unreachable > 10)
     }

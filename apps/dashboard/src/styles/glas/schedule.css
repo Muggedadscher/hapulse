@@ -177,8 +177,8 @@
 }
 
 :root[data-style='glas'] .sched__day[aria-pressed='true'] {
-  background: var(--g-accent-soft);
-  color: var(--g-accent-ink);
+  background: var(--g-accent);
+  color: var(--g-on-prominent);
 }
 
 :root[data-style='glas'] .sched__day:focus-visible {
@@ -318,17 +318,15 @@
   margin-top: 20px;
 }
 
-:root[data-style='glas'] .sched__actions + .sched__actions {
-  margin-top: 12px;
-}
-
 :root[data-style='glas'] .sched__clear {
+  justify-content: flex-start;
+  text-align: left;
   color: var(--g-red-ink);
   font: 400 17px / 22px var(--g-font);
   -webkit-tap-highlight-color: transparent;
 }
 
-:root[data-style='glas'] .sched__clear + .sched__clear::before {
+:root[data-style='glas'] .sched__row + .sched__clear::before {
   left: 16px;
 }
 

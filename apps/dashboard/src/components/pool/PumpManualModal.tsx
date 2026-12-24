@@ -1,7 +1,7 @@
 /**
  * [fork] PumpManualModal — "start a manual run" dialog.
  *
- * Opened from the pump hero's Manuell button (and the manual card). Lets the
+ * Opened from "Manuell" in the pump panel (and the manual card). Lets the
  * user pick a run length, then starts the manual run: it writes the chosen
  * minutes into the manual-duration input_number and flips the mode to Manuell —
  * the HA automation does the rest (timer + pump, revert to Automatik on end).
@@ -15,6 +15,7 @@ import { useEntity } from '../../ha/hooks';
 import { useT } from '../../i18n/useT';
 import { POOL_ENTITIES, isPumpReachable, poolModeTone } from './poolConfig';
 import { startManualRun } from '../../ha/pool';
+import { PoolNote } from './PoolCard';
 import { PoolDurationPicker } from './PoolDurationPicker';
 
 interface PumpManualModalProps {
@@ -59,13 +60,13 @@ export function PumpManualModal({ open, onClose }: PumpManualModalProps) {
     <Modal
       open={open}
       onClose={onClose}
-      title={t('pool.manual.startTitle')}
+      title={t('pool.manual.durationTitle')}
       icon={<Hand size={18} strokeWidth={1.75} />}
       className="pool-manual-modal"
       footer={
         <button
           type="button"
-          className="btn btn--primary pool-manual__action"
+          className="btn btn--primary pool-manual-modal__start"
           onClick={start}
           disabled={!manualOption || !reachable || starting}
         >
@@ -75,7 +76,7 @@ export function PumpManualModal({ open, onClose }: PumpManualModalProps) {
       }
     >
       <PoolDurationPicker minutes={minutes} onChange={setMinutes} label={t('pool.manual.durationTitle')} />
-      {!reachable && <p className="pool-hint">{t('pool.manual.unreachable')}</p>}
+      {!reachable && <PoolNote>{t('pool.manual.unreachable')}</PoolNote>}
     </Modal>
   );
 }

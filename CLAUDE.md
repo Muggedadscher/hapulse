@@ -181,8 +181,8 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   `PulseLogo`) und `render-app-icons.sh` (Chromium headless), Ergebnisse sind
   eingecheckt. Neues Symbol in `APP_ICON_ALTERNATES` → beide Skripte erneut laufen lassen.
 - **Pool-Seite**: native Poolpumpen-Steuerung im HAPulse-Stil (ersetzt das
-  Lovelace-`dashboard-pool`). Route `/pool`, `apps/dashboard/src/pages/Pool.{tsx,css}`,
-  Karten unter `apps/dashboard/src/components/pool/*`, Entity-Wiring in
+  Lovelace-`dashboard-pool`). Route `/pool`, `apps/dashboard/src/pages/Pool.tsx`,
+  Karten und Grund-CSS unter `apps/dashboard/src/components/pool/*` (seit F116 wie in der App), Entity-Wiring in
   `poolConfig.ts`, Service-Facade `apps/dashboard/src/ha/pool.ts`. Enthält
   Hero-Pumpenstatus + Modus-Umschalter, Filterzeit-Karte (Tagesziel, „Details ›“ öffnet Sonne & Akku und den Zeitplan),
   Manuell-Timer-Ring, Laufzeit/Verbrauch (Kacheln öffnen Upstreams
@@ -195,8 +195,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   On-Fenster ↔ Laufzeiten `poolWindowsToPeriods`/`poolPeriodsToWindows`) und das Tages-Bucketing (`dailyRuntimeBars`) liegen
   DOM-frei in `packages/core/src/pool.ts` (getestet in
   `packages/core/scripts/smoke.mjs`). Die Seite ist ein **festes Layout**
-  (Hero + fließendes Karten-Grid, NICHT editierbar — bewusst schlank für
-  Upstream-Merges). Pool erscheint zudem als **Chip** in der Home-Summary-Leiste
+  (Pumpe, dann eine oder zwei Spalten, nicht editierbar). Pool erscheint zudem als **Chip** in der Home-Summary-Leiste
   (`PoolModal`, `home.summaryChips.pool*`). Alles blendet sich aus, wenn die
   Pool-Entities fehlen.
 - **Müll-Übersicht**: eine **Karte im Home-Grid** („Waste collection" /

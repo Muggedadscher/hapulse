@@ -226,25 +226,22 @@ export function ScheduleTimes<P extends TimePeriod>({
         </>
       )}
 
-      {added && (
+      {(added || periods.length > 0) && (
         <div className="sched__list sched__actions">
-          <button
-            type="button"
-            className="sched__row sched__add"
-            disabled={busy}
-            onClick={() => {
-              onChange(added);
-              setSelected(Math.max(0, addedPeriodIndex(periods, added)));
-            }}
-          >
-            <Plus size={20} strokeWidth={2} aria-hidden="true" />
-            <span>{labels.add(periods.length)}</span>
-          </button>
-        </div>
-      )}
-
-      {periods.length > 0 && (
-        <div className="sched__list sched__actions">
+          {added && (
+            <button
+              type="button"
+              className="sched__row sched__add"
+              disabled={busy}
+              onClick={() => {
+                onChange(added);
+                setSelected(Math.max(0, addedPeriodIndex(periods, added)));
+              }}
+            >
+              <Plus size={20} strokeWidth={2} aria-hidden="true" />
+              <span>{labels.add(periods.length)}</span>
+            </button>
+          )}
           {periods.length > 1 && periods[sel] && (
             <button
               type="button"
@@ -258,9 +255,11 @@ export function ScheduleTimes<P extends TimePeriod>({
               {labels.remove(formatPeriodRange(periods[sel], locale))}
             </button>
           )}
-          <button type="button" className="sched__row sched__clear" disabled={busy} onClick={() => onChange([])}>
-            {labels.clear}
-          </button>
+          {periods.length > 0 && (
+            <button type="button" className="sched__row sched__clear" disabled={busy} onClick={() => onChange([])}>
+              {labels.clear}
+            </button>
+          )}
         </div>
       )}
 

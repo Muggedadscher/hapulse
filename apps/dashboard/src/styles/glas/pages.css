@@ -24,8 +24,8 @@
 /* ---- Card titles above the surface (K89, like the overview §2.13): the title row leaves the surface, the surface
    becomes a ::before below it, the parts of the body keep the classic flex column with a 12 gap (a part pinned to the
    bottom with margin-top: auto stays there). home.css keeps the overview's own list until every page is in (plan §7.6).
-   The garage card has no header wrapper, its title row is the head; the system monitor's head and the pool cards' head
-   hold symbol and title directly (the pool schedule's switch is the first row of its surface, pool.css). A card whose
+   The garage card has no header wrapper, its title row is the head; the system monitor's head
+   holds symbol and title directly. The pool's cards: pool.css. A card whose
    head carries a control keeps its title in the surface (further below): the zones (view switch), the queue and the
    library (player choice); on the music page the players' card joins them, so its column starts flush with Now Playing. The headless alarm panel stays a card as it
    is. ---- */
@@ -33,7 +33,6 @@
   :is(
     .security-page :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
     .energy-page :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water, .energy-gas),
-    .pool-layout .pool-card,
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
     .scenes-page :is(.scene-feed-card, .scene-room-card)
@@ -52,7 +51,6 @@
   :is(
     .security-page :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
     .energy-page :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water, .energy-gas),
-    .pool-layout .pool-card,
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
     .scenes-page :is(.scene-feed-card, .scene-room-card)
@@ -80,7 +78,6 @@
     .energy-page
       :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water:where(:has(> .energy-kv-list)))
       > .energy-card__header,
-    .pool-layout .pool-card > .pool-card__head,
     .system-page :is(.sys-monitor-card__header, .batteries-card__header, .activity-card__header),
     .automations-page :is(.auto-feed-card__header, .auto-cat-card__header),
     .scenes-page :is(.scene-feed-card__header, .scene-room-card__header)
@@ -107,7 +104,6 @@
       .energy-page
         :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water:where(:has(> .energy-kv-list)))
         > .energy-card__header,
-      .pool-layout .pool-card > .pool-card__head,
       .system-page :is(.sys-monitor-card__header, .batteries-card__header, .activity-card__header),
       .automations-page :is(.auto-feed-card__header, .auto-cat-card__header),
       .scenes-page :is(.scene-feed-card__header, .scene-room-card__header)
@@ -200,7 +196,6 @@
         .sensor-section-card__icon-chip
       ),
     .energy-page .energy-card__header .energy-card__icon-chip,
-    .pool-layout .pool-card__icon,
     .music-page
       :is(
         .other-players-card__icon-chip,
@@ -229,7 +224,6 @@
         .sensor-section-card__icon-chip
       ),
     .energy-page .energy-card__header .energy-card__icon-chip,
-    .pool-layout .pool-card__icon,
     .music-page
       :is(
         .other-players-card__icon-chip,
@@ -256,7 +250,6 @@
         .sensor-section-card__title
       ),
     .energy-page .energy-card__header .energy-card__title,
-    .pool-layout .pool-card__title,
     .music-page :is(.other-players-card__title, .zones-card__title, .queue-card__title, .library-card__title),
     .system-page :is(.sys-monitor-card__title, .batteries-card__title, .activity-card__title),
     .automations-page :is(.auto-feed-card__title, .auto-cat-card__title),
@@ -524,26 +517,6 @@
       .scenes-page .scene-hero-card
     ) {
     margin-top: 50px;
-  }
-}
-
-/* ---- Pool: its cards flow in their own grid (auto-fit, at least 300 wide) with the gaps of the grids above. Every card
-   has its title above the surface, so the surfaces of a row start on one line. ---- */
-:root[data-style='glas'] .pool-layout {
-  gap: 20px;
-}
-
-:root[data-style='glas'] .pool-layout > .pool-grid {
-  gap: 20px;
-}
-
-@media (min-width: 900px) {
-  :root[data-style='glas'] .pool-layout {
-    gap: 26px;
-  }
-
-  :root[data-style='glas'] .pool-layout > .pool-grid {
-    gap: 26px 20px;
   }
 }
 

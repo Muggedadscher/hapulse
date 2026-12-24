@@ -74,6 +74,23 @@ const SCENES = {
   bath: { path: '/room/bathroom' }, // the demo bathroom: thermostat-less "Klima" with the dehumidifier (HumidifierCard)
   security: { path: '/security' },
   pool: { path: '/pool' },
+  // no run on, the pump away; the filter time's details
+  'pool-away': { path: '/pool', act: async (page) => {
+    await page.evaluate(() => {
+      const d = window.__hapulseDemo;
+      d.patch('switch.esppoolpumpe_poolpumpe', { state: 'unavailable' });
+      d.patch('timer.poolpumpe_manuell', { state: 'idle' });
+      d.patch('input_select.modus_poolpumpe', { state: 'Aus' });
+    });
+    await settleAnimations(page);
+    return '';
+  } },
+  'pool-details': { path: '/pool', viewport: true, act: async (page) => {
+    const note = await tap(page, '.pool-target .pool-card__link');
+    await run(page, 300);
+    await settleAnimations(page);
+    return note;
+  } },
   energy: { path: '/energy' },
   music: { path: '/music' },
   devices: { path: '/devices' },

@@ -52,6 +52,52 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 116,
+    date: '2026-12-24',
+    title: { de: 'Pool: die Seite wie in der App', en: 'Pool: the page as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Am Ring eines Zeitplans lässt sich eine ganze Laufzeit verschieben, auch bei Heizung und Akku',
+            en: 'On the ring of a schedule a whole period can be moved, also for the heating and the battery',
+          },
+          {
+            de: 'Laufzeit pro Tag: mit dem Finger über die Balken fahren zeigt jeden Tag',
+            en: 'Runtime per day: a finger drawn across the bars shows each day',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Läuft die Pumpe, bewegt sich das Wasser in ihrem Symbol, und daneben steht die Laufzeit von heute',
+            en: 'While the pump runs, the water in its symbol moves, with today\'s runtime beside it',
+          },
+          {
+            de: 'Werte ändern überall mit − und + in einer Kapsel, Erklärungen stehen unter der Karte',
+            en: 'Values change with − and + in one capsule everywhere, explanations stand below the card',
+          },
+          {
+            de: 'Zeitplan auf einen Blick: Tage, Zeiten und ein Balken für den Tag, ein Tipp öffnet ihn zum Bearbeiten',
+            en: 'The schedule at a glance: days, times and a bar for the day, a tap opens it for editing',
+          },
+          {
+            de: 'Auf Tablet und Desktop zwei Spalten, die Laufzeit pro Tag darunter über die ganze Breite',
+            en: 'Two columns on tablet and desktop, the runtime per day below across the full width',
+          },
+          {
+            de: 'Ist die Pumpe in 14 Tagen nicht gelaufen, entfällt das leere Diagramm',
+            en: 'When the pump has not run for 14 days, the empty chart is gone',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 115,
     date: '2026-12-24',
     title: { de: 'Geräte: die Seite wie in der App', en: 'Devices: the page as in the app' },

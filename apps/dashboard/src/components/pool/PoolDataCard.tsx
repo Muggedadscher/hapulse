@@ -1,87 +1,48 @@
-/**
- * [fork] PoolDataCard — runtime & energy figures.
- *
- * Four numeric tiles (runtime today, energy today / this week / this month).
- * Each numeric tile opens upstream's entity detail modal (chart + logbook) on
- * tap, the same "more-info" view sensor tiles use elsewhere.
- */
+/** [fork] PoolDataCard — runtime and consumption; each figure opens its history (upstream's entity detail). */
 
-import React from 'react';
-import { Clock, Zap } from 'lucide-react';
-import { Card } from '../ui/Card';
+import { ChevronRight, Clock, Zap } from 'lucide-react';
 import { formatEntityState } from '@hapulse/core';
-import type { HassEntity } from '@hapulse/core';
 import { useEntity } from '../../ha/hooks';
 import { useLocale, useT } from '../../i18n/useT';
+import type { TKey } from '../../i18n/useT';
 import { useUIStore } from '../../stores/uiStore';
+import { PoolCard } from './PoolCard';
 import { POOL_ENTITIES } from './poolConfig';
 
-interface DataTileProps {
-  entity: HassEntity | undefined;
-  label: string;
-  icon: React.ReactNode;
-}
+const FIGURES: { id: string; label: TKey }[] = [
+  { id: POOL_ENTITIES.runtimeToday, label: 'pool.data.runtimeToday' },
+  { id: POOL_ENTITIES.consumptionToday, label: 'pool.data.consumptionToday' },
+  { id: POOL_ENTITIES.consumptionWeek, label: 'pool.data.consumptionWeek' },
+  { id: POOL_ENTITIES.consumptionMonth, label: 'pool.data.consumptionMonth' },
+];
 
-function DataTile({ entity, label, icon }: DataTileProps) {
+function Figure({ id, label }: { id: string; label: string }) {
   const locale = useLocale();
+  const entity = useEntity(id);
   const openEntityDetail = useUIStore((s) => s.openEntityDetail);
   if (!entity) return null;
-
-  const value = formatEntityState(entity, locale);
-  const numeric = !isNaN(parseFloat(entity.state));
-
-  const inner = (
+  const Icon = id === POOL_ENTITIES.runtimeToday ? Clock : Zap;
+  const row = (
     <>
-      <span className="pool-tile__icon" aria-hidden="true">{icon}</span>
-      <span className="pool-tile__value data-font">{value}</span>
-      <span className="pool-tile__label">{label}</span>
+      <span className="pool-row__icon" aria-hidden="true"><Icon size={20} strokeWidth={2} /></span>
+      <span className="pool-row__title">{label}</span>
+      <span className="pool-row__value">{formatEntityState(entity, locale)}</span>
     </>
   );
-
-  if (!numeric) return <div className="pool-tile">{inner}</div>;
-
-  const open = () => openEntityDetail(entity.entity_id);
+  if (Number.isNaN(parseFloat(entity.state))) return <div className="pool-row">{row}</div>;
   return (
-    <div
-      className="pool-tile pool-tile--clickable"
-      role="button"
-      tabIndex={0}
-      aria-label={`${label} — ${value}`}
-      onClick={open}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          open();
-        }
-      }}
-    >
-      {inner}
-    </div>
+    <button type="button" className="pool-row" onClick={() => openEntityDetail(id)}>
+      {row}
+      <ChevronRight className="pool-row__chevron" size={17} strokeWidth={2} aria-hidden="true" />
+    </button>
   );
 }
 
 export function PoolDataCard() {
   const t = useT();
-  const runtime = useEntity(POOL_ENTITIES.runtimeToday);
-  const today = useEntity(POOL_ENTITIES.consumptionToday);
-  const week = useEntity(POOL_ENTITIES.consumptionWeek);
-  const month = useEntity(POOL_ENTITIES.consumptionMonth);
-
   return (
-    <Card className="pool-card pool-data">
-      <div className="pool-card__head">
-        <span className="pool-card__icon" aria-hidden="true">
-          <Zap size={16} strokeWidth={1.75} />
-        </span>
-        <h2 className="pool-card__title">{t('pool.data.title')}</h2>
-      </div>
-
-      <div className="pool-tiles">
-        <DataTile entity={runtime} label={t('pool.data.runtimeToday')} icon={<Clock size={16} strokeWidth={1.75} />} />
-        <DataTile entity={today} label={t('pool.data.consumptionToday')} icon={<Zap size={16} strokeWidth={1.75} />} />
-        <DataTile entity={week} label={t('pool.data.consumptionWeek')} icon={<Zap size={16} strokeWidth={1.75} />} />
-        <DataTile entity={month} label={t('pool.data.consumptionMonth')} icon={<Zap size={16} strokeWidth={1.75} />} />
-      </div>
-    </Card>
+    <PoolCard className="pool-data" icon={Zap} title={t('pool.data.title')}>
+      {FIGURES.map((f) => <Figure key={f.id} id={f.id} label={t(f.label)} />)}
+    </PoolCard>
   );
 }

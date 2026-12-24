@@ -1,44 +1,40 @@
 /**
- * [fork] PoolChartCard — pump runtime per day, as bars.
+ * [fork] PoolChartCard — how long the pump ran on each of the last days, as bars; the day under the pointer or finger
+ * stands above them.
  *
- * `sensor…laufzeit_poolpumpe_heute` counts up through the day and resets at
- * midnight, so the per-day maximum of its state history is that day's total
- * runtime. We fetch the recorder history (self-contained — no long-term
- * statistics infra) and bucket it via core's `dailyRuntimeBars`. Days older
- * than the recorder retention are dropped (they'd otherwise read as 0).
+ * `sensor…laufzeit_poolpumpe_heute` counts up through the day and resets at midnight, so the per-day maximum of its
+ * state history is that day's total runtime. We fetch the recorder history (self-contained — no long-term statistics
+ * infra) and bucket it via core's `dailyRuntimeBars`. Days older than the recorder retention are dropped (they'd
+ * otherwise read as 0). In the winter the pump rests for months: without a run in these days there is no card.
  */
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { PointerEvent } from 'react';
 import { BarChart3 } from 'lucide-react';
-import { Card } from '../ui/Card';
-import { dailyRuntimeBars, poolDayStarts } from '@hapulse/core';
+import { dailyRuntimeBars, formatNumber, poolDayStarts } from '@hapulse/core';
 import type { PoolDayRuntime } from '@hapulse/core';
 import { useEntity } from '../../ha/hooks';
 import { useLocale, useT } from '../../i18n/useT';
 import { getHistory } from '../../ha/history';
+import { scheduleChipName } from '../schedule/scheduleFormat';
+import { PoolCard } from './PoolCard';
 import { POOL_ENTITIES } from './poolConfig';
 
 const DAYS = 14;
-
-type LoadState = 'loading' | 'ready' | 'empty' | 'error';
 
 export function PoolChartCard() {
   const t = useT();
   const locale = useLocale();
   const runtime = useEntity(POOL_ENTITIES.runtimeToday);
-  const unit = (runtime?.attributes['unit_of_measurement'] as string | undefined) ?? 'h';
-  const runtimeDay = runtime?.last_updated ? new Date(runtime.last_updated).toDateString() : ''; // [fork]
+  const runtimeDay = runtime?.last_updated ? new Date(runtime.last_updated).toDateString() : '';
   const runtimeLastReset = runtime?.attributes['last_reset']; // plain value for the effect deps (lint)
 
   const [bars, setBars] = useState<PoolDayRuntime[]>([]);
-  const [state, setState] = useState<LoadState>('loading');
-  // Which day's runtime the header reads out. null → today (the last bar);
-  // hovering or tapping a bar points it at that day instead.
+  // Which day's runtime the readout shows; null is today (the last bar)
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setState('loading');
     (async () => {
       try {
         const dayStarts = poolDayStarts(Date.now(), DAYS); // calendar days (DST-safe)
@@ -47,15 +43,10 @@ export function PoolChartCard() {
         const all = dailyRuntimeBars(points, dayStarts);
         // Drop leading days outside the recorder's retention window.
         const firstWithData = all.findIndex((b) => b.hasData);
-        const trimmed = firstWithData >= 0 ? all.slice(firstWithData) : [];
-        setBars(trimmed);
+        setBars(firstWithData >= 0 ? all.slice(firstWithData) : []);
         setActiveIdx(null);
-        setState(trimmed.length === 0 ? 'empty' : 'ready');
       } catch (err) {
-        if (!cancelled) {
-          console.warn('[HAPulse] pool runtime chart failed:', err);
-          setState('error');
-        }
+        if (!cancelled) console.warn('[HAPulse] pool runtime chart failed:', err);
       }
     })();
     return () => { cancelled = true; };
@@ -63,80 +54,46 @@ export function PoolChartCard() {
     // last_reset attribute: the calendar day of its last update changes at the midnight reset as well.
   }, [runtime?.entity_id, runtimeLastReset, runtimeDay]);
 
-  const maxVal = Math.max(0.001, ...bars.map((b) => b.value));
-  const fmtDay = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit' });
-  const fmtWeekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
-  // Compact runtime value: one decimal below 10, whole hours above.
-  const fmtVal = (v: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: v < 10 ? 1 : 0 }).format(v);
-
-  // The day whose runtime the header reads out (defaults to today).
   const lastIdx = bars.length - 1;
-  const shownIdx = activeIdx != null && activeIdx >= 0 && activeIdx <= lastIdx ? activeIdx : lastIdx;
+  const shownIdx = activeIdx !== null && activeIdx <= lastIdx ? activeIdx : lastIdx;
   const shown = bars[shownIdx];
+  if (!shown || !bars.some((b) => b.value > 0)) return null;
 
-  // The shown day's runtime: the head is the title above the surface, so the figure opens the surface instead (the day 13 label2 above the big value, like the energy
-  // page's cards)
-  const readoutValue = shown ? (
-    <span className="pool-chart__readout-value data-font">
-      {fmtVal(shown.value)}<span className="pool-chart__readout-unit"> {unit}</span>
-    </span>
-  ) : null;
-  const readoutDay = shown ? (
-    <span className="pool-chart__readout-day">
-      {shownIdx === lastIdx ? t('pool.chart.today') : fmtDay.format(new Date(shown.start))}
-    </span>
-  ) : null;
-  const readout = state === 'ready' && shown ? (
-    <div className="pool-chart__readout">
-      {readoutDay}{readoutValue}
-    </div>
-  ) : null;
+  const maxVal = Math.max(...bars.map((b) => b.value));
+  const fmtDay = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'numeric' });
+  // one decimal below ten, none from ten on; a day Home Assistant knows nothing about is not one without a run
+  const hours = (b: PoolDayRuntime) => (b.hasData ? formatNumber(b.value, locale, { maxDecimals: b.value < 10 ? 1 : 0 }) : '—');
+
+  // the day under a moving finger or mouse, also above a short bar
+  const follow = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const i = Math.floor(((e.clientX - box.left) / box.width) * bars.length);
+    setActiveIdx(Math.min(lastIdx, Math.max(0, i)));
+  };
 
   return (
-    <Card className="pool-card pool-chart">
-      <div className="pool-card__head">
-        <span className="pool-card__icon" aria-hidden="true">
-          <BarChart3 size={16} strokeWidth={1.75} />
-        </span>
-        <h2 className="pool-card__title">{t('pool.chart.title')}</h2>
+    <PoolCard className="pool-chart" icon={BarChart3} title={t('pool.chart.title')}>
+      <div className="pool-chart__readout">
+        <span className="pool-chart__readout-day">{shownIdx === lastIdx ? t('pool.chart.today') : fmtDay.format(new Date(shown.start))}</span>
+        <span className="pool-chart__readout-value">{hours(shown)}<span className="pool-chart__readout-unit"> h</span></span>
       </div>
-
-      {readout}
-
-      <div className="pool-chart__body">
-        {state === 'loading' && <p className="pool-chart__msg">{t('common.loading')}</p>}
-        {state === 'error' && <p className="pool-chart__msg">{t('history.error')}</p>}
-        {state === 'empty' && <p className="pool-chart__msg">{t('history.empty')}</p>}
-        {state === 'ready' && (
-          <div className="pool-bars" onMouseLeave={() => setActiveIdx(null)}>
-            {bars.map((b, i) => {
-              const isActive = i === shownIdx;
-              const pct = Math.round((b.value / maxVal) * 100);
-              const d = new Date(b.start);
-              return (
-                <button
-                  key={b.start}
-                  type="button"
-                  className={`pool-bar${isActive ? ' pool-bar--active' : ''}`}
-                  aria-label={`${fmtDay.format(d)}: ${fmtVal(b.value)} ${unit}`}
-                  onMouseEnter={() => setActiveIdx(i)}
-                  onFocus={() => setActiveIdx(i)}
-                  onClick={() => setActiveIdx(i)}
-                >
-                  <div className="pool-bar__track">
-                    <div
-                      className={`pool-bar__fill${isActive ? ' pool-bar__fill--active' : ''}`}
-                      style={{ height: `${Math.max(pct, b.value > 0 ? 4 : 0)}%` }}
-                    />
-                  </div>
-                  <span className="pool-bar__label">{fmtWeekday.format(d).slice(0, 2)}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+      <div className="pool-bars" onPointerMove={follow} onPointerLeave={(e) => e.pointerType === 'mouse' && setActiveIdx(null)}>
+        {bars.map((b, i) => (
+          <button
+            key={b.start}
+            type="button"
+            className={`pool-bar${i === shownIdx ? ' pool-bar--active' : ''}`}
+            aria-label={`${fmtDay.format(new Date(b.start))}: ${hours(b)} h`}
+            onFocus={() => setActiveIdx(i)}
+            onClick={() => setActiveIdx(i)}
+          >
+            <span className="pool-bar__track">
+              <span className="pool-bar__fill" style={{ height: `${Math.max((b.value / maxVal) * 100, b.value > 0 ? 4 : 0)}%` }} />
+            </span>
+            <span className="pool-bar__label">{scheduleChipName((new Date(b.start).getDay() + 6) % 7, locale)}</span>
+          </button>
+        ))}
       </div>
-    </Card>
+    </PoolCard>
   );
 }

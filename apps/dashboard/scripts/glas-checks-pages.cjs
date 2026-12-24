@@ -252,7 +252,8 @@ module.exports = function pages(h) {
         const fill = vis('.light-card__fill:not(.light-card__fill--temp)');
         const temp = vis('.light-card__fill--temp');
         const play = vis('.media-card__play-btn');
-        const pool = vis('.pool-stepper__btn');
+        const pool = vis('.pool-stepper');
+        const poolBtn = vis('.pool-stepper__btn');
         const np = vis('.now-playing-card__play-btn');
         const dot = vis('.g-dots__dot');
         const music = vis('.now-playing-card__progress, .player-tile__volume, .zone-row__slider');
@@ -264,7 +265,7 @@ module.exports = function pages(h) {
           light: fill && { fill: getComputedStyle(fill).backgroundColor, track: getComputedStyle(fill.parentElement).backgroundColor },
           tempKnob: temp && parseFloat(getComputedStyle(temp, '::after').width),
           play: play && { ...box(play), playing: !!play.closest('.card--active') },
-          pool: box(pool),
+          pool: box(pool), poolBtn: box(poolBtn),
           np: np && { ...box(np), playing: !!np.querySelector(':scope > .lucide-pause') },
           dots: dot && {
             n: document.querySelectorAll('.g-dots__dot').length,
@@ -316,7 +317,7 @@ module.exports = function pages(h) {
           try {
             const a = await probe(page);
             let ok;
-            if (name === 'pool') ok = round44(a.pool) && a.pool.bg === a.fill;
+            if (name === 'pool') ok = round44(a.poolBtn) && a.pool.h === 44 && a.pool.r === '22px' && a.pool.bg === a.fill;
             else if (name === 'settings') ok = !!a.dots && a.dots.n === 8 && a.dots.chosen === 1 && a.dots.size === '30x30 50%' && a.dots.hit === '40x44';
             else {
               await page.locator('.now-playing-card__play-btn').filter({ visible: true }).first().click();
@@ -464,8 +465,7 @@ module.exports = function pages(h) {
         ['/energy', '.energy-now', '.energy-card__title', '.energy-card__icon-chip', 'above'],
         ['/energy', '.energy-battery', '.energy-card__title', '.energy-card__icon-chip', 'above'],
         ['/energy', '.energy-water', '.energy-card__title', '.energy-card__icon-chip', 'above', false, ['.energy-kv-list', '.energy-card__sub']],
-        ['/pool', '.pool-card:not(.pool-data, .pool-admin)', '.pool-card__title', '.pool-card__icon', 'above'],
-        ['/pool', ':is(.pool-data, .pool-admin)', '.pool-card__title', '.pool-card__icon', 'above', true],
+        ['/pool', '.pool-card', '.pool-card__title', '.pool-card__icon', 'above', true],
         ['/music', '.other-players-card', '.other-players-card__title', '.other-players-card__icon-chip', 'inside'],
         ['/music', '.zones-card', '.zones-card__title', '.zones-card__icon-chip', 'inside'],
         ['/music', '.queue-card', '.queue-card__title', '.queue-card__title-icon', 'inside'],
@@ -572,8 +572,8 @@ module.exports = function pages(h) {
               const titled = [...document.querySelectorAll('.page .card')].filter((c) => getComputedStyle(c, '::before').content !== 'none'
                 && getComputedStyle(c).backgroundColor === 'rgba(0, 0, 0, 0)' && c.getClientRects().length);
               const pairs = [];
-              // the grid item and the top of its grid area (a pool card is the item itself: less its own margin)
-              const item = (el) => el.closest('.overview-grid__cell, .pool-grid > *') || el;
+              // the grid item and the top of its grid area
+              const item = (el) => el.closest('.overview-grid__cell') || el;
               const rowTop = (el) => {
                 const it = item(el);
                 return it.getBoundingClientRect().top - (it === el ? parseFloat(getComputedStyle(el).marginTop) || 0 : 0);
@@ -1061,7 +1061,7 @@ module.exports = function pages(h) {
       };
       const ROOT = { page: '.pool-hero', sheet: '[role="dialog"]:has(.pool-modal)' };
       /** The buttons that six options show instead of the segment. */
-      const BUTTONS = { page: '.pool-hero .pool-mode__btn', sheet: '[role="dialog"] .pool-modal__mode-btn' };
+      const BUTTONS = { page: '.pool-hero .pool-mode__btn', sheet: '[role="dialog"] .pool-mode__btn' };
       // the call "Automatik" sends (as the mode buttons send it)
       const AUTO_CALL = [{ domain: 'input_select', service: 'select_option', data: { option: 'Automatik' }, target: { entity_id: MODE } }];
 
@@ -1151,8 +1151,8 @@ module.exports = function pages(h) {
                 await sleep(300);
                 await reopen();
                 await clear(page);
-                away.text = await ev(page, (sel) => document.querySelector(sel)?.textContent, where === 'page' ? '.pool-hero__status' : '.pool-modal__status-value');
-                away.hint = await ev(page, (sel) => document.querySelector(`${sel} .pool-hint`)?.textContent, where === 'page' ? '.pool-hero' : '.pool-modal');
+                away.text = await ev(page, (sel) => document.querySelector(sel)?.textContent, `${ROOT[where]} .pool-hero__status`.replace('.pool-hero .pool-hero', '.pool-hero'));
+                away.hint = await ev(page, (sel) => document.querySelector(`${sel} .pool-block > .pool-hero + .pool-note`)?.textContent, where === 'page' ? '.pool-layout' : '.pool-modal');
                 away.locked = await seg.evaluate((el) => [...el.querySelectorAll('.g-seg__opt')].filter((o) => o.disabled).map((o) => o.dataset.value));
                 await opt('Ausgeschalten').focus();
                 await page.keyboard.press('ArrowRight');
@@ -1161,7 +1161,7 @@ module.exports = function pages(h) {
                 away.none = (await calls(page)).length;
                 if (where === 'page') {
                   away.start = await ev(page, () => document.querySelector('.pool-manual__idle .pool-manual__action')?.disabled ?? 'timer runs');
-                  away.admin = await ev(page, () => document.querySelector('.pool-admin__row input').disabled);
+                  away.admin = await ev(page, () => document.querySelector('.pool-admin .pool-row input').disabled);
                 }
                 await opt('Automatik').click();
                 await sleep(200);
@@ -1786,10 +1786,10 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // Pool K: the hero's word and the rings in their Glas colours (K99; the battery yellow while it gives no free run —
-        // the demo has no grid meter —, the filter time teal before its target); the sun row's stepper writes the
+        // Pool K: the hero's word and the rings in their Glas colours (K99; the battery's charge green, its chip
+        // plain without a free run — the demo has no grid meter —, the filter time teal before its target); the sun row's stepper writes the
         // threshold, the filter time's steppers the target and "done by", the battery's "on from" its helper (F78),
-        // "Stopp" the automatic mode; the schedule: the ring's start knob moved by 5 min and saved sends scheduler.edit with the new
+        // "Stopp" the automatic mode; the schedule: the ring's start knob moved by 5 min (and its arc there and back) and saved sends scheduler.edit with the new
         // switch point; a figure opens its detail; the restart asks first (Escape: nothing is sent, the danger button
         // presses). The demo applies none of these calls: they are read from its call log (demoCalls.ts).
         if (keepPart('pool')) {
@@ -1835,15 +1835,15 @@ module.exports = function pages(h) {
                 freeRun: !!document.querySelector('.pool-battery .pool-chip--positive'),
                 target: cs('.pool-target .pool-gauge__value', 'stroke'),
                 targetText: cs('.pool-target .pool-gauge__primary', 'color'),
-                noMeter: !!document.querySelector('.pool-battery .pool-hint'),
+                noMeter: !!document.querySelector('.pool-block:has(.pool-battery) > .pool-note'),
                 manual: cs('.pool-manual .pool-gauge__value', 'stroke'),
                 manualText: cs('.pool-manual .pool-gauge__primary', 'color'),
               };
             });
-            const [tealInk, fill2, yellow, yellowInk, teal] = [await tok('--g-teal-ink'), await tok('--g-fill-2'), await tok('--g-yellow'),
-              await tok('--g-yellow-ink'), await tok('--g-teal')];
+            const [tealInk, fill2, green, label, teal] = [await tok('--g-teal-ink'), await tok('--g-fill-2'), await tok('--g-green'),
+              await tok('--g-label'), await tok('--g-teal')];
             const colours = folded === 'true' && look.running && look.status === tealInk && look.track === fill2 && look.manualTrack === fill2 && !look.freeRun
-              && look.noMeter && look.solar === yellow && look.solarText === yellowInk && look.target === teal && look.targetText === tealInk
+              && look.noMeter && look.solar === green && look.solarText === label && look.target === teal && look.targetText === tealInk
               && look.manual === teal && look.manualText === tealInk;
 
             // a stepper's button writes its helper (the demo applies none: one call each in its log)
@@ -1856,11 +1856,11 @@ module.exports = function pages(h) {
               const c = await calls();
               return c.length === 1 ? c[0] : { count: c.length };
             };
-            const sun = await press('.pool-battery .pool-row .pool-stepper__btn', 1);
-            const onFrom = await press('.pool-battery .pool-split .pool-stepper__btn', 0);
+            const sun = await press('.pool-battery .pool-stepper__btn', 5);
+            const onFrom = await press('.pool-battery .pool-stepper__btn', 0);
             await closeDetails();
-            const goal = await press('.pool-target .pool-split .pool-stepper__btn', 1);
-            const finish = await press('.pool-target .pool-row .pool-stepper__btn', 1);
+            const goal = await press('.pool-target .pool-stepper__btn', 1);
+            const finish = await press('.pool-target .pool-stepper__btn', 3);
             const set = (c, domain, service, key, value, entity) => !!c && c.domain === domain && c.service === service
               && !!c.data && c.data[key] === value && !!c.target && c.target.entity_id === entity;
             const stepperOk = set(sun, 'input_number', 'set_value', 'value', 450, 'input_number.schwellwert_poolpumpe_solarleistung')
@@ -1895,6 +1895,21 @@ module.exports = function pages(h) {
               time: await page.locator('[role="dialog"] .sched__input').first().inputValue(),
               tone: await ev(page, () => getComputedStyle(document.querySelector('[role="dialog"] .sched-ring__arc--selected')).stroke),
             };
+            // the arc dragged a quarter turn on moves the run as a whole, by six hours; dragged back it is where it was
+            const drag = async (from, to) => {
+              const at = await ev(page, (ms) => {
+                const b = document.querySelector('[role="dialog"] .sched-ring').getBoundingClientRect();
+                const r = (b.width * 120) / 310;
+                return ms.map((m) => [b.left + b.width / 2 + r * Math.sin((m / 720) * Math.PI), b.top + b.height / 2 - r * Math.cos((m / 720) * Math.PI)]);
+              }, [from, (from + to) / 2, to]);
+              await page.mouse.move(...at[0]);
+              await page.mouse.down();
+              await page.mouse.move(...at[1], { steps: 6 });
+              await page.mouse.move(...at[2], { steps: 6 });
+              await page.mouse.up();
+              return ev(page, () => [...document.querySelectorAll('[role="dialog"] .sched__input')].map((i) => i.value).join('-'));
+            };
+            moved.arc = [await drag(780, 1140), await drag(1140, 780)];
             await clear();
             await page.locator('[role="dialog"] .g-sched-done').click();
             await sleep(500);
@@ -1902,7 +1917,7 @@ module.exports = function pages(h) {
             const saved = await calls();
             const edit = saved[0];
             const slot = edit && Array.isArray(edit.data.timeslots) ? edit.data.timeslots.find((s) => s.start === '12:05') : null;
-            const scheduleOk = h0 === 720 && moved.now === 725 && moved.time === '12:05' && moved.tone === (await tok('--g-teal'))
+            const scheduleOk = h0 === 720 && moved.now === 725 && moved.time === '12:05' && moved.arc.join() === '18:05-20:00,12:05-14:00' && moved.tone === (await tok('--g-teal'))
               && saved.length === 1
               && edit.domain === 'scheduler' && edit.service === 'edit' && edit.data.entity_id === 'switch.schedule_zeitplan_poolpumpe'
               && !!slot && slot.actions[0].service === 'input_boolean.turn_on' && Array.isArray(edit.data.weekdays) && edit.data.weekdays.length > 0
@@ -1911,7 +1926,7 @@ module.exports = function pages(h) {
             await closeDetails();
 
             // a figure opens its detail (the inspector from 1100 px, the sheet on the phone)
-            const tile = page.locator('.pool-data .pool-tile--clickable').first();
+            const tile = page.locator('.pool-data button.pool-row').first();
             await tile.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
             await tile.click();
             await sleep(400);
@@ -1928,7 +1943,7 @@ module.exports = function pages(h) {
 
             // the restart: asks, Escape sends nothing, the danger button presses
             await clear();
-            const restart = page.locator('.pool-admin__restart');
+            const restart = page.locator('.pool-row--danger');
             await restart.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
             await restart.click();
             await sleep(300);

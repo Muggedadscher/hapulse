@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRingCountdown, formatUntil } from '../src/components/pool/poolFormat';
+import { formatMoment, formatRingCountdown, formatUntil } from '../src/components/pool/poolFormat';
 import { formatEntityState } from '@hapulse/core';
 import type { HassEntity } from '@hapulse/core';
 
@@ -22,6 +22,13 @@ describe('pool formatting', () => {
     expect(formatUntil(new Date(2026, 8, 28, 9, 0), now, 'de')).toMatchObject({ kind: 'day', time: '09:00' });
     // just after midnight is "tomorrow", not "today"
     expect(formatUntil(new Date(2026, 8, 27, 0, 5), new Date(2026, 8, 26, 23, 50), 'de').kind).toBe('tomorrow');
+  });
+
+  it('a moment: today and tomorrow by name, later days by weekday', () => {
+    const now = new Date(2026, 8, 26, 23, 50);
+    expect(formatMoment(new Date(2026, 8, 26, 23, 55), now, 'de')).toBe('heute, 23:55');
+    expect(formatMoment(new Date(2026, 8, 27, 0, 5), now, 'de')).toBe('morgen, 00:05');
+    expect(formatMoment(new Date(2026, 8, 28, 9, 0), now, 'de')).toBe('Mo, 09:00');
   });
 
   it('pool values use the locale decimal separator (via formatEntityState, like the runtime chart)', () => {

@@ -1,5 +1,8 @@
 # Pool: Abgleich Web und App
 
+**Seit F116 (24.12.2026) folgt das Web der App.** Was unten als Unterschied steht, war der Stand davor; was heute noch
+anders ist, steht in `docs/GLEICHSTAND.md` → „Pool“.
+
 Stand: Web `main` 4d45578 (F98). Quelle im Web: `apps/dashboard/src/pages/Pool.tsx`, `components/pool/*`,
 `components/schedule/*`, `ha/pool.ts`, `packages/core/src/pool.ts`, `styles/glas/pool.css`. Entwurf mit Bildern von
 Jannick am 22.12.2026 freigegeben, mit dem Zeiten-Ring und dem Zusatz „es darf nicht langweilig sein“.

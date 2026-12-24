@@ -6,6 +6,30 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F116 — 2026-12-24
+
+**Pool: die Seite wie in der App** · _Pool: the page as in the app_
+
+### Neu / Added
+
+- Am Ring eines Zeitplans lässt sich eine ganze Laufzeit verschieben, auch bei Heizung und Akku  
+  _On the ring of a schedule a whole period can be moved, also for the heating and the battery_
+- Laufzeit pro Tag: mit dem Finger über die Balken fahren zeigt jeden Tag  
+  _Runtime per day: a finger drawn across the bars shows each day_
+
+### Geändert / Changed
+
+- Läuft die Pumpe, bewegt sich das Wasser in ihrem Symbol, und daneben steht die Laufzeit von heute  
+  _While the pump runs, the water in its symbol moves, with today's runtime beside it_
+- Werte ändern überall mit − und + in einer Kapsel, Erklärungen stehen unter der Karte  
+  _Values change with − and + in one capsule everywhere, explanations stand below the card_
+- Zeitplan auf einen Blick: Tage, Zeiten und ein Balken für den Tag, ein Tipp öffnet ihn zum Bearbeiten  
+  _The schedule at a glance: days, times and a bar for the day, a tap opens it for editing_
+- Auf Tablet und Desktop zwei Spalten, die Laufzeit pro Tag darunter über die ganze Breite  
+  _Two columns on tablet and desktop, the runtime per day below across the full width_
+- Ist die Pumpe in 14 Tagen nicht gelaufen, entfällt das leere Diagramm  
+  _When the pump has not run for 14 days, the empty chart is gone_
+
 ## F115 — 2026-12-24
 
 **Geräte: die Seite wie in der App** · _Devices: the page as in the app_

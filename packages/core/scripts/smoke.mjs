@@ -278,6 +278,7 @@ import {
   POOL_FIRST_PERIOD,
   addPeriod,
   movePeriodEdge,
+  shiftPeriod,
   samePeriods,
   humidifierTone, // [fork]
   humiditySetpoint, // [fork]
@@ -1459,6 +1460,17 @@ assertEqual(JSON.stringify(buildScheduleTimeslots(poolPeriodsToWindows([{ from: 
   'a run up to 24:00 ends the timeslots at 00:00');
 assertEqual(JSON.stringify(poolPeriodsToWindows(poolWindowsToPeriods([{ start: 603, stop: 777 }]))), JSON.stringify([{ start: 603, stop: 777 }]),
   'periods ↔ windows keep minutes off the 5-minute step');
+// a period moved as a whole keeps its length and stops at midnight and its neighbours (as the app's TimePeriods.shift)
+{
+  const day = [{ from: '02:00', to: '03:00' }, { from: '12:00', to: '13:15' }, { from: '20:00', to: '24:00' }];
+  const at = (index, start) => { const p = shiftPeriod(day, index, start)[index]; return `${p.from}-${p.to}`; };
+  assertEqual(at(1, 843), '14:05-15:20', 'shiftPeriod snaps and keeps the length');
+  assertEqual(at(1, 1400), '18:45-20:00', 'shiftPeriod stops at the next period');
+  assertEqual(at(1, 0), '03:00-04:15', 'shiftPeriod stops at the period before');
+  assertEqual(at(0, -50), '00:00-01:00', 'shiftPeriod stops at midnight');
+  assertEqual(at(2, 1435), '20:00-24:00', 'shiftPeriod keeps a period at the end of the day');
+  assertEqual(JSON.stringify(shiftPeriod(day, 1, 843).filter((_, i) => i !== 1)), JSON.stringify([day[0], day[2]]), 'shiftPeriod leaves the others');
+}
 assertEqual(movePeriodEdge(poolWindowsToPeriods([{ start: 603, stop: 777 }]), 0, 'from', 610)[0].from, '10:10',
   'a time off the step snaps once it is moved');
 assertEqual(JSON.stringify(addPeriod([], { max: POOL_MAX_PERIODS, first: POOL_FIRST_PERIOD })), JSON.stringify([{ from: '12:00', to: '14:00' }]),

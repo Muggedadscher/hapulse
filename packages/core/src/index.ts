@@ -629,6 +629,7 @@ export {
   sortPeriods,
   periodEdgeRange,
   movePeriodEdge,
+  shiftPeriod,
   periodRingMinutes,
   periodRingAngle,
   addPeriod,

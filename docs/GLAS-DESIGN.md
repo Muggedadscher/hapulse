@@ -1138,8 +1138,8 @@ Fensterrand; die Seite endet am unteren Rand (Bildhöhe = Fenster − 224, `nvr.
 ### 7.34 Kopf-Tafel (die Karte oben auf einer Seite)
 
 Geräte, System, Energie, Sicherheit, NVR, Automationen und Szenen tragen oben dieselbe Tafel (User-Entscheid
-2026-10-11, GLAS-PLAN §7.3 E18; Code `components/glas/tafel/`, `styles/glas/tafel.css`). Die Pool-Karte bleibt, wie sie
-war (User 2026-10-12). Die Tafel zeigt dieselben Fakten wie der klassische Hero, nur anders angeordnet. Die Karte ist schlicht `card` (kein Verlauf, kein Schleier, kein Hover),
+2026-10-11, GLAS-PLAN §7.3 E18; Code `components/glas/tafel/`, `styles/glas/tafel.css`). Die Pool-Karte blieb, wie sie
+war (User 2026-10-12; seit F116 wie in der App, siehe unten). Die Tafel zeigt dieselben Fakten wie der klassische Hero, nur anders angeordnet. Die Karte ist schlicht `card` (kein Verlauf, kein Schleier, kein Hover),
 Innenabstand 16, Abstand der Teile 16.
 
 - **Kopf:** Symbol 28 in einem Kreis 56 (Zustand: `<ton>Soft` + Ink, sonst `fill` + `label2`), daneben eine Zeile 13/18
@@ -1172,6 +1172,14 @@ Innenabstand 16, Abstand der Teile 16.
   zwei je Zeile, sonst ab 210. Im Fenster eines Geräts sein Symbol 52 (Radius 14) im Kopf; Zeilen min. 48 mit Bedienung
   rechts: Symbole ohne Kreis (Trefferfläche 44), − und + in einer Kapsel um den Wert, Aktionen als Kapsel 36, Zustände
   `label2` mit Chevron. Was nicht passt, bricht der Wert um, nie der Name mitten im Wort.
+- **Pool** (seit F116 wie in der App; `components/pool/`, `styles/glas/pool.css`): der Kreis 56 der Pumpe, solange sie
+  läuft in Türkis mit ziehendem Wasser (eine Welle in 3 s, bei reduzierter Bewegung still), rechts „Heute“ 13/18 und die
+  Laufzeit 22/28 600, darunter das Segment. Karten mit Titel über der Fläche; Zeilen min. 60 mit − Wert + in einer Kapsel 44
+  (`fill`, Radius 22), Listen 52 mit Symbol, Wert `label2` und Chevron, breite Knöpfe 50 in `fill`; Erklärungen 13/18
+  `label2` unter der Fläche, 16 eingerückt. Ringe mit Strich 11 (Filterzeit 128, manueller Lauf 148, Akku 96), Spur
+  `fill2`: Türkis ist der Pool, Grün ein erreichtes Ziel und der Ladestand. Balken 112 hoch (breit 130), der gezeigte Tag
+  voll, die anderen .35. Ab zwei Spalten links Filterzeit und Verbrauch, rechts manueller Betrieb und Admin, das
+  Balkenbild darunter über die ganze Breite.
 - **Sicherheit:** unter dem Kopf die Personen als überlappende Kreise 32 (zu Hause grün mit dunklem Buchstaben, sonst
   `fillSolid`) und ein Satz 15/20 `label2`, dann das Raster aus Wörtern.
 - **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.
