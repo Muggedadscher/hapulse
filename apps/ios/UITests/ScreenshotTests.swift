@@ -4069,8 +4069,10 @@ final class ScreenshotTests: XCTestCase {
         let own = any["hp.manage.device.\(device).eye"].firstMatch
         reveal(own, app)
         own.tap()
-        XCTAssertTrue(waitFor { own.isSelected }, "the device is not hidden")
-        app.swipeDown()
+        // it moves to "Ausgeblendet" at the end of the list, whose rows exist only while they are seen
+        XCTAssertTrue(waitFor { !own.exists || own.isSelected }, "the device is not hidden")
+        reveal(own, app)
+        XCTAssertTrue(own.isSelected, "the device is not hidden")
         settle()
         try save(app, "manage-room-devices-de-light")
         switchScheme(to: "dark")
@@ -4084,8 +4086,9 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 10), "the window did not open")
         for id in ["favorite", "show"] {
             let toggle = app.switches["hp.manage.edit.\(id)"].firstMatch
-            let knob = toggle.switches.firstMatch
-            (knob.exists ? knob : toggle).tap()
+            XCTAssertEqual(toggle.value as? String, "0", "\(id) is on already")
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() // the track, at the row's end
+            XCTAssertTrue(waitFor { toggle.value as? String == "1" }, "\(id) did not switch")
         }
         settle()
         try save(app, "manage-device-de-light")
@@ -4097,7 +4100,8 @@ final class ScreenshotTests: XCTestCase {
         let done = app.buttons["hp.manage.edit.save"].firstMatch
         done.tap()
         XCTAssertTrue(waitFor { !name.exists }, "the window did not close")
-        XCTAssertTrue(waitFor { !own.isSelected }, "the device is still hidden")
+        for _ in 0..<8 where !(own.exists && own.isHittable && !own.isSelected) { app.swipeDown(velocity: .slow) } // back among the shown
+        XCTAssertTrue(waitFor { own.exists && !own.isSelected }, "the device is still hidden")
         XCTAssertTrue(app.staticTexts["Leselampe"].firstMatch.exists || any.matching(NSPredicate(format: "label CONTAINS 'Leselampe'")).firstMatch.exists, "the new name does not show")
         settle()
         try save(app, "manage-room-devices-renamed-de-light")

@@ -214,7 +214,7 @@ private struct DeviceRow: View {
         let l = model.localizer
         let device = session.device(item.id)
         // under another name what Home Assistant calls it, else how it is
-        let line = item.original.map { "Home Assistant: \($0)" } ?? device?.stateText(l, session)
+        let line = item.original.map { "Home Assistant: \($0)" } ?? state(device, l)
         let note = [room, line].compactMap { $0 }.joined(separator: " · ")
         ManageRow(icon: device?.icon ?? "lucide.box", title: item.name, note: note.isEmpty ? nil : note,
                   faded: item.hidden, first: first, open: open) {
@@ -230,6 +230,13 @@ private struct DeviceRow: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.manage.device.\(item.id)")
+    }
+
+    /// How it is. A scene or a button only knows when it was last used, as a bare timestamp: nothing to read here.
+    private func state(_ device: ShellDevice?, _ l: Localizer) -> String? {
+        guard let device else { return nil }
+        if ["scene", "button", "input_button", "event"].contains(device.domain), device.state != "unavailable" { return nil }
+        return device.stateText(l, session)
     }
 }
 
