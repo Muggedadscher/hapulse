@@ -15,6 +15,10 @@ public actor DemoHA: HATransport {
     private let energyPrefs: JSONValue
     private var door: DemoDoor?
     private var music: DemoMusic
+    static let musicPath = "/api/hassio_ingress/demo/"
+    /// The apps of Home Assistant that are Music Assistant.
+    private var musicApps = [(slug: MusicApp.official, state: "started", path: DemoHA.musicPath)]
+    func setMusicApps(_ apps: [(slug: String, state: String, path: String)]) { musicApps = apps }
     private let now: Date
     private var box: Mailbox?
     private var entitySubs: [Int] = []
@@ -154,8 +158,11 @@ public actor DemoHA: HATransport {
         for s in dataSubs where s.scope == "user" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
     }
 
-    public nonisolated func open(_ url: URL) async throws -> any HASocket {
-        if url.path == "/ws" { return await DemoMusicSocket(server: self) }
+    public nonisolated func open(_ url: URL, headers: [String: String]) async throws -> any HASocket {
+        if url.path == Self.musicPath + "ws" {
+            // as the real one: without the session the socket opens and closes again
+            return await DemoMusicSocket(server: self, open: headers["Cookie"] == "ingress_session=" + Self.token)
+        }
         let box = await connect()
         return DemoSocket(server: self, box: box)
     }
@@ -294,6 +301,17 @@ public actor DemoHA: HATransport {
             dataSubs.removeAll { $0.id == sub }
             notificationSubs.removeAll { $0 == sub }
             await ok()
+        case "supervisor/ingress/info", "supervisor/ingress/session":
+            guard let app = musicApps.first(where: { .string($0.slug) == m["slug"] }) else {
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_error", "message": "App is not installed"])])
+                return
+            }
+            await ok(.object(m["type"]?.string == "supervisor/ingress/info"
+                ? ["slug": .string(app.slug), "state": .string(app.state), "ingress_url": .string(app.path)] : ["session": .string(Self.token)]))
+        case "get_panels":
+            await ok(.object(Dictionary(uniqueKeysWithValues: musicApps.map {
+                ($0.slug, .object(["component_name": "app", "config": .object(["addon": .string($0.slug)])]))
+            }).merging(["lovelace": .object(["component_name": "lovelace", "config": .null])]) { a, _ in a }))
         case "get_services":
             await ok(.object(door == nil ? [:] : ["esphome": .object(Dictionary(uniqueKeysWithValues: DemoDoor.actions.map { ("\(DemoDoor.stem)_\($0)", .object([:])) }))]))
         case "get_config":
@@ -976,28 +994,19 @@ extension DemoHA {
     }
 }
 
-/// The line to the demo's Music Assistant; as with a real one, only its token opens it.
+/// The line to the demo's Music Assistant through Home Assistant, which says who asks.
 actor DemoMusicSocket: HASocket {
     private let server: DemoHA
     private let box = Mailbox()
-    private var signedIn = false
 
-    init(server: DemoHA) async {
+    init(server: DemoHA, open: Bool) async {
         self.server = server
-        await box.put(#"{"server_id":"demo","server_version":"2.11.1"}"#)
+        await box.put(open ? #"{"server_id":"demo","server_version":"2.11.1"}"# : nil)
     }
 
     func send(_ text: String) async throws {
         let m = try HAClient.decode(text)
-        var answer: JSONObject
-        if m["command"]?.string == "auth" {
-            signedIn = m["args"]?["token"]?.string == DemoHA.token
-            answer = signedIn ? ["result": .object(["authenticated": true])] : ["error_code": 23, "details": "Invalid token"]
-        } else if signedIn {
-            answer = await server.musicAnswer(m["command"]?.string ?? "", m["args"]?.object ?? [:])
-        } else {
-            answer = ["error_code": 20, "details": "Authentication required"]
-        }
+        var answer = await server.musicAnswer(m["command"]?.string ?? "", m["args"]?.object ?? [:])
         answer["message_id"] = m["message_id"]
         await box.put(try HAClient.encode(answer))
     }

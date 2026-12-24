@@ -63,10 +63,11 @@ extension HomeSession {
     }
 }
 
-/// Changing the queue: only over the direct line to Music Assistant (`MusicServer`).
+/// Changing the queue: only over the direct line to Music Assistant (`MusicServer`). It needs no setting up where Music
+/// Assistant runs as an app of Home Assistant (`MusicApp`); a saved address and token go first.
 extension HomeSession {
-    /// Address and token are there; whether the server answers shows only when it is asked.
-    public var musicConnected: Bool { musicAccess != nil }
+    /// Address and token of a server of one's own are saved.
+    public var hasOwnMusicServer: Bool { musicAccess != nil }
 
     private var musicAccess: (address: String, token: String)? {
         guard let address = settings.customization["maServerUrl"]?.string, MusicServer.base(address) != nil,
@@ -77,12 +78,19 @@ extension HomeSession {
     private func musicServer() throws -> MusicServer {
         let access = musicAccess
         if let line = musicLine {
-            if let access, line.address == access.address, line.token == access.token { return line.server }
+            if line.address == access?.address, line.token == access?.token, !closed { return line.server }
             Task { await line.server.close() }
             musicLine = nil
         }
-        guard !closed, let access, let server = musicServer(access.address, access.token) else { throw MusicServer.Failure.unreachable }
-        musicLine = (access.address, access.token, server)
+        guard !closed else { throw MusicServer.Failure.unreachable }
+        let server: MusicServer
+        if let access {
+            guard let own = musicServer(access.address, access.token) else { throw MusicServer.Failure.unreachable }
+            server = own
+        } else {
+            server = MusicServer(transport: client.transport) { [client] in try await MusicApp.door(client) }
+        }
+        musicLine = (access?.address, access?.token, server)
         return server
     }
 

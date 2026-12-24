@@ -10,7 +10,12 @@ public protocol HASocket: Sendable {
 /// Opens WebSockets. The app uses `URLSessionHATransport`; tests use a fake Home Assistant (Linux has no
 /// URLSessionWebSocketTask worth relying on, and the tests need to drop connections on purpose).
 public protocol HATransport: Sendable {
-    func open(_ url: URL) async throws -> any HASocket
+    /// `headers` go with the request that opens the socket.
+    func open(_ url: URL, headers: [String: String]) async throws -> any HASocket
+}
+
+extension HATransport {
+    public func open(_ url: URL) async throws -> any HASocket { try await open(url, headers: [:]) }
 }
 
 public enum HAURL {
@@ -33,7 +38,10 @@ public enum HAURL {
     }
 
     /// `https://ha.example:8123/` → `wss://ha.example:8123/api/websocket` (http → ws).
-    public static func websocket(_ base: URL) -> URL? {
+    public static func websocket(_ base: URL) -> URL? { websocket(base, path: "/api/websocket") }
+
+    /// The WebSocket at `path` below the base address.
+    static func websocket(_ base: URL, path below: String) -> URL? {
         guard var c = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
         switch c.scheme?.lowercased() {
         case "https": c.scheme = "wss"
@@ -43,7 +51,7 @@ public enum HAURL {
         }
         var path = c.path
         while path.hasSuffix("/") { path.removeLast() }
-        c.path = path + "/api/websocket"
+        c.path = path + below
         c.query = nil
         c.fragment = nil
         return c.url
@@ -52,10 +60,21 @@ public enum HAURL {
 
 #if canImport(Darwin)
 public struct URLSessionHATransport: HATransport {
+    /// For a socket with headers of its own: `shared` would put its stored cookies in place of the one given.
+    private static let bare: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.httpShouldSetCookies = false
+        c.httpCookieAcceptPolicy = .never
+        c.httpCookieStorage = nil
+        return URLSession(configuration: c)
+    }()
+
     public init() {}
 
-    public func open(_ url: URL) async throws -> any HASocket {
-        let task = URLSession.shared.webSocketTask(with: url)
+    public func open(_ url: URL, headers: [String: String]) async throws -> any HASocket {
+        var request = URLRequest(url: url)
+        for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+        let task = (headers.isEmpty ? URLSession.shared : Self.bare).webSocketTask(with: request)
         task.maximumMessageSize = 64 << 20 // the first subscribe_entities answer of a big home is several MB
         task.resume()
         return URLSessionHASocket(task: task)

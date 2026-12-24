@@ -309,8 +309,8 @@ public final class HomeSession {
     public var deviceSecrets = DeviceSecrets() { didSet { if deviceSecrets != oldValue { recompute() } } }
     /// Where they are kept (the Keychain); nil in the demo.
     @ObservationIgnored public var secretStore: (any DeviceSecretStore)?
-    /// The open line to Music Assistant and the address and token it is for (`musicServer`).
-    @ObservationIgnored var musicLine: (address: String, token: String, server: MusicServer)?
+    /// The open line to Music Assistant and the address and token it is for (`musicServer`); nil: through Home Assistant.
+    @ObservationIgnored var musicLine: (address: String?, token: String?, server: MusicServer)?
 
     public init(client: HAClient) {
         self.client = client
@@ -332,10 +332,7 @@ public final class HomeSession {
         home = home.unavailable(unavailable)
         let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
-        let session = HomeSession(client: client)
-        // like the web's demo, which always shows the queue that can be changed
-        session.deviceSecrets = DeviceSecrets(musicOrigin: DemoMusic.address, musicToken: DemoHA.token)
-        return session
+        return HomeSession(client: client)
     }
 
     public var isAdmin: Bool { user?.isAdmin == true }

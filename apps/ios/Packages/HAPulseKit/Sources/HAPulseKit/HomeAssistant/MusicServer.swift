@@ -2,7 +2,8 @@ import Foundation
 
 /// The direct line to Music Assistant (port of `maClient.ts`): Home Assistant shows the queue but cannot change its
 /// order. It connects with the first question and again after a drop. The protocol: the server greets, `auth` with the
-/// token, then `{message_id, command, args}` and an answer with the same id.
+/// token (not through Home Assistant, which says itself who asks: `MusicApp`), then `{message_id, command, args}` and
+/// an answer with the same id.
 public actor MusicServer {
     public enum Failure: Error, Equatable, Sendable {
         /// no line, or it broke
@@ -12,6 +13,14 @@ public actor MusicServer {
         case refused(Int)
         /// it may have been done all the same
         case noAnswer
+    }
+
+    /// Where a line opens.
+    struct Door: Sendable {
+        let url: URL
+        var headers: [String: String] = [:]
+        /// nil: the server knows already who asks
+        var token: String?
     }
 
     /// The server's code for a title that plays, is lined up next or was played (`InvalidCommand`).
@@ -39,8 +48,8 @@ public actor MusicServer {
         return c.string
     }
 
-    private let url: URL
-    private let token: String
+    /// asked anew for every line
+    private let door: @Sendable () async throws -> Door
     private let transport: any HATransport
     private let timeout: Duration
 
@@ -61,8 +70,11 @@ public actor MusicServer {
     public init?(address: String, token: String, transport: any HATransport, timeout: Duration = .seconds(8)) {
         guard let base = Self.base(address), let url = URL(string: base.replacingOccurrences(of: "^http", with: "ws", options: .regularExpression) + "/ws")
         else { return nil }
-        self.url = url
-        self.token = token
+        self.init(transport: transport, timeout: timeout) { Door(url: url, token: token) }
+    }
+
+    init(transport: any HATransport, timeout: Duration = .seconds(8), door: @escaping @Sendable () async throws -> Door) {
+        self.door = door
         self.transport = transport
         self.timeout = timeout
     }
@@ -171,8 +183,12 @@ public actor MusicServer {
     }
 
     private func open(_ mine: Int) async throws -> any HASocket {
-        let socket: any HASocket
-        do { socket = try await transport.open(url) } catch { throw Failure.unreachable }
+        let door: Door, socket: any HASocket
+        do {
+            door = try await self.door()
+            guard mine == round else { throw Failure.unreachable }
+            socket = try await transport.open(door.url, headers: door.headers)
+        } catch { throw Failure.unreachable }
         guard mine == round else { // given up meanwhile: the token goes nowhere
             await socket.close()
             throw Failure.unreachable
@@ -183,7 +199,7 @@ public actor MusicServer {
             await socket.close()
         }
         defer { late.cancel() }
-        do { try await signIn(socket) } catch {
+        do { try await signIn(socket, door.token) } catch {
             await socket.close()
             throw error as? Failure ?? .unreachable
         }
@@ -203,7 +219,7 @@ public actor MusicServer {
         return socket
     }
 
-    private func signIn(_ socket: any HASocket) async throws {
+    private func signIn(_ socket: any HASocket, _ token: String?) async throws {
         var greeted = false
         while true {
             let text = try await socket.receive()
@@ -213,6 +229,7 @@ public actor MusicServer {
                 throw m["message_id"]?.string == "auth" ? Failure.tokenRefused : .refused(Int(exactly: code) ?? 0)
             }
             if !greeted, m["server_version"] != nil || m["server_id"] != nil {
+                guard let token else { return }
                 greeted = true
                 try await socket.send(HAClient.encode(["message_id": "auth", "command": "auth", "args": .object(["token": .string(token)])]))
             } else if greeted, m["message_id"]?.string == "auth" {
