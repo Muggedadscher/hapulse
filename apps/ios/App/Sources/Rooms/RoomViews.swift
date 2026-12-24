@@ -243,7 +243,7 @@ struct RoomPage: View {
     }
 
     private func content(_ room: Room, _ l: Localizer) -> some View {
-        let plan = editing ? nil : session.heatingPlans[roomId].flatMap { session.entities[$0.automation] == nil ? nil : $0 }
+        let plan = session.heatingPlans[roomId].flatMap { session.entities[$0.automation] == nil ? nil : $0 }
         let cameras = NvrAccess.client(session)
         let built = Rooms.sections(room, entities: session.entities, settings: session.settings, editMode: editing, sentinel: cameras != nil,
                                    cameraIds: cameras == nil ? [] : NvrRoomCameras.ids(room.id, sentinel, session),
@@ -311,7 +311,9 @@ struct RoomPage: View {
     /// a section as wide as its tiles); nil leaves them to the grid. `stored`: the width an admin gave it.
     private func sectionView(_ section: RoomSection, key: String, room: Room, plan: HeatingPlanEntities?, edit: Edit?, columns: Int,
                              stored: Int?, tileColumns: Int?, _ l: Localizer) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        // while editing only the devices, in one list; the plan just where "Klima" has nothing else (its thermostat has no state)
+        let plan = edit == nil || section.ids.isEmpty ? plan : nil
+        return VStack(alignment: .leading, spacing: 6) {
             if let edit { bar(section, l.t(key), edit, columns: columns, stored: stored, l) }
             head(section, l.t(key), l)
                 .environment(\.hpCardLinksOff, edit != nil)
@@ -319,7 +321,7 @@ struct RoomPage: View {
                 .dragReorder(edit != nil && section.key != .nvrCameras) { id, before in
                     if let edit { move(id, before: before, in: section.key, edit) }
                 }
-            if edit != nil, section.key != .nvrCameras, Set(section.ids).isSubset(of: session.settings.hiddenEntities) {
+            if edit != nil, section.key != .nvrCameras, !section.ids.isEmpty, Set(section.ids).isSubset(of: session.settings.hiddenEntities) {
                 Text(l.t("room.edit.allHidden")).hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.horizontal, 4)
             }
         }
@@ -334,7 +336,11 @@ struct RoomPage: View {
             let split = RoomSections.climateOrder(ids, hasPlan: plan != nil)
             VStack(alignment: .leading, spacing: 10) {
                 if !split.before.isEmpty { climateTiles(split.before, room: room, edit: edit) }
-                if let plan { HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading) }
+                if let plan {
+                    HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading)
+                        .environment(\.hpCardLinksOff, edit != nil)
+                        .disabled(edit != nil)
+                }
                 if !split.after.isEmpty { climateTiles(split.after, room: room, edit: edit) }
             }
         case .nvrCameras:

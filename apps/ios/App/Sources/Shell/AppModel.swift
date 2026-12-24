@@ -70,7 +70,7 @@ final class WindowNav {
     var selection: String = NavPage.overview.rawValue
     /// The pages pushed in the "More" tab (compact width); rooms can be one of them, with a room on top.
     var morePath: [PageStep] = [] {
-        didSet { if !morePath.contains(.page(.settings)) { settingsPage = nil } }
+        didSet { if oldValue.contains(.page(.settings)), !morePath.contains(.page(.settings)) { settingsPage = nil } }
     }
     /// The page pushed on the phone's settings: kept here, because "Seiten" can move the settings themselves between "Mehr" and
     /// the tab bar.

@@ -161,7 +161,8 @@ public struct NavEdit: Equatable, Sendable {
     public let hidden: Set<String>
     /// Up to and with the fourth visible page; all when at most five are visible.
     public let bar: [String]
-    /// The rest. "Einstellungen" is not listed while it is the last one: it can not be hidden and everybody finds it there.
+    /// The rest. "Einstellungen" is not listed while it is the last one: it can not be hidden and everybody finds it there (one
+    /// hidden all the same, by an older web, is listed: only so it can be shown again).
     public let more: [String]
 
     public init(navOrder: [String], hiddenNav: [String]) {
@@ -177,7 +178,7 @@ public struct NavEdit: Equatable, Sendable {
         }
         bar = Array(order[...fourth])
         let rest = order[(fourth + 1)...]
-        more = Array(rest.last == Self.settings ? rest.dropLast() : rest)
+        more = Array(rest.last == Self.settings && !hidden.contains(Self.settings) ? rest.dropLast() : rest)
     }
 
     static let settings = "settings"
@@ -193,8 +194,9 @@ public struct NavEdit: Equatable, Sendable {
         if let before {
             target = before
         } else if part == .bar {
-            // the bar's last place is the fourth: who comes from "Mehr" takes it, the page there moves on
-            target = wasInBar ? more.first : bar.last
+            // the bar's last place is the fourth: who comes from "Mehr" takes it, the page there moves on; the bar ends with it, so
+            // a hidden page stays before it
+            target = more.isEmpty ? nil : wasInBar && !hidden.contains(id) ? more.first : bar.last
         } else {
             // "Einstellungen" stays last while it is not listed
             target = order.last == Self.settings && !more.contains(Self.settings) && id != Self.settings ? Self.settings : nil
@@ -226,7 +228,8 @@ public struct NavEdit: Equatable, Sendable {
             // the first of "Mehr" goes to the bar's last place
             return inBar ? (.bar, list[i - 1]) : i == bar.count ? (.bar, nil) : (.more, list[i - 1])
         }
-        if inBar, i == bar.count - 1 { return (.more, more.first) }
+        // a hidden page next to the bar's last one has no later place in the bar
+        if inBar, i == bar.count - 1 || (i == bar.count - 2 && hidden.contains(id) && !more.isEmpty) { return (.more, more.first) }
         let after = list.indices.contains(i + 2) ? list[i + 2] : nil
         return inBar ? (.bar, i + 2 < bar.count ? after : nil) : (.more, after)
     }

@@ -182,9 +182,34 @@ struct LayoutEditTests {
         #expect(natural.moved("rooms", to: .bar, before: "nvr") == nil && natural.moved("rooms", to: .bar, before: "gone") == nil)
     }
 
+    /// Dropped at the end of a part a page stays in that part, hidden or not; and no move loses or doubles a page.
+    @Test func aPageStaysInThePartItWasDroppedIn() throws {
+        let orders = [Navigation.ids, ["overview", "assistant", "devices", "nvr", "pool", "automations", "rooms", "energy", "settings"], ["settings", "music"]]
+        for order in orders {
+            for hidden in [[], ["devices"], ["rooms", "system"], ["nvr", "pool", "energy"], ["settings"]] {
+                let e = NavEdit(navOrder: order, hiddenNav: hidden)
+                for id in e.bar + e.more {
+                    for part in [NavEdit.Part.bar, .more] where part == .bar || !e.more.isEmpty {
+                        for before in [nil] + (part == .bar ? e.bar : e.more).filter({ $0 != id }).map(Optional.some) {
+                            guard let moved = e.moved(id, to: part, before: before) else { continue }
+                            #expect(moved.sorted() == e.order.sorted())
+                            let next = NavEdit(navOrder: moved, hiddenNav: hidden)
+                            // "Einstellungen" at the very end is the one page without a row
+                            if id == "settings", part == .more, before == nil, !hidden.contains(id) { #expect(next.order.last == id); continue }
+                            #expect((part == .bar ? next.bar : next.more).contains(id), "\(order) \(hidden) \(id) \(part) \(before ?? "end")")
+                        }
+                    }
+                }
+            }
+        }
+        // "Einstellungen" hidden by an old document has a row, or it could never be shown again
+        #expect(NavEdit(navOrder: [], hiddenNav: ["settings"]).more.last == "settings")
+        #expect(!natural.more.contains("settings"))
+    }
+
     /// One step moves a page by one row, whatever is hidden (a page at the edge changes its part).
     @Test func aStepIsOneRow() throws {
-        for hidden in [[], ["nvr"], ["pool", "devices"], ["overview"], ["pool", "devices", "automations", "energy", "security", "music", "scenes", "assistant"]] {
+        for hidden in [[], ["nvr"], ["pool", "devices"], ["overview"], ["rooms", "nvr"], ["settings"], ["pool", "devices", "automations", "energy", "security", "music", "scenes", "assistant"]] {
             let e = NavEdit(navOrder: ["overview", "rooms", "nvr"], hiddenNav: hidden)
             let list = e.bar + e.more
             for (i, id) in list.enumerated() {
