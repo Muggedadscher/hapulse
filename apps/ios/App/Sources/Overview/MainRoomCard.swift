@@ -59,9 +59,9 @@ struct MainRoomCard: View {
     private func headline(_ room: Room, _ about: String, _ l: Localizer) -> some View {
         let text = Text(verbatim: about).hpText(.subhead).foregroundStyle(.glas(.label2))
         return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
+            HStack(spacing: 0) {
                 text.lineLimit(1)
-                Spacer(minLength: 0)
+                Spacer(minLength: 8)
                 glances(room, l)
             }
             VStack(alignment: .leading, spacing: 8) {
@@ -175,6 +175,7 @@ struct MainRoomCard: View {
                     .background(HPTone.blue.soft, in: Capsule())
                 } else {
                     Image(systemName: "pause.fill").hpText(.headline)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge) // stays in its circle
                         .frame(minWidth: 44, minHeight: 44)
                         .background(.glas(.fill), in: Circle())
                 }

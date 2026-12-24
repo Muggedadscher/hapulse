@@ -114,6 +114,12 @@
     "component.media_player.entity_component._.state.playing": "Wiedergabe",
     "component.person.entity_component._.state.home": "Zuhause",
     "component.person.entity_component._.state.not_home": "Abwesend",
+    "component.weather.entity_component._.state.clear-night": "Klare Nacht",
+    "component.weather.entity_component._.state.cloudy": "Bewölkt",
+    "component.weather.entity_component._.state.lightning-rainy": "Gewitter, regnerisch",
+    "component.weather.entity_component._.state.partlycloudy": "Teilweise bewölkt",
+    "component.weather.entity_component._.state.rainy": "Regnerisch",
+    "component.weather.entity_component._.state.snowy": "Schneefall",
     "component.weather.entity_component._.state.sunny": "Sonnig"
   }
 }

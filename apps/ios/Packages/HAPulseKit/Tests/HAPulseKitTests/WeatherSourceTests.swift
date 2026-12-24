@@ -25,6 +25,21 @@ struct WeatherSourceTests {
         await s.stop()
     }
 
+    /// What the overview's screenshots need: the blinds card shown, the weather of the chosen source, its words.
+    @Test func theOverviewsDemoHome() async throws {
+        let s = try HomeSession.demo(.de, overview: true)
+        await s.start()
+        try await eventuallyMain("the user's settings") { s.weatherEntity?.entityId == "weather.home" && !s.rooms.isEmpty }
+        #expect(!s.settings.strings("hiddenSections").contains("blinds"))
+        let blinds = BlindRoom.list(s.rooms) { s.entities[$0] }
+        #expect(blinds.flatMap(\.covers).count == 6 && blinds.first { $0.id == "living_room" }?.open == 87)
+        await s.loadStateTranslations(language: "de")
+        for state in ["cloudy", "partlycloudy", "rainy", "clear-night", "lightning-rainy", "snowy", "sunny"] {
+            #expect(s.stateTranslations["component.weather.entity_component._.state.\(state)"] != nil, "\(state)")
+        }
+        await s.close()
+    }
+
     @Test func anEntityWithoutForecast() async throws {
         let s = try SettingsWriteTests().session(DemoHA(home: try DemoHome.load()))
         await s.start()

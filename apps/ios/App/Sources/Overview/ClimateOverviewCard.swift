@@ -127,16 +127,27 @@ private struct HumidifierLine: View {
         let l = model.localizer
         let look = ClimateLook(humidifier.entity, session, l)
         let value = look.current ?? "–"
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+        let name = Text(verbatim: humidifier.name).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(1)
+        let works = Text(verbatim: look.action).hpText(.subhead, weight: look.tone == nil ? nil : .semibold)
+            .foregroundStyle(look.tone?.ink ?? AnyShapeStyle(.glas(.label2))).lineLimit(1)
+        let number = Text(verbatim: value).hpText(.body, weight: .semibold).foregroundStyle(.glas(.label)).monospacedDigit().hpCounting(value)
         Button(action: action) {
             HStack(spacing: 12) {
                 HPIcon("lucide.droplets", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
-                layout {
-                    Text(verbatim: humidifier.name).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(1)
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 0) { name; works; number }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(verbatim: look.action).hpText(.subhead, weight: look.tone == nil ? nil : .semibold)
-                        .foregroundStyle(look.tone?.ink ?? AnyShapeStyle(.glas(.label2))).lineLimit(1)
-                    Text(verbatim: value).hpText(.body, weight: .semibold).foregroundStyle(.glas(.label)).monospacedDigit().hpCounting(value)
+                } else {
+                    // in a narrow column what it does stands below the name instead of cutting both off
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { name; Spacer(minLength: 0); works; number }
+                        HStack(spacing: 8) {
+                            VStack(alignment: .leading, spacing: 0) { name; works }
+                            Spacer(minLength: 0)
+                            number
+                        }
+                        .padding(.vertical, 6)
+                    }
                 }
                 HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.25).foregroundStyle(.glas(.label3))
             }

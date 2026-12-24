@@ -53,7 +53,7 @@ public actor DemoHA: HATransport {
         now = home.now
         door = home.door
         // the admin's settings, as this user's stored ones (`HomeSession.snapshotKey`)
-        var settings: JSONObject = [:]
+        var settings = home.customization
         // the demo doorbell opens the front door
         if home.entities[DemoHome.doorbellEntity] != nil {
             settings["doorbells"] = .array([.object([

@@ -14,6 +14,8 @@ public struct DemoHome: Sendable {
     var door: DemoDoor?
     /// Music Assistant's library of the demo by kind (`DEMO_MA_LIBRARY`)
     public var music: JSONValue = .null
+    /// What the demo's user has changed in the settings (`customization`)
+    var customization: JSONObject = [:]
 
     public static func load() throws -> DemoHome {
         guard let url = Resources.url("demo.json") else { throw CocoaErrorShim.missing("demo.json") }
@@ -98,6 +100,9 @@ public struct DemoHome: Sendable {
     /// two sources.
     public func withOverview() -> DemoHome {
         var home = self
+        // the blinds card is hidden until somebody shows it (web `DEFAULT_CUSTOMIZATION`)
+        home.customization["hiddenSections"] = .array([])
+        home.customization["weatherEntity"] = "weather.home"
         let at = JSONValue.string(ISO8601.string(now))
         var devices: [JSONValue] = [], entries: [JSONValue] = []
         func set(_ id: String, _ state: String, _ attributes: JSONObject) {

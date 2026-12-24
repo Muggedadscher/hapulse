@@ -1667,6 +1667,10 @@ final class ScreenshotTests: XCTestCase {
             settle()
             try save(app, "overview-climate-de-\(scheme)")
             reveal(any["hp.blinds.state"].firstMatch, app)
+            let living = app.buttons["hp.blinds.room.living_room"].firstMatch
+            slide(to: living, in: any["hp.blinds"].firstMatch, app)
+            living.tap()
+            XCTAssertTrue(waitFor { living.isSelected }, "the living room is not chosen")
             settle()
             try save(app, "overview-blinds-de-\(scheme)")
             if scheme == "dark" { app.terminate() }
@@ -1700,7 +1704,7 @@ final class ScreenshotTests: XCTestCase {
         scrollUp(to: raise, app)
         let kitchen = app.buttons.matching(NSPredicate(format: "identifier == 'hp.climate.room.kitchen'")).firstMatch
         XCTAssertTrue(kitchen.exists, "no kitchen in the strip")
-        for _ in 0..<4 where !kitchen.isHittable { kitchen.swipeLeft(velocity: .slow) }
+        slide(to: kitchen, in: any["hp.climate"].firstMatch, app)
         kitchen.tap()
         XCTAssertTrue(waitFor { ring.label.hasPrefix("Küche: Soll 21,0°") }, "the ring says \(ring.label)")
         XCTAssertTrue(kitchen.isSelected, "the kitchen is not chosen")
@@ -3004,6 +3008,17 @@ final class ScreenshotTests: XCTestCase {
             app.swipeUp(velocity: .slow)
         }
         XCTAssertTrue(element.exists && element.isHittable, "\(element) cannot be reached")
+    }
+
+    /// Slides a card's strip until `chip` stands whole in it.
+    private func slide(to chip: XCUIElement, in card: XCUIElement, _ app: XCUIApplication) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 0..<6 where chip.exists && !(chip.isHittable && chip.frame.maxX <= card.frame.maxX) {
+            let y = chip.frame.midY
+            origin.withOffset(CGVector(dx: card.frame.maxX - 40, dy: y))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: card.frame.minX + 60, dy: y)))
+        }
+        XCTAssertTrue(chip.exists && chip.isHittable, "\(chip) is not in the strip")
     }
 
     /// Pulling the overview and the rooms down loads anew and leaves the page as it was (German, light). On iPhone and
