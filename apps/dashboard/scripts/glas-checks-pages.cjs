@@ -355,12 +355,12 @@ module.exports = function pages(h) {
       const res = {};
       const FIELDS = [
         ['devices', '/devices', '.devices-toolbar__search-input', '.devices-toolbar__search'],
-        ['automations', '/automations', '.automations-toolbar__search-input', '.automations-toolbar__search'],
+        ['automations', '/automations', '.g-search__input', '.g-search', 44], // a page's head row: a capsule as high as its hit area
         ['settings', '/settings/devices', '.settings-text-input', null],
         ['library', '/music', '.library-card__search-input', null],
       ];
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-        for (const [name, p, input, bar] of FIELDS) {
+        for (const [name, p, input, bar, height = 36] of FIELDS) {
           const { page, close } = await open(device, 'glas', p, { mode });
           try {
             const field = page.locator(input).filter({ visible: true }).first();
@@ -381,15 +381,15 @@ module.exports = function pages(h) {
               const visible = barSel ? s.height : r.height - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth);
               return { hit: r.height, visible, top: Math.min(r.top, s.top), x: r.left + Math.min(40, r.width / 2), bg: cs.backgroundColor, fill, font: getComputedStyle(el).fontSize, visTop: barSel ? s.top : r.top + parseFloat(cs.borderTopWidth) };
             }, [input, bar]);
-            // a click 2 px above the visible field, inside the hit area
-            await page.mouse.click(a.x, a.visTop - 2);
+            // a click at the hit area's upper edge: 2 px above the visible field where that is lower
+            await page.mouse.click(a.x, a.visTop + (height < 44 ? -2 : 2));
             await sleep(100);
             const focused = await ev(page, (sel) => document.activeElement && document.activeElement.matches(sel), input);
             await page.keyboard.type('ab');
             await sleep(100);
             const typed = await field.inputValue();
             const reached = typed.endsWith('ab');
-            const ok = Math.abs(a.hit - 44) < 0.6 && Math.abs(a.visible - 36) < 0.6 && a.bg === a.fill && a.font === '17px' && focused && reached;
+            const ok = Math.abs(a.hit - 44) < 0.6 && Math.abs(a.visible - height) < 0.6 && a.bg === a.fill && a.font === '17px' && focused && reached;
             res[`${device}-${name}`] = { ok, hit: a.hit, visible: a.visible, bg: a.bg, font: a.font, focused, typed };
           } catch (e) {
             res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 160) };
@@ -483,8 +483,8 @@ module.exports = function pages(h) {
         ['/system', '.sys-monitor-card', '.sys-monitor-card__title', '.sys-monitor-card__icon-chip', 'above', true],
         ['/system', '.batteries-card', '.batteries-card__title', '.batteries-card__icon-chip', 'above', true],
         ['/system', '.activity-card', '.activity-card__title', '.activity-card__icon-chip', 'above', 6],
-        ['/automations', '.auto-feed-card', '.auto-feed-card__title', '.auto-feed-card__icon-chip', 'above', true],
-        ['/automations', '.auto-cat-card', '.auto-cat-card__title', '.auto-cat-card__icon-chip', 'above', true],
+        ['/automations', '.auto-feed-card', '.auto-feed-card__title', null, 'above', true],
+        ['/automations', '.auto-cat-card', '.auto-cat-card__title', null, 'above', true],
         ['/scenes', '.scene-feed-card', '.scene-feed-card__title', '.scene-feed-card__icon-chip', 'above', true],
         ['/scenes', '.scene-room-card', '.scene-room-card__title', '.scene-room-card__icon-chip', 'bare', false],
       ];
@@ -2579,157 +2579,126 @@ module.exports = function pages(h) {
             errors: [got.glas && got.glas.error].filter(Boolean), look };
         }
 
-        // Automations P1–P4: the hero's figures, the activity and the categories,
-        // a row's switch (a tap and Space), the search (also without a match), room (an automation placed in the
-        // living room) and category. Then rows, separators, lists to the surface's edges, the hero's tafel and
-        // the choices in their measures (K94).
+        // Automations P1–P4: the tafel's figures, the day's runs, the activity, the categories; a row's switch (a tap and
+        // Space); the search (also without a match, and back) and the menu's room and category; an automation's window and
+        // the page behind "Alle". Then the measures: rows, separators, lists to the surface's edges, the tafel.
         if (keepPart('automations')) {
-          const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
-          const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
-          const texts = (page, sel) => ev(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length)
-            .map((e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
-          const place = (page) => ev(page, () => window.__hapulseDemo.placeEntity('automation.evening_lights', 'living_room')).then(() => sleep(300));
-          const runAutomations = async (page) => {
+          const automationsRun = async (page) => {
             const steps = {};
             const step = async (name, fn, dom) => {
-              await clear(page);
+              await ev(page, () => window.__hapulseDemo.clearCalls());
               await fn();
               await sleep(250);
-              const sent = (await calls(page)).map((c) => `${c.domain}.${c.service} ${JSON.stringify(c.target || {})} ${JSON.stringify(c.data || {})}`);
-              steps[name] = { sent, ...(dom ? { dom: await dom() } : {}) };
+              const sent = (await ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, target }) => ({ domain, service, target }))))
+                .map((c) => `${c.domain}.${c.service} ${JSON.stringify(c.target || {})}`);
+              steps[name] = { sent, dom: dom ? await dom() : null };
             };
-            const view = () => ev(page, () => {
-              const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
-              const vis = (s, root = document) => [...root.querySelectorAll(s)].filter((e) => e.getClientRects().length);
-              const hero = document.querySelector('.auto-hero-card');
-              const parts = (e) => (e ? [...e.children].map(txt).filter(Boolean).join(' ') : null);
-              // the hero's facts: the tafel's cells and head
-              const cell = (k) => hero.querySelector(`.g-tafel__cell[data-tafel="${k}"]`);
-              const fig = (c) => `${txt(c.querySelector('.g-tafel__value'))} ${txt(c.querySelector('.g-tafel__label'))}`;
-              return {
-                hero: hero && { total: txt(cell('total').querySelector('.g-tafel__value')),
-                  lastRan: hero.querySelector('.g-tafel__sub') ? parts(hero.querySelector('.g-tafel__head-text')) : null,
-                  stats: ['active', 'disabled', 'categories'].map((k) => fig(cell(k))) },
-                feed: vis('.auto-feed-row').map((r) => ['name', 'cat', 'time'].map((k) => txt(r.querySelector(`.auto-feed-row__${k}`))).join('|')),
-                cats: vis('.auto-cat-card').map((c) => [txt(c.querySelector('.auto-cat-card__title')), txt(c.querySelector('.auto-cat-card__count')),
-                  ...[...c.querySelectorAll('.auto-cat-row')].map((r) => [txt(r.querySelector('.auto-cat-row__name')), txt(r.querySelector('.auto-cat-row__time')),
-                    r.querySelector('.auto-row-toggle input').checked ? 'on' : 'off', r.classList.contains('auto-cat-row--disabled') ? 'd' : ''].join('|'))].join(' / ')),
-              };
-            });
-            const names = () => texts(page, '.auto-cat-row__name');
-            const search = (q) => page.locator('.automations-toolbar__search-input').fill(q).then(() => sleep(250));
-            const choose = (nth, label) => page.locator('.automations-select__native').nth(nth).selectOption({ label }).then(() => sleep(250));
+            const texts = (sel) => ev(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length)
+              .map((e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
+            const figures = async () => (await texts('.auto-hero-card .g-tafel__value')).join();
+            const names = async () => (await texts('.auto-cat-row__name')).join();
+            const search = (q) => page.locator('.g-search__input').fill(q);
+            const choose = async (label) => {
+              await page.locator('.g-hmenu__btn').click();
+              await settleAnimations(page);
+              await page.locator('.g-hmenu__item', { hasText: label }).first().click();
+              await settleAnimations(page);
+            };
             const row = (name) => page.locator('.auto-cat-row', { hasText: name }).first();
 
-            await step('start', async () => {}, view);
+            await ev(page, () => window.__hapulseDemo.placeEntity('automation.evening_lights', 'living_room'));
+            await step('start', async () => {}, async () => ({ figures: await figures(), cards: (await texts('.auto-cat-card')).length,
+              recent: (await texts('.auto-feed-card .g-sys-row')).length, bars: (await texts('.auto-hero-card .g-hours__bars')).length }));
             await step('tap', async () => {
               const sw = row('Humidity Alert').locator('.auto-row-toggle');
               await sw.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
               await settleAnimations(page);
               await sw.click({ timeout: 2500 });
-            }, view);
+            }, figures);
             await step('space', async () => {
-              const input = row('Away Mode').locator('.auto-row-toggle input');
-              await input.focus();
+              await row('Away Mode').locator('.auto-row-toggle input').focus();
               await page.keyboard.press('Space');
-            }, view);
+            }, figures);
             await step('search', () => search('light'), names);
-            await step('searchNone', () => search('zzzz'), () => texts(page, '.automations-empty-filter'));
-            await step('searchOff', () => search(''), async () => (await names()).length);
-            await step('room', () => choose(0, 'Living Room'), names);
-            await step('category', async () => { await choose(0, DE['automations.toolbar.allRooms']); await choose(1, 'Security'); }, names);
-            await step('filtersOff', () => choose(1, DE['automations.toolbar.allCategories']), async () => (await names()).length);
-            return { steps };
+            await step('none', () => search('zzzz'), async () => (await texts('.g-no-results > span')).join());
+            await step('reset', () => page.locator('.g-no-results > button').click(), async () => (await names()).split(',').length);
+            await step('room', () => choose('Living Room'), names);
+            await step('category', async () => { await choose(DE['automations.toolbar.allRooms']); await choose('Security'); }, names);
+            await step('all', () => choose(DE['automations.toolbar.allCategories']), async () => (await names()).split(',').length);
+            await step('window', () => row('Evening Lights').locator('.auto-cat-row__open').click(), async () => {
+              await settleAnimations(page);
+              return ev(page, () => ['.g-auto-window .auto-row-toggle', '.g-auto-window .g-hours__bars', '.g-auto-trigger', '.g-auto-run']
+                .map((s) => !!document.querySelector(s)).join());
+            });
+            await page.keyboard.press('Escape');
+            await settleAnimations(page);
+            await step('day', () => page.locator('.auto-feed-card .g-card-head__link').click(), async () => {
+              await settleAnimations(page);
+              return ev(page, () => {
+                const count = (e) => Number((e.textContent.match(/(\d+)-mal/) || [])[1] || 1);
+                const groups = [...document.querySelectorAll('.g-sys-page .g-sys-list')].map((l) => [...l.querySelectorAll('.g-sys-row')]);
+                return { title: document.querySelector('.g-set-sub__title').textContent, groups: groups.length,
+                  runs: groups.flat().reduce((n, r) => n + count(r.querySelector('.g-sys-row__sub') || r), 0),
+                  said: count(document.querySelector('.g-auto-day__head > strong')) };
+              });
+            });
+            await step('back', () => page.locator('.g-set-sub__back').click(), async () => {
+              await settleAnimations(page);
+              return ev(page, () => window.location.pathname);
+            });
+            return steps;
           };
-          /** Glas: a category's rows 60 and the activity's 52, the text from 60, separators from there and none above
-           *  the first row, the list from the surface's top to the card's edges (a card the grid does not stretch), the
-           *  activity 5 rows high and scrolling, a disabled automation not dimmed, nothing in the hero's tafel cut, its
-           *  figures 28/34 600, the activity's name whole beside its category in plain `label2`, the choices 36 in 44. */
+          /** Rows at least 60 with the text from 16, separators from there and none above the first, the list from the
+           *  surface's top to the card's edges, a disabled automation grey and not dimmed, nothing in the tafel cut, its
+           *  figures 28/34 600. */
           const automationsLook = (page) => ev(page, () => {
-            const tok = (n) => {
-              const d = document.createElement('div');
-              d.style.color = `var(${n})`;
-              document.body.appendChild(d);
-              const v = getComputedStyle(d).color;
-              d.remove();
-              return v;
-            };
             const card = [...document.querySelectorAll('.auto-cat-card')].find((c) => c.textContent.includes('Alarm Notification'));
-            const list = card.querySelector('.auto-cat-card__list');
             const rows = [...card.querySelectorAll('.auto-cat-row')];
-            const cb = card.getBoundingClientRect();
-            const lb = list.getBoundingClientRect();
-            const r0 = rows[0].getBoundingClientRect();
-            // the surface: the card's `::before`, inside its (transparent) border
-            const bw = (side) => parseFloat(getComputedStyle(card)[`border${side}Width`]);
-            const feed = document.querySelector('.auto-feed-card__list');
-            const feedRows = [...feed.querySelectorAll('.auto-feed-row')];
-            const off = card.querySelector('.auto-cat-row--disabled');
-            const total = getComputedStyle(document.querySelector('.auto-hero-card .g-tafel__value'));
-            const fname = feedRows[0].querySelector('.auto-feed-row__name');
-            const fcat = getComputedStyle(feedRows[0].querySelector('.auto-feed-row__cat'));
-            const sel = document.querySelector('.automations-select__native');
-            const scs = getComputedStyle(sel);
-            const sb = sel.getBoundingClientRect();
+            const box = (e) => e.getBoundingClientRect();
+            const [cb, lb] = [box(card), box(card.querySelector('.auto-cat-card__list'))];
+            const probe = document.createElement('div');
+            probe.style.color = 'var(--g-label-2)';
+            document.body.appendChild(probe);
+            const grey = getComputedStyle(probe).color;
+            probe.remove();
+            const off = card.querySelector('.auto-cat-row[data-state="off"]');
+            const value = getComputedStyle(document.querySelector('.auto-hero-card .g-tafel__value'));
+            const line = getComputedStyle(rows[1], '::before');
             return {
-              catRows: Math.round(Math.min(...[...document.querySelectorAll('.auto-cat-row')].map((r) => r.getBoundingClientRect().height))),
-              feedRows: Math.round(Math.min(...feedRows.map((r) => r.getBoundingClientRect().height))),
-              textStart: Math.round(rows[0].querySelector('.auto-cat-row__name').getBoundingClientRect().left - r0.left),
-              feedTextStart: Math.round(fname.getBoundingClientRect().left - feedRows[0].getBoundingClientRect().left),
-              sep: `${getComputedStyle(rows[1]).backgroundImage.slice(0, 15)} ${getComputedStyle(rows[1]).backgroundPosition}`,
-              firstSep: getComputedStyle(rows[0]).backgroundImage,
-              edges: [lb.left - cb.left - bw('Left'), cb.right - lb.right - bw('Right'), cb.bottom - lb.bottom - bw('Bottom')].map(Math.round),
-              top: Math.round(lb.top - cb.top - bw('Top')) === Math.round(parseFloat(getComputedStyle(card, '::before').top)),
-              feedH: Math.round(feed.getBoundingClientRect().height), feedScrolls: feed.scrollHeight > feed.clientHeight,
-              off: !!off && getComputedStyle(off).opacity === '1' && getComputedStyle(off.querySelector('.auto-cat-row__name')).color === tok('--g-label-2'),
-              statsCut: [...document.querySelectorAll('.auto-hero-card :is(.g-tafel__label-text, .g-tafel__value, .g-tafel__title)')]
-                .filter((e) => e.scrollWidth > e.clientWidth + 0.5).length,
-              total: `${total.fontWeight} ${total.fontSize}/${total.lineHeight}`,
-              feedName: fname.scrollWidth <= fname.clientWidth,
-              feedCat: `${fcat.fontSize}/${fcat.lineHeight} ${fcat.backgroundColor} ${fcat.color === tok('--g-label-2')}`,
-              select: Math.round(sb.height), selectVisible: Math.round(sb.height - parseFloat(scs.borderTopWidth) - parseFloat(scs.borderBottomWidth)),
+              rows: Math.min(...[...document.querySelectorAll('.auto-cat-row')].map((r) => box(r).height)) >= 59.5,
+              recent: Math.min(...[...document.querySelectorAll('.auto-feed-card .g-sys-row')].map((r) => box(r).height)) >= 55.5,
+              text: Math.round(box(rows[0].querySelector('.auto-cat-row__name')).left - box(rows[0]).left) === 16,
+              lines: line.left === '16px' && line.content !== 'none' && getComputedStyle(rows[0], '::before').content === 'none',
+              edges: [lb.left - cb.left, cb.right - lb.right, cb.bottom - lb.bottom].every((d) => Math.abs(d) <= 1.5),
+              top: Math.abs(lb.top - cb.top - parseFloat(getComputedStyle(card, '::before').top)) <= 1.5,
+              off: getComputedStyle(off).opacity === '1' && getComputedStyle(off.querySelector('.auto-cat-row__name')).color === grey,
+              cut: ![...document.querySelectorAll('.auto-hero-card :is(.g-tafel__label-text, .g-tafel__value, .g-tafel__title)')]
+                .some((e) => e.scrollWidth > e.clientWidth + 0.5),
+              figures: `${value.fontWeight} ${value.fontSize}/${value.lineHeight}` === '600 28px/34px',
             };
           });
-          const got = {};
-          for (const style of ['glas']) {
-            const { page, close } = await open(device, style, '/automations', { mode });
-            try {
-              await place(page);
-              got[style] = await runAutomations(page);
-            } catch (e) {
-              got[style] = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
+          const { page, close } = await open(device, 'glas', '/automations', { mode });
+          try {
+            const look = await automationsLook(page);
+            const g = await automationsRun(page);
+            const fine = {
+              start: g.start.dom.figures === '16,14,2,6' && g.start.dom.cards === 6 && g.start.dom.recent === 5 && g.start.dom.bars === 1,
+              tap: g.tap.sent.join() === 'automation.turn_on {"entity_id":"automation.comfort_humidity"}' && g.tap.dom === '16,15,1,6',
+              space: g.space.sent.join() === 'automation.turn_off {"entity_id":"automation.away_mode"}' && g.space.dom === '16,14,2,6',
+              search: g.search.dom === 'Evening Lights,Morning Lights',
+              none: g.none.dom === DE['automations.emptyFilter'] && g.reset.dom === 16,
+              room: g.room.dom === 'Advanced Heating Living Room,Evening Lights',
+              category: g.category.dom === 'Front Door Alert,Motion Alert,Alarm Notification' && g.all.dom === 16,
+              window: g.window.dom === 'true,true,true,true' && g.window.sent.length === 0,
+              day: g.day.dom.title === DE['automations.activity.title'] && g.day.dom.groups > 3 && g.day.dom.runs === g.day.dom.said,
+              back: g.back.dom === '/automations',
+            };
+            const wrong = Object.entries({ ...fine, ...look }).filter(([, ok]) => !ok).map(([k]) => k);
+            res[`${device}-automations`] = { ok: wrong.length === 0, wrong, ...(wrong.length ? { steps: g } : {}) };
+          } catch (e) {
+            res[`${device}-automations`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
-          let look;
-          {
-            const { page, close } = await open(device, 'glas', '/automations', { mode });
-            try {
-              look = await automationsLook(page);
-            } catch (e) {
-              look = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
-          }
-          const g = (got.glas && got.glas.steps) || {};
-          const same = !!got.glas && !got.glas.error; // the steps ran
-          const st = g.start ? g.start.dom : {};
-          const stats = (v) => (v && v.hero ? v.hero.stats.join() : '');
-          const counts = (on, off) => `${on} ${DE['automations.hero.statActive']},${off} ${DE['automations.hero.statDisabled']},5 ${DE['automations.hero.categoryLabel.other']}`;
-          const fine = same && !!st.hero && st.hero.total === '15' && st.feed.length === 8 && st.cats.length === 5
-            && stats(st) === counts(13, 2)
-            && g.tap.sent.join() === 'automation.turn_on {"entity_id":"automation.comfort_humidity"} {}' && stats(g.tap.dom) === counts(14, 1)
-            && g.space.sent.join() === 'automation.turn_off {"entity_id":"automation.away_mode"} {}' && stats(g.space.dom) === counts(13, 2)
-            && g.search.dom.join() === 'Evening Lights,Morning Lights' && g.searchNone.dom.join() === DE['automations.emptyFilter']
-            && g.searchOff.dom === 15 && g.room.dom.join() === 'Advanced Heating Living Room,Evening Lights'
-            && g.category.dom.join() === 'Front Door Alert,Motion Alert,Alarm Notification' && g.filtersOff.dom === 15;
-          const measured = !!look && !look.error && look.catRows >= 60 && look.feedRows >= 52 && look.textStart === 60 && look.feedTextStart === 60
-            && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none' && look.edges.join() === '0,0,0' && look.top
-            && look.feedH === 260 && look.feedScrolls && look.off && look.statsCut === 0
-            && look.total === '600 28px/34px' && look.feedName && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedCat)
-            && look.select === 44 && look.selectVisible === 36;
-          res[`${device}-automations`] = { ok: fine && measured, same, glas: g, 
-            errors: [got.glas && got.glas.error].filter(Boolean), look };
+          await close();
         }
 
         // Scenes Q1–Q4: the hero's figures, the activity, the rooms with their
@@ -3721,34 +3690,35 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // automations: a search without a match, and no automation at all (the page has no empty state of its own:
-        // the hero counts 0, the activity says nothing ran yet, no category is left); both texts 15/20 `label2`
-        for (const [name, sel, key] of [['automations-noMatch', '.automations-empty-filter', 'automations.emptyFilter'],
-          ['automations-none', '.auto-feed-card__empty', 'automations.activity.empty']]) {
+        // automations: a search without a match, and no automation at all: the tafel counts 0 and says "Nie", no card is left
+        for (const [name, sel, text, font, color] of [
+          ['noMatch', '.g-no-results > span', DE['automations.emptyFilter'], '17px/22px', '--g-label-2'],
+          ['none', '.auto-hero-card .g-tafel__title', DE['automations.time.never'], '22px/28px', '--g-label']]) {
           const { page, close } = await open(device, 'glas', '/automations', { mode });
           try {
-            if (name === 'automations-noMatch') await page.locator('.automations-toolbar__search-input').fill('zzzz');
+            if (name === 'noMatch') await page.locator('.g-search__input').fill('zzzz');
             else {
               const ids = await ev(page, () => window.__hapulseDemo.ids().filter((i) => i.startsWith('automation.')));
               await ev(page, (list) => list.forEach((i) => window.__hapulseDemo.patch(i, null)), ids);
             }
             await sleep(400);
             await settleAnimations(page);
-            const got = await ev(page, (s) => {
+            const got = await ev(page, ([s, c]) => {
               const d = document.createElement('div');
-              d.style.color = 'var(--g-label-2)';
+              d.style.color = `var(${c})`;
               document.body.appendChild(d);
               const want = getComputedStyle(d).color;
               d.remove();
               const e = document.querySelector(s);
               const cs = getComputedStyle(e);
               return { text: e.textContent.trim(), font: `${cs.fontSize}/${cs.lineHeight}`, color: cs.color === want,
-                cards: document.querySelectorAll('.auto-cat-card').length, total: document.querySelector('.auto-hero-card__total, .auto-hero-card .g-tafel__cell[data-tafel="total"] .g-tafel__value')?.textContent.trim() };
-            }, sel);
-            res[`${device}-${name}`] = { ok: got.text === DE[key] && got.font === '15px/20px' && got.color && got.cards === 0
-              && (name === 'automations-noMatch' || got.total === '0'), ...got };
+                cards: document.querySelectorAll('.auto-cat-card, .auto-feed-card').length,
+                total: document.querySelector('.auto-hero-card .g-tafel__cell[data-tafel="total"] .g-tafel__value')?.textContent.trim() };
+            }, [sel, color]);
+            res[`${device}-automations-${name}`] = { ok: got.text === text && got.font === font && got.color && got.cards === 0
+              && (name === 'noMatch' || got.total === '0'), ...got };
           } catch (e) {
-            res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 200) };
+            res[`${device}-automations-${name}`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
           await close();
         }

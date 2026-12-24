@@ -1155,6 +1155,11 @@ Innenabstand 16, Abstand der Teile 16.
 - **Farbe nur, wo etwas abweicht** (§2.2, wie die Status-Chips K87): Zählwerte, Geschlossenes, Verriegeltes und Ruhe
   `label2`; offene Türen und Fenster, Bewegung, Störungen und die nicht erreichbare Aufbewahrung (NVR) `warnInk`, offene
   Schlösser und Garagentore `redInk`, jeweils an Symbol und Wert; Solar behält seine Diagrammfarbe am Symbol (§2.4).
+- **Automationen** (seit F114 wie in der App): neben dem Kopf (ab 560 der Tafel, sonst darunter) die Läufe von heute als 24
+  Balken in `--g-chart-netz`, Marken 0, 6, 12, 18, 24 Uhr in 12/16 `label2`, darüber „Heute“ und die Summe. Die gewählte
+  Stunde ist `prominent` (Tipp, Wischen oder Pfeiltasten), die Zeile darüber nennt sie, die häufigste Automation und die
+  Zahl in der Akzent-Ink. Dieselben Balken stehen im Fenster einer Automation und klein (62 × 15) in ihrer Zeile
+  (`components/glas/HourBars.tsx`).
 - **System** (seit F112 wie in der App): über dem Zustand die Version von Home Assistant; CPU, RAM und Speicher als Ringe
   72 (Spur `fill`, Bogen 7 in der Vollfarbe der Schwelle: grün, gelb, rot; Wert 17/22 600 in der Mitte, Name 13/18 600
   `label2` darunter), jeder ein Knopf zum Verlauf; darunter Hinweiszeilen min. 52 mit Haarlinie bis an den Kartenrand

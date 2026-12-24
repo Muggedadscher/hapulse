@@ -6,6 +6,33 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F114 — 2026-12-24
+
+**Automationen: die Seite wie in der App** · _Automations: the page as in the app_
+
+### Neu / Added
+
+- Der heutige Tag als Balken: wie oft in jeder Stunde etwas gelaufen ist. Ein Tipp auf eine Stunde nennt die häufigste Automation  
+  _Today as bars: how much ran in every hour. A tap on an hour names the busiest automation_
+- Letzte Aktivität sagt in Worten, was eine Automation ausgelöst hat. „Alle“ zeigt jeden Lauf des Tages nach Stunden  
+  _Recent activity says in words what started an automation. "All" shows every run of the day by the hour_
+- Ein Tipp auf eine Automation öffnet ihr Fenster mit Schalter, Tagesverlauf, Auslösern und den letzten Läufen  
+  _A tap on an automation opens its window with the switch, its day, its triggers and the latest runs_
+
+### Geändert / Changed
+
+- Suche und Filter stehen im Seitenkopf. In ihrer eigenen Kategorie steht eine Automation ohne deren Namen davor, mit Uhrzeit statt „vor 5 Min.“  
+  _Search and filter are in the page head. Within its own category an automation drops that name in front and shows a time instead of "5m ago"_
+- Eine Automation, die Home Assistant nicht laden konnte, heißt „Nicht verfügbar“ und zählt nicht mehr als deaktiviert  
+  _An automation Home Assistant could not load says "Unavailable" and no longer counts as disabled_
+- Karten sind eine Spalte breit und stehen ohne Lücken untereinander, solange niemand die Seite anders eingerichtet hat  
+  _Cards are one column wide and stack without gaps as long as nobody arranged the page otherwise_
+
+### Behoben / Fixed
+
+- Szenen auf einem Tablet im Hochformat: keine Lücken mehr unter kürzeren Räumen  
+  _Scenes on an upright tablet: no more gaps below shorter rooms_
+
 ## F113 — 2026-12-24
 
 **Sicherheit bearbeiten und Zurück von der Kamera** · _Editing security and the way back from a camera_

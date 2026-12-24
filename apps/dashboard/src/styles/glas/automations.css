@@ -90,7 +90,7 @@
   min-width: 0;
 }
 
-:root[data-style='glas'] .g-auto-day-card {
+:root[data-style='glas'] .settings-page .card.settings-card.g-auto-day-card {
   padding: 16px;
 }
 

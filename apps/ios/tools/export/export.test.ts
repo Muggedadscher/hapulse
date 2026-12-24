@@ -2666,11 +2666,10 @@ describe('iOS export', () => {
       const items = core.automationItems(list as never, registries as never, categoryNames);
       const groups = (lang: string) => core.automationGroups(items, lang)
         .map(({ id, category, items: own, active }) => ({ id, category, names: own.map((a) => a.name), count: `${active}/${own.length}` }));
-      const { total, active, categories, last } = core.automationSummary(items, 'en');
+      const { total, active, disabled, categories, last } = core.automationSummary(items, 'en');
       return {
         groups: { en: groups('en'), de: groups('de') },
-        // "disabled" with the unavailable ones, as the web counted them until F114
-        tafel: [...(last ? ['Last ran', last.name] : []), 'Automations', `${total}`, 'active', `${active}`, 'disabled', `${total - active}`,
+        tafel: [...(last ? ['Last ran', last.name] : []), 'Automations', `${total}`, 'active', `${active}`, 'disabled', `${disabled}`,
           categories === 1 ? 'category' : 'categories', `${categories}`],
         recent: core.recentAutomations(items, 8, 'en').map((a) => a.name),
         sections: applyStoredOrder(['hero', 'activity', ...groups('en').map((g) => g.id)], order).filter((id) => !hidden.includes(id)),
