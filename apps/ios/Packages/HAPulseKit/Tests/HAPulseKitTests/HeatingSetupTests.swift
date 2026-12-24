@@ -381,6 +381,7 @@ struct HeatingSetupTests {
         let s = try await start(ha)
         let thermostat = s.entities["climate.bedroom"]
         #expect(HeatingSetup.canHeat(thermostat) && !HeatingSetup.canCool(thermostat))
+        #expect(HeatingSetup.temps([thermostat].compactMap { $0 }).comfort == 21)
         #expect(s.heatingMissing.map(\.areaId) == ["bedroom"])
         await s.stop()
     }

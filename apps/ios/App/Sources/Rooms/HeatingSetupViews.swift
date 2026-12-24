@@ -235,7 +235,11 @@ struct HeatingSetupSheet: View {
     private func name(_ id: String) -> String { session.entities[id].map { session.name(of: $0) } ?? id }
 
     private func note(_ id: String, _ l: Localizer) -> String? {
-        let parts = [session.device(id)?.stateText(l, session), HeatingSetup.canCool(session.entities[id]) ? l.t("heatingSetup.cools") : nil]
+        let entity = session.entities[id]
+        // what it is set to: the plan starts with it. Off or away it has nothing to say (web: the same)
+        let target = entity.flatMap { ["off", "unavailable", "unknown"].contains($0.state) ? nil : $0.attributes["temperature"]?.number }
+        let parts = [session.device(id)?.stateText(l, session), target.map { "\(HeatingText(l).temperature($0)) °C" },
+                     HeatingSetup.canCool(entity) ? l.t("heatingSetup.cools") : nil]
         let text = parts.compactMap { $0 }.joined(separator: " · ")
         return text.isEmpty ? nil : text
     }
