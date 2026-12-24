@@ -72,7 +72,7 @@ apps/ios/scripts/mac-check.sh          # Kit, Generator, xcodegen, UI-Tests iPho
 apps/ios/scripts/mac-check.sh --post   # dazu Commit-Status „Mac: iOS 27“ auf GitHub (sauberer Stand, Commit gepusht)
 apps/ios/scripts/mac-check.sh --only testEnergyPage,testDoorbell --device iphone   # Zwischenstand: nur diese Tests, ohne Status
 apps/ios/scripts/mac-check.sh --parallel   # iPhone und iPad gleichzeitig (einmal bauen), notiert den knappsten freien Speicher
-apps/ios/scripts/mac-check.sh --erase-sims # unter 30 GB frei die zwei Test-Simulatoren vor dem Lauf leeren (nur auf Jannicks Mac)
+apps/ios/scripts/mac-check.sh --erase-sims # unter 30 GB frei die zwei Test-Simulatoren vor dem Lauf leeren und wie von Hand eingerichtet vorbelegen (Tastatur-Einführungen gesehen, iPad mit Apps im Vollbild; nur auf Jannicks Mac)
 ```
 
 Ergebnis, Logs, Bildschirmfotos und Ergebnis-Bundles liegen in `apps/ios/screenshots/mac/<commit>/` (nicht im Repo),
