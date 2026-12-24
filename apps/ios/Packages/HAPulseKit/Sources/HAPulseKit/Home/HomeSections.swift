@@ -95,7 +95,7 @@ public enum RoomTile {
 /// own height and the next one closes up below; a card never moves above one that comes before it.
 public enum HomeGrid {
     public static let gap = 20.0
-    static let maxColumns = 4
+    public static let maxColumns = 4
     /// Narrower, the energy figures and the security rows no longer fit on their line.
     public static let minColumnWidth = 290.0
 
@@ -112,10 +112,11 @@ public enum HomeGrid {
     }
 
     /// Columns a section takes (the web's `homeSectionSpans`, set in its edit mode). Hints, scenes and favourites are
-    /// full rows unless the user sized them; hints and rooms always are.
+    /// full rows unless the user sized them, the main room is two columns wide; hints and rooms always are full rows.
     public static func span(_ id: String, stored: JSONValue?) -> Int {
         if id == "hints" || id == "rooms" { return maxColumns }
         if let own = span(stored?[id]) { return own }
+        if id == "hero" { return 2 }
         return id == "scenes" || id == "devices" ? maxColumns : 1
     }
 

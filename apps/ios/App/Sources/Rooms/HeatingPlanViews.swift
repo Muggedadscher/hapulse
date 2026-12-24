@@ -29,6 +29,86 @@ extension TimePeriod {
     }
 }
 
+/// What makes a plan's periods worth reading again: the schedule changed, the connection is back, a save wants its
+/// confirmation.
+private struct HeatingReload: Hashable {
+    var schedule: String?
+    var updated: Int?
+    var connected: Bool
+    var adopted: Int
+
+    @MainActor
+    init(_ plan: HeatingPlanEntities, _ store: HeatingWeekStore, _ session: HomeSession) {
+        schedule = plan.schedule
+        updated = plan.schedule.flatMap { session.entities[$0] }.map { Int($0.lastUpdatedMs) }
+        connected = if case .connected = session.status { true } else { false }
+        adopted = store.adopted
+    }
+}
+
+/// A room's heating plan as a line under its thermostat (web `HeatingPlanStrip`, in the climate window): what holds now
+/// and today as a thin bar with a mark for now; a tap opens the plan's window.
+struct HeatingPlanStrip: View {
+    let room: Room
+    let plan: HeatingPlanEntities
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(AppController.self) private var app
+    @State private var store = HeatingWeekStore()
+    @State private var editing = false
+
+    var body: some View {
+        let reload = HeatingReload(plan, store, session)
+        TimelineView(.everyMinute) { context in
+            let now = max(context.date, Date.now)
+            if let state = HeatingPlanState(plan, roomEntityIds: room.entityIds, week: store.week, weekFailed: store.failed,
+                                            followsPlan: !app.isDemo, now: now, { session.entities[$0] }) {
+                strip(state, now)
+                    .sheet(isPresented: $editing) {
+                        HeatingPlanWindow(room: room, plan: plan, state: state, store: store)
+                    }
+            }
+        }
+        .task(id: reload) {
+            if let id = plan.schedule, reload.connected { await store.load(id, session) }
+        }
+    }
+
+    private func strip(_ s: HeatingPlanState, _ now: Date) -> some View {
+        let l = model.localizer
+        let text = HeatingText(l)
+        let blocks = s.week?[HeatingWeekday(now)] ?? []
+        let minute = Calendar.current.dateComponents([.hour, .minute], from: now)
+        let window = s.status.phase == .window
+        return Button { editing = true } label: {
+            VStack(spacing: 6) {
+                HStack(spacing: 6) {
+                    HPIcon(window ? "lucide.grid-2x2" : "lucide.calendar-clock", size: 15, strokeWidth: 1.75)
+                    Text("\(l.t("heatingPlan.title")) \(text.line(s.status, deviates: s.deviates))").hpText(.footnote)
+                        .foregroundStyle(s.deviates ? AnyShapeStyle(.glas(.warnInk)) : AnyShapeStyle(.glas(.label2)))
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 4)
+                    HPIcon("lucide.chevron-right", size: 15, strokeWidth: 2).foregroundStyle(.glas(.label3))
+                }
+                .foregroundStyle(.glas(.label2))
+                HPDayBar(periods: blocks.map(\.minutes), now: (minute.hour ?? 0) * 60 + (minute.minute ?? 0),
+                         muted: s.status.phase == .off || window, thin: true, label: l.t("heatingPlan.title"))
+                    .accessibilityHidden(true)
+            }
+            .padding(.bottom, 6)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .hpPointer(.row)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("\(l.t("heatingPlan.switchLabel", ["room": .text(room.name)])): \(text.status(s.status, deviates: s.deviates))")
+        .accessibilityAction { editing = true }
+        .accessibilityIdentifier("hp.heating.strip.\(room.id)")
+    }
+}
+
 /// The heating plan of a room (web `HeatingPlanCard`), after its thermostats: what holds now and the switch of the
 /// room's automation, today as a bar with a mark for now, the two temperatures (the one that holds framed), and the
 /// way to its window. On applies at once; off asks first, because it switches window and frost protection off too.
@@ -43,22 +123,8 @@ struct HeatingPlanCard: View {
     @State private var busy = false
     @State private var editing = false
 
-    /// What makes the periods worth reading again: the schedule changed, the connection is back, a save wants its
-    /// confirmation.
-    private struct Reload: Hashable {
-        var schedule: String?
-        var updated: Int?
-        var connected: Bool
-        var adopted: Int
-    }
-
-    private var reload: Reload {
-        let connected = if case .connected = session.status { true } else { false }
-        return Reload(schedule: plan.schedule, updated: plan.schedule.flatMap { session.entities[$0] }.map { Int($0.lastUpdatedMs) },
-                      connected: connected, adopted: store.adopted)
-    }
-
     var body: some View {
+        let reload = HeatingReload(plan, store, session)
         TimelineView(.everyMinute) { context in
             let now = max(context.date, Date.now)
             if let state = HeatingPlanState(plan, roomEntityIds: room.entityIds, week: store.week, weekFailed: store.failed,

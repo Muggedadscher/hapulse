@@ -21,7 +21,7 @@ private actor Line: HATransport {
     func next(_ type: String, _ d: Do...) { rules[type, default: []] += d }
     func release() { let g = gates; gates = []; held = 0; for c in g { c.resume() } }
     func releaseFirst() { guard !gates.isEmpty else { return }; held -= 1; gates.removeFirst().resume() }
-    nonisolated func open(_ url: URL) async throws -> any HASocket { Sock(inner: try await inner.open(url), line: self) }
+    nonisolated func open(_ url: URL, headers: [String: String]) async throws -> any HASocket { Sock(inner: try await inner.open(url, headers: headers), line: self) }
     func filter(_ text: String) async -> String {
         guard let m = try? HAClient.decode(text), let t = m["type"]?.string else { return text }
         seen.append(t)

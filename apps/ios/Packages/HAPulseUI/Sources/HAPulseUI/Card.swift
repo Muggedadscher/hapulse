@@ -159,6 +159,7 @@ public struct HPListGroup<Content: View>: View {
                 }
             }
         }
+        .hpCapped()
         .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
@@ -207,7 +208,8 @@ public struct HPListRow<Trailing: View>: View {
                                 .hpSymbolFade(icon)
                         }
                     }
-                    .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
+                    // without its circle the symbol stands on the row itself
+                    .foregroundStyle((bare ? tone?.ink : tone?.glyph) ?? AnyShapeStyle(.glas(.label2)))
                 }
                 .frame(width: 32, height: 32)
                 .accessibilityHidden(true)

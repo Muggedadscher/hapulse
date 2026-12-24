@@ -22,8 +22,10 @@ extension HomeSession {
 /// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
 /// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
 /// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
-/// or danger also the weight. People, lights, doors, garage, locks, pool and media open their window; the alarm window
-/// comes with a later stage, until then its chip does nothing on a tap.
+/// or danger also the weight. A tap opens the chip's window.
+///
+/// While the overview is edited all chips in rows instead of one that scrolls, the hidden ones faded: each with an eye and
+/// dragged to its place (web `SummaryChipsBar`). The last one shown cannot be hidden: no chip at all would mean "all".
 struct SummaryChipsRow: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -33,20 +35,66 @@ struct SummaryChipsRow: View {
         let l = model.localizer
         let c = session.chipCounts
         let order = session.settings.customization["entityOrder"]?[SummaryChips.orderKey]?.array?.compactMap(\.string)
-        let chips = SummaryChips.visible(c, homeChips: session.settings.strings("homeChips"), order: order)
-        @Bindable var nav = nav
+        let editing = nav.overviewEditing
+        let chips = SummaryChips.visible(c, homeChips: session.settings.strings("homeChips"), order: order, editing: editing)
+        Group {
+            if editing { edited(chips, c, l) } else { row(chips, c, l) }
+        }
+        .transition(.opacity)
+    }
+
+    private func row(_ chips: [SummaryChips.Chip], _ c: ChipCounts, _ l: Localizer) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(chips, id: \.self) { chip in
                     let look = Self.look(chip, c, l, session.stateTranslations)
                     HPStatusChip(icon: look.icon, text: look.text, state: look.state,
-                                 action: chip.hasWindow ? { nav.chipWindow = chip } : nil)
+                                 action: { nav.chipWindow = chip })
                         .modifier(LightsChipMenu(on: chip == .lights && c.lightsOn > 0))
                         .accessibilityIdentifier("hp.chip.\(chip.rawValue)")
                 }
             }
         }
         .scrollClipDisabled()
+    }
+
+    private func edited(_ chips: [SummaryChips.Chip], _ c: ChipCounts, _ l: Localizer) -> some View {
+        let shown = SummaryChips.enabled(session.settings.strings("homeChips"))
+        let ids = chips.map(\.rawValue)
+        return HPFlow(spacing: 8) {
+            ForEach(ids, id: \.self) { id in
+                if let chip = SummaryChips.Chip(rawValue: id), let i = ids.firstIndex(of: id) {
+                    let look = Self.look(chip, c, l, session.stateTranslations)
+                    let hidden = !shown.contains(id)
+                    let last = shown == [id]
+                    // what it counts, not its count
+                    let name = l.t(chip == .alarm ? "home.chipmodals.alarm.title" : chip.windowTitleKey)
+                    HPStatusChip(icon: look.icon, text: look.text, state: look.state, dimmed: hidden, accessory: AnyView(
+                        EditEye(hidden: hidden, label: l.t(hidden ? "editBadge.show" : "editBadge.hide", ["label": .text(name)]), place: .chip) {
+                            save(.showChip(chip, hidden))
+                        }
+                        .disabled(last)
+                        .opacity(last ? 0.35 : 1)
+                        .editSteps(name, l, back: i == 0 ? nil : { move(chip, before: chips[i - 1], chips) },
+                                   forward: i == ids.count - 1 ? nil : { move(chip, before: i + 2 < chips.count ? chips[i + 2] : nil, chips) })
+                        .accessibilityIdentifier("hp.chip.\(id).eye")))
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("hp.chip.\(id)")
+                }
+            }
+            .reorderable()
+        }
+        .dragReorder(true) { id, before in
+            if let chip = SummaryChips.Chip(rawValue: id) { move(chip, before: before.flatMap(SummaryChips.Chip.init(rawValue:)), chips) }
+        }
+    }
+
+    private func save(_ step: LayoutEdit) {
+        withAnimation(.snappy) { _ = session.updateLayout(step) }
+    }
+
+    private func move(_ chip: SummaryChips.Chip, before: SummaryChips.Chip?, _ chips: [SummaryChips.Chip]) {
+        save(.moveChip(chip, before: before, shown: chips))
     }
 
     /// Icon, words (`chipLabels`) and state of one chip.
@@ -294,7 +342,7 @@ struct HintsCard: View {
     }
 
     /// What a hint opens, as in the web: the garage, locks or doors window, the bin, the room without a heating plan;
-    /// a sensor's detail. The alarm window comes with the security page, until then the panel's detail stands in.
+    /// a sensor's detail.
     private func act(_ h: Hints.Hint) {
         switch h.kind {
         case .garageOpen, .garageFault: nav.chipWindow = .garage
@@ -309,7 +357,8 @@ struct HintsCard: View {
         case .doorbellMissed:
             doorbell.state.historyOpen = true
         case .doorControllerOffline, .doorFingerLockout, .doorGuestExpired: nav.openDoor()
-        case .leak, .smoke, .alarmTriggered, .alarmPending:
+        case .alarmTriggered, .alarmPending: nav.chipWindow = .alarm
+        case .leak, .smoke:
             if let id = h.entityIds.first { nav.showDetail(id, from: "hint.\(h.id)") }
         }
     }
@@ -321,6 +370,7 @@ struct HintsCard: View {
 /// Assistant's order of the entities; the app has none and sorts by entity id.
 struct ScenesCard: View {
     let scenes: [HAEntity]
+    @Environment(\.hpCardTall) private var tall
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -340,15 +390,16 @@ struct ScenesCard: View {
                 HPCardHead(l.t("home.scenes.title"), icon: "lucide.sparkles", link: l.t("home.scenes.allScenes")) {
                     nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
                 }
-                if scenes.count <= 4 {
+                if scenes.count <= 4 || tall {
                     HPTileGrid {
                         ForEach(Array(scenes.enumerated()), id: \.element.entityId) { i, scene in
                             SceneTileCell(scene: scene, index: i, isActive: active.contains(scene.entityId))
                         }
                     }
+                    .hpCapped()
                 } else {
                     // more than four: two rows that scroll sideways, filled column by column, a column half as wide
-                    // as the card (web `.scenes-card__scroll-track`)
+                    // as the card (web `.scenes-card__scroll-track`); in size L all at once
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: 10) {
                             ForEach(Array(stride(from: 0, to: scenes.count, by: 2)), id: \.self) { start in
@@ -432,6 +483,7 @@ struct FavoritesSection: View {
             HPTileGrid {
                 ForEach(devices) { DeviceTileCell(device: $0, name: $0.fullName, place: "favorites") }
             }
+            .hpCapped()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.favorites")

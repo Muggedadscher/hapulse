@@ -37,16 +37,11 @@ struct AssistantPage: View {
 
     /// Where the service answers; nil without an address.
     private var base: URL? {
-        Assistant.base(override: override, fromSettings: session.settings.hapulseURL,
-                       httpAllowed: app.address?.scheme?.lowercased() == "http")
+        AssistantAddress.base(override, session, app)
     }
 
     /// The service this page talks to; nil when there is none (demo home, no address).
-    private var service: (any AssistantService)? {
-        if app.isDemo { return model.demoAssistant ? model.demoService : nil }
-        guard let base else { return nil }
-        return AssistantServices.shared.http(base: base, client: session.client)
-    }
+    private var service: (any AssistantService)? { AssistantAddress.service(override, session, app, model) }
 
     private var connected: Bool { if case .connected = session.status { true } else { false } }
     private var chat: AssistantChat { session.assistantChat }
@@ -248,8 +243,21 @@ private extension AssistantPage.PageState {
 }
 
 /// The address entered on this device for the assistant service (settings), in `UserDefaults`.
+@MainActor
 enum AssistantAddress {
     static let key = "hp.assistantUrl"
+
+    /// Where the service is: the address entered here, else the one from the admin settings.
+    static func base(_ override: String, _ session: HomeSession, _ app: AppController) -> URL? {
+        Assistant.base(override: override, fromSettings: session.settings.hapulseURL,
+                       httpAllowed: app.address?.scheme?.lowercased() == "http")
+    }
+
+    static func service(_ override: String, _ session: HomeSession, _ app: AppController, _ model: AppModel) -> (any AssistantService)? {
+        if app.isDemo { return model.demoAssistant ? model.demoService : nil }
+        guard let base = base(override, session, app) else { return nil }
+        return AssistantServices.shared.http(base: base, client: session.client)
+    }
 }
 
 /// One message: the question as a bubble on the right, the answer on the left with its proposals.

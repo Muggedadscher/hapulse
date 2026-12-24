@@ -502,6 +502,44 @@ describe('iOS export', () => {
     writeJson(join(FIX, 'roomLook.json'), { kinds, icons: iconCases, entities, temps, lights, tones });
   });
 
+  it('golden: weather forecast', () => {
+    // what a weather entity offers, and lists as `weather/subscribe_forecast` sends them (decimals, gaps, nonsense)
+    const features = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, '3', null, undefined, 1.5].map((f) => {
+      const attributes = f === undefined ? {} : { supported_features: f };
+      const e = { entity_id: 'weather.x', state: 'sunny', attributes } as never;
+      const types = ['daily', 'hourly', 'twice_daily'] as const;
+      return { attributes, offers: types.filter((t) => core.supportsForecast(e, t)).sort(), preferred: core.preferredForecastType(e) };
+    }).filter((c) => c.attributes.supported_features !== 1.5); // JavaScript cuts it to 1; Home Assistant sends integers
+    let seed = 5;
+    const r = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor(seed / 65536) % n;
+    };
+    const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+    const now = new Date(FIXED_NOW);
+    const lists = Array.from({ length: 150 }, (_, i) => {
+      const type = (['daily', 'hourly', 'twice_daily'] as const)[i % 3]!;
+      const step = type === 'hourly' ? 1 : type === 'daily' ? 24 : 12;
+      const start = Math.floor(now.getTime() / 3_600_000) * 3_600_000 - r(3) * step * 3_600_000 - (type === 'hourly' ? 0 : 9 * 3_600_000);
+      const raw = i < 3 ? pick([null, 'x', {}]) : Array.from({ length: r(8) }, (_, k) => {
+        const iso = new Date(start + k * step * 3_600_000).toISOString();
+        return r(15) === 0 ? pick([null, 'x', {}]) : {
+          datetime: r(12) === 0 ? pick(['', 'kaputt', null]) : pick([iso, iso.replace('.000Z', '+00:00'), iso.replace('.000Z', 'Z')]),
+          condition: r(9) === 0 ? null : pick(['sunny', 'rainy', 'cloudy']),
+          temperature: r(9) === 0 ? pick([null, '7']) : r(300) / 10 - 5,
+          ...(r(3) > 0 ? { templow: pick([null, r(100) / 10 - 5]) } : {}),
+          ...(r(3) > 0 ? { precipitation: pick([null, 0, 0.5, 12.3]) } : {}),
+          ...(type === 'twice_daily' ? { is_daytime: pick([k % 2 === 0, k % 2 === 0, null]) } : {}),
+        };
+      });
+      const stamped = (list: ReturnType<typeof core.parseForecast>) => list.map((e) => ({ ...e, ms: Date.parse(e.datetime) }));
+      const parsed = core.parseForecast(raw, type);
+      return { type, raw, parsed: stamped(parsed), upcoming: stamped(core.upcomingForecast(parsed, type === 'hourly', now)) };
+    });
+    expect(lists.some((l) => l.upcoming.length < l.parsed.length)).toBe(true);
+    writeJson(join(FIX, 'weatherForecast.json'), { now: FIXED_NOW, features, lists });
+  });
+
   it('golden: entity display', () => {
     const st = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) =>
       ({ entity_id, state, attributes, last_changed: FIXED_NOW, last_updated: FIXED_NOW, context: { id: 'x', parent_id: null, user_id: null } });
