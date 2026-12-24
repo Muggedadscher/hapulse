@@ -215,7 +215,7 @@ export function Scenes() {
     ? orderedIds
     : orderedIds.filter((id) => !hiddenSceneSections.includes(id));
   const pageRef = useRef<HTMLDivElement>(null);
-  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')]);
+  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')], 720);
 
   function handleToggleHidden(id: string) {
     const next = hiddenSceneSections.includes(id)

@@ -48,19 +48,9 @@ module.exports = function pages(h) {
     await settleAnimations(page);
   }
 
-  /** The devices page: the first device whose window has a switch row. */
-  async function openDeviceWithSwitch(page) {
-    const n = await page.locator('.device-card').count();
-    for (let i = 0; i < Math.min(n, 40); i++) {
-      await page.locator('.device-card').nth(i).click();
-      await sleep(150);
-      await settleAnimations(page);
-      if (await page.locator('[role="dialog"] .device-toggle').filter({ visible: true }).count()) return;
-      await page.keyboard.press('Escape');
-      await sleep(150);
-      await settleAnimations(page);
-    }
-    throw new Error('no device with a switch row');
+  /** The devices page: a device whose window has switch rows. */
+  function openDeviceWithSwitch(page) {
+    return click(page, '.devices-list .g-sys-row:has-text("Living Room Lights")');
   }
 
   async function pagesChecks(browser, url, out, opts = {}) {
@@ -354,13 +344,13 @@ module.exports = function pages(h) {
     await block('pagesFields', async () => {
       const res = {};
       const FIELDS = [
-        ['devices', '/devices', '.devices-toolbar__search-input', '.devices-toolbar__search'],
-        ['automations', '/automations', '.automations-toolbar__search-input', '.automations-toolbar__search'],
+        ['devices', '/devices', '.g-search__input', '.g-search', 44],
+        ['automations', '/automations', '.g-search__input', '.g-search', 44], // a page's head row: a capsule as high as its hit area
         ['settings', '/settings/devices', '.settings-text-input', null],
         ['library', '/music', '.library-card__search-input', null],
       ];
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-        for (const [name, p, input, bar] of FIELDS) {
+        for (const [name, p, input, bar, height = 36] of FIELDS) {
           const { page, close } = await open(device, 'glas', p, { mode });
           try {
             const field = page.locator(input).filter({ visible: true }).first();
@@ -381,15 +371,15 @@ module.exports = function pages(h) {
               const visible = barSel ? s.height : r.height - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth);
               return { hit: r.height, visible, top: Math.min(r.top, s.top), x: r.left + Math.min(40, r.width / 2), bg: cs.backgroundColor, fill, font: getComputedStyle(el).fontSize, visTop: barSel ? s.top : r.top + parseFloat(cs.borderTopWidth) };
             }, [input, bar]);
-            // a click 2 px above the visible field, inside the hit area
-            await page.mouse.click(a.x, a.visTop - 2);
+            // a click at the hit area's upper edge: 2 px above the visible field where that is lower
+            await page.mouse.click(a.x, a.visTop + (height < 44 ? -2 : 2));
             await sleep(100);
             const focused = await ev(page, (sel) => document.activeElement && document.activeElement.matches(sel), input);
             await page.keyboard.type('ab');
             await sleep(100);
             const typed = await field.inputValue();
             const reached = typed.endsWith('ab');
-            const ok = Math.abs(a.hit - 44) < 0.6 && Math.abs(a.visible - 36) < 0.6 && a.bg === a.fill && a.font === '17px' && focused && reached;
+            const ok = Math.abs(a.hit - 44) < 0.6 && Math.abs(a.visible - height) < 0.6 && a.bg === a.fill && a.font === '17px' && focused && reached;
             res[`${device}-${name}`] = { ok, hit: a.hit, visible: a.visible, bg: a.bg, font: a.font, focused, typed };
           } catch (e) {
             res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 160) };
@@ -483,8 +473,8 @@ module.exports = function pages(h) {
         ['/system', '.sys-monitor-card', '.sys-monitor-card__title', '.sys-monitor-card__icon-chip', 'above', true],
         ['/system', '.batteries-card', '.batteries-card__title', '.batteries-card__icon-chip', 'above', true],
         ['/system', '.activity-card', '.activity-card__title', '.activity-card__icon-chip', 'above', 6],
-        ['/automations', '.auto-feed-card', '.auto-feed-card__title', '.auto-feed-card__icon-chip', 'above', true],
-        ['/automations', '.auto-cat-card', '.auto-cat-card__title', '.auto-cat-card__icon-chip', 'above', true],
+        ['/automations', '.auto-feed-card', '.auto-feed-card__title', null, 'above', true],
+        ['/automations', '.auto-cat-card', '.auto-cat-card__title', null, 'above', true],
         ['/scenes', '.scene-feed-card', '.scene-feed-card__title', '.scene-feed-card__icon-chip', 'above', true],
         ['/scenes', '.scene-room-card', '.scene-room-card__title', '.scene-room-card__icon-chip', 'bare', false],
       ];
@@ -1324,56 +1314,6 @@ module.exports = function pages(h) {
         }
       }
 
-      if (segPart('devices')) {
-        // Devices: grid | list is the same segment of two symbols; a view, so the arrows choose; both views list the same
-        // devices in the same order
-        for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-          const { page, close } = await open(device, 'glas', '/devices', { mode });
-          try {
-            const seg = page.locator('.devices-toolbar .g-seg--view');
-            await seg.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-            await settleAnimations(page);
-            const state = () => seg.evaluate((el) => {
-              const b = el.getBoundingClientRect();
-              const names = (v) => [...document.querySelectorAll(`.devices-results--${v} .device-card__name`)].map((e) => e.textContent.trim());
-              return {
-                role: el.getAttribute('role'), label: el.getAttribute('aria-label'),
-                options: [...el.querySelectorAll('.g-seg__opt')].map((o) => `${o.dataset.value}:${o.getAttribute('aria-label')}`),
-                checked: el.querySelector('.g-seg__opt[aria-checked="true"]')?.dataset.value ?? null,
-                focus: document.activeElement?.closest('.g-seg') === el ? document.activeElement.dataset.value : null,
-                h: Math.round(b.height), w: Math.round(b.width),
-                grid: names('grid'), list: names('list'),
-                buttons: document.querySelectorAll('.devices-view-toggle__btn').length,
-              };
-            });
-            const look = await state();
-            await seg.locator('.g-seg__opt[data-value="list"]').click();
-            await sleep(300);
-            const tap = await state();
-            const keys = {};
-            for (const key of ['ArrowRight', 'Home', 'End', 'ArrowRight']) {
-              await page.keyboard.press(key);
-              await sleep(300);
-              const st = await state();
-              keys[`${Object.keys(keys).length}:${key}`] = { checked: st.checked, focus: st.focus, n: st[st.checked].length };
-            }
-            const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-            const ok = look.grid.length > 0 && same(tap.list, look.grid) && look.role === 'radiogroup'
-              && look.label === DE['devices.toolbar.viewModeAria']
-              && same(look.options, [`list:${DE['devices.toolbar.listViewAria']}`, `grid:${DE['devices.toolbar.gridViewAria']}`])
-              && look.checked === 'grid' && look.h === 44 && look.w === 88 && look.buttons === 0
-              && look.list.length === 0
-              && tap.checked === 'list' && tap.focus === 'list' && tap.grid.length === 0
-              && same(Object.values(keys).map((k) => `${k.checked}/${k.focus}/${k.n}`),
-                ['grid', 'list', 'grid', 'list'].map((v) => `${v}/${v}/${look.grid.length}`));
-            res[`${device}-devices`] = { ok, look: { ...look, grid: look.grid.length },
-              tap: [tap.checked, tap.focus, tap.list.length], keys };
-          } catch (e) {
-            res[`${device}-devices`] = { ok: false, error: String(e.message).slice(0, 200) };
-          }
-          await close();
-        }
-      }
       // Settings: the glass strength is a segment, light/dark three overviews in a radio group, both with manual
       // activation (they write): the arrows only move the focus, Space, Enter and a tap choose and write. Light/dark is
       // this device's (`modeOverride`), the shared `mode` stays; the management's meta is seeded as active.
@@ -2357,379 +2297,311 @@ module.exports = function pages(h) {
             errors: [got.glas && got.glas.error].filter(Boolean), drags };
         }
 
-        // Devices O1–O7: search (also without a match), room and integration, grid | list, a device's window with its
-        // switch, star, eye and "hide all" (Escape closes it),
-        // a thermostat's stepper, a TV's transport, blinds, the lock (unlocking asks first) and the garage door
-        // (opening asks first). Then tiles, rows and controls in their measures (K93, K94).
+        // Devices: the rooms as lists and as tiles, search and filters (also without a match, and back), the page of the
+        // devices without a room; a device's window: a switch, the name into the detail, editing with star, eye and "hide
+        // all", a thermostat's stepper, a TV's transport, blinds, the lock (unlocking asks first) and the garage door
+        // (opening asks first). Then rows, tiles and controls in their measures.
         if (keepPart('devices')) {
-          const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
-          const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
           const texts = (page, sel) => ev(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length)
             .map((e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
-          const runDevices = async (page) => {
-            const steps = {};
-            const tap = async (sel, o = {}) => {
-              const loc = (o.text ? page.locator(sel, { hasText: o.text }) : page.locator(sel)).filter({ visible: true }).nth(o.nth || 0);
-              await loc.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-              await settleAnimations(page);
-              await loc.click({ timeout: 2500 });
-              await sleep(250);
-              await settleAnimations(page);
+          const settled = async (page, ms = 250) => { await sleep(ms); await settleAnimations(page); };
+          const tapOn = async (page, sel, text) => {
+            const loc = (text ? page.locator(sel, { hasText: text }) : page.locator(sel)).filter({ visible: true }).first();
+            await loc.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await settleAnimations(page);
+            await loc.click({ timeout: 2500 });
+            await settled(page);
+          };
+          const ROW = '.devices-page .g-sys-row';
+          const names = (page) => texts(page, `${ROW} .g-sys-row__name, .device-card__name`);
+          const label = (key, name) => `[role="dialog"] .device-modal [aria-label="${DE[key]}: ${name}"]`;
+          const win = (page) => ev(page, () => {
+            const el = document.querySelector('.modal-body .device-modal');
+            if (!el) return null;
+            return {
+              title: document.getElementById(el.closest('[role="dialog"]')?.getAttribute('aria-labelledby') || '')?.textContent.trim(),
+              sections: [...el.querySelectorAll('.g-list-head')].map((s) => s.textContent.replace(/\s+/g, ' ').trim()),
+              rows: [...el.querySelectorAll('.device-entity-row')].map((r) => [r.querySelector('.device-entity-row__name').textContent.trim(),
+                r.hasAttribute('data-hidden') ? 'hidden' : 'shown',
+                r.querySelector('[data-kind="favorite"]')?.getAttribute('aria-pressed') === 'true' ? 'fav' : '-'].join('|')),
+              hideAll: el.querySelector('.device-modal__hide-all')?.textContent.trim() ?? null,
             };
+          });
+          const lists = async (page) => {
+            const out = {};
+            const search = (q) => page.locator('.g-search__input').fill(q).then(() => settled(page));
+            const choose = async (key, option) => {
+              await tapOn(page, '.g-hmenu__btn');
+              await tapOn(page, `.g-hmenu__item[data-key="${key}"]`);
+              await tapOn(page, '.g-hmenu__item[role="menuitemradio"]', option);
+            };
+            const view = async (key) => { await tapOn(page, '.g-hmenu__btn'); await tapOn(page, '.g-hmenu__item[role="menuitemradio"]', DE[key]); };
+            const start = await names(page);
+            out.start = { n: start.length, status: (await texts(page, '.devices-hero .g-tafel__title'))[0],
+              figures: (await texts(page, '.devices-hero .g-tafel__value')).map((v) => v.replace(/\D/g, '')),
+              rooms: await texts(page, '.devices-page .g-list-head h2'), rest: start.at(-1) };
+            await search('kitchen');
+            out.search = await names(page);
+            await search('zzzz');
+            out.none = [...await texts(page, '.g-no-results > :is(strong, span)'), (await names(page)).length];
+            await tapOn(page, '.g-no-results > button');
+            out.reset = (await names(page)).length;
+            await choose('room', 'Bedroom');
+            out.room = await names(page);
+            await choose('room', DE['devices.toolbar.allRooms']);
+            await choose('integration', 'Z-Wave');
+            out.integration = [await names(page), await page.locator('.g-hmenu__btn[data-active]').count()];
+            await choose('integration', DE['devices.toolbar.allIntegrations']);
+            out.all = (await names(page)).length;
+            await view('devices.toolbar.tiles');
+            out.tiles = [await page.locator('.device-card').count(), await page.locator(ROW).count()];
+            await page.reload();
+            await page.waitForSelector('.device-card');
+            out.kept = await page.locator('.device-card').count();
+            await view('devices.toolbar.list');
+            out.list = [await page.locator('.device-card').count(), (await names(page)).length];
+            await tapOn(page, ROW, out.start.rest);
+            out.unassigned = [new URL(page.url()).pathname, await names(page)];
+            await tapOn(page, '.g-set-sub__back');
+            out.back = new URL(page.url()).pathname;
+            const n = out.start.n;
+            const some = (list) => list.length > 0 && list.length < n;
+            out.ok = n > 10 && out.start.rooms.length === 7 && out.start.rest === DE['devices.card.unassigned']
+              && some(out.search) && some(out.room) && some(out.integration[0]) && out.integration[1] === 1
+              && out.none.join('|') === `${DE['devices.results.none']}|${DE['devices.emptyFilter']}|0` && out.reset === n && out.all === n
+              && out.tiles.join() === `${n - 1},1` && out.kept === n - 1 && out.list.join() === `0,${n}`
+              && out.unassigned[0] === '/devices/unassigned' && out.unassigned[1].length === 4 && out.back === '/devices';
+            return out;
+          };
+          const windows = async (page) => {
+            const out = {};
             const step = async (name, fn, dom) => {
-              await clear(page);
-              const before = await fn();
-              await sleep(250);
-              const sent = (await calls(page)).map((c) => {
-                const data = {};
-                for (const [k, v] of Object.entries(c.data || {})) {
-                  data[k] = typeof v === 'number' && typeof before === 'number' ? Math.round((v - before) * 1000) / 1000 : v;
-                }
-                return `${c.domain}.${c.service} ${JSON.stringify(c.target || {})} ${JSON.stringify(data)}`;
-              });
-              steps[name] = { sent, ...(dom ? { dom: await dom() } : {}) };
+              await ev(page, () => window.__hapulseDemo.clearCalls());
+              await fn();
+              const calls = await ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
+              out[name] = { sent: calls.map((c) => `${c.domain}.${c.service} ${JSON.stringify(c.target || {})} ${JSON.stringify(c.data || {})}`),
+                dom: dom ? await dom() : null };
             };
-            const names = () => texts(page, '.devices-results .device-card__name');
-            const search = (q) => page.locator('.devices-toolbar__search-input').fill(q).then(() => sleep(250));
-            const choose = (nth, label) => page.locator('.devices-select__native').nth(nth).selectOption({ label }).then(() => sleep(250));
-            const win = () => ev(page, () => {
-              const el = document.querySelector('.modal-body .device-modal');
-              if (!el) return null;
-              const panel = el.closest('[role="dialog"]');
-              return {
-                // the sheet head: the dialog's label
-                title: document.getElementById(panel?.getAttribute('aria-labelledby') || '')?.textContent.trim(),
-                chips: [...el.querySelectorAll('.device-modal__chip')].map((c) => c.textContent.trim()),
-                sections: [...el.querySelectorAll('.device-modal__section-label')].map((s) => s.textContent.replace(/\s+/g, ' ').trim()),
-                rows: [...el.querySelectorAll('.device-entity-row')].map((r) => [r.querySelector('.device-entity-row__name').textContent.trim(),
-                  r.classList.contains('device-entity-row--hidden') ? 'hidden' : 'shown',
-                  r.querySelector('.device-row-fav')?.getAttribute('aria-pressed') === 'true' ? 'fav' : '-',
-                  r.querySelector('.device-entity-row__value')?.textContent.trim() || r.querySelector('.device-stepper__value')?.textContent.trim() || ''].join('|')),
-                hideAll: el.querySelector('.device-modal__hide-all')?.textContent.trim(),
-              };
-            });
-            const dialogs = () => ev(page, () => document.querySelectorAll('[role="dialog"]').length);
+            const openWin = (name) => tapOn(page, ROW, name);
+            const shut = async () => { await page.keyboard.press('Escape'); await settled(page, 350); };
             const stored = async () => {
               const c = await customization(page);
-              return { favorites: (c.favorites || []).filter((i) => /bedroom/.test(i)), hidden: (c.hiddenEntities || []).filter((i) => /bedroom/.test(i)).sort() };
+              return [(c.favorites || []).filter((i) => /bedroom/.test(i)).length, (c.hiddenEntities || []).filter((i) => /bedroom/.test(i)).length].join();
             };
-            const window_ = (name) => tap('.device-card', { text: name });
-            const close_ = async () => {
-              await page.keyboard.press('Escape');
-              await sleep(300);
-              await settleAnimations(page);
-            };
-            const label = (key) => `[role="dialog"] .device-modal [aria-label="${DE[key]}"]`;
-
-            await step('start', async () => {}, async () => {
-              const all = await names();
-              // the hero's facts: the tafel's head and cells (digits grouped)
-              return { n: all.length, first: all.slice(0, 3), status: (await texts(page, '.devices-hero .g-tafel__title'))[0],
-                figures: (await texts(page, '.devices-hero .g-tafel__value')).map((v) => v.replace(/\D/g, '')) };
-            });
-            await step('search', () => search('kitchen'), names);
-            await step('searchNone', () => search('zzzz'), () => texts(page, '.devices-empty-filter'));
-            await step('searchOff', () => search(''), async () => (await names()).length);
-            await step('room', () => choose(0, 'Bedroom'), names);
-            await step('integration', async () => { await choose(0, DE['devices.toolbar.allRooms']); await choose(1, 'Z-Wave'); }, names);
-            await step('filtersOff', () => choose(1, DE['devices.toolbar.allIntegrations']), async () => (await names()).length);
-            await step('list', () => tap('.devices-toolbar .g-seg__opt[data-value="list"]'),
-              async () => ({ names: (await texts(page, '.devices-results--list .device-card__name')).length, counts: (await texts(page, '.devices-results--list .device-card__count')).slice(0, 4) }));
-            await step('grid', () => tap('.devices-toolbar .g-seg__opt[data-value="grid"]'),
-              async () => (await texts(page, '.devices-results--grid .device-card__name')).length);
-            await step('open', () => window_('Bedroom Lights'), win);
-            await step('toggle', () => tap('[role="dialog"] .device-toggle'), win);
-            await step('fav', () => tap('[role="dialog"] .device-row-fav'), async () => ({ win: await win(), stored: await stored() }));
-            await step('favOff', () => tap('[role="dialog"] .device-row-fav'), async () => ({ win: await win(), stored: await stored() }));
-            await step('hide', () => tap('[role="dialog"] .device-entity-row__edit > .device-icon-btn:last-child'), async () => ({ win: await win(), stored: await stored() }));
-            await step('unhide', () => tap('[role="dialog"] .device-entity-row__edit > .device-icon-btn:last-child'), async () => ({ win: await win(), stored: await stored() }));
-            await step('hideAll', () => tap('[role="dialog"] .device-modal__hide-all'), async () => ({ win: await win(), stored: await stored() }));
-            await step('showAll', () => tap('[role="dialog"] .device-modal__hide-all'), async () => ({ win: await win(), stored: await stored() }));
-            await step('escape', close_, dialogs);
-            await step('thermostat', async () => {
-              await window_('Living Room Thermostat');
-              const before = (await entity(page, 'climate.living_room')).attributes.temperature;
-              await tap(label('devices.row.increaseAria'));
-              return before;
-            }, win);
-            await step('thermostatDown', async () => {
-              const before = (await entity(page, 'climate.living_room')).attributes.temperature;
-              await tap(label('devices.row.decreaseAria'));
-              return before;
-            }, win);
-            await close_();
+            const look = async () => ({ win: await win(page), stored: await stored() });
+            const edit = (kind) => tapOn(page, `[role="dialog"] [data-kind="${kind}"]`);
+            await step('open', () => openWin('Bedroom Lights'), () => win(page));
+            await step('toggle', () => tapOn(page, '[role="dialog"] .device-toggle'));
+            await step('detail', () => tapOn(page, '[role="dialog"] .device-entity-row__open'),
+              () => ev(page, () => [...document.querySelectorAll('[role="dialog"]')].filter((d) => !d.closest('[inert]') && d.getClientRects().length).at(-1)?.querySelector('.device-modal') === null));
+            await shut();
+            if (!(await win(page))) await openWin('Bedroom Lights');
+            await step('edit', () => tapOn(page, '[role="dialog"] .g-head-btn'), look);
+            for (const [name, act] of [['fav', () => edit('favorite')], ['favOff', () => edit('favorite')], ['hide', () => edit('hide')], ['unhide', () => edit('hide')],
+              ['hideAll', () => tapOn(page, '.device-modal__hide-all')], ['showAll', () => tapOn(page, '.device-modal__hide-all')]]) await step(name, act, look);
+            await step('done', () => tapOn(page, '[role="dialog"] .g-head-btn'), () => win(page));
+            await shut();
+            out.closed = await win(page);
+            await openWin('Living Room Thermostat');
+            const target = (await entity(page, 'climate.living_room')).attributes.temperature;
+            await step('warmer', async () => { await tapOn(page, label('devices.row.increaseAria', 'Living Room Thermostat')); await settled(page, 900); });
+            await shut();
             await step('media', async () => {
-              await window_('Living Room TV');
-              await tap(label('devices.row.previousAria'));
-              await tap(`${label('devices.row.pauseAria')}, ${label('devices.row.playAria')}`);
-              await tap(label('devices.row.nextAria'));
+              await openWin('Living Room TV');
+              for (const key of ['previousAria', 'pauseAria', 'nextAria']) await tapOn(page, label(`devices.row.${key}`, 'Living Room TV'));
             });
-            await close_();
+            await shut();
             await step('blinds', async () => {
-              await window_('Bedroom Blinds');
-              for (const key of ['devices.row.openAria', 'devices.row.stopAria', 'devices.row.closeAria']) await tap(label(key));
+              await openWin('Bedroom Blinds');
+              for (const key of ['openAria', 'stopAria', 'closeAria']) await tapOn(page, `[role="dialog"] .device-icon-btn[aria-label^="${DE[`devices.row.${key}`]}: "]`);
             });
-            await close_();
-            await step('lockAsk', async () => {
-              await window_('Front Door Lock');
-              await tap('[role="dialog"] .device-modal .device-toggle');
-            }, () => texts(page, '.lock-confirm__text'));
-            await step('lockConfirm', () => tap('.lock-confirm__actions .btn--danger'), async () => ({ ask: await texts(page, '.lock-confirm__text'), win: await win() }));
-            await step('lockAgain', () => tap('[role="dialog"] .device-modal .device-toggle'), () => texts(page, '.lock-confirm__text'));
-            await close_();
+            await shut();
+            await step('lockAsk', async () => { await openWin('Front Door Lock'); await tapOn(page, '[role="dialog"] .device-row-action'); }, () => texts(page, '.lock-confirm__text'));
+            await step('lockConfirm', () => tapOn(page, '.lock-confirm__actions .btn--danger'), () => texts(page, '.lock-confirm__text'));
+            await shut();
             await step('garageAsk', async () => {
-              await window_('Garage Door');
-              await tap(label('devices.row.openAria'));
+              await openWin('Garage Door');
+              await tapOn(page, `[role="dialog"] .device-icon-btn[aria-label^="${DE['devices.row.openAria']}: "]`);
             }, () => texts(page, '.garage-confirm__text'));
-            await step('garageConfirm', () => tap('.garage-confirm__actions .btn--danger'), async () => ({ ask: await texts(page, '.garage-confirm__text'), dialogs: await dialogs() }));
-            await close_();
-            return { steps };
+            await step('garageConfirm', () => tapOn(page, '.garage-confirm__actions .btn--danger'), () => texts(page, '.garage-confirm__text'));
+            await shut();
+            const sent = (k, ...want) => out[k].sent.length === want.length && want.every((w, i) => out[k].sent[i].startsWith(w));
+            const rows = (k, mark) => out[k].dom.win.rows.filter((r) => r.includes(mark)).length;
+            out.ok = out.open.dom.title === 'Bedroom Lights' && out.open.dom.rows.length === 2 && out.open.dom.hideAll === null
+              && sent('toggle', 'light.turn_') && sent('detail') && out.detail.dom === true
+              && out.edit.dom.win.hideAll === DE['devices.modal.hideAllEntities']
+              && rows('fav', '|fav') === 1 && out.fav.dom.stored === '1,0' && out.favOff.dom.stored === '0,0'
+              && rows('hide', '|hidden') === 1 && out.hide.dom.stored === '0,1' && out.unhide.dom.stored === '0,0'
+              && rows('hideAll', '|hidden') === 2 && out.hideAll.dom.stored === '0,2' && out.hideAll.dom.win.hideAll === DE['devices.modal.showAllEntities']
+              && out.showAll.dom.stored === '0,0' && out.done.dom.hideAll === null && out.closed === null
+              && sent('warmer', `climate.set_temperature {"entity_id":"climate.living_room"} {"temperature":${target + 0.5}}`)
+              && sent('media', 'media_player.media_previous_track', 'media_player.media_pause', 'media_player.media_next_track')
+              && sent('blinds', 'cover.open_cover', 'cover.stop_cover', 'cover.close_cover')
+              && sent('lockAsk') && out.lockAsk.dom.length === 1 && sent('lockConfirm', 'lock.unlock') && out.lockConfirm.dom.length === 0
+              && sent('garageAsk') && out.garageAsk.dom.length === 1 && sent('garageConfirm', 'cover.open_cover') && out.garageConfirm.dom.length === 0;
+            return out;
           };
-          /** Glas: the tiles, list rows, choices and the window's controls in their measures — a hit area of 44 around
-           *  a capsule or circle of 36 (a point 3 px beside the visible edge still reaches it). */
-          const devicesLook = async (page) => {
-            const grid = await ev(page, () => {
-              const tile = document.querySelector('.devices-results--grid .device-card');
-              const cs = getComputedStyle(tile);
-              const icon = tile.querySelector('.device-card__icon').getBoundingClientRect();
-              const name = getComputedStyle(tile.querySelector('.device-card__name'));
-              const sel = document.querySelector('.devices-select__native');
-              const sb = sel.getBoundingClientRect();
-              const scs = getComputedStyle(sel);
-              return { radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, icon: `${Math.round(icon.width)}x${Math.round(icon.height)}`,
-                name: `${name.fontWeight} ${name.fontSize}/${name.lineHeight}`, select: Math.round(sb.height), selectVisible: Math.round(sb.height - parseFloat(scs.borderTopWidth) - parseFloat(scs.borderBottomWidth)) };
+          /** Rows, tiles, and the window's controls: every one reaches 44 and stays inside its row. */
+          const measures = async (page) => {
+            const out = {};
+            out.rows = await ev(page, () => {
+              const box = document.querySelector('.devices-list');
+              const rows = [...document.querySelectorAll('.devices-page .g-sys-row')].map((r) => r.getBoundingClientRect().height);
+              const tone = getComputedStyle(document.querySelector('.g-sys-row__icon[data-tone="yellow"]')).backgroundColor;
+              return { radius: getComputedStyle(box).borderTopLeftRadius, minH: Math.round(Math.min(...rows)), tone };
             });
-            await page.locator('.devices-toolbar .g-seg__opt[data-value="list"]').click();
-            await sleep(300);
-            await settleAnimations(page);
-            const list = await ev(page, () => {
-              const box = document.querySelector('.devices-results--list');
-              const rows = [...box.querySelectorAll('.device-card')];
-              return { radius: getComputedStyle(box).borderTopLeftRadius, rows: rows.length, minH: Math.round(Math.min(...rows.map((r) => r.getBoundingClientRect().height))) };
-            });
-            await page.locator('.devices-toolbar .g-seg__opt[data-value="grid"]').click();
-            await sleep(300);
-            await page.locator('.device-card', { hasText: 'Living Room Thermostat' }).first().click();
-            await sleep(500);
-            await settleAnimations(page);
-            const win = await ev(page, () => {
+            await tapOn(page, ROW, DE['devices.card.unassigned']);
+            await tapOn(page, ROW, 'Garden Gate');
+            out.window = await ev(page, () => {
               const el = document.querySelector('.modal-body .device-modal');
-              const btns = [...el.querySelectorAll('.device-icon-btn')].filter((b) => b.getClientRects().length);
-              const hits = btns.map((b) => {
-                const r = b.getBoundingClientRect();
-                const at = document.elementFromPoint(r.right + 3, r.top + r.height / 2);
-                return { size: `${Math.round(r.width)}x${Math.round(r.height)}`, hit: !!at && (at === b || b.contains(at)) };
-              });
-              const rows = [...el.querySelectorAll('.device-entity-row')].map((r) => Math.round(r.getBoundingClientRect().height));
-              const label = getComputedStyle(el.querySelector('.device-modal__section-label'));
-              return { buttons: hits, rows, section: `${label.fontWeight} ${label.fontSize} ${label.textTransform}`,
-                hideAll: Math.round(el.querySelector('.device-modal__hide-all').getBoundingClientRect().height) };
-            });
-            return { grid, list, win };
-          };
-          const got = {};
-          for (const style of ['glas']) {
-            const { page, close } = await open(device, style, '/devices', { mode });
-            try {
-              got[style] = await runDevices(page);
-            } catch (e) {
-              got[style] = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
-          }
-          let look;
-          {
-            const { page, close } = await open(device, 'glas', '/devices', { mode });
-            try {
-              look = await devicesLook(page);
-            } catch (e) {
-              look = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
-          }
-          const g = (got.glas && got.glas.steps) || {};
-          const same = !!got.glas && !got.glas.error; // the steps ran
-          const one = (k, want) => !!g[k] && g[k].sent.length === 1 && g[k].sent[0].startsWith(want);
-          const st = g.start ? g.start.dom : {};
-          const fine = same && st.n > 10
-            && g.search.dom.length > 0 && g.search.dom.length < st.n && g.searchNone.dom.join() === DE['devices.emptyFilter'] && g.searchOff.dom === st.n
-            && g.room.dom.length > 0 && g.room.dom.length < st.n && g.integration.dom.length > 0 && g.integration.dom.length < st.n && g.filtersOff.dom === st.n
-            && g.list.dom.names === st.n && g.grid.dom === st.n
-            && g.open.dom.title === 'Bedroom Lights' && g.open.dom.rows.length === 2
-            && one('toggle', 'light.toggle')
-            && g.fav.dom.stored.favorites.length === 1 && g.fav.dom.win.rows[0].includes('|fav|') && g.favOff.dom.stored.favorites.length === 0
-            && g.hide.dom.stored.hidden.length === 1 && g.hide.dom.win.rows[0].includes('|hidden|') && g.unhide.dom.stored.hidden.length === 0
-            && g.hideAll.dom.stored.hidden.length === 2 && g.hideAll.dom.win.rows.every((r) => r.includes('|hidden|'))
-            && g.hideAll.dom.win.hideAll === DE['devices.modal.showAllEntities']
-            && g.showAll.dom.stored.hidden.length === 0 && g.showAll.dom.win.hideAll === DE['devices.modal.hideAllEntities']
-            && g.escape.dom === 0
-            && g.thermostat.sent.join() === 'climate.set_temperature {"entity_id":"climate.living_room"} {"temperature":0.5}'
-            && g.thermostatDown.sent.join() === 'climate.set_temperature {"entity_id":"climate.living_room"} {"temperature":-0.5}'
-            && g.media.sent.map((c) => c.split(' ')[0]).join() === 'media_player.media_previous_track,media_player.media_pause,media_player.media_next_track'
-            && g.blinds.sent.map((c) => c.split(' ')[0]).join() === 'cover.open_cover,cover.stop_cover,cover.close_cover'
-            && g.lockAsk.sent.length === 0 && g.lockAsk.dom.length === 1 && one('lockConfirm', 'lock.unlock') && g.lockConfirm.dom.ask.length === 0
-            && one('lockAgain', 'lock.lock') && g.lockAgain.dom.length === 0
-            && g.garageAsk.sent.length === 0 && g.garageAsk.dom.length === 1 && one('garageConfirm', 'cover.open_cover') && g.garageConfirm.dom.ask.length === 0;
-          const measured = !!look && !look.error && look.grid.radius === '22px' && look.grid.border === '0px' && look.grid.icon === '36x36'
-            && look.grid.name === '600 15px/20px' && look.grid.select === 44 && look.grid.selectVisible === 36
-            && look.list.radius === '22px' && look.list.rows === st.n && look.list.minH >= 60
-            && look.win.buttons.length >= 4 && look.win.buttons.every((b) => b.size === '36x36' && b.hit)
-            && look.win.rows.every((h) => h >= 52) && look.win.section === '600 15px none' && look.win.hideAll === 44;
-          res[`${device}-devices`] = { ok: fine && measured, same, glas: g, 
-            errors: [got.glas && got.glas.error].filter(Boolean), look };
-        }
-
-        // Automations P1–P4: the hero's figures, the activity and the categories,
-        // a row's switch (a tap and Space), the search (also without a match), room (an automation placed in the
-        // living room) and category. Then rows, separators, lists to the surface's edges, the hero's tafel and
-        // the choices in their measures (K94).
-        if (keepPart('automations')) {
-          const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
-          const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
-          const texts = (page, sel) => ev(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length)
-            .map((e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
-          const place = (page) => ev(page, () => window.__hapulseDemo.placeEntity('automation.evening_lights', 'living_room')).then(() => sleep(300));
-          const runAutomations = async (page) => {
-            const steps = {};
-            const step = async (name, fn, dom) => {
-              await clear(page);
-              await fn();
-              await sleep(250);
-              const sent = (await calls(page)).map((c) => `${c.domain}.${c.service} ${JSON.stringify(c.target || {})} ${JSON.stringify(c.data || {})}`);
-              steps[name] = { sent, ...(dom ? { dom: await dom() } : {}) };
-            };
-            const view = () => ev(page, () => {
-              const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
-              const vis = (s, root = document) => [...root.querySelectorAll(s)].filter((e) => e.getClientRects().length);
-              const hero = document.querySelector('.auto-hero-card');
-              const parts = (e) => (e ? [...e.children].map(txt).filter(Boolean).join(' ') : null);
-              // the hero's facts: the tafel's cells and head
-              const cell = (k) => hero.querySelector(`.g-tafel__cell[data-tafel="${k}"]`);
-              const fig = (c) => `${txt(c.querySelector('.g-tafel__value'))} ${txt(c.querySelector('.g-tafel__label'))}`;
+              const controls = [...el.querySelectorAll('.device-icon-btn, .device-row-action, .device-toggle, .device-entity-row__open, select')];
+              const row = (c) => c.closest('.device-entity-row').getBoundingClientRect();
               return {
-                hero: hero && { total: txt(cell('total').querySelector('.g-tafel__value')),
-                  lastRan: hero.querySelector('.g-tafel__sub') ? parts(hero.querySelector('.g-tafel__head-text')) : null,
-                  stats: ['active', 'disabled', 'categories'].map((k) => fig(cell(k))) },
-                feed: vis('.auto-feed-row').map((r) => ['name', 'cat', 'time'].map((k) => txt(r.querySelector(`.auto-feed-row__${k}`))).join('|')),
-                cats: vis('.auto-cat-card').map((c) => [txt(c.querySelector('.auto-cat-card__title')), txt(c.querySelector('.auto-cat-card__count')),
-                  ...[...c.querySelectorAll('.auto-cat-row')].map((r) => [txt(r.querySelector('.auto-cat-row__name')), txt(r.querySelector('.auto-cat-row__time')),
-                    r.querySelector('.auto-row-toggle input').checked ? 'on' : 'off', r.classList.contains('auto-cat-row--disabled') ? 'd' : ''].join('|'))].join(' / ')),
+                small: controls.filter((c) => !c.matches('.device-toggle') && c.getBoundingClientRect().height < 44).map((c) => c.className),
+                outside: controls.filter((c) => c.getBoundingClientRect().right > row(c).right + 0.5 || c.getBoundingClientRect().left < row(c).left).map((c) => c.className),
+                cut: [...el.querySelectorAll('.device-entity-row__name')].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent),
+                rows: Math.round(Math.min(...[...el.querySelectorAll('.device-entity-row')].map((r) => r.getBoundingClientRect().height))), n: controls.length,
               };
             });
-            const names = () => texts(page, '.auto-cat-row__name');
-            const search = (q) => page.locator('.automations-toolbar__search-input').fill(q).then(() => sleep(250));
-            const choose = (nth, label) => page.locator('.automations-select__native').nth(nth).selectOption({ label }).then(() => sleep(250));
+            out.ok = out.rows.radius === '26px' && out.rows.minH >= 52 && out.rows.tone !== 'rgba(0, 0, 0, 0)'
+              && out.window.n > 5 && !out.window.small.length && !out.window.outside.length && !out.window.cut.length && out.window.rows >= 48;
+            return out;
+          };
+          for (const [name, run_] of [['lists', lists], ['windows', windows], ['measures', measures]]) {
+            const { page, close } = await open(device, 'glas', '/devices', { mode });
+            let got;
+            try {
+              got = await run_(page);
+            } catch (e) {
+              got = { ok: false, error: String(e.message).slice(0, 300) };
+            }
+            await close();
+            res[`${device}-devices-${name}`] = got;
+          }
+        }
+
+        // Automations P1–P4: the tafel's figures, the day's runs, the activity, the categories; a row's switch (a tap and
+        // Space); the search (also without a match, and back) and the menu's room and category; an automation's window and
+        // the page behind "Alle". Then the measures: rows, separators, lists to the surface's edges, the tafel.
+        if (keepPart('automations')) {
+          const automationsRun = async (page) => {
+            const steps = {};
+            const step = async (name, fn, dom) => {
+              await ev(page, () => window.__hapulseDemo.clearCalls());
+              await fn();
+              await sleep(250);
+              const sent = (await ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, target }) => ({ domain, service, target }))))
+                .map((c) => `${c.domain}.${c.service} ${JSON.stringify(c.target || {})}`);
+              steps[name] = { sent, dom: dom ? await dom() : null };
+            };
+            const texts = (sel) => ev(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length)
+              .map((e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
+            const figures = async () => (await texts('.auto-hero-card .g-tafel__value')).join();
+            const names = async () => (await texts('.auto-cat-row__name')).join();
+            const search = (q) => page.locator('.g-search__input').fill(q);
+            const choose = async (key, label) => {
+              await page.locator('.g-hmenu__btn').click();
+              await settleAnimations(page);
+              await page.locator(`.g-hmenu__item[data-key="${key}"]`).click();
+              await settleAnimations(page);
+              await page.locator('.g-hmenu__item', { hasText: label }).first().click();
+              await settleAnimations(page);
+            };
             const row = (name) => page.locator('.auto-cat-row', { hasText: name }).first();
 
-            await step('start', async () => {}, view);
+            await ev(page, () => window.__hapulseDemo.placeEntity('automation.evening_lights', 'living_room'));
+            await step('start', async () => {}, async () => ({ figures: await figures(), cards: (await texts('.auto-cat-card')).length,
+              recent: (await texts('.auto-feed-card .g-sys-row')).length, bars: (await texts('.auto-hero-card .g-hours__bars')).length }));
             await step('tap', async () => {
               const sw = row('Humidity Alert').locator('.auto-row-toggle');
               await sw.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
               await settleAnimations(page);
               await sw.click({ timeout: 2500 });
-            }, view);
+            }, figures);
             await step('space', async () => {
-              const input = row('Away Mode').locator('.auto-row-toggle input');
-              await input.focus();
+              await row('Away Mode').locator('.auto-row-toggle input').focus();
               await page.keyboard.press('Space');
-            }, view);
+            }, figures);
             await step('search', () => search('light'), names);
-            await step('searchNone', () => search('zzzz'), () => texts(page, '.automations-empty-filter'));
-            await step('searchOff', () => search(''), async () => (await names()).length);
-            await step('room', () => choose(0, 'Living Room'), names);
-            await step('category', async () => { await choose(0, DE['automations.toolbar.allRooms']); await choose(1, 'Security'); }, names);
-            await step('filtersOff', () => choose(1, DE['automations.toolbar.allCategories']), async () => (await names()).length);
-            return { steps };
+            await step('none', () => search('zzzz'), async () => (await texts('.g-no-results > span')).join());
+            await step('reset', () => page.locator('.g-no-results > button').click(), async () => (await names()).split(',').length);
+            await step('room', () => choose('room', 'Living Room'), names);
+            await step('category', async () => { await choose('room', DE['automations.toolbar.allRooms']); await choose('category', 'Security'); }, names);
+            await step('all', () => choose('category', DE['automations.toolbar.allCategories']), async () => (await names()).split(',').length);
+            await step('window', () => row('Evening Lights').locator('.auto-cat-row__open').click(), async () => {
+              await settleAnimations(page);
+              return ev(page, () => ['.g-auto-window .auto-row-toggle', '.g-auto-window .g-hours__bars', '.g-auto-trigger', '.g-auto-run']
+                .map((s) => !!document.querySelector(s)).join());
+            });
+            await page.keyboard.press('Escape');
+            await settleAnimations(page);
+            await step('day', () => page.locator('.auto-feed-card .g-card-head__link').click(), async () => {
+              await settleAnimations(page);
+              return ev(page, () => {
+                const count = (e) => Number((e.textContent.match(/(\d+)-mal/) || [])[1] || 1);
+                const groups = [...document.querySelectorAll('.g-sys-page .g-sys-list')].map((l) => [...l.querySelectorAll('.g-sys-row')]);
+                return { title: document.querySelector('.g-set-sub__title').textContent, groups: groups.length,
+                  runs: groups.flat().reduce((n, r) => n + count(r.querySelector('.g-sys-row__sub') || r), 0),
+                  said: count(document.querySelector('.g-auto-day__head > strong')) };
+              });
+            });
+            await step('back', () => page.locator('.g-set-sub__back').click(), async () => {
+              await settleAnimations(page);
+              return ev(page, () => window.location.pathname);
+            });
+            return steps;
           };
-          /** Glas: a category's rows 60 and the activity's 52, the text from 60, separators from there and none above
-           *  the first row, the list from the surface's top to the card's edges (a card the grid does not stretch), the
-           *  activity 5 rows high and scrolling, a disabled automation not dimmed, nothing in the hero's tafel cut, its
-           *  figures 28/34 600, the activity's name whole beside its category in plain `label2`, the choices 36 in 44. */
+          /** Rows at least 60 with the text from 16, separators from there and none above the first, the list from the
+           *  surface's top to the card's edges, a disabled automation grey and not dimmed, nothing in the tafel cut, its
+           *  figures 28/34 600. */
           const automationsLook = (page) => ev(page, () => {
-            const tok = (n) => {
-              const d = document.createElement('div');
-              d.style.color = `var(${n})`;
-              document.body.appendChild(d);
-              const v = getComputedStyle(d).color;
-              d.remove();
-              return v;
-            };
             const card = [...document.querySelectorAll('.auto-cat-card')].find((c) => c.textContent.includes('Alarm Notification'));
-            const list = card.querySelector('.auto-cat-card__list');
             const rows = [...card.querySelectorAll('.auto-cat-row')];
-            const cb = card.getBoundingClientRect();
-            const lb = list.getBoundingClientRect();
-            const r0 = rows[0].getBoundingClientRect();
-            // the surface: the card's `::before`, inside its (transparent) border
-            const bw = (side) => parseFloat(getComputedStyle(card)[`border${side}Width`]);
-            const feed = document.querySelector('.auto-feed-card__list');
-            const feedRows = [...feed.querySelectorAll('.auto-feed-row')];
-            const off = card.querySelector('.auto-cat-row--disabled');
-            const total = getComputedStyle(document.querySelector('.auto-hero-card .g-tafel__value'));
-            const fname = feedRows[0].querySelector('.auto-feed-row__name');
-            const fcat = getComputedStyle(feedRows[0].querySelector('.auto-feed-row__cat'));
-            const sel = document.querySelector('.automations-select__native');
-            const scs = getComputedStyle(sel);
-            const sb = sel.getBoundingClientRect();
+            const box = (e) => e.getBoundingClientRect();
+            const [cb, lb] = [box(card), box(card.querySelector('.auto-cat-card__list'))];
+            const probe = document.createElement('div');
+            probe.style.color = 'var(--g-label-2)';
+            document.body.appendChild(probe);
+            const grey = getComputedStyle(probe).color;
+            probe.remove();
+            const off = card.querySelector('.auto-cat-row[data-state="off"]');
+            const value = getComputedStyle(document.querySelector('.auto-hero-card .g-tafel__value'));
+            const line = getComputedStyle(rows[1], '::before');
             return {
-              catRows: Math.round(Math.min(...[...document.querySelectorAll('.auto-cat-row')].map((r) => r.getBoundingClientRect().height))),
-              feedRows: Math.round(Math.min(...feedRows.map((r) => r.getBoundingClientRect().height))),
-              textStart: Math.round(rows[0].querySelector('.auto-cat-row__name').getBoundingClientRect().left - r0.left),
-              feedTextStart: Math.round(fname.getBoundingClientRect().left - feedRows[0].getBoundingClientRect().left),
-              sep: `${getComputedStyle(rows[1]).backgroundImage.slice(0, 15)} ${getComputedStyle(rows[1]).backgroundPosition}`,
-              firstSep: getComputedStyle(rows[0]).backgroundImage,
-              edges: [lb.left - cb.left - bw('Left'), cb.right - lb.right - bw('Right'), cb.bottom - lb.bottom - bw('Bottom')].map(Math.round),
-              top: Math.round(lb.top - cb.top - bw('Top')) === Math.round(parseFloat(getComputedStyle(card, '::before').top)),
-              feedH: Math.round(feed.getBoundingClientRect().height), feedScrolls: feed.scrollHeight > feed.clientHeight,
-              off: !!off && getComputedStyle(off).opacity === '1' && getComputedStyle(off.querySelector('.auto-cat-row__name')).color === tok('--g-label-2'),
-              statsCut: [...document.querySelectorAll('.auto-hero-card :is(.g-tafel__label-text, .g-tafel__value, .g-tafel__title)')]
-                .filter((e) => e.scrollWidth > e.clientWidth + 0.5).length,
-              total: `${total.fontWeight} ${total.fontSize}/${total.lineHeight}`,
-              feedName: fname.scrollWidth <= fname.clientWidth,
-              feedCat: `${fcat.fontSize}/${fcat.lineHeight} ${fcat.backgroundColor} ${fcat.color === tok('--g-label-2')}`,
-              select: Math.round(sb.height), selectVisible: Math.round(sb.height - parseFloat(scs.borderTopWidth) - parseFloat(scs.borderBottomWidth)),
+              rows: Math.min(...[...document.querySelectorAll('.auto-cat-row')].map((r) => box(r).height)) >= 59.5,
+              recent: Math.min(...[...document.querySelectorAll('.auto-feed-card .g-sys-row')].map((r) => box(r).height)) >= 55.5,
+              text: Math.round(box(rows[0].querySelector('.auto-cat-row__name')).left - box(rows[0]).left) === 16,
+              lines: line.left === '16px' && line.content !== 'none' && getComputedStyle(rows[0], '::before').content === 'none',
+              edges: [lb.left - cb.left, cb.right - lb.right, cb.bottom - lb.bottom].every((d) => Math.abs(d) <= 1.5),
+              top: Math.abs(lb.top - cb.top - parseFloat(getComputedStyle(card, '::before').top)) <= 1.5,
+              off: getComputedStyle(off).opacity === '1' && getComputedStyle(off.querySelector('.auto-cat-row__name')).color === grey,
+              cut: ![...document.querySelectorAll('.auto-hero-card :is(.g-tafel__label-text, .g-tafel__value, .g-tafel__title)')]
+                .some((e) => e.scrollWidth > e.clientWidth + 0.5),
+              figures: `${value.fontWeight} ${value.fontSize}/${value.lineHeight}` === '600 28px/34px',
             };
           });
-          const got = {};
-          for (const style of ['glas']) {
-            const { page, close } = await open(device, style, '/automations', { mode });
-            try {
-              await place(page);
-              got[style] = await runAutomations(page);
-            } catch (e) {
-              got[style] = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
+          const { page, close } = await open(device, 'glas', '/automations', { mode });
+          try {
+            const look = await automationsLook(page);
+            const g = await automationsRun(page);
+            const fine = {
+              start: g.start.dom.figures === '16,14,2,6' && g.start.dom.cards === 6 && g.start.dom.recent === 5 && g.start.dom.bars === 1,
+              tap: g.tap.sent.join() === 'automation.turn_on {"entity_id":"automation.comfort_humidity"}' && g.tap.dom === '16,15,1,6',
+              space: g.space.sent.join() === 'automation.turn_off {"entity_id":"automation.away_mode"}' && g.space.dom === '16,14,2,6',
+              search: g.search.dom === 'Evening Lights,Morning Lights',
+              none: g.none.dom === DE['automations.emptyFilter'] && g.reset.dom === 16,
+              room: g.room.dom === 'Advanced Heating Living Room,Evening Lights',
+              category: g.category.dom === 'Front Door Alert,Motion Alert,Alarm Notification' && g.all.dom === 16,
+              window: g.window.dom === 'true,true,true,true' && g.window.sent.length === 0,
+              day: g.day.dom.title === DE['automations.activity.title'] && g.day.dom.groups > 3 && g.day.dom.runs === g.day.dom.said,
+              back: g.back.dom === '/automations',
+            };
+            const wrong = Object.entries({ ...fine, ...look }).filter(([, ok]) => !ok).map(([k]) => k);
+            res[`${device}-automations`] = { ok: wrong.length === 0, wrong, ...(wrong.length ? { steps: g } : {}) };
+          } catch (e) {
+            res[`${device}-automations`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
-          let look;
-          {
-            const { page, close } = await open(device, 'glas', '/automations', { mode });
-            try {
-              look = await automationsLook(page);
-            } catch (e) {
-              look = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
-          }
-          const g = (got.glas && got.glas.steps) || {};
-          const same = !!got.glas && !got.glas.error; // the steps ran
-          const st = g.start ? g.start.dom : {};
-          const stats = (v) => (v && v.hero ? v.hero.stats.join() : '');
-          const counts = (on, off) => `${on} ${DE['automations.hero.statActive']},${off} ${DE['automations.hero.statDisabled']},5 ${DE['automations.hero.categoryLabel.other']}`;
-          const fine = same && !!st.hero && st.hero.total === '15' && st.feed.length === 8 && st.cats.length === 5
-            && stats(st) === counts(13, 2)
-            && g.tap.sent.join() === 'automation.turn_on {"entity_id":"automation.comfort_humidity"} {}' && stats(g.tap.dom) === counts(14, 1)
-            && g.space.sent.join() === 'automation.turn_off {"entity_id":"automation.away_mode"} {}' && stats(g.space.dom) === counts(13, 2)
-            && g.search.dom.join() === 'Evening Lights,Morning Lights' && g.searchNone.dom.join() === DE['automations.emptyFilter']
-            && g.searchOff.dom === 15 && g.room.dom.join() === 'Advanced Heating Living Room,Evening Lights'
-            && g.category.dom.join() === 'Front Door Alert,Motion Alert,Alarm Notification' && g.filtersOff.dom === 15;
-          const measured = !!look && !look.error && look.catRows >= 60 && look.feedRows >= 52 && look.textStart === 60 && look.feedTextStart === 60
-            && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none' && look.edges.join() === '0,0,0' && look.top
-            && look.feedH === 260 && look.feedScrolls && look.off && look.statsCut === 0
-            && look.total === '600 28px/34px' && look.feedName && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedCat)
-            && look.select === 44 && look.selectVisible === 36;
-          res[`${device}-automations`] = { ok: fine && measured, same, glas: g, 
-            errors: [got.glas && got.glas.error].filter(Boolean), look };
+          await close();
         }
 
         // Scenes Q1–Q4: the hero's figures, the activity, the rooms with their
@@ -3569,16 +3441,16 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // security: without alarm, cameras, people, locks, garage doors and door, window and motion sensors (the demo's,
-        // read from the core build) the page's empty state in the window's look (§7.31)
+        // security: without alarm, cameras, people, locks, garage doors and door, window and motion sensors the page's
+        // empty state in the window's look (§7.31)
         {
           const { page, close } = await open(device, 'glas', '/security', { mode });
           try {
-            const { DEMO_ENTITIES } = await import(require('url').pathToFileURL(require('path').join(__dirname, '../../../packages/core/dist/demo.js')).href);
             const SENSOR = new Set(['door', 'garage_door', 'window', 'opening', 'motion', 'occupancy', 'presence']);
-            const ids = Object.entries(DEMO_ENTITIES).filter(([id, e]) => /^(camera|person|lock|alarm_control_panel)\./.test(id)
-              || (id.startsWith('cover.') && ['garage', 'gate'].includes(e.attributes.device_class))
-              || (id.startsWith('binary_sensor.') && SENSOR.has(e.attributes.device_class))).map(([id]) => id);
+            const classes = await ev(page, () => window.__hapulseDemo.ids().map((id) => [id, window.__hapulseDemo.entity(id).attributes.device_class]));
+            const ids = classes.filter(([id, dc]) => /^(camera|person|lock|alarm_control_panel)\./.test(id)
+              || (id.startsWith('cover.') && ['garage', 'gate'].includes(dc))
+              || (id.startsWith('binary_sensor.') && SENSOR.has(dc))).map(([id]) => id);
             const drop = () => ev(page, (list) => list.forEach((i) => window.__hapulseDemo.patch(i, null)), ids);
             // a motion burst of the demo writes its snapshot back after 3 s: drop, wait it out, drop again
             await drop();
@@ -3681,12 +3553,12 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // devices: with every entity hidden and editing off no device is left, the page's empty state in the same look;
-        // a search without a match says so in 15/20 `label2`
+        // devices: with every entity hidden no device is left, the page's empty state in the same look
         {
-          const { DEMO_ENTITIES } = await import(require('url').pathToFileURL(require('path').join(__dirname, '../../../packages/core/dist/demo.js')).href);
-          const { page, close } = await open(device, 'glas', '/devices',
-            { mode, customization: { editingEnabled: false, hiddenEntities: Object.keys(DEMO_ENTITIES) } });
+          const all = await open(device, 'glas', '/devices', { mode });
+          const hiddenEntities = await ev(all.page, () => window.__hapulseDemo.ids());
+          await all.close();
+          const { page, close } = await open(device, 'glas', '/devices', { mode, customization: { hiddenEntities } });
           try {
             await sleep(500);
             await settleAnimations(page);
@@ -3697,58 +3569,35 @@ module.exports = function pages(h) {
           }
           await close();
         }
-        {
-          const { page, close } = await open(device, 'glas', '/devices', { mode });
-          try {
-            await page.locator('.devices-toolbar__search-input').fill('zzzz');
-            await sleep(300);
-            const got = await ev(page, () => {
-              const d = document.createElement('div');
-              d.style.color = 'var(--g-label-2)';
-              document.body.appendChild(d);
-              const want = getComputedStyle(d).color;
-              d.remove();
-              const e = document.querySelector('.devices-empty-filter');
-              const cs = getComputedStyle(e);
-              return { text: e.textContent.trim(), font: `${cs.fontSize}/${cs.lineHeight}`, color: cs.color === want,
-                cards: document.querySelectorAll('.device-card').length };
-            });
-            res[`${device}-devices-noMatch`] = { ok: got.text === DE['devices.emptyFilter'] && got.font === '15px/20px' && got.color && got.cards === 0, ...got };
-          } catch (e) {
-            res[`${device}-devices-noMatch`] = { ok: false, error: String(e.message).slice(0, 200) };
-          }
-          await close();
-        }
-
-        // automations: a search without a match, and no automation at all (the page has no empty state of its own:
-        // the hero counts 0, the activity says nothing ran yet, no category is left); both texts 15/20 `label2`
-        for (const [name, sel, key] of [['automations-noMatch', '.automations-empty-filter', 'automations.emptyFilter'],
-          ['automations-none', '.auto-feed-card__empty', 'automations.activity.empty']]) {
+        // automations: a search without a match, and no automation at all: the tafel counts 0 and says "Nie", no card is left
+        for (const [name, sel, text, font, color] of [
+          ['noMatch', '.g-no-results > span', DE['automations.emptyFilter'], '17px/22px', '--g-label-2'],
+          ['none', '.auto-hero-card .g-tafel__title', DE['automations.time.never'], '22px/28px', '--g-label']]) {
           const { page, close } = await open(device, 'glas', '/automations', { mode });
           try {
-            if (name === 'automations-noMatch') await page.locator('.automations-toolbar__search-input').fill('zzzz');
+            if (name === 'noMatch') await page.locator('.g-search__input').fill('zzzz');
             else {
-              const { DEMO_ENTITIES } = await import(require('url').pathToFileURL(require('path').join(__dirname, '../../../packages/core/dist/demo.js')).href);
-              const ids = Object.keys(DEMO_ENTITIES).filter((i) => i.startsWith('automation.'));
+              const ids = await ev(page, () => window.__hapulseDemo.ids().filter((i) => i.startsWith('automation.')));
               await ev(page, (list) => list.forEach((i) => window.__hapulseDemo.patch(i, null)), ids);
             }
             await sleep(400);
             await settleAnimations(page);
-            const got = await ev(page, (s) => {
+            const got = await ev(page, ([s, c]) => {
               const d = document.createElement('div');
-              d.style.color = 'var(--g-label-2)';
+              d.style.color = `var(${c})`;
               document.body.appendChild(d);
               const want = getComputedStyle(d).color;
               d.remove();
               const e = document.querySelector(s);
               const cs = getComputedStyle(e);
               return { text: e.textContent.trim(), font: `${cs.fontSize}/${cs.lineHeight}`, color: cs.color === want,
-                cards: document.querySelectorAll('.auto-cat-card').length, total: document.querySelector('.auto-hero-card__total, .auto-hero-card .g-tafel__cell[data-tafel="total"] .g-tafel__value')?.textContent.trim() };
-            }, sel);
-            res[`${device}-${name}`] = { ok: got.text === DE[key] && got.font === '15px/20px' && got.color && got.cards === 0
-              && (name === 'automations-noMatch' || got.total === '0'), ...got };
+                cards: document.querySelectorAll('.auto-cat-card, .auto-feed-card').length,
+                total: document.querySelector('.auto-hero-card .g-tafel__cell[data-tafel="total"] .g-tafel__value')?.textContent.trim() };
+            }, [sel, color]);
+            res[`${device}-automations-${name}`] = { ok: got.text === text && got.font === font && got.color && got.cards === 0
+              && (name === 'noMatch' || got.total === '0'), ...got };
           } catch (e) {
-            res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 200) };
+            res[`${device}-automations-${name}`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
           await close();
         }
@@ -3757,8 +3606,7 @@ module.exports = function pages(h) {
         {
           const { page, close } = await open(device, 'glas', '/scenes', { mode });
           try {
-            const { DEMO_ENTITIES } = await import(require('url').pathToFileURL(require('path').join(__dirname, '../../../packages/core/dist/demo.js')).href);
-            const ids = Object.keys(DEMO_ENTITIES).filter((i) => i.startsWith('scene.'));
+            const ids = await ev(page, () => window.__hapulseDemo.ids().filter((i) => i.startsWith('scene.')));
             await ev(page, (list) => list.forEach((i) => window.__hapulseDemo.patch(i, null)), ids);
             await sleep(400);
             await settleAnimations(page);

@@ -135,7 +135,6 @@
     "tafel": [
       "Last ran",
       "Front Door Alert",
-      "30m ago",
       "Automations",
       "15",
       "active",
@@ -626,13 +625,12 @@
       "tafel": [
         "Last ran",
         "zett 3",
-        "2h ago",
         "Automations",
         "13",
         "active",
         "9",
         "disabled",
-        "4",
+        "3",
         "categories",
         "8"
       ]
@@ -855,7 +853,6 @@
       "tafel": [
         "Last ran",
         "auto light 1",
-        "16 days ago",
         "Automations",
         "3",
         "active",
@@ -1129,7 +1126,6 @@
       "tafel": [
         "Last ran",
         "x 2",
-        "26 days ago",
         "Automations",
         "5",
         "active",
@@ -1522,13 +1518,12 @@
       "tafel": [
         "Last ran",
         "Bad 7",
-        "3 days ago",
         "Automations",
         "9",
         "active",
         "6",
         "disabled",
-        "3",
+        "2",
         "categories",
         "7"
       ]
@@ -1789,13 +1784,12 @@
       "tafel": [
         "Last ran",
         "Älter 1",
-        "4 days ago",
         "Automations",
         "5",
         "active",
         "2",
         "disabled",
-        "3",
+        "1",
         "categories",
         "4"
       ]
@@ -2034,7 +2028,6 @@
       "tafel": [
         "Last ran",
         "zett 0",
-        "9 days ago",
         "Automations",
         "4",
         "active",
@@ -2194,7 +2187,6 @@
       "tafel": [
         "Last ran",
         "zett 0",
-        "12 days ago",
         "Automations",
         "1",
         "active",
@@ -2338,8 +2330,6 @@
         "activity"
       ],
       "tafel": [
-        "Last ran",
-        "Never",
         "Automations",
         "1",
         "active",
@@ -2624,7 +2614,6 @@
       "tafel": [
         "Last ran",
         "Bad 2",
-        "20 days ago",
         "Automations",
         "6",
         "active",
@@ -3142,13 +3131,12 @@
       "tafel": [
         "Last ran",
         "Älter 9",
-        "Yesterday",
         "Automations",
         "13",
         "active",
         "8",
         "disabled",
-        "5",
+        "3",
         "categories",
         "9"
       ]
@@ -3354,7 +3342,6 @@
       "tafel": [
         "Last ran",
         "Pool 2",
-        "25 days ago",
         "Automations",
         "3",
         "active",
@@ -3523,13 +3510,12 @@
       "tafel": [
         "Last ran",
         "zett 1",
-        "6 days ago",
         "Automations",
         "2",
         "active",
         "0",
         "disabled",
-        "2",
+        "0",
         "categories",
         "2"
       ]
@@ -4040,13 +4026,12 @@
       "tafel": [
         "Last ran",
         "pool 8",
-        "3 days ago",
         "Automations",
         "14",
         "active",
         "7",
         "disabled",
-        "7",
+        "2",
         "categories",
         "9"
       ]
@@ -4460,13 +4445,12 @@
       "tafel": [
         "Last ran",
         "Älter 3",
-        "6 days ago",
         "Automations",
         "10",
         "active",
         "5",
         "disabled",
-        "5",
+        "2",
         "categories",
         "7"
       ]
@@ -4761,13 +4745,12 @@
       "tafel": [
         "Last ran",
         "Älter 4",
-        "4 days ago",
         "Automations",
         "5",
         "active",
         "1",
         "disabled",
-        "4",
+        "2",
         "categories",
         "5"
       ]
@@ -5099,13 +5082,12 @@
       "tafel": [
         "Last ran",
         "x 0",
-        "7 days ago",
         "Automations",
         "6",
         "active",
         "3",
         "disabled",
-        "3",
+        "1",
         "categories",
         "6"
       ]
@@ -5372,13 +5354,12 @@
       "tafel": [
         "Last ran",
         "Älter 0",
-        "9 days ago",
         "Automations",
         "4",
         "active",
         "2",
         "disabled",
-        "2",
+        "1",
         "categories",
         "4"
       ]
@@ -5600,7 +5581,6 @@
       "tafel": [
         "Last ran",
         "Bad 1",
-        "10 days ago",
         "Automations",
         "3",
         "active",
@@ -6108,13 +6088,12 @@
       "tafel": [
         "Last ran",
         "Älter 11",
-        "4 days ago",
         "Automations",
         "12",
         "active",
         "4",
         "disabled",
-        "8",
+        "4",
         "categories",
         "9"
       ]
@@ -6553,13 +6532,12 @@
       "tafel": [
         "Last ran",
         "zett 1",
-        "10 days ago",
         "Automations",
         "11",
         "active",
         "5",
         "disabled",
-        "6",
+        "4",
         "categories",
         "6"
       ]
@@ -7028,13 +7006,12 @@
       "tafel": [
         "Last ran",
         "Bad 7",
-        "6 days ago",
         "Automations",
         "13",
         "active",
         "6",
         "disabled",
-        "7",
+        "4",
         "categories",
         "7"
       ]
@@ -7397,13 +7374,12 @@
       "tafel": [
         "Last ran",
         "Pool 0",
-        "4 days ago",
         "Automations",
         "8",
         "active",
         "3",
         "disabled",
-        "5",
+        "0",
         "categories",
         "6"
       ]
@@ -7753,13 +7729,12 @@
       "tafel": [
         "Last ran",
         "Pool 0",
-        "19 days ago",
         "Automations",
         "8",
         "active",
         "5",
         "disabled",
-        "3",
+        "1",
         "categories",
         "6"
       ]
@@ -8091,7 +8066,6 @@
       "tafel": [
         "Last ran",
         "pool 1",
-        "6 days ago",
         "Automations",
         "7",
         "active",
@@ -8600,13 +8574,12 @@
       "tafel": [
         "Last ran",
         "Älter 12",
-        "7 days ago",
         "Automations",
         "14",
         "active",
         "5",
         "disabled",
-        "9",
+        "4",
         "categories",
         "9"
       ]
@@ -9047,13 +9020,12 @@
       "tafel": [
         "Last ran",
         "Bad 7",
-        "Yesterday",
         "Automations",
         "12",
         "active",
         "8",
         "disabled",
-        "4",
+        "3",
         "categories",
         "7"
       ]
@@ -9485,13 +9457,12 @@
       "tafel": [
         "Last ran",
         "Pool 4",
-        "7 days ago",
         "Automations",
         "11",
         "active",
         "5",
         "disabled",
-        "6",
+        "3",
         "categories",
         "7"
       ]
@@ -9731,13 +9702,12 @@
       "tafel": [
         "Last ran",
         "Älter 3",
-        "24 days ago",
         "Automations",
         "4",
         "active",
         "3",
         "disabled",
-        "1",
+        "0",
         "categories",
         "4"
       ]
@@ -10157,13 +10127,12 @@
       "tafel": [
         "Last ran",
         "heizung 8",
-        "18h ago",
         "Automations",
         "11",
         "active",
         "5",
         "disabled",
-        "6",
+        "3",
         "categories",
         "7"
       ]
@@ -10672,13 +10641,12 @@
       "tafel": [
         "Last ran",
         "Älter 11",
-        "5 days ago",
         "Automations",
         "13",
         "active",
         "10",
         "disabled",
-        "3",
+        "1",
         "categories",
         "8"
       ]
@@ -11093,13 +11061,12 @@
       "tafel": [
         "Last ran",
         "zett 3",
-        "3 days ago",
         "Automations",
         "11",
         "active",
         "5",
         "disabled",
-        "6",
+        "5",
         "categories",
         "6"
       ]
@@ -11387,13 +11354,12 @@
       "tafel": [
         "Last ran",
         "Pool 0",
-        "10h ago",
         "Automations",
         "5",
         "active",
         "3",
         "disabled",
-        "2",
+        "0",
         "categories",
         "4"
       ]
@@ -11702,13 +11668,12 @@
       "tafel": [
         "Last ran",
         "zett 0",
-        "5 days ago",
         "Automations",
         "7",
         "active",
         "6",
         "disabled",
-        "1",
+        "0",
         "categories",
         "5"
       ]
@@ -11972,13 +11937,12 @@
       "tafel": [
         "Last ran",
         "Pool 1",
-        "Yesterday",
         "Automations",
         "4",
         "active",
         "3",
         "disabled",
-        "1",
+        "0",
         "categories",
         "4"
       ]
@@ -12370,13 +12334,12 @@
       "tafel": [
         "Last ran",
         "Pool 4",
-        "44m ago",
         "Automations",
         "9",
         "active",
         "4",
         "disabled",
-        "5",
+        "3",
         "categories",
         "8"
       ]
@@ -12608,7 +12571,6 @@
       "tafel": [
         "Last ran",
         "Bad 0",
-        "26 days ago",
         "Automations",
         "3",
         "active",
@@ -12975,13 +12937,12 @@
       "tafel": [
         "Last ran",
         "Älter 7",
-        "8 days ago",
         "Automations",
         "9",
         "active",
         "6",
         "disabled",
-        "3",
+        "1",
         "categories",
         "6"
       ]
@@ -13367,13 +13328,12 @@
       "tafel": [
         "Last ran",
         "Pool 0",
-        "27 days ago",
         "Automations",
         "9",
         "active",
         "7",
         "disabled",
-        "2",
+        "0",
         "categories",
         "7"
       ]
@@ -13898,13 +13858,12 @@
       "tafel": [
         "Last ran",
         "Pool 12",
-        "4 days ago",
         "Automations",
         "14",
         "active",
         "10",
         "disabled",
-        "4",
+        "3",
         "categories",
         "9"
       ]
@@ -14334,13 +14293,12 @@
       "tafel": [
         "Last ran",
         "Pool 0",
-        "9 days ago",
         "Automations",
         "10",
         "active",
         "4",
         "disabled",
-        "6",
+        "2",
         "categories",
         "7"
       ]
@@ -14836,13 +14794,12 @@
       "tafel": [
         "Last ran",
         "zett 3",
-        "2 days ago",
         "Automations",
         "13",
         "active",
         "10",
         "disabled",
-        "3",
+        "2",
         "categories",
         "9"
       ]
@@ -15068,7 +15025,6 @@
       "tafel": [
         "Last ran",
         "Bad 1",
-        "13 days ago",
         "Automations",
         "4",
         "active",
@@ -15283,13 +15239,12 @@
       "tafel": [
         "Last ran",
         "zett 1",
-        "13 days ago",
         "Automations",
         "3",
         "active",
         "1",
         "disabled",
-        "2",
+        "0",
         "categories",
         "2"
       ]
@@ -15675,13 +15630,12 @@
       "tafel": [
         "Last ran",
         "Pool 4",
-        "7 days ago",
         "Automations",
         "9",
         "active",
         "4",
         "disabled",
-        "5",
+        "3",
         "categories",
         "6"
       ]
@@ -15833,7 +15787,6 @@
       "tafel": [
         "Last ran",
         "x 0",
-        "13 days ago",
         "Automations",
         "1",
         "active",
@@ -16064,13 +16017,12 @@
       "tafel": [
         "Last ran",
         "Bad 2",
-        "16 days ago",
         "Automations",
         "3",
         "active",
         "2",
         "disabled",
-        "1",
+        "0",
         "categories",
         "3"
       ]
@@ -16338,13 +16290,12 @@
       "tafel": [
         "Last ran",
         "zett 3",
-        "Yesterday",
         "Automations",
         "4",
         "active",
         "1",
         "disabled",
-        "3",
+        "1",
         "categories",
         "4"
       ]
@@ -16767,13 +16718,12 @@
       "tafel": [
         "Last ran",
         "Bad 0",
-        "3 days ago",
         "Automations",
         "11",
         "active",
         "9",
         "disabled",
-        "2",
+        "1",
         "categories",
         "6"
       ]
@@ -16995,13 +16945,12 @@
       "tafel": [
         "Last ran",
         "Pool 2",
-        "14 days ago",
         "Automations",
         "4",
         "active",
         "2",
         "disabled",
-        "2",
+        "1",
         "categories",
         "2"
       ]
@@ -17268,13 +17217,12 @@
       "tafel": [
         "Last ran",
         "x 2",
-        "10 days ago",
         "Automations",
         "4",
         "active",
         "2",
         "disabled",
-        "2",
+        "0",
         "categories",
         "4"
       ]
@@ -17677,13 +17625,12 @@
       "tafel": [
         "Last ran",
         "Älter 3",
-        "6 days ago",
         "Automations",
         "11",
         "active",
         "7",
         "disabled",
-        "4",
+        "2",
         "categories",
         "6"
       ]
@@ -18003,13 +17950,12 @@
       "tafel": [
         "Last ran",
         "zett 3",
-        "15 days ago",
         "Automations",
         "6",
         "active",
         "3",
         "disabled",
-        "3",
+        "2",
         "categories",
         "5"
       ]
@@ -18394,13 +18340,12 @@
       "tafel": [
         "Last ran",
         "zett 4",
-        "4 days ago",
         "Automations",
         "9",
         "active",
         "8",
         "disabled",
-        "1",
+        "0",
         "categories",
         "5"
       ]
@@ -18857,13 +18802,12 @@
       "tafel": [
         "Last ran",
         "zett 11",
-        "Yesterday",
         "Automations",
         "12",
         "active",
         "7",
         "disabled",
-        "5",
+        "3",
         "categories",
         "8"
       ]
@@ -19348,13 +19292,12 @@
       "tafel": [
         "Last ran",
         "Bad 7",
-        "6h ago",
         "Automations",
         "13",
         "active",
         "6",
         "disabled",
-        "7",
+        "5",
         "categories",
         "8"
       ]
@@ -19794,13 +19737,12 @@
       "tafel": [
         "Last ran",
         "Pool 10",
-        "5h ago",
         "Automations",
         "12",
         "active",
         "7",
         "disabled",
-        "5",
+        "4",
         "categories",
         "7"
       ]
@@ -20125,13 +20067,12 @@
       "tafel": [
         "Last ran",
         "pool 3",
-        "2 days ago",
         "Automations",
         "8",
         "active",
         "4",
         "disabled",
-        "4",
+        "3",
         "categories",
         "4"
       ]
@@ -20564,13 +20505,12 @@
       "tafel": [
         "Last ran",
         "Älter 4",
-        "4 days ago",
         "Automations",
         "11",
         "active",
         "5",
         "disabled",
-        "6",
+        "1",
         "categories",
         "8"
       ]
@@ -20829,13 +20769,12 @@
       "tafel": [
         "Last ran",
         "heizung 2",
-        "4 days ago",
         "Automations",
         "5",
         "active",
         "2",
         "disabled",
-        "3",
+        "1",
         "categories",
         "4"
       ]
@@ -21237,13 +21176,12 @@
       "tafel": [
         "Last ran",
         "zett 1",
-        "4 days ago",
         "Automations",
         "11",
         "active",
         "6",
         "disabled",
-        "5",
+        "2",
         "categories",
         "7"
       ]

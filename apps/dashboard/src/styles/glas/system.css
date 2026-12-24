@@ -11,7 +11,7 @@
   list-style: none;
 }
 
-:root[data-style='glas'] .system-page .g-sys-list {
+:root[data-style='glas'] :is(.system-page, .automations-page) .g-sys-list {
   margin: -16px;
   border-radius: var(--radius-card);
 }
@@ -23,7 +23,7 @@
 }
 
 /* a capped card scrolls its list below the title */
-:root[data-style='glas'] .system-page .overview-grid__cell[class*='section-h-'] .g-sys-list {
+:root[data-style='glas'] :is(.system-page, .automations-page) .overview-grid__cell[class*='section-h-'] .g-sys-list {
   overflow: hidden auto;
 }
 
@@ -54,20 +54,23 @@
   left: 64px;
 }
 
-/* ---- The grid's columns as in the app: at least 290 wide, so below 632 px one (the wall tablet's 601 too); in two
-   columns a last card that completes a row does not take the whole one (Page.css) ---- */
+/* ---- The grid's columns as in the app (the automations page too): at least 290 wide, so below 632 px one (the wall
+   tablet's 601 too); in two columns the last card does not take the whole row (Page.css), the cards close up ---- */
 @media (max-width: 631px) {
-  :root[data-style='glas'] .system-page > .overview-grid {
+  :root[data-style='glas'] :is(.system-page, .automations-page) > .overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :root[data-style='glas'] .system-page > .overview-grid > .overview-grid__cell {
+  :root[data-style='glas'] :is(.system-page, .automations-page) > .overview-grid > .overview-grid__cell {
     grid-column: 1 / -1;
   }
 }
 
 @media (632px <= width < 900px) {
-  :root[data-style='glas'] .system-page > .overview-grid > .overview-grid__cell:not([class*='--span-']):nth-child(even):last-child {
+  :root[data-style='glas']
+    :is(.system-page, .automations-page)
+    > .overview-grid
+    > .overview-grid__cell:not([class*='--span-']):last-child {
     grid-column: auto;
   }
 }
@@ -178,7 +181,16 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--g-fill);
+  background: var(--g-tone, var(--g-fill));
+}
+
+/* what does not answer, and what is hidden, steps back */
+:root[data-style='glas'] .g-sys-row[data-faded] .g-sys-row__name {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-sys-row[data-faded='hidden'] > .g-sys-row__line {
+  opacity: 0.5;
 }
 
 :root[data-style='glas'] .g-sys-row__text {

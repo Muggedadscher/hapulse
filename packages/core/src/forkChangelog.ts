@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 113,
+    version: 116,
     date: '2026-12-24',
     title: { de: 'Geteilte Zugänge bleiben aktuell', en: 'Shared logins stay up to date' },
     app: 'web',
@@ -63,6 +63,120 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Ersetzt oder entfernt ein Admin den geteilten Zugang zu Music Assistant oder Sentinel, stellt ein noch offenes Browserfenster eines Admins den alten nicht mehr wieder her',
             en: 'When an admin replaces or removes the shared login for Music Assistant or Sentinel, an admin’s browser window that is still open no longer puts the old one back',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 115,
+    date: '2026-12-24',
+    title: { de: 'Geräte: die Seite wie in der App', en: 'Devices: the page as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Im Gerätefenster öffnet ein Tipp auf den Namen die Details mit Verlauf',
+            en: 'In a device\'s window a tap on a name opens the details with their history',
+          },
+          {
+            de: 'Ein Gerät, von dem nichts erreichbar ist, zeigt „Nicht verfügbar“. Ausgeblendete Geräte lassen sich über das Menü oben rechts wieder zeigen',
+            en: 'A device that does not answer at all says "Unavailable". Hidden devices can be shown again from the menu at the top right',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Die Geräte stehen je Raum in einer Liste, auf Wunsch als Kacheln. Geräte ohne Raum haben eine eigene Seite, die Suche findet sie trotzdem',
+            en: 'The devices are listed by room, or as tiles. Devices without a room have a page of their own, the search still finds them',
+          },
+          {
+            de: 'Symbol und Farbe zeigen, was das Gerät ist und gerade tut: Licht gelb, Heizen orange, Wiedergabe blau, offenes Schloss rot',
+            en: 'Symbol and colour show what the device is and does: light yellow, heating orange, playing blue, an open lock red',
+          },
+          {
+            de: 'Das Gerätefenster ist aufgeräumt: Namen ohne den Gerätenamen davor, Favorit und Ausblenden erst nach „Bearbeiten“',
+            en: 'The device\'s window is tidier: names without the device\'s in front, favourite and hide only after "Edit"',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 114,
+    date: '2026-12-24',
+    title: { de: 'Automationen: die Seite wie in der App', en: 'Automations: the page as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Der heutige Tag als Balken: wie oft in jeder Stunde etwas gelaufen ist. Ein Tipp auf eine Stunde nennt die häufigste Automation',
+            en: 'Today as bars: how much ran in every hour. A tap on an hour names the busiest automation',
+          },
+          {
+            de: 'Letzte Aktivität sagt in Worten, was eine Automation ausgelöst hat. „Alle“ zeigt jeden Lauf des Tages nach Stunden',
+            en: 'Recent activity says in words what started an automation. "All" shows every run of the day by the hour',
+          },
+          {
+            de: 'Ein Tipp auf eine Automation öffnet ihr Fenster mit Schalter, Tagesverlauf, Auslösern und den letzten Läufen',
+            en: 'A tap on an automation opens its window with the switch, its day, its triggers and the latest runs',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Suche und Filter stehen im Seitenkopf. In ihrer eigenen Kategorie steht eine Automation ohne deren Namen davor, mit Uhrzeit statt „vor 5 Min.“',
+            en: 'Search and filter are in the page head. Within its own category an automation drops that name in front and shows a time instead of "5m ago"',
+          },
+          {
+            de: 'Eine Automation, die Home Assistant nicht laden konnte, heißt „Nicht verfügbar“ und zählt nicht mehr als deaktiviert',
+            en: 'An automation Home Assistant could not load says "Unavailable" and no longer counts as disabled',
+          },
+          {
+            de: 'Karten sind eine Spalte breit und stehen ohne Lücken untereinander, solange niemand die Seite anders eingerichtet hat',
+            en: 'Cards are one column wide and stack without gaps as long as nobody arranged the page otherwise',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Szenen auf einem Tablet im Hochformat: keine Lücken mehr unter kürzeren Räumen',
+            en: 'Scenes on an upright tablet: no more gaps below shorter rooms',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 113,
+    date: '2026-12-24',
+    title: { de: 'Sicherheit bearbeiten und Zurück von der Kamera', en: 'Editing security and the way back from a camera' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Sicherheit bearbeiten: Die Leiste der Haustür liegt nicht mehr auf der Karte',
+            en: 'Editing security: the front door\'s bar no longer covers its card',
+          },
+          {
+            de: 'Zurück von der Kamera springt die Übersicht nicht mehr, wenn ein Raum noch keinen Heizplan hat',
+            en: 'Going back from a camera no longer moves the overview when a room has no heating plan yet',
+          },
+          {
+            de: 'Zeitplan und Messquellen färben sich unter dem Mauszeiger nicht mehr wie ein Knopf',
+            en: 'Schedule and sources no longer tint under the mouse pointer like a button',
           },
         ],
       },

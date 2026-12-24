@@ -82,8 +82,21 @@ export type { HistoryPoint, LogbookEntry } from './history.js';
 export { indexSystemMonitor, pickSystemMetrics } from './systemMonitor.js';
 export type { SystemMonitorIndex, SystemMetricFamily, SystemMetrics } from './systemMonitor.js';
 export { systemMetricNamer, dataSizeBytes, formatDataSize } from './systemMetricDisplay.js'; // [fork]
-export { AUTOMATION_ACTIVITY_MAX, automationUsage } from './automationUsage.js'; // [fork]
-export type { AutomationUsage } from './automationUsage.js'; // [fork]
+// [fork] the automations page
+export {
+  AUTOMATION_GENERAL, automationCategory, automationGroups, automationHours, automationItems, automationRooms, automationsByHour,
+  automationShortName, automationSummary, automationTrigger, automationTriggers, busiestAutomation, demoAutomationLog,
+  followAutomationRuns, matchAutomations, mergeAutomationRuns, parseAutomationRuns, recentAutomations, sortAutomations, triggerSymbol,
+} from './automationsPage.js';
+export type {
+  AutomationFilter, AutomationGroup, AutomationHour, AutomationHourRow, AutomationItem, AutomationRun, AutomationSummary, AutomationTrigger,
+} from './automationsPage.js';
+// [fork] the devices page and a device's window
+export {
+  deviceColumns, deviceGroups, deviceHidden, deviceLook, deviceModel, deviceRowControl, deviceRowName, deviceSearch, deviceSections,
+  deviceUnavailable, hideEntities, numberStep, stepNumber,
+} from './devicesPage.js';
+export type { DeviceFilter, DeviceLook, DeviceOption, DeviceRowControl, DeviceSection, DeviceTone, NumberStep } from './devicesPage.js';
 // [fork] the system page
 export {
   BATTERY_WEEKS, batteryTrendLines, batteryTrendStart, changeDays, changeSymbol, demoBatteryWeeks, deviceBatteries, deviceSymbol,

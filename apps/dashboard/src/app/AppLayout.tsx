@@ -256,9 +256,10 @@ function WeatherGlance({ onClick }: WeatherGlanceProps) {
 }
 
 /** [fork] The settings and their pages show no summary chips (Jannick 2026-12-22, draft "Einstellungen"), nor does the
- *  front door, a page of its own below "Sicherheit" (Jannick 2026-12-23, draft 3 "Haustür"), nor the pages behind "System". */
+ *  front door, a page of its own below "Sicherheit" (Jannick 2026-12-23, draft 3 "Haustür"), nor the pages
+ *  behind "System", "Automationen" and "Geräte". */
 const inSettings = (pathname: string) =>
-  pathname === '/security/door' || pathname === '/settings' || pathname.startsWith('/settings/') || pathname.startsWith('/system/');
+  pathname === '/security/door' || pathname === '/settings' || /^\/(settings|system|automations|devices)\//.test(pathname);
 
 /* =========================================================
    Right-aligned header cluster (chips + weather + bell + avatar)

@@ -1,5 +1,8 @@
 # Seite „Geräte“: Web gegen App (22.12.2026)
 
+**Seit F115 (24.12.2026) folgt das Web der App.** Was unten als Unterschied steht, war der Stand davor; was heute noch
+anders ist, steht in `docs/GLEICHSTAND.md` → „Geräte“.
+
 Vorlage: `apps/dashboard/src/pages/Devices.tsx`, `components/devices/*`, Regeln `packages/core/src/devices.ts` und
 `systemMonitor.ts`, Web-Stand F98. Aufbau und Bedienung nach Apple Home (Einstellungen eines Geräts) und Apple Dateien
 (Ansicht im Menü), Aussehen aus HAPulse.

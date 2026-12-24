@@ -1,45 +1,8 @@
 /**
- * Device presentation helpers — icon per domain and friendly integration names.
+ * Friendly integration names of the devices.
  */
 
-import React from 'react';
-import {
-  Lightbulb, Plug, Fan, Thermometer, Blinds, Lock, Speaker, Video,
-  Gauge, ShieldCheck, Sparkles, User, CloudSun, Sun, CircleDot, Cpu,
-} from 'lucide-react';
 import type { TKey, TFunction } from '../../i18n/useT';
-
-const DOMAIN_ICON: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
-  light: Lightbulb,
-  switch: Plug,
-  fan: Fan,
-  climate: Thermometer,
-  cover: Blinds,
-  lock: Lock,
-  media_player: Speaker,
-  camera: Video,
-  sensor: Gauge,
-  binary_sensor: Gauge,
-  alarm_control_panel: ShieldCheck,
-  scene: Sparkles,
-  person: User,
-  weather: CloudSun,
-  sun: Sun,
-  button: CircleDot,
-};
-
-export function DeviceIcon({
-  domain,
-  size = 18,
-  strokeWidth = 1.75,
-}: {
-  domain: string | null;
-  size?: number;
-  strokeWidth?: number;
-}) {
-  const Icon = (domain && DOMAIN_ICON[domain]) || Cpu;
-  return <Icon size={size} strokeWidth={strokeWidth} />;
-}
 
 // 'homeassistant' is intentionally not in this map: its display name ("Home
 // Assistant") is never translated, so it is handled as a literal special case

@@ -65,7 +65,7 @@ module.exports = function sheets(h) {
     'win-schedule': { path: '/pool', act: seq(sel('.pool-target .pool-card__link'),
       sel(`.pool-details .pool-card .btn:has-text("${DE['pool.schedule.edit']}")`)) },
     'win-whatsnew': { path: '/settings', act: sel('.g-set-tafel [data-tafel="news"]') },
-    'win-device': { path: '/devices', act: sel('.device-card') },
+    'win-device': { path: '/devices', act: sel('.devices-list .g-sys-row') },
     'win-unlock': { act: seq(chip('locks'), sel('.modal-body .locks-row__btn--unlock')) },
     'win-unlock-security': { path: '/security', act: sel('.locks-row__btn--unlock') },
     'win-garage-open': { act: seq(chip('garage'), sel('.modal-body .garage-row__btn--open')) },
@@ -592,7 +592,7 @@ module.exports = function sheets(h) {
       const res = {};
       const closeX = (page) => press(page, () => __s.panel().querySelector('.g-sheet-header__close'));
       const cases = [
-        ['device', 'win-device', closeX, '.device-card'],
+        ['device', 'win-device', closeX, '.devices-list .g-sys-row'],
         ['detail', 'win-detail', closeX, '.sensor-tile'],
         ['confirm', 'win-unlock-security', (page) => press(page, () => [...__s.panel().querySelectorAll('.modal-footer button')]
           .find((b) => !b.className.includes('danger'))), '.locks-row__btn--unlock'],

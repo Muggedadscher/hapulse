@@ -159,6 +159,57 @@
   color: var(--g-accent-ink);
 }
 
+/* choices (a filter): headings, a check mark in front of the one taken */
+:root[data-style='glas'] .g-hmenu__group {
+  margin: 0;
+  padding: 12px 16px 4px;
+  color: var(--g-label-2);
+  font: 600 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .g-hmenu__item ~ .g-hmenu__group {
+  border-top: 8px solid var(--g-fill);
+}
+
+:root[data-style='glas'] .g-hmenu__check {
+  display: flex;
+  flex: none;
+  width: 18px;
+}
+
+/* a choice of many: what is chosen below its name; its items take the menu's place, the way back stays on top */
+:root[data-style='glas'] .g-hmenu__value {
+  display: block;
+  overflow: hidden;
+  color: var(--g-label-2);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+
+:root[data-style='glas'] .g-hmenu__chevron {
+  flex: none;
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] .g-hmenu__content[data-inner] {
+  animation-delay: 0s;
+}
+
+:root[data-style='glas'] .g-hmenu__back {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--g-card-solid);
+  font-weight: 600;
+}
+
+/* a switch after a group's choices */
+:root[data-style='glas'] [role='menuitemradio'] + .g-hmenu__item[role='menuitemcheckbox'] {
+  border-top: 0.5px solid var(--g-sep);
+  background-image: none;
+}
+
 /* group gap before the host's account menu (SaaS) */
 :root[data-style='glas'] .g-avatar-menu__sep {
   height: 8px;
@@ -191,6 +242,15 @@
 
   :root[data-style='glas'] .g-hmenu__item + .g-hmenu__item {
     background-image: none;
+  }
+
+  :root[data-style='glas'] .g-hmenu__group {
+    padding: 8px 12px 4px;
+  }
+
+  :root[data-style='glas'] .g-hmenu__item ~ .g-hmenu__group {
+    margin-top: 6px;
+    border-top: 0.5px solid var(--g-sep);
   }
 }
 

@@ -20,7 +20,8 @@ import { SystemActivityCard, SystemActivityPage } from '../components/system/Sys
 import { BatteriesCard, BatteriesPage } from '../components/system/SystemBatteries';
 import { BatteryWindow } from '../components/system/BatteryWindow';
 import { IntegrationPage, UnavailablePage } from '../components/system/SystemUnavailable';
-import { integrationPath, leaveSystemPage, openSystemPage, systemRoute, SYSTEM_ACTIVITY, SYSTEM_BATTERIES, SYSTEM_UNAVAILABLE } from '../components/system/systemNav';
+import { leaveSubPage, openSubPage } from '../app/glas/subPage';
+import { integrationPath, systemRoute, SYSTEM_ACTIVITY, SYSTEM_BATTERIES, SYSTEM_UNAVAILABLE } from '../components/system/systemNav';
 import { integrationLabel } from '../components/devices/deviceMeta';
 import { useBatteryTrends } from '../ha/batteryTrends';
 import { useDeviceModels, useHiddenEverywhere } from '../ha/useDevices';
@@ -237,7 +238,7 @@ export function System() {
   };
   const openPage = (to: string) => {
     setBatteryWindow(null);
-    openSystemPage(navigate, to, pathname);
+    openSubPage(navigate, to, pathname);
   };
   const batteryList = { batteries, weeks, symbolOf: batterySymbol, selected: shownBattery?.id ?? null, onOpen: openBattery };
   const limit = wide ? 10 : 5;
@@ -304,7 +305,7 @@ export function System() {
   });
 
   // [fork]
-  useGlasMasonry(pageRef, route.page === 'cards' && !editMode, [visibleIds.join(), route.page]);
+  useGlasMasonry(pageRef, route.page === 'cards' && !editMode, [visibleIds.join(), route.page], 632);
 
   function renderWidget(id: SectionId): React.ReactNode { // [fork]
     switch (id) {
@@ -360,7 +361,7 @@ export function System() {
     return (
       <div key={pathname} className="page settings-page g-set-sub g-sys-page stagger-rise">
         <div className="g-set-sub__bar">
-          <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={() => leaveSystemPage(navigate, state, pathname)}>
+          <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={() => leaveSubPage(navigate, state, pathname)}>
             <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
           </button>
           <h1 className="g-set-sub__title">{title}</h1>

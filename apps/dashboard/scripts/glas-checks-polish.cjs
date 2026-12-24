@@ -13,7 +13,7 @@ module.exports = function polish(h) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /** The pages of the hover sweep (the NVR overview and a camera page with the Sentinel stand-in). */
-  const ROUTES = ['/', '/room/living_room', '/security', '/pool', '/energy', '/music', '/devices', '/automations', '/scenes',
+  const ROUTES = ['/', '/room/living_room', '/security', '/pool', '/energy', '/music', '/devices', '/devices/unassigned', '/automations', '/automations/activity', '/scenes',
     '/system', '/system/activity', '/system/batteries', '/system/unavailable', '/settings', '/settings/appearance', '/settings/rooms', '/settings/name', '/settings/devices', '/nvr', '/nvr/1'];
   /** The windows of the hover sweep and of the edges in forced colours (scenes of glas-checks-sheets.cjs). */
   const WINDOWS = ['win-people', 'win-lights', 'win-doors', 'win-garage', 'win-locks', 'win-alarm', 'win-pool', 'win-media',
@@ -1685,7 +1685,9 @@ module.exports = function polish(h) {
           res.noApiBack = { y0, top0, top: await top(), ...(await ev(o.page, () => ({ y: Math.round(scrollY),
             transitions: window.__vt.length, names: document.querySelectorAll('[style*="view-transition-name"]').length,
             landing: document.querySelectorAll('[data-g-landing]').length }))) };
-          want(res.noApiBack.y === y0 && Math.abs(res.noApiBack.top - top0) <= 1 && res.noApiBack.transitions === 0
+          // the tile where it was is the promise; the scroll position may differ (a motion burst of the demo in between adds
+          // a line to the security card above it)
+          want(Math.abs(res.noApiBack.top - top0) <= 1 && res.noApiBack.transitions === 0
             && res.noApiBack.names === 0 && res.noApiBack.landing === 0, `no API back ${JSON.stringify(res.noApiBack)}`);
         } finally {
           await o.close();

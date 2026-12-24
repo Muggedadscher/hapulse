@@ -7,13 +7,13 @@
  * word of the entity id, so seven "Advanced Heating …" automations in the HA category "Heizung Zeitplan" showed up
  * as "Advanced".
  *
- * Order: HA category → `category` attribute → first word of the entity id → "General". Automations without an HA
+ * Order (core `automationCategory`): HA category → `category` attribute → first word of the entity id → "General". Automations without an HA
  * category keep the upstream grouping. Fetched once per connection like the registries (connectionStore); a renamed
  * category shows after the next reload. A failed fetch leaves the map empty: the page then groups as upstream did.
  */
 
 import { create } from 'zustand';
-import type { EntityRegistryEntry, HAConnection, HassEntity } from '@hapulse/core';
+import type { HAConnection } from '@hapulse/core';
 
 /** Category id → name for scope `automation`. */
 export type CategoryNames = Record<string, string>;
@@ -43,20 +43,4 @@ export function stopAutomationCategories(): void {
 
 export function useAutomationCategoryNames(): CategoryNames {
   return useCategoryStore((s) => s.names);
-}
-
-/** The group an automation belongs to (see the order above). */
-export function automationCategory(
-  entity: HassEntity,
-  registryEntry: Pick<EntityRegistryEntry, 'categories'> | undefined,
-  names: CategoryNames,
-): string {
-  const id = registryEntry?.categories?.automation;
-  const haName = id ? names[id]?.trim() : undefined;
-  if (haName) return haName;
-  const cat = entity.attributes.category as string | undefined;
-  if (cat) return cat;
-  const suffix = entity.entity_id.slice('automation.'.length);
-  const first = suffix.split('_')[0] ?? '';
-  return first.length > 1 ? first.charAt(0).toUpperCase() + first.slice(1) : 'General';
 }

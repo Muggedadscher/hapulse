@@ -2651,19 +2651,7 @@ describe('iOS export', () => {
   });
 
   it('golden: automations page', async () => {
-    const texts = (lang: string) => JSON.parse(readFileSync(join(CORE, `locales/${lang}.json`), 'utf8')) as Record<string, string>;
-    const en = texts('en');
-    vi.doMock('../../../dashboard/src/ha/service', () => ({ callService: () => Promise.resolve() }));
-    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
-      useT: () => (key: string, vars?: Record<string, string | number>) => core.translate(en, en, 'en' as never, key, vars), useLocale: () => 'en',
-    }));
-    const { createElement } = await import('react');
-    const { renderToStaticMarkup } = await import('react-dom/server');
-    const { automationCategory } = await import('../../../dashboard/src/ha/automationCategories');
     const { applyStoredOrder } = await import('../../../dashboard/src/lib/order');
-    const { AutomationCategoryCard } = await import('../../../dashboard/src/components/automation/AutomationCategoryCard');
-    const { AutomationActivityFeed } = await import('../../../dashboard/src/components/automation/AutomationActivityFeed');
-    const { AutomationsTafel } = await import('../../../dashboard/src/components/glas/tafel/AutomationsTafel');
 
     let seed = 77;
     const r = (n: number) => {
@@ -2671,51 +2659,22 @@ describe('iOS export', () => {
       return Math.floor(seed / 65536) % n;
     };
     const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
-    const plain = (x: string) => x.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-    const names = (html: string, cls: string) => [...html.matchAll(new RegExp(`class="${cls}">(.*?)</span>`, 'g'))].map((m) => plain(m[1]!));
 
     type E = { entity_id: string; state: string; attributes: Record<string, unknown> };
     const page = (list: E[], registries: { areas: { area_id: string; name: string }[]; devices: { id: string; area_id: string | null }[]; entities: Record<string, unknown>[] },
       categoryNames: Record<string, string>, order: string[], hidden: string[], filters: { text: string; room: string; category: string }[]) => {
-      // Automations.tsx keeps these inside the page: the lines repeat it
-      const entries = new Map(registries.entities.map((e) => [e.entity_id as string, e as { area_id?: string | null; device_id?: string | null }]));
-      const category = (e: E) => automationCategory(e as never, entries.get(e.entity_id) as never, categoryNames);
-      const deviceArea = new Map(registries.devices.map((d) => [d.id, d.area_id ?? null]));
-      const area = (id: string) => {
-        const e = entries.get(id);
-        return e ? (e.area_id ?? (e.device_id ? (deviceArea.get(e.device_id) ?? null) : null)) : null;
-      };
-      const groups = (lang: string) => {
-        const used = new Set<string>();
-        return [...new Set(list.map(category))].sort((a, b) => a.localeCompare(b, lang)).map((c) => {
-          const base = `cat_${c.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '')}`;
-          let id = base;
-          for (let n = 2; used.has(id); n++) id = `${base}_${n}`;
-          used.add(id);
-          const html = renderToStaticMarkup(createElement(AutomationCategoryCard, { category: c, automations: list.filter((e) => category(e) === c) as never }));
-          return { id, category: c, names: names(html, 'auto-cat-row__name'), count: /auto-cat-card__count"[^>]*>(.*?)<\/span>/.exec(html)![1] };
-        });
-      };
-      const tafel = renderToStaticMarkup(createElement(AutomationsTafel, { automations: list as never, categories: groups('en').map((g) => g.category) }));
-      const ids = ['hero', 'activity', ...groups('en').map((g) => g.id)];
-      const areaName = new Map(registries.areas.map((a) => [a.area_id, a.name]));
+      const items = core.automationItems(list as never, registries as never, categoryNames);
+      const groups = (lang: string) => core.automationGroups(items, lang)
+        .map(({ id, category, items: own, active }) => ({ id, category, names: own.map((a) => a.name), count: `${active}/${own.length}` }));
+      const { total, active, disabled, categories, last } = core.automationSummary(items, 'en');
       return {
         groups: { en: groups('en'), de: groups('de') },
-        tafel: plain(tafel.replace(/<\/(div|span|dt|dd|p|h2)>/g, '|')).split('|').map((x) => x.trim()).filter(Boolean),
-        recent: names(renderToStaticMarkup(createElement(AutomationActivityFeed, { automations: list as never })), 'auto-feed-row__name'),
-        sections: applyStoredOrder(ids, order).filter((id) => !hidden.includes(id)),
-        rooms: [...new Set(list.map((e) => area(e.entity_id)).filter((a): a is string => !!a))]
-          .map((id) => ({ id, name: areaName.get(id) ?? id })).sort((x, y) => x.name.localeCompare(y.name, 'en')),
-        filters: filters.map((f) => ({
-          ...f,
-          ids: list.filter((a) => {
-            if (f.category && category(a) !== f.category) return false;
-            if (f.room && area(a.entity_id) !== f.room) return false;
-            const q = f.text.trim().toLowerCase();
-            const name = (a.attributes.friendly_name as string | undefined) ?? a.entity_id;
-            return !q || `${name} ${a.entity_id} ${category(a)}`.toLowerCase().includes(q);
-          }).map((a) => a.entity_id).sort(),
-        })),
+        tafel: [...(last ? ['Last ran', last.name] : []), 'Automations', `${total}`, 'active', `${active}`, 'disabled', `${disabled}`,
+          categories === 1 ? 'category' : 'categories', `${categories}`],
+        recent: core.recentAutomations(items, 8, 'en').map((a) => a.name),
+        sections: applyStoredOrder(['hero', 'activity', ...groups('en').map((g) => g.id)], order).filter((id) => !hidden.includes(id)),
+        rooms: core.automationRooms(items, registries as never, 'en'),
+        filters: filters.map((f) => ({ ...f, ids: core.matchAutomations(items, f).map((a) => a.id).sort() })),
       };
     };
 
@@ -2750,8 +2709,6 @@ describe('iOS export', () => {
     const demoList = Object.values(core.DEMO_ENTITIES).filter((e) => e.entity_id.startsWith('automation.')) as unknown as E[];
     const demo = page(demoList, core.DEMO_REGISTRIES as never, {}, [], [], []);
     writeJson(join(FIX, 'automations.json'), { homes, demo });
-    for (const m of ['ha/service', 'i18n/useT']) vi.doUnmock(`../../../dashboard/src/${m}`);
-    vi.resetModules();
   });
 
   it('golden: devices page', async () => {
@@ -2761,21 +2718,14 @@ describe('iOS export', () => {
       const own = texts(lang);
       return ((key: string, vars?: Record<string, string | number>) => core.translate(own, en, lang as never, key, vars)) as never;
     };
-    // the hook and the row read the app's stores and texts; they get the case at hand instead
+    // the hook reads the app's stores; it gets the case at hand instead
     let state: Record<string, unknown> = {};
     const useStore = Object.assign((sel: (s: unknown) => unknown) => sel(state), { getState: () => state });
     vi.doMock('../../../dashboard/src/stores/entityStore', () => ({ useEntityStore: useStore }));
     vi.doMock('../../../dashboard/src/stores/settingsStore', () => ({ useSettingsStore: useStore }));
-    vi.doMock('../../../dashboard/src/ha/service', () => ({ callService: () => Promise.resolve() }));
-    vi.doMock('../../../dashboard/src/components/security/LockConfirm', () => ({ useLockAction: () => ({ request: () => {}, dialog: null }) }));
-    vi.doMock('../../../dashboard/src/components/garage/GarageConfirm', () => ({ useGarageAction: () => ({ request: () => {}, stop: () => {}, dialog: null }) }));
-    vi.doMock('../../../dashboard/src/i18n/useT', () => ({
-      useT: () => translator('en'), useLocale: () => 'en', useStateLabel: () => (_domain: string, s: string) => `<${s}>`,
-    }));
     const { createElement } = await import('react');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const { integrationLabel } = await import('../../../dashboard/src/components/devices/deviceMeta');
-    const { DeviceEntityRow } = await import('../../../dashboard/src/components/devices/DeviceEntityRow');
     const { useSystemHealth } = await import('../../../dashboard/src/ha/useSystemHealth');
 
     let seed = 41;
@@ -2784,35 +2734,19 @@ describe('iOS export', () => {
       return Math.floor(seed / 65536) % n;
     };
     const pick = <T,>(list: readonly T[]): T => list[r(list.length)]!;
+
     const plain = (x: string) =>
       x.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
     type Homes = { registries: never; entities: never };
-    // Devices.tsx keeps its filter inside the page: these lines repeat it
-    const filter = (devices: ReturnType<typeof core.buildDeviceModels>, lang: string, f: { text: string; room: string; integration: string }) => {
-      const t = translator(lang);
-      const q = f.text.trim().toLowerCase();
-      return devices.filter((d) => {
-        if (f.room && d.areaId !== f.room) return false;
-        if (f.integration && !d.integrations.includes(f.integration)) return false;
-        const hay = [d.name, d.areaName ?? '', d.manufacturer ?? '', d.model ?? '', ...d.integrations.map((i) => integrationLabel(t, i)),
-          ...d.entities.map((e) => e.name), ...d.entities.map((e) => e.entity_id)].join(' ').toLowerCase();
-        return !q || hay.includes(q);
-      }).map((d) => d.id);
-    };
     const page = (home: Homes, hidden: string[], filters: { text: string; room: string; integration: string }[]) => {
       const devices = core.buildDeviceModels(home.registries, home.entities, hidden);
-      const options = (lang: string) =>
-        [...new Set(devices.flatMap((d) => d.integrations))]
-          .map((id) => ({ id, label: integrationLabel(translator(lang), id) }))
-          .sort((a, b) => a.label.localeCompare(b.label, lang));
-      const rooms = new Map<string, string>();
-      for (const d of devices) if (d.areaId && d.areaName) rooms.set(d.areaId, d.areaName);
+      const search = { en: core.deviceSearch(devices, (id) => integrationLabel(translator('en'), id), 'en'),
+        de: core.deviceSearch(devices, (id) => integrationLabel(translator('de'), id), 'de') };
       return {
         hidden, devices, summary: core.summarizeDevices(devices),
-        rooms: [...rooms].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label)),
-        integrations: { en: options('en'), de: options('de') },
-        filters: filters.map((f) => ({ ...f, en: filter(devices, 'en', f), de: filter(devices, 'de', f) })),
+        rooms: search.en.rooms, integrations: { en: search.en.integrations, de: search.de.integrations },
+        filters: filters.map((f) => ({ ...f, en: search.en.matches(f).map((d) => d.id), de: search.de.matches(f).map((d) => d.id) })),
       };
     };
 
@@ -2854,22 +2788,31 @@ describe('iOS export', () => {
       'met', 'sun', 'mqtt', 'spotify', 'homeassistant', 'tuya_local', 'hacs', 'x_2_y', 'über_éa', '', null]
       .map((id) => ({ id, en: integrationLabel(translator('en'), id), de: integrationLabel(translator('de'), id) }));
 
-    // the rows of the device's window, read back from the HTML
+    // what the rows of the device's window offer
     const row = (entity: { entity_id: string; state: string; attributes: Record<string, unknown> }) => {
-      const html = renderToStaticMarkup(createElement(DeviceEntityRow, { entity: entity as never, name: 'X' }));
-      const text = (cls: string) => {
-        const m = new RegExp(`class="${cls}[^"]*"[^>]*>(.*?)</(?:span|button)>`).exec(html);
-        return m ? plain(m[1]!) : null;
+      const say = (key: string) => (translator('en') as (key: string, vars: object) => string)(`devices.row.${key}`, { name: 'X' });
+      const buttons = (...keys: (string | [string, boolean])[]) =>
+        keys.map((k) => (typeof k === 'string' ? { label: say(k), enabled: true } : { label: say(k[0]), enabled: k[1] }));
+      const steps = () => buttons('decreaseAria', 'increaseAria');
+      const c = core.deviceRowControl(entity as never);
+      const offers = (): Record<string, unknown> => {
+        switch (c.kind) {
+          case 'toggle': return { toggle: { on: c.on, label: say('toggleAria') } };
+          case 'lock': return { toggle: { on: c.locked, label: say(c.locked ? 'unlockLabel' : 'lockLabel') } };
+          case 'climate': return { buttons: steps(), stepper: `${core.formatNumber(c.target, 'en', { maxDecimals: 2 })}°` };
+          case 'number': return { buttons: steps(), stepper: core.formatNumber(c.number.value, 'en', { maxDecimals: 3 }) + (c.number.unit ? ` ${c.number.unit}` : '') };
+          case 'garage': return { buttons: buttons(['openAria', c.canOpen], ...(c.canStop ? ['stopAria'] : []), ['closeAria', c.canClose]) };
+          case 'cover': return { buttons: buttons('openAria', 'stopAria', 'closeAria') };
+          case 'media': return { buttons: buttons('previousAria', c.playing ? 'pauseAria' : 'playAria', 'nextAria') };
+          case 'vacuum': return { buttons: buttons(c.cleaning ? 'pauseAria' : 'startAria', 'returnToDockAria') };
+          case 'choice': return { options: c.options };
+          case 'press': return { action: say('pressLabel') };
+          case 'activate': return { action: say('activateLabel') };
+          case 'run': return { action: say('runLabel') };
+          case 'state': return { text: core.formatEntityState(entity as never, 'en', (_domain: string, s: string) => `<${s}>`) };
+        }
       };
-      const toggle = /role="switch" aria-checked="(true|false)" aria-label="([^"]*)"/.exec(html);
-      return {
-        entity,
-        toggle: toggle ? { on: toggle[1] === 'true', label: toggle[2] } : null,
-        buttons: [...html.matchAll(/<button type="button" class="device-icon-btn" aria-label="([^"]*)"( disabled="")?/g)]
-          .map((m) => ({ label: m[1], enabled: !m[2] })),
-        stepper: text('device-stepper__value'), action: text('device-row-action'), text: text('device-entity-row__value'),
-        options: html.includes('<select') ? [...html.matchAll(/<option[^>]*>([^<]*)</g)].map((m) => plain(m[1]!)) : null,
-      };
+      return { entity, toggle: null, buttons: [], stepper: null, action: null, text: null, options: null, ...offers() };
     };
     const rowCases: [string, string[], Record<string, unknown>[]][] = [
       ...['light', 'switch', 'fan', 'input_boolean', 'humidifier', 'siren'].map((d): [string, string[], Record<string, unknown>[]] => [d, ['on', 'off', 'unavailable'], [{}]]),
