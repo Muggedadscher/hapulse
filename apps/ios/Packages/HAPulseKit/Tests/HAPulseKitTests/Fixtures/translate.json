@@ -579,7 +579,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0d ago"
+    "out": "0 days ago"
   },
   {
     "locale": "en",
@@ -587,7 +587,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1d ago"
+    "out": "1 day ago"
   },
   {
     "locale": "en",
@@ -595,7 +595,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2d ago"
+    "out": "2 days ago"
   },
   {
     "locale": "en",
@@ -603,7 +603,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5d ago"
+    "out": "5 days ago"
   },
   {
     "locale": "en",
@@ -611,7 +611,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000d ago"
+    "out": "1000000 days ago"
   },
   {
     "locale": "en",
@@ -699,7 +699,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0d ago"
+    "out": "0 days ago"
   },
   {
     "locale": "en",
@@ -707,7 +707,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1d ago"
+    "out": "1 day ago"
   },
   {
     "locale": "en",
@@ -715,7 +715,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2d ago"
+    "out": "2 days ago"
   },
   {
     "locale": "en",
@@ -723,7 +723,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5d ago"
+    "out": "5 days ago"
   },
   {
     "locale": "en",
@@ -731,7 +731,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000d ago"
+    "out": "1000000 days ago"
   },
   {
     "locale": "en",
@@ -1884,7 +1884,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Vor 0T"
+    "out": "Vor 0 Tagen"
   },
   {
     "locale": "de",
@@ -1892,7 +1892,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Vor 1T"
+    "out": "Vor 1 Tag"
   },
   {
     "locale": "de",
@@ -1900,7 +1900,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Vor 2T"
+    "out": "Vor 2 Tagen"
   },
   {
     "locale": "de",
@@ -1908,7 +1908,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Vor 5T"
+    "out": "Vor 5 Tagen"
   },
   {
     "locale": "de",
@@ -1916,7 +1916,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Vor 1000000T"
+    "out": "Vor 1000000 Tagen"
   },
   {
     "locale": "de",
@@ -2004,7 +2004,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Vor 0T"
+    "out": "Vor 0 Tagen"
   },
   {
     "locale": "de",
@@ -2012,7 +2012,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Vor 1T"
+    "out": "Vor 1 Tag"
   },
   {
     "locale": "de",
@@ -2020,7 +2020,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Vor 2T"
+    "out": "Vor 2 Tagen"
   },
   {
     "locale": "de",
@@ -2028,7 +2028,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Vor 5T"
+    "out": "Vor 5 Tagen"
   },
   {
     "locale": "de",
@@ -2036,7 +2036,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Vor 1000000T"
+    "out": "Vor 1000000 Tagen"
   },
   {
     "locale": "de",
@@ -3189,7 +3189,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Hace 0d"
+    "out": "Hace 0 días"
   },
   {
     "locale": "es",
@@ -3197,7 +3197,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Hace 1d"
+    "out": "Hace 1 día"
   },
   {
     "locale": "es",
@@ -3205,7 +3205,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Hace 2d"
+    "out": "Hace 2 días"
   },
   {
     "locale": "es",
@@ -3213,7 +3213,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Hace 5d"
+    "out": "Hace 5 días"
   },
   {
     "locale": "es",
@@ -3221,7 +3221,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Hace 1000000d"
+    "out": "Hace 1000000 días"
   },
   {
     "locale": "es",
@@ -3309,7 +3309,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Hace 0d"
+    "out": "Hace 0 días"
   },
   {
     "locale": "es",
@@ -3317,7 +3317,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Hace 1d"
+    "out": "Hace 1 día"
   },
   {
     "locale": "es",
@@ -3325,7 +3325,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Hace 2d"
+    "out": "Hace 2 días"
   },
   {
     "locale": "es",
@@ -3333,7 +3333,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Hace 5d"
+    "out": "Hace 5 días"
   },
   {
     "locale": "es",
@@ -3341,7 +3341,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Hace 1000000d"
+    "out": "Hace 1000000 días"
   },
   {
     "locale": "es",
@@ -4494,7 +4494,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Il y a 0 j"
+    "out": "Il y a 0 jour"
   },
   {
     "locale": "fr",
@@ -4502,7 +4502,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Il y a 1 j"
+    "out": "Il y a 1 jour"
   },
   {
     "locale": "fr",
@@ -4510,7 +4510,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Il y a 2 j"
+    "out": "Il y a 2 jours"
   },
   {
     "locale": "fr",
@@ -4518,7 +4518,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Il y a 5 j"
+    "out": "Il y a 5 jours"
   },
   {
     "locale": "fr",
@@ -4526,7 +4526,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Il y a 1000000 j"
+    "out": "Il y a 1000000 jours"
   },
   {
     "locale": "fr",
@@ -4614,7 +4614,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Il y a 0 j"
+    "out": "Il y a 0 jour"
   },
   {
     "locale": "fr",
@@ -4622,7 +4622,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Il y a 1 j"
+    "out": "Il y a 1 jour"
   },
   {
     "locale": "fr",
@@ -4630,7 +4630,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Il y a 2 j"
+    "out": "Il y a 2 jours"
   },
   {
     "locale": "fr",
@@ -4638,7 +4638,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Il y a 5 j"
+    "out": "Il y a 5 jours"
   },
   {
     "locale": "fr",
@@ -4646,7 +4646,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Il y a 1000000 j"
+    "out": "Il y a 1000000 jours"
   },
   {
     "locale": "fr",
@@ -5799,7 +5799,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0g fa"
+    "out": "0 giorni fa"
   },
   {
     "locale": "it",
@@ -5807,7 +5807,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1g fa"
+    "out": "1 giorno fa"
   },
   {
     "locale": "it",
@@ -5815,7 +5815,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2g fa"
+    "out": "2 giorni fa"
   },
   {
     "locale": "it",
@@ -5823,7 +5823,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5g fa"
+    "out": "5 giorni fa"
   },
   {
     "locale": "it",
@@ -5831,7 +5831,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000g fa"
+    "out": "1000000 giorni fa"
   },
   {
     "locale": "it",
@@ -5919,7 +5919,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0g fa"
+    "out": "0 giorni fa"
   },
   {
     "locale": "it",
@@ -5927,7 +5927,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1g fa"
+    "out": "1 giorno fa"
   },
   {
     "locale": "it",
@@ -5935,7 +5935,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2g fa"
+    "out": "2 giorni fa"
   },
   {
     "locale": "it",
@@ -5943,7 +5943,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5g fa"
+    "out": "5 giorni fa"
   },
   {
     "locale": "it",
@@ -5951,7 +5951,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000g fa"
+    "out": "1000000 giorni fa"
   },
   {
     "locale": "it",
@@ -7104,7 +7104,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Há 0d"
+    "out": "Há 0 dia"
   },
   {
     "locale": "pt",
@@ -7112,7 +7112,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Há 1d"
+    "out": "Há 1 dia"
   },
   {
     "locale": "pt",
@@ -7120,7 +7120,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Há 2d"
+    "out": "Há 2 dias"
   },
   {
     "locale": "pt",
@@ -7128,7 +7128,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Há 5d"
+    "out": "Há 5 dias"
   },
   {
     "locale": "pt",
@@ -7136,7 +7136,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Há 1000000d"
+    "out": "Há 1000000 dias"
   },
   {
     "locale": "pt",
@@ -7224,7 +7224,7 @@
     "vars": {
       "count": 0
     },
-    "out": "Há 0d"
+    "out": "Há 0 dia"
   },
   {
     "locale": "pt",
@@ -7232,7 +7232,7 @@
     "vars": {
       "count": 1
     },
-    "out": "Há 1d"
+    "out": "Há 1 dia"
   },
   {
     "locale": "pt",
@@ -7240,7 +7240,7 @@
     "vars": {
       "count": 2
     },
-    "out": "Há 2d"
+    "out": "Há 2 dias"
   },
   {
     "locale": "pt",
@@ -7248,7 +7248,7 @@
     "vars": {
       "count": 5
     },
-    "out": "Há 5d"
+    "out": "Há 5 dias"
   },
   {
     "locale": "pt",
@@ -7256,7 +7256,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "Há 1000000d"
+    "out": "Há 1000000 dias"
   },
   {
     "locale": "pt",
@@ -8409,7 +8409,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0d sedan"
+    "out": "0 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8417,7 +8417,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1d sedan"
+    "out": "1 dag sedan"
   },
   {
     "locale": "sv",
@@ -8425,7 +8425,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2d sedan"
+    "out": "2 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8433,7 +8433,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5d sedan"
+    "out": "5 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8441,7 +8441,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000d sedan"
+    "out": "1000000 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8529,7 +8529,7 @@
     "vars": {
       "count": 0
     },
-    "out": "0d sedan"
+    "out": "0 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8537,7 +8537,7 @@
     "vars": {
       "count": 1
     },
-    "out": "1d sedan"
+    "out": "1 dag sedan"
   },
   {
     "locale": "sv",
@@ -8545,7 +8545,7 @@
     "vars": {
       "count": 2
     },
-    "out": "2d sedan"
+    "out": "2 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8553,7 +8553,7 @@
     "vars": {
       "count": 5
     },
-    "out": "5d sedan"
+    "out": "5 dagar sedan"
   },
   {
     "locale": "sv",
@@ -8561,7 +8561,7 @@
     "vars": {
       "count": 1000000
     },
-    "out": "1000000d sedan"
+    "out": "1000000 dagar sedan"
   },
   {
     "locale": "sv",

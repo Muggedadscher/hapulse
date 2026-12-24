@@ -52,8 +52,8 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 109,
-    date: '2026-12-23',
+    version: 110,
+    date: '2026-12-24',
     title: { de: 'Aktivität der Rollläden besser lesbar', en: 'Blinds: activity easier to read' },
     app: 'same',
     sections: [
@@ -63,6 +63,36 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'In der Aktivität eines Rollladens ist der Punkt für „Geschlossen“ jetzt hell. Vorher war er kaum von „Offen“ zu unterscheiden',
             en: 'In a blind’s activity the dot for “Closed” is now pale. Before, it could hardly be told from “Open”',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 109,
+    date: '2026-12-24',
+    title: { de: 'System: Batterien ohne Meldung', en: 'System: batteries that report nothing' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Die Karte „Batterien“ nennt jetzt auch die Batterien, von denen Home Assistant keinen Ladestand bekommt, zum Beispiel „7 ohne Meldung“. Ein Tipp zeigt ihre Namen, ein weiterer den Verlauf',
+            en: 'The Batteries card now also counts the batteries that send Home Assistant no charge, such as “7 not reporting”. A tap shows their names, another one the history',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Tage stehen ausgeschrieben da: „Vor 191 Tagen“ statt „Vor 191T“',
+            en: 'Days are written out: “191 days ago” instead of “191d ago”',
+          },
+          {
+            de: 'Die Batterien heißen so, wie du sie geschrieben hast („iPad“ statt „IPad“), und zeigen ihre eigenen Namen aus den Einstellungen',
+            en: 'Batteries are spelled the way you wrote them (“iPad”, not “IPad”) and show their own names from the settings',
           },
         ],
       },

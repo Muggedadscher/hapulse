@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F109 — 2026-12-23
+## F110 — 2026-12-24
 
 **Aktivität der Rollläden besser lesbar** · _Blinds: activity easier to read_
 
@@ -14,6 +14,22 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - In der Aktivität eines Rollladens ist der Punkt für „Geschlossen“ jetzt hell. Vorher war er kaum von „Offen“ zu unterscheiden  
   _In a blind’s activity the dot for “Closed” is now pale. Before, it could hardly be told from “Open”_
+
+## F109 — 2026-12-24
+
+**System: Batterien ohne Meldung** · _System: batteries that report nothing_
+
+### Neu / Added
+
+- Die Karte „Batterien“ nennt jetzt auch die Batterien, von denen Home Assistant keinen Ladestand bekommt, zum Beispiel „7 ohne Meldung“. Ein Tipp zeigt ihre Namen, ein weiterer den Verlauf  
+  _The Batteries card now also counts the batteries that send Home Assistant no charge, such as “7 not reporting”. A tap shows their names, another one the history_
+
+### Behoben / Fixed
+
+- Tage stehen ausgeschrieben da: „Vor 191 Tagen“ statt „Vor 191T“  
+  _Days are written out: “191 days ago” instead of “191d ago”_
+- Die Batterien heißen so, wie du sie geschrieben hast („iPad“ statt „IPad“), und zeigen ihre eigenen Namen aus den Einstellungen  
+  _Batteries are spelled the way you wrote them (“iPad”, not “IPad”) and show their own names from the settings_
 
 ## F108 — 2026-12-23
 
