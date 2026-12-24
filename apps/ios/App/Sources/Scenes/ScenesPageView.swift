@@ -41,7 +41,8 @@ struct ScenesPageView: View {
                                                   mobileHidden: c.strings("mobileHiddenSceneSections"), editing: editing, compact: sizeClass == .compact)
                     let columns = HomeGrid.columns(Double(width), narrowest: ScenesPage.minColumnWidth)
                     let span = { (id: String) in ScenesPage.span(id, stored: c.customization["sceneSectionSpans"], columns: columns) }
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: ids.map(span), narrowest: ScenesPage.minColumnWidth) {
+                    let spans = ids.map(span)
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans, narrowest: ScenesPage.minColumnWidth) {
                         ForEach(ids, id: \.self) { id in
                             // the activity only opens details, and switched off its rows would turn grey
                             PageEditCard(.scenes, id, shown: ids, editing: editing, scope: "hp.scenesPage", acts: id != ScenesPage.activity,
@@ -51,7 +52,7 @@ struct ScenesPageView: View {
                         }
                         .reorderable()
                     }
-                    .pageReorder(.scenes, shown: ids, editing: editing, session: session)
+                    .pageReorder(.scenes, shown: ids, spans: spans, narrowest: ScenesPage.minColumnWidth, editing: editing, session: session)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                     // a scene that ran moves up in the list, a new one slides in
                     .hpAnimation(HPMotion.smooth, value: usage.recent.map(\.entityId))
@@ -73,7 +74,8 @@ struct ScenesPageView: View {
             ScenesTafelCard(last: last, isActive: last.map { active.contains($0.id) } ?? false, count: list.items.count, today: usage.today,
                             rooms: list.areas.filter { $0 != ScenesPage.general }.count, now: now)
         case ScenesPage.activity:
-            ScenesActivityCard(items: usage.recent.compactMap { list.item($0.entityId) }, now: now)
+            ScenesActivityCard(items: usage.recent(tall: PageLayout.scenes.isTall(id, in: session.settings.customization, compact: sizeClass == .compact))
+                .compactMap { list.item($0.entityId) }, now: now)
         default:
             if let area = ScenesPage.areaId(section: id) {
                 let items = list.items.filter { $0.area == area }
@@ -300,6 +302,7 @@ private struct ScenesRoomSection: View {
                         .accessibilityIdentifier("hp.scenesPage.tile.\(item.id)")
                 }
             }
+            .hpCapped()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.scenesPage.section.\(area)")

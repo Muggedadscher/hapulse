@@ -31,7 +31,9 @@ public enum ScenesPage {
         /// How many of them were activated today.
         public var today: Int
         public var last: HAEntity? { activated.first }
-        public var recent: [HAEntity] { Array(activated.prefix(activityMax)) }
+        public var recent: [HAEntity] { recent(tall: false) }
+        /// `tall`: twice as many (the card in size L).
+        public func recent(tall: Bool) -> [HAEntity] { Array(activated.prefix(activityMax * (tall ? 2 : 1))) }
     }
 
     public static func usage(_ scenes: [HAEntity], now: Date, timeZone: TimeZone = .current) -> Usage {

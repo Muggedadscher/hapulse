@@ -48,6 +48,7 @@ struct MainRoomCard: View {
             }
             .padding(wide ? EdgeInsets(top: 18, leading: 20, bottom: 20, trailing: 20) : EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
             .frame(maxWidth: .infinity, alignment: .leading)
+            .hpCapped()
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .cardWidth($width)
@@ -240,7 +241,7 @@ private struct LightCircle: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HPSteadyButtonStyle())
             .hpPointer(.text)
             .accessibilityLabel(l.t("glas.home.detailAria", ["name": .text(name), "state": .text(state)]))
         }

@@ -51,6 +51,7 @@ struct ClimateOverviewCard: View {
             }
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .hpCapped()
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
@@ -154,7 +155,7 @@ private struct HumidifierLine: View {
             .frame(minHeight: 46)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HPSteadyButtonStyle())
         .hpPointer(.row)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hp.climate.humidifier.\(humidifier.id)")

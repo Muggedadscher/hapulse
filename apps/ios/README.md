@@ -214,7 +214,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     für Admins (`HomeSession.canEditLayout`, wie `EditToggle` im Web), auf dem iPhone bei der Übersicht im Avatar-Menü
     (`WindowNav.overviewEditing`) und bei den Automationen im Filter-Menü. Oberfläche in
     `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
-    Leiste wie `SizeBar` (S/M/L nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, auf Telefonen ausblenden) und
+    Leiste wie `SizeBar` (S/M/L und „⋯“ nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, dort auch „auf Telefonen ausblenden“) und
     `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
     (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
     (`.home`, `.energy`, `.system`, `.security`, `.scenes`, `.automations`, `.music`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
@@ -228,11 +228,22 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
     („Jetzt“, Sentinel, die Haustür ohne ihren Controller), behalten beim Verschieben ihren Platz. Die Breiten bekommt
     das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. L schreibt wie im Web „höher“
-    (`tallSections`), die App zeigt L wie M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt. S, M und L heben eine im
-    Web gesetzte Höhengrenze auf (wie dort). Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
+    (`tallSections`); in der App zeigt die Karte dann mehr (`hpCardTall`: Diagramme doppelt so hoch, Listen doppelt so
+    lang, Leisten zum Wischen als Reihen), nie leere Fläche. Auf dem iPad öffnet „⋯“ das Fenster `PageSizeWindow` (Spalten 1–4, Höhe begrenzen, auf
+    Telefonen zeigen) mit dem Raster in klein; die Höhe gilt für die Fläche unter dem Titel (`PageLayout.surfaceCap`,
+    `hpCardCap`): `HPCard` und `HPListGroup` halten sie selbst ein und scrollen, **eine Karte aus Kacheln oder mit eigener Fläche braucht
+    `hpCapped()`**. Beides gibt es nur auf dem iPad. S, M und L heben eine Höhengrenze auf. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
     **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `PageLayout.dragged` setzt den Zug aus den
     Einzelschritten der Pfeile zusammen, er endet also dort, wo ebenso viele ‹ › hinführen. Die Pfeile bleiben für
     VoiceOver und Tastatur.
+  - Bearbeiten von Raumseite, Chips und Leiste: jeder Schritt ist ein `LayoutEdit` (`Home/LayoutEdit.swift`), der auf dem gezeigten und
+    noch einmal auf dem frisch gelesenen Stand rechnet (`HomeSession.updateLayout(_ edit:)`); er ändert nur den Eintrag des einen
+    Raums und behält gespeicherte Einträge, die die App gerade nicht zeigt. Raumseite: `WindowNav.roomEditing`, Leiste je Abschnitt
+    in `RoomPage`, Kacheln mit `EditTile` (Auge an der Ecke, `Shell/EditParts.swift`), Ziehen je Abschnitt mit `dragReorder`.
+    Breite `roomSectionSpans` (1 = halb, 2 = ganz) rechnet `RoomWidth` in einem Raster mit doppelt so vielen Spalten
+    (`OverviewGrid(halves:)`), damit es die Hälfte von drei Spalten gibt. Chips: `SummaryChipsRow`, solange `overviewEditing` an ist.
+    Leiste: Einstellungen → „Seiten“ (`SettingsPagesPage`, Regeln in `NavEdit`); rutschen die Einstellungen dabei selbst zwischen
+    „Mehr“ und der Leiste, bleibt die Seite offen (`PageStep.settings`; auf dem iPad `WindowNav.settingsPage` neben der Liste).
   - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
     findet Ladegrenze, Reserve, Modus und Leistungs-Sollwert über die Registry, rechnet aus dem Entwurf die Aufrufe
     (`saveCalls`, die Grenzen in sicherer Reihenfolge, der Modus zuletzt, mit Sollwert auch Plan aus/an) und, was ✓ im
@@ -288,6 +299,17 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     verbindet, hat „Einrichten“. „Für alle im Haus“ (`HomeSession.setSharesTokens`) legt die Zugänge in
     `hapulse:global` oder nimmt sie dort heraus, vorher kommen sie in den Schlüsselbund dieses Geräts. Neue Zugänge
     gehören hierher, nicht auf die Seite, die sie braucht. Bilder: `testConnections`.
+  - Verwaltung (`Sources/Shell/Settings`, nur Admins): „Räume“, „Geräte“ mit einer Seite je Raum (`DeviceList` im Kit,
+    `WindowNav.deviceScope`: auf dem iPhone geschoben, auf dem iPad in derselben Spalte mit „‹“), „Einstellungen für alle“
+    samt Sicherung (`SettingsBackup`, gleiche Datei wie im Web) und „Name und Farbe“. Gemeinsame Bausteine in
+    `ManageParts.swift` (`FittedSheet` = Fenster so hoch wie sein Inhalt). Geschrieben wird nur über `HomeSession`
+    (`setRoomOrder`, `rename`, `setAccent`, `activateManagement`, `load` …), das den Stand von Home Assistant als Grundlage
+    nimmt. „Sicherung laden“ öffnet das Dateifenster von iOS; für Bilder nimmt `-hp-backup sample` eine erfundene Datei.
+    Bilder: `testManageRoomsAndDevices`, `testManageEveryone`, `testManageLook`.
+  - Heizplan einrichten (`Sources/Rooms/HeatingSetupViews.swift`, Regeln `HeatingSetup`, Aufrufe
+    `HeatingSetupService`): die Fenster hängen an der Raumseite, nicht an der Karte, denn die Karte verschwindet mit dem
+    neuen Plan. Im Demo-Haus fehlt der Plan im Schlafzimmer; Bilder-Szenen zeigen das nur mit
+    `-hp-heating open|blocked|fails|slow`. Bilder: `testHeatingSetup`.
   - Raumseite (Abgleich mit dem Web: `docs/raumseite-abgleich.md`): oben Temperatur und Luftfeuchte (`RoomGlanceRow`,
     Tipp öffnet die Quelle), an der Überschrift „Licht“ der Knopf für alle Lichter, in „Klima“ breite Kacheln mit − +
     (`ClimateTile`) und darunter der Heizplan (`HeatingPlanCard`). Alles andere wird im Detail bedient:

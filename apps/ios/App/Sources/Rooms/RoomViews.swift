@@ -160,15 +160,33 @@ func zoomRoom(_ id: String) -> String { "room-page.\(id)" }
 /// hidden entities left out), each a title and its tiles. A tile switches what can be switched, runs a scene or button,
 /// else opens the detail; a long press shows the context menu. "Light" switches all its lights; "climate" has the
 /// thermostats with their target and the room's heating plan.
+///
+/// "Bearbeiten" (admins, web `EditToggle`; on the phone in the avatar's menu): every device of the room, the hidden ones
+/// faded, each with an eye and dragged within its section; a bar above each section moves it, on the iPad also half or all
+/// of the page wide; the row on top chooses where the room's temperature comes from. Nothing switches meanwhile. The
+/// favourite's star stays in the long-press menu and the detail (the web also shows it here).
 struct RoomPage: View {
     let roomId: String
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(SentinelOverviewStore.self) private var sentinel
+    @Environment(WindowNav.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     /// the page's width, for the iPad's columns
     @State private var width: CGFloat = 0
+    /// setting up a heating plan, then its times
+    @State private var heating: HeatingSheet?
+    /// the window to open once the one in front has gone
+    @State private var heatingNext: HeatingSheet?
+
+    /// What the steps of edit mode start from.
+    private struct Edit {
+        /// the room's entities per section, hidden ones included
+        let ids: [RoomSectionKey: [String]]
+        /// the sections on the page
+        let shown: [RoomSectionKey]
+    }
 
     /// The title keys of the sections (`room.section.label.*`).
     private static func titleKey(_ key: RoomSectionKey) -> String? {
@@ -189,47 +207,17 @@ struct RoomPage: View {
         }
     }
 
+    private var editing: Bool { nav.roomEditing == roomId }
+
     var body: some View {
         let l = model.localizer
         let room = session.rooms.first { $0.id == roomId }
-        let plan = session.heatingPlans[roomId].flatMap { session.entities[$0.automation] == nil ? nil : $0 }
         PageScroll {
             if let room {
-                let cameras = NvrAccess.client(session)
-                let sections = Rooms.sections(room, entities: session.entities, settings: session.settings, sentinel: cameras != nil,
-                                              cameraIds: cameras == nil ? [] : NvrRoomCameras.ids(room.id, sentinel, session),
-                                              heatingPlan: plan != nil).sections
-                    .filter { Self.titleKey($0.key) != nil }
-                VStack(alignment: .leading, spacing: 20) {
-                    RoomGlanceRow(room: room)
-                    if sections.isEmpty {
-                        ContentUnavailableView(Self.sentence(l.t("room.empty.title"), l), systemImage: "square.dashed")
-                    }
-                    // on the iPad the sections stand side by side in the overview's columns, each as wide as its tiles need,
-                    // so a section of two lights does not leave the row half empty (accessibility sizes: one column)
-                    let columns = sizeClass == .regular && !typeSize.isAccessibilitySize ? HomeGrid.columns(Double(width)) : 1
-                    if columns > 1 {
-                        OverviewGrid {
-                            ForEach(sections, id: \.key) { section in
-                                if let key = Self.titleKey(section.key) {
-                                    let span = Self.span(section, plan: plan != nil, columns: columns)
-                                    sectionView(section, key: key, room: room, plan: plan,
-                                                tileColumns: section.ids.count <= span ? section.ids.count : nil, l)
-                                        .layoutValue(key: OverviewGrid.Span.self, value: span)
-                                }
-                            }
-                        }
-                    } else {
-                        ForEach(sections, id: \.key) { section in
-                            if let key = Self.titleKey(section.key) {
-                                sectionView(section, key: key, room: room, plan: plan, tileColumns: nil, l)
-                            }
-                        }
-                    }
-                }
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("hp.scene.room")
+                content(room, l)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("hp.scene.room")
             } else if session.registries != nil {
                 // the room was removed or renamed in Home Assistant; back is in the bar
                 ContentUnavailableView(Self.sentence(l.t("room.notFound.title"), l), systemImage: "door.left.hand.closed")
@@ -243,7 +231,81 @@ struct RoomPage: View {
         // of refreshing it (iOS 27.2; `interactiveDismissDisabled` does not change that)
         .environment(\.hpRoomOnPage, roomId)
         .pageTitle(room?.name ?? "", pushed: true)
+        // on the phone "Bearbeiten" is in the avatar's menu, as on the overview
+        .pageEditButton(Binding(get: { nav.roomEditing == roomId }, set: { nav.roomEditing = $0 ? roomId : nil }),
+                        available: room != nil && (sizeClass != .compact || editing), scope: "hp.room")
         .hpPageToolbar()
+        .onChange(of: nav.roomInFront) { _, front in
+            if front != roomId, nav.roomEditing == roomId { nav.roomEditing = nil }
+        }
+        .onDisappear {
+            if nav.roomEditing == roomId { nav.roomEditing = nil }
+        }
+        .sheet(item: $heating, onDismiss: {
+            heating = heatingNext
+            heatingNext = nil
+        }) { sheet in
+            switch sheet {
+            case .setup(let room): HeatingSetupSheet(room: room) { heatingNext = .times(room.areaId) }
+            case .times(let area): HeatingTimesSheet(areaId: area)
+            }
+        }
+        .onChange(of: editing) { _, now in
+            if now { nav.closeWindows() } // on the iPad a detail would stay beside the page, its switch in use
+        }
+    }
+
+    private func content(_ room: Room, _ l: Localizer) -> some View {
+        let plan = session.heatingPlans[roomId].flatMap { session.entities[$0.automation] == nil ? nil : $0 }
+        let cameras = NvrAccess.client(session)
+        let built = Rooms.sections(room, entities: session.entities, settings: session.settings, editMode: editing, sentinel: cameras != nil,
+                                   cameraIds: cameras == nil ? [] : NvrRoomCameras.ids(room.id, sentinel, session),
+                                   heatingPlan: plan != nil)
+        let sections = built.sections.filter { Self.titleKey($0.key) != nil }
+        let edit = editing ? Edit(ids: built.snapshot, shown: sections.map(\.key)) : nil
+        // on the iPad the sections stand side by side in the overview's columns, each as wide as an admin set it, else as its
+        // tiles need, so a section of two lights does not leave the row half empty (accessibility sizes: one column)
+        let columns = sizeClass == .regular && !typeSize.isAccessibilitySize ? HomeGrid.columns(Double(width)) : 1
+        return VStack(alignment: .leading, spacing: 20) {
+            if edit == nil {
+                RoomGlanceRow(room: room)
+            } else {
+                RoomTemperatureRow(room: room)
+                    .frame(maxWidth: columns > 1 ? (width - CGFloat(HomeGrid.gap)) / 2 : .infinity)
+            }
+            if sections.isEmpty { empty(room, l) }
+            if columns > 1 {
+                OverviewGrid(halves: true) {
+                    ForEach(sections, id: \.key) { section in
+                        if let key = Self.titleKey(section.key) {
+                            let own = Self.span(section, plan: plan != nil, columns: columns)
+                            let stored = RoomWidth.stored(session.settings.customization, area: room.id, section.key)
+                            sectionView(section, key: key, room: room, plan: plan, edit: edit, columns: columns, stored: stored,
+                                        tileColumns: RoomWidth.tileColumns(stored: stored, own: own, columns: columns, tiles: section.ids.count), l)
+                                .layoutValue(key: OverviewGrid.Span.self, value: RoomWidth.units(stored: stored, own: own, columns: columns))
+                        }
+                    }
+                }
+            } else {
+                ForEach(sections, id: \.key) { section in
+                    if let key = Self.titleKey(section.key) {
+                        sectionView(section, key: key, room: room, plan: plan, edit: edit, columns: 1, stored: nil, tileColumns: nil, l)
+                    }
+                }
+            }
+        }
+    }
+
+    /// A room without a section: nothing assigned to it in Home Assistant, or everything hidden.
+    private func empty(_ room: Room, _ l: Localizer) -> some View {
+        let hidden = Set(session.settings.hiddenEntities)
+        let hides = room.domains.values.contains { $0.contains { hidden.contains($0) && session.entities[$0] != nil } }
+        return ContentUnavailableView {
+            Label { Text(l.t("room.empty.devices")) } icon: { HPIcon("lucide.package-open", size: 44, strokeWidth: 1.5) }
+        } description: {
+            if !hides { Text(l.t("room.empty.devicesHint")) }
+        }
+        .accessibilityIdentifier("hp.room.empty")
     }
 
     /// Columns a section takes on the iPad: one per tile (a climate or blind tile, the heating plan and a camera need two), at
@@ -258,50 +320,82 @@ struct RoomPage: View {
         return min(columns, wanted)
     }
 
-    /// A section: its title and its tiles. `tileColumns` fixes the tile columns (the iPad, a section as wide as its
-    /// tiles); nil leaves them to the grid.
-    @ViewBuilder
-    private func sectionView(_ section: RoomSection, key: String, room: Room, plan: HeatingPlanEntities?, tileColumns: Int?,
-                             _ l: Localizer) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    /// A section: its title and its tiles, while editing with its bar above. `tileColumns` fixes the tile columns (the iPad,
+    /// a section as wide as its tiles); nil leaves them to the grid. `stored`: the width an admin gave it.
+    private func sectionView(_ section: RoomSection, key: String, room: Room, plan: HeatingPlanEntities?, edit: Edit?, columns: Int,
+                             stored: Int?, tileColumns: Int?, _ l: Localizer) -> some View {
+        // while editing only the devices, in one list; the plan just where "Klima" has nothing else (its thermostat has no state)
+        let plan = edit == nil || section.ids.isEmpty ? plan : nil
+        return VStack(alignment: .leading, spacing: 6) {
+            if let edit { bar(section, l.t(key), edit, columns: columns, stored: stored, l) }
             head(section, l.t(key), l)
-            if section.key == .climate {
-                // the thermostats, their heating plan, then the humidifiers (web room page)
-                let split = RoomSections.climateOrder(section.ids, hasPlan: plan != nil)
-                climateTiles(split.before, room: room)
-                if let plan { HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading).padding(.top, split.before.isEmpty ? 0 : 4) }
-                if !split.after.isEmpty { climateTiles(split.after, room: room).padding(.top, 4) }
-            } else if section.key == .nvrCameras {
-                if let client = NvrAccess.client(session) {
-                    NvrRoomCameras(client: client, ids: section.ids, columns: sizeClass == .regular ? min(2, section.ids.count) : 1)
+                .environment(\.hpCardLinksOff, edit != nil)
+            tiles(section, room: room, plan: plan, edit: edit, stored: stored, tileColumns: tileColumns)
+                .dragReorder(edit != nil && section.key != .nvrCameras) { id, before in
+                    if let edit { move(id, before: before, in: section.key, edit) }
                 }
-            } else if section.key == .cover {
-                LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
-                    ForEach(section.ids, id: \.self) { id in
-                        if let e = session.entities[id] { CoverTile(entity: e, roomName: room.name) }
+            if edit != nil, section.key != .nvrCameras, !section.ids.isEmpty, Set(section.ids).isSubset(of: session.settings.hiddenEntities) {
+                Text(l.t("room.edit.allHidden")).hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.horizontal, 4)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func tiles(_ section: RoomSection, room: Room, plan: HeatingPlanEntities?, edit: Edit?, stored: Int?, tileColumns: Int?) -> some View {
+        let ids = section.ids
+        switch section.key {
+        case .climate:
+            // the thermostats, their heating plan, then the humidifiers (web room page)
+            let split = RoomSections.climateOrder(ids, hasPlan: plan != nil)
+            VStack(alignment: .leading, spacing: 10) {
+                if !split.before.isEmpty { climateTiles(split.before, room: room, edit: edit) }
+                if let plan {
+                    HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading)
+                        .environment(\.hpCardLinksOff, edit != nil)
+                        .disabled(edit != nil)
+                } else if edit == nil, let missing = session.heatingSetupRooms.first(where: { $0.areaId == room.id }) {
+                    HeatingSetupCard(room: missing) { heating = .setup(missing) }.frame(maxWidth: 600, alignment: .leading)
+                }
+                if !split.after.isEmpty { climateTiles(split.after, room: room, edit: edit) }
+            }
+        case .nvrCameras:
+            if let client = NvrAccess.client(session) {
+                // which cameras a room has is chosen in the settings: here they only keep still
+                NvrRoomCameras(client: client, ids: ids, columns: sizeClass == .regular && stored != 1 ? min(2, ids.count) : 1)
+                    .environment(\.hpCardLinksOff, edit != nil)
+                    .disabled(edit != nil)
+                    .overlay {
+                        if edit != nil { Color.clear.contentShape(Rectangle()).accessibilityHidden(true) }
+                    }
+            }
+        case .cover:
+            LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
+                ForEach(ids, id: \.self) { id in
+                    if let e = session.entities[id] {
+                        CoverTile(entity: e, roomName: room.name).modifier(tileEdit(id, .cover, ids, room, edit))
                     }
                 }
-            } else if section.key == .scene {
-                // scene tiles like the overview's, name only (web room page)
-                let scenes = section.ids.compactMap { session.entities[$0] }
-                // the same columns as the devices below
-                HPTileGrid(columns: tileColumns) {
-                    ForEach(Array(scenes.enumerated()), id: \.element.entityId) { i, scene in
-                        SceneTileCell(scene: scene, index: i,
-                                      name: session.settings.ownName(scene.entityId)
-                                          ?? RoomSections.stripRoomName(scene.friendlyName ?? scene.entityId, room.name)
-                                          .replacingOccurrences(of: "_", with: " "),
-                                      showsSubtitle: false)
+                .reorderable()
+            }
+        case .scene:
+            // scene tiles like the overview's, name only (web room page), in the same columns as the devices below
+            HPTileGrid(columns: tileColumns) {
+                ForEach(ids, id: \.self) { id in
+                    if let scene = session.entities[id] {
+                        SceneTileCell(scene: scene, index: ids.firstIndex(of: id) ?? 0, name: tileName(scene, room), showsSubtitle: false)
+                            .modifier(tileEdit(id, .scene, ids, room, edit))
                     }
                 }
-            } else {
-                HPTileGrid(columns: tileColumns) {
-                    ForEach(section.ids, id: \.self) { id in
-                        if let e = session.entities[id] {
-                            EntityRoomTile(entity: e, roomName: room.name)
-                        }
+                .reorderable()
+            }
+        default:
+            HPTileGrid(columns: tileColumns) {
+                ForEach(ids, id: \.self) { id in
+                    if let e = session.entities[id] {
+                        EntityRoomTile(entity: e, roomName: room.name).modifier(tileEdit(id, section.key, ids, room, edit))
                     }
                 }
+                .reorderable()
             }
         }
     }
@@ -309,18 +403,18 @@ struct RoomPage: View {
     /// The columns of the wide tiles (climate, blinds).
     private static let wide = [GridItem(.adaptive(minimum: 320), spacing: 10)]
 
-    @ViewBuilder
-    private func climateTiles(_ ids: [String], room: Room) -> some View {
-        if !ids.isEmpty {
-            LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
-                ForEach(ids, id: \.self) { id in
-                    if let e = session.entities[id] { ClimateTile(entity: e, roomName: room.name) }
+    private func climateTiles(_ ids: [String], room: Room, edit: Edit?) -> some View {
+        LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
+            ForEach(ids, id: \.self) { id in
+                if let e = session.entities[id] {
+                    ClimateTile(entity: e, roomName: room.name).modifier(tileEdit(id, .climate, ids, room, edit))
                 }
             }
+            .reorderable()
         }
     }
 
-    /// The web writes these two texts in small letters (its classic look); here they start a line.
+    /// The web writes these texts in small letters (its classic look); here they start a line.
     private static func sentence(_ text: String, _ l: Localizer) -> String {
         text.prefix(1).uppercased(with: Locale(identifier: l.locale.rawValue)) + text.dropFirst()
     }
@@ -328,7 +422,8 @@ struct RoomPage: View {
     /// A section's title; "Light" switches all its lights (web: the light pill of the room's card): off while one is on,
     /// else on.
     private func head(_ section: RoomSection, _ title: String, _ l: Localizer) -> some View {
-        let reachable = section.key == .light ? section.ids.filter { id in session.entities[id].map { $0.state == "on" || $0.state == "off" } == true } : []
+        let reachable = section.key == .light && !editing
+            ? section.ids.filter { id in session.entities[id].map { $0.state == "on" || $0.state == "off" } == true } : []
         let on = reachable.filter { session.entities[$0]?.state == "on" }
         // only the lights act from their head; any other title with an action would show a chevron that does nothing
         let act: (() -> Void)? = reachable.isEmpty ? nil : {
@@ -336,6 +431,181 @@ struct RoomPage: View {
         }
         return HPCardHead(title, link: reachable.isEmpty ? nil : l.t(on.isEmpty ? "home.hero.lightsOnAria" : "home.hero.lightsOffAria"),
                           chevron: false, action: act)
+    }
+
+    // MARK: edit mode
+
+    /// The bar above a section: on the iPad half or all of the page wide (nothing chosen: as wide as its tiles need), and its
+    /// place among the sections.
+    private func bar(_ section: RoomSection, _ title: String, _ edit: Edit, columns: Int, stored: Int?, _ l: Localizer) -> some View {
+        let compact = sizeClass == .compact
+        let id = section.key.rawValue
+        return HStack(spacing: 6) {
+            if columns > 1 {
+                let width = Binding<Int?>(get: { stored }, set: { if let n = $0 { save(.sectionWidth(area: roomId, section: section.key, span: n)) } })
+                HPSegment([HPSegmentOption(Optional(1), title: l.t("glas.edit.widthHalf")), HPSegmentOption(Optional(2), title: l.t("glas.edit.widthFull"))],
+                          selection: width, label: l.t("glas.edit.width"))
+                    .frame(maxWidth: 150)
+                    .accessibilityIdentifier("hp.room.edit.width.\(id)")
+            }
+            Spacer(minLength: 0)
+            EditBarButton(icon: compact ? "lucide.chevron-up" : "lucide.chevron-left",
+                          label: compact ? l.t("settings.rooms.moveUpAria", ["name": .text(title)]) : l.t("editBadge.moveLeftTitle"),
+                          disabled: section.key == edit.shown.first) {
+                save(.moveSection(area: roomId, section: section.key, by: -1, shown: edit.shown))
+            }
+            .accessibilityIdentifier("hp.room.edit.\(id).back")
+            EditBarButton(icon: compact ? "lucide.chevron-down" : "lucide.chevron-right",
+                          label: compact ? l.t("settings.rooms.moveDownAria", ["name": .text(title)]) : l.t("editBadge.moveRightTitle"),
+                          disabled: section.key == edit.shown.last) {
+                save(.moveSection(area: roomId, section: section.key, by: 1, shown: edit.shown))
+            }
+            .accessibilityIdentifier("hp.room.edit.\(id).forward")
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier("hp.room.edit.\(id)")
+    }
+
+    private func save(_ step: LayoutEdit) {
+        withAnimation(.snappy) { _ = session.updateLayout(step) }
+    }
+
+    private func move(_ id: String, before: String?, in section: RoomSectionKey, _ edit: Edit) {
+        save(.moveTile(area: roomId, section: section, id: id, before: before, ids: edit.ids))
+    }
+
+    /// A tile's name: the user's own, else Home Assistant's without the room's.
+    private func tileName(_ e: HAEntity, _ room: Room) -> String {
+        session.settings.ownName(e.entityId)
+            ?? RoomSections.stripRoomName(e.friendlyName ?? e.entityId, room.name).replacingOccurrences(of: "_", with: " ")
+    }
+
+    private func tileEdit(_ id: String, _ section: RoomSectionKey, _ ids: [String], _ room: Room, _ edit: Edit?) -> EditTile {
+        guard let edit, let e = session.entities[id], let i = ids.firstIndex(of: id) else { return EditTile(id: id, name: "", editing: false) }
+        return EditTile(id: id, name: tileName(e, room), editing: true,
+                        back: i == 0 ? nil : { move(id, before: ids[i - 1], in: section, edit) },
+                        forward: i == ids.count - 1 ? nil : { move(id, before: i + 2 < ids.count ? ids[i + 2] : nil, in: section, edit) })
+    }
+}
+
+/// Where the room's temperature comes from (web `RoomTemperatureSource`), on the room page while editing: the source in use,
+/// a tap opens the choice. With fewer than two sources there is nothing to choose and no row.
+private struct RoomTemperatureRow: View {
+    let room: Room
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @State private var choosing = false
+
+    var body: some View {
+        let l = model.localizer
+        let look = RoomTemperatureChoice(room, session, l)
+        if look.sources.count >= 2 {
+            Button { choosing = true } label: {
+                HPListRow(l.t("roomTemp.label"), subtitle: look.status, icon: "lucide.thermometer", minHeight: 64) {
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+                }
+                .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+            .buttonStyle(HPPressButtonStyle(pointer: .tile))
+            .accessibilityIdentifier("hp.room.temperature")
+            .sheet(isPresented: $choosing) {
+                RoomTemperatureSheet(room: room) { choosing = false }.hpFeedback()
+            }
+        }
+    }
+}
+
+/// The sources of a room's temperature in words.
+@MainActor
+private struct RoomTemperatureChoice {
+    struct Row: Identifiable {
+        /// nil: automatic
+        let source: String?
+        let name: String
+        let value: String
+        var id: String { source ?? "auto" }
+    }
+
+    let sources: [RoomClimate.Source]
+    let rows: [Row]
+    /// The row with the check; a stored source that left the room counts as automatic.
+    let selected: Row.ID
+    let status: String
+
+    init(_ room: Room, _ session: HomeSession, _ l: Localizer) {
+        let entity: (String) -> HAEntity? = { session.entities[$0] }
+        func name(_ id: String) -> String {
+            session.settings.ownName(id) ?? RoomSections.stripRoomName(entity(id)?.friendlyName ?? id, room.name)
+        }
+        func text(_ value: Double?, _ unit: String?) -> String {
+            guard let value else { return l.t("roomTemp.noValue") }
+            return l.number(value, maxDecimals: 1, minDecimals: 1) + " " + (unit ?? session.temperatureUnit?.rawValue ?? "°C")
+        }
+        let sources = RoomClimate.sources(room, entity: entity)
+        let stored = session.settings.customization["roomTemperatureSource"]?[room.id]
+        let auto = RoomClimate.automatic(room, entity: entity).map { "\(name($0.entityId)) · \(text($0.value, $0.unit))" } ?? l.t("roomTemp.noValue")
+        self.sources = sources
+        rows = [Row(source: nil, name: l.t("roomTemp.auto"), value: auto)]
+            + sources.map { Row(source: $0.entityId, name: name($0.entityId), value: text($0.value, $0.unit)) }
+        if let id = stored?.string, RoomClimate.isSource(room, entity: entity, stored) {
+            let now = RoomClimate.temperature(room, entity: entity, source: stored)
+            selected = id
+            status = "\(name(id)) · \(text(now?.value, now?.unit))"
+        } else {
+            selected = "auto"
+            status = stored?.string != nil ? l.t("roomTemp.gone") : "\(l.t("roomTemp.auto")) · \(auto)"
+        }
+    }
+}
+
+/// The choice of the source: it counts at once and the sheet stays open, the check moves along (as on the web).
+private struct RoomTemperatureSheet: View {
+    let room: Room
+    let onClose: () -> Void
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        let l = model.localizer
+        let look = RoomTemperatureChoice(room, session, l)
+        VStack(spacing: 0) {
+            HPDetailHeader(title: l.t("roomTemp.title"), subtitle: room.name, closeLabel: l.t("common.close"), onClose: onClose)
+                .accessibilityIdentifier("hp.room.temperature.sheet")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    HPListGroup {
+                        ForEach(look.rows) { row in
+                            let on = row.id == look.selected
+                            // "Automatisch" also when it has the check: that clears a source that left the room
+                            Button { session.updateLayout(.temperatureSource(area: room.id, entityId: row.source)) } label: {
+                                HPListRow(row.name, subtitle: row.value, minHeight: 56) {
+                                    HPIcon("lucide.check", size: 18, strokeWidth: 2.5).foregroundStyle(.accentPart(.accentInk))
+                                        .opacity(on ? 1 : 0)
+                                        .accessibilityHidden(true)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .hpPointer(.row)
+                            .accessibilityAddTraits(on ? .isSelected : [])
+                            .accessibilityIdentifier("hp.room.temperature.\(row.id)")
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(l.t("roomTemp.listAria"))
+                    Text(l.t("roomTemp.foot")).hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.horizontal, 16)
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+            }
+        }
+        .sensoryFeedback(.selection, trigger: look.selected)
+        .background(.glas(.sheetSolid))
+        .presentationDetents([.medium, .large])
+        .hpSheetSurface()
     }
 }
 

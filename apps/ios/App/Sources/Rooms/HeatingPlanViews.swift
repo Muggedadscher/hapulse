@@ -433,6 +433,45 @@ private struct SaveFailed: View {
     }
 }
 
+/// The times of a plan that was just set up, as a window of their own: × leaves the room on eco.
+struct HeatingTimesSheet: View {
+    let areaId: String
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(\.dismiss) private var dismiss
+    @State private var store = HeatingWeekStore()
+    @State private var held = false
+    @State private var saving = false
+
+    var body: some View {
+        let l = model.localizer, schedule = session.heatingPlans[areaId]?.schedule
+        NavigationStack {
+            Group {
+                if let schedule, let week = store.week {
+                    HeatingTimesPage(scheduleId: schedule, start: HeatingPlans.draft(week, nil), store: store, held: $held, saving: $saving)
+                } else if store.failed {
+                    ContentUnavailableView(l.t("heatingPlan.noSchedule"), systemImage: "calendar.badge.exclamationmark")
+                } else {
+                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
+                        .tint(.primary)
+                        .disabled(saving)
+                        .accessibilityLabel(l.t("common.close"))
+                }
+            }
+        }
+        .task(id: schedule) {
+            if let schedule { await store.load(schedule, session) }
+        }
+        .interactiveDismissDisabled(held)
+        .hpFeedback()
+    }
+}
+
 /// The comfort times of some days (web `HeatingTimesPage`): which days, the times on the ring and in the clock fields
 /// below it, another period, none at all. The chosen days get these times, the others keep theirs. ✓ saves at once
 /// through the save automation, which is read back; not taken over → the page stays and says so. Back discards.
@@ -442,6 +481,8 @@ private struct HeatingTimesPage: View {
     let store: HeatingWeekStore
     /// the window must not be swiped away
     @Binding var held: Bool
+    /// the answer is still out: a window that closes now would hide a refusal
+    @Binding var saving: Bool
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.dismiss) private var dismiss
@@ -453,11 +494,12 @@ private struct HeatingTimesPage: View {
     @State private var busy = false
     @State private var failed = false
 
-    init(scheduleId: String, start: HeatingPlans.Draft, store: HeatingWeekStore, held: Binding<Bool>) {
+    init(scheduleId: String, start: HeatingPlans.Draft, store: HeatingWeekStore, held: Binding<Bool>, saving: Binding<Bool> = .constant(false)) {
         self.scheduleId = scheduleId
         self.start = start
         self.store = store
         _held = held
+        _saving = saving
         _days = State(initialValue: start.days)
         _blocks = State(initialValue: start.blocks)
     }
@@ -496,6 +538,7 @@ private struct HeatingTimesPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(busy)
         .onChange(of: edited || busy, initial: true) { _, now in held = now }
+        .onChange(of: busy) { _, now in saving = now }
         .onDisappear { held = false }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

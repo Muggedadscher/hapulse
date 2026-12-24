@@ -38,8 +38,9 @@ struct SecurityPageView: View {
                     let ids = SecurityPage.sections(lists, editing: editing, nvr: sentinel, alarmCard: true, nvrCard: true,
                                                     order: c.strings("securitySectionOrder"), hidden: c.strings("hiddenSecuritySections"),
                                                     mobileHidden: c.strings("mobileHiddenSecuritySections"), compact: sizeClass == .compact)
+                    let spans = ids.map { SecurityPage.span($0, stored: c.customization["securitySectionSpans"]) }
                     OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
-                                 spans: ids.map { SecurityPage.span($0, stored: c.customization["securitySectionSpans"]) }) {
+                                 spans: spans) {
                         ForEach(ids, id: \.self) { id in
                             PageEditCard(.security, id, shown: ids, editing: editing, scope: "hp.securityPage", acts: true) {
                                 card(id, lists, client: client, now: now)
@@ -47,7 +48,7 @@ struct SecurityPageView: View {
                         }
                         .reorderable()
                     }
-                    .pageReorder(.security, shown: ids, editing: editing, session: session)
+                    .pageReorder(.security, shown: ids, spans: spans, editing: editing, session: session)
                 }
             }
         }
@@ -116,6 +117,9 @@ private struct SecurityHead: View {
         .padding(.leading, 4)
     }
 }
+
+/// The row "Alle …" above a list (44) and the gap below it: it does not scroll with a list whose height is limited.
+private let allButtons: CGFloat = 54
 
 /// A head and what belongs to it, 10 apart.
 private struct SecuritySection<Content: View>: View {
@@ -305,6 +309,7 @@ private struct SecurityLocksCard: View {
             HPListGroup(separatorInset: 66) {
                 ForEach(locks, id: \.entityId) { e in LockRow(entity: e, request: $request) }
             }
+            .hpCapLess(allButtons)
         }
     }
 }
@@ -337,6 +342,7 @@ private struct SecurityGarageCard: View {
             HPListGroup(separatorInset: 66) {
                 ForEach(garages, id: \.entityId) { e in GarageRow(entity: e, request: $request) }
             }
+            .hpCapLess(allButtons)
         }
     }
 }
@@ -437,6 +443,7 @@ private struct SecurityCamerasCard: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 12)], spacing: 12) {
                     ForEach(cameras, id: \.entityId) { cam in tile(cam, tick: tick, l) }
                 }
+                .hpCapped()
             }
         }
     }

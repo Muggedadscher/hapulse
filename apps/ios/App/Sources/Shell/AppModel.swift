@@ -54,6 +54,12 @@ enum PageStep: Hashable {
     case settings(SettingsPageID)
     /// what HAPulse is connected to, under the settings (admins)
     case connections
+    /// a page of the settings on the phone; the iPad shows it beside the list (`WindowNav.settingsPage`)
+    case settings(SettingsPageID)
+}
+
+extension PageStep {
+    fileprivate var isSettings: Bool { if case .settings = self { true } else { false } }
 }
 
 /// A camera, live or at a moment of its recordings (ms; `event` = the event tapped, its trigger time).
@@ -80,12 +86,29 @@ final class WindowNav {
     var selection: String = NavPage.overview.rawValue
     /// The pages pushed in the "More" tab (compact width); rooms can be one of them, with a room on top.
     var morePath: [PageStep] = []
+    /// The settings page beside the list on the iPad; nil: the first one, the account. The phone pushes it as a step, so it
+    /// comes along when "Seiten" moves the settings themselves between "Mehr" and the tab bar.
+    var settingsPage: SettingsPageID? {
+        didSet {
+            if settingsPage != .devices { deviceScope = nil }
+            if settingsPage != .everyone { loadedSettings = nil }
+        }
+    }
+    /// Which devices the settings' page "Geräte" shows: a room's, the hidden ones …; nil: the list to choose from. The phone
+    /// pushes them, the iPad shows them in the same column.
+    var deviceScope: DeviceList.Scope?
+    /// The backup loaded on the page "Einstellungen für alle", which offers the way back until it is opened anew.
+    var loadedSettings: LoadedSettings?
+    /// How the connections are, for the settings' row and their page.
+    let connections = ConnectionsStore()
     /// The room pages pushed in the "Rooms" tab.
     var roomsPath: [PageStep] = []
     /// The room pages pushed from the overview's room headings: back leads to the overview, like the web.
     var overviewPath: [PageStep] = []
     /// The overview's edit mode: kept here because on the phone the avatar's menu starts it.
     var overviewEditing = false
+    /// The room whose page is in edit mode (as `overviewEditing`).
+    var roomEditing: String?
     /// The room pages pushed on every other page that is a tab of its own (scenes, devices, …).
     var pagePaths: [NavPage: [PageStep]] = [:]
     /// The entity whose detail is open (inspector on iPad, sheet on iPhone).
@@ -209,11 +232,21 @@ final class WindowNav {
         }
     }
 
+    /// What lies on top of the page in front.
+    private var frontStep: PageStep? {
+        (selection == moreTabID ? morePath : path(of: NavPage(rawValue: selection) ?? .overview)).last
+    }
+
     /// A camera's page is what is seen.
     var cameraInFront: Bool {
-        let steps = selection == moreTabID ? morePath : path(of: NavPage(rawValue: selection) ?? .overview)
-        if case .camera? = steps.last { return true }
+        if case .camera? = frontStep { return true }
         return false
+    }
+
+    /// The room whose page is what is seen.
+    var roomInFront: String? {
+        if case .room(let id)? = frontStep { return id }
+        return nil
     }
 
     /// Opens a camera's page on top of what is in front (the cameras, the overview, a room, …), so back leads there
@@ -254,6 +287,25 @@ final class WindowNav {
             let tab = NavPage(rawValue: selection) ?? .overview
             setPath(path(of: tab) + [.settings(page)], of: tab)
         }
+    }
+
+    /// Pushes a page of the settings on them (phone).
+    func pushSettings(_ page: SettingsPageID) {
+        deviceScope = nil
+        loadedSettings = nil
+        if selection == moreTabID {
+            morePath = morePath.filter { !$0.isSettings } + [.settings(page)]
+        } else {
+            setPath(path(of: .settings).filter { !$0.isSettings } + [.settings(page)], of: .settings)
+        }
+    }
+
+    /// The window became wide: a pushed settings page now stands beside the list.
+    func settingsBeside() {
+        let steps = path(of: .settings)
+        guard case .settings(let page)? = steps.last(where: \.isSettings) else { return }
+        settingsPage = page
+        setPath(steps.filter { !$0.isSettings }, of: .settings)
     }
 
     /// The summary chip whose window is open (a sheet over the window).
@@ -357,4 +409,10 @@ final class AppModel {
     func adopt(_ settings: SettingsState) {
         if !fixedAccent, accentHue != settings.accentHue { accentHue = settings.accentHue }
     }
+}
+
+/// A backup that was loaded, and when: how things were before.
+struct LoadedSettings {
+    let backup: HomeSession.LoadedBackup
+    let before: Date
 }

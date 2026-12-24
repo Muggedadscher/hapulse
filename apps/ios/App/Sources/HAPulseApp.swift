@@ -34,7 +34,8 @@ struct HAPulseApp: App {
                                                                                     system: options.system, unavailable: options.unavailable,
                                                                                     cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:],
                                                                                     door: options.door.flatMap(DemoDoor.Scene.init(rawValue:)) ?? (options.scene == nil ? DemoDoor.Scene.on : nil),
-                                                                                    managed: options.managed) }))
+                                                                                    managed: options.managed,
+                                                                                    heating: options.heating.flatMap(DemoHA.HeatingScene.init(rawValue:)) ?? (options.scene == nil ? nil : .skipped)) }))
     }
 
     var body: some Scene {

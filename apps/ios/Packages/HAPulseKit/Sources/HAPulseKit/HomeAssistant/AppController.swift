@@ -241,12 +241,12 @@ public final class AppController {
     /// App in the background: close the connection (iOS would cut it anyway); subscriptions stay registered.
     /// Work still under way (`HomeSession.running`) may end first, at most `limit`; back in the foreground before
     /// that, the connection simply stays.
-    /// A save of the battery's window gets up to `batteryLimit` (iOS gives an app about 30 s in the background).
+    /// A save of the battery's window or the setup of a heating plan gets up to `batteryLimit` (iOS gives an app about 30 s in the background).
     public func pause(limit: Duration = .seconds(10), batteryLimit: Duration = .seconds(25)) async {
         guard let session else { return }
         pauses += 1
         let mine = pauses
-        let end = ContinuousClock.now + (session.batterySaving > 0 ? batteryLimit : limit)
+        let end = ContinuousClock.now + (session.batterySaving > 0 || session.settingUpHeating ? batteryLimit : limit)
         while session.running > 0, ContinuousClock.now < end, mine == pauses { try? await Task.sleep(for: .milliseconds(100)) }
         guard mine == pauses else { return }
         await session.stop()

@@ -10,22 +10,17 @@ struct SettingsPage: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(WindowNav.self) private var nav
     @Environment(DoorbellModel.self) private var doorbell
     @Environment(DeviceMode.self) private var device
-    @Environment(\.horizontalSizeClass) private var sizeClass
     /// at the accessibility text sizes a row's value stands below its name, not in what is left beside it
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// the page open on the iPhone (pushed)
-    @State private var pushed: SettingsPageID?
-    /// the page beside the list on the iPad; nil: the first one, the account
-    @State private var chosen: SettingsPageID?
     @State private var query = ""
     /// the assistant's address entered on this device, for the row's value
     @AppStorage(AssistantAddress.key) private var assistantAddress = ""
     /// the assistant's row stays while its field is empty for a moment
     @State private var hadAddress = UserDefaults.standard.string(forKey: AssistantAddress.key)?.isEmpty == false
-    /// how the connections are, for the row's value; their page goes on from there
-    @State private var connections = ConnectionsStore()
 
     var body: some View {
         let l = model.localizer
@@ -33,13 +28,12 @@ struct SettingsPage: View {
             if sizeClass == .regular {
                 HStack(alignment: .top, spacing: 0) {
                     list(l).frame(width: 400)
-                    SettingsDetail(page: chosen ?? .account, title: true, connections: connections)
+                    SettingsDetail(page: nav.settingsPage ?? .account, title: true)
                         .frame(maxWidth: .infinity)
-                        .id(chosen ?? .account)
+                        .id(nav.settingsPage ?? .account)
                 }
             } else {
                 list(l)
-                    .navigationDestination(item: $pushed) { SettingsPushedPage(page: $0, connections: connections) }
             }
         }
         .searchable(text: $query, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .automatic) : .toolbar,
@@ -52,15 +46,16 @@ struct SettingsPage: View {
     private var assistantOffered: Bool {
         !app.isDemo && !session.isAdmin && (session.settings.hapulseURL.isEmpty || hadAddress || !assistantAddress.isEmpty)
     }
+
     /// only an iPad hangs on a wall
     private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     private func open(_ page: SettingsPageID) {
-        if sizeClass == .regular { chosen = page } else { pushed = page }
+        if sizeClass == .regular { nav.settingsPage = page } else { nav.pushSettings(page) }
     }
 
     private func isChosen(_ page: SettingsPageID) -> Bool {
-        sizeClass == .regular && (chosen ?? .account) == page
+        sizeClass == .regular && (nav.settingsPage ?? .account) == page
     }
 
     // MARK: the list
@@ -77,7 +72,7 @@ struct SettingsPage: View {
             }
         }
         // beside the list the page asks by itself
-        .followsConnections(connections, active: session.isAdmin && !isChosen(.connections))
+        .followsConnections(nav.connections, active: session.isAdmin && !isChosen(.connections))
     }
 
     @ViewBuilder
@@ -152,6 +147,11 @@ struct SettingsPage: View {
         case .device: "lucide.monitor-smartphone"
         case .doorbell: "lucide.bell"
         case .assistant: nil
+        case .rooms: "lucide.layout-grid"
+        case .devices: "lucide.cpu"
+        case .pages: "lucide.panel-bottom"
+        case .everyone: "lucide.users"
+        case .look: "lucide.palette"
         case .connections: "lucide.cable"
         case .about: "lucide.info"
         }
@@ -169,7 +169,12 @@ struct SettingsPage: View {
             return url.isEmpty ? nil : (URL(string: url)?.host() ?? url)
         case .device: return l.t(device.wallDisplay ? "device.settings.wallDisplay" : "settings.device.normal")
         case .doorbell: return l.number(Double(doorbell.found(session, locale: Locale(identifier: l.locale.rawValue)).count), maxDecimals: 0)
-        case .connections: return Connections.summary(session.connectionStates(connections), l)
+        case .rooms: return l.number(Double(session.rooms.count))
+        case .devices: return l.number(Double(session.deviceCount))
+        case .pages: return l.number(Double(session.nav.visible.count))
+        case .everyone: return session.canSaveSettings ? l.t(session.managed ? "manage.on" : "manage.off") : nil
+        case .look: return AppBrand.name(session.settings.appName)
+        case .connections: return Connections.summary(session.connectionStates(nav.connections), l)
         default: return nil
         }
     }
@@ -207,14 +212,13 @@ struct SettingsPage: View {
     }
 }
 
-/// A settings page on its own, with the way back: pushed from the list on the iPhone, or from another page.
-struct SettingsPushedPage: View {
+/// A settings page the phone pushed (`PageStep.settings`).
+struct PushedSettingsPage: View {
     let page: SettingsPageID
-    var connections = ConnectionsStore()
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        SettingsDetail(page: page, title: false, connections: connections)
+        SettingsDetail(page: page, title: false)
             .pageTitle(model.localizer.t(page.titleKey), pushed: true)
             .hpPageToolbar()
     }
@@ -225,24 +229,47 @@ struct SettingsPushedPage: View {
 struct SettingsDetail: View {
     let page: SettingsPageID
     let title: Bool
-    let connections: ConnectionsStore
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
 
     var body: some View {
         VStack(spacing: 0) {
-            if title {
-                Text(model.localizer.t(page.titleKey)).hpText(.headline).foregroundStyle(.glas(.label))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            if title { head }
             switch page {
             case .account: SettingsAccountPage()
             case .device: SettingsDevicePage()
             case .doorbell: SettingsDoorbellPage()
             case .assistant: SettingsAssistantPage()
-            case .connections: ConnectionsPage(store: connections, titled: false)
+            case .rooms: SettingsRoomsPage()
+            case .devices: SettingsDevicesPage()
+            case .pages: SettingsPagesPage()
+            case .everyone: SettingsEveryonePage()
+            case .look: SettingsLookPage()
+            case .connections: ConnectionsPage(store: nav.connections, titled: false)
             case .about: SettingsAboutPage()
             }
         }
+    }
+
+    /// The title in the column; a page further in ("Geräte" → a room) has its way back beside it.
+    private var head: some View {
+        let l = model.localizer, scope = page == .devices ? nav.deviceScope : nil
+        return Text(scope?.title(session, l) ?? l.t(page.titleKey)).hpText(.headline).foregroundStyle(.glas(.label))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, scope == nil ? 0 : 64)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .accessibilityAddTraits(.isHeader)
+            .overlay(alignment: .leading) {
+                if scope != nil {
+                    Button { withAnimation(.snappy) { nav.deviceScope = nil } } label: {
+                        HPHeadSymbol("lucide.chevron-left")
+                    }
+                    .buttonStyle(HPPressButtonStyle(scale: 0.94, pointer: .circle))
+                    .padding(.leading, 20)
+                    .accessibilityLabel(l.t("common.back"))
+                    .accessibilityIdentifier("hp.settings.back")
+                }
+            }
     }
 }

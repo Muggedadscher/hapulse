@@ -2,8 +2,8 @@ import Foundation
 
 /// The settings as a short list of pages (draft 2, web `components/settings/settingsNav.ts`): which pages the app has,
 /// in which group they stand, and what the search finds. The app keeps the web's tree and leaves out what iOS settles
-/// (light/dark, glass, transparency; the language is a way into the iOS settings, not a page). Pages the app does not
-/// have yet are not listed (an empty row would only lead nowhere).
+/// (light/dark, glass, transparency; the language is a way into the iOS settings, not a page). The backup stands on the page
+/// "Einstellungen für alle", name, symbol and accent colour share one page.
 public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendable {
     /// who is signed in, the connection, signing out (web: the same page)
     case account
@@ -13,8 +13,18 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
     case doorbell
     /// the house assistant's address, for whoever is no admin (only the app: the web notes its own address)
     case assistant
+    /// the rooms' order, and which are shown (web: the same page), for admins
+    case rooms
+    /// names, favourites and what is hidden, by room (web: the same page), for admins
+    case devices
     /// what HAPulse is connected to, for admins (`ConnectionsPage`)
     case connections
+    /// which pages the navigation has and in which order (the web does it in its own sidebar; iOS draws the bar itself)
+    case pages
+    /// one admin's settings for the whole home, and the backup (web `EveryonePage`, `BackupPage`), for admins
+    case everyone
+    /// the home's name, its accent colour and its symbol (web `NamePage`, `AppearancePage`), for admins
+    case look
     /// version and source (web: the same page)
     case about
 
@@ -27,7 +37,12 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
         case .device: "device.settings.section"
         case .doorbell: "doorbell.settings.section"
         case .assistant: "nav.assistant"
+        case .rooms: "nav.rooms"
+        case .devices: "nav.devices"
         case .connections: "settings.page.connections"
+        case .pages: "settings.page.pages"
+        case .everyone: "globalSettings.admin.label"
+        case .look: "manage.name.title"
         case .about: "settings.page.about"
         }
     }
@@ -43,8 +58,13 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
             ["doorbell.settings.chime", "doorbell.settings.lock", "doorbell.settings.walls", "doorbell.settings.phones",
              "doorbell.settings.speakers", "doorbell.settings.test"]
         case .assistant: ["assistant.address.label"]
+        case .rooms: []
+        case .devices: ["manage.device.title", "manage.devices.favorites", "settings.roomsPage.hidden", "manage.devices.noRoom"]
+        case .everyone: ["settings.page.backup", "manage.backup.save", "manage.backup.load", "manage.all.newUsers"]
+        case .look: ["settings.appearance.accent.label", "settings.appearance.appIcon.label"]
         case .connections:
             ["cameraSource.room.title", "nav.music", "nav.assistant", "connections.share", "connections.ownServer", "assistant.address.label"]
+        case .pages: ["settings.pages.bar"]
         case .about: ["settings.tafel.version", "settings.about.source"]
         }
     }
@@ -75,9 +95,8 @@ public enum SettingsNav {
     /// `pad`: an iPad, which can hang on a wall. "Für dich" holds the language row too, which is no page, so it stands
     /// even when it lists none; an empty group is left out.
     public static func groups(assistant: Bool, admin: Bool, pad: Bool) -> [SettingsGroup] {
-        let home: [SettingsPageID] = (admin ? [.doorbell] : []) + (assistant ? [.assistant] : [])
-        // the app's further admin pages follow here (rooms, devices, settings for everyone)
-        let manage: [SettingsPageID] = admin ? [.connections] : []
+        let home: [SettingsPageID] = (admin ? [.rooms, .devices, .doorbell] : []) + (assistant ? [.assistant] : [])
+        let manage: [SettingsPageID] = admin ? [.connections, .pages, .everyone, .look] : []
         let all = [SettingsGroup(id: .you, pages: pad ? [.device] : []), SettingsGroup(id: .home, pages: home),
                    SettingsGroup(id: .admin, pages: manage)]
         return all.filter { $0.id == .you || !$0.pages.isEmpty }

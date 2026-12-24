@@ -95,7 +95,7 @@ public enum RoomTile {
 /// own height and the next one closes up below; a card never moves above one that comes before it.
 public enum HomeGrid {
     public static let gap = 20.0
-    static let maxColumns = 4
+    public static let maxColumns = 4
     /// Narrower, the energy figures and the security rows no longer fit on their line.
     public static let minColumnWidth = 290.0
 

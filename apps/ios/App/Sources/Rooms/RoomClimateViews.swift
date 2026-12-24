@@ -18,6 +18,7 @@ struct ClimateTile: View {
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpTileCorner) private var corner
 
     var body: some View {
         let l = model.localizer
@@ -49,11 +50,13 @@ struct ClimateTile: View {
                     .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HPSteadyButtonStyle())
                 .hpPointer(.row)
                 .accessibilityElement(children: .combine)
                 if let stepper {
                     stepper
+                        // in edit mode it does nothing
+                        .opacity(corner ? 0.5 : 1)
                         // a room can have several thermostats
                         .accessibilityLabel("\(name), \(l.t("cards.climate.target"))")
                         .accessibilityIdentifier("hp.setpoint.\(e.entityId)")
@@ -61,7 +64,8 @@ struct ClimateTile: View {
             }
             if let plan { HeatingPlanStrip(room: plan.room, plan: plan.entities).padding(.leading, typeSize.isAccessibilitySize ? 0 : 46) }
         }
-        .padding(.horizontal, 10)
+        .padding(.leading, 10)
+        .padding(.trailing, corner ? 14 : 10)
         .padding(.vertical, 8)
         .frame(maxHeight: fills ? .infinity : nil, alignment: .top)
         .background(.glas(inWindow ? .group : .card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))

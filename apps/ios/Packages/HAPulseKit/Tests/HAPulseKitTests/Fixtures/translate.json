@@ -41,63 +41,68 @@
   },
   {
     "locale": "en",
-    "key": "glas.nav.group.system",
-    "out": "System"
+    "key": "glas.music.queue.locked",
+    "out": "This title is up next and can no longer be changed."
   },
   {
     "locale": "en",
-    "key": "heatingPlan.noSchedule",
-    "out": "Schedule unavailable"
+    "key": "heatingPlan.detail.off",
+    "out": "Thermostat set by hand"
   },
   {
     "locale": "en",
-    "key": "home.activity.switchOff",
-    "out": "Switched off"
+    "key": "hints.lockOpen.one",
+    "out": "Lock unlocked"
   },
   {
     "locale": "en",
-    "key": "home.favorites.title",
-    "out": "Favorites"
+    "key": "home.climate.roomsAria",
+    "out": "Room temperatures"
   },
   {
     "locale": "en",
-    "key": "home.summaryChips.doorsClosed",
-    "out": "Doors & windows shut"
+    "key": "home.section.showMobile.hints",
+    "out": "Show Notices on mobile"
   },
   {
     "locale": "en",
-    "key": "music.state.loading",
-    "out": "Loading…"
+    "key": "music.control.play",
+    "out": "Play"
   },
   {
     "locale": "en",
-    "key": "nvr.hero.retention",
-    "out": "Retention"
+    "key": "nav.devices",
+    "out": "Devices"
   },
   {
     "locale": "en",
-    "key": "nvr.timeline.zoomOut",
-    "out": "Zoom out"
+    "key": "nvr.player.fullscreen",
+    "out": "Fullscreen"
   },
   {
     "locale": "en",
-    "key": "pool.target.missed",
-    "out": "Out of reach today"
+    "key": "onboarding.signInFailed",
+    "out": "Sign-in failed: invalid response from Home Assistant."
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.fallbackName",
-    "out": "Alarm Panel"
+    "key": "pool.times.notSaved",
+    "out": "Not saved. Home Assistant didn't accept the change."
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Flame"
+    "key": "security.hero.doorsClosed",
+    "out": "Doors closed"
   },
   {
     "locale": "en",
-    "key": "settings.title",
-    "out": "Settings"
+    "key": "settings.appearance.mode.dark",
+    "out": "Dark"
+  },
+  {
+    "locale": "en",
+    "key": "system.batteries.fine",
+    "out": "Good"
   },
   {
     "locale": "en",
@@ -1357,63 +1362,68 @@
   },
   {
     "locale": "de",
-    "key": "glas.nav.group.system",
-    "out": "System"
+    "key": "glas.music.queue.locked",
+    "out": "Dieser Titel läuft gleich und lässt sich nicht mehr ändern."
   },
   {
     "locale": "de",
-    "key": "heatingPlan.noSchedule",
-    "out": "Zeitplan nicht verfügbar"
+    "key": "heatingPlan.detail.off",
+    "out": "Thermostat von Hand"
   },
   {
     "locale": "de",
-    "key": "home.activity.switchOff",
-    "out": "Ausgeschaltet"
+    "key": "hints.lockOpen.one",
+    "out": "Schloss entriegelt"
   },
   {
     "locale": "de",
-    "key": "home.favorites.title",
-    "out": "Favoriten"
+    "key": "home.climate.roomsAria",
+    "out": "Raumtemperaturen"
   },
   {
     "locale": "de",
-    "key": "home.summaryChips.doorsClosed",
-    "out": "Türen & Fenster zu"
+    "key": "home.section.showMobile.hints",
+    "out": "Hinweise auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "music.state.loading",
-    "out": "Lädt …"
+    "key": "music.control.play",
+    "out": "Wiedergabe"
   },
   {
     "locale": "de",
-    "key": "nvr.hero.retention",
-    "out": "Aufbewahrung"
+    "key": "nav.devices",
+    "out": "Geräte"
   },
   {
     "locale": "de",
-    "key": "nvr.timeline.zoomOut",
-    "out": "Herauszoomen"
+    "key": "nvr.player.fullscreen",
+    "out": "Vollbild"
   },
   {
     "locale": "de",
-    "key": "pool.target.missed",
-    "out": "Heute nicht mehr zu schaffen"
+    "key": "onboarding.signInFailed",
+    "out": "Anmeldung fehlgeschlagen: ungültige Antwort von Home Assistant."
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.fallbackName",
-    "out": "Alarmzentrale"
+    "key": "pool.times.notSaved",
+    "out": "Nicht gespeichert. Home Assistant hat die Änderung nicht übernommen."
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Flamme"
+    "key": "security.hero.doorsClosed",
+    "out": "Türen geschlossen"
   },
   {
     "locale": "de",
-    "key": "settings.title",
-    "out": "Einstellungen"
+    "key": "settings.appearance.mode.dark",
+    "out": "Dunkel"
+  },
+  {
+    "locale": "de",
+    "key": "system.batteries.fine",
+    "out": "In Ordnung"
   },
   {
     "locale": "de",
@@ -2673,63 +2683,68 @@
   },
   {
     "locale": "es",
-    "key": "glas.nav.group.system",
-    "out": "Sistema"
+    "key": "glas.music.queue.locked",
+    "out": "Este título es el siguiente y ya no se puede cambiar."
   },
   {
     "locale": "es",
-    "key": "heatingPlan.noSchedule",
-    "out": "Horario no disponible"
+    "key": "heatingPlan.detail.off",
+    "out": "Termostato en manual"
   },
   {
     "locale": "es",
-    "key": "home.activity.switchOff",
-    "out": "Apagado"
+    "key": "hints.lockOpen.one",
+    "out": "Cerradura abierta"
   },
   {
     "locale": "es",
-    "key": "home.favorites.title",
-    "out": "Favoritos"
+    "key": "home.climate.roomsAria",
+    "out": "Temperaturas por estancia"
   },
   {
     "locale": "es",
-    "key": "home.summaryChips.doorsClosed",
-    "out": "Puertas y ventanas cerradas"
+    "key": "home.section.showMobile.hints",
+    "out": "Mostrar Avisos en móvil"
   },
   {
     "locale": "es",
-    "key": "music.state.loading",
-    "out": "Cargando…"
+    "key": "music.control.play",
+    "out": "Reproducir"
   },
   {
     "locale": "es",
-    "key": "nvr.hero.retention",
-    "out": "Retención"
+    "key": "nav.devices",
+    "out": "Dispositivos"
   },
   {
     "locale": "es",
-    "key": "nvr.timeline.zoomOut",
-    "out": "Alejar"
+    "key": "nvr.player.fullscreen",
+    "out": "Pantalla completa"
   },
   {
     "locale": "es",
-    "key": "pool.target.missed",
-    "out": "Hoy ya no se alcanza"
+    "key": "onboarding.signInFailed",
+    "out": "Error de inicio de sesión: respuesta no válida de Home Assistant."
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.fallbackName",
-    "out": "Panel de alarma"
+    "key": "pool.times.notSaved",
+    "out": "No guardado. Home Assistant no aceptó el cambio."
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Llama"
+    "key": "security.hero.doorsClosed",
+    "out": "Puertas cerradas"
   },
   {
     "locale": "es",
-    "key": "settings.title",
-    "out": "Ajustes"
+    "key": "settings.appearance.mode.dark",
+    "out": "Oscuro"
+  },
+  {
+    "locale": "es",
+    "key": "system.batteries.fine",
+    "out": "Correcta"
   },
   {
     "locale": "es",
@@ -3989,63 +4004,68 @@
   },
   {
     "locale": "fr",
-    "key": "glas.nav.group.system",
-    "out": "Système"
+    "key": "glas.music.queue.locked",
+    "out": "Ce titre est le prochain et ne peut plus être modifié."
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.noSchedule",
-    "out": "Planning indisponible"
+    "key": "heatingPlan.detail.off",
+    "out": "Thermostat réglé à la main"
   },
   {
     "locale": "fr",
-    "key": "home.activity.switchOff",
-    "out": "Désactivé"
+    "key": "hints.lockOpen.one",
+    "out": "Serrure déverrouillée"
   },
   {
     "locale": "fr",
-    "key": "home.favorites.title",
-    "out": "Favoris"
+    "key": "home.climate.roomsAria",
+    "out": "Températures par pièce"
   },
   {
     "locale": "fr",
-    "key": "home.summaryChips.doorsClosed",
-    "out": "Portes et fenêtres fermées"
+    "key": "home.section.showMobile.hints",
+    "out": "Afficher Alertes sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.state.loading",
-    "out": "Chargement…"
+    "key": "music.control.play",
+    "out": "Lecture"
   },
   {
     "locale": "fr",
-    "key": "nvr.hero.retention",
-    "out": "Rétention"
+    "key": "nav.devices",
+    "out": "Appareils"
   },
   {
     "locale": "fr",
-    "key": "nvr.timeline.zoomOut",
-    "out": "Zoom arrière"
+    "key": "nvr.player.fullscreen",
+    "out": "Plein écran"
   },
   {
     "locale": "fr",
-    "key": "pool.target.missed",
-    "out": "Plus atteignable aujourd’hui"
+    "key": "onboarding.signInFailed",
+    "out": "Connexion échouée : réponse invalide de Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.fallbackName",
-    "out": "Centrale d’alarme"
+    "key": "pool.times.notSaved",
+    "out": "Non enregistré. Home Assistant n’a pas accepté la modification."
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Flamme"
+    "key": "security.hero.doorsClosed",
+    "out": "Portes fermées"
   },
   {
     "locale": "fr",
-    "key": "settings.title",
-    "out": "Réglages"
+    "key": "settings.appearance.mode.dark",
+    "out": "Sombre"
+  },
+  {
+    "locale": "fr",
+    "key": "system.batteries.fine",
+    "out": "Correcte"
   },
   {
     "locale": "fr",
@@ -5305,63 +5325,68 @@
   },
   {
     "locale": "it",
-    "key": "glas.nav.group.system",
-    "out": "Sistema"
+    "key": "glas.music.queue.locked",
+    "out": "Questo brano è il prossimo e non si può più modificare."
   },
   {
     "locale": "it",
-    "key": "heatingPlan.noSchedule",
-    "out": "Programma non disponibile"
+    "key": "heatingPlan.detail.off",
+    "out": "Termostato regolato a mano"
   },
   {
     "locale": "it",
-    "key": "home.activity.switchOff",
-    "out": "Spento"
+    "key": "hints.lockOpen.one",
+    "out": "Serratura sbloccata"
   },
   {
     "locale": "it",
-    "key": "home.favorites.title",
-    "out": "Preferiti"
+    "key": "home.climate.roomsAria",
+    "out": "Temperature delle stanze"
   },
   {
     "locale": "it",
-    "key": "home.summaryChips.doorsClosed",
-    "out": "Porte e finestre chiuse"
+    "key": "home.section.showMobile.hints",
+    "out": "Mostra Avvisi su mobile"
   },
   {
     "locale": "it",
-    "key": "music.state.loading",
-    "out": "Caricamento…"
+    "key": "music.control.play",
+    "out": "Riproduci"
   },
   {
     "locale": "it",
-    "key": "nvr.hero.retention",
-    "out": "Conservazione"
+    "key": "nav.devices",
+    "out": "Dispositivi"
   },
   {
     "locale": "it",
-    "key": "nvr.timeline.zoomOut",
-    "out": "Riduci"
+    "key": "nvr.player.fullscreen",
+    "out": "Schermo intero"
   },
   {
     "locale": "it",
-    "key": "pool.target.missed",
-    "out": "Oggi non più raggiungibile"
+    "key": "onboarding.signInFailed",
+    "out": "Accesso non riuscito: risposta non valida da Home Assistant."
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.fallbackName",
-    "out": "Centrale allarme"
+    "key": "pool.times.notSaved",
+    "out": "Non salvato. Home Assistant non ha accettato la modifica."
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Fiamma"
+    "key": "security.hero.doorsClosed",
+    "out": "Porte chiuse"
   },
   {
     "locale": "it",
-    "key": "settings.title",
-    "out": "Impostazioni"
+    "key": "settings.appearance.mode.dark",
+    "out": "Scuro"
+  },
+  {
+    "locale": "it",
+    "key": "system.batteries.fine",
+    "out": "A posto"
   },
   {
     "locale": "it",
@@ -6621,63 +6646,68 @@
   },
   {
     "locale": "pt",
-    "key": "glas.nav.group.system",
-    "out": "Sistema"
+    "key": "glas.music.queue.locked",
+    "out": "Este título é o próximo e já não pode ser alterado."
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.noSchedule",
-    "out": "Horário indisponível"
+    "key": "heatingPlan.detail.off",
+    "out": "Termóstato ajustado à mão"
   },
   {
     "locale": "pt",
-    "key": "home.activity.switchOff",
-    "out": "Desligado"
+    "key": "hints.lockOpen.one",
+    "out": "Fechadura destrancada"
   },
   {
     "locale": "pt",
-    "key": "home.favorites.title",
-    "out": "Favoritos"
+    "key": "home.climate.roomsAria",
+    "out": "Temperaturas das divisões"
   },
   {
     "locale": "pt",
-    "key": "home.summaryChips.doorsClosed",
-    "out": "Portas e janelas fechadas"
+    "key": "home.section.showMobile.hints",
+    "out": "Mostrar Avisos em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.state.loading",
-    "out": "A carregar…"
+    "key": "music.control.play",
+    "out": "Reproduzir"
   },
   {
     "locale": "pt",
-    "key": "nvr.hero.retention",
-    "out": "Retenção"
+    "key": "nav.devices",
+    "out": "Dispositivos"
   },
   {
     "locale": "pt",
-    "key": "nvr.timeline.zoomOut",
-    "out": "Afastar"
+    "key": "nvr.player.fullscreen",
+    "out": "Ecrã inteiro"
   },
   {
     "locale": "pt",
-    "key": "pool.target.missed",
-    "out": "Hoje já não é possível"
+    "key": "onboarding.signInFailed",
+    "out": "Falha ao iniciar sessão: resposta inválida do Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.fallbackName",
-    "out": "Painel de alarme"
+    "key": "pool.times.notSaved",
+    "out": "Não guardado. O Home Assistant não aceitou a alteração."
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Chama"
+    "key": "security.hero.doorsClosed",
+    "out": "Portas fechadas"
   },
   {
     "locale": "pt",
-    "key": "settings.title",
-    "out": "Definições"
+    "key": "settings.appearance.mode.dark",
+    "out": "Escuro"
+  },
+  {
+    "locale": "pt",
+    "key": "system.batteries.fine",
+    "out": "Em ordem"
   },
   {
     "locale": "pt",
@@ -7937,63 +7967,68 @@
   },
   {
     "locale": "sv",
-    "key": "glas.nav.group.system",
-    "out": "System"
+    "key": "glas.music.queue.locked",
+    "out": "Den här låten är näst på tur och kan inte längre ändras."
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.noSchedule",
-    "out": "Schemat är inte tillgängligt"
+    "key": "heatingPlan.detail.off",
+    "out": "Termostaten ställs för hand"
   },
   {
     "locale": "sv",
-    "key": "home.activity.switchOff",
-    "out": "Slogs av"
+    "key": "hints.lockOpen.one",
+    "out": "Lås olåst"
   },
   {
     "locale": "sv",
-    "key": "home.favorites.title",
-    "out": "Favoriter"
+    "key": "home.climate.roomsAria",
+    "out": "Rumstemperaturer"
   },
   {
     "locale": "sv",
-    "key": "home.summaryChips.doorsClosed",
-    "out": "Dörrar & fönster stängda"
+    "key": "home.section.showMobile.hints",
+    "out": "Visa Observera på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.state.loading",
-    "out": "Laddar…"
+    "key": "music.control.play",
+    "out": "Spela"
   },
   {
     "locale": "sv",
-    "key": "nvr.hero.retention",
-    "out": "Lagringstid"
+    "key": "nav.devices",
+    "out": "Enheter"
   },
   {
     "locale": "sv",
-    "key": "nvr.timeline.zoomOut",
-    "out": "Zooma ut"
+    "key": "nvr.player.fullscreen",
+    "out": "Helskärm"
   },
   {
     "locale": "sv",
-    "key": "pool.target.missed",
-    "out": "Hinns inte i dag"
+    "key": "onboarding.signInFailed",
+    "out": "Inloggning misslyckades: ogiltigt svar från Home Assistant."
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.fallbackName",
-    "out": "Larmpanel"
+    "key": "pool.times.notSaved",
+    "out": "Inte sparat. Home Assistant tog inte emot ändringen."
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.flame",
-    "out": "Låga"
+    "key": "security.hero.doorsClosed",
+    "out": "Dörrar stängda"
   },
   {
     "locale": "sv",
-    "key": "settings.title",
-    "out": "Inställningar"
+    "key": "settings.appearance.mode.dark",
+    "out": "Mörkt"
+  },
+  {
+    "locale": "sv",
+    "key": "system.batteries.fine",
+    "out": "I ordning"
   },
   {
     "locale": "sv",

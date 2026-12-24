@@ -54,6 +54,7 @@ struct BlindsOverviewCard: View {
                 }
                 .padding(.vertical, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .hpCapped()
                 .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
@@ -152,7 +153,7 @@ private struct BlindControl: View {
                     .padding(.vertical, 11)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HPSteadyButtonStyle())
                 .hpPointer(.text)
                 .padding(.vertical, -11)
                 .accessibilityLabel(l.t("glas.blinds.openRoomAria", ["room": .text(room.name)]))
@@ -359,7 +360,7 @@ private struct BlindRow: View, Identifiable {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HPSteadyButtonStyle())
             .hpPointer(.row)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("hp.blinds.row.\(e.entityId)")
