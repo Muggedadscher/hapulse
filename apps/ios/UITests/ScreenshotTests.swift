@@ -1759,7 +1759,7 @@ final class ScreenshotTests: XCTestCase {
                 XCTAssertTrue(waitFor { any["hp.weather.source"].firstMatch.label.contains("Forecast Zuhause") }, "the source did not change")
             case "climate":
                 app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Küche'")).firstMatch.tap()
-                XCTAssertTrue(any["hp.detail.state"].firstMatch.waitForExistence(timeout: 10), "the thermostat's detail did not open")
+                XCTAssertTrue(any["hp.scene.sheet"].firstMatch.waitForExistence(timeout: 10), "the thermostat's detail did not open")
                 XCTAssertFalse(any["hp.scene.climate"].exists, "the window stayed over the detail")
             case "blinds":
                 app.buttons["hp.blinds.closeAll"].firstMatch.tap()

@@ -198,7 +198,7 @@ private struct WeatherCard<Content: View>: View {
         }
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
@@ -381,7 +381,7 @@ private struct WeatherTile: View {
         .padding(.horizontal, 15)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, minHeight: 128, maxHeight: .infinity, alignment: .topLeading)
-        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 

@@ -177,6 +177,8 @@ private struct BlindControl: View {
                 .accessibilityLabel(l.t("glas.blinds.roomAria", ["room": .text(room.name)]))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // the overview gives a card its measured height: without this the lines that may shrink do
+            .fixedSize(horizontal: false, vertical: true)
         }
         .onChange(of: moving) { _, now in
             // arrived, or stopped on the way: what the blinds report counts again
@@ -307,7 +309,7 @@ struct BlindsWindow: View {
             .foregroundStyle(.glas(.label))
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(.glas(.card), in: Capsule())
+            .background(.glas(.group), in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(HPPressButtonStyle(scale: 0.97, pointer: .capsule))
@@ -348,6 +350,7 @@ private struct BlindRow: View, Identifiable {
                         Text(verbatim: state).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(state)
                     }
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -365,6 +368,6 @@ private struct BlindRow: View, Identifiable {
         }
         .padding(12)
         .frame(maxHeight: .infinity)
-        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }

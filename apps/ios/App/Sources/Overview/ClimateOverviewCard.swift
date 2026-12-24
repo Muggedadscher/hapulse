@@ -234,6 +234,8 @@ private struct ClimateControl: View {
                 .accessibilityLabel(l.t("glas.climate.stepAria", ["room": .text(room.name)]))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // the overview gives a card its measured height: without this the lines that may shrink do
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -325,7 +327,7 @@ struct ClimateWindow: View {
                     HPPairs(items: rows, pairs: wide && !typeSize.isAccessibilitySize)
                     if !humidifiers.isEmpty {
                         HPCardHead(l.t("home.climate.humidity"), icon: "lucide.droplets").padding(.top, 10)
-                        HPListGroup(separatorInset: 48, surface: .card) {
+                        HPListGroup(separatorInset: 48) {
                             ForEach(humidifiers) { h in
                                 HumidifierLine(humidifier: h) { nav.showDetail(h.id) }.padding(.horizontal, 16)
                             }
@@ -336,8 +338,9 @@ struct ClimateWindow: View {
                 .padding(.bottom, 24)
             }
         }
+        .environment(\.poolInWindow, true)
         .background(.glas(.sheetSolid))
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
         .presentationSizing(.page)
         .hpSheetSurface()
     }

@@ -13,6 +13,7 @@ struct ClimateTile: View {
     var plan: (room: Room, entities: HeatingPlanEntities)?
     /// As high as its neighbour (two in a row in the climate window).
     var fills = false
+    @Environment(\.poolInWindow) private var inWindow
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -63,7 +64,7 @@ struct ClimateTile: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxHeight: fills ? .infinity : nil, alignment: .top)
-        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.glas(inWindow ? .group : .card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .hpZoomSource(zoomID)
         .entityMenu(e.entityId, source: zoomID, hides: true)
     }

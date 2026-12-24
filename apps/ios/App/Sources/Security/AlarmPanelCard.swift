@@ -8,6 +8,7 @@ import HAPulseUI
 /// would stand alone. A mode without a code is sent at once like the web; with a `code_format` the code pad opens.
 struct AlarmPanelCard: View {
     let panel: HAEntity
+    @Environment(\.poolInWindow) private var inWindow
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     /// The pad remembers which panel it was opened for: the page may show another (more severe) one meanwhile, and the
@@ -22,7 +23,7 @@ struct AlarmPanelCard: View {
         let state = panel.state
         let tone = Alarm.stateTone(state)
         let actions = Alarm.actions(panel)
-        HPCard {
+        HPCard(surface: inWindow ? .group : .card) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 14) {
                     HPIcon(Alarm.stateIcon(state), size: 28, strokeWidth: 1.5)
