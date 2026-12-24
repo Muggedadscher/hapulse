@@ -1,7 +1,7 @@
 import Foundation
 
-/// Editing a page of cards: what the web's edit mode writes (`pages/Energy.tsx`, `System.tsx`, `Security.tsx` with the
-/// Glas bar `glas/edit/useGlasSectionEdit.tsx`, core `sizePresets.ts`). Pure: each change is a patch of the admin's
+/// Editing a page of cards: what the web's edit mode writes (`pages/Energy.tsx`, `System.tsx`, `Security.tsx`,
+/// `Scenes.tsx` with the Glas bar `glas/edit/useGlasSectionEdit.tsx`, core `sizePresets.ts`). Pure: each change is a patch of the admin's
 /// layout fields, which `HomeSession.updateLayout` saves. Lists and maps are written whole, as the web does; a field
 /// the patch does not name stays.
 ///
@@ -14,16 +14,19 @@ public struct PageLayout: Sendable {
     /// Cards newer than some stored orders and where they go then (`withDefaultSlot`), in this order.
     let slots: [(id: String, anchor: String)]
     /// The cards the web has on this page, shown by the app or not, in its order. For a page with a card per room or
-    /// category only the fixed ones: the others go from the stored order with their room, as on the web.
+    /// category only the fixed ones (`roomPrefix`).
     let cards: [String]
     /// Those of them the app does not draw, or not in every home (Sentinel's card only where this device has its token).
     var undrawn: Set<String> = []
+    /// How the ids of a card per room begin. One the app does not show now (another device gave its first scene the room a
+    /// moment ago) keeps its stored place; the web drops it.
+    var roomPrefix: String?
     /// A card's columns from the stored map (the page's own defaults).
     let span: @Sendable (String, JSONValue?) -> Int
-    /// The app shows a card without a stored width narrower than the web does (system): then no size is chosen in the bar,
-    /// so S is a choice of its own and not taken for "as it was".
-    var ownWidths = false
-    /// The keys of a card's name and of the web's words "hide …" and "hide … on phones".
+    /// Cards the app shows in another width than the web while none is stored (narrower on the system page): then no size
+    /// is chosen in the bar, so S is a choice of its own and not taken for "as it was".
+    var ownWidths: Set<String> = []
+    /// The keys of a card's name and of the web's words "hide …" and "hide … on phones" (`{label}`: the name).
     public let nameKey, hideKey, hideMobileKey: @Sendable (String) -> String
 
     public static let energy = PageLayout(
@@ -40,7 +43,7 @@ public struct PageLayout: Sendable {
         spans: "systemSectionSpans", heights: "systemSectionHeights",
         slots: [],
         cards: SystemPage.cards,
-        span: { SystemPage.span($0, stored: $1) }, ownWidths: true,
+        span: { SystemPage.span($0, stored: $1) }, ownWidths: Set(SystemPage.cards),
         nameKey: { id in
             switch id {
             case "system_hero": "nav.overview"
@@ -71,7 +74,25 @@ public struct PageLayout: Sendable {
         },
         hideKey: { "security.section.hide.\(camel($0))" }, hideMobileKey: { "security.section.hideMobile.\(camel($0))" })
 
-    public static let all: [PageLayout] = [.energy, .system, .security]
+    /// A card per room besides the two fixed ones: its name is the room's (`PageEditCard(name:)`), "Allgemein" for the
+    /// scenes without a room.
+    public static let scenes = PageLayout(
+        page: "scenes", order: "sceneSectionOrder", hidden: "hiddenSceneSections", mobileHidden: "mobileHiddenSceneSections",
+        spans: "sceneSectionSpans", heights: "sceneSectionHeights",
+        slots: [],
+        cards: [ScenesPage.hero, ScenesPage.activity], roomPrefix: ScenesPage.sectionId(area: ""),
+        span: { ScenesPage.span($0, stored: $1, columns: 2) }, ownWidths: [ScenesPage.hero, ScenesPage.activity],
+        nameKey: { id in
+            switch id {
+            case ScenesPage.hero: "nav.overview"
+            case ScenesPage.activity: "scenes.activity.title"
+            default: "scenes.section.generalLabel"
+            }
+        },
+        hideKey: { ScenesPage.areaId(section: $0) == nil ? "scenes.section.hide.\($0)" : "scenes.section.hideRoom" },
+        hideMobileKey: { ScenesPage.areaId(section: $0) == nil ? "scenes.section.hideMobile.\($0)" : "scenes.section.hideMobileRoom" })
+
+    public static let all: [PageLayout] = [.energy, .system, .security, .scenes]
 
     /// The card "usage" is "consumption" in the web's texts.
     private static func consumption(_ id: String) -> String { id == "usage" ? "consumption" : id }
@@ -117,7 +138,9 @@ public struct PageLayout: Sendable {
         let stored = (stored ?? []).isEmpty && !undrawn.isEmpty ? cards.filter { shown.contains($0) || undrawn.contains($0) } : stored
         let slotted = slots.reduce(stored) { RoomSections.withDefaultSlot($0, id: $1.id, anchor: $1.anchor) } ?? []
         // cards the user's stored order holds (not ones only a default slot put in)
-        let kept = (stored ?? []).filter { cards.contains($0) && !shown.contains($0) }
+        let kept = (stored ?? []).filter { id in
+            (cards.contains(id) || roomPrefix.map(id.hasPrefix) ?? false) && !shown.contains(id)
+        }
         var full = RoomSections.applyStoredOrder(shown + kept, slotted)
         full.removeAll { $0 == id }
         guard let at = full.firstIndex(of: target) else { return nil }
@@ -165,7 +188,7 @@ public struct PageLayout: Sendable {
 
     /// What the bar shows as chosen: nil for an own size, and for a card without a stored width where the web's differs.
     public func preset(_ id: String, in customization: JSONObject) -> Preset? {
-        ownWidths && HomeGrid.span(customization[spans]?[id]) == nil ? nil : size(id, in: customization).preset
+        ownWidths.contains(id) && HomeGrid.span(customization[spans]?[id]) == nil ? nil : size(id, in: customization).preset
     }
 
     /// S, M and L of the Glas bar (core `SizePreset`).

@@ -165,7 +165,7 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Seite Szenen (`Sources/Scenes`, Vorlage `pages/Scenes.tsx`, Abgleich `docs/szenen-abgleich.md`): Regeln in
     `Home/ScenesPage.swift` (Zahlen, Räume, Abschnitte, Breiten, Zeiten; `scenesPage.json`), Symbol und Farbe je Name in
     `Home/SceneLook.swift` (Core `sceneLook.ts`, `sceneLook.json`). Die Kachel ist die der Übersicht (`SceneTileCell`); ihr
-    Ring nach dem Tipp steckt in `HPSceneCircle`. Bearbeiten fehlt noch.
+    Ring nach dem Tipp steckt in `HPSceneCircle`.
   - Seite NVR (`Sources/Nvr`, Vorlage `NvrOverviewPage` und die `CameraPage` aus `@sentinel-nvr/web`): Regeln und Laden in
     `SentinelKit` (`SentinelOverviewStore`, `SentinelTafel`, `SentinelDayBook` = Tage einer Kamera, jeder einmal, heute alle
     15 s), der Player ist `SentinelPlayer` mit `HAPulseVideo`. Bilder nur über `NvrPictures` (`client.picture`, eigene
@@ -192,13 +192,13 @@ iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
   - Zeiten auf einem 24-Stunden-Ring: Ring, Uhrzeit-Felder und Knöpfe zusammen in `PlanTimes` (`Shell/PlanTimes.swift`, Heizplan und
     Akku; der Pool hat seine eigene Seite), der Ring selbst ist `HPPeriodRing` (`HAPulseUI`), Regeln in `Home/PeriodRing.swift`; Ton je Zeit und
     Symbole gibt der Aufrufer an. Heizplan und Akku-Zeitplan sollen ihn übernehmen.
-  - Bearbeiten einer Seite mit Karten (Energie, System, Sicherheit; ein Baustein für alle): „Bearbeiten“ oben rechts nur
+  - Bearbeiten einer Seite mit Karten (Energie, System, Sicherheit, Szenen; ein Baustein für alle): „Bearbeiten“ oben rechts nur
     für Admins mit eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Oberfläche in
     `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
     Leiste wie `SizeBar` (S/M/L nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, auf Telefonen ausblenden) und
     `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
     (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
-    (`.energy`, `.system`, `.security`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
+    (`.energy`, `.system`, `.security`, `.scenes`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
     `HomeSession.updateLayout` schreibt nur Felder EINER Seite und `tallSections`: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben

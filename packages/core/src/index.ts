@@ -84,6 +84,8 @@ export type { SystemMonitorIndex, SystemMetricFamily, SystemMetrics } from './sy
 export { systemMetricNamer, dataSizeBytes, formatDataSize } from './systemMetricDisplay.js'; // [fork]
 export { AUTOMATION_ACTIVITY_MAX, automationUsage } from './automationUsage.js'; // [fork]
 export type { AutomationUsage } from './automationUsage.js'; // [fork]
+export { batterySensors } from './batterySensors.js'; // [fork]
+export type { BatterySensors } from './batterySensors.js'; // [fork]
 
 // Domain helpers
 export { domainOf, isToggleable, formatEntityState, domainIcon, isFavoriteRelevant } from './domain.js';

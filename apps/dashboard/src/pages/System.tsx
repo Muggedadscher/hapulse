@@ -17,7 +17,7 @@ import { SystemMonitorCard } from '../components/system/SystemMonitorCard';
 import { BatteriesCard } from '../components/system/BatteriesCard';
 import { applyStoredOrder } from '../lib/order';
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
-import { indexSystemMonitor, systemMetricNamer } from '@hapulse/core'; // [fork] systemMetricNamer
+import { batterySensors, indexSystemMonitor, systemMetricNamer } from '@hapulse/core'; // [fork] batterySensors, systemMetricNamer
 import './Page.css';
 import './System.css';
 
@@ -187,17 +187,9 @@ export function System() {
     [allEntities, systemMonitorIndex]
   );
 
-  // Battery sensors — device_class=battery, numeric state, sorted lowest first
-  const batteries = useMemo(
-    () =>
-      allEntities
-        .filter((e) => {
-          if (!e.entity_id.startsWith('sensor.')) return false;
-          if ((e.attributes.device_class as string | undefined) !== 'battery') return false;
-          if (!editMode && hiddenEntities.includes(e.entity_id)) return false;
-          return !isNaN(parseFloat(e.state));
-        })
-        .sort((a, b) => parseFloat(a.state) - parseFloat(b.state)),
+  // [fork] battery sensors: with a charge (lowest first) and without one, which the card names below its list
+  const { known: batteries, silent: silentBatteries } = useMemo(
+    () => batterySensors(allEntities, editMode ? [] : hiddenEntities),
     [allEntities, hiddenEntities, editMode]
   );
 
@@ -220,7 +212,7 @@ export function System() {
     system_hero:    true,
     activity:       true,
     system_monitor: editMode ? systemMonitorEntities.length > 0 : systemMonitorEntities.filter((e) => e.state !== 'unavailable').length > 0,
-    batteries:      editMode ? batteries.length > 0 : batteries.length > 0,
+    batteries:      batteries.length + silentBatteries.length > 0, // [fork]
   };
 
   const allSectionIds  = SECTION_IDS.filter((id) => sectionExists[id]) as SectionId[];
@@ -289,7 +281,7 @@ export function System() {
       case 'system_monitor':
         return <SystemMonitorCard entities={systemMonitorEntities} index={systemMonitorIndex} nameOf={systemMetricName} />; // [fork] nameOf
       case 'batteries':
-        return <BatteriesCard batteries={batteries} />;
+        return <BatteriesCard batteries={batteries} silent={silentBatteries} />; // [fork] silent
     }
   }
 

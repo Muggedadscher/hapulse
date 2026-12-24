@@ -17,7 +17,7 @@ Stand: Web-Stand `main` cb77695 (F105). Quelle im Web: `apps/dashboard/src/pages
 | Nicht erreichbare Szene sieht normal aus | blass, „Nicht verfügbar“, kein Auslösen, auch auf Übersicht und Raumseite |
 | Ohne Szenen eine Tafel mit Nullen | Hinweis „Noch keine Szenen“ |
 | Reihenfolge, Breite, Ausblenden (`sceneSection*`) | wird gelesen; ohne eigene Breite geht die Tafel über die ganze Zeile (Web: zwei Spalten) und die Aktivität nimmt eine von drei Spalten |
-| Bearbeiten | **fehlt**, eigener Schritt |
+| Bearbeiten (nur Admins): Reihenfolge, S/M/L, ausblenden, am Telefon ausblenden | gleich, dazu Karten ziehen; Szenen lassen sich dabei nicht auslösen; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) **fehlt** |
 
 Reihenfolge der Szenen in einem Raum: im Web die von Home Assistant, in der App nach Entitäts-Id (die App kennt keine).
 Ein Symbol, das in Home Assistant selbst an der Szene steht, zeigen Web und App nicht: die App liefert nur ausgewählte

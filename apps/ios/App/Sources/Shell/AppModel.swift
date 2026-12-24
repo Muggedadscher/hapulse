@@ -163,9 +163,7 @@ final class WindowNav {
     /// "More" itself, without a page, it goes onto the rooms.
     func openRoom(_ id: String) {
         // another page closes what lies beside or over this one, as navigating does in the web
-        detailID = nil
-        deviceWindow = nil
-        automationWindow = nil
+        closeWindows()
         if selection == moreTabID {
             let pages = morePath.filter { if case .page = $0 { true } else { false } }
             morePath = (pages.isEmpty ? [.page(.rooms)] : pages) + [.room(id)]

@@ -116,7 +116,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-transform: capitalize;
+  /* [fork] names as they are written ("iPad"), no capitalize */
 }
 
 /* Progress bar */

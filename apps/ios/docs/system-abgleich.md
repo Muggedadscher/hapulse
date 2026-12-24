@@ -17,7 +17,8 @@ Vorlage: `apps/dashboard/src/pages/System.tsx`, `components/system/*`, Web-Stand
 Was bewusst anders ist:
 
 - **CPU, RAM und Speicher einmal** statt in Tafel und Systemmonitor.
-- **Batterien ohne Wert** stehen da („ohne Meldung“); das Web lässt sie still weg, gerade die sind oft leer.
+- **Batterien ohne Wert** stehen da („ohne Meldung“), gerade die sind oft leer. Das Web nennt sie seit F109 auch: eine Zeile
+  unter der Liste, die ein Fenster mit den Namen öffnet.
 - **Gerätename statt Sensorname**, der Raum darunter nur, wenn er nicht schon im Namen steckt.
 - **Unterseite „Nicht verfügbar“**: Geräte in Räumen, die ganz oder teilweise ausgefallen sind, und der Rest nach
   Integration. Ohne „seit wann“: Home Assistant setzt die Zeit bei jedem Neustart zurück.
