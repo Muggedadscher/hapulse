@@ -17,6 +17,17 @@ extension View {
     /// what it shows.
     /// - Parameter height: nil = not measured yet
     func hpPageWindow(_ height: CGFloat?) -> some View { modifier(PageWindow(height: height)) }
+
+    /// The safe area below a window's scroll view, for `HPWindowFoot`.
+    func hpSafeBottom(_ value: Binding<CGFloat>) -> some View {
+        onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { value.wrappedValue = $0 }
+    }
+}
+
+enum HPWindowFoot {
+    /// The room below the last card of a window that is as high as its content: 24 pt to the window's edge. iOS adds the
+    /// safe area (home indicator) to the height it is given, so that counts towards it.
+    static func padding(safeBottom: CGFloat) -> CGFloat { max(24 - safeBottom, 0) }
 }
 
 private struct PageWindow: ViewModifier {
