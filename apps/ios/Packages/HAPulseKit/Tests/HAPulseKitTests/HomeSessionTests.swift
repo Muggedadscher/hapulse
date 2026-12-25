@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Testing
 @testable import HAPulseKit
 
@@ -205,6 +206,46 @@ struct HomeSessionTests {
         await s.stop()
     }
 
+    /// Many reports in a row: the views get the last state, but far fewer changes than reports.
+    @Test func reportsReachTheViewsInBundles() async throws {
+        let home = try DemoHome.load()
+        let light = try #require(home.entities.keys.sorted().first { $0.hasPrefix("light.") })
+        let s = try connectedDemo(DemoHA(home: home))
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded }
+        let counter = ViewStandIn(s)
+        counter.watch()
+        let before = s.entities[light]?.state
+        for _ in 0..<21 { _ = try await s.client.callService("light", "toggle", target: ["entity_id": .string(light)]) }
+        try await eventuallyMain("the last state") { s.entities[light]?.state != before }
+        try await Task.sleep(for: .milliseconds(300)) // nothing may follow that turns it back
+        #expect(s.entities[light]?.state != before)
+        #expect(counter.seen >= 1)
+        #expect(counter.seen < 21)
+        await s.stop()
+    }
+
+    /// What a page asks for several times while it is drawn follows the states, the hidden list and the registries.
+    @Test func derivedListsFollowTheirSources() async throws {
+        let home = try DemoHome.load()
+        let light = try #require(home.entities.keys.sorted().first { $0.hasPrefix("light.") })
+        let s = try connectedDemo(DemoHA(home: home))
+        #expect(s.visibleEntities.isEmpty)
+        #expect(s.registryEntries.isEmpty)
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded && s.registries != nil && s.canSaveSettings && s.user != nil }
+        #expect(s.visibleSorted.map(\.entityId) == home.entities.keys.sorted())
+        #expect(s.registryEntries.count == Set(s.registries?.entities.map(\.entityId) ?? []).count)
+        let before = s.visibleEntities[light]?.state
+        _ = try await s.client.callService("light", "toggle", target: ["entity_id": .string(light)])
+        try await eventuallyMain("toggled") { s.visibleEntities[light]?.state != before }
+        #expect(s.visibleSorted.first { $0.entityId == light }?.state != before)
+        #expect(s.setHidden([light], true))
+        #expect(s.visibleEntities[light] == nil)
+        #expect(!s.visibleSorted.contains { $0.entityId == light })
+        await s.stop()
+    }
+
     @Test func managedSettingsFromTheGlobalDocument() async throws {
         let ha = DemoHA(home: try DemoHome.load())
         let s = try connectedDemo(ha)
@@ -246,5 +287,22 @@ struct HomeSessionTests {
         #expect(s.settings.language == "en")
         #expect(s.settings.userName == "Jan")
         await s.stop()
+    }
+}
+
+/// Counts how often a view reading the entities would be drawn anew.
+@MainActor
+private final class ViewStandIn {
+    let session: HomeSession
+    private(set) var seen = 0
+    init(_ session: HomeSession) { self.session = session }
+
+    func watch() {
+        withObservationTracking { _ = session.visibleEntities } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.seen += 1
+                self?.watch()
+            }
+        }
     }
 }

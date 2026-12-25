@@ -64,6 +64,17 @@ mkdir -p ~/Library/Caches/org.swift.swiftpm/artifacts
 cp webrtc.zip ~/Library/Caches/org.swift.swiftpm/artifacts/"$(printf %s "$URL" | sed 's/[^A-Za-z0-9]/_/g')"
 ```
 
+## Auf ein echtes iPhone
+
+Immer die optimierte Fassung (`-configuration Release`). Ohne die Angabe baut Xcode die Entwicklungsfassung (`-Onone`),
+und die ist auf dem Gerät spürbar langsamer:
+
+```bash
+cd apps/ios && xcodegen
+xcodebuild build -project HAPulse.xcodeproj -scheme HAPulse -configuration Release -destination id=<iPhone> \
+  -allowProvisioningUpdates DEVELOPMENT_TEAM=<Team> CODE_SIGN_STYLE=Automatic
+```
+
 ## CI
 
 `ios.yml` auf GitHub: nur noch die Linux-Prüfungen, Kit-Tests (`swift:6.3.3-noble`) und „Generator aktuell“. Das

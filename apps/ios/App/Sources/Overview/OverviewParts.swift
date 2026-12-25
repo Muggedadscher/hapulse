@@ -4,12 +4,6 @@ import HAPulseUI
 import SentinelKit
 
 extension HomeSession {
-    /// The entities without the ones the user hid (`customization.hiddenEntities`), as the chips and hints count them.
-    var visibleEntities: [String: HAEntity] {
-        let hidden = Set(settings.hiddenEntities)
-        return hidden.isEmpty ? entities.entities : entities.entities.filter { !hidden.contains($0.key) }
-    }
-
     /// What the chips count. A speaker that Home Assistant knows twice plays once, as in its window.
     var chipCounts: ChipCounts {
         var c = ChipCounts.count(visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
@@ -151,8 +145,7 @@ enum HintsSection {
     @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date, cameras: [SentinelCamera],
                                  doorbellMissed: (rings: [Int64], entityIds: [String])? = nil) -> [Hints.Hint] {
         let locale = Locale(identifier: l.locale.rawValue)
-        let visible = session.visibleEntities
-        let list = visible.keys.sorted().compactMap { visible[$0] }
+        let list = session.visibleSorted
         let waste = Waste.bins(list, now: now, locale: locale)
         return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count,
                              heatingMissing: session.heatingMissing, doorbellMissed: doorbellMissed,
