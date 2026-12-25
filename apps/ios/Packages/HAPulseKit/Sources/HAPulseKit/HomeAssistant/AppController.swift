@@ -24,6 +24,8 @@ public final class AppController {
         case tokenRejected
         /// Home Assistant could not be reached (message for `onboarding.connectionError`)
         case connection(String)
+        /// iOS keeps the app from the local network ("Local Network" is off for HAPulse)
+        case localNetwork
         /// something on this device failed (Keychain, demo data)
         case generic
         /// the same on the token way (the web's text names address and token)
@@ -59,16 +61,20 @@ public final class AppController {
     private let transport: any HATransport
     private let clientOptions: HAClient.Options
     private let makeDemo: @MainActor () throws -> HomeSession
+    /// Brings up iOS's question for the local network and waits for the answer (`LocalNetworkGate`).
+    private let mayReach: @MainActor (URL) async -> Bool
     private var pendingURL: URL?
     private var watcher: Task<Void, Never>?
     private let log = Log("app")
 
     public init(auth: HAAuth, secrets: any DeviceSecretStore = MemorySecretStore(), transport: any HATransport, clientOptions: HAClient.Options = .init(),
+                mayReach: @escaping @MainActor (URL) async -> Bool = { _ in true },
                 makeDemo: @escaping @MainActor () throws -> HomeSession = { try HomeSession.demo(.en) }) {
         self.auth = auth
         self.secrets = secrets
         self.transport = transport
         self.clientOptions = clientOptions
+        self.mayReach = mayReach
         self.makeDemo = makeDemo
     }
 
@@ -111,7 +117,8 @@ public final class AppController {
     // MARK: sign-in
 
     /// First step of the sign-in with Home Assistant's page: the address the app opens in the system sign-in window,
-    /// or nil (with `problem` set) when the typed address is no address. nil without a problem while a sign-in runs.
+    /// or nil (with `problem` set) when the typed address is no address or iOS keeps the app from the local network.
+    /// nil without a problem while a sign-in runs. iOS's question for the local network comes here, before the page.
     public func beginSignIn(address: String) async -> URL? {
         guard !busy else { return nil }
         problem = nil
@@ -121,6 +128,11 @@ public final class AppController {
             return nil
         }
         running = .page
+        guard await mayReach(hass) else {
+            running = nil
+            problem = .localNetwork
+            return nil
+        }
         guard let page = await auth.authorizeURL(hassURL: hass) else {
             running = nil
             problem = .missingURL
@@ -186,6 +198,10 @@ public final class AppController {
         }
         running = .token
         defer { running = nil }
+        guard await mayReach(hass) else {
+            problem = .localNetwork
+            return
+        }
         do {
             _ = try await auth.useLongLivedToken(t, hassURL: hass)
         } catch {

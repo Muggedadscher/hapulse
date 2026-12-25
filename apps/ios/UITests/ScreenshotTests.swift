@@ -215,6 +215,16 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Schließen"].firstMatch.tap()
         XCTAssertTrue(second.waitForNonExistence(timeout: 5), "the sheet stayed open")
         app.terminate()
+
+        // iOS keeps the app from the local network: the reason and the way out, no sign-in page
+        app.launchArguments += ["-hp-network", "denied"]
+        app.launch()
+        XCTAssertTrue(field.waitForExistence(timeout: 20), "sign-in page did not appear")
+        field.tap()
+        field.typeText("ha.local\n")
+        XCTAssertTrue(app.buttons["hp.signin.iossettings"].waitForExistence(timeout: 5), "no way to the iOS settings")
+        try save(app, "signin-network-de-light")
+        app.terminate()
     }
 
     /// The frame and the building blocks with the largest accessibility text size (Dynamic Type), German, light:

@@ -81,28 +81,28 @@
   },
   {
     "locale": "en",
-    "key": "onboarding.signInFailed",
-    "out": "Sign-in failed: invalid response from Home Assistant."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Redirecting to Home Assistant…"
   },
   {
     "locale": "en",
-    "key": "pool.times.notSaved",
-    "out": "Not saved. Home Assistant didn't accept the change."
+    "key": "pool.times.from",
+    "out": "On from"
   },
   {
     "locale": "en",
-    "key": "security.hero.doorsClosed",
-    "out": "Doors closed"
+    "key": "security.hero.alarmFallbackName",
+    "out": "Alarm"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.mode.dark",
-    "out": "Dark"
+    "key": "settings.appearance.appIcon.zap",
+    "out": "Lightning"
   },
   {
     "locale": "en",
-    "key": "system.batteries.fine",
-    "out": "Good"
+    "key": "system.batteries.chartAria",
+    "out": "Battery over the last six months"
   },
   {
     "locale": "en",
@@ -1402,28 +1402,28 @@
   },
   {
     "locale": "de",
-    "key": "onboarding.signInFailed",
-    "out": "Anmeldung fehlgeschlagen: ungültige Antwort von Home Assistant."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Weiterleitung zu Home Assistant…"
   },
   {
     "locale": "de",
-    "key": "pool.times.notSaved",
-    "out": "Nicht gespeichert. Home Assistant hat die Änderung nicht übernommen."
+    "key": "pool.times.from",
+    "out": "An ab"
   },
   {
     "locale": "de",
-    "key": "security.hero.doorsClosed",
-    "out": "Türen geschlossen"
+    "key": "security.hero.alarmFallbackName",
+    "out": "Alarm"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.mode.dark",
-    "out": "Dunkel"
+    "key": "settings.appearance.appIcon.zap",
+    "out": "Blitz"
   },
   {
     "locale": "de",
-    "key": "system.batteries.fine",
-    "out": "In Ordnung"
+    "key": "system.batteries.chartAria",
+    "out": "Verlauf der Batterie im letzten halben Jahr"
   },
   {
     "locale": "de",
@@ -2723,28 +2723,28 @@
   },
   {
     "locale": "es",
-    "key": "onboarding.signInFailed",
-    "out": "Error de inicio de sesión: respuesta no válida de Home Assistant."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Redirigiendo a Home Assistant…"
   },
   {
     "locale": "es",
-    "key": "pool.times.notSaved",
-    "out": "No guardado. Home Assistant no aceptó el cambio."
+    "key": "pool.times.from",
+    "out": "Encendida desde"
   },
   {
     "locale": "es",
-    "key": "security.hero.doorsClosed",
-    "out": "Puertas cerradas"
+    "key": "security.hero.alarmFallbackName",
+    "out": "Alarma"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.mode.dark",
-    "out": "Oscuro"
+    "key": "settings.appearance.appIcon.zap",
+    "out": "Rayo"
   },
   {
     "locale": "es",
-    "key": "system.batteries.fine",
-    "out": "Correcta"
+    "key": "system.batteries.chartAria",
+    "out": "Batería en los últimos seis meses"
   },
   {
     "locale": "es",
@@ -4044,28 +4044,28 @@
   },
   {
     "locale": "fr",
-    "key": "onboarding.signInFailed",
-    "out": "Connexion échouée : réponse invalide de Home Assistant."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Redirection vers Home Assistant…"
   },
   {
     "locale": "fr",
-    "key": "pool.times.notSaved",
-    "out": "Non enregistré. Home Assistant n’a pas accepté la modification."
+    "key": "pool.times.from",
+    "out": "Marche à partir de"
   },
   {
     "locale": "fr",
-    "key": "security.hero.doorsClosed",
-    "out": "Portes fermées"
+    "key": "security.hero.alarmFallbackName",
+    "out": "Alarme"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.mode.dark",
-    "out": "Sombre"
+    "key": "settings.appearance.appIcon.zap",
+    "out": "Éclair"
   },
   {
     "locale": "fr",
-    "key": "system.batteries.fine",
-    "out": "Correcte"
+    "key": "system.batteries.chartAria",
+    "out": "Batterie sur les six derniers mois"
   },
   {
     "locale": "fr",
@@ -5365,28 +5365,28 @@
   },
   {
     "locale": "it",
-    "key": "onboarding.signInFailed",
-    "out": "Accesso non riuscito: risposta non valida da Home Assistant."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Reindirizzamento a Home Assistant…"
   },
   {
     "locale": "it",
-    "key": "pool.times.notSaved",
-    "out": "Non salvato. Home Assistant non ha accettato la modifica."
+    "key": "pool.times.from",
+    "out": "Accesa dalle"
   },
   {
     "locale": "it",
-    "key": "security.hero.doorsClosed",
-    "out": "Porte chiuse"
+    "key": "security.hero.alarmFallbackName",
+    "out": "Allarme"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.mode.dark",
-    "out": "Scuro"
+    "key": "settings.appearance.appIcon.zap",
+    "out": "Fulmine"
   },
   {
     "locale": "it",
-    "key": "system.batteries.fine",
-    "out": "A posto"
+    "key": "system.batteries.chartAria",
+    "out": "Batteria negli ultimi sei mesi"
   },
   {
     "locale": "it",
@@ -6686,28 +6686,28 @@
   },
   {
     "locale": "pt",
-    "key": "onboarding.signInFailed",
-    "out": "Falha ao iniciar sessão: resposta inválida do Home Assistant."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "A redirecionar para o Home Assistant…"
   },
   {
     "locale": "pt",
-    "key": "pool.times.notSaved",
-    "out": "Não guardado. O Home Assistant não aceitou a alteração."
+    "key": "pool.times.from",
+    "out": "Ligada a partir das"
   },
   {
     "locale": "pt",
-    "key": "security.hero.doorsClosed",
-    "out": "Portas fechadas"
+    "key": "security.hero.alarmFallbackName",
+    "out": "Alarme"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.mode.dark",
-    "out": "Escuro"
+    "key": "settings.appearance.appIcon.zap",
+    "out": "Relâmpago"
   },
   {
     "locale": "pt",
-    "key": "system.batteries.fine",
-    "out": "Em ordem"
+    "key": "system.batteries.chartAria",
+    "out": "Bateria nos últimos seis meses"
   },
   {
     "locale": "pt",
@@ -8007,28 +8007,28 @@
   },
   {
     "locale": "sv",
-    "key": "onboarding.signInFailed",
-    "out": "Inloggning misslyckades: ogiltigt svar från Home Assistant."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Omdirigerar till Home Assistant…"
   },
   {
     "locale": "sv",
-    "key": "pool.times.notSaved",
-    "out": "Inte sparat. Home Assistant tog inte emot ändringen."
+    "key": "pool.times.from",
+    "out": "På från"
   },
   {
     "locale": "sv",
-    "key": "security.hero.doorsClosed",
-    "out": "Dörrar stängda"
+    "key": "security.hero.alarmFallbackName",
+    "out": "Larm"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.mode.dark",
-    "out": "Mörkt"
+    "key": "settings.appearance.appIcon.zap",
+    "out": "Blixt"
   },
   {
     "locale": "sv",
-    "key": "system.batteries.fine",
-    "out": "I ordning"
+    "key": "system.batteries.chartAria",
+    "out": "Batteriet under det senaste halvåret"
   },
   {
     "locale": "sv",

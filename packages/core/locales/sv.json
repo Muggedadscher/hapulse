@@ -96,6 +96,8 @@
   "onboarding.tokenSubmit": "Anslut med åtkomsttoken",
   "onboarding.tokenHint": "din token sparas bara i den här webbläsaren",
   "onboarding.tokenHintApp": "Din token stannar på den här enheten, i nyckelringen.",
+  "onboarding.localNetworkDenied": "HAPulse får inte komma åt ditt lokala nätverk och når därför inte Home Assistant. Slå på ”Lokalt nätverk” i appens iOS-inställningar och logga sedan in.",
+  "onboarding.openIOSSettings": "Öppna Inställningar",
   "onboarding.divider": "eller",
   "onboarding.demoButton": "Utforska demohemmet",
   "home.section.hide.scenes": "dölj Scener",

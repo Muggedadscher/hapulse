@@ -96,6 +96,8 @@
   "onboarding.tokenSubmit": "Conectar con token de acceso",
   "onboarding.tokenHint": "tu token se guarda solo en este navegador",
   "onboarding.tokenHintApp": "Tu token se queda en este dispositivo, en el llavero.",
+  "onboarding.localNetworkDenied": "HAPulse no tiene permiso para acceder a tu red local, por eso no puede conectarse a Home Assistant. Activa «Red local» en los ajustes de iOS de la app y después inicia sesión.",
+  "onboarding.openIOSSettings": "Abrir Ajustes",
   "onboarding.divider": "o",
   "onboarding.demoButton": "Explorar el hogar de demostración",
   "home.section.hide.scenes": "ocultar Escenas",
