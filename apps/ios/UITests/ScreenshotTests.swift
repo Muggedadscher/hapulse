@@ -2436,8 +2436,12 @@ final class ScreenshotTests: XCTestCase {
         // iPad: a pushed page's bar stands where the root page's stands (iOS 27.2 once gave it the tab bar's row twice,
         // 44 pt of empty band below the tabs)
         let pushedBar = app.navigationBars["Nicht zugewiesen"].firstMatch
-        if UIDevice.current.userInterfaceIdiom == .pad, let rootTop, pushedBar.exists {
-            XCTAssertEqual(pushedBar.frame.minY, rootTop, accuracy: 2, "the pushed page's bar sits lower than the root page's")
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCTAssertNotNil(rootTop, "no bar of the devices page")
+            XCTAssertTrue(pushedBar.exists, "no bar of the page without a room")
+            if let rootTop, pushedBar.exists {
+                XCTAssertEqual(pushedBar.frame.minY, rootTop, accuracy: 2, "the pushed page's bar sits lower than the root page's")
+            }
         }
         try save(app, "devices-unassigned-de-light")
 
