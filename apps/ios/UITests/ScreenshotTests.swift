@@ -2754,6 +2754,13 @@ final class ScreenshotTests: XCTestCase {
         // one category, then a search with and without hits
         start()
         let filter = app.buttons["hp.automations.filter"].firstMatch
+        // on the iPad "Bearbeiten" joins the bar once registries and categories are read, and the filter moves left:
+        // measure it after that
+        if app.windows.firstMatch.frame.width > 700 {
+            XCTAssertTrue(any["hp.automations.edit"].firstMatch.waitForExistence(timeout: 10), "no edit button on the iPad")
+        }
+        XCTAssertTrue(filter.waitForExistence(timeout: 5), "no filter button")
+        settle()
         let unfiltered = filter.frame
         filter.tap()
         let category = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch
