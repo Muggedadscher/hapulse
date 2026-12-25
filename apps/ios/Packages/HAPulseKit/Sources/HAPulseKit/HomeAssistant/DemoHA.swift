@@ -4,20 +4,26 @@ import Foundation
 /// (`DemoHome`), the WebSocket commands the app uses, and simple reactions to service calls (switching, opening,
 /// locking, temperatures). It sits behind `HATransport`, so the demo runs through exactly the same client code as a
 /// real Home Assistant.
-public actor DemoHA: HATransport {
+public actor DemoHA: HATransport, HAConfigHTTP {
     public static let token = "demo"
 
     private var states: [String: JSONValue]
-    private let registries: JSONValue
+    private var registry: DemoRegistry
     /// The demo doorbell rings this long after the first subscription (`-hp-doorbell ring`); its past rings are made up.
     private let ringAfter: TimeInterval?
     private var rang = false
     private let energyPrefs: JSONValue
     private var door: DemoDoor?
     private var music: DemoMusic
+    static let musicPath = "/api/hassio_ingress/demo/"
+    /// The apps of Home Assistant that are Music Assistant.
+    private var musicApps = [(slug: MusicApp.official, state: "started", path: DemoHA.musicPath)]
+    func setMusicApps(_ apps: [(slug: String, state: String, path: String)]) { musicApps = apps }
     private let now: Date
     private var box: Mailbox?
     private var entitySubs: [Int] = []
+    /// open forecasts (tests)
+    private(set) var forecastSubs: [Int] = []
     private var dataSubs: [(id: Int, scope: String, key: String)] = []
     private var notificationSubs: [Int] = []
     /// The demo's notifications by id (web `DEMO_NOTIFICATIONS`).
@@ -27,7 +33,20 @@ public actor DemoHA: HATransport {
     public private(set) var calls: [JSONValue] = []
     /// Service calls the demo refuses, by `domain.service` and how many times more (tests of a failed save).
     private var refusing: [String: Int] = [:]
+    /// Commands to the registries and helpers, and a REST API that does not answer (tests).
+    private(set) var commands: [JSONValue] = []
+    private var restFailure: HAError?
+    private var configStatus: Int?
+    /// Saving an automation takes this long.
+    private var restDelay: Duration?
+    private var passing: [String: Int] = [:]
     private var refusalWords: [String: String] = [:]
+    /// The configs written over REST, by the automation's id, and the names of the uploaded sounds.
+    public private(set) var automationConfigs: [String: JSONValue] = [:]
+    public private(set) var uploads: [String] = []
+    /// REST calls (method and path), and the status they get instead of the usual one (tests).
+    public private(set) var restCalls: [String] = []
+    private var restStatus: [String: Int] = [:]
     /// The made-up past of the devices ends when the demo starts; what is switched after that is kept.
     private let started = Date()
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
@@ -37,21 +56,22 @@ public actor DemoHA: HATransport {
         self.ringAfter = ringAfter
         if managed {
             let admin: JSONValue = .object(["id": "demo", "name": "Demo"])
+            let day = 86_400.0, start = Date()
             systemData["hapulse:global"] = .object([
-                "v": 1, "rev": 1, "activatedAt": "", "updatedAt": "", "activatedBy": admin, "updatedBy": admin,
+                "v": 1, "rev": 1, "activatedAt": .string(ISO8601.string(start - 12 * day)), "updatedAt": .string(ISO8601.string(start - 3600)), "activatedBy": admin, "updatedBy": admin,
                 "settings": .object(["theme": "aurora", "mode": "auto", "customization": .object([:])]),
                 "userDefaults": .object(["favorites": .array([]), "language": "auto"]),
                 "shareSecrets": false,
             ])
         }
         states = DemoMusic.started(home.entities)
-        registries = DemoMusic.assistant(home.registries)
+        registry = DemoRegistry(DemoMusic.assistant(home.registries))
         music = DemoMusic(library: home.music)
         energyPrefs = home.energyPrefs
         now = home.now
         door = home.door
         // the admin's settings, as this user's stored ones (`HomeSession.snapshotKey`)
-        var settings: JSONObject = [:]
+        var settings = home.customization
         // the demo doorbell opens the front door
         if home.entities[DemoHome.doorbellEntity] != nil {
             settings["doorbells"] = .array([.object([
@@ -82,6 +102,11 @@ public actor DemoHA: HATransport {
         // the pool's manual run as well: it ends as long after the start as after the demo's clock
         if let e = states[Pool.ID.manualTimer]?.object, let end = e["attributes"]?["finishes_at"]?.string.flatMap(ISO8601.parse) {
             states[Pool.ID.manualTimer] = Self.with(e, ["finishes_at": .string(ISO8601.string(end.addingTimeInterval(shift)))])
+        }
+        // the forecast comes by subscription, as from Home Assistant since 2024.4, counted from the real clock
+        for (id, e) in states where id.hasPrefix("weather.") {
+            guard let o = e.object else { continue }
+            states[id] = DemoWeather.entity(o)
         }
         if let e = states[Pool.ID.mustRunFrom]?.object { states[Pool.ID.mustRunFrom] = Self.with(e, state: Self.mustRunFrom(states, Date())) }
     }
@@ -114,6 +139,13 @@ public actor DemoHA: HATransport {
         refusalWords[service] = words
     }
 
+    /// Every REST call `method` gets `status` (tests); nil = answered as usual.
+    public func setRestStatus(_ method: String, _ status: Int?) { restStatus[method] = status }
+
+    /// The next `times` questions of this type get no answer (tests).
+    public func loseAnswers(_ type: String, times: Int = 1) { losing[type, default: 0] += times }
+    private var losing: [String: Int] = [:]
+
     /// Adds a notification (tests).
     public func addNotification(_ id: String, _ value: JSONObject) async {
         var o = value
@@ -123,8 +155,10 @@ public actor DemoHA: HATransport {
     }
 
     /// Settings documents, e.g. `hapulse:global` for a "managed" demo.
-    public func setSystemData(_ key: String, _ value: JSONValue) async {
+    /// `quiet`: the subscribers have not heard of it yet.
+    public func setSystemData(_ key: String, _ value: JSONValue, quiet: Bool = false) async {
         systemData[key] = value
+        if quiet { return }
         for s in dataSubs where s.scope == "system" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
     }
 
@@ -140,9 +174,22 @@ public actor DemoHA: HATransport {
     private var systemEchoFirst = false
     private var afterSystemWrite: JSONValue?
     private var refuseSystemWrites = 0
+    private var refuseUserWrites = 0
+    func refuseNextUserWrites(_ count: Int) { refuseUserWrites = count }
     public func setSystemEchoFirst(_ value: Bool) { systemEchoFirst = value }
     public func injectAfterSystemWrite(_ doc: JSONValue) { afterSystemWrite = doc }
     public func refuseNextSystemWrites(_ count: Int) { refuseSystemWrites = count }
+
+    /// Reads of the system data wait until `releaseSystemReads` (tests): what holds meanwhile can be looked at.
+    func holdSystemReads() { heldSystemReads = [] }
+
+    func releaseSystemReads() {
+        let waiting = heldSystemReads ?? []
+        heldSystemReads = nil
+        waiting.forEach { $0.resume() }
+    }
+
+    private var heldSystemReads: [CheckedContinuation<Void, Never>]?
 
     private func broadcastSystem(_ key: String, _ value: JSONValue) async {
         for sub in dataSubs where sub.scope == "system" && sub.key == key {
@@ -151,6 +198,8 @@ public actor DemoHA: HATransport {
     }
 
     /// What is stored system-wide under `key` (tests).
+    /// Another admin's write whose echo has not arrived yet (tests).
+    func setSystemValueSilently(_ key: String, _ value: JSONValue) { systemData[key] = value }
     public func systemValue(_ key: String) -> JSONValue? { systemData[key] }
 
     public func setUserData(_ key: String, _ value: JSONValue) async {
@@ -158,8 +207,12 @@ public actor DemoHA: HATransport {
         for s in dataSubs where s.scope == "user" && s.key == key { await send(["id": .number(Double(s.id)), "type": "event", "event": .object(["value": value])]) }
     }
 
-    public nonisolated func open(_ url: URL) async throws -> any HASocket {
-        if url.path == "/ws" { return await DemoMusicSocket(server: self) }
+    public nonisolated func open(_ url: URL, headers: [String: String]) async throws -> any HASocket {
+        if url.path == Self.musicPath + "ws" {
+            // as the real one: without the session the socket opens and closes again
+            return await DemoMusicSocket(server: self, open: headers["Cookie"] == "ingress_session=" + Self.token)
+        }
+        guard url.path == "/api/websocket" else { throw HAError("unreachable", "the demo has no other server") }
         let box = await connect()
         return DemoSocket(server: self, box: box)
     }
@@ -169,6 +222,7 @@ public actor DemoHA: HATransport {
         let b = Mailbox()
         box = b
         entitySubs = []
+        forecastSubs = []
         dataSubs = []
         notificationSubs = []
         await b.put(#"{"type":"auth_required","ha_version":"2026.11.2"}"#)
@@ -228,6 +282,10 @@ public actor DemoHA: HATransport {
             await ok()
             await send(["id": id, "type": "event", "event": .object(["type": "current", "notifications": .object(notifications)])])
         case "frontend/get_translations":
+            if let left = losing["frontend/get_translations"], left > 0 {
+                losing["frontend/get_translations"] = left - 1
+                return
+            }
             // Home Assistant's own words for the states, under its own keys
             var words = DemoHome.Words.load(m["language"]?.string ?? "en").states
             // the demo doorbell's press sensor has no device class: Home Assistant's general "An"/"Aus", which the
@@ -238,20 +296,6 @@ public actor DemoHA: HATransport {
                 words["component.binary_sensor.entity_component._.state.off"] = l.t("cards.sensor.off")
             }
             await ok(.object(["resources": .object(words.mapValues(JSONValue.string))]))
-        case "config/area_registry/list":
-            await ok(registries["areas"] ?? .array([]))
-        case "config/device_registry/list":
-            await ok(registries["devices"] ?? .array([]))
-        case "config/entity_registry/list":
-            await ok(registries["entities"] ?? .array([]))
-        case "config/category_registry/list":
-            if let left = refusing["config/category_registry/list"], left > 0 {
-                refusing["config/category_registry/list"] = left - 1
-                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_command", "message": "Refused in the demo."])])
-                return
-            }
-            // the demo home's automations carry their group as an attribute
-            await ok(.array([]))
         case "frontend/subscribe_system_data", "frontend/subscribe_user_data":
             let scope = m["type"]?.string == "frontend/subscribe_system_data" ? "system" : "user"
             let key = m["key"]?.string ?? ""
@@ -261,6 +305,11 @@ public actor DemoHA: HATransport {
             await send(["id": id, "type": "event", "event": .object(["value": value])])
         case "frontend/set_user_data":
             let key = m["key"]?.string ?? ""
+            if refuseUserWrites > 0 {
+                refuseUserWrites -= 1
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_error", "message": "Refused in the demo."])])
+                return
+            }
             userData[key] = m["value"] ?? .null
             await ok()
             for sub in dataSubs where sub.scope == "user" && sub.key == key {
@@ -289,15 +338,44 @@ public actor DemoHA: HATransport {
                 if let other { await broadcastSystem(key, other) }
             }
         case "frontend/get_system_data":
+            if heldSystemReads != nil { await withCheckedContinuation { heldSystemReads?.append($0) } }
             await ok(.object(["value": systemData[m["key"]?.string ?? ""] ?? .null]))
         case "frontend/get_user_data":
             await ok(.object(["value": userData[m["key"]?.string ?? ""] ?? .null]))
+        case "media_source/browse_media":
+            let files = uploads.map { JSONValue.object(["title": .string($0), "media_content_id": .string("media-source://media_source/local/\($0)")]) }
+            await ok(.object(["title": "My media", "media_content_id": m["media_content_id"] ?? .null, "children": .array(files)]))
+        case "validate_config":
+            let fine: JSONValue = .object(["valid": true, "error": .null])
+            await ok(.object(["triggers": fine, "conditions": fine, "actions": fine]))
+        case "weather/subscribe_forecast":
+            guard let e = states[m["entity_id"]?.string ?? ""],
+                  let forecast = DemoWeather.forecast(m["forecast_type"]?.string ?? "", of: e, at: Date()) else {
+                await send(["id": id, "type": "result", "success": false,
+                            "error": .object(["code": "forecast_not_supported", "message": "The weather entity does not support this forecast."])])
+                return
+            }
+            forecastSubs.append(Int(id.number ?? 0))
+            await ok()
+            await send(["id": id, "type": "event", "event": forecast])
         case "unsubscribe_events":
             let sub = Int(m["subscription"]?.number ?? -1)
+            forecastSubs.removeAll { $0 == sub }
             entitySubs.removeAll { $0 == sub }
             dataSubs.removeAll { $0.id == sub }
             notificationSubs.removeAll { $0 == sub }
             await ok()
+        case "supervisor/ingress/info", "supervisor/ingress/session":
+            guard let app = musicApps.first(where: { .string($0.slug) == m["slug"] }) else {
+                await send(["id": id, "type": "result", "success": false, "error": .object(["code": "unknown_error", "message": "App is not installed"])])
+                return
+            }
+            await ok(.object(m["type"]?.string == "supervisor/ingress/info"
+                ? ["slug": .string(app.slug), "state": .string(app.state), "ingress_url": .string(app.path)] : ["session": .string(Self.token)]))
+        case "get_panels":
+            await ok(.object(Dictionary(uniqueKeysWithValues: musicApps.map {
+                ($0.slug, .object(["component_name": "app", "config": .object(["addon": .string($0.slug)])]))
+            }).merging(["lovelace": .object(["component_name": "lovelace", "config": .null])]) { a, _ in a }))
         case "get_services":
             await ok(.object(door == nil ? [:] : ["esphome": .object(Dictionary(uniqueKeysWithValues: DemoDoor.actions.map { ("\(DemoDoor.stem)_\($0)", .object([:])) }))]))
         case "get_config":
@@ -395,10 +473,102 @@ public actor DemoHA: HATransport {
             guard !changes.isEmpty else { return }
             for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(["c": .object(changes)])]) }
         default:
-            await send(["id": id, "type": "result", "success": false,
-                        "error": .object(["code": "unknown_command", "message": "Not available in the demo."])])
+            await registryCommand(m, id)
         }
     }
+
+    // MARK: registries, helpers and automations
+
+    private func registryCommand(_ m: JSONValue, _ id: JSONValue) async {
+        let type = m["type"]?.string ?? ""
+        func refuse(_ e: HAError) async {
+            await send(["id": id, "type": "result", "success": false, "error": .object(["code": .string(e.code), "message": .string(e.message)])])
+        }
+        commands.append(m)
+        if let left = passing[type], left > 0 {
+            passing[type] = left - 1
+        } else if let left = refusing[type], left > 0 {
+            refusing[type] = left - 1
+            return await refuse(HAError("unknown_command", "Refused in the demo."))
+        }
+        let reads = type.hasSuffix("/list") || type == "search/related"
+        // Home Assistant lets admins only write these, and read the blueprints
+        guard admin || (reads && type != "blueprint/list") else { return await refuse(HAError("unauthorized", "Unauthorized")) }
+        var events = DemoRegistry.Events()
+        do throws(HAError) {
+            guard let answer = try registry.answer(m.object ?? [:], states: states, &events) else {
+                return await refuse(HAError("unknown_command", "Not available in the demo."))
+            }
+            await send(["id": id, "type": "result", "success": true, "result": answer])
+            await report(events)
+        } catch { await refuse(error) }
+    }
+
+    private func report(_ e: DemoRegistry.Events) async {
+        var changed: JSONObject = [:]
+        for (id, attributes) in e.changed {
+            guard let old = states[id] else { continue }
+            changed[id] = change(id, old["state"]?.string ?? "", (old["attributes"]?.object ?? [:]).merging(attributes) { $1 })
+        }
+        for id in e.removed { states[id] = nil }
+        for (id, state) in e.added { states[id] = state }
+        var event: JSONObject = [:]
+        if !e.added.isEmpty { event["a"] = .object(e.added.mapValues(compressed)) }
+        if !e.removed.isEmpty { event["r"] = .array(e.removed.map(JSONValue.string)) }
+        if !changed.isEmpty { event["c"] = .object(changed) }
+        guard !event.isEmpty else { return }
+        for sub in entitySubs { await send(["id": .number(Double(sub)), "type": "event", "event": .object(event)]) }
+    }
+
+    /// Home Assistant's REST API for the automations' configs.
+    public func automation(_ id: String, at base: URL, token: String, body: JSONValue?) async throws -> Int {
+        if let restFailure { throw restFailure }
+        if let configStatus { return configStatus }
+        if body != nil, let restDelay { try await Task.sleep(for: restDelay) }
+        guard admin, token == Self.token else { return 401 }
+        if body != nil, let left = refusing["automation/config"], left > 0 {
+            refusing["automation/config"] = left - 1
+            return 500
+        }
+        var events = DemoRegistry.Events()
+        let status = registry.automation(id, body, states: states, &events)
+        await report(events)
+        return status
+    }
+
+    /// How setting up a heating plan goes in the demo home (`-hp-heating`).
+    public enum HeatingScene: String, Sendable {
+        /// the blueprint is missing; the schedule is refused once; the automation takes its time; all goes well
+        case blocked, fails, slow, open
+        /// "Nicht nötig" was chosen for the bedroom: no notice about it on the overview
+        case skipped
+    }
+
+    func stage(_ scene: HeatingScene) {
+        // the demo's bedroom has an air conditioner, which is not chosen in advance and off; here it is a radiator that heats
+        if let e = states["climate.bedroom"]?.object {
+            states["climate.bedroom"] = Self.with(e, state: "heat", ["hvac_modes": .array(["off", "heat", "auto"].map(JSONValue.string)),
+                                                                          "temperature": .number(21), "hvac_action": "heating"])
+        }
+        switch scene {
+        case .blocked: registry.blueprints = []
+        case .fails: refusing["schedule/create"] = 1
+        case .slow: restDelay = .seconds(20)
+        case .open: break
+        case .skipped: registry.setLabels("climate.bedroom", [HeatingSetup.skipLabel])
+        }
+    }
+
+    /// Tests: the registries as they are now, the commands sent to them, and what goes wrong.
+    var registryNow: DemoRegistry { registry }
+    func editRegistry(_ edit: @Sendable (inout DemoRegistry) -> Void) { edit(&registry) }
+    /// Refuses one command of this type after `passed` more of them went through.
+    func refuseAfter(_ type: String, _ passed: Int) {
+        passing[type] = passed
+        refusing[type] = 1
+    }
+    func setConfigStatus(_ status: Int?) { configStatus = status }
+    func setRestFailure(_ e: HAError?) { restFailure = e }
 
     /// The demo battery's charge as the web's demo gives it (`getHistory`): a day of charging with the sun, the days
     /// before each one cycle.
@@ -762,8 +932,9 @@ extension DemoHA {
     }
 
     /// The demo schedules follow the real clock, not the demo's fixed day: state and `next_event` as Home Assistant
-    /// reports them.
+    /// reports them. Sunrise and sunset too.
     private func followClock() {
+        if let sun = states["sun.sun"]?.object { states["sun.sun"] = Self.with(sun, DemoWeather.sunTimes(Date())) }
         for id in states.keys where id.hasPrefix("schedule.") {
             guard let week = demoWeek(id), var e = states[id]?.object, var a = e["attributes"]?.object else { continue }
             let (state, next) = Self.scheduleState(week, Date())
@@ -980,28 +1151,19 @@ extension DemoHA {
     }
 }
 
-/// The line to the demo's Music Assistant; as with a real one, only its token opens it.
+/// The line to the demo's Music Assistant through Home Assistant, which says who asks.
 actor DemoMusicSocket: HASocket {
     private let server: DemoHA
     private let box = Mailbox()
-    private var signedIn = false
 
-    init(server: DemoHA) async {
+    init(server: DemoHA, open: Bool) async {
         self.server = server
-        await box.put(#"{"server_id":"demo","server_version":"2.11.1"}"#)
+        await box.put(open ? #"{"server_id":"demo","server_version":"2.11.1"}"# : nil)
     }
 
     func send(_ text: String) async throws {
         let m = try HAClient.decode(text)
-        var answer: JSONObject
-        if m["command"]?.string == "auth" {
-            signedIn = m["args"]?["token"]?.string == DemoHA.token
-            answer = signedIn ? ["result": .object(["authenticated": true])] : ["error_code": 23, "details": "Invalid token"]
-        } else if signedIn {
-            answer = await server.musicAnswer(m["command"]?.string ?? "", m["args"]?.object ?? [:])
-        } else {
-            answer = ["error_code": 20, "details": "Authentication required"]
-        }
+        var answer = await server.musicAnswer(m["command"]?.string ?? "", m["args"]?.object ?? [:])
         answer["message_id"] = m["message_id"]
         await box.put(try HAClient.encode(answer))
     }
@@ -1026,4 +1188,34 @@ struct DemoSocket: HASocket {
     }
 
     func close() async { await server.close(box) }
+}
+
+// MARK: REST
+
+extension DemoHA: HARest {
+    /// The automations' configs and the upload to the media, as Home Assistant answers them. Nothing is played.
+    public func send(_ method: String, _ path: String, at base: URL, token: String, type: String?, body: Data?) async throws -> (status: Int, body: Data) {
+        restCalls.append("\(method) \(path)")
+        func say(_ status: Int, _ message: String) -> (status: Int, body: Data) { (status, Data(#"{"message":"\#(message)"}"#.utf8)) }
+        if let status = restStatus[method] { return say(status, "Refused in the demo.") }
+        guard token == Self.token else { return say(401, "Unauthorized") }
+        let configs = "api/config/automation/config/"
+        if path == "api/media_source/local_source/upload", method == "POST" {
+            uploads.append(DoorbellSpeakers.gongFile)
+            return say(200, "ok")
+        }
+        guard path.hasPrefix(configs) else { return say(404, "Not found") }
+        let id = String(path.dropFirst(configs.count))
+        switch method {
+        case "POST":
+            guard let body, let config = try? JSONDecoder().decode(JSONValue.self, from: body) else { return say(400, "Malformed") }
+            automationConfigs[id] = config
+            return say(200, "ok")
+        case "DELETE":
+            return automationConfigs.removeValue(forKey: id) == nil ? say(400, "Resource not found") : say(200, "ok")
+        default:
+            guard let config = automationConfigs[id] else { return say(404, "Resource not found") }
+            return (200, try JSONEncoder().encode(config))
+        }
+    }
 }

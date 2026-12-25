@@ -74,15 +74,30 @@ struct AppShell: View {
                 }
                 nav.morePath = []
             }
+            if !isCompact { nav.settingsBeside() }
         }
         // the page was hidden or moved (settings changed elsewhere): stay on something that exists
         .onChange(of: layout.visible) { _, visible in
             if let page = NavPage(rawValue: nav.selection) {
                 if !visible.contains(page) { nav.selection = (visible.first ?? .overview).rawValue }
-                else if compact { nav.open(page, compact: true, more: layout.more) }
+                else if compact, layout.more.contains(page) {
+                    // a tab until now: under "Mehr" with what is on top of it
+                    let steps = nav.path(of: page)
+                    nav.selection = moreTabID
+                    nav.morePath = [.page(page)] + steps
+                    nav.setPath([], of: page)
+                }
             } else if nav.selection == moreTabID {
-                if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) { nav.morePath = [] }
-                if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
+                if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) {
+                    let steps = Array(nav.morePath.dropFirst())
+                    nav.morePath = []
+                    if visible.contains(page) {
+                        // it got a place in the bar: stay on it
+                        nav.setPath(steps, of: page)
+                        nav.selection = page.rawValue
+                    }
+                }
+                if layout.more.isEmpty, nav.selection == moreTabID { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
         // Portrait or landscape from the UIWindow, not from SwiftUI's size: the on-screen keyboard shrinks the whole
@@ -105,6 +120,16 @@ struct AppShell: View {
         // the chips and hints (overview) and the avatar menu open their windows once per window, not once per page
         .sheet(item: $nav.chipWindow, onDismiss: nav.chipWindowClosed) { chip in
             ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
+        }
+        .sheet(item: $nav.overviewWindow, onDismiss: nav.chipWindowClosed) { window in
+            Group {
+                switch window {
+                case .weather: WeatherWindow { nav.overviewWindow = nil }
+                case .climate: ClimateWindow { nav.overviewWindow = nil }
+                case .blinds: BlindsWindow { nav.overviewWindow = nil }
+                }
+            }
+            .hpFeedback()
         }
         // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
@@ -323,6 +348,8 @@ extension View {
             case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
             case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
             case .door: DoorPage()
+            case .settings(let page): PushedSettingsPage(page: page)
+            case .connections: ConnectionsPage()
             }
         }
     }

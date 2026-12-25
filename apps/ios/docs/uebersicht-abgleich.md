@@ -43,3 +43,24 @@ Noch nicht in der App:
 - **Links „Details“** an den Karten: sobald es die Seiten gibt.
 - **Bearbeiten** der Übersicht: seit 24.12.2026 da (Reihenfolge, S/M/L, Ausblenden); offen sind das Fenster „⋯“, die höhere
   Größe L und die Chips. Gespeicherte Höhen gelten in der App nicht, jede Karte ist so hoch wie ihr Inhalt.
+
+## Nachtrag 24.12.2026: Wetter, Hauptraum, Klima, Rollläden, Alarm-Fenster
+
+Web-Stand `main` 8e8250ec (F123). Entwurf von Jannick am 24.12.2026 freigegeben („Bauen, Räume als Leiste“).
+
+| Bereich im Web | App |
+|---|---|
+| Wetterzeile und Wetterfenster (`WeatherLine.tsx`, `WeatherHero.tsx`) | Zeile unter dem Titel, Fenster mit Stunden, Tagen, Sonne, Wind und weiteren Werten; Quelle wählen (Admin) |
+| Hauptraum (`HeroRoomCard.tsx`, `HeroGlance.tsx`, `HeroLights.tsx`) | Karte mit Temperatur, Feuchte, allen Lichtern, Solltemperatur und Pause; auf dem iPad jedes Licht als Kreis. Wer etwas bedient, behält den Raum eine Minute |
+| Klima (`GlasClimateBody.tsx`, `ClimateAllModal.tsx`) | Karte mit Ring, Raumleiste und Luftfeuchte; Fenster mit allen Thermostaten und ihrem Heizplan |
+| Rollläden (`GlasBlindsBody.tsx`, `BlindsAllModal.tsx`) | Karte mit Fensterbild, Raumleiste und drei Knöpfen; Fenster mit allen Rollläden nach Räumen |
+| Alarm-Chip (`AlarmModal`) | Fenster so hoch wie sein Inhalt: großes Schild mit dem Zustand, darunter die Arten als Liste wie auf der Sicherheitsseite (`AlarmPanelCard`). Mehrere Anlagen: je Name und Zustand in einer Zeile, die dringendste zuerst |
+
+Bewusst anders:
+
+- Fenster „Rollläden“: ein Raum mit einem einzigen Rollladen ist eine Zeile mit dem Namen des Raums, ohne Überschrift.
+- Fenster „Klima“: das einzige Thermostat eines Raums zeigt die Temperatur des Raums wie die Karte, nicht seine eigene.
+- Der Ring lässt sich nur am Knopf ziehen, der Rollladen nur am Griff, damit die Seite überall sonst scrollt.
+- Losgelassen zeigt der Rollladen das Ziel, bis er dort angekommen ist oder nach vier Sekunden nicht losgefahren ist.
+- Ziehen bewegt nur Rollläden, die eine Position annehmen; die Knöpfe bewegen alle des Raums.
+- Ein Tipp auf ein Gerät in den Fenstern „Klima“ und „Rollläden“ schließt das Fenster und öffnet das Detail.

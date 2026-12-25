@@ -403,6 +403,7 @@ private struct OriginChart: View {
     let average: Bool
     let label: String
     @Environment(AppModel.self) private var model
+    @Environment(\.hpCardTall) private var tall
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @ScaledMetric(relativeTo: .caption) private var scaledAxis: CGFloat = 44
@@ -434,7 +435,7 @@ private struct OriginChart: View {
         let step = Energy.axisStep(bars.map(\.total).max() ?? 0), top = 2 * step
         let done = bars.filter { !$0.bar.future && !$0.bar.current && $0.bar.hasData }
         let avg = average && !done.isEmpty ? done.reduce(0) { $0 + $1.total } / Double(done.count) : nil
-        let height: CGFloat = typeSize.isAccessibilitySize ? 200 : 150
+        let height: CGFloat = (typeSize.isAccessibilitySize ? 200 : 150) * (tall ? 2 : 1)
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 0) {
                 HStack(alignment: .bottom, spacing: look.gap) {

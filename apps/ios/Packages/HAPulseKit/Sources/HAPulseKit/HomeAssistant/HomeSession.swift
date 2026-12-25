@@ -32,21 +32,50 @@ public final class HomeSession {
 
     /// Home Assistant's own state words in the UI language (`frontend/get_translations`), empty until loaded.
     public private(set) var stateTranslations: EntityDisplay.StateTranslations = [:]
-    private var translationsLanguage: String?
+    /// The first answer about the state words is in, or failed: until then a word Home Assistant has would show in
+    /// English for a moment.
+    public private(set) var stateWordsAsked = false
+    /// the language the UI speaks, and the one the words are in
+    private var wantedWords: String?
+    private var loadedWords: String?
+    private var wordsTask: Task<Void, Never>?
 
     /// Loads Home Assistant's state words for `language` (an `AppLocale` code). Once per language; a failure leaves
-    /// the words empty (the app's own words and the humanized state stand in, like the web).
+    /// the words as they are (the app's own words and the humanized state stand in, like the web), and they are asked
+    /// for again, also after the next connect. Returns when the words are in or asking again would not help.
     public func loadStateTranslations(language: String) async {
-        guard translationsLanguage != language else { return }
-        translationsLanguage = language
-        do {
-            let r = try await client.command(["type": "frontend/get_translations", "language": .string(language),
-                                              "category": "entity_component"])
-            guard translationsLanguage == language else { return }
-            stateTranslations = (r["resources"]?.object ?? [:]).compactMapValues(\.string)
-        } catch {
-            if translationsLanguage == language { translationsLanguage = nil }
-            log.error("state translations failed: \(error)")
+        if wantedWords != language {
+            wantedWords = language
+            loadStateWords()
+        }
+        await wordsTask?.value
+    }
+
+    private func loadStateWords() {
+        wordsTask?.cancel()
+        guard let language = wantedWords, loadedWords != language else { return }
+        wordsTask = Task { [weak self] in
+            var pause = 1
+            while !Task.isCancelled {
+                guard let client = self?.client else { return }
+                do {
+                    let r = try await client.command(["type": "frontend/get_translations", "language": .string(language),
+                                                      "category": "entity_component"])
+                    guard !Task.isCancelled, let self else { return }
+                    self.stateTranslations = (r["resources"]?.object ?? [:]).compactMapValues(\.string)
+                    self.loadedWords = language
+                    self.stateWordsAsked = true
+                    return
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    self?.stateWordsAsked = true
+                    self?.log.error("state translations failed: \(error)")
+                    // refused: asking again would not help; disconnected: the next connect asks again
+                    guard (error as? HAError)?.code == HAError.timeout.code else { return }
+                }
+                try? await Task.sleep(for: .seconds(pause))
+                pause = min(pause * 2, 30)
+            }
         }
     }
 
@@ -57,6 +86,18 @@ public final class HomeSession {
 
     /// The rooms' heating plans by area id, found anew with the registries.
     public private(set) var heatingPlans: [String: HeatingPlanEntities] = [:]
+
+    /// Thermostats no heating plan controls (admins only), asked anew with the registries (`heatingSetupRooms`).
+    var heatingCandidates: [HeatingSetup.Candidate] = []
+    @ObservationIgnored var coverageTask: Task<Void, Never>?
+    /// A heating plan is being set up (`setUpHeating`).
+    public internal(set) var settingUpHeating = false
+    /// Rooms whose automation this device has placed while the end of the setup is still missing: area id to automation.
+    @ObservationIgnored var heatingUnfinished: [String: String] = [:]
+    /// How long Home Assistant may take to add a new entry to its registry.
+    @ObservationIgnored var heatingRegistryWait: Duration = .seconds(15)
+    /// Home Assistant's REST API for the automations' configs.
+    @ObservationIgnored public var configHTTP: any HAConfigHTTP = URLSessionConfigHTTP()
 
     /// The front-door controllers by name, found anew with the registries. The first one has the row on "Sicherheit"
     /// and the page (a house has one front door).
@@ -312,8 +353,21 @@ public final class HomeSession {
     public var deviceSecrets = DeviceSecrets() { didSet { if deviceSecrets != oldValue { recompute() } } }
     /// Where they are kept (the Keychain); nil in the demo.
     @ObservationIgnored public var secretStore: (any DeviceSecretStore)?
-    /// The open line to Music Assistant and the address and token it is for (`musicServer`).
-    @ObservationIgnored var musicLine: (address: String, token: String, server: MusicServer)?
+    /// The open line to Music Assistant and the address and token it is for (`musicServer`); nil: through Home Assistant.
+    @ObservationIgnored var musicLine: (address: String?, token: String?, server: MusicServer)?
+    /// The last look found no Music Assistant in Home Assistant (`musicLink`).
+    @ObservationIgnored var musicAbsent = false
+
+    /// Home Assistant's REST API (the demo answers itself).
+    @ObservationIgnored var rest: any HARest = URLSessionRest()
+
+    /// Doorbell choices being saved, shown until Home Assistant has them, and how many writes are under way.
+    var doorbellDrafts: [String: (setting: Doorbell.Setting, writes: Int)] = [:]
+    /// Per doorbell: whether Home Assistant plays the gong on the chosen speakers.
+    public internal(set) var doorbellSpeakers: [String: DoorbellSpeakers.Status] = [:]
+    /// The newest choice of speakers on its way, and its save.
+    @ObservationIgnored var speakerWrites: [String: DoorbellSpeakers.Plan] = [:]
+    @ObservationIgnored var doorbellSaves: [String: Task<Bool, Never>] = [:]
 
     public init(client: HAClient) {
         self.client = client
@@ -322,22 +376,25 @@ public final class HomeSession {
 
     /// A session against the built-in demo home, its names in the app's language.
     /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
-    /// filter; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
+    /// filter; `alarm`: the alarm's state, see `withAlarm`; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
-    /// `managed`: with an admin's settings for everybody.
+    /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
-                            system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
-                            door: DemoDoor.Scene? = nil, managed: Bool = false) throws -> HomeSession {
+                            overview: Bool = false, alarm: String? = nil, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
+                            door: DemoDoor.Scene? = nil, managed: Bool = false, heating: DemoHA.HeatingScene? = nil) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
+        if overview { home = home.withOverview() }
+        if let alarm { home = home.withAlarm(alarm) }
         if let system { home = home.withSystem(busy: system == "busy") }
         if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable)
         let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         let session = HomeSession(client: client)
-        // like the web's demo, which always shows the queue that can be changed
-        session.deviceSecrets = DeviceSecrets(musicOrigin: DemoMusic.address, musicToken: DemoHA.token)
+        session.rest = ha
+        session.configHTTP = ha
+        if let heating { Task { await ha.stage(heating) } }
         return session
     }
 
@@ -366,12 +423,15 @@ public final class HomeSession {
                         self.loadConfig()
                         self.loadRegistries()
                         self.loadAutomationCategories()
+                        self.loadStateWords()
                     } else {
                         self.userTask?.cancel()
                         self.configTask?.cancel()
                         self.registryTask?.cancel()
+                        self.coverageTask?.cancel()
                         self.door.connectionLost()
                         self.categoryTask?.cancel()
+                        self.wordsTask?.cancel()
                     }
                 }
             })
@@ -389,6 +449,10 @@ public final class HomeSession {
         registryTask = nil
         categoryTask?.cancel()
         categoryTask = nil
+        coverageTask?.cancel()
+        coverageTask = nil
+        wordsTask?.cancel()
+        wordsTask = nil
         await client.stop()
         await musicLine?.server.close()
     }
@@ -465,8 +529,10 @@ public final class HomeSession {
     /// Without any, the device's own language and accent stay.
     public var hasStoredSettings: Bool { globalDoc != nil || userDoc != nil || snapshot != nil }
 
-    /// true once favourites, language and accent can be saved.
-    public var canSaveSettings: Bool { known.count == 3 }
+    /// true once favourites, language and accent can be saved; not while the settings for everybody are being switched
+    /// on (`activateManagement`): what is changed then would go into the document that no longer counts afterwards.
+    public var canSaveSettings: Bool { known.count == 3 && !activating }
+    private var activating = false
 
     /// Whether the accent may be changed here: not while an admin manages the settings (the app reads
     /// `hapulse:global` only, writing it follows with the edit stage).
@@ -639,6 +705,41 @@ public final class HomeSession {
         return saveAdmin { _ in patch }
     }
 
+    /// The same for a change worked out from the stored fields (a card's size, whether it is hidden): it is worked out again
+    /// on what Home Assistant holds when it is written, so a card another admin changed meanwhile stays as they left it (the
+    /// web writes its whole map). false = not allowed or nothing to change.
+    @discardableResult
+    public func updateLayout(_ change: @escaping @Sendable (JSONObject) -> JSONObject) -> Bool {
+        guard canEditLayout else {
+            log.error("layout not saved: only an admin, once the documents are read")
+            return false
+        }
+        let patch = change(globalDoc?["settings"]?["customization"]?.object ?? settings.customization)
+        guard !patch.isEmpty else { return false }
+        guard PageLayout.isValid(patch) else {
+            log.error("layout not saved: not a layout patch \(patch.keys.sorted())")
+            return false
+        }
+        return saveAdmin { c in
+            let patch = change(c)
+            return PageLayout.isValid(patch) ? patch : [:]
+        }
+    }
+
+    /// Saves one step of editing a room, the overview's chips or the pages (`LayoutEdit`), like the layout; the step is
+    /// done again on what Home Assistant holds when it is written, so another room's entries and what another admin changed
+    /// meanwhile stay (the web writes its whole map). false = not allowed or nothing to change.
+    @discardableResult
+    public func updateLayout(_ edit: LayoutEdit) -> Bool {
+        guard canEditLayout else {
+            log.error("layout not saved: only an admin, once the documents are read")
+            return false
+        }
+        let shown = globalDoc?["settings"]?["customization"]?.object ?? settings.customization
+        guard !edit.patch(shown).isEmpty else { return false }
+        return saveAdmin { edit.patch($0) }
+    }
+
     /// Hides entities everywhere in HAPulse, for everybody, or shows them again (web `DeviceDetailsModal`), saved like the
     /// layout. With global management the list is changed as Home Assistant holds it when it is written, so what another
     /// admin hid meanwhile stays hidden (the web writes its whole list).
@@ -654,49 +755,284 @@ public final class HomeSession {
         }
     }
 
+    /// Chooses where the weather comes from, for everybody (web `WeatherModal`), saved like the layout.
+    @discardableResult
+    public func setWeatherSource(_ id: String) -> Bool {
+        guard canEditLayout, entities[id]?.domain == "weather" else {
+            log.error("weather source not saved: only an admin, once the documents are read, and only a weather entity")
+            return false
+        }
+        return saveAdmin { _ in ["weatherEntity": .string(id)] }
+    }
+
     /// Writes a change of the admin's settings. `change` gives the fields to lay over the `customization` it is handed:
     /// the one shown, and with global management again the one just read from Home Assistant.
     private func saveAdmin(_ change: @escaping @Sendable (JSONObject) -> JSONObject) -> Bool {
+        editShared { s in
+            s = SettingsRules.mergeGlobal(s, ["customization": .object(change(s["customization"]?.object ?? [:]))])
+        }
+        return true
+    }
+
+    /// Changes the settings an admin keeps for everybody (`theme` … `customization`): with global management the
+    /// document's `settings`, else the user's snapshot, which has the same fields.
+    @discardableResult
+    private func editShared(_ change: @escaping @Sendable (inout JSONObject) -> Void) -> Task<WriteOutcome, Never> {
+        guard globalDoc != nil else {
+            return writeOwn(Self.snapshotKey, seed: SettingsWrite.exportable(settings.raw), change)
+        }
+        return editGlobal { doc in
+            var s = doc["settings"]?.object ?? [:]
+            change(&s)
+            doc["settings"] = .object(s)
+        }
+    }
+
+    /// Who writes, as the documents name an admin.
+    private var author: JSONValue { .object(["id": .string(user?.id ?? ""), "name": .string(user?.name ?? "")]) }
+
+    /// Changes `hapulse:global`, one write after the other. The change shows at once; the write itself lays it over a
+    /// fresh read.
+    private func editGlobal(_ change: @escaping @Sendable (inout JSONObject) -> Void) -> Task<WriteOutcome, Never> {
         let client = self.client
         let previous = writeChain
         if var doc = globalDoc {
-            // shown at once; the write itself lays the patch over a fresh read
-            let shown = doc["settings"]?["customization"]?.object ?? [:]
-            doc["settings"] = .object(SettingsRules.mergeGlobal(doc["settings"]?.object ?? [:], ["customization": .object(change(shown))]))
+            change(&doc)
             globalDoc = doc
             recompute()
-            let by: JSONValue = .object(["id": .string(user?.id ?? ""), "name": .string(user?.name ?? "")])
-            pending[Self.globalKey, default: 0] += 1
-            running += 1 // the app waits for it before it goes into the background
-            writeChain = Task { [weak self] in
-                await previous?.value
-                do {
-                    let fresh = try await client.command(["type": "frontend/get_system_data", "key": .string(Self.globalKey)])
-                    let patch = change(fresh["value"]?["settings"]?["customization"]?.object ?? [:])
-                    guard let next = SettingsWrite.globalDoc(fresh["value"], patch: patch, by: by, at: Date()) else {
-                        throw HAError("global_document", "hapulse:global missing or malformed")
-                    }
-                    _ = try await client.command(["type": "frontend/set_system_data", "key": .string(Self.globalKey), "value": .object(next)])
-                    // the echo, or another admin's newer document, may have come first: never step back behind it
-                    if let self, (self.remoteGlobal?["rev"]?.number ?? -1) < (next["rev"]?.number ?? 0) { self.remoteGlobal = next }
-                } catch {
-                    // nothing is taken back while later writes are on their way: their patches build on what is shown;
-                    // once the last one is done the app shows Home Assistant's document (settleGlobal)
-                    self?.log.error("saving the layout failed: \(error)")
-                    self?.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
+        }
+        let by = author
+        pending[Self.globalKey, default: 0] += 1
+        running += 1 // the app waits for it before it goes into the background
+        let write = Task { [weak self] () -> WriteOutcome in
+            await previous?.value
+            var outcome = WriteOutcome.refused
+            var sent = false
+            do {
+                let fresh = try await client.command(["type": "frontend/get_system_data", "key": .string(Self.globalKey)])
+                guard let next = SettingsWrite.nextGlobal(fresh["value"], by: by, at: Date(), change) else {
+                    throw HAError("global_document", "hapulse:global missing or malformed")
                 }
-                self?.pending[Self.globalKey, default: 1] -= 1
-                self?.running -= 1
-                self?.settleGlobal()
+                sent = true
+                _ = try await client.command(["type": "frontend/set_system_data", "key": .string(Self.globalKey), "value": .object(next)])
+                // the echo, or another admin's newer document, may have come first: never step back behind it
+                if let self, (self.remoteGlobal?["rev"]?.number ?? -1) < (next["rev"]?.number ?? 0) { self.remoteGlobal = next }
+                outcome = .saved
+            } catch {
+                // nothing is taken back while later writes are on their way: their patches build on what is shown;
+                // once the last one is done the app shows Home Assistant's document (settleGlobal)
+                self?.log.error("saving the settings for everybody failed: \(error)")
+                self?.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
+                if sent, !HAError.refused(error) { outcome = .unknown }
             }
-        } else {
-            writeOwn(Self.snapshotKey, seed: SettingsWrite.exportable(settings.raw)) { d in
-                var c = d["customization"]?.object ?? [:]
-                for (k, v) in change(c) { c[k] = v }
-                d["customization"] = .object(c)
-            }
+            self?.pending[Self.globalKey, default: 1] -= 1
+            self?.running -= 1
+            self?.settleGlobal()
+            return outcome
+        }
+        writeChain = Task { _ = await write.value }
+        return write
+    }
+
+    // MARK: rooms, names and look (settings pages for admins)
+
+    /// Whether this user may change what holds for everybody: an admin, once the documents are read.
+    private func mayManage(_ what: String) -> Bool {
+        guard canEditLayout, !closed else {
+            log.error("\(what) not saved: only an admin, once the documents are read")
+            return false
         }
         return true
+    }
+
+    /// Saves the order of the rooms after the shown ones were sorted (web `RoomsPage`); hidden rooms keep their places.
+    @discardableResult
+    public func setRoomOrder(shown: [String]) -> Bool {
+        guard mayManage("room order"), !shown.isEmpty else { return false }
+        let ids = rooms.map(\.id)
+        return saveAdmin { c in
+            let all = RoomSections.applyStoredOrder(ids, c["roomOrder"]?.array?.compactMap(\.string))
+            return ["roomOrder": .array(HomeManagement.order(all, shown: shown).map(JSONValue.string))]
+        }
+    }
+
+    /// Hides a room everywhere in HAPulse, for everybody, or shows it again.
+    @discardableResult
+    public func setRoomHidden(_ id: String, _ hide: Bool) -> Bool {
+        guard mayManage("hidden rooms") else { return false }
+        return saveAdmin { c in
+            let stored = c["hiddenRooms"]?.array?.compactMap(\.string) ?? []
+            return ["hiddenRooms": .array(Devices.hiding([id], hide, in: stored).map(JSONValue.string))]
+        }
+    }
+
+    /// Gives an entity a name of its own in HAPulse, for everybody; an empty one brings Home Assistant's back.
+    @discardableResult
+    public func rename(_ id: String, _ name: String) -> Bool {
+        guard mayManage("name") else { return false }
+        if HomeManagement.renaming(id, name, in: settings.customization["entityOverrides"]?.object ?? [:])[id]
+            == settings.customization["entityOverrides"]?[id] { return true }
+        return saveAdmin { c in
+            ["entityOverrides": .object(HomeManagement.renaming(id, name, in: c["entityOverrides"]?.object ?? [:]))]
+        }
+    }
+
+    /// The home's name in HAPulse; empty = the standard one.
+    @discardableResult
+    public func setAppName(_ typed: String) -> Bool {
+        guard mayManage("app name") else { return false }
+        let name = HomeManagement.homeName(typed)
+        guard name != settings.appName else { return true }
+        editShared { s in s["appName"] = name.map { .string($0) } }
+        return true
+    }
+
+    /// The symbol of HAPulse (`HomeManagement.symbols`); nil = none is shown.
+    @discardableResult
+    public func setAppSymbol(_ symbol: String?) -> Bool {
+        guard symbol.map(HomeManagement.symbols.contains) ?? true, mayManage("app symbol") else { return false }
+        editShared { s in
+            s["appIconHidden"] = .bool(symbol == nil)
+            // hidden keeps the one chosen before, as on the web
+            if let symbol { s["appIcon"] = symbol == HomeManagement.symbols[0] ? nil : .string(symbol) }
+        }
+        return true
+    }
+
+    /// The accent colour for everybody; nil = the standard one.
+    @discardableResult
+    public func setAccent(_ hue: Double?) -> Bool {
+        guard hue.map({ $0.isFinite && (0...360).contains($0) }) ?? true, mayManage("accent") else { return false }
+        editShared { s in s["accentHue"] = hue.map { .number($0) } }
+        return true
+    }
+
+    // MARK: settings for everybody
+
+    /// Who set the settings up for everybody, and the last change; nil = everybody has settings of their own.
+    public var management: HomeManagement.Info? { HomeManagement.Info(globalDoc) }
+
+    public enum Activation: Equatable, Sendable {
+        case activated
+        /// Another admin was faster: their settings hold now.
+        case exists
+        case failed
+    }
+
+    /// Takes this admin's settings for everybody (web `activateGlobalSettings`). It cannot be switched off again, so the
+    /// caller asks first. Never replaces a document that is there, not even one this app cannot read.
+    public func activateManagement() async -> Activation {
+        guard mayManage("settings for everybody") else { return .failed }
+        if managed { return .exists }
+        activating = true
+        defer { activating = false }
+        let previous = writeChain
+        let client = self.client
+        let work = Task { [weak self] () -> Activation in
+            // what this admin changed just before belongs to it
+            await previous?.value
+            guard let self, !self.closed else { return .failed }
+            do {
+                let key = JSONValue.string(Self.globalKey)
+                let there = try await client.command(["type": "frontend/get_system_data", "key": key])["value"]
+                if let there, there != .null {
+                    self.applyGlobal(there)
+                    return self.managed ? .exists : .failed
+                }
+                guard let doc = SettingsWrite.firstGlobal(self.settings, by: self.author, at: Date()) else { return .failed }
+                _ = try await client.command(["type": "frontend/set_system_data", "key": key, "value": .object(doc)])
+                // the echo, or another admin's change right after, may have come first
+                if (self.remoteGlobal?["rev"]?.number ?? 0) < 1 { self.applyGlobal(.object(doc)) }
+                return .activated
+            } catch {
+                self.log.error("settings for everybody not set up: \(error)")
+                return .failed
+            }
+        }
+        writeChain = Task { _ = await work.value }
+        return await working { await work.value }
+    }
+
+    /// Users who open HAPulse for the first time start with this admin's favourites and language.
+    public func shareUserDefaults() async -> Bool {
+        guard mayManage("defaults for new users"), managed else { return false }
+        let mine = SettingsWrite.userDefaults(settings)
+        return await editGlobal { doc in
+            doc["userDefaults"] = .object((doc["userDefaults"]?.object ?? [:]).merging(mine) { _, new in new })
+        }.value == .saved
+    }
+
+    // MARK: backup
+
+    /// What was loaded and the way back.
+    public struct LoadedBackup: Sendable {
+        /// false: a part was refused, or the line broke before the answer. What did arrive can still be taken back.
+        public let complete: Bool
+        let loaded: SettingsBackup.Change
+        let back: SettingsBackup.Change
+    }
+
+    /// Loads a backup: the shared settings for everybody, favourites and language for this user. nil = nothing was
+    /// saved; the notice says why. What it returns takes it back (`undo`).
+    public func load(_ change: SettingsBackup.Change) async -> LoadedBackup? {
+        guard mayManage("backup") else { return nil }
+        let back = SettingsBackup.undo(change, current: settings)
+        var shared: SharedEdit?
+        if !change.sharedIsEmpty { shared = { s in change.apply(toShared: &s) } }
+        var own: OwnEdit?
+        if !change.own.isEmpty {
+            own = { d, isSnapshot in
+                if isSnapshot { change.apply(toSnapshot: &d) } else { change.apply(toUser: &d) }
+            }
+        }
+        let outcomes: [WriteOutcome] = await write(shared: shared, own: own)
+        // an answer that never came may still have been saved
+        guard outcomes.isEmpty || outcomes.contains(where: { $0 != WriteOutcome.refused }) else { return nil }
+        let complete = outcomes.allSatisfy { $0 == WriteOutcome.saved }
+        return LoadedBackup(complete: complete, loaded: change, back: back)
+    }
+
+    /// Takes a loaded backup back; what somebody changed after it stays.
+    public func undo(_ backup: LoadedBackup) async -> Bool {
+        guard mayManage("backup") else { return false }
+        let (back, loaded) = (backup.back, backup.loaded)
+        var shared: SharedEdit?
+        if !back.sharedIsEmpty { shared = { s in SettingsBackup.undoing(back, of: loaded, in: s).apply(toShared: &s) } }
+        var own: OwnEdit?
+        if !back.own.isEmpty {
+            own = { d, isSnapshot in
+                let still = SettingsBackup.undoing(back, of: loaded, inOwn: d, isSnapshot: isSnapshot)
+                if isSnapshot { still.apply(toSnapshot: &d) } else { still.apply(toUser: &d) }
+            }
+        }
+        let outcomes: [WriteOutcome] = await write(shared: shared, own: own)
+        return outcomes.allSatisfy { $0 == WriteOutcome.saved }
+    }
+
+    private typealias SharedEdit = @Sendable (inout JSONObject) -> Void
+
+    /// The user's own part, in `hapulse:user-settings` or (true) in the full snapshot.
+    private typealias OwnEdit = @Sendable (inout JSONObject, Bool) -> Void
+
+    private func write(shared: SharedEdit?, own: OwnEdit?) async -> [WriteOutcome] {
+        // both are queued before the first answer, so nothing gets between them
+        var writes: [Task<WriteOutcome, Never>] = []
+        if let globalDoc {
+            if let shared { writes.append(editShared(shared)) }
+            if let own {
+                let seed = SettingsWrite.seedUser(defaults: globalDoc["userDefaults"]?.object, legacy: snapshot,
+                                                  own: SettingsRules.extractUser(settings.raw))
+                writes.append(writeOwn(Self.userKey, seed: seed) { own(&$0, false) })
+            }
+        } else if shared != nil || own != nil {
+            writes.append(editShared { d in
+                shared?(&d)
+                own?(&d, true)
+            })
+        }
+        var outcomes: [WriteOutcome] = []
+        for w in writes { outcomes.append(await w.value) }
+        return outcomes
     }
 
     // MARK: writing the connections to Sentinel and Music Assistant
@@ -747,6 +1083,86 @@ public final class HomeSession {
 
     /// Takes it away again: the address for everybody it was saved for, the token here and where the admin shares it.
     public func removeMusic() async -> Bool { await inTurn { await $0.dropServer(.music) } }
+
+    /// Whether this user may choose that everybody in the house uses the connections set up here.
+    public var canShareTokens: Bool { canSaveSettings && managed && isAdmin }
+
+    public enum ShareOutcome: Equatable, Sendable {
+        case saved, failed
+        /// The settings name a server whose token this device does not have. Sharing without it would take it from the
+        /// admins who have it: their browsers let go of their own once the document rules.
+        case missing(Connections.Part)
+    }
+
+    /// Everybody uses the tokens set up here (web `setShareSecrets`), or no longer. This device keeps them when the
+    /// sharing ends, also those that came from another admin.
+    public func setSharesTokens(_ share: Bool) async -> ShareOutcome {
+        var out = ShareOutcome.failed
+        _ = await inTurn {
+            out = await $0.storeShare(share)
+            return out == .saved
+        }
+        return out
+    }
+
+    /// What the sharing starts or ends with: the tokens in use here, each with the server it is for.
+    private struct Share {
+        let on: Bool
+        let pairs: [(part: Connections.Part, server: SecretServer, pair: DeviceSecrets.Spare?)]
+
+        /// The tokens for the document that is stored right now, which may be newer than the one on screen. Starting:
+        /// each of its servers with its own token. Ending: checks that exactly its tokens are kept on this device.
+        func secrets(_ next: JSONObject) throws -> JSONObject? {
+            let c = next["settings"]?["customization"]
+            var out: JSONObject = [:]
+            for (part, server, pair) in pairs {
+                guard let origin = server.origin(c?[server.url]?.string) else { continue }
+                let here = pair?.origin == origin ? pair?.token : nil
+                if on {
+                    guard let here else { throw ShareProblem(part: part) }
+                    out[server.token] = .string(here)
+                } else if let stored = next["secrets"]?[server.token]?.string, !stored.isEmpty, stored != here {
+                    throw ShareProblem(part: nil)
+                }
+            }
+            return on ? out : nil
+        }
+    }
+
+    private struct ShareProblem: Error {
+        /// nil: another admin has changed a token meanwhile
+        let part: Connections.Part?
+    }
+
+    private func storeShare(_ on: Bool) async -> ShareOutcome {
+        guard !closed, canShareTokens else {
+            log.error("sharing the tokens not changed: not allowed")
+            return .failed
+        }
+        guard on != sharesTokens else { return .saved }
+        let c = settings.customization
+        let share = Share(on: on, pairs: [(Connections.Part.cameras, SecretServer.sentinel), (.music, .music)].map { part, server in
+            guard let origin = server.origin(c[server.url]?.string), let token = c[server.token]?.string, !token.isEmpty else { return (part, server, nil) }
+            return (part, server, .init(origin: origin, token: token))
+        })
+        var before: DeviceSecrets?
+        if !on {
+            // first into the Keychain: once they are out of the document nobody has them any more
+            guard let stored = await storedSecrets(.sentinel) else { return .failed }
+            var next = stored
+            for (_, server, pair) in share.pairs { if let pair { server.set(&next, pair) } }
+            guard await keep(next), !closed else { return .failed }
+            deviceSecrets = next
+            before = stored
+        }
+        var missing: Connections.Part?
+        let outcome = await writeShared(secret: nil, share: share, missing: { missing = $0 }) { _ in }
+        if outcome == .refused, let before, !closed {
+            _ = await keep(before)
+            deviceSecrets = before
+        }
+        return outcome == .saved ? .saved : missing.map { .missing($0) } ?? .failed
+    }
 
     /// One after the other from the Keychain to the document: two windows must not mix their halves.
     private func inTurn(_ work: @escaping @MainActor (HomeSession) async -> Bool) async -> Bool {
@@ -853,6 +1269,11 @@ public final class HomeSession {
         } == .saved
     }
 
+    /// One write of customization fields for everybody (admins; the callers check that). false = not saved, or unknown.
+    func writeCustomization(_ change: @escaping @Sendable (inout JSONObject) -> Void) async -> Bool {
+        await writeShared(secret: nil, change) == .saved
+    }
+
     /// Saves which sensor tells whether the controller's door is open (`doorContacts`, admins only); nil = none.
     public func saveDoorContact(_ deviceId: String, _ entityId: String?) async -> Bool {
         guard !closed, canSaveSettings, isAdmin else {
@@ -870,9 +1291,13 @@ public final class HomeSession {
 
     /// One write of customization fields, in line with the others (`writeChain`), laid over a fresh read; the app shows
     /// it once Home Assistant has it. `secret`: a server's token (nil = none any more) for the shared document while the
-    /// admin shares the tokens.
-    private func writeShared(secret: (key: String, token: String?)?, _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> WriteOutcome {
+    /// admin shares the tokens. `share`: starts sharing the tokens, or ends it; `missing` hears which one is not there.
+    private func writeShared(secret: (key: String, token: String?)?, share: Share? = nil,
+                             missing: (@MainActor (Connections.Part) -> Void)? = nil,
+                             _ change: @escaping @Sendable (inout JSONObject) -> Void) async -> WriteOutcome {
         guard globalDoc != nil else {
+            // ended by another admin a moment ago: there is nobody to share with
+            if share != nil { return .refused }
             return await writeOwn(Self.snapshotKey, seed: SettingsWrite.exportable(settings.raw), show: false) { d in
                 var c = d["customization"]?.object ?? [:]
                 change(&c)
@@ -882,7 +1307,7 @@ public final class HomeSession {
         let previous = writeChain
         let client = self.client
         let key = Self.globalKey
-        let by: JSONValue = .object(["id": .string(user?.id ?? ""), "name": .string(user?.name ?? "")])
+        let by = author
         pending[key, default: 0] += 1
         let write = Task { [weak self] () -> WriteOutcome in
             await previous?.value
@@ -903,7 +1328,12 @@ public final class HomeSession {
                     secrets[secret.key] = secret.token.map(JSONValue.string) ?? .null
                     next["secrets"] = .object(secrets)
                 }
-                if !patch.isEmpty || sharesNew { // else it is stored like that already
+                let switched = share.map { $0.on != (next["shareSecrets"]?.bool == true) } ?? false
+                if switched, let share {
+                    next["secrets"] = try share.secrets(next).map(JSONValue.object)
+                    next["shareSecrets"] = .bool(share.on)
+                }
+                if !patch.isEmpty || sharesNew || switched { // else it is stored like that already
                     sent = true
                     _ = try await client.command(["type": "frontend/set_system_data", "key": .string(key), "value": .object(next)])
                     // the echo, or another admin's newer document, may have come first (as in `updateLayout`)
@@ -912,7 +1342,11 @@ public final class HomeSession {
                 outcome = .saved
             } catch {
                 self?.log.error("saving \(key) failed: \(error)")
-                self?.notify(HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
+                if let part = (error as? ShareProblem)?.part {
+                    missing?(part) // the page says what to do
+                } else {
+                    self?.notify(error is ShareProblem || HAError.refused(error) ? "energy.battery.notSaved" : "toast.notConnected")
+                }
                 if sent, !HAError.refused(error) { outcome = .unknown }
             }
             self?.pending[key, default: 1] -= 1
@@ -926,12 +1360,20 @@ public final class HomeSession {
     /// Once no own write is on its way: the document as Home Assistant last sent it (another admin's newer fields
     /// included).
     private func settleGlobal() {
-        guard pending[Self.globalKey, default: 0] == 0, let remoteGlobal, globalDoc != nil else { return }
+        guard !globalWritePending else { return }
+        doorbellDrafts = doorbellDrafts.filter { $0.value.writes > 0 }
+        guard let remoteGlobal, globalDoc != nil else { return }
         if globalDoc != remoteGlobal {
             globalDoc = remoteGlobal
             recompute()
         }
     }
+
+    /// Own writes to the document for everybody are on their way: what is shown can be older than what is stored.
+    var globalWritePending: Bool { pending[Self.globalKey, default: 0] > 0 }
+
+    /// How many own writes to this document are on their way (tests: a save waits behind another one).
+    func pendingWrites(_ key: String) -> Int { pending[key, default: 0] }
 
     /// `auth/current_user` after every connect, retried while connected: without it an admin would lose the tokens
     /// that only admins keep. Runs on its own so the status reader is never blocked.
@@ -948,6 +1390,7 @@ public final class HomeSession {
                                        isAdmin: u["is_admin"]?.bool ?? false, isOwner: u["is_owner"]?.bool ?? false)
                     self.log.info("signed in as \(self.user?.isAdmin == true ? "admin" : "user")")
                     self.recompute() // admin rights decide which tokens stay
+                    self.loadHeatingCandidates() // and who is offered a heating plan
                     return
                 } catch {
                     guard Self.retryWorthy(error) else { return } // disconnected: the next connect asks again
@@ -968,17 +1411,9 @@ public final class HomeSession {
             while !Task.isCancelled {
                 guard let client = self?.client else { return }
                 do {
-                    async let areas = client.command(["type": "config/area_registry/list"])
-                    async let devices = client.command(["type": "config/device_registry/list"])
-                    async let list = client.command(["type": "config/entity_registry/list"])
-                    let r = Registries(areas: try await areas, devices: try await devices, entities: try await list)
+                    let r = try await Self.fetchRegistries(client)
                     guard !Task.isCancelled, let self else { return }
-                    if self.registries != r {
-                        self.registries = r
-                        self.heatingPlans = HeatingPlans.find(r)
-                        self.doorControllers = Door.find(r)
-                        self.rebuildRooms()
-                    }
+                    self.adopt(r)
                     self.registryFetches += 1
                     self.log.info("registries loaded: \(r.areas.count) areas, \(r.entities.count) entities")
                     return
@@ -995,6 +1430,32 @@ public final class HomeSession {
                 pause = min(pause * 2, 30)
             }
         }
+    }
+
+    private static func fetchRegistries(_ client: HAClient) async throws -> Registries {
+        async let areas = client.command(["type": "config/area_registry/list"])
+        async let devices = client.command(["type": "config/device_registry/list"])
+        async let list = client.command(["type": "config/entity_registry/list"])
+        return Registries(areas: try await areas, devices: try await devices, entities: try await list)
+    }
+
+    private func adopt(_ r: Registries) {
+        if registries != r {
+            registries = r
+            heatingPlans = HeatingPlans.find(r)
+            doorControllers = Door.find(r)
+            rebuildRooms()
+        }
+        loadHeatingCandidates()
+    }
+
+    /// Reads the registries again after an own change to them; returns once the rooms and plans are the new ones.
+    func readRegistries() async throws {
+        let r = try await Self.fetchRegistries(client)
+        registryTask?.cancel() // an older fetch still under way must not put the old lists back
+        adopt(r)
+        registryFetches += 1 // a pull to refresh that waits for the fetch just cancelled
+        loadAutomationCategories()
     }
 
     /// A failed command is asked again unless the connection is gone (the next `.connected` starts over anyway).

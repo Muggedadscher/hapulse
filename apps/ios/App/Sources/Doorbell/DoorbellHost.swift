@@ -25,11 +25,15 @@ final class DoorbellModel {
     }
 
     func doorbells(_ session: HomeSession, locale: Locale) -> [Doorbell.Config] {
+        Doorbell.resolve(found(session, locale: locale), settings: session.settings.customization["doorbells"])
+    }
+
+    /// All of them, also the ones an admin switched off (settings).
+    func found(_ session: HomeSession, locale: Locale) -> [Doorbell.Found] {
         let all = session.entities.entities
         // the web keeps Home Assistant's order of the entities; the app has none and goes by entity id
         let list = all.keys.sorted().compactMap { all[$0] }
-        let found = Doorbell.find(list, session.registries, cameras: cameras, locale: locale)
-        return Doorbell.resolve(found, settings: session.settings.customization["doorbells"])
+        return Doorbell.find(list, session.registries, cameras: cameras, locale: locale)
     }
 
     func sentinel(_ session: HomeSession) -> SentinelClient? { NvrAccess.client(session) }
@@ -63,6 +67,8 @@ final class DoorbellModel {
 struct DoorbellHost: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+    @Environment(DeviceMode.self) private var device
     @State private var doorbell = DoorbellModel(scene: LaunchOptions.current.scene != nil)
     @State private var presenter = RingPresenter()
     @Environment(\.hpScene) private var scene
@@ -86,8 +92,9 @@ struct DoorbellHost: ViewModifier {
             .onChange(of: ringOpen(doors), initial: true) { _, open in
                 presenter.onSwipedAway = closeByHand
                 guard let open else { return presenter.hide() }
-                presenter.show(DoorbellRingView(open: open, client: client)
+                presenter.show(DoorbellRingView(open: open, client: client, toCamera: toCamera)
                     .environment(model)
+                    .environment(device)
                     .environment(session)
                     .environment(doorbell)
                     .environment(\.hpScene, scene)
@@ -106,10 +113,8 @@ struct DoorbellHost: ViewModifier {
                 let state = doorbell.state
                 state.record(d.id, at: at)
                 state.open(d.id, at: at)
-                // as loud as the admin set it for this kind of device (Settings → Klingel); the app has no wall-display
-                // mode yet, so it is one of "the other devices". Silent in screenshots and UI tests: the simulator plays
-                // through the Mac's speakers (22.12.2026)
-                if LaunchOptions.current.scene == nil { DoorbellChime.play(gain: d.gongGain(wallDisplay: false)) }
+                // as loud as the admin set it for this kind of device (Settings → Klingel)
+                DoorbellChime.play(gain: d.gongGain(wallDisplay: device.wallDisplay), wall: device.wallDisplay)
             }
         }
     }
@@ -130,6 +135,14 @@ struct DoorbellHost: ViewModifier {
 
     private var connected: Bool {
         if case .connected = session.status { true } else { false }
+    }
+
+    /// "Zur Kamera": the ring window closes and the camera's page opens, live, on top of what is in front.
+    private func toCamera(_ camera: String) {
+        closeByHand()
+        nav.notificationsOpen = false
+        nav.closeWindows()
+        nav.leaveChipWindow { nav.openCamera(CameraMoment(camera: camera, place: "ring")) }
     }
 
     /// Swiped away: like "Schließen".
@@ -158,6 +171,8 @@ final class RingPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
         let vc = UIHostingController(rootView: AnyView(view))
         vc.overrideUserInterfaceStyle = .dark
         vc.modalPresentationStyle = top.traitCollection.horizontalSizeClass == .regular ? .formSheet : .pageSheet
+        // iPad: the picture 644 wide, with the buttons of a call below
+        vc.preferredContentSize = CGSize(width: 700, height: 796)
         vc.presentationController?.delegate = self
         host = vc
         top.present(vc, animated: true)
@@ -204,14 +219,20 @@ struct RingOpen: Identifiable, Equatable {
 }
 
 /// The ring window, built like an incoming call (web `DoorbellSheet`): the doorbell's name and "Es klingelt · 10:08",
-/// the door's picture (Sentinel's still every 2 s; without Sentinel a bell), a round "Schließen". Always dark. It closes
-/// by itself `autoCloseSec` after the last ring or touch; closed that way without a touch the ring stays missed.
+/// the door's picture (Sentinel's still every 2 s, live on a tap, at once on a Wand-Display; without Sentinel a bell), a
+/// round "Schließen". Always dark, the background glows in the picture's colours. It closes by itself `autoCloseSec`
+/// after the last ring or touch; closed that way without a touch the ring stays missed.
 struct DoorbellRingView: View {
     let open: RingOpen
     let client: SentinelClient?
+    let toCamera: (String) -> Void
     @Environment(AppModel.self) private var model
+    @Environment(DeviceMode.self) private var device
     @Environment(DoorbellModel.self) private var doorbell
     @Environment(HomeSession.self) private var session
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    /// the picture small, for the glow behind everything
+    @State private var glow: UIImage?
     @State private var touched: Date?
     @State private var seen = false
     /// the quick reply Home Assistant took, shown as "Abgespielt: …"
@@ -250,21 +271,22 @@ struct DoorbellRingView: View {
                 .foregroundStyle(.white.opacity(0.7))
             }
             .padding(.top, 28)
-            picture
-                .frame(maxWidth: 720)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .layoutPriority(2)
+            // all the room the words and buttons leave: a doorbell's camera can be upright
+            picture(l).layoutPriority(1)
             if let sent {
                 Text(l.t("doorbell.replySent", ["text": .text(sent)])).hpText(.subhead).foregroundStyle(.white.opacity(0.85))
                     .accessibilityIdentifier("hp.doorbell.sent")
+                    .layoutPriority(2)
             }
             Spacer(minLength: 0)
             buttons(l)
                 .padding(.bottom, 24)
+                .layoutPriority(2)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, sizeClass == .regular ? 28 : 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.opacity(0.92).ignoresSafeArea())
+        .background { DoorGlow(image: glow) }
         .environment(\.colorScheme, .dark)
         .contentShape(Rectangle())
         // any touch inside counts as seen and keeps the window open
@@ -294,7 +316,9 @@ struct DoorbellRingView: View {
             opened = nil
         }
         // a new ring of another door or a new window starts without a sent message and not opened
-        .onChange(of: "\(open.ring.doorbellId)|\(open.ring.at)") {
+        .onChange(of: "\(open.ring.doorbellId)|\(open.ring.at)") { old, new in
+            // another door: not its neighbour's colours
+            if !new.hasPrefix(old.prefix { $0 != "|" } + "|") { glow = nil }
             sent = nil
             repliesOpen = false
             opened = nil
@@ -329,8 +353,9 @@ struct DoorbellRingView: View {
                     touch()
                     repliesOpen = true
                 }
-                // a popover at the button on the iPad, a half sheet on the iPhone
-                .popover(isPresented: $repliesOpen, arrowEdge: .top) {
+                // a popover at the button on the iPad, a half sheet on the iPhone; no `arrowEdge`: iOS keeps to a named one
+                // even without room there, and this button sits low in the window
+                .popover(isPresented: $repliesOpen) {
                     replies(l)
                         .frame(idealWidth: 360, idealHeight: CGFloat(replyOptions.count) * 52 + 150)
                         .hpFeedback()
@@ -430,16 +455,45 @@ struct DoorbellRingView: View {
     }
 
     @ViewBuilder
-    private var picture: some View {
+    private func picture(_ l: Localizer) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         if let client, let camera = open.door.cameraId {
-            DoorbellStill(client: client, camera: camera)
+            LivePicture(client: client, camera: camera, place: .ring, startsLive: device.wallDisplay, onStill: take, onTouch: touch)
+                .clipShape(shape)
+                .overlay(alignment: .topTrailing) { cameraButton(camera, l).padding(12) }
+                // another door rings while this window is open: a picture of its own
+                .id(open.ring.doorbellId)
         } else {
             ZStack {
                 Color.white.opacity(0.08)
                 HPIcon("lucide.bell-ring", size: 56, strokeWidth: 1.5).foregroundStyle(.white.opacity(0.8)).hpSwing(ringing)
             }
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .clipShape(shape)
             .accessibilityHidden(true)
         }
+    }
+
+    /// A new still, for the glow: a few pixels are enough under the blur.
+    private func take(_ still: UIImage) {
+        let door = open.ring.doorbellId
+        Task { @MainActor in
+            let size = CGSize(width: 64, height: 64 * still.size.height / max(1, still.size.width))
+            let small = await still.byPreparingThumbnail(ofSize: size)
+            if door == open.ring.doorbellId { glow = small ?? still }
+        }
+    }
+
+    private func cameraButton(_ camera: String, _ l: Localizer) -> some View {
+        Button { toCamera(camera) } label: {
+            HPIcon("lucide.video", size: 20)
+                .foregroundStyle(.glas(.onMedia))
+                .frame(width: 44, height: 44)
+                .hpGlass(.clear, in: Circle(), interactive: true)
+        }
+        .buttonStyle(HPPressButtonStyle(pointer: .circle))
+        .accessibilityLabel(l.t("doorbell.toCamera"))
+        .accessibilityIdentifier("hp.doorbell.camera")
     }
 
     private func touch() {
@@ -453,38 +507,42 @@ struct DoorbellRingView: View {
     }
 }
 
-/// Sentinel's still of the door, every 2 s; the next one fades in over the last, which stays below (no flashing).
-struct DoorbellStill: View {
-    let client: SentinelClient
-    let camera: String
-    @State private var image: UIImage?
+/// What lies behind the ring window: the door's picture, strongly blurred and darkened, so the window glows in its
+/// colours and follows them slowly; the next picture fades in over the last, which stays below. Plain black without a
+/// picture and with "Reduce Transparency".
+private struct DoorGlow: View {
+    let image: UIImage?
     @State private var last: UIImage?
+    @State private var now: UIImage?
     @State private var count = 0
+    @Environment(\.accessibilityReduceTransparency) private var plain
 
     var body: some View {
-        ZStack {
-            Color.white.opacity(0.08)
-            if let last { Image(uiImage: last).resizable().scaledToFill() }
-            if let image {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .id(count)
-                    .transition(.asymmetric(insertion: .opacity, removal: .identity))
-            } else {
-                ProgressView().tint(.white)
+        Color.black
+            .overlay {
+                if !plain {
+                    ZStack {
+                        if let last { Image(uiImage: last).resizable().scaledToFill() }
+                        if let now {
+                            Image(uiImage: now).resizable().scaledToFill()
+                                .id(count)
+                                .transition(.asymmetric(insertion: .opacity, removal: .identity))
+                        }
+                    }
+                    .blur(radius: 60, opaque: true)
+                    .overlay(Color.black.opacity(0.62))
+                }
             }
-        }
-        .hpAnimation(.easeInOut(duration: 0.45), value: count)
-        .accessibilityHidden(true)
-        .task(id: camera) {
-            while !Task.isCancelled {
-                if let next = await NvrPictures.load(client.snapshotURL(camera: camera, bust: Date().timeIntervalSince1970 * 1000, width: 960), client) {
-                    last = image
-                    image = next
+            .clipped()
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+            .onChange(of: image.map(ObjectIdentifier.init), initial: true) {
+                last = image == nil ? nil : now
+                withAnimation(.easeInOut(duration: 0.9)) {
+                    now = image
                     count += 1
                 }
-                try? await Task.sleep(for: .seconds(2))
             }
-        }
     }
 }
 
@@ -577,11 +635,13 @@ struct DoorbellHistoryView: View {
 }
 
 /// The picture of a ring: Sentinel's recorded frame 2 s after it (the visitor stands at the door), else a bell
-/// (web `RingThumb`).
+/// (web `RingThumb`). Without a ring the camera's picture of now.
 struct RingThumb: View {
     let client: SentinelClient?
     let camera: String?
-    let at: Int64
+    let at: Int64?
+    var size = CGSize(width: 64, height: 40)
+    var radius: CGFloat = 8
     @State private var image: UIImage?
 
     var body: some View {
@@ -589,13 +649,19 @@ struct RingThumb: View {
             Rectangle().fill(.glas(.fill))
             if let image { Image(uiImage: image).resizable().scaledToFill() } else { bell }
         }
-        .task(id: "\(camera ?? "")|\(at)") {
+        .task(id: "\(camera ?? "")|\(at ?? 0)") {
             guard let client, let camera else { return }
-            image = await NvrPictures.load(client.url("api/frame?camera=\(SentinelURL.encodeComponent(camera))&ts=\(at + 2000)&w=160"), client)
+            image = if let at { await Self.load(client, camera, at) } else {
+                await NvrPictures.load(client.snapshotURL(camera: camera, bust: Date.now.timeIntervalSince1970 * 1000, width: 320), client)
+            }
         }
-        .frame(width: 64, height: 40)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .frame(width: size.width, height: size.height)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         .accessibilityHidden(true)
+    }
+
+    static func load(_ client: SentinelClient, _ camera: String, _ at: Int64) async -> UIImage? {
+        await NvrPictures.load(client.url("api/frame?camera=\(SentinelURL.encodeComponent(camera))&ts=\(at + 2000)&w=160"), client)
     }
 
     private var bell: some View {
@@ -610,14 +676,22 @@ enum DoorbellChime {
     private static var engine: AVAudioEngine?
     private static var player: AVAudioPlayerNode?
     private static var buffer: AVAudioPCMBuffer?
+    /// The audio session plays although the device is muted because of the last gong, not because of a camera.
+    private static var loud = false
 
     /// `gain` 0–1 scales the whole gong; 0 plays nothing (web `playChime`).
-    static func play(gain: Double = 1) {
-        guard gain > 0 else { return }
+    /// `wall`: a Wand-Display rings even when the iPad is muted, it is the house's bell. Silent in screenshots and UI
+    /// tests: the simulator plays through the Mac's speakers (22.12.2026).
+    static func play(gain: Double = 1, wall: Bool = false) {
+        guard gain > 0, LaunchOptions.current.scene == nil else { return }
         do {
             // a camera is being listened to: its sound goes on as it is
-            if AVAudioSession.sharedInstance().category != .playback { try AVAudioSession.sharedInstance().setCategory(.ambient) }
-            try AVAudioSession.sharedInstance().setActive(true)
+            let audio = AVAudioSession.sharedInstance()
+            if audio.category != .playback || loud {
+                try audio.setCategory(wall ? .playback : .ambient, options: wall ? .mixWithOthers : [])
+                loud = wall
+            }
+            try audio.setActive(true)
             if engine == nil {
                 let e = AVAudioEngine(), p = AVAudioPlayerNode()
                 let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!

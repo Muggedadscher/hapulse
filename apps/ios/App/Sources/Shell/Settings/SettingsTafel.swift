@@ -26,7 +26,7 @@ struct SettingsTafelCard: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
                         figure(l.t("nav.rooms"), icon: "lucide.layout-grid", value: session.rooms.count, l)
-                        figure(l.t("nav.devices"), icon: "lucide.cpu", value: deviceCount, l)
+                        figure(l.t("nav.devices"), icon: "lucide.cpu", value: session.deviceCount, l)
                             .overlay(alignment: .leading) { Rectangle().fill(.glas(.sep)).frame(width: 0.5) }
                     }
                     versionCell(l)
@@ -104,13 +104,6 @@ struct SettingsTafelCard: View {
     }
 
     // MARK: figures
-
-    /// The devices as the devices page counts them (web `useDevices().summary.devices`).
-    private var deviceCount: Int {
-        guard session.loaded, let registries = session.registries else { return 0 }
-        let entities = session.entities.entities
-        return Devices.summary(Devices.build(registries, hidden: session.hiddenEverywhere) { entities[$0] }).devices
-    }
 
     private func figure(_ label: String, icon: String, value: Int, _ l: Localizer) -> some View {
         let text = l.number(Double(value))

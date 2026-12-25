@@ -1,7 +1,6 @@
 import SwiftUI
 import HAPulseKit
 import HAPulseUI
-import HAPulseVideo
 import SentinelKit
 
 /// The windows of the front door's page.
@@ -109,7 +108,7 @@ struct DoorPage: View {
     private func light(_ v: DoorView) -> some View { DoorLightCard(door: v.controller) }
 
     @ViewBuilder private func admin(_ v: DoorView) -> some View {
-        if session.isAdmin { DoorAdminCard(door: v) { window = .tech } }
+        if session.isAdmin { DoorAdminCard(door: v, hasBell: bell != nil) { window = .tech } }
     }
 
     // MARK: the doorbell at this door
@@ -199,12 +198,12 @@ private struct DoorHero: View {
         Group {
             if let camera, wide {
                 DoorSplit(fraction: 0.46) {
-                    DoorPicture(camera: camera, fills: true)
+                    LivePicture(client: camera.client, camera: camera.id, place: .door(fills: true))
                     words(l, running).padding(20)
                 }
             } else {
                 VStack(spacing: 0) {
-                    if let camera { DoorPicture(camera: camera, fills: false) }
+                    if let camera { LivePicture(client: camera.client, camera: camera.id, place: .door(fills: false)) }
                     words(l, running).padding(16)
                 }
             }
@@ -391,138 +390,5 @@ private struct DoorSplit: Layout {
         // the words stand in the middle beside the picture
         subviews[1].place(at: CGPoint(x: bounds.minX + left, y: bounds.midY), anchor: .leading,
                           proposal: ProposedViewSize(width: bounds.width - left, height: nil))
-    }
-}
-
-// MARK: - The camera
-
-/// The picture at the door: a new still every two seconds with its time, and live in the same place on a tap. It ends
-/// when the page goes away or the app goes to the background.
-private struct DoorPicture: View {
-    let camera: DoorCamera
-    /// beside the words on the iPad: as high as they are, else 4:3
-    let fills: Bool
-    @Environment(AppModel.self) private var model
-    @Environment(\.scenePhase) private var phase
-    @State private var image: UIImage?
-    @State private var at: Date?
-    @State private var video: CameraPlayer?
-
-    var body: some View {
-        let l = model.localizer
-        frame
-            .overlay {
-                if let shown = image ?? NvrPictures.last(camera.id, of: camera.client) {
-                    Image(uiImage: shown).resizable().scaledToFill()
-                } else {
-                    HPIcon("lucide.camera", size: 28, strokeWidth: 1.5).foregroundStyle(.glas(.onMedia)).opacity(0.55)
-                }
-            }
-            .overlay { if let video { CameraScreenView(video.screen, fills: true) } }
-            .clipped()
-            .overlay(alignment: .top) { shade(0.35, 76, .top) }
-            .overlay(alignment: .bottom) { shade(0.45, 90, .bottom) }
-            .accessibilityHidden(true)
-            .overlay(alignment: .topLeading) { state(l).padding(12) }
-            .overlay(alignment: .bottom) { if video == nil { play(l).padding(.bottom, 16) } }
-            .overlay(alignment: .bottomTrailing) { if let video { sound(video, l).padding(12) } }
-            .hpAnimation(HPMotion.smooth, value: video == nil)
-            .task(id: "\(camera.id)|\(video == nil)|\(phase == .active)") { await follow() }
-            .onChange(of: phase) { _, new in if new == .background { stop() } }
-            .onChange(of: camera.id) { stop() }
-            // no connection: the still picture again, with its button
-            .onChange(of: video?.player.label == .failed) { _, failed in if failed { stop() } }
-            .onDisappear { stop() }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("hp.door.picture")
-    }
-
-    @ViewBuilder private var frame: some View {
-        let back = Rectangle().fill(.glas(.mediaBg))
-        if fills { back } else { back.aspectRatio(4 / 3, contentMode: .fit) }
-    }
-
-    private func shade(_ opacity: Double, _ height: CGFloat, _ from: UnitPoint) -> some View {
-        LinearGradient(colors: [.black.opacity(opacity), .clear], startPoint: from, endPoint: from == .top ? .bottom : .top)
-            .frame(height: height).allowsHitTesting(false)
-    }
-
-    @ViewBuilder private func state(_ l: Localizer) -> some View {
-        let live = video?.player.label == .live
-        if live || video != nil || at != nil {
-            HStack(spacing: 6) {
-                if live {
-                    Circle().fill(.glas(.liveDot)).frame(width: 8, height: 8)
-                    Text(l.t("doorbell.live"))
-                } else if video != nil {
-                    ProgressView().controlSize(.mini).tint(.white)
-                    Text(l.t("door.loading"))
-                } else if let at {
-                    Text(verbatim: DoorText(l).picture(at, now: .now)).monospacedDigit()
-                }
-            }
-            .hpText(.footnote, weight: .semibold)
-            .foregroundStyle(.glas(.onMedia))
-            .padding(.horizontal, 12)
-            .frame(minHeight: 32)
-            .hpGlass(.clear, in: Capsule())
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    private func play(_ l: Localizer) -> some View {
-        Button { start() } label: {
-            HStack(spacing: 8) {
-                HPIcon("lucide.play", size: 18)
-                Text(l.t("doorbell.watchLive")).hpText(.headline)
-            }
-            .foregroundStyle(.glas(.onMedia))
-            .padding(.horizontal, 20)
-            .frame(minHeight: 44)
-            .hpGlass(.clear, in: Capsule(), interactive: true)
-        }
-        .buttonStyle(HPPressButtonStyle())
-        .accessibilityIdentifier("hp.door.live")
-    }
-
-    private func sound(_ video: CameraPlayer, _ l: Localizer) -> some View {
-        let on = video.player.sound
-        return Button { video.player.setSound(!on) } label: {
-            Image(systemName: on ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                .contentTransition(.symbolEffect(.replace))
-                .foregroundStyle(.glas(.onMedia))
-                .frame(width: 44, height: 44)
-                .hpGlass(.clear, in: Circle(), interactive: true)
-        }
-        .buttonStyle(HPPressButtonStyle(pointer: .circle))
-        .accessibilityLabel(l.t(on ? "doorbell.soundOff" : "doorbell.soundOn"))
-        .accessibilityIdentifier("hp.door.sound")
-    }
-
-    private func start() {
-        guard video == nil else { return }
-        let v = NvrAccess.player(camera.client, camera: camera.id)
-        video = v
-        v.player.goLive()
-    }
-
-    private func stop() {
-        video?.player.stop()
-        video = nil
-    }
-
-    private func follow() async {
-        guard video == nil, phase == .active else { return }
-        while !Task.isCancelled {
-            let asked = Date.now
-            let next = await NvrPictures.load(camera.client.snapshotURL(camera: camera.id, bust: asked.timeIntervalSince1970 * 1000, width: 960), camera.client)
-            guard !Task.isCancelled else { return }
-            if let next {
-                image = next
-                at = asked
-                NvrPictures.remember(next, camera.id, of: camera.client)
-            }
-            try? await Task.sleep(for: .seconds(next == nil ? 10 : 2))
-        }
     }
 }

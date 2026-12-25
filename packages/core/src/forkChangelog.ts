@@ -106,7 +106,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 121,
     date: '2026-12-24',
     title: { de: 'Wetter: Vorhersage wieder da', en: 'Weather: the forecast is back' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'fixed',
@@ -866,7 +866,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 96,
     date: '2026-12-22',
     title: { de: 'Klingel auf Lautsprechern', en: 'Doorbell on speakers' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -900,7 +900,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 94,
     date: '2026-12-22',
     title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -1006,7 +1006,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 89,
     date: '2026-12-19',
     title: { de: 'Türklingel', en: 'Doorbell' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',

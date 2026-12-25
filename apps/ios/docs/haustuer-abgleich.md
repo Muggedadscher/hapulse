@@ -23,7 +23,6 @@ Abweichungen vom Entwurf, mit Grund:
 
 - Das Ende eines Gastes ist eine Datumszeile und ein Schalter „Ohne Ende“ im Fenster des Gastes.
 - Den Türkontakt wählt ein Admin in „Technik“. Die App rät ihn nicht, sonst stünde vielleicht der falsche Kontakt für „Tür offen“.
-- Die Zeile „Klingelton“ fehlt, bis die App eine Seite für die Klingel-Einstellungen hat.
 - Anheben und wieder auflegen teilen sich einen Text („Anheben und wieder auflegen“), der Kreis zeigt den Fortschritt.
 - „Zuletzt benutzt“ je Finger ist nicht gebaut.
 - Auf dem iPad stehen die Fenster und Rückfragen so hoch wie ihr Inhalt in der Mitte (`hpWindowHeight`); auf dem iPhone unten.

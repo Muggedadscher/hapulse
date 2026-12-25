@@ -2,13 +2,29 @@ import Foundation
 
 /// The settings as a short list of pages (draft 2, web `components/settings/settingsNav.ts`): which pages the app has,
 /// in which group they stand, and what the search finds. The app keeps the web's tree and leaves out what iOS settles
-/// (light/dark, glass, transparency; the language is a way into the iOS settings, not a page). Pages the app does not
-/// have yet are not listed (an empty row would only lead nowhere).
+/// (light/dark, glass, transparency; the language is a way into the iOS settings, not a page). The backup stands on the page
+/// "Einstellungen für alle", name, symbol and accent colour share one page.
 public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendable {
     /// who is signed in, the connection, signing out (web: the same page)
     case account
-    /// the house assistant's address (only the app: the web notes its own address)
+    /// whether this iPad is a Wand-Display (web: the same page, on every device)
+    case device
+    /// the doorbells and where they ring (admins; web: the same page)
+    case doorbell
+    /// the house assistant's address, for whoever is no admin (only the app: the web notes its own address)
     case assistant
+    /// the rooms' order, and which are shown (web: the same page), for admins
+    case rooms
+    /// names, favourites and what is hidden, by room (web: the same page), for admins
+    case devices
+    /// what HAPulse is connected to, for admins (`ConnectionsPage`)
+    case connections
+    /// which pages the navigation has and in which order (the web does it in its own sidebar; iOS draws the bar itself)
+    case pages
+    /// one admin's settings for the whole home, and the backup (web `EveryonePage`, `BackupPage`), for admins
+    case everyone
+    /// the home's name, its accent colour and its symbol (web `NamePage`, `AppearancePage`), for admins
+    case look
     /// version and source (web: the same page)
     case about
 
@@ -18,7 +34,15 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
     public var titleKey: String {
         switch self {
         case .account: "settings.page.account"
+        case .device: "device.settings.section"
+        case .doorbell: "doorbell.settings.section"
         case .assistant: "nav.assistant"
+        case .rooms: "nav.rooms"
+        case .devices: "nav.devices"
+        case .connections: "settings.page.connections"
+        case .pages: "settings.page.pages"
+        case .everyone: "globalSettings.admin.label"
+        case .look: "manage.name.title"
         case .about: "settings.page.about"
         }
     }
@@ -29,7 +53,18 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
         case .account:
             ["settings.connection.row.status", "settings.connection.row.url", "settings.connection.row.token",
              "settings.connection.row.data", "settings.connection.signOut", "settings.connection.disconnect"]
+        case .device: ["device.settings.wallDisplay"]
+        case .doorbell:
+            ["doorbell.settings.chime", "doorbell.settings.lock", "doorbell.settings.walls", "doorbell.settings.phones",
+             "doorbell.settings.speakers", "doorbell.settings.test"]
         case .assistant: ["assistant.address.label"]
+        case .rooms: []
+        case .devices: ["manage.device.title", "manage.devices.favorites", "settings.roomsPage.hidden", "manage.devices.noRoom"]
+        case .everyone: ["settings.page.backup", "manage.backup.save", "manage.backup.load", "manage.all.newUsers"]
+        case .look: ["settings.appearance.accent.label", "settings.appearance.appIcon.label"]
+        case .connections:
+            ["cameraSource.room.title", "nav.music", "nav.assistant", "connections.share", "connections.ownServer", "assistant.address.label"]
+        case .pages: ["settings.pages.bar"]
         case .about: ["settings.tafel.version", "settings.about.source"]
         }
     }
@@ -55,22 +90,22 @@ public struct SettingsHit: Hashable, Sendable {
 }
 
 public enum SettingsNav {
-    /// The groups and their pages for this person. `assistant`: the house assistant is offered on this device (not in
-    /// the demo); `admin`: Home Assistant admin. "Für dich" holds the language row too, which is no page, so it stands
+    /// The groups and their pages for this person. `assistant`: this person can enter the house assistant's address on
+    /// this device (not in the demo, and not an admin, who has it with the connections); `admin`: Home Assistant admin;
+    /// `pad`: an iPad, which can hang on a wall. "Für dich" holds the language row too, which is no page, so it stands
     /// even when it lists none; an empty group is left out.
-    public static func groups(assistant: Bool, admin: Bool) -> [SettingsGroup] {
-        let home: [SettingsPageID] = assistant ? [.assistant] : []
-        // "Verwaltung" gets its pages with the admin pages of the app (rooms, devices, settings for everyone)
-        let manage: [SettingsPageID] = admin ? [] : []
-        let all = [SettingsGroup(id: .you, pages: []), SettingsGroup(id: .home, pages: home),
+    public static func groups(assistant: Bool, admin: Bool, pad: Bool) -> [SettingsGroup] {
+        let home: [SettingsPageID] = (admin ? [.rooms, .devices, .doorbell] : []) + (assistant ? [.assistant] : [])
+        let manage: [SettingsPageID] = admin ? [.connections, .pages, .everyone, .look] : []
+        let all = [SettingsGroup(id: .you, pages: pad ? [.device] : []), SettingsGroup(id: .home, pages: home),
                    SettingsGroup(id: .admin, pages: manage)]
         return all.filter { $0.id == .you || !$0.pages.isEmpty }
     }
 
     /// Every page this person can open: the groups' pages, then the account (the head card leads there) and "About"
     /// (the version in the head card), the order the search lists them in.
-    public static func pages(assistant: Bool, admin: Bool) -> [SettingsPageID] {
-        groups(assistant: assistant, admin: admin).flatMap(\.pages) + [.account, .about]
+    public static func pages(assistant: Bool, admin: Bool, pad: Bool) -> [SettingsPageID] {
+        groups(assistant: assistant, admin: admin, pad: pad).flatMap(\.pages) + [.account, .about]
     }
 
     /// The search (web `searchSettings`): titles first in the order of the list, then texts on the pages; letters

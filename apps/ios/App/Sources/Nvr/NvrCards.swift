@@ -34,6 +34,7 @@ struct NvrHomeCard: View {
                                          place: "home", titled: false, bleeds: phone)
                     }
                 }
+                .hpCapped()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -92,17 +93,17 @@ struct NvrSecuritySection: View {
         let failed = sentinel.phase == .failed
         let problems = SentinelProblems.parts(sentinel.cameras, l)
         let meta = failed ? nil : sentinel.stats.map { note($0, problems, l) }
-        VStack(alignment: .leading, spacing: 26) {
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading, spacing: 0) {
-                    HPCardHead(l.t("nvr.home.title"), icon: "lucide.cctv", link: l.t("nvr.home.viewAll"),
-                               iconInk: failed || !problems.isEmpty ? .redInk : .label2, note: wide ? meta : nil, action: onAll)
-                    if !wide, let meta {
-                        meta.hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.leading, 4)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("hp.nvr.security.note")
-                    }
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                HPCardHead(l.t("nvr.home.title"), icon: "lucide.cctv", link: l.t("nvr.home.viewAll"),
+                           iconInk: failed || !problems.isEmpty ? .redInk : .label2, note: wide ? meta : nil, action: onAll)
+                if !wide, let meta {
+                    meta.hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.leading, 4)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("hp.nvr.security.note")
                 }
+            }
+            VStack(alignment: .leading, spacing: 26) {
                 if failed {
                     NvrUnreachable(status: sentinel.errorStatus ?? 0)
                 } else if sentinel.phase == .ready, sentinel.cameras.isEmpty {
@@ -112,11 +113,12 @@ struct NvrSecuritySection: View {
                                 waiting: sentinel.phase == .loading ? columns(wide) : 0)
                         .frame(maxWidth: wide && sentinel.cameras.count == 1 ? 440 : .infinity, alignment: .leading)
                 }
+                if !failed, !sentinel.recent.isEmpty {
+                    NvrEventsSection(client: client, events: sentinel.recent, several: sentinel.cameras.count > 1, now: now, place: "security",
+                                     bleeds: !wide)
+                }
             }
-            if !failed, !sentinel.recent.isEmpty {
-                NvrEventsSection(client: client, events: sentinel.recent, several: sentinel.cameras.count > 1, now: now, place: "security",
-                                 bleeds: !wide)
-            }
+            .hpCapped()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)

@@ -9,6 +9,8 @@ struct HAPulseApp: App {
     @State private var model: AppModel
     /// One sign-in and one connection for the whole app; every window (iPad) shows the same session.
     @State private var app: AppController
+    /// "Wand-Display" and what else belongs to this device alone, the same in every window.
+    @State private var device: DeviceMode
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -20,6 +22,7 @@ struct HAPulseApp: App {
             // a screenshot scene starts with the list, whatever an earlier test chose (`DevicesPage`)
             UserDefaults.standard.removeObject(forKey: DevicesPage.tilesKey)
         }
+        _device = State(initialValue: Self.device(options))
         // screenshot scenes never read or write the real sign-in in the Keychain
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
         let secrets: any DeviceSecretStore = options.scene == nil ? KeychainSecretStore() : MemorySecretStore()
@@ -27,10 +30,12 @@ struct HAPulseApp: App {
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
                                                                                     airFilter: options.airFilter != nil,
+                                                                                    overview: options.overview, alarm: options.alarm,
                                                                                     system: options.system, unavailable: options.unavailable,
                                                                                     cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:],
                                                                                     door: options.door.flatMap(DemoDoor.Scene.init(rawValue:)) ?? (options.scene == nil ? DemoDoor.Scene.on : nil),
-                                                                                    managed: options.managed) }))
+                                                                                    managed: options.managed,
+                                                                                    heating: options.heating.flatMap(DemoHA.HeatingScene.init(rawValue:)) ?? (options.scene == nil ? nil : .skipped)) }))
     }
 
     var body: some Scene {
@@ -38,6 +43,9 @@ struct HAPulseApp: App {
             RootView(options: options)
                 .environment(model)
                 .environment(app)
+                .environment(device)
+                // a Wand-Display stays on while the app is open
+                .onChange(of: device.wallDisplay, initial: true) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
                 .preferredColorScheme(model.scheme)
                 .environment(\.glasAccentHue, model.accentHue)
                 .environment(\.hpLanguage, model.localizer.locale.rawValue)
@@ -52,6 +60,19 @@ struct HAPulseApp: App {
             default: break
             }
         }
+    }
+
+    /// Only an iPad can be a Wand-Display. A screenshot scene has its own store, empty at every start, and `-hp-wall on`.
+    private static func device(_ options: LaunchOptions) -> DeviceMode {
+        guard options.scene != nil, let d = UserDefaults(suiteName: "hp.scene.device") else {
+            let mode = DeviceMode()
+            if UIDevice.current.userInterfaceIdiom != .pad { mode.wallDisplay = false }
+            return mode
+        }
+        d.removePersistentDomain(forName: "hp.scene.device")
+        let mode = DeviceMode(defaults: d)
+        mode.wallDisplay = options.wall
+        return mode
     }
 
     /// iOS gives a few seconds in the background for calls still under way (a save in several steps, a garage door).

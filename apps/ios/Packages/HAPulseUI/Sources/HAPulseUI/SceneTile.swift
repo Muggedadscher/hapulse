@@ -120,6 +120,7 @@ public struct HPSceneTile: View {
     let label: String
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.hpTileCorner) private var corner
     @State private var taps = 0
     /// the ring is on its way: the colour waits for it
     @State private var sweeping = false
@@ -167,7 +168,7 @@ public struct HPSceneTile: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.leading, 14)
-            .padding(.trailing, 8)
+            .padding(.trailing, corner ? 24 : 8)
             .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
             .background(filled ? AnyShapeStyle(.glas(.tileOn)) : AnyShapeStyle(.glas(.card)), in: shape)
             .hpShadow(filled ? .tileLift : nil)

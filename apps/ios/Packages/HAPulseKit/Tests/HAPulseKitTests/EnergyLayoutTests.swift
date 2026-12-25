@@ -114,7 +114,9 @@ struct EnergyLayoutTests {
         #expect(next["settings"]?["theme"] == "ocean")
         // shared tokens stay as they are
         doc["shareSecrets"] = true
-        #expect(SettingsWrite.globalDoc(.object(doc), patch: [:], by: .null, at: date)?["secrets"] == ["scryptedToken": "old"])
+        #expect(SettingsWrite.globalDoc(.object(doc), patch: [:], by: .object(["id": "u", "name": "Ann"]), at: date)?["secrets"] == ["scryptedToken": "old"])
+        // a document no app could read is never written
+        #expect(SettingsWrite.globalDoc(.object(doc), patch: [:], by: .null, at: date) == nil)
         // nothing readable: nothing to write
         #expect(SettingsWrite.globalDoc(.null, patch: [:], by: .null, at: date) == nil)
         #expect(SettingsWrite.globalDoc(.object(["v": 2]), patch: [:], by: .null, at: date) == nil)

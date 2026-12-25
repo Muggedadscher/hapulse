@@ -15,11 +15,8 @@ extension HomeSession {
     }
 }
 
-/// The chips whose window exists so far (stage 5 part 2): people, lights, doors and windows, locks, garage, pool, media.
-/// The alarm window follows.
+/// The chips that open a window: all of them.
 extension SummaryChips.Chip {
-    var hasWindow: Bool { [.people, .lights, .doors, .locks, .garage, .pool, .media].contains(self) }
-
     /// The window's title.
     var windowTitleKey: String {
         switch self {
@@ -29,7 +26,8 @@ extension SummaryChips.Chip {
         case .pool: "pool.title"
         case .people: "home.chipmodals.people.title"
         case .media: "home.chipmodals.media.title"
-        default: "home.chipmodals.doors.title"
+        case .alarm: "home.chipmodals.alarm.title"
+        case .doors: "home.chipmodals.doors.title"
         }
     }
 }
@@ -41,6 +39,10 @@ struct ChipWindowSheet: View {
     let onClose: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
+    @State private var height: CGFloat = 0
+    @State private var safeBottom: CGFloat = 0
+    @State private var pulled = false
+    @State private var alarmPad: AlarmCodeRequest?
 
     var body: some View {
         let l = model.localizer
@@ -48,7 +50,7 @@ struct ChipWindowSheet: View {
         let look = SummaryChipsRow.look(chip, c, l, session.stateTranslations)
         ScrollView {
             VStack(spacing: 0) {
-                HPDetailHeader(title: l.t(chip.windowTitleKey), subtitle: chip == .pool ? nil : subtitle(c, look.text, l),
+                HPDetailHeader(title: l.t(chip.windowTitleKey), subtitle: chip == .pool || chip == .alarm ? nil : subtitle(c, look.text, l),
                                closeLabel: l.t("common.close"), onClose: onClose)
                     .accessibilityIdentifier("hp.scene.chip")
                 if chip == .lights { LightsAllOffButton() }
@@ -59,21 +61,27 @@ struct ChipWindowSheet: View {
                     case .garage: GarageWindowBody()
                     case .people: PeopleWindowBody()
                     case .media: MediaWindowBody()
-                    // the pump's state stands in the window's first card
+                    // the pump's state stands in the window's first card, the alarm's above its modes
                     case .pool: PoolWindowBody()
-                    default: DoorsWindowBody()
+                    case .alarm: AlarmWindowBody(pad: $alarmPad)
+                    case .doors: DoorsWindowBody()
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, chip == .alarm ? HPWindowFoot.padding(safeBottom: safeBottom) : 24)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
+        .hpSafeBottom($safeBottom)
+        .scrollBounceBehavior(chip == .alarm ? .basedOnSize : .automatic)
         .swipeActionsContainer()
         .environment(\.poolInWindow, true)
         // the groups are cards on the ground of a window, as in the web
         .background(.glas(.sheetSolid))
-        .presentationDetents([.medium, .large])
+        .modifier(ChipWindowSize(fits: chip == .alarm, height: height > 0 ? height : nil, pulled: $pulled))
         .hpSheetSurface()
+        // outside the size: that lays the window out anew when an iPad window becomes narrow, and the pad must stay
+        .alarmCodePad($alarmPad)
     }
 
     /// The chip has room for the open doors only, the window also names the ones without a connection.
@@ -88,6 +96,46 @@ extension View {
     /// the action can run; never for opening or unlocking. The action runs on a tap on it, not by pulling through.
     func chipSwipe(_ title: String, tone: HPSwipeTone, enabled: Bool, action: @escaping () -> Void) -> some View {
         hpSwipeAction(title, tone: tone, enabled: enabled, action: action)
+    }
+}
+
+/// The alarm's window is as high as its modes; the others are lists that open half way.
+private struct ChipWindowSize: ViewModifier {
+    let fits: Bool
+    let height: CGFloat?
+    @Binding var pulled: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if fits { content.hpWindowHeight(height, pulled: $pulled) } else { content.presentationDetents([.medium, .large]) }
+    }
+}
+
+/// Every alarm panel that is not hidden, the most severe first (web `AlarmModal`): a home can have one for the house and
+/// one per area. Their modes and the code pad are the security page's.
+private struct AlarmWindowBody: View {
+    @Binding var pad: AlarmCodeRequest?
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    /// The order the window opened with: a panel that changes its state must not slide under the finger.
+    @State private var order: [String] = []
+
+    var body: some View {
+        let l = model.localizer
+        let sorted = Alarm.sortPanels(Array(session.visibleEntities.values))
+        let panels = order.compactMap { id in sorted.first { $0.entityId == id } } + sorted.filter { !order.contains($0.entityId) }
+        VStack(spacing: 22) {
+            if panels.isEmpty {
+                ChipWindowEmpty(icon: "lucide.shield-alert", title: l.t("home.chipmodals.alarm.emptyTitle"),
+                                text: l.t("home.chipmodals.alarm.emptyDescription"))
+            } else {
+                ForEach(panels, id: \.entityId) { AlarmPanelCard(panel: $0, place: panels.count == 1 ? .alone : .named, pad: $pad) }
+            }
+        }
+        // the big shield has its own room, a panel's name would stand right below the window's title
+        .padding(.top, panels.count > 1 ? 14 : 0)
+        .onChange(of: panels.map(\.entityId), initial: true) { _, now in order = now }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.window.alarm")
     }
 }
 

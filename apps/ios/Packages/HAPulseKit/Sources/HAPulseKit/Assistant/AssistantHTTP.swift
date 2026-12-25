@@ -78,7 +78,9 @@ public final class AssistantHTTP: AssistantService, Sendable {
     }
 
     public func status() async throws -> Assistant.Status {
-        let (json, http) = try await load(try await request("status"))
+        var r = try await request("status")
+        r.timeoutInterval = 10 // not the long wait of an answer
+        let (json, http) = try await load(r)
         guard (200..<300).contains(http.statusCode), let json, let status = Assistant.Status.read(json) else {
             throw Assistant.problem(status: http.statusCode, isJSON: Self.isJSON(http))
         }
