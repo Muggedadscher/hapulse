@@ -2425,12 +2425,20 @@ final class ScreenshotTests: XCTestCase {
 
         // without a room
         start()
+        let rootBar = app.navigationBars["Geräte"].firstMatch
+        let rootTop = rootBar.waitForExistence(timeout: 5) ? rootBar.frame.minY : nil
         let rest = any["hp.devices.unassigned.open"].firstMatch
         for _ in 0..<12 where !(rest.exists && rest.isHittable && rest.frame.maxY < app.frame.height - 100) { app.swipeUp() }
         rest.tap()
         XCTAssertTrue(any["hp.devices.unassigned"].firstMatch.waitForExistence(timeout: 5), "no page of the devices without a room")
         XCTAssertTrue(device("dev_alarm").waitForExistence(timeout: 5))
         settle()
+        // iPad: a pushed page's bar stands where the root page's stands (iOS 27.2 once gave it the tab bar's row twice,
+        // 44 pt of empty band below the tabs)
+        let pushedBar = app.navigationBars["Nicht zugewiesen"].firstMatch
+        if UIDevice.current.userInterfaceIdiom == .pad, let rootTop, pushedBar.exists {
+            XCTAssertEqual(pushedBar.frame.minY, rootTop, accuracy: 2, "the pushed page's bar sits lower than the root page's")
+        }
         try save(app, "devices-unassigned-de-light")
 
         // search
