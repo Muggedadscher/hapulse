@@ -120,23 +120,23 @@ struct AppControllerTests {
     @Test func localNetworkIsAskedBeforeTheSignInPage() async throws {
         let ha = FakeHA()
         let server = FakeTokenServer()
-        var allowed = false
-        var asked: [URL] = []
+        @MainActor final class Phone { var allowed = false; var asked: [URL] = [] }
+        let phone = Phone()
         let app = make(ha, server: server) { url in
-            asked.append(url)
-            return allowed
+            phone.asked.append(url)
+            return phone.allowed
         }
         await app.launch()
-        #expect(asked.isEmpty)
+        #expect(phone.asked.isEmpty)
         #expect(await app.beginSignIn(address: "https://ha.example:8123/") == nil)
-        #expect(asked == [hass])
+        #expect(phone.asked == [hass])
         #expect(app.problem == .localNetwork && app.problemWay == .page)
         #expect(!app.busy)
         await app.signInWithToken(address: "https://ha.example:8123/", token: "good")
         #expect(app.problem == .localNetwork && app.problemWay == .token)
         #expect(!app.busy && app.phase == .signedOut)
         #expect(await server.calls.isEmpty)
-        allowed = true // switched on in the iOS settings
+        phone.allowed = true // switched on in the iOS settings
         #expect(await app.beginSignIn(address: "https://ha.example:8123/") != nil)
         #expect(app.problem == nil && app.busy)
         app.cancelSignIn()
