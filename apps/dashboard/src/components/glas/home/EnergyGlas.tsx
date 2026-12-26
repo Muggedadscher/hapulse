@@ -1,14 +1,14 @@
 /**
  * [fork] EnergyGlas — the overview's energy card in the style Glas, variant V4 "kompakt" (docs/GLAS-DESIGN.md §7.9,
  * docs/glas/PLAN-ETAPPE-4.md K75, Jannick's choice 08.10.; mockups glas/energie-varianten). Home.tsx renders it
- * instead of EnergyWidget while the style is Glas.
+ * as the overview's energy section.
  *
  * Title above the card, the segment Tag | Woche | Monat, the consumption with the comparison and the PV yield below
  * it, then the chart: grid import (grey) at the bottom, the home battery (green, draft v5) in the middle and the
  * solar the home used itself (yellow) on top, axis on the right with fine solid lines, the dashed Ø line, hours still
  * to come as stubs; below it the battery line (EnergyBatteryLine). Tap or hover a bar for the
  * bubble; arrow keys, Home and End walk the bars, Esc closes. Data from `useEnergyWindow`; without an energy setup in
- * Home Assistant the energy widget with its setup prompt shows instead (§7.9 "Leer/nicht eingerichtet").
+ * Home Assistant the card shows the setup prompt it shares with the energy page (EnergyNotConfigured, §7.9 "Leer").
  */
 
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -16,13 +16,14 @@ import { ChevronRight, Sun, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { barPercent, energyAverage, energyAxis, formatNumber, hiddenTicks } from '@hapulse/core';
 import type { GlasEnergyBar, GlasEnergyPeriod } from '@hapulse/core';
+import { EnergyNotConfigured } from '../../energy/EnergyNotConfigured';
 import { EnergyBatteryLine } from '../../energy/fork/EnergyBatteryLine';
 import { Card } from '../../ui/Card';
-import { EnergyWidget } from '../../home/EnergyWidget';
 import { Segment } from '../Segment';
 import { energyFigure } from './energyFigure';
 import { useEnergyWindow } from '../../../ha/useEnergyWindow';
 import type { EnergyWindowData } from '../../../ha/useEnergyWindow';
+import { useConnectionStore } from '../../../stores/connectionStore';
 import { useLocale, useT, type TFunction, type TKey } from '../../../i18n/useT';
 
 const PERIODS: readonly GlasEnergyPeriod[] = ['day', 'week', 'month'];
@@ -176,8 +177,8 @@ export function EnergyGlas() {
   const [switched, setSwitched] = useState(false);
   const { state, data, stale } = useEnergyWindow(period);
 
-  // Not set up in Home Assistant: the HAPulse setup prompt stays (§7.9).
-  if (state === 'not-configured') return <EnergyWidget />;
+  // Not set up in Home Assistant: the setup prompt (§7.9).
+  if (state === 'not-configured') return <EnergyGlasSetup />;
   // While loading for the first time (and after an error without anything to show), render nothing.
   if (!data) return null;
   return (
@@ -191,6 +192,22 @@ export function EnergyGlas() {
         setSwitched(true);
       }}
     />
+  );
+}
+
+function EnergyGlasSetup() {
+  const t = useT();
+  const haUrl = useConnectionStore((s) => s.url);
+  return (
+    <div className="g-energy card--scroll-body">
+      <div className="g-card-head">
+        <h2 className="g-card-head__title">
+          <Zap className="g-card-head__icon" size={18} strokeWidth={2} aria-hidden="true" />
+          <span className="g-card-head__text">{t('home.energy.title')}</span>
+        </h2>
+      </div>
+      <EnergyNotConfigured haUrl={haUrl} overview />
+    </div>
   );
 }
 

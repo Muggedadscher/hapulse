@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F124 — 2026-12-26
+
+**Übersicht: Energie einrichten im neuen Stil** · _Overview: energy setup in the new style_
+
+### Geändert / Changed
+
+- Ist in Home Assistant noch kein Energie-Dashboard eingerichtet, zeigt die Übersicht denselben Hinweis wie die Seite „Energie“. Die alte Energiekarte ist entfernt  
+  _If Home Assistant has no energy dashboard yet, the overview shows the same note as the Energy page. The old energy card is gone_
+
 ## F123 — 2026-12-24
 
 **Sicherheit: keine Lücke mehr am Desktop** · _Security: no gap on the desktop any more_

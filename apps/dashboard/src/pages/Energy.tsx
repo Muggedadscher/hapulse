@@ -6,8 +6,8 @@ import {
   EnergyDevicesCard,
   EnergyWaterCard,
   EnergyGasCard,
-  EnergyNotConfigured,
 } from '../components/energy/EnergyCards';
+import { EnergyNotConfigured } from '../components/energy/EnergyNotConfigured'; // [fork]
 import { EnergyTafel } from '../components/glas/tafel/EnergyTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
 import { EnergySolarShareCard, EnergyUsageCard } from '../components/energy/fork/EnergyOrigin'; // [fork] draft v5
 import { EnergyNowCard } from '../components/energy/fork/EnergyNow'; // [fork] draft v5

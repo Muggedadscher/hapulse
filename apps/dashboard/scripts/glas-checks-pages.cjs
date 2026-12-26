@@ -3467,16 +3467,20 @@ module.exports = function pages(h) {
         }
 
         // energy: HA's energy not set up (a demo switch; the demo also gets an HA address, it has none): a card in the
-        // empty state's look, its link opens HA's energy settings in a new tab, prominent 48
-        {
-          const { page, close } = await open(device, 'glas', '/', { mode });
+        // empty state's look, its link opens HA's energy settings in a new tab, prominent 48. The overview shows the same
+        // card under its title "Energie", with its short text and button and without "Details" (F124)
+        for (const [name, path, desc, button] of [
+          ['energy', '/energy', 'energy.notConfigured.description', 'energy.notConfigured.openSettings'],
+          ['home-energy', '/', 'home.energy.promptText', 'home.energy.promptButton'],
+        ]) {
+          const { page, close } = await open(device, 'glas', '/settings', { mode });
           try {
-            await ev(page, () => {
+            await ev(page, (to) => {
               window.__hapulseDemo.energyConfigured(false);
               window.__hapulseDemo.setUrl('http://192.0.2.10:8123/');
-              history.pushState({}, '', '/energy');
+              history.pushState({}, '', to);
               dispatchEvent(new PopStateEvent('popstate'));
-            });
+            }, path);
             await page.waitForSelector('.energy-empty-state', { timeout: 5000 });
             await sleep(400);
             await settleAnimations(page);
@@ -3498,24 +3502,27 @@ module.exports = function pages(h) {
               const ib = icon.getBoundingClientRect();
               const bb = btn ? btn.getBoundingClientRect() : null;
               return {
-                text: title.textContent.trim(),
+                text: title.textContent.trim(), descText: desc.textContent.trim(),
+                head: card.closest('.g-energy')?.querySelector('.g-card-head')?.textContent.trim() ?? null,
                 card: getComputedStyle(card).backgroundColor === tok('--bg-card', 'backgroundColor') && getComputedStyle(card, '::before').content === 'none',
                 circle: Math.round(ib.width) === 56 && Math.round(ib.height) === 56 && ic.borderRadius === '50%',
                 fill: ic.backgroundColor === tok('--g-fill', 'backgroundColor'), glyph: ic.color === tok('--g-label-2'),
                 title: `${t.fontWeight} ${t.fontSize}/${t.lineHeight}`, titleColor: t.color === tok('--g-label'),
                 desc: `${dd.fontSize}/${dd.lineHeight}`, descColor: dd.color === tok('--g-label-2'),
                 btn: bb && { href: btn.getAttribute('href'), target: btn.getAttribute('target'), rel: btn.getAttribute('rel'),
-                  h: Math.round(bb.height), w: Math.round(bb.width), bg: bc.backgroundColor === tok('--g-prominent', 'backgroundColor'),
+                  h: Math.round(bb.height), w: Math.round(bb.width), lines: (() => { const r = document.createRange(); r.selectNodeContents(btn.firstChild); return Math.max(1, Math.round(r.getBoundingClientRect().height / 22)); })(),
+                  bg: bc.backgroundColor === tok('--g-prominent', 'backgroundColor'),
                   ink: bc.color === tok('--g-on-prominent'), text: btn.textContent.trim() },
               };
             });
-            const ok = !!got && got.text === DE['energy.notConfigured.title'] && got.card && got.circle && got.fill && got.glyph
+            const ok = !!got && got.text === DE['energy.notConfigured.title'] && got.descText === DE[desc]
+              && got.head === (path === '/' ? DE['home.energy.title'] : null) && got.card && got.circle && got.fill && got.glyph
               && got.title === '600 17px/22px' && got.titleColor && got.desc === '15px/20px' && got.descColor && !!got.btn
               && got.btn.href === 'http://192.0.2.10:8123/config/energy' && got.btn.target === '_blank' && /\bnoopener\b/.test(got.btn.rel)
-              && got.btn.h === 48 && got.btn.w >= 44 && got.btn.bg && got.btn.ink && got.btn.text === DE['energy.notConfigured.openSettings'];
-            res[`${device}-energy-empty`] = { ok, ...got };
+              && got.btn.h === (got.btn.lines > 1 ? got.btn.lines * 22 + 14 : 48) && got.btn.w >= 44 && got.btn.bg && got.btn.ink && got.btn.text === DE[button];
+            res[`${device}-${name}-empty`] = { ok, ...got };
           } catch (e) {
-            res[`${device}-energy-empty`] = { ok: false, error: String(e.message).slice(0, 200) };
+            res[`${device}-${name}-empty`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
           await close();
         }
