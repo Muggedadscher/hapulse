@@ -3632,6 +3632,42 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The iPad turned and turned back builds the pages anew: the open bin window and a question half typed stay.
+    @MainActor
+    func testTurningKeeps() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad only") }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launch()
+        let bin = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.waste.'")).firstMatch
+        XCTAssertTrue(bin.waitForExistence(timeout: 20), "no bins")
+        reveal(bin, app)
+        bin.tap()
+        let dates = app.staticTexts["Nächste Termine"].firstMatch
+        XCTAssertTrue(dates.waitForExistence(timeout: 10), "the bin window did not open")
+        for (turn, to) in [("landscape", UIDeviceOrientation.landscapeLeft), ("portrait", .portrait)] {
+            XCUIDevice.shared.orientation = to
+            settle(4)
+            XCTAssertTrue(dates.waitForExistence(timeout: 5) && dates.isHittable, "the bin window went away in \(turn)")
+            try save(app, "turned-bin-\(turn)-de-light")
+        }
+        app.terminate()
+        app.launchArguments = ["-hp-scene", "assistant", "-hp-locale", "de", "-hp-scheme", "light", "-hp-assistant", "on"]
+        app.launch()
+        let input = any["hp.assistant.input"].firstMatch
+        XCTAssertTrue(input.waitForExistence(timeout: 20), "no assistant")
+        input.tap()
+        input.typeText("Wie warm ist")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        settle(4)
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertEqual(input.value as? String, "Wie warm ist", "the question went away")
+        app.terminate()
+    }
+
     /// Taps "Bearbeiten": in the bar, or on the phone in the avatar's menu.
     @MainActor
     private func tapEdit(_ app: XCUIApplication, _ edit: XCUIElement) {

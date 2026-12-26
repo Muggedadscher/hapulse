@@ -168,6 +168,7 @@ struct AppShell: View {
 struct PageStack: View {
     let page: NavPage
     @Environment(WindowNav.self) private var nav
+    @Environment(\.tabsInBar) private var tabsInBar
     @Namespace private var zoom
 
     var body: some View {
@@ -184,6 +185,12 @@ struct PageStack: View {
         }
         .detailInspector(active: nav.selection == page.rawValue)
         .environment(\.hpZoom, zoom)
+        // the overview's sky goes on above the container, behind the tabs
+        .background {
+            if page == .overview, tabsInBar, nav.overviewPath.isEmpty {
+                TimelineView(.everyMinute) { SkyGround(part: DayPart(max($0.date, Date.now))) }
+            }
+        }
         // the page colour up to the top edge: the inspector's container starts below the iPad's bar at the top, and
         // the tab's own background (white) showed there as a band
         .background(.glas(.bg), ignoresSafeAreaEdges: .all)

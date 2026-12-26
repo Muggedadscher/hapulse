@@ -308,6 +308,8 @@ final class WindowNav {
 
     /// The window of one of the overview's own cards that is open, a sheet like a chip's.
     var overviewWindow: OverviewWindow?
+    /// The bin whose window is open on the overview: here, as turning the iPad builds the page anew.
+    var openBin: OpenBin?
     /// The forecast, for the weather line and the weather window.
     let forecast = WeatherForecastStore()
 

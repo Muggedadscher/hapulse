@@ -35,22 +35,38 @@ struct PageScroll<Content: View>: View {
 
 private struct PageGround: ViewModifier {
     let sky: DayPart?
-    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         if let sky {
-            let colors = sky.sky(dark: scheme == .dark)
-            content.containerBackground(for: .navigation, alignment: .top) {
-                Rectangle().fill(.glas(.bg)).ignoresSafeArea()
+            content.containerBackground(for: .navigation) { SkyGround(part: sky) }
+        } else {
+            content.containerBackground(.glas(.bg), for: .navigation)
+        }
+    }
+}
+
+/// The page colour with the daylight over the window's top 440 pt. Measured from the window, not from the view: on the iPad
+/// in portrait the page's container starts below the tabs, and the strip above it is the tab's own background
+/// (`PageStack`), so both draw their part of the same sky.
+struct SkyGround: View {
+    let part: DayPart
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let colors = part.sky(dark: scheme == .dark)
+        GeometryReader { geo in
+            ZStack(alignment: .top) {
+                Rectangle().fill(.glas(.bg))
                 LinearGradient(stops: [.init(color: Color(colors.top), location: 0), .init(color: Color(colors.middle), location: 0.4),
                                        .init(color: Color(GlasColor.bg.value(dark: scheme == .dark)), location: 1)],
                                startPoint: .top, endPoint: .bottom)
                     .frame(height: 440)
-                    .ignoresSafeArea()
+                    .offset(y: -geo.frame(in: .global).minY)
             }
-        } else {
-            content.containerBackground(.glas(.bg), for: .navigation)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .clipped()
         }
+        .ignoresSafeArea()
     }
 }
 
@@ -213,8 +229,6 @@ struct OverviewPage: View {
     @Environment(SentinelOverviewStore.self) private var sentinel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// The bin window, opened by the waste card or a hint: the page keeps it, so it stays when the card goes.
-    @State private var openBin: OpenBin?
     /// The energy card's statistics and its period (like the web, not kept: "Tag" when the app starts).
     @State private var energy = EnergyStore()
     @State private var energyPeriod: EnergyPeriod = .day
@@ -246,13 +260,14 @@ struct OverviewPage: View {
         .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
                               part: dayPart, taken: tabsInBar))
         .hpRefreshable()
-        .sheet(item: $openBin) { open in
-            WasteBinSheet(bin: open.bin) { openBin = nil }
+        // opened by the waste card or a hint: on the page, so it stays when the card goes
+        .sheet(item: $nav.openBin) { open in
+            WasteBinSheet(bin: open.bin) { nav.openBin = nil }
                 .hpZoomTarget(open.source)
         }
         // a keyboard shortcut can change the page under the open sheet
         .onChange(of: nav.selection) {
-            openBin = nil
+            nav.openBin = nil
         }
         .pageEditButton($nav.overviewEditing, available: session.loaded, scope: "hp.home")
         .onChange(of: nav.overviewPath) { nav.overviewEditing = false }
@@ -344,7 +359,7 @@ struct OverviewPage: View {
                                     if hints.isEmpty {
                                         emptyCard("hints.title", "lucide.bell", "hints.empty", l)
                                     } else {
-                                        Steady(hints, phone: phone, now: now) { HintsCard(hints: hints) { openBin = $0 } }
+                                        Steady(hints, phone: phone, now: now) { HintsCard(hints: hints) { nav.openBin = $0 } }
                                     }
                                 case "hero":
                                     if rooms.isEmpty {
@@ -404,7 +419,7 @@ struct OverviewPage: View {
                                     } else {
                                         emptyCard("home.energy.title", "lucide.zap", "glas.energy.noData", l)
                                     }
-                                case "waste": Steady(bins, phone: phone, now: now) { WasteCard(bins: bins) { openBin = $0 } }
+                                case "waste": Steady(bins, phone: phone, now: now) { WasteCard(bins: bins) { nav.openBin = $0 } }
                                 case "nvr":
                                     if let cameras {
                                         // it reads the cameras and events itself
