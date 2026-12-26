@@ -52,7 +52,7 @@ public final class HomeSession {
     /// English for a moment.
     public private(set) var stateWordsAsked = false
     /// the language the UI speaks, and the one the words are in
-    private var wantedWords: String?
+    private(set) var wantedWords: String?
     private var loadedWords: String?
     private var wordsTask: Task<Void, Never>?
 
@@ -64,10 +64,15 @@ public final class HomeSession {
             wantedWords = language
             loadStateWords()
         }
-        await wordsTask?.value
+        // a connect meanwhile asks anew and ends the task that was waited for: then wait for the new one
+        while let task = wordsTask {
+            await task.value
+            if task == wordsTask { return }
+        }
     }
 
-    private func loadStateWords() {
+    // not private: a test asks as a connect does
+    func loadStateWords() {
         wordsTask?.cancel()
         guard let language = wantedWords, loadedWords != language else { return }
         wordsTask = Task { [weak self] in

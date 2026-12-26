@@ -177,6 +177,19 @@ struct HomeSessionTests {
         await s.stop()
     }
 
+    /// A connect asks anew while a page waits for the words: it waits on, not only for the request that was ended.
+    @Test func stateTranslationsWaitForTheNewRequest() async throws {
+        let s = try connectedDemo(DemoHA(home: try DemoHome.load()))
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded }
+        let page = Task { await s.loadStateTranslations(language: "de") }
+        while s.wantedWords != "de" { await Task.yield() }
+        s.loadStateWords()
+        await page.value
+        #expect(EntityDisplay.lookup(s.stateTranslations, domain: "media_player", state: "playing") == "Wiedergabe")
+        await s.stop()
+    }
+
     @Test func stateTranslationsAreAskedAgain() async throws {
         let ha = DemoHA(home: try DemoHome.load())
         var o = HAClient.Options()
