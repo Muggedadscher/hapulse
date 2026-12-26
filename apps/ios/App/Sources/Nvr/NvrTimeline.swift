@@ -76,7 +76,7 @@ struct NvrTimeline: View {
         let marks = model.marks(clock), nights = model.midnights(clock)
         let now = Date.now.timeIntervalSince1970 * 1000
         // the closure of a canvas is not on the main actor: it gets values, not the model
-        let scale = model.scale, shown = model.shown, pictured = model.pictured
+        let scale = model.scale, shown = model.shown
         let recorded = runs.filter { model.onScreen($0.from, $0.to) }, moved = motion.filter { model.onScreen($0.from, $0.to) }
         let hours = Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)
         return Canvas { c, size in
@@ -99,7 +99,11 @@ struct NvrTimeline: View {
             }
             // the band runs on where nothing is recorded, so a gap shows
             fill(Self.band, 0, Self.bandWidth, size.height, .glas(.fill))
-            for r in recorded { bar(Self.band, Self.bandWidth, r.from, r.to, 2, GlasStyle(.blue).opacity(0.65)) }
+            // recorded: a calm blue-grey, so that only what happened has a colour
+            for r in recorded {
+                bar(Self.band, Self.bandWidth, r.from, r.to, 2, GlasStyle(.label2).opacity(0.25))
+                bar(Self.band, Self.bandWidth, r.from, r.to, 2, GlasStyle(.blue).opacity(0.12))
+            }
             if let clip {
                 let top = at(clip.to), bottom = at(clip.from), bad = clip.to - clip.from > SentinelClipRules.maxMs
                 let tone = bad ? AnyShapeStyle(.glas(.red)) : AnyShapeStyle(.accentPart(.prominent))
@@ -109,27 +113,24 @@ struct NvrTimeline: View {
                     fill(Self.band - 4, y - 3, Self.bandWidth + 8, 6, tone, radius: 3)
                 }
             }
-            for m in moved { bar(Self.motionX, 3, m.from, m.to, 4, .glas(.green), radius: 1.5) }
+            // movement only where its length can be seen; far away it would be dots without a meaning
+            for m in moved where at(m.from) - at(m.to) >= 12 { bar(Self.motionX, 3, m.from, m.to, 12, .glas(.green), radius: 1.5) }
             for ts in nights {
                 let y = at(ts)
                 fill(Self.band, y - 0.5, size.width - Self.band - 16, 1, .glas(.sepStrong))
                 let text = c.resolve(Text(verbatim: NvrTime.day(ts, l)).font(.hp(.caption1)).fontWeight(.semibold).foregroundStyle(.glas(.label)))
                 c.draw(text, at: CGPoint(x: Self.badges, y: y - 4), anchor: .bottomLeading)
             }
+            // one bar per event, as long as it lasted; several close together are one capsule with their number
             for g in shown {
-                for ev in g.events {
-                    if let s = ev.span(now: now) { bar(Self.band, Self.bandWidth, s.start, s.end, 3, .glas(ev.mainClass.color)) }
-                }
-                let y = at(g.newest.timestamp), middle = Self.band + Self.bandWidth / 2
-                if g.events.count > 1 {
-                    let text = c.resolve(Text(verbatim: g.countLabel).font(.system(size: 10, weight: .bold)).monospacedDigit().foregroundStyle(.black))
-                    let w = max(Self.bandWidth + 4, text.measure(in: size).width + 8)
-                    fill(middle - w / 2, y - 7, w, 14, .glas(g.mainClass.color), radius: 7)
-                    c.draw(text, at: CGPoint(x: middle, y: y))
-                } else {
-                    let d: CGFloat = pictured.contains(g.newest.id) ? 9 : 6
-                    c.fill(Path(ellipseIn: CGRect(x: middle - d / 2, y: y - d / 2, width: d, height: d)), with: .style(.glas(g.mainClass.color)))
-                }
+                let s = g.span(now: now), many = g.events.count > 1
+                let top = max(-40, at(s.to)), bottom = min(size.height + 40, at(s.from)), middle = Self.band + Self.bandWidth / 2
+                let text = many ? c.resolve(Text(verbatim: g.countLabel).font(.system(size: 10, weight: .bold)).monospacedDigit().foregroundStyle(.black)) : nil
+                let w = text.map { max(Self.bandWidth + 6, $0.measure(in: size).width + 8) } ?? Self.bandWidth
+                let h = max(many ? 16 : 8, bottom - top), y = (top + bottom) / 2, r: CGFloat = many ? 8 : 4
+                fill(middle - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3, .black, radius: r + 1.5)
+                fill(middle - w / 2, y - h / 2, w, h, .glas(g.mainClass.color), radius: r)
+                if let text { c.draw(text, at: CGPoint(x: middle, y: y)) }
             }
         }
         .accessibilityHidden(true)

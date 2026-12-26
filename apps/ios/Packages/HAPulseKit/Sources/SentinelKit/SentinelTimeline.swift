@@ -18,6 +18,15 @@ public struct SentinelEventGroup: Equatable, Sendable {
     /// most important class of all members
     public var mainClass: SentinelEventClass { events.map(\.mainClass).min { $0.rank < $1.rank } ?? .motion }
 
+    /// From the first sighting of the oldest to the end of the last one to end; a short event is only a moment.
+    public func span(now: Double) -> SentinelRange {
+        var from = oldest.timestamp, to = newest.timestamp
+        for e in events {
+            if let s = e.span(now: now) { (from, to) = (min(from, s.start), max(to, s.end)) }
+        }
+        return SentinelRange(from: from, to: to)
+    }
+
     /// Groups events sorted newest first. A group is anchored at its newest event; without a scale every event stands alone.
     public static func groups(_ newestFirst: [SentinelEvent], px: Double, gap: Double = gap) -> [SentinelEventGroup] {
         var out: [SentinelEventGroup] = []
