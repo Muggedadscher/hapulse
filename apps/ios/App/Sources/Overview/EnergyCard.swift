@@ -58,15 +58,9 @@ struct EnergyCard: View {
     private func figure(_ words: EnergyText, _ l: Localizer) -> some View {
         let compare = words.compare(data.change, data.period)
         return VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(verbatim: words.figure(data.home)).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label))
-                    .hpCounting(words.figure(data.home))
-                (Text(verbatim: "kWh ").fontWeight(.semibold) + Text(l.t("glas.energy.consumption")))
-                    .hpText(.headline, weight: .regular).foregroundStyle(.glas(.label2))
+            FigureLine(words.figure(data.home)) {
+                (Text(verbatim: "kWh ").fontWeight(.semibold) + Text(l.t("glas.energy.consumption"))).hpText(.headline, weight: .regular)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .accessibilityElement(children: .combine)
             if compare != nil || data.prefs.hasSolar {
                 HPFlow(spacing: 12) {
                     if let compare {
@@ -108,6 +102,31 @@ struct EnergyCard: View {
                 .accessibilityHidden(true)
             Text(verbatim: text)
         }
+    }
+}
+
+/// A big number and its words on one line; where the line is too narrow for them (largest text on the phone) the words
+/// stand below it, uncut.
+struct FigureLine<Words: View>: View {
+    let figure: String
+    let words: Words
+
+    init(_ figure: String, @ViewBuilder words: () -> Words) {
+        self.figure = figure
+        self.words = words()
+    }
+
+    var body: some View {
+        let number = Text(verbatim: figure).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label)).hpCounting(figure)
+        let words = self.words.foregroundStyle(.glas(.label2))
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) { number; words }.lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) {
+                number.lineLimit(1).minimumScaleFactor(0.7)
+                words
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

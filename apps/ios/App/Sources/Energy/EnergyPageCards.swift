@@ -355,13 +355,8 @@ private struct BigShare: View {
     let label: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(verbatim: text).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label))
-            Text(label).hpText(.headline).foregroundStyle(.glas(.label2))
-        }
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("hp.energyPage.big")
+        FigureLine(text) { Text(label).hpText(.headline) }
+            .accessibilityIdentifier("hp.energyPage.big")
     }
 }
 

@@ -102,20 +102,30 @@ private struct OverviewHead: View {
     let editing: Bool
     /// beside the avatar instead of below the bar
     let raised: Bool
+    /// The iPad in portrait: the greeting is the bar's title (`OverviewBar`), only the day stands here.
+    let titled: Bool
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// The demo's user is "Demo-Benutzer" here as in the avatar and the settings.
+    @MainActor static func name(_ session: HomeSession, demo: Bool, _ l: Localizer) -> String? {
+        demo ? l.t("settings.connection.demoUser") : Greeting.name(user: session.user, persons: session.entities.domain("person"))
+    }
+
     var body: some View {
         let l = model.localizer
-        // the demo's user is "Demo-Benutzer" here as in the avatar and the settings
-        let name = app.isDemo ? l.t("settings.connection.demoUser")
-            : Greeting.name(user: session.user, persons: session.entities.domain("person"))
+        let day = Text(now, format: Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).weekday(.wide).day().month(.wide))
+            .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
+        if titled { day } else { greeting(l, day) }
+    }
+
+    private func greeting(_ l: Localizer, _ day: some View) -> some View {
+        let name = Self.name(session, demo: app.isDemo, l)
         let large = typeSize.isAccessibilitySize
-        VStack(alignment: .leading, spacing: 1) {
-            Text(now, format: Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).weekday(.wide).day().month(.wide))
-                .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
+        return VStack(alignment: .leading, spacing: 1) {
+            day
             Group {
                 if large {
                     HPWordText(part.greeting(l, name: name), style: .title1, lineLimit: 6, smallest: 0.5)
@@ -139,26 +149,40 @@ private struct OverviewHead: View {
 }
 
 /// The home's name in the bar, small and only once the greeting has scrolled away; until then the bar has no edge effect, as the
-/// greeting stands in it. It keeps its own state: scrolling must not draw the page anew.
+/// greeting stands in it. On the iPad in portrait the tabs take the bar's middle and the other pages have their title in a row
+/// of its own below them, with the avatar (`pageTitle`): there the greeting is that title, else the avatar stood a row
+/// higher here than on every other page. It keeps its own state: scrolling must not draw the page anew.
 private struct OverviewBar: ViewModifier {
     let title: String
+    let part: DayPart
     /// the iPad's tabs stand in the middle of the bar
     let taken: Bool
+    @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var app
+    @Environment(HomeSession.self) private var session
     @State private var scrolled = false
+
+    /// The bar cuts a title it has no room for: a long name goes instead.
+    private var greeting: String {
+        let l = model.localizer
+        let full = part.greeting(l, name: session.loaded ? OverviewHead.name(session, demo: app.isDemo, l) : nil)
+        return full.count <= 32 ? full : part.greeting(l, name: nil)
+    }
 
     func body(content: Content) -> some View {
         content
             .scrollEdgeEffectHidden(!scrolled, for: .top)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 24 } action: { scrolled = $1 }
-            .navigationTitle(title)
-            .toolbarTitleDisplayMode(.inline)
+            .navigationTitle(taken ? greeting : title)
+            .toolbarTitleDisplayMode(taken ? .inlineLarge : .inline)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    let shown = scrolled && !taken
-                    Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(1)
-                        .opacity(shown ? 1 : 0)
-                        .animation(.easeOut(duration: 0.2), value: shown)
-                        .accessibilityHidden(!shown)
+                if !taken {
+                    ToolbarItem(placement: .principal) {
+                        Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(1)
+                            .opacity(scrolled ? 1 : 0)
+                            .animation(.easeOut(duration: 0.2), value: scrolled)
+                            .accessibilityHidden(!scrolled)
+                    }
                 }
             }
     }
@@ -200,7 +224,8 @@ struct OverviewPage: View {
             PageScroll(sky: part) {
                 if session.loaded {
                     VStack(alignment: .leading, spacing: 8) {
-                        OverviewHead(now: now, part: part, editing: editing, raised: !pushed && !tabsInBar && !typeSize.isAccessibilitySize)
+                        OverviewHead(now: now, part: part, editing: editing, raised: !pushed && !tabsInBar && !typeSize.isAccessibilitySize,
+                                     titled: tabsInBar)
                         WeatherLine(now: now).padding(.top, -10)
                         SummaryChipsRow()
                             .accessibilityIdentifier("hp.scene.shell")
@@ -210,10 +235,10 @@ struct OverviewPage: View {
                     LoadingCard()
                 }
             }
+            // the home's name; nothing before the entities are in, so no other name flashes up first
+            .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
+                                  part: part, taken: tabsInBar))
         }
-        // the home's name; nothing before the entities are in, so no other name flashes up first
-        .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
-                              taken: tabsInBar))
         .hpRefreshable()
         .sheet(item: $openBin) { open in
             WasteBinSheet(bin: open.bin) { openBin = nil }

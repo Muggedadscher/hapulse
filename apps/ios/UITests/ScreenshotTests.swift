@@ -285,7 +285,8 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
             let any = app.descendants(matching: .any)
             XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
-            let greeting = app.staticTexts["hp.greeting"].firstMatch
+            // on the iPad in portrait it is the bar's title
+            let greeting = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Guten '")).firstMatch
             XCTAssertTrue(greeting.waitForExistence(timeout: 5), "no greeting")
             XCTAssertTrue(greeting.label.hasPrefix("Guten "), "the greeting says \(greeting.label)")
             let avatar = app.buttons["hp.avatar"].firstMatch
@@ -3578,7 +3579,7 @@ final class ScreenshotTests: XCTestCase {
     @MainActor
     func testAvatarCorner() throws {
         let app = XCUIApplication()
-        var corner: CGFloat?
+        var corner: CGPoint?
         for scene in ["shell", "system", "energy", "devices", "automations", "music", "nvr", "settings"] {
             app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light"]
             app.launch()
@@ -3586,8 +3587,9 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(avatar.waitForExistence(timeout: 20), "no avatar on \(scene)")
             settle()
             try save(app, "corner-\(scene)-de-light")
-            let here = avatar.frame.maxX
-            XCTAssertEqual(here, corner ?? here, accuracy: 1, "the avatar stands elsewhere on \(scene)")
+            let here = CGPoint(x: avatar.frame.maxX, y: avatar.frame.midY)
+            XCTAssertEqual(here.x, corner?.x ?? here.x, accuracy: 1, "the avatar stands elsewhere on \(scene)")
+            XCTAssertEqual(here.y, corner?.y ?? here.y, accuracy: 1, "the avatar stands higher or lower on \(scene)")
             corner = corner ?? here
         }
         app.terminate()
