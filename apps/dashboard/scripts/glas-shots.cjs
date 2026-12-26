@@ -765,10 +765,10 @@ async function stage1Checks(browser, url, out) {
 const FRAME_ROUTES = ['/', '/room/living_room', '/room/nope', '/security', '/pool', '/energy', '/music', '/music/album', '/devices',
   '/automations', '/scenes', '/system', '/settings', '/nvr'];
 /** Where a route shows "Bearbeiten" and the chips (frameRoutes): no edit on the fixed pages, nor on the phone for a room
- * that does not exist; no chips in the settings and on a page behind another, nor on the phone's start page (they are in its summary). */
+ * that does not exist; no chips in the settings, in a room and on a page behind another, nor on the phone's start page (they are in its summary). */
 const FRAME_EXPECT = (device, p) => ({
   edit: !['/pool', '/music/album', '/devices', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
-  chips: !['/settings', '/music/album'].includes(p) && !(device === 'phone' && p === '/'),
+  chips: !['/settings', '/music/album'].includes(p) && !p.startsWith('/room/') && !(device === 'phone' && p === '/'),
 });
 
 /** Helpers in every document of the frame checks (`window.__g`). Runs in the page. */
@@ -1166,7 +1166,7 @@ async function frameChecks(browser, url, out) {
     const rows = [];
     const PHONE_HITS = '.app-tabs__item, .g-avatar__btn, .g-back, .g-done, .app-chips-mobile .summary-chip';
     const WIDE_HITS = '.sidebar-nav__item, .app-sidebar__collapse, .home-status-pill, .header-cluster .notifications-trigger, '
-      + '.g-edit-capsule, .header-cluster .user-avatar, .header-cluster__weather--btn, .g-head-back, .header-cluster__chips .summary-chip';
+      + '.g-edit-capsule, .header-cluster .user-avatar, .header-cluster__weather--btn, .header-cluster__chips .summary-chip';
     for (const device of ['phone', 'ipad', 'desktop']) {
       const phone = device === 'phone';
       for (const p of FRAME_ROUTES) {
@@ -1481,7 +1481,7 @@ async function frameChecks(browser, url, out) {
       && has(res.phoneRoom, 'g-avatar__btn') && res.phoneEdit.length > 0 && res.phoneEdit[0].el.includes('g-done')
       && res.phoneEnd.length === 5 && res.phoneEnd.every((s) => s.el.includes('app-tabs__item'))
       && ['sidebar-nav__item', 'app-sidebar__collapse', 'notifications-trigger', 'g-edit-capsule'].every((c) => has(res.desktopHome, c))
-      && has(res.desktopRoom, 'g-head-back');
+      && has(res.desktopRoom, 'g-back');
   });
 
   out.framePageErrors = pageErrors;

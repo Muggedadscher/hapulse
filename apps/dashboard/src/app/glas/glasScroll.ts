@@ -122,20 +122,17 @@ export interface EdgeTitleInput {
   pathname: string;
   /** label of the nav entry of the route (`navEntryFor`), if any */
   navLabel: string | null;
-  /** name of the room on `/room/:id` */
-  roomName: string | null;
   /** text of the first `main h1` */
   h1: string | null;
 }
 
 /**
- * Small title in the phone's scroll edge (K21): the room's name on a room page (it has no `h1`), otherwise the label
- * of the route's nav entry (the overview's `h1` is the home's name, which its title keeps), else the first `h1`.
+ * Small title in the phone's scroll edge (K21): the label of the route's nav entry (the overview's `h1` is
+ * the home's name, which its title keeps), else the first `h1`.
  */
-export function edgeTitle({ pathname, navLabel, roomName, h1 }: EdgeTitleInput): string {
-  if (pathname.startsWith('/room/')) return roomName ?? h1 ?? '';
-  // a settings page, the front door and a page behind another ("System", "Musik", …) show their title in the bar itself
-  if (pathname === '/security/door' || /^\/(settings|system|automations|music)\//.test(pathname)) return '';
+export function edgeTitle({ pathname, navLabel, h1 }: EdgeTitleInput): string {
+  // a settings page, the front door and a page behind another ("System", "Musik", a room, …) show their title in the bar itself
+  if (pathname === '/security/door' || /^\/(settings|system|automations|music|room)\//.test(pathname)) return '';
   if (pathname === '/') return h1 ?? navLabel ?? '';
   return navLabel ?? h1 ?? '';
 }
