@@ -14,7 +14,6 @@ struct AssistantPage: View {
     /// An address entered on this device (settings); empty = the one from the admin settings.
     @AppStorage(AssistantAddress.key) private var override = ""
     @State private var page: PageState = .loading
-    @State private var draft = ""
     /// The service still writes the answer whose stream broke off.
     @State private var stillWriting = false
     @FocusState private var inputFocused: Bool
@@ -37,16 +36,11 @@ struct AssistantPage: View {
 
     /// Where the service answers; nil without an address.
     private var base: URL? {
-        Assistant.base(override: override, fromSettings: session.settings.hapulseURL,
-                       httpAllowed: app.address?.scheme?.lowercased() == "http")
+        AssistantAddress.base(override, session, app)
     }
 
     /// The service this page talks to; nil when there is none (demo home, no address).
-    private var service: (any AssistantService)? {
-        if app.isDemo { return model.demoAssistant ? model.demoService : nil }
-        guard let base else { return nil }
-        return AssistantServices.shared.http(base: base, client: session.client)
-    }
+    private var service: (any AssistantService)? { AssistantAddress.service(override, session, app, model) }
 
     private var connected: Bool { if case .connected = session.status { true } else { false } }
     private var chat: AssistantChat { session.assistantChat }
@@ -118,10 +112,10 @@ struct AssistantPage: View {
     }
 
     private func submit(_ text: String? = nil) {
-        let q = text ?? draft
+        let q = text ?? chat.draft
         guard isReady, !chat.running, let service, !q.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         chat.send(q, via: service)
-        if text == nil { draft = "" }
+        if text == nil { chat.draft = "" }
         // the keyboard goes down so the answer has the room
         inputFocused = false
     }
@@ -204,12 +198,12 @@ struct AssistantPage: View {
             case .ready: EmptyView()
             }
             HStack(alignment: .center, spacing: 8) {
-                TextField(l.t("assistant.placeholder"), text: $draft, axis: .vertical)
+                TextField(l.t("assistant.placeholder"), text: Bindable(chat).draft, axis: .vertical)
                     .lineLimit(1...6)
                     .hpText(.body)
                     .focused($inputFocused)
                     .disabled(!isReady)
-                    .onChange(of: draft) { _, v in if v.count > 4000 { draft = String(v.prefix(4000)) } }
+                    .onChange(of: chat.draft) { _, v in if v.count > 4000 { chat.draft = String(v.prefix(4000)) } }
                     .accessibilityLabel(l.t("assistant.inputLabel"))
                     .accessibilityIdentifier("hp.assistant.input")
                     .padding(.leading, 16).padding(.vertical, 10)
@@ -221,7 +215,7 @@ struct AssistantPage: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)
-                .disabled(!isReady || chat.running || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(!isReady || chat.running || chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .accessibilityLabel(l.t("assistant.send"))
                 .accessibilityIdentifier("hp.assistant.send")
                 .padding(4)
@@ -248,8 +242,21 @@ private extension AssistantPage.PageState {
 }
 
 /// The address entered on this device for the assistant service (settings), in `UserDefaults`.
+@MainActor
 enum AssistantAddress {
     static let key = "hp.assistantUrl"
+
+    /// Where the service is: the address entered here, else the one from the admin settings.
+    static func base(_ override: String, _ session: HomeSession, _ app: AppController) -> URL? {
+        Assistant.base(override: override, fromSettings: session.settings.hapulseURL,
+                       httpAllowed: app.address?.scheme?.lowercased() == "http")
+    }
+
+    static func service(_ override: String, _ session: HomeSession, _ app: AppController, _ model: AppModel) -> (any AssistantService)? {
+        if app.isDemo { return model.demoAssistant ? model.demoService : nil }
+        guard let base = base(override, session, app) else { return nil }
+        return AssistantServices.shared.http(base: base, client: session.client)
+    }
 }
 
 /// One message: the question as a bubble on the right, the answer on the left with its proposals.

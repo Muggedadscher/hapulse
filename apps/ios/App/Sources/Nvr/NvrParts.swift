@@ -175,7 +175,7 @@ struct NvrEventsSection: View {
             .contentMargins(.horizontal, edge, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollIndicators(.hidden)
-            .scrollClipDisabled(bleeds)
+            .scrollClipDisabled(bleeds && sizeClass == .compact) // the iPad's row ends at the edge of its page: a sidebar or a window stands beside it
             .padding(.horizontal, -edge)
         }
         .accessibilityElement(children: .contain)

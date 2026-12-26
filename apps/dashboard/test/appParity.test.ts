@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 // ---- the app's Swift code ---------------------------------------------------------------------------------
 
 /** Files that only store, sync or invent settings: a key in there says nothing about its effect in the app. */
-const STORAGE = new Set(['SettingsRules.swift', 'SettingsWrite.swift', 'SettingsState.swift', 'HomeSession.swift', 'DemoHA.swift']);
+const STORAGE = new Set(['SettingsRules.swift', 'SettingsWrite.swift', 'SettingsBackup.swift', 'SettingsState.swift', 'HomeSession.swift', 'DemoHA.swift']);
 
 function swiftFiles(dir: string): { name: string; code: string }[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

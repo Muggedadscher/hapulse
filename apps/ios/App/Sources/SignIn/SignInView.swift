@@ -243,13 +243,29 @@ private struct SignInProblem: View {
     let localizer: Localizer
 
     var body: some View {
-        Text(text)
-            .hpText(.footnote)
-            .foregroundStyle(.glas(.redInk))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(.glas(.redSoft), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .accessibilityIdentifier("hp.signin.problem")
+        VStack(spacing: 4) {
+            Text(text)
+                .hpText(.footnote)
+                .foregroundStyle(.glas(.redInk))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(.glas(.redSoft), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityIdentifier("hp.signin.problem")
+            // only iOS can switch it on again: it asks once
+            if problem == .localNetwork {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                } label: {
+                    Text(localizer.t("onboarding.openIOSSettings"))
+                        .hpText(.subhead)
+                        .foregroundStyle(.accentPart(.accentInk))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("hp.signin.iossettings")
+            }
+        }
     }
 
     private var text: String {
@@ -259,6 +275,7 @@ private struct SignInProblem: View {
         case .signInFailed: localizer.t("onboarding.signInFailed")
         case .tokenRejected: localizer.t("onboarding.tokenRejected")
         case .connection(let message): localizer.t("onboarding.connectionError", ["message": .text(message)])
+        case .localNetwork: localizer.t("onboarding.localNetworkDenied")
         case .generic: localizer.t("onboarding.oauthGenericError")
         case .tokenGeneric: localizer.t("onboarding.tokenGenericError")
         }

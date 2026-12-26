@@ -16,7 +16,6 @@
 /* the energy page's solar parts take the chart's yellow instead (energy.css, §2.4) */
 :root[data-style='glas'] .energy-device__bar,
 :root[data-style='glas'] .energy-empty-state__btn,
-:root[data-style='glas'] .energy-widget__bar,
 :root[data-style='glas'] .entity-detail__timeline-seg--active,
 :root[data-style='glas'] .entity-detail__activity-dot--active,
 :root[data-style='glas'] .hero-pill--lights-on,

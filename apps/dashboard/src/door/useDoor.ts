@@ -6,12 +6,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { doorLockState, findDoorControllers } from '@hapulse/core';
-import type { DoorController } from '@hapulse/core';
+import { doorContactOf, doorLockState, findDoorControllers } from '@hapulse/core';
+import type { DoorController, HassEntity } from '@hapulse/core';
 import { useEntityStore } from '../stores/entityStore';
 import { useConnectionStore } from '../stores/connectionStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import { doorStemOf } from './doorActions';
-import { DOOR_DEMO_STEM } from './doorDemo';
+import { DOOR_DEMO_CONTACTS, DOOR_DEMO_STEM } from './doorDemo';
 
 /** Every door controller, by name. Recomputed when the registries change. */
 export function useDoorControllers(): DoorController[] {
@@ -46,6 +47,32 @@ export function useDoorStem(controller: DoorController | null): string | null {
   }, [demo, status, controller, online]);
   if (!controller) return null;
   return demo ? DOOR_DEMO_STEM : stem;
+}
+
+/** The door contact an admin chose for this controller (Technik), null = none. */
+export function useDoorContactId(controller: DoorController | null): string | null {
+  const demo = useConnectionStore((s) => s.demo);
+  const chosen = useSettingsStore((s) => s.customization.doorContacts);
+  if (!controller) return null;
+  // the demo house has one from the start; "Keiner" is stored as null and counts there too
+  return doorContactOf(controller, demo ? { ...DOOR_DEMO_CONTACTS, ...chosen } : chosen);
+}
+
+export function useDoorContact(controller: DoorController | null): HassEntity | undefined {
+  const id = useDoorContactId(controller);
+  return useEntityStore((s) => (id ? s.entities[id] : undefined));
+}
+
+/** The clock while `on`, for what counts down or ages. */
+export function useNow(everyMs: number, on: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!on) return undefined;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), everyMs);
+    return () => clearInterval(id);
+  }, [everyMs, on]);
+  return now;
 }
 
 /** The current names of Home Assistant's persons (`person.alex` → "Alex"): the controller stores residents by id. */

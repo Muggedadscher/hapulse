@@ -43,6 +43,8 @@ public final class AssistantChat {
     }
 
     public private(set) var messages: [Message] = []
+    /// the question being typed: here, as turning the iPad builds the page anew
+    public var draft = ""
     public private(set) var sessionId: String?
     public private(set) var running = false
     /// proposals by id, as the service last reported them

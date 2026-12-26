@@ -1004,7 +1004,7 @@
 }
 
 :root[data-style='glas'] .modal-body .weather-modal__forecast-row {
-  gap: 12px;
+  gap: 8px; /* 390 px: rain, high and low side by side */
   min-height: 48px;
   padding: 0 16px;
 }
@@ -1021,7 +1021,8 @@
 }
 
 :root[data-style='glas'] .modal-body .weather-modal__forecast-precip {
-  width: 64px;
+  width: 72px; /* "6,1 mm" with its drop on one line */
+  white-space: nowrap;
   color: var(--g-blue-ink);
   font-size: 15px;
   line-height: 20px;
@@ -1038,6 +1039,7 @@
 }
 
 :root[data-style='glas'] .modal-body .weather-modal__forecast-lo {
+  margin-left: 0;
   color: var(--g-label-2);
   font-weight: 400;
 }

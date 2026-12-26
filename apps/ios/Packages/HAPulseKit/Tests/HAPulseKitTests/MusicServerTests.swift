@@ -6,6 +6,8 @@ import Testing
 private actor FakeMusic: HATransport {
     private var boxes: [Int: Mailbox] = [:]
     private(set) var opened: [URL] = []
+    var open: Int { boxes.count }
+    private(set) var cookies: [String?] = []
     private(set) var asked: [JSONValue] = []
     var token = "good", greets = true, reachable = true, notReady = false
     /// commands that get no answer
@@ -24,11 +26,18 @@ private actor FakeMusic: HATransport {
         for b in boxes.values { await b.put(nil) }
         boxes = [:]
     }
+    /// The line dies, but its end has not arrived yet: only the next question finds out.
+    func cut() {
+        unnoticed += Array(boxes.values)
+        boxes = [:]
+    }
+    private var unnoticed: [Mailbox] = []
     func commands() -> [String] { asked.compactMap { $0["command"]?.string } }
 
-    nonisolated func open(_ url: URL) async throws -> any HASocket { try await connect(url) }
-    private func connect(_ url: URL) async throws -> any HASocket {
+    nonisolated func open(_ url: URL, headers: [String: String]) async throws -> any HASocket { try await connect(url, headers) }
+    private func connect(_ url: URL, _ headers: [String: String]) async throws -> any HASocket {
         opened.append(url)
+        cookies.append(headers["Cookie"])
         guard reachable else { throw HAError("unreachable", "no") }
         let box = Mailbox(), n = opened.count
         boxes[n] = box
@@ -162,6 +171,16 @@ private actor FakeMusic: HATransport {
         await s.close()
     }
 
+    /// The question that finds a line dead is asked again over a new one, not over the dead line a second time.
+    @Test func aLineThatDiedUnnoticed() async throws {
+        let f = FakeMusic(), s = try server(f)
+        try await s.check()
+        await f.cut()
+        try await s.check()
+        #expect(await f.opened.count == 2)
+        await s.close()
+    }
+
     @Test func aLineThatBreaksWhileWaiting() async throws {
         let f = FakeMusic(), s = try server(f)
         await f.set(mute: ["player_queues/delete_item"])
@@ -171,6 +190,59 @@ private actor FakeMusic: HATransport {
         await #expect(throws: MusicServer.Failure.unreachable) { try await waiting.value }
         #expect(await f.commands().filter { $0 == "player_queues/delete_item" }.count == 1)
         await s.close()
+    }
+
+    /// Through Home Assistant the server knows who asks: no token is sent, and every line asks for its own session.
+    @Test func throughHomeAssistant() async throws {
+        let f = FakeMusic(), sessions = Counter()
+        let s = MusicServer(transport: f, timeout: .seconds(5)) {
+            .init(url: URL(string: "wss://home.example/api/hassio_ingress/x/ws")!, headers: ["Cookie": "ingress_session=s\(await sessions.next())"])
+        }
+        try await s.check()
+        await f.drop()
+        try await s.check()
+        #expect(await f.commands() == ["player_queues/all", "player_queues/all"])
+        #expect(await f.cookies == ["ingress_session=s1", "ingress_session=s2"])
+        // a user Home Assistant does not name
+        await f.answer("player_queues/get", ["error_code": 20, "details": "Authentication required"])
+        await #expect(throws: MusicServer.Failure.refused(20)) { try await s.firstEditable("q") }
+        await s.close()
+        let none = MusicServer(transport: f) { throw HAError.timeout }
+        await #expect(throws: MusicServer.Failure.unreachable) { try await none.check() }
+        #expect(await f.opened.count == 2)
+    }
+
+    private actor Counter {
+        private var n = 0
+        func next() -> Int { n += 1; return n }
+    }
+
+    /// Nobody asks any more: the line closes, and the next question opens a new one.
+    @Test func restsWhenNobodyAsks() async throws {
+        let f = FakeMusic()
+        let s = MusicServer(transport: f, timeout: .seconds(5), idle: .milliseconds(200)) { .init(url: URL(string: "wss://home.example/ws")!) }
+        try await s.check()
+        try await eventually("closed") { await f.open == 0 }
+        try await s.remove("q", "i")
+        #expect(await f.opened.count == 2)
+        #expect(await f.commands() == ["player_queues/all", "player_queues/delete_item"])
+        await s.close()
+    }
+
+    /// Given up while Home Assistant is still asked for the way: no socket opens afterwards.
+    @Test func closedWhileAskingForTheWay() async throws {
+        let f = FakeMusic(), gate = Mailbox(), asked = Mailbox()
+        let s = MusicServer(transport: f, timeout: .seconds(5)) {
+            await asked.put("")
+            _ = await gate.take()
+            return .init(url: URL(string: "wss://home.example/ws")!)
+        }
+        let waiting = Task { try await s.check() }
+        _ = await asked.take()
+        await s.close()
+        await gate.put("")
+        await #expect(throws: MusicServer.Failure.unreachable) { try await waiting.value }
+        #expect(await f.opened.isEmpty)
     }
 
     @Test func whatIsSent() async throws {
@@ -271,7 +343,7 @@ struct MusicConnectionTests {
         await ha.setSystemData(HomeSession.globalKey, managed(share: false, ["maServerUrl": .string(old)]))
         let store = Store(.init(sentinelOrigin: "https://nvr.example", sentinelToken: "nvr", musicOrigin: old, musicToken: "o"))
         let s = try await start(ha, store)
-        try await eventuallyMain("old one") { s.musicConnected }
+        try await eventuallyMain("old one") { s.hasOwnMusicServer }
         #expect(await s.saveMusic(address: "new.example:8095/", token: "n"))
         #expect(s.settings.customization["maServerUrl"]?.string == new && s.settings.customization["maToken"]?.string == "n")
         #expect(await store.stored == .init(sentinelOrigin: "https://nvr.example", sentinelToken: "nvr", musicOrigin: new, musicToken: "n"))
@@ -279,7 +351,7 @@ struct MusicConnectionTests {
         #expect(doc["settings"]?["customization"]?["maServerUrl"]?.string == new)
         #expect(!(try HAClient.encode(doc.object!)).contains("\"n\"")) // the token stays here
         #expect(await s.removeMusic())
-        #expect(!s.musicConnected)
+        #expect(!s.hasOwnMusicServer)
         #expect(await store.stored == .init(sentinelOrigin: "https://nvr.example", sentinelToken: "nvr"))
         #expect(await ha.systemValue(HomeSession.globalKey)?["settings"]?["customization"]?["maServerUrl"] == .null)
         await s.stop()
@@ -291,10 +363,10 @@ struct MusicConnectionTests {
         let s = try await start(ha, Store(nil))
         #expect(await s.saveMusic(address: new, token: "n"))
         #expect(await ha.systemValue(HomeSession.globalKey)?["secrets"] == .object(["scryptedToken": "nvr", "maToken": "n"]))
-        #expect(s.musicConnected)
+        #expect(s.hasOwnMusicServer)
         #expect(await s.removeMusic())
         #expect(await ha.systemValue(HomeSession.globalKey)?["secrets"] == .object(["scryptedToken": "nvr", "maToken": .null]))
-        #expect(!s.musicConnected)
+        #expect(!s.hasOwnMusicServer)
         await s.stop()
     }
 
@@ -303,11 +375,11 @@ struct MusicConnectionTests {
         let store = Store(nil)
         let s = try await start(ha, store)
         #expect(await s.saveMusic(address: new, token: "n"))
-        #expect(s.musicConnected)
+        #expect(s.hasOwnMusicServer)
         let c = await ha.userValue(HomeSession.snapshotKey)?["customization"]
         #expect(c?["maServerUrl"]?.string == new && c?["maToken"] == nil)
         #expect(await s.removeMusic())
-        #expect(!s.musicConnected)
+        #expect(!s.hasOwnMusicServer)
         await s.stop()
     }
 
@@ -319,7 +391,7 @@ struct MusicConnectionTests {
         #expect(await !s.saveMusic(address: new, token: "n"))
         #expect(await !s.saveMusic(address: "ftp://x", token: "n"))
         #expect(await !s.saveMusic(address: new, token: ""))
-        #expect(!s.musicConnected)
+        #expect(!s.hasOwnMusicServer)
         #expect(await ha.userValue(HomeSession.snapshotKey)?["customization"]?["maServerUrl"]?.string == nil)
         await s.stop()
     }
@@ -332,9 +404,9 @@ struct MusicConnectionTests {
         // an admin types it in the web as people do
         await ha.setSystemData(HomeSession.globalKey, managed(share: false, ["maServerUrl": "new.example:8095"]))
         try await eventuallyMain("read") { s.settings.customization["maServerUrl"]?.string == "new.example:8095" }
-        #expect(s.musicConnected)
+        #expect(s.hasOwnMusicServer)
         await ha.setSystemData(HomeSession.globalKey, managed(share: false, ["maServerUrl": "https://new.example:8095"]))
-        try await eventuallyMain("another server") { !s.musicConnected }
+        try await eventuallyMain("another server") { !s.hasOwnMusicServer }
         await s.stop()
     }
 
@@ -345,7 +417,7 @@ struct MusicConnectionTests {
         #expect(await s.saveMusic(address: new, token: "n"))
         await store.setBroken()
         #expect(await !s.removeMusic())
-        #expect(s.musicConnected)
+        #expect(s.hasOwnMusicServer)
         await s.stop()
     }
 
@@ -382,7 +454,7 @@ struct MusicConnectionTests {
     @Test func nothingAfterSignOut() async throws {
         let s = try HomeSession.demo(.de)
         await s.start()
-        try await eventuallyMain("loaded") { s.loaded && s.musicConnected }
+        try await eventuallyMain("loaded") { s.loaded && s.registries != nil }
         await s.close()
         #expect(await s.musicFirstEditable("media_player.bedroom_speaker") == nil)
     }
@@ -392,7 +464,7 @@ struct MusicConnectionTests {
         let s = try HomeSession.demo(.de)
         await s.start()
         try await eventuallyMain("loaded") { s.loaded && s.registries != nil }
-        #expect(s.musicConnected)
+        #expect(!s.hasOwnMusicServer) // nothing is set up
         let player = "media_player.bedroom_speaker"
         let q = try #require(try await s.musicQueue(player, titles: 50, offset: 3))
         let id = try #require(q.queueId)
@@ -411,6 +483,47 @@ struct MusicConnectionTests {
         let playing = try #require(q.current?.queueItemId)
         await s.musicRemove(id, playing)
         #expect(s.notices.map(\.key) == ["glas.music.queue.locked"])
+        await s.stop()
+    }
+
+    /// Which app of Home Assistant is taken, and that nothing but Home Assistant itself is ever addressed.
+    @Test func theAppThatRuns() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        let s = try await start(ha, Store(nil))
+        let good = DemoHA.musicPath, beta = "d5369777_music_assistant_beta"
+        for (apps, path) in [
+            ([(MusicApp.official, "started", good)], good),
+            ([(MusicApp.official, "stopped", good), (beta, "started", "/api/hassio_ingress/beta/")], "/api/hassio_ingress/beta/"),
+            ([("a0d7b954_ssh", "started", good)], nil),
+            ([(MusicApp.official, "started", "//evil.example/")], nil),
+            ([(MusicApp.official, "started", "/api/hassio_ingress/../x/")], nil),
+            ([], nil),
+        ] as [([(String, String, String)], String?)] {
+            await ha.setMusicApps(apps.map { (slug: $0.0, state: $0.1, path: $0.2) })
+            let door = try? await MusicApp(s.client).door()
+            #expect(door?.url.absoluteString == path.map { "wss://demo.invalid\($0)ws" }, "\(apps)")
+            #expect(door?.token == nil && door?.headers == path.map { _ in ["Cookie": "ingress_session=" + DemoHA.token] }, "\(apps)")
+        }
+        #expect(await s.musicFirstEditable("media_player.bedroom_speaker") == nil) // the list is only read then
+        #expect(s.notices.isEmpty)
+        // none is remembered for a while, a found one is not
+        let app = MusicApp(s.client)
+        await #expect(throws: MusicServer.Failure.absent) { try await app.door() }
+        await ha.setMusicApps([(slug: MusicApp.official, state: "started", path: good)])
+        await #expect(throws: MusicServer.Failure.absent) { try await app.door() }
+        await s.stop()
+    }
+
+    /// A server of one's own goes first, and the way through Home Assistant is back once it is removed.
+    @Test func theOwnServerFirst() async throws {
+        let s = try await start(DemoHA(home: try DemoHome.load()), Store(nil))
+        let id = "media_player.bedroom_speaker"
+        try await eventuallyMain("states") { s.loaded }
+        #expect(await s.musicFirstEditable(id) != nil)
+        #expect(await s.saveMusic(address: new, token: "n"))
+        #expect(await s.musicFirstEditable(id) == nil) // the demo has no such server
+        #expect(await s.removeMusic())
+        #expect(await s.musicFirstEditable(id) != nil)
         await s.stop()
     }
 }

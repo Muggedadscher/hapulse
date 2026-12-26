@@ -25,6 +25,20 @@ public enum Doorbell {
         public var area: String?
         public var cameraId: String?
         public var quickReplyEntity: String?
+        public var chime: Chime?
+    }
+
+    /// A chime that rings with the doorbell (Reolink Chime), as Home Assistant shows it (core `DoorbellChime`).
+    public struct Chime: Equatable, Sendable {
+        public var deviceId: String
+        public var name: String
+        /// `number.*`, the chime's volume (Reolink 0–4)
+        public var volumeEntity: String?
+        /// `select.*`, its tone for a press of the doorbell; the option `off` = silent
+        public var toneEntity: String
+
+        /// The tone when it is switched on and no earlier one is known (Reolink's own default).
+        public static let defaultTone = "originaltune"
     }
 
     private static func notAState(_ s: String) -> Bool { s == "unavailable" || s == "unknown" || s.isEmpty }
@@ -134,6 +148,7 @@ public enum Doorbell {
                 best.append((key, e, s))
             }
         }
+        let chimes = ChimeFinder(entities, registries, locale)
         var out: [Found] = []
         for (key, e, _) in best {
             let reg = regOf[e.entityId]
@@ -149,13 +164,99 @@ public enum Doorbell {
                 quickReply = (byKey ?? byName)?.entityId
             }
             out.append(Found(entityId: e.entityId, name: name, area: areaId.flatMap { areaOf[$0] },
-                             cameraId: camera(for: name, cameras), quickReplyEntity: quickReply))
+                             cameraId: camera(for: name, cameras), quickReplyEntity: quickReply,
+                             chime: dev.flatMap { chimes.chime(of: $0.id) }))
         }
         // stable like the web's sort: equal names keep their order
         return out.enumerated().sorted { a, b in
             let c = JSCompare.locale(a.element.name, b.element.name, locale)
             return c == .orderedSame ? a.offset < b.offset : c == .orderedAscending
         }.map(\.element)
+    }
+
+    /// The chime of a doorbell: a device Home Assistant lists "via" the doorbell's device and that has a visitor tone; the
+    /// first one by name (core `findChime`).
+    private struct ChimeFinder {
+        let present: Set<String>
+        let devices: [DeviceEntry]
+        let byDevice: [String: [EntityEntry]]
+        let locale: Locale
+
+        init(_ entities: [HAEntity], _ r: Registries?, _ locale: Locale) {
+            devices = r?.devices.filter { $0.viaDeviceId != nil } ?? []
+            present = devices.isEmpty ? [] : Set(entities.map(\.entityId))
+            byDevice = devices.isEmpty ? [:] : Dictionary(grouping: (r?.entities ?? []).filter { $0.deviceId != nil && $0.disabledBy == nil }) { $0.deviceId! }
+            self.locale = locale
+        }
+
+        func chime(of doorbell: String) -> Chime? {
+            var found: [Chime] = []
+            for d in devices where d.viaDeviceId == doorbell {
+                let own = (byDevice[d.id] ?? []).filter { present.contains($0.entityId) }
+                guard let tone = own.first(where: { $0.entityId.hasPrefix("select.") && $0.translationKey == "visitor_tone" }) else { continue }
+                let volume = own.first { $0.entityId.hasPrefix("number.") && $0.translationKey == "volume" }
+                let name = (nonEmpty(d.nameByUser) ?? d.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                found.append(Chime(deviceId: d.id, name: name.isEmpty ? tone.entityId : name, volumeEntity: volume?.entityId, toneEntity: tone.entityId))
+            }
+            // the first of equal names, like the web's stable sort
+            return found.reduce(nil) { best, c in
+                guard let best else { return c }
+                return JSCompare.locale(c.name, best.name, locale) == .orderedAscending ? c : best
+            }
+        }
+    }
+
+    /// The chime's tone, nil = it does not ring (`off`, not reachable, unknown; core `chimeTone`).
+    public static func chimeTone(_ e: HAEntity?) -> String? {
+        guard let s = e?.state, !notAState(s), s != "off" else { return nil }
+        return s
+    }
+
+    /// The chime's volume with its lowest and highest step, nil when it has none (core `chimeVolume`).
+    public static func chimeVolume(_ e: HAEntity?) -> (value: Double, min: Double, max: Double)? {
+        guard let e else { return nil }
+        func number(_ v: JSONValue?, _ missing: Double) -> Double { v == nil || v == .null ? missing : jsNumber(v) }
+        let value = jsNumber(.string(e.state)), low = number(e.attributes["min"], 0), high = number(e.attributes["max"], 100)
+        guard value.isFinite, low.isFinite, high.isFinite, high > low else { return nil }
+        return (Swift.min(high, Swift.max(low, value)), low, high)
+    }
+
+    private static let lockHint = try! NSRegularExpression(pattern: "haust[üu]r|t[üu]r|door|porte|puerta|porta|dörr|entr", options: [.caseInsensitive])
+
+    /// The locks an admin can choose for a doorbell, likely ones (their name says door) first, then by name
+    /// (core `lockCandidates`).
+    public static func lockCandidates(_ entities: [HAEntity], locale: Locale = .current) -> [(entityId: String, name: String, likely: Bool)] {
+        entities.filter { $0.entityId.hasPrefix("lock.") }
+            .map { e in
+                let name = displayName(e)
+                return (entityId: e.entityId, name: name, likely: matches(lockHint, name) || matches(lockHint, e.entityId))
+            }
+            .enumerated().sorted { a, b in
+                if a.element.likely != b.element.likely { return a.element.likely }
+                let c = JSCompare.locale(a.element.name, b.element.name, locale)
+                return c == .orderedSame ? a.offset < b.offset : c == .orderedAscending
+            }.map(\.element)
+    }
+
+    /// `Number(v)` in JavaScript for what an attribute can be; NaN for lists and objects.
+    static func jsNumber(_ v: JSONValue?) -> Double {
+        switch v {
+        case .number(let n)?: return n
+        case .string(let s)?:
+            let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+            return t.isEmpty ? 0 : Double(t) ?? .nan
+        case .bool(let b)?: return b ? 1 : 0
+        case .null?: return 0
+        default: return .nan
+        }
+    }
+
+    /// `supported_features & bit`, the number cut to 32 bits first like in JavaScript.
+    static func hasFeature(_ e: HAEntity?, _ bit: Int64) -> Bool {
+        guard let v = e?.attributes["supported_features"] else { return false }
+        let f = jsNumber(v)
+        guard f.isFinite else { return false }
+        return Int64(f.rounded(.towardZero).truncatingRemainder(dividingBy: 4_294_967_296)) & bit != 0
     }
 
     /// JavaScript truthiness of an attribute.
@@ -197,18 +298,6 @@ public enum Doorbell {
 
     /// `openService` as the lock service it names.
     public static func openCall(_ lock: HAEntity?) -> Locks.Service {
-        lockOpens(lock) ? .open : .unlock
-    }
-
-    private static func lockOpens(_ lock: HAEntity?) -> Bool {
-        let f: Double = switch lock?.attributes["supported_features"] {
-        case .number(let n)?: n
-        case .string(let s)?: s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0 : Double(s.trimmingCharacters(in: .whitespacesAndNewlines)) ?? .nan
-        case .bool(let b)?: b ? 1 : 0
-        default: 0
-        }
-        guard f.isFinite else { return false }
-        // `f & 1` in JavaScript: the number cut to 32 bits first
-        return Int64(f.rounded(.towardZero).truncatingRemainder(dividingBy: 4_294_967_296)) & 1 != 0
+        hasFeature(lock, 1) ? .open : .unlock
     }
 }

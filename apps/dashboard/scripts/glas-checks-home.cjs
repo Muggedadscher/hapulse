@@ -100,6 +100,21 @@ module.exports = function home(h) {
       await settleAnimations(page);
       return (await page.evaluate(() => !!document.querySelector('.g-energy__bubble'))) ? '' : 'no bubble';
     } },
+    // no energy dashboard in Home Assistant: the setup prompt in the energy card, and the same one on the energy page
+    ...Object.fromEntries([['home-energy-setup', '/'], ['energy-setup', '/energy']].map(([name, to]) => [name, { path: '/settings', act: async (page) => {
+      if (!(await demo(page))) return 'no demo control';
+      await page.evaluate((path) => {
+        window.__hapulseDemo.energyConfigured(false);
+        window.__hapulseDemo.setUrl('http://192.0.2.10:8123/');
+        history.pushState({}, '', path);
+        dispatchEvent(new PopStateEvent('popstate'));
+      }, to);
+      await run(page, 100);
+      await page.waitForSelector('.energy-empty-state', { timeout: 5000 });
+      if (to === '/' && !(await bringSection(page, 'energy'))) return 'no energy card';
+      await settleAnimations(page);
+      return (await page.evaluate(() => !!document.querySelector('.energy-empty-state'))) ? '' : 'no setup prompt';
+    } }])),
     // a light's detail (Glas: the capsule; from 1100 px the inspector)
     'detail-light': { path: '/', act: async (page) => {
       if (!(await demo(page))) return 'no demo control';

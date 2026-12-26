@@ -120,6 +120,18 @@ public enum SettingsRules {
         return out
     }
 
+    /// The chips added since the first list ("pool", "garage", "locks").
+    static func migrateChips(_ c: JSONObject) -> JSONObject {
+        var x = addChip(c, "pool", marker: "poolChipMigrated")
+        x = addChip(x, "garage", marker: "garageChipMigrated")
+        return addChip(x, "locks", marker: "locksChipMigrated")
+    }
+
+    /// What says that `migrateChips` and `migrateNavOrderV2` are done: written along with a changed `homeChips` or `navOrder`,
+    /// so the next reading does not migrate the new list again.
+    static let chipMarks: JSONObject = ["poolChipMigrated": true, "garageChipMigrated": true, "locksChipMigrated": true]
+    static let navMarks: JSONObject = ["navOrderV2Migrated": true]
+
     static func migrateNavOrderV2(_ c: JSONObject) -> JSONObject {
         if marker(c, "navOrderV2Migrated") { return c }
         var out = c
@@ -133,9 +145,7 @@ public enum SettingsRules {
 
     /// All one-time migrations in their fixed order (`migrateCustomization`).
     public static func migrate(_ c: JSONObject, urlToken: Bool) -> JSONObject {
-        var x = addChip(c, "pool", marker: "poolChipMigrated")
-        x = addChip(x, "garage", marker: "garageChipMigrated")
-        x = addChip(x, "locks", marker: "locksChipMigrated")
+        var x = migrateChips(c)
         x = insertSection(x, "waste", after: ["security"], marker: "wasteSectionMigrated")
         x = insertSection(x, "nvr", after: ["waste", "security"], marker: "nvrSectionMigrated")
         x = migrateHintsSection(x)

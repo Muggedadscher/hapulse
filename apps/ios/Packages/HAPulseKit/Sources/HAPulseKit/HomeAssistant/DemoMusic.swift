@@ -115,9 +115,6 @@ struct DemoMusic {
 
     // MARK: Music Assistant's own line
 
-    /// a documentation address
-    static let address = "http://192.0.2.9:8095"
-
     struct Refused: Error { let code: Int }
 
     mutating func server(_ command: String, _ args: JSONObject, _ states: [String: JSONValue]) throws(Refused) -> JSONValue {

@@ -79,18 +79,15 @@ export interface ContextRightsInput {
   /** An admin has activated the global management. */
   managed: boolean;
   isAdmin: boolean;
-  /** The former switch "Bearbeiten" of the settings: always on in the web since 2026-12-22, the iOS app still reads it. */
-  editingEnabled: boolean;
 }
 
 /**
  * Who may change what from the menu, as today elsewhere: favourites are per user under global management, so everybody
- * may pin them there (like the star in the detail); otherwise only admins with editing enabled (edit mode, entity
- * list). Hiding stays with admins who have editing enabled.
+ * may pin them there (like the star in the detail); otherwise only admins (edit mode, entity list). Hiding stays
+ * with admins.
  */
-export function contextRights({ managed, isAdmin, editingEnabled }: ContextRightsInput): { canFavorite: boolean; canHide: boolean } {
-  const editor = isAdmin && editingEnabled;
-  return { canFavorite: managed || editor, canHide: editor };
+export function contextRights({ managed, isAdmin }: ContextRightsInput): { canFavorite: boolean; canHide: boolean } {
+  return { canFavorite: managed || isAdmin, canHide: isAdmin };
 }
 
 // ---- Geometry of the menu (GLAS-DESIGN §7.23) ----

@@ -22,6 +22,16 @@ import Testing
         #expect(!phone.contains("activity"))
     }
 
+    @Test func editingShowsEveryCard() {
+        // hidden ones, on phones too, and those without content; a card the home cannot have stays out
+        let ids = HomeSections.visible(order: ["rooms", "scenes"], hidden: ["energy"], mobileHidden: ["activity"], compact: true,
+                                       hasRooms: false, hasWaste: false, hasNvr: false, hasHints: false, editing: true)
+        #expect(ids == ["rooms", "scenes", "hints", "hero", "energy", "devices", "climate", "blinds", "security", "activity"])
+        let all = HomeSections.visible(order: [], hidden: HomeSections.ids, mobileHidden: [], compact: false,
+                                       hasRooms: true, hasWaste: true, hasNvr: true, hasHints: true, editing: true)
+        #expect(all == HomeSections.ids)
+    }
+
     @Test func roomTone() {
         #expect(RoomTile.tone(iconName: "grid-2x2", isStatus: true, lightsOn: 3) == .warn)
         #expect(RoomTile.tone(iconName: "flame", isStatus: true, lightsOn: 0) == .alarm)
@@ -81,7 +91,8 @@ import Testing
     @Test func spansComeFromTheWebSettings() {
         let stored: JSONValue = .object(["energy": 2, "hints": 1, "rooms": 1, "devices": 2, "waste": 9, "security": 0])
         let ids = ["energy", "hints", "rooms", "devices", "waste", "security", "scenes", "nvr"]
-        #expect(ids.map { HomeGrid.span($0, stored: stored) } == [2, 4, 4, 2, 4, 1, 4, 1])
+        #expect(ids.map { HomeGrid.span($0, stored: stored) } == [2, 4, 4, 2, 4, 1, 4, 4])
+        #expect(HomeGrid.span("nvr", stored: .object(["nvr": 1])) == 1)
         #expect(HomeGrid.span("energy", stored: nil) == 1)
         #expect(HomeGrid.span("energy", stored: .object(["energy": "x"])) == 1)
     }

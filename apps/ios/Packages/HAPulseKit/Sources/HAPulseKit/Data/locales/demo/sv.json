@@ -118,6 +118,12 @@
     "component.media_player.entity_component._.state.playing": "Spelar",
     "component.person.entity_component._.state.home": "Hemma",
     "component.person.entity_component._.state.not_home": "Borta",
+    "component.weather.entity_component._.state.clear-night": "Klart, natt",
+    "component.weather.entity_component._.state.cloudy": "Molnigt",
+    "component.weather.entity_component._.state.lightning-rainy": "Åska, regnigt",
+    "component.weather.entity_component._.state.partlycloudy": "Delvis molnigt",
+    "component.weather.entity_component._.state.rainy": "Regnigt",
+    "component.weather.entity_component._.state.snowy": "Snöigt",
     "component.weather.entity_component._.state.sunny": "Soligt"
   }
 }

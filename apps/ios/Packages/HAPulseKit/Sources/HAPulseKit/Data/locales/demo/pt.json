@@ -118,6 +118,12 @@
     "component.media_player.entity_component._.state.playing": "A reproduzir",
     "component.person.entity_component._.state.home": "Em casa",
     "component.person.entity_component._.state.not_home": "Fora de casa",
+    "component.weather.entity_component._.state.clear-night": "Limpo, noite",
+    "component.weather.entity_component._.state.cloudy": "Nublado",
+    "component.weather.entity_component._.state.lightning-rainy": "Trovoadas, chuvoso",
+    "component.weather.entity_component._.state.partlycloudy": "Parcialmente nublado",
+    "component.weather.entity_component._.state.rainy": "Chuvoso",
+    "component.weather.entity_component._.state.snowy": "Neve",
     "component.weather.entity_component._.state.sunny": "Ensolarado"
   }
 }

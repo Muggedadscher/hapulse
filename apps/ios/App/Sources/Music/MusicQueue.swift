@@ -87,7 +87,7 @@ struct MusicQueueRow: View {
 /// The whole queue as a window. It reads on in steps while it is scrolled; Home Assistant before 2026.12 gives only
 /// the next title, then that is all it shows without a direct line to Music Assistant.
 ///
-/// With that line (`HomeSession.musicConnected`) a title can be held and dragged to another place, and swiped away. The
+/// Over that line (`HomeSession.musicFirstEditable`) a title can be held and dragged to another place, and swiped away. The
 /// list changes at once; once Music Assistant has answered it is read again, so a refused change goes back.
 struct MusicQueueSheet: View {
     let model: MusicModel
@@ -227,7 +227,7 @@ struct MusicQueueSheet: View {
         } else {
             complete = true
         }
-        let first: Int? = if session.musicConnected, let id = model.queue?.queueId { await session.musicFirstEditable(id) } else { nil }
+        let first: Int? = if let id = model.queue?.queueId { await session.musicFirstEditable(id) } else { nil }
         guard changes == 0, !Task.isCancelled else { return }
         edit = first.map { MusicQueueEdit(start: now.position, firstEditable: $0) }
     }
@@ -236,7 +236,7 @@ struct MusicQueueSheet: View {
     private func read(_ from: Shown, _ count: Int, skip: Int) async -> [MusicAssistant.QueueItem]? {
         let offset = from.position + skip
         if let items = (try? await session.musicQueue(from.player, titles: count, offset: offset))?.items { return items }
-        guard session.musicConnected, let id = model.queue?.queueId else { return nil }
+        guard let id = model.queue?.queueId else { return nil }
         return try? await session.musicTitles(id, limit: count, offset: offset)
     }
 

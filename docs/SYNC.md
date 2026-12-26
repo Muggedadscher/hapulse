@@ -201,9 +201,9 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/components/cards/EntityCard.tsx` | Stil Glas (Etappe 3b): Langdruck, Rechtsklick und Kontextmenü-Taste öffnen das Kontextmenü statt des Details (nicht im Bearbeiten-Modus); nach dem Langdruck schluckt Glas nur den Klick dieses Drucks (`useLongPress` schluckte sonst den nächsten Tipp auf einen Knopf der Karte); Klassisch unverändert |
 | `apps/dashboard/src/stores/uiStore.ts` | Stil Glas (Etappe 3b): `detailSeq` zählt jede Anfrage nach dem Detail, auch für die schon gezeigte Entität (der Inspector unter einem Chip-Fenster kommt dann nach oben) |
 | `apps/dashboard/src/components/security/LocksList.tsx` | Stil Glas (Etappe 3b): Zeilen in `SwipeRow` (Wischen zum Verriegeln, über `useLockAction`) |
-| `apps/dashboard/src/pages/Home.tsx` | Etappe 4: Sektion `'hints'` (vorn, volle Zeile, nur mit Abweichung oder im Bearbeiten-Modus, `HintWindows` außerhalb des Rasters); Glas: `EnergyGlas` statt `EnergyWidget`, Chips nach der Begrüßung (K86), Bearbeiten-Leiste `SizeBar` statt der Abzeichen, „⋯“-Fenster `SizeSheet` (beide über `useGlasSectionEdit`), Klasse `g-tall` für L |
+| `apps/dashboard/src/pages/Home.tsx` | Etappe 4: Sektion `'hints'` (vorn, volle Zeile, nur mit Abweichung oder im Bearbeiten-Modus, `HintWindows` außerhalb des Rasters); Glas: `EnergyGlas` statt Upstreams `EnergyWidget` (in F124 gelöscht), Chips nach der Begrüßung (K86), Bearbeiten-Leiste `SizeBar` statt der Abzeichen, „⋯“-Fenster `SizeSheet` (beide über `useGlasSectionEdit`), Klasse `g-tall` für L |
 | `apps/dashboard/src/components/home/ScenesCard.{tsx,css}` | Aktive Szene (`data-active`, Untertitel „Aktiv“ bzw. „N Geräte“, beide Stile); Glas: Ring, Farbton je Szene, Kontextmenü |
-| `apps/dashboard/src/components/home/EnergyWidget.{tsx,css}` | Netz/Solar gestapelt und Zeile „PV-Ertrag“ (beide Stile, Entscheid E3/E9) |
+| `apps/dashboard/src/components/home/EnergyWidget.{tsx,css}` | gelöscht (F124); die Übersicht zeigt `EnergyGlas`, ohne eingerichtete Energie die Hinweis-Karte `components/energy/EnergyNotConfigured.tsx` (aus `EnergyCards.tsx` herausgelöst, auch für die Energie-Seite) |
 | `apps/dashboard/src/components/home/{HeroRoomCard,DevicesCard,ClimateCard,BlindsCard,ActivityCard,RoomsQuickAccess,SecurityCard,SummaryChips}.tsx` | Stil Glas (Etappe 4): eigene Körper (Lichtkreise, Geräte-Kacheln/-Zeilen, Klima- und Rollladen-Ring mit Raumauswahl, Raumkacheln), Hauptraum hält in Glas seinen Raum 1 min nach einer Aktion, Töne der Sicherheitszeilen (`data-g-tone`), Chip-Farbe (`data-chip`); Klassisch unverändert |
 | `apps/dashboard/src/components/home/EntityDetailModal.tsx` | Stil Glas (Etappe 4): Kopf im Fensterkopf (`lead`, `trailing`, Raum als `subtitle`), Licht mit `LightBrightnessControl`, Verlauf mit `Segment` |
 | `apps/dashboard/src/components/cards/LightCard.tsx` | Prop `colorOnly` (Glas-Detail: nur Farbtemperatur und Farbe, ohne Kopf, nicht klickbar) |
@@ -231,7 +231,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/pages/Security.tsx` | Section `'nvr'` (Sentinel-Kameras + Ereignisse unter der HA-Kamera-Sektion) |
 | `packages/core/src/domain.ts` | `formatEntityState`: Zahl über `formatNumber` (Sprache), numerische Zustände ohne Einheit (sensor/number/input_number/counter) formatiert statt `humanizeState` (Minus ging verloren) |
 | `packages/core/src/i18n.ts` | Nicht-ganze Zahlen in Textbausteinen mit Dezimalkomma (ganze Zahlen ungruppiert) |
-| `apps/dashboard/src/components/energy/EnergyCards.tsx`, `components/home/EnergyWidget.tsx` | `fmtEnergy`/`fmtCost` mit Sprache (Währung per `Intl`) |
+| `apps/dashboard/src/components/energy/EnergyCards.tsx` | `fmtEnergy`/`fmtCost` mit Sprache (Währung per `Intl`) |
 | `apps/dashboard/src/components/{cards,home}/ClimateCard.tsx`, `components/home/RoomCard.tsx`, `components/home/{WeatherHero,chipmodals/WeatherModal}.tsx`, `app/AppLayout.tsx`, `components/home/EntityDetailModal.tsx`, `components/system/SystemMonitorCard.tsx`, `components/devices/DeviceEntityRow.tsx` | Anzeige-Zahlen über `formatNumber` (Sprache) |
 | `packages/core/src/demo.ts` | Demo-Pool-Entities (`demoPoolEntities`, IDs wie `poolConfig.ts`) — Pool-Seite in Demo/Labor |
 | `packages/core/scripts/smoke.mjs` | Testblöcke „pool schedule“, „waste collection“, „sentinel nvr“, „glas tokens“; seit Etappe 4 Hinweise, Schlösser, aktive Szenen, Glas-Energie, Größen, Hauptraum; seit Etappe 5 die Zählung der Chips; seit PLAN-TEXTE der Block „text case“ (`withCase`, Case-Dateien nennen nur Schlüssel ihrer Sprache) |
@@ -387,7 +387,7 @@ Nach jedem Upstream-Merge:
    schlösse mit demselben Esc auch den Inspector.
 9. Seit Etappe 4 (Übersicht): Glas rendert eigene Körper für Hauptraum, Geräte, Klima, Rollläden, Räume und Energie
    (`components/glas/home/`); Upstream-Änderungen an `HeroRoomCard`, `DevicesCard`, `ClimateCard`, `BlindsCard`,
-   `RoomsQuickAccess` oder `EnergyWidget` erreichen Glas deshalb nicht von selbst: neue Funktionen dort mit dem
+   `RoomsQuickAccess` (und Upstreams gelöschtem `EnergyWidget`) erreichen Glas deshalb nicht von selbst: neue Funktionen dort mit dem
    Glas-Körper abgleichen (Klima: Schritt, Grenzen und schnelle Tipps bleiben in `ClimateCard`, der Körper bekommt sie als
    Props). Eine neue Home-Sektion bekommt in Glas die Bearbeiten-Leiste von selbst; soll sie keine Größen haben, gehört sie in
    `NO_SIZE_PRESETS` (`pages/Home.tsx`). Upstream-Änderungen an `components/ui/SortableItem.tsx` (Listener) mit

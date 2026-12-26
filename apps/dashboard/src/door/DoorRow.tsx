@@ -4,7 +4,7 @@
  */
 
 import { useNavigate } from 'react-router';
-import { ChevronRight, Lock, LockOpen } from 'lucide-react';
+import { ChevronRight, DoorOpen, Lock, LockOpen } from 'lucide-react';
 import type { DoorController, HassEntity } from '@hapulse/core';
 import { Card } from '../components/ui/Card';
 import { useT } from '../i18n/useT';
@@ -16,7 +16,7 @@ import '../components/security/LocksList.css';
 export function DoorRow({ controller, lock }: { controller: DoorController; lock: HassEntity }) {
   const t = useT();
   const navigate = useNavigate();
-  const { state, mine, open, dialog } = useDoorOpen(controller, lock);
+  const { state, canOpen, mine, open, dialog } = useDoorOpen(controller, lock);
   const look = state === 'locked' ? 'locked' : state === 'buzzing' ? 'unlocked' : 'unreachable';
   const text = t(doorStateKey(state));
   return (
@@ -25,7 +25,7 @@ export function DoorRow({ controller, lock }: { controller: DoorController; lock
         <div className="locks-row">
           <button type="button" className="g-door-one__go" aria-label={`${controller.name}, ${text}`} onClick={() => openDoorPage(navigate)} />
           <span className={`locks-row__icon locks-row__icon--${look}`} aria-hidden="true">
-            {state === 'buzzing' ? <LockOpen size={18} strokeWidth={1.75} /> : <Lock size={18} strokeWidth={1.75} />}
+            {state === 'buzzing' ? <LockOpen size={18} strokeWidth={1.75} /> : state === 'open' ? <DoorOpen size={18} strokeWidth={1.75} /> : <Lock size={18} strokeWidth={1.75} />}
           </span>
           <div className="locks-row__name-col" aria-hidden="true">
             <span className="locks-row__name">{controller.name}</span>
@@ -35,7 +35,7 @@ export function DoorRow({ controller, lock }: { controller: DoorController; lock
             <button
               type="button"
               className="locks-row__btn locks-row__btn--unlock"
-              disabled={state === 'offline' || state === 'buzzing' || mine}
+              disabled={!canOpen || mine}
               onClick={open}
             >
               <LockOpen size={15} strokeWidth={1.75} aria-hidden="true" />

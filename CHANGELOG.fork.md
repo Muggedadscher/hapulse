@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F121 — 2026-12-24
+## F125 — 2026-12-26
 
 **Energie: Werte im Diagramm ablesen** · _Energy: read values off the charts_
 
@@ -21,6 +21,53 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
   _Every card is as tall as its content, the next one moves up_
 - Gerätenamen haben mehr Platz, und ihre Balken beginnen alle an derselben Stelle  
   _Device names have more room, and their bars all start at the same place_
+
+## F124 — 2026-12-26
+
+**Übersicht: Energie einrichten im neuen Stil** · _Overview: energy setup in the new style_
+
+### Geändert / Changed
+
+- Ist in Home Assistant noch kein Energie-Dashboard eingerichtet, zeigt die Übersicht denselben Hinweis wie die Seite „Energie“. Die alte Energiekarte ist entfernt  
+  _If Home Assistant has no energy dashboard yet, the overview shows the same note as the Energy page. The old energy card is gone_
+
+## F123 — 2026-12-24
+
+**Sicherheit: keine Lücke mehr am Desktop** · _Security: no gap on the desktop any more_
+
+### Behoben / Fixed
+
+- Personen, Türen und Fenster stehen auf breiten Bildschirmen wieder neben dem Alarm statt erst unter den Kameras  
+  _On wide screens people, doors and windows are beside the alarm again instead of below the cameras_
+
+## F122 — 2026-12-24
+
+**Haustür: Fingerabdrücke, Gäste und Türkontakt** · _Front door: fingerprints, guests and door contact_
+
+### Neu / Added
+
+- Fingerabdrücke je Person ansehen, umbenennen, löschen und neu anlernen. Beim Anlernen füllt sich ein Kreis mit jedem Auflegen, wie der Ring am Sensor  
+  _See, rename, delete and enrol fingerprints for each person. While enrolling, a circle fills with every touch, like the ring at the sensor_
+- Gäste mit Ablaufdatum: bis heute Abend, eine Woche, bis zu einem Tag oder ohne Ende. Läuft einer ab, erscheint ein Hinweis auf der Übersicht  
+  _Guests with an end date: until tonight, one week, until a day or without an end. When one runs out, the overview shows a hint_
+- Mit einem Türkontakt zeigt die Seite „Tür offen“, und der Summer läuft, bis die Tür aufgeht. Den Kontakt wählst du unter „Technik“  
+  _With a door contact the page shows “Door open”, and the buzzer runs until the door opens. You choose the contact under “Technical”_
+
+### Behoben / Fixed
+
+- Ohne Verbindung sagt „Öffnen“ das sofort. Vorher konnte die Tür verspätet aufgehen, sobald die Verbindung zurück war  
+  _Without a connection, “Open” says so at once. Before, the door could open late, as soon as the connection was back_
+
+## F121 — 2026-12-24
+
+**Wetter: Vorhersage wieder da** · _Weather: the forecast is back_
+
+### Behoben / Fixed
+
+- Das Wetterfenster zeigt wieder die Vorhersage für die nächsten Tage, Home Assistant liefert sie inzwischen auf einem anderen Weg  
+  _The weather window shows the forecast for the next days again, Home Assistant now delivers it in a different way_
+- Niederschlag unter 10 mm steht mit einer Nachkommastelle da, zum Beispiel 0,5 mm  
+  _Precipitation below 10 mm has one decimal, for example 0.5 mm_
 
 ## F120 — 2026-12-24
 

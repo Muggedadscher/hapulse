@@ -30,34 +30,70 @@ extension Doorbell {
         }
     }
 
-    /// One stored admin choice (core `DoorbellSetting`, the fields the app uses).
+    /// One stored admin choice (core `DoorbellSetting`). The defaults are a doorbell without an entry: on, without a
+    /// lock, the gong everywhere at full volume, no speakers.
     public struct Setting: Equatable, Sendable {
         public var entityId: String
-        public var enabled: Bool
+        public var enabled = true
         public var lockEntity: String?
-        public var wallSound: Bool
-        public var wallVolume: Int
-        public var otherSound: Bool
+        public var wallSound = true
+        public var wallVolume = 100
+        public var otherSound = true
+        /// The chime's tone before the admin switched it off, to give it back when it is switched on again.
+        public var chimeTone: String?
+        /// `media_player`s that play the gong when it rings (a Home Assistant automation, `DoorbellSpeakers`).
+        public var speakers: [String] = []
+        /// Their volume for the gong, 0–100.
+        public var speakerVolume = 30
+
+        public init(entityId: String) { self.entityId = entityId }
+
+        /// Type-checked from a stored entry (core `sanitizeDoorbellSettings`); nil without a usable entity.
+        init?(_ raw: JSONValue) {
+            guard let o = raw.object, let entityId = o["entityId"]?.string, domain(entityId) != nil else { return nil }
+            self.entityId = entityId
+            enabled = o["enabled"] != .bool(false)
+            lockEntity = o["lockEntity"]?.string.flatMap { $0.hasPrefix("lock.") ? $0 : nil }
+            wallSound = o["wallSound"] != .bool(false)
+            wallVolume = Self.volume(o["wallVolume"], 100)
+            otherSound = o["otherSound"] != .bool(false)
+            chimeTone = o["chimeTone"]?.string.flatMap { $0.isEmpty || $0 == "off" ? nil : $0 }
+            for id in (o["speakers"]?.array ?? []).compactMap(\.string) where id.hasPrefix("media_player.") && !speakers.contains(id) { speakers.append(id) }
+            speakerVolume = Self.volume(o["speakerVolume"], 30)
+        }
+
+        /// A number rounded into 0–100, anything else the default.
+        private static func volume(_ v: JSONValue?, _ missing: Int) -> Int {
+            guard let n = v?.number, n.isFinite else { return missing }
+            return Int(min(100, max(0, n)).rounded())
+        }
+
+        var json: JSONValue {
+            .object(["entityId": .string(entityId), "enabled": .bool(enabled), "lockEntity": lockEntity.map(JSONValue.string) ?? .null,
+                     "wallSound": .bool(wallSound), "wallVolume": .number(Double(wallVolume)), "otherSound": .bool(otherSound),
+                     "chimeTone": chimeTone.map(JSONValue.string) ?? .null, "speakers": .array(speakers.map(JSONValue.string)),
+                     "speakerVolume": .number(Double(speakerVolume))])
+        }
     }
 
     /// What the admin stores per found doorbell (GLOBAL `customization.doorbells`), type-checked
     /// (core `sanitizeDoorbellSettings`): entries without a usable entity are dropped, doubled ones keep the first.
     public static func settings(_ raw: JSONValue?) -> [Setting] {
-        var out: [Setting] = []
         var seen: Set<String> = []
-        for item in raw?.array ?? [] {
-            guard let o = item.object else { continue }
-            let entityId = o["entityId"]?.string ?? ""
-            guard domain(entityId) != nil, !seen.contains(entityId) else { continue }
-            seen.insert(entityId)
-            let lock = o["lockEntity"]?.string.flatMap { $0.hasPrefix("lock.") ? $0 : nil }
-            // core `volume`: a number rounded into 0–100, anything else the default 100
-            let volume = o["wallVolume"]?.number.flatMap { $0.isFinite ? Int(min(100, max(0, $0)).rounded()) : nil } ?? 100
-            out.append(Setting(entityId: entityId, enabled: o["enabled"] != .bool(false), lockEntity: lock,
-                               wallSound: o["wallSound"] != .bool(false), wallVolume: volume,
-                               otherSound: o["otherSound"] != .bool(false)))
-        }
-        return out
+        return (raw?.array ?? []).compactMap(Setting.init).filter { seen.insert($0.entityId).inserted }
+    }
+
+    /// The admin's list with one doorbell changed, added when it had no entry yet (core `setDoorbellSetting`).
+    static func setting(_ raw: JSONValue?, _ entityId: String, _ change: (inout Setting) -> Void) -> JSONValue {
+        var list = settings(raw)
+        let i = list.firstIndex { $0.entityId == entityId } ?? list.endIndex
+        var next = i < list.endIndex ? list[i] : Setting(entityId: entityId)
+        change(&next)
+        next = Setting(next.json) ?? next // checked like what comes from outside
+        if i < list.endIndex { list[i] = next } else { list.append(next) }
+        // over what is stored: a newer HAPulse may keep more per doorbell than this app knows
+        let stored = Dictionary((raw?.array ?? []).compactMap { e in e["entityId"]?.string.map { ($0, e.object ?? [:]) } }, uniquingKeysWith: { a, _ in a })
+        return .array(list.map { s in .object((stored[s.entityId] ?? [:]).merging(s.json.object ?? [:]) { _, new in new }) })
     }
 
     /// The doorbells in use: the found ones the admin did not switch off, with their lock (core `resolveDoorbells`).

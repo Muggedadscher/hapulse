@@ -13,6 +13,7 @@ struct NvrOverviewPage: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(SentinelOverviewStore.self) private var store
+    @Environment(WindowNav.self) private var nav
     @State private var sheet: Sheet?
 
     private enum Sheet: Identifiable {
@@ -47,7 +48,7 @@ struct NvrOverviewPage: View {
                                 Button(l.t("glas.nvr.menu.rooms"), systemImage: "door.left.hand.open") { sheet = .rooms }
                                     .accessibilityIdentifier("hp.nvr.menu.rooms")
                             }
-                            Button(l.t("glas.nvr.menu.setup"), systemImage: "gearshape") { sheet = .setup }
+                            Button(l.t("glas.nvr.menu.setup"), systemImage: "gearshape") { setUp() }
                                 .accessibilityIdentifier("hp.nvr.menu.setup")
                         }
                     } label: {
@@ -73,6 +74,12 @@ struct NvrOverviewPage: View {
         .accessibilityIdentifier("hp.nvr")
     }
 
+    /// Admins set everything up in one place, the settings' connections; somebody without that page (no shared settings)
+    /// keeps the window here.
+    private func setUp() {
+        if session.isAdmin { nav.openConnections() } else { sheet = .setup }
+    }
+
     /// Not connected yet, for those who may change that: what it brings and the way there.
     private func welcome(_ l: Localizer) -> some View {
         VStack(spacing: 8) {
@@ -83,7 +90,7 @@ struct NvrOverviewPage: View {
                 .accessibilityHidden(true)
             Text(l.t("nvr.setup.title")).hpText(.title3).foregroundStyle(.glas(.label)).accessibilityAddTraits(.isHeader)
             Text(l.t("glas.nvr.setup.intro")).hpText(.subhead).foregroundStyle(.glas(.label2)).frame(maxWidth: 280)
-            prominent(l.t("glas.nvr.setup.start"), id: "hp.nvr.setup.start") { sheet = .setup }
+            prominent(l.t("glas.nvr.setup.start"), id: "hp.nvr.setup.start") { setUp() }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
@@ -165,7 +172,7 @@ struct NvrOverviewPage: View {
                 Text(SentinelText.problem(store.errorStatus ?? 0, l)).hpText(.subhead).foregroundStyle(.glas(.label2))
                 prominent(l.t("nvr.error.retry"), id: "hp.nvr.retry") { Task { await store.refresh(client) } }
                 if session.canSetUpSentinel {
-                    Button(l.t("nvr.setup.modalTitle")) { sheet = .setup }
+                    Button(l.t("nvr.setup.modalTitle")) { setUp() }
                         .hpText(.subhead, weight: .semibold)
                         .frame(minHeight: 44)
                         .accessibilityIdentifier("hp.nvr.error.setup")

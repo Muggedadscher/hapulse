@@ -30,6 +30,10 @@ struct AutomationsPage: View {
                     prompt: l.t("automations.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
+            if sizeClass != .compact, !editing {
+                // "Bearbeiten" stands to the left: else the filter shares one surface with it and jumps when a filter fills it
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
             if filter.hasChoice {
                 // the filled button brings its own surface (see `FilledFilterFace`)
                 ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterFace() } }
@@ -41,13 +45,8 @@ struct AutomationsPage: View {
                     }
                 }
             }
-            if sizeClass != .compact, !editing {
-                // else the filter shares one surface with "Bearbeiten" and jumps when a filter fills it
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            }
         }
-        // on the phone "Bearbeiten" beside the filter leaves no room for the title: there it is in the filter's menu
-        .pageEditButton($editing, available: canEdit && (sizeClass != .compact || editing), scope: "hp.automations")
+        .pageEditButton($editing, available: canEdit, scope: "hp.automations")
         // editing shows every card, a search its results: starting the one ends the other
         .onChange(of: editing) { _, now in
             guard now else { return }
@@ -97,8 +96,8 @@ struct AutomationsPage: View {
 
     private func page(_ items: [AutomationItem], _ today: [String: [AutomationRun]], _ words: AutomationWords) -> some View {
         let groups = Automations.groups(items, locale: words.locale)
-        let recent = Automations.recent(items, limit: 5)
         let c = session.settings
+        let recent = Automations.recent(items, limit: PageLayout.automations.isTall(Automations.activity, in: c.customization, compact: sizeClass == .compact) ? 10 : 5)
         let ids = Automations.sections(groups, order: c.strings("automationSectionOrder"), hidden: c.strings("hiddenAutomationSections"),
                                        mobileHidden: c.strings("mobileHiddenAutomationSections"), compact: sizeClass == .compact, editing: editing)
             // nothing ran yet: no empty card
@@ -121,7 +120,7 @@ struct AutomationsPage: View {
             }
             .reorderable()
         }
-        .pageReorder(.automations, shown: ids, editing: editing, session: session)
+        .pageReorder(.automations, shown: ids, spans: spans, maxColumns: maxColumns, editing: editing, session: session)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.scene.page.automations")
     }
@@ -169,11 +168,6 @@ struct AutomationsPage: View {
                          options: data.rooms.map { ($0.id, $0.name) }, selection: $filter.room)
             FilterChoice(title: l.t("automations.toolbar.category"), none: l.t("automations.toolbar.allCategories"), symbol: "tag",
                          options: groups.map { ($0.category, words.group($0.category)) }, selection: $filter.category)
-            if sizeClass == .compact, canEdit, session.canEditLayout {
-                Divider()
-                Button { withAnimation(.snappy) { editing = true } } label: { Label(l.t("glas.edit.label"), systemImage: "pencil") }
-                    .accessibilityHint(l.t("editToggle.editTitle"))
-            }
         } label: {
             face()
         }

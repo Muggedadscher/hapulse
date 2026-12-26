@@ -1,7 +1,7 @@
 // [fork] Glas: a page's cards keep their own height and close up below each other ("masonry") from 900 px (or from the
 // page's own two columns on), outside edit mode. CSS grid places the cards as before (order, widths); this hook only tells each cell how many of the
 // grid's small rows (--g-mas-row) it covers, measured from its content. Order and widths as before; placement is sparse
-// (home.css), so a card never moves above one that comes before it. Without the hook (edit mode, phone) the
+// (home.css), so a card never moves above one that comes before it; only the security page fills gaps (dense). Without the hook (edit mode, phone) the
 // grid keeps rows of equal height.
 import { useLayoutEffect, type RefObject } from "react";
 
