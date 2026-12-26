@@ -3592,15 +3592,22 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "corner-\(scene)-de-light")
             let here = CGPoint(x: avatar.frame.maxX, y: avatar.frame.midY)
             XCTAssertEqual(here.x, corner?.x ?? here.x, accuracy: 1, "the avatar stands elsewhere on \(scene)")
-            let height = { XCTAssertEqual(here.y, corner?.y ?? here.y, accuracy: 1, "the avatar stands higher or lower on \(scene)") }
-            if scene == "shell", UIDevice.current.userInterfaceIdiom == .pad {
-                // Known, on every page in portrait: 10 pt higher from its second visit on (`InspectorTopInset` takes away only
-                // half). The overview is always built first, so it starts there. Once that is mended this fails: take it out.
-                XCTExpectFailure("InspectorTopInset leaves 10 pt after the first visit", failingBlock: height)
-            } else {
-                height()
-            }
+            XCTAssertEqual(here.y, corner?.y ?? here.y, accuracy: 1, "the avatar stands higher or lower on \(scene)")
             corner = corner ?? here
+        }
+        // the iPad builds a page anew on its second visit: it must stand where it stood on its first
+        if UIDevice.current.userInterfaceIdiom == .pad, let corner {
+            let any = app.descendants(matching: .any), avatar = app.buttons["hp.avatar"].firstMatch
+            for visit in 1...2 {
+                app.buttons["Räume"].firstMatch.tap()
+                XCTAssertTrue(any["hp.scene.rooms"].waitForExistence(timeout: 10), "the rooms did not open")
+                settle()
+                XCTAssertEqual(avatar.frame.midY, corner.y, accuracy: 1, "the avatar stands higher or lower on the rooms, visit \(visit)")
+                app.buttons["Übersicht"].firstMatch.tap()
+                XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 10), "the overview did not come back")
+                settle()
+                XCTAssertEqual(avatar.frame.midY, corner.y, accuracy: 1, "the avatar stands higher or lower on the overview, visit \(visit)")
+            }
         }
         app.terminate()
     }
