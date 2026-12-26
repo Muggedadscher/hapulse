@@ -2473,12 +2473,24 @@ final class ScreenshotTests: XCTestCase {
 
         // without a room
         start()
+        let rootBar = app.navigationBars["Geräte"].firstMatch
+        let rootTop = rootBar.waitForExistence(timeout: 5) ? rootBar.frame.minY : nil
         let rest = any["hp.devices.unassigned.open"].firstMatch
         for _ in 0..<12 where !(rest.exists && rest.isHittable && rest.frame.maxY < app.frame.height - 100) { app.swipeUp() }
         rest.tap()
         XCTAssertTrue(any["hp.devices.unassigned"].firstMatch.waitForExistence(timeout: 5), "no page of the devices without a room")
         XCTAssertTrue(device("dev_alarm").waitForExistence(timeout: 5))
         settle()
+        // iPad: a pushed page's bar stands where the root page's stands (iOS 27.2 once gave it the tab bar's row twice,
+        // 44 pt of empty band below the tabs)
+        let pushedBar = app.navigationBars["Nicht zugewiesen"].firstMatch
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCTAssertNotNil(rootTop, "no bar of the devices page")
+            XCTAssertTrue(pushedBar.exists, "no bar of the page without a room")
+            if let rootTop, pushedBar.exists {
+                XCTAssertEqual(pushedBar.frame.minY, rootTop, accuracy: 2, "the pushed page's bar sits lower than the root page's")
+            }
+        }
         try save(app, "devices-unassigned-de-light")
 
         // search
@@ -2794,6 +2806,13 @@ final class ScreenshotTests: XCTestCase {
         // one category, then a search with and without hits
         start()
         let filter = app.buttons["hp.automations.filter"].firstMatch
+        // on the iPad "Bearbeiten" joins the bar once registries and categories are read, and the filter moves left:
+        // measure it after that
+        if app.windows.firstMatch.frame.width > 700 {
+            XCTAssertTrue(any["hp.automations.edit"].firstMatch.waitForExistence(timeout: 10), "no edit button on the iPad")
+        }
+        XCTAssertTrue(filter.waitForExistence(timeout: 5), "no filter button")
+        settle()
         let unfiltered = filter.frame
         filter.tap()
         let category = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch
