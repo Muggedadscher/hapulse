@@ -194,6 +194,49 @@ extension View {
     }
 }
 
+/// iPad: with the tab bar at the top the inspector's container already starts below it (portrait). As soon as its
+/// navigation stack shows a pushed page, or a root page beside the open detail, iOS (27.2) gives the container's content
+/// the tab bar's row a second time as safe area, and the navigation bar moved 44 pt down under an empty band. This takes
+/// away what the content has more at the top than the container itself. In landscape with the sidebar closed the
+/// container starts at the status bar, behind the tab bar: there that row is needed and stays (without it the title
+/// lay behind the tabs).
+private struct InspectorTopInset: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Corrector { Corrector() }
+    func updateUIViewController(_ corrector: Corrector, context: Context) {}
+
+    final class Corrector: UIViewController {
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.isUserInteractionEnabled = false
+        }
+
+        override func viewSafeAreaInsetsDidChange() {
+            super.viewSafeAreaInsetsDidChange()
+            correct()
+        }
+
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            correct()
+        }
+
+        private func correct() {
+            guard let host = parent, let container = host.parent as? UISplitViewController,
+                  let top = container.view, let window = top.window else { return }
+            guard top.convert(top.bounds, to: nil).minY > window.safeAreaInsets.top + 20 else {
+                if host.additionalSafeAreaInsets.top != 0 { host.additionalSafeAreaInsets.top = 0 }
+                return
+            }
+            // more than once: an inset never falls below 0, so a correction that became too large shows only in steps
+            for _ in 0..<3 {
+                let surplus = host.view.safeAreaInsets.top - host.additionalSafeAreaInsets.top - top.safeAreaInsets.top
+                guard abs(host.additionalSafeAreaInsets.top + surplus) > 0.5 else { return }
+                host.additionalSafeAreaInsets.top = -surplus
+            }
+        }
+    }
+}
+
 struct DetailInspector: ViewModifier {
     let active: Bool
     @Environment(HomeSession.self) private var session
@@ -208,6 +251,7 @@ struct DetailInspector: ViewModifier {
         let automation = active ? nav.automations.item(nav.automationWindow) : nil
         let compact = sizeClass == .compact
         content
+            .background { InspectorTopInset().accessibilityHidden(true) }
             .inspector(isPresented: Binding(get: { (device != nil || window != nil || battery != nil || automation != nil) && !compact },
                                              set: { if !$0 { nav.closeWindows() } })) {
                 if let device {
