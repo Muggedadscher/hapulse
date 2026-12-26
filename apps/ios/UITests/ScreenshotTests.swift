@@ -291,6 +291,9 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(greeting.label.hasPrefix("Guten "), "the greeting says \(greeting.label)")
             let avatar = app.buttons["hp.avatar"].firstMatch
             XCTAssertFalse(greeting.frame.intersects(avatar.frame), "the greeting runs under the avatar")
+            // the iPad's tabs in portrait: any button named after the page that stands in the bar
+            let tabs = app.buttons.matching(NSPredicate(format: "label == 'Übersicht'")).allElementsBoundByIndex
+            XCTAssertFalse(tabs.contains { greeting.frame.intersects($0.frame) }, "the greeting runs under the tabs")
             let line = any["hp.weather.line"].firstMatch
             XCTAssertTrue(line.isHittable && greeting.frame.maxY <= line.frame.maxY, "the weather does not stand under the greeting")
             settle()
