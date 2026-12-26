@@ -82,28 +82,37 @@ private struct WordCandidate: View {
 /// Asked for its ideal width it answers with the longest word's, which is the narrowest width at which no word must
 /// break; given a width it lays the text out in it. So `ViewThatFits` takes the first size whose longest word fits.
 ///
-/// Its answers must agree with each other: containers propose again the very width they were given as an answer, and
-/// where that is a hair less than the ideal one, `ViewThatFits` goes one size smaller although there is room.
+/// Its answers must agree with each other: a container that hugs the text proposes the very width it was given as an answer
+/// again, rounded to the screen's pixels. Where that is a hair less, `ViewThatFits` went one size smaller although there is
+/// room. So the ideal width it names is `slack` less than what it needs, and a proposal that near counts as enough: the text
+/// is then laid out in its full width, which stands over by less than half a point.
 private struct WordFloor: Layout {
     /// The longest word of several; nil: the text is one word, then its own ideal size is the exact measure.
     let word: CGSize?
 
+    private static let slack: CGFloat = 0.5
+
+    /// The width the text gets for a proposed one.
+    private static func room(_ width: CGFloat, for need: CGFloat) -> CGFloat {
+        width >= need - slack ? max(width, need) : width
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let text = subviews.first else { return .zero }
-        guard let word else {
-            let ideal = text.sizeThatFits(.unspecified)
-            guard let width = proposal.width, width < ideal.width else { return ideal }
-            return text.sizeThatFits(proposal)
-        }
-        guard let width = proposal.width else { return word }
-        let size = text.sizeThatFits(proposal)
-        return CGSize(width: max(size.width, min(word.width, width)), height: size.height)
+        let need = word ?? text.sizeThatFits(.unspecified)
+        guard let width = proposal.width else { return CGSize(width: max(0, need.width - Self.slack), height: need.height) }
+        let room = Self.room(width, for: need.width)
+        if word == nil, room >= need.width { return need }
+        let size = text.sizeThatFits(ProposedViewSize(width: room, height: proposal.height))
+        return word == nil ? size : CGSize(width: max(size.width, min(need.width, room)), height: size.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let text = subviews.first else { return }
         // the size it was measured with, so the text is not laid out a second time
-        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
-                              proposal: ProposedViewSize(width: proposal.width ?? bounds.width, height: proposal.height))
+        let need = word ?? text.sizeThatFits(.unspecified)
+        let room = Self.room(proposal.width ?? bounds.width, for: need.width)
+        text.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: room, height: proposal.height))
     }
 }
 
