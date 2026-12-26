@@ -211,12 +211,17 @@ extension View {
 /// the tab bar's row a second time as safe area, and the navigation bar moved 44 pt down under an empty band. This takes
 /// away what the content has more at the top than the container itself. In landscape with the sidebar closed the
 /// container starts at the status bar, behind the tab bar: there that row is needed and stays (without it the title
-/// lay behind the tabs).
+/// lay behind the tabs). From a page's second visit on the container starts at the status bar in portrait too; iOS then
+/// gives the row itself but not the small space it leaves above the navigation bar on a first visit, so that space is
+/// measured once and added there (every page stood 10 pt higher from its second visit on, the overview always).
 private struct InspectorTopInset: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Corrector { Corrector() }
     func updateUIViewController(_ corrector: Corrector, context: Context) {}
 
     final class Corrector: UIViewController {
+        /// The space iOS leaves above the navigation bar while nothing insets the page, as measured there.
+        private static var gap: CGFloat = 0
+
         override func viewDidLoad() {
             super.viewDidLoad()
             view.isUserInteractionEnabled = false
@@ -224,6 +229,11 @@ private struct InspectorTopInset: UIViewControllerRepresentable {
 
         override func viewSafeAreaInsetsDidChange() {
             super.viewSafeAreaInsetsDidChange()
+            correct()
+        }
+
+        override func viewIsAppearing(_ animated: Bool) {
+            super.viewIsAppearing(animated)
             correct()
         }
 
@@ -235,16 +245,32 @@ private struct InspectorTopInset: UIViewControllerRepresentable {
         private func correct() {
             guard let host = parent, let container = host.parent as? UISplitViewController,
                   let top = container.view, let window = top.window else { return }
-            guard top.convert(top.bounds, to: nil).minY > window.safeAreaInsets.top + 20 else {
-                if host.additionalSafeAreaInsets.top != 0 { host.additionalSafeAreaInsets.top = 0 }
-                return
+            let y = top.convert(top.bounds, to: nil).minY
+            let row = window.safeAreaInsets.top + 20 // a page starting below this has the tab bar's row above it
+            if y > row {
+                // more than once: an inset never falls below 0, so a correction that became too large shows only in steps
+                for _ in 0..<3 {
+                    let surplus = host.view.safeAreaInsets.top - host.additionalSafeAreaInsets.top - top.safeAreaInsets.top
+                    guard abs(host.additionalSafeAreaInsets.top + surplus) > 0.5 else { break }
+                    host.additionalSafeAreaInsets.top = -surplus
+                }
+            } else {
+                // from the second visit on the container starts at the status bar and iOS insets the page by the tab bar's row
+                // itself, but without its space above the navigation bar: every page stood 10 pt higher than on the first visit
+                let own = host.view.safeAreaInsets.top - host.additionalSafeAreaInsets.top
+                let extra = y + own > row ? Self.gap : 0
+                if host.additionalSafeAreaInsets.top != extra { host.additionalSafeAreaInsets.top = extra }
             }
-            // more than once: an inset never falls below 0, so a correction that became too large shows only in steps
-            for _ in 0..<3 {
-                let surplus = host.view.safeAreaInsets.top - host.additionalSafeAreaInsets.top - top.safeAreaInsets.top
-                guard abs(host.additionalSafeAreaInsets.top + surplus) > 0.5 else { return }
-                host.additionalSafeAreaInsets.top = -surplus
+            if host.view.safeAreaInsets.top == 0, let bar = Self.bar(in: host.view) {
+                let space = bar.convert(bar.bounds, to: nil).minY - y
+                if space > 0, space < 20 { Self.gap = space }
             }
+        }
+
+        private static func bar(in view: UIView) -> UINavigationBar? {
+            if let bar = view as? UINavigationBar { return bar }
+            for sub in view.subviews { if let bar = bar(in: sub) { return bar } }
+            return nil
         }
     }
 }
