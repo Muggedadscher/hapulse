@@ -52,6 +52,10 @@ struct AppShell: View {
                 .accessibilityIdentifier("hp.tab.more")
             }
         }
+        // iPad: turned, the tabs are built anew. SwiftUI kept the first one ("Übersicht") across the two shapes above, and with it
+        // the bar and the margins of the old one: its title lay under the tabs in portrait, its content under the sidebar in
+        // landscape. The other tabs were built anew already. The phone keeps its tabs (always the same value).
+        .id(!compact && portrait)
         // another page closes the detail, as navigating does in the web
         .onChange(of: nav.selection) { nav.closeWindows() }
         .onChange(of: compact, initial: true) { nav.compact = compact }
@@ -74,15 +78,30 @@ struct AppShell: View {
                 }
                 nav.morePath = []
             }
+            if !isCompact { nav.settingsBeside() }
         }
         // the page was hidden or moved (settings changed elsewhere): stay on something that exists
         .onChange(of: layout.visible) { _, visible in
             if let page = NavPage(rawValue: nav.selection) {
                 if !visible.contains(page) { nav.selection = (visible.first ?? .overview).rawValue }
-                else if compact { nav.open(page, compact: true, more: layout.more) }
+                else if compact, layout.more.contains(page) {
+                    // a tab until now: under "Mehr" with what is on top of it
+                    let steps = nav.path(of: page)
+                    nav.selection = moreTabID
+                    nav.morePath = [.page(page)] + steps
+                    nav.setPath([], of: page)
+                }
             } else if nav.selection == moreTabID {
-                if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) { nav.morePath = [] }
-                if layout.more.isEmpty { nav.selection = (visible.first ?? .overview).rawValue }
+                if case .page(let page)? = nav.morePath.first, !layout.more.contains(page) {
+                    let steps = Array(nav.morePath.dropFirst())
+                    nav.morePath = []
+                    if visible.contains(page) {
+                        // it got a place in the bar: stay on it
+                        nav.setPath(steps, of: page)
+                        nav.selection = page.rawValue
+                    }
+                }
+                if layout.more.isEmpty, nav.selection == moreTabID { nav.selection = (visible.first ?? .overview).rawValue }
             }
         }
         // Portrait or landscape from the UIWindow, not from SwiftUI's size: the on-screen keyboard shrinks the whole
@@ -97,6 +116,7 @@ struct AppShell: View {
             }
         }
         .onChange(of: nav.cameraInFront) { turned() }
+        .environment(\.tabsInBar, !compact && portrait)
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
         .tabViewSidebarHeader { AppMark().environment(session) }
@@ -105,6 +125,16 @@ struct AppShell: View {
         // the chips and hints (overview) and the avatar menu open their windows once per window, not once per page
         .sheet(item: $nav.chipWindow, onDismiss: nav.chipWindowClosed) { chip in
             ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
+        }
+        .sheet(item: $nav.overviewWindow, onDismiss: nav.chipWindowClosed) { window in
+            Group {
+                switch window {
+                case .weather: WeatherWindow { nav.overviewWindow = nil }
+                case .climate: ClimateWindow { nav.overviewWindow = nil }
+                case .blinds: BlindsWindow { nav.overviewWindow = nil }
+                }
+            }
+            .hpFeedback()
         }
         // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
@@ -138,6 +168,7 @@ struct AppShell: View {
 struct PageStack: View {
     let page: NavPage
     @Environment(WindowNav.self) private var nav
+    @Environment(\.tabsInBar) private var tabsInBar
     @Namespace private var zoom
 
     var body: some View {
@@ -154,6 +185,12 @@ struct PageStack: View {
         }
         .detailInspector(active: nav.selection == page.rawValue)
         .environment(\.hpZoom, zoom)
+        // the overview's sky goes on above the container, behind the tabs
+        .background {
+            if page == .overview, tabsInBar, nav.overviewPath.isEmpty {
+                TimelineView(.everyMinute) { SkyGround(part: DayPart(max($0.date, Date.now))) }
+            }
+        }
         // the page colour up to the top edge: the inspector's container starts below the iPad's bar at the top, and
         // the tab's own background (white) showed there as a band
         .background(.glas(.bg), ignoresSafeAreaEdges: .all)
@@ -166,6 +203,49 @@ extension View {
     /// `TabView` the sidebar was pushed off screen in landscape; inside the stack the large title disappeared.
     func detailInspector(active: Bool) -> some View {
         modifier(DetailInspector(active: active))
+    }
+}
+
+/// iPad: with the tab bar at the top the inspector's container already starts below it (portrait). As soon as its
+/// navigation stack shows a pushed page, or a root page beside the open detail, iOS (27.2) gives the container's content
+/// the tab bar's row a second time as safe area, and the navigation bar moved 44 pt down under an empty band. This takes
+/// away what the content has more at the top than the container itself. In landscape with the sidebar closed the
+/// container starts at the status bar, behind the tab bar: there that row is needed and stays (without it the title
+/// lay behind the tabs).
+private struct InspectorTopInset: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Corrector { Corrector() }
+    func updateUIViewController(_ corrector: Corrector, context: Context) {}
+
+    final class Corrector: UIViewController {
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.isUserInteractionEnabled = false
+        }
+
+        override func viewSafeAreaInsetsDidChange() {
+            super.viewSafeAreaInsetsDidChange()
+            correct()
+        }
+
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            correct()
+        }
+
+        private func correct() {
+            guard let host = parent, let container = host.parent as? UISplitViewController,
+                  let top = container.view, let window = top.window else { return }
+            guard top.convert(top.bounds, to: nil).minY > window.safeAreaInsets.top + 20 else {
+                if host.additionalSafeAreaInsets.top != 0 { host.additionalSafeAreaInsets.top = 0 }
+                return
+            }
+            // more than once: an inset never falls below 0, so a correction that became too large shows only in steps
+            for _ in 0..<3 {
+                let surplus = host.view.safeAreaInsets.top - host.additionalSafeAreaInsets.top - top.safeAreaInsets.top
+                guard abs(host.additionalSafeAreaInsets.top + surplus) > 0.5 else { return }
+                host.additionalSafeAreaInsets.top = -surplus
+            }
+        }
     }
 }
 
@@ -183,6 +263,7 @@ struct DetailInspector: ViewModifier {
         let automation = active ? nav.automations.item(nav.automationWindow) : nil
         let compact = sizeClass == .compact
         content
+            .background { InspectorTopInset().accessibilityHidden(true) }
             .inspector(isPresented: Binding(get: { (device != nil || window != nil || battery != nil || automation != nil) && !compact },
                                              set: { if !$0 { nav.closeWindows() } })) {
                 if let device {
@@ -294,7 +375,7 @@ struct PageContent: View {
         Group {
             switch page {
             // the overview sets its own title (the home's name)
-            case .overview: OverviewPage()
+            case .overview: OverviewPage(pushed: pushed)
             case .rooms: RoomsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .energy: EnergyPageView().pageTitle(l.t(page.labelKey), pushed: pushed)
@@ -323,6 +404,8 @@ extension View {
             case .room(let id): RoomPage(roomId: id).hpZoomTarget(zoomRoom(id))
             case .camera(let moment): NvrCameraPage(moment: moment).hpZoomTarget(moment.zoomID)
             case .door: DoorPage()
+            case .settings(let page): PushedSettingsPage(page: page)
+            case .connections: ConnectionsPage()
             }
         }
     }

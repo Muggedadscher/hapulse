@@ -919,7 +919,7 @@ export function createDemoTicker(
         // Turn off after 3s
         setTimeout(() => {
           if (!active) return;
-          current = deepCloneEntities(current);
+          current = deepCloneEntities(getCurrent?.() ?? current); // [fork] not the state of 3 s ago: it undid what changed since
           const e = current['binary_sensor.hallway_motion'];
           if (e) {
             current['binary_sensor.hallway_motion'] = { ...e, state: 'off', last_changed: new Date().toISOString(), last_updated: new Date().toISOString() };

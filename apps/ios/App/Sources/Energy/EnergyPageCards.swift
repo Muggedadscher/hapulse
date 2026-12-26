@@ -355,13 +355,8 @@ private struct BigShare: View {
     let label: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(verbatim: text).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label))
-            Text(label).hpText(.headline).foregroundStyle(.glas(.label2))
-        }
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("hp.energyPage.big")
+        FigureLine(text) { Text(label).hpText(.headline) }
+            .accessibilityIdentifier("hp.energyPage.big")
     }
 }
 
@@ -403,6 +398,7 @@ private struct OriginChart: View {
     let average: Bool
     let label: String
     @Environment(AppModel.self) private var model
+    @Environment(\.hpCardTall) private var tall
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @ScaledMetric(relativeTo: .caption) private var scaledAxis: CGFloat = 44
@@ -434,7 +430,7 @@ private struct OriginChart: View {
         let step = Energy.axisStep(bars.map(\.total).max() ?? 0), top = 2 * step
         let done = bars.filter { !$0.bar.future && !$0.bar.current && $0.bar.hasData }
         let avg = average && !done.isEmpty ? done.reduce(0) { $0 + $1.total } / Double(done.count) : nil
-        let height: CGFloat = typeSize.isAccessibilitySize ? 200 : 150
+        let height: CGFloat = (typeSize.isAccessibilitySize ? 200 : 150) * (tall ? 2 : 1)
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 0) {
                 HStack(alignment: .bottom, spacing: look.gap) {
@@ -560,13 +556,15 @@ private struct OriginChart: View {
             ForEach(bars.indices, id: \.self) { i in
                 ZStack {
                     Color.clear.frame(height: 1)
-                    if let text = byIndex[i] { Text(verbatim: text).fixedSize() }
+                    // no width of its own: it would push the columns apart
+                    if let text = byIndex[i] { Text(verbatim: text).fixedSize().frame(width: 0) }
                 }
                 .frame(maxWidth: .infinity)
             }
         }
         .hpText(.caption1)
         .foregroundStyle(.glas(.label2))
+        .dynamicTypeSize(...ChartAxis.largest)
         .padding(.trailing, axisWidth)
         .accessibilityHidden(true)
     }

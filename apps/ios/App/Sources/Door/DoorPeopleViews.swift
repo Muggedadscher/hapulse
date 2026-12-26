@@ -557,6 +557,7 @@ private struct DoorAddFingerView: View {
 /// What the sensor at the door waits for: the circle fills with every touch, as the ring at the sensor does, each step
 /// can be felt. Green when the finger is stored.
 private struct DoorEnrollView: View {
+    @Environment(DeviceMode.self) private var device
     let enrolling: DoorStore.Enrolling
     let person: String
     let you: Bool
@@ -596,7 +597,7 @@ private struct DoorEnrollView: View {
         }
         // who stands at the door looks at the sensor, not at the phone
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = device.wallDisplay }
         .onChange(of: words.title) { _, new in AccessibilityNotification.Announcement("\(new). \(words.text)").post() }
     }
 
@@ -712,7 +713,8 @@ private struct DoorGuestView: View {
     var body: some View {
         let l = model.localizer, t = DoorText(l)
         let typed = Door.tidyName(name)
-        let problem = Door.nameProblem(typed, taken: DoorNewGuestView.names(session, l, but: guest.name), guest: true)
+        // the name it already has is fine, even if a resident is called the same
+        let problem = typed == guest.name ? nil : Door.nameProblem(typed, taken: DoorNewGuestView.names(session, l, but: guest.name), guest: true)
         let newEnd = extending || end.forever != stored.forever || (!end.forever && !Calendar.current.isDate(end.day, inSameDayAs: stored.day))
         let changed = typed != guest.name || newEnd
         DoorScreen(height: height) {

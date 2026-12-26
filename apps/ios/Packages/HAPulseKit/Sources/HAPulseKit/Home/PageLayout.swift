@@ -1,6 +1,6 @@
 import Foundation
 
-/// Editing a page of cards: what the web's edit mode writes (`pages/Energy.tsx`, `System.tsx`, `Security.tsx`,
+/// Editing a page of cards: what the web's edit mode writes (`pages/Home.tsx`, `Energy.tsx`, `System.tsx`, `Security.tsx`,
 /// `Scenes.tsx` with the Glas bar `glas/edit/useGlasSectionEdit.tsx`, core `sizePresets.ts`). Pure: each change is a patch of the admin's
 /// layout fields, which `HomeSession.updateLayout` saves. Lists and maps are written whole, as the web does; a field
 /// the patch does not name stays.
@@ -18,6 +18,8 @@ public struct PageLayout: Sendable {
     let cards: [String]
     /// Those of them the app does not draw, or not in every home (Sentinel's card only where this device has its token).
     var undrawn: Set<String> = []
+    /// The web writes every card with each move, also those it does not show now (`Home.tsx`); the other pages only the shown ones.
+    var writesAll = false
     /// How the ids of a card per room or category begin. One the app does not show now (another device gave its first scene
     /// the room a moment ago) keeps its stored place; the web drops it.
     var roomPrefix: String?
@@ -26,17 +28,33 @@ public struct PageLayout: Sendable {
     /// Cards the app shows in another width than the web while none is stored: then no size is chosen in the bar, so that
     /// S or M is a choice of its own and not taken for "as it was".
     var ownWidths: Set<String> = []
+    /// Cards that always take the whole width (web `NO_SIZE_PRESETS`): the bar shows no size for them.
+    var fullRows: Set<String> = []
+    /// Cards without a title above their surface (the pages' heads).
+    var untitled: Set<String> = []
     /// The web only hides cards on this page: no order, no size; it has no fields for them (`order`, `spans`, `heights` empty).
     public var hidesOnly = false
     /// The keys of a card's name and of the web's words "hide …" and "hide … on phones".
     public let nameKey, hideKey, hideMobileKey: @Sendable (String) -> String
+
+    /// The overview. Bins and Sentinel are only drawn where there are some. The card "devices" shows the favourites and is
+    /// called so in the app.
+    public static let home = PageLayout(
+        page: "home", order: "homeSectionOrder", hidden: "hiddenSections", mobileHidden: "mobileHiddenSections",
+        spans: "homeSectionSpans", heights: "homeSectionHeights",
+        slots: [],
+        cards: HomeSections.ids, undrawn: ["waste", "nvr"], writesAll: true,
+        span: { HomeGrid.span($0, stored: $1) }, ownWidths: ["scenes", "devices"], fullRows: ["hints", "rooms"],
+        nameKey: { $0 == "devices" ? "home.favorites.title" : "glas.edit.card.\($0)" },
+        hideKey: { $0 == "devices" ? "editBadge.hide" : "home.section.hide.\($0)" },
+        hideMobileKey: { $0 == "devices" ? "scenes.section.hideMobileRoom" : "home.section.hideMobile.\($0)" })
 
     public static let energy = PageLayout(
         page: "energy", order: "energySectionOrder", hidden: "hiddenEnergySections", mobileHidden: "mobileHiddenEnergySections",
         spans: "energySectionSpans", heights: "energySectionHeights",
         slots: [("now", "hero"), ("battery", "now")],
         cards: ["hero", "now", "battery", "usage", "solar", "devices", "water", "gas"],
-        span: { EnergyPage.span($0, stored: $1) },
+        span: { EnergyPage.span($0, stored: $1) }, untitled: ["hero"],
         nameKey: { $0 == "hero" ? "nav.overview" : "energy.\($0).title" },
         hideKey: { "energy.section.hide.\(consumption($0))" }, hideMobileKey: { "energy.section.hideMobile.\(consumption($0))" })
 
@@ -45,7 +63,7 @@ public struct PageLayout: Sendable {
         spans: "systemSectionSpans", heights: "systemSectionHeights",
         slots: [],
         cards: SystemPage.cards,
-        span: { SystemPage.span($0, stored: $1) }, ownWidths: Set(SystemPage.cards),
+        span: { SystemPage.span($0, stored: $1) }, ownWidths: Set(SystemPage.cards), untitled: ["system_hero"],
         nameKey: { id in
             switch id {
             case "system_hero": "nav.overview"
@@ -61,7 +79,7 @@ public struct PageLayout: Sendable {
         spans: "securitySectionSpans", heights: "securitySectionHeights",
         slots: [("garage", "locks"), ("door", "security_hero")],
         cards: SecurityPage.sectionIds, undrawn: ["nvr"],
-        span: { SecurityPage.span($0, stored: $1) },
+        span: { SecurityPage.span($0, stored: $1) }, untitled: ["security_hero", "alarm_panel", "door"],
         nameKey: { id in
             switch id {
             case "security_hero": "nav.overview"
@@ -83,7 +101,7 @@ public struct PageLayout: Sendable {
         spans: "sceneSectionSpans", heights: "sceneSectionHeights",
         slots: [],
         cards: [ScenesPage.hero, ScenesPage.activity], roomPrefix: ScenesPage.sectionId(area: ""),
-        span: { ScenesPage.span($0, stored: $1, columns: 2) }, ownWidths: [ScenesPage.hero, ScenesPage.activity],
+        span: { ScenesPage.span($0, stored: $1, columns: 2) }, ownWidths: [ScenesPage.hero, ScenesPage.activity], untitled: [ScenesPage.hero],
         nameKey: { id in
             switch id {
             case ScenesPage.hero: "nav.overview"
@@ -101,7 +119,7 @@ public struct PageLayout: Sendable {
         spans: "automationSectionSpans", heights: "automationSectionHeights",
         slots: [],
         cards: [Automations.hero, Automations.activity], undrawn: [Automations.activity], roomPrefix: "cat_",
-        span: { Automations.span($0, stored: $1) }, ownWidths: [Automations.hero, Automations.activity],
+        span: { Automations.span($0, stored: $1) }, ownWidths: [Automations.hero, Automations.activity], untitled: [Automations.hero],
         nameKey: { id in
             switch id {
             case Automations.hero: "nav.overview"
@@ -127,7 +145,15 @@ public struct PageLayout: Sendable {
         },
         hideKey: { "music.section.hide.\(camel($0))" }, hideMobileKey: { "music.section.hideMobile.\(camel($0))" })
 
-    public static let all: [PageLayout] = [.energy, .system, .security, .scenes, .automations, .music]
+    /// A room page's sections, for their order alone (`LayoutEdit.moveSection`; the web keeps one per room). The first change
+    /// writes the sections the room does not have too, so one that comes later finds its usual place.
+    static let room = PageLayout(
+        page: "room", order: "", hidden: "", mobileHidden: "", spans: "", heights: "",
+        slots: [(RoomSectionKey.garage.rawValue, RoomSectionKey.cover.rawValue)],
+        cards: RoomSections.displayOrder.map(\.rawValue), undrawn: Set(RoomSections.displayOrder.map(\.rawValue)),
+        span: { _, _ in 1 }, nameKey: { $0 }, hideKey: { $0 }, hideMobileKey: { $0 })
+
+    public static let all: [PageLayout] = [.home, .energy, .system, .security, .scenes, .automations, .music]
 
     private static func isFixed(_ id: String) -> Bool { id == Automations.hero || id == Automations.activity }
 
@@ -139,8 +165,9 @@ public struct PageLayout: Sendable {
         return parts.dropFirst().reduce(String(parts.first ?? "")) { $0 + $1.prefix(1).uppercased() + $1.dropFirst() }
     }
 
-    /// Height levels of the classic "⋯" window (`MAX_HEIGHT_LEVEL`).
-    static let maxHeightLevel = 4
+    /// The height caps of the "⋯" window in points (web `HEIGHT_PX`), level 1 first; level 0 is none.
+    public static let caps: [Double] = [180, 280, 400, 560]
+    static var maxHeightLevel: Int { caps.count }
     /// Cards marked as taller, of all pages (`<page>:<id>`).
     static let tall = "tallSections"
 
@@ -168,17 +195,25 @@ public struct PageLayout: Sendable {
     /// The web writes the cards of edit mode alone. The app can show fewer (energy's "Now", Sentinel's card), so a card
     /// the web knows and the app does not show keeps its stored place instead of falling back to its default slot; with
     /// nothing stored yet, the first change writes the cards the app does not draw (`undrawn`) where the web has them by default
-    /// (the web would put them at the end of an order without them).
+    /// (the web would put them at the end of an order without them), on the overview (`writesAll`) also with a part stored. On a page with fixed cards an id the app does not
+    /// know stays too: a card of a newer web.
     public func moved(_ id: String, by dir: Int, shown: [String], stored: [String]?) -> [String]? {
         guard !hidesOnly, let from = shown.firstIndex(of: id), dir == -1 || dir == 1 else { return nil }
         let to = from + dir
         guard shown.indices.contains(to) else { return nil }
         let target = shown[to]
-        let stored = (stored ?? []).isEmpty && !undrawn.isEmpty ? cards.filter { shown.contains($0) || undrawn.contains($0) } : stored
-        let slotted = slots.reduce(stored) { RoomSections.withDefaultSlot($0, id: $1.id, anchor: $1.anchor) } ?? []
-        // cards the user's stored order holds (not ones only a default slot put in)
-        let kept = (stored ?? []).filter { id in
-            (cards.contains(id) || roomPrefix.map(id.hasPrefix) ?? false) && !shown.contains(id)
+        let own = stored ?? []
+        var slotted = slots.reduce(own) { RoomSections.withDefaultSlot($0, id: $1.id, anchor: $1.anchor) ?? $0 }
+        // the web's order: what is stored, then the missing cards
+        let fills = !undrawn.isEmpty && (own.isEmpty || writesAll)
+        if fills {
+            slotted = RoomSections.applyStoredOrder(
+                cards.filter { shown.contains($0) || undrawn.contains($0) || own.contains($0) } + own.filter { !cards.contains($0) }, slotted)
+        }
+        // not a card that only a default slot put in
+        let kept = slotted.filter { id in
+            guard !shown.contains(id), own.contains(id) || (fills && undrawn.contains(id)) else { return false }
+            return cards.contains(id) || roomPrefix.map(id.hasPrefix) ?? true
         }
         var full = RoomSections.applyStoredOrder(shown + kept, slotted)
         full.removeAll { $0 == id }
@@ -223,7 +258,15 @@ public struct PageLayout: Sendable {
         return [field: .array(next.map(JSONValue.string))]
     }
 
+    /// The same for a wanted state, empty when it is so already: a card another admin hid meanwhile is not shown again.
+    public func listed(_ field: String, _ id: String, _ on: Bool, in customization: JSONObject) -> JSONObject {
+        Self.strings(field, in: customization).contains(id) == on ? [:] : toggled(field, id, in: customization)
+    }
+
     // MARK: size
+
+    /// Whether the bar offers a size for this card.
+    public func hasSize(_ id: String) -> Bool { !hidesOnly && !fullRows.contains(id) }
 
     /// What the bar shows as chosen: nil for an own size, and for a card without a stored width where the web's differs.
     public func preset(_ id: String, in customization: JSONObject) -> Preset? {
@@ -275,7 +318,7 @@ public struct PageLayout: Sendable {
     /// The patch for S, M or L (web `handlePreset`): the span, no height cap and the tall mark, each map or list
     /// written whole with the other cards' values kept (one that is no number, which web and app read as none, goes).
     public func sizePatch(_ id: String, _ preset: Preset, in customization: JSONObject) -> JSONObject {
-        guard !hidesOnly else { return [:] }
+        guard hasSize(id) else { return [:] }
         let size = Size(preset), key = "\(page):\(id)"
         var spanMap = Self.numbers(spans, in: customization)
         spanMap[id] = .number(Double(size.span))
@@ -289,6 +332,44 @@ public struct PageLayout: Sendable {
             Self.tall: .array((size.tall ? rest + [key] : rest).map(JSONValue.string)),
         ]
     }
+
+    /// The patch for a number of columns from the "⋯" window (web `handleSpanChange`): the width alone, a height cap or the
+    /// tall mark stays.
+    public func columnsPatch(_ id: String, _ columns: Int, in customization: JSONObject) -> JSONObject {
+        guard hasSize(id), (1...HomeGrid.maxColumns).contains(columns) else { return [:] }
+        var map = Self.numbers(spans, in: customization)
+        map[id] = .number(Double(columns))
+        return [spans: .object(map)]
+    }
+
+    /// The patch for a height level from the "⋯" window (web `patch(id, null, level, …)`): a cap ends "L", none leaves it.
+    public func capPatch(_ id: String, _ level: Int, in customization: JSONObject) -> JSONObject {
+        guard hasSize(id), (0...Self.maxHeightLevel).contains(level) else { return [:] }
+        var map = Self.numbers(heights, in: customization)
+        map[id] = .number(Double(level))
+        var patch: JSONObject = [heights: .object(map)]
+        if level > 0 {
+            let key = "\(page):\(id)"
+            patch[Self.tall] = .array(Self.strings(Self.tall, in: customization).filter { $0 != key }.map(JSONValue.string))
+        }
+        return patch
+    }
+
+    /// Whether the card shows more than usual ("L"): on the phone never, as in the web below 900 px.
+    public func isTall(_ id: String, in customization: JSONObject, compact: Bool) -> Bool {
+        !compact && hasSize(id) && size(id, in: customization).tall
+    }
+
+    /// How high the card's surface may get: the cap without the title above it, which stays; nil without a cap and on the
+    /// phone.
+    public func surfaceCap(_ id: String, in customization: JSONObject, compact: Bool) -> Double? {
+        guard !compact, hasSize(id) else { return nil }
+        let level = size(id, in: customization).height
+        return level == 0 ? nil : Self.caps[level - 1] - (untitled.contains(id) ? 0 : Self.titleHeight)
+    }
+
+    /// A card's title (44) and the gap below it.
+    static let titleHeight = 50.0
 
     private static func numbers(_ field: String, in customization: JSONObject) -> JSONObject {
         (customization[field]?.object ?? [:]).filter { $0.value.number?.isFinite == true }

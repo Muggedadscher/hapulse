@@ -1,8 +1,8 @@
 /**
  * [fork] The page "Haustür" below "Sicherheit" (`/security/door`; draft 3, approved 2026-12-23) — the front-door
  * controller (ESPHome, repo Muggedadscher/tuercontroller; plan docs/hapulse-seite/plan.md there): the door camera's
- * picture, the state with the one orange button "Öffnen", the activity, the light, and for admins the bell sound and
- * the technology. Fingers and guests follow in a second step. The settings' building blocks carry the lists.
+ * picture, the state with the one orange button "Öffnen", the activity, the fingers and guests, the light, and for
+ * admins the bell sound and the technology. The settings' building blocks carry the lists.
  * The way here (DoorRow on "Sicherheit") exists only where Home Assistant has such a controller (`useDoorController`).
  * Looks: styles/glas/door.css.
  */
@@ -12,14 +12,14 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import {
-  Bell, Check, ChevronLeft, ChevronRight, CircleAlert, Clock, Cpu, DoorClosed, Fingerprint, History, Lightbulb, Lock, LockOpen, Moon,
-  Music, Package, RotateCcw, ShieldCheck, Sun, SunDim, WifiOff, Zap,
+  Bell, Check, ChevronLeft, ChevronRight, CircleAlert, Clock, Cpu, DoorClosed, DoorOpen, Fingerprint, History, Lightbulb, Lock, LockOpen,
+  Moon, Music, Package, RotateCcw, ShieldCheck, Sun, SunDim, WifiOff, Zap,
 } from 'lucide-react';
 import {
-  DOOR_BUZZ_S, doorActivityMatches, doorBuzzLeft, doorHealth, doorLockout, doorLockState, doorNewestOpening, doorPersonName, doorRights,
-  formatNumber, splitDoorSource,
+  doorActivityMatches, doorBuzzLeft, doorBuzzTime, doorContactState, doorHealth, doorLockout, doorLockState, doorNewestOpening,
+  doorPersonName, doorRights, formatNumber, isDoorContact, splitDoorSource,
 } from '@hapulse/core';
-import type { DoorActivityFilter, DoorbellConfig, DoorController } from '@hapulse/core';
+import type { DoorActivityFilter, DoorbellConfig, DoorController, HassEntity } from '@hapulse/core';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
@@ -30,16 +30,18 @@ import { SettingsGroup, SettingsTitle } from '../components/settings/parts';
 import { openSettingsFrom } from '../components/settings/SettingsLink';
 import { useEntityStore } from '../stores/entityStore';
 import { useConnectionStore } from '../stores/connectionStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import { useDeviceStore } from '../stores/deviceStore';
 import { useLocale, useT } from '../i18n/useT';
 import { useDoorbells } from '../doorbell/useDoorbells';
 import { DoorbellLive } from '../doorbell/DoorbellLive';
 import { nvrUsable, useNvrConfig } from '../nvr/config';
-import { useDoorController, useDoorStem, usePersonNames } from '../door/useDoor';
+import { useDoorContact, useDoorContactId, useDoorController, useDoorStem, useNow, usePersonNames } from '../door/useDoor';
 import { useDoorActivity } from '../door/useDoorActivity';
 import type { DoorActivity } from '../door/useDoorActivity';
 import { useDoorOpen } from '../door/useDoorOpen';
 import { DoorActivityList } from '../door/DoorActivityList';
+import { DoorPeople } from '../door/DoorPeople';
 import { DOOR_PATH, leaveDoorPage } from '../door/doorNav';
 import { doorStateKey, doorWhen } from '../door/doorText';
 import {
@@ -57,17 +59,6 @@ const HEAD = { size: 28, strokeWidth: 1.75 } as const;
 const ACTIVITY_ROWS = 5;
 /** Circumference of the countdown around the head's symbol (r = 30). */
 const RING = 2 * Math.PI * 30;
-
-function useNow(everyMs: number, on: boolean): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!on) return undefined;
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), everyMs);
-    return () => clearInterval(id);
-  }, [everyMs, on]);
-  return now;
-}
 
 /** A row like the settings' (GLAS-DESIGN §7.30): symbol, name, value; with `onClick` a button that leads on. */
 function Row({ icon, label, sub, value, warn, onClick, tone }: {
@@ -118,11 +109,13 @@ function DoorHero({ c, stem, cameraId, activity }: {
     lockoutUntil: c.lockoutUntil ? s.entities[c.lockoutUntil] : undefined,
     health: c.health ? s.entities[c.health] : undefined,
   })));
-  const { state, mine, open, dialog } = useDoorOpen(c, lock);
+  const { state, canOpen, contact, mine, open, dialog } = useDoorOpen(c, lock);
   const buzzing = state === 'buzzing';
   const offline = state === 'offline';
   const now = useNow(500, buzzing);
-  const left = doorBuzzLeft(lock, now);
+  const buzzTime = doorBuzzTime(contact);
+  const left = doorBuzzLeft(lock, now, buzzTime);
+  const door = doorContactState(contact);
   const locked = doorLockout(lockout, lockoutUntil);
   const sensorDown = offline || doorHealth(health).sensor;
 
@@ -141,23 +134,38 @@ function DoorHero({ c, stem, cameraId, activity }: {
     kicker = mine ? t('door.openedByYou', { time }) : fresh ? t('door.openedByName', { name: fresh, time }) : t('door.openedAt', { time });
   } else if (offline) {
     kicker = Number.isFinite(changed) ? t('door.lastSeen', { time: doorWhen(changed, Date.now(), locale) }) : undefined;
+  } else if (state === 'open' && contact) {
+    const since = Date.parse(contact.last_changed);
+    const time = doorWhen(since, Date.now(), locale);
+    // who opened just before the door moved
+    const by = newest && since - newest.at > -5_000 && since - newest.at < 60_000 ? personOf(newest.person) : null;
+    kicker = !Number.isFinite(since) ? undefined : by ? t('door.sinceBy', { time, name: by }) : t('door.since', { time });
   } else if (newest) {
     const time = doorWhen(newest.at, Date.now(), locale);
     const name = personOf(newest.person);
     kicker = name ? t('door.lastOpened', { time, name }) : t('door.lastOpenedAt', { time });
   }
 
-  const cells: TafelFigure[] = buzzing
-    ? [{ key: 'buzz', icon: <Clock {...CELL} />, label: t('door.buzzer'), value: left > 0 ? t('door.buzzLeft', { s: left }) : t('door.buzzOn') }]
-    : c.lockout
-      ? [{
-          key: 'finger',
-          icon: <Fingerprint {...CELL} />,
-          label: t('door.finger'),
-          value: sensorDown ? t('door.state.offline') : locked.locked ? t('door.locked') : t('door.ready'),
-          tone: sensorDown || locked.locked ? 'warn' : 'none',
-        }]
-      : [];
+  const cells: TafelFigure[] = door
+    ? [{
+        key: 'contact',
+        icon: door === 'open' ? <DoorOpen {...CELL} /> : <DoorClosed {...CELL} />,
+        label: t('door.contact'),
+        value: t(door === 'open' ? 'door.contactOpen' : door === 'closed' ? 'door.contactClosed' : 'door.state.offline'),
+        tone: door === 'closed' ? 'none' : 'warn',
+      }]
+    : [];
+  if (buzzing) {
+    cells.push({ key: 'buzz', icon: <Clock {...CELL} />, label: t('door.buzzer'), value: left > 0 ? t('door.buzzLeft', { s: left }) : t('door.buzzOn') });
+  } else if (c.lockout) {
+    cells.push({
+      key: 'finger',
+      icon: <Fingerprint {...CELL} />,
+      label: t('door.finger'),
+      value: sensorDown ? t('door.state.offline') : locked.locked ? t('door.locked') : t('door.ready'),
+      tone: sensorDown || locked.locked ? 'warn' : 'none',
+    });
+  }
   const tone: TafelTone = state === 'locked' ? 'ok' : buzzing ? 'danger' : 'warn';
   const done = buzzing || mine;
 
@@ -171,7 +179,7 @@ function DoorHero({ c, stem, cameraId, activity }: {
       <div className="g-door-hero__body">
         <div className="g-door-hero__head">
           <TafelHead
-            icon={offline ? <WifiOff {...HEAD} /> : buzzing ? <LockOpen {...HEAD} /> : <Lock {...HEAD} />}
+            icon={offline ? <WifiOff {...HEAD} /> : buzzing ? <LockOpen {...HEAD} /> : state === 'open' ? <DoorOpen {...HEAD} /> : <Lock {...HEAD} />}
             tone={tone}
             kicker={kicker}
             title={t(doorStateKey(state))}
@@ -179,7 +187,7 @@ function DoorHero({ c, stem, cameraId, activity }: {
           {buzzing && left > 0 && (
             <svg className="g-door-ring" viewBox="0 0 64 64" aria-hidden="true">
               <circle cx="32" cy="32" r="30" />
-              <circle cx="32" cy="32" r="30" strokeDasharray={`${(left / DOOR_BUZZ_S) * RING} ${RING}`} transform="rotate(-90 32 32)" />
+              <circle cx="32" cy="32" r="30" strokeDasharray={`${(left / buzzTime) * RING} ${RING}`} transform="rotate(-90 32 32)" />
             </svg>
           )}
         </div>
@@ -189,7 +197,7 @@ function DoorHero({ c, stem, cameraId, activity }: {
             type="button"
             className={`g-door-btn ${done ? 'g-door-btn--plain' : 'g-door-btn--main'}`}
             aria-disabled={done || undefined}
-            disabled={offline}
+            disabled={!done && !canOpen}
             onClick={done ? undefined : open}
             data-door-open={done ? 'done' : 'ready'}
           >
@@ -354,6 +362,54 @@ function DoorAdmin({ c, stem, hasBell }: { c: DoorController; stem: string | nul
   );
 }
 
+/** Which sensor is the door's contact: a list of Home Assistant's door sensors, with its battery beside it. */
+function DoorContactRow({ c }: { c: DoorController }) {
+  const t = useT();
+  const locale = useLocale();
+  const contact = useDoorContact(c);
+  const chosen = useDoorContactId(c);
+  const choices = useEntityStore(useShallow((s) => Object.values(s.entities).filter(isDoorContact)));
+  const battery = useEntityStore((s) => {
+    const device = contact && s.registries?.entities.find((e) => e.entity_id === contact.entity_id)?.device_id;
+    if (!device) return null;
+    const e = s.registries?.entities.find((r) => r.device_id === device && r.entity_id.startsWith('sensor.')
+      && s.entities[r.entity_id]?.attributes['device_class'] === 'battery');
+    const v = e ? Number.parseFloat(s.entities[e.entity_id]?.state ?? '') : NaN;
+    return Number.isFinite(v) ? v : null;
+  });
+  if (!contact && choices.length === 0) return null;
+  const nameOf = (e: HassEntity) => String(e.attributes['friendly_name'] ?? e.entity_id);
+  const options = [...choices].sort((a, b) => nameOf(a).localeCompare(nameOf(b), locale));
+  const own = contact?.entity_id ?? '';
+  const offline = doorContactState(contact) === 'offline';
+  const value = !contact ? t('door.tech.contactChoose')
+    : offline ? t('door.state.offline')
+      : battery !== null ? t('door.tech.contactBattery', { percent: `${formatNumber(Math.round(battery), locale)}\u00a0%` })
+        : t('door.tech.connected');
+  return (
+    <label className="g-set-row g-door-pick">
+      <span className={`g-set-row__icon${offline ? ' g-door-warn' : ''}`} aria-hidden="true"><DoorClosed {...ROW} /></span>
+      <span className="g-set-row__label">{t('door.tech.contact')}</span>
+      <span className={`g-set-row__value${offline ? ' g-door-warn' : ''}`}>{value}</span>
+      <ChevronRight className="g-set-row__chevron" size={18} strokeWidth={2} aria-hidden="true" />
+      <select
+        value={own}
+        aria-label={t('door.tech.contact')}
+        onChange={(e) => {
+          const { customization, updateCustomization } = useSettingsStore.getState();
+          updateCustomization({ doorContacts: { ...customization.doorContacts, [c.deviceId]: e.target.value || null } });
+        }}
+      >
+        <option value="">{t('door.tech.contactNone')}</option>
+        {contact && !options.some((e) => e.entity_id === own) && <option value={own}>{nameOf(contact)}</option>}
+        {/* chosen once, gone from Home Assistant: nothing to show but its id */}
+        {!contact && chosen && <option value={chosen} disabled>{chosen}</option>}
+        {options.map((e) => <option key={e.entity_id} value={e.entity_id}>{nameOf(e)}</option>)}
+      </select>
+    </label>
+  );
+}
+
 function DoorTech({ c, stem, open, onClose }: { c: DoorController; stem: string | null; open: boolean; onClose: () => void }) {
   const t = useT();
   const { lock, lockout, health, logAutomation } = useEntityStore(useShallow((s) => ({
@@ -406,6 +462,7 @@ function DoorTech({ c, stem, open, onClose }: { c: DoorController; stem: string 
           )}
           {online && found.button && <Row icon={<Bell {...ROW} />} label={t('door.tech.button')} value={t('door.tech.buttonStuck')} warn />}
           {online && found.buzzer && <Row icon={<Zap {...ROW} />} label={t('door.buzzer')} value={t('door.tech.buzzerCut')} warn />}
+          <DoorContactRow c={c} />
           {stem && (logOn
             ? <Row icon={<History {...ROW} />} label={t('door.tech.log')} value={t('door.tech.logOn')} />
             : (
@@ -420,6 +477,7 @@ function DoorTech({ c, stem, open, onClose }: { c: DoorController; stem: string 
             ))}
           {firmware && <Row icon={<Package {...ROW} />} label={t('door.tech.firmware')} value={firmware} />}
         </Card>
+        <p className="g-set-foot">{t('door.tech.contactFoot')}</p>
         {c.restart && online && (
           <>
             <Card className="settings-card">
@@ -468,7 +526,7 @@ function DoorBody({ c }: { c: DoorController }) {
   const doorbell = doorbells.find((d) => d.lockEntity === c.lock) ?? (doorbells.length === 1 ? doorbells[0] : undefined);
   const cfg = useNvrConfig();
   const cameraId = doorbell?.cameraId && nvrUsable(cfg) ? doorbell.cameraId : null;
-  const activity = useDoorActivity(c, stem, doorbell?.id ?? null);
+  const activity = useDoorActivity(c, stem, doorbell?.id ?? null, useDoorContactId(c));
   return (
     <>
       <DoorHero c={c} stem={stem} cameraId={cameraId} activity={activity} />
@@ -478,7 +536,8 @@ function DoorBody({ c }: { c: DoorController }) {
             <DoorActivityGroup c={c} stem={stem} activity={activity} doorbell={doorbell} cameraId={cameraId} />
           </div>
         )}
-        <div className="g-door-col">
+        <div className="g-door-col g-door-col--people"><DoorPeople c={c} /></div>
+        <div className="g-door-col g-door-col--more">
           {rights.light && c.brightness && <DoorLight id={c.brightness} />}
           {rights.admin && <DoorAdmin c={c} stem={stem} hasBell={doorbells.length > 0} />}
         </div>

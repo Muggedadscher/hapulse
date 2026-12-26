@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import HAPulseKit
 
-/// Editing the system, the security and the scenes page with the energy page's rules (`EnergyLayoutTests` has those): each page's
+/// Editing the overview, the system, the security and the scenes page with the energy page's rules (`EnergyLayoutTests` has those): each page's
 /// own fields, texts and cards, and that nothing else can be written.
 @MainActor
 @Suite(.serialized)
@@ -69,6 +69,69 @@ struct PageLayoutTests {
                 == ["security_hero", "alarm_panel", "locks", "people", "garage", "doors"])
     }
 
+    @Test func theOverview() {
+        let home = PageLayout.home, de = Localizer(locale: .de)
+        // the card of the favourites is called as in the app, not "Geräte"
+        #expect(de.t(home.nameKey("devices")) == "Favoriten")
+        #expect(de.t(home.hideKey("devices"), ["label": "Favoriten"]) == "Favoriten ausblenden")
+        #expect(de.t(home.hideMobileKey("devices"), ["label": "Favoriten"]) == "Favoriten auf Mobilgeräten ausblenden")
+        #expect(de.t(home.hideKey("security"), ["label": "Sicherheit"]) == "Sicherheit ausblenden")
+
+        // what the app does not draw, or not in this home, gets the web's place with the first change
+        let shown = HomeSections.visible(order: [], hidden: [], mobileHidden: [], compact: false, hasRooms: true, hasWaste: false,
+                                         hasNvr: false, hasHints: false, editing: true)
+        #expect(shown == ["hints", "scenes", "hero", "energy", "devices", "climate", "blinds", "security", "activity", "rooms"])
+        #expect(home.moved("security", by: -1, shown: shown, stored: [])
+                == ["hints", "scenes", "hero", "energy", "devices", "climate", "security", "blinds", "waste", "nvr", "activity", "rooms"])
+        // past the rooms and back, the others where they were
+        let stored = ["hints", "hero", "energy", "scenes", "devices", "climate", "blinds", "security", "waste", "nvr", "activity", "rooms"]
+        let sorted = stored.filter { !["waste", "nvr"].contains($0) }
+        #expect(home.dragged("rooms", before: "hints", shown: sorted, stored: stored) == ["rooms"] + stored.dropLast())
+        #expect(home.dragged("hints", before: nil, shown: sorted, stored: stored) == stored.dropFirst() + ["hints"])
+        #expect(home.moved("rooms", by: 1, shown: sorted, stored: stored) == nil)
+
+        // hints and rooms always take the whole width; scenes and favourites do until they have a width
+        #expect(home.cards.filter { !home.hasSize($0) } == ["hints", "rooms"])
+        #expect(home.sizePatch("rooms", .s, in: [:]).isEmpty)
+        #expect(home.preset("scenes", in: [:]) == nil && home.preset("devices", in: [:]) == nil)
+        #expect(home.preset("energy", in: [:]) == .s)
+        #expect(home.preset("scenes", in: ["homeSectionSpans": ["scenes": 2]]) == .m)
+        let patch = home.sizePatch("energy", .l, in: ["homeSectionSpans": ["scenes": 4], "homeSectionHeights": ["energy": 3], "tallSections": ["energy:hero"]])
+        #expect(patch == ["homeSectionSpans": ["scenes": 4, "energy": 2], "homeSectionHeights": ["energy": 0], "tallSections": ["energy:hero", "home:energy"]])
+        #expect(PageLayout.isValid(patch))
+        #expect(!PageLayout.isValid(["hiddenSections": [], "hiddenEnergySections": []]))
+        // the other settings of the overview are not the layout's
+        #expect(!PageLayout.isValid(["homeChips": ["lights"]]) && !PageLayout.isValid(["entityOrder": [:]]))
+    }
+
+    /// Whatever is stored, a move changes only the moved card's place in the order the web shows (`applyStoredOrder`).
+    @Test func aMoveOnTheOverviewLeavesTheWebsOtherCards() throws {
+        let home = PageLayout.home
+        let orders: [[String]] = [
+            [], ["rooms", "hints"], ["security", "activity", "hero", "waste", "devices", "scenes", "hints", "blinds", "climate"],
+            ["hints", "new_card", "hero", "energy", "scenes", "devices", "climate", "blinds", "security", "waste", "nvr", "activity", "rooms"],
+            HomeSections.ids.reversed(),
+        ]
+        for stored in orders {
+            let web = RoomSections.applyStoredOrder(HomeSections.ids, stored)
+            for missing in [[], ["waste", "nvr"]] {
+                let shown = web.filter { !missing.contains($0) }
+                for id in shown {
+                    for before in shown.filter({ $0 != id }).map(Optional.some) + [nil] {
+                        guard let order = home.dragged(id, before: before, shown: shown, stored: stored) else { continue }
+                        var asked = shown.filter { $0 != id }
+                        asked.insert(id, at: before.flatMap(asked.firstIndex) ?? asked.count)
+                        #expect(order.filter(shown.contains) == asked, "\(stored): \(id) before \(before ?? "the end")")
+                        #expect(RoomSections.applyStoredOrder(HomeSections.ids, order).filter { $0 != id } == web.filter { $0 != id })
+                        #expect(Set(order).isSuperset(of: HomeSections.ids) && Set(order).count == order.count)
+                        // a card of a newer web stays
+                        #expect(order.contains("new_card") == stored.contains("new_card"))
+                    }
+                }
+            }
+        }
+    }
+
     @Test func theSystemPagesFirstChangeStartsFromWhatIsShown() {
         // three columns put the cards in another order until the user has one
         let shown = SystemPage.order(stored: [], columns: 3)
@@ -97,15 +160,18 @@ struct PageLayoutTests {
         #expect(patch["securitySectionSpans"] == ["motion": 3, "locks": 2])
         #expect(patch["tallSections"] == ["energy:hero", "system:activity"])
         #expect(PageLayout.isValid(patch))
-        for page in PageLayout.all where !page.hidesOnly { #expect(PageLayout.isValid(page.sizePatch(page.cards[0], .l, in: [:]))) }
+        for page in PageLayout.all {
+            for id in page.cards where page.hasSize(id) { #expect(PageLayout.isValid(page.sizePatch(id, .l, in: [:]))) }
+        }
         // nonsense in the document
         #expect(PageLayout.system.size("activity", in: ["systemSectionHeights": ["activity": 1e300]]).height == 4)
         #expect(PageLayout.system.size("activity", in: ["systemSectionSpans": "x", "tallSections": 3]).preset == .s)
-        for page in PageLayout.all where !page.hidesOnly {
-            let odd: JSONObject = [page.spans: [page.cards[0]: 1e300, "x": .null], page.heights: ["x": "3"]]
-            #expect(page.size(page.cards[0], in: odd).span == 4)
-            let patch = page.sizePatch(page.cards[0], .m, in: odd)
-            #expect(PageLayout.isValid(patch) && patch[page.spans] == .object([page.cards[0]: 2]))
+        for page in PageLayout.all {
+            guard let id = page.cards.first(where: page.hasSize) else { continue }
+            let odd: JSONObject = [page.spans: [id: 1e300, "x": .null], page.heights: ["x": "3"]]
+            #expect(page.size(id, in: odd).span == 4)
+            let patch = page.sizePatch(id, .m, in: odd)
+            #expect(PageLayout.isValid(patch) && patch[page.spans] == .object([id: 2]))
         }
     }
 
@@ -246,6 +312,88 @@ struct PageLayoutTests {
         await t.stop()
     }
 
+    /// A second admin limits another card while our first change is on its way: ours, worked out from what is shown here,
+    /// must not take theirs back.
+    @Test func aCardAnotherAdminChangedMeanwhileStays() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        await ha.setSystemData(HomeSession.globalKey, SettingsWriteTests.globalDoc)
+        let s = try SettingsWriteTests().session(ha)
+        await s.start()
+        try await eventuallyMain("managed") { s.canEditLayout && s.managed }
+        let home = PageLayout.home
+        var other = try #require(SettingsWriteTests.globalDoc.object)
+        other["rev"] = 99
+        other["settings"] = .object(SettingsRules.mergeGlobal(other["settings"]?.object ?? [:], ["customization": [
+            "homeSectionHeights": ["security": 1], "homeSectionSpans": ["security": 3], "tallSections": ["energy:usage"],
+            "hiddenSections": ["waste"], "mobileHiddenSections": ["scenes"],
+        ]]))
+        await ha.injectAfterSystemWrite(.object(other))
+        #expect(s.updateLayout { home.columnsPatch("activity", 2, in: $0) })
+        #expect(s.updateLayout { home.sizePatch("scenes", .l, in: $0) })
+        #expect(s.updateLayout { home.capPatch("energy", 2, in: $0) })
+        #expect(s.updateLayout { home.listed(home.hidden, "waste", true, in: $0) })
+        #expect(s.updateLayout { home.listed(home.mobileHidden, "activity", true, in: $0) })
+        // nothing to change, or not a layout change
+        #expect(!s.updateLayout { home.listed(home.mobileHidden, "activity", true, in: $0) })
+        #expect(!s.updateLayout { home.capPatch("hints", 2, in: $0) })
+        #expect(!s.updateLayout { _ in ["scryptedToken": "x"] })
+        await s.flushSettings()
+        let c = try #require(await ha.systemValue(HomeSession.globalKey)?["settings"]?["customization"]?.object)
+        #expect(c["homeSectionHeights"] == ["security": 1, "scenes": 0, "energy": 2])
+        #expect(c["homeSectionSpans"]?["security"] == 3)
+        #expect(c["tallSections"] == ["energy:usage", "home:scenes"])
+        #expect(c["hiddenSections"] == ["waste"])
+        #expect(c["mobileHiddenSections"] == ["scenes", "activity"])
+        await s.stop()
+    }
+
+    @Test func theOverviewIsSavedForEverybody() async throws {
+        let ha = DemoHA(home: try DemoHome.load())
+        // a house in use: other fields, other pages' marks and another card's values must survive
+        var doc = try #require(SettingsWriteTests.globalDoc.object)
+        var settings = try #require(doc["settings"]?.object)
+        settings["customization"] = .object([
+            "uiStyle": "glas", "hiddenSections": .array(["blinds"]), "mobileHiddenSections": .array(["activity"]),
+            "homeSectionSpans": .object(["hero": 2]), "tallSections": .array(["energy:usage"]), "hiddenEntities": .array(["light.old"]),
+            "entityOrder": .object(["kitchen": .array(["light.a", "light.b"])]), "roomOrder": .array(["kitchen"]), "futureField": 7,
+        ])
+        doc["settings"] = .object(settings)
+        await ha.setSystemData(HomeSession.globalKey, .object(doc))
+        let s = try SettingsWriteTests().session(ha)
+        await s.start()
+        try await eventuallyMain("managed") { s.canEditLayout && s.managed }
+        let before = try #require(await ha.systemValue(HomeSession.globalKey))
+        let home = PageLayout.home
+        let shown = ["hints", "scenes", "energy", "devices", "security", "activity", "rooms"]
+        let order = try #require(home.moved("activity", by: -1, shown: shown, stored: s.settings.strings(home.order)))
+        #expect(s.updateLayout([home.order: .array(order.map(JSONValue.string))]))
+        #expect(s.updateLayout(home.toggled(home.hidden, "energy", in: s.settings.customization)))
+        #expect(s.updateLayout(home.toggled(home.mobileHidden, "scenes", in: s.settings.customization)))
+        #expect(s.updateLayout(home.sizePatch("security", .m, in: s.settings.customization)))
+        // hiding a device from its menu goes into the same document
+        #expect(s.setHidden(["light.x"], true))
+        #expect(!s.updateLayout(home.sizePatch("hints", .m, in: s.settings.customization)))
+        await s.flushSettings()
+        let stored = try #require(await ha.systemValue(HomeSession.globalKey))
+        #expect(stored["rev"]?.number == (before["rev"]?.number ?? 0) + 5)
+        var c = try #require(stored["settings"]?["customization"]?.object)
+        #expect(c["homeSectionOrder"]?.array?.compactMap(\.string) == order)
+        #expect(c["hiddenSections"]?.array?.compactMap(\.string) == ["blinds", "energy"])
+        #expect(c["mobileHiddenSections"]?.array?.compactMap(\.string) == ["activity", "scenes"])
+        #expect(c["homeSectionSpans"] == ["hero": 2, "security": 2])
+        #expect(c["tallSections"]?.array?.compactMap(\.string) == ["energy:usage"])
+        #expect(c["hiddenEntities"]?.array?.compactMap(\.string) == ["light.old", "light.x"])
+        #expect(c["futureField"] == 7)
+        // and nothing else changed
+        var old = try #require(before["settings"]?["customization"]?.object)
+        for key in ["homeSectionOrder", "hiddenSections", "mobileHiddenSections", "homeSectionSpans", "homeSectionHeights", "tallSections", "hiddenEntities"] {
+            c[key] = nil
+            old[key] = nil
+        }
+        #expect(c == old)
+        await s.stop()
+    }
+
     @Test func bothPagesGoIntoTheAdminDocument() async throws {
         let ha = DemoHA(home: try DemoHome.load())
         await ha.setSystemData(HomeSession.globalKey, SettingsWriteTests.globalDoc)
@@ -273,5 +421,44 @@ struct PageLayoutTests {
         await s.flushSettings()
         #expect(await ha.systemValue(HomeSession.globalKey)?["settings"]?["customization"]?["hiddenSystemSections"] == [])
         await s.stop()
+    }
+
+    // MARK: the "⋯" window and what a size means for the card
+
+    /// As the web's `useGlasSectionEdit`: a width leaves the rest, a cap ends "L", no cap leaves it.
+    @Test func columnsAndCap() {
+        let c: JSONObject = ["homeSectionSpans": ["energy": 2, "security": 1, "bad": "x"], "homeSectionHeights": ["security": 2],
+                             "tallSections": ["home:energy", "energy:solar"]]
+        let page = PageLayout.home
+        #expect(page.columnsPatch("energy", 3, in: c) == ["homeSectionSpans": ["energy": 3, "security": 1]])
+        #expect(page.capPatch("energy", 3, in: c) == ["homeSectionHeights": ["security": 2, "energy": 3], "tallSections": ["energy:solar"]])
+        #expect(page.capPatch("security", 0, in: c) == ["homeSectionHeights": ["security": 0]])
+        for patch in [page.columnsPatch("energy", 3, in: c), page.capPatch("energy", 3, in: c), page.capPatch("security", 0, in: c)] {
+            #expect(PageLayout.isValid(patch))
+        }
+        // out of range, a card without a size, a page without sizes: nothing
+        #expect(page.columnsPatch("energy", 5, in: c).isEmpty && page.columnsPatch("energy", 0, in: c).isEmpty)
+        #expect(page.capPatch("energy", 5, in: c).isEmpty && page.capPatch("energy", -1, in: c).isEmpty)
+        #expect(page.columnsPatch("rooms", 2, in: c).isEmpty && page.capPatch("hints", 1, in: c).isEmpty)
+        #expect(PageLayout.music.columnsPatch("queue", 2, in: c).isEmpty && PageLayout.music.capPatch("queue", 2, in: c).isEmpty)
+        // three columns are no preset
+        let own = c.merging(page.columnsPatch("energy", 3, in: c)) { $1 }
+        #expect(page.preset("energy", in: own) == nil && page.preset("energy", in: c) == .l)
+    }
+
+    @Test func aSizeOnlyCountsOnTheIPad() {
+        let c: JSONObject = ["homeSectionHeights": ["security": 2, "rooms": 1], "energySectionHeights": ["hero": 1],
+                             "tallSections": ["home:energy", "home:security", "home:rooms"]]
+        #expect(PageLayout.home.isTall("energy", in: c, compact: false) && !PageLayout.home.isTall("energy", in: c, compact: true))
+        // the cap wins, and a card without a size has neither
+        #expect(!PageLayout.home.isTall("security", in: c, compact: false) && !PageLayout.home.isTall("rooms", in: c, compact: false))
+        #expect(PageLayout.home.surfaceCap("security", in: c, compact: false) == 230)
+        #expect(PageLayout.home.surfaceCap("security", in: c, compact: true) == nil && PageLayout.home.surfaceCap("energy", in: c, compact: false) == nil)
+        #expect(PageLayout.home.surfaceCap("rooms", in: c, compact: false) == nil)
+        // a head without a title has the whole height
+        #expect(PageLayout.energy.surfaceCap("hero", in: c, compact: false) == 180)
+        // the web's heights
+        #expect(PageLayout.caps == [180, 280, 400, 560])
+        for page in PageLayout.all { #expect(page.untitled.isSubset(of: page.cards)) }
     }
 }

@@ -18,11 +18,15 @@ private struct PageToolbar: ViewModifier {
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    /// What the page in front of this bar offers to edit.
+    @State private var bar = PageBar()
 
     func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                AvatarMenuButton()
+        content.environment(bar).toolbar {
+            // pinned: the avatar keeps the corner on every page; a filter, "Bearbeiten"/"Fertig" and the iPad's search stand
+            // to its left (as a plain trailing item it was pushed inwards by each of them)
+            ToolbarItem(placement: .topBarPinnedTrailing) {
+                AvatarMenuButton(edit: bar.edit)
                     .environment(model)
                     .environment(app)
                     .environment(session)
@@ -36,9 +40,11 @@ private struct PageToolbar: ViewModifier {
 }
 
 /// The signed-in user's avatar with the menu "Benachrichtigungen", "Einstellungen" (web `AvatarMenu`); a dot while
-/// Home Assistant holds notifications. "Bearbeiten" follows with the edit stage, the host's account menu exists only
-/// in the web's SaaS build.
+/// Home Assistant holds notifications. On the phone also "Bearbeiten" for an admin, on every page that can be edited (the web
+/// has it there on the overview and the rooms): beside the avatar it would leave no room for the title. The host's account menu exists only in the web's SaaS build.
 struct AvatarMenuButton: View {
+    /// The page's edit mode, where it has one for this user.
+    var edit: PageEdit?
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
@@ -56,7 +62,7 @@ struct AvatarMenuButton: View {
         let demoName = l.t("settings.connection.demoUser")
         let avatar = session.user.map {
             app.isDemo ? UserAvatar(name: demoName, initial: UserAvatar.initial(of: demoName), picture: nil)
-                : UserAvatar.make(user: $0, entities: session.entities.entities, base: app.address)
+                : UserAvatar.make(user: $0, entities: session.entities.domain("person"), base: app.address)
         }
         let account = avatar.map { l.t("glas.avatar.account", ["name": .text($0.name)]) } ?? l.t("glas.avatar.accountNoName")
         let label = count > 0
@@ -74,6 +80,14 @@ struct AvatarMenuButton: View {
                 if count > 0 { Text(l.t("glas.notifications.unread", ["count": .number(Double(count))])) }
             }
             .accessibilityIdentifier("hp.avatar.notifications")
+            // the iPad has the button in the bar; while editing, "Fertig" stands there on the phone, too
+            if !regular, let edit, !edit.running {
+                Button { withAnimation(.snappy) { edit.editing.wrappedValue = true } } label: {
+                    Label(l.t("glas.avatar.edit"), systemImage: "pencil")
+                }
+                .accessibilityHint(l.t("editToggle.editTitle"))
+                .accessibilityIdentifier("hp.avatar.edit")
+            }
             Button {
                 nav.detailID = nil
                 nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)

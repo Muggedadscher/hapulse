@@ -73,17 +73,45 @@ public enum SettingsWrite {
         return out
     }
 
-    /// The admin's next document for a layout change (web `writeDoc` with `pushNow`): the fresh one from Home
-    /// Assistant with only the patched customization fields laid over it, `rev` + 1, when and by whom; the shared
-    /// tokens only while they are shared. nil = no readable document (then nothing is written).
+    /// The admin's next document for a layout change: the fresh one with only the patched customization fields laid over
+    /// it (see `nextGlobal`).
     public static func globalDoc(_ remote: JSONValue?, patch: JSONObject, by user: JSONValue, at date: Date) -> JSONObject? {
+        nextGlobal(remote, by: user, at: date) { doc in
+            doc["settings"] = .object(SettingsRules.mergeGlobal(doc["settings"]?.object ?? [:], ["customization": .object(patch)]))
+        }
+    }
+
+    /// The admin's next document (web `writeDoc` with `pushNow`): `change` laid over the fresh one from Home Assistant,
+    /// `rev` + 1, when and by whom; the shared tokens only while they are shared. nil = no readable document, or the
+    /// change would make it one (then nothing is written).
+    static func nextGlobal(_ remote: JSONValue?, by user: JSONValue, at date: Date, _ change: (inout JSONObject) -> Void) -> JSONObject? {
         guard case .object(var doc)? = remote, SettingsRules.isValidGlobalDoc(remote) else { return nil }
-        doc["settings"] = .object(SettingsRules.mergeGlobal(doc["settings"]?.object ?? [:], ["customization": .object(patch)]))
-        doc["rev"] = .number((doc["rev"]?.number ?? 0) + 1)
+        let rev = doc["rev"]?.number ?? 0
+        change(&doc)
+        doc["rev"] = .number(rev + 1)
         doc["updatedAt"] = .string(isoString(date))
         doc["updatedBy"] = user
         if doc["shareSecrets"]?.bool != true { doc["secrets"] = nil }
-        return doc
+        return SettingsRules.isValidGlobalDoc(.object(doc)) ? doc : nil
+    }
+
+    /// The first document, made of this admin's settings (web `activateGlobalSettings`). The tokens are not shared with
+    /// it; that has its own switch under "Verbindungen".
+    static func firstGlobal(_ settings: SettingsState, by user: JSONValue, at date: Date) -> JSONObject? {
+        let now = JSONValue.string(isoString(date))
+        let doc: JSONObject = [
+            "v": 1, "rev": 1, "activatedAt": now, "activatedBy": user, "updatedAt": now, "updatedBy": user,
+            // the web leaves out what is not set
+            "settings": .object(SettingsRules.extractGlobal(settings.raw).filter { $0.value != .null }),
+            "userDefaults": .object(userDefaults(settings)),
+            "shareSecrets": false,
+        ]
+        return SettingsRules.isValidGlobalDoc(.object(doc)) ? doc : nil
+    }
+
+    /// What a user who has no settings yet starts with.
+    static func userDefaults(_ settings: SettingsState) -> JSONObject {
+        ["favorites": .array(settings.favorites.map(JSONValue.string)), "language": .string(settings.language)]
     }
 
     /// JavaScript's `Date.toISOString()`: UTC with milliseconds.

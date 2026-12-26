@@ -121,18 +121,14 @@ describe('contextService', () => {
 });
 
 describe('contextRights', () => {
-  it('lets everybody pin favourites under global management, hiding stays with editing admins', () => {
-    expect(contextRights({ managed: true, isAdmin: false, editingEnabled: false })).toEqual({ canFavorite: true, canHide: false });
-    expect(contextRights({ managed: true, isAdmin: false, editingEnabled: true })).toEqual({ canFavorite: true, canHide: false });
-    expect(contextRights({ managed: true, isAdmin: true, editingEnabled: false })).toEqual({ canFavorite: true, canHide: false });
-    expect(contextRights({ managed: true, isAdmin: true, editingEnabled: true })).toEqual({ canFavorite: true, canHide: true });
+  it('lets everybody pin favourites under global management, hiding stays with admins', () => {
+    expect(contextRights({ managed: true, isAdmin: false })).toEqual({ canFavorite: true, canHide: false });
+    expect(contextRights({ managed: true, isAdmin: true })).toEqual({ canFavorite: true, canHide: true });
   });
 
-  it('needs an admin with editing enabled without global management', () => {
-    expect(contextRights({ managed: false, isAdmin: true, editingEnabled: true })).toEqual({ canFavorite: true, canHide: true });
-    expect(contextRights({ managed: false, isAdmin: true, editingEnabled: false })).toEqual({ canFavorite: false, canHide: false });
-    expect(contextRights({ managed: false, isAdmin: false, editingEnabled: true })).toEqual({ canFavorite: false, canHide: false });
-    expect(contextRights({ managed: false, isAdmin: false, editingEnabled: false })).toEqual({ canFavorite: false, canHide: false });
+  it('needs an admin without global management', () => {
+    expect(contextRights({ managed: false, isAdmin: true })).toEqual({ canFavorite: true, canHide: true });
+    expect(contextRights({ managed: false, isAdmin: false })).toEqual({ canFavorite: false, canHide: false });
   });
 });
 

@@ -249,7 +249,7 @@ describe('openDoorLock', () => {
 
   it('opens the controller with its own action and the opener\'s name', async () => {
     useConnectionStore.setState({ demo: true, currentUser: { id: 'u', name: 'Georg', is_admin: false, is_owner: false } as never });
-    useEntityStore.setState({ registries: withDoorDemoRegistries(DEMO_REGISTRIES), entities: {} });
+    useEntityStore.setState({ registries: withDoorDemoRegistries(DEMO_REGISTRIES), entities: withDoorDemoEntities({}) });
     await openDoorLock('lock.garden_gate');
     expect(callService).toHaveBeenCalledWith('esphome', `${DOOR_DEMO_STEM}_tuer_oeffnen`, { quelle: 'Georg (HAPulse)' });
   });

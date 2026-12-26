@@ -1,6 +1,6 @@
 import Foundation
 
-/// The sections of the overview (port of `SECTION_IDS` and the visibility rule of `Home.tsx`, outside edit mode).
+/// The sections of the overview (port of `SECTION_IDS` and the visibility rule of `Home.tsx`).
 public enum HomeSections {
     /// Default order: the hints first (only what deviates from normal).
     public static let ids = ["hints", "scenes", "hero", "energy", "devices", "climate", "blinds", "security", "waste", "nvr",
@@ -8,17 +8,18 @@ public enum HomeSections {
 
     /// The sections to show, in the user's order (`homeSectionOrder`). Hidden ones (`hiddenSections`) are left out, on
     /// the phone (`compact`, the web's < 900 px) also `mobileHiddenSections`; the rooms without a room with devices, the
-    /// waste card without bins, the NVR card without a Sentinel connection, the hints card while nothing deviates.
+    /// waste card without bins, the NVR card without a Sentinel connection, the hints card while nothing deviates. `editing`: every card, the hidden
+    /// ones and those without content, too; only the waste card without bins and the NVR card without Sentinel stay out.
     public static func visible(order: [String], hidden: [String], mobileHidden: [String], compact: Bool,
-                               hasRooms: Bool, hasWaste: Bool, hasNvr: Bool, hasHints: Bool) -> [String] {
+                               hasRooms: Bool, hasWaste: Bool, hasNvr: Bool, hasHints: Bool, editing: Bool = false) -> [String] {
         let hiddenSet = Set(hidden), mobileSet = Set(mobileHidden)
         return RoomSections.applyStoredOrder(ids, order).filter { id in
-            if hiddenSet.contains(id) || (compact && mobileSet.contains(id)) { return false }
+            if !editing, hiddenSet.contains(id) || (compact && mobileSet.contains(id)) { return false }
             switch id {
-            case "rooms": return hasRooms
+            case "rooms": return hasRooms || editing
             case "waste": return hasWaste
             case "nvr": return hasNvr
-            case "hints": return hasHints
+            case "hints": return hasHints || editing
             default: return true
             }
         }
@@ -94,7 +95,7 @@ public enum RoomTile {
 /// own height and the next one closes up below; a card never moves above one that comes before it.
 public enum HomeGrid {
     public static let gap = 20.0
-    static let maxColumns = 4
+    public static let maxColumns = 4
     /// Narrower, the energy figures and the security rows no longer fit on their line.
     public static let minColumnWidth = 290.0
 
@@ -111,11 +112,13 @@ public enum HomeGrid {
     }
 
     /// Columns a section takes (the web's `homeSectionSpans`, set in its edit mode). Hints, scenes and favourites are
-    /// full rows unless the user sized them; hints and rooms always are.
+    /// full rows unless the user sized them, the main room is two columns wide; hints and rooms always are full rows. The
+    /// cameras are a full row too, in the web one column until it follows (Jannick, 26.12.2026).
     public static func span(_ id: String, stored: JSONValue?) -> Int {
         if id == "hints" || id == "rooms" { return maxColumns }
         if let own = span(stored?[id]) { return own }
-        return id == "scenes" || id == "devices" ? maxColumns : 1
+        if id == "hero" { return 2 }
+        return ["scenes", "devices", "nvr"].contains(id) ? maxColumns : 1
     }
 
     public struct Slot: Equatable, Sendable {

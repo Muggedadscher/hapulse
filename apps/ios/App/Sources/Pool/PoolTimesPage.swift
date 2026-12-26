@@ -57,8 +57,8 @@ struct PoolTimesPage: View {
                         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
                         PoolCard {
                             layout {
-                                clock(.from, "lucide.power", l.t("pool.times.from"), l)
-                                clock(.to, "lucide.power-off", l.t("pool.times.to"), l)
+                                clock(.from, "lucide.power", l.t("pool.times.from"), plan, l)
+                                clock(.to, "lucide.power-off", l.t("pool.times.to"), plan, l)
                             }
                             .padding(16)
                             .overlay {
@@ -105,20 +105,22 @@ struct PoolTimesPage: View {
         draft.periods.count > 1 ? l.t("pool.times.nth", ["label": .text(label), "n": .number(Double(i + 1))]) : label
     }
 
-    private func clock(_ edge: TimePeriods.Edge, _ icon: String, _ title: String, _ l: Localizer) -> some View {
+    private func clock(_ edge: TimePeriods.Edge, _ icon: String, _ title: String, _ plan: HeatingText, _ l: Localizer) -> some View {
         let i = selected
         let time = TimePeriods.minutes(edge == .from ? draft.periods[i].from : draft.periods[i].to)
         func moved(_ m: Int) -> [TimePeriod]? {
             draft.periods.indices.contains(i) ? TimePeriods.move(draft.periods, i, edge, to: Double(TimePeriods.field(m, edge))) : nil
         }
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 HPIcon(icon, size: 15)
-                Text(title).hpText(.footnote)
+                Text(title).hpText(.footnote, weight: .semibold)
             }
             .foregroundStyle(.glas(.label2))
             .accessibilityHidden(true)
-            HPTimeField(minutes: time, label: name(title, i, l), locale: Locale(identifier: l.locale.rawValue), unsettled: $unsettled) { m in
+            HPTimeField(minutes: time, label: name(title, i, l), locale: Locale(identifier: l.locale.rawValue), unsettled: $unsettled) {
+                plan.time(TimePeriods.time($0))
+            } resolve: { m in
                 moved(m).map { TimePeriods.minutes(edge == .from ? $0[i].from : $0[i].to) } ?? m
             } commit: { m in
                 if let next = moved(m), next != draft.periods {
@@ -126,6 +128,7 @@ struct PoolTimesPage: View {
                     failed = false
                 }
             }
+            .accessibilityIdentifier("hp.pool.times.\(edge.rawValue)")
         }
         // another time chosen: a field of its own, an open wheel must not write into the new one
         .id("\(i) \(draft.periods.count)")

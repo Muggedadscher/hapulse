@@ -697,7 +697,8 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
 ### 7.4 Kopf Handy
 
 - **Titel (seit F119 wie in der App):** der Name des Zuhauses aus Home Assistant (`zone.home`, sonst App-Name), h1 30/36
-  700 (.2 px); keine Begrüßung mehr, auch nicht auf Tablet und Desktop. Darunter **Wetterzeile** als Knopf (min. 44, Rand −6 0): Wettersymbol +
+  700 (.2 px); keine Begrüßung mehr, auch nicht auf Tablet und Desktop. **App seit 26.12.2026 anders** (Jannick, „Mit
+  Tageslicht“): Datum, Begrüßung mit Vorname und ein Farbton nach der Tageszeit (iPad hoch: die Begrüßung ist der Seitentitel neben dem Avatar, das Datum steht darunter); das Web folgt später. Darunter **Wetterzeile** als Knopf (min. 44, Rand −6 0): Wettersymbol +
   „14 °C · teilweise bewölkt“ 17/22 `label2` + Chevron → Wetter-Sheet. Danach Chips (Abstand 14), Hinweise, Rest.
 - **Avatar:** Knopf 44 (`top 8`, `right 14`), Glas-Kreis 40 (Tönung .6), Initiale 17/22 600; **roter Punkt** 11 × 11
   `#D70015` mit 2-px-Ring in `bg` (`top 4`, `right 4`) bei Mitteilungen.
@@ -790,7 +791,9 @@ Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schli
 - **Legende** (Abstand 12, 13/18 `label2`): Punkt 8 Netz, Punkt 8 Solar (mit Rand hell), rechts „Ø 0,5 kWh je Std.“.
 - **A11y:** Balkengruppe mit Gesamtbeschreibung; ein Balken im Tab-Fokus, Pfeile ←/→, Pos1/Ende, Esc; jeder Balken
   `aria-label` „14–15 Uhr (läuft noch): 1,2 kWh, davon 0,8 kWh Solar“, `aria-pressed`.
-- **Leer/nicht eingerichtet:** HAPulse-Einrichtungs-Hinweis bleibt (Leerzustand §7.31).
+- **Leer/nicht eingerichtet** (F124): Kopf „Energie“ ohne „Details ›“, darunter dieselbe Hinweis-Karte wie auf der Energie-Seite
+  (`EnergyNotConfigured`, Leerzustand §7.31: Kreis 56, Titel, Text, Knopf 48 in Primärfarbe), mit dem kurzen Text der
+  Übersicht und Innenabstand 22 20; ohne HA-Adresse kein Knopf.
 
 ### 7.10 Favoriten
 
@@ -1195,12 +1198,12 @@ Innenabstand 16, Abstand der Teile 16.
   verriegeln“ und „Alle schließen / öffnen“ stehen zwischen Kartentitel und Fläche auf der Seite; Zähler im Kartenkopf
   15/20 600, `warnInk` bei offenem Fenster, Bewegung oder fehlender Verbindung, `redInk` bei offener Tür; Sensorzeilen
   mit Kreis 40, Namen über höchstens zwei Zeilen.
-- **Energie:** Seit F121 folgen die Karten der App: jede Karte so hoch wie ihr Inhalt; Anteile 13/18 `label2`; bei den
+- **Energie:** Seit F125 folgen die Karten der App: jede Karte so hoch wie ihr Inhalt; Anteile 13/18 `label2`; bei den
   Geräten Name, Balken und Wert in gemeinsamen Spalten. Der Wert unter Finger oder Maus (`ChartScrub`): Sprechblase wie in
   §7.9 (Zeitpunkt 12/16 `label2`, Wert 15/20 600, Grund `card2`, Radius 10), die 22 über dem Diagramm beginnt und seitlich
   darin bleibt; die übrigen Balken Deckkraft .35, bei Kurven Linie 1 `--line` und Punkt 10 am nächsten Messwert. Der
   Finger zeigt ihn erst beim seitlichen Ziehen, senkrecht scrollt die Seite.
-- **Raumseite** (seit F122 wie in der App, ohne Tafel; `components/glas/room/`, `styles/glas/room.css`): Zurück-Knopf und
+- **Raumseite** (seit F126 wie in der App, ohne Tafel; `components/glas/room/`, `styles/glas/room.css`): Zurück-Knopf und
   der Raumname 17/22 600 in der Mitte, darunter Temperatur und Feuchte als Chips. Abschnittstitel 20/25 600, bei „Licht“
   daneben „Licht aus-/einschalten“. Je Gerät eine Kachel (§7.10): `card`, Radius 22, min. 76, Kreis 36, Name 15/20 600, Zustand
   13/18 `label2`; die ganze Kachel ist ein Knopf. Vollfarbe im Kreis für Geräte, die an sind, der weiche Ton für Schloss,

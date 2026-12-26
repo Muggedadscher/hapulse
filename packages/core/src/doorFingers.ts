@@ -296,3 +296,30 @@ export function doorEnrollNext(prev: DoorEnroll, state: string | undefined, perc
 export function doorEnrollLeft(startedAt: number, now: number): number {
   return Math.min(DOOR_ENROLL_S, Math.max(0, Math.ceil(DOOR_ENROLL_S - (now - startedAt) / 1000)));
 }
+
+/** The controller's own reasons (`error_message` in the firmware, always German); Home Assistant puts its words around them. */
+const REFUSALS = [
+  'Es wird gerade', 'gibt es', 'Alle Fächer belegt', 'Diese Person hat einen anderen Ablauf', 'Der Ablauf liegt', 'Bitte ',
+  'ließ sich nicht', 'Der Fingersensor antwortet nicht', 'NICHT gelöscht',
+];
+/** Home Assistant gives these codes also when it could not reach the controller or did not hear from it in time. */
+const VAGUE_CODES: ReadonlySet<string> = new Set(['home_assistant_error', 'unknown_error', 'timeout']);
+
+const errorPart = (err: unknown, key: 'code' | 'message'): unknown =>
+  typeof err === 'object' && err !== null ? (err as Record<string, unknown>)[key] : undefined;
+
+/**
+ * Was an action surely not carried out? Only when the controller gave its reason, or Home Assistant turned the call away
+ * itself (`not_found`, `unauthorized`, …). Any other error says nothing about the controller: it may have done it.
+ */
+export function doorRefused(err: unknown): boolean {
+  const code = errorPart(err, 'code');
+  if (typeof code !== 'string') return false;
+  const message = String(errorPart(err, 'message') ?? '');
+  return !VAGUE_CODES.has(code) || REFUSALS.some((x) => message.includes(x));
+}
+
+/** The answer to calling off an enrolment that is over already: no finger is being enrolled at the sensor. */
+export function doorNothingToCancel(err: unknown): boolean {
+  return String(errorPart(err, 'message') ?? '').includes('kein Finger angelernt');
+}

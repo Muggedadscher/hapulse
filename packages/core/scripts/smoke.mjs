@@ -1073,6 +1073,10 @@ const countOutsidePlural = enKeys
 assert(countOutsidePlural.length === 0,
   `{count} appears only in .one/.other keys${countOutsidePlural.length > 0 ? ` — outside a pair: ${countOutsidePlural.join(', ')}` : ''}`);
 
+// A placeholder has one brace: "{{total}}" would show as "{3}". (The other languages must carry the same placeholders.)
+const doubleBraces = enKeys.filter((k) => /\{\{|\}\}/.test(EN_DICT[k]));
+assert(doubleBraces.length === 0, `no text has a placeholder in double braces${doubleBraces.length > 0 ? `: ${doubleBraces.join(', ')}` : ''}`);
+
 // ---------------------------------------------------------------------------
 // Entity states — Home Assistant's own translations
 //

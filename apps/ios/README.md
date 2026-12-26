@@ -41,9 +41,14 @@ cd apps/ios && xcodegen generate
 open HAPulse.xcodeproj
 ```
 
-Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel; ein Start je Szene und Sprache, dunkel schaltet der Test in der laufenden App um: Darwin-Mitteilung an `SchemeSwitch`, nur bei `-hp-scene`), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testSignInForms` (Adresse tippen, fehlende Angaben, Token-Blatt), `testLargeText` (größte Bedienhilfe-Schrift), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testScenesPage` (Szene auslösen, Tafel und Liste ziehen nach, Menü, Raum und zurück), `testScenesPageLooks` (Szene ohne Verbindung, größte Schrift, iPad quer), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.), `testRoomClimateAndHeatingPlan` (Sollwert, Heizplan: Rückfrage, Fenster, Zeiten speichern), `testDetailControls` (Bedienung je Geräteart, Rückfrage bei Garage und Schloss), `testPoolPage` (Seite, Details, Zeiten am Ring ziehen, löschen, neu anlegen; hell, dunkel, größte Schrift), `testPoolManual` (Lauf stoppen und starten, Fenster des Chips), `testPoolUnreachable` (Pumpe ohne Verbindung, hell und dunkel; die Seite auf Englisch), `testDetailHistory` (Verlauf, Zeitraum, eigene Änderung sofort in der Aktivität), `testDevicesPage` (Seite „Geräte“: Liste, Kacheln, Suche, Filter, Unterseite, Gerätefenster mit Bedienung, Bearbeiten: Favorit, Ausblenden, Ausgeblendete zeigen; mit `-hp-airfilter on`, einem Demo-Luftfilter mit Schaltern, Auswahl und Zahl), `testAutomationsPage` (Seite „Automationen“: Tafel mit gewählter Stunde, Gruppen, Schalter, alle Läufe, Filter, Suche, Fenster; nur im Demo-Haus).
+Ohne `-hp-scene` startet die App mit der Anmeldung (bzw. der gespeicherten Sitzung); die Rahmen-Szenen starten im Demo-Haus. Szenen nutzen nie die gespeicherte Anmeldung im Schlüsselbund. Ein `AppController` für alle Fenster (`HAPulseApp`). Bildschirmfoto-Szenen lesen keine gespeicherten Einstellungen. UI-Tests: `testScenes` (alle Szenen × de/en × hell/dunkel; ein Start je Szene und Sprache, dunkel schaltet der Test in der laufenden App um: Darwin-Mitteilung an `SchemeSwitch`, nur bei `-hp-scene`), `testSignInToFrameAndBack` (Anmeldeseite → Demo → Übersicht; Einstellungen → Abmelden → Anmeldeseite), `testSignInForms` (Adresse tippen, fehlende Angaben, Token-Blatt, lokales Netzwerk verboten), `testLargeText` (größte Bedienhilfe-Schrift), `testOverviewHead` (Begrüßung, Name erst beim Scrollen, Chip „Klima“), `testAvatarMenu` (Avatar → Menü → Benachrichtigungen), `testMorePage` (nur iPhone: „Mehr“ mit Gruppen und Fuß „Version … · F…“), `testFavorites` (Favorit über langen Druck anlegen und entfernen), `testDetailSwitchAndLightsOff` (Schalter im Kopf, „Alle ausschalten“), `testIPadSidebar` und `testIPadLandscape` (nur iPad), `testContextMenus` (Menüs bei langem Druck), `testScenesPage` (Szene auslösen, Tafel und Liste ziehen nach, Menü, Raum und zurück), `testScenesPageLooks` (Szene ohne Verbindung, größte Schrift, iPad quer), `testPullToRefresh` (Ziehen auf Übersicht und Räume), `testKeyboard` (nur iPad: ⌘1, ⌘2, ⌘, ⌘R, ⌘.), `testRoomClimateAndHeatingPlan` (Sollwert, Heizplan: Rückfrage, Fenster, Zeiten speichern), `testDetailControls` (Bedienung je Geräteart, Rückfrage bei Garage und Schloss), `testPoolPage` (Seite, Details, Zeiten am Ring ziehen, löschen, neu anlegen; hell, dunkel, größte Schrift), `testPoolManual` (Lauf stoppen und starten, Fenster des Chips), `testPoolUnreachable` (Pumpe ohne Verbindung, hell und dunkel; die Seite auf Englisch), `testDetailHistory` (Verlauf, Zeitraum, eigene Änderung sofort in der Aktivität), `testDevicesPage` (Seite „Geräte“: Liste, Kacheln, Suche, Filter, Unterseite, Gerätefenster mit Bedienung, Bearbeiten: Favorit, Ausblenden, Ausgeblendete zeigen; mit `-hp-airfilter on`, einem Demo-Luftfilter mit Schaltern, Auswahl und Zahl), `testAutomationsPage` (Seite „Automationen“: Tafel mit gewählter Stunde, Gruppen, Schalter, alle Läufe, Filter, Suche, Fenster; nur im Demo-Haus).
 
 Startoptionen (für Tests und Bildschirmfotos): `-hp-scene catalog|controls|tiles|detail|signin|shell|rooms|room|settings|sheet|chip|notifications|more|devices|automations`, `-hp-locale de`, `-hp-scheme dark`, `-hp-accent 210`; in der Szene `room` auch `-hp-room living_room` (Bereichs-Id des Demo-Hauses) und `-hp-detail climate.living_room` (öffnet das Detail, auch in `sheet`); `-hp-unavailable binary_sensor.bedroom_window,lock.front_door` nimmt Geräten des Demo-Hauses die Verbindung.
+
+Lokales Netzwerk: iOS fragt beim ersten Zugriff der App und lässt ihn dabei oft scheitern (Apple TN3179); die Anmeldeseite von
+Home Assistant läuft in Safari und löst die Frage nicht aus. `LocalNetworkGate` greift deshalb vor der Anmeldeseite (und vor dem
+Token) einmal auf die Adresse zu und wartet auf die Antwort. Der Simulator kennt die Frage nicht: `-hp-network denied` zeigt in der
+Szene `signin` nur den verbotenen Zustand, der echte Ablauf braucht ein Gerät, auf dem die App vorher gelöscht wurde.
 
 ### WebRTC-Paket von Hand laden
 
@@ -57,6 +62,17 @@ shasum -a 256 webrtc.zip   # muss die checksum aus Package.swift sein
 # Dateiname im Cache = die Adresse, jedes Zeichen außer Buchstaben und Ziffern als „_“
 mkdir -p ~/Library/Caches/org.swift.swiftpm/artifacts
 cp webrtc.zip ~/Library/Caches/org.swift.swiftpm/artifacts/"$(printf %s "$URL" | sed 's/[^A-Za-z0-9]/_/g')"
+```
+
+## Auf ein echtes iPhone
+
+Immer die optimierte Fassung (`-configuration Release`). Ohne die Angabe baut Xcode die Entwicklungsfassung (`-Onone`),
+und die ist auf dem Gerät spürbar langsamer:
+
+```bash
+cd apps/ios && xcodegen
+xcodebuild build -project HAPulse.xcodeproj -scheme HAPulse -configuration Release -destination id=<iPhone> \
+  -allowProvisioningUpdates DEVELOPMENT_TEAM=<Team> CODE_SIGN_STYLE=Automatic
 ```
 
 ## CI
@@ -177,8 +193,9 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     gegen `Fixtures/securityTafel.json` (das gerenderte `SecurityTafel` des Webs). Schlösser und Garagentore handeln
     über `lockRequests`/`doorRequests` (`Shell/GuardedActions.swift`), jetzt auch für mehrere auf einmal („Alle …“);
     Entriegeln und Öffnen fragen und wollen danach Face ID (`DeviceOwner.confirm`, `NSFaceIDUsageDescription`).
-    Die Zeilen teilen sich Seite und Fenster (`LockRow`, `GarageRow`, `PersonRow`). Die Alarm-Karte
-    (`AlarmPanelCard`, Regeln `Home/AlarmPanel.swift`) schaltet wie das Web, mit Code über `AlarmCodePad`.
+    Die Zeilen teilen sich Seite und Fenster (`LockRow`, `GarageRow`, `PersonRow`). Der Alarm
+    (`AlarmPanelCard`, Regeln `Home/AlarmPanel.swift`) schaltet wie das Web, mit Code über `AlarmCodePad`; seine Arten
+    stehen als Liste mit Häkchen, auf der Seite und im Fenster hinter dem Alarm-Chip (`-hp-alarm` zeigt die Zustände).
     Die Kameras von Sentinel stehen in `NvrSecuritySection` (`Nvr/NvrCards.swift`).
   - Seite Szenen (`Sources/Scenes`, Vorlage `pages/Scenes.tsx`, Abgleich `docs/szenen-abgleich.md`): Regeln in
     `Home/ScenesPage.swift` (Zahlen, Räume, Abschnitte, Breiten, Zeiten; `scenesPage.json`), Symbol und Farbe je Name in
@@ -210,14 +227,18 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
   - Zeiten auf einem 24-Stunden-Ring: Ring, Uhrzeit-Felder und Knöpfe zusammen in `PlanTimes` (`Shell/PlanTimes.swift`, Heizplan und
     Akku; der Pool hat seine eigene Seite), der Ring selbst ist `HPPeriodRing` (`HAPulseUI`), Regeln in `Home/PeriodRing.swift`; Ton je Zeit und
     Symbole gibt der Aufrufer an. Heizplan und Akku-Zeitplan sollen ihn übernehmen.
-  - Bearbeiten einer Seite mit Karten (Energie, System, Sicherheit, Szenen, Automationen, Musik; ein Baustein für alle): „Bearbeiten“ oben rechts nur
-    für Admins mit eingeschaltetem `editingEnabled` (`HomeSession.canEditLayout`, wie `EditToggle` im Web). Oberfläche in
+  - Bearbeiten einer Seite mit Karten (Übersicht, Energie, System, Sicherheit, Szenen, Automationen, Musik; ein Baustein für alle): „Bearbeiten“ nur
+    für Admins (`HomeSession.canEditLayout`, wie `EditToggle` im Web), auf dem iPad links neben dem Avatar, auf dem iPhone auf jeder
+    Seite im Avatar-Menü; in der Leiste steht dort nur „Fertig“. Der Avatar sitzt überall fest in der Ecke (`topBarPinnedTrailing`),
+    die Seite meldet ihren Modus über `PageBar` an `hpPageToolbar`. Oberfläche in
     `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
-    Leiste wie `SizeBar` (S/M/L nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, auf Telefonen ausblenden) und
+    Leiste wie `SizeBar` (S/M/L und „⋯“ nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, dort auch „auf Telefonen ausblenden“) und
     `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
     (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
-    (`.energy`, `.system`, `.security`, `.scenes`, `.automations`, `.music`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
+    (`.home`, `.energy`, `.system`, `.security`, `.scenes`, `.automations`, `.music`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
     Auf der Musikseite haben die Karten wie im Web feste Plätze (`hidesOnly`): dort nur Ausblenden, ohne Pfeile, Größe und Ziehen.
+    Die Übersicht zeigt im Modus auch Karten ohne Inhalt (mit einem Satz) und ist dann ein einziges Raster, damit eine Karte
+    an den Räumen vorbei kann; Hinweise und Räume haben keine Größe (`fullRows`).
     Eine Karte ohne festen Text (Raum, Kategorie) gibt ihren Namen mit (`PageEditCard(name:)`).
     `HomeSession.updateLayout` schreibt nur Felder EINER Seite und `tallSections`: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
@@ -225,11 +246,22 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
     („Jetzt“, Sentinel, die Haustür ohne ihren Controller), behalten beim Verschieben ihren Platz. Die Breiten bekommt
     das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. L schreibt wie im Web „höher“
-    (`tallSections`), die App zeigt L wie M; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt. S, M und L heben eine im
-    Web gesetzte Höhengrenze auf (wie dort). Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
+    (`tallSections`); in der App zeigt die Karte dann mehr (`hpCardTall`: Diagramme doppelt so hoch, Listen doppelt so
+    lang, Leisten zum Wischen als Reihen), nie leere Fläche. Auf dem iPad öffnet „⋯“ das Fenster `PageSizeWindow` (Spalten 1–4, Höhe begrenzen, auf
+    Telefonen zeigen) mit dem Raster in klein; die Höhe gilt für die Fläche unter dem Titel (`PageLayout.surfaceCap`,
+    `hpCardCap`): `HPCard` und `HPListGroup` halten sie selbst ein und scrollen, **eine Karte aus Kacheln oder mit eigener Fläche braucht
+    `hpCapped()`**. Beides gibt es nur auf dem iPad. S, M und L heben eine Höhengrenze auf. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
     **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `PageLayout.dragged` setzt den Zug aus den
     Einzelschritten der Pfeile zusammen, er endet also dort, wo ebenso viele ‹ › hinführen. Die Pfeile bleiben für
     VoiceOver und Tastatur.
+  - Bearbeiten von Raumseite, Chips und Leiste: jeder Schritt ist ein `LayoutEdit` (`Home/LayoutEdit.swift`), der auf dem gezeigten und
+    noch einmal auf dem frisch gelesenen Stand rechnet (`HomeSession.updateLayout(_ edit:)`); er ändert nur den Eintrag des einen
+    Raums und behält gespeicherte Einträge, die die App gerade nicht zeigt. Raumseite: `WindowNav.roomEditing`, Leiste je Abschnitt
+    in `RoomPage`, Kacheln mit `EditTile` (Auge an der Ecke, `Shell/EditParts.swift`), Ziehen je Abschnitt mit `dragReorder`.
+    Breite `roomSectionSpans` (1 = halb, 2 = ganz) rechnet `RoomWidth` in einem Raster mit doppelt so vielen Spalten
+    (`OverviewGrid(halves:)`), damit es die Hälfte von drei Spalten gibt. Chips: `SummaryChipsRow`, solange `overviewEditing` an ist.
+    Leiste: Einstellungen → „Seiten“ (`SettingsPagesPage`, Regeln in `NavEdit`); rutschen die Einstellungen dabei selbst zwischen
+    „Mehr“ und der Leiste, bleibt die Seite offen (`PageStep.settings`; auf dem iPad `WindowNav.settingsPage` neben der Liste).
   - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
     findet Ladegrenze, Reserve, Modus und Leistungs-Sollwert über die Registry, rechnet aus dem Entwurf die Aufrufe
     (`saveCalls`, die Grenzen in sicherer Reihenfolge, der Modus zuletzt, mit Sollwert auch Plan aus/an) und, was ✓ im
@@ -261,6 +293,9 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     nur mit `-hp-doorbell on` (`ring`: klingelt 3 s nach dem Start), sonst bleibt es das Demo-Haus des Webs; dann mit
     zwei Schnellantworten und der Haustür als Schloss (gespeicherte Einstellungen des Demo-Servers). „Öffnen“ geht über
     `LockRequest` (eigene Wörter, `onDone`) und fragt immer, `Locks.Service.open` nur, wo das Schloss selbst öffnet.
+    Das Bild der Tür (Standbild, live auf Tipp) ist `Nvr/LivePicture`, im Klingelfenster und auf der Haustür-Seite.
+    Einstellungen: `Doorbell/DoorbellSettingsPage`, Aufrufe in `DoorbellSettingsService` (Kit). `DeviceMode` (Kit) sagt, ob
+    dieses iPad ein Wand-Display ist: Bildschirm bleibt an, Klingeln sofort live, Gong wie für Wand-Displays eingestellt.
   - Haustür (`Sources/Door`, Abgleich: `docs/haustuer-abgleich.md`): Seite des Türcontrollers (ESPHome), erreichbar über
     ihre Karte auf „Sicherheit“ (`PageStep.door`, kein Menüpunkt). Regeln in `Door*` (Kit), Zustand und Aufrufe in
     `DoorService`; ohne Controller in Home Assistant erscheint nichts, ohne Türkontakt fehlt nur, was ihn braucht. Das
@@ -269,13 +304,30 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     `DemoDoor`, in Szenen nur mit `-hp-door on|open|locked|offline|waiting|mismatch|timeout|bare`, in der Demo der
     Anmeldung immer.
   - Assistent (`Sources/Assistant`, Vorlage `pages/Assistant.tsx`): Der Dienst läuft neben HAPulse unter
-    `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld in den Einstellungen
+    `/assistant/api/`, nicht bei Home Assistant. Die Adresse nimmt die App aus dem Feld unter „Verbindungen“
     (`UserDefaults` `hp.assistantUrl`), sonst aus `customization.hapulseUrl` der Admin-Einstellungen (trägt der Browser
     eines Admins selbst ein, nur mit globaler Verwaltung). `AssistantHTTP` schickt bei jedem Aufruf ein frisches
     Home-Assistant-Token nur an diese Adresse und folgt keiner Weiterleitung. Regeln, Stream (`AssistantSSE`) und
     Markdown (`AssistantMarkdown`) im Kit mit Prüffällen aus dem Web (`Fixtures/assistant.json`); das Gespräch
     (`AssistantChat`) hängt an der Sitzung, läuft also beim Seitenwechsel weiter. Das Demo-Haus zeigt den Assistenten
     wie das Web als nicht eingerichtet, mit `-hp-assistant on` antwortet `DemoAssistant` (Bilder, UI-Test).
+  - Verbindungen (`Sources/Connections`, Einstellungen → Verwaltung, nur Admins): die eine Stelle für Zugänge. Zustand je
+    Teil und Texte im Kit (`Connections`, `ConnectionsStore`), gefragt wird erst, wenn die Seite oder die Einstellungen
+    offen sind (`followsConnections`). Ein Teil, den das Haus nicht hat, erscheint nicht. Nur was sich nicht selbst
+    verbindet, hat „Einrichten“. „Für alle im Haus“ (`HomeSession.setSharesTokens`) legt die Zugänge in
+    `hapulse:global` oder nimmt sie dort heraus, vorher kommen sie in den Schlüsselbund dieses Geräts. Neue Zugänge
+    gehören hierher, nicht auf die Seite, die sie braucht. Bilder: `testConnections`.
+  - Verwaltung (`Sources/Shell/Settings`, nur Admins): „Räume“, „Geräte“ mit einer Seite je Raum (`DeviceList` im Kit,
+    `WindowNav.deviceScope`: auf dem iPhone geschoben, auf dem iPad in derselben Spalte mit „‹“), „Einstellungen für alle“
+    samt Sicherung (`SettingsBackup`, gleiche Datei wie im Web) und „Name und Farbe“. Gemeinsame Bausteine in
+    `ManageParts.swift` (`FittedSheet` = Fenster so hoch wie sein Inhalt). Geschrieben wird nur über `HomeSession`
+    (`setRoomOrder`, `rename`, `setAccent`, `activateManagement`, `load` …), das den Stand von Home Assistant als Grundlage
+    nimmt. „Sicherung laden“ öffnet das Dateifenster von iOS; für Bilder nimmt `-hp-backup sample` eine erfundene Datei.
+    Bilder: `testManageRoomsAndDevices`, `testManageEveryone`, `testManageLook`.
+  - Heizplan einrichten (`Sources/Rooms/HeatingSetupViews.swift`, Regeln `HeatingSetup`, Aufrufe
+    `HeatingSetupService`): die Fenster hängen an der Raumseite, nicht an der Karte, denn die Karte verschwindet mit dem
+    neuen Plan. Im Demo-Haus fehlt der Plan im Schlafzimmer; Bilder-Szenen zeigen das nur mit
+    `-hp-heating open|blocked|fails|slow`. Bilder: `testHeatingSetup`.
   - Raumseite (Abgleich mit dem Web: `docs/raumseite-abgleich.md`): oben Temperatur und Luftfeuchte (`RoomGlanceRow`,
     Tipp öffnet die Quelle), an der Überschrift „Licht“ der Knopf für alle Lichter, in „Klima“ breite Kacheln mit − +
     (`ClimateTile`) und darunter der Heizplan (`HeatingPlanCard`). Alles andere wird im Detail bedient:
@@ -328,8 +380,12 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
   - Tab-Leiste, Seitenleiste, „Mehr“ und alle Menüs nehmen SF Symbols (`NavPage.symbol`, `ContextAction.symbol`), in der
     Umriss-Form: iOS füllt sie in der Tab-Leiste des iPhone selbst. Geräte, Räume, Szenen und Karten behalten die
     Web-Symbole (`HPIcon`). Ein falscher SF-Name zeichnet nichts und meldet nichts: neue Namen am Bild prüfen.
-  - Der Titel der Übersicht ist der Name des Zuhauses aus Home Assistant (`HomeName`, Name von `zone.home`), sonst der
-    App-Name. Keine Begrüßung, kein Untertitel, gescrollt derselbe Titel.
+  - Kopf der Übersicht (Jannick, 26.12.2026, Entwurf „Mit Tageslicht“): Wochentag und Datum, „Guten Morgen, <Vorname>“
+    (`DayPart`, `Greeting`), Wetterzeile, darüber ein stehender Farbton nach der Tageszeit (`DayPart.sky`, hinter der Seite
+    im `containerBackground`). Der Name des Zuhauses (`HomeName`) steht erst beim Scrollen klein in der Leiste. Die Köpfe der
+    Karten sind dort größer, ohne Symbol und selbst antippbar (`hpPlainHeads`), ein Symbol bleibt nur als Zustand (rot).
+    Die Chips haben zwei Zeilen (`HPSummaryChip`); „Klima“ gibt es nur in der App, er lässt sich nicht verschieben oder
+    ausblenden, weil die gemeinsame Einstellung `homeChips` ihn nicht kennt.
   - Anmeldung: Symbol, Name, Adressfeld, ein Hauptknopf; Token (eigenes Blatt) und Demo als kleine Textknöpfe. Auf dem
     iPhone stehen die Knöpfe unten fest, auf dem iPad und bei Bedienhilfe-Schrift unter dem Feld.
   - Das Demo-Haus spricht die Sprache der App: `DemoHome.localized` tauscht nur Namen (`packages/core/locales/demo`,

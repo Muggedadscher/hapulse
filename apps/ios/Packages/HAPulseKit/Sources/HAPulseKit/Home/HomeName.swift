@@ -1,7 +1,7 @@
 import Foundation
 
-/// The overview's title: the name of the home, as Home Assistant has it (its general settings; `zone.home` carries
-/// it as its name). The web greets the user there ("Guten Morgen, Alice 👋").
+/// The name of the home, as Home Assistant has it (its general settings; `zone.home` carries it as its name): small in
+/// the overview's bar once its greeting (`DayPart`) has scrolled away.
 public enum HomeName {
     static let zone = "zone.home"
 

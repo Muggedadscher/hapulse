@@ -10,6 +10,9 @@ extension EnvironmentValues {
     /// to tap, like the web (`.overview-grid__cell--editing .en-bat__more { visibility: hidden }`), so the whole head
     /// grabs the card.
     @Entry public var hpCardLinksOff: Bool = false
+    /// The heads of the overview, as in Apple's Home app: a larger title that leads on itself, without a symbol before it
+    /// and without a link at its end (Jannick, 26.12.2026).
+    @Entry public var hpPlainHeads: Bool = false
 }
 
 public struct HPCardHead: View {
@@ -36,8 +39,31 @@ public struct HPCardHead: View {
     }
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpPlainHeads) private var plain
 
     public var body: some View {
+        if plain, chevron || link == nil { plainHead } else { fullHead }
+    }
+
+    /// The title itself leads on and nothing stands at its end (`hpPlainHeads`).
+    @ViewBuilder private var plainHead: some View {
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+        row {
+            if let action, !linksOff {
+                Button(action: action) { titleText(chevron: true).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .hpPointer(.text)
+                    .accessibilityHint(link ?? "")
+            } else {
+                titleText(chevron: false)
+            }
+            if let note { note.hpText(.subhead).foregroundStyle(.glas(.label2)) }
+        }
+        .padding(.leading, 4)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    }
+
+    @ViewBuilder private var fullHead: some View {
         // with the accessibility text sizes the link stands under the title, so the title keeps the whole width and
         // never breaks inside a word (as Apple's list headers do)
         if typeSize.isAccessibilitySize {
@@ -70,10 +96,11 @@ public struct HPCardHead: View {
 
     private func titleText(chevron: Bool) -> some View {
         HStack(spacing: 8) {
-            if let icon {
+            // a plain head keeps the symbol only when its colour tells a state
+            if let icon, !plain || iconInk != .label2 {
                 HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(iconInk))
             }
-            HPWordText(title, style: .title3, lineLimit: 2)
+            HPWordText(title, style: plain ? .title2 : .title3, lineLimit: 2)
                 .foregroundStyle(.glas(.label))
                 .accessibilityAddTraits(.isHeader)
             if chevron {
@@ -159,6 +186,7 @@ public struct HPListGroup<Content: View>: View {
                 }
             }
         }
+        .hpCapped()
         .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
@@ -176,12 +204,19 @@ public struct HPListRow<Trailing: View>: View {
     let minHeight: CGFloat
     /// Home Assistant does not reach it: the title steps back to `label2`
     let dimmed: Bool
+    /// the symbol as a plain line, without the circle behind it (settings list, draft 2: one-colour line symbols)
+    let bare: Bool
+    /// a small picture in the place of the symbol (the visitor at the door)
+    let picture: Image?
     let trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
-                minHeight: CGFloat = 44, dimmed: Bool = false, @ViewBuilder trailing: () -> Trailing) {
+                minHeight: CGFloat = 44, dimmed: Bool = false, bare: Bool = false, picture: Image? = nil,
+                @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.picture = picture
+        self.bare = bare
         self.subtitle = subtitle
         self.icon = icon
         self.symbol = symbol
@@ -193,18 +228,25 @@ public struct HPListRow<Trailing: View>: View {
 
     public var body: some View {
         HStack(spacing: 12) {
-            if icon != nil || symbol != nil {
+            if let picture {
+                picture.resizable().scaledToFill()
+                    .frame(width: 48, height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            } else if icon != nil || symbol != nil {
                 ZStack {
-                    Circle().fill(tone?.fill ?? AnyShapeStyle(.glas(.fill)))
+                    if !bare { Circle().fill(tone?.fill ?? AnyShapeStyle(.glas(.fill))) }
                     Group {
                         if let symbol {
-                            Image(systemName: symbol).font(.system(size: 15, weight: .medium))
+                            Image(systemName: symbol).font(.system(size: bare ? 19 : 15, weight: bare ? .regular : .medium))
                         } else if let icon {
-                            HPIcon(icon, size: 18, strokeWidth: 2)
+                            HPIcon(icon, size: bare ? 22 : 18, strokeWidth: bare ? 1.75 : 2)
                                 .hpSymbolFade(icon)
                         }
                     }
-                    .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
+                    // without its circle the symbol stands on the row itself
+                    .foregroundStyle((bare ? tone?.ink : tone?.glyph) ?? AnyShapeStyle(.glas(.label2)))
                 }
                 .frame(width: 32, height: 32)
                 .accessibilityHidden(true)
@@ -229,7 +271,7 @@ public struct HPListRow<Trailing: View>: View {
 
 extension HPListRow where Trailing == EmptyView {
     public init(_ title: String, subtitle: String? = nil, icon: String? = nil, symbol: String? = nil, tone: HPTone? = nil,
-                minHeight: CGFloat = 44) {
-        self.init(title, subtitle: subtitle, icon: icon, symbol: symbol, tone: tone, minHeight: minHeight) { EmptyView() }
+                minHeight: CGFloat = 44, bare: Bool = false) {
+        self.init(title, subtitle: subtitle, icon: icon, symbol: symbol, tone: tone, minHeight: minHeight, bare: bare) { EmptyView() }
     }
 }

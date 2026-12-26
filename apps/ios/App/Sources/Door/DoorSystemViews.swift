@@ -31,15 +31,26 @@ struct DoorLightCard: View {
 /// What only admins see: whether the technical side is in order, and the way to it.
 struct DoorAdminCard: View {
     let door: DoorView
+    /// a doorbell rings at this door
+    let hasBell: Bool
     let onTech: () -> Void
     @Environment(AppModel.self) private var model
+    @Environment(WindowNav.self) private var nav
 
     var body: some View {
         let l = model.localizer
         let state: (String, HPTone?) = door.offline ? ("door.state.offline", .yellow) : door.health.ok ? ("door.tech.ok", nil) : ("door.tech.fault", .yellow)
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("door.admin"), icon: "lucide.shield-check")
-            HPListGroup(surface: .card) {
+            HPListGroup(separatorInset: hasBell ? 50 : 16, surface: .card) {
+                if hasBell {
+                    Button { nav.openSettings(.doorbell) } label: {
+                        PoolRow(icon: "lucide.music", title: l.t("door.bellSound"), chevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .hpPointer(.row)
+                    .accessibilityIdentifier("hp.door.bellSound")
+                }
                 Button(action: onTech) {
                     PoolRow(icon: "lucide.cpu", title: l.t("door.tech"), value: l.t(state.0), valueTone: state.1, chevron: true)
                 }

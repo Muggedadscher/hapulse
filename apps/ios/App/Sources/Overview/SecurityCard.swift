@@ -5,7 +5,7 @@ import SentinelKit
 
 /// The overview's "Security" (web `SecurityCard` in Glas, phone): a row per kind of device the home has, calm rows grey,
 /// only a deviation in colour; "All sensors normal" below while nothing deviates. "Details" opens the security page
-/// like the web; the web's rows open nothing, the app's open the window of their chip (locks, garage, doors).
+/// like the web; the web's rows open nothing, the app's open the window of their chip (alarm, locks, garage, doors).
 struct SecurityCard: View {
     let card: SecurityOverview.Card
     let onDetails: () -> Void
@@ -15,9 +15,8 @@ struct SecurityCard: View {
 
     /// `cameras`: Sentinel's while it is set up, else nil and Home Assistant's count.
     @MainActor static func card(_ session: HomeSession, _ l: Localizer, cameras: [SentinelCamera]?) -> SecurityOverview.Card? {
-        let visible = session.visibleEntities
-        return SecurityOverview.card(visible.keys.sorted().compactMap { visible[$0] }, l, session.stateTranslations,
-                                     sentinel: cameras.map { ($0.count, SentinelRooms.activeCount($0)) }) {
+        SecurityOverview.card(session.visibleSorted, l, session.stateTranslations,
+                              sentinel: cameras.map { ($0.count, SentinelRooms.activeCount($0)) }) {
             session.settings.ownName($0.entityId) ?? $0.friendlyName
         }
     }
@@ -27,7 +26,8 @@ struct SecurityCard: View {
         case .locks: .locks
         case .garage: .garage
         case .windows, .doors: .doors
-        case .alarm, .motion, .cameras: nil
+        case .alarm: .alarm
+        case .motion, .cameras: nil
         }
     }
 

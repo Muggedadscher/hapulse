@@ -34,6 +34,8 @@ import { parseHistoryStates, parseLogbookEntries } from './history.js';
 import type { HistoryPoint, LogbookEntry } from './history.js';
 import type { RawHistoryState } from './sensorHistory.js'; // [fork]
 import { subscribeConfig as libSubscribeConfig, type HassConfig } from 'home-assistant-js-websocket'; // [fork]
+import { parseForecast, type ForecastType } from './weatherForecast.js'; // [fork]
+import type { WeatherForecast } from './types.js'; // [fork]
 
 /** Raw payload shape returned by `auth/current_user` WebSocket message. */
 interface RawCurrentUser {
@@ -514,6 +516,36 @@ export class HAConnection {
     };
   }
 
+  /**
+   * [fork] Live forecast of a weather entity (`weather/subscribe_forecast`), first the current one, then every update.
+   * Only ask for a type the entity supports (weatherForecast.ts), Home Assistant refuses the others.
+   */
+  subscribeWeatherForecast(entityId: string, type: ForecastType, cb: (list: WeatherForecast[]) => void): UnsubscribeFunc {
+    let unsub: (() => void) | null = null;
+    let cancelled = false;
+
+    this.#conn
+      .subscribeMessage<{ forecast?: unknown }>(
+        (msg) => {
+          if (!cancelled) cb(parseForecast(msg?.forecast, type));
+        },
+        { type: 'weather/subscribe_forecast', entity_id: entityId, forecast_type: type }
+      )
+      .then((u) => {
+        if (cancelled) u();
+        else unsub = u;
+      })
+      .catch((err: unknown) => {
+        console.warn('[HAPulse] weather/subscribe_forecast failed:', err);
+      });
+
+    return () => {
+      cancelled = true;
+      unsub?.();
+      unsub = null;
+    };
+  }
+
   // [fork] ---- HA `frontend/system_data`: one value per key for ALL users ----
   // Home Assistant lets every user read/subscribe but only admins write (`set_system_data` is
   // require_admin), which is exactly the global admin management HAPulse needs.
@@ -610,6 +642,26 @@ export class HAConnection {
    */
   close(): void {
     this.#conn.close();
+  }
+
+  /**
+   * [fork] Asks Home Assistant for a sign of life. Without one the line is dead: it is dropped and set up again, so what
+   * still waits in it fails (`ERR_CONNECTION_LOST`) instead of being carried out much later. true = dropped.
+   */
+  async dropIfDead(limitMs: number): Promise<boolean> {
+    if (!this.#conn.connected) return false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const alive = await Promise.race([
+      this.#conn.ping().then(() => true, () => false),
+      new Promise<boolean>((resolve) => {
+        timer = setTimeout(() => resolve(false), limitMs);
+      }),
+    ]);
+    clearTimeout(timer);
+    // lost by itself meanwhile: it is being set up again already
+    if (alive || !this.#conn.connected) return false;
+    this.#conn.reconnect(true);
+    return true;
   }
 
   /**

@@ -2,20 +2,20 @@ import Foundation
 
 /// What the menu on a long press (or a right click) offers for an entity: the web's `contextActions.ts`, the same
 /// actions in the same order. Locks, garage doors, covers, climate and media get no state action: their own controls
-/// lead into the confirmations that guard them. The web's last one, "hide", is missing here: an admin
-/// hides in the device's window (`DeviceWindow`).
+/// lead into the confirmations that guard them.
 public enum ContextAction: String, Sendable, CaseIterable {
-    case activate, details, turnOn, turnOff, run, press, favoriteAdd, favoriteRemove, room
+    case activate, details, turnOn, turnOff, run, press, favoriteAdd, favoriteRemove, room, hide
 
     private static let toggles: Set<String> = ["light", "switch", "fan", "input_boolean"]
     private static let presses: Set<String> = ["button", "input_button"]
 
     /// - Parameters:
     ///   - favorite: the entity is one of the user's favourites
-    ///   - canFavorite: may change favourites (`canFavorite(managed:isAdmin:editingEnabled:)`)
+    ///   - canFavorite: may change favourites (`canFavorite(managed:isAdmin:)`)
+    ///   - canHide: may hide entities (an admin)
     ///   - roomId: the visible room the entity belongs to
     ///   - currentRoomId: the room page the menu is on
-    public static func list(entityId: String, state: String, favorite: Bool, canFavorite: Bool,
+    public static func list(entityId: String, state: String, favorite: Bool, canFavorite: Bool, canHide: Bool,
                             roomId: String?, currentRoomId: String?) -> [ContextAction] {
         let domain = Rooms.domainOf(entityId)
         // an entity Home Assistant cannot reach gets no state action (the call would fail)
@@ -28,6 +28,7 @@ public enum ContextAction: String, Sendable, CaseIterable {
         if presses.contains(domain), live { out.append(.press) }
         if canFavorite { out.append(favorite ? .favoriteRemove : .favoriteAdd) }
         if let roomId, roomId != currentRoomId { out.append(.room) }
+        if canHide { out.append(.hide) }
         return out
     }
 
@@ -40,14 +41,14 @@ public enum ContextAction: String, Sendable, CaseIterable {
         case .turnOff: return (domain, "turn_off")
         case .run: return ("script", "turn_on")
         case .press: return (domain, "press")
-        case .details, .favoriteAdd, .favoriteRemove, .room: return nil
+        case .details, .favoriteAdd, .favoriteRemove, .room, .hide: return nil
         }
     }
 
     /// Who may change favourites (`contextRights`): everybody under global management (they are per user there),
-    /// otherwise only admins with editing enabled.
-    public static func canFavorite(managed: Bool, isAdmin: Bool, editingEnabled: Bool) -> Bool {
-        managed || (isAdmin && editingEnabled)
+    /// otherwise only admins.
+    public static func canFavorite(managed: Bool, isAdmin: Bool) -> Bool {
+        managed || isAdmin
     }
 
     public var titleKey: String { "glas.context.\(rawValue)" }
@@ -63,6 +64,7 @@ public enum ContextAction: String, Sendable, CaseIterable {
         case .favoriteAdd: "star"
         case .favoriteRemove: "star.slash"
         case .room: "door.left.hand.open"
+        case .hide: "eye.slash"
         }
     }
 }

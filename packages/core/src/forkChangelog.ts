@@ -52,8 +52,8 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 122,
-    date: '2026-12-24',
+    version: 126,
+    date: '2026-12-26',
     title: { de: 'Räume: jedes Gerät eine Kachel', en: 'Rooms: a tile for every device' },
     app: 'same',
     sections: [
@@ -85,8 +85,8 @@ export const FORK_RELEASES: ForkRelease[] = [
     ],
   },
   {
-    version: 121,
-    date: '2026-12-24',
+    version: 125,
+    date: '2026-12-26',
     title: { de: 'Energie: Werte im Diagramm ablesen', en: 'Energy: read values off the charts' },
     app: 'same',
     sections: [
@@ -109,6 +109,95 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Gerätenamen haben mehr Platz, und ihre Balken beginnen alle an derselben Stelle',
             en: 'Device names have more room, and their bars all start at the same place',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 124,
+    date: '2026-12-26',
+    title: { de: 'Übersicht: Energie einrichten im neuen Stil', en: 'Overview: energy setup in the new style' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Ist in Home Assistant noch kein Energie-Dashboard eingerichtet, zeigt die Übersicht denselben Hinweis wie die Seite „Energie“. Die alte Energiekarte ist entfernt',
+            en: 'If Home Assistant has no energy dashboard yet, the overview shows the same note as the Energy page. The old energy card is gone',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 123,
+    date: '2026-12-24',
+    title: { de: 'Sicherheit: keine Lücke mehr am Desktop', en: 'Security: no gap on the desktop any more' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Personen, Türen und Fenster stehen auf breiten Bildschirmen wieder neben dem Alarm statt erst unter den Kameras',
+            en: 'On wide screens people, doors and windows are beside the alarm again instead of below the cameras',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 122,
+    date: '2026-12-24',
+    title: { de: 'Haustür: Fingerabdrücke, Gäste und Türkontakt', en: 'Front door: fingerprints, guests and door contact' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Fingerabdrücke je Person ansehen, umbenennen, löschen und neu anlernen. Beim Anlernen füllt sich ein Kreis mit jedem Auflegen, wie der Ring am Sensor',
+            en: 'See, rename, delete and enrol fingerprints for each person. While enrolling, a circle fills with every touch, like the ring at the sensor',
+          },
+          {
+            de: 'Gäste mit Ablaufdatum: bis heute Abend, eine Woche, bis zu einem Tag oder ohne Ende. Läuft einer ab, erscheint ein Hinweis auf der Übersicht',
+            en: 'Guests with an end date: until tonight, one week, until a day or without an end. When one runs out, the overview shows a hint',
+          },
+          {
+            de: 'Mit einem Türkontakt zeigt die Seite „Tür offen“, und der Summer läuft, bis die Tür aufgeht. Den Kontakt wählst du unter „Technik“',
+            en: 'With a door contact the page shows “Door open”, and the buzzer runs until the door opens. You choose the contact under “Technical”',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ohne Verbindung sagt „Öffnen“ das sofort. Vorher konnte die Tür verspätet aufgehen, sobald die Verbindung zurück war',
+            en: 'Without a connection, “Open” says so at once. Before, the door could open late, as soon as the connection was back',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 121,
+    date: '2026-12-24',
+    title: { de: 'Wetter: Vorhersage wieder da', en: 'Weather: the forecast is back' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Das Wetterfenster zeigt wieder die Vorhersage für die nächsten Tage, Home Assistant liefert sie inzwischen auf einem anderen Weg',
+            en: 'The weather window shows the forecast for the next days again, Home Assistant now delivers it in a different way',
+          },
+          {
+            de: 'Niederschlag unter 10 mm steht mit einer Nachkommastelle da, zum Beispiel 0,5 mm',
+            en: 'Precipitation below 10 mm has one decimal, for example 0.5 mm',
           },
         ],
       },
@@ -857,7 +946,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 96,
     date: '2026-12-22',
     title: { de: 'Klingel auf Lautsprechern', en: 'Doorbell on speakers' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -891,7 +980,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 94,
     date: '2026-12-22',
     title: { de: 'Klingel: Ton an einer Stelle', en: 'Doorbell: sound in one place' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',
@@ -997,7 +1086,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 89,
     date: '2026-12-19',
     title: { de: 'Türklingel', en: 'Doorbell' },
-    app: 'later',
+    app: 'same',
     sections: [
       {
         kind: 'added',
