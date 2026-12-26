@@ -3738,6 +3738,8 @@ final class ScreenshotTests: XCTestCase {
     /// Slides a card's strip until `chip` stands whole in it.
     private func slide(to chip: XCUIElement, in card: XCUIElement, _ app: XCUIApplication) {
         let origin = app.coordinate(withNormalizedOffset: .zero)
+        // not at the very bottom, where the tab bar takes the finger
+        for _ in 0..<4 where chip.exists && chip.frame.maxY > app.frame.height - 120 { app.swipeUp(velocity: .slow) }
         for _ in 0..<6 where chip.exists && !(chip.isHittable && chip.frame.maxX <= card.frame.maxX) {
             let y = chip.frame.midY
             origin.withOffset(CGVector(dx: card.frame.maxX - 40, dy: y))
@@ -4150,8 +4152,17 @@ final class ScreenshotTests: XCTestCase {
         // the iPhone turns by itself, the iPad fills the window
         app.buttons["hp.nvr.cam.full"].tap()
         let exit = app.buttons["hp.nvr.cam.exit"]
-        XCTAssertTrue(exit.waitForExistence(timeout: 5), "no full screen")
+        // its buttons go after 4 s, and on a busy Mac the wait after the turn takes longer: then a tap on the picture brings
+        // them back (never while they show, it would hide them)
+        func showButtons() -> Bool {
+            for _ in 0..<3 where !exit.waitForExistence(timeout: 5) {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            return exit.exists
+        }
+        XCTAssertTrue(showButtons(), "no full screen")
         try save(app, "nvr-camera-full")
+        XCTAssertTrue(showButtons(), "the full screen's buttons do not come back")
         exit.tap()
         XCTAssertTrue(waitFor(timeout: 5) { !exit.exists && golive.exists }, "full screen does not end")
         let pad = UIDevice.current.userInterfaceIdiom == .pad
