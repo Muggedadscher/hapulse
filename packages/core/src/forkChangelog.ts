@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 124,
+    date: '2026-12-26',
+    title: { de: 'Übersicht: Energie einrichten im neuen Stil', en: 'Overview: energy setup in the new style' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Ist in Home Assistant noch kein Energie-Dashboard eingerichtet, zeigt die Übersicht denselben Hinweis wie die Seite „Energie“. Die alte Energiekarte ist entfernt',
+            en: 'If Home Assistant has no energy dashboard yet, the overview shows the same note as the Energy page. The old energy card is gone',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 123,
     date: '2026-12-24',
     title: { de: 'Sicherheit: keine Lücke mehr am Desktop', en: 'Security: no gap on the desktop any more' },

@@ -1,6 +1,6 @@
 /**
- * Energy dashboard cards — hero, sources chart, devices, solar, water, gas,
- * and the "not configured" prompt. All driven by the computed EnergyDashboard.
+ * Energy dashboard cards — hero, sources chart, devices, solar, water, gas.
+ * All driven by the computed EnergyDashboard. The "not configured" prompt: EnergyNotConfigured.tsx [fork].
  */
 
 import React from 'react';
@@ -11,7 +11,6 @@ import {
   Flame,
   Droplets,
   // [fork] draft v5
-  ExternalLink,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { useT, useLocale } from '../../i18n/useT'; // [fork] useLocale
@@ -301,37 +300,6 @@ export function EnergyGasCard({ dashboard }: { dashboard: EnergyDashboard }) {
           {fmtEnergy(dashboard.gasConsumed, locale)} {dashboard.gasUnit}
         </span>
       </div>
-    </Card>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Not-configured prompt
-// ---------------------------------------------------------------------------
-
-export function EnergyNotConfigured({ haUrl }: { haUrl: string }) {
-  const t = useT();
-  const setupUrl = haUrl ? `${haUrl.replace(/\/+$/, '')}/config/energy` : null;
-  return (
-    <Card className="energy-empty-state">
-      <span className="energy-empty-state__icon" aria-hidden="true">
-        <Zap size={32} strokeWidth={1.5} />
-      </span>
-      <h2 className="energy-empty-state__title">{t('energy.notConfigured.title')}</h2>
-      <p className="energy-empty-state__desc">
-        {t('energy.notConfigured.description')}
-      </p>
-      {setupUrl && (
-        <a
-          className="energy-empty-state__btn"
-          href={setupUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          {t('energy.notConfigured.openSettings')}
-          <ExternalLink size={15} strokeWidth={2} />
-        </a>
-      )}
     </Card>
   );
 }
