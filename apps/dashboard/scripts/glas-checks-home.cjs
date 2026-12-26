@@ -490,7 +490,7 @@ module.exports = function home(h) {
         at('unlock');
         await ev(page, () => window.scrollTo(0, 0));
         await sleep(150);
-        await click(page, '.summary-chip[aria-label^="locks:"]');
+        await click(page, '.summary-chip[data-chip="locks"]');
         await until(page, () => __h.dialogs().length > 0);
         await click(page, '[role="dialog"] .locks-row__btn--unlock');
         await until(page, () => __h.dialogs().length > 1 || !!document.querySelector('.lock-confirm'));

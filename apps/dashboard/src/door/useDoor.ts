@@ -63,18 +63,6 @@ export function useDoorContact(controller: DoorController | null): HassEntity | 
   return useEntityStore((s) => (id ? s.entities[id] : undefined));
 }
 
-/** The clock while `on`, for what counts down or ages. */
-export function useNow(everyMs: number, on: boolean): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!on) return undefined;
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), everyMs);
-    return () => clearInterval(id);
-  }, [everyMs, on]);
-  return now;
-}
-
 /** The current names of Home Assistant's persons (`person.alex` → "Alex"): the controller stores residents by id. */
 export function usePersonNames(): Record<string, string> {
   return useEntityStore(

@@ -7,7 +7,7 @@ import { Card } from '../ui/Card';
 import type { HassEntityMap, HassEntity, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT'; // [fork] useLocale
 import { useEntityName } from '../../lib/entityName'; // [fork]
-import { roomTemperature } from '@hapulse/core'; // [fork]
+import { climateRooms, type ClimateRoom } from '../../lib/climateRooms'; // [fork]
 import { useRoomTemperatureSources } from '../../lib/roomTemperatureSource'; // [fork]
 import './ClimateCard.css';
 import { climateSetpoint } from './climateLogic'; // [fork]
@@ -24,13 +24,6 @@ interface ClimateCardProps {
 
 type HvacKey = 'heating' | 'cooling' | 'auto' | 'off';
 
-interface ClimateRoomEntry {
-  name: string;
-  entity: HassEntity;
-  currentTemp: number | null;
-  currentUnit: string | null; // [fork] the room sensor's unit; null = the thermostat's reading, in HA's unit
-}
-
 /** Map hvac_action → colour key; fall back to mode when idle/unknown */
 function hvacColorKey(entity: HassEntity): HvacKey {
   const action = entity.attributes.hvac_action as string | undefined;
@@ -42,7 +35,7 @@ function hvacColorKey(entity: HassEntity): HvacKey {
 }
 
 /** Aggregate colour for the header chip across all climate rooms */
-function chipColorKey(entries: ClimateRoomEntry[]): HvacKey {
+function chipColorKey(entries: ClimateRoom[]): HvacKey {
   const keys = entries.map((r) => hvacColorKey(r.entity));
   if (keys.some((k) => k === 'heating')) return 'heating';
   if (keys.some((k) => k === 'cooling')) return 'cooling';
@@ -59,21 +52,7 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
   const temperatureSources = useRoomTemperatureSources(); // [fork] the rooms' chosen temperature sources
   const [selectedRoomName, setSelectedRoomName] = useState<string | null>(null);
 
-  // Build list of rooms that have at least one climate entity
-  const climateRooms: ClimateRoomEntry[] = rooms.flatMap((room) => {
-    const climateIds = room.domains['climate'] ?? [];
-    if (climateIds.length === 0) return [];
-    const entity = entities[climateIds[0]!];
-    if (!entity) return [];
-
-    // [fork] The room's temperature (core roomTemperature): the chosen source, else as upstream — the room's
-    // temperature sensor, falling back to climate.current_temperature
-    const roomTemp = roomTemperature(room, entities, temperatureSources[room.id]);
-    const currentTemp: number | null = roomTemp?.value ?? null;
-    const currentUnit: string | null = roomTemp?.unit ?? null; // [fork]
-
-    return [{ name: room.name, entity, currentTemp, currentUnit }]; // [fork] currentUnit
-  });
+  const withClimate = climateRooms(rooms, entities, temperatureSources); // [fork] shared with the climate chip
 
   // All hooks must run before any conditional return (Rules of Hooks). The
   // climate set can flip between empty and non-empty across renders — entities
@@ -82,7 +61,7 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
   // early return below; otherwise the hook count changes between renders and
   // React throws error #310.
   const activeRoom =
-    climateRooms.find((r) => r.name === selectedRoomName) ?? climateRooms[0];
+    withClimate.find((r) => r.name === selectedRoomName) ?? withClimate[0];
   const activeEntity = activeRoom?.entity;
 
   // Temperatures
@@ -103,7 +82,7 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
   const humidifiers = roomHumidifiers(rooms, entities, nameOf); // [fork]
 
   // No climate entities found — show the card with a prompt to hide it
-  if (climateRooms.length === 0 || !activeRoom || !activeEntity) {
+  if (withClimate.length === 0 || !activeRoom || !activeEntity) {
     return (
       <Card className={`climate-card${humidifiers.length > 0 ? ' card--scroll-body' : ''}`}>{/* [fork] */}
         <div className="climate-card__header">
@@ -137,7 +116,7 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
     );
   }
 
-  const chipKey = chipColorKey(climateRooms);
+  const chipKey = chipColorKey(withClimate);
 
   return (
     <Card className="climate-card card--scroll-body">{/* [fork] */}
@@ -166,7 +145,7 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
       {/* [fork] Glas: ring with the setpoint, the rooms as radios */}
       <GlasClimateBody
         room={activeRoom}
-        rooms={climateRooms}
+        rooms={withClimate}
         onSelect={setSelectedRoomName}
         setpoint={setpointTemp}
         sp={sp}

@@ -1,7 +1,7 @@
 /**
- * [fork] Glas frame (stage 2) — the weather line under the home's name on the phone (GLAS-DESIGN §7.4, plan
+ * [fork] Glas frame (stage 2) — the weather line under the overview's greeting (GLAS-DESIGN §7.4, plan
  * docs/glas/PLAN-ETAPPE-2.md §3.4): symbol by condition (K44), "14 °C · Teilweise bewölkt", chevron; opens the same
- * weather window as the header pill (the entity choice for editors stays in there). Nothing without a weather entity.
+ * weather window as the header pill of the other pages (the entity choice for editors stays in there). Nothing without a weather entity.
  */
 
 import { useState } from 'react';
@@ -41,7 +41,10 @@ export function WeatherLine() {
         onClick={() => setOpen(true)}
       >
         <Icon className="g-weather-line__icon" size={20} strokeWidth={1.75} aria-hidden="true" />
-        <span className="g-weather-line__text">{tempText ? `${tempText} · ${condition}` : condition}</span>
+        <span className="g-weather-line__text">
+          {tempText && <><strong className="g-weather-line__temp">{tempText}</strong>{' · '}</>}
+          {condition}
+        </span>
         <ChevronRight className="g-weather-line__chevron" size={17} strokeWidth={2} aria-hidden="true" />
       </button>
       <WeatherModal open={open} onClose={() => setOpen(false)} />

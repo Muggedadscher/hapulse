@@ -1152,7 +1152,7 @@ module.exports = function pages(h) {
       const setMode = (page, state, options) => ev(page, ([i, st, o]) => window.__hapulseDemo.patch(i, { state: st, ...(o ? { attributes: { options: o } } : {}) }), [MODE, state, options]);
       /** The pool's window from the chip row (a JS click: on the phone the chip may sit outside the scrolled row). */
       const openChip = async (page) => {
-        await ev(page, () => document.querySelector('.summary-chip[aria-label^="pool:"]').click());
+        await ev(page, () => document.querySelector('.summary-chip[data-chip="pool"]').click());
         await sleep(400);
         await settleAnimations(page);
       };
@@ -3757,7 +3757,7 @@ module.exports = function pages(h) {
         await sleep(80);
         await settleAnimations(page);
       };
-      const chipSel = (id) => `.summary-chip[aria-label^="${id}:"]`;
+      const chipSel = (id) => `.summary-chip[data-chip="${id}"]`;
       const chipLabel = (page, id) => ev(page, (s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length)
         ?.querySelector('.summary-chip__count')?.textContent.trim() ?? null, chipSel(id));
       /** Bring a control to the middle of the screen (not under the floating tab bar), then click it. */

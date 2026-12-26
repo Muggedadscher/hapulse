@@ -428,7 +428,7 @@
    its focus ring. */
 @media (forced-colors: active) {
   :root[data-style='glas']
-    :where(.home-page, .room-page, .header-cluster__chips)
+    :where(.home-page, .room-page)
     :where(
       .scene-tile:not([data-active]),
       .g-device,

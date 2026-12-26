@@ -32,7 +32,7 @@ module.exports = function sheets(h) {
     }
     return tap(page, s);
   };
-  const chip = (name) => (page) => reach(page, `.summary-chip[aria-label^="${name}:"]`);
+  const chip = (name) => (page) => reach(page, `.summary-chip[data-chip="${name}"]`);
   const sel = (s) => (page) => reach(page, s);
   const seq = (...steps) => async (page) => {
     for (const step of steps) {
@@ -375,7 +375,7 @@ module.exports = function sheets(h) {
     await block('sheetsMorph', async () => {
       const res = {};
       const w = await open('phone', 'glas', '/');
-      const chipSel = '.summary-chip[aria-label^="lights:"]';
+      const chipSel = '.summary-chip[data-chip="lights"]';
       const chipRect = await ev(w.page, (q) => __g.r([...document.querySelectorAll(q)].find((e) => __g.visible(e))), chipSel);
       await w.page.locator(chipSel).filter({ visible: true }).first().click();
       const t0 = Date.now();
@@ -575,7 +575,7 @@ module.exports = function sheets(h) {
         await w.close();
       }
       const r = await open('phone', 'glas', '/', { reduce: true });
-      await r.page.locator('.summary-chip[aria-label^="people:"]').filter({ visible: true }).first().click();
+      await r.page.locator('.summary-chip[data-chip="people"]').filter({ visible: true }).first().click();
       await sleep(30);
       res.reduced = await ev(r.page, () => __s.motion());
       await r.close();
@@ -607,7 +607,7 @@ module.exports = function sheets(h) {
           }
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
           await cdp.detach();
-        }, '.summary-chip[aria-label^="people:"]'],
+        }, '.summary-chip[data-chip="people"]'],
       ];
       for (const [key, name, act, trigger] of cases) {
         const sc = scenes[name];
@@ -699,7 +699,7 @@ module.exports = function sheets(h) {
       await press(w.page, () => __s.panel().querySelector('.g-sheet-header__close'));
       await sleep(80);
       const during = await ev(w.page, () => document.querySelectorAll('.g-sheet-ghost').length);
-      await w.page.locator('.summary-chip[aria-label^="people:"]').filter({ visible: true }).first().click();
+      await w.page.locator('.summary-chip[data-chip="people"]').filter({ visible: true }).first().click();
       const atOnce = await ev(w.page, () => document.querySelectorAll('.g-sheet-ghost').length);
       await sleep(100);
       await settleAnimations(w.page);
@@ -841,7 +841,7 @@ module.exports = function sheets(h) {
       const w = await open('phone', 'glas', '/');
       const tab = '.app-tabs__item--active';
       await ev(w.page, (q) => {
-        const chip = [...document.querySelectorAll('.summary-chip[aria-label^="people:"]')].find((e) => __g.visible(e));
+        const chip = [...document.querySelectorAll('.summary-chip[data-chip="people"]')].find((e) => __g.visible(e));
         document.querySelector(q).addEventListener('click', () => setTimeout(() => chip.click(), 40), { once: true });
       }, tab);
       await press(w.page, (q) => document.querySelector(q), tab);

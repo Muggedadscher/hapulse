@@ -43,7 +43,6 @@ import { RoomsMenu } from '../components/nav/RoomsMenu';
 import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
 import { EditBadge } from '../components/ui/EditBadge';
-import { SummaryChipsBar } from '../components/home/SummaryChipsBar';
 import { WeatherModal } from '../components/home/chipmodals';
 import { NotificationsPanel } from '../components/notifications/NotificationsPanel';
 import { ForkChangelogModal } from '../components/changelog/ForkChangelogModal'; // [fork] upstream + fork releases
@@ -58,6 +57,7 @@ import { releasesSince, indexSystemMonitor, pickSystemMetrics, formatNumber } fr
 import { forkReleasesSince } from '@hapulse/core'; // [fork]
 import { useT, useStateLabel, useLocale } from '../i18n/useT'; // [fork] useLocale
 import type { TKey } from '../i18n/useT';
+import { HomeSky } from './glas/HomeSky'; // [fork]
 import { GlasRuntime } from './glas/GlasRuntime'; // [fork] Glas frame (docs/glas/PLAN-ETAPPE-2.md)
 import { GlasTabBar } from './glas/GlasTabBar'; // [fork]
 import { GlasNavGroups } from './glas/GlasNavGroups'; // [fork]
@@ -255,14 +255,8 @@ function WeatherGlance({ onClick }: WeatherGlanceProps) {
   );
 }
 
-/** [fork] The settings and their pages show no summary chips (Jannick 2026-12-22, draft "Einstellungen"), nor does the
- *  front door, a page of its own below "Sicherheit" (Jannick 2026-12-23, draft 3 "Haustür"), nor the pages
- *  behind "System", "Automationen", "Geräte" and "Musik" and the rooms, as in the native app. */
-const inSettings = (pathname: string) =>
-  pathname === '/security/door' || pathname === '/settings' || /^\/(settings|system|automations|devices|music|room)\//.test(pathname);
-
 /* =========================================================
-   Right-aligned header cluster (chips + weather + bell + avatar)
+   Right-aligned header cluster (weather + bell + avatar)
    ========================================================= */
 function HeaderCluster() {
   const location = useLocation();
@@ -272,21 +266,14 @@ function HeaderCluster() {
   // [fork] unused detailEntityId/closeEntityDetail selectors removed (lint; the modal lives below)
   const isHome = location.pathname === '/';
   const isRoom = location.pathname.startsWith('/room/');
-  const isSettings = inSettings(location.pathname); // [fork] no chips there
 
   const [weatherOpen, setWeatherOpen] = useState(false);
 
   return (
     <div className="header-cluster-wrapper">
-      {/* Summary chips — desktop header, on every route. Suppressed only on the
-          home route in edit mode, where the page shows an editable chips bar. */}
-      {!(isHome && editMode) && !isSettings && (
-        <SummaryChipsBar className="header-cluster__chips" />
-      )}
-
       {/* Right-pinned weather + edit toggle (rooms) + bell + avatar */}
       <div className="header-cluster">
-        <WeatherGlance onClick={() => setWeatherOpen(true)} />
+        {!isHome && <WeatherGlance onClick={() => setWeatherOpen(true)} />}{/* [fork] the overview has its own line */}
         <NotificationsPanel />
         {(canEditHere || editMode || isRoom) && <EditToggle variant="label" />}{/* [fork] K23, K24; rooms as above */}
         {avatarInfo && (
@@ -658,6 +645,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     <div
       className={[
         'app-layout',
+        location.pathname === '/' ? 'app-layout--sky' : '', // [fork]
         sidebarCollapsed ? 'app-layout--sidebar-collapsed' : '',
       ].filter(Boolean).join(' ')}
       style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
@@ -741,6 +729,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         </div>
       </div>
 
+      {location.pathname === '/' && <HomeSky />}{/* [fork] */}
       <GlasRuntime nav={NAV_CONFIG} />{/* [fork] Glas: scroll edge, tab bar state, "Fertig" on the phone */}
 
       {/* ---- Content area ---- */}
@@ -758,16 +747,10 @@ export function AppLayout({ children }: AppLayoutProps) {
           </div>
         )}
 
-        {/* Floating header — desktop only (chips + weather + bell + avatar) */}
+        {/* Floating header — desktop only (weather + bell + avatar) */}
         <div className="app-header-cluster-wrapper" aria-label={t('nav.quickActions')}>
           <HeaderCluster />
         </div>
-
-        {/* Mobile-only summary chips at the top — every route except home
-            (home renders its own chips bar inline). */}
-        {location.pathname !== '/' && !inSettings(location.pathname) && (
-          <SummaryChipsBar className="app-chips-mobile" />
-        )}
 
         <main className="app-main">
           {children}

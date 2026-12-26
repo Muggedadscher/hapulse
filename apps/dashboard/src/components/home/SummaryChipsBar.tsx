@@ -1,13 +1,12 @@
 /**
- * SummaryChipsBar — self-contained summary chips for the Home top row.
+ * SummaryChipsBar — self-contained summary chips of the overview, below its title.
  *
  * Reads entities + customization, renders the clickable summary chips and owns
- * the chip detail modals. Used in two places: the desktop header cluster (left
- * of weather/bell/avatar) and the Home page on mobile.
+ * the chip detail modals.
  */
 
 import React, { useState, useCallback, useMemo } from 'react';
-import { SummaryChips } from './SummaryChips';
+import { SummaryChips, type ChipWindowId } from './SummaryChips';
 import {
   PeopleModal,
   LightsModal,
@@ -17,12 +16,12 @@ import {
   PoolModal, // [fork]
   GarageModal, // [fork]
   LocksModal, // [fork]
+  ClimateAllModal, // [fork]
 } from './chipmodals';
-import { useEntityMap, useCustomization } from '../../ha/hooks';
+import { useEntityMap, useCustomization, useRooms } from '../../ha/hooks';
 import { useSettingsStore } from '../../stores/settingsStore';
 
 const ALL_CHIPS = ['people', 'lights', 'doors', 'alarm', 'media', 'pool', 'garage', 'locks'] as const; // [fork] pool + garage + locks chips
-type ChipId = (typeof ALL_CHIPS)[number];
 
 const CHIP_ORDER_KEY = '__home:chips';
 
@@ -34,6 +33,7 @@ interface SummaryChipsBarProps {
 
 export function SummaryChipsBar({ className, editMode = false }: SummaryChipsBarProps) {
   const entities = useEntityMap();
+  const rooms = useRooms(); // [fork]
   const customization = useCustomization();
   const { homeChips, entityOrder, hiddenEntities } = customization;
 
@@ -47,9 +47,9 @@ export function SummaryChipsBar({ className, editMode = false }: SummaryChipsBar
   }, [entities, hiddenEntities]);
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
 
-  const [openModal, setOpenModal] = useState<ChipId | null>(null);
+  const [openModal, setOpenModal] = useState<ChipWindowId | null>(null);
   const closeModal = useCallback(() => setOpenModal(null), []);
-  const handleChipClick = useCallback((id: ChipId) => setOpenModal(id), []);
+  const handleChipClick = useCallback((id: ChipWindowId) => setOpenModal(id), []);
 
   // Semantics: empty OR all-5 selected = show all; subset = those chips.
   const enabledChips: string[] =
@@ -85,6 +85,7 @@ export function SummaryChipsBar({ className, editMode = false }: SummaryChipsBar
     <div className={className}>
       <SummaryChips
         entities={visibleEntities}
+        rooms={rooms}
         enabledChips={enabledChips}
         editMode={editMode}
         onChipClick={editMode ? undefined : handleChipClick}
@@ -102,6 +103,7 @@ export function SummaryChipsBar({ className, editMode = false }: SummaryChipsBar
           <PoolModal open={openModal === 'pool'} onClose={closeModal} /> {/* [fork] */}
           <GarageModal open={openModal === 'garage'} onClose={closeModal} /> {/* [fork] */}
           <LocksModal open={openModal === 'locks'} onClose={closeModal} /> {/* [fork] */}
+          <ClimateAllModal open={openModal === 'climate'} onClose={closeModal} /> {/* [fork] */}
         </>
       )}
     </div>

@@ -495,7 +495,7 @@ export function Home() {
   // [fork] Glas renders the chips after the title, so the tab order follows the page (K86).
   const chipsBar = (
     <SummaryChipsBar
-      className={`home-chips-mobile${editMode ? ' home-chips-mobile--edit' : ''}`}
+      className={`home-chips${editMode ? ' home-chips--edit' : ''}`}
       editMode={editMode}
     />
   );
