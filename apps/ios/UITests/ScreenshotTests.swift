@@ -1698,6 +1698,10 @@ final class ScreenshotTests: XCTestCase {
             let start = any["hp.pool.start"].firstMatch
             XCTAssertTrue(start.waitForExistence(timeout: 10), "the demo's manual run did not end")
             XCTAssertFalse(start.isEnabled, "a pump without a connection can be started")
+            let manual = app.buttons["Manuell"].firstMatch
+            XCTAssertTrue(manual.exists, "no mode Manuell")
+            XCTAssertFalse(manual.isEnabled, "Manuell is not greyed out without the pump")
+            XCTAssertTrue(app.buttons["Automatik"].firstMatch.isEnabled, "Automatik is locked too")
             settle()
             try save(app, "pool-unreachable-de-\(scheme)")
             if scheme == "light" {
@@ -3932,6 +3936,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(status.waitForExistence(timeout: 10), "the camera page did not open")
         XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "no live picture")
         XCTAssertFalse(app.buttons["hp.nvr.cam.pause"].isEnabled, "live can be paused")
+        // the date as low as a bar of iOS: the hidden tab bar must not keep its place below it
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let date = app.buttons["hp.nvr.cam.date"]
+            XCTAssertTrue(date.waitForExistence(timeout: 5), "no date")
+            XCTAssertLessThan(app.frame.maxY - date.frame.maxY, 40, "the date stands too far up: \(date.frame) in \(app.frame)")
+        }
         try save(app, "nvr-camera-live")
         // the timeline runs into the past under the finger, and the recording with it
         let line = any["hp.nvr.timeline"].firstMatch, golive = app.buttons["hp.nvr.cam.golive"]
