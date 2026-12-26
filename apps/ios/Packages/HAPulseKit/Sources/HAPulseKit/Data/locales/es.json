@@ -896,6 +896,8 @@
   "glas.blinds.openRoomAria": "Mostrar las persianas de {room} una a una",
   "glas.blinds.pickAria": "Elegir la habitación de las persianas",
   "glas.blinds.roomAria": "Controlar persianas {room}",
+  "glas.chips.climateRange": "{from} a {to}",
+  "glas.chips.doorsShut": "Todas cerradas",
   "glas.climate.cooling.one": "{count} enfriando",
   "glas.climate.cooling.other": "{count} enfriando",
   "glas.climate.gaugeAria": "{room}: objetivo {target}, actual {current}, {action}",

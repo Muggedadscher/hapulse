@@ -896,6 +896,8 @@
   "glas.blinds.openRoomAria": "Mostra le tapparelle di {room} una per una",
   "glas.blinds.pickAria": "Scegli la stanza delle tapparelle",
   "glas.blinds.roomAria": "Controlla tapparelle {room}",
+  "glas.chips.climateRange": "{from}–{to}",
+  "glas.chips.doorsShut": "Tutte chiuse",
   "glas.climate.cooling.one": "{count} raffredda",
   "glas.climate.cooling.other": "{count} raffreddano",
   "glas.climate.gaugeAria": "{room}: impostata {target}, attuale {current}, {action}",

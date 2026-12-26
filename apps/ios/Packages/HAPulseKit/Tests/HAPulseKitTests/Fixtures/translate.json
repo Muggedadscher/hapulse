@@ -41,68 +41,68 @@
   },
   {
     "locale": "en",
-    "key": "glas.music.queue.locked",
-    "out": "This title is up next and can no longer be changed."
+    "key": "glas.more.system.warning",
+    "out": "Under load"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.detail.off",
-    "out": "Thermostat set by hand"
+    "key": "heatingPlan.detail.deviates",
+    "out": "Thermostat isn't following the plan"
   },
   {
     "locale": "en",
-    "key": "hints.lockOpen.one",
-    "out": "Lock unlocked"
+    "key": "hints.lockFault.one",
+    "out": "Lock has a fault"
   },
   {
     "locale": "en",
-    "key": "home.climate.roomsAria",
-    "out": "Room temperatures"
+    "key": "home.climate.raiseAria",
+    "out": "Raise setpoint"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.hints",
-    "out": "Show Notices on mobile"
+    "key": "home.section.showMobile.hero",
+    "out": "Show Hero Room on mobile"
   },
   {
     "locale": "en",
-    "key": "music.control.pause",
-    "out": "Pause"
+    "key": "music.control.next",
+    "out": "Next"
   },
   {
     "locale": "en",
-    "key": "nav.automations",
-    "out": "Automations"
+    "key": "nav.assistant",
+    "out": "Assistant"
   },
   {
     "locale": "en",
-    "key": "nvr.player.fallbackMode",
-    "out": "compatibility mode"
+    "key": "nvr.player.dismiss",
+    "out": "Close"
   },
   {
     "locale": "en",
-    "key": "onboarding.oauthSubmit",
-    "out": "Sign in with Home Assistant"
+    "key": "onboarding.oauthMixedContent",
+    "out": "Mixed content blocked: this page is served over HTTPS but your HA URL uses HTTP. Use your Nabu Casa URL (https://…ui.nabu.casa) or set up a reverse proxy with HTTPS."
   },
   {
     "locale": "en",
-    "key": "pool.times.empty",
-    "out": "Off all day"
+    "key": "pool.times.daysNote",
+    "out": "On days not selected the schedule does not switch."
   },
   {
     "locale": "en",
-    "key": "security.empty.title",
-    "out": "Nothing to secure yet"
+    "key": "security.empty.description",
+    "out": "Add an alarm panel, cameras, door sensors, or locks in Home Assistant."
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.star",
-    "out": "Star"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Sparkles"
   },
   {
     "locale": "en",
-    "key": "settings.version.copyAria",
-    "out": "Copy version"
+    "key": "settings.version.copy",
+    "out": "Copy"
   },
   {
     "locale": "en",
@@ -1362,68 +1362,68 @@
   },
   {
     "locale": "de",
-    "key": "glas.music.queue.locked",
-    "out": "Dieser Titel läuft gleich und lässt sich nicht mehr ändern."
+    "key": "glas.more.system.warning",
+    "out": "Ausgelastet"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.detail.off",
-    "out": "Thermostat von Hand"
+    "key": "heatingPlan.detail.deviates",
+    "out": "Thermostat folgt dem Plan nicht"
   },
   {
     "locale": "de",
-    "key": "hints.lockOpen.one",
-    "out": "Schloss entriegelt"
+    "key": "hints.lockFault.one",
+    "out": "Schloss gestört"
   },
   {
     "locale": "de",
-    "key": "home.climate.roomsAria",
-    "out": "Raumtemperaturen"
+    "key": "home.climate.raiseAria",
+    "out": "Sollwert erhöhen"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.hints",
-    "out": "Hinweise auf Mobilgeräten einblenden"
+    "key": "home.section.showMobile.hero",
+    "out": "Hauptraum auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "music.control.pause",
-    "out": "Pause"
+    "key": "music.control.next",
+    "out": "Weiter"
   },
   {
     "locale": "de",
-    "key": "nav.automations",
-    "out": "Automationen"
+    "key": "nav.assistant",
+    "out": "Assistent"
   },
   {
     "locale": "de",
-    "key": "nvr.player.fallbackMode",
-    "out": "Kompatibilitätsmodus"
+    "key": "nvr.player.dismiss",
+    "out": "Schließen"
   },
   {
     "locale": "de",
-    "key": "onboarding.oauthSubmit",
-    "out": "Mit Home Assistant anmelden"
+    "key": "onboarding.oauthMixedContent",
+    "out": "Gemischte Inhalte blockiert: Diese Seite wird über HTTPS ausgeliefert, deine HA-URL nutzt aber HTTP. Verwende deine Nabu-Casa-URL (https://…ui.nabu.casa) oder richte einen Reverse-Proxy mit HTTPS ein."
   },
   {
     "locale": "de",
-    "key": "pool.times.empty",
-    "out": "Den ganzen Tag aus"
+    "key": "pool.times.daysNote",
+    "out": "An abgewählten Tagen schaltet der Zeitplan nicht."
   },
   {
     "locale": "de",
-    "key": "security.empty.title",
-    "out": "Noch nichts zu sichern"
+    "key": "security.empty.description",
+    "out": "Füge eine Alarmzentrale, Kameras, Türsensoren oder Schlösser in Home Assistant hinzu."
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.star",
-    "out": "Stern"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Funkeln"
   },
   {
     "locale": "de",
-    "key": "settings.version.copyAria",
-    "out": "Version kopieren"
+    "key": "settings.version.copy",
+    "out": "Kopieren"
   },
   {
     "locale": "de",
@@ -2683,68 +2683,68 @@
   },
   {
     "locale": "es",
-    "key": "glas.music.queue.locked",
-    "out": "Este título es el siguiente y ya no se puede cambiar."
+    "key": "glas.more.system.warning",
+    "out": "Con carga"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.detail.off",
-    "out": "Termostato en manual"
+    "key": "heatingPlan.detail.deviates",
+    "out": "El termostato no sigue el plan"
   },
   {
     "locale": "es",
-    "key": "hints.lockOpen.one",
-    "out": "Cerradura abierta"
+    "key": "hints.lockFault.one",
+    "out": "Cerradura con fallo"
   },
   {
     "locale": "es",
-    "key": "home.climate.roomsAria",
-    "out": "Temperaturas por estancia"
+    "key": "home.climate.raiseAria",
+    "out": "Subir consigna"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.hints",
-    "out": "Mostrar Avisos en móvil"
+    "key": "home.section.showMobile.hero",
+    "out": "Mostrar Sala destacada en móvil"
   },
   {
     "locale": "es",
-    "key": "music.control.pause",
-    "out": "Pausar"
+    "key": "music.control.next",
+    "out": "Siguiente"
   },
   {
     "locale": "es",
-    "key": "nav.automations",
-    "out": "Automatizaciones"
+    "key": "nav.assistant",
+    "out": "Asistente"
   },
   {
     "locale": "es",
-    "key": "nvr.player.fallbackMode",
-    "out": "modo de compatibilidad"
+    "key": "nvr.player.dismiss",
+    "out": "Cerrar"
   },
   {
     "locale": "es",
-    "key": "onboarding.oauthSubmit",
-    "out": "Iniciar sesión con Home Assistant"
+    "key": "onboarding.oauthMixedContent",
+    "out": "Contenido mixto bloqueado: esta página se sirve por HTTPS pero tu URL de HA usa HTTP. Usa tu URL de Nabu Casa (https://…ui.nabu.casa) o configura un proxy inverso con HTTPS."
   },
   {
     "locale": "es",
-    "key": "pool.times.empty",
-    "out": "Apagada todo el día"
+    "key": "pool.times.daysNote",
+    "out": "Los días no elegidos la programación no conmuta."
   },
   {
     "locale": "es",
-    "key": "security.empty.title",
-    "out": "Aún no hay nada que proteger"
+    "key": "security.empty.description",
+    "out": "Añade un panel de alarma, cámaras, sensores de puerta o cerraduras en Home Assistant."
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.star",
-    "out": "Estrella"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Destellos"
   },
   {
     "locale": "es",
-    "key": "settings.version.copyAria",
-    "out": "Copiar la versión"
+    "key": "settings.version.copy",
+    "out": "Copiar"
   },
   {
     "locale": "es",
@@ -4004,68 +4004,68 @@
   },
   {
     "locale": "fr",
-    "key": "glas.music.queue.locked",
-    "out": "Ce titre est le prochain et ne peut plus être modifié."
+    "key": "glas.more.system.warning",
+    "out": "Sous charge"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.detail.off",
-    "out": "Thermostat réglé à la main"
+    "key": "heatingPlan.detail.deviates",
+    "out": "Le thermostat ne suit pas le planning"
   },
   {
     "locale": "fr",
-    "key": "hints.lockOpen.one",
-    "out": "Serrure déverrouillée"
+    "key": "hints.lockFault.one",
+    "out": "Serrure en défaut"
   },
   {
     "locale": "fr",
-    "key": "home.climate.roomsAria",
-    "out": "Températures par pièce"
+    "key": "home.climate.raiseAria",
+    "out": "Augmenter la consigne"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.hints",
-    "out": "Afficher Alertes sur mobile"
+    "key": "home.section.showMobile.hero",
+    "out": "Afficher Pièce principale sur mobile"
   },
   {
     "locale": "fr",
-    "key": "music.control.pause",
-    "out": "Pause"
+    "key": "music.control.next",
+    "out": "Suivant"
   },
   {
     "locale": "fr",
-    "key": "nav.automations",
-    "out": "Automatisations"
+    "key": "nav.assistant",
+    "out": "Assistant"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.fallbackMode",
-    "out": "mode compatibilité"
+    "key": "nvr.player.dismiss",
+    "out": "Fermer"
   },
   {
     "locale": "fr",
-    "key": "onboarding.oauthSubmit",
-    "out": "Se connecter avec Home Assistant"
+    "key": "onboarding.oauthMixedContent",
+    "out": "Contenu mixte bloqué : cette page est servie en HTTPS alors que votre adresse HA utilise HTTP. Utilisez votre adresse Nabu Casa (https://…ui.nabu.casa) ou mettez en place un proxy inverse en HTTPS."
   },
   {
     "locale": "fr",
-    "key": "pool.times.empty",
-    "out": "Arrêt toute la journée"
+    "key": "pool.times.daysNote",
+    "out": "Les jours non choisis, la programmation ne commute pas."
   },
   {
     "locale": "fr",
-    "key": "security.empty.title",
-    "out": "Rien à sécuriser pour l’instant"
+    "key": "security.empty.description",
+    "out": "Ajoutez une centrale d’alarme, des caméras, des capteurs d’ouverture ou des serrures dans Home Assistant."
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.star",
-    "out": "Étoile"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Étincelles"
   },
   {
     "locale": "fr",
-    "key": "settings.version.copyAria",
-    "out": "Copier la version"
+    "key": "settings.version.copy",
+    "out": "Copier"
   },
   {
     "locale": "fr",
@@ -5325,68 +5325,68 @@
   },
   {
     "locale": "it",
-    "key": "glas.music.queue.locked",
-    "out": "Questo brano è il prossimo e non si può più modificare."
+    "key": "glas.more.system.warning",
+    "out": "Sotto carico"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.detail.off",
-    "out": "Termostato regolato a mano"
+    "key": "heatingPlan.detail.deviates",
+    "out": "Il termostato non segue il programma"
   },
   {
     "locale": "it",
-    "key": "hints.lockOpen.one",
-    "out": "Serratura sbloccata"
+    "key": "hints.lockFault.one",
+    "out": "Serratura in errore"
   },
   {
     "locale": "it",
-    "key": "home.climate.roomsAria",
-    "out": "Temperature delle stanze"
+    "key": "home.climate.raiseAria",
+    "out": "Alza il setpoint"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.hints",
-    "out": "Mostra Avvisi su mobile"
+    "key": "home.section.showMobile.hero",
+    "out": "Mostra Stanza principale su mobile"
   },
   {
     "locale": "it",
-    "key": "music.control.pause",
-    "out": "Pausa"
+    "key": "music.control.next",
+    "out": "Successivo"
   },
   {
     "locale": "it",
-    "key": "nav.automations",
-    "out": "Automazioni"
+    "key": "nav.assistant",
+    "out": "Assistente"
   },
   {
     "locale": "it",
-    "key": "nvr.player.fallbackMode",
-    "out": "modalità compatibilità"
+    "key": "nvr.player.dismiss",
+    "out": "Chiudi"
   },
   {
     "locale": "it",
-    "key": "onboarding.oauthSubmit",
-    "out": "Accedi con Home Assistant"
+    "key": "onboarding.oauthMixedContent",
+    "out": "Contenuto misto bloccato: questa pagina è servita via HTTPS ma il tuo URL HA usa HTTP. Usa il tuo URL Nabu Casa (https://…ui.nabu.casa) o configura un reverse proxy con HTTPS."
   },
   {
     "locale": "it",
-    "key": "pool.times.empty",
-    "out": "Spenta tutto il giorno"
+    "key": "pool.times.daysNote",
+    "out": "Nei giorni non scelti la pianificazione non commuta."
   },
   {
     "locale": "it",
-    "key": "security.empty.title",
-    "out": "Ancora nulla da proteggere"
+    "key": "security.empty.description",
+    "out": "Aggiungi una centrale allarme, telecamere, sensori porta o serrature in Home Assistant."
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.star",
-    "out": "Stella"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Scintille"
   },
   {
     "locale": "it",
-    "key": "settings.version.copyAria",
-    "out": "Copia la versione"
+    "key": "settings.version.copy",
+    "out": "Copia"
   },
   {
     "locale": "it",
@@ -6646,68 +6646,68 @@
   },
   {
     "locale": "pt",
-    "key": "glas.music.queue.locked",
-    "out": "Este título é o próximo e já não pode ser alterado."
+    "key": "glas.more.system.warning",
+    "out": "Sob carga"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.detail.off",
-    "out": "Termóstato ajustado à mão"
+    "key": "heatingPlan.detail.deviates",
+    "out": "O termóstato não segue o plano"
   },
   {
     "locale": "pt",
-    "key": "hints.lockOpen.one",
-    "out": "Fechadura destrancada"
+    "key": "hints.lockFault.one",
+    "out": "Fechadura com falha"
   },
   {
     "locale": "pt",
-    "key": "home.climate.roomsAria",
-    "out": "Temperaturas das divisões"
+    "key": "home.climate.raiseAria",
+    "out": "Subir o valor definido"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.hints",
-    "out": "Mostrar Avisos em dispositivos móveis"
+    "key": "home.section.showMobile.hero",
+    "out": "Mostrar Divisão principal em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "music.control.pause",
-    "out": "Pausar"
+    "key": "music.control.next",
+    "out": "Seguinte"
   },
   {
     "locale": "pt",
-    "key": "nav.automations",
-    "out": "Automações"
+    "key": "nav.assistant",
+    "out": "Assistente"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.fallbackMode",
-    "out": "modo de compatibilidade"
+    "key": "nvr.player.dismiss",
+    "out": "Fechar"
   },
   {
     "locale": "pt",
-    "key": "onboarding.oauthSubmit",
-    "out": "Iniciar sessão com o Home Assistant"
+    "key": "onboarding.oauthMixedContent",
+    "out": "Conteúdo misto bloqueado: esta página é servida por HTTPS mas o teu URL do HA usa HTTP. Usa o teu URL Nabu Casa (https://…ui.nabu.casa) ou configura um proxy inverso com HTTPS."
   },
   {
     "locale": "pt",
-    "key": "pool.times.empty",
-    "out": "Desligada todo o dia"
+    "key": "pool.times.daysNote",
+    "out": "Nos dias não escolhidos o agendamento não comuta."
   },
   {
     "locale": "pt",
-    "key": "security.empty.title",
-    "out": "Ainda não há nada para proteger"
+    "key": "security.empty.description",
+    "out": "Adiciona um painel de alarme, câmaras, sensores de porta ou fechaduras no Home Assistant."
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.star",
-    "out": "Estrela"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Brilhos"
   },
   {
     "locale": "pt",
-    "key": "settings.version.copyAria",
-    "out": "Copiar a versão"
+    "key": "settings.version.copy",
+    "out": "Copiar"
   },
   {
     "locale": "pt",
@@ -7967,68 +7967,68 @@
   },
   {
     "locale": "sv",
-    "key": "glas.music.queue.locked",
-    "out": "Den här låten är näst på tur och kan inte längre ändras."
+    "key": "glas.more.system.warning",
+    "out": "Under belastning"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.detail.off",
-    "out": "Termostaten ställs för hand"
+    "key": "heatingPlan.detail.deviates",
+    "out": "Termostaten följer inte schemat"
   },
   {
     "locale": "sv",
-    "key": "hints.lockOpen.one",
-    "out": "Lås olåst"
+    "key": "hints.lockFault.one",
+    "out": "Lås har fel"
   },
   {
     "locale": "sv",
-    "key": "home.climate.roomsAria",
-    "out": "Rumstemperaturer"
+    "key": "home.climate.raiseAria",
+    "out": "Höj börvärde"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.hints",
-    "out": "Visa Observera på mobil"
+    "key": "home.section.showMobile.hero",
+    "out": "Visa Huvudrum på mobil"
   },
   {
     "locale": "sv",
-    "key": "music.control.pause",
-    "out": "Pausa"
+    "key": "music.control.next",
+    "out": "Nästa"
   },
   {
     "locale": "sv",
-    "key": "nav.automations",
-    "out": "Automatiseringar"
+    "key": "nav.assistant",
+    "out": "Assistent"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.fallbackMode",
-    "out": "kompatibilitetsläge"
+    "key": "nvr.player.dismiss",
+    "out": "Stäng"
   },
   {
     "locale": "sv",
-    "key": "onboarding.oauthSubmit",
-    "out": "Logga in med Home Assistant"
+    "key": "onboarding.oauthMixedContent",
+    "out": "Blandat innehåll blockerat: denna sida levereras via HTTPS men din HA-URL använder HTTP. Använd din Nabu Casa-URL (https://…ui.nabu.casa) eller sätt upp en reverse proxy med HTTPS."
   },
   {
     "locale": "sv",
-    "key": "pool.times.empty",
-    "out": "Av hela dagen"
+    "key": "pool.times.daysNote",
+    "out": "Dagar som inte är valda kopplar schemat inte."
   },
   {
     "locale": "sv",
-    "key": "security.empty.title",
-    "out": "Inget att säkra ännu"
+    "key": "security.empty.description",
+    "out": "Lägg till en larmpanel, kameror, dörrsensorer eller lås i Home Assistant."
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.star",
-    "out": "Stjärna"
+    "key": "settings.appearance.appIcon.sparkles",
+    "out": "Glitter"
   },
   {
     "locale": "sv",
-    "key": "settings.version.copyAria",
-    "out": "Kopiera versionen"
+    "key": "settings.version.copy",
+    "out": "Kopiera"
   },
   {
     "locale": "sv",

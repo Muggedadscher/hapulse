@@ -1602,6 +1602,8 @@
   "glas.climate.target": "Alvo",
   "glas.climate.gaugeAria": "{room}: alvo {target}, atual {current}, {action}",
   "glas.climate.stepAria": "Temperatura alvo {room}",
+  "glas.chips.climateRange": "{from} a {to}",
+  "glas.chips.doorsShut": "Todas fechadas",
   "glas.climate.pickAria": "Escolher a divisão do termóstato",
   "glas.blinds.openPercent": "{percent} aberto",
   "glas.blinds.pickAria": "Escolher a divisão das persianas",

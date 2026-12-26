@@ -14,9 +14,8 @@ extension HomeSession {
 
 /// The summary chips at the top of the overview (web `SummaryChips` in Glas, there on every page; the app shows them
 /// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
-/// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
-/// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
-/// or danger also the weight. A tap opens the chip's window.
+/// user's order, each with its name and below it how it stands; the circle's colour tells the kind (lights yellow, media blue, pool
+/// teal, armed alarm green), a warning or danger also the weight. A tap opens the chip's window.
 ///
 /// While the overview is edited all chips in rows instead of one that scrolls, the hidden ones faded: each with an eye and
 /// dragged to its place (web `SummaryChipsBar`). The last one shown cannot be hidden: no chip at all would mean "all".
@@ -38,24 +37,57 @@ struct SummaryChipsRow: View {
     }
 
     private func row(_ chips: [SummaryChips.Chip], _ c: ChipCounts, _ l: Localizer) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        // the climate stands behind the lights, without them at the end
+        let climateAfter = chips.contains(.lights) ? SummaryChips.Chip.lights : chips.last
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
                 ForEach(chips, id: \.self) { chip in
                     let look = Self.look(chip, c, l, session.stateTranslations)
-                    HPStatusChip(icon: look.icon, text: look.text, state: look.state,
-                                 action: { nav.chipWindow = chip })
+                    let lines = words(chip, look.text, c, l)
+                    HPSummaryChip(icon: look.icon, title: lines.title, value: lines.value, state: Self.circle(chip, look.state),
+                                  action: { nav.chipWindow = chip })
                         .modifier(LightsChipMenu(on: chip == .lights && c.lightsOn > 0))
                         .accessibilityIdentifier("hp.chip.\(chip.rawValue)")
+                    if chip == climateAfter { ClimateChip() }
                 }
             }
         }
         .scrollClipDisabled()
     }
 
+    /// Someone at home is no state worth a colour (the draft's grey circle).
+    private static func circle(_ chip: SummaryChips.Chip, _ state: HPChipState) -> HPChipState {
+        chip == .people ? .normal : state
+    }
+
+    /// The chip's two lines: what it is and how it stands. `text`: the one line of the chip's window (`look`).
+    private func words(_ chip: SummaryChips.Chip, _ text: String, _ c: ChipCounts, _ l: Localizer) -> (title: String, value: String) {
+        switch chip {
+        case .people:
+            guard !c.peopleHome.isEmpty else { return (l.t("home.chipmodals.people.title"), text) }
+            let names = c.peopleHome.map { e in
+                let name = session.settings.ownName(e.entityId) ?? e.friendlyName ?? String(e.entityId.dropFirst("person.".count))
+                return Greeting.first(name) ?? name
+            }
+            return (l.t("home.chipmodals.people.homeLabel"), HintsCard.nameList(names, l))
+        case .lights: return (l.t("home.chipmodals.lights.title"), text)
+        case .doors:
+            let calm = c.openDoorWindow == 0 && c.unreachableDoorWindow == 0
+            return (l.t("home.chipmodals.doors.title"), calm ? l.t("glas.chips.doorsShut") : text)
+        case .alarm: return (l.t("home.chipmodals.alarm.title"), text)
+        case .media: return (l.t("nav.music"), text)
+        case .pool: return (l.t("pool.title"), l.t(c.poolRunning ? "home.summaryChips.poolRunning" : "pool.pump.idle"))
+        case .garage:
+            let calm = c.garages.open == 0 && c.garages.unavailable == 0
+            return (l.t("garage.chip"), calm ? l.t("glas.tafel.garageClosed") : text)
+        case .locks: return (l.t("security.locks.title"), text)
+        }
+    }
+
     private func edited(_ chips: [SummaryChips.Chip], _ c: ChipCounts, _ l: Localizer) -> some View {
         let shown = SummaryChips.enabled(session.settings.strings("homeChips"))
         let ids = chips.map(\.rawValue)
-        return HPFlow(spacing: 8) {
+        return HPFlow(spacing: 10) {
             ForEach(ids, id: \.self) { id in
                 if let chip = SummaryChips.Chip(rawValue: id), let i = ids.firstIndex(of: id) {
                     let look = Self.look(chip, c, l, session.stateTranslations)
@@ -63,7 +95,9 @@ struct SummaryChipsRow: View {
                     let last = shown == [id]
                     // what it counts, not its count
                     let name = l.t(chip == .alarm ? "home.chipmodals.alarm.title" : chip.windowTitleKey)
-                    HPStatusChip(icon: look.icon, text: look.text, state: look.state, dimmed: hidden, accessory: AnyView(
+                    let lines = words(chip, look.text, c, l)
+                    HPSummaryChip(icon: look.icon, title: lines.title, value: lines.value, state: Self.circle(chip, look.state),
+                                  dimmed: hidden, accessory: AnyView(
                         EditEye(hidden: hidden, label: l.t(hidden ? "editBadge.show" : "editBadge.hide", ["label": .text(name)]), place: .chip) {
                             save(.showChip(chip, hidden))
                         }
@@ -133,6 +167,26 @@ struct SummaryChipsRow: View {
             if s.open > 0 { return ("lucide.lock-open", count("home.security.unlockedCount", s.open), .danger) }
             if s.problem > 0 { return ("lucide.lock", Locks.problemText(l, s), .alert) }
             return ("lucide.lock", l.t("home.summaryChips.locksAllLocked"), .normal)
+        }
+    }
+}
+
+/// The climate's chip (only in the app, as in Apple Home): from the coldest to the warmest room with a thermostat, orange
+/// while one heats, blue while one cools; a tap opens the climate window. The web's list of chips does not know it, so it
+/// is neither moved nor hidden while editing. Without a room temperature there is none.
+private struct ClimateChip: View {
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+
+    var body: some View {
+        let l = model.localizer
+        let sources = session.settings.customization["roomTemperatureSource"]
+        let rooms = ClimateRoom.list(RoomsOverview.rooms(session), source: { sources?[$0]?.string }) { session.entities[$0] }
+        if let span = ClimateSpan(rooms) {
+            HPSummaryChip(icon: "lucide.thermometer", title: l.t("home.climate.title"), value: span.text(l),
+                          state: span.heating ? .active(.orange) : span.cooling ? .active(.blue) : .normal) { nav.overviewWindow = .climate }
+                .accessibilityIdentifier("hp.chip.climate")
         }
     }
 }

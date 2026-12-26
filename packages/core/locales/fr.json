@@ -1602,6 +1602,8 @@
   "glas.climate.target": "Consigne",
   "glas.climate.gaugeAria": "{room} : consigne {target}, actuelle {current}, {action}",
   "glas.climate.stepAria": "Consigne {room}",
+  "glas.chips.climateRange": "{from} à {to}",
+  "glas.chips.doorsShut": "Tout fermé",
   "glas.climate.pickAria": "Choisir la pièce du thermostat",
   "glas.blinds.openPercent": "{percent} ouvert",
   "glas.blinds.pickAria": "Choisir la pièce des volets",

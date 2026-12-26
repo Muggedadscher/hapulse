@@ -1602,6 +1602,8 @@
   "glas.climate.target": "Mål",
   "glas.climate.gaugeAria": "{room}: mål {target}, nu {current}, {action}",
   "glas.climate.stepAria": "Måltemperatur {room}",
+  "glas.chips.climateRange": "{from} till {to}",
+  "glas.chips.doorsShut": "Allt stängt",
   "glas.climate.pickAria": "Välj rum för termostaten",
   "glas.blinds.openPercent": "{percent} öppen",
   "glas.blinds.pickAria": "Välj rum för persiennerna",

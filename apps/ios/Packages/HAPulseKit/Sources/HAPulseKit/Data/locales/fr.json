@@ -896,6 +896,8 @@
   "glas.blinds.openRoomAria": "Afficher les volets de {room} un par un",
   "glas.blinds.pickAria": "Choisir la pièce des volets",
   "glas.blinds.roomAria": "Commander les volets {room}",
+  "glas.chips.climateRange": "{from} à {to}",
+  "glas.chips.doorsShut": "Tout fermé",
   "glas.climate.cooling.one": "{count} refroidit",
   "glas.climate.cooling.other": "{count} refroidissent",
   "glas.climate.gaugeAria": "{room} : consigne {target}, actuelle {current}, {action}",

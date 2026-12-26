@@ -896,6 +896,8 @@
   "glas.blinds.openRoomAria": "Rollläden in {room} einzeln anzeigen",
   "glas.blinds.pickAria": "Raum für die Rollläden wählen",
   "glas.blinds.roomAria": "Rollläden {room} steuern",
+  "glas.chips.climateRange": "{from} bis {to}",
+  "glas.chips.doorsShut": "Alle zu",
   "glas.climate.cooling.one": "{count} kühlt",
   "glas.climate.cooling.other": "{count} kühlen",
   "glas.climate.gaugeAria": "{room}: Soll {target}, aktuell {current}, {action}",

@@ -275,6 +275,38 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The overview's head (German): day, greeting and the sky behind them; the home's name comes into the bar only when the
+    /// greeting has scrolled away. The climate chip opens the climate's window. On iPhone and iPad.
+    @MainActor
+    func testOverviewHead() throws {
+        for scheme in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+            let greeting = app.staticTexts["hp.greeting"].firstMatch
+            XCTAssertTrue(greeting.waitForExistence(timeout: 5), "no greeting")
+            XCTAssertTrue(greeting.label.hasPrefix("Guten "), "the greeting says \(greeting.label)")
+            let avatar = app.buttons["hp.avatar"].firstMatch
+            XCTAssertFalse(greeting.frame.intersects(avatar.frame), "the greeting runs under the avatar")
+            let line = any["hp.weather.line"].firstMatch
+            XCTAssertTrue(line.isHittable && greeting.frame.maxY <= line.frame.maxY, "the weather does not stand under the greeting")
+            settle()
+            try save(app, "overview-head-de-\(scheme)")
+            app.swipeUp()
+            settle()
+            try save(app, "overview-head-scrolled-de-\(scheme)")
+            for _ in 0..<4 where !line.isHittable { app.swipeDown() }
+            let climate = app.buttons["hp.chip.climate"].firstMatch
+            XCTAssertTrue(climate.waitForExistence(timeout: 5), "no climate chip")
+            XCTAssertTrue(climate.label.contains("Klima") && climate.label.contains("°"), "the climate chip says \(climate.label)")
+            climate.tap()
+            XCTAssertTrue(any["hp.scene.climate"].firstMatch.waitForExistence(timeout: 10), "the climate chip opens no window")
+            app.terminate()
+        }
+    }
+
     /// The avatar menu (German, light and dark): the avatar at the top right opens "Benachrichtigungen" and
     /// "Einstellungen"; "Benachrichtigungen" opens the sheet, where × and "Alle verwerfen" dismiss (demo home) down
     /// to the empty state; "Einstellungen" opens the settings. On iPhone and iPad.

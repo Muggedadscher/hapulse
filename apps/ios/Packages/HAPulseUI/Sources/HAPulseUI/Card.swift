@@ -10,6 +10,9 @@ extension EnvironmentValues {
     /// to tap, like the web (`.overview-grid__cell--editing .en-bat__more { visibility: hidden }`), so the whole head
     /// grabs the card.
     @Entry public var hpCardLinksOff: Bool = false
+    /// The heads of the overview, as in Apple's Home app: a larger title that leads on itself, without a symbol before it
+    /// and without a link at its end (Jannick, 26.12.2026).
+    @Entry public var hpPlainHeads: Bool = false
 }
 
 public struct HPCardHead: View {
@@ -36,8 +39,31 @@ public struct HPCardHead: View {
     }
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpPlainHeads) private var plain
 
     public var body: some View {
+        if plain, chevron || link == nil { plainHead } else { fullHead }
+    }
+
+    /// The title itself leads on and nothing stands at its end (`hpPlainHeads`).
+    @ViewBuilder private var plainHead: some View {
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+        row {
+            if let action, !linksOff {
+                Button(action: action) { titleText(chevron: true).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .hpPointer(.text)
+                    .accessibilityHint(link ?? "")
+            } else {
+                titleText(chevron: false)
+            }
+            if let note { note.hpText(.subhead).foregroundStyle(.glas(.label2)) }
+        }
+        .padding(.leading, 4)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    }
+
+    @ViewBuilder private var fullHead: some View {
         // with the accessibility text sizes the link stands under the title, so the title keeps the whole width and
         // never breaks inside a word (as Apple's list headers do)
         if typeSize.isAccessibilitySize {
@@ -70,10 +96,11 @@ public struct HPCardHead: View {
 
     private func titleText(chevron: Bool) -> some View {
         HStack(spacing: 8) {
-            if let icon {
+            // a plain head keeps the symbol only when its colour tells a state
+            if let icon, !plain || iconInk != .label2 {
                 HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(iconInk))
             }
-            HPWordText(title, style: .title3, lineLimit: 2)
+            HPWordText(title, style: plain ? .title2 : .title3, lineLimit: 2)
                 .foregroundStyle(.glas(.label))
                 .accessibilityAddTraits(.isHeader)
             if chevron {

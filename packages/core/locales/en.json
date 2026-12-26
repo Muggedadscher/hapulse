@@ -1602,6 +1602,8 @@
   "glas.climate.target": "Target",
   "glas.climate.gaugeAria": "{room}: target {target}, now {current}, {action}",
   "glas.climate.stepAria": "Target temperature {room}",
+  "glas.chips.climateRange": "{from} to {to}",
+  "glas.chips.doorsShut": "All closed",
   "glas.climate.pickAria": "Choose the room for the thermostat",
   "glas.blinds.openPercent": "{percent} open",
   "glas.blinds.pickAria": "Choose the room for the blinds",

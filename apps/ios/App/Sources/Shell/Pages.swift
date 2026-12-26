@@ -8,11 +8,14 @@ struct PageScroll<Content: View>: View {
     let content: Content
     /// a list page (settings) keeps Apple's reading width on the iPad, centred, instead of stretching its rows
     let readableWidth: CGFloat?
+    /// the tint of daylight over the page's top (overview); it does not scroll and does not move
+    let sky: DayPart?
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    init(readableWidth: CGFloat? = nil, @ViewBuilder content: () -> Content) {
+    init(readableWidth: CGFloat? = nil, sky: DayPart? = nil, @ViewBuilder content: () -> Content) {
         self.content = content()
         self.readableWidth = readableWidth
+        self.sky = sky
     }
 
     var body: some View {
@@ -26,7 +29,28 @@ struct PageScroll<Content: View>: View {
         }
         // the page colour as the navigation container's background, so the bars above and below lie on the same
         // colour and iOS draws its soft scroll edge there (a background on the scroll view hid it)
-        .containerBackground(.glas(.bg), for: .navigation)
+        .modifier(PageGround(sky: sky))
+    }
+}
+
+private struct PageGround: ViewModifier {
+    let sky: DayPart?
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        if let sky {
+            let colors = sky.sky(dark: scheme == .dark)
+            content.containerBackground(for: .navigation, alignment: .top) {
+                Rectangle().fill(.glas(.bg)).ignoresSafeArea()
+                LinearGradient(stops: [.init(color: Color(colors.top), location: 0), .init(color: Color(colors.middle), location: 0.4),
+                                       .init(color: Color(GlasColor.bg.value(dark: scheme == .dark)), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 440)
+                    .ignoresSafeArea()
+            }
+        } else {
+            content.containerBackground(.glas(.bg), for: .navigation)
+        }
     }
 }
 
@@ -71,11 +95,78 @@ extension View {
     }
 }
 
-/// Overview (stage 5): the weather in a line, the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
+/// The overview's head: the day, the greeting and the weather. Beside the avatar, where nothing else stands in the bar.
+private struct OverviewHead: View {
+    let now: Date
+    let part: DayPart
+    let editing: Bool
+    /// beside the avatar instead of below the bar
+    let raised: Bool
+    @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var app
+    @Environment(HomeSession.self) private var session
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let l = model.localizer
+        // the demo's user is "Demo-Benutzer" here as in the avatar and the settings
+        let name = app.isDemo ? l.t("settings.connection.demoUser")
+            : Greeting.name(user: session.user, persons: session.entities.domain("person"))
+        let large = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 1) {
+            Text(now, format: Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).weekday(.wide).day().month(.wide))
+                .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
+            Text(part.greeting(l, name: name))
+                .hpText(.title1).foregroundStyle(.glas(.label))
+                .lineLimit(large ? 3 : 1).minimumScaleFactor(large ? 1 : 0.7)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("hp.greeting")
+        }
+        // room for the avatar, while editing also for "Fertig"
+        .padding(.trailing, raised ? (editing ? 150 : 56) : 0)
+        .padding(.top, raised ? -50 : 0)
+    }
+}
+
+/// The home's name in the bar, small and only once the greeting has scrolled away; until then the bar has no edge effect, as the
+/// greeting stands in it. It keeps its own state: scrolling must not draw the page anew.
+private struct OverviewBar: ViewModifier {
+    let title: String
+    /// the iPad's tabs stand in the middle of the bar
+    let taken: Bool
+    @State private var scrolled = false
+
+    func body(content: Content) -> some View {
+        content
+            .scrollEdgeEffectHidden(!scrolled, for: .top)
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 24 } action: { scrolled = $1 }
+            .navigationTitle(title)
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    let shown = scrolled && !taken
+                    Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(1)
+                        .opacity(shown ? 1 : 0)
+                        .animation(.easeOut(duration: 0.2), value: shown)
+                        .accessibilityHidden(!shown)
+                }
+            }
+    }
+}
+
+extension EnvironmentValues {
+    /// The iPad in portrait: the pages stand as tabs in the middle of the bar.
+    @Entry var tabsInBar = false
+}
+
+/// Overview (stage 5): the greeting with the day, the weather in a line, the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
 /// columns (`OverviewGrid`). The rooms (a section per room with its devices, like Apple Home) are always a row of their
 /// own. An empty section is not shown.
 /// A device tile's circle switches, the rest opens the detail; a long press shows the context menu.
 struct OverviewPage: View {
+    /// opened from "Mehr": the way back stands in the bar
+    var pushed = false
+    @Environment(\.tabsInBar) private var tabsInBar
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -95,24 +186,24 @@ struct OverviewPage: View {
         // every minute: hints depend on the time (waste "today", …)
         TimelineView(.everyMinute) { context in
             let now = max(context.date, Date.now)
-            PageScroll {
+            let part = DayPart(now)
+            PageScroll(sky: part) {
                 if session.loaded {
                     VStack(alignment: .leading, spacing: 8) {
-                        // right under the home's name
+                        OverviewHead(now: now, part: part, editing: editing, raised: !pushed && !tabsInBar && !typeSize.isAccessibilitySize)
                         WeatherLine(now: now).padding(.top, -10)
                         SummaryChipsRow()
                             .accessibilityIdentifier("hp.scene.shell")
                     }
-                    sections(l, now: now)
+                    sections(l, now: now).environment(\.hpPlainHeads, true)
                 } else {
                     LoadingCard()
                 }
             }
         }
-        // the home's name as in Apple's Home app, no greeting; nothing before the entities are in, so no other name
-        // flashes up first
-        .navigationTitle(session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        // the home's name; nothing before the entities are in, so no other name flashes up first
+        .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
+                              taken: tabsInBar))
         .hpRefreshable()
         .sheet(item: $openBin) { open in
             WasteBinSheet(bin: open.bin) { openBin = nil }

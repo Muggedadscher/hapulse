@@ -896,6 +896,8 @@
   "glas.blinds.openRoomAria": "Visa persiennerna i {room} en och en",
   "glas.blinds.pickAria": "Välj rum för persiennerna",
   "glas.blinds.roomAria": "Styr persienner {room}",
+  "glas.chips.climateRange": "{from} till {to}",
+  "glas.chips.doorsShut": "Allt stängt",
   "glas.climate.cooling.one": "{count} kyler",
   "glas.climate.cooling.other": "{count} kyler",
   "glas.climate.gaugeAria": "{room}: mål {target}, nu {current}, {action}",

@@ -697,7 +697,8 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
 ### 7.4 Kopf Handy
 
 - **Titel (seit F119 wie in der App):** der Name des Zuhauses aus Home Assistant (`zone.home`, sonst App-Name), h1 30/36
-  700 (.2 px); keine Begrüßung mehr, auch nicht auf Tablet und Desktop. Darunter **Wetterzeile** als Knopf (min. 44, Rand −6 0): Wettersymbol +
+  700 (.2 px); keine Begrüßung mehr, auch nicht auf Tablet und Desktop. **App seit 26.12.2026 anders** (Jannick, „Mit
+  Tageslicht“): Datum, Begrüßung mit Vorname und ein Farbton nach der Tageszeit; das Web folgt später. Darunter **Wetterzeile** als Knopf (min. 44, Rand −6 0): Wettersymbol +
   „14 °C · teilweise bewölkt“ 17/22 `label2` + Chevron → Wetter-Sheet. Danach Chips (Abstand 14), Hinweise, Rest.
 - **Avatar:** Knopf 44 (`top 8`, `right 14`), Glas-Kreis 40 (Tönung .6), Initiale 17/22 600; **roter Punkt** 11 × 11
   `#D70015` mit 2-px-Ring in `bg` (`top 4`, `right 4`) bei Mitteilungen.

@@ -112,6 +112,7 @@ struct AppShell: View {
             }
         }
         .onChange(of: nav.cameraInFront) { turned() }
+        .environment(\.tabsInBar, !compact && portrait)
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
         .tabViewSidebarHeader { AppMark().environment(session) }
@@ -319,7 +320,7 @@ struct PageContent: View {
         Group {
             switch page {
             // the overview sets its own title (the home's name)
-            case .overview: OverviewPage()
+            case .overview: OverviewPage(pushed: pushed)
             case .rooms: RoomsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .energy: EnergyPageView().pageTitle(l.t(page.labelKey), pushed: pushed)

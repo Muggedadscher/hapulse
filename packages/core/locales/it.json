@@ -1602,6 +1602,8 @@
   "glas.climate.target": "Impostata",
   "glas.climate.gaugeAria": "{room}: impostata {target}, attuale {current}, {action}",
   "glas.climate.stepAria": "Temperatura impostata {room}",
+  "glas.chips.climateRange": "{from}–{to}",
+  "glas.chips.doorsShut": "Tutte chiuse",
   "glas.climate.pickAria": "Scegli la stanza del termostato",
   "glas.blinds.openPercent": "{percent} aperta",
   "glas.blinds.pickAria": "Scegli la stanza delle tapparelle",

@@ -896,6 +896,8 @@
   "glas.blinds.openRoomAria": "Show the blinds in {room} one by one",
   "glas.blinds.pickAria": "Choose the room for the blinds",
   "glas.blinds.roomAria": "Control blinds {room}",
+  "glas.chips.climateRange": "{from} to {to}",
+  "glas.chips.doorsShut": "All closed",
   "glas.climate.cooling.one": "{count} cooling",
   "glas.climate.cooling.other": "{count} cooling",
   "glas.climate.gaugeAria": "{room}: target {target}, now {current}, {action}",
