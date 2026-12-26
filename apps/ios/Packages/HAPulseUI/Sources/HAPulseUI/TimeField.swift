@@ -10,6 +10,7 @@ public struct HPTimeField: View {
     let label: String
     let locale: Locale
     let step: Int
+    let lead: CGFloat
     let text: (Int) -> String
     let resolve: (Int) -> Int
     let commit: (Int) -> Void
@@ -20,16 +21,19 @@ public struct HPTimeField: View {
 
     /// - Parameters:
     ///   - minutes: 0…1440
+    ///   - lead: free room before the digits that counts as theirs for the wheel. At the screen's edge its arrow finds no
+    ///     place above the digits alone, and the wheel lies beside and over them.
     ///   - text: the time in words of the language
     ///   - resolve: the possible time for a chosen one
     ///   - commit: takes a chosen time (the owner resolves it the same way)
     ///   - unsettled: true while the field shows a time that is not possible; the owner must not save then
-    public init(minutes: Int, label: String, locale: Locale, step: Int = 5, unsettled: Binding<Bool>, text: @escaping (Int) -> String,
+    public init(minutes: Int, label: String, locale: Locale, step: Int = 5, lead: CGFloat = 0, unsettled: Binding<Bool>, text: @escaping (Int) -> String,
                 resolve: @escaping (Int) -> Int, commit: @escaping (Int) -> Void) {
         self.minutes = minutes
         self.label = label
         self.locale = locale
         self.step = step
+        self.lead = lead
         self.text = text
         self.resolve = resolve
         self.commit = commit
@@ -50,6 +54,7 @@ public struct HPTimeField: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityValue(shown)
+        .padding(.leading, lead)
         .popover(isPresented: $open) {
             TimeWheel(minutes: waiting ?? minutes, label: label, locale: locale, step: step, turned: turned)
                 .padding(.horizontal, 8)

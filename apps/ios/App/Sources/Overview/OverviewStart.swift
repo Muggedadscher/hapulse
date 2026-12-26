@@ -23,6 +23,7 @@ enum LastOverview {
 /// come (the greeting above is the real one). It breathes a little, with reduced motion it stands still.
 struct OverviewPlaceholder: View {
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.hpScene) private var hpScene
@@ -33,7 +34,8 @@ struct OverviewPlaceholder: View {
                 bar(158, 15)
                 chips
             }
-            OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+            // the main room as wide as it will be, so the page does not jump
+            OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: [hero, 1, 1]) {
                 section(LastOverview.room) { mainRoom }
                 section(nil) { rows }
                 section(nil) { rows }
@@ -45,6 +47,8 @@ struct OverviewPlaceholder: View {
         .accessibilityLabel(model.localizer.t("onboarding.connecting"))
         .accessibilityIdentifier("hp.home.start")
     }
+
+    private var hero: Int { HomeGrid.span("hero", stored: session.settings.customization["homeSectionSpans"]) }
 
     private var chips: some View {
         // wider than the page like the real row, which scrolls

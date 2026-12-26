@@ -4155,8 +4155,11 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 5), "the time opens no wheel")
         settle()
         try save(app, "nvr-camera-date-time")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+        // beside the open wheel (not the status bar, iOS keeps a tap there); at a point, because what lies behind it counts
+        // as covered
+        go.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(waitFor { !app.pickerWheels.firstMatch.exists }, "the wheel stays")
+        XCTAssertTrue(go.exists, "the tap beside the wheel went through it")
         go.tap()
         XCTAssertTrue(waitFor(timeout: 25) { !go.exists && status.staticTexts["Wiedergabe"].exists }, "the date does not play")
         golive.tap()

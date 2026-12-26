@@ -335,7 +335,7 @@ private struct NvrDateSheet: View {
         return HStack(spacing: 12) {
             Text(l.t("nvr.date.time")).hpText(.body).foregroundStyle(.glas(.label)).accessibilityHidden(true)
             Spacer(minLength: 8)
-            HPTimeField(minutes: minutes(at), label: l.t("nvr.date.time"), locale: locale, step: 1, unsettled: $unsettled) {
+            HPTimeField(minutes: minutes(at), label: l.t("nvr.date.time"), locale: locale, step: 1, lead: 44, unsettled: $unsettled) {
                 moment($0).formatted(Date.FormatStyle(locale: locale).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
             } resolve: {
                 minutes(min(moment($0), .now))
