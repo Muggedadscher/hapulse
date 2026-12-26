@@ -116,11 +116,21 @@ private struct OverviewHead: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(now, format: Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).weekday(.wide).day().month(.wide))
                 .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
-            Text(part.greeting(l, name: name))
-                .hpText(.title1).foregroundStyle(.glas(.label))
-                .lineLimit(large ? 3 : 1).minimumScaleFactor(large ? 1 : 0.7)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("hp.greeting")
+            Group {
+                if large {
+                    HPWordText(part.greeting(l, name: name), style: .title1, lineLimit: 6, smallest: 0.5)
+                } else {
+                    // one line, never cut: a long name first makes it smaller, then it goes (beside "Fertig" there is little room)
+                    ViewThatFits(in: .horizontal) {
+                        Text(part.greeting(l, name: name)).hpText(.title1).lineLimit(1)
+                        Text(part.greeting(l, name: name)).hpText(.title2).lineLimit(1)
+                        Text(part.greeting(l, name: nil)).hpText(.title1).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                }
+            }
+            .foregroundStyle(.glas(.label))
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("hp.greeting")
         }
         // room for the avatar, while editing also for "Fertig"
         .padding(.trailing, raised ? (editing ? 150 : 56) : 0)
@@ -213,8 +223,7 @@ struct OverviewPage: View {
         .onChange(of: nav.selection) {
             openBin = nil
         }
-        // on the phone "Bearbeiten" is in the avatar's menu, as on the web: in the bar it leaves no room for the home's name
-        .pageEditButton($nav.overviewEditing, available: session.loaded && (sizeClass != .compact || editing), scope: "hp.home")
+        .pageEditButton($nav.overviewEditing, available: session.loaded, scope: "hp.home")
         .onChange(of: nav.overviewPath) { nav.overviewEditing = false }
         .onChange(of: nav.morePath) { nav.overviewEditing = false } // the overview can stand under "Mehr"
         .onChange(of: editing) { _, now in

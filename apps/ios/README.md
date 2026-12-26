@@ -227,9 +227,10 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
   - Zeiten auf einem 24-Stunden-Ring: Ring, Uhrzeit-Felder und Knöpfe zusammen in `PlanTimes` (`Shell/PlanTimes.swift`, Heizplan und
     Akku; der Pool hat seine eigene Seite), der Ring selbst ist `HPPeriodRing` (`HAPulseUI`), Regeln in `Home/PeriodRing.swift`; Ton je Zeit und
     Symbole gibt der Aufrufer an. Heizplan und Akku-Zeitplan sollen ihn übernehmen.
-  - Bearbeiten einer Seite mit Karten (Übersicht, Energie, System, Sicherheit, Szenen, Automationen, Musik; ein Baustein für alle): „Bearbeiten“ oben rechts nur
-    für Admins (`HomeSession.canEditLayout`, wie `EditToggle` im Web), auf dem iPhone bei der Übersicht im Avatar-Menü
-    (`WindowNav.overviewEditing`) und bei den Automationen im Filter-Menü. Oberfläche in
+  - Bearbeiten einer Seite mit Karten (Übersicht, Energie, System, Sicherheit, Szenen, Automationen, Musik; ein Baustein für alle): „Bearbeiten“ nur
+    für Admins (`HomeSession.canEditLayout`, wie `EditToggle` im Web), auf dem iPad links neben dem Avatar, auf dem iPhone auf jeder
+    Seite im Avatar-Menü; in der Leiste steht dort nur „Fertig“. Der Avatar sitzt überall fest in der Ecke (`topBarPinnedTrailing`),
+    die Seite meldet ihren Modus über `PageBar` an `hpPageToolbar`. Oberfläche in
     `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
     Leiste wie `SizeBar` (S/M/L und „⋯“ nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, dort auch „auf Telefonen ausblenden“) und
     `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
