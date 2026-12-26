@@ -401,4 +401,3 @@
 .card-scroll-wrap { display: contents; }
 .security-card .card-scroll-wrap,
 .climate-card .card-scroll-wrap { gap: 0; }
-.energy-widget .card-scroll-wrap { gap: 0.75rem; }

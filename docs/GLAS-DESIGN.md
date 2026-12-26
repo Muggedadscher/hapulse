@@ -790,7 +790,9 @@ Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schli
 - **Legende** (Abstand 12, 13/18 `label2`): Punkt 8 Netz, Punkt 8 Solar (mit Rand hell), rechts „Ø 0,5 kWh je Std.“.
 - **A11y:** Balkengruppe mit Gesamtbeschreibung; ein Balken im Tab-Fokus, Pfeile ←/→, Pos1/Ende, Esc; jeder Balken
   `aria-label` „14–15 Uhr (läuft noch): 1,2 kWh, davon 0,8 kWh Solar“, `aria-pressed`.
-- **Leer/nicht eingerichtet:** HAPulse-Einrichtungs-Hinweis bleibt (Leerzustand §7.31).
+- **Leer/nicht eingerichtet** (F124): Kopf „Energie“ ohne „Details ›“, darunter dieselbe Hinweis-Karte wie auf der Energie-Seite
+  (`EnergyNotConfigured`, Leerzustand §7.31: Kreis 56, Titel, Text, Knopf 48 in Primärfarbe), mit dem kurzen Text der
+  Übersicht und Innenabstand 22 20; ohne HA-Adresse kein Knopf.
 
 ### 7.10 Favoriten
 
