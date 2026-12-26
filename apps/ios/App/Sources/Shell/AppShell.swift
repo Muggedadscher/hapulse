@@ -52,6 +52,10 @@ struct AppShell: View {
                 .accessibilityIdentifier("hp.tab.more")
             }
         }
+        // iPad: turned, the tabs are built anew. SwiftUI kept the first one ("Übersicht") across the two shapes above, and with it
+        // the bar and the margins of the old one: its title lay under the tabs in portrait, its content under the sidebar in
+        // landscape. The other tabs were built anew already. The phone keeps its tabs (always the same value).
+        .id(!compact && portrait)
         // another page closes the detail, as navigating does in the web
         .onChange(of: nav.selection) { nav.closeWindows() }
         .onChange(of: compact, initial: true) { nav.compact = compact }

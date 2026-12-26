@@ -3598,6 +3598,40 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The iPad turned and turned back: the overview's avatar stands where the page System has it, and beside the sidebar the
+    /// greeting is not covered.
+    @MainActor
+    func testOverviewTurned() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad only") }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        func corners(_ scene: String) throws -> [CGPoint] {
+            XCUIDevice.shared.orientation = .portrait
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light"]
+            app.launch()
+            let avatar = app.buttons["hp.avatar"].firstMatch
+            XCTAssertTrue(avatar.waitForExistence(timeout: 20), "no avatar on \(scene)")
+            var all: [CGPoint] = []
+            for (turn, to) in [("landscape", UIDeviceOrientation.landscapeLeft), ("back", .portrait)] {
+                XCUIDevice.shared.orientation = to
+                settle(4) // the sidebar settles after the turn
+                XCTAssertTrue(avatar.waitForExistence(timeout: 10), "no avatar on \(scene), \(turn)")
+                try save(app, "turned-\(turn)-\(scene)-de-light")
+                all.append(CGPoint(x: avatar.frame.maxX, y: avatar.frame.midY))
+                if scene == "shell", turn == "landscape" {
+                    let greeting = app.staticTexts["hp.greeting"].firstMatch
+                    XCTAssertTrue(greeting.exists && greeting.frame.minX > 200, "the greeting lies under the sidebar")
+                }
+            }
+            app.terminate()
+            return all
+        }
+        for (a, b) in zip(try corners("shell"), try corners("system")) {
+            XCTAssertEqual(a.x, b.x, accuracy: 1, "the avatar stands elsewhere once turned")
+            XCTAssertEqual(a.y, b.y, accuracy: 1, "the avatar stands higher or lower once turned")
+        }
+    }
+
     /// Taps "Bearbeiten": in the bar, or on the phone in the avatar's menu.
     @MainActor
     private func tapEdit(_ app: XCUIApplication, _ edit: XCUIElement) {
