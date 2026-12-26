@@ -78,7 +78,7 @@ struct ManageRow<Trailing: View>: View {
         .padding(.trailing, 10)
         .frame(minHeight: note == nil ? 52 : 60)
         .overlay(alignment: .top) {
-            if !first { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 60).accessibilityHidden(true) }
+            if !first { HPSeparator(leading: 60) }
         }
         .contentShape(Rectangle())
     }

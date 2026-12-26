@@ -23,15 +23,18 @@ struct NvrClipBar: View {
     }
 
     private func content(_ range: SentinelRange, _ hints: SentinelClipRules.Hints) -> some View {
-        let l = model.localizer, note = self.note(hints, l)
+        let l = model.localizer, empty = range.to - range.from < 1000, note = self.note(hints, empty, l)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 edge(.from, range.from, bad: false, l)
                 edge(.to, range.to, bad: hints.tooLong, l)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: [l.t("nvr.clip.length", ["d": .text(SentinelEvents.duration(range.to - range.from))]), working(l)].compactMap(\.self).joined(separator: " · "))
-                    .monospacedDigit().foregroundStyle(.glas(.label2))
+                // a clip just begun has no length yet, only what to do
+                if !empty {
+                    Text(verbatim: [l.t("nvr.clip.length", ["d": .text(SentinelEvents.duration(range.to - range.from))]), working(l)].compactMap(\.self).joined(separator: " · "))
+                        .monospacedDigit().foregroundStyle(.glas(.label2))
+                }
                 if let note { Text(verbatim: note.text).foregroundStyle(.glas(note.bad ? .redInk : .label2)).accessibilityIdentifier("hp.nvr.clip.note") }
                 if case .running(let part) = maker.state { ProgressView(value: part).tint(AccentStyle(.prominent)).accessibilityHidden(true) }
             }
@@ -138,7 +141,7 @@ struct NvrClipBar: View {
     }
 
     /// One line: the most important first.
-    private func note(_ h: SentinelClipRules.Hints, _ l: Localizer) -> (text: String, bad: Bool)? {
+    private func note(_ h: SentinelClipRules.Hints, _ empty: Bool, _ l: Localizer) -> (text: String, bad: Bool)? {
         func ends(_ ts: Double) -> (String, Bool) { (l.t("nvr.clip.endsAt", ["time": .text(Self.time(ts, l))]), false) }
         switch maker.state {
         case .failed(let kind, let number):
@@ -152,9 +155,10 @@ struct NvrClipBar: View {
             if job.clipped == true { return ends(job.to) }
             return job.gaps?.isEmpty == false ? (l.t("nvr.clip.gaps"), false) : nil
         case .idle:
+            if empty { return (l.t(maker.edge == .from ? "nvr.clip.pullStart" : "nvr.clip.pullEnd"), false) }
             if h.tooLong { return (l.t("nvr.clip.tooLong", ["max": .number(SentinelClipRules.maxMs / 60_000)]), true) }
             if h.noRecording { return (l.t("nvr.clip.noRecording"), true) }
-            if maker.edge != nil { return (l.t("nvr.clip.edgeHint"), false) }
+            if maker.untouched { return (l.t("nvr.clip.edgeHint"), false) }
             if maker.open { return (l.t("nvr.clip.eventRunning"), false) }
             if let at = h.endsAt { return ends(at) }
             return h.gaps ? (l.t("nvr.clip.gaps"), false) : nil

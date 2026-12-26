@@ -240,6 +240,7 @@ struct MusicHead: View {
             }
             .modifier(MusicPill())
         }
+        .tint(GlasStyle.glas(.label))
         .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
         .accessibilityIdentifier("hp.musicPage.source")
     }

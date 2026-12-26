@@ -1797,6 +1797,8 @@
   "nvr.clip.noSpace": "Inte tillräckligt med utrymme för klippet på servern",
   "nvr.clip.oldServer": "Den här Sentinel-servern kan inte skapa klipp än",
   "nvr.clip.preparing": "Förbereder … {pct} %",
+  "nvr.clip.pullEnd": "Dra tidslinjen till där klippet ska sluta",
+  "nvr.clip.pullStart": "Dra tidslinjen till där klippet ska börja",
   "nvr.clip.ready": "Klippet är klart ({size})",
   "nvr.clip.recreate": "Skapa igen",
   "nvr.clip.save": "Spara",

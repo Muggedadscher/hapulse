@@ -24,6 +24,9 @@ actor FakeHA: HATransport {
     var token = "good"
     var answerPings = true
     private(set) var connections = 0
+    private var lastId: [Int: Double] = [:]
+    /// Messages whose id was not higher than the one before.
+    private(set) var reusedIds = 0
     private(set) var received: [JSONValue] = []
     private var boxes: [Int: Mailbox] = [:]
     /// subscription type → HA ids of the current connection
@@ -95,6 +98,10 @@ actor FakeHA: HATransport {
         received.append(m)
         guard let box = boxes[n] else { return }
         let id = m["id"] ?? .null
+        if let number = id.number {
+            if number <= lastId[n, default: 0] { reusedIds += 1 } // Home Assistant refuses these
+            lastId[n] = number
+        }
         func reply(_ r: [String: JSONValue]) async { await box.put(try! HAClient.encode(r)) }
         switch m["type"]?.string {
         case "auth":

@@ -30,7 +30,7 @@ struct PoolHairline: View {
     var inset: CGFloat = 16
 
     var body: some View {
-        Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, inset).accessibilityHidden(true)
+        HPSeparator(leading: inset)
     }
 }
 

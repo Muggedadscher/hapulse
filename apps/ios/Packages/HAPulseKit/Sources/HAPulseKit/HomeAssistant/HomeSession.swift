@@ -42,6 +42,11 @@ public final class HomeSession {
     public private(set) var managed = false
     /// false until the first full entity list has arrived (the UI shows its loading state until then).
     public private(set) var loaded = false
+    /// true once everything the first picture is made of has arrived (entities, rooms, settings, the user), so the
+    /// overview comes in one piece instead of rearranging itself; at the latest `readyLimit` after the entities.
+    public private(set) var ready = false
+    static let readyLimit: Duration = .seconds(2)
+    @ObservationIgnored private var began: ContinuousClock.Instant?
     /// Areas, devices and entities of Home Assistant's registries, fetched after every connect (rooms, names).
     public private(set) var registries: Registries? { didSet { entriesOnce = nil; inventory += 1 } }
     @ObservationIgnored private var entriesOnce: [String: EntityEntry]?
@@ -294,7 +299,7 @@ public final class HomeSession {
 
     /// Counts the finished registry fetches (loaded or refused), so `refresh` knows when its own is through (and a
     /// page with data of its own that it was pulled down).
-    public private(set) var registryFetches = 0
+    public private(set) var registryFetches = 0 { didSet { checkReady() } }
 
     /// The user pulls a page down. Entities, settings and notifications come by subscription and are always current;
     /// what can be stale is the connection itself and the registries (rooms, names), which are fetched only after a
@@ -426,6 +431,7 @@ public final class HomeSession {
     public func start() async {
         if !wired {
             wired = true
+            began = .now
             let stream = inbox
             tasks.append(Task { [weak self] in
                 for await item in stream {
@@ -524,6 +530,13 @@ public final class HomeSession {
         case .user(let v): receiveOwn(Self.userKey, v)
         case .snapshot(let v): receiveOwn(Self.snapshotKey, v)
         }
+        checkReady()
+    }
+
+    private func checkReady(late: Bool = false) {
+        guard loaded, !ready, late || (registryFetches > 0 && known.count == 3 && user != nil) else { return }
+        ready = true
+        if let began { log.info("first picture after \(HAClient.ms(ContinuousClock.now - began)) ms\(late ? ", not everything there" : "")") }
     }
 
     /// One of the user's own documents. While own writes are on their way their echoes arrive one by one; an older one
@@ -1413,6 +1426,7 @@ public final class HomeSession {
                                        isAdmin: u["is_admin"]?.bool ?? false, isOwner: u["is_owner"]?.bool ?? false)
                     self.log.info("signed in as \(self.user?.isAdmin == true ? "admin" : "user")")
                     self.recompute() // admin rights decide which tokens stay
+                    self.checkReady()
                     self.loadHeatingCandidates() // and who is offered a heating plan
                     return
                 } catch {
@@ -1497,6 +1511,10 @@ public final class HomeSession {
         if !loaded, ev["a"] != nil {
             loaded = true
             log.info("entities loaded: \(store.entities.count)")
+            Task { [weak self] in
+                try? await Task.sleep(for: Self.readyLimit)
+                self?.checkReady(late: true)
+            }
         }
     }
 

@@ -1797,6 +1797,8 @@
   "nvr.clip.noSpace": "Spazio insufficiente per il clip sul server",
   "nvr.clip.oldServer": "Questo server Sentinel non può ancora creare clip",
   "nvr.clip.preparing": "Preparazione … {pct} %",
+  "nvr.clip.pullEnd": "Scorri la timeline fino a dove deve finire il clip",
+  "nvr.clip.pullStart": "Scorri la timeline fino a dove deve iniziare il clip",
   "nvr.clip.ready": "Clip pronto ({size})",
   "nvr.clip.recreate": "Crea di nuovo",
   "nvr.clip.save": "Salva",

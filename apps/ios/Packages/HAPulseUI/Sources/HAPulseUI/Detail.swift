@@ -11,6 +11,7 @@ public struct HPHeadSymbol: View {
     let filled: Bool
     let prominent: Bool
     @Environment(\.glasStrength) private var strength
+    @Environment(\.legibilityWeight) private var legibility
 
     /// - Parameter filled: the symbol filled in the accent (a favourite's star)
     public init(_ icon: String, filled: Bool = false, prominent: Bool = false) {
@@ -20,7 +21,8 @@ public struct HPHeadSymbol: View {
     }
 
     public var body: some View {
-        let symbol = HPIcon(icon, size: 20, strokeWidth: prominent ? 2.5 : 2)
+        // with "Fetter Text" as heavy as the bar's own ×
+        let symbol = HPIcon(icon, size: 20, strokeWidth: (prominent ? 2.5 : 2) + (legibility == .bold ? 0.6 : 0))
             .background { if filled { IconShape(icon).fill(.foreground) } }
             .frame(width: 44, height: 44)
             .contentShape(Circle())

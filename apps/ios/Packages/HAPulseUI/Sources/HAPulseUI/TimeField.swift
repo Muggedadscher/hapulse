@@ -2,13 +2,14 @@
 import SwiftUI
 import UIKit
 
-/// A time of day in large digits; a tap opens the wheel of iOS in steps of 5 minutes. The digits always end on what
+/// A time of day in large digits; a tap opens the wheel of iOS in steps of 5 minutes (`step`). The digits always end on what
 /// `resolve` makes of the wheel. While it is open, a time that is not possible yet waits (22:30 → 00:00 goes over 00:30
 /// when the hour is set first); the nearest possible one is taken when it closes.
 public struct HPTimeField: View {
     let minutes: Int
     let label: String
     let locale: Locale
+    let step: Int
     let text: (Int) -> String
     let resolve: (Int) -> Int
     let commit: (Int) -> Void
@@ -23,11 +24,12 @@ public struct HPTimeField: View {
     ///   - resolve: the possible time for a chosen one
     ///   - commit: takes a chosen time (the owner resolves it the same way)
     ///   - unsettled: true while the field shows a time that is not possible; the owner must not save then
-    public init(minutes: Int, label: String, locale: Locale, unsettled: Binding<Bool>, text: @escaping (Int) -> String,
+    public init(minutes: Int, label: String, locale: Locale, step: Int = 5, unsettled: Binding<Bool>, text: @escaping (Int) -> String,
                 resolve: @escaping (Int) -> Int, commit: @escaping (Int) -> Void) {
         self.minutes = minutes
         self.label = label
         self.locale = locale
+        self.step = step
         self.text = text
         self.resolve = resolve
         self.commit = commit
@@ -49,7 +51,7 @@ public struct HPTimeField: View {
         .accessibilityLabel(label)
         .accessibilityValue(shown)
         .popover(isPresented: $open) {
-            TimeWheel(minutes: waiting ?? minutes, label: label, locale: locale, turned: turned)
+            TimeWheel(minutes: waiting ?? minutes, label: label, locale: locale, step: step, turned: turned)
                 .padding(.horizontal, 8)
                 .presentationCompactAdaptation(.popover)
         }
@@ -80,6 +82,7 @@ private struct TimeWheel: UIViewRepresentable {
     let minutes: Int
     let label: String
     let locale: Locale
+    let step: Int
     let turned: (Int) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(turned) }
@@ -88,7 +91,7 @@ private struct TimeWheel: UIViewRepresentable {
         let p = UIDatePicker()
         p.datePickerMode = .time
         p.preferredDatePickerStyle = .wheels
-        p.minuteInterval = 5
+        p.minuteInterval = step
         // a day without a shifted hour
         p.calendar = Self.calendar
         p.timeZone = Self.calendar.timeZone

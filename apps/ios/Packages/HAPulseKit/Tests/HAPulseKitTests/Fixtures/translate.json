@@ -76,33 +76,33 @@
   },
   {
     "locale": "en",
-    "key": "nvr.player.dismiss",
-    "out": "Close"
+    "key": "nvr.open",
+    "out": "Open Sentinel"
   },
   {
     "locale": "en",
-    "key": "onboarding.oauthMixedContent",
-    "out": "Mixed content blocked: this page is served over HTTPS but your HA URL uses HTTP. Use your Nabu Casa URL (https://…ui.nabu.casa) or set up a reverse proxy with HTTPS."
+    "key": "onboarding.oauthGenericError",
+    "out": "Something went wrong. Check the URL and try again."
   },
   {
     "locale": "en",
-    "key": "pool.times.daysNote",
-    "out": "On days not selected the schedule does not switch."
+    "key": "pool.times.caption",
+    "out": "Run time"
   },
   {
     "locale": "en",
-    "key": "security.empty.description",
-    "out": "Add an alarm panel, cameras, door sensors, or locks in Home Assistant."
+    "key": "security.alarmPanel.numpad.subtitle",
+    "out": "Enter your alarm code"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Sparkles"
+    "key": "settings.appearance.appIcon.none",
+    "out": "No icon"
   },
   {
     "locale": "en",
-    "key": "settings.version.copy",
-    "out": "Copy"
+    "key": "settings.value.on",
+    "out": "On"
   },
   {
     "locale": "en",
@@ -1397,33 +1397,33 @@
   },
   {
     "locale": "de",
-    "key": "nvr.player.dismiss",
-    "out": "Schließen"
+    "key": "nvr.open",
+    "out": "Sentinel öffnen"
   },
   {
     "locale": "de",
-    "key": "onboarding.oauthMixedContent",
-    "out": "Gemischte Inhalte blockiert: Diese Seite wird über HTTPS ausgeliefert, deine HA-URL nutzt aber HTTP. Verwende deine Nabu-Casa-URL (https://…ui.nabu.casa) oder richte einen Reverse-Proxy mit HTTPS ein."
+    "key": "onboarding.oauthGenericError",
+    "out": "Etwas ist schiefgelaufen. Prüfe die URL und versuche es erneut."
   },
   {
     "locale": "de",
-    "key": "pool.times.daysNote",
-    "out": "An abgewählten Tagen schaltet der Zeitplan nicht."
+    "key": "pool.times.caption",
+    "out": "Laufzeit"
   },
   {
     "locale": "de",
-    "key": "security.empty.description",
-    "out": "Füge eine Alarmzentrale, Kameras, Türsensoren oder Schlösser in Home Assistant hinzu."
+    "key": "security.alarmPanel.numpad.subtitle",
+    "out": "Gib deinen Alarmcode ein"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Funkeln"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Kein Symbol"
   },
   {
     "locale": "de",
-    "key": "settings.version.copy",
-    "out": "Kopieren"
+    "key": "settings.value.on",
+    "out": "An"
   },
   {
     "locale": "de",
@@ -2718,33 +2718,33 @@
   },
   {
     "locale": "es",
-    "key": "nvr.player.dismiss",
-    "out": "Cerrar"
+    "key": "nvr.open",
+    "out": "Abrir Sentinel"
   },
   {
     "locale": "es",
-    "key": "onboarding.oauthMixedContent",
-    "out": "Contenido mixto bloqueado: esta página se sirve por HTTPS pero tu URL de HA usa HTTP. Usa tu URL de Nabu Casa (https://…ui.nabu.casa) o configura un proxy inverso con HTTPS."
+    "key": "onboarding.oauthGenericError",
+    "out": "Algo salió mal. Comprueba la URL e inténtalo de nuevo."
   },
   {
     "locale": "es",
-    "key": "pool.times.daysNote",
-    "out": "Los días no elegidos la programación no conmuta."
+    "key": "pool.times.caption",
+    "out": "Marcha"
   },
   {
     "locale": "es",
-    "key": "security.empty.description",
-    "out": "Añade un panel de alarma, cámaras, sensores de puerta o cerraduras en Home Assistant."
+    "key": "security.alarmPanel.numpad.subtitle",
+    "out": "Introduce tu código de alarma"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Destellos"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Sin icono"
   },
   {
     "locale": "es",
-    "key": "settings.version.copy",
-    "out": "Copiar"
+    "key": "settings.value.on",
+    "out": "Activado"
   },
   {
     "locale": "es",
@@ -4039,33 +4039,33 @@
   },
   {
     "locale": "fr",
-    "key": "nvr.player.dismiss",
-    "out": "Fermer"
+    "key": "nvr.open",
+    "out": "Ouvrir Sentinel"
   },
   {
     "locale": "fr",
-    "key": "onboarding.oauthMixedContent",
-    "out": "Contenu mixte bloqué : cette page est servie en HTTPS alors que votre adresse HA utilise HTTP. Utilisez votre adresse Nabu Casa (https://…ui.nabu.casa) ou mettez en place un proxy inverse en HTTPS."
+    "key": "onboarding.oauthGenericError",
+    "out": "Une erreur est survenue. Vérifiez l’adresse et réessayez."
   },
   {
     "locale": "fr",
-    "key": "pool.times.daysNote",
-    "out": "Les jours non choisis, la programmation ne commute pas."
+    "key": "pool.times.caption",
+    "out": "Fonctionnement"
   },
   {
     "locale": "fr",
-    "key": "security.empty.description",
-    "out": "Ajoutez une centrale d’alarme, des caméras, des capteurs d’ouverture ou des serrures dans Home Assistant."
+    "key": "security.alarmPanel.numpad.subtitle",
+    "out": "Saisissez le code de votre alarme"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Étincelles"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Aucune icône"
   },
   {
     "locale": "fr",
-    "key": "settings.version.copy",
-    "out": "Copier"
+    "key": "settings.value.on",
+    "out": "Activé"
   },
   {
     "locale": "fr",
@@ -5360,33 +5360,33 @@
   },
   {
     "locale": "it",
-    "key": "nvr.player.dismiss",
-    "out": "Chiudi"
+    "key": "nvr.open",
+    "out": "Apri Sentinel"
   },
   {
     "locale": "it",
-    "key": "onboarding.oauthMixedContent",
-    "out": "Contenuto misto bloccato: questa pagina è servita via HTTPS ma il tuo URL HA usa HTTP. Usa il tuo URL Nabu Casa (https://…ui.nabu.casa) o configura un reverse proxy con HTTPS."
+    "key": "onboarding.oauthGenericError",
+    "out": "Qualcosa è andato storto. Controlla l'URL e riprova."
   },
   {
     "locale": "it",
-    "key": "pool.times.daysNote",
-    "out": "Nei giorni non scelti la pianificazione non commuta."
+    "key": "pool.times.caption",
+    "out": "Funzionamento"
   },
   {
     "locale": "it",
-    "key": "security.empty.description",
-    "out": "Aggiungi una centrale allarme, telecamere, sensori porta o serrature in Home Assistant."
+    "key": "security.alarmPanel.numpad.subtitle",
+    "out": "Inserisci il tuo codice allarme"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Scintille"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Nessuna icona"
   },
   {
     "locale": "it",
-    "key": "settings.version.copy",
-    "out": "Copia"
+    "key": "settings.value.on",
+    "out": "Attivo"
   },
   {
     "locale": "it",
@@ -6681,33 +6681,33 @@
   },
   {
     "locale": "pt",
-    "key": "nvr.player.dismiss",
-    "out": "Fechar"
+    "key": "nvr.open",
+    "out": "Abrir Sentinel"
   },
   {
     "locale": "pt",
-    "key": "onboarding.oauthMixedContent",
-    "out": "Conteúdo misto bloqueado: esta página é servida por HTTPS mas o teu URL do HA usa HTTP. Usa o teu URL Nabu Casa (https://…ui.nabu.casa) ou configura um proxy inverso com HTTPS."
+    "key": "onboarding.oauthGenericError",
+    "out": "Algo correu mal. Verifica o URL e tenta novamente."
   },
   {
     "locale": "pt",
-    "key": "pool.times.daysNote",
-    "out": "Nos dias não escolhidos o agendamento não comuta."
+    "key": "pool.times.caption",
+    "out": "Funcionamento"
   },
   {
     "locale": "pt",
-    "key": "security.empty.description",
-    "out": "Adiciona um painel de alarme, câmaras, sensores de porta ou fechaduras no Home Assistant."
+    "key": "security.alarmPanel.numpad.subtitle",
+    "out": "Introduz o teu código de alarme"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Brilhos"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Sem ícone"
   },
   {
     "locale": "pt",
-    "key": "settings.version.copy",
-    "out": "Copiar"
+    "key": "settings.value.on",
+    "out": "Ativado"
   },
   {
     "locale": "pt",
@@ -8002,33 +8002,33 @@
   },
   {
     "locale": "sv",
-    "key": "nvr.player.dismiss",
-    "out": "Stäng"
+    "key": "nvr.open",
+    "out": "Öppna Sentinel"
   },
   {
     "locale": "sv",
-    "key": "onboarding.oauthMixedContent",
-    "out": "Blandat innehåll blockerat: denna sida levereras via HTTPS men din HA-URL använder HTTP. Använd din Nabu Casa-URL (https://…ui.nabu.casa) eller sätt upp en reverse proxy med HTTPS."
+    "key": "onboarding.oauthGenericError",
+    "out": "Något gick fel. Kontrollera URL:en och försök igen."
   },
   {
     "locale": "sv",
-    "key": "pool.times.daysNote",
-    "out": "Dagar som inte är valda kopplar schemat inte."
+    "key": "pool.times.caption",
+    "out": "Körtid"
   },
   {
     "locale": "sv",
-    "key": "security.empty.description",
-    "out": "Lägg till en larmpanel, kameror, dörrsensorer eller lås i Home Assistant."
+    "key": "security.alarmPanel.numpad.subtitle",
+    "out": "Ange din larmkod"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Glitter"
+    "key": "settings.appearance.appIcon.none",
+    "out": "Ingen ikon"
   },
   {
     "locale": "sv",
-    "key": "settings.version.copy",
-    "out": "Kopiera"
+    "key": "settings.value.on",
+    "out": "På"
   },
   {
     "locale": "sv",

@@ -135,7 +135,7 @@ struct NvrPanel: View {
 
     private var bar: some View {
         NvrClipBar(maker: clip, clips: book.merged.clips) { edge in
-            clip.toggle(edge)
+            clip.choose(edge)
             // the last seconds are not recorded yet: only the timeline goes there
             if let at = clip.line, at < Date.now.timeIntervalSince1970 * 1000 - 8000 { player.play(at: at) }
         } onClose: { clip.close() }
@@ -251,12 +251,16 @@ struct NvrPanel: View {
     }
 }
 
-/// Day and time with the calendar of iOS; ✓ plays from there, "Heute" is live.
+/// Day and time: the calendar of iOS, the time below in large digits; ✓ plays from there, "Live" goes back to now.
 private struct NvrDateSheet: View {
     let oldest: Double?
-    /// nil = today, live
+    /// nil = live
     let onGo: (Double?) -> Void
     @State private var at: Date
+    /// the time shows what is still to come; the nearest possible one is taken when its wheel closes
+    @State private var unsettled = false
+    @State private var height: CGFloat?
+    @State private var safeBottom: CGFloat = 0
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
@@ -271,25 +275,34 @@ private struct NvrDateSheet: View {
         let first = oldest.map { min(Date(timeIntervalSince1970: SentinelClock().day(of: $0) / 1000), at) } ?? .distantPast
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
-                    DatePicker(l.t("nvr.date.title"), selection: $at, in: first...max(at, .now), displayedComponents: [.date, .hourAndMinute])
+                VStack(spacing: 0) {
+                    DatePicker(l.t("nvr.date.title"), selection: Binding(get: { at }, set: { at = min($0, .now) }), in: first...max(at, .now), displayedComponents: .date)
                         .datePickerStyle(.graphical)
                         .labelsHidden()
+                        // the same orange as ✓
+                        .tint(AccentStyle(.prominent))
                         .accessibilityIdentifier("hp.nvr.date.picker")
+                    Rectangle().fill(.glas(.sep)).frame(height: 0.5).accessibilityHidden(true)
+                    time(l)
                     Button {
                         onGo(nil)
                         dismiss()
                     } label: {
-                        Text(l.t("nvr.date.today")).hpText(.headline).foregroundStyle(.glas(.label))
+                        Text(l.t("nvr.cameras.live")).hpText(.headline).foregroundStyle(.glas(.label))
                             .frame(maxWidth: .infinity, minHeight: 50)
                             .background(.glas(.fill), in: Capsule())
                     }
                     .buttonStyle(HPPressButtonStyle(scale: 0.98))
-                    .accessibilityIdentifier("hp.nvr.date.today")
+                    .accessibilityIdentifier("hp.nvr.date.live")
                 }
-                .padding(.horizontal, 16).padding(.bottom, 16)
+                .padding(.horizontal, 16)
+                .padding(.bottom, HPWindowFoot.padding(safeBottom: safeBottom))
             }
             .scrollBounceBehavior(.basedOnSize)
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top } action: { _, new in
+                if new > 0, abs(new - (height ?? 0)) > 1 { height = new }
+            }
+            .hpSafeBottom($safeBottom)
             .navigationTitle(l.t("nvr.date.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -301,6 +314,7 @@ private struct NvrDateSheet: View {
                         onGo(at.timeIntervalSince1970 * 1000)
                         dismiss()
                     }
+                    .disabled(unsettled)
                     .accessibilityLabel(l.t("nvr.date.go"))
                     .accessibilityIdentifier("hp.nvr.date.go")
                 }
@@ -308,11 +322,39 @@ private struct NvrDateSheet: View {
             }
         }
         .environment(\.locale, Locale(identifier: l.locale.rawValue))
-        .presentationDetents([.height(590), .large])
-        .presentationDragIndicator(.visible)
+        // no emptiness below the button
+        .hpWindowHeight(height)
         // the timeline's pictures and colours lie behind it: the bare glass left the days hard to read
         .presentationBackground(.ultraThickMaterial)
         // like the page it belongs to
         .preferredColorScheme(.dark)
+    }
+
+    private func time(_ l: Localizer) -> some View {
+        let locale = Locale(identifier: l.locale.rawValue)
+        return HStack(spacing: 12) {
+            Text(l.t("nvr.date.time")).hpText(.body).foregroundStyle(.glas(.label)).accessibilityHidden(true)
+            Spacer(minLength: 8)
+            HPTimeField(minutes: minutes(at), label: l.t("nvr.date.time"), locale: locale, step: 1, unsettled: $unsettled) {
+                moment($0).formatted(Date.FormatStyle(locale: locale).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
+            } resolve: {
+                minutes(min(moment($0), .now))
+            } commit: {
+                at = min(moment($0), .now)
+            }
+            .monospacedDigit()
+            .accessibilityIdentifier("hp.nvr.date.time")
+        }
+        .frame(minHeight: 60)
+    }
+
+    private func minutes(_ d: Date) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+
+    /// That time on the chosen day.
+    private func moment(_ minutes: Int) -> Date {
+        Calendar.current.date(bySettingHour: minutes / 60 % 24, minute: minutes % 60, second: 0, of: at) ?? at
     }
 }
