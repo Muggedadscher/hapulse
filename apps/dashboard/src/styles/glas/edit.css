@@ -85,15 +85,7 @@
 :root[data-style='glas']
   :is(.home-page, .security-page, .automations-page)
   .overview-grid__cell--editing
-  :is(
-    .scenes-card__link,
-    .climate-card__link,
-    .blinds-card__link,
-    .security-card__view-link,
-    .activity-card__see-all,
-    .nvr-home__link,
-    .g-card-head__link
-  ) {
+  .g-card-head__link {
   visibility: hidden;
 }
 
@@ -209,18 +201,7 @@
   :root[data-style='glas']
     .home-page
     .overview-grid__cell--editing
-    :is(
-      .scenes-card__header,
-      .devices-card__header,
-      .climate-card__header,
-      .blinds-card__header,
-      .security-card__header,
-      .waste-card__header,
-      .activity-card__header,
-      .nvr-home__header,
-      .hints-card__header,
-      .g-card-head
-    ),
+    .g-card-head,
   :root[data-style='glas'] .home-page .overview-grid__cell--editing .rooms-quick-list > :first-child > .g-room__heading,
   :root[data-style='glas']
     .security-page

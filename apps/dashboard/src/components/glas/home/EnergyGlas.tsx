@@ -12,13 +12,14 @@
  */
 
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Sun, Zap } from 'lucide-react';
+import { Sun } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { barPercent, energyAverage, energyAxis, formatNumber, hiddenTicks } from '@hapulse/core';
 import type { GlasEnergyBar, GlasEnergyPeriod } from '@hapulse/core';
 import { EnergyNotConfigured } from '../../energy/EnergyNotConfigured';
 import { EnergyBatteryLine } from '../../energy/fork/EnergyBatteryLine';
 import { Card } from '../../ui/Card';
+import { HomeCardHead } from './HomeCardHead';
 import { Segment } from '../Segment';
 import { energyFigure } from './energyFigure';
 import { useEnergyWindow } from '../../../ha/useEnergyWindow';
@@ -200,12 +201,7 @@ function EnergyGlasSetup() {
   const haUrl = useConnectionStore((s) => s.url);
   return (
     <div className="g-energy card--scroll-body">
-      <div className="g-card-head">
-        <h2 className="g-card-head__title">
-          <Zap className="g-card-head__icon" size={18} strokeWidth={2} aria-hidden="true" />
-          <span className="g-card-head__text">{t('home.energy.title')}</span>
-        </h2>
-      </div>
+      <HomeCardHead title={t('home.energy.title')} />
       <EnergyNotConfigured haUrl={haUrl} overview />
     </div>
   );
@@ -339,21 +335,7 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
 
   return (
     <div className="g-energy card--scroll-body" data-stale={stale ? 'true' : undefined}>
-      <div className="g-card-head">
-        <h2 className="g-card-head__title">
-          <Zap className="g-card-head__icon" size={18} strokeWidth={2} aria-hidden="true" />
-          <span className="g-card-head__text">{t('home.energy.title')}</span>
-        </h2>
-        <button
-          type="button"
-          className="g-card-head__link"
-          onClick={() => void navigate('/energy')}
-          aria-label={t('home.energy.detailsAria')}
-        >
-          {t('home.energy.details')}
-          <ChevronRight size={14} strokeWidth={2.25} aria-hidden="true" />
-        </button>
-      </div>
+      <HomeCardHead title={t('home.energy.title')} onOpen={() => void navigate('/energy')} />
 
       <Card className="g-energy__card card-scroll-body">
         <Segment

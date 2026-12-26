@@ -1,9 +1,8 @@
 /**
  * [fork] A room on the overview (docs/GLAS-DESIGN.md §7.17; the native app's `RoomsOverview`): a heading that opens the
- * room, below it the room's switchable devices as tiles. The heading carries the room's symbol in a circle, its name, a
- * line for what needs attention (open window or door, open gate, water, smoke) and on the right temperature and humidity.
- * The status symbol replaces the room's own (roomDisplayIcon); the circle turns warning or alarm, or yellow while a
- * light is on. RoomsQuickAccess works out the values; looks in styles/glas/home-lists.css.
+ * room, below it the room's switchable devices as tiles. The heading carries the room's name, a line for what needs
+ * attention (open window or door, open gate, water, smoke) and on the right temperature and humidity.
+ * RoomsQuickAccess works out the values; looks in styles/glas/home-lists.css.
  */
 
 import { ChevronRight } from 'lucide-react';
@@ -11,8 +10,7 @@ import type { ReactNode } from 'react';
 import { formatNumber } from '@hapulse/core';
 import type { Room } from '@hapulse/core';
 import { useLocale, useT } from '../../../i18n/useT';
-import { RoomDisplayIcon } from '../../ui/RoomDisplayIcon';
-import { roomStatusText, roomTone } from './roomTone';
+import { roomStatusText } from './roomTone';
 
 interface GlasRoomSectionProps {
   room: Room;
@@ -45,10 +43,7 @@ export function GlasRoomSection({ room, iconName, isStatus, temperature, humidit
   return (
     <section className="g-room">
       <h2 className="g-room__heading">
-        <button type="button" className="g-room__head" data-tone={roomTone(iconName, isStatus, lightsOn)} onClick={onOpen} aria-label={label}>
-          <span className="g-room__circle" aria-hidden="true">
-            <RoomDisplayIcon roomIcon={room.icon} iconName={iconName} isStatus={isStatus} size={15} />
-          </span>
+        <button type="button" className="g-room__head" onClick={onOpen} aria-label={label}>
           <span className="g-room__text">
             <span className="g-room__title">
               <span className="g-room__name">{room.name}</span>

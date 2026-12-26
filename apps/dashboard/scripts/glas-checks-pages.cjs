@@ -3759,7 +3759,7 @@ module.exports = function pages(h) {
       };
       const chipSel = (id) => `.summary-chip[data-chip="${id}"]`;
       const chipLabel = (page, id) => ev(page, (s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length)
-        ?.querySelector('.summary-chip__count')?.textContent.trim() ?? null, chipSel(id));
+        ?.querySelector('.summary-chip__value')?.textContent.trim() ?? null, chipSel(id));
       /** Bring a control to the middle of the screen (not under the floating tab bar), then click it. */
       const reachClick = async (page, sel, text) => {
         const el = (text ? page.locator(sel, { hasText: text }) : page.locator(sel)).filter({ visible: true }).first();
@@ -3990,10 +3990,6 @@ module.exports = function pages(h) {
             });
             await sleep(300);
             await settleAnimations(page);
-            // the overview's room tiles (Glas): each room's symbol
-            const tileIcon = () => ev(page, () => Object.fromEntries([...document.querySelectorAll('.g-room')]
-              .filter((t) => t.querySelector('.g-room__name')).map((t) => [t.querySelector('.g-room__name').textContent.trim(), t.querySelector('.g-room__circle svg')?.innerHTML ?? null])));
-            const tiles = await tileIcon();
             await click(page, device === 'phone' ? `.app-tabs__item[aria-label="${DE['nav.rooms']}"]` : ".sidebar-nav__item[aria-haspopup='menu']");
             await page.waitForFunction(() => document.querySelector('.rooms-menu--open .rooms-menu__row'), null, { timeout: 3000 });
             await sleep(200);
@@ -4016,8 +4012,7 @@ module.exports = function pages(h) {
               if (!r) return { name, ok: false, error: 'no row' };
               const [bg, ink] = tone ? TONES[device][tone] : [null, null];
               const look = !tone || ((!bg || r.bg === tok[bg]) && r.color === tok[ink]);
-              const same = tiles[name] == null || r.icon === tiles[name];
-              return { name, ok: r.tone === tone && r.aria === (said ? `${name}, ${said}` : null) && look && same, tone: r.tone, aria: r.aria, look, same };
+              return { name, ok: r.tone === tone && r.aria === (said ? `${name}, ${said}` : null) && look, tone: r.tone, aria: r.aria, look };
             });
             const circle = device !== 'phone' || rows.every((r) => r.size[0] === 32 && r.size[1] === 32);
             // live: the window closes while the menu is open: the bedroom is back to its own symbol, yellow
@@ -4028,11 +4023,9 @@ module.exports = function pages(h) {
             await sleep(400);
             await settleAnimations(page);
             const after = Object.fromEntries((await read()).map((r) => [r.name, r]));
-            const tilesAfter = await tileIcon();
-            const liveOk = live && after.Bedroom.aria === `Bedroom, ${say('glas.hero.lightsOn.one', 1)}` && after.Bedroom.icon !== byName.Bedroom.icon
-              && (tilesAfter.Bedroom == null || after.Bedroom.icon === tilesAfter.Bedroom);
-            ok = each.every((x) => x.ok) && circle && liveOk && Object.keys(tiles).length > 0;
-            Object.assign(detail, { each, circle, live, liveOk, tiles: Object.keys(tiles) });
+            const liveOk = live && after.Bedroom.aria === `Bedroom, ${say('glas.hero.lightsOn.one', 1)}` && after.Bedroom.icon !== byName.Bedroom.icon;
+            ok = each.every((x) => x.ok) && circle && liveOk;
+            Object.assign(detail, { each, circle, live, liveOk });
             await page.keyboard.press('Escape');
             await sleep(200);
             res[`${device}-${style}-rooms`] = { ok, ...detail };
@@ -4045,7 +4038,7 @@ module.exports = function pages(h) {
 
       if (menuPart('all')) {
         for (const [device, mode] of [['phone', 'light'], ['desktop', 'dark']]) {
-          for (const [kind, trigger, extra] of [['climate', '.climate-card__link', {}], ['blinds', '.blinds-card__link', { customization: { hiddenSections: [] } }]]) {
+          for (const [kind, trigger, extra] of [['climate', '.climate-card .g-card-head__open', {}], ['blinds', '.blinds-card .g-card-head__open', { customization: { hiddenSections: [] } }]]) {
             const { page, close } = await open(device, 'glas', '/', { mode, ...extra });
             try {
               await reachClick(page, trigger);

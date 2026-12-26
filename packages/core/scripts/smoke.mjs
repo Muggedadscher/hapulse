@@ -2386,6 +2386,38 @@ console.log('\n── hints, active scenes, glas energy, sizes ──');
 }
 
 // ---------------------------------------------------------------------------
+// [fork] The overview's head: greeting, sky, climate chip (daylight.ts; as DayPartTests.swift in the app)
+// ---------------------------------------------------------------------------
+console.log('\n── daylight ──');
+{
+  const { dayPart, greetingName, DAY_SKY, climateSpan, contrastRatio } = await import('../dist/index.js');
+  const parts = { 0: 'evening', 4: 'evening', 5: 'morning', 11: 'morning', 12: 'day', 16: 'day', 17: 'evening', 23: 'evening' };
+  for (const [hour, part] of Object.entries(parts)) assertEqual(dayPart(Number(hour)), part, `dayPart ${hour}`);
+  const user = { id: 'u1', name: 'admin' };
+  const person = (id, name, userId) => ({ [id]: { entity_id: id, state: 'home', attributes: { friendly_name: name, user_id: userId } } });
+  const bob = person('person.bob', 'Bob', 'u2');
+  assertEqual(greetingName(user, { ...bob, ...person('person.anna', 'Anna Muster', 'u1') }), 'Anna', 'greets the linked person by the first name');
+  assertEqual(greetingName(user, bob), 'admin', 'without a linked person: the account');
+  assertEqual(greetingName(null, bob), null, 'no account: no name');
+  assertEqual(greetingName({ id: 'u1', name: '  ' }, {}), null, 'an empty name is none');
+  // date and weather stand on the sky in label2
+  for (const [mode, ink] of [['light', '#5F5F64'], ['dark', '#AEAEB2']]) {
+    for (const [part, sky] of Object.entries(DAY_SKY[mode])) {
+      for (const [at, ground] of Object.entries(sky)) {
+        const c = contrastRatio(ink, ground);
+        assert(c >= 4.5, `label2 on the ${mode} ${part} sky, ${at}: ${c.toFixed(2)}`);
+      }
+    }
+  }
+  const room = (temperature, hvac_action = 'idle') => ({ entity: { entity_id: 'climate.x', state: 'heat', attributes: { hvac_action } }, temperature });
+  const span = climateSpan([room(20.6), room(15.8, 'heating'), room(null)]);
+  assert(span.low === 15.8 && span.high === 20.6 && span.heating && !span.cooling, 'climateSpan: coldest to warmest, one heats');
+  assert(climateSpan([room(21, 'cooling')]).cooling, 'climateSpan: cooling');
+  assertEqual(climateSpan([room(null)]), null, 'climateSpan: nothing measured');
+  assertEqual(climateSpan([]), null, 'climateSpan: no rooms');
+}
+
+// ---------------------------------------------------------------------------
 // [fork] Summary chip counts — the chips and the subtitles of their windows (docs/glas/PLAN-ETAPPE-5.md K97)
 // ---------------------------------------------------------------------------
 console.log('\n── chip counts ──');

@@ -12,8 +12,10 @@
 }
 
 /* ---- The overview's sky (HomeSky.tsx): behind the whole frame, it stays while the page scrolls. It lies on the body's
-   ground, so the frame's own ground gives way ---- */
+   ground, so the frame's own ground gives way. The glass takes the sky as it is: raised in saturation, the pale blue
+   would turn cyan ---- */
 :root[data-style='glas'] .app-layout--sky {
+  --g-glass-sat: 1;
   background: none;
 }
 

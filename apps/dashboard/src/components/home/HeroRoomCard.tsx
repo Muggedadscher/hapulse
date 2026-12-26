@@ -9,14 +9,13 @@ import {
 } from 'lucide-react';
 import { Flame, Pause } from 'lucide-react'; // [fork] Glas
 import { roomSummary, roomKind } from '@hapulse/core'; // [fork] withRoomTemperature
-import { climateTone, formatNumber, roomIconName } from '@hapulse/core'; // [fork] Glas (K83)
+import { climateTone, formatNumber } from '@hapulse/core'; // [fork] Glas (K83)
 import type { Room, HassEntityMap, RoomKind } from '@hapulse/core';
 import { callService } from '../../ha/service';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useLocale, useT } from '../../i18n/useT'; // [fork] useLocale
 import './HeroRoomCard.css';
-import { RoomDisplayIcon } from '../ui/RoomDisplayIcon'; // [fork]
 import { HeroGlance } from '../glas/home/HeroGlance'; // [fork]
 import { HeroLights } from '../glas/home/HeroLights'; // [fork]
 import { RollingValue } from '../glas/RollingValue'; // [fork]
@@ -198,11 +197,8 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
       <div className="hero-room-card__top">
         <div>
           <h2 className="hero-room-card__name">
-            {/* [fork] Glas: the room's symbol in the title above the card (desktop) */}
-            <span className="g-hero__icon" aria-hidden="true">
-              <RoomDisplayIcon roomIcon={room.icon} iconName={roomIconName({ name: room.name, icon: room.icon ?? null })} isStatus={false} size={18} />
-            </span>
             {room.name}
+            <ChevronRight className="g-hero__chevron" size={16} strokeWidth={2.5} aria-hidden="true" />{/* [fork] desktop */}
           </h2>
           <p className="hero-room-card__sub">
             {`${t('glas.hero.main')} · `}{/* [fork] */}

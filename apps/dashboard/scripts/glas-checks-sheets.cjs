@@ -56,8 +56,8 @@ module.exports = function sheets(h) {
     'win-pool': { act: chip('pool') },
     'win-media': { act: chip('media') },
     'win-weather': { act: sel('.g-weather-line, .header-cluster__weather--btn') },
-    'win-climate': { act: sel('.climate-card__link') },
-    'win-blinds': { customization: { hiddenSections: [] }, act: sel('.blinds-card__link') },
+    'win-climate': { act: sel('.climate-card .g-card-head__open') },
+    'win-blinds': { customization: { hiddenSections: [] }, act: sel('.blinds-card .g-card-head__open') },
     'win-waste': { act: sel('.waste-hero, .g-waste__row') }, // Glas: the first row of its list (stage 4)
     'win-detail': { path: '/room/living_room', act: (page, tile = '.g-rtile[data-entity^="sensor."]') => reach(page, tile) },
     'win-manual': { act: seq(chip('pool'), sel(POOL_MANUAL)) },

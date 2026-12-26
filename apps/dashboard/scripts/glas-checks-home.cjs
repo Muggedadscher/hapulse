@@ -1202,7 +1202,7 @@ module.exports = function home(h) {
       kindOf(el) {
         if (!el || el === document.body) return 'none';
         if (el.closest('.g-weather-line')) return 'weather';
-        if (el.closest('.home-page .home-chips-mobile')) return 'chips';
+        if (el.closest('.home-page .home-chips')) return 'chips';
         if (el.closest('.home-page .hint-row')) return 'hints';
         if (el.closest('.home-page .home-page__header')) return 'title';
         if (el.closest('.home-page .overview-grid')) return 'card';

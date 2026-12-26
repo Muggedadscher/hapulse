@@ -4,8 +4,9 @@
  * scrollable room list below.
  */
 import React, { useState } from 'react';
-import { ChevronRight, Blinds } from 'lucide-react'; // [fork] Blinds: Glas symbol
+import { Blinds } from 'lucide-react'; // [fork]
 import { Card } from '../ui/Card';
+import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
 import type { HassEntityMap, HassEntity, Room } from '@hapulse/core';
 import { isGarageDoor } from '@hapulse/core'; // [fork]
 import { useT } from '../../i18n/useT';
@@ -19,8 +20,6 @@ interface BlindsCardProps {
   /** [fork] Glas: a room's covers one by one (a tap on the blinds picture or the room's name). */
   onOpenRoom?: ((room: { name: string; entityIds: string[] }) => void) | undefined;
 }
-
-type BlindKey = 'open' | 'partial' | 'closed' | 'moving';
 
 interface BlindRoomEntry {
   name: string;
@@ -37,28 +36,10 @@ function coverPosition(entity: HassEntity): number {
   return entity.state === 'closed' ? 100 : 0;
 }
 
-function blindColorKey(avgPosition: number, anyMoving: boolean): BlindKey {
-  if (anyMoving) return 'moving';
-  if (avgPosition <= 20) return 'open';    // mostly open (blind raised)
-  if (avgPosition >= 70) return 'closed';  // mostly closed (blind drawn)
-  return 'partial';
-}
-
-/** Chip color based on all rooms' aggregate blind state */
-function chipColorKey(entries: BlindRoomEntry[]): BlindKey {
-  if (entries.some((r) => r.anyMoving)) return 'moving';
-  const avg = entries.reduce((s, r) => s + r.avgPosition, 0) / entries.length;
-  return blindColorKey(avg, false);
-}
-
-// ── Arc Gauge (position %) ────────────────────────────────────────────────────
-
 // ── BlindsCard ────────────────────────────────────────────────────────────────
 
 export function BlindsCard({ entities, rooms, onSeeAll, onOpenRoom }: BlindsCardProps) { // [fork] onOpenRoom
   const t = useT();
-  // [fork] Glas: the blind symbol as everywhere else in the app (CoverCard, devices); "≡" read as a menu button
-  const TitleIcon = Blinds;
   const [selectedRoomName, setSelectedRoomName] = useState<string | null>(null);
 
   const blindRooms: BlindRoomEntry[] = rooms.flatMap((room) => {
@@ -89,27 +70,9 @@ export function BlindsCard({ entities, rooms, onSeeAll, onOpenRoom }: BlindsCard
   if (blindRooms.length === 0 || !activeRoom) {
     return (
       <Card className="blinds-card">
-        <div className="blinds-card__header">
-          <div className="blinds-card__title-row">
-            <span className="blinds-card__icon-chip" aria-hidden="true">
-              <TitleIcon size={16} strokeWidth={1.75} /* [fork] */ />
-            </span>
-            <span className="blinds-card__title">{t('home.blinds.title')}</span>
-          </div>
-          {onSeeAll && (
-            <button
-              className="blinds-card__link"
-              type="button"
-              onClick={onSeeAll}
-              aria-label={t('home.blinds.seeAllAria')}
-            >
-              {t('home.blinds.seeAll')}
-              <ChevronRight size={14} strokeWidth={2} />
-            </button>
-          )}
-        </div>
+        <HomeCardHead title={t('home.blinds.title')} onOpen={onSeeAll} dialog />
         <div className="blinds-card__empty">
-          <TitleIcon size={28} strokeWidth={1.5} className="blinds-card__empty-icon" /* [fork] */ />
+          <Blinds size={28} strokeWidth={1.5} className="blinds-card__empty-icon" /* [fork] */ />
           <p className="blinds-card__empty-text">{t('home.blinds.emptyTitle')}</p>
           <p className="blinds-card__empty-sub">
             {t('home.blinds.emptyDescription')}
@@ -119,30 +82,10 @@ export function BlindsCard({ entities, rooms, onSeeAll, onOpenRoom }: BlindsCard
     );
   }
 
-  const chipKey = chipColorKey(blindRooms);
-
   return (
     <Card className="blinds-card">
       {/* Header */}
-      <div className="blinds-card__header">
-        <div className="blinds-card__title-row">
-          <span className={`blinds-card__icon-chip blinds-card__icon-chip--${chipKey}`} aria-hidden="true">
-            <TitleIcon size={16} strokeWidth={1.75} /* [fork] */ />
-          </span>
-          <span className="blinds-card__title">{t('home.blinds.title')}</span>
-        </div>
-        {onSeeAll && (
-          <button
-            className="blinds-card__link"
-            type="button"
-            onClick={onSeeAll}
-            aria-label={t('home.blinds.seeAllAria')}
-          >
-            {t('home.blinds.seeAll')}
-            <ChevronRight size={14} strokeWidth={2} />
-          </button>
-        )}
-      </div>
+      <HomeCardHead title={t('home.blinds.title')} onOpen={onSeeAll} dialog />
 
       {/* [fork] Glas: blinds picture and rooms (phone), a row per room (desktop) */}
       <GlasBlindsBody

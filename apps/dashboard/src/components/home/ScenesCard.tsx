@@ -4,9 +4,10 @@
  */
 import React from 'react';
 import { useNavigate } from 'react-router';
-import { ChevronRight, Sparkles, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { Card } from '../ui/Card';
+import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
 import type { HassEntityMap } from '@hapulse/core';
 import { activeSceneIds } from '@hapulse/core'; // [fork] active scene (Glas Etappe 4, K77)
 import { SceneTile } from '../scenes/SceneTile'; // [fork]
@@ -34,23 +35,7 @@ export function ScenesCard({ entities }: ScenesCardProps) {
 
   return (
     <Card className={`scenes-card${scenes.length > 0 ? ' card--scroll-body' : ''}`}>{/* [fork] */}
-      <div className="scenes-card__header">
-        <div className="scenes-card__title-row">
-          <span className="scenes-card__icon-chip" aria-hidden="true">
-            <Sparkles size={16} strokeWidth={1.75} />
-          </span>
-          <span className="scenes-card__title">{t('home.scenes.title')}</span>
-        </div>
-        <button
-          className="scenes-card__link"
-          onClick={() => void navigate('/scenes')}
-          type="button"
-          aria-label={t('home.scenes.viewAllAria')}
-        >
-          {t('home.scenes.allScenes')}
-          <ChevronRight size={14} strokeWidth={2} />
-        </button>
-      </div>
+      <HomeCardHead title={t('home.scenes.title')} onOpen={() => void navigate('/scenes')} />
 
       {scenes.length > 0 ? (
         <div className={`card-scroll-body ${scrollable ? 'scenes-card__scroll-track' : 'scenes-card__grid'}`}>
