@@ -91,7 +91,8 @@ import Testing
     @Test func spansComeFromTheWebSettings() {
         let stored: JSONValue = .object(["energy": 2, "hints": 1, "rooms": 1, "devices": 2, "waste": 9, "security": 0])
         let ids = ["energy", "hints", "rooms", "devices", "waste", "security", "scenes", "nvr"]
-        #expect(ids.map { HomeGrid.span($0, stored: stored) } == [2, 4, 4, 2, 4, 1, 4, 1])
+        #expect(ids.map { HomeGrid.span($0, stored: stored) } == [2, 4, 4, 2, 4, 1, 4, 4])
+        #expect(HomeGrid.span("nvr", stored: .object(["nvr": 1])) == 1)
         #expect(HomeGrid.span("energy", stored: nil) == 1)
         #expect(HomeGrid.span("energy", stored: .object(["energy": "x"])) == 1)
     }

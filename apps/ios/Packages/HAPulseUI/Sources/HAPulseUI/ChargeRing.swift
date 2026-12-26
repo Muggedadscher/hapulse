@@ -29,7 +29,7 @@ public struct HPChargeRing: View {
                 // a round cap would leave a dot of an empty battery
                 .opacity(shown > 0 ? 1 : 0)
                 .hpAnimation(.easeOut(duration: 1.1), value: shown)
-            HPIcon("lucide.zap", size: symbol, strokeWidth: 2).foregroundStyle(.glas(.greenInk)).hpBreathe(charging)
+            HPBreathing(icon: "lucide.zap", size: symbol, color: .greenInk, runs: charging)
         }
         .padding(lineWidth / 2)
         .frame(width: size, height: size)

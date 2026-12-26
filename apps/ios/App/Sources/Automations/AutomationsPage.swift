@@ -46,8 +46,7 @@ struct AutomationsPage: View {
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
         }
-        // on the phone "Bearbeiten" beside the filter leaves no room for the title: there it is in the filter's menu
-        .pageEditButton($editing, available: canEdit && (sizeClass != .compact || editing), scope: "hp.automations")
+        .pageEditButton($editing, available: canEdit, scope: "hp.automations")
         // editing shows every card, a search its results: starting the one ends the other
         .onChange(of: editing) { _, now in
             guard now else { return }
@@ -169,11 +168,6 @@ struct AutomationsPage: View {
                          options: data.rooms.map { ($0.id, $0.name) }, selection: $filter.room)
             FilterChoice(title: l.t("automations.toolbar.category"), none: l.t("automations.toolbar.allCategories"), symbol: "tag",
                          options: groups.map { ($0.category, words.group($0.category)) }, selection: $filter.category)
-            if sizeClass == .compact, canEdit, session.canEditLayout {
-                Divider()
-                Button { withAnimation(.snappy) { editing = true } } label: { Label(l.t("glas.edit.label"), systemImage: "pencil") }
-                    .accessibilityHint(l.t("editToggle.editTitle"))
-            }
         } label: {
             face()
         }

@@ -35,7 +35,7 @@ struct SettingsEveryonePage: View {
         PageScroll(readableWidth: 700) {
             if session.canSaveSettings || asking {
                 everyone(l)
-                backup(l)
+                list(l)
             } else {
                 LoadingCard()
             }
@@ -64,20 +64,23 @@ struct SettingsEveryonePage: View {
     @ViewBuilder
     private func everyone(_ l: Localizer) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            EveryoneHead(managed: session.managed) {
-                WideButton(title: l.t("manage.all.activate")) { asking = true }
-                    .padding(.top, 16)
-                    .accessibilityIdentifier("hp.manage.all.activate")
-            }
+            EveryoneHead(managed: session.managed)
             if note == .otherAdmin { GroupFoot(l.t("globalSettings.admin.exists")) }
-            if session.managed { GroupFoot(l.t("manage.all.foot")) }
         }
-        if session.managed {
-            ManageSection(l.t("manage.all.newUsers"), icon: "lucide.user-plus", foot: l.t("manage.all.defaultsFoot")) {
-                HPListGroup(separatorInset: 60) {
+        if !session.managed {
+            WideButton(title: l.t("manage.all.activate")) { asking = true }
+                .accessibilityIdentifier("hp.manage.all.activate")
+        }
+    }
+
+    /// What new users start with, and the settings as a file: rows as under "Verbindungen", what they mean below the title.
+    private func list(_ l: Localizer) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HPListGroup(separatorInset: 52, surface: .card) {
+                if session.managed {
                     Button { share() } label: {
-                        ActionRow(title: l.t("manage.all.defaults"), icon: "lucide.star",
-                                  note: note == .defaultsDone ? l.t("globalSettings.admin.defaultsDone") : nil) {
+                        SettingsRow(icon: "lucide.star", title: l.t("manage.all.defaults"),
+                                    note: l.t(note == .defaultsDone ? "globalSettings.admin.defaultsDone" : "manage.all.defaultsSub")) {
                             if sharing {
                                 ProgressView()
                             } else if note == .defaultsDone {
@@ -91,8 +94,37 @@ struct SettingsEveryonePage: View {
                     .disabled(sharing)
                     .accessibilityIdentifier("hp.manage.all.defaults")
                 }
-                if note == .defaultsFailed { GroupFoot(text(.defaultsFailed, l), ink: .redInk) }
+                ShareLink(item: BackupFile(settings: session.settings), preview: SharePreview(SettingsBackup.fileName)) {
+                    SettingsRow(icon: "lucide.share", title: l.t("manage.backup.save"), note: l.t("manage.backup.saveSub")) { EmptyView() }
+                }
+                .buttonStyle(.plain)
+                .hpPointer(.row)
+                .accessibilityIdentifier("hp.manage.backup.save")
+                Button { pick() } label: {
+                    SettingsRow(icon: "lucide.folder-open", title: l.t("manage.backup.load"), note: l.t("manage.backup.loadSub")) { EmptyView() }
+                }
+                .buttonStyle(.plain)
+                .hpPointer(.row)
+                .accessibilityIdentifier("hp.manage.backup.load")
+                if let loaded {
+                    Button { undo(loaded) } label: {
+                        SettingsRow(icon: "lucide.undo-2", title: l.t("manage.backup.undo"),
+                                    note: l.t("manage.backup.undoSub", ["time": .text(DoorText(l).time(loaded.before))])) {
+                            if undoing { ProgressView() }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .hpPointer(.row)
+                    .disabled(undoing)
+                    .accessibilityIdentifier("hp.manage.backup.undo")
+                }
             }
+            if note == .defaultsFailed { GroupFoot(text(.defaultsFailed, l), ink: .redInk) }
+            if let note = note ?? (loaded?.backup.complete == false ? .partly : nil), note.isBackup {
+                GroupFoot(text(note, l), ink: note.isProblem ? .redInk : .greenInk)
+                    .accessibilityIdentifier("hp.manage.backup.note")
+            }
+            GroupFoot((session.managed ? l.t("manage.all.foot") + " " : "") + l.t("manage.backup.foot"))
         }
     }
 
@@ -109,41 +141,6 @@ struct SettingsEveryonePage: View {
     }
 
     // MARK: backup
-
-    private func backup(_ l: Localizer) -> some View {
-        ManageSection(l.t("settings.page.backup"), icon: "lucide.archive", foot: l.t("manage.backup.foot")) {
-            HPListGroup(separatorInset: 60) {
-                ShareLink(item: BackupFile(settings: session.settings), preview: SharePreview(SettingsBackup.fileName)) {
-                    ActionRow(title: l.t("manage.backup.save"), icon: "lucide.share")
-                }
-                .buttonStyle(.plain)
-                .hpPointer(.row)
-                .accessibilityIdentifier("hp.manage.backup.save")
-                Button { pick() } label: {
-                    ActionRow(title: l.t("manage.backup.load"), icon: "lucide.folder-open")
-                }
-                .buttonStyle(.plain)
-                .hpPointer(.row)
-                .accessibilityIdentifier("hp.manage.backup.load")
-                if let loaded {
-                    Button { undo(loaded) } label: {
-                        ActionRow(title: l.t("manage.backup.undo"), icon: "lucide.undo-2",
-                                  note: l.t("manage.backup.undoSub", ["time": .text(DoorText(l).time(loaded.before))])) {
-                            if undoing { ProgressView() }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .hpPointer(.row)
-                    .disabled(undoing)
-                    .accessibilityIdentifier("hp.manage.backup.undo")
-                }
-            }
-            if let note = note ?? (loaded?.backup.complete == false ? .partly : nil), note.isBackup {
-                GroupFoot(text(note, l), ink: note.isProblem ? .redInk : .greenInk)
-                    .accessibilityIdentifier("hp.manage.backup.note")
-            }
-        }
-    }
 
     private func text(_ note: Note, _ l: Localizer) -> String {
         switch note {
@@ -231,131 +228,63 @@ private struct BackupFile: Transferable {
 
 // MARK: - The head
 
-/// The home and who lives in it: lines run from the home to everybody while one admin's settings hold for all, else
-/// everybody stands alone. What it means, since when, and (`action`) the way there.
-private struct EveryoneHead<Action: View>: View {
+/// HAPulse and who lives in the home, drawn like the connections (`LinksDrawing`): lines run to everybody while one
+/// admin's settings hold for all, else everybody stands alone. Below it what it means and who changed it last.
+private struct EveryoneHead: View {
     let managed: Bool
-    @ViewBuilder let action: () -> Action
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.hpScene) private var scene
-    @State private var drawn = false
-    @State private var width: CGFloat = 0
+    /// how many of the lines are drawn
+    @State private var drawn = 0
 
-    /// The drawing's own measures; it scales with the card.
-    private static var size: CGSize { CGSize(width: 334, height: 132) }
-
-    /// The people of the home, at most four.
-    private var people: [String] {
-        let persons = session.entities.entities.values.filter { $0.domain == "person" }.sorted { $0.entityId < $1.entityId }
-        let names = persons.map { $0.friendlyName ?? $0.entityId }
-        return (names.isEmpty ? [session.user?.name ?? ""] : Array(names.prefix(4))).map(UserAvatar.initial(of:))
+    /// The people of the home, at most four; without any the one who is signed in.
+    private var people: [(id: String, name: String)] {
+        let persons = session.entities.domain("person").values.sorted { $0.entityId < $1.entityId }
+        guard !persons.isEmpty else { return [("me", session.user?.name ?? "")] }
+        return persons.prefix(4).map { ($0.entityId, $0.friendlyName ?? $0.entityId) }
     }
 
     var body: some View {
-        let l = model.localizer
-        let scale = width > 0 ? min(width / Self.size.width, 1.25) : 1
-        VStack(spacing: 3) {
-            drawing
-                .frame(width: Self.size.width, height: Self.size.height)
-                .scaleEffect(scale)
-                .frame(width: Self.size.width * scale, height: Self.size.height * scale)
-                // before the first measure the drawing is wider than a small phone's card: it must not stretch it
-                .frame(minWidth: 0, maxWidth: .infinity)
-                .accessibilityHidden(true) // the words below say it
+        let l = model.localizer, people = people
+        VStack(spacing: 2) {
+            LinksDrawing<String>(nodes: people.enumerated().map { i, person in
+                .init(id: person.id, face: .person(UserAvatar.initial(of: person.name)), name: person.name,
+                      link: managed ? .line(drawn: i < drawn) : .dotted)
+            })
             Text(l.t(managed ? "manage.all.on" : "manage.all.off")).hpText(.title2).foregroundStyle(.glas(.label))
-                .padding(.top, 10)
+                .padding(.top, 12)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(lines(l), id: \.self) { Text($0).hpText(.subhead).foregroundStyle(.glas(.label2)) }
-            if !managed { action() }
+            if let line = line(l) { Text(line).hpText(.subhead).foregroundStyle(.glas(.label2)) }
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 16)
-        .padding(.top, 20)
-        .padding(.bottom, 18)
+        .padding(.vertical, 18)
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width - 32 } action: { width = $0 }
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.manage.all.head")
-        .task(id: managed) {
-            guard managed else {
-                drawn = false
-                return
-            }
-            if !reduceMotion, !scene {
-                do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
-            }
-            drawn = true
+        .task(id: managed ? people.count : 0) { await draw(managed ? people.count : 0) }
+    }
+
+    /// One line after the other, at once with "Reduce Motion".
+    private func draw(_ count: Int) async {
+        drawn = min(drawn, count)
+        guard !reduceMotion, !scene else {
+            drawn = count
+            return
+        }
+        while drawn < count {
+            do { try await Task.sleep(for: .milliseconds(drawn == 0 ? 300 : 160)) } catch { return }
+            drawn += 1
         }
     }
 
-    private func lines(_ l: Localizer) -> [String] {
-        guard managed else { return [l.t("manage.all.offText")] }
-        guard let info = session.management else { return [] }
-        let text = DoorText(l), now = Date.now
-        var out: [String] = []
-        if let since = info.since, !info.by.isEmpty {
-            out.append(l.t("manage.all.since", ["date": .text(text.date(since, now: now)), "name": .text(info.by)]))
-        }
-        if let changed = info.changed, !info.changedBy.isEmpty {
-            out.append(l.t("manage.all.changed", ["date": .text(text.picture(changed, now: now)), "name": .text(info.changedBy)]))
-        }
-        return out
-    }
-
-    private var drawing: some View {
-        let people = people
-        return ZStack {
-            ForEach(people.indices, id: \.self) { i in
-                let x = place(i, of: people.count)
-                if managed {
-                    Line(to: x)
-                        .trim(from: 0, to: drawn ? 1 : 0)
-                        .stroke(.glas(.green), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                        // a round cap of nothing would leave a dot at the start
-                        .opacity(drawn ? 1 : 0)
-                        .hpAnimation(.easeOut(duration: 0.55).delay(Double(i) * 0.12), value: drawn)
-                } else {
-                    Line(to: x).stroke(.glas(.label3), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 7]))
-                        .transition(.opacity)
-                }
-            }
-            ZStack {
-                Circle().fill(.glas(managed ? .greenSoft : .fill))
-                HPIcon("lucide.house", size: 28, strokeWidth: 2).foregroundStyle(.glas(managed ? .greenInk : .label2))
-            }
-            .frame(width: 58, height: 58)
-            .position(x: Self.size.width / 2, y: 30)
-            ForEach(people.indices, id: \.self) { i in
-                ZStack {
-                    Circle().fill(.accentPart(.accentSoft))
-                    Text(verbatim: people[i]).hpText(.subhead, weight: .bold).foregroundStyle(.accentPart(.accentInk))
-                        .dynamicTypeSize(.large) // part of the drawing, which scales as a whole
-                }
-                .frame(width: 42, height: 42)
-                .position(x: place(i, of: people.count), y: 108)
-            }
-        }
-    }
-
-    /// The middle of a person's circle: 82 apart, centred.
-    private func place(_ i: Int, of count: Int) -> CGFloat {
-        Self.size.width / 2 + (CGFloat(i) - CGFloat(count - 1) / 2) * 82
-    }
-
-    /// From under the home down to a person, first straight, then swinging out.
-    private struct Line: Shape {
-        var x: CGFloat
-        init(to x: CGFloat) { self.x = x }
-
-        func path(in rect: CGRect) -> Path {
-            var p = Path()
-            p.move(to: CGPoint(x: rect.midX, y: 62))
-            p.addCurve(to: CGPoint(x: x, y: 86), control1: CGPoint(x: rect.midX, y: 84), control2: CGPoint(x: x, y: 62))
-            return p
-        }
+    private func line(_ l: Localizer) -> String? {
+        guard managed else { return l.t("manage.all.offText") }
+        guard let info = session.management, let changed = info.changed, !info.changedBy.isEmpty else { return nil }
+        return l.t("manage.all.changed", ["date": .text(DoorText(l).picture(changed, now: .now)), "name": .text(info.changedBy)])
     }
 }
 

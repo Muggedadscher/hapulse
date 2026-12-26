@@ -11,7 +11,10 @@ import SentinelKit
 final class DoorbellModel {
     let state: DoorbellState
     /// Sentinel's cameras (id and name), refreshed every 5 minutes while Sentinel is set up.
-    private(set) var cameras: [(id: String, name: String)] = []
+    private(set) var cameras: [(id: String, name: String)] = [] { didSet { foundOnce = nil } }
+    /// The last answer of `found`: looking through a whole home costs milliseconds, and several views ask.
+    @ObservationIgnored private var foundOnce: (inventory: Int, locale: Locale, list: [Doorbell.Found])?
+    @ObservationIgnored private weak var foundIn: HomeSession?
     private var camerasKey = ""
 
     /// Screenshot scenes keep "seen" apart from the real one and start 30 h back, so the demo's rings count as missed.
@@ -30,10 +33,14 @@ final class DoorbellModel {
 
     /// All of them, also the ones an admin switched off (settings).
     func found(_ session: HomeSession, locale: Locale) -> [Doorbell.Found] {
-        let all = session.entities.entities
         // the web keeps Home Assistant's order of the entities; the app has none and goes by entity id
-        let list = all.keys.sorted().compactMap { all[$0] }
-        return Doorbell.find(list, session.registries, cameras: cameras, locale: locale)
+        // read first, also when the answer is ready: a view that asks must learn of the next change
+        let inventory = session.inventory, cameras = cameras
+        if let f = foundOnce, foundIn === session, f.inventory == inventory, f.locale == locale { return f.list }
+        let list = Doorbell.find(session.inventorySorted, session.registries, cameras: cameras, locale: locale)
+        foundOnce = (inventory, locale, list)
+        foundIn = session
+        return list
     }
 
     func sentinel(_ session: HomeSession) -> SentinelClient? { NvrAccess.client(session) }

@@ -101,39 +101,6 @@ struct ManageRow<Trailing: View>: View {
     }
 }
 
-/// A row that does something at once, in the accent's ink ("Sicherung speichern").
-struct ActionRow<Trailing: View>: View {
-    let title: String
-    let icon: String
-    var note: String?
-    @ViewBuilder let trailing: () -> Trailing
-
-    var body: some View {
-        HStack(spacing: 12) {
-            HPIcon(icon, size: 22, strokeWidth: 1.75).frame(width: 32, height: 32).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                HPWordText(title, style: .body, lineLimit: 4)
-                if let note { Text(note).hpText(.footnote).foregroundStyle(.glas(.label2)) }
-            }
-            .multilineTextAlignment(.leading)
-            Spacer(minLength: 8)
-            trailing()
-        }
-        .foregroundStyle(.accentPart(.accentInk))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .frame(minHeight: note == nil ? 52 : 60)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-extension ActionRow where Trailing == EmptyView {
-    init(title: String, icon: String, note: String? = nil) {
-        self.init(title: title, icon: icon, note: note) { EmptyView() }
-    }
-}
-
 /// A box that says what follows, or (red) what went wrong.
 struct NoteBox: View {
     let text: String

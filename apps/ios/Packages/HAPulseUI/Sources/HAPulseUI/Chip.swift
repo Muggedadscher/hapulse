@@ -12,7 +12,7 @@ public enum HPChipState: Sendable, Hashable {
     case danger
 }
 
-/// A status chip of the overview's summary row: 44 high capsule on `card`, icon 18, text 15/20.
+/// A status chip (a room's measures): 44 high capsule on `card`, icon 18, text 15/20.
 public struct HPStatusChip: View {
     let icon: String
     let text: String
@@ -76,6 +76,85 @@ public struct HPStatusChip: View {
                 Button(action: action) { chip }.buttonStyle(HPPressButtonStyle())
             } else {
                 chip.accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+/// A chip of the overview's top row, as in Apple's Home app: a 40 circle with the symbol, beside it what it is and below
+/// how it stands. Only a state colours the circle. 56 high, on `card`.
+public struct HPSummaryChip: View {
+    let icon: String
+    let title: String
+    let value: String
+    let state: HPChipState
+    let dimmed: Bool
+    let accessory: AnyView?
+    let action: (() -> Void)?
+
+    /// `accessory`: a button of its own at the chip's end (edit mode's eye); `dimmed`: the chip steps back, it does not.
+    public init(icon: String, title: String, value: String, state: HPChipState = .normal, dimmed: Bool = false, accessory: AnyView? = nil,
+                action: (() -> Void)? = nil) {
+        self.icon = icon
+        self.title = title
+        self.value = value
+        self.state = state
+        self.dimmed = dimmed
+        self.accessory = accessory
+        self.action = action
+    }
+
+    private var circle: (ground: AnyShapeStyle, glyph: AnyShapeStyle) {
+        switch state {
+        case .normal: (AnyShapeStyle(.glas(.fill)), AnyShapeStyle(.glas(.label2)))
+        case .active(let tone): (tone.fill, tone.glyph)
+        case .alert: (AnyShapeStyle(.glas(.warnSoft)), AnyShapeStyle(.glas(.warnInk)))
+        case .danger: (HPTone.red.fill, HPTone.red.glyph)
+        }
+    }
+
+    private var urgent: Bool {
+        switch state {
+        case .alert, .danger: true
+        default: false
+        }
+    }
+
+    public var body: some View {
+        let look = circle
+        let label = HStack(spacing: 10) {
+            HPIcon(icon, size: 21, strokeWidth: 2)
+                .hpSymbolFade(icon)
+                .foregroundStyle(look.glyph)
+                .frame(width: 40, height: 40)
+                .background(look.ground, in: Circle())
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label))
+                Text(value).hpText(.footnote, weight: urgent ? .semibold : nil)
+                    .foregroundStyle(.glas(urgent ? .label : .label2))
+                    .hpCounting(value)
+            }
+            .lineLimit(1)
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, accessory == nil ? 18 : 2)
+        .padding(.vertical, 6)
+        .frame(minHeight: 56)
+        .opacity(dimmed ? 0.4 : 1)
+
+        if let accessory {
+            HStack(spacing: 0) {
+                label.accessibilityElement(children: .combine)
+                accessory
+            }
+            .background { Capsule().fill(.glas(.card)).opacity(dimmed ? 0.4 : 1) }
+            .contentShape(Capsule())
+        } else {
+            let chip = label.background(.glas(.card), in: Capsule()).contentShape(Capsule()).accessibilityElement(children: .combine)
+            if let action {
+                Button(action: action) { chip }.buttonStyle(HPPressButtonStyle())
+            } else {
+                chip
             }
         }
     }

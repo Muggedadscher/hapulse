@@ -39,8 +39,7 @@ struct ShellDevice: Identifiable, Hashable {
                 for id in ids { roomOf[id] = room }
             }
         }
-        var entries: [String: EntityEntry] = [:]
-        for entry in session.registries?.entities ?? [] { entries[entry.entityId] = entry }
+        let entries = session.registryEntries
         let all = session.visibleEntities
         let ids = all.keys.filter { id in
             guard domains.contains(Rooms.domainOf(id)) else { return false }

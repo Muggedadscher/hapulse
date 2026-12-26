@@ -88,7 +88,8 @@ extension View {
         })
     }
 
-    /// A symbol that breathes calmly while something runs (the battery's bolt while it charges).
+    /// Something that breathes calmly for a short while (a finger is awaited, an alarm). What can run for hours on a
+    /// page that stays open (a dot, the battery's bolt) takes `HPBreathing`: this one works out the page every frame.
     public func hpBreathe(_ runs: Bool) -> some View {
         modifier(HPAmbient(active: runs, phases: [1, 0.44], duration: 0.75) { view, v in
             AnyView(view.opacity(v).scaleEffect(0.94 + 0.06 * v))

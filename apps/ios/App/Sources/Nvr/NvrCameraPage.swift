@@ -282,11 +282,18 @@ private struct Camera: View {
                         .frame(height: min(g.size.width / ratio, (g.size.height + top) * 0.55) + (ratio > 1.5 ? top : 0))
                         .frame(maxWidth: .infinity)
                     status(video, p, book).padding(.horizontal, 16)
-                    panel
+                    panel.toEdge(Self.foot)
                 }
-                .ignoresSafeArea(edges: .top)
+                // at the bottom too: the hidden tab bar still counts there, the date stood its height too far up
+                .ignoresSafeArea(edges: [.top, .bottom])
             }
         }
+    }
+
+    /// From the window's edge up to the date: just over the home indicator, 12 pt on a phone without one.
+    private static var foot: CGFloat {
+        let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
+        return max(12, (windows.first?.safeAreaInsets.bottom ?? 0) - 6)
     }
 
     /// Width by height of the picture, before the first one of its still.

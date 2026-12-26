@@ -58,15 +58,9 @@ struct EnergyCard: View {
     private func figure(_ words: EnergyText, _ l: Localizer) -> some View {
         let compare = words.compare(data.change, data.period)
         return VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(verbatim: words.figure(data.home)).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label))
-                    .hpCounting(words.figure(data.home))
-                (Text(verbatim: "kWh ").fontWeight(.semibold) + Text(l.t("glas.energy.consumption")))
-                    .hpText(.headline, weight: .regular).foregroundStyle(.glas(.label2))
+            FigureLine(words.figure(data.home)) {
+                (Text(verbatim: "kWh ").fontWeight(.semibold) + Text(l.t("glas.energy.consumption"))).hpText(.headline, weight: .regular)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .accessibilityElement(children: .combine)
             if compare != nil || data.prefs.hasSolar {
                 HPFlow(spacing: 12) {
                     if let compare {
@@ -108,6 +102,31 @@ struct EnergyCard: View {
                 .accessibilityHidden(true)
             Text(verbatim: text)
         }
+    }
+}
+
+/// A big number and its words on one line; where the line is too narrow for them (largest text on the phone) the words
+/// stand below it, uncut.
+struct FigureLine<Words: View>: View {
+    let figure: String
+    let words: Words
+
+    init(_ figure: String, @ViewBuilder words: () -> Words) {
+        self.figure = figure
+        self.words = words()
+    }
+
+    var body: some View {
+        let number = Text(verbatim: figure).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label)).hpCounting(figure)
+        let words = self.words.foregroundStyle(.glas(.label2))
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) { number; words }.lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) {
+                number.lineLimit(1).minimumScaleFactor(0.7)
+                words
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -299,17 +318,19 @@ private struct EnergyChart: View {
         .accessibilityHidden(true)
     }
 
-    /// The words under the bars, each under its own column; with the largest text every second weekday from today.
+    /// The words under the bars, each under its own column; with the largest text every second weekday or date from the
+    /// last. They take no width of their own (it would push the columns apart and the card over the screen's edge) and
+    /// grow as far as the axis does.
     private func marks(_ l: Localizer) -> some View {
         let marks = words.marks(data.bars, data.period)
-        let thin = typeSize.isAccessibilitySize && data.period == .week
+        let thin = typeSize.isAccessibilitySize && data.period != .day
         let byIndex = Dictionary(marks.enumerated().map { ($1.index, (k: $0, text: $1.text)) }, uniquingKeysWith: { a, _ in a })
         return HStack(spacing: look.gap) {
             ForEach(data.bars.indices, id: \.self) { i in
                 ZStack(alignment: data.period == .week ? .center : .leading) {
                     Color.clear.frame(height: 1)
                     if let m = byIndex[i], !thin || (marks.count - 1 - m.k) % 2 == 0 {
-                        Text(verbatim: m.text).fixedSize()
+                        Text(verbatim: m.text).fixedSize().frame(width: 0, alignment: data.period == .week ? .center : .leading)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -317,6 +338,7 @@ private struct EnergyChart: View {
         }
         .hpText(.caption1)
         .foregroundStyle(.glas(.label2))
+        .dynamicTypeSize(...ChartAxis.largest)
         .padding(.trailing, axisWidth + 4)
         .accessibilityHidden(true)
     }

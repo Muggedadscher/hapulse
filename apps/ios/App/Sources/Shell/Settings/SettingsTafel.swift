@@ -44,7 +44,7 @@ struct SettingsTafelCard: View {
 
     private func head(_ l: Localizer) -> some View {
         let demo = app.isDemo
-        let avatar = session.user.map { UserAvatar.make(user: $0, entities: session.entities.entities, base: app.address) }
+        let avatar = session.user.map { UserAvatar.make(user: $0, entities: session.entities.domain("person"), base: app.address) }
         let name = demo ? l.t("settings.connection.demoUser") : (avatar?.name ?? "Home Assistant")
         return HStack(spacing: 14) {
             HPAvatar(initial: demo ? UserAvatar.initial(of: name) : (avatar?.initial ?? UserAvatar.initial(of: name)),
@@ -180,19 +180,10 @@ struct SettingsTafelCard: View {
 private struct StatusDot: View {
     let tone: GlasColor
     let breathes: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var on = false
 
     var body: some View {
         Circle().fill(.glas(tone)).frame(width: 8, height: 8)
-            .background {
-                if breathes && !reduceMotion {
-                    Circle().fill(.glas(tone)).frame(width: 8, height: 8)
-                        .scaleEffect(on ? 2.2 : 1).opacity(on ? 0 : 0.5)
-                        .animation(.easeOut(duration: 1.6).repeatForever(autoreverses: false), value: on)
-                        .onAppear { on = true }
-                }
-            }
+            .background { HPBreathing(dot: 8, color: tone, runs: breathes, spreads: true) }
             .accessibilityHidden(true)
     }
 }

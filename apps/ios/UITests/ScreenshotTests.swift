@@ -215,6 +215,16 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Schließen"].firstMatch.tap()
         XCTAssertTrue(second.waitForNonExistence(timeout: 5), "the sheet stayed open")
         app.terminate()
+
+        // iOS keeps the app from the local network: the reason and the way out, no sign-in page
+        app.launchArguments += ["-hp-network", "denied"]
+        app.launch()
+        XCTAssertTrue(field.waitForExistence(timeout: 20), "sign-in page did not appear")
+        field.tap()
+        field.typeText("ha.local\n")
+        XCTAssertTrue(app.buttons["hp.signin.iossettings"].waitForExistence(timeout: 5), "no way to the iOS settings")
+        try save(app, "signin-network-de-light")
+        app.terminate()
     }
 
     /// The frame and the building blocks with the largest accessibility text size (Dynamic Type), German, light:
@@ -261,6 +271,42 @@ final class ScreenshotTests: XCTestCase {
                 try app.debugDescription.write(to: URL(fileURLWithPath: dir).appendingPathComponent("landscape-\(scene)-de-\(scheme).ax.txt"),
                                                atomically: true, encoding: .utf8)
             }
+            app.terminate()
+        }
+    }
+
+    /// The overview's head (German): day, greeting and the sky behind them; the home's name comes into the bar only when the
+    /// greeting has scrolled away. The climate chip opens the climate's window. On iPhone and iPad.
+    @MainActor
+    func testOverviewHead() throws {
+        for scheme in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
+            // on the iPad in portrait it is the bar's title
+            let greeting = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Guten '")).firstMatch
+            XCTAssertTrue(greeting.waitForExistence(timeout: 5), "no greeting")
+            XCTAssertTrue(greeting.label.hasPrefix("Guten "), "the greeting says \(greeting.label)")
+            let avatar = app.buttons["hp.avatar"].firstMatch
+            XCTAssertFalse(greeting.frame.intersects(avatar.frame), "the greeting runs under the avatar")
+            // the iPad's tabs in portrait: any button named after the page that stands in the bar
+            let tabs = app.buttons.matching(NSPredicate(format: "label == 'Übersicht'")).allElementsBoundByIndex
+            XCTAssertFalse(tabs.contains { greeting.frame.intersects($0.frame) }, "the greeting runs under the tabs")
+            let line = any["hp.weather.line"].firstMatch
+            XCTAssertTrue(line.isHittable && greeting.frame.maxY <= line.frame.maxY, "the weather does not stand under the greeting")
+            settle()
+            try save(app, "overview-head-de-\(scheme)")
+            app.swipeUp()
+            settle()
+            try save(app, "overview-head-scrolled-de-\(scheme)")
+            for _ in 0..<4 where !line.isHittable { app.swipeDown() }
+            let climate = app.buttons["hp.chip.climate"].firstMatch
+            XCTAssertTrue(climate.waitForExistence(timeout: 5), "no climate chip")
+            XCTAssertTrue(climate.label.contains("Klima") && climate.label.contains("°"), "the climate chip says \(climate.label)")
+            climate.tap()
+            XCTAssertTrue(any["hp.scene.climate"].firstMatch.waitForExistence(timeout: 10), "the climate chip opens no window")
             app.terminate()
         }
     }
@@ -1261,8 +1307,7 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.energyPage.home"].firstMatch.waitForExistence(timeout: 20), "no energy page")
         let edit = any["hp.energyPage.edit"].firstMatch
-        XCTAssertTrue(edit.waitForExistence(timeout: 10), "no Bearbeiten for the admin")
-        edit.tap()
+        tapEdit(app, edit)
         let heroBar = any["hp.energyPage.edit.hero"].firstMatch
         XCTAssertTrue(heroBar.waitForExistence(timeout: 10), "edit mode shows no bars")
         XCTAssertFalse(any["hp.energyPage.edit.hero.back"].firstMatch.isEnabled, "the first card can move back")
@@ -1515,8 +1560,7 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.energyPage.home"].firstMatch.waitForExistence(timeout: 20), "no energy page")
         let edit = any["hp.energyPage.edit"].firstMatch
-        XCTAssertTrue(edit.waitForExistence(timeout: 10), "no Bearbeiten for the admin")
-        edit.tap()
+        tapEdit(app, edit)
         let heroBar = any["hp.energyPage.edit.hero"].firstMatch, batteryBar = any["hp.energyPage.edit.battery"].firstMatch
         XCTAssertTrue(heroBar.waitForExistence(timeout: 10) && batteryBar.waitForExistence(timeout: 5), "edit mode shows no bars")
         func before(_ a: XCUIElement, _ b: XCUIElement) -> Bool {
@@ -1688,6 +1732,10 @@ final class ScreenshotTests: XCTestCase {
             let start = any["hp.pool.start"].firstMatch
             XCTAssertTrue(start.waitForExistence(timeout: 10), "the demo's manual run did not end")
             XCTAssertFalse(start.isEnabled, "a pump without a connection can be started")
+            let manual = app.buttons["Manuell"].firstMatch
+            XCTAssertTrue(manual.exists, "no mode Manuell")
+            XCTAssertFalse(manual.isEnabled, "Manuell is not greyed out without the pump")
+            XCTAssertTrue(app.buttons["Automatik"].firstMatch.isEnabled, "Automatik is locked too")
             settle()
             try save(app, "pool-unreachable-de-\(scheme)")
             if scheme == "light" {
@@ -2159,15 +2207,17 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "heating-times-de-light")
         // an end before the start is not possible: the field ends on the nearest time it can be, and shows that one
         func setEnd(_ hour: String, _ minute: String, picture: String? = nil, confirm: Bool = false) throws {
-            let field = app.datePickers.element(boundBy: 1)
+            let field = app.buttons["hp.heating.times.to.0"].firstMatch
             XCTAssertTrue(field.waitForExistence(timeout: 5), "no time field")
-            field.buttons.firstMatch.tap()
+            field.tap()
             let wheels = app.pickerWheels
             XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 5), "the clock did not open")
             wheels.element(boundBy: 1).adjust(toPickerWheelValue: minute)
             wheels.element(boundBy: 0).adjust(toPickerWheelValue: hour)
             if let picture { try save(app, picture) }
-            if confirm { app.buttons["hp.heating.times.save"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { app.navigationBars.firstMatch.tap() }
+            // beside the open wheel; at a point, because what lies behind it counts as covered
+            (confirm ? app.buttons["hp.heating.times.save"].firstMatch : app.navigationBars.firstMatch)
+                .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             XCTAssertTrue(waitFor { !wheels.firstMatch.exists }, "the clock stayed open")
         }
         // the length in the ring's middle, hours and minutes on lines of their own
@@ -2909,12 +2959,12 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "dark"]
         app.launch()
-        try startEditing(app, scope: "hp.home", menu: "hp.avatar", first: "hints", picture: "overview-edit-de-dark")
+        try startEditing(app, scope: "hp.home", first: "hints", picture: "overview-edit-de-dark")
         app.terminate()
 
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
-        let edit = try startEditing(app, scope: "hp.home", menu: "hp.avatar", first: "hints", picture: "overview-edit-de-light")
+        let edit = try startEditing(app, scope: "hp.home", first: "hints", picture: "overview-edit-de-light")
         XCTAssertTrue(app.staticTexts["Gerade weicht nichts ab."].firstMatch.exists, "the card without a notice does not say so")
         XCTAssertFalse(any["hp.home.edit.size.hints"].firstMatch.exists, "the notices have a size")
         let security = any["hp.security"].firstMatch, energy = any["hp.energy"].firstMatch
@@ -2967,7 +3017,7 @@ final class ScreenshotTests: XCTestCase {
 
         // another page ends it
         for _ in 0..<10 { app.swipeDown() }
-        tapEdit(app, edit, menu: "hp.avatar")
+        tapEdit(app, edit)
         XCTAssertTrue(any["hp.home.edit.hints"].firstMatch.waitForExistence(timeout: 10), "edit mode does not start again")
         app.buttons["Räume"].firstMatch.tap()
         XCTAssertTrue(any["hp.scene.rooms"].waitForExistence(timeout: 10), "the rooms did not open")
@@ -2986,7 +3036,7 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
-        let edit = try startEditing(app, scope: "hp.home", menu: "hp.avatar", first: "hints", picture: "card-size-de-light")
+        let edit = try startEditing(app, scope: "hp.home", first: "hints", picture: "card-size-de-light")
         guard app.windows.firstMatch.frame.width > 700 else {
             XCTAssertFalse(any["hp.home.edit.energy.more"].firstMatch.exists, "the phone has the window")
             XCTAssertTrue(any["hp.home.edit.hints.mobile"].firstMatch.exists, "the phone lost \"hide on phones\"")
@@ -3086,7 +3136,7 @@ final class ScreenshotTests: XCTestCase {
 
         // the changes: ten instead of five in L, and a limit holds there too (the list has a surface of its own)
         app.launch()
-        tapEdit(app, any["hp.home.edit"].firstMatch, menu: "hp.avatar")
+        tapEdit(app, any["hp.home.edit"].firstMatch)
         let activity = any["hp.activity"].firstMatch, l = any["hp.home.edit.size.activity"].firstMatch.buttons
         reveal(activity, app, swipes: 10)
         l.element(boundBy: 1).tap()
@@ -3109,7 +3159,7 @@ final class ScreenshotTests: XCTestCase {
         // the climate card shows all its rooms at once in L; the blinds keep to a limit
         app.launchArguments += ["-hp-overview", "on"]
         app.launch()
-        tapEdit(app, any["hp.home.edit"].firstMatch, menu: "hp.avatar")
+        tapEdit(app, any["hp.home.edit"].firstMatch)
         let climate = any["hp.climate"].firstMatch, blinds = any["hp.blinds"].firstMatch
         reveal(any["hp.home.edit.size.climate"].firstMatch, app)
         any["hp.home.edit.size.climate"].firstMatch.buttons.element(boundBy: 2).tap()
@@ -3148,7 +3198,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(any["hp.scene.room"].waitForExistence(timeout: 20), "the room did not appear")
         let pad = app.windows.firstMatch.frame.width > 700
-        let edit = try startEditing(app, scope: "hp.room", menu: "hp.avatar", first: "scene", picture: "room-edit-de-light")
+        let edit = try startEditing(app, scope: "hp.room", first: "scene", picture: "room-edit-de-light")
         switchScheme(to: "dark")
         try save(app, "room-edit-de-dark")
         switchScheme(to: "light")
@@ -3224,7 +3274,7 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
-        let edit = try startEditing(app, scope: "hp.home", menu: "hp.avatar", first: "hints", picture: "chips-edit-de-light")
+        let edit = try startEditing(app, scope: "hp.home", first: "hints", picture: "chips-edit-de-light")
         let people = any["hp.chip.people.eye"].firstMatch, media = any["hp.chip.media.eye"].firstMatch, lights = any["hp.chip.lights.eye"].firstMatch
         XCTAssertTrue(media.waitForExistence(timeout: 5) && media.isHittable, "the last chip is out of sight")
         media.tap()
@@ -3458,11 +3508,11 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
         }
         start("dark")
-        try startEditing(app, scope: "hp.automations", menu: "hp.automations.filter", first: "hero", picture: "automations-edit-de-dark")
+        try startEditing(app, scope: "hp.automations", first: "hero", picture: "automations-edit-de-dark")
         app.terminate()
 
         start("light")
-        let edit = try startEditing(app, scope: "hp.automations", menu: "hp.automations.filter", first: "hero", picture: "automations-edit-de-light")
+        let edit = try startEditing(app, scope: "hp.automations", first: "hero", picture: "automations-edit-de-light")
         XCTAssertFalse(app.buttons["hp.automations.filter"].firstMatch.exists, "the filter stays while editing")
         let tafel = any["hp.automations.tafel"].firstMatch, activity = any["hp.automations.activity"].firstMatch
         if app.windows.firstMatch.frame.width > 700 {
@@ -3516,7 +3566,7 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "automations-edited-de-light")
 
         // a search shows its hits, also hidden cards', and is not edited
-        tapEdit(app, edit, menu: "hp.automations.filter")
+        tapEdit(app, edit)
         XCTAssertTrue(any["hp.automations.edit.hero"].firstMatch.waitForExistence(timeout: 5), "edit mode does not start again")
         for _ in 0..<4 where !app.searchFields.firstMatch.isHittable { app.swipeDown() }
         app.searchFields.firstMatch.tap()
@@ -3528,12 +3578,66 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
-    /// Taps "Bearbeiten": in the bar, or on the phone in the menu of the button `menu`, where a page has it there.
+    /// The avatar stands in the same corner on every page, whatever else is in the bar (a filter, "⋯", the search, "Bearbeiten").
     @MainActor
-    private func tapEdit(_ app: XCUIApplication, _ edit: XCUIElement, menu: String?) {
+    func testAvatarCorner() throws {
+        let app = XCUIApplication()
+        var corner: CGPoint?
+        for scene in ["shell", "system", "energy", "devices", "automations", "music", "nvr", "settings"] {
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light"]
+            app.launch()
+            let avatar = app.buttons["hp.avatar"].firstMatch
+            XCTAssertTrue(avatar.waitForExistence(timeout: 20), "no avatar on \(scene)")
+            settle()
+            try save(app, "corner-\(scene)-de-light")
+            let here = CGPoint(x: avatar.frame.maxX, y: avatar.frame.midY)
+            XCTAssertEqual(here.x, corner?.x ?? here.x, accuracy: 1, "the avatar stands elsewhere on \(scene)")
+            XCTAssertEqual(here.y, corner?.y ?? here.y, accuracy: 1, "the avatar stands higher or lower on \(scene)")
+            corner = corner ?? here
+        }
+        app.terminate()
+    }
+
+    /// The iPad turned and turned back: the overview's avatar stands where the page System has it, and beside the sidebar the
+    /// greeting is not covered.
+    @MainActor
+    func testOverviewTurned() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad only") }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        func corners(_ scene: String) throws -> [CGPoint] {
+            XCUIDevice.shared.orientation = .portrait
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light"]
+            app.launch()
+            let avatar = app.buttons["hp.avatar"].firstMatch
+            XCTAssertTrue(avatar.waitForExistence(timeout: 20), "no avatar on \(scene)")
+            var all: [CGPoint] = []
+            for (turn, to) in [("landscape", UIDeviceOrientation.landscapeLeft), ("back", .portrait)] {
+                XCUIDevice.shared.orientation = to
+                settle(4) // the sidebar settles after the turn
+                XCTAssertTrue(avatar.waitForExistence(timeout: 10), "no avatar on \(scene), \(turn)")
+                try save(app, "turned-\(turn)-\(scene)-de-light")
+                all.append(CGPoint(x: avatar.frame.maxX, y: avatar.frame.midY))
+                if scene == "shell", turn == "landscape" {
+                    let greeting = app.staticTexts["hp.greeting"].firstMatch
+                    XCTAssertTrue(greeting.exists && greeting.frame.minX > 200, "the greeting lies under the sidebar")
+                }
+            }
+            app.terminate()
+            return all
+        }
+        for (a, b) in zip(try corners("shell"), try corners("system")) {
+            XCTAssertEqual(a.x, b.x, accuracy: 1, "the avatar stands elsewhere once turned")
+            XCTAssertEqual(a.y, b.y, accuracy: 1, "the avatar stands higher or lower once turned")
+        }
+    }
+
+    /// Taps "Bearbeiten": in the bar, or on the phone in the avatar's menu.
+    @MainActor
+    private func tapEdit(_ app: XCUIApplication, _ edit: XCUIElement) {
         var button = edit
-        if let menu, app.windows.firstMatch.frame.width <= 700 {
-            let opener = app.buttons[menu].firstMatch
+        if app.windows.firstMatch.frame.width <= 700 {
+            let opener = app.buttons["hp.avatar"].firstMatch
             XCTAssertTrue(opener.waitForExistence(timeout: 20), "no menu with Bearbeiten")
             settle()
             opener.tap()
@@ -3546,13 +3650,18 @@ final class ScreenshotTests: XCTestCase {
 
     /// Taps "Bearbeiten" and waits for the bars; `picture` of the page then. The button, for "Fertig".
     @MainActor @discardableResult
-    private func startEditing(_ app: XCUIApplication, scope: String, menu: String? = nil, first: String, picture: String) throws -> XCUIElement {
+    private func startEditing(_ app: XCUIApplication, scope: String, first: String, picture: String) throws -> XCUIElement {
         let any = app.descendants(matching: .any)
         let edit = any["\(scope).edit"].firstMatch
-        tapEdit(app, edit, menu: menu)
+        let avatar = app.buttons["hp.avatar"].firstMatch
+        XCTAssertTrue(avatar.waitForExistence(timeout: 20), "no avatar")
+        settle()
+        let corner = avatar.frame.maxX
+        tapEdit(app, edit)
         XCTAssertTrue(any["\(scope).edit.\(first)"].firstMatch.waitForExistence(timeout: 10), "edit mode shows no bars")
         XCTAssertFalse(any["\(scope).edit.\(first).back"].firstMatch.isEnabled, "the first card can move back")
         settle()
+        XCTAssertEqual(avatar.frame.maxX, corner, accuracy: 1, "the avatar left its corner")
         try save(app, picture)
         return edit
     }
@@ -3869,7 +3978,7 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
             XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
             let edit = any["hp.musicPage.edit"].firstMatch
-            tapEdit(app, edit, menu: nil)
+            tapEdit(app, edit)
             XCTAssertTrue(any["hp.musicPage.edit.now_playing"].firstMatch.waitForExistence(timeout: 10), "edit mode shows no bars")
             settle()
             return edit
@@ -3941,6 +4050,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(status.waitForExistence(timeout: 10), "the camera page did not open")
         XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "no live picture")
         XCTAssertFalse(app.buttons["hp.nvr.cam.pause"].isEnabled, "live can be paused")
+        // the date as low as a bar of iOS: the hidden tab bar must not keep its place below it
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let date = app.buttons["hp.nvr.cam.date"]
+            XCTAssertTrue(date.waitForExistence(timeout: 5), "no date")
+            XCTAssertLessThan(app.frame.maxY - date.frame.maxY, 40, "the date stands too far up: \(date.frame) in \(app.frame)")
+        }
         try save(app, "nvr-camera-live")
         // the timeline runs into the past under the finger, and the recording with it
         let line = any["hp.nvr.timeline"].firstMatch, golive = app.buttons["hp.nvr.cam.golive"]

@@ -269,11 +269,13 @@ struct PoolModePicker: View {
         Group {
             // more options than the web's segment takes stand as pills there too
             if pool.mode.options.count <= 5 {
-                HPSegment(pool.mode.options.map { HPSegmentOption($0, title: text.mode($0)) }, selection: shown, label: l.t("pool.mode.title"))
+                HPSegment(pool.mode.options.map { HPSegmentOption($0, title: text.mode($0), isEnabled: !locked($0)) }, selection: shown, label: l.t("pool.mode.title"))
             } else {
                 HPFlow {
                     ForEach(pool.mode.options, id: \.self) { option in
                         HPChoicePill(text.mode(option), isSelected: shown.wrappedValue == option) { shown.wrappedValue = option }
+                            .disabled(locked(option))
+                            .opacity(locked(option) ? 0.4 : 1)
                     }
                 }
             }
@@ -284,15 +286,15 @@ struct PoolModePicker: View {
         .accessibilityIdentifier("hp.pool.mode")
     }
 
+    /// Without the pump no manual run can start; the note below the card says why.
+    private func locked(_ option: String) -> Bool { Pool.ModeTone(option) == .manual && !pool.canStartManual }
+
     private func choose(_ option: String) {
-        guard option != (chosen ?? pool.mode.current) else { return }
+        guard option != (chosen ?? pool.mode.current), !locked(option) else { return }
         chosen = option
         hold?.cancel()
         if Pool.ModeTone(option) == .manual {
-            if pool.canStartManual { return onManual() }
-            // the segment of iOS cannot lock one option: it goes back, the note below says why
-            session.feel(.stop)
-            release(after: .milliseconds(350))
+            onManual()
         } else {
             session.setPoolMode(option)
             release(after: .seconds(PendingSetpoint.hold))

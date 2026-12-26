@@ -1,5 +1,6 @@
 import SwiftUI
 import Charts
+import HAPulseKit
 
 // MARK: - Header
 
@@ -44,6 +45,7 @@ public struct HPDetailHeader<Trailing: View>: View {
     let mark: AnyView?
     let title: String
     let subtitle: String?
+    let subtitleInk: GlasColor
     let caption: String?
     let tone: HPTone?
     let subtitleLines: Int
@@ -55,17 +57,19 @@ public struct HPDetailHeader<Trailing: View>: View {
     /// - Parameters:
     ///   - icon: the state tile's symbol; nil = no tile
     ///   - mark: a view of its own in place of the tile (a battery's ring), about 44 high
+    ///   - subtitleInk: `warnInk` with weight 600 while the subtitle names something out of order, else `label2`
     ///   - caption: a second line under the subtitle
     ///   - tone: lit state colour; nil = off (`fill` / `label2`)
     ///   - subtitleLines: lines the subtitle and the caption may take each
     ///   - closes: false while editing: the ✓ in `trailing` ends it, there is no ×
     ///   - trailing: one round button (`HPHeadSymbol`), 44 wide
-    public init(icon: String? = nil, mark: AnyView? = nil, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
+    public init(icon: String? = nil, mark: AnyView? = nil, title: String, subtitle: String? = nil, subtitleInk: GlasColor = .label2, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
                 closes: Bool = true, closeLabel: String, onClose: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing) {
         self.icon = icon
         self.mark = mark
         self.title = title
         self.subtitle = subtitle
+        self.subtitleInk = subtitleInk
         self.tone = tone
         self.subtitleLines = subtitleLines
         self.closes = closes
@@ -122,7 +126,8 @@ public struct HPDetailHeader<Trailing: View>: View {
         return VStack(alignment: beside ? .leading : .center, spacing: 0) {
             HPWordText(title, style: .headline, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
             if let subtitle {
-                Text(subtitle).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines).hpCounting(subtitle)
+                Text(subtitle).hpText(.footnote, weight: subtitleInk == .label2 ? nil : .semibold).foregroundStyle(.glas(subtitleInk))
+                    .lineLimit(subtitleLines).hpCounting(subtitle)
             }
             if let caption {
                 Text(caption).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(subtitleLines)
@@ -135,9 +140,9 @@ public struct HPDetailHeader<Trailing: View>: View {
 }
 
 extension HPDetailHeader where Trailing == EmptyView {
-    public init(icon: String? = nil, mark: AnyView? = nil, title: String, subtitle: String? = nil, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
+    public init(icon: String? = nil, mark: AnyView? = nil, title: String, subtitle: String? = nil, subtitleInk: GlasColor = .label2, caption: String? = nil, tone: HPTone? = nil, subtitleLines: Int = 1,
                 closeLabel: String, onClose: @escaping () -> Void) {
-        self.init(icon: icon, mark: mark, title: title, subtitle: subtitle, caption: caption, tone: tone, subtitleLines: subtitleLines,
+        self.init(icon: icon, mark: mark, title: title, subtitle: subtitle, subtitleInk: subtitleInk, caption: caption, tone: tone, subtitleLines: subtitleLines,
                   closeLabel: closeLabel, onClose: onClose) { EmptyView() }
     }
 }

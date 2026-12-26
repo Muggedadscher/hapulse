@@ -4,12 +4,6 @@ import HAPulseUI
 import SentinelKit
 
 extension HomeSession {
-    /// The entities without the ones the user hid (`customization.hiddenEntities`), as the chips and hints count them.
-    var visibleEntities: [String: HAEntity] {
-        let hidden = Set(settings.hiddenEntities)
-        return hidden.isEmpty ? entities.entities : entities.entities.filter { !hidden.contains($0.key) }
-    }
-
     /// What the chips count. A speaker that Home Assistant knows twice plays once, as in its window.
     var chipCounts: ChipCounts {
         var c = ChipCounts.count(visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
@@ -20,9 +14,8 @@ extension HomeSession {
 
 /// The summary chips at the top of the overview (web `SummaryChips` in Glas, there on every page; the app shows them
 /// only on the overview, as Apple Home shows its status; the window opens from `AppShell`): the user's chips in the
-/// user's order, each with its count and state; a closed state names its thing ("Türen & Fenster zu", "Garage zu"),
-/// so two chips never read the same; the colour tells the kind (lights yellow, media blue, pool teal, armed alarm green), a warning
-/// or danger also the weight. A tap opens the chip's window.
+/// user's order, each with its name and below it how it stands; the circle's colour tells the kind (lights yellow, media blue, pool
+/// teal, armed alarm green), a warning or danger also the weight. A tap opens the chip's window.
 ///
 /// While the overview is edited all chips in rows instead of one that scrolls, the hidden ones faded: each with an eye and
 /// dragged to its place (web `SummaryChipsBar`). The last one shown cannot be hidden: no chip at all would mean "all".
@@ -44,24 +37,57 @@ struct SummaryChipsRow: View {
     }
 
     private func row(_ chips: [SummaryChips.Chip], _ c: ChipCounts, _ l: Localizer) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        // the climate stands behind the lights, without them at the end
+        let climateAfter = chips.contains(.lights) ? SummaryChips.Chip.lights : chips.last
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
                 ForEach(chips, id: \.self) { chip in
                     let look = Self.look(chip, c, l, session.stateTranslations)
-                    HPStatusChip(icon: look.icon, text: look.text, state: look.state,
-                                 action: { nav.chipWindow = chip })
+                    let lines = words(chip, look.text, c, l)
+                    HPSummaryChip(icon: look.icon, title: lines.title, value: lines.value, state: Self.circle(chip, look.state),
+                                  action: { nav.chipWindow = chip })
                         .modifier(LightsChipMenu(on: chip == .lights && c.lightsOn > 0))
                         .accessibilityIdentifier("hp.chip.\(chip.rawValue)")
+                    if chip == climateAfter { ClimateChip() }
                 }
             }
         }
         .scrollClipDisabled()
     }
 
+    /// Someone at home is no state worth a colour (the draft's grey circle).
+    private static func circle(_ chip: SummaryChips.Chip, _ state: HPChipState) -> HPChipState {
+        chip == .people ? .normal : state
+    }
+
+    /// The chip's two lines: what it is and how it stands. `text`: the one line of the chip's window (`look`).
+    private func words(_ chip: SummaryChips.Chip, _ text: String, _ c: ChipCounts, _ l: Localizer) -> (title: String, value: String) {
+        switch chip {
+        case .people:
+            guard !c.peopleHome.isEmpty else { return (l.t("home.chipmodals.people.title"), text) }
+            let names = c.peopleHome.map { e in
+                let name = session.settings.ownName(e.entityId) ?? e.friendlyName ?? String(e.entityId.dropFirst("person.".count))
+                return Greeting.first(name) ?? name
+            }
+            return (l.t("home.chipmodals.people.homeLabel"), HintsCard.nameList(names, l))
+        case .lights: return (l.t("home.chipmodals.lights.title"), text)
+        case .doors:
+            let calm = c.openDoorWindow == 0 && c.unreachableDoorWindow == 0
+            return (l.t("home.chipmodals.doors.title"), calm ? l.t("glas.chips.doorsShut") : text)
+        case .alarm: return (l.t("home.chipmodals.alarm.title"), text)
+        case .media: return (l.t("nav.music"), text)
+        case .pool: return (l.t("pool.title"), l.t(c.poolRunning ? "home.summaryChips.poolRunning" : "pool.pump.idle"))
+        case .garage:
+            let calm = c.garages.open == 0 && c.garages.unavailable == 0
+            return (l.t("garage.chip"), calm ? l.t("glas.tafel.garageClosed") : text)
+        case .locks: return (l.t("security.locks.title"), text)
+        }
+    }
+
     private func edited(_ chips: [SummaryChips.Chip], _ c: ChipCounts, _ l: Localizer) -> some View {
         let shown = SummaryChips.enabled(session.settings.strings("homeChips"))
         let ids = chips.map(\.rawValue)
-        return HPFlow(spacing: 8) {
+        return HPFlow(spacing: 10) {
             ForEach(ids, id: \.self) { id in
                 if let chip = SummaryChips.Chip(rawValue: id), let i = ids.firstIndex(of: id) {
                     let look = Self.look(chip, c, l, session.stateTranslations)
@@ -69,7 +95,9 @@ struct SummaryChipsRow: View {
                     let last = shown == [id]
                     // what it counts, not its count
                     let name = l.t(chip == .alarm ? "home.chipmodals.alarm.title" : chip.windowTitleKey)
-                    HPStatusChip(icon: look.icon, text: look.text, state: look.state, dimmed: hidden, accessory: AnyView(
+                    let lines = words(chip, look.text, c, l)
+                    HPSummaryChip(icon: look.icon, title: lines.title, value: lines.value, state: Self.circle(chip, look.state),
+                                  dimmed: hidden, accessory: AnyView(
                         EditEye(hidden: hidden, label: l.t(hidden ? "editBadge.show" : "editBadge.hide", ["label": .text(name)]), place: .chip) {
                             save(.showChip(chip, hidden))
                         }
@@ -143,6 +171,26 @@ struct SummaryChipsRow: View {
     }
 }
 
+/// The climate's chip (only in the app, as in Apple Home): from the coldest to the warmest room with a thermostat, orange
+/// while one heats, blue while one cools; a tap opens the climate window. The web's list of chips does not know it, so it
+/// is neither moved nor hidden while editing. Without a room temperature there is none.
+private struct ClimateChip: View {
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+
+    var body: some View {
+        let l = model.localizer
+        let sources = session.settings.customization["roomTemperatureSource"]
+        let rooms = ClimateRoom.list(RoomsOverview.rooms(session), source: { sources?[$0]?.string }) { session.entities[$0] }
+        if let span = ClimateSpan(rooms) {
+            HPSummaryChip(icon: "lucide.thermometer", title: l.t("home.climate.title"), value: span.text(l),
+                          state: span.heating ? .active(.orange) : span.cooling ? .active(.blue) : .normal) { nav.overviewWindow = .climate }
+                .accessibilityIdentifier("hp.chip.climate")
+        }
+    }
+}
+
 /// The overview's "Notices" (web `HintsCard` with `useHints`): only what deviates from normal, critical first. Shown
 /// only while there is a hint. Recomputed every minute too, so a door counts once it is open long enough and a bin's
 /// "today"/"tomorrow" moves at midnight without an entity update.
@@ -151,8 +199,7 @@ enum HintsSection {
     @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date, cameras: [SentinelCamera],
                                  doorbellMissed: (rings: [Int64], entityIds: [String])? = nil) -> [Hints.Hint] {
         let locale = Locale(identifier: l.locale.rawValue)
-        let visible = session.visibleEntities
-        let list = visible.keys.sorted().compactMap { visible[$0] }
+        let list = session.visibleSorted
         let waste = Waste.bins(list, now: now, locale: locale)
         return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count,
                              heatingMissing: session.heatingMissing, doorbellMissed: doorbellMissed,
@@ -397,14 +444,13 @@ struct ScenesCard: View {
 
     @MainActor
     static func scenes(_ session: HomeSession) -> [HAEntity] {
-        Set(session.settings.favorites).filter { $0.hasPrefix("scene.") }.sorted().compactMap { session.entities.entities[$0] }
+        Set(session.settings.favorites).filter { $0.hasPrefix("scene.") }.sorted().compactMap { session.entities[$0] }
     }
 
     var body: some View {
         let l = model.localizer
-        let all = session.entities.entities
         TimelineView(.everyMinute) { context in
-            let active = ActiveScenes.ids(scenes, states: { all[$0] }, now: max(context.date, Date.now))
+            let active = ActiveScenes.ids(scenes, states: { session.entities[$0] }, now: max(context.date, Date.now))
             VStack(alignment: .leading, spacing: 6) {
                 HPCardHead(l.t("home.scenes.title"), icon: "lucide.sparkles", link: l.t("home.scenes.allScenes")) {
                     nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
@@ -513,11 +559,14 @@ struct FavoritesSection: View {
 /// the climate: what the web's `GlasRoomTile` says) and the room's switchable devices; last, without a link, the
 /// devices without a room.
 struct RoomsOverview: View {
+    struct Shown: Equatable {
+        let rooms: [Room]
+        let devices: [ShellDevice]
+    }
+
     let rooms: [Room]
     let devices: [ShellDevice]
     @Environment(AppModel.self) private var model
-    @Environment(HomeSession.self) private var session
-    @Environment(WindowNav.self) private var nav
 
     /// The rooms with devices in the stored order (`roomsWithDevices`; hidden rooms stay, like the web's overview).
     @MainActor
@@ -541,7 +590,7 @@ struct RoomsOverview: View {
     private func list(_ byRoom: [String?: [ShellDevice]], _ l: Localizer) -> some View {
         ForEach(rooms) { room in
             VStack(alignment: .leading, spacing: 6) {
-                head(room, l)
+                RoomsOverviewHead(room: room)
                 if let list = byRoom[room.id] { grid(list) }
             }
         }
@@ -558,14 +607,22 @@ struct RoomsOverview: View {
             ForEach(list) { DeviceTileCell(device: $0, name: $0.shortName, place: "room") }
         }
     }
+}
 
-    private func head(_ room: Room, _ l: Localizer) -> some View {
+/// A room's heading. It reads the room's entities itself, so a new temperature draws this line, not all rooms.
+private struct RoomsOverviewHead: View {
+    let room: Room
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+
+    var body: some View {
         let look = RoomTileLook(room, session: session)
-        let lines = look.lines(l, name: room.name)
-        return HPRoomHead(name: room.name, icon: "lucide.\(look.iconName)", status: lines.isStatus ? lines.line2 : nil,
-                          // without a climate line 1 counts the devices, which stand right below
-                          climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
-                          tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
+        let lines = look.lines(model.localizer, name: room.name)
+        HPRoomHead(name: room.name, icon: "lucide.\(look.iconName)", status: lines.isStatus ? lines.line2 : nil,
+                   // without a climate line 1 counts the devices, which stand right below
+                   climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
+                   tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
             // back from the room leads to the overview again (like the web and Apple Home)
             nav.openRoom(room.id)
         }

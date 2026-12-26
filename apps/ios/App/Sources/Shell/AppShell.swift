@@ -52,6 +52,10 @@ struct AppShell: View {
                 .accessibilityIdentifier("hp.tab.more")
             }
         }
+        // iPad: turned, the tabs are built anew. SwiftUI kept the first one ("Übersicht") across the two shapes above, and with it
+        // the bar and the margins of the old one: its title lay under the tabs in portrait, its content under the sidebar in
+        // landscape. The other tabs were built anew already. The phone keeps its tabs (always the same value).
+        .id(!compact && portrait)
         // another page closes the detail, as navigating does in the web
         .onChange(of: nav.selection) { nav.closeWindows() }
         .onChange(of: compact, initial: true) { nav.compact = compact }
@@ -112,6 +116,7 @@ struct AppShell: View {
             }
         }
         .onChange(of: nav.cameraInFront) { turned() }
+        .environment(\.tabsInBar, !compact && portrait)
         .tabViewStyle(.sidebarAdaptable)
         // the header gets the session by hand: built anew when the window turns, it did not inherit it (crash)
         .tabViewSidebarHeader { AppMark().environment(session) }
@@ -363,7 +368,7 @@ struct PageContent: View {
         Group {
             switch page {
             // the overview sets its own title (the home's name)
-            case .overview: OverviewPage()
+            case .overview: OverviewPage(pushed: pushed)
             case .rooms: RoomsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .settings: SettingsPage().pageTitle(l.t(page.labelKey), pushed: pushed)
             case .energy: EnergyPageView().pageTitle(l.t(page.labelKey), pushed: pushed)

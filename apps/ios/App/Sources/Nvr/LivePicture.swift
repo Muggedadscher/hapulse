@@ -97,7 +97,7 @@ struct LivePicture: View {
         if video != nil || (at != nil && place != .ring) {
             HStack(spacing: 6) {
                 if live {
-                    Circle().fill(.glas(.liveDot)).frame(width: 8, height: 8).hpBreathe(true)
+                    HPBreathing(dot: 8, color: .liveDot)
                     Text(l.t("doorbell.live"))
                 } else if video != nil {
                     ProgressView().controlSize(.mini).tint(.white)

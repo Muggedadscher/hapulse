@@ -22,6 +22,8 @@ struct NvrPanel: View {
     /// the day the list scrolls to
     @State private var toDay: Double?
     private var twoCards = false
+    /// what the date and "Live" keep free below them
+    private var foot: CGFloat = 12
 
     private enum Tab: Hashable { case timeline, events }
 
@@ -35,6 +37,13 @@ struct NvrPanel: View {
     func both() -> NvrPanel {
         var new = self
         new.twoCards = true
+        return new
+    }
+
+    /// Down to the window's edge (iPhone): the date stands as low as a bar of iOS.
+    func toEdge(_ foot: CGFloat) -> NvrPanel {
+        var new = self
+        new.foot = foot
         return new
     }
 
@@ -138,7 +147,7 @@ struct NvrPanel: View {
                 NvrEventList(client: client, camera: camera, events: events, now: now, onClip: onClip) { player.play(at: $0.playTs) }
                     .padding(.horizontal, 16)
                     // the last row stays reachable above the date
-                    .padding(.bottom, 72)
+                    .padding(.bottom, foot + 60)
             }
             .onChange(of: toDay) {
                 guard let toDay else { return }
@@ -228,7 +237,7 @@ struct NvrPanel: View {
             }
         }
         .foregroundStyle(.glas(.label))
-        .padding(.horizontal, 16).padding(.bottom, 12)
+        .padding(.horizontal, 16).padding(.bottom, foot)
         .hpAnimation(HPMotion.snappy, value: player.live)
     }
 

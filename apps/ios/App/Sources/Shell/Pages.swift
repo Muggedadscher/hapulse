@@ -8,11 +8,14 @@ struct PageScroll<Content: View>: View {
     let content: Content
     /// a list page (settings) keeps Apple's reading width on the iPad, centred, instead of stretching its rows
     let readableWidth: CGFloat?
+    /// the tint of daylight over the page's top (overview); it does not scroll and does not move
+    let sky: DayPart?
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    init(readableWidth: CGFloat? = nil, @ViewBuilder content: () -> Content) {
+    init(readableWidth: CGFloat? = nil, sky: DayPart? = nil, @ViewBuilder content: () -> Content) {
         self.content = content()
         self.readableWidth = readableWidth
+        self.sky = sky
     }
 
     var body: some View {
@@ -26,7 +29,28 @@ struct PageScroll<Content: View>: View {
         }
         // the page colour as the navigation container's background, so the bars above and below lie on the same
         // colour and iOS draws its soft scroll edge there (a background on the scroll view hid it)
-        .containerBackground(.glas(.bg), for: .navigation)
+        .modifier(PageGround(sky: sky))
+    }
+}
+
+private struct PageGround: ViewModifier {
+    let sky: DayPart?
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        if let sky {
+            let colors = sky.sky(dark: scheme == .dark)
+            content.containerBackground(for: .navigation, alignment: .top) {
+                Rectangle().fill(.glas(.bg)).ignoresSafeArea()
+                LinearGradient(stops: [.init(color: Color(colors.top), location: 0), .init(color: Color(colors.middle), location: 0.4),
+                                       .init(color: Color(GlasColor.bg.value(dark: scheme == .dark)), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 440)
+                    .ignoresSafeArea()
+            }
+        } else {
+            content.containerBackground(.glas(.bg), for: .navigation)
+        }
     }
 }
 
@@ -71,11 +95,117 @@ extension View {
     }
 }
 
-/// Overview (stage 5): the weather in a line, the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
+/// The overview's head: the day, the greeting and the weather. Beside the avatar, where nothing else stands in the bar.
+private struct OverviewHead: View {
+    let now: Date
+    let part: DayPart
+    let editing: Bool
+    /// beside the avatar instead of below the bar
+    let raised: Bool
+    /// The iPad in portrait: the greeting is the bar's title (`OverviewBar`), only the day stands here.
+    let titled: Bool
+    @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var app
+    @Environment(HomeSession.self) private var session
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The demo's user is "Demo-Benutzer" here as in the avatar and the settings.
+    @MainActor static func name(_ session: HomeSession, demo: Bool, _ l: Localizer) -> String? {
+        demo ? l.t("settings.connection.demoUser") : Greeting.name(user: session.user, persons: session.entities.domain("person"))
+    }
+
+    var body: some View {
+        let l = model.localizer
+        let day = Text(now, format: Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).weekday(.wide).day().month(.wide))
+            .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
+        if titled { day } else { greeting(l, day) }
+    }
+
+    private func greeting(_ l: Localizer, _ day: some View) -> some View {
+        let name = Self.name(session, demo: app.isDemo, l)
+        let large = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 1) {
+            day
+            Group {
+                if large {
+                    HPWordText(part.greeting(l, name: name), style: .title1, lineLimit: 6, smallest: 0.5)
+                } else {
+                    // one line, never cut: a long name first makes it smaller, then it goes (beside "Fertig" there is little room)
+                    ViewThatFits(in: .horizontal) {
+                        Text(part.greeting(l, name: name)).hpText(.title1).lineLimit(1)
+                        Text(part.greeting(l, name: name)).hpText(.title2).lineLimit(1)
+                        Text(part.greeting(l, name: nil)).hpText(.title1).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                }
+            }
+            .foregroundStyle(.glas(.label))
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("hp.greeting")
+        }
+        // room for the avatar, while editing also for "Fertig"
+        .padding(.trailing, raised ? (editing ? 150 : 56) : 0)
+        .padding(.top, raised ? -50 : 0)
+    }
+}
+
+/// The home's name in the bar, small and only once the greeting has scrolled away; until then the bar has no edge effect, as the
+/// greeting stands in it. On the iPad in portrait the tabs take the bar's middle and the other pages have their title in a row
+/// of its own below them, with the avatar (`pageTitle`): there the greeting is that title, else the avatar stood a row
+/// higher here than on every other page. It keeps its own state: scrolling must not draw the page anew.
+private struct OverviewBar: ViewModifier {
+    let title: String
+    let part: DayPart
+    /// the iPad's tabs stand in the middle of the bar
+    let taken: Bool
+    @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var app
+    @Environment(HomeSession.self) private var session
+    @State private var scrolled = false
+
+    /// The bar cuts a title it has no room for: a long name goes instead.
+    private var greeting: String {
+        let l = model.localizer
+        let full = part.greeting(l, name: session.loaded ? OverviewHead.name(session, demo: app.isDemo, l) : nil)
+        return full.count <= 32 ? full : part.greeting(l, name: nil)
+    }
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if taken {
+            // exactly what the other pages have, nothing more in the bar: only then iOS gives the title its own row
+            content.pageTitle(greeting)
+        } else {
+            content
+                .scrollEdgeEffectHidden(!scrolled, for: .top)
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 24 } action: { scrolled = $1 }
+                .navigationTitle(title)
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(1)
+                            .opacity(scrolled ? 1 : 0)
+                            .animation(.easeOut(duration: 0.2), value: scrolled)
+                            .accessibilityHidden(!scrolled)
+                    }
+                }
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// The iPad in portrait: the pages stand as tabs in the middle of the bar.
+    @Entry var tabsInBar = false
+}
+
+/// Overview (stage 5): the greeting with the day, the weather in a line, the summary chips, then the sections in the user's order (`HomeSections`), on the iPad as cards in
 /// columns (`OverviewGrid`). The rooms (a section per room with its devices, like Apple Home) are always a row of their
 /// own. An empty section is not shown.
 /// A device tile's circle switches, the rest opens the detail; a long press shows the context menu.
 struct OverviewPage: View {
+    /// opened from "Mehr": the way back stands in the bar
+    var pushed = false
+    @Environment(\.tabsInBar) private var tabsInBar
+    /// for the bar, which stands outside the page's clock
+    @State private var dayPart = DayPart(.now)
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -95,24 +225,26 @@ struct OverviewPage: View {
         // every minute: hints depend on the time (waste "today", …)
         TimelineView(.everyMinute) { context in
             let now = max(context.date, Date.now)
-            PageScroll {
+            let part = DayPart(now)
+            PageScroll(sky: part) {
                 if session.loaded {
                     VStack(alignment: .leading, spacing: 8) {
-                        // right under the home's name
+                        OverviewHead(now: now, part: part, editing: editing, raised: !pushed && !tabsInBar && !typeSize.isAccessibilitySize,
+                                     titled: tabsInBar)
                         WeatherLine(now: now).padding(.top, -10)
                         SummaryChipsRow()
                             .accessibilityIdentifier("hp.scene.shell")
                     }
-                    sections(l, now: now)
+                    sections(l, now: now).environment(\.hpPlainHeads, true)
                 } else {
                     LoadingCard()
                 }
             }
+            .onChange(of: part, initial: true) { dayPart = part }
         }
-        // the home's name as in Apple's Home app, no greeting; nothing before the entities are in, so no other name
-        // flashes up first
-        .navigationTitle(session.loaded ? HomeName.title(entities: session.entities.entities, appName: session.settings.appName) : "")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        // the home's name; nothing before the entities are in, so no other name flashes up first
+        .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
+                              part: dayPart, taken: tabsInBar))
         .hpRefreshable()
         .sheet(item: $openBin) { open in
             WasteBinSheet(bin: open.bin) { openBin = nil }
@@ -122,8 +254,7 @@ struct OverviewPage: View {
         .onChange(of: nav.selection) {
             openBin = nil
         }
-        // on the phone "Bearbeiten" is in the avatar's menu, as on the web: in the bar it leaves no room for the home's name
-        .pageEditButton($nav.overviewEditing, available: session.loaded && (sizeClass != .compact || editing), scope: "hp.home")
+        .pageEditButton($nav.overviewEditing, available: session.loaded, scope: "hp.home")
         .onChange(of: nav.overviewPath) { nav.overviewEditing = false }
         .onChange(of: nav.morePath) { nav.overviewEditing = false } // the overview can stand under "Mehr"
         .onChange(of: editing) { _, now in
@@ -138,6 +269,18 @@ struct OverviewPage: View {
     }
 
     private var editing: Bool { nav.overviewEditing }
+
+    /// What the cards "Aktivität" and "Energie" show (`Steady`).
+    private struct ActivityShown: Equatable {
+        let items: [RecentActivity.Item]
+        let language: AppLocale
+    }
+
+    private struct EnergyShown: Equatable {
+        let data: EnergyStore.Loaded
+        let stale: Bool
+        let period: EnergyPeriod
+    }
 
     private var connected: Bool {
         if case .connected = session.status { true } else { false }
@@ -163,6 +306,7 @@ struct OverviewPage: View {
         let c = session.settings
         let security = SecurityCard.card(session, l, cameras: cameras == nil ? nil : sentinel.cameras)
         let activity = ActivityCard.items(session, l, limit: PageLayout.home.isTall("activity", in: c.customization, compact: sizeClass == .compact) ? 10 : 5)
+        let phone = sizeClass == .compact
         let shownEnergy = energy.shown(energyPeriod, now: now)
         // while editing every card, the hidden ones and those without content, too
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
@@ -189,7 +333,7 @@ struct OverviewPage: View {
             // one block, so a card can go past the rooms
             ForEach(Array((editing ? [sections] : HomeGrid.blocks(sections)).enumerated()), id: \.offset) { _, block in
                 if block == ["rooms"], !editing {
-                    RoomsOverview(rooms: rooms, devices: devices)
+                    Steady(RoomsOverview.Shown(rooms: rooms, devices: devices), phone: phone) { RoomsOverview(rooms: rooms, devices: devices) }
                 } else {
                     let spans = block.map { HomeGrid.span($0, stored: c.customization["homeSectionSpans"]) }
                     OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans) {
@@ -200,42 +344,42 @@ struct OverviewPage: View {
                                     if hints.isEmpty {
                                         emptyCard("hints.title", "lucide.bell", "hints.empty", l)
                                     } else {
-                                        HintsCard(hints: hints) { openBin = $0 }
+                                        Steady(hints, phone: phone, now: now) { HintsCard(hints: hints) { openBin = $0 } }
                                     }
                                 case "hero":
                                     if rooms.isEmpty {
                                         emptyCard("glas.hero.main", "lucide.house", "home.hero.emptyText", l)
                                     } else {
-                                        MainRoomCard(rooms: rooms)
+                                        Steady(rooms, phone: phone) { MainRoomCard(rooms: rooms) }
                                     }
                                 case "climate":
                                     if climate.isEmpty {
                                         emptyCard("home.climate.title", "lucide.thermometer", "home.climate.emptyTitle", l)
                                     } else {
-                                        ClimateOverviewCard(content: climate)
+                                        Steady(climate, phone: phone) { ClimateOverviewCard(content: climate) }
                                     }
                                 case "blinds":
                                     if blinds.isEmpty {
                                         emptyCard("home.blinds.title", "lucide.blinds", "home.blinds.emptyTitle", l)
                                     } else {
-                                        BlindsOverviewCard(rooms: blinds)
+                                        Steady(blinds, phone: phone) { BlindsOverviewCard(rooms: blinds) }
                                     }
                                 case "scenes":
                                     if scenes.isEmpty {
                                         emptyCard("home.scenes.title", "lucide.sparkles", "home.scenes.emptyTitle", l)
                                     } else {
-                                        ScenesCard(scenes: scenes)
+                                        Steady(scenes, phone: phone) { ScenesCard(scenes: scenes) }
                                     }
                                 case "devices":
                                     if favorites.isEmpty {
                                         emptyCard("home.favorites.title", "lucide.star", "home.favorites.empty", l)
                                     } else {
-                                        FavoritesSection(devices: favorites)
+                                        Steady(favorites, phone: phone) { FavoritesSection(devices: favorites) }
                                     }
                                 case "security":
                                     if let security {
-                                        SecurityCard(card: security) {
-                                            nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+                                        Steady(security, phone: phone) {
+                                            SecurityCard(card: security) { nav.open(.security, compact: phone, more: session.nav.more) }
                                         }
                                     } else {
                                         emptyCard("home.security.title", "lucide.shield", "home.security.notConfigured", l)
@@ -244,30 +388,37 @@ struct OverviewPage: View {
                                     if activity.isEmpty {
                                         emptyCard("home.activity.title", "lucide.activity", "entityDetail.activityEmpty", l)
                                     } else {
-                                        ActivityCard(items: activity, now: now, link: l.t("home.activity.details")) {
-                                            nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)
+                                        Steady(ActivityShown(items: activity, language: l.locale), phone: phone, now: now) {
+                                            ActivityCard(items: activity, now: now, link: l.t("home.activity.details")) {
+                                                nav.open(.system, compact: phone, more: session.nav.more)
+                                            }
                                         }
                                     }
                                 case "energy":
                                     if let shownEnergy {
-                                        EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod) {
-                                            nav.open(.energy, compact: sizeClass == .compact, more: session.nav.more)
+                                        Steady(EnergyShown(data: shownEnergy.data, stale: shownEnergy.stale, period: energyPeriod), phone: phone) {
+                                            EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod) {
+                                                nav.open(.energy, compact: phone, more: session.nav.more)
+                                            }
                                         }
                                     } else {
                                         emptyCard("home.energy.title", "lucide.zap", "glas.energy.noData", l)
                                     }
-                                case "waste": WasteCard(bins: bins) { openBin = $0 }
+                                case "waste": Steady(bins, phone: phone, now: now) { WasteCard(bins: bins) { openBin = $0 } }
                                 case "nvr":
                                     if let cameras {
-                                        NvrHomeCard(client: cameras, now: now.timeIntervalSince1970 * 1000) {
-                                            nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
+                                        // it reads the cameras and events itself
+                                        Steady([cameras.origin, cameras.base, cameras.token], phone: phone, now: now) {
+                                            NvrHomeCard(client: cameras, now: now.timeIntervalSince1970 * 1000) {
+                                                nav.open(.nvr, compact: phone, more: session.nav.more)
+                                            }
                                         }
                                     }
                                 case "rooms": // only while editing
                                     if rooms.isEmpty, devices.isEmpty {
                                         emptyCard("glas.edit.card.rooms", "lucide.layout-grid", "home.hero.emptyText", l)
                                     } else {
-                                        RoomsOverview(rooms: rooms, devices: devices)
+                                        Steady(RoomsOverview.Shown(rooms: rooms, devices: devices), phone: phone) { RoomsOverview(rooms: rooms, devices: devices) }
                                     }
                                 default: EmptyView()
                                 }
