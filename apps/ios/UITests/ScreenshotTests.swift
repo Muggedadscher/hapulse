@@ -4066,7 +4066,8 @@ final class ScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         let any = app.descendants(matching: .any)
         func start(_ look: String?, _ scheme: String?) {
-            app.launchArguments = ["-hp-scene", "nvr", "-hp-locale", "de"] + (scheme.map { ["-hp-scheme", $0] } ?? []) + (look.map { ["-hp-nvr", $0] } ?? [])
+            // on a busy Mac the wait after the turn takes longer than the full screen's buttons show
+            app.launchArguments = ["-hp-scene", "nvr", "-hp-locale", "de", "-hp-buttons", "stay"] + (scheme.map { ["-hp-scheme", $0] } ?? []) + (look.map { ["-hp-nvr", $0] } ?? [])
             app.launch()
         }
         for scheme in ["light", "dark"] {
@@ -4152,17 +4153,8 @@ final class ScreenshotTests: XCTestCase {
         // the iPhone turns by itself, the iPad fills the window
         app.buttons["hp.nvr.cam.full"].tap()
         let exit = app.buttons["hp.nvr.cam.exit"]
-        // its buttons go after 4 s, and on a busy Mac the wait after the turn takes longer: then a tap on the picture brings
-        // them back (never while they show, it would hide them)
-        func showButtons() -> Bool {
-            for _ in 0..<3 where !exit.waitForExistence(timeout: 5) {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            }
-            return exit.exists
-        }
-        XCTAssertTrue(showButtons(), "no full screen")
+        XCTAssertTrue(exit.waitForExistence(timeout: 5), "no full screen")
         try save(app, "nvr-camera-full")
-        XCTAssertTrue(showButtons(), "the full screen's buttons do not come back")
         exit.tap()
         XCTAssertTrue(waitFor(timeout: 5) { !exit.exists && golive.exists }, "full screen does not end")
         let pad = UIDevice.current.userInterfaceIdiom == .pad

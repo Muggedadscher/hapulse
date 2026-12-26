@@ -604,7 +604,7 @@ struct NvrStage: View {
         .hpAnimation(HPMotion.smooth, value: hidden)
         // like Apple's player: gone after a while, not while it is paused or VoiceOver looks for them
         .task(id: "\(full != nil) \(bare) \(touched) \(p.paused)") {
-            guard full != nil, !bare, !p.paused, !UIAccessibility.isVoiceOverRunning else { return }
+            guard full != nil, !bare, !p.paused, !UIAccessibility.isVoiceOverRunning, !LaunchOptions.current.buttonsStay else { return }
             try? await Task.sleep(for: .seconds(4))
             if !Task.isCancelled { bare = true }
         }
