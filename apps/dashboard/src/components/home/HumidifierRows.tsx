@@ -1,14 +1,14 @@
 /**
  * [fork] The dehumidifiers (and humidifiers) of the rooms under the overview's climate card: a short heading
  * „Luftfeuchte“, then a row per device with its name, what it does in HA's own words („Entfeuchtung“, „Leerlauf“,
- * „Aus“; core humidifier.ts) and the current humidity. A row is named after its room, like the thermostats above
+ * „Aus“; core humidifier.ts) and the current humidity, as in the native app (`HumidifierLine`). A row is named after its room, like the thermostats above
  * („Bad“, not „Luftentfeuchter Bad“); a room with more than one device names them by their own names. A tap opens the device's detail, whose control is the
  * HumidifierCard (target −/+, On/Off). Only devices with a room (HA area or the device's area), like the thermostats.
- * The rows are those of the room choice (styles/glas/humidifier.css).
+ * Looks in styles/glas/humidifier.css.
  */
 
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Droplets } from 'lucide-react';
 import { currentHumidity, humidifierTone } from '@hapulse/core';
 import type { HassEntity, HassEntityMap, Room } from '@hapulse/core';
 import { useLocale, useStateLabel, useT } from '../../i18n/useT';
@@ -39,9 +39,13 @@ export function roomHumidifiers(rooms: readonly Room[], entities: HassEntityMap,
 
 interface HumidifierRowsProps {
   humidifiers: readonly RoomHumidifier[];
+  /** Something stands above them in the card: a line between. */
+  below?: boolean | undefined;
+  /** The window has its own heading. */
+  bare?: boolean | undefined;
 }
 
-export function HumidifierRows({ humidifiers }: HumidifierRowsProps) {
+export function HumidifierRows({ humidifiers, below = false, bare = false }: HumidifierRowsProps) {
   const t = useT();
   const sl = useStateLabel();
   const locale = useLocale();
@@ -63,18 +67,19 @@ export function HumidifierRows({ humidifiers }: HumidifierRowsProps) {
   const title = t('home.climate.humidity');
 
   return (
-    <div className="g-humid">
-      <h3 className="g-humid__title">{title}</h3>
-      <div className="g-pick g-pick--humid" role="list" aria-label={title}>
+    <div className="g-humid" data-below={below || undefined}>
+      {!bare && <h3 className="g-humid__title">{title}</h3>}
+      <div role="list" aria-label={title}>
         {rows.map((r) => (
-          <div key={r.id} role="listitem">
-            <button type="button" className="g-pick__row" onClick={() => openEntityDetail(r.id)}>
-              <span className="g-pick__line">
-                <span className="g-pick__name">{r.name}</span>
-                <span className="g-pick__note g-humid__state" data-tone={r.tone}>{r.label}</span>
-                <span className="g-pick__value">{r.value}</span>
-                <ChevronRight className="g-humid__chev" size={16} strokeWidth={2.25} aria-hidden="true" />
+          <div key={r.id} role="listitem" className="g-humid__item">
+            <button type="button" className="g-humid__row" aria-haspopup="dialog" onClick={() => openEntityDetail(r.id)}>
+              <Droplets className="g-humid__icon" size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span className="g-humid__line">
+                <span className="g-humid__name">{r.name}</span>
+                <span className="g-humid__state" data-tone={r.tone}>{r.label}</span>
+                <span className="g-humid__value">{r.value}</span>
               </span>
+              <ChevronRight className="g-humid__chev" size={16} strokeWidth={2.25} aria-hidden="true" />
             </button>
           </div>
         ))}

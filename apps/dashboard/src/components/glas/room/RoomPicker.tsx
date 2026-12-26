@@ -1,32 +1,27 @@
 /**
- * [fork] The room list under the Glas climate and blinds controls (docs/GLAS-DESIGN.md §7.11, §7.12, plan
- * docs/glas/PLAN-ETAPPE-4.md K83): a row per room with its value and a check on the chosen one; choosing a row moves
- * the controls above to that room. Klassisch's rows were plain list items for the mouse only; here they are radios
- * (`role="radiogroup"`): arrow keys, Home and End choose and move the focus like the segment (components/glas/Segment.tsx),
- * only the chosen row is in the tab order. `note` is a short coloured word the desktop shows before the value
- * ("Heizen"); the phone hides it.
+ * [fork] A choice as rows with a value and a check on the chosen one: the room's temperature source. Radios
+ * (`role="radiogroup"`): arrow keys, Home and End choose and move the focus like the segment
+ * (components/glas/Segment.tsx), only the chosen row is in the tab order. Looks in styles/glas/room-temperature.css.
  */
 
 import React, { useRef } from 'react';
-import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 
-export interface GlasRoomPickerRow {
+export interface RoomPickerRow {
   key: string;
   name: string;
   value: string;
-  note?: ReactNode;
 }
 
-interface GlasRoomPickerProps {
-  rows: readonly GlasRoomPickerRow[];
+interface RoomPickerProps {
+  rows: readonly RoomPickerRow[];
   selected: string;
   onSelect: (key: string) => void;
   /** Accessible name of the group. */
   label: string;
 }
 
-export function GlasRoomPicker({ rows, selected, onSelect, label }: GlasRoomPickerProps) {
+export function RoomPicker({ rows, selected, onSelect, label }: RoomPickerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const n = rows.length;
   const index = Math.max(0, rows.findIndex((r) => r.key === selected));
@@ -60,7 +55,6 @@ export function GlasRoomPicker({ rows, selected, onSelect, label }: GlasRoomPick
         >
           <span className="g-pick__line">
             <span className="g-pick__name">{r.name}</span>
-            {r.note}
             <span className="g-pick__value">{r.value}</span>
             <Check className="g-pick__check" size={18} strokeWidth={2.5} aria-hidden="true" />
           </span>

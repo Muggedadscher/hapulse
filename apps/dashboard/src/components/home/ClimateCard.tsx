@@ -1,21 +1,27 @@
 /**
- * ClimateCard — per-room climate overview with selectable room controls.
+ * [fork] The overview's "Climate" as in the native app (`ClimateOverviewCard`, GLAS-DESIGN §7.11): the chosen room's
+ * target as a ring to drag, with − and + beside it, the rooms as a strip, and the rooms' (de)humidifiers. The title
+ * opens the climate window.
  */
-import React, { useCallback, useState } from 'react';
-import { Thermometer } from 'lucide-react';
+import { useState } from 'react';
+import { Flame, Minus, Plus, Snowflake, Thermometer } from 'lucide-react';
+import { climateTone, formatNumber, setpointRing } from '@hapulse/core';
+import type { HassEntity, HassEntityMap, Room } from '@hapulse/core';
 import { Card } from '../ui/Card';
-import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
-import type { HassEntityMap, Room } from '@hapulse/core';
-import { useT } from '../../i18n/useT'; // [fork] useLocale
-import { useEntityName } from '../../lib/entityName'; // [fork]
-import { climateRooms } from '../../lib/climateRooms'; // [fork]
-import { useRoomTemperatureSources } from '../../lib/roomTemperatureSource'; // [fork]
+import { HomeCardHead } from '../glas/home/HomeCardHead';
+import { RoomStrip } from '../glas/home/RoomStrip';
+import { SetpointDial } from '../glas/home/SetpointDial';
+import { useTarget } from '../glas/room/useTarget';
+import { callService } from '../../ha/service';
+import { useTemperatureUnit } from '../../ha/temperatureUnit';
+import { useLocale, useStateLabel, useT } from '../../i18n/useT';
+import { climateRooms } from '../../lib/climateRooms';
+import type { ClimateRoom } from '../../lib/climateRooms';
+import { useEntityName } from '../../lib/entityName';
+import { useRoomTemperatureSources } from '../../lib/roomTemperatureSource';
+import { HumidifierRows, roomHumidifiers } from './HumidifierRows';
+import { climateSetpoint, stepSetpoint } from './climateLogic';
 import './ClimateCard.css';
-import { climateSetpoint } from './climateLogic'; // [fork]
-import { useClimateStepper } from './useClimateStepper'; // [fork] sends set_temperature (upstream's callService import dropped)
-import { GlasClimateBody } from '../glas/home/GlasClimateBody'; // [fork]
-import { useTemperatureUnit } from '../../ha/temperatureUnit'; // [fork]
-import { HumidifierRows, roomHumidifiers } from './HumidifierRows'; // [fork] the rooms' dehumidifiers below the thermostats
 
 interface ClimateCardProps {
   entities: HassEntityMap;
@@ -23,84 +29,150 @@ interface ClimateCardProps {
   onSeeAll?: (() => void) | undefined;
 }
 
-// ── ClimateCard ───────────────────────────────────────────────────────────────
+/** What a thermostat does now: heating, cooling, or neither. */
+function useClimateLook() {
+  const sl = useStateLabel();
+  const t = useT();
+  return (e: HassEntity) => {
+    const works = e.state !== 'off' && e.state !== 'unavailable' ? climateTone(e) : 'idle';
+    const action = e.attributes['hvac_action'];
+    return {
+      tone: works === 'heat' || works === 'cool' ? works : undefined,
+      action:
+        e.state === 'unavailable' ? t('energy.battery.unavailable')
+        : typeof action === 'string' && e.state !== 'off' && works !== 'auto' ? sl('climate', action, { attribute: 'hvac_action' })
+        : sl('climate', e.state),
+    };
+  };
+}
 
 export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
-  const nameOf = useEntityName(); // [fork]
+  const nameOf = useEntityName();
   const t = useT();
-  const temperatureUnit = useTemperatureUnit(); // [fork] HA's unit (was guessed from max_temp)
-  const temperatureSources = useRoomTemperatureSources(); // [fork] the rooms' chosen temperature sources
-  const [selectedRoomName, setSelectedRoomName] = useState<string | null>(null);
+  const locale = useLocale();
+  const look = useClimateLook();
+  const sources = useRoomTemperatureSources();
+  const [chosen, setChosen] = useState<string | null>(null);
 
-  const withClimate = climateRooms(rooms, entities, temperatureSources); // [fork] shared with the climate chip
+  const list = climateRooms(rooms, entities, sources);
+  const room = list.find((r) => r.id === chosen) ?? list[0];
+  const humidifiers = roomHumidifiers(rooms, entities, nameOf);
 
-  // All hooks must run before any conditional return (Rules of Hooks). The
-  // climate set can flip between empty and non-empty across renders — entities
-  // momentarily flash to `unavailable` during an HA reconnect — so these
-  // useCallbacks (and the values they close over) must be computed before the
-  // early return below; otherwise the hook count changes between renders and
-  // React throws error #310.
-  const activeRoom =
-    withClimate.find((r) => r.name === selectedRoomName) ?? withClimate[0];
-  const activeEntity = activeRoom?.entity;
-
-  // Temperatures
-  // [fork] no invented 20° reading, no current temperature as a setpoint; step/min/max from the entity; quick
-  // taps build on the value just sent until HA reports it (two taps = two steps, not the same value twice)
-  const sp = climateSetpoint((activeEntity?.attributes ?? {}) as Record<string, unknown>, temperatureUnit); // [fork] unit
-  // the value just sent shows at once and quick taps build on it (shared with the room hero card: useClimateStepper)
-  const stepper = useClimateStepper();
-  const setpointTemp = stepper.shownSetpoint(activeEntity?.entity_id, sp);
-
-  const stepBy = useCallback((dir: 1 | -1) => {
-    if (!activeEntity) return;
-    stepper.step(activeEntity.entity_id, sp, dir);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeEntity, sp.value, sp.step, sp.min, sp.max]);
-  const handleDown = useCallback(() => stepBy(-1), [stepBy]);
-  const handleUp = useCallback(() => stepBy(1), [stepBy]);
-  const humidifiers = roomHumidifiers(rooms, entities, nameOf); // [fork]
-
-  // No climate entities found — show the card with a prompt to hide it
-  if (withClimate.length === 0 || !activeRoom || !activeEntity) {
+  if (!room && humidifiers.length === 0) {
     return (
-      <Card className={`climate-card${humidifiers.length > 0 ? ' card--scroll-body' : ''}`}>{/* [fork] */}
+      <Card className="climate-card">
         <HomeCardHead title={t('home.climate.title')} onOpen={onSeeAll} dialog />
-        {humidifiers.length > 0 ? ( // [fork] no thermostat, but dehumidifiers: just their rows
-          <div className="card-scroll-body card-scroll-wrap">
-            <HumidifierRows humidifiers={humidifiers} />
-          </div>
-        ) : (<>{/* [fork] */}
         <div className="climate-card__empty">
           <Thermometer size={28} strokeWidth={1.5} className="climate-card__empty-icon" />
           <p className="climate-card__empty-text">{t('home.climate.emptyTitle')}</p>
-          <p className="climate-card__empty-sub">
-            {t('home.climate.emptyDescription')}
-          </p>
+          <p className="climate-card__empty-sub">{t('home.climate.emptyDescription')}</p>
         </div>
-        </>)}{/* [fork] */}
       </Card>
     );
   }
 
   return (
-    <Card className="climate-card card--scroll-body">{/* [fork] */}
-      {/* Header */}
+    <Card className="climate-card card--scroll-body">
       <HomeCardHead title={t('home.climate.title')} onOpen={onSeeAll} dialog />
-
       <div className="card-scroll-body card-scroll-wrap">
-      {/* [fork] Glas: ring with the setpoint, the rooms as radios */}
-      <GlasClimateBody
-        room={activeRoom}
-        rooms={withClimate}
-        onSelect={setSelectedRoomName}
-        setpoint={setpointTemp}
-        sp={sp}
-        onDown={handleDown}
-        onUp={handleUp}
-      />
-      <HumidifierRows humidifiers={humidifiers} />{/* [fork] */}
+        {room && <ClimateControl key={room.entity.entity_id} room={room} />}
+        {room && list.length > 1 && (
+          <RoomStrip
+            label={t('glas.climate.pickAria')}
+            selected={room.id}
+            onPick={setChosen}
+            chips={list.map((r) => {
+              const { tone, action } = look(r.entity);
+              const Icon = tone === 'cool' ? Snowflake : Flame;
+              return {
+                id: r.id,
+                face: (
+                  <span className="g-strip__text">
+                    <span className="g-strip__name">{r.name}</span>
+                    <span className="g-strip__value">
+                      {tone && <Icon className="g-strip__tone" data-tone={tone} size={13} strokeWidth={2} role="img" aria-label={action} />}
+                      {r.currentTemp === null ? '–' : `${formatNumber(r.currentTemp, locale, { minDecimals: 1, maxDecimals: 1 })}°`}
+                    </span>
+                  </span>
+                ),
+              };
+            })}
+          />
+        )}
+        <HumidifierRows humidifiers={humidifiers} below={room !== undefined} />
       </div>
     </Card>
+  );
+}
+
+/** A room's thermostat: the ring, what it does now, and − +. A dragged value is sent when the finger lifts. */
+function ClimateControl({ room }: { room: ClimateRoom }) {
+  const t = useT();
+  const locale = useLocale();
+  const unit = useTemperatureUnit();
+  const { tone, action } = useClimateLook()(room.entity);
+  const e = room.entity;
+  const sp = climateSetpoint(e.attributes as Record<string, unknown>, unit);
+  const gone = e.state === 'unavailable';
+  const target = useTarget(
+    gone ? null : sp.value,
+    (from, dir) => stepSetpoint(from, dir, sp),
+    (temperature) => callService('climate', 'set_temperature', { temperature }, { entity_id: e.entity_id }),
+  );
+  const [dragged, setDragged] = useState<number | null>(null);
+  const shown = dragged ?? target.shown;
+  const adjustable = !gone && e.state !== 'off' && sp.value !== null && sp.min < sp.max;
+  const text = shown === null ? '–' : `${formatNumber(shown, locale, { minDecimals: sp.decimals, maxDecimals: 1 })}°`;
+  const Icon = tone === 'cool' ? Snowflake : Flame;
+  const step = (dir: 1 | -1) => (
+    <button
+      type="button"
+      className="g-round"
+      disabled={!adjustable || target.peek(dir) === target.shown}
+      onClick={() => target.step(dir)}
+      aria-label={t(dir > 0 ? 'home.climate.raiseAria' : 'home.climate.lowerAria')}
+    >
+      {dir > 0 ? <Plus size={20} strokeWidth={2} aria-hidden="true" /> : <Minus size={20} strokeWidth={2} aria-hidden="true" />}
+    </button>
+  );
+
+  return (
+    <div className="g-octl g-octl--climate" data-tone={tone}>
+      <SetpointDial
+        ring={setpointRing(sp.fahrenheit)}
+        sp={sp}
+        adjustable={adjustable}
+        value={shown}
+        current={room.currentTemp}
+        dragging={dragged !== null}
+        text={text}
+        caption={t('glas.climate.target')}
+        label={t('glas.climate.stepAria', { room: room.name })}
+        onChange={setDragged}
+        onCommit={(v) => {
+          setDragged(null);
+          target.set(v);
+        }}
+        onCancel={() => setDragged(null)}
+        onStep={target.step}
+      />
+      <div className="g-octl__side">
+        <span className="g-octl__name">{room.name}</span>
+        {room.currentTemp !== null && (
+          <span className="g-octl__now">
+            {t('cards.climate.current')} {formatNumber(room.currentTemp, locale, { minDecimals: 1, maxDecimals: 1 })}
+            {room.currentUnit ?? unit ? ` ${room.currentUnit ?? unit}` : '°'}
+          </span>
+        )}
+        <span className="g-octl__action">
+          {tone && <Icon size={15} strokeWidth={2} aria-hidden="true" />}
+          {action}
+        </span>
+        <div className="g-round-row" role="group" aria-label={t('glas.climate.stepAria', { room: room.name })}>
+          {step(-1)}
+          {step(1)}
+        </div>
+      </div>
+    </div>
   );
 }

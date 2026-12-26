@@ -4046,42 +4046,31 @@ module.exports = function pages(h) {
             try {
               await reachClick(page, trigger);
               await page.waitForFunction(() => [...document.querySelectorAll('[role="dialog"]')]
-                .some((d) => !d.closest('.g-sheet-ghost') && d.querySelector('.all-modal__grid')), null, { timeout: 4000 });
+                .some((d) => !d.closest('.g-sheet-ghost') && d.querySelector('.g-win-list')), null, { timeout: 4000 });
               await sleep(200);
               await settleAnimations(page);
-              const tok = await tokens(page, ['--g-fill', '--g-accent-soft'], 'background');
+              const tok = await tokens(page, ['--g-fill'], 'background');
               const got = await ev(page, (k) => {
                 const d = [...document.querySelectorAll('[role="dialog"]')].find((x) => !x.closest('.g-sheet-ghost'));
-                const grid = d.querySelector('.all-modal__grid');
+                const grid = d.querySelector('.g-win-list');
                 const round = (v) => Math.round(v * 10) / 10;
                 const box = (e) => e && { w: round(e.getBoundingClientRect().width), h: round(e.getBoundingClientRect().height),
                   bg: getComputedStyle(e).backgroundColor, r: getComputedStyle(e).borderRadius };
+                const btns = (sel) => [...grid.querySelectorAll(sel)].map(box);
                 if (k === 'climate') {
-                  return {
-                    cards: grid.querySelectorAll('.climate-card').length, capsule: box(grid.querySelector('.climate-card__target-control')),
-                    step: box(grid.querySelector('.climate-card__step-btn')),
-                    pills: [...grid.querySelectorAll('.climate-card__mode-pill')].map((p) => round(p.getBoundingClientRect().height)),
-                    active: box(grid.querySelector('.climate-card__mode-pill--active')),
-                  };
+                  return { cards: grid.querySelectorAll('.g-rtile').length, btns: btns('.g-rtile__step button'), plan: grid.querySelectorAll('.g-win-tile .heating-strip').length };
                 }
-                const chip = grid.querySelector('.cover-card__chip');
-                const pos = grid.querySelector('.cover-card__position');
-                const pcs = pos && getComputedStyle(pos);
-                return {
-                  cards: grid.querySelectorAll('.cover-card').length, chip: box(chip), slats: chip && parseFloat(getComputedStyle(chip, '::before').height),
-                  pos: pcs && { font: `${pcs.fontSize}/${pcs.lineHeight}`, weight: pcs.fontWeight, text: pos.textContent.trim() },
-                  btns: [...grid.querySelectorAll('.cover-card__btn')].map((b) => round(b.getBoundingClientRect().height)),
-                };
+                const name = grid.querySelector('.g-blind-row__name');
+                return { cards: grid.querySelectorAll('.g-blind-row').length, window: box(grid.querySelector('.g-blind-row .g-blindw')),
+                  name: name && `${getComputedStyle(name).fontSize}/${getComputedStyle(name).fontWeight}`, btns: btns('.g-blind-row .g-round'), all: btns('.g-win-all > button') };
               }, kind);
               await shut(page);
               const near = (v, w) => v != null && Math.abs(v - w) < 0.6;
               const ok = kind === 'climate'
-                ? got.cards >= 2 && !!got.capsule && near(got.capsule.h, 40) && got.capsule.r === '20px' && got.capsule.bg === tok['--g-fill']
-                  && near(got.step.w, 40) && near(got.step.h, 40) && got.step.bg === 'rgba(0, 0, 0, 0)'
-                  && got.pills.length > 1 && got.pills.every((h) => near(h, 36)) && !!got.active && got.active.bg === tok['--g-accent-soft']
-                : got.cards >= 1 && !!got.chip && near(got.chip.w, 40) && near(got.chip.h, 40) && got.chip.r === '12px' && near(got.slats, 40)
-                  && !!got.pos && got.pos.font === '15px/20px' && got.pos.weight === '600'
-                  && got.btns.length >= 3 && got.btns.every((h) => near(h, 40));
+                ? got.cards >= 2 && got.plan === 1 && got.btns.length >= 2 && got.btns.every((x) => x.h >= 40 && x.w >= 40)
+                : got.cards >= 1 && !!got.window && near(got.window.w, 48) && near(got.window.h, 48) && got.name === '17px/600'
+                  && got.btns.length >= 3 && got.btns.every((x) => near(x.w, 44) && near(x.h, 44) && x.bg === tok['--g-fill'] && x.r === '50%')
+                  && got.all.length === 2 && got.all.every((x) => x.h >= 44);
               res[`${device}-all-${kind}`] = { ok, ...got };
             } catch (e) {
               res[`${device}-all-${kind}`] = { ok: false, error: String(e.message).slice(0, 200) };

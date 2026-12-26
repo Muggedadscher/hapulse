@@ -8,14 +8,14 @@
   display: none;
 }
 
-:root[data-style='glas'] .room-page__glance > .hero-room-card__glance {
+:root[data-style='glas'] .room-page__glance > .g-glance {
   flex-flow: row wrap;
   align-items: center;
   gap: 8px;
   padding: 0;
 }
 
-:root[data-style='glas'] .room-page__glance .hero-room-card__glance > .hero-room-card__glance-chip {
+:root[data-style='glas'] .room-page__glance .g-glance__chip {
   gap: 8px;
   height: 44px;
   padding: 0 16px 0 14px;

@@ -1,292 +1,159 @@
 /**
- * HeroRoomCard — large hero card spanning 2 columns showing the most active room.
- * Gradient background (no photos), glance chips, frosted device pills.
+ * [fork] The overview's main room as in the native app (`MainRoomCard`, GLAS-DESIGN §7.8): the most active room with its
+ * climate, all its lights at once, the thermostat's target and a pause for the music; its name above the card leads to
+ * the room. Where the card is wide every light has its own circle (styles/glas/overview-controls.css).
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Lightbulb, Minus, Pause, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import {
-  Lightbulb, Minus, Plus, ChevronRight,
-} from 'lucide-react';
-import { Flame, Pause } from 'lucide-react'; // [fork] Glas
-import { roomSummary, roomKind } from '@hapulse/core'; // [fork] withRoomTemperature
-import { climateTone, formatNumber } from '@hapulse/core'; // [fork] Glas (K83)
-import type { Room, HassEntityMap, RoomKind } from '@hapulse/core';
-import { callService } from '../../ha/service';
-import { useSettingsStore } from '../../stores/settingsStore';
 import { useShallow } from 'zustand/react/shallow';
-import { useLocale, useT } from '../../i18n/useT'; // [fork] useLocale
-import './HeroRoomCard.css';
-import { HeroGlance } from '../glas/home/HeroGlance'; // [fork]
-import { HeroLights } from '../glas/home/HeroLights'; // [fork]
-import { RollingValue } from '../glas/RollingValue'; // [fork]
-import { climateSetpoint } from './climateLogic'; // [fork]
-import { useClimateStepper } from './useClimateStepper'; // [fork]
-import { useTemperatureUnit } from '../../ha/temperatureUnit'; // [fork]
+import { formatNumber, roomSummary } from '@hapulse/core';
+import type { HassEntity, HassEntityMap, Room } from '@hapulse/core';
+import { Card } from '../ui/Card';
+import { HeroGlance } from '../glas/home/HeroGlance';
+import { HeroLights } from '../glas/home/HeroLights';
+import { HomeCardHead } from '../glas/home/HomeCardHead';
+import { RollingValue } from '../glas/RollingValue';
+import { useTarget } from '../glas/room/useTarget';
+import { callService } from '../../ha/service';
+import { useTemperatureUnit } from '../../ha/temperatureUnit';
+import { useLocale, useT } from '../../i18n/useT';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { climateSetpoint, stepSetpoint } from './climateLogic';
 
 interface HeroRoomCardProps {
   rooms: Room[];
   entities: HassEntityMap;
 }
 
-// [fork] Glas: how long the room you act in stays the card's room (see `held` below)
-const HERO_HOLD_MS = 60_000;
+/** The room you act in stays the card's room this long; it would otherwise jump to the next one under your finger. */
+const HOLD_MS = 60_000;
 
-/** Pick the "most active" room: most lights on, else first room with devices */
-function pickHeroRoom(rooms: Room[], entities: HassEntityMap): Room | null {
-  if (rooms.length === 0) return null;
-  let best: Room | null = null;
-  let bestScore = -1;
+/** Lights that are on count most, then music, then motion; the first of equal rooms wins. */
+function mostActive(rooms: readonly Room[], entities: HassEntityMap): Room | undefined {
+  let best: { room: Room; score: number } | undefined;
   for (const room of rooms) {
-    const summary = roomSummary(room, entities);
-    const score = summary.lightsOn * 10 + (summary.mediaPlaying ? 5 : 0) + (summary.anyMotion ? 3 : 0);
-    if (score > bestScore) {
-      bestScore = score;
-      best = room;
-    }
+    const s = roomSummary(room, entities);
+    const score = s.lightsOn * 10 + (s.mediaPlaying ? 5 : 0) + (s.anyMotion ? 3 : 0);
+    if (!best || score > best.score) best = { room, score };
   }
-  return best ?? rooms[0] ?? null;
-}
-
-/**
- * Room gradient — a calm tint per kind of room.
- *
- * Keyed on `roomKind()` rather than on the name directly, so a room called
- * "Cuisine" or "Küche" gets the kitchen tint without this file knowing a word
- * of either language. Kinds with no tint of their own take the default warm.
- */
-const GRADIENT_BY_KIND: Partial<Record<RoomKind, string>> = {
-  living:   'linear-gradient(135deg, rgba(242,148,28,0.18) 0%, rgba(59,130,246,0.1) 100%)',
-  bedroom:  'linear-gradient(135deg, rgba(99,77,200,0.18) 0%, rgba(59,130,246,0.08) 100%)',
-  kitchen:  'linear-gradient(135deg, rgba(242,148,28,0.14) 0%, rgba(22,163,74,0.1) 100%)',
-  bathroom: 'linear-gradient(135deg, rgba(59,130,246,0.18) 0%, rgba(99,77,200,0.08) 100%)',
-  office:   'linear-gradient(135deg, rgba(22,163,74,0.14) 0%, rgba(59,130,246,0.1) 100%)',
-  garage:   'linear-gradient(135deg, rgba(22,163,74,0.18) 0%, rgba(229,148,17,0.08) 100%)',
-  outdoor:  'linear-gradient(135deg, rgba(22,163,74,0.18) 0%, rgba(229,148,17,0.08) 100%)',
-};
-
-const DEFAULT_GRADIENT =
-  'linear-gradient(135deg, rgba(242,148,28,0.15) 0%, rgba(59,130,246,0.1) 100%)';
-
-function roomGradient(name: string): string {
-  return GRADIENT_BY_KIND[roomKind(name)] ?? DEFAULT_GRADIENT;
+  return best?.room;
 }
 
 export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
   const t = useT();
   const navigate = useNavigate();
-  const locale = useLocale(); // [fork]
-  const temperatureUnit = useTemperatureUnit(); // [fork] HA's unit: the default step when the thermostat has none
-  const [lightsPulse, setLightsPulse] = useState(0); // [fork] Glas: the light pill pulses when tapped
-  const climateStepper = useClimateStepper(); // [fork] +/− like the climate card (quick taps count, step/min/max)
-  const hiddenEntities = useSettingsStore(
-    useShallow((s) => s.customization.hiddenEntities)
-  );
-  // [fork] Glas: the room you act in stays the card's room for a minute. The card would otherwise jump to the next
-  // most active room under your finger, e.g. when a light circle switches the room's last light off.
+  const hidden = useSettingsStore(useShallow((s) => s.customization.hiddenEntities));
+  const [pulse, setPulse] = useState(0);
   const [held, setHeld] = useState<{ id: string; until: number } | null>(null);
   useEffect(() => {
     if (!held) return;
     const timer = window.setTimeout(() => setHeld(null), Math.max(0, held.until - Date.now()));
     return () => window.clearTimeout(timer);
   }, [held]);
-  const room = (held ? rooms.find((r) => r.id === held.id) : undefined) ?? pickHeroRoom(rooms, entities); // [fork] held
-
-  const handleNavigate = useCallback(() => {
-    if (room) void navigate(`/room/${room.id}`);
-  }, [navigate, room]);
-
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.target !== e.currentTarget) return; // [fork] Glas: keys on the buttons inside act on them
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleNavigate();
-    }
-  }, [handleNavigate]);
+  const room = rooms.find((r) => r.id === held?.id) ?? mostActive(rooms, entities);
 
   if (!room) {
     return (
-      <div className="hero-room-card hero-room-card--empty card">
-        <p className="hero-room-card__empty-text">{t('home.hero.emptyText')}</p>
-      </div>
+      <Card className="hero-room-card">
+        <HomeCardHead title={t('glas.hero.main')} />
+        <p className="g-hero__about">{t('home.hero.emptyText')}</p>
+      </Card>
     );
   }
 
-  const gradient = roomGradient(room.name);
-
-  // Device counts for subtitle
-  const totalDevices = Object.values(room.domains).flat().length;
-
-  // Climate pill — first visible climate entity (excluding user-hidden entities)
-  const climateIds = (room.domains['climate'] ?? []).filter((id) => !hiddenEntities.includes(id));
-  const climateEntity = climateIds.map((id) => entities[id]).find((e) => e != null);
-
-  // Lights pill — exclude user-hidden entities from count and toggle
-  const visibleLightIds = (room.domains['light'] ?? []).filter(
-    (id) => !hiddenEntities.includes(id)
-  );
-  const visibleLightsOnCount = visibleLightIds.filter(
-    (id) => entities[id]?.state === 'on'
-  ).length;
-  const hasLights = visibleLightIds.length > 0;
-  const lightsOn = visibleLightsOnCount > 0;
-
-  // Media pill — first playing media entity
-  const mediaIds = room.domains['media_player'] ?? [];
-  const playingMedia = mediaIds.map((id) => entities[id]).find((e) => e?.state === 'playing');
-
-  // [fork] Glas: acting in the card holds its room (see `held`)
-  const holdRoom = () => {
-    setHeld({ id: room.id, until: Date.now() + HERO_HOLD_MS });
-  };
-
-  // [fork] plain handlers: these ran after the `!room` early return, so
-  // useCallback here broke rules-of-hooks (React #310 when a room appears).
-  const handleLightsToggle = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (visibleLightIds.length === 0) return;
-    setLightsPulse((n) => n + 1); // [fork]
-    holdRoom(); // [fork]
-    const service = lightsOn ? 'turn_off' : 'turn_on';
-    void callService('light', service, {}, { entity_id: visibleLightIds });
-  };
-
-  // [fork] each tap built on HA's setpoint (+1 from a fallback of 20, no step/min/max): until a Zigbee thermostat
-  // reported back, every tap sent the same value (six taps on 5° = "6" six times). Now as the climate card does.
-  const climateSp = climateEntity ? climateSetpoint(climateEntity.attributes, temperatureUnit) : null;
-  const stepClimate = (e: React.MouseEvent, dir: 1 | -1) => {
-    e.stopPropagation();
-    if (!climateEntity || !climateSp) return;
-    if (climateStepper.step(climateEntity.entity_id, climateSp, dir)) holdRoom();
-  };
-  const handleClimateDown = (e: React.MouseEvent) => stepClimate(e, -1);
-  const handleClimateUp = (e: React.MouseEvent) => stepClimate(e, 1);
-  const climateCanStep = climateSp?.value != null; // [fork] no single setpoint (off, range mode): nothing to step
-
-  const handleMediaToggle = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!playingMedia) return;
-    holdRoom(); // [fork]
-    void callService('media_player', 'media_play_pause', {}, { entity_id: playingMedia.entity_id });
-  };
-
-  const climateTemp = climateEntity
-    ? ((climateSp ? climateStepper.shownSetpoint(climateEntity.entity_id, climateSp) : null) ?? // [fork] value just sent
-      (climateEntity.attributes.temperature as number | undefined) ?? (climateEntity.attributes.current_temperature as number | undefined))
-    : undefined;
-  // [fork] Glas: the setpoint with the decimals of the thermostat's step ("22,0 °"), rolling when it changes
-  const setpointDecimals = climateSp?.decimals ?? 0;
-  const setpointText = climateTemp != null
-    ? `${formatNumber(climateTemp, locale, { minDecimals: setpointDecimals, maxDecimals: setpointDecimals })} °`
-    : '';
+  const hold = () => setHeld({ id: room.id, until: Date.now() + HOLD_MS });
+  const of = (domain: string) => (room.domains[domain] ?? []).map((id) => entities[id]).filter((e): e is HassEntity => e !== undefined);
+  const visible = (e: HassEntity) => !hidden.includes(e.entity_id);
+  const lights = of('light').filter(visible);
+  const on = lights.filter((e) => e.state === 'on').length;
+  const climate = of('climate').find(visible);
+  const music = of('media_player').find((e) => e.state === 'playing');
+  const devices = Object.values(room.domains).flat().length;
 
   return (
-    <div
-      className="hero-room-card card"
-      role="button"
-      tabIndex={0}
-      aria-label={t('home.hero.roomAria', { name: room.name })}
-      onClick={handleNavigate}
-      onKeyDown={handleKeyDown}
-      style={{ '--hero-gradient': gradient } as React.CSSProperties}
-    >
-      {/* Backdrop (gradient) is pure CSS — see the ::before/::after
-          rules. The title row below is deliberately the card's first CHILD so
-          the capped-section header rules in Page.css act on the right element. */}
-
-      {/* Content */}
-      <div className="hero-room-card__top">
-        <div>
-          <h2 className="hero-room-card__name">
-            {room.name}
-            <ChevronRight className="g-hero__chevron" size={16} strokeWidth={2.5} aria-hidden="true" />{/* [fork] desktop */}
-          </h2>
-          <p className="hero-room-card__sub">
-            {`${t('glas.hero.main')} · `}{/* [fork] */}
-            {t('home.hero.deviceCount', { count: totalDevices })}
-            {hasLights && ( // [fork] desktop: " · 3 Lichter an"
-              <span className="g-hero__lights-sub">
-                {` · ${lightsOn ? t('glas.hero.lightsOn', { count: visibleLightsOnCount }) : t('glas.hero.lightsOff')}`}
-              </span>
-            )}
+    <Card className="hero-room-card card--scroll-body">
+      <HomeCardHead title={room.name} onOpen={() => void navigate(`/room/${room.id}`)} />
+      <div className="g-hero card-scroll-body">
+        <div className="g-hero__top">
+          <p className="g-hero__about">
+            {t('glas.hero.main')} · {t('home.hero.deviceCount', { count: devices })}
+            {lights.length > 0 && <span className="g-hero__wide">{` · ${on > 0 ? t('glas.hero.lightsOn', { count: on }) : t('glas.hero.lightsOff')}`}</span>}
           </p>
+          <HeroGlance room={room} entities={entities} short />
         </div>
-        <HeroGlance room={room} entities={entities} />{/* [fork] */}
+        <HeroLights lights={lights} roomName={room.name} onAct={hold} />
+        <div className="g-hero__row">
+          {lights.length > 0 && (
+            <button
+              type="button"
+              className="g-hero-pill g-hero-pill--lights"
+              data-on={on > 0 || undefined}
+              data-pulse={pulse > 0 ? (pulse % 2 ? 'a' : 'b') : undefined}
+              aria-label={t(on > 0 ? 'home.hero.lightsOffAria' : 'home.hero.lightsOnAria')}
+              aria-pressed={on > 0}
+              onClick={() => {
+                setPulse((n) => n + 1);
+                hold();
+                void callService('light', on > 0 ? 'turn_off' : 'turn_on', {}, { entity_id: lights.map((e) => e.entity_id) });
+              }}
+            >
+              <Lightbulb size={19} strokeWidth={2} aria-hidden="true" />
+              {t('home.hero.lightsLabel')} {on > 0 ? t('home.hero.onCount', { count: on }) : t('home.hero.off')}
+            </button>
+          )}
+          {climate && <HeroTarget key={climate.entity_id} entity={climate} onAct={hold} />}
+          {music && (
+            <button
+              type="button"
+              className="g-hero-pill g-hero-pill--pause"
+              aria-label={t('home.hero.toggleMediaAria')}
+              onClick={() => {
+                hold();
+                void callService('media_player', 'media_play_pause', {}, { entity_id: music.entity_id });
+              }}
+            >
+              <Pause size={17} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+              <span className="g-hero__wide">{t('home.hero.playing')}</span>
+            </button>
+          )}
+        </div>
       </div>
+    </Card>
+  );
+}
 
-      <HeroLights ids={visibleLightIds} entities={entities} roomName={room.name} onAct={holdRoom} />{/* [fork] */}
-
-      {/* Bottom control pills */}
-      <div className="hero-room-card__pills">
-        {hasLights && (
-          <button
-            className={`hero-pill hero-pill--lights${lightsOn ? ' hero-pill--lights-on' : ''}`}
-            onClick={handleLightsToggle}
-            aria-label={lightsOn ? t('home.hero.lightsOffAria') : t('home.hero.lightsOnAria')}
-            aria-pressed={lightsOn}
-            type="button"
-            data-pulse={lightsPulse > 0 ? (lightsPulse % 2 ? 'a' : 'b') : undefined /* [fork] */}
-          >
-            {/* [fork] Glas: the bulb in a circle (desktop) */}
-            <span className="g-hero-pill__circle" aria-hidden="true"><Lightbulb size={20} strokeWidth={1.75} /></span>
-            <span className="g-hero-pill__word">{t('home.hero.lightsLabel')}</span>{/* [fork] */}
-            <span className="hero-pill__state">{lightsOn ? t('home.hero.onCount', { count: visibleLightsOnCount }) : t('home.hero.off')}</span>
-          </button>
-        )}
-
-        {climateEntity && (
-          <div className="hero-pill hero-pill--climate" data-tone={climateTone(climateEntity) /* [fork] */}>
-            {/* [fork] Glas: flame in the colour of what the thermostat does */}
-            <span className="g-hero-pill__circle" aria-hidden="true"><Flame size={18} strokeWidth={2} /></span>
-            {climateTemp != null ? ( // [fork]
-              <span className="g-hero-setpoint"><RollingValue text={setpointText} value={climateTemp} /></span>
-            ) : (
-              <span>{climateTemp != null ? `${Math.round(climateTemp)}°` : t('home.hero.climateFallback')}</span>
-            )}
-            <div className="hero-pill__stepper" onClick={(e) => e.stopPropagation()}>
-              <button
-                className="hero-pill__step-btn"
-                onClick={handleClimateDown}
-                disabled={!climateCanStep /* [fork] */}
-                aria-label={t('home.hero.lowerTempAria')}
-                type="button"
-              >
-                <Minus size={11} strokeWidth={2.5} />
-              </button>
-              <button
-                className="hero-pill__step-btn"
-                onClick={handleClimateUp}
-                disabled={!climateCanStep /* [fork] */}
-                aria-label={t('home.hero.raiseTempAria')}
-                type="button"
-              >
-                <Plus size={11} strokeWidth={2.5} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {playingMedia && (
-          <button
-            className="hero-pill hero-pill--media"
-            onClick={handleMediaToggle}
-            aria-label={t('home.hero.toggleMediaAria')}
-            type="button"
-          >
-            {/* [fork] Glas: pause, as the button pauses */}
-            <span className="g-hero-pill__circle" aria-hidden="true"><Pause size={18} fill="currentColor" strokeWidth={0} /></span>
-            <span>{t('home.hero.playing')}</span>
-          </button>
-        )}
-
-        <button
-          className="hero-pill hero-pill--nav"
-          onClick={(e) => { e.stopPropagation(); handleNavigate(); }}
-          aria-label={t('home.hero.goToRoomAria', { name: room.name })}
-          type="button"
-        >
-          <ChevronRight size={15} strokeWidth={2} />
-        </button>
-      </div>
+/** − 22,0° + of the room's thermostat; nothing while it is off or has no single target. */
+function HeroTarget({ entity, onAct }: { entity: HassEntity; onAct: () => void }) {
+  const t = useT();
+  const locale = useLocale();
+  const sp = climateSetpoint(entity.attributes as Record<string, unknown>, useTemperatureUnit());
+  const target = useTarget(
+    entity.state === 'off' || entity.state === 'unavailable' || sp.min >= sp.max ? null : sp.value,
+    (from, dir) => stepSetpoint(from, dir, sp),
+    (temperature) => callService('climate', 'set_temperature', { temperature }, { entity_id: entity.entity_id }),
+  );
+  if (target.shown === null) return null;
+  const step = (dir: 1 | -1) => (
+    <button
+      type="button"
+      aria-label={t(dir > 0 ? 'home.hero.raiseTempAria' : 'home.hero.lowerTempAria')}
+      disabled={target.peek(dir) === target.shown}
+      onClick={() => {
+        onAct();
+        target.step(dir);
+      }}
+    >
+      {dir > 0 ? <Plus size={18} strokeWidth={2} aria-hidden="true" /> : <Minus size={18} strokeWidth={2} aria-hidden="true" />}
+    </button>
+  );
+  return (
+    <div className="g-hero-step">
+      {step(-1)}
+      <output>
+        <RollingValue text={`${formatNumber(target.shown, locale, { minDecimals: sp.decimals, maxDecimals: 1 })}°`} value={target.shown} />
+      </output>
+      {step(1)}
     </div>
   );
 }

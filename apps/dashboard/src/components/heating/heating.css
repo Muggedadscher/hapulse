@@ -723,15 +723,7 @@
 }
 
 /* ── Foot of a thermostat card in "Klima – Alle anzeigen" (HeatingPlanStrip) ──
-   The card's padding set here (the home card's rule of the same class name gives the same 20px, but only by the
-   order the chunks load), so the foot reaches across; no height cap, the foot must not be cut off. */
-.all-modal__grid .climate-card:has(> .heating-strip-slot) {
-  --heating-strip-pad: 20px;
-  padding: var(--heating-strip-pad);
-  max-height: none;
-}
-
-/* at the bottom of a stretched card, and at least this far under the modes (the home rule sets the card's gap to 0) */
+   At the bottom of a stretched tile. */
 .heating-strip-slot {
   margin-top: auto;
   padding-top: 0.25rem;
