@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { simplifyLine } from '@hapulse/core';
 import { useLocale, useT } from '../../../i18n/useT';
+import { ScrubBubble, useChartScrub } from '../../glas/ChartScrub';
 
 /** the chart's least height (without the hour labels); it grows with the card */
 const CHART_H = 96;
@@ -18,6 +19,15 @@ const AXIS_W = 44;
 /** [fork] with a reserve: room for its word in the axis column, and a regular label closer than this (points) is left out */
 const AXIS_W_RESERVE = 54;
 const RESERVE_TICK_GAP = 12;
+
+/** The reading closest in time; the readings are in order. */
+function nearest<P extends { t: number }>(points: P[], ms: number): P | undefined {
+  const i = points.findIndex((p) => p.t >= ms);
+  const after = i < 0 ? undefined : points[i];
+  const before = i < 0 ? points[points.length - 1] : points[i - 1];
+  if (!after || !before) return after ?? before;
+  return ms - before.t < after.t - ms ? before : after;
+}
 
 /** Local midnight today and tomorrow (23 or 25 hours apart on a DST day). */
 export function dayBounds(now: Date): [number, number] {
@@ -85,9 +95,17 @@ export function SocChart({
   const last = all[all.length - 1];
   const drawn = simplifyLine(all, LINE_TOLERANCE);
   const line = drawn.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`);
+  // the reading under the finger or the mouse
+  const { x: over, handlers } = useChartScrub();
+  const hit = over === null || cw === 0 ? undefined : nearest(all, start + (Math.min(over, cw) / cw) * (end - start));
+  const moment = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    ...(end - start > 26 * 3_600_000 ? { weekday: 'short' as const } : {}),
+  });
   const label = range ? range.aria : last ? t('energy.battery.chartAria', { value: pct(last.v) }) : t('energy.battery.noData');
   return (
-    <div ref={box} className={className ? `en-bat__chart ${className}` : 'en-bat__chart'} role="img" aria-label={label}>
+    <div ref={box} className={className ? `en-bat__chart g-scrub ${className}` : 'en-bat__chart g-scrub'} {...handlers} role="img" aria-label={label}>
       {width > axisW && (
         <svg width={width} height={chartH + LABELS_H} aria-hidden="true">
           {[0, 50, 100].map((p) => (
@@ -119,6 +137,12 @@ export function SocChart({
             <line className="en-bat__rest" x1={x(last.t) + 4} x2={cw} y1={chartH - 1.5} y2={chartH - 1.5} />
           )}
           {last && <circle className="en-bat__dot" cx={x(last.t)} cy={y(last.v)} r={4} />}
+          {hit && (
+            <>
+              <line className="en-bat__hit" x1={x(hit.t)} x2={x(hit.t)} y1={0} y2={chartH} />
+              <circle className="en-bat__hit-dot" cx={x(hit.t)} cy={y(hit.v)} r={5} />
+            </>
+          )}
           {ticks.map((tick) => (
             <text key={tick.t} className="en-bat__tick" x={x(tick.t)} y={chartH + 18}>
               {tick.label}
@@ -126,6 +150,7 @@ export function SocChart({
           ))}
         </svg>
       )}
+      {hit && <ScrubBubble x={x(hit.t)} width={width} when={moment.format(hit.t)} value={pct(Math.round(hit.v))} />}
     </div>
   );
 }

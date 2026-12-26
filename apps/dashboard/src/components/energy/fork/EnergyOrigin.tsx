@@ -8,11 +8,13 @@
  * core `energyOriginBars` / `energyShares`, the same allocation as Home Assistant's energy distribution.
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Sun, Zap } from 'lucide-react';
 import { energyAxis, energyOriginBars, energyPageWindow, energyShares, formatNumber, hiddenTicks } from '@hapulse/core';
 import type { EnergyDashboard, EnergyOriginBar, EnergyPeriod } from '@hapulse/core';
 import { Card } from '../../ui/Card';
+import { fmtEnergy } from '../EnergyCards';
+import { ScrubBubble, useChartScrub } from '../../glas/ChartScrub';
 import { useLocale, useT, type TFunction, type TKey } from '../../../i18n/useT';
 import './EnergyOrigin.css';
 
@@ -53,6 +55,7 @@ interface ChartBar {
   future: boolean;
   current: boolean;
   start: number;
+  end: number;
 }
 
 /** Columns by count, like the energy page's chart: gap and widest column in px, top radius. */
@@ -93,6 +96,20 @@ function xLabels(bars: ChartBar[], period: EnergyPeriod, locale: string, t: TFun
   return [0, 3, 6, 9].map((i) => ({ index: i, text: mon.format(new Date(bars[i]!.start)).replace(/\.$/, '') }));
 }
 
+/** A bar's time in the bubble: "09–10 Uhr", "Di., 16. Dez.", "Heute", a year's bar its month; a running one says so. */
+function whenOf(bar: ChartBar, period: EnergyPeriod, locale: string, t: TFunction): string {
+  const start = new Date(bar.start);
+  const when =
+    period === 'today'
+      ? new Intl.DateTimeFormat(locale, { hour: 'numeric' }).formatRange(start, new Date(bar.end))
+      : period === 'year'
+        ? new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(start)
+        : bar.current
+          ? t('glas.energy.today')
+          : new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(start);
+  return bar.current ? t('glas.energy.running', { when }) : when;
+}
+
 interface OriginChartProps {
   bars: ChartBar[];
   period: EnergyPeriod;
@@ -116,6 +133,13 @@ function OriginChart({ bars, period, average, label }: OriginChartProps) {
   const pct = (v: number) => Math.min(100, (v / axis.top) * 100);
   const centre = (i: number) => `calc((100% - ${(n - 1) * gap}px) * ${(i + 0.5) / n} + ${i * gap}px)`;
   const one = (v: number) => formatNumber(v, locale, { minDecimals: 1, maxDecimals: 1 });
+  // the bar under the finger or the mouse; hours to come and those without data have nothing to say
+  const plot = useRef<HTMLDivElement>(null);
+  const { x, handlers } = useChartScrub();
+  const width = x === null ? 0 : (plot.current?.clientWidth ?? 0);
+  const step = (width + gap) / n;
+  const under = x === null || width === 0 ? null : Math.min(n - 1, Math.floor(x / step));
+  const lit = under !== null && bars[under]!.hasData && !bars[under]!.future ? under : null;
 
   return (
     <div className="en-chart">
@@ -138,7 +162,9 @@ function OriginChart({ bars, period, average, label }: OriginChartProps) {
           </span>
         )}
         <div
-          className="en-chart__plot"
+          ref={plot}
+          className="en-chart__plot g-scrub"
+          {...handlers}
           style={{ '--en-gap': `${gap}px`, '--en-max': `${maxW}px`, '--en-r': `${radius}px` } as React.CSSProperties}
         >
           {bars.map((bar, i) => {
@@ -155,7 +181,7 @@ function OriginChart({ bars, period, average, label }: OriginChartProps) {
             if (bar.total <= EPS) return <span key={i} className="en-chart__bar" />;
             const parts = bar.parts.filter((p) => p.value > bar.total * 1e-6);
             return (
-              <span key={i} className="en-chart__bar">
+              <span key={i} className={lit !== null && lit !== i ? 'en-chart__bar en-chart__bar--dim' : 'en-chart__bar'}>
                 <span className="en-chart__col" style={{ height: `${Math.max(1.5, pct(bar.total))}%` }}>
                   {[...parts].reverse().map((p) => (
                     <span
@@ -171,6 +197,14 @@ function OriginChart({ bars, period, average, label }: OriginChartProps) {
             );
           })}
           {avg !== null && <span className="en-chart__avg" style={{ bottom: `${pct(avg)}%` }} />}
+          {lit !== null && (
+            <ScrubBubble
+              x={(lit + 0.5) * step - gap / 2}
+              width={width}
+              when={whenOf(bars[lit]!, period, locale, t)}
+              value={`${fmtEnergy(bars[lit]!.total, locale)} kWh`}
+            />
+          )}
         </div>
       </div>
       <div className="en-chart__x" aria-hidden="true">

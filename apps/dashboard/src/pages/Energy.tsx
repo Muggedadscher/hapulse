@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Scaling } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -26,6 +26,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { applyStoredOrder } from '../lib/order';
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
+import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork]
 import type { EnergyDashboard, EnergyPeriod } from '@hapulse/core';
 import './Page.css';
 import './Energy.css';
@@ -282,6 +283,10 @@ export function Energy() {
     onSpan: handleSpanChange,
     nameOf: (id) => t(SECTION_NAME_KEYS[id as SectionId]),
   });
+  // [fork] cards keep their own height, the next one closes up (as in the app)
+  const pageRef = useRef<HTMLDivElement>(null);
+  const shown = glasEditIds.filter((id) => !hiddenEnergySections.includes(id));
+  useGlasMasonry(pageRef, !editMode, [shown.join(','), state], 632);
   // [fork] Glas: while another period loads, the cards stay and dim instead of the loading line (as the overview's
   // energy card, plan K75, K92): the period segment keeps its focus, the arrows can go on
   const glasStale = state === 'loading' && dashboard !== null;
@@ -358,7 +363,7 @@ export function Energy() {
     : orderedIds.filter((id) => !hiddenEnergySections.includes(id));
 
   return (
-    <div className="page energy-page stagger-rise" data-g-stale={glasStale || undefined}>{/* [fork] data-g-stale */}
+    <div className="page energy-page stagger-rise" ref={pageRef} data-g-stale={glasStale || undefined}>{/* [fork] ref, data-g-stale */}
       <div className="page__header-row energy-page__header">
         <h1 className="page__title">{t('energy.title')}</h1>
         <PageHeaderActions><EditToggle /></PageHeaderActions>
