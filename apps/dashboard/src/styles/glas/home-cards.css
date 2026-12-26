@@ -50,11 +50,6 @@
   font: 600 20px / 25px var(--g-font);
 }
 
-:root[data-style='glas'] .g-card-head__icon {
-  flex: none;
-  color: var(--g-label-2);
-}
-
 :root[data-style='glas'] .g-card-head__text {
   min-width: 0;
   overflow: hidden;

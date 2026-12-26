@@ -5,7 +5,7 @@ import React, { useCallback, useState } from 'react';
 import { Thermometer } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
-import type { HassEntityMap, HassEntity, Room } from '@hapulse/core';
+import type { HassEntityMap, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT'; // [fork] useLocale
 import { useEntityName } from '../../lib/entityName'; // [fork]
 import { climateRooms } from '../../lib/climateRooms'; // [fork]

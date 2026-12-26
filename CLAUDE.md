@@ -103,7 +103,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   bunten, gefüllten Symbol-Quadrate, kein Apple-Grau mit weißen Karten und kein Standard-Avatar.
 - **App: Funktionen vollständig wie im Web, Form nach iOS** (08.12.). Alles aus dem Web übernehmen oder besser machen,
   nichts weglassen (20.11.). Was iOS regelt (Hell/Dunkel, Sprache, Transparenz, Kontrast), hat in der App keinen
-  eigenen Schalter. Chips stehen in der App nur auf der Übersicht.
+  eigenen Schalter. Chips stehen nur auf der Übersicht (App, seit F127 auch Web).
 - **iPad in der App** (08.12.): im Hochformat stehen die Seiten einzeln in der Leiste oben, im Querformat steht die
   Seitenleiste mit den Gruppen Zuhause, Bereiche und System. Im Hochformat gibt es keine eingeblendete Seitenleiste. Im Web
   gibt es die Seitenleiste ab 900 px und den Inspector ab 1100 px.

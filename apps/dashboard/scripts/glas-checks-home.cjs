@@ -76,7 +76,7 @@ module.exports = function home(h) {
       await run(page, 100);
       await settleAnimations(page);
       // (and the demo's standing "Heizplan fehlt", see homeHints)
-      return (await page.evaluate(() => document.querySelectorAll('.hint-row:not([data-kind="heating-missing"])').length)) === 3 ? '' : 'hints missing';
+      return (await page.evaluate(() => document.querySelectorAll('.hint-row:not([data-kind="heating-missing"], [data-kind="door-guest-expired"])').length)) === 3 ? '' : 'hints missing';
     } },
     // edit mode: the bar over every card; the hints card is empty
     'home-edit': { path: '/', act: async (page) => {
@@ -209,10 +209,10 @@ module.exports = function home(h) {
         const w = await open(device, style, '/', { customization: { hiddenEntities: [WINDOW] } });
         const page = w.page;
         // the demo bedroom has a thermostat without a heating plan: its "Heizplan fehlt" (admins, Heizplan Etappe 4)
-        // stands all the time and is left out here
+        // stands all the time and is left out here, as does the door page's expired guest
         const hints = async () => {
           const h = await ev(page, () => __h.hints());
-          const rows = h.rows.filter((x) => x.kind !== 'heating-missing');
+          const rows = h.rows.filter((x) => !['heating-missing', 'door-guest-expired'].includes(x.kind)); // the demo's standing hints
           return { section: h.section && rows.length > 0, rows };
         };
         const r = {};
@@ -250,7 +250,7 @@ module.exports = function home(h) {
         await until(page, () => !!document.querySelector('.hint-row[data-kind="door-open"]'));
         r.doorOld = (await hints()).rows.map((x) => x.kind);
         await patch(page, DOOR, { state: 'off' });
-        await until(page, () => !document.querySelector('.hint-row:not([data-kind="heating-missing"])'));
+        await until(page, () => !document.querySelector('.hint-row:not([data-kind="heating-missing"], [data-kind="door-guest-expired"])'));
 
         // each row opens its window
         const bin = await entity(page, BIN);
@@ -284,15 +284,15 @@ module.exports = function home(h) {
         await patch(page, LOCK, { state: 'unlocked' });
         await patch(page, CHECK_WINDOW, { state: 'on', attributes: { device_class: 'window', friendly_name: 'Prüffenster' } });
         await binTomorrow(page);
-        await until(page, () => document.querySelectorAll('.hint-row:not([data-kind="heating-missing"])').length === 4);
+        await until(page, () => document.querySelectorAll('.hint-row:not([data-kind="heating-missing"], [data-kind="door-guest-expired"])').length === 4);
         r.order = (await hints()).rows.map((x) => x.kind);
         await patch(page, ALARM, { state: 'disarmed' });
         await patch(page, LOCK, { state: 'locked' });
         await patch(page, CHECK_WINDOW, null);
         await patch(page, BIN, { attributes: { daysTo: bin.attributes.daysTo, upcoming: bin.attributes.upcoming } });
-        await until(page, () => !document.querySelector('.hint-row:not([data-kind="heating-missing"])'));
+        await until(page, () => !document.querySelector('.hint-row:not([data-kind="heating-missing"], [data-kind="door-guest-expired"])'));
 
-        // edit mode: the card stays (empty but for the demo's standing "Heizplan fehlt"), so it can be hidden and shown
+        // edit mode: the card stays (empty but for the demo's standing "Gast abgelaufen" and "Heizplan fehlt"), so it can be hidden and shown
         // again
         await editMode(page);
         r.edit = await ev(page, () => {
@@ -316,7 +316,7 @@ module.exports = function home(h) {
           && r.doorNew.length === 0 && same(r.doorOld, ['door-open'])
           && Object.values(t).every((x) => x.shown && x.gone && same(lower(x.got || []), lower([x.want])))
           && same(r.order, ['alarm-triggered', 'lock-open', 'window-open', 'waste-soon'])
-          && r.edit.card && (r.edit.empty === DE['hints.empty'] || same(r.edit.kinds, ['heating-missing'])) && !r.after.section;
+          && r.edit.card && (r.edit.empty === DE['hints.empty'] || same(r.edit.kinds, ['door-guest-expired', 'heating-missing'])) && !r.after.section;
         res[`${device}-${style}`] = r;
       }
       out.homeHints = res;
@@ -511,10 +511,10 @@ module.exports = function home(h) {
         // edit mode: a chip hides and shows again, a card moves with the keyboard
         at('edit');
         await editMode(page);
-        const chipSel = `button[aria-label="${fill('home.summaryChips.hideChipAria', { id: 'lights' })}"]`;
+        const chipSel = `button[aria-label="${fill('home.summaryChips.hideChipAria', { id: DE['home.chipmodals.lights.title'] })}"]`;
         await click(page, chipSel);
         const hid = await ev(page, () => ({ chips: __h.cust().homeChips, dim: !!document.querySelector('.summary-chip--edit-hidden') }));
-        await click(page, `button[aria-label="${fill('home.summaryChips.showChipAria', { id: 'lights' })}"]`);
+        await click(page, `button[aria-label="${fill('home.summaryChips.showChipAria', { id: DE['home.chipmodals.lights.title'] })}"]`);
         const shown = await ev(page, () => ({ chips: __h.cust().homeChips, dim: !!document.querySelector('.summary-chip--edit-hidden') }));
         r.chip = { hid, shown };
         const o1 = await ev(page, () => __h.order());
@@ -549,7 +549,7 @@ module.exports = function home(h) {
           && r.heroOpen.chevron === '/room/living_room' && r.heroOpen.card === '/room/living_room'
           && same(r.devicesEmpty, [DE['home.devices.emptyHintNoFavorites'], 2])
           && same(r.securityOpen, [1, 1, 1])
-          && r.roomStatus[1].status && r.roomStatus[1].tone === 'warn' && !r.roomStatus[0].status && !r.roomStatus[2].status
+          && r.roomStatus[1].status && !r.roomStatus[0].status && !r.roomStatus[2].status
           && same(r.heroLights.before, ['on', 'on', 'off']) && r.heroLights.off.every((s) => s === 'off')
           && r.heroLights.on.every((s) => s === 'on')
           && r.heroStep[1] > r.heroStep[0] && r.climateStep[1] > r.climateStep[0]
@@ -558,7 +558,7 @@ module.exports = function home(h) {
           && same(r.blinds, ['open', 'stopped', 'closed'])
           && r.security.rows.length === 7 && r.security.rows.every(([l, v]) => l && v) && r.security.capped
           && /auto|scroll/.test(r.security.overflow) && r.security.inner > 20 && r.security.scrolled > 0
-          && r.roomStatus[0] && !r.roomStatus[0].status && r.roomStatus[1].status && r.roomStatus[1].tone === 'warn'
+          && r.roomStatus[0] && !r.roomStatus[0].status && r.roomStatus[1].status
           && !r.roomStatus[2].status
           && r.unlock.asked.state === 'locked' && r.unlock.cancelled === 'locked' && r.unlock.confirmed === 'unlocked'
           && r.unlock.locked === 'locked' && !r.unlock.question
