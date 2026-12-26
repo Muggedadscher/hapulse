@@ -28,7 +28,8 @@
   gap: 12px;
 }
 
-:root[data-style='glas'] .heating-card:is([data-phase='comfort'], [data-phase='eco']) .heating-card__chip {
+/* the colour shows heating to comfort; saving is grey, as in the app */
+:root[data-style='glas'] .heating-card[data-phase='comfort'] .heating-card__chip {
   --g-chip: var(--g-orange-soft);
   --g-chip-glyph: var(--g-orange-ink);
 }
@@ -40,14 +41,14 @@
 
 :root[data-style='glas'] .heating-card__name {
   color: var(--g-label);
-  font: 600 17px / 22px var(--g-font);
+  font: 600 15px / 20px var(--g-font);
   letter-spacing: 0;
 }
 
 :root[data-style='glas'] .heating-card__status {
-  margin-top: 1px;
+  margin-top: 0;
   color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
+  font: 400 13px / 18px var(--g-font);
 }
 
 :root[data-style='glas'] .heating-status__phase {
@@ -70,16 +71,21 @@
 }
 
 :root[data-style='glas'] .heating-card__today-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   font: 400 13px / 18px var(--g-font);
 }
 
 :root[data-style='glas'] .heating-card__today-day {
-  color: var(--g-label);
-  font-weight: 600;
+  color: var(--g-label-2);
+  font-weight: 400;
 }
 
 :root[data-style='glas'] .heating-card__today-sum {
-  color: var(--g-label-2);
+  color: var(--g-label);
+  font-weight: 600;
+  text-align: start;
 }
 
 /* ---- Day bar: 28 high with radius 9 on the card, 10 with radius 5 in the window's groups ---- */

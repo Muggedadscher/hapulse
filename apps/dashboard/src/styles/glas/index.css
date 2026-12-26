@@ -32,6 +32,7 @@
 @import './home.css';
 @import './home-cards.css';
 @import './home-lists.css';
+@import './room.css'; /* [fork] the room page's tiles; after home-cards.css, whose tile parts it uses */
 @import './heating.css';
 @import './schedule.css';
 @import './room-temperature.css';

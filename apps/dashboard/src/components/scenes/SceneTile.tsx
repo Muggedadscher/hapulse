@@ -25,9 +25,11 @@ interface SceneTileProps {
   /** what a screen reader says, e.g. "Szene aktivieren: Kochen" */
   label: string;
   className?: string | undefined;
+  /** "3 Geräte" below the name; the room page leaves it out, as the native app does. */
+  countMembers?: boolean;
 }
 
-export function SceneTile({ scene, name, index, isActive, label, className }: SceneTileProps) {
+export function SceneTile({ scene, name, index, isActive, label, className, countMembers = true }: SceneTileProps) {
   const t = useT();
   const subId = useId();
   // the tile tapped pulses and sweeps its ring; a/b restarts the animation on every tap
@@ -41,7 +43,7 @@ export function SceneTile({ scene, name, index, isActive, label, className }: Sc
     ? t('entityState.unavailable')
     : active
       ? t('home.scenes.active')
-      : members > 0
+      : countMembers && members > 0
         ? t('home.scenes.members', { count: members })
         : null;
 

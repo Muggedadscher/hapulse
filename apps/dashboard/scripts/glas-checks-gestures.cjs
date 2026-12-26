@@ -196,13 +196,8 @@ module.exports = function gestures(h) {
       await sleep(ms);
       return f;
     };
-    /** Where a long press on a card lands: on a light card its name and subtitle (the middle of that card lies between
-     *  two sliders, Chromium's touch adjustment may snap a finger there onto a slider, and a press on a control never
-     *  arms the hold), else the card's centre. Call after `bring`. */
-    const pressPoint = async (page, id) => mid(await ev(page, (e) => {
-      const c = __x.card(e);
-      return __x.rect(c.querySelector('.light-card__text') || c);
-    }, id));
+    /** Where a long press on a card lands: its centre. Call after `bring`. */
+    const pressPoint = async (page, id) => mid(await ev(page, (e) => __x.rect(__x.card(e)), id));
     const tapAt = async (page, pt) => {
       const f = await finger(page);
       await f.down(pt);
@@ -259,7 +254,7 @@ module.exports = function gestures(h) {
     //    holding still switches the light or opens a display card's detail. The `contextmenu` Android sends for the long
     //    press (a PointerEvent of a finger, at the element under it) opens one menu in either order and never the
     //    browser's; as a plain MouseEvent during the touch it counts as a long press too (the finger cannot scroll the
-    //    page under the menu). After a menu the first tap on a control of the card works.
+    //    page under the menu). After a menu the first tap on a tile works.
     await block('gesturesMenuTouch', async () => {
       const res = {};
       const w = await open('phone', 'glas', '/room/living_room');
@@ -345,9 +340,9 @@ module.exports = function gestures(h) {
       res.plain.released = (await menuNow()).open;
       await escape(page);
       await menuGone(page);
-      // a tap without holding: the light switches (its own tap on the header), a display card opens its detail
+      // a tap without holding: the light switches, a display tile opens its detail
       await bring(page, LIGHT_ON);
-      await tapAt(page, mid(await ev(page, (id) => __x.rect(__x.card(id).querySelector('.light-card__name')), LIGHT_ON)));
+      await tapAt(page, mid(await ev(page, (id) => __x.rect(__x.card(id)), LIGHT_ON)));
       await sleep(400);
       res.tapLight = await ev(page, (id) => ({ menu: !!document.querySelector('.g-ctx'), state: __x.cardState(id), dialogs: __s.panels().length }), LIGHT_ON);
       const s = await bring(page, SENSOR);
@@ -358,10 +353,10 @@ module.exports = function gestures(h) {
       await escape(page);
       await until(page, () => !__s.panels().length);
       await settleAnimations(page);
-      // after a menu (the finger lifted over its layer) the first tap on the media card's play button plays or pauses
+      // after a menu (the finger lifted over its layer) the first tap on the media tile switches it
       await bring(page, MEDIA);
       res.media = { before: await ev(page, (id) => __x.cardState(id), MEDIA) };
-      const mh = await hold(page, mid(await ev(page, (id) => __x.rect(__x.card(id).querySelector('.media-card__info')), MEDIA)));
+      const mh = await hold(page, mid(await ev(page, (id) => __x.rect(__x.card(id)), MEDIA)));
       await mh.up();
       res.media.menu = await menuOpen(page);
       await sleep(400);
@@ -369,7 +364,7 @@ module.exports = function gestures(h) {
       await tapAt(page, { x: 4, y: 40 });
       await menuGone(page);
       await settleAnimations(page);
-      await tapAt(page, mid(await ev(page, (id) => __x.rect(__x.card(id).querySelector('.media-card__play-btn')), MEDIA)));
+      await tapAt(page, mid(await ev(page, (id) => __x.rect(__x.card(id)), MEDIA)));
       await sleep(400);
       res.media.after = await ev(page, (id) => __x.cardState(id), MEDIA);
       await w.close();
@@ -386,8 +381,7 @@ module.exports = function gestures(h) {
         && oneMenu(res.timerFirst) && oneMenu(res.ctxFirst) && oneMenu(res.plain) && !res.plain.scrolled
         && !res.tapLight.menu && res.tapLight.state === 'off' && res.tapLight.dialogs === 0
         && !res.tapSensor.menu && res.tapSensor.windows === 1 && res.tapSensor.pres === 'sheet'
-        && res.media.menu && ['playing', 'paused'].includes(res.media.before) && ['playing', 'paused'].includes(res.media.after)
-        && res.media.after !== res.media.before;
+        && res.media.menu && res.media.before === 'playing' && res.media.after === 'off';
     });
 
     // 3. Reduced motion: the card is not lifted (the hole = the card), the menu only fades, at most 200 ms (sampled as
@@ -440,7 +434,7 @@ module.exports = function gestures(h) {
       await page.keyboard.press('Tab');
       res.tab = { gone: await menuGone(page), focus: await ev(page, (id) => __x.focusOn(id), LIGHT_ON) };
       // the context-menu key on the focused card: the focus on the first item
-      await ev(page, (id) => __x.card(id).querySelector('[tabindex]:not([tabindex="-1"]), button').focus({ preventScroll: true }), LIGHT_ON);
+      await ev(page, (id) => __x.card(id).focus({ preventScroll: true }), LIGHT_ON);
       await page.keyboard.press('ContextMenu');
       await menuOpen(page);
       await until(page, () => !!document.activeElement?.closest('.g-ctx__menu'), null, 3000);
@@ -485,7 +479,7 @@ module.exports = function gestures(h) {
         const k = await rightClick(page, id);
         res.kinds[id] = { items: k.items, ok: itemsOk(k.items, want) };
         if (id === LIGHT_OFF) {
-          res.offLight = { geometry: geometryOk(k, 1440, 256), cellTaller: Math.round(k.cell.h - k.card.layoutH), hole: k.hole, card: k.card };
+          res.offLight = { geometry: geometryOk(k, 1440, 256), hole: k.hole, card: k.card };
         }
         await escape(page);
         await menuGone(page);
@@ -517,7 +511,7 @@ module.exports = function gestures(h) {
         && res.turnedOff === 'off' && itemsOk(res.offItems, ['details', 'turnOn', 'FAV', 'hide']) && res.turnedOn === 'on'
         && res.favItems[0] !== res.favItems[1] && res.favItems.every((x) => FAV.includes(x))
         && res.overInspector.gone && JSON.stringify(res.overInspector.windows) === '["inspector"]'
-        && Object.values(res.kinds).every((k) => k.ok) && !!res.offLight && res.offLight.geometry && res.offLight.cellTaller > 20
+        && Object.values(res.kinds).every((k) => k.ok) && !!res.offLight && res.offLight.geometry
         && res.hidden
         && !res.editMode.menu && res.editMode.prevented.length === 1 && res.editMode.prevented[0] === false;
     });
@@ -550,13 +544,13 @@ module.exports = function gestures(h) {
       res.pageGrew = await menuGone(page);
       await ev(page, () => document.getElementById('__spacer').remove());
       await rightClick(page, LIGHT_ON);
-      await ev(page, (id) => { __x.card(id).querySelector('.card').style.paddingBottom = '60px'; }, LIGHT_ON);
+      await ev(page, (id) => { __x.card(id).style.paddingBottom = '60px'; }, LIGHT_ON);
       res.cardGrew = await menuGone(page);
-      await ev(page, (id) => { __x.card(id).querySelector('.card').style.removeProperty('padding-bottom'); }, LIGHT_ON);
+      await ev(page, (id) => { __x.card(id).style.removeProperty('padding-bottom'); }, LIGHT_ON);
       await page.setViewportSize({ width: 1000, height: 1000 });
       await sleep(300);
       await rightClick(page, LIGHT_ON);
-      await ev(page, (id) => __x.card(id).querySelector('.card').click(), SENSOR);
+      await ev(page, (id) => __x.card(id).click(), SENSOR);
       res.windowOver = { gone: await menuGone(page), window: await until(page, () => !!__s.panel()) };
       await settleAnimations(page);
       res.windowOver.pres = await ev(page, () => __s.state().pres);
@@ -768,9 +762,9 @@ module.exports = function gestures(h) {
     //    taps and scrolls), under the context menu; the page makes room; a popup of the page beside it (the bell's
     //    panel) takes Esc first; a tap on another tile swaps the content in the same panel; Esc closes it and its ghost
     //    slides out; asked for from the keyboard (the context-menu key, "Details") by one card and then by another, its
-    //    Esc gives the focus to the card that asked last; a route change closes it; a chip's dialog lies
+    //    Esc gives the focus to the card that asked last; a route change closes it; the weather's dialog lies
     //    above it and makes it inert, and a request for the detail (a press on a tile) then brings it up on top, whose
-    //    Esc gives the focus to the chip's dialog; the confirmation from the card in it is a page in it. On an iPad in
+    //    Esc gives the focus to the weather's dialog; the confirmation from the card in it is a page in it. On an iPad in
     //    landscape (1180) the head row beside it keeps its capsules whole and clear of the panel; the weather pill gives
     //    way (shell.css, g-head-row).
     await block('gesturesInspector', async () => {
@@ -827,7 +821,7 @@ module.exports = function gestures(h) {
         // the card in view first and the focus without a scroll: the app scrolls smoothly (global.css), and a scroll that
         // still runs when the menu shows closes it, as any scroll does
         await bring(page, id);
-        await ev(page, (e) => __x.card(e).querySelector('[tabindex]:not([tabindex="-1"]), button').focus({ preventScroll: true }), id);
+        await ev(page, (e) => __x.card(e).focus({ preventScroll: true }), id);
         await page.keyboard.press('ContextMenu');
         await menuOpen(page);
         // the menu takes the focus in an effect after it shows: Enter only once it is there
@@ -853,20 +847,20 @@ module.exports = function gestures(h) {
       await until(page, () => location.pathname === '/' && !__s.panels().length, null, 6000);
       await until(page, () => !document.querySelector('.g-sheet-ghost'), null, 3000);
       res.route = await ev(page, () => __x.windows());
-      // a chip's dialog over the inspector, then the detail asked for again (the keyboard's way: a click on the tile)
+      // the weather's dialog over the inspector, then the detail asked for again (the keyboard's way: a click on the tile)
       await ev(page, () => { history.pushState({}, '', '/room/living_room'); dispatchEvent(new PopStateEvent('popstate')); });
       await until(page, (e) => !!__x.card(e), SENSOR, 6000);
       const u = await bring(page, SENSOR);
       await page.mouse.click(u.x + u.w / 2, u.y + u.h / 2);
       await until(page, () => !!__s.panel());
       await settleAnimations(page);
-      await reach(page, '.summary-chip[aria-label^="lights:"]');
+      await reach(page, '.header-cluster__weather--btn');
       await until(page, () => __s.panels().length === 2);
       await settleAnimations(page);
-      res.chip = await ev(page, () => __x.windows());
+      res.weather = await ev(page, () => __x.windows());
       // a press on the tile (the origin GlasRuntime notes), then its click
       await ev(page, (id) => {
-        const card = __x.card(id).querySelector('.card');
+        const card = __x.card(id);
         const at = { bubbles: true, isPrimary: true, pointerType: 'mouse' };
         card.dispatchEvent(new PointerEvent('pointerdown', at));
         card.dispatchEvent(new PointerEvent('pointerup', at));
@@ -876,7 +870,7 @@ module.exports = function gestures(h) {
       await settleAnimations(page);
       res.raised = await ev(page, () => __x.windows());
       await escape(page);
-      res.raisedEsc = await ev(page, (id) => ({ ...__x.windows(), focusInChip: __s.panel() && __s.panel().contains(document.activeElement),
+      res.raisedEsc = await ev(page, (id) => ({ ...__x.windows(), focusInWeather: __s.panel() && __s.panel().contains(document.activeElement),
         onTile: __x.focusOn(id) }), SENSOR_2);
       await escape(page);
       await until(page, () => !__s.panels().length);
@@ -909,7 +903,7 @@ module.exports = function gestures(h) {
       await settleAnimations(ip.page);
       res.ipad = await ev(ip.page, () => {
         const shown = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-        const boxes = [...document.querySelectorAll('.header-cluster-wrapper > .g-head-back, .header-cluster > *')].filter(shown)
+        const boxes = [...document.querySelectorAll('.header-cluster > *')].filter(shown)
           .map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; });
         return { boxes, panel: Math.round(__s.panel().getBoundingClientRect().left), weather: shown(document.querySelector('.header-cluster__weather')),
           inspector: document.documentElement.hasAttribute('data-g-inspector') };
@@ -931,11 +925,11 @@ module.exports = function gestures(h) {
         && res.swapFocus.titles[0] !== res.swapFocus.titles[1] && res.swapFocus.inPanel && res.swapFocus.last && !res.swapFocus.first
         && res.swapFocus.windows === 0
         && quiet(res.route)
-        && res.chip.list.length === 2 && res.chip.list[0].pres === 'inspector' && res.chip.list[0].inert && res.chip.list[1].pres === 'dialog'
-        && res.chip.sheets
+        && res.weather.list.length === 2 && res.weather.list[0].pres === 'inspector' && res.weather.list[0].inert && res.weather.list[1].pres === 'dialog'
+        && res.weather.sheets
         && res.raised.list.length === 2 && res.raised.list[1].pres === 'dialog' && res.raised.list[1].title !== ''
         && res.raised.list[0].inert && res.raised.list[1].modal === 'true'
-        && res.raisedEsc.list.length === 1 && res.raisedEsc.list[0].pres === 'dialog' && res.raisedEsc.focusInChip
+        && res.raisedEsc.list.length === 1 && res.raisedEsc.list[0].pres === 'dialog' && res.raisedEsc.focusInWeather
         && !res.raisedEsc.onTile
         && quiet(res.raisedEnd)
         && res.garage.list.length === 1 && insp(res.garage.list[0])
@@ -943,8 +937,8 @@ module.exports = function gestures(h) {
         && near(res.confirm.list[1].rect.x, 1008) && near(res.confirm.list[1].rect.w, 420) && res.confirm.list[0].pushed
         && res.confirm.list[0].inert
         && res.confirmEsc.list.length === 1 && insp(res.confirmEsc.list[0]) && /garage-card__btn/.test(res.confirmEsc.focus)
-        && res.ipad.inspector && !res.ipad.weather && res.ipad.boxes.length === 4
-        && res.ipad.boxes.every((b, i, a) => i === 0 || a[i - 1][1] <= b[0]) && res.ipad.boxes[3][1] <= res.ipad.panel - 12;
+        && res.ipad.inspector && !res.ipad.weather && res.ipad.boxes.length === 3
+        && res.ipad.boxes.every((b, i, a) => i === 0 || a[i - 1][1] <= b[0]) && res.ipad.boxes[2][1] <= res.ipad.panel - 12;
     });
 
     // 8. Widths: 900–1099 the detail is a dialog, below 900 a sheet; a window that changes its width while the detail is
@@ -999,14 +993,13 @@ module.exports = function gestures(h) {
     };
     window.__x = {
       rect,
-      /** The card wrapper of an entity on the page (not in a window). */
+      /** The room tile of an entity on the page (not in a window), or its card's wrapper (blinds, HA cameras). */
       card(id) {
-        return [...document.querySelectorAll('.entity-card-press')].find((el) => !el.closest('.modal-backdrop')
-          && el.getClientRects().length > 0 && (entityOf(el) || {}).entity_id === id) || null;
+        return [...document.querySelectorAll('.g-rtile, .entity-card-press')].find((el) => !el.closest('.modal-backdrop')
+          && el.getClientRects().length > 0 && (el.dataset.entity || (entityOf(el) || {}).entity_id) === id) || null;
       },
       cardState(id) {
-        const el = this.card(id);
-        return el ? entityOf(el).state : null;
+        return this.card(id) ? window.__hapulseDemo.entity(id).state : null;
       },
       /** The focus is on the card of `id` or inside it. */
       focusOn(id) {
@@ -1019,8 +1012,8 @@ module.exports = function gestures(h) {
         return { inCard: this.focusOn(id), quiet: !!a && a.hasAttribute('data-g-quiet-focus'), visible: !!a && a.matches(':focus-visible'),
           outline: a ? getComputedStyle(a).outlineStyle : null, el: a ? a.className || a.tagName : null };
       },
-      /** The open menu; with `id` also the card of that entity (its `.card`, found without the app's marks) and the
-       *  card's wrapper (`cell`, a grid cell as tall as its row). */
+      /** The open menu; with `id` also the tile of that entity (or its `.card`), found without the
+       *  app's marks. */
       menu(id) {
         const host = document.querySelector('.g-ctx');
         if (!host) return { open: false };
@@ -1031,9 +1024,9 @@ module.exports = function gestures(h) {
         const last = items[items.length - 1];
         const label = menu.getAttribute('aria-label') || '';
         const wrap = id ? this.card(id) : null;
-        const card = wrap && wrap.querySelector('.card');
+        const card = wrap && (wrap.matches('.g-rtile') ? wrap : wrap.querySelector('.card'));
         return {
-          card: card ? { ...rect(card), layoutH: card.offsetHeight } : null, cell: wrap ? rect(wrap) : null,
+          card: card ? rect(card) : null,
           open: true, closing: host.classList.contains('g-ctx--closing'), role: menu.getAttribute('role'), label,
           items: items.map((b) => b.textContent.trim()), rect: rect(menu),
           itemH: Math.min(...items.map((b) => b.getBoundingClientRect().height)),
@@ -1094,7 +1087,7 @@ module.exports = function gestures(h) {
           inspector: document.documentElement.hasAttribute('data-g-inspector'),
           sheets: document.documentElement.hasAttribute('data-g-sheets'),
           overflow: getComputedStyle(document.body).overflowY,
-          content: right('.app-content .card, .app-content .entity-card-press, .app-content .summary-chip'),
+          content: right('.app-content .card, .app-content .g-rtile, .app-content .entity-card-press, .app-content .summary-chip'),
           head: right('.header-cluster > *'),
           inert: document.querySelectorAll('[inert]').length,
         };
