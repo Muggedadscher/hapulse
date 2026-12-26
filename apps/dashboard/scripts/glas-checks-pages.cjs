@@ -2449,7 +2449,7 @@ module.exports = function pages(h) {
               && some(out.search) && some(out.room) && some(out.integration[0]) && out.integration[1] === 1
               && out.none.join('|') === `${DE['devices.results.none']}|${DE['devices.emptyFilter']}|0` && out.reset === n && out.all === n
               && out.tiles.join() === `${n - 1},1` && out.kept === n - 1 && out.list.join() === `0,${n}`
-              && out.unassigned[0] === '/devices/unassigned' && out.unassigned[1].length === 4 && out.back === '/devices';
+              && out.unassigned[0] === '/devices/unassigned' && out.unassigned[1].length === 5 && out.back === '/devices';
             return out;
           };
           const windows = async (page) => {
@@ -2997,10 +2997,11 @@ module.exports = function pages(h) {
             && got.monitor.includes('Memory free|3,8 GB') && got.monitor.includes('Disk free (/)|26,6 GB')
             && !got.monitor.some((x) => /Processor use|Memory use|Disk use/.test(x))
             && got.batteries.join(' // ') === ['Front Door Lock|5 %|red', 'Hallway Motion|18 %|orange', 'Bedroom Sensor|40 %|yellow', 'Garden Sensor|80 %|green',
+              'Garden Gate Contact|82 %|green', // the demo's door contact (F122)
               `${DE['system.batteries.silentCount.one'].replace('{count}', '1')}||`].join(' // ')
             && got.activity >= 5;
           const cardOk = (c) => !!c && c.edges === '1,1,1' && c.rows && c.seps && !c.cut && c.name === '400 17px/22px';
-          const measured = look.arcs === 7 && look.bands && look.ringValues && [look.monitor, look.batteries, look.activity].every(cardOk)
+          const measured = look.arcs === 8 && look.bands && look.ringValues && [look.monitor, look.batteries, look.activity].every(cardOk)
             && look.values.join() === ['--g-red-ink 600', '--g-orange-ink 600', '--g-label-2 400'].join();
           const led = !ways_.error && ways_.ring > 0 && ways_.battery === '1,1,1' && ways_.device === 1 && ways_.again === '0,1' && ways_.closed === 0
             && ['unavailable', 'batteries', 'activity'].every((k) => ways_[k] === `/system/${k} true` && ways_[`${k}Back`] === '/system');
